@@ -604,7 +604,11 @@ def test_clackamas_s_mapped_landslides_carve_the_ground_and_flag_the_lot(quadfit
     assert permits_on({f"ovl_{key}_core": True}) == ()
     held = load_pipeline().datasets[f"overlay_{key}"]
     assert held.url.endswith(layer) and held.bbox_4326 is not None
-    assert list(held.serves) == ["or/clackamas/_unincorporated", "or/clackamas/gladstone", "or/washington/_unincorporated"]
+    # Sandy and Estacada name DOGAMI's map themselves (overlay-maps-204, 2026-12-08).
+    assert list(held.serves) == [
+        "or/clackamas/_unincorporated", "or/clackamas/gladstone", "or/clackamas/sandy",
+        "or/clackamas/estacada", "or/washington/_unincorporated",
+    ]
 
 
 @pytest.mark.parametrize("key", ["gladstone_landslide", "gladstone_landslide_scarp"])
@@ -951,6 +955,7 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
         "west_linn_river_protection": "",
         "sandy_fsh_overlay": "",
         "canby_significant_wetland": "",
+        "canby_hazard_overlay": "",
         "pdx_flood_edge_wide": "",
         "gresham_flood_edge": "",
         "beaverton_flood_edge": "",
@@ -1875,6 +1880,96 @@ def test_washington_county_s_landslide_ground_is_flagged_like_gladstone(quadfit_
         "or/washington/_unincorporated/cdc.410.grading-drainage.txt#L351-L356"
     ).split())
     assert "engineering geology report" in report
+
+
+
+@pytest.mark.parametrize(
+    ("key", "city", "buffer", "cite", "quote", "said"),
+    [
+        ("sandy_landslide", "sandy", None, "17.56.10",
+         "or/clackamas/sandy/17.56/17.56.10.txt#L4", "with slope hazards mapped by the Department of Geology"),
+        ("sandy_landslide_scarp", "sandy", None, "17.56.10",
+         "or/clackamas/sandy/17.56/17.56.40.txt#L15-L16", "Engineering Geology Report required"),
+        ("estacada_landslide", "estacada", 100, "16.68.030",
+         "or/clackamas/estacada/emc.16.68.txt#L31", "that is within one hundred (100) feet"),
+        ("estacada_landslide_scarp", "estacada", 100, "16.68.030",
+         "or/clackamas/estacada/emc.16.68.txt#L15", "Bulletin 99"),
+    ],
+)
+def test_sandy_and_estacada_flag_the_dogami_landslide_ground_their_codes_name(
+    quadfit_specs, key, city, buffer, cite, quote, said
+) -> None:
+    """SDC 17.56.10 applies Sandy's hillside chapter to a parcel with DOGAMI-mapped
+    slope hazards (a geology report for building on them); EMC 16.68.030 asks a
+    geotechnical analysis of DOGAMI's landslide areas and all property within
+    100 ft. Studies, no bar (overlay-maps-204, coordinator 2026-12-08): the state's
+    SLIDO layers flag the lot, YELLOW, never carved, never RED."""
+    site = quadfit_specs[key]
+    source = "clackamas_landslide_scarp" if key.endswith("_scarp") else "clackamas_landslide"
+    assert site["action"] == "flag" and site["source"] == source
+    assert site["jurisdictions"] == [city] and site.get("buffer_ft") == buffer
+    assert cite in site["citation"]
+    assert f"{key}_core" not in quadfit_specs
+    area = BY_KEY[key]
+    assert area.column in S5O_COLUMNS and not area.red_ruling
+    inside = lot_from_row(row(jurisdiction=city, **{area.column: True})).facts
+    assert inside.resource_permits == (key,)
+    got = run(lot=replace(LOT, resource_permits=(key,)))
+    assert got.triage is Triage.yellow and CLOSER_LOOK_RESOURCE in got.reasons
+    assert said in " ".join(ProvenanceStore().quote(quote).split())
+    # the state layers are fetched for the place (pipeline serves it)
+    served = load_pipeline().datasets["overlay_" + source]
+    assert f"or/clackamas/{city}" in served.serves
+
+
+CANBY_H_FILE = "or/clackamas/canby/hazard-overlay-16-40.geojson"
+
+
+def test_canby_s_hazard_overlay_is_held_off_the_county_zoning_layer() -> None:
+    """CMC 16.40 (overlay-maps-204, FOLLOWUPS 204): beyond one house per lot, H is a
+    conditional use with a floor a foot above base flood. The county's zoning layer
+    carries Canby's H; a lot it reaches is a closer look, never red."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "canby_hazard_overlay"]
+    assert area.jurisdiction == "canby" and area.file == CANBY_H_FILE and area.red_ruling == ""
+    assert "16.40.030 A" in area.cite and "16.40.020 A" in area.cite
+    doc = json.loads((AREAS_ROOT / CANBY_H_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    store = ProvenanceStore()
+    assert src["says"] in " ".join(store.quote(src["quote"]).split())
+    assert "ZOVER = 'H'" in src["where"] and "JUR = 145" in src["where"]
+    conditional = " ".join(store.quote("or/clackamas/canby/cmc.16.40.txt#L75-L80").split())
+    assert "base floor elevations at least one foot above base flood levels" in conditional
+    feats = doc["features"]
+    assert sorted(f["properties"]["ZONE"] for f in feats) == ["CM", "M1", "M1", "R1"]
+    for f in feats:
+        props = f["properties"]
+        assert props["ZOVER"] == "H" and props["EDGE_FT"] >= 10 and props["EDGE_FT"] >= props["FIT_P90_FT"]
+        assert shape(f["geometry"]).is_valid
+    whole = shapely.union_all([shape(f["geometry"]) for f in feats])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "canby")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    p = whole.representative_point()
+    inside = box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+    assert "canby_hazard_overlay" in traced_permits_on(lot(inside))
+    assert "canby_hazard_overlay" not in traced_permits_on(lot(inside, jurisdiction="sandy"))
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert "canby_hazard_overlay" not in traced_permits_on(lot(far))
+    facts = lot_from_row(lot(inside)).facts
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
 
 
 

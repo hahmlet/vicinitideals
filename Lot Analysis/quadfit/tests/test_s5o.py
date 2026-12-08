@@ -589,6 +589,40 @@ def test_gladstone_landslide_ground_is_flagged_and_never_carved():
     assert region[0] is None and region[1] is None
 
 
+def test_sandy_and_estacada_flag_the_dogami_landslide_ground_and_never_carve():
+    """Sandy SDC 17.56.10 applies the hillside chapter to slope hazards mapped
+    by DOGAMI (an engineering geology report, 17.56.40 Table 1 row C);
+    Estacada EMC 16.68.030 4.1 asks a geotechnical analysis of a recent
+    landslide and of all property within 100 ft of it. Both ruled YELLOW with
+    a note (2026-12-08-sandy- / estacada-landslide-yellow-note): the county's
+    SLIDO layers flag the lot, Estacada's grown by the 100 ft the code states,
+    and nothing is carved."""
+    import shapely
+    from shapely.geometry import box
+
+    from s5o_overlays import overlay_columns
+
+    slide = [box(0, 0, 60, 100)]
+    lots = _lots([
+        {"jurisdiction": "sandy", "lot_geom": box(40, 0, 140, 100)},       # holds some of it
+        {"jurisdiction": "sandy", "lot_geom": box(61, 0, 161, 100)},       # a foot clear
+        {"jurisdiction": "estacada", "lot_geom": box(150, 0, 250, 100)},   # 90 ft off: within 100
+        {"jurisdiction": "estacada", "lot_geom": box(170, 0, 270, 100)},   # 110 ft off: clear
+        {"jurisdiction": "gladstone", "lot_geom": box(40, 0, 140, 100)},   # not theirs
+    ])
+    for key, county, city, buffer_ft, want in (
+            ("sandy_landslide", "clackamas_landslide", "sandy", 0, [True, False, False, False, False]),
+            ("sandy_landslide_scarp", "clackamas_landslide_scarp", "sandy", 0, [True, False, False, False, False]),
+            ("estacada_landslide", "clackamas_landslide", "estacada", 100, [False, False, True, False, False]),
+            ("estacada_landslide_scarp", "clackamas_landslide_scarp", "estacada", 100, [False, False, True, False, False])):
+        site = _one(key)
+        assert (site.action, site.layer, site.jurisdictions, site.buffer_ft) == ("flag", county, [city], buffer_ft)
+        assert ("17.56.10" if city == "sandy" else "16.68.030") in site.citation
+        measured = [shapely.buffer(g, buffer_ft) for g in slide] if buffer_ft else slide
+        flags, _ = overlay_columns(lots, site, measured)
+        assert list(flags) == want, key
+
+
 def test_clackamas_floodplain_district_carves_the_flood_fringe_there_only():
     """ZDO 845.01(3): no quadplex or townhouse development in the Floodplain
     Management District, which 703.04 applies to FEMA's flood area. The

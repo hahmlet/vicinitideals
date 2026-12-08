@@ -445,6 +445,16 @@ code:
   nth: 2
   end: "Chapter 16.61 ACCESSORY DWELLING UNITS"
   allow_thin: true
+# overlay-maps-204 (FOLLOWUPS 204, 2026-12-08): Natural Hazard Areas, the section the zones'
+# Geological Analysis Requirement sends to (16.16.040 #L77). Held as a flag on DOGAMI's
+# landslide inventory, quadfit overlays.yaml estacada_landslide.
+- id: "emc.16.68"
+  url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
+  title: "EMC Chapter 16.68 Natural Hazard Areas"
+  start: "16.68.010 Purpose"
+  nth: 2
+  end: "Chapter 16.72 SIGNS"
+  allow_thin: true
 - id: "emc.16.75"
   url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
   title: "EMC Chapter 16.75 Pedestrian Access, Connectivity, And Transit Stops"
@@ -544,14 +554,8 @@ crossrefs:
       Roof and impervious-surface water "shall be disposed of in accordance with EMC 13.08.010"
       (16.16/16.16.040.txt#L57), the stormwater title, ruled like Portland 17.38 and Oregon City
       13.12: a drainage design discharged off the envelope, which the screen does not size.
-  "16.68.030":
-    outcome: procedure
-    note: >-
-      A geotechnical analysis where the property is a listed geological hazard area or has slope of
-      33 percent or more (16.16/16.16.040.txt#L77). A study, no number. The slope screen already
-      takes ground over 15 percent off the building and court, so a lot cannot reach a green with
-      33 percent ground under the pod; the mapped-hazard half has no map FLATS holds (layer
-      refusals, 16.68.030).
+  # "16.68.030" ruling retired 2026-12-08 (overlay-maps-204): 16.68 is now in the store
+  # (emc.16.68.txt) and the reading sits in the notes under the geotechnical-analysis bullet.
   "16.61.060":
     outcome: other_building
     note: >-
@@ -763,6 +767,13 @@ defaults:
 #   off the building and court (flats/config/slope.yaml), so a lot cannot
 #   reach a green with ground at 33 percent under the pod. The mapped-hazard
 #   half has no map FLATS holds; a landslide carve was declined (FOLLOWUPS 42).
+#   overlay-maps-204 (FOLLOWUPS 204, 2026-12-08): 16.68 fetched and read
+#   (emc.16.68.txt). 16.68.030 takes its hazards from DOGAMI Bulletin 99 and
+#   asks a geotechnical analysis of landslide areas and all property within
+#   100 ft (#L15, #L31), so quadfit overlays.yaml estacada_landslide / _scarp
+#   flag the lot within 100 ft of a SLIDO deposit or scarp flank (YELLOW,
+#   ruling 2026-12-08-estacada-landslide-yellow-note). The comprehensive
+#   plan's hazard map and the weak-soil and groundwater areas stay unheld.
 # - Wetlands Resources overlay (16.56, L3621): the city designates the
 #   National Wetlands Inventory and relies on state and federal permits, so
 #   the statewide wetland layer FLATS already applies is the same map.

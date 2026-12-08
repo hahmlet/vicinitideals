@@ -1060,6 +1060,70 @@ overlays:
     coverage:
       washington_unincorporated: {grade: C, note: "DOGAMI SLIDO 4.6 scarp flanks (SLIDO_Inventory layer 3), read as part of the landslide ground; drawn only where a lidar inventory exists. Touch-only"}
 
+  # Sandy (SDC 17.56 Hillside Development, read 2026-11-30 and again
+  # 2026-12-08, overlay-maps-204, FOLLOWUPS 204). The chapter applies to "any
+  # parcel with slopes greater than 25 percent as shown on the Hillside
+  # Development Overlay District Map or with slope hazards mapped by the
+  # Department of Geology and Mineral Industries (DOGAMI)" (17.56.10), and
+  # Table 1 asks an Engineering Geology Report of development on DOGAMI
+  # hazard areas, a Geological Assessment of development in the analysis
+  # areas beside them (17.56.40 B-C); only development that avoids all of
+  # them owes nothing (row A). The code names DOGAMI's map itself, so the
+  # state's SLIDO deposits and scarp flanks are the trigger, flagged as
+  # Gladstone's are (a study, no bar: YELLOW with the note), never carved.
+  # The Hillside map's own slope half is the slope screen's (sandy.yaml).
+  - key: sandy_landslide
+    source: clackamas_landslide
+    name: "Sandy hillside development, DOGAMI slope hazard (SDC 17.56.10, 17.56.40) -- the lot that holds any of a state-mapped landslide deposit"
+    action: flag
+    jurisdictions: [sandy]
+    citation: "Sandy SDC 17.56.10: 'These regulations shall apply to any parcel with slopes greater than 25 percent as shown on the Hillside Development Overlay District Map or with slope hazards mapped by the Department of Geology and Mineral Industries (DOGAMI)'; 17.56.40 Table 1 row C: development proposed on DOGAMI hazard areas, 'Engineering Geology Report required; Geotechnical Report may be required'; row A: development that avoids DOGAMI slope hazard areas and all analysis areas, 'No further requirements'. flats/provenance/docs/or/clackamas/sandy/17.56/17.56.10.txt#L4; flats/provenance/docs/or/clackamas/sandy/17.56/17.56.40.txt#L9-L17"
+    confidence: verified
+    coverage:
+      sandy: {grade: B, note: "DOGAMI SLIDO 4.6 landslide deposits (SLIDO_Inventory layer 11), the state's map the section names. Touch-only: the analysis areas 25 ft from the top or toe of 25 percent slopes (17.56.30.A) are the city's Hillside map, which is not published as a layer. Flags only, never takes ground. overlay-maps-204 2026-12-08"}
+  - key: sandy_landslide_scarp
+    source: clackamas_landslide_scarp
+    name: "Sandy hillside development, DOGAMI slope hazard (SDC 17.56.10, 17.56.40) -- the lot that holds any of a state-mapped landslide scarp flank"
+    action: flag
+    jurisdictions: [sandy]
+    citation: "Sandy SDC 17.56.10 (the chapter applies to any parcel with slope hazards mapped by DOGAMI); 17.56.40 Table 1 row C (an Engineering Geology Report for development on DOGAMI hazard areas). flats/provenance/docs/or/clackamas/sandy/17.56/17.56.10.txt#L4; flats/provenance/docs/or/clackamas/sandy/17.56/17.56.40.txt#L15-L17"
+    confidence: verified
+    coverage:
+      sandy: {grade: B, note: "DOGAMI SLIDO 4.6 scarp flanks (SLIDO_Inventory layer 3), read as part of the landslide ground; drawn only where a lidar inventory exists. Touch-only. overlay-maps-204 2026-12-08"}
+
+  # Estacada (EMC 16.68, Natural Hazard Areas, fetched and read 2026-12-08,
+  # overlay-maps-204, FOLLOWUPS 204). Every zone's Geological Analysis
+  # Requirement sends "Any property identified as a geological natural hazard
+  # area as listed in EMC 16.68.030" to a geotechnical analysis (16.16.040
+  # #L77); 16.68.030 takes its hazards from DOGAMI's Bulletin 99 and the
+  # comprehensive plan map, and for "Geologically recent landslide areas"
+  # asks "a site specified geotechnical analysis ... including all property
+  # outside of known or suspected hazard that is within one hundred (100)
+  # feet". A study, no bar: the state's SLIDO inventory (Bulletin 99's
+  # successor, as the county reads it, clackamas_landslide) grown the stated
+  # 100 ft is flagged, never carved. The comprehensive plan's hazard map is
+  # not published.
+  - key: estacada_landslide
+    source: clackamas_landslide
+    name: "Estacada natural hazard area, landslide (EMC 16.68.030) -- within 100 ft of a state-mapped landslide deposit"
+    action: flag
+    buffer_ft: 100
+    jurisdictions: [estacada]
+    citation: "Estacada EMC 16.68.030: 'The following development guidelines are applicable to hazards identified above and in the State Department of Geology and Mineral Industries, Bulletin 99'; 4.1: 'Geologically recent landslide areas: a site specified geotechnical analysis by a qualified professional geologist or engineering geologist including all property outside of known or suspected hazard that is within one hundred (100) feet'; 16.16.040 (and each zone): 'Any property identified as a geological natural hazard area as listed in EMC 16.68.030 ... will require a geotechnical analysis'. flats/provenance/docs/or/clackamas/estacada/emc.16.68.txt#L15,L31; flats/provenance/docs/or/clackamas/estacada/16.16/16.16.040.txt#L77"
+    confidence: verified
+    coverage:
+      estacada: {grade: C, note: "DOGAMI SLIDO 4.6 landslide deposits (SLIDO_Inventory layer 11) grown 100 ft, the reach 16.68.030 states, standing in for Bulletin 99 and the comprehensive plan's hazard map (not published). Over-flags where a study would clear the ground; misses slides no DOGAMI study has mapped, and the weak-soil and high-groundwater areas of concern. Flags only. overlay-maps-204 2026-12-08"}
+  - key: estacada_landslide_scarp
+    source: clackamas_landslide_scarp
+    name: "Estacada natural hazard area, landslide (EMC 16.68.030) -- within 100 ft of a state-mapped landslide scarp flank"
+    action: flag
+    buffer_ft: 100
+    jurisdictions: [estacada]
+    citation: "Estacada EMC 16.68.030 4.1 (a geotechnical analysis for geologically recent landslide areas and all property within 100 ft of them). flats/provenance/docs/or/clackamas/estacada/emc.16.68.txt#L31"
+    confidence: verified
+    coverage:
+      estacada: {grade: C, note: "DOGAMI SLIDO 4.6 scarp flanks (SLIDO_Inventory layer 3) grown 100 ft; drawn only where a lidar inventory exists. Flags only. overlay-maps-204 2026-12-08"}
+
   # ZDO 845.01(3), the Floodplain Management District (FOLLOWUPS 204; Section
   # 703 read 2026-11-18): "Development of triplexes, quadplexes, townhouses,
   # and cottage clusters ... is prohibited in the Floodplain Management

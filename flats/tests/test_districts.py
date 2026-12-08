@@ -288,6 +288,13 @@ RULINGS: dict[str, dict[str, str]] = {
             "not-a-zone: the purpose statement's example of the overlay laid on a "
             "base zone ('example: R-1/WO, C-2/WO, etc.', cmc.16.39.010 L3)."
         ),
+        # 2026-12-08 (FOLLOWUPS 204, overlay-maps-204): 16.40 came into the
+        # store and prints its overlay laid on a base zone.
+        "M-2/H": (
+            "not-a-zone: the purpose statement's example of the Hazard Overlay "
+            "laid on a base zone ('example: R-1/H, M-2/H, etc.', cmc.16.40.010 "
+            "L18); the overlay itself is traced as canby_hazard_overlay."
+        ),
         "TC": (
             "overlay: the Transitional Commercial sub-area of the Downtown "
             "Canby Overlay, CMC 16.41.020 A.2. Its boundary is a figure in the "

@@ -8205,3 +8205,92 @@
   source: coordinator call 2026-12-07 (lane drive-unread-big3; not a Steph ruling)
   encoded_in:
     - flats/config/driveway_spacing.yaml
+- id: 2026-12-08-sandy-landslide-yellow-note
+  kind: ruling
+  date: 2026-12-08
+  scope:
+    county: clackamas
+    city: sandy
+  question: >-
+    Sandy's hillside chapter applies to any parcel with slope hazards mapped
+    by DOGAMI and asks an engineering geology report for building on them
+    (SDC 17.56.10, 17.56.40); Estacada asks a geotechnical analysis of
+    landslide areas in DOGAMI's Bulletin 99 and of all property within 100 ft
+    of them (EMC 16.68.030). Neither bars the building. Do lots on or near
+    the state's mapped landslide ground screen as before?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No: YELLOW with
+    the study note, by analogy with 2026-11-18-gladstone-landslide-yellow-note
+    (Steph) and 2026-11-28-washington-landslide-yellow-note. Here the code
+    names DOGAMI's map itself, so the state's SLIDO inventory is the trigger,
+    not a stand-in.
+  effect: >-
+    quadfit overlays.yaml sandy_landslide and sandy_landslide_scarp (touch)
+    and estacada_landslide and estacada_landslide_scarp (grown 100 ft) flag
+    the lot (RESOURCE-PERMIT, CLOSER_LOOK_RESOURCE); flagged only, never
+    carved, never RED on this ground alone. Needs the s5o stage re-run before
+    a bound sees it (rides the full re-screen).
+  source: coordinator call 2026-12-08 (lane overlay-maps-204, FOLLOWUPS 204)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+    - flats/config/pipeline.yaml
+- id: 2026-12-08-estacada-landslide-yellow-note
+  kind: ruling
+  date: 2026-12-08
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Sandy's hillside chapter applies to any parcel with slope hazards mapped
+    by DOGAMI and asks an engineering geology report for building on them
+    (SDC 17.56.10, 17.56.40); Estacada asks a geotechnical analysis of
+    landslide areas in DOGAMI's Bulletin 99 and of all property within 100 ft
+    of them (EMC 16.68.030). Neither bars the building. Do lots on or near
+    the state's mapped landslide ground screen as before?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No: YELLOW with
+    the study note, by analogy with 2026-11-18-gladstone-landslide-yellow-note
+    (Steph) and 2026-11-28-washington-landslide-yellow-note. Here the code
+    names DOGAMI's map itself, so the state's SLIDO inventory is the trigger,
+    not a stand-in.
+  effect: >-
+    quadfit overlays.yaml sandy_landslide and sandy_landslide_scarp (touch)
+    and estacada_landslide and estacada_landslide_scarp (grown 100 ft) flag
+    the lot (RESOURCE-PERMIT, CLOSER_LOOK_RESOURCE); flagged only, never
+    carved, never RED on this ground alone. Needs the s5o stage re-run before
+    a bound sees it (rides the full re-screen).
+  source: coordinator call 2026-12-08 (lane overlay-maps-204, FOLLOWUPS 204)
+  encoded_in:
+    - Lot Analysis/quadfit/config/overlays.yaml
+    - flats/rules/resource_overlays.py
+    - flats/config/pipeline.yaml
+- id: 2026-12-08-canby-hazard-overlay-yellow
+  kind: ruling
+  date: 2026-12-08
+  scope:
+    county: clackamas
+    city: canby
+  question: >-
+    Canby's Hazard Overlay (CMC 16.40, steep slopes or flood-prone ground)
+    permits one house per lot outright and makes every other use a
+    conditional use on which the floor must stand a foot above base flood
+    and conditions may be imposed. The city publishes no map; the county's
+    zoning layer carries the overlay for Canby. How is a lot it reaches
+    screened?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. YELLOW, a closer
+    look, as Sandy's Flood and Slope Hazard overlay is: the floor height is a
+    measured standard nobody has measured and the hazard that put H on the
+    lot is not measured, so 2026-10-15-clear-objective-green-flag (judgement
+    only) does not reach it. Never RED on the overlay alone.
+  effect: >-
+    flats/rules/resource_overlays.py Traced canby_hazard_overlay over
+    flats/config/areas/or/clackamas/canby/hazard-overlay-16-40.geojson (the
+    county layer's four Canby H polygons, each widened by its measured misfit
+    to the tax lots). Touches no run-142 GREEN (every lot it reaches was
+    YELLOW or RED); a guard for later screens.
+  source: coordinator call 2026-12-08 (lane overlay-maps-204, FOLLOWUPS 204)
+  encoded_in:
+    - flats/rules/resource_overlays.py
+    - flats/config/areas/or/clackamas/canby/hazard-overlay-16-40.geojson
