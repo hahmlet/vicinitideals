@@ -1,0 +1,168 @@
+# Washington County (unincorporated) -- Community Development Code footnotes.
+#
+# Washington County heads its notes "Reference Key:" and marks cells with
+# "(1)". The census did not know that heading until the FOLLOWUPS 201
+# footnote-scope hunt (2026-12-07), so the three Section 392 tables (NMU and
+# CCMU, the Pedestrian-Oriented Mixed-Use Districts) carried nineteen notes
+# no gate saw. Every one of them was already read where the districts were
+# encoded: the NMU block comment in
+# flats/config/jurisdictions/or/washington/_unincorporated.yaml names the
+# Required Outdoor Area, the higher density ranges, the interior-yard note and
+# Section 411 as NOT ENCODED, and holds side and rear yards as owed. With
+# setback_side_ft and setback_rear_ft required and unstated, no lot in NMU or
+# CCMU can be GREEN, which is what lets the unencoded conditions below be
+# dismissed rather than block: each is the first thing to encode on the day
+# those yards are.
+notes:
+  # --- 392-4, permitted uses (11 notes) -----------------------------------
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L72"
+    digest: "821fe3a00a4e"
+    state: dismissed
+    reason: >-
+      The five tests a change of use must meet to be reviewed as Type I
+      (392-4.txt#L12-L13). A procedure for expanding an existing use; the pod
+      is a new Attached Dwelling Unit, Type II (L21)
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L75"
+    digest: "2544f8915280"
+    state: dismissed
+    reason: >-
+      Type I for a detached dwelling on a subdivision lot of 10,000 sq ft or
+      less (L22). A detached house; the pod is attached
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L77"
+    digest: "d4fdb00ab39f"
+    state: dismissed
+    reason: >-
+      Type II for any other detached dwelling (L22). A detached house; the pod
+      is attached
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L80"
+    digest: "a305be8e3159"
+    state: dismissed
+    reason: >-
+      Type I for a manufactured home on a subdivision lot of 10,000 sq ft or
+      less (L25). Not the pod
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L82"
+    digest: "28364cb8e8a1"
+    state: dismissed
+    reason: >-
+      A 35,000 sq ft cap on a food market in NMU. A commercial use
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L83"
+    digest: "e5e7a73af0cb"
+    state: dismissed
+    reason: >-
+      What a Personal Service Establishment includes. A commercial use
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L84"
+    digest: "bfd8139040be"
+    state: dismissed
+    reason: >-
+      What Professional and Administrative Offices include. A commercial use
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L85"
+    digest: "db7e6e0d2b02"
+    state: dismissed
+    reason: >-
+      What a Retail Business includes. A commercial use
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L86"
+    digest: "6279774d3323"
+    state: dismissed
+    reason: >-
+      A 10,000 sq ft cap per retail use in NMU. A commercial use
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L87"
+    digest: "b65d514208d2"
+    state: dismissed
+    reason: >-
+      Type II review for retail up to 50,000 sq ft in CCMU. A commercial use
+
+  - quote: "or/washington/_unincorporated/392/392-4.txt#L89"
+    digest: "31c2a9b75806"
+    state: dismissed
+    reason: >-
+      Type III review for retail over 50,000 sq ft in CCMU. A commercial use
+
+  # --- 392-7, density (4 notes) -------------------------------------------
+  #
+  # (1) hangs on the range the layer holds (not with a commercial use: NMU
+  # 20-25, CCMU 20-40; 392-7.txt#L8-L12); (2) to (4) on the higher ranges
+  # and the with-commercial row, which the layer does not take.
+  - quote: "or/washington/_unincorporated/392/392-7.txt#L23"
+    digest: "c3fed194cf45"
+    state: dismissed
+    reason: >-
+      The held range is "allowed when the development provides Required
+      Outdoor Area that complies with the requirements of Section 307-7.5":
+      250 contiguous square feet on each lot, excluding driveways, no
+      dimension under 10 ft (307-7.txt#L149-L151). A real requirement, NOT
+      ENCODED (the NMU block comment says so). It cannot buy a GREEN: NMU and
+      CCMU owe side and rear yards that are not stated, so every lot there is
+      held. Encode it as open_space_min_sqft 250 with
+      open_space_min_dimension_ft 10 when those yards are encoded
+
+  - quote: "or/washington/_unincorporated/392/392-7.txt#L25"
+    digest: "bebdff91d0ae"
+    state: dismissed
+    reason: >-
+      The conditions of NMU's 26 to 40 range (outdoor area plus a 20 by 20 ft
+      public plaza). A higher range the layer does not take; it holds 20 to 25
+
+  - quote: "or/washington/_unincorporated/392/392-7.txt#L30"
+    digest: "5f8eb042306e"
+    state: dismissed
+    reason: >-
+      The conditions of CCMU's 40 to 100 range and NMU's with-commercial row
+      (outdoor area, 10 percent more open space, a plaza). Ranges the layer
+      does not take; it holds the not-with-commercial row
+
+  - quote: "or/washington/_unincorporated/392/392-7.txt#L35"
+    digest: "361bb9b568fa"
+    state: dismissed
+    reason: >-
+      The conditions of CCMU's with-commercial row (no density limit, 15
+      percent more open space, a plaza). A row the layer does not take
+
+  # --- 392-8, dimensional requirements (4 notes) --------------------------
+  - quote: "or/washington/_unincorporated/392/392-8.txt#L35"
+    digest: "c676739b6dcc"
+    state: dismissed
+    reason: >-
+      Roof appurtenances may rise above NMU's 65 ft to 80 ft (L23). A
+      loosening for spires and chimneys; the 65 ft is held as NMU
+      max_height_ft
+
+  - quote: "or/washington/_unincorporated/392/392-8.txt#L36"
+    digest: "9b3d09a5f8a6"
+    state: dismissed
+    reason: >-
+      On a lot with existing buildings and under 25 ft of street frontage left
+      unbuilt, the maximum setback and frontage occupancy do not bind new
+      buildings (L28, L33). A relief, declined: the screen reads a lot as
+      built new, as the building_frontage_min_pct comment in both zones says
+
+  - quote: "or/washington/_unincorporated/392/392-8.txt#L37"
+    digest: "f66647c9993e"
+    state: dismissed
+    reason: >-
+      "No minimum interior yard setbacks are required except where abutting a
+      residential district", where the yard is the abutting district's, plus
+      Section 411 (L29-L30, L37-L39). Read: the layer holds setback_side_ft and
+      setback_rear_ft as owed in NMU and CCMU, not zero, because zero needs a
+      negation a variant cannot state and the other figure is another zone's;
+      the 411 buffers are worked out in the NMU block comment. Being owed,
+      they hold every lot in both districts
+
+  - quote: "or/washington/_unincorporated/392/392-8.txt#L40"
+    digest: "7ff330cc1879"
+    state: encoded
+    encoded_as: >-
+      NMU and CCMU building_frontage_other_pct 50 (corner lots and three or
+      more frontages) and building_frontage_through_one true (through lots),
+      quoting 392-9.5
+    reason: >-
+      A pointer to 392-9.5, Sites with Multiple Street Frontages, read when
+      the frontage share was encoded.

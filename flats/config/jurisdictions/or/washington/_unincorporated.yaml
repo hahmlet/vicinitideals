@@ -7326,14 +7326,17 @@ zones:
   #
   # NOT ENCODED: the higher density ranges of 392-7 (2) to (4), which need a
   # public plaza and extra open space (392-7.txt#L13-L21,
-  # L245-L268). The (1) range is held below.
+  # L25-L39). The (1) range is held below.
   #
   # NOT ENCODED: the Required Outdoor Area on which even the (1) range
   # depends. It is allowed "when the development provides Required Outdoor
-  # Area that complies with the requirements of Section 307-7.5" (L241-L242):
+  # Area that complies with the requirements of Section 307-7.5" (L23-L24):
   # 250 contiguous square feet a dwelling, no dimension under 10 feet
   # (307-7.txt#L149-L151). No field holds a per-dwelling outdoor
-  # area.
+  # area. (The two line pairs above were cited against the chapter file,
+  # cdc.392.mixed-use.txt, under 392-7's name; re-pointed to 392-7.txt in
+  # the FOLLOWUPS 201 footnote-scope hunt, 2026-12-07. The note's ruling is
+  # in flats/config/footnotes/or/washington/_unincorporated.yaml.)
   #
   # Interior side and rear yards are owed in both districts, not held at
   # zero. 392-8 prints "Zero feet (3)", and (3) reads "No minimum interior
