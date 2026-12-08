@@ -1525,3 +1525,25 @@ jurisdictions:
       cite: TRN-10.40 1, any portion of a driveway must be separated from the corner of a lot where two streets intersect
       quote: or/multnomah/portland/trn-10.40.txt#L44
       words: "corner of a lot where two streets intersect"
+    # PRIVATE ROADS (drive-unread-big3, 2026-12-07; rulings.yaml
+    # 2026-12-07-private-road-frontage-no-public-cut, coordinator call). PCC 17.28.110 B
+    # (#L7): "The City Administrator may issue a permit to construct a
+    # driveway in the public right-of-way subject to the conditions and
+    # requirements of this Chapter"; TRN-10.40 is adopted under that
+    # authority (C, trn-10.40.txt#L30), and D.1's separation and D.6's
+    # lowest-class rule are conditions of that permit. A lot line on a
+    # private road or drive (Metro RLIS 1700 / 1800 at every point, and no
+    # TSP line on it) takes its driveway off private land: no cut into a
+    # public street, so no rule here reaches it, and that frontage is clear.
+    # A private road is a way in for parking everywhere (2026-09-30-private-
+    # roads) and the right to use it is assumed (2026-12-05-private-road-
+    # right-assumed, its own note on the lot). A private road MEETING the
+    # public street beside a lot still counts as a corner there
+    # (2026-12-05-private-drive-is-a-corner, unchanged). D.6 chooses among
+    # the public frontages; a private road's frontage stays open beside them.
+    private_roads:
+      cite: PCC 17.28.110 B, the City Administrator may issue a permit to construct a driveway in the public right-of-way subject to the conditions and requirements of the chapter; TRN-10.40 is adopted under that authority (C)
+      quote: or/multnomah/portland/17.28.110.txt#L7
+      words: "a permit to construct a driveway in the public right-of-way"
+      quote_also: or/multnomah/portland/trn-10.40.txt#L30
+      words_also: "Code authority for this rule can be found in PCC Section 17.28.110"

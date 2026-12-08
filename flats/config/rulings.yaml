@@ -7416,3 +7416,40 @@
   source: Steph 2026-12-06 (chat, question tool)
   encoded_in:
     - flats/config/jurisdictions/or/washington/hillsboro.yaml
+
+- id: 2026-12-07-private-road-frontage-no-public-cut
+  kind: ruling
+  date: 2026-12-07
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland's driveway spacing rule (PBOT TRN-10.40 D.1, the corner
+    distance; D.6, the lowest-class street) held a lot line on a private road
+    or drive unread, because the city's street map gives a private road no
+    class. Does the rule reach a driveway taken off a private road at all?
+  ruling: >-
+    COORDINATOR CALL on the code's own words, not a Steph ruling; Steph may
+    overrule. TRN-10.40 is the permit rule of PCC 17.28.110 B: "The City
+    Administrator may issue a permit to construct a driveway in the public
+    right-of-way subject to the conditions and requirements of this Chapter"
+    (17.28.110.txt#L7; TRN-10.40 C, trn-10.40.txt#L30: "Code authority for
+    this rule can be found in PCC Section 17.28.110"). A driveway off a
+    private road cuts into no public right-of-way, so no spacing rule
+    reaches it, and that lot line is clear. By analogy with
+    2026-09-30-private-roads (a private road is a way in for parking
+    everywhere) and 2026-12-05-private-road-right-assumed (the right to use
+    it is assumed, for the title report). A private road meeting the public
+    street beside a lot still counts as a corner there
+    (2026-12-05-private-drive-is-a-corner, unchanged).
+  effect: >-
+    driveway_spacing.chain_private / read_lot: a Portland frontage whose
+    every sample point lies beside a Metro RLIS 1700 or 1800 line on which
+    the city's map draws no line reads clear; D.6 chooses among the public
+    frontages only. Offline on run 142's yellow lots, 171 Portland lots move
+    from driveway spacing unread to clear (lane drive-unread-big3). Other
+    cities keep such a frontage unread.
+  source: coordinator call 2026-12-07 (lane drive-unread-big3; not a Steph ruling)
+  encoded_in:
+    - flats/geom/driveway_spacing.py
+    - flats/config/driveway_spacing.yaml
