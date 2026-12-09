@@ -1273,7 +1273,10 @@ overlays:
   # The ban reads on structures; paving in the area needs the chapter's
   # approval (17.60.10 B) rather than being barred, so carving the court and
   # drive too is the stricter reading. The district's other ground (areas
-  # "indicated on the City of Sandy Zoning Map") is not held, so not carved.
+  # "indicated on the City of Sandy Zoning Map") is not carved here; FLATS
+  # holds the city's FSH layer and screens it as sandy_fsh_overlay
+  # (flats/rules/resource_overlays.py), a closer look that keeps a lot out of
+  # GREEN. [Corrected 2026-12-09, reading-queues: this said "not held".]
   - key: sandy_flood_area
     source: fema_sfha
     name: "Sandy FSH flood area -- no new residential structure but a single-family residence or duplex (SDC 17.60.70 C, 17.60.40 B.3)"
@@ -1283,7 +1286,7 @@ overlays:
     citation: "Sandy SDC 17.60.10 A: the FSH Overlay District takes in 'areas of special flood hazard identified by the Federal Insurance Administration' in the Clackamas County FIS dated January 18, 2019, 'with accompanying Flood Insurance Rate Maps'; 17.60.70 C: 'No new residential structures (including manufactured dwellings) with the exception of Subsection 17.60.40.B.3., non-residential structures or critical facilities shall be permitted in the Area of Special Flood Hazard'; 17.60.40 B.3: 'Construction, expansion, or replacement of a single-family residence or duplex'. flats/provenance/docs/or/clackamas/sandy/sdc.17.60.txt#L62,L415,L660"
     confidence: verified
     coverage:
-      sandy: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's). The NFHL carries map revisions later than the 2019 study the section adopts; the FSH ground the city's zoning map adds (17.60.10 A) is not held, so it is not carved"}
+      sandy: {grade: B, note: "the NFHL special flood hazard area outside the floodway (the floodway is fema_floodway's). The NFHL carries map revisions later than the 2019 study the section adopts; the FSH ground the city's zoning map adds (17.60.10 A) is not carved here; FLATS screens it as sandy_fsh_overlay (corrected 2026-12-09: this said not held)"}
 
   # King City's flood area (KCMC 16.140, fetched and read 2026-12-05, coverage
   # wave 1, lane cov-wash). The chapter is Washington County CDC 421's twin:
@@ -1886,14 +1889,16 @@ overlays:
   #  - FM (17.29, Flood Management Area). 17.29.020(1) says the district
   #    "includes all special flood hazard areas", which is the FEMA SFHA the
   #    fema_floodway carve and fema_sfha flag below already screen everywhere.
-  #    One genuine extension is NOT screened: 17.29.030(3) puts lands with
-  #    "physical or documented evidence of flooding within recorded history,
-  #    including areas of inundation for the February 1996 flood" in the
-  #    district, and 17.29.030(4) says the Comprehensive Plan's Map 13 "is a
-  #    reference only", so the boundary is partly undrawn by the code's own
-  #    admission. The 1996 footprint does exist as an attribute (FLOOD96) on
-  #    the Metro Title 3 layer already on disk and as a Gladstone layer of its
-  #    own; separating it needs an s0 fetch with a where clause. Under-screens.
+  #    One genuine extension is not screened HERE: 17.29.030(3) puts lands
+  #    with "physical or documented evidence of flooding within recorded
+  #    history, including areas of inundation for the February 1996 flood" in
+  #    the district, and 17.29.030(4) says the Comprehensive Plan's Map 13 "is
+  #    a reference only", so the boundary is partly undrawn by the code's own
+  #    admission. FLATS screens it (since 2026-11-29, pdx-flood-202): Metro's
+  #    FLOOD96 polygons are traced as gladstone_flood_metro
+  #    (flats/rules/resource_overlays.py), a closer look that keeps a lot out
+  #    of GREEN. [Corrected 2026-12-09, reading-queues: this said "NOT
+  #    screened ... Under-screens".]
   #
   #  - GW (17.28, Greenway Conditional Use). This one is a KILL and it is not
   #    screened because nobody publishes the polygon. 17.28.030 makes every

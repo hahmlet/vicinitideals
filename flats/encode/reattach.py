@@ -123,7 +123,9 @@ def plan(
     before = {c.key: c for c in old}
     now = list(new)
     names = {c.key for c in now}
-    by_section = {(c.proof, c.section): c for c in now}
+    # A section's prose card is its own card (worklist.PROSE), not a second
+    # claim on the section's other one.
+    by_section = {(c.proof, c.section, c.key.endswith(worklist.PROSE)): c for c in now}
     out = Plan()
     taken: set[str] = set()
     for key, reading in sorted(readings.items()):
@@ -136,7 +138,7 @@ def plan(
         if reading.fingerprint != was.fingerprint:
             out.detached.append((key, "had already come loose before the cut"))
             continue
-        card = by_section.get((was.path, was.section))
+        card = by_section.get((was.path, was.section, was.key.endswith(worklist.PROSE)))
         if card is None:
             out.detached.append((key, "no section file holds this section's unread lines now"))
             continue

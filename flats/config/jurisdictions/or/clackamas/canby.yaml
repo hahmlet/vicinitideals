@@ -1694,6 +1694,10 @@ code:
   end: "Disclaimer:"
   extraction: plain
   allow_thin: true
+  # Two lettered terms for the parking chapter, "A. Floor Area." (L3) and
+  # "B. Employees." (L5). Read whole, the heading line took both as one entry
+  # called "Definitions" (FOLLOWUPS 232-32b); the span is the two entries.
+  definitions_at: L3-L5
 - id: "cmc.16.10.030"
   url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38240
   title: "CMC 16.10.030 General requirements."

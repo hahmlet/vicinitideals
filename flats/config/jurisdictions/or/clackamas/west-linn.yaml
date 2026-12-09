@@ -627,12 +627,15 @@ readings:
       oldcards-clack (2026-12-04): West Linn TSP roadway cross-section tables (street element
       widths). These are new-street design specs, but CDC 38.030 B adds a yard of half the
       "constrained" cross-section width in TSP Exhibits 6-9 wherever a street is narrower than its
-      class needs (38.030.txt#L6-L7). The yaml says those exhibits are not held and B is not
-      encoded; only the 25 ft centreline rule (C) is held (west-linn.yaml#L1106-L1123). The
-      constrained totals are in the exhibit drawings and not in the stored text: L143-L149 print
-      only labels; a grep of the doc for feet/foot/right-of-way finds no constrained right-of-way
-      width. CDC 85.200(A), named in 38.030 A, is not stored. This is FOLLOWUPS 222's open West
-      Linn 38.030 gap.
+      class needs (38.030.txt#L6-L7). The constrained totals are in the exhibit drawings and not
+      in the stored text: L143-L149 print only labels; a grep of the doc for feet/foot/right-of-way
+      finds no constrained right-of-way width. CDC 85.200(A), named in 38.030 A, is not stored.
+      [Note corrected 2026-12-09 (reading-queues): this said B was not encoded and called it
+      FOLLOWUPS 222's open gap. The 25 ft centreline rule (C) is held, and B was read 2026-12-03
+      (fg-222-rest) from the TSP drawings: half of each constrained right-of-way (50, 46, 40 and
+      36 ft) is within the 25 ft held, and Highway 43, freeways and streets the map does not class
+      are held out of GREEN (MEASURE-ROW-WIDTH-UNREAD); see the row_to_centerline_other_ft comment
+      in defaults below.]
     fingerprint: e74a70426c0f0a3b
   "42.040.txt#42.040":
     queue: chapter
