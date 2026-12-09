@@ -265,6 +265,11 @@ def fixes(shape: Shape) -> tuple[Fix, ...] | Unsearched:
     none, empty where none works, :data:`UNSEARCHED` where the ledger does
     not hold the shape. A lever the ledger was not asked about is not
     offered: a fix too few, never one too many."""
+    from flats.score import parking_trial
+
+    if parking_trial.mode() == "parallel" and parking_trial.is_parallel(shape):
+        # FOLLOWUPS 219 trial only (off by default): a parallel row's car.
+        return parking_trial.parallel_fixes(shape)
     held = _LEDGER.get(shape.key)
     if held is None:
         return UNSEARCHED

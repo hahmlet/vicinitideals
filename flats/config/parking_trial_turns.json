@@ -1,0 +1,185 @@
+{
+ "note": "FOLLOWUPS 219 trial only (FLATS_PARKING_TRIAL=parallel): parallel court shapes (stalls|curb|depth|aisle|lane|gap), stall i usable under the four-move rule (null: not asked, a stall already failed). Solved 2026-12-08 with flats.score.parking_trial.parallel_usable. Read by parallel_fixes; nothing reads it when the switch is off.",
+ "shapes": {
+  "4|26|9|20|0|0": {
+   "usable": false,
+   "stalls": [
+    false,
+    null,
+    null,
+    false
+   ]
+  },
+  "4|26|9|20|12|5": {
+   "usable": false,
+   "stalls": [
+    true,
+    null,
+    null,
+    false
+   ]
+  },
+  "4|26|9|20|12|7.17": {
+   "usable": false,
+   "stalls": [
+    true,
+    null,
+    null,
+    false
+   ]
+  },
+  "4|26|9|20|12|8.08": {
+   "usable": false,
+   "stalls": [
+    true,
+    null,
+    null,
+    false
+   ]
+  },
+  "4|26|9|20|12|9": {
+   "usable": false,
+   "stalls": [
+    true,
+    null,
+    null,
+    false
+   ]
+  },
+  "4|26|9|24|0|0": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|12|5": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|12|5.33": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|12|6.25": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|12|7.17": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|12|8.08": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|12|9": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|30|5": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|30|7.17": {
+   "usable": true,
+   "stalls": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "4|26|9|24|9|5": {
+   "usable": false,
+   "stalls": [
+    true,
+    null,
+    null,
+    false
+   ]
+  },
+  "4|26|9|24|9|5.33": {
+   "usable": false,
+   "stalls": [
+    true,
+    false,
+    null,
+    false
+   ]
+  },
+  "4|26|9|24|9|6.25": {
+   "usable": false,
+   "stalls": [
+    true,
+    null,
+    null,
+    false
+   ]
+  },
+  "4|26|9|24|9|7.17": {
+   "usable": false,
+   "stalls": [
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  "4|26|9|24|9|8.08": {
+   "usable": false,
+   "stalls": [
+    true,
+    false,
+    null,
+    false
+   ]
+  },
+  "4|26|9|24|9|9": {
+   "usable": false,
+   "stalls": [
+    true,
+    false,
+    false,
+    false
+   ]
+  }
+ }
+}

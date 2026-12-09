@@ -13865,11 +13865,15 @@ def _init_worker(
     on = date.fromisoformat(law_on) if law_on else today_law()
     _WORKER["law_on"] = on
     _WORKER["rules"] = load_trusted(strict=False, on=on).rules
+    from flats.score import parking_trial
+
+    # FOLLOWUPS 219 trial: off unless FLATS_PARKING_TRIAL names a mode.
+    _WORKER["rules"] = parking_trial.rules(_WORKER["rules"])
     # Active designs only: an archived entry stays loadable so old results
     # read, but a new run never screens it. Since 2026-11-12 that is one
     # design, pod80x25@3 (rulings.yaml 2026-11-12-single-design-80x25-20ft;
     # pod80x30 from 2026-11-08).
-    _WORKER["designs"] = load_catalog().active()
+    _WORKER["designs"] = parking_trial.designs(load_catalog().active())
     _WORKER["policy"] = slack_mod.load_policy()
     _WORKER["relief"] = relief_mod.load_policy()
     _WORKER["step_deg"] = step_deg
