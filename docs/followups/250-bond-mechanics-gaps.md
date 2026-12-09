@@ -13,7 +13,7 @@ build from scratch. Seller's note can be senior or junior (usually junior), so
 no "seller note" type: it is an ordinary loan using the settings in D.
 Every new setting defaults to today's behaviour, so existing deals do not move.
 
-**Status:** A LIVE 2026-12-09 (0a9b5a68b). B LIVE 2026-12-09 (584ebfc7a, alembic 0155; E2E test_reserve_settings_flow + test_loan_payments_flow green on prod). Next: C (coverage tested over the projection).
+**Status:** A LIVE 2026-12-09 (0a9b5a68b). B LIVE 2026-12-09 (584ebfc7a, alembic 0155). C LIVE 2026-12-09 (aaa453bf3: every-loan-year coverage test with from/to window, binding year + coverage-by-year table in the loan drawer, par rounding down, counts_in_coverage flag; no migration; E2E test_loan_payments_flow green on prod). "Lowest year" needed no separate mode: every-year already binds on the lowest year. Next: D (lien position + payment type).
 
 **Revised plan (slices, in order):**
 A. [LIVE] Loan payment settings (extend the carry schedule): payment frequency for
@@ -32,7 +32,7 @@ B. [LIVE] Configurable reserves (extend Operating Reserve + Interest Reserve, no
    number of payments (schedule duration "months" already exists) + earnings.
    Rename the PIK "capitalized_interest" display label to avoid the clash with a
    bond capitalized interest fund.
-C. Coverage sizing over the projection (extend DSCR sizer + newton_solve):
+C. [LIVE] Coverage sizing over the projection (extend DSCR sizer + newton_solve):
    test = stabilized year (today) / every year in a window / lowest year; named
    shortfall years may be carried by a reserve. Per-loan "counts in coverage"
    flag (combined-DSCR math for fixed debt already exists, cashflow.py ~3150).
