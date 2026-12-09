@@ -153,6 +153,7 @@ _FEMA_STUDIES = {
     "or/clackamas/canby": ("41005C",),
     "or/clackamas/sandy": ("41005C",),
     "or/clackamas/estacada": ("41005C",),
+    "or/clackamas/molalla": ("41005C",),  # 2026-12-09 (molalla-encode)
     "or/clackamas/west-linn": ("41005C",),
     "or/clackamas/tualatin": ("41005C", "41067C"),
     "or/clackamas/wilsonville": ("41005C", "41067C"),
