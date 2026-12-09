@@ -1,0 +1,776 @@
+label: Molalla
+kind: city
+eligible: true
+# OAR 660-046-0010(1): "A local government that is a Medium City or Large City
+# must comply with this division." OAR 660-046-0020(8) defines Large City as
+# "a city with a certified Portland State University Population Research Center
+# estimated population of 25,000 or more or a city with a population over 1,000
+# within a metropolitan service district." Molalla is outside Metro and under
+# 25,000, so a Medium City: the state requires it to allow duplexes, not
+# fourplexes (ORS 197A.420(3)), and the fourplex is screened on the city's own
+# code alone. Stored text: oar.660-046-0010.txt#L25 and oar.660-046-0020.txt#L72.
+large_city: false
+notes: >-
+  DRAFT, 2026-12-09 (molalla-encode, FOLLOWUPS 53(b), HUMAN_TODO 29). Molalla
+  Development Code, Title 17 of the Molalla Municipal Code, eighteen chapters
+  stored from eCode360 (code current through Ord. 2026-01 of 2026-02-11, page
+  dated 2026-09-23). Admits R-2 and R-3, where a multifamily dwelling (three
+  or more on one lot) is permitted subject to special use standards and Site
+  Design Review (Type II; the Planning Official "may impose reasonable
+  conditions of approval"). Refuses R-1 (multifamily not allowed), R-5 (the
+  historic district asks a front porch of all residential development),
+  C-1 and C-2 (no ground-floor residential), M-1, M-2 and PSP (not allowed).
+  Molalla keeps its own growth boundary (not Metro's), so a city lot is inside
+  a UGB and ORS 197A.400's clear-and-objective rule reaches it. The
+  Transportation System Plan, which sets the street widths the special setback
+  for planned street improvements is measured to, is not held (the city's
+  site refuses automated fetching): every street line is held
+  (MEASURE-ROW-WIDTH-UNREAD, flats/geom/dedication.py WIDTHS_UNREAD).
+
+ingest:
+  geoid: null
+  juris_city_codes:
+  - MOLALLA
+  zoning_layer: zoning_molalla
+  zone_field: ZONE
+  strip_lowercase_suffix: false
+
+# eCode360, one chapter page per document, saved 2026-12-09 one request at a
+# time (data/flats/books/codes/molalla/ecode360-2026-12-09*/), each from its
+# chapter heading to the publisher's footer. allow_thin on every entry: the
+# short chapters (17-1.2, 17-1.3) read as landing pages to the thinness guard.
+# Every chapter was read for the pod on 2026-12-09.
+code:
+- id: "mdc.17-1.2"
+  url: https://ecode360.com/43126187
+  title: "MDC Chapter 17-1.2 Title, Purpose, And Authority"
+  start: "Chapter 17-1.2 TITLE, PURPOSE, AND AUTHORITY"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-1.3"
+  url: https://ecode360.com/43126229
+  title: "MDC Chapter 17-1.3 Lot Of Record And Legal Lot Determination"
+  start: "Chapter 17-1.3 LOT OF RECORD AND LEGAL LOT DETERMINATION"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-1.4"
+  url: https://ecode360.com/43126236
+  title: "MDC Chapter 17-1.4 Nonconforming Situations"
+  start: "Chapter 17-1.4 NONCONFORMING SITUATIONS"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-2.1"
+  url: https://ecode360.com/43126295
+  title: "MDC Chapter 17-2.1 Establishment Of Zoning Districts"
+  start: "Chapter 17-2.1 ESTABLISHMENT OF ZONING DISTRICTS"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-2.2"
+  url: https://ecode360.com/43126311
+  title: "MDC Chapter 17-2.2 Zoning District Regulations"
+  start: "Chapter 17-2.2 ZONING DISTRICT REGULATIONS"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-2.3"
+  url: https://ecode360.com/43126350
+  title: "MDC Chapter 17-2.3 Special Use Standards"
+  start: "Chapter 17-2.3 SPECIAL USE STANDARDS"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-2.4"
+  url: https://ecode360.com/43126652
+  title: "MDC Chapter 17-2.4 Overlay Zones"
+  start: "Chapter 17-2.4 OVERLAY ZONES"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-3.1"
+  url: https://ecode360.com/43126773
+  title: "MDC Chapter 17-3.1 Design Standards Administration"
+  start: "Chapter 17-3.1 DESIGN STANDARDS ADMINISTRATION"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-3.2"
+  url: https://ecode360.com/43126776
+  title: "MDC Chapter 17-3.2 Building Orientation And Design"
+  start: "Chapter 17-3.2 BUILDING ORIENTATION AND DESIGN"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-3.3"
+  url: https://ecode360.com/43126936
+  title: "MDC Chapter 17-3.3 Access And Circulation"
+  start: "Chapter 17-3.3 ACCESS AND CIRCULATION"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-3.4"
+  url: https://ecode360.com/43126983
+  title: "MDC Chapter 17-3.4 Landscaping, Fences And Walls, Outdoor Lighting"
+  start: "Chapter 17-3.4 LANDSCAPING, FENCES AND WALLS, OUTDOOR LIGHTING"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-3.5"
+  url: https://ecode360.com/43127062
+  title: "MDC Chapter 17-3.5 Parking And Loading"
+  start: "Chapter 17-3.5 PARKING AND LOADING"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-3.6"
+  url: https://ecode360.com/43127121
+  title: "MDC Chapter 17-3.6 Public Facilities"
+  start: "Chapter 17-3.6 PUBLIC FACILITIES"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-4.1"
+  url: https://ecode360.com/43127305
+  title: "MDC Chapter 17-4.1 General Review Procedures"
+  start: "Chapter 17-4.1 GENERAL REVIEW PROCEDURES"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-4.2"
+  url: https://ecode360.com/43127486
+  title: "MDC Chapter 17-4.2 Site Design Review"
+  start: "Chapter 17-4.2 SITE DESIGN REVIEW"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-4.3"
+  url: https://ecode360.com/43127579
+  title: "MDC Chapter 17-4.3 Land Divisions And Property Line Adjustments"
+  start: "Chapter 17-4.3 LAND DIVISIONS AND PROPERTY LINE ADJUSTMENTS"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-4.4"
+  url: https://ecode360.com/43127703
+  title: "MDC Chapter 17-4.4 Conditional Use Permits"
+  start: "Chapter 17-4.4 CONDITIONAL USE PERMITS"
+  end: "By using eCode360"
+  allow_thin: true
+- id: "mdc.17-5.1"
+  url: https://ecode360.com/43127865
+  title: "MDC Chapter 17-5.1 Definitions"
+  start: "Chapter 17-5.1 DEFINITIONS"
+  end: "By using eCode360"
+  allow_thin: true
+
+definitions:
+  # Read 2026-12-09 from MDC 17-5.1.030 (Definitions).
+  #
+  # THE NOUN. "Multifamily Development. A structure or grouping of structures
+  # containing three or more dwellings on the same lot" (L263). The pod is a
+  # multifamily dwelling, the use-table row Table 17-2.2.030 permits in R-2
+  # and R-3 subject to the special use standards (17-2.3.080).
+  #
+  # CORNER LOT. "A lot that has frontage on more than one intersecting
+  # street. A street that curves with angles of 120 degrees or less ... is
+  # considered two intersecting streets" (L403-L404).
+  #
+  # FRONT LOT LINE. "On a corner lot, the front lot line is the shortest of
+  # the lot lines that abut a street"; equal lines are the owner's choice; "a
+  # through lot has two front lot lines regardless" (L436-L438). Every street
+  # lot line is a front yard "for the purpose of measuring required setbacks"
+  # (L456), and the table prints one front and street-side row.
+  corner_lot:
+    test: intersecting_frontages
+    max_intersection_angle_deg: 120.0
+    quote: "or/clackamas/molalla/17-5.1/17-5.1.030.txt#L403-L404"
+    cite: "Molalla MDC 17-5.1.030, Corner Lot"
+
+private_drives:
+  street: true
+  quote: "or/clackamas/molalla/17-5.1/17-5.1.030.txt#L729"
+  says: "A right-of-way that is intended for motor vehicle, pedestrian, or bicycle travel"
+  cite: "Molalla MDC 17-5.1.030, Street"
+  note: >-
+    "Street. A right-of-way that is intended for motor vehicle, pedestrian,
+    or bicycle travel; or for motor vehicle, bicycle, or pedestrian access to
+    abutting property" (L729), and only alleys, rail lines and freeways are
+    left out (L730); the definitions speak of "a public or private street"
+    (L53). A private drive the lot abuts is read as a street for the yards. A
+    doubt: the definition does not say whether a private easement is a
+    right-of-way.
+
+defaults:
+  # FRONT DOOR. 17-3.2.030 B.1: "dwelling units shall orient toward a street,
+  # have a primary entrance opening toward the street" (L14), which reaches
+  # every new building (17-3.2.020, L3). The exceptions -- a shared drive or
+  # flag lot where facing the street "is not practical" (L18), or where it is
+  # "not practical ... due to lot layout, topographic, or other
+  # characteristics of the site" (L22) -- are the Planning Official's reading.
+  # Whether a turned pod meets it is unsettled: held out of GREEN, never
+  # failed.
+  entrance_faces_street:
+    value: unclear
+    cite: "Molalla MDC 17-3.2.030 B.1, dwelling units orient toward a street with a primary entrance opening toward it; the exceptions (B.1.a, B.1.b) turn on what is 'not practical'"
+    url: https://ecode360.com/43126776
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-3.2/17-3.2.030.txt#L14,L18,L22"
+  # PARKING BETWEEN THE DOOR AND THE STREET. 17-3.2.030 B.2: "Off-street
+  # parking is not allowed between a primary building entrance and the street
+  # to which it is oriented" (L30).
+  parking_front_prohibited:
+    value: true
+    cite: "Molalla MDC 17-3.2.030 B.2, off-street parking is not allowed between a primary building entrance and the street to which it is oriented"
+    url: https://ecode360.com/43126776
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-3.2/17-3.2.030.txt#L30"
+  # PARKING COUNT. Table 17-3.5.030: multifamily 1.5 spaces for a 1-bedroom
+  # unit, 2 for a 2-bedroom unit, 2.5 for 3 bedrooms or more (L28-L30),
+  # fractions rounded down (L22). The pod's bedrooms are not a number the
+  # screen holds, so the largest row is held: ten stalls for four homes.
+  parking_min_per_unit:
+    value: 2.5
+    cite: "Molalla MDC Table 17-3.5.030, multifamily 2.5 spaces for 3 bedrooms or more (the largest row; the pod's bedroom count is not held); fractions rounded down"
+    url: https://ecode360.com/43127062
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L22,L28-L30"
+  # THE STALL. Table 17-3.5.030.F, 90 degrees: curb length 8'-6", stall
+  # depth 18', aisle 23' one way and two way (L220-L225). Minimums the
+  # Planning Official may adjust by Type II (L272-L273).
+  parking_stall_width_ft:
+    value: 8.5
+    cite: "Molalla MDC Table 17-3.5.030.F, 90-degree parking, curb length 8'-6\""
+    url: https://ecode360.com/43127062
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L203,L220-L221"
+  parking_stall_depth_ft:
+    value: 18
+    cite: "Molalla MDC Table 17-3.5.030.F, 90-degree parking, stall depth 18'"
+    url: https://ecode360.com/43127062
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L204,L220,L222"
+  parking_aisle_one_way_ft:
+    value: 23
+    cite: "Molalla MDC Table 17-3.5.030.F, 90-degree parking, aisle width one way 23'"
+    url: https://ecode360.com/43127062
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L215,L220,L224"
+  parking_aisle_two_way_ft:
+    value: 23
+    cite: "Molalla MDC Table 17-3.5.030.F, 90-degree parking, aisle width two way 23'"
+    url: https://ecode360.com/43127062
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L216,L220,L225"
+  front_lot_line_corner:
+    value: shortest
+    cite: "Molalla MDC 17-5.1.030, Front Lot Line, on a corner lot the shortest of the lot lines that abut a street"
+    url: https://ecode360.com/43127865
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-5.1/17-5.1.030.txt#L436"
+  front_lot_line_through:
+    value: both
+    cite: "Molalla MDC 17-5.1.030, Front Lot Line, a through lot has two front lot lines regardless of whether the street lot lines are of equal or unequal length"
+    url: https://ecode360.com/43127865
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-5.1/17-5.1.030.txt#L438"
+  # WHICH STREET THE DRIVEWAY USES. 17-3.3.030 C: "where practicable, access
+  # shall be taken first from a lower classification street" (L23).
+  corner_access_street:
+    value: lowest_class
+    cite: "Molalla MDC 17-3.3.030, where practicable access shall be taken first from a lower classification street"
+    url: https://ecode360.com/43126936
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/molalla/17-3.3/17-3.3.030.txt#L23"
+
+zones:
+  R-2:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (Residential Medium Density, R-2), Table 17-2.2.040.D
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: true
+      cite: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'S' in R-2, permitted subject to the special use standards (17-2.3.080) and Table 17-2.2.040.D; multifamily is three or more dwellings on the same lot (17-5.1.030)"
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.030.txt#L14,L77,L183,L185"
+    # SITE DESIGN REVIEW. Required for new development (17-4.2.020, L3; only
+    # a detached house and a single duplex are let off, L13, L17). Type II
+    # unless a threshold sends it to Type III, one of them the Planning
+    # Official's choice (17-4.2.030, L3, L27). "An application for Site Design
+    # Review shall be approved if the proposal meets all of the following
+    # criteria. The Planning Official ... may impose reasonable conditions of
+    # approval" (17-4.2.050, L3-L4): measurable criteria and a decider who may
+    # add conditions, the conditions tier (2026-10-14-review-tiers), which
+    # inside Molalla's growth boundary is GREEN with CLEAR-OBJECTIVE
+    # (2026-10-15-clear-objective-green-flag).
+    review_discretion:
+      value: conditions
+      cite: "Molalla MDC 17-4.2.020 (Site Design Review is required for new development), 17-4.2.030 (Type II, Type III over thresholds), 17-4.2.050 (the Planning Official may impose reasonable conditions of approval)"
+      quote: "or/clackamas/molalla/17-4.2/17-4.2.050.txt#L3-L4"
+      via: "or/clackamas/molalla/17-4.2/17-4.2.020.txt#L3"
+    min_lot_sqft:
+      per_dwelling: 3000
+      cite: Molalla MDC Table 17-2.2.040.D, Minimum Lot Area, Multifamily (per unit) 3000 square feet in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L37,L41,L51"
+    # 17-1.4.040: "A legal lot or lot of record ... with an area or
+    # dimensions that do not meet the standards of the zoning district ...
+    # may be occupied by a use permitted in the zone, subject to other
+    # requirements of the zone" (L3). The area row here is per dwelling, which
+    # also sets how many homes the lot holds, and whether the relief reaches
+    # that is not said: a lot let off is held at YELLOW (MEASURE-LOT-OF-RECORD).
+    lot_of_record_relief:
+      value: lot_standards
+      quote: "or/clackamas/molalla/17-1.4/17-1.4.040.txt#L3"
+    lot_of_record_condition:
+      value: per_dwelling_area
+      quote: "or/clackamas/molalla/17-1.4/17-1.4.040.txt#L3"
+    # DENSITY. "Min 6 DU and a Max 12 DU per net buildable acre" (L34), binding
+    # "all new developments in the residential districts" (17-2.2.060, L3).
+    # Net buildable area leaves out street rights-of-way and publicly
+    # dedicated parks, open space and stormwater facilities (L21-L22), and
+    # flag poles (L27). The maximum is held on the lot's own area, which is
+    # its net area where nothing is dedicated; a right-of-way strip is the
+    # unread width the street lines are already held on (WIDTHS_UNREAD), and
+    # a flag lot is held on the fact.
+    min_density_du_per_acre:
+      value: 6
+      cite: Molalla MDC Table 17-2.2.040.D and 17-2.2.060, minimum 6 dwelling units per net buildable acre in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L31,L34"
+      measured_on:
+        fact: net_developable_area
+        cite: Molalla MDC 17-2.2.060 D, net buildable area excludes street rights-of-way and other publicly dedicated improvements such as parks, open space, and stormwater detention and retention facilities; E, flag poles are not counted
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.060.txt#L21-L23,L27"
+        less: []
+        assumed_none:
+          - "street rights-of-way"
+          - "publicly dedicated parks, open space and stormwater facilities"
+          - "flag lot access (flag poles)"
+    max_density_du_per_acre:
+      value: 12
+      cite: Molalla MDC Table 17-2.2.040.D and 17-2.2.060, maximum 12 dwelling units per net buildable acre in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L31,L34"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Molalla MDC 17-2.2.060 E, areas reserved for flag lot access (flag poles) are not counted for the purpose of calculating density; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.060.txt#L27"
+    min_lot_width_ft:
+      value: 80
+      cite: Molalla MDC Table 17-2.2.040.D, Minimum Lot Width, Multifamily (3 or more dwelling units on a lot) 80 feet in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L97,L101"
+    max_height_ft:
+      value: 40
+      cite: Molalla MDC Table 17-2.2.040.D, Building or Structure Height 40 feet in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L124,L126"
+    max_coverage_pct:
+      value: 60
+      cite: Molalla MDC Table 17-2.2.040.D, Maximum Lot Coverage (foundation plane area as % of site area), Multifamily 60 percent in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L151,L155,L165"
+    min_landscaped_pct:
+      value: 20
+      cite: Molalla MDC Table 17-2.2.040.D, Minimum Landscape Area 20 percent of lot area in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L178,L181"
+    setback_front_ft:
+      value: 10
+      cite: Molalla MDC Table 17-2.2.040.D, Front and Street-Side Setback Yards, standard setback 10 feet in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L186-L187,L197"
+    setback_street_side_ft:
+      value: 10
+      cite: Molalla MDC Table 17-2.2.040.D, Front and Street-Side Setback Yards, standard setback 10 feet in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L186-L187,L197"
+    # INTERIOR SIDES. A total of the two sides, "with no setback yard less
+    # than 3 ft" (L210); 10 ft in total for a structure over 24 ft, the row
+    # held because the pod's height is a dial (the 12-24 ft row also prints 10).
+    setback_side_ft:
+      value: 3
+      cite: Molalla MDC Table 17-2.2.040.D, Interior Side Setback Yards, total of 2 interior sides with no setback yard less than 3 ft
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L209-L210,L225"
+    setback_side_total_ft:
+      value: 10
+      cite: Molalla MDC Table 17-2.2.040.D, Interior Side Setback Yards, structure over 24 ft, 10 feet total of 2 interior sides in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L209-L210,L225"
+    # REAR. 15 ft for a structure over 24 ft, 10 for 12-24 ft (L248-L249):
+    # the larger held, the pod's height being a dial (25-30 ft).
+    setback_rear_ft:
+      value: 15
+      cite: Molalla MDC Table 17-2.2.040.D, Rear Setback Yard, structure over 24 ft height 15 feet in R-2
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L247-L248,L263"
+    # BUILD-TO LINE. "At least one primary building entrance shall be built
+    # no farther from the street right-of-way than the build-to line" (L286),
+    # 20 ft in R-2 (L290); through lots meet it "on only one street"
+    # (17-2.2.050 B, L21). The SDR exception for pedestrian amenities (L287)
+    # is not credited.
+    setback_front_max_ft:
+      value: 20
+      cite: Molalla MDC Table 17-2.2.040.D, Build-To Line Maximum 20 feet in R-2, at least one primary building entrance no farther from the street right-of-way
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L284-L286,L290"
+    setback_front_max_streets:
+      value: one
+      cite: Molalla MDC Table 17-2.2.040.D (at least one primary building entrance, no street named) and 17-2.2.050 B (through lots meet the build-to line on only one street)
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.050.txt#L21"
+    # COMMON OPEN SPACE. 17-2.3.080 C.1: "A minimum of 15 percent of the site
+    # area in a multifamily development shall be designated and permanently
+    # reserved as common area or open space" (L18), the site after any
+    # right-of-way dedication (L22), each area at least 20 feet in its
+    # dimensions to count (L30). Measured as the ground the building and its
+    # pavement leave, with one 20 ft square proven: a lot whose leftover holds
+    # the share only in strips narrower than 20 ft is not caught (the share is
+    # not measured shape by shape).
+    open_space_min_pct:
+      value: 15
+      cite: Molalla MDC 17-2.3.080 C.1, a minimum of 15 percent of the site area in a multifamily development reserved as common area or open space
+      quote: "or/clackamas/molalla/17-2.3/17-2.3.080.txt#L10,L18,L22"
+    open_space_min_dimension_ft:
+      value: 20
+      cite: Molalla MDC 17-2.3.080 C.1.c, open space areas shall have dimensions of not less than 20 feet to be counted
+      quote: "or/clackamas/molalla/17-2.3/17-2.3.080.txt#L30"
+    notes: >-
+      DRAFT. A multifamily dwelling (three or more on one lot) is permitted
+      subject to the special use standards and Site Design Review. 3000
+      square feet a dwelling; 6 to 12 homes a net acre; 80 ft wide; front and
+      street side 10, sides 10 in total and none under 3, rear 15; entrance
+      within 20 ft of one street; 40 ft; coverage 60 percent; landscaping 20
+      percent; common open space 15 percent in areas at least 20 ft across.
+  R-3:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (Residential Medium-High Density, R-3), Table 17-2.2.040.D
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: true
+      cite: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'S' in R-3, permitted subject to the special use standards (17-2.3.080) and Table 17-2.2.040.D; multifamily is three or more dwellings on the same lot (17-5.1.030)"
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.030.txt#L14,L78,L183,L186"
+    # SITE DESIGN REVIEW. Required for new development (17-4.2.020, L3; only
+    # a detached house and a single duplex are let off, L13, L17). Type II
+    # unless a threshold sends it to Type III, one of them the Planning
+    # Official's choice (17-4.2.030, L3, L27). "An application for Site Design
+    # Review shall be approved if the proposal meets all of the following
+    # criteria. The Planning Official ... may impose reasonable conditions of
+    # approval" (17-4.2.050, L3-L4): measurable criteria and a decider who may
+    # add conditions, the conditions tier (2026-10-14-review-tiers), which
+    # inside Molalla's growth boundary is GREEN with CLEAR-OBJECTIVE
+    # (2026-10-15-clear-objective-green-flag).
+    review_discretion:
+      value: conditions
+      cite: "Molalla MDC 17-4.2.020 (Site Design Review is required for new development), 17-4.2.030 (Type II, Type III over thresholds), 17-4.2.050 (the Planning Official may impose reasonable conditions of approval)"
+      quote: "or/clackamas/molalla/17-4.2/17-4.2.050.txt#L3-L4"
+      via: "or/clackamas/molalla/17-4.2/17-4.2.020.txt#L3"
+    min_lot_sqft:
+      per_dwelling: 2000
+      cite: Molalla MDC Table 17-2.2.040.D, Minimum Lot Area, Multifamily (per unit) 2000 square feet in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L37,L41,L56"
+    # 17-1.4.040: "A legal lot or lot of record ... with an area or
+    # dimensions that do not meet the standards of the zoning district ...
+    # may be occupied by a use permitted in the zone, subject to other
+    # requirements of the zone" (L3). The area row here is per dwelling, which
+    # also sets how many homes the lot holds, and whether the relief reaches
+    # that is not said: a lot let off is held at YELLOW (MEASURE-LOT-OF-RECORD).
+    lot_of_record_relief:
+      value: lot_standards
+      quote: "or/clackamas/molalla/17-1.4/17-1.4.040.txt#L3"
+    lot_of_record_condition:
+      value: per_dwelling_area
+      quote: "or/clackamas/molalla/17-1.4/17-1.4.040.txt#L3"
+    # DENSITY. "Min 8 DU and a Max 24 DU per net buildable acre" (L35), binding
+    # "all new developments in the residential districts" (17-2.2.060, L3).
+    # Net buildable area leaves out street rights-of-way and publicly
+    # dedicated parks, open space and stormwater facilities (L21-L22), and
+    # flag poles (L27). The maximum is held on the lot's own area, which is
+    # its net area where nothing is dedicated; a right-of-way strip is the
+    # unread width the street lines are already held on (WIDTHS_UNREAD), and
+    # a flag lot is held on the fact.
+    min_density_du_per_acre:
+      value: 8
+      cite: Molalla MDC Table 17-2.2.040.D and 17-2.2.060, minimum 8 dwelling units per net buildable acre in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L31,L35"
+      measured_on:
+        fact: net_developable_area
+        cite: Molalla MDC 17-2.2.060 D, net buildable area excludes street rights-of-way and other publicly dedicated improvements such as parks, open space, and stormwater detention and retention facilities; E, flag poles are not counted
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.060.txt#L21-L23,L27"
+        less: []
+        assumed_none:
+          - "street rights-of-way"
+          - "publicly dedicated parks, open space and stormwater facilities"
+          - "flag lot access (flag poles)"
+    max_density_du_per_acre:
+      value: 24
+      cite: Molalla MDC Table 17-2.2.040.D and 17-2.2.060, maximum 24 dwelling units per net buildable acre in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L31,L35"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Molalla MDC 17-2.2.060 E, areas reserved for flag lot access (flag poles) are not counted for the purpose of calculating density; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.060.txt#L27"
+    min_lot_width_ft:
+      value: 80
+      cite: Molalla MDC Table 17-2.2.040.D, Minimum Lot Width, Multifamily (3 or more dwelling units on a lot) 80 feet in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L97,L103"
+    max_height_ft:
+      value: 45
+      cite: Molalla MDC Table 17-2.2.040.D, Building or Structure Height 45 feet in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L124,L127"
+    max_coverage_pct:
+      value: 80
+      cite: Molalla MDC Table 17-2.2.040.D, Maximum Lot Coverage (foundation plane area as % of site area), Multifamily 80 percent in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L151,L155,L170"
+    min_landscaped_pct:
+      value: 20
+      cite: Molalla MDC Table 17-2.2.040.D, Minimum Landscape Area 20 percent of lot area in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L178,L182"
+    setback_front_ft:
+      value: 10
+      cite: Molalla MDC Table 17-2.2.040.D, Front and Street-Side Setback Yards, standard setback 10 feet in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L186-L187,L201"
+    setback_street_side_ft:
+      value: 10
+      cite: Molalla MDC Table 17-2.2.040.D, Front and Street-Side Setback Yards, standard setback 10 feet in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L186-L187,L201"
+    # INTERIOR SIDES. A total of the two sides, "with no setback yard less
+    # than 3 ft" (L210); 10 ft in total for a structure over 24 ft, the row
+    # held because the pod's height is a dial (the 12-24 ft row also prints 10).
+    setback_side_ft:
+      value: 3
+      cite: Molalla MDC Table 17-2.2.040.D, Interior Side Setback Yards, total of 2 interior sides with no setback yard less than 3 ft
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L209-L210,L232"
+    setback_side_total_ft:
+      value: 10
+      cite: Molalla MDC Table 17-2.2.040.D, Interior Side Setback Yards, structure over 24 ft, 10 feet total of 2 interior sides in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L209-L210,L232"
+    # REAR. 15 ft for a structure over 24 ft, 10 for 12-24 ft (L248-L249):
+    # the larger held, the pod's height being a dial (25-30 ft).
+    setback_rear_ft:
+      value: 15
+      cite: Molalla MDC Table 17-2.2.040.D, Rear Setback Yard, structure over 24 ft height 15 feet in R-3
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L247-L248,L270"
+    # BUILD-TO LINE. "At least one primary building entrance shall be built
+    # no farther from the street right-of-way than the build-to line" (L286),
+    # 20 ft in R-3 (L291); through lots meet it "on only one street"
+    # (17-2.2.050 B, L21). The SDR exception for pedestrian amenities (L287)
+    # is not credited.
+    setback_front_max_ft:
+      value: 20
+      cite: Molalla MDC Table 17-2.2.040.D, Build-To Line Maximum 20 feet in R-3, at least one primary building entrance no farther from the street right-of-way
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L284-L286,L291"
+    setback_front_max_streets:
+      value: one
+      cite: Molalla MDC Table 17-2.2.040.D (at least one primary building entrance, no street named) and 17-2.2.050 B (through lots meet the build-to line on only one street)
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.050.txt#L21"
+    # COMMON OPEN SPACE. 17-2.3.080 C.1: "A minimum of 15 percent of the site
+    # area in a multifamily development shall be designated and permanently
+    # reserved as common area or open space" (L18), the site after any
+    # right-of-way dedication (L22), each area at least 20 feet in its
+    # dimensions to count (L30). Measured as the ground the building and its
+    # pavement leave, with one 20 ft square proven: a lot whose leftover holds
+    # the share only in strips narrower than 20 ft is not caught (the share is
+    # not measured shape by shape).
+    open_space_min_pct:
+      value: 15
+      cite: Molalla MDC 17-2.3.080 C.1, a minimum of 15 percent of the site area in a multifamily development reserved as common area or open space
+      quote: "or/clackamas/molalla/17-2.3/17-2.3.080.txt#L10,L18,L22"
+    open_space_min_dimension_ft:
+      value: 20
+      cite: Molalla MDC 17-2.3.080 C.1.c, open space areas shall have dimensions of not less than 20 feet to be counted
+      quote: "or/clackamas/molalla/17-2.3/17-2.3.080.txt#L30"
+    notes: >-
+      DRAFT. A multifamily dwelling (three or more on one lot) is permitted
+      subject to the special use standards and Site Design Review. 2000
+      square feet a dwelling; 8 to 24 homes a net acre; 80 ft wide; front and
+      street side 10, sides 10 in total and none under 3, rear 15; entrance
+      within 20 ft of one street; 45 ft; coverage 80 percent; landscaping 20
+      percent; common open space 15 percent in areas at least 20 ft across.
+  R-1:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (Residential Low Density, R-1)
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'N' (not allowed) in R-1; the townhome row is a conditional use on lots at least 25 ft wide (Table 17-2.2.040.D), wider than the pod's 20 ft homes"
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.030.txt#L15,L76,L183-L184"
+    # Townhomes ('Single-Family Dwelling, Attached') are CU in R-1 (L97-L98),
+    # but Table 17-2.2.040.D asks a common-wall lot 25 ft wide, corner or
+    # interior (17-2.2.040.txt#L75-L76): four 20 ft homes on their own lots
+    # fail it, a measured standard, so the clear-objective ruling does not open
+    # the conditional path.
+    notes: >-
+      DRAFT. Refuses: multifamily is not allowed; the townhome path (a conditional use) asks 25 ft unit lots, the pod's homes being 20 ft wide.
+  R-5:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (Historic Residential, R-5)
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Molalla MDC 17-3.2.070 B.15, R-5 Historic District Design Standards: all residential development shall have a front porch; the pod has none (rulings.yaml 2026-11-08-no-porch-end-door)"
+      quote: "or/clackamas/molalla/17-3.2/17-3.2.070.txt#L5,L104"
+    # Multifamily is 'S' in R-5 (17-2.2.030.txt#L187), but 17-3.2.070 binds
+    # 'All new developments' to 'the early 1900s style of development' (L10),
+    # roof shape and porches among the features matched (L44, L48), brick or
+    # stone to the first-floor window (L52), and 'All residential development
+    # shall have a front porch' (L104). A porch the pod lacks is a measured
+    # fail (as 2026-11-28-oregon-city-south-end-porch-red), and a historic
+    # district is one of ORS 197A.400's own exceptions. The October gate
+    # (FOLLOWUPS 53(b)) had admitted R-5 on the use table alone.
+    notes: >-
+      DRAFT. Refuses: every residential development in the historic district needs a front porch, and the pod has none. No R-5 ground on the zoning layer (2026-12-09).
+  C-1:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (Central Commercial, C-1)
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Molalla MDC 17-2.3.090 C.1, new residential uses shall not be located in a ground building floor space in the C-1 and C-2 zones; the pod's homes are on the ground floor"
+      quote: "or/clackamas/molalla/17-2.3/17-2.3.090.txt#L13,L17"
+    notes: >-
+      DRAFT. Refuses: multifamily is 'S' (17-2.2.030.txt#L188) but no new home may be on the ground floor, and the pod's are.
+  C-2:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (General Commercial, C-2)
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Molalla MDC 17-2.3.090 C.1, new residential uses shall not be located in a ground building floor space in the C-1 and C-2 zones; the pod's homes are on the ground floor"
+      quote: "or/clackamas/molalla/17-2.3/17-2.3.090.txt#L13,L17"
+    notes: >-
+      DRAFT. Refuses: multifamily is 'S' (17-2.2.030.txt#L189) but no new home may be on the ground floor, and the pod's are.
+  M-1:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (Light Industrial, M-1)
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'N' (not allowed) in M-1"
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.030.txt#L15,L82,L183,L190"
+    notes: >-
+      DRAFT. Refuses: multifamily is not allowed.
+  M-2:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (Heavy Industrial, M-2)
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'N' (not allowed) in M-2"
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.030.txt#L15,L83,L183,L191"
+    notes: >-
+      DRAFT. Refuses: multifamily is not allowed.
+  PSP:
+    cite_default:
+      cite: Molalla MDC Chapter 17-2.2 (Public Facilities, Semi-Public, PSP)
+      url: https://ecode360.com/43126311
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'N' (not allowed) in PSP"
+      quote: "or/clackamas/molalla/17-2.2/17-2.2.030.txt#L15,L84,L183,L192"
+    notes: >-
+      DRAFT. Refuses: multifamily is not allowed; public and semi-public land.
+
+zone_rulings:
+  R1:
+    outcome: alias
+    of: R-1
+    note: >-
+      "R1", the Oregon City regional zoning layer's spelling of Molalla's R-1,
+      Residential Low Density (MDC 17-2.1.020), on 2026-12-09. The block is R-1.
+  R2:
+    outcome: alias
+    of: R-2
+    note: >-
+      "R2", the Oregon City regional zoning layer's spelling of Molalla's R-2,
+      Residential Medium Density (MDC 17-2.1.020), on 2026-12-09. The block is R-2.
+  R3:
+    outcome: alias
+    of: R-3
+    note: >-
+      "R3", the Oregon City regional zoning layer's spelling of Molalla's R-3,
+      Residential Medium-High Density (MDC 17-2.1.020), on 2026-12-09. The block is R-3.
+  C1:
+    outcome: alias
+    of: C-1
+    note: >-
+      "C1", the Oregon City regional zoning layer's spelling of Molalla's C-1,
+      Central Commercial (MDC 17-2.1.020), on 2026-12-09. The block is C-1.
+  C2:
+    outcome: alias
+    of: C-2
+    note: >-
+      "C2", the Oregon City regional zoning layer's spelling of Molalla's C-2,
+      General Commercial (MDC 17-2.1.020), on 2026-12-09. The block is C-2.
+  M1:
+    outcome: alias
+    of: M-1
+    note: >-
+      "M1", the Oregon City regional zoning layer's spelling of Molalla's M-1,
+      Light Industrial (MDC 17-2.1.020), on 2026-12-09. The block is M-1.
+  M2:
+    outcome: alias
+    of: M-2
+    note: >-
+      "M2", the Oregon City regional zoning layer's spelling of Molalla's M-2,
+      Heavy Industrial (MDC 17-2.1.020), on 2026-12-09. The block is M-2.
+  # County zones the regional layer prints inside Molalla's city polygon
+  # (2026-12-09): the city's code names no county zone and holds no
+  # annexation rule (whole-chapter grep of 17-2.1 and 17-4.1), so the county
+  # layer's answer is what applies, as Happy Valley's pockets read.
+  EFU:
+    outcome: pocket
+    of: or/clackamas/_unincorporated
+    note: >-
+      Exclusive Farm Use, the county's zone, printed on the regional layer
+      inside Molalla's city polygon. The county layer's EFU block refuses the
+      building.
+  RRFF5:
+    outcome: pocket
+    of: or/clackamas/_unincorporated
+    note: >-
+      Rural Residential Farm Forest 5-Acre, the county's zone, printed on the
+      regional layer inside Molalla's city polygon. The county layer's RRFF5
+      block refuses the building at ZDO Table 316-1.
+
+# Clear-vision areas at corners and drives (FOLLOWUPS 161; flats/geom/sight_triangle.py).
+# 17-3.3.030 G: "No visual obstruction (e.g., sign, structure, solid fence, or
+# shrub vegetation) greater than 2.5 feet in height shall be placed in 'vision
+# clearance areas' at street intersections" (L122); the Planning Official may
+# modify the area by Type I (L123). The size is drawn only in Figure
+# 17-3.3-2, an image the stored text carries as its caption (L126): 30 ft legs
+# along the curbs at a street corner and 10 ft at a driveway, from the curb
+# line (the figure, saved beside the chapter on 2026-12-09). A figure read off
+# a picture is not stored code text, so both are held unsettled at the
+# drawing's size: a lot the area reaches is YELLOW, never GREEN or RED on it.
+clear_vision:
+  corner:
+    status: unsettled
+    legs_ft: 30
+    basis: curb
+    quote: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L122
+    says: shall be placed in "vision clearance areas" at street intersections
+    cite: MDC 17-3.3.030 G; Figure 17-3.3-2
+    note: '17-3.3.030 G (17-3.3/17-3.3.030.txt#L122-L126): a structure over 2.5 ft is barred from the
+      vision clearance area at street intersections; the legs (30 ft along each curb) are printed only
+      in Figure 17-3.3-2, an image. Held unsettled at the drawn size, the curb basis the middle way.'
+    ruling: 2026-11-09-curb-position-middle-way
+  driveway:
+    status: unsettled
+    kind: edge
+    legs_ft: 10
+    basis: curb
+    quote: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L126
+    says: Figure 17-3.3-2 Vision Clearance
+    cite: MDC 17-3.3.030 G; Figure 17-3.3-2
+    note: 'The text names street intersections only (L122); Figure 17-3.3-2 also draws a driveway
+      triangle, 10 ft along the curb and 10 ft along the drive. Held unsettled at the drawn size
+      (the driveway check is never RED).'
+    ruling: 2026-11-09-curb-position-middle-way
+
+# NOT ENCODED (read 2026-12-09, none can lift a lot out of RED or make a
+# false GREEN beside what is held above):
+#   - 17-2.3.080 C.2, private patios or balconies of 48 sq ft for 40 percent
+#     of the homes, and C.4, trash enclosures 10 ft off the right-of-way and
+#     neighbours behind a 6 ft screen: design details the pod is adapted to
+#     (2026-10-14-unchecked-design-details).
+#   - 17-3.2.030 D, four architectural features per home from a menu and
+#     articulation every 40 ft (L72-L145): design details, the same ruling;
+#     the menu accepts a flat roof with a cornice (L120).
+#   - 17-3.3.030 E-F, driveway spacing, and 17-3.6.020, street widths: both
+#     deferred to the Public Works Design Standards and the Transportation
+#     System Plan, neither held. The special setback for planned street
+#     improvements (17-2.2.040.txt#L293-L302) is measured to that width, so
+#     every street line is held (flats/geom/dedication.py WIDTHS_UNREAD).
+#   - 17-3.6.020 parkland dedication for multifamily, or a fee in lieu: a cost.
+#   - 17-3.3.040 walkways: built inside the open ground the fit leaves.
+#   - 17-2.4.030, the Water Resources overlay (50 ft from the top of bank of
+#     Bear Creek, Creamery Creek and the Molalla River tributary, 50 ft from a
+#     wetland in the corridor, 25 ft from an isolated one; structures barred):
+#     the overlay is drawn on the city's zoning map, not on the regional
+#     layer; quadfit flags the streams and wetlands (overlays.yaml
+#     molalla_*), never a carve.
+#   - 17-2.4.040, the Historic Resources overlay: designated sites only.
+#   - 17-1.3.010, the lot-of-record guarantee: one single-family dwelling only.

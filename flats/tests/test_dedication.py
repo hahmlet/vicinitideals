@@ -1585,7 +1585,8 @@ def test_the_clackamas_map_is_the_spacing_map_read_for_the_dedication() -> None:
         0: "local", 1: "local", 2: "collector", 3: "minor_arterial", 4: "major_arterial",
     }
     assert dedication.CLASS_BY_MAP["clackamas_county"] == "street_row_clackamas"
-    assert dedication.READS["street_row_clackamas"] == (CLACKAMAS, "or/clackamas/happy-valley")
+    # + Molalla's county pockets, 2026-12-09 (molalla-encode).
+    assert dedication.READS["street_row_clackamas"] == (CLACKAMAS, "or/clackamas/happy-valley", "or/clackamas/molalla")
     # Its streets keep Metro's whole file, so county lots far from Milwaukie
     # (and the Milwaukie R-MD pocket lots) are measured.
     assert dedication.STREETS_FROM[CLACKAMAS] == "street_row_clackamas" and spec.unlisted is not None

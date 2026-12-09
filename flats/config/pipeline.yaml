@@ -50,6 +50,7 @@ jurisdictions:
   or/clackamas/canby: true
   or/clackamas/sandy: true
   or/clackamas/estacada: true
+  or/clackamas/molalla: true           # own UGB, outside Metro (molalla-encode 2026-12-09)
   or/clackamas/west-linn: true
   or/clackamas/tualatin: true
   or/clackamas/wilsonville: true
@@ -381,6 +382,21 @@ datasets:
       where clause keeps Estacada's polygons. Spellings are the fabric's
       (R1, R2, R3, C1, C2, RC, HC, OC, M1, AP, OS); the layer's zone_rulings
       alias them.
+
+  zoning_molalla:
+    kind: arcgis
+    label: Molalla zoning
+    provides: zoning
+    url: https://maps.orcity.org/arcgis/rest/services/GLADSTONE/Gladstone_LandUseAndPlanning/MapServer/7
+    zone_field: ZONE
+    fields: [ZONE, CITY]
+    where: CITY = 'Molalla'
+    serves: [or/clackamas/molalla]
+    notes: >-
+      The same regional zoning fabric Gladstone, Canby, Sandy and Estacada
+      read; the where clause keeps Molalla's polygons. Spellings are the
+      fabric's (R1, R2, R-2, R3, C1, C2, M1, M2, PSP, and the county's EFU and
+      RRFF5 on 2026-12-09); the layer's zone_rulings alias them.
 
   zoning_west_linn:
     kind: arcgis
@@ -1405,13 +1421,15 @@ datasets:
     fields: [SOURCE]
     serves: [or/multnomah, or/clackamas, or/washington]
 
+  # The DSL and DOGAMI boxes reach 45.12 N from 2026-12-09 (molalla-encode):
+  # Molalla sits at 45.136-45.163, south of the 45.15 they stopped at.
   overlay_dsl_lwi_wetlands:
     kind: arcgis
     label: DSL local wetland inventories
     provides: overlay
     url: https://maps.dsl.state.or.us/arcgis/rest/services/LWI2024/FeatureServer/4
     fields: [SITENAME, COWARDIN, HGM, Acres, GOAL_5_17]
-    bbox_4326: [-123.25, 45.15, -122.20, 45.75]
+    bbox_4326: [-123.25, 45.12, -122.20, 45.75]
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
       FOLLOWUPS 42(d). The state's approved local wetland inventories, laid
@@ -1426,7 +1444,7 @@ datasets:
     url: https://maps.dsl.state.or.us/arcgis/rest/services/NWI/FeatureServer/0
     fields: [ATTRIBUTE, WETLAND_TYPE, ACRES]
     where: "WETLAND_TYPE IN ('Freshwater Emergent Wetland', 'Freshwater Forested/Shrub Wetland', 'Freshwater Pond')"
-    bbox_4326: [-123.25, 45.15, -122.20, 45.75]
+    bbox_4326: [-123.25, 45.12, -122.20, 45.75]
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
       FOLLOWUPS 42(d). Everywhere the inventories do not reach. Wetland and
@@ -1478,6 +1496,23 @@ datasets:
       FOLLOWUPS 207 item 2 (2026-11-29). Currin Creek buffered 70 ft for EMC
       16.16.040 M.1 (overlays.yaml estacada_currin_creek); every other stream
       where it crosses or touches the lot (nhd_flowline_estacada).
+
+  overlay_nhd_flowline_molalla:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Molalla)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.62, 45.13, -122.55, 45.17]
+    serves: [or/clackamas/molalla]
+    notes: >-
+      molalla-encode (2026-12-09). The Water Resources overlay's streams (MDC
+      17-2.4.030: Bear Creek, Creamery Creek, the Molalla River tributary,
+      50 ft from the top of bank) and the state's 100 ft riparian setback for
+      a Medium City (overlays.yaml molalla_water_resources,
+      state_riparian_molalla). The city's extent padded about 400 m.
 
   # PCC 24.50.050.I (reread-gaps, 2026-12-08): a watercourse no flood study
   # maps, "generally draining one acre or more", is a flood hazard area with
@@ -1964,7 +1999,7 @@ datasets:
     provides: overlay
     url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer/11
     fields: [UNIQUE_ID, TYPE_MOVE, MOVE_CLASS, DEEP_SHAL, CONFIDENCE, AGE, REF_ID_COD]
-    bbox_4326: [-123.25, 45.15, -122.20, 45.75]
+    bbox_4326: [-123.25, 45.12, -122.20, 45.75]
     serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/clackamas/sandy, or/clackamas/estacada, or/washington/_unincorporated]
   overlay_clackamas_landslide_scarp:
     kind: arcgis
@@ -1972,7 +2007,7 @@ datasets:
     provides: overlay
     url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer/3
     fields: [UNIQUE_ID, REF_ID_COD]
-    bbox_4326: [-123.25, 45.15, -122.20, 45.75]
+    bbox_4326: [-123.25, 45.12, -122.20, 45.75]
     serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/clackamas/sandy, or/clackamas/estacada, or/washington/_unincorporated]
 
   # CDC 421 drainage hazard areas (FOLLOWUPS 228): the county publishes no

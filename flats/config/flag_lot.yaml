@@ -168,6 +168,34 @@ jurisdictions:
   # required for that district" (3/3.0103.txt#L573-L574). The frontage is
   # each zone's interior-lot "All other uses" figure, the larger of the
   # table's two (the townhouse 16 ft would clear more lots).
+  # Molalla (molalla-encode, 2026-12-09). The definition: the pole "provides
+  # the only street frontage for the lot, and at any point is less than the
+  # minimum lot width for the zone" (17-5.1.030.txt#L407), so the width test
+  # reads it, at the multifamily row's 80 ft (the widest the pod's zones
+  # print, which clears the fewest lots). The flag pole is not counted for
+  # density (17-2.2.060 E), and two rules reach a flag lot that no field holds.
+  or/clackamas/molalla:
+    fact: flag_lot_by_code
+    definition:
+      cite: Molalla MDC 17-5.1.030, Flag Lot
+      quote: "or/clackamas/molalla/17-5.1/17-5.1.030.txt#L407"
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    min_lot_width_ft:
+      - zones: {R-2: 80, R-3: 80}
+        cite: Molalla MDC Table 17-2.2.040.D, Minimum Lot Width, Multifamily 80 feet in R-2 and R-3
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L97,L101,L103"
+    held:
+      # 17-2.2.050 C: the Planning Official designates a flag lot's front yard,
+      # parallel to the street or to the pole (#L26-L34).
+      - cite: Molalla MDC 17-2.2.050 C, the Planning Official designates the front yard of a flag lot
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.050.txt#L26,L30,L34"
+      # 17-4.3.050 B: "A flag lot driveway ('flag pole') shall serve not more
+      # than two dwelling units ... The City Engineer may approve additional
+      # units" (#L18-L19); the pod is four.
+      - cite: Molalla MDC 17-4.3.050 B, a flag pole serves not more than two dwelling units unless the City Engineer approves more
+        quote: "or/clackamas/molalla/17-4.3/17-4.3.050.txt#L18-L19"
   or/multnomah/gresham:
     fact: flag_lot_by_code
     definition:

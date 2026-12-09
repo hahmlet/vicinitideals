@@ -207,7 +207,7 @@ def test_every_eligible_city_declares_its_clear_vision_rule(layers) -> None:
     }
     assert unsettled == {
         "or/clackamas/_unincorporated", "or/clackamas/gladstone",
-        "or/clackamas/oregon-city", "or/multnomah/_unincorporated", "or/washington/hillsboro",
+        "or/clackamas/molalla", "or/clackamas/oregon-city", "or/multnomah/_unincorporated", "or/washington/hillsboro",
     }
     # 2026-11-13: King City read (16.144.020-.030): buildings barred, 20 or 35
     # ft in Kingston Terrace, and the pod's four-unit drive is no exception.

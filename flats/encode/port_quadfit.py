@@ -60,6 +60,7 @@ COUNTY: dict[str, str] = {
     "canby": "clackamas",
     "sandy": "clackamas",
     "estacada": "clackamas",
+    "molalla": "clackamas",
     "west_linn": "clackamas",
     "tualatin": "clackamas",
     "wilsonville": "clackamas",

@@ -2234,6 +2234,44 @@ overlays:
     confidence: verified
     coverage:
       sandy: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre. Every mapped stream is read as a riparian corridor because no 0090 inventory is held. A flag only. Lane state-gaps 2026-12-08"}
+  # Molalla (molalla-encode, 2026-12-09). Its Water Resources overlay (MDC
+  # 17-2.4.030) bars structures within 50 ft of the top of bank of Bear
+  # Creek, Creamery Creek and the Molalla River tributary, 50 ft of a wetland
+  # in that corridor and 25 ft of an isolated one, where the city's zoning map
+  # draws the overlay -- a map not held. It names Goal 5, not OAR
+  # 660-023-0090, so the state's 100 ft is also read, as for Canby and Sandy.
+  # Every stream is buffered at the state's 125 (which holds the overlay's 50
+  # plus the half channel) and every wetland at 50: flags, never a carve, since
+  # neither the overlay's ground nor the top of bank is measured.
+  - key: nhd_flowline_molalla
+    name: "Molalla Water Resources overlay -- 50 ft upland from the top of bank of a mapped creek, no structure (MDC 17-2.4.030)"
+    action: flag
+    buffer_ft: 75
+    jurisdictions: [molalla]
+    citation: "Molalla MDC 17-2.4.030: 'The riparian corridor extending upland 50 feet from the tops-of-bank of Bear Creek, Creamery Creek, and the Molalla River tributary as shown on the Natural Features Map'; 'Within the WR Overlay District, the placement of structures or impervious surfaces, including grading and the placement of fill is prohibited except for the following'. flats/provenance/docs/or/clackamas/molalla/17-2.4/17-2.4.030.txt#L45,L239"
+    confidence: verified
+    coverage:
+      molalla: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) inside the city box buffered 75 ft: the stated 50 ft from the top of bank plus 25 ft for the half channel, the line being the centre. Every mapped stream is kept, not only the three the code names, because the Natural Features Map is not held. A ban read as a flag because the bank is not measured. molalla-encode 2026-12-09"}
+  - key: state_riparian_molalla
+    source: nhd_flowline_molalla
+    name: "State riparian setback and Molalla's Water Resources overlay -- within 100 ft of a stream on the federal map (OAR 660-046-0010(3)(a)(A)(iii); MDC 17-2.4.030)"
+    action: flag
+    buffer_ft: 125
+    jurisdictions: [molalla]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'If a Medium or Large City has not adopted land use regulations pursuant to OAR 660-023-0090 (Riparian Corridors), it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39; Molalla MDC 17-2.4.030: 'The riparian corridor extending upland 50 feet from the tops-of-bank of Bear Creek, Creamery Creek, and the Molalla River tributary', within which 'the placement of structures or impervious surfaces ... is prohibited'. flats/provenance/docs/or/clackamas/molalla/17-2.4/17-2.4.030.txt#L45,L239"
+    confidence: verified
+    coverage:
+      molalla: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 125 ft: the state's 100 ft plus 25 ft for the half channel, the line being the centre, which also holds the Water Resources overlay's 50 ft from the top of bank. Every mapped stream is read as a riparian corridor because no 0090 inventory is held and the city's Natural Features Map is not. A flag only. molalla-encode 2026-12-09"}
+  - key: molalla_wetland_reach
+    source: dsl_nwi_wetlands
+    name: "Molalla Water Resources overlay -- within 50 ft of a wetland (MDC 17-2.4.030)"
+    action: flag
+    buffer_ft: 50
+    jurisdictions: [molalla]
+    citation: "Molalla MDC 17-2.4.030: 'Where a significant wetland is located fully or partially within the riparian corridor, the riparian corridor shall extend 50 feet from the upland edge of the wetland'; 'The riparian buffer for isolated wetlands shall extend 25 feet from the edge of the wetland'; structures are prohibited in the overlay. flats/provenance/docs/or/clackamas/molalla/17-2.4/17-2.4.030.txt#L49,L53,L239"
+    confidence: verified
+    coverage:
+      molalla: {grade: C, note: "the National Wetlands Inventory buffered 50 ft, the wider of the two reaches, standing in for the Molalla Local Wetlands Inventory and Natural Features Inventory, which are not held. The wetland itself is dsl_nwi_wetlands' touch. molalla-encode 2026-12-09"}
   - key: state_riparian_medium_area
     source: nhd_river_area
     name: "State riparian setback -- within 100 ft of a river's area on the federal map (OAR 660-046-0010(3)(a)(A)(iii); Canby and Sandy)"

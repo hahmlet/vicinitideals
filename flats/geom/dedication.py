@@ -178,6 +178,11 @@ LAYERS: tuple[str, ...] = (
     # still prints (its VR57 lot takes the county's answer).
     "or/clackamas/_unincorporated",
     "or/clackamas/happy-valley",
+    # Molalla's map prints the county's EFU and RRFF5 inside the city
+    # (zone_rulings pockets, molalla-encode 2026-12-09); those lots take the
+    # county's answer. Its own zones state no distance (the TSP is not held,
+    # :data:`WIDTHS_UNREAD`).
+    "or/clackamas/molalla",
     # GMC 17.50.040(1)(a) and (6), reached for middle housing by Ord. 1545,
     # and SDC 17.84.50 F.7.f / 17.84.90 E: the TSP's width by class, the
     # class read off quiet streets only (lane dedicate-sandy-glad,
@@ -539,7 +544,7 @@ READS: dict[str, tuple[str, ...]] = {
     "street_class_oregon_city": ("or/clackamas/oregon-city",),
     "street_class_sherwood": ("or/washington/sherwood",),
     "street_class_tigard": ("or/washington/tigard",),
-    "street_row_clackamas": ("or/clackamas/_unincorporated", "or/clackamas/happy-valley"),
+    "street_row_clackamas": ("or/clackamas/_unincorporated", "or/clackamas/happy-valley", "or/clackamas/molalla"),
     "street_class_multco": ("or/multnomah/_unincorporated", "or/multnomah/troutdale"),
     "street_row_gresham": ("or/multnomah/gresham",),
     "street_row_wilsonville": ("or/clackamas/wilsonville",),
@@ -568,6 +573,8 @@ READS: dict[str, tuple[str, ...]] = {
 STREETS_FROM: dict[str, str] = {
     "or/clackamas/_unincorporated": "street_row_clackamas",
     "or/clackamas/happy-valley": "street_row_clackamas",
+    # Molalla's county pocket lots, the same way (molalla-encode 2026-12-09).
+    "or/clackamas/molalla": "street_row_clackamas",
     "or/multnomah/troutdale": "street_class_multco",
     # Gladstone and Sandy, which no class map serves, read the county
     # inventory's whole Metro file the same way (``street_row_clackamas_city``).
@@ -645,6 +652,20 @@ WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
         "TSP's constrained cross-section, off the centre line of every street, private ones "
         "included; a line on Highway 43, a freeway, a private street or a street the city's map "
         "does not class has a distance no held text measures",
+    ),
+    # Molalla MDC Table 17-2.2.040.D (molalla-encode, 2026-12-09): a lot on
+    # a public street narrower than 17-3.6.020's standard keeps a setback
+    # "sufficient to allow for the future widening of the right-of-way, plus
+    # the minimum required yard setback" (17-2.2.040.txt#L293-L294), and
+    # 17-3.6.020 sends every width to the Public Works Design Standards and
+    # the Transportation System Plan (17-3.6.020.txt#L344), neither held (the
+    # city's site refused the plan's download). No map carries the key, so
+    # every street line is unread.
+    "or/clackamas/molalla": (
+        "street_row_molalla",
+        "Molalla MDC Table 17-2.2.040.D, Special Setback for Planned Street Improvements: the yard "
+        "is kept behind the width the Transportation System Plan sets for the street, and that "
+        "plan is not held, so no street line's width is read",
     ),
 }
 

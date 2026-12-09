@@ -371,6 +371,34 @@ RULINGS: dict[str, dict[str, str]] = {
             "section (its amending ordinances)."
         ),
     },
+    "or/clackamas/molalla": {
+        # 2026-12-09 (molalla-encode): R-1, R-2, R-3, R-5, C-1, C-2, M-1, M-2
+        # and PSP are zone blocks. What the harvest prints besides is two
+        # overlays, a use-table cell and two agency names.
+        "CU/S": (
+            "not-a-zone: a cell of Table 17-2.2.030, conditional use subject to "
+            "the special use standards (17-2.2.030 L20, L60; Wireless "
+            "Communication Facilities rows L482-L486)."
+        ),
+        "SC": (
+            "overlay: Support Commercial, MDC 17-2.4.010; the M-2 district's "
+            "uses and standards apply inside it (L10), and M-2 refuses the "
+            "building."
+        ),
+        "WR": (
+            "overlay: Water Resources, MDC 17-2.4.030; flagged in quadfit as "
+            "nhd_flowline_molalla, state_riparian_molalla and "
+            "molalla_wetland_reach."
+        ),
+        "DLCD": (
+            "not-a-zone: the Department of Land Conservation and Development, "
+            "notified of legislative amendments (17-4.1.050 L42)."
+        ),
+        "SCTD": (
+            "not-a-zone: South Clackamas Transit District, named in the street "
+            "design considerations (17-3.6.020 L369)."
+        ),
+    },
     "or/clackamas/happy-valley": {
         # 2026-09-20: the September map put 23 Happy Valley codes in front of
         # the screen and five more chapters came into the store to answer

@@ -86,7 +86,6 @@ def test_a_banks_lot_stays_yellow_with_why() -> None:
     ("city", "code"),
     [
         ("FOREST GROVE", "CITY-CODE-NOT-HELD"),
-        ("MOLALLA", "CITY-CODE-NOT-HELD"),
         ("NORTH PLAINS", "CITY-FOURPLEX-NOT-REQUIRED"),
         ("GASTON", "CITY-FOURPLEX-NOT-REQUIRED"),
         ("BARLOW", "CITY-FOURPLEX-NOT-REQUIRED"),
