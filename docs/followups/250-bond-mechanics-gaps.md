@@ -13,7 +13,7 @@ build from scratch. Seller's note can be senior or junior (usually junior), so
 no "seller note" type: it is an ordinary loan using the settings in D.
 Every new setting defaults to today's behaviour, so existing deals do not move.
 
-**Status:** A LIVE 2026-12-09 (main 0a9b5a68b; E2E tests/e2e/test_loan_payments_flow.py green on prod). Next: B.
+**Status:** A LIVE 2026-12-09 (0a9b5a68b). B LIVE 2026-12-09 (584ebfc7a, alembic 0155; E2E test_reserve_settings_flow + test_loan_payments_flow green on prod). Next: C (coverage tested over the projection).
 
 **Revised plan (slices, in order):**
 A. [LIVE] Loan payment settings (extend the carry schedule): payment frequency for
@@ -23,7 +23,7 @@ A. [LIVE] Loan payment settings (extend the carry schedule): payment frequency f
    principal schedule; principal rounding increment ($5,000 bonds); issue price
    below/above face folded into the existing %-of-principal finance-cost divisor;
    par vs cash received shown on S&U.
-B. Configurable reserves (extend Operating Reserve + Interest Reserve, no new
+B. [LIVE] Configurable reserves (extend Operating Reserve + Interest Reserve, no new
    reserve types): sizing rule (months of payment = today / largest year's
    payment / federal lesser-of 10% proceeds, MADS, 125% avg / fixed $); funded
    by; earns interest y/n, rate, earnings go to (reduce payments / operations /
@@ -69,6 +69,23 @@ or C; the legacy simple-form per-phase payment_frequency selects (construction/o
 are still ignored by cashflow -- unify with the new block later (check prod for non-monthly
 values first). Note for B: OR on DS basis x 12 months already equals MADS for a level
 custom-pay bond.
+
+**Slice B as built (differs from plan, on purpose):** OperationalInputs
+operation_reserve_sizing (months | max_annual_ds | tax_exempt_lesser_of | fixed),
+operation_reserve_fixed_amount, operation_reserve_earnings_rate_pct; Model Settings
+drawer (visible after deal setup). Earnings = "Reserve Interest Earnings" cash inflow
+from the month after the reserve seeds to exit (not NOI, not DS). NOT built, and why:
+a release setting (the reserve is pooled cash in this engine -- it already pays a final
+maturity inside the horizon and returns at exit); "earnings stay in the fund" (would
+break NCF = change in cash); earnings on the cap-I fund (float earnings already models
+yield on unspent fully-drawn proceeds); renaming the PIK label (its Use line is already
+"Capitalized Construction Interest", distinct). Cap-I fund = IR phase of N months on a
+fully drawn loan (already supported; DBC $571,725 reproduced in
+tests/engines/test_reserve_sizing_rules.py). ALSO CHANGED: custom-payment loans now
+book monthly set-asides in the cash flow (bond-fund deposits) instead of lumpy
+payments on due dates -- a coupon month was draining the reserve after seeding.
+Carry to C: par rounded to $5,000 ("additional proceeds" -- DBC rounds up, excess is a
+Use); tax-exempt reserve with several auto loans can leave a small S&U residue.
 
 **Pending:** one slice per branch, worktree ../vicinitideals-worktrees/<slug>/. Nice-to-have: a second, different quote (bank loan,
 quarterly pay) to prove the settings are general.
