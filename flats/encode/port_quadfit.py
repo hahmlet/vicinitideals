@@ -79,6 +79,7 @@ COUNTY: dict[str, str] = {
     "durham": "washington",
     "tigard": "washington",
     "cornelius": "washington",
+    "forest_grove": "washington",
 }
 
 #: Counties whose rules.yaml rows are DERIVED from the corpus rather than the

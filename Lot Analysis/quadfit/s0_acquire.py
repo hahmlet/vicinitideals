@@ -168,6 +168,10 @@ ARCGIS_LAYERS: dict[str, tuple[str, list[str]]] = {
     "zoning_king_city": (
         "https://services8.arcgis.com/NsUn9YuPFCjrkDe3/arcgis/rest/services/King_City_Current_and_Future_Zoning_Map_WFL1/FeatureServer/1",
         ["ZONECLASS"],
+    ),    # Forest Grove's own layer (forest-grove-encode, 2026-12-09).
+    "zoning_forest_grove": (
+        "https://maps.forestgrove-or.gov/server/rest/services/ForestGrove/Zoning/FeatureServer/16",
+        ["zoning_name", "zoning_code"],
     ),
 }
 
@@ -417,17 +421,18 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # overlays.yaml cws_offmap_*). Fetched by the FLATS acquire for the
     # Washington County run; here so a standalone s0 builds the same tree.
     # One box over every lot the pdxflood splice holds in the CWS cities and
-    # unincorporated Washington County, padded about 400 m.
+    # unincorporated Washington County, padded about 400 m; west edge -123.160
+    # from 2026-12-09 for Forest Grove (forest-grove-encode).
     "overlay_cws_offmap_nhd": {
         "url": f"{_NHD}/6",
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
-        "bbox": (-123.077, 45.338, -122.740, 45.584)},
+        "bbox": (-123.160, 45.338, -122.740, 45.584)},
     "overlay_cws_offmap_nhd_area": {
         "url": f"{_NHD}/9",
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
-        "bbox": (-123.077, 45.338, -122.740, 45.584)},
+        "bbox": (-123.160, 45.338, -122.740, 45.584)},
     # CWS 1.03.65 a.3 natural lakes, ponds and in-stream impoundments
     # (lakes-drainage, 2026-12-07; overlays.yaml cws_offmap_nhd_lake).
     # LakePond and Reservoir both: an in-stream impoundment is a Sensitive
@@ -438,7 +443,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "url": f"{_NHD}/12",
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE IN (390, 436)",
-        "bbox": (-123.077, 45.327, -122.717, 45.584)},
+        "bbox": (-123.160, 45.327, -122.717, 45.584)},
     # ---------------- Hillsboro -------------------------------------------
     # The city's own Goal 5 map (CDC 12.27.205.A), not Metro's: SNR Sites
     # (RES_TYPE Wetland / RipUp / Upland, LEVEL_ 1-4) and their Impact Areas

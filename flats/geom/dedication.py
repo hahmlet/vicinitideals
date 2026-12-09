@@ -595,6 +595,21 @@ STREETS_FROM: dict[str, str] = {
 #: the map ranks it Local), a private road none the plan sets: each is
 #: unread on that map, takes the widest, and is held.
 WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
+    # Forest Grove FGDC 17.8.610 (forest-grove-encode, 2026-12-09): "Whenever
+    # existing rights-of-way adjacent to or within a tract are of less than
+    # standard width, additional rights-of-way shall be provided at the time
+    # of subdivision or development" (I, 17.8.610.txt#L129-L130), the
+    # standard being Table 8-7's minimum right-of-way by street class (#L55-
+    # L77: a local street 50 to 58 ft by traffic, a collector or arterial
+    # 66, a principal arterial 90 to 96), the class set by the
+    # Transportation System Plan (E.1.a, #L41-L43). The plan's class map is
+    # not held and no map carries the key, so every street line is unread.
+    "or/washington/forest-grove": (
+        "street_row_forest_grove",
+        "Forest Grove FGDC 17.8.610 I and Table 8-7: a right-of-way narrower than its class's "
+        "standard is widened at development, and the class is set by the Transportation System "
+        "Plan, which is not held, so no street line's width is read",
+    ),
     "or/clackamas/wilsonville": (
         "street_row_wilsonville",
         "Wilsonville 4.177(.02)C.1: right-of-way dedicated to the Transportation System Plan "

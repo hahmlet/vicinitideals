@@ -1,0 +1,1466 @@
+label: Forest Grove
+kind: city
+eligible: true
+# OAR 660-046-0010(1): "A local government that is a Medium City or Large City
+# must comply with this division" (oar.660-046-0010.txt#L25); OAR
+# 660-046-0020(8) makes a Large City any city "with a population over 1,000
+# within a metropolitan service district" (oar.660-046-0020.txt#L72). Forest
+# Grove is inside Metro, so a Large City: quadplexes are owed wherever a
+# detached house is allowed, on the siting and design limits of 660-046-0220.
+large_city: true
+notes: >-
+  DRAFT, 2026-12-09 (forest-grove-encode, HUMAN_TODO 28). Forest Grove
+  Development Code, Title XVII, Articles 1-8 and 12, from the American Legal
+  print parkingreform.org hosts (current through Ord. 2024-07 of 2024-11-25;
+  a second-hand copy, so no value here can be reviewer-signed), patched with
+  Ord. 2025-02 (floodplain only). The November 2025 Planning Commission
+  package (311-25-000025-PLNG: industrial heights, Table 3-5 townhouse rows,
+  Table 8-2/8-3 buffers) was not found adopted and is not applied. Admits SR,
+  R-7, R-5, RM and RH (quadplexes P, Type I site development review the
+  Director may "conditionally approve") and CC (quadplexes P, 16.22 to 30
+  homes a net acre). Refuses NC, TCC, TCT, INST, LI, GI and BIP (not allowed) and every
+  lot in one of the four historic districts (17.5.220: gabled or hipped roofs
+  only). Holds NMU (a Mixed Use Planned Development sets its standards) and
+  the map's R-10 (no such district in the code) unencodable. 17.8.610 A.2 dedicates any street width the
+  Transportation System Plan plans at development, and that plan is not
+  held: every street line is held (MEASURE-ROW-WIDTH-UNREAD,
+  flats/geom/dedication.py WIDTHS_UNREAD).
+
+ingest:
+  geoid: null
+  juris_city_codes:
+  - FOREST GROVE
+  zoning_layer: zoning_forest_grove
+  zone_field: zoning_name
+  strip_lowercase_suffix: false
+
+# The Development Code, Title XVII, one stored document per Article, cut from
+# the 239-page American Legal print that parkingreform.org hosts (code current
+# through Ord. 2024-07, passed 2024-11-25; the city's own site offers no full
+# copy, and American Legal itself is not fetched -- Steph, 2026-12-09). The
+# PDF was saved 2026-12-09 (data/flats/books/codes/forest-grove/
+# parkingreform-title-xvii-thru-2024-07/, sha256 8724601522603287...) and each
+# Article is sliced from its heading to the next Article's heading. Every
+# Article was read for the pod on 2026-12-09.
+code:
+- id: "fgdc.art1"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 1, Introduction and Procedures (17.1)"
+  start: "ARTICLE 1: INTRODUCTION AND PROCEDURES"
+  end: "ARTICLE 2: LAND USE REVIEWS"
+- id: "fgdc.art2"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 2, Land Use Reviews (17.2)"
+  start: "ARTICLE 2: LAND USE REVIEWS"
+  end: "ARTICLE 3: ZONING DISTRICTS"
+- id: "fgdc.art3"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 3, Zoning Districts (17.3)"
+  start: "ARTICLE 3: ZONING DISTRICTS"
+  end: "ARTICLE 4: OVERLAY DISTRICTS"
+- id: "fgdc.art4"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 4, Overlay Districts (17.4)"
+  start: "ARTICLE 4: OVERLAY DISTRICTS"
+  end: "ARTICLE 5: SPECIAL PROVISIONS"
+- id: "fgdc.art5"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 5, Special Provisions (17.5)"
+  start: "ARTICLE 5: SPECIAL PROVISIONS"
+  end: "ARTICLE 6: LAND DIVISIONS"
+- id: "fgdc.art6"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 6, Land Divisions (17.6)"
+  start: "ARTICLE 6: LAND DIVISIONS"
+  end: "ARTICLE 7: MISCELLANEOUS PROVISIONS"
+- id: "fgdc.art7"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 7, Miscellaneous Provisions (17.7)"
+  start: "ARTICLE 7: MISCELLANEOUS PROVISIONS"
+  end: "ARTICLE 8: GENERAL DEVELOPMENT STANDARDS"
+- id: "fgdc.art8"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 8, General Development Standards (17.8; the floodplain sections 17.8.315-17.8.360 were replaced by Ord. 2025-02)"
+  start: "ARTICLE 8: GENERAL DEVELOPMENT STANDARDS"
+  end: "ARTICLE 9: RESERVED"
+- id: "fgdc.art12"
+  url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+  title: "Forest Grove Development Code Article 12, Use Categories and Definitions (17.12)"
+  start: "ARTICLE 12: USE CATEGORIES AND DEFINITIONS"
+# Ordinance 2025-02 (passed 2025-05-27, effective 30 days later), the one
+# development-code ordinance the city published after the print's Ord.
+# 2024-07: FEMA's 2024 model floodplain ordinance, replacing 17.8.300-17.8.360
+# and adding flood definitions to 17.12.210. Stored whole, strike-through and
+# underline as the exhibit prints them, from the city's DocumentCenter (saved
+# 2026-12-09, data/flats/books/codes/forest-grove/city-ord-2025-02/).
+- id: "ord.2025-02"
+  url: https://www.forestgrove-or.gov/DocumentCenter/View/2869/ORD-2025-02-w-exhibits
+  title: "Forest Grove Ordinance 2025-02, floodplain management (amends Development Code Articles 8 and 12)"
+
+definitions:
+  # Read 2026-12-09 from FGDC 17.12.210 (Definitions).
+  #
+  # THE NOUN. "QUADPLEX. Four dwelling units on a lot or parcel in any
+  # configuration" (L191), the row the residential use table (Table 3-2)
+  # permits in every residential zone. "APARTMENT OR MULTIPLE-FAMILY
+  # DWELLING" is "at least five dwelling units" (L167-L168), so the
+  # multi-family rules (design review over five units, 17.2.310 A; the
+  # 17.8.205 C open space) do not reach the pod.
+  #
+  # CORNER LOT. "A lot situated at the intersection of two streets where the
+  # interior angle of such intersection does not exceed 135 degrees"
+  # (L322-L323).
+  #
+  # FRONT LOT LINE. "in the case of a corner lot, the shortest of the two
+  # property lines which abut the street; except where the narrowest side of
+  # a lot is a minimum of 75 feet there may be a choice of frontage"
+  # (L330-L331). The choice only helps an applicant, so the shortest line is
+  # held. A through lot fronts "upon two parallel streets" (L372-L373) and
+  # nothing says which is the front: left unread, screened at the worse end.
+  corner_lot:
+    test: intersecting_frontages
+    max_intersection_angle_deg: 135.0
+    quote: "or/washington/forest-grove/17.12/17.12.210.txt#L322-L323"
+    cite: "Forest Grove FGDC 17.12.210 L2.b, Corner Lot"
+
+# PRIVATE DRIVES. "STREET. A public or private way that is created to provide
+# ingress or egress for persons to three or more lots, parcels or tracts"
+# (17.12.210.txt#L607), and a "DRIVEWAY" is "A private way providing ingress
+# and egress from one or two lots" (L162). Whether a private drive is a street
+# turns on how many lots it serves, which nothing the screen reads tells; the
+# layer declares nothing, and the bridge screens such a lot both ways and
+# keeps the worse answer.
+
+defaults:
+  # FRONT DOOR. 17.8.710 F.5.a reaches "Single-unit detached, duplex, triplex
+  # and quadplex" (L131): "At least one main entrance for each structure ...
+  # must be within eight feet of the longest street-facing wall of the
+  # dwelling unit; and the entrance must either: i. Face the street ... ii. Be
+  # at an angle up to 45 degrees from the street ... iii. Face a common space
+  # that is adjacent to the street and is abutted by dwellings on at least
+  # two sides ... iv. Open onto a porch" of at least 25 square feet with an
+  # entrance facing the street (L135-L145). The Large Cities Model Code's
+  # menu: the pod takes no end-home porch door (rulings.yaml
+  # 2026-11-08-no-porch-end-door), and no common space it could face is a
+  # thing the screen draws, so the turned building fails; the angle governs.
+  entrance_faces_street:
+    value: required
+    cite: "Forest Grove FGDC 17.8.710 F.5.a, quadplex entry orientation: a main entrance within 8 ft of the longest street-facing wall that faces the street, stands up to 45 degrees off it, faces a common space, or opens onto a 25 sq ft porch with a street-facing entrance (the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.710.txt#L131,L135-L145"
+  entrance_angle_max_deg:
+    value: 45
+    cite: "Forest Grove FGDC 17.8.710 F.5.a.1.ii, the entrance may 'Be at an angle up to 45 degrees from the street'"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.710.txt#L139"
+  # GARAGES AND PARKING ALONG THE STREET. 17.8.710 F.5.c: "The combined width
+  # of all garages and outdoor on-site parking and maneuvering area shall not
+  # exceed a total of 50% of the street frontage, except those which are
+  # accessed from an alley" (L151-L153). The alley exception is not credited.
+  parking_area_max_frontage_pct:
+    value: 50
+    cite: "Forest Grove FGDC 17.8.710 F.5.c, garages and outdoor on-site parking and maneuvering area at most 50% of the street frontage"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.710.txt#L151-L153"
+  # PARKING COUNT. Table 8-4: Quadplexes, "None" in Parking Zone A, "1.0/DU"
+  # in Parking Zone B, no maximum (17.8.515 L61). Zone A is the two Town
+  # Center zones and every property within a half-mile walk of a transit
+  # corridor with 15-minute peak service (L36-L38); that walk is not
+  # measured, so Zone B's count is held everywhere -- four stalls.
+  parking_min_per_unit:
+    value: 1
+    cite: "Forest Grove FGDC 17.8.515 Table 8-4, Quadplexes 1.0/DU in Parking Zone B (Zone A, a half-mile walk of frequent transit, not measured)"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.515.txt#L36-L39,L61"
+  parking_max_per_unit:
+    exempt: true
+    cite: "Forest Grove FGDC 17.8.515 Table 8-4, Quadplexes: Maximum Parking Allowed None in both parking zones"
+    quote: "or/washington/forest-grove/17.8/17.8.515.txt#L61"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+  # THE STALL. "'one standard parking space' means a parking stall of nine
+  # feet in width and 18 feet in length" (17.8.510, L30). The aisle is drawn
+  # only in Figures 8-11 and 8-12 (17.8.535 D, L9-L10), images the stored text
+  # carries as captions (L39-L41): not encoded, the design's own aisle stands.
+  parking_stall_width_ft:
+    value: 9
+    cite: "Forest Grove FGDC 17.8.510, one standard parking space is a stall nine feet in width"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.510.txt#L30"
+  parking_stall_depth_ft:
+    value: 18
+    cite: "Forest Grove FGDC 17.8.510, one standard parking space is a stall 18 feet in length"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.510.txt#L30"
+  # DRIVEWAYS. 17.8.130 A: ten feet minimum at the right-of-way line for a
+  # fourplex (L3); B.1.d: "Triplex and quadplexes on lots or parcels with
+  # frontages only on local streets may have either two driveway approaches
+  # not exceeding 32 feet in total or one maximum 16-foot-wide driveway
+  # approach per frontage" (L9). A lot on a busier street takes B.1.a-b's 24
+  # or 30 ft (L6-L7); the street's class is not read here (the TSP is not
+  # held), so the narrower one-approach figure is held everywhere.
+  driveway_approach_min_width_ft:
+    value: 10
+    cite: "Forest Grove FGDC 17.8.130 A, minimum driveway width at the street right-of-way line ten feet for a fourplex"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.130.txt#L3"
+  driveway_approach_max_width_ft:
+    value: 16
+    cite: "Forest Grove FGDC 17.8.130 B.1.d, a quadplex on local streets may have one maximum 16-foot-wide driveway approach per frontage (or two not exceeding 32 feet in total); held everywhere, the street's class not read"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.130.txt#L9"
+  front_lot_line_corner:
+    value: shortest
+    cite: "Forest Grove FGDC 17.12.210 L2.d, Front Lot Line: on a corner lot the shortest of the two property lines which abut the street (a choice where the narrowest side is 75 ft or more, not credited)"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.12/17.12.210.txt#L330-L331"
+  # WHICH STREET THE DRIVEWAY USES. 17.8.610 Q.5: "If a lot has access to two
+  # streets with different classifications, primary access should be from the
+  # lower classification street" (L167).
+  corner_access_street:
+    value: lowest_class
+    cite: "Forest Grove FGDC 17.8.610 Q.5, primary access should be from the lower classification street"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.610.txt#L167"
+
+zones:
+  SR:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.100-17.3.140 (Suburban Residential, SR)
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: true
+      cite: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in SR; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+      quote: "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41"
+      variants:
+        # HISTORIC DISTRICTS. 17.5.220's standards reach "New development
+        # within a district" (L4, L8), and for it "Roof forms for the main
+        # structure ... are to be gabled or hipped. Shed roofs are not
+        # allowed ... Parapets and non-visible roofs are not allowed"
+        # (L88-L90). The pod's roof is flat (rulings.yaml
+        # 2026-10-21-pod-roof-flat), and a historic district is one of ORS
+        # 197A.400's own exceptions: RED on the city's four districts
+        # (drawn_areas forest_grove_historic_district).
+        - value: false
+          when: [forest_grove_historic_district]
+          cite: "Forest Grove FGDC 17.5.220, new development within a historic district: roof forms gabled or hipped; shed roofs, parapets and non-visible roofs not allowed"
+          quote: "or/washington/forest-grove/17.5/17.5.220.txt#L4,L8,L88-L90"
+          via: "or/washington/forest-grove/17.8/17.8.710.txt#L109"
+    # SITE DEVELOPMENT REVIEW. Required for all new development of vacant
+    # sites (17.2.410 A, L4); "a Middle Housing dwelling ... on an existing
+    # individual lot shall follow the Type I procedure" (17.2.430, L3), and
+    # "The Director shall review and approve, conditionally approve or deny
+    # the site development plan" on compliance with Article 3, the overlays
+    # and Article 8 (17.2.450, L3-L4): measurable criteria and a decider who
+    # may add conditions, the conditions tier (2026-10-14-review-tiers), GREEN
+    # with CLEAR-OBJECTIVE inside the UGB (2026-10-15-clear-objective-green-flag).
+    review_discretion:
+      value: conditions
+      cite: "Forest Grove FGDC 17.2.430 (Type I site development review for a middle housing dwelling on an existing lot) and 17.2.450 (the Director shall approve, conditionally approve or deny on the standards of Articles 3, 5 and 8)"
+      quote: "or/washington/forest-grove/17.2/17.2.450.txt#L3-L4"
+      via: "or/washington/forest-grove/17.2/17.2.430.txt#L3"
+    # LOT SIZE. Table 3-3 covers R-5 and R-7 and Table 3-4 RM and RH; SR has
+    # only the subdivision average of 43,560 square feet (17.3.130 A.1.a, L5-L6),
+    # which binds a land division, not an existing lot. No minimum lot size,
+    # width or depth is stated for SR anywhere in the code (whole-code grep
+    # 2026-12-09): the table states none, and none is charged
+    # (2026-09-29-no-minimum-stated-sets-none).
+    min_lot_sqft:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130 A.1.a, SR states only a subdivision lot-size average; no minimum lot size for an existing lot
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L5-L6"
+    # LOT OF RECORD. 17.7.050 A: "If an existing lot in single ownership at
+    # the time of adoption of this Code does not meet minimum lot area or
+    # dimension requirements ... the lot may be occupied by a residential use
+    # permitted outright ... If there is an area deficiency, the residential
+    # use shall be limited to a single-family residence" (L4-L5): the width
+    # and depth are let off, the area is not, and the relief turns on the
+    # lot's history at adoption, which the data does not hold (YELLOW,
+    # MEASURE-LOT-OF-RECORD).
+    lot_of_record_relief:
+      value: lot_shape
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4-L5"
+    lot_of_record_condition:
+      value: creation_date
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4"
+    # DENSITY. "Maximum density does not apply to ... quadplexes" (17.3.130
+    # A.2, L9), and the residential zones state no minimum (the only figures
+    # in Article 3 are the commercial and town center ones; whole-code grep of
+    # "net acre" 2026-12-09; 2026-09-29-no-minimum-stated-sets-none).
+    max_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130 A.2, maximum density does not apply to quadplexes (at most four units per lot)
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L9,L13"
+    min_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130, no minimum density stated for the residential zones
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    max_coverage_pct:
+      exempt: true
+      cite: "Forest Grove FGDC 17.3.130 A.1, residential development is regulated 'primarily by lot coverage based on building setbacks, permissible maximum building height and minimum lot size': no coverage percentage is stated"
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    # HEIGHT. "two and one-half stories or 35 feet, whichever is less"
+    # (17.3.130 E.1, L128). The code defines no storey height, and the pod is
+    # two storeys, well inside two and a half: only the feet are encoded (as
+    # Fairview's like cell). Height is to the highest point (17.12.210 B13).
+    max_height_ft:
+      value: 35
+      cite: Forest Grove FGDC 17.3.130 E.1, two and one-half stories or 35 feet, whichever is less
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L128"
+    # SETBACKS. Table 3-5, "Triplex and quadplex": front yard to dwelling 12,
+    # front yard to garage/parking area 20, interior side 5, rear 10 (L107).
+    # No street-side column: "CORNER SIDE" is a defined yard (17.12.210
+    # Y1.b) the table gives no figure, so the front's 12 stands on every
+    # street line (no setback_street_side_ft).
+    setback_front_ft:
+      value: 12
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Dwelling 12 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    setback_garage_entrance_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    parking_street_setback_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    # BUFFERS. 17.8.425 asks a buffer where uses "of a different type" abut
+    # (L5). Table 8-2's row for a 1-5 unit attached or multi-family project
+    # (L69-L71) asks buffer A beside a detached house, B beside a building of
+    # five or more units, D beside a commercial or institutional zone, C
+    # beside a Town Center zone and E beside an industrial zone; Table 8-3
+    # prints their least widths, A and B 10 ft, C 6, D 10 and E 25 (L90-L99),
+    # and no building, accessway or parking area may stand in a buffer
+    # (L9-L11). OAR 660-046-0220(2)(c) caps a Large City's setbacks for
+    # middle housing at a detached house's in the same zone
+    # (oar.660-046-0220.txt#L58), and (2)(E) its parking landscaping
+    # (#L100). The detached house's own row (L67-L68) owes nothing beside a
+    # detached house, C beside five or more units, and D, C and E beside
+    # the zones. So the pod owes Table 3-5's 5 ft beside a house or another
+    # small plex, 6 ft beside five or more units (C, the cap), 10 ft beside
+    # a commercial or institutional zone (D) and 25 ft beside an industrial
+    # zone (E). The neighbour's USE is not measured, so the 6 ft is held on
+    # every interior line; the zone across each line is read (neighbours,
+    # below). Detached houses are permitted outright here (Table 3-2), so the
+    # cap reaches the pod.
+    setback_side_ft:
+      value: 6
+      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer C (a detached house beside five or more units, the cap OAR 660-046-0220(2)(c) sets on the pod's buffer B), 6 feet at least; held on every interior line because the neighbour's use is not measured (Table 3-5's interior side is 5 feet)
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L67-L73,L93-L94"
+      variants:
+        - value: 10
+          when: [abuts_commercial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer D beside a commercial or institutional zone (NC, CC, INST), 10 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L97"
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+        - value: 25
+          when: [abuts_commercial_zone, abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers D (10 feet) and E (25 feet); the larger held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L99"
+    parking_lot_line_buffer_ft:
+      value: 6
+      cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, no accessways or parking areas in a buffer area; buffer C, 6 feet, held as for the side yard
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L67-L73,L93-L94"
+      variants:
+        - value: 10
+          when: [abuts_commercial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer D beside a commercial or institutional zone, 10 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L97"
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer E beside an industrial zone, 25 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+        - value: 25
+          when: [abuts_commercial_zone, abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffers D and E; the larger held
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L99"
+    setback_rear_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Rear Yard 10 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94,L107"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    notes: >-
+      DRAFT. Quadplexes permitted; Type I site development review. No lot size stated outside a subdivision. Front 12 (parking 20), sides 6 (the 17.8.425 buffer beside five or more units, capped by OAR), rear 10; 10 beside a commercial zone and 25 beside an industrial one; 35 ft. One polygon on the city's map (2026-12-09).
+  R-7:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.100-17.3.140 (Residential, R-7), Table 3-3
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: true
+      cite: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in R-7; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+      quote: "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41"
+      variants:
+        # HISTORIC DISTRICTS. 17.5.220's standards reach "New development
+        # within a district" (L4, L8), and for it "Roof forms for the main
+        # structure ... are to be gabled or hipped. Shed roofs are not
+        # allowed ... Parapets and non-visible roofs are not allowed"
+        # (L88-L90). The pod's roof is flat (rulings.yaml
+        # 2026-10-21-pod-roof-flat), and a historic district is one of ORS
+        # 197A.400's own exceptions: RED on the city's four districts
+        # (drawn_areas forest_grove_historic_district).
+        - value: false
+          when: [forest_grove_historic_district]
+          cite: "Forest Grove FGDC 17.5.220, new development within a historic district: roof forms gabled or hipped; shed roofs, parapets and non-visible roofs not allowed"
+          quote: "or/washington/forest-grove/17.5/17.5.220.txt#L4,L8,L88-L90"
+          via: "or/washington/forest-grove/17.8/17.8.710.txt#L109"
+    # SITE DEVELOPMENT REVIEW. Required for all new development of vacant
+    # sites (17.2.410 A, L4); "a Middle Housing dwelling ... on an existing
+    # individual lot shall follow the Type I procedure" (17.2.430, L3), and
+    # "The Director shall review and approve, conditionally approve or deny
+    # the site development plan" on compliance with Article 3, the overlays
+    # and Article 8 (17.2.450, L3-L4): measurable criteria and a decider who
+    # may add conditions, the conditions tier (2026-10-14-review-tiers), GREEN
+    # with CLEAR-OBJECTIVE inside the UGB (2026-10-15-clear-objective-green-flag).
+    review_discretion:
+      value: conditions
+      cite: "Forest Grove FGDC 17.2.430 (Type I site development review for a middle housing dwelling on an existing lot) and 17.2.450 (the Director shall approve, conditionally approve or deny on the standards of Articles 3, 5 and 8)"
+      quote: "or/washington/forest-grove/17.2/17.2.450.txt#L3-L4"
+      via: "or/washington/forest-grove/17.2/17.2.430.txt#L3"
+    # LOT SIZE. Table 3-3 (L53). The 15,000 square foot maximum is a land-division figure (footnote [2]) and is not charged. Footnote [2] says the sizes
+    # "apply to land divisions", but 17.7.050 A limits an existing lot short
+    # of the area to a single-family residence (L5): the area binds the pod.
+    min_lot_sqft:
+      value: 7000
+      cite: Forest Grove FGDC 17.3.130 Table 3-3, Quadplex minimum lot size 7,000 square feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L27,L29,L46,L53,L58-L59"
+      via: "or/washington/forest-grove/17.7/17.7.050.txt#L5"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Forest Grove FGDC 17.12.210 LOT AREA, exclusive of public and private roads, access easements to other property, and the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/forest-grove/17.12/17.12.210.txt#L337-L338"
+    min_lot_width_ft:
+      value: 50
+      cite: Forest Grove FGDC 17.3.130 Table 3-3, Quadplex minimum lot width 50 feet, measured at the front building line
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L27,L29,L46,L53,L58-L59"
+    min_lot_depth_ft:
+      value: 75
+      cite: Forest Grove FGDC 17.3.130 Table 3-3, Quadplex minimum lot depth 75 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L27,L29,L46,L53,L58-L59"
+    # LOT OF RECORD. 17.7.050 A: "If an existing lot in single ownership at
+    # the time of adoption of this Code does not meet minimum lot area or
+    # dimension requirements ... the lot may be occupied by a residential use
+    # permitted outright ... If there is an area deficiency, the residential
+    # use shall be limited to a single-family residence" (L4-L5): the width
+    # and depth are let off, the area is not, and the relief turns on the
+    # lot's history at adoption, which the data does not hold (YELLOW,
+    # MEASURE-LOT-OF-RECORD).
+    lot_of_record_relief:
+      value: lot_shape
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4-L5"
+    lot_of_record_condition:
+      value: creation_date
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4"
+    # DENSITY. "Maximum density does not apply to ... quadplexes" (17.3.130
+    # A.2, L9), and the residential zones state no minimum (the only figures
+    # in Article 3 are the commercial and town center ones; whole-code grep of
+    # "net acre" 2026-12-09; 2026-09-29-no-minimum-stated-sets-none).
+    max_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130 A.2, maximum density does not apply to quadplexes (at most four units per lot)
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L9,L13"
+    min_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130, no minimum density stated for the residential zones
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    max_coverage_pct:
+      exempt: true
+      cite: "Forest Grove FGDC 17.3.130 A.1, residential development is regulated 'primarily by lot coverage based on building setbacks, permissible maximum building height and minimum lot size': no coverage percentage is stated"
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    # HEIGHT. "two and one-half stories or 35 feet, whichever is less"
+    # (17.3.130 E.1, L128). The code defines no storey height, and the pod is
+    # two storeys, well inside two and a half: only the feet are encoded (as
+    # Fairview's like cell). Height is to the highest point (17.12.210 B13).
+    max_height_ft:
+      value: 35
+      cite: Forest Grove FGDC 17.3.130 E.1, two and one-half stories or 35 feet, whichever is less
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L128"
+    # SETBACKS. Table 3-5, "Triplex and quadplex": front yard to dwelling 12,
+    # front yard to garage/parking area 20, interior side 5, rear 10 (L107).
+    # No street-side column: "CORNER SIDE" is a defined yard (17.12.210
+    # Y1.b) the table gives no figure, so the front's 12 stands on every
+    # street line (no setback_street_side_ft).
+    setback_front_ft:
+      value: 12
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Dwelling 12 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    setback_garage_entrance_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    parking_street_setback_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    # BUFFERS. 17.8.425 asks a buffer where uses "of a different type" abut
+    # (L5). Table 8-2's row for a 1-5 unit attached or multi-family project
+    # (L69-L71) asks buffer A beside a detached house, B beside a building of
+    # five or more units, D beside a commercial or institutional zone, C
+    # beside a Town Center zone and E beside an industrial zone; Table 8-3
+    # prints their least widths, A and B 10 ft, C 6, D 10 and E 25 (L90-L99),
+    # and no building, accessway or parking area may stand in a buffer
+    # (L9-L11). OAR 660-046-0220(2)(c) caps a Large City's setbacks for
+    # middle housing at a detached house's in the same zone
+    # (oar.660-046-0220.txt#L58), and (2)(E) its parking landscaping
+    # (#L100). The detached house's own row (L67-L68) owes nothing beside a
+    # detached house, C beside five or more units, and D, C and E beside
+    # the zones. So the pod owes Table 3-5's 5 ft beside a house or another
+    # small plex, 6 ft beside five or more units (C, the cap), 10 ft beside
+    # a commercial or institutional zone (D) and 25 ft beside an industrial
+    # zone (E). The neighbour's USE is not measured, so the 6 ft is held on
+    # every interior line; the zone across each line is read (neighbours,
+    # below). Detached houses are permitted outright here (Table 3-2), so the
+    # cap reaches the pod.
+    setback_side_ft:
+      value: 6
+      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer C (a detached house beside five or more units, the cap OAR 660-046-0220(2)(c) sets on the pod's buffer B), 6 feet at least; held on every interior line because the neighbour's use is not measured (Table 3-5's interior side is 5 feet)
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L67-L73,L93-L94"
+      variants:
+        - value: 10
+          when: [abuts_commercial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer D beside a commercial or institutional zone (NC, CC, INST), 10 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L97"
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+        - value: 25
+          when: [abuts_commercial_zone, abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers D (10 feet) and E (25 feet); the larger held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L99"
+    parking_lot_line_buffer_ft:
+      value: 6
+      cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, no accessways or parking areas in a buffer area; buffer C, 6 feet, held as for the side yard
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L67-L73,L93-L94"
+      variants:
+        - value: 10
+          when: [abuts_commercial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer D beside a commercial or institutional zone, 10 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L97"
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer E beside an industrial zone, 25 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+        - value: 25
+          when: [abuts_commercial_zone, abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffers D and E; the larger held
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L99"
+    setback_rear_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Rear Yard 10 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94,L107"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    notes: >-
+      DRAFT. Quadplexes permitted; Type I site development review. 7,000 square feet, 50 ft wide at the front building line, 75 ft deep; front 12 (parking 20), sides 6 (the 17.8.425 buffer beside five or more units, capped by OAR), rear 10; 10 beside a commercial zone and 25 beside an industrial one; 35 ft.
+  R-5:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.100-17.3.140 (Residential, R-5), Table 3-3
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: true
+      cite: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in R-5; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+      quote: "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41"
+      variants:
+        # HISTORIC DISTRICTS. 17.5.220's standards reach "New development
+        # within a district" (L4, L8), and for it "Roof forms for the main
+        # structure ... are to be gabled or hipped. Shed roofs are not
+        # allowed ... Parapets and non-visible roofs are not allowed"
+        # (L88-L90). The pod's roof is flat (rulings.yaml
+        # 2026-10-21-pod-roof-flat), and a historic district is one of ORS
+        # 197A.400's own exceptions: RED on the city's four districts
+        # (drawn_areas forest_grove_historic_district).
+        - value: false
+          when: [forest_grove_historic_district]
+          cite: "Forest Grove FGDC 17.5.220, new development within a historic district: roof forms gabled or hipped; shed roofs, parapets and non-visible roofs not allowed"
+          quote: "or/washington/forest-grove/17.5/17.5.220.txt#L4,L8,L88-L90"
+          via: "or/washington/forest-grove/17.8/17.8.710.txt#L109"
+    # SITE DEVELOPMENT REVIEW. Required for all new development of vacant
+    # sites (17.2.410 A, L4); "a Middle Housing dwelling ... on an existing
+    # individual lot shall follow the Type I procedure" (17.2.430, L3), and
+    # "The Director shall review and approve, conditionally approve or deny
+    # the site development plan" on compliance with Article 3, the overlays
+    # and Article 8 (17.2.450, L3-L4): measurable criteria and a decider who
+    # may add conditions, the conditions tier (2026-10-14-review-tiers), GREEN
+    # with CLEAR-OBJECTIVE inside the UGB (2026-10-15-clear-objective-green-flag).
+    review_discretion:
+      value: conditions
+      cite: "Forest Grove FGDC 17.2.430 (Type I site development review for a middle housing dwelling on an existing lot) and 17.2.450 (the Director shall approve, conditionally approve or deny on the standards of Articles 3, 5 and 8)"
+      quote: "or/washington/forest-grove/17.2/17.2.450.txt#L3-L4"
+      via: "or/washington/forest-grove/17.2/17.2.430.txt#L3"
+    # LOT SIZE. Table 3-3 (L42). The 15,000 square foot maximum is a land-division figure (footnote [2]) and is not charged. Footnote [2] says the sizes
+    # "apply to land divisions", but 17.7.050 A limits an existing lot short
+    # of the area to a single-family residence (L5): the area binds the pod.
+    min_lot_sqft:
+      value: 7000
+      cite: Forest Grove FGDC 17.3.130 Table 3-3, Quadplex minimum lot size 7,000 square feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L27,L29,L35,L42,L58-L59"
+      via: "or/washington/forest-grove/17.7/17.7.050.txt#L5"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Forest Grove FGDC 17.12.210 LOT AREA, exclusive of public and private roads, access easements to other property, and the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/forest-grove/17.12/17.12.210.txt#L337-L338"
+    min_lot_width_ft:
+      value: 34
+      cite: Forest Grove FGDC 17.3.130 Table 3-3, Quadplex minimum lot width 34 feet, measured at the front building line
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L27,L29,L35,L42,L58-L59"
+    min_lot_depth_ft:
+      value: 60
+      cite: Forest Grove FGDC 17.3.130 Table 3-3, Quadplex minimum lot depth 60 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L27,L29,L35,L42,L58-L59"
+    # LOT OF RECORD. 17.7.050 A: "If an existing lot in single ownership at
+    # the time of adoption of this Code does not meet minimum lot area or
+    # dimension requirements ... the lot may be occupied by a residential use
+    # permitted outright ... If there is an area deficiency, the residential
+    # use shall be limited to a single-family residence" (L4-L5): the width
+    # and depth are let off, the area is not, and the relief turns on the
+    # lot's history at adoption, which the data does not hold (YELLOW,
+    # MEASURE-LOT-OF-RECORD).
+    lot_of_record_relief:
+      value: lot_shape
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4-L5"
+    lot_of_record_condition:
+      value: creation_date
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4"
+    # DENSITY. "Maximum density does not apply to ... quadplexes" (17.3.130
+    # A.2, L9), and the residential zones state no minimum (the only figures
+    # in Article 3 are the commercial and town center ones; whole-code grep of
+    # "net acre" 2026-12-09; 2026-09-29-no-minimum-stated-sets-none).
+    max_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130 A.2, maximum density does not apply to quadplexes (at most four units per lot)
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L9,L13"
+    min_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130, no minimum density stated for the residential zones
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    max_coverage_pct:
+      exempt: true
+      cite: "Forest Grove FGDC 17.3.130 A.1, residential development is regulated 'primarily by lot coverage based on building setbacks, permissible maximum building height and minimum lot size': no coverage percentage is stated"
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    # HEIGHT. "two and one-half stories or 35 feet, whichever is less"
+    # (17.3.130 E.1, L128). The code defines no storey height, and the pod is
+    # two storeys, well inside two and a half: only the feet are encoded (as
+    # Fairview's like cell). Height is to the highest point (17.12.210 B13).
+    max_height_ft:
+      value: 35
+      cite: Forest Grove FGDC 17.3.130 E.1, two and one-half stories or 35 feet, whichever is less
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L128"
+    # SETBACKS. Table 3-5, "Triplex and quadplex": front yard to dwelling 12,
+    # front yard to garage/parking area 20, interior side 5, rear 10 (L107).
+    # No street-side column: "CORNER SIDE" is a defined yard (17.12.210
+    # Y1.b) the table gives no figure, so the front's 12 stands on every
+    # street line (no setback_street_side_ft).
+    setback_front_ft:
+      value: 12
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Dwelling 12 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    setback_garage_entrance_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    parking_street_setback_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    # BUFFERS. 17.8.425 asks a buffer where uses "of a different type" abut
+    # (L5). Table 8-2's row for a 1-5 unit attached or multi-family project
+    # (L69-L71) asks buffer A beside a detached house, B beside a building of
+    # five or more units, D beside a commercial or institutional zone, C
+    # beside a Town Center zone and E beside an industrial zone; Table 8-3
+    # prints their least widths, A and B 10 ft, C 6, D 10 and E 25 (L90-L99),
+    # and no building, accessway or parking area may stand in a buffer
+    # (L9-L11). OAR 660-046-0220(2)(c) caps a Large City's setbacks for
+    # middle housing at a detached house's in the same zone
+    # (oar.660-046-0220.txt#L58), and (2)(E) its parking landscaping
+    # (#L100). The detached house's own row (L67-L68) owes nothing beside a
+    # detached house, C beside five or more units, and D, C and E beside
+    # the zones. So the pod owes Table 3-5's 5 ft beside a house or another
+    # small plex, 6 ft beside five or more units (C, the cap), 10 ft beside
+    # a commercial or institutional zone (D) and 25 ft beside an industrial
+    # zone (E). The neighbour's USE is not measured, so the 6 ft is held on
+    # every interior line; the zone across each line is read (neighbours,
+    # below). Detached houses are permitted outright here (Table 3-2), so the
+    # cap reaches the pod.
+    setback_side_ft:
+      value: 6
+      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer C (a detached house beside five or more units, the cap OAR 660-046-0220(2)(c) sets on the pod's buffer B), 6 feet at least; held on every interior line because the neighbour's use is not measured (Table 3-5's interior side is 5 feet)
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L67-L73,L93-L94"
+      variants:
+        - value: 10
+          when: [abuts_commercial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer D beside a commercial or institutional zone (NC, CC, INST), 10 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L97"
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+        - value: 25
+          when: [abuts_commercial_zone, abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers D (10 feet) and E (25 feet); the larger held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L99"
+    parking_lot_line_buffer_ft:
+      value: 6
+      cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, no accessways or parking areas in a buffer area; buffer C, 6 feet, held as for the side yard
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L67-L73,L93-L94"
+      variants:
+        - value: 10
+          when: [abuts_commercial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer D beside a commercial or institutional zone, 10 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L97"
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer E beside an industrial zone, 25 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+        - value: 25
+          when: [abuts_commercial_zone, abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffers D and E; the larger held
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L99"
+    setback_rear_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Rear Yard 10 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94,L107"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    notes: >-
+      DRAFT. Quadplexes permitted; Type I site development review. 7,000 square feet, 34 ft wide at the front building line, 60 ft deep; front 12 (parking 20), sides 6 (the 17.8.425 buffer beside five or more units, capped by OAR), rear 10; 10 beside a commercial zone and 25 beside an industrial one; 35 ft.
+  RM:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.100-17.3.140 (Residential Medium, RM), Table 3-4
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: true
+      cite: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in RM; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+      quote: "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41"
+      variants:
+        # HISTORIC DISTRICTS. 17.5.220's standards reach "New development
+        # within a district" (L4, L8), and for it "Roof forms for the main
+        # structure ... are to be gabled or hipped. Shed roofs are not
+        # allowed ... Parapets and non-visible roofs are not allowed"
+        # (L88-L90). The pod's roof is flat (rulings.yaml
+        # 2026-10-21-pod-roof-flat), and a historic district is one of ORS
+        # 197A.400's own exceptions: RED on the city's four districts
+        # (drawn_areas forest_grove_historic_district).
+        - value: false
+          when: [forest_grove_historic_district]
+          cite: "Forest Grove FGDC 17.5.220, new development within a historic district: roof forms gabled or hipped; shed roofs, parapets and non-visible roofs not allowed"
+          quote: "or/washington/forest-grove/17.5/17.5.220.txt#L4,L8,L88-L90"
+          via: "or/washington/forest-grove/17.8/17.8.710.txt#L109"
+    # SITE DEVELOPMENT REVIEW. Required for all new development of vacant
+    # sites (17.2.410 A, L4); "a Middle Housing dwelling ... on an existing
+    # individual lot shall follow the Type I procedure" (17.2.430, L3), and
+    # "The Director shall review and approve, conditionally approve or deny
+    # the site development plan" on compliance with Article 3, the overlays
+    # and Article 8 (17.2.450, L3-L4): measurable criteria and a decider who
+    # may add conditions, the conditions tier (2026-10-14-review-tiers), GREEN
+    # with CLEAR-OBJECTIVE inside the UGB (2026-10-15-clear-objective-green-flag).
+    review_discretion:
+      value: conditions
+      cite: "Forest Grove FGDC 17.2.430 (Type I site development review for a middle housing dwelling on an existing lot) and 17.2.450 (the Director shall approve, conditionally approve or deny on the standards of Articles 3, 5 and 8)"
+      quote: "or/washington/forest-grove/17.2/17.2.450.txt#L3-L4"
+      via: "or/washington/forest-grove/17.2/17.2.430.txt#L3"
+    # LOT SIZE. Table 3-4 (L79). Footnote [2] says the sizes
+    # "apply to land divisions", but 17.7.050 A limits an existing lot short
+    # of the area to a single-family residence (L5): the area binds the pod.
+    min_lot_sqft:
+      value: 7000
+      cite: Forest Grove FGDC 17.3.130 Table 3-4, Quadplex minimum lot size 7,000 square feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L66,L68,L79,L85"
+      via: "or/washington/forest-grove/17.7/17.7.050.txt#L5"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Forest Grove FGDC 17.12.210 LOT AREA, exclusive of public and private roads, access easements to other property, and the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/forest-grove/17.12/17.12.210.txt#L337-L338"
+    min_lot_width_ft:
+      value: 50
+      cite: Forest Grove FGDC 17.3.130 Table 3-4, Quadplex minimum lot width 50 feet, measured at the front building line
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L66,L68,L79,L85"
+    min_lot_depth_ft:
+      value: 70
+      cite: Forest Grove FGDC 17.3.130 Table 3-4, Quadplex minimum lot depth 70 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L66,L68,L79,L85"
+    # LOT OF RECORD. 17.7.050 A: "If an existing lot in single ownership at
+    # the time of adoption of this Code does not meet minimum lot area or
+    # dimension requirements ... the lot may be occupied by a residential use
+    # permitted outright ... If there is an area deficiency, the residential
+    # use shall be limited to a single-family residence" (L4-L5): the width
+    # and depth are let off, the area is not, and the relief turns on the
+    # lot's history at adoption, which the data does not hold (YELLOW,
+    # MEASURE-LOT-OF-RECORD).
+    lot_of_record_relief:
+      value: lot_shape
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4-L5"
+    lot_of_record_condition:
+      value: creation_date
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4"
+    # DENSITY. "Maximum density does not apply to ... quadplexes" (17.3.130
+    # A.2, L9), and the residential zones state no minimum (the only figures
+    # in Article 3 are the commercial and town center ones; whole-code grep of
+    # "net acre" 2026-12-09; 2026-09-29-no-minimum-stated-sets-none).
+    max_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130 A.2, maximum density does not apply to quadplexes (at most four units per lot)
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L9,L13"
+    min_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130, no minimum density stated for the residential zones
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    max_coverage_pct:
+      exempt: true
+      cite: "Forest Grove FGDC 17.3.130 A.1, residential development is regulated 'primarily by lot coverage based on building setbacks, permissible maximum building height and minimum lot size': no coverage percentage is stated"
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    # HEIGHT. "two and one-half stories or 35 feet, whichever is less"
+    # (17.3.130 E.1, L128). The code defines no storey height, and the pod is
+    # two storeys, well inside two and a half: only the feet are encoded (as
+    # Fairview's like cell). Height is to the highest point (17.12.210 B13).
+    max_height_ft:
+      value: 35
+      cite: Forest Grove FGDC 17.3.130 E.1, two and one-half stories or 35 feet, whichever is less
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L128"
+    # SETBACKS. Table 3-5, "Triplex and quadplex": front yard to dwelling 12,
+    # front yard to garage/parking area 20, interior side 5, rear 10 (L107).
+    # No street-side column: "CORNER SIDE" is a defined yard (17.12.210
+    # Y1.b) the table gives no figure, so the front's 12 stands on every
+    # street line (no setback_street_side_ft).
+    setback_front_ft:
+      value: 12
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Dwelling 12 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    setback_garage_entrance_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    parking_street_setback_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    # BUFFERS. 17.8.425 asks a buffer where uses "of a different type" abut
+    # (L5). Table 8-2's row for a 1-5 unit attached or multi-family project
+    # (L69-L71) asks buffer A beside a detached house, B beside a building of
+    # five or more units, D beside a commercial or institutional zone, C
+    # beside a Town Center zone and E beside an industrial zone; Table 8-3
+    # prints their least widths, A and B 10 ft, C 6, D 10 and E 25 (L90-L99),
+    # and no building, accessway or parking area may stand in a buffer
+    # (L9-L11). OAR 660-046-0220(2)(c) caps a Large City's setbacks for
+    # middle housing at a detached house's in the same zone
+    # (oar.660-046-0220.txt#L58), and (2)(E) its parking landscaping
+    # (#L100). The detached house's own row (L67-L68) owes nothing beside a
+    # detached house, C beside five or more units, and D, C and E beside
+    # the zones. So the pod owes Table 3-5's 5 ft beside a house or another
+    # small plex, 6 ft beside five or more units (C, the cap), 10 ft beside
+    # a commercial or institutional zone (D) and 25 ft beside an industrial
+    # zone (E). The neighbour's USE is not measured, so the 6 ft is held on
+    # every interior line; the zone across each line is read (neighbours,
+    # below). Detached houses are permitted outright here (Table 3-2), so the
+    # cap reaches the pod.
+    setback_side_ft:
+      value: 6
+      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer C (a detached house beside five or more units, the cap OAR 660-046-0220(2)(c) sets on the pod's buffer B), 6 feet at least; held on every interior line because the neighbour's use is not measured (Table 3-5's interior side is 5 feet)
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L67-L73,L93-L94"
+      variants:
+        - value: 10
+          when: [abuts_commercial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer D beside a commercial or institutional zone (NC, CC, INST), 10 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L97"
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+        - value: 25
+          when: [abuts_commercial_zone, abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers D (10 feet) and E (25 feet); the larger held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L99"
+    parking_lot_line_buffer_ft:
+      value: 6
+      cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, no accessways or parking areas in a buffer area; buffer C, 6 feet, held as for the side yard
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L67-L73,L93-L94"
+      variants:
+        - value: 10
+          when: [abuts_commercial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer D beside a commercial or institutional zone, 10 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L97"
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer E beside an industrial zone, 25 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+        - value: 25
+          when: [abuts_commercial_zone, abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffers D and E; the larger held
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L95-L99"
+    setback_rear_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Rear Yard 10 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94,L107"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    notes: >-
+      DRAFT. Quadplexes permitted; Type I site development review. 7,000 square feet, 50 ft wide at the front building line, 70 ft deep; front 12 (parking 20), sides 6 (the 17.8.425 buffer beside five or more units, capped by OAR), rear 10; 10 beside a commercial zone and 25 beside an industrial one; 35 ft.
+  RH:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.100-17.3.140 (Residential High, RH), Table 3-4
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: true
+      cite: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in RH; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+      quote: "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41"
+      variants:
+        # HISTORIC DISTRICTS. 17.5.220's standards reach "New development
+        # within a district" (L4, L8), and for it "Roof forms for the main
+        # structure ... are to be gabled or hipped. Shed roofs are not
+        # allowed ... Parapets and non-visible roofs are not allowed"
+        # (L88-L90). The pod's roof is flat (rulings.yaml
+        # 2026-10-21-pod-roof-flat), and a historic district is one of ORS
+        # 197A.400's own exceptions: RED on the city's four districts
+        # (drawn_areas forest_grove_historic_district).
+        - value: false
+          when: [forest_grove_historic_district]
+          cite: "Forest Grove FGDC 17.5.220, new development within a historic district: roof forms gabled or hipped; shed roofs, parapets and non-visible roofs not allowed"
+          quote: "or/washington/forest-grove/17.5/17.5.220.txt#L4,L8,L88-L90"
+          via: "or/washington/forest-grove/17.8/17.8.710.txt#L109"
+    # SITE DEVELOPMENT REVIEW. Required for all new development of vacant
+    # sites (17.2.410 A, L4); "a Middle Housing dwelling ... on an existing
+    # individual lot shall follow the Type I procedure" (17.2.430, L3), and
+    # "The Director shall review and approve, conditionally approve or deny
+    # the site development plan" on compliance with Article 3, the overlays
+    # and Article 8 (17.2.450, L3-L4): measurable criteria and a decider who
+    # may add conditions, the conditions tier (2026-10-14-review-tiers), GREEN
+    # with CLEAR-OBJECTIVE inside the UGB (2026-10-15-clear-objective-green-flag).
+    review_discretion:
+      value: conditions
+      cite: "Forest Grove FGDC 17.2.430 (Type I site development review for a middle housing dwelling on an existing lot) and 17.2.450 (the Director shall approve, conditionally approve or deny on the standards of Articles 3, 5 and 8)"
+      quote: "or/washington/forest-grove/17.2/17.2.450.txt#L3-L4"
+      via: "or/washington/forest-grove/17.2/17.2.430.txt#L3"
+    # LOT SIZE. Table 3-4 (L79). Footnote [2] says the sizes
+    # "apply to land divisions", but 17.7.050 A limits an existing lot short
+    # of the area to a single-family residence (L5): the area binds the pod.
+    min_lot_sqft:
+      value: 7000
+      cite: Forest Grove FGDC 17.3.130 Table 3-4, Quadplex minimum lot size 7,000 square feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L66,L68,L79,L85"
+      via: "or/washington/forest-grove/17.7/17.7.050.txt#L5"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Forest Grove FGDC 17.12.210 LOT AREA, exclusive of public and private roads, access easements to other property, and the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/forest-grove/17.12/17.12.210.txt#L337-L338"
+    min_lot_width_ft:
+      value: 50
+      cite: Forest Grove FGDC 17.3.130 Table 3-4, Quadplex minimum lot width 50 feet, measured at the front building line
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L66,L68,L79,L85"
+    min_lot_depth_ft:
+      value: 70
+      cite: Forest Grove FGDC 17.3.130 Table 3-4, Quadplex minimum lot depth 70 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L66,L68,L79,L85"
+    # LOT OF RECORD. 17.7.050 A: "If an existing lot in single ownership at
+    # the time of adoption of this Code does not meet minimum lot area or
+    # dimension requirements ... the lot may be occupied by a residential use
+    # permitted outright ... If there is an area deficiency, the residential
+    # use shall be limited to a single-family residence" (L4-L5): the width
+    # and depth are let off, the area is not, and the relief turns on the
+    # lot's history at adoption, which the data does not hold (YELLOW,
+    # MEASURE-LOT-OF-RECORD).
+    lot_of_record_relief:
+      value: lot_shape
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4-L5"
+    lot_of_record_condition:
+      value: creation_date
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L4"
+    # DENSITY. "Maximum density does not apply to ... quadplexes" (17.3.130
+    # A.2, L9), and the residential zones state no minimum (the only figures
+    # in Article 3 are the commercial and town center ones; whole-code grep of
+    # "net acre" 2026-12-09; 2026-09-29-no-minimum-stated-sets-none).
+    max_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130 A.2, maximum density does not apply to quadplexes (at most four units per lot)
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L9,L13"
+    min_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.130, no minimum density stated for the residential zones
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    max_coverage_pct:
+      exempt: true
+      cite: "Forest Grove FGDC 17.3.130 A.1, residential development is regulated 'primarily by lot coverage based on building setbacks, permissible maximum building height and minimum lot size': no coverage percentage is stated"
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L4"
+    # HEIGHT. "three stories or 45 feet, whichever is less" (17.3.130 E.2,
+    # L130); the step-down that "may be required" reaches multi-family
+    # buildings (five or more homes), not the pod (L131).
+    max_height_ft:
+      value: 45
+      cite: Forest Grove FGDC 17.3.130 E.2, three stories or 45 feet, whichever is less
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L130"
+    # SETBACKS. Table 3-5, "Triplex and quadplex": front yard to dwelling 12,
+    # front yard to garage/parking area 20, interior side 5, rear 10 (L107).
+    # No street-side column: "CORNER SIDE" is a defined yard (17.12.210
+    # Y1.b) the table gives no figure, so the front's 12 stands on every
+    # street line (no setback_street_side_ft).
+    setback_front_ft:
+      value: 12
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Dwelling 12 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    setback_garage_entrance_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    parking_street_setback_ft:
+      value: 20
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Front Yard to Garage/Parking Area 20 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94-L95,L107"
+    # BUFFERS. 17.8.425 asks a buffer where uses "of a different type" abut
+    # (L5): Table 8-2 gives a 1-5 unit attached or multi-family use beside a
+    # detached house buffer A, and beside a 5+ unit building buffer B, each
+    # 10 ft wide with no building, accessway or parking in it (L9-L11,
+    # L70, L90-L91); beside a commercial zone D (10 ft) and beside an
+    # industrial zone E (25 ft, L98-L99), held where the zone across the
+    # line is read (neighbours, below). RH allows new detached houses only on existing lots under
+    # 5,000 square feet (Table 3-2 note [4], 17.3.120.txt#L104), so whether
+    # OAR 660-046-0220(2)(c)'s cap at the detached house's setbacks reaches
+    # an RH lot big enough for the pod is a reading nobody has settled; the
+    # neighbour's use is not measured either. The 10 ft is held on every
+    # interior line, and the strip off the parking with it (unconfirmed:
+    # PARKING-STRIP-UNCONFIRMED re-screens without it).
+    setback_side_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.425 and Tables 8-2 and 8-3, buffer A (beside a detached house) or B (beside five or more units), 10 feet minimum width; Table 3-5's 5 ft interior side is the smaller
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L70,L90-L91"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    parking_lot_line_buffer_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer A or B, 10 feet, no accessways or parking areas in a buffer area
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L70,L90-L91"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer E beside an industrial zone, 25 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    setback_rear_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.3.130 Table 3-5, Triplex and quadplex, Rear Yard 10 feet
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L94,L107"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least, owed by a detached house too; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    notes: >-
+      DRAFT. Quadplexes permitted; Type I site development review. 7,000 square feet, 50 ft wide at the front building line, 70 ft deep; front 12 (parking 20), interior sides 10 (the 17.8.425 buffer, held), rear 10; 25 beside an industrial zone; 45 ft.
+  CC:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.300-17.3.340 (Community Commercial, CC), Tables 3-8 and 3-9
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: true
+      cite: "Forest Grove FGDC 17.3.320 Table 3-8, Quadplexes 'P' in CC; footnote [2], residential units permitted as a stand-alone use in the CC zone"
+      quote: "or/washington/forest-grove/17.3/17.3.320.txt#L25,L28,L39,L101"
+      variants:
+        # The historic districts reach new development in any zone (17.5.220,
+        # L8); the Downtown district takes in CC land. See SR.
+        - value: false
+          when: [forest_grove_historic_district]
+          cite: "Forest Grove FGDC 17.5.220, new development within a historic district: roof forms gabled or hipped; shed roofs, parapets and non-visible roofs not allowed"
+          quote: "or/washington/forest-grove/17.5/17.5.220.txt#L4,L8,L88-L90"
+          via: "or/washington/forest-grove/17.8/17.8.710.txt#L109"
+    # Table 3-9 footnote [2] sends NC and CC development to Design Review
+    # (17.3.330.txt#L29), but 17.2.430 sends "a Middle Housing dwelling ... on
+    # an existing individual lot" to the Type I procedure, which the Director
+    # may approve "conditionally" (17.2.450): the conditions tier.
+    review_discretion:
+      value: conditions
+      cite: "Forest Grove FGDC 17.2.430 (Type I site development review for a middle housing dwelling on an existing lot) and 17.2.450 (the Director shall approve, conditionally approve or deny)"
+      quote: "or/washington/forest-grove/17.2/17.2.450.txt#L3-L4"
+      via: "or/washington/forest-grove/17.2/17.2.430.txt#L3"
+    min_lot_sqft:
+      value: 5000
+      cite: Forest Grove FGDC 17.3.330 Table 3-9, CC minimum lot size 5,000 square feet
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L13,L16"
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: Forest Grove FGDC 17.12.210 LOT AREA, exclusive of public and private roads, access easements to other property, and the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/washington/forest-grove/17.12/17.12.210.txt#L337-L338"
+    min_lot_width_ft:
+      value: 50
+      cite: Forest Grove FGDC 17.3.330 Table 3-9, CC minimum lot width 50 feet
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L13,L17"
+    min_lot_depth_ft:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.330 Table 3-9, CC minimum lot depth None
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L13,L18"
+    # 17.7.050 A's relief for an existing undersized lot is for "the
+    # applicable residential zone" (L4); CC is a commercial zone.
+    lot_of_record_relief:
+      value: none
+      cite: Forest Grove FGDC 17.7.050 A, the exception to lot size and dimensions is for residential zones only
+      quote: "or/washington/forest-grove/17.7/17.7.050.txt#L3-L4"
+    # Table 3-8 footnote [2]: CC residential at "a minimum density of 16.22
+    # units/net acre and a maximum density of 30.00 units/net acre" (L101),
+    # and "Stand-alone residential projects shall have a minimum density of
+    # 16.22" (L102). NET DENSITY leaves out "rights-of-way through or on the
+    # edge of the site, environmentally constrained areas, or land intended
+    # for public ownership" (17.12.210.txt#L146-L147). Four homes need at
+    # least 5,808 sq ft of net site under the maximum and no more than about
+    # 10,742 under the minimum. The parts left out are assumed absent; a
+    # constrained area would shrink the net site, which helps the minimum
+    # and hurts the maximum (the 5,000 sq ft lot already fails the maximum).
+    min_density_du_per_acre:
+      value: 16.22
+      cite: Forest Grove FGDC 17.3.320 Table 3-8 footnote [2], stand-alone residential projects in CC at a minimum of 16.22 units per net acre
+      quote: "or/washington/forest-grove/17.3/17.3.320.txt#L101-L102"
+      measured_on:
+        fact: net_developable_area
+        cite: Forest Grove FGDC 17.12.210 NET DENSITY, net site acreage excludes rights-of-way through or on the edge of the site, environmentally constrained areas, and land intended for public ownership such as park and open space uses
+        quote: "or/washington/forest-grove/17.12/17.12.210.txt#L146-L147"
+        less: []
+        assumed_none:
+          - "rights-of-way through or on the edge of the site"
+          - "environmentally constrained areas"
+          - "land intended for public ownership such as park and open space"
+    max_density_du_per_acre:
+      value: 30
+      cite: Forest Grove FGDC 17.3.320 Table 3-8 footnote [2], CC residential at a maximum of 30.00 units per net acre (50.00 for affordable housing under 17.7.410, not taken)
+      quote: "or/washington/forest-grove/17.3/17.3.320.txt#L101,L104-L105"
+      measured_on:
+        fact: net_developable_area
+        cite: Forest Grove FGDC 17.12.210 NET DENSITY, net site acreage excludes rights-of-way through or on the edge of the site, environmentally constrained areas, and land intended for public ownership such as park and open space uses
+        quote: "or/washington/forest-grove/17.12/17.12.210.txt#L146-L147"
+        less: []
+        assumed_none:
+          - "rights-of-way through or on the edge of the site"
+          - "environmentally constrained areas"
+          - "land intended for public ownership such as park and open space"
+    max_coverage_pct:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.330 Table 3-9 states no coverage for CC; the use-size cap (FAR 0.4) is NC's alone
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L13,L15"
+    max_height_ft:
+      value: 45
+      cite: Forest Grove FGDC 17.3.330 Table 3-9, CC maximum building height 45 feet
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L13,L25"
+    min_landscaped_pct:
+      value: 15
+      cite: Forest Grove FGDC 17.3.330 Table 3-9, CC minimum landscaped area 15% of site
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L13,L26"
+    setback_front_ft:
+      value: 0
+      cite: Forest Grove FGDC 17.3.330 Table 3-9, CC minimum front setback None
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L13,L19-L20"
+    setback_street_side_ft:
+      value: 0
+      cite: Forest Grove FGDC 17.3.330 Table 3-9, CC corner (street side) setback None
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L13,L22"
+    # Footnote [3] a: "For sites with one building, a minimum of twenty feet
+    # or 50% of the face of the building, whichever is greater, shall not
+    # exceed the maximum front yard setback of 30 feet. The primary entrance
+    # shall be contained within that portion" (L31-L33). The pod's street
+    # face is straight, so it stands within 30 ft whole or not at all, and
+    # either share is met with it. [3] c, "no maximum setback for the area
+    # east of Oak Street" (L36), is a line nobody traced: not credited.
+    setback_front_max_ft:
+      value: 30
+      cite: Forest Grove FGDC 17.3.330 Table 3-9 footnote [3] a, CC maximum front yard setback 30 feet for at least twenty feet or 50% of the building face
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L24,L31-L33"
+    setback_front_max_facade_pct:
+      value: 50
+      cite: Forest Grove FGDC 17.3.330 Table 3-9 footnote [3] a, a minimum of twenty feet or 50% of the face of the building, whichever is greater, within the maximum front yard setback
+      quote: "or/washington/forest-grove/17.3/17.3.330.txt#L31-L33"
+    # BUFFERS. Table 3-9 prints no side or rear setback (L21, L23), and
+    # footnote [2] sends the lines that abut a residential zone to 17.8.425
+    # (L29-L30). Table 8-2's row for a 1-5 unit attached or multi-family
+    # project (17.8.425.txt#L69-L71) asks buffer A beside a detached house, B
+    # beside five or more units, D beside a commercial or institutional zone
+    # (10 ft at least each, L90-L91, L95-L97), C beside a Town Center zone
+    # (6) and E beside an industrial zone (25, L98-L99); nothing only beside
+    # another small plex. No building, accessway or parking area may stand in
+    # one (L9-L11). CC permits no detached house (Table 3-8, 17.3.320.txt#L34),
+    # so OAR 660-046-0220(2)(c)'s cap at a detached house's setbacks has
+    # nothing to compare against, and CC is not "zoned for residential use"
+    # (17.12.210.txt#L694-L696): the strip binds. The neighbour's use is not
+    # measured, so 10 ft is held on every interior line, 25 where an
+    # industrial zone is across one.
+    setback_side_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers A, B and D, 10 feet at least, held on every interior line (Table 3-9's CC side setback is None)
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L90-L91,L95-L97"
+      via: "or/washington/forest-grove/17.3/17.3.330.txt#L29-L30"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    setback_rear_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers A, B and D, 10 feet at least, held on every interior line (Table 3-9's CC rear setback is None)
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L90-L91,L95-L97"
+      via: "or/washington/forest-grove/17.3/17.3.330.txt#L29-L30"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    parking_lot_line_buffer_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, no accessways or parking areas in a buffer area; buffers A, B and D, 10 feet
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L90-L91,L95-L97"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer E beside an industrial zone, 25 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    parking_lot_line_buffer_binds:
+      value: true
+      cite: "Forest Grove FGDC 17.12.210 ZONED FOR RESIDENTIAL USE excludes lands zoned primarily for commercial or mixed uses; CC is a commercial zone of mixed uses (17.3.310 B) with no detached house (Table 3-8)"
+      quote: "or/washington/forest-grove/17.12/17.12.210.txt#L694-L696"
+      via: "or/washington/forest-grove/17.3/17.3.310.txt#L8-L9"
+    notes: >-
+      DRAFT. Quadplexes permitted as stand-alone residential; Type I site development review. 5,000 square feet, 50 ft wide; 16.22 to 30 units per net acre (four homes on about 5,808 to 10,742 sq ft of net site); no front or street-side setback but a 30 ft maximum front setback; 10 ft buffers on interior lines (25 beside industrial), with parking kept out of them; 45 ft; 15% landscaped.
+  NC:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.300-17.3.340 (Neighborhood Commercial, NC), Table 3-8
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Forest Grove FGDC 17.3.320 Table 3-8, Quadplexes 'N' in NC; residential units only with a mixed-use development (footnote [1])"
+      quote: "or/washington/forest-grove/17.3/17.3.320.txt#L25,L39,L100"
+    notes: >-
+      DRAFT. Refuses: quadplexes are not permitted, and homes come only inside a mixed-use development.
+  TCC:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.400-17.3.440 (Town Center Core, TCC), Table 3-10
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Forest Grove FGDC 17.3.420 Table 3-10 footnote [1], new dwellings in the TCC zone are only permitted on or above the 2nd floor; the pod's homes are on the ground floor"
+      quote: "or/washington/forest-grove/17.3/17.3.420.txt#L27,L30,L98"
+    notes: >-
+      DRAFT. Refuses: no new home on the ground floor.
+  TCT:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.400-17.3.440 (Town Center Transition, TCT), Table 3-10
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Forest Grove FGDC 17.3.420 Table 3-10, TCT housing types: Single Units, Attached and Duplexes 'P', Multi-Family Units 'P'; an attached dwelling stands on 'two or more contiguous, separate lots' (17.12.210) and a multiple-family dwelling holds 'at least five dwelling units' (17.12.210), so four homes on one lot is no row"
+      quote: "or/washington/forest-grove/17.3/17.3.420.txt#L36-L42"
+    notes: >-
+      DRAFT. Refuses: Table 3-10 lists no row four homes on one lot can be.
+      Single Units, Attached (L37) are "attached side by side on two or more
+      contiguous, separate lots" (17.12.210.txt#L181), and an apartment or
+      multiple-family dwelling is "at least five dwelling units"
+      (17.12.210.txt#L167-L168). Single Units, Detached are 'N' (L36), so the
+      state middle housing rule, which reaches zones allowing detached
+      homes, does not open it.
+  INST:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.200-17.3.240 (Institutional, INST), Table 3-6
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Forest Grove FGDC 17.3.210 Table 3-6, Household Living 'N' in INST"
+      quote: "or/washington/forest-grove/17.3/17.3.210.txt#L26,L29"
+    notes: >-
+      DRAFT. Refuses: household living is not permitted.
+  LI:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.500-17.3.540 (Light Industrial, LI), Table 3-12
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Forest Grove FGDC 17.3.520 Table 3-12, Household Living 'L[1]' in LI: one dwelling for a watchman employed on the premises"
+      quote: "or/washington/forest-grove/17.3/17.3.520.txt#L27,L30,L95"
+    notes: >-
+      DRAFT. Refuses: one watchman's dwelling only.
+  GI:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.500-17.3.540 (General Industrial, GI), Table 3-12
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Forest Grove FGDC 17.3.520 Table 3-12, Household Living 'L[1]' in GI: one dwelling for a watchman employed on the premises"
+      quote: "or/washington/forest-grove/17.3/17.3.520.txt#L27,L30,L95"
+    notes: >-
+      DRAFT. Refuses: one watchman's dwelling only.
+  BIP:
+    cite_default:
+      cite: Forest Grove FGDC 17.3.500-17.3.540 (Business Industrial Park, BIP), Table 3-12
+      url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+      retrieved: '2026-12-09'
+    quadplex_allowed:
+      value: false
+      cite: "Forest Grove FGDC 17.3.520 Table 3-12, Household Living 'N' in BIP"
+      quote: "or/washington/forest-grove/17.3/17.3.520.txt#L27,L30"
+    notes: >-
+      DRAFT. Refuses: household living is not permitted.
+
+zone_rulings:
+  NMU:
+    outcome: unencodable
+    note: >-
+      Neighborhood Mixed Use, five polygons on the city's zoning layer
+      (2026-12-09). Quadplexes are 'P' (Table 3-8, 17.3.320.txt#L39), but
+      "New development in the NMU Zone requires approval of a Mixed Use
+      Planned Development (MUPD) in accordance with § 17.4.300. Development
+      standards are established through the MUPD process" (Table 3-9
+      footnote [5], 17.3.330.txt#L41-L42): every dimension in the table is
+      "No minimum[5]". The standards are the planned development's own,
+      not the code's, so nothing here can be measured.
+  R-10:
+    outcome: unencodable
+    note: >-
+      "R-10", the value the city's zoning layer gives 48 polygons on
+      2026-12-09. The code's zone list has no R-10 district: 17.3.110
+      lists SR, R-7, R-5, RM and RH, and Tables 3-2 to 3-5 print no R-10
+      column. The name survives only in older cross-references -- Table
+      3-9 footnote [4] (17.3.330.txt#L37), 17.5.300 A (17.5.300.txt#L5)
+      and the sign rules (17.8.820.txt#L11). Which district the map's
+      R-10 now stands for is not stated, so no standard can be applied.
+      Held YELLOW; a question for Steph in the hand-off.
+
+# Areas the city's own layers trace (flats/geom/drawn.py).
+drawn_areas:
+  historic_districts:
+    condition: forest_grove_historic_district
+    zones: [SR, R-7, R-5, RM, RH, CC]
+    file: or/washington/forest-grove/historic-districts.geojson
+    source: >-
+      City of Forest Grove GIS, the HistoricDistrictBoundary feature service
+      (maps.forestgrove-or.gov ForestGrove/HistoricDistrictBoundary
+      FeatureServer layer 0), queried in EPSG:2913 and saved unchanged on
+      2026-12-09: the Clark, Painters Woods, Walker-Naylor and Downtown
+      districts.
+    quote: "or/washington/forest-grove/17.5/17.5.220.txt#L4,L8"
+    cite: FGDC 17.5.220
+    note: >-
+      17.5.220's standards apply to "New development within a district"
+      whatever its zone, and they ask a gabled or hipped roof with no
+      parapet or non-visible roof (L88-L90): the pod's flat roof cannot
+      meet them. The zones listed are the ones that admit the pod; the
+      refused zones are RED already.
+
+# What zone lies across a lot line (flats/geom/neighbour.py). Table 8-2 sorts
+# its neighbours into uses for housing and zones for everything else.
+neighbours:
+  abuts_commercial_zone:
+    true_for: [NC, CC, INST]
+    false_for: [SR, R-10, R-7, R-5, RM, RH, TCC, TCT, LI, GI]
+    quote: "or/washington/forest-grove/17.8/17.8.425.txt#L61-L65,L67-L77"
+    cite: FGDC 17.8.425 Table 8-2, the column "Commercial and Institutional Zones (NC, CC, INST)"
+    note: >-
+      True: the three zones Table 8-2's commercial and institutional column
+      names, which take buffer D (10 ft at least) from a small plex. False:
+      the residential zones (R-10 among them, which the code still names a
+      lower density residential zone, 17.3.330.txt#L37), the two Town
+      Center zones (their own column, buffer C, 6 ft) and the two
+      industrial zones (their own column, abuts_industrial_zone). NMU and
+      BIP are on neither list: the matrix names neither, so a line against
+      one leaves the lot unread and the larger number standing.
+  abuts_industrial_zone:
+    true_for: [LI, GI]
+    false_for: [SR, R-10, R-7, R-5, RM, RH, NC, CC, INST, TCC, TCT]
+    quote: "or/washington/forest-grove/17.8/17.8.425.txt#L61-L65,L67-L77"
+    cite: FGDC 17.8.425 Table 8-2, the column "Industrial Zones (LI, GI)"
+    note: >-
+      True: the two zones Table 8-2's industrial column names, which take
+      buffer E (25 ft at least, Table 8-3) from a small plex. False: every
+      other zone the matrix sorts. BIP, the Business Industrial Park, is
+      not in the column and the matrix names it nowhere, so a line against
+      it leaves the lot unread (the 25 ft stands); NMU likewise.
+
+# Clear-vision areas at corners and drives (flats/geom/sight_triangle.py).
+clear_vision:
+  corner:
+    status: read
+    legs_ft: 30
+    basis: curb
+    except_zones:
+    - TCC
+    - TCT
+    quote: or/washington/forest-grove/17.8/17.8.155.txt#L3-L9
+    says: points which are 30 feet distant from the intersection of the curb lines
+    cite: FGDC 17.8.155 A and C
+    note: >-
+      'Except in the Town Center zones' (L3); on corner lots the greater of
+      30 ft along the curb lines (A.1) or 10 ft along the property lines
+      (A.2), and A.1 for "commercial, industrial, institutional and
+      multi-family uses" (C). A quadplex is in neither C nor D's list, so
+      the greater, A.1, is held. Curb basis: the middle way.
+    ruling: 2026-11-09-curb-position-middle-way
+  driveway:
+    status: read
+    kind: edge
+    legs_ft: 30
+    basis: curb
+    except_zones:
+    - TCC
+    - TCT
+    quote: or/washington/forest-grove/17.8/17.8.155.txt#L3-L6
+    says: a driveway providing vehicular access to a public street
+    cite: FGDC 17.8.155
+    note: >-
+      The opening sentence keeps a clear vision area at "a driveway
+      providing vehicular access to a public street" too (L3); A prints the
+      only dimensions, so the corner's 30 ft curb-line triangle is held at
+      the drive, each side.
+    ruling: 2026-11-09-curb-position-middle-way
+
+# NOT ENCODED (read 2026-12-09; none can make a false GREEN beside what is
+# held above, and none can lift a lot out of RED):
+#   - The parking aisle: 17.8.535 draws it only in figures (17.8.535.txt#L9-L10,
+#     L39-L41); the design's own aisle is used.
+#   - The unit-lot townhouse path (Table 3-3's townhouse rows, 17.8.710's
+#     townhouse standards): a land division, and it only adds GREENs.
+#   - 17.8.205 open space, 20 percent for condominium, two-family and
+#     multi-family development (17.8.205.txt#L8): a quadplex is not named.
+#   - 17.8.710's window share, no-replication rule, entry size and F.3
+#     details: design details the pod is adapted to
+#     (2026-10-14-unchecked-design-details).
+#   - The 15,000 sq ft maximum lot size: land divisions only.
+#   - 17.7.050 B front-yard averaging: single-unit and duplex only.
+#   - 17.8.130 C-D curb-cut spacing: measured by street class, and no class
+#     is held; every street line is held anyway (flats/geom/dedication.py
+#     WIDTHS_UNREAD, 17.8.610 A.2's planned street width).
+#   - Table 3-5 footnote [4] and Table 3-9 footnote [4], height step-downs
+#     that "may" be required, of multi-family and commercial buildings.
+#   - 17.4.200, a planned development over two acres with an average slope
+#     above 20 percent: no such lot is a pod site.
+#   - Ord. 2025-02's floodplain chapter: flood ground is ruled by the
+#     Washington County flood-area ruling already.
+#   - The November 2025 Planning Commission package (it touches the Table
+#     8-2 and 8-3 buffers): not found adopted, not applied.

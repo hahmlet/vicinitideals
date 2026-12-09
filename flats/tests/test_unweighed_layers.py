@@ -75,6 +75,9 @@ OWED_A_COUNTY: set[str] = {
     "or/clackamas/estacada",
     "or/clackamas/sandy",
     "or/washington/cornelius",
+    # Encoded 2026-12-09 (forest-grove-encode); its lots are counted under
+    # UNMAPPED/forest-grove until the next coverage run names the layer.
+    "or/washington/forest-grove",
     "or/washington/tigard",
 }
 

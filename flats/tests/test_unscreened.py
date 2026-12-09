@@ -85,7 +85,6 @@ def test_a_banks_lot_stays_yellow_with_why() -> None:
 @pytest.mark.parametrize(
     ("city", "code"),
     [
-        ("FOREST GROVE", "CITY-CODE-NOT-HELD"),
         ("MOLALLA", "CITY-CODE-NOT-HELD"),
         ("NORTH PLAINS", "CITY-FOURPLEX-NOT-REQUIRED"),
         ("GASTON", "CITY-FOURPLEX-NOT-REQUIRED"),

@@ -197,6 +197,22 @@ jurisdictions:
     notch_sqft: 250
     tolerance_ft: 0.5
     zones: [R-7, R-10, A-2, CR]
+  # Forest Grove (forest-grove-encode, 2026-12-09). FGDC 17.12.210 LOT AREA
+  # is the area "exclusive of ... the private driveway area of a flag lot"
+  # (17.12.210.txt#L337-L338), and the minimum lot size each admitting zone
+  # holds a quadplex to is a lot area. The definition prints no width: "A
+  # lot located behind a frontage lot, plus a strip of land out to the
+  # street for an access drive" (#L325), so the outline only, as Cornelius.
+  # SR states no lot size and is left out.
+  or/washington/forest-grove:
+    fact: flag_lot_by_code
+    definition:
+      cite: Forest Grove FGDC 17.12.210 L2.c, Flag Lot
+      quote: "or/washington/forest-grove/17.12/17.12.210.txt#L324-L328"
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    zones: [R-7, R-5, RM, RH, CC]
   # West Linn (cov-clack-a, coverage wave 1, 2026-12-05; FOLLOWUPS 222
   # west-linn finding 3). CDC 02.030 "Lot area" is the land "exclusive of
   # public and private roads, and easements of access to other property or

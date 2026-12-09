@@ -1111,6 +1111,19 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "abuts_industrial_zone",
+        "site_fact",
+        "A lot line that is not a street lot line abuts an industrial zone. "
+        "Forest Grove's buffer matrix (FGDC 17.8.425, Tables 8-2 and 8-3) "
+        "asks a four-unit project for ten feet beside a commercial or "
+        "institutional zone and twenty-five beside an industrial one, so the "
+        "two neighbours are two facts, the way King City's single-family and "
+        "commercial neighbours are. True when ANY line has such a zone across "
+        "it. Assumed unknown, which leaves the twenty-five feet binding.",
+        evidence="jurisdiction zoning polygons, adjacency on the shared edge",
+        assume=None,
+    ),
+    ConditionDef(
         "faces_residential_zone_across_street",
         "site_fact",
         "A STREET lot line has a residential zone on the far side of the "
@@ -2483,6 +2496,23 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "forest_grove_historic_district",
+        "site_fact",
+        "The parcel is inside one of Forest Grove's four historic districts "
+        "as the city maps them (Clark, Painters Woods, Walker-Naylor and "
+        "Downtown). FGDC 17.5.220 reaches \"New development within a "
+        "district\" and asks a gabled or hipped roof, \"Parapets and "
+        "non-visible roofs are not allowed\"; the pod's roof is flat "
+        "(rulings.yaml 2026-10-21-pod-roof-flat) and a historic district is "
+        "one of the exceptions ORS 197A.400 leaves to the city, so the lot is "
+        "RED. Assumed unknown: it decides the colour.",
+        evidence=(
+            "Forest Grove's HistoricDistrictBoundary feature service, held as "
+            "Forest Grove's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "clackamas_historic_landmark",
         "site_fact",
         "The parcel is a Historic Landmark site or inside a Historic District "
@@ -2788,6 +2818,7 @@ NEIGHBOUR_ZONE_CONDITIONS: tuple[str, ...] = (
     "abuts_lower_density_zone",
     "abuts_nonresidential_zone",
     "abuts_commercial_zone",
+    "abuts_industrial_zone",
 )
 
 #: The site facts about what open land lies across the lot lines, answered
@@ -2815,6 +2846,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "cooper_mountain_resource_overlay",
     "east_hillsboro_city_standards",
     "fairview_outside_storefront_district",
+    "forest_grove_historic_district",
     "fuller_road_station_community",
     "gladstone_parking_exception_area",
     "gladstone_town_center",

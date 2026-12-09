@@ -60,8 +60,8 @@ jurisdictions:
   # Washington County, first mapped 2026-09-30 (FOLLOWUPS 17(d)). The eight
   # layers the corpus holds. Tigard and Cornelius are encoded (item 17) and
   # were switched on 2026-10-07 (item 51); their zoning is Metro's regional
-  # layer. Forest Grove is not encoded yet and stays off (an unknown
-  # jurisdiction is off); Tualatin, Portland, Wilsonville and Lake Oswego lots
+  # layer. Forest Grove was encoded 2026-12-09 (forest-grove-encode) on the
+  # city's own zoning layer; Tualatin, Portland, Wilsonville and Lake Oswego lots
   # in the county reach the layers those cities already have by their
   # JURIS_CITY.
   or/washington/_unincorporated: true
@@ -72,6 +72,7 @@ jurisdictions:
   or/washington/durham: true
   or/washington/tigard: true
   or/washington/cornelius: true
+  or/washington/forest-grove: true    # forest-grove-encode 2026-12-09
 
 datasets:
 
@@ -428,6 +429,20 @@ datasets:
       included. Unincorporated lots are routed to it by JURIS_CITY, so the
       city polygons are never read for them. LUD carries the CDC's own
       spellings (R-5, R-6 NB, TO:R9-12, FD-20, EFU).
+
+  zoning_forest_grove:
+    kind: arcgis
+    label: Forest Grove zoning
+    provides: zoning
+    url: https://maps.forestgrove-or.gov/server/rest/services/ForestGrove/Zoning/FeatureServer/16
+    zone_field: zoning_name
+    fields: [zoning_name, zoning_code]
+    serves: [or/washington/forest-grove]
+    notes: >-
+      The city's own zoning layer, 500 polygons on 2026-12-09 (forest-grove-
+      encode). zoning_name is read: three polygons carry zoning_name R-7 with
+      zoning_code R-5, and R-7 is the stricter of the two. R-10 (48 polygons)
+      is a district the code no longer prints (zone_rulings).
 
   zoning_hillsboro:
     kind: arcgis
@@ -1702,7 +1717,8 @@ datasets:
   # The box is the extent of every lot the pdxflood splice holds in Hillsboro,
   # Beaverton, Tigard, Sherwood, King City, Durham, Cornelius and
   # unincorporated Washington County (-123.071..-122.746, 45.342..45.580),
-  # padded about 400 m.
+  # padded about 400 m. West edge -123.160 from 2026-12-09 (forest-grove-
+  # encode): Forest Grove's zoning reaches -123.154.
   overlay_cws_offmap_nhd:
     kind: arcgis
     label: USGS NHD high-resolution flowlines (Clean Water Services cities)
@@ -1711,8 +1727,8 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
     fields: [gnis_name, ftype, fcode]
     where: "ftype IN (460, 558, 334)"
-    bbox_4326: [-123.077, 45.338, -122.740, 45.584]
-    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius]
+    bbox_4326: [-123.160, 45.338, -122.740, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/forest-grove]
     notes: >-
       cws-buffers. Streams (460), the paths through rivers and ponds (558) and
       their connectors (334); CWS 1.03.65 excludes drainage ditches, so canals
@@ -1725,8 +1741,8 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
     fields: [GNIS_NAME, FTYPE, FCODE]
     where: "FTYPE = 460"
-    bbox_4326: [-123.077, 45.338, -122.740, 45.584]
-    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius]
+    bbox_4326: [-123.160, 45.338, -122.740, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/forest-grove]
     notes: >-
       cws-buffers. The Tualatin River and any other river too wide for a line,
       so the 200 ft is measured from the bank at map scale.
@@ -1745,8 +1761,8 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12
     fields: [GNIS_NAME, FTYPE, FCODE]
     where: "FTYPE IN (390, 436)"
-    bbox_4326: [-123.077, 45.327, -122.717, 45.584]
-    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/_unincorporated, or/clackamas/tualatin]
+    bbox_4326: [-123.160, 45.327, -122.717, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/forest-grove, or/washington/_unincorporated, or/clackamas/tualatin]
     notes: >-
       lakes-drainage. Buffered 200 ft (overlays.yaml cws_offmap_nhd_lake),
       3.02.2(a)'s reach and Table 3-1's widest.

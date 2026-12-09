@@ -1106,7 +1106,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # (RM1's standards); -1 garage for FOLLOWUPS 112 (flats/pagecheck-findings), Wilsonville
     # OTR's garage setback NOT ENCODED (the OTR book measures it from the front building
     # line, which no field holds; 4.138(.04)A puts the book first).
-    "setback_garage_entrance_ft": 125,
+    # 2026-12-09 +5: Forest Grove encoded (forest-grove-encode).
+    "setback_garage_entrance_ft": 130,
     # 61 -> 77 on 2026-11-28 (rel12): flats/credit-clack-1009 gives the ZDO 1009 districts a
     # landscaping minimum and flats/credit-milwaukie-vegetation R-MD / R-HD a vegetation minimum.
     # 77 -> 80 on 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): MR4, LR5 and
@@ -1115,7 +1116,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # R-9 NB and R-24 NB, 25 percent (CDC 407-1.3); no lane re-counted this test.
     # 82 -> 84 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and
     # CCMU, 25 percent (CDC 407-1.3).
-    "min_landscaped_pct": 84,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    "min_landscaped_pct": 85,
     # 2026-11-28 (rel12): flats/credit-pdx-narrow-cm, Portland CM2, CM3, CE, CX (33.130.215.B.1.b).
     "driveway_street_setback_barred": 4,
     # 2026-11-28 (rel12): flats/credit-beaverton-cm, Beaverton CM-RM S8 on top of S4.
@@ -1128,7 +1130,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # DCC and DTM hold Table 4.1130's maximum front.
     # 107 -> 108 on 2026-11-10 (rel7 assembly): flats/drift-wash (FOLLOWUPS 166): Cornelius GMU re-read from Ord. 2026-06.
     # 108 -> 114 on 2026-11-28 (rel12): flats/rm-max-front (FOLLOWUPS 205 item 1): Portland RM1-RM4, RX and CI1 hold Table 120-4's transit-street maximum front.
-    "setback_front_max_ft": 114,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    "setback_front_max_ft": 115,
     #: FOLLOWUPS 147 (2026-11-08): which streets a maximum front holds (named
     #: streets, every street, the front) and the share of the facade it binds --
     #: qualifiers of `setback_front_max_ft`, which this pipeline already cannot place.
@@ -1141,10 +1144,12 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 43 -> 44 on 2026-12-05 (holds-pdx, flats/pdx-plan-measures): Portland EX's
     # transit_or_district (33.140.215).
     "setback_front_max_streets": 44,
-    "setback_front_max_facade_pct": 16,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    "setback_front_max_facade_pct": 17,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.
-    "max_density_du_per_acre": 63,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    "max_density_du_per_acre": 64,
     "min_building_separation_ft": 22,
     "min_density_trigger_lot_sqft": 5,
     "min_units_at_trigger": 5,
@@ -1219,7 +1224,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # RC-OT, RC-MU, RC-DT, 5 ft / 10 ft beside residential (BDC 70.20.05 S5.c, S9).
     # 40 -> 41 on 2026-12-04 (flats/new-cards): Portland CI2, Table 150-2's 5 ft L3
     # strip abutting an R zoned lot (homes allowed in CI2 since RICAP 11).
-    "parking_lot_line_buffer_ft": 41,
+    # 2026-12-09 +6: Forest Grove encoded (forest-grove-encode).
+    "parking_lot_line_buffer_ft": 47,
     # 16 -> 20 on 2026-11-09 (multco-pockets: Multnomah R5/R7/R10/R20 +4).
     # 20 -> 21 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "parking_side_yard_allowed": 21,
@@ -1236,7 +1242,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 660-046-0220(2)(e)(E) cannot reach -- Oregon City MUC-1, MUC-2, MUD, C and Clackamas
     # MR1, MR2, HDR, RCHDR, C3, CC, OC, RCC (coordinator call 2026-12-05-oar-strip-*). quadfit
     # has no strip waiver, so it screens these strips as binding already.
-    "parking_lot_line_buffer_binds": 15,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    "parking_lot_line_buffer_binds": 16,
     # 2026-11-30 (rulings-1130b, Steph's 232 answers): Troutdale LDR-1, LDR-2 and MDR hold
     # the single-house table's 20 ft front and rear (3.130.A via 8.120.B.1.a.ii) beside the
     # quadplex yards; FLATS' bridge re-screens a GREEN at them. quadfit screens the quadplex yards.
@@ -1346,7 +1353,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: blocks (SHD, RCHDR, RTL, CC, C3, OC, RCC, RCO) admitted by the same rule.
     #: 2026-11-08 (FOLLOWUPS 52, flats/dropped-lots-fairview): +1, Clackamas SCMU ported.
     #: 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): +1, MR4 through MCC 39.4960's design review.
-    "review_discretion": 49,
+    # 2026-12-09 +6: Forest Grove encoded (forest-grove-encode).
+    "review_discretion": 55,
     "type_i_max_buildable_sqft": 11,
     "type_i_density_escape_du_per_acre": 8,
     "type_i_standard_plat_required": 8,
@@ -1374,9 +1382,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 103 -> 104, 14 -> 15 and 52 -> 53 on 2026-12-05 (rel17 coverage pack): Estacada R-2
     # takes R-3's 16.84.040 lot-of-record relief, 5,000 sq ft floor and per-dwelling
     # condition (flats/glad-sight-240), mirrored once the row was re-ported.
-    "lot_of_record_relief": 104,
+    # 2026-12-09 +6: Forest Grove encoded (forest-grove-encode).
+    "lot_of_record_relief": 110,
     "lot_of_record_floor_sqft": 15,
-    "lot_of_record_condition": 53,
+    # 2026-12-09 +5: Forest Grove encoded (forest-grove-encode).
+    "lot_of_record_condition": 58,
     #: 2026-11-09 (FOLLOWUPS 167 item 3): Portland RX's relief reaches Table
     #: 120-3's 10 ft only, not 33.120.206's 90 ft variant; quadfit has no
     #: relief to narrow.

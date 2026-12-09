@@ -300,6 +300,22 @@ or/multnomah/fairview:
   # Title 18 (Historic Preservation) was stored after the last cut and cut 2026-12-06
   # (city-cuts); the heading now also takes its 18.xx.xxx sections.
 
+or/washington/forest-grove:
+  # American Legal print of Title XVII (the second-hand copy parkingreform.org
+  # hosts, 2026-12-09, forest-grove-encode): "§ 17.3.130 RESIDENTIAL
+  # DEVELOPMENT STANDARDS." at the margin, the title in capitals, printed once
+  # over the text (the Article's own contents list prints the bare number). A
+  # cross-reference wrapped to the margin ("§ 17.2.600 of this code.",
+  # "§ 17.2.440, the following documents ...") has lower case or a comma
+  # after the number and does not cut.
+  heading: '^§ (?P<n>17\.\d+\.\d{3,4}) [A-Z][A-Z0-9 ,;:''’()/&.-]*$'
+  # Each Article opens with its title ("ARTICLE 3: ZONING DISTRICTS") above
+  # its contents list. Ordinance 2025-02 is a redline exhibit with its own
+  # recitals and stays whole.
+  front: [fgdc.art1, fgdc.art2, fgdc.art3, fgdc.art4, fgdc.art5, fgdc.art6, fgdc.art7,
+          fgdc.art8, fgdc.art12]
+  uncut: [ord.2025-02]
+
 or/washington/tigard:
   # ecode360 print, as Fairview: "§ 18.110.020. Use Categories." on its own
   # line, printed once; a reserved section prints "§ 18.130.040. (Reserved)".

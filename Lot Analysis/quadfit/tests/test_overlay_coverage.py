@@ -127,6 +127,7 @@ FEMA_STUDIES = {
     "estacada": ("41005C",),
     "tigard": ("41067C",),
     "cornelius": ("41067C",),
+    "forest_grove": ("41067C",),
 }
 
 #: The NFIP community IDs of the jurisdictions that FEMA maps on their own.

@@ -128,6 +128,11 @@ TARGETS: tuple[Target, ...] = (
     Target(
         "cornelius", "or/washington/cornelius", ("CORNELIUS",), "zoning_metro", "ZONE",
         comment="Switched on 2026-10-07 (FOLLOWUPS 51); Metro's regional layer, as Durham.",
+    ),    Target(
+        "forest_grove", "or/washington/forest-grove", ("FOREST GROVE",), "zoning_forest_grove", "zoning_name",
+        comment="Forest Grove Development Code (parkingreform.org's copy of the American Legal "
+        "text through Ord. 2024-07, with Ord. 2025-02); the city's own zoning layer, field "
+        "zoning_name (forest-grove-encode, 2026-12-09).",
     ),
 )
 

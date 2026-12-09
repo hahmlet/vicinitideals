@@ -39,7 +39,7 @@ NPS_FIELDS = "OBJECTID,NRIS_Refnum,RESNAME,ResType,Address,City,County"
 COUNTIES = ("Clackamas", "Multnomah", "Washington")
 #: Cities in the three counties FLATS holds no jurisdiction for.
 NOT_SCREENED = frozenset(
-    {"AURORA", "BANKS", "BARLOW", "BONNEVILLE", "CASCADE LOCKS", "FOREST GROVE", "GASTON", "MOLALLA", "NORTH PLAINS"}
+    {"AURORA", "BANKS", "BARLOW", "BONNEVILLE", "CASCADE LOCKS", "GASTON", "MOLALLA", "NORTH PLAINS"}
 )
 
 

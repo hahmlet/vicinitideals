@@ -1,0 +1,19 @@
+{
+  "url": "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=",
+  "retrieved": "2026-12-09",
+  "sha256": "d1c75b48319a6664939c9e2cf3f620eef83117e20c1499272915c5d93bbe73c6",
+  "extractor": "flats-html-text/9",
+  "second_hand": {
+    "publisher": "American Legal Publishing, the city's codifier: its print of Title XVII (Development Code), Articles 1-12, 239 pages",
+    "host": "assets.parkingreform.org (Parking Reform Network, an advocacy nonprofit), which attached the print to its parking-reform map; a second-hand copy, not the city's or the codifier's own publication",
+    "pdf_sha256": "8724601522603287f2fc283935946b1c9463ae028ebb2090bf54684e1247a870",
+    "current_through": "Ord. 2024-07, passed 2024-11-25 (the latest history note in the print)",
+    "patched_by": [
+      "Ord. 2025-02, passed 2025-05-27 (floodplain; replaces 17.8.300-17.8.360 and adds flood terms to 17.12.210): stored whole as ord.2025-02.txt; no Forest Grove value cites the superseded floodplain text"
+    ],
+    "unconfirmed": [
+      "Planning Commission file 311-25-000025-PLNG (staff report 2025-11-10, hearing 2025-11-17: industrial heights and setbacks, Table 3-5 townhouse setbacks clarified, ADU limits, residential unbundled parking, state mandatory adjustments, Table 8-2/8-3 buffers). No council ordinance adopting it was found on the city's site on 2026-12-09; not applied. Its residential rows (Table 3-5 triplex/quadplex 12/20/5/10, 17.3.130 E heights) print the same figures as this copy."
+    ],
+    "why": "The city's own zoning page offers only Ord. 2022-03 and no full code; American Legal's site sits behind a bot check and is never fetched (Steph, 2026-12-09, HUMAN_TODO 28). The values citing this copy are drafts a reviewer cannot sign (flats/provenance/sources.py: the host is not the jurisdiction's own publisher)."
+  }
+}

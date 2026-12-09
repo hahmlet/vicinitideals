@@ -2375,6 +2375,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-ABUTS-INDUSTRIAL-ZONE:
+    description: "Whether a lot line abuts an industrial zone (Forest Grove 17.8.425 Table 8-2's buffer E, 25 feet at least)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Our own measure from the zoning layer per lot line"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-ABUTS-NONRESIDENTIAL-ZONE:
     description: "Whether a lot line abuts a non-residential zone"
     kind: categorical
@@ -3456,6 +3471,21 @@ types:
     scope: shared
     key: [jurisdiction, fact]
     path: "The city's historic district layer"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-FOREST-GROVE-HISTORIC-DISTRICT:
+    description: "Whether the lot lies in a Forest Grove historic district (Clark, Painters Woods, Walker-Naylor, Downtown)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "The city's historic district layers"
     priority: later
     status: pending
     approved_by: null
@@ -4623,7 +4653,7 @@ types:
     approved_on: null
     raised_from: [JURISDICTION_OFF]
   CITY-CODE-NOT-HELD:
-    description: "The lot's city is not encoded yet: chapters of its code wait on a person saving them (Forest Grove HUMAN_TODO 28, Molalla HUMAN_TODO 29)"
+    description: "The lot's city is not encoded yet: chapters of its code wait on a person saving them (Molalla HUMAN_TODO 29)"
     kind: categorical
     risk: possible
     severity: 8

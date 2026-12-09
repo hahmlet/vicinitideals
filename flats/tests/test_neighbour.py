@@ -291,6 +291,10 @@ def test_the_layers_that_read_their_lot_lines(corpus: dict) -> None:
         ("or/washington/_unincorporated", "abuts_residential_zone"),
         ("or/washington/_unincorporated", "abuts_lower_density_zone"),
         ("or/washington/_unincorporated", "abuts_nonresidential_zone"),
+        # 2026-12-09: FGDC 17.8.425 Table 8-2, buffer D beside a commercial or
+        # institutional zone and E beside an industrial one (forest-grove-encode).
+        ("or/washington/forest-grove", "abuts_commercial_zone"),
+        ("or/washington/forest-grove", "abuts_industrial_zone"),
     }
 
 

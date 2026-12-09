@@ -1458,6 +1458,74 @@ RULINGS: dict[str, dict[str, str]] = {
             "(tdc.18.910.improvement-standards L177)."
         ),
     },
+    "or/washington/forest-grove": {
+        # 2026-12-09 (forest-grove-encode), from the second-hand
+        # parkingreform.org copy. The twelve zones the city's layer carries
+        # and 17.3.110 lists are zone blocks; what the harvest still prints is
+        # below. Older district names (CN, TC, RML, RMH) survive in chapters
+        # outside Article 3; none is on the city's zoning layer.
+        "AE": (
+            "not-a-zone: a FEMA flood zone, 'Zones A1-30, AH and AE' "
+            "(17.8.335.txt#L28)."
+        ),
+        "CN": (
+            "not-a-zone: an older commercial name the sign rules still print "
+            "(17.8.820.txt#L19, 17.8.825.txt#L4); 17.3.110 lists no CN and the "
+            "city's zoning layer carries none."
+        ),
+        "CWS": (
+            "not-a-zone: Clean Water Services, the sewer and surface water "
+            "agency (17.8.205.txt#L4)."
+        ),
+        "EIFS": (
+            "not-a-zone: synthetic stucco cladding (17.8.710.txt#L93)."
+        ),
+        "MUPD": (
+            "not-a-zone: a Mixed Use Planned Development, the approval NMU "
+            "requires (17.3.330.txt#L41)."
+        ),
+        "NMU": (
+            "conditional: Neighborhood Mixed Use. Quadplexes are 'P' "
+            "(17.3.320.txt#L39), but new development 'requires approval of a "
+            "Mixed Use Planned Development (MUPD)' and the standards 'are "
+            "established through the MUPD process' (17.3.330.txt#L41-L42). "
+            "Held unencodable (YELLOW) in the layer's zone_rulings."
+        ),
+        "PD": (
+            "not-a-zone: Planned Developments, a procedure in Article 4 "
+            "(17.4.000.txt#L12)."
+        ),
+        "R-10": (
+            "fetch: the city's zoning layer gives R-10 to 48 polygons, but "
+            "17.3.110 and Tables 3-2 to 3-5 print no R-10 district; the name "
+            "survives only in cross-references (17.3.330.txt#L37, "
+            "17.8.820.txt#L11). The text that governs the map's R-10 is not "
+            "in the store. Held unencodable (YELLOW) in the layer's "
+            "zone_rulings."
+        ),
+        "RBZ": (
+            "overlay: the Riparian Buffer Zone of the floodplain rules, Ord. "
+            "2025-02 (ord.2025-02.txt#L498, L1745)."
+        ),
+        "RMH": (
+            "not-a-zone: Residential Multi-family High, an older name the "
+            "natural resource and landscaping rules still print "
+            "(17.5.035.txt#L26, 17.8.205.txt#L8); 17.3.110 lists RM and RH and "
+            "the city's zoning layer carries no RMH."
+        ),
+        "RML": (
+            "not-a-zone: Residential Multi-family Low, the same older name "
+            "(17.8.205.txt#L8); not on the city's zoning layer."
+        ),
+        "SFR": (
+            "not-a-zone: a table title's shorthand, 'For All Zones Other Than "
+            "SFR' (17.5.035.txt#L75, L86)."
+        ),
+        "TC": (
+            "not-a-zone: the Town Center name the sign rules still print "
+            "(17.8.820.txt#L19); the zones are TCC and TCT, both refusals."
+        ),
+    },
     "or/clackamas/west-linn": {
         # tsp.access-spacing (the 2016 TSP's access tables, stored 2026-11-13
         # for the driveway spacing check, FOLLOWUPS 178) prints STA.
@@ -1752,7 +1820,9 @@ def test_the_districts_still_owed_are_the_ones_we_think() -> None:
             if verdict in owed:
                 owed[verdict].append(f"{layer}/{token}")
     assert len(owed["encode"]) == 9, sorted(owed["encode"])
-    assert len(owed["fetch"]) == 3, sorted(owed["fetch"])
+    # 2026-12-09 3 -> 4: Forest Grove R-10, on the city's map but in no
+    # chapter of the stored code (forest-grove-encode).
+    assert len(owed["fetch"]) == 4, sorted(owed["fetch"])
     assert len(owed["column"]) == 10, sorted(owed["column"])
 
 

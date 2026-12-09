@@ -505,10 +505,11 @@ def test_every_quadfit_zone_arrives(dry: dict) -> None:
     # quadfit did not hold (34 lots dropped zone_not_in_rules).
     assert dry["stats"]["zones"] == 217
     assert dry["stats"]["layers"] == 21
-    assert len(COUNTY) == 29
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    assert len(COUNTY) == 30
     assert {j for j, c in COUNTY.items() if c in FLATS_FIRST} == {
         "washington_unincorporated", "hillsboro", "beaverton", "sherwood", "king_city", "durham",
-        "tigard", "cornelius",
+        "tigard", "cornelius", "forest_grove",
     }
 
 
@@ -588,7 +589,8 @@ def test_written_config_loads_through_the_real_loader() -> None:
     # is valid. Round-tripping is the whole point of doing this as a port.
     rules = _ruleset()
 
-    assert len(rules.layers) == 30  # 29 jurisdictions + the state layer
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    assert len(rules.layers) == 31  # 30 jurisdictions + the state layer
     # 521 as of 2026-11-30: unincorporated Multnomah GGC and GSO, the Gorge
     # districts Troutdale's NSA pocket lots sit in (FOLLOWUPS 8(b)); both refuse the pod.
     # 519 as of 2026-10-14: Clackamas uninc SHD, RCHDR, RTL, CC, C3, OC, RCC and RCO,
@@ -724,7 +726,9 @@ def test_written_config_loads_through_the_real_loader() -> None:
     # use table permits a quadplex in and the port had never carried (2026-08-21),
     # then Wilsonville gained V and TC, the two zones its chapter states and no
     # ledger could see were absent.
-    assert sum(len(l.zones) for l in rules.layers.values()) == 521
+    # 534 on 2026-12-09 (forest-grove-encode): Forest Grove's thirteen zone
+    # blocks, six that admit the pod and seven refusals.
+    assert sum(len(l.zones) for l in rules.layers.values()) == 534
 
 
 def test_state_parking_preemption_reaches_a_city_zone() -> None:
