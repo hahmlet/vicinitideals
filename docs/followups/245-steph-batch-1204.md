@@ -179,3 +179,4 @@ only townhouses, so the one-lot fourplex is covered too (RED beside a mapped tra
    look? Built: closer look (yellow) -- the county can waive it and nothing says where it would go (7,460 lots held).
 
 **Next batch (12-09):** T-top frontages outside Portland -- Gresham ~109, Beaverton ~13 (rulings-1209 hand-off). Steph's 12-09 'let them through' was asked for Portland only; read each city's corner-driveway wording first, ask only if it differs.
+- Estacada driveway width (clackamas-small-cards 60c9bb7f3): table has a 12 ft single-family row and a 24 ft multi-family row; a fourplex fits neither by the code's definitions. Built 24 ft (safe). 12 ft would let narrower lots pass. Toward green.
