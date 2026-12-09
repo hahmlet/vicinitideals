@@ -20,11 +20,17 @@ notes: >-
   Director may "conditionally approve") and CC (quadplexes P, 16.22 to 30
   homes a net acre). Refuses NC, TCC, TCT, INST, LI, GI and BIP (not allowed) and every
   lot in one of the four historic districts (17.5.220: gabled or hipped roofs
-  only). Holds NMU (a Mixed Use Planned Development sets its standards) and
-  the map's R-10 (no such district in the code) unencodable. 17.8.610 A.2 dedicates any street width the
-  Transportation System Plan plans at development, and that plan is not
-  held: every street line is held (MEASURE-ROW-WIDTH-UNREAD,
-  flats/geom/dedication.py WIDTHS_UNREAD).
+  only). Holds NMU (a Mixed Use Planned Development sets its standards)
+  unencodable. The map's R-10 is R-7 (Ord. 2022-01 folded it in; the
+  zone_rulings alias). 17.8.610 A.2 and I dedicate a street to its
+  standard width at development, Table 8-7's by the class the
+  Transportation System Plan sets (E.1.a). The plan's Figure 8-1 is traced
+  onto Metro's centrelines (lane forest-grove-streets, 2026-12-09): a line
+  it draws in colour, a busy road the county map draws, a street Table 3-6
+  names, or a line the figure partly colours is unread (the widest, 96 ft)
+  and holds the lot (MEASURE-ROW-WIDTH-UNREAD); a street it leaves out reads
+  Local (58 ft, 66 in CC) only where Metro and OpenStreetMap both call it
+  residential.
 
 ingest:
   geoid: null
@@ -96,6 +102,45 @@ code:
 - id: "ord.2025-02"
   url: https://www.forestgrove-or.gov/DocumentCenter/View/2869/ORD-2025-02-w-exhibits
   title: "Forest Grove Ordinance 2025-02, floodplain management (amends Development Code Articles 8 and 12)"
+# Ordinance 2022-01 (passed 2022-05-09; HB 2001 middle housing): Exhibit A
+# rewrote Article 3 and folded the R-10 district into R-7 (the zone_rulings
+# R-10 alias). The ordinance and Exhibit A only, to Exhibit B; saved
+# 2026-12-09 (data/flats/books/codes/forest-grove/city-ord-2022-01/).
+- id: "ord.2022-01"
+  url: https://www.forestgrove-or.gov/Archive.aspx?ADID=331
+  title: "Forest Grove Ordinance 2022-01, middle housing code amendments (Exhibit A, Article 3 amendments)"
+  end: "EXHIBIT B"
+# The Transportation System Plan, adopted by Ordinance 2014-03 (Exhibit A,
+# "Planning Commission Recommended Draft - January 2014") and still the
+# city's plan (the city's December 2025 Pacific Avenue access-management memo
+# lists "Forest Grove Transportation System Plan (TSP) (2014)" as current).
+# FGDC 17.8.610 E.1.a sets a street's type by it. Two passages are stored:
+# the local-street default and 8.1's class definitions and Figure 8-1's
+# changes. Figure 8-1 (PDF page 109) is a scan, traced onto Metro's
+# centrelines (flats/config/areas/or/washington/forest-grove/
+# street-class.geojson). Saved 2026-12-09 (city-ord-2014-03-tsp/).
+- id: "tsp.2014.local-default"
+  url: https://www.forestgrove-or.gov/Archive.aspx?ADID=236
+  title: "Forest Grove Transportation System Plan (Ord. 2014-03), 3.4.1 Functional Classification - the local-street default"
+  start: "The existing functional classification of streets in Forest Grove"
+  end: "Metro only classifies roads"
+  extraction: plain
+  allow_thin: true
+- id: "tsp.2014.classes"
+  url: https://www.forestgrove-or.gov/Archive.aspx?ADID=236
+  title: "Forest Grove Transportation System Plan (Ord. 2014-03), 8.1.1 Functional Classification Definitions and 8.1.2 Proposed Changes (Figure 8-1)"
+  start: "Arterials can be defined by regional level connectivity"
+  end: "Parking has generally been a minor transportation issue"
+  extraction: plain
+  allow_thin: true
+# Ordinance 2022-05 amended the TSP's Table 3-6 (Major Street Network
+# Summary) and Figure 8-1 (the 26th Avenue extension and the collectors east
+# of Laurel Street struck). Saved 2026-12-09 (city-ord-2022-05-tsp/).
+- id: "ord.2022-05"
+  url: https://www.forestgrove-or.gov/Archive.aspx?ADID=327
+  title: "Forest Grove Ordinance 2022-05, Transportation System Plan amendments (Table 3-6, Figure 8-1)"
+  extraction: plain
+  allow_thin: true
 
 definitions:
   # Read 2026-12-09 from FGDC 17.12.210 (Definitions).
@@ -232,6 +277,59 @@ defaults:
     url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
     retrieved: '2026-12-09'
     quote: "or/washington/forest-grove/17.8/17.8.610.txt#L167"
+  # ROAD DEDICATION. 17.8.610 A.2: "Any new street or additional street width
+  # planned as a portion of an existing street shall be dedicated and
+  # improved" (L5); I: "Whenever existing rights-of-way adjacent to or within
+  # a tract are of less than standard width, additional rights-of-way shall
+  # be provided at the time of subdivision or development" (L129-L130). The
+  # standard is Table 8-7's minimum right-of-way by street classification
+  # (E, L37-L41, L65-L79), the classification "set forth in the
+  # Transportation System Plan" (E.1.a, L42-L43). The screen cuts every lot
+  # at half the width from the centre line (flats/geom/dedication.py).
+  #
+  # A line whose class is not read takes the widest the table prints, the
+  # Principal Arterial's 90-96 ft at the top of its range (ruling
+  # 2026-10-14-road-dedication), and is held anyway (WIDTHS_UNREAD).
+  row_to_centerline_every_street_width_ft:
+    value: 96
+    cite: "Forest Grove FGDC 17.8.610 Table 8-7, Principal Arterial minimum right-of-way '90-96 feet', the widest the table prints, top of range; taken by a street line whose class the screen cannot read (17.8.610 A.2 and I)"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.610.txt#L65"
+    via: "or/washington/forest-grove/17.8/17.8.610.txt#L5,L130"
+  # The rows read by class. Only Local is read off the traced map (a street
+  # Figure 8-1 does not colour and Metro and OpenStreetMap both call
+  # residential: the TSP makes every street it does not designate an
+  # arterial, collector or neighborhood route a local street,
+  # tsp.2014.local-default.txt#L1-L2). The Local Street rows print 58, 54
+  # and 50 ft by traffic (E: "Where a range is indicated, the width shall be
+  # determined ... based upon anticipated average daily traffic", L39) and
+  # the Cul-de-sac rows 58 and 50: the line takes the widest, 58. The
+  # Collector, Arterial and Neighborhood Route rows are held for a map that
+  # reads them; the trace does not (street_row_forest_grove ranks only the
+  # streets it leaves out).
+  row_to_centerline_every_street_width_by_class:
+    value:
+      - ["Arterial", 66]
+      - ["Collector", 66]
+      - ["Local Street", 58]
+      - ["Local Street", 54]
+      - ["Local Street", 50]
+      - ["Neighborhood Route", 54]
+      - ["Cul-de-sac", 58]
+      - ["Cul-de-sac", 50]
+    cite: "Forest Grove FGDC 17.8.610 Table 8-7, minimum right-of-way: Arterial 66 feet, Collector 66 feet, Local Street 58, 54 and 50 feet, Neighborhood Route 54 feet, Cul-de-sac 58 and 50 feet"
+    url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/17.8/17.8.610.txt#L66-L67,L69-L71,L73-L74,L76"
+    via: "or/washington/forest-grove/17.8/17.8.610.txt#L39,L42-L43"
+  row_to_centerline_class_by:
+    value: forest_grove
+    cite: "Forest Grove FGDC 17.8.610 E.1.a, the type of the road 'as set forth in the Transportation System Plan'; the TSP (Ord. 2014-03, as Ord. 2022-05 amended it): 'Any street not designated as either an arterial, collector, or neighborhood route is considered a local street'. Figure 8-1 traced onto Metro's centrelines (flats/config/areas/or/washington/forest-grove/street-class.geojson, drawn: true); a street it leaves out reads Local only where Metro and OpenStreetMap both call it residential (2026-10-09-quiet-street-both-agree, street_row_forest_grove)"
+    url: https://www.forestgrove-or.gov/Archive.aspx?ADID=236
+    retrieved: '2026-12-09'
+    quote: "or/washington/forest-grove/tsp.2014.local-default.txt#L1-L2"
+    via: "or/washington/forest-grove/17.8/17.8.610.txt#L42-L43"
 
 zones:
   SR:
@@ -1081,6 +1179,26 @@ zones:
       cite: Forest Grove FGDC 17.3.300-17.3.340 (Community Commercial, CC), Tables 3-8 and 3-9
       url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
       retrieved: '2026-12-09'
+    # A local street in a commercial district: Table 8-7 prints no
+    # commercial local row, and the TSP draws its commercial/industrial
+    # local street wider than its residential one (Figure 8-6, 60 ft against
+    # 50). The Local Industrial row, 66 ft, is the widest local street the
+    # table prints, so a CC lot's local line takes it (a judgement, the safe
+    # side of it; lane forest-grove-streets).
+    row_to_centerline_every_street_width_by_class:
+      value:
+        - ["Arterial", 66]
+        - ["Collector", 66]
+        - ["Local Industrial", 66]
+        - ["Local Street", 58]
+        - ["Local Street", 54]
+        - ["Local Street", 50]
+        - ["Neighborhood Route", 54]
+        - ["Cul-de-sac", 58]
+        - ["Cul-de-sac", 50]
+      cite: "Forest Grove FGDC 17.8.610 Table 8-7, minimum right-of-way: Arterial, Collector and Local Industrial 66 feet, Local Street 58, 54 and 50 feet, Neighborhood Route 54 feet, Cul-de-sac 58 and 50 feet; a CC lot's local street read as the widest local row (Local Industrial)"
+      quote: "or/washington/forest-grove/17.8/17.8.610.txt#L66-L71,L73-L74,L76"
+      via: "or/washington/forest-grove/17.8/17.8.610.txt#L39,L42-L43"
     quadplex_allowed:
       value: true
       cite: "Forest Grove FGDC 17.3.320 Table 3-8, Quadplexes 'P' in CC; footnote [2], residential units permitted as a stand-alone use in the CC zone"
@@ -1342,16 +1460,20 @@ zone_rulings:
       "No minimum[5]". The standards are the planned development's own,
       not the code's, so nothing here can be measured.
   R-10:
-    outcome: unencodable
+    outcome: alias
+    of: R-7
     note: >-
       "R-10", the value the city's zoning layer gives 48 polygons on
-      2026-12-09. The code's zone list has no R-10 district: 17.3.110
-      lists SR, R-7, R-5, RM and RH, and Tables 3-2 to 3-5 print no R-10
-      column. The name survives only in older cross-references -- Table
-      3-9 footnote [4] (17.3.330.txt#L37), 17.5.300 A (17.5.300.txt#L5)
-      and the sign rules (17.8.820.txt#L11). Which district the map's
-      R-10 now stands for is not stated, so no standard can be applied.
-      Held YELLOW; a question for Steph in the hand-off.
+      2026-12-09, with R-10's 10,000 sq ft average lot and a link to the
+      same code section as R-7. The code has no R-10 district any more:
+      Ordinance 2022-01 (HB 2001, passed 2022-05-09) folded it into R-7.
+      Its Exhibit A struck R-10 from the district list ("Residential
+      R-107", R-10 struck and R-7 kept, #L454-L456) and
+      added to the low-density lot table "Property previously zoned R-10
+      is subject to the R-7 standards" (ord.2022-01.txt#L891). The map was not redrawn,
+      so its R-10 is R-7. Older cross-references that still name R-10
+      (Table 3-9 footnote [4], 17.5.300 A, 17.8.820) read the same way.
+      The block is R-7 (lane forest-grove-streets).
 
 # Areas the city's own layers trace (flats/geom/drawn.py).
 drawn_areas:
@@ -1453,9 +1575,9 @@ clear_vision:
 #     (2026-10-14-unchecked-design-details).
 #   - The 15,000 sq ft maximum lot size: land divisions only.
 #   - 17.7.050 B front-yard averaging: single-unit and duplex only.
-#   - 17.8.130 C-D curb-cut spacing: measured by street class, and no class
-#     is held; every street line is held anyway (flats/geom/dedication.py
-#     WIDTHS_UNREAD, 17.8.610 A.2's planned street width).
+#   - 17.8.130 C-D curb-cut spacing: C.4's 20 ft on a local street is held
+#     in flats/config/driveway_spacing.yaml; the arterial and collector
+#     figures reach only frontages the width hold already keeps YELLOW.
 #   - Table 3-5 footnote [4] and Table 3-9 footnote [4], height step-downs
 #     that "may" be required, of multi-family and commercial buildings.
 #   - 17.4.200, a planned development over two acres with an average slope

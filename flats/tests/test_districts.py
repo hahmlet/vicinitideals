@@ -1496,12 +1496,31 @@ RULINGS: dict[str, dict[str, str]] = {
             "(17.4.000.txt#L12)."
         ),
         "R-10": (
-            "fetch: the city's zoning layer gives R-10 to 48 polygons, but "
-            "17.3.110 and Tables 3-2 to 3-5 print no R-10 district; the name "
-            "survives only in cross-references (17.3.330.txt#L37, "
-            "17.8.820.txt#L11). The text that governs the map's R-10 is not "
-            "in the store. Held unencodable (YELLOW) in the layer's "
-            "zone_rulings."
+            "aliased: the city's zoning layer gives R-10 to 48 polygons; "
+            "Ord. 2022-01 folded the district into R-7, 'Property previously "
+            "zoned R-10 is subject to the R-7 standards' (ord.2022-01.txt#L891). "
+            "The layer's zone_rulings alias it to R-7."
+        ),
+        "AKS": (
+            "not-a-zone: AKS Engineering & Forestry, the applicant's consultant "
+            "in Ord. 2022-05's record (ord.2022-05.txt#L404)."
+        ),
+        "CIVIC": (
+            "not-a-zone: the 'CIVIC / INSTITUTIONAL' use-category heading of "
+            "Ord. 2022-01's use tables (ord.2022-01.txt#L564, L1364)."
+        ),
+        "RMLRM": (
+            "not-a-zone: Ord. 2022-01's redline renaming RML to RM, struck and "
+            "inserted text run together (ord.2022-01.txt#L407, L486); the "
+            "district is RM, a zone block."
+        ),
+        "TVID": (
+            "not-a-zone: the Tualatin Valley Irrigation District, which "
+            "commented on Ord. 2022-05 (ord.2022-05.txt#L1329)."
+        ),
+        "XX": (
+            "not-a-zone: hatching on a scanned plat in Ord. 2022-05's record "
+            "(ord.2022-05.txt#L2438)."
         ),
         "RBZ": (
             "overlay: the Riparian Buffer Zone of the floodplain rules, Ord. "
@@ -1821,8 +1840,9 @@ def test_the_districts_still_owed_are_the_ones_we_think() -> None:
                 owed[verdict].append(f"{layer}/{token}")
     assert len(owed["encode"]) == 9, sorted(owed["encode"])
     # 2026-12-09 3 -> 4: Forest Grove R-10, on the city's map but in no
-    # chapter of the stored code (forest-grove-encode).
-    assert len(owed["fetch"]) == 4, sorted(owed["fetch"])
+    # chapter of the stored code (forest-grove-encode); 4 -> 3 the same day:
+    # Ord. 2022-01 folded it into R-7, aliased (forest-grove-streets).
+    assert len(owed["fetch"]) == 3, sorted(owed["fetch"])
     assert len(owed["column"]) == 10, sorted(owed["column"])
 
 

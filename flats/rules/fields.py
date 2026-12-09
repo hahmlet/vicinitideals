@@ -586,14 +586,16 @@ _F: tuple[FieldDef, ...] = (
         "Clackamas County's road inventory for its unincorporated districts, and "
         "Multnomah County's Road Functional Classification for its urban "
         "MR-4 and LR districts, and for Gladstone and Sandy (no class map "
-        "held) the quiet streets Metro and OpenStreetMap both call local. Picks the map "
+        "held) the quiet streets Metro and OpenStreetMap both call local, and for "
+        "Forest Grove the streets its traced TSP Figure 8-1 leaves out that both call "
+        "local. Picks the map "
         "(flats/geom/dedication.py CLASS_BY_MAP); a class no map reads is the "
         "deepest distance the zone states.",
         None,
         choices=(
             "washington_county", "sherwood", "oregon_city", "tigard", "milwaukie",
             "clackamas_county", "multnomah_county", "gresham", "wilsonville",
-            "gladstone", "sandy",
+            "gladstone", "sandy", "forest_grove",
         ),
     ),
     FieldDef(

@@ -1520,6 +1520,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: flats/dedicate-sandy-glad -- Gladstone C1, C2, C3 dedication by street width
     #: (GMC 17.50.040, TSP Table 16 "Commercial Zones" rows).
     "row_to_centerline_every_street_width_ft": 3,
+    #: New on 2026-12-09 (lane forest-grove-streets): Forest Grove CC reads a local
+    #: street at Table 8-7's Local Industrial row (66 ft), FGDC 17.8.610.
+    "row_to_centerline_every_street_width_by_class": 1,
 }
 
 

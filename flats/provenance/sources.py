@@ -100,6 +100,10 @@ OFFICIAL: frozenset[str] = frozenset(
         # Sandy's own site: its 2023 TSP, whose Table 4 prints the right-of-way
         # widths SDC 17.84.50 F.7.f dedicates to (lane dedicate-sandy-glad).
         "ci.sandy.or.us",
+        # Forest Grove's own site: its ordinances (2014-03, the TSP whose
+        # classes FGDC 17.8.610 E.1.a dedicates by; 2022-01, which folded R-10
+        # into R-7; 2022-05; 2025-02), lane forest-grove-streets.
+        "forestgrove-or.gov",
         # Not rivergroveoregon.gov, which was guessed here and resolves
         # nowhere. Thirty Rivergrove and Wood Village values were reading as
         # unknown-authority for that reason alone — a typo in this set is

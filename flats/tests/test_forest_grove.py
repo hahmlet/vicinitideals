@@ -6,10 +6,13 @@ refuses automated readers (Steph 2026-12-09). Table 3-2 permits quadplexes in
 every residential zone and Table 3-8 in CC; NC, the Town Center Core, the
 institutional and industrial zones refuse. What is guarded: the gate per zone,
 the rows as printed, the 17.8.425 buffers read off the neighbour's zone, the
-historic districts, and the street-width hold (the TSP is not held).
+historic districts, the street widths off the traced TSP map (lane
+forest-grove-streets), and the map's R-10 read as R-7.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import pytest
 
@@ -21,6 +24,7 @@ pytestmark = pytest.mark.unit
 FG = "or/washington/forest-grove"
 T35 = "or/washington/forest-grove/17.3/17.3.130.txt"
 BUFFER = "or/washington/forest-grove/17.8/17.8.425.txt"
+DOCS = Path(__file__).resolve().parents[1] / "provenance" / "docs" / FG
 RESIDENTIAL = ("SR", "R-7", "R-5", "RM")
 
 
@@ -47,9 +51,18 @@ def test_a_historic_district_closes_every_admitting_zone(city, zone) -> None:
 
 
 def test_the_map_codes_with_no_standards_are_held_not_guessed(city) -> None:
-    for code in ("NMU", "R-10"):
-        assert code not in city.zones
-        assert city.zone_rulings[code].outcome == "unencodable", code
+    assert "NMU" not in city.zones
+    assert city.zone_rulings["NMU"].outcome == "unencodable"
+
+
+def test_the_maps_r10_is_r7_since_ord_2022_01(city) -> None:
+    """Ord. 2022-01 Exhibit A: "Property previously zoned R-10 is subject to
+    the R-7 standards" (lane forest-grove-streets)."""
+    ruling = city.zone_rulings["R-10"]
+    assert "R-10" not in city.zones and ruling.outcome == "alias" and ruling.of == "R-7"
+    text = (DOCS / "ord.2022-01.txt").read_text(encoding="utf-8").splitlines()
+    assert text[890].strip() == "Property previously zoned R-10 is subject to the R-7 standards."
+    assert "ord.2022-01.txt#L891" in ruling.note
 
 
 @pytest.mark.parametrize(
@@ -103,6 +116,37 @@ def test_the_neighbour_lists_sort_every_zone_the_matrix_names(city) -> None:
         assert code not in ind.true_for + ind.false_for
 
 
-def test_street_widths_are_held_unread_until_the_tsp_is() -> None:
+def test_street_widths_unread_off_a_quiet_street_stay_held() -> None:
     key, words = widths_unread(FG)
     assert key == "street_row_forest_grove" and "Transportation System Plan" in words
+
+
+def test_the_traced_tsp_map_keeps_only_unread_lines() -> None:
+    """Figure 8-1 traced (lane forest-grove-streets): every kept line is
+    unread (its class ranks nothing), and the source says how it was drawn."""
+    import json
+
+    from flats.geom.street_class import CLASS_MAPS
+    from flats.rules.loader import AREAS_ROOT
+
+    spec = CLASS_MAPS["street_row_forest_grove"]
+    doc = json.loads((AREAS_ROOT / spec.traced).read_text(encoding="utf-8"))
+    src = doc["source"]
+    assert src["drawn"] is True and src["traced_by"] and src["how"]
+    assert doc["crs"]["properties"]["name"].endswith("2913")
+    classes = {f["properties"]["tsp_class"] for f in doc["features"]}
+    assert classes and not classes & set(spec.rank)
+    # The plan's arterials and collectors are kept (so held), by name.
+    names = {f["properties"]["STREETNAME"] for f in doc["features"]}
+    assert {"PACIFIC", "19TH", "B", "E", "MAPLE", "OAK", "THATCHER", "DAVID HILL"} <= names
+    local = (DOCS / "tsp.2014.local-default.txt").read_text(encoding="utf-8")
+    assert "Any street" in local and "is considered a local street" in local
+
+
+def test_a_local_curb_cut_keeps_twenty_feet_from_the_corner() -> None:
+    from flats.geom.driveway_spacing import load_rules as spacing
+
+    entry = spacing()[FG]
+    assert entry.map == "street_row_forest_grove"
+    (rule,) = entry.intersections
+    assert rule.figure_ft == 20 and rule.on == frozenset({"local"}) and rule.basis == "right_of_way_line"
