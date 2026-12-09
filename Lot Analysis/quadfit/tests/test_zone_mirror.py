@@ -1438,7 +1438,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: coverage of buildings and paving -- counted on the keys above.
     # 5 -> 7 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
     # 307-7.2 E's 250 sq ft outdoor area, no dimension under 10 ft.
-    "private_open_space_min_dimension_ft": 7,
+    # 7 -> 8 on 2026-12-09 (flats/washco-reread): Washington County R-24 NB,
+    # 306-7.2 E's outdoor area by 390-11.6.
+    "private_open_space_min_dimension_ft": 8,
     #: FOLLOWUPS 109 chunk 5 (2026-10-29): Estacada D and Canby C-1 measured at last
     #: (ported from a variant). Canby's Downtown Overlay brings the floor-area minimum
     #: and the share counted at the minimum setback; with Estacada's Downtown rows they

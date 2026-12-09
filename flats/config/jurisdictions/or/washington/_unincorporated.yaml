@@ -151,18 +151,25 @@ readings:
     fingerprint: e560e36942e4ac62
   "306-7.txt#306-7":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. 306-7.2 reaches R-24 NB (390-11.6), where
-      the pod is Attached Dwelling Units. L30-L50, L132-L133 (loosens/cottages). L56-L73,
-      L148-L151 (detached). L97-L104 (five-plus units, ruling 2026-09-29-definitions-literal).
-      L119, L137-L146 (thresholds never reached). L79, L84, L92 (held by stricter B(4) base). L58
-      (missed): 1,300 sq ft per unit lot. L145 (missed): 60 ft average unit-lot depth. L153-L154
-      (missed): 250 sq ft outdoor area per lot. L156-L164 (loosens). New word-number lines L23,
-      L163 as triaged in missed_reading_2026_11_30. Not encoded: R-24 NB is Type II conditioned
-      (YELLOW at most) and holds no one-lot base for these fields; listed in the cards-wash
-      hand-off.
-    fingerprint: dc1baae9ce0cd84f
+      RE-RULED washco-reread (2026-12-09). The section text is unchanged since the 2026-10-31 cut
+      (c85049878); the card moved because washco-mixed-use (e551d7577) quotes L92 for the NMU/CCMU
+      rear yard beside R-24, and now this lane quotes L152-L154. The 2026-11-30 note left
+      L153-L154 out as "R-24 NB is Type II conditioned (YELLOW at most)": wrong since
+      2026-10-15-clear-objective-green-flag (a review that may add conditions is GREEN with
+      CLEAR-OBJECTIVE inside the UGB). 306-7.2 E Required Outdoor Area is now held in R-24 NB (by
+      390-11.6) as open_space_min_sqft per_dwelling 250 and private_open_space_min_dimension_ft 10
+      (306/306-7.txt#L152-L154, via 390/390-11.txt#L62-L63); R-24 NB stays out of GREEN on its
+      washington_county_411_buffer yards. What is left does not bind the pod: L23, L30-L31
+      (306-7.1 side-yard reduction, loosens), L47, L50, L132-L133 (cottages, appurtenances),
+      L56-L57 and L63-L73 (detached units), L58, L79, L84 (attached units on individual lots; the
+      R-24 NB pod is one building on one lot, 390-16.2, held on the stricter B(4) row), L97-L104
+      (five-plus units, 2026-09-29-definitions-literal), L119 (four storeys), L137-L151
+      (dimensions of new lots; no lot is divided on the one-lot form), L156-L158 and L163-L164
+      (E(1) reduction and E(2) porch reallocation, both loosen; 2026-11-08-no-porch-end-door).
+      Plain R-24 takes 306-7.1, all quoted.
+    fingerprint: e34710bfd783d8a6
   "307-6.txt#307-6":
     queue: condition
     outcome: never
@@ -175,17 +182,22 @@ readings:
     fingerprint: 1ca0935f436de41d
   "307-7.txt#307-7":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L29-L30, L48 (loosens), L45 (cottages):
-      307-7.1 rows. L54-L148 (not the pod): 307-7.2 other-housing yards, heights and new-lot
-      dimensions; the pod is Middle Housing in R-25+, refused in R-25+ NB, CBD only by Planned
-      Development. L150-L151 (missed): 250 sq ft outdoor area, no side under 10 ft, made a
-      condition of NMU/CCMU density by 392-7 note (1); yaml records it NOT ENCODED. L153-L161
-      (loosens): reductions. New word-number lines L22, L97, L110, L160 as triaged in
-      missed_reading_2026_11_30. Not encoded: NMU and CCMU are Type II conditioned (YELLOW at
-      most); listed in the cards-wash hand-off.
-    fingerprint: 59a54ff36e431335
+      RE-RULED washco-reread (2026-12-09). The section text is unchanged since the 2026-10-31 cut
+      (c85049878); the card moved because washco-mixed-use (e551d7577) now quotes L149-L151,
+      307-7.2 E Required Outdoor Area, which 392-7 note (1) owes in NMU and CCMU: held there as
+      open_space_min_sqft per_dwelling 250 and private_open_space_min_dimension_ft 10. The
+      2026-11-30 note's "Type II conditioned (YELLOW at most)" is wrong since
+      2026-10-15-clear-objective-green-flag, but nothing else of 307 reaches NMU or CCMU, so
+      nothing is owed. What is left is not the pod's: the pod in R-25+ is Middle Housing under
+      307-7.1 (all quoted); 307-7.2 is "residential development that does not meet the definition
+      of Middle Housing" (L52), which reaches the pod nowhere (R-25+ NB refuses it, CBD only by
+      Planned Development). L22, L29-L30 (307-7.1 side-yard reduction, loosens), L45, L48,
+      L125-L130 (cottages, detached height, appurtenances), L54-L118 (307-7.2 lot areas and
+      yards), L134-L148 (new-lot dimensions), L153-L161 (E(1) reduction and E(2) porch
+      reallocation, loosen).
+    fingerprint: 1937536964776319
   "311-6.txt#311-6":
     queue: condition
     outcome: never
@@ -386,15 +398,27 @@ readings:
     queue: missed
     outcome: encode
     note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L130-L477 (not the pod): blocks, ROW,
-      pathways, sidewalks, lights; L426 TO:RC refuses the pod. L531-L701, L814-L816
-      (design/thresholds): long facades, windows, garages, fences. L935-L942 apartment open space.
-      L1013-L1034 TO MH districts outside 431 (431-2), pod under 35 ft. L1113-L1119 signs. Missed
-      on the TO:R24-40/R40-80/BUS townhouse path: L762 parking 5 ft from facades, L765 parking 40
-      ft from a street corner (yaml says NOT ENCODED), L855 10% parking-area landscaping. New
-      word-number lines L832 as triaged in missed_reading_2026_11_30. Encoded by cards-wash:
-      L762-L763 as parking_building_buffer_ft 5 in TO:R24-40, TO:R40-80 and TO:BUS. L765 and L855
-      stay open; all three zones are Type II conditioned, YELLOW at most.
+      RE-READ washco-reread (2026-12-09), card unchanged. Still open, and the 2026-11-30 note's
+      "all three zones are Type II conditioned, YELLOW at most" is wrong: a Type II review that
+      may add conditions is GREEN with CLEAR-OBJECTIVE inside the UGB
+      (2026-10-15-clear-objective-green-flag). Run 142 has no GREEN in TO:R24-40 (18 Y), TO:R40-80
+      (2 Y) or TO:BUS (none listed), every one held by PARKING-COURT-GROUND-UNREAD, so the gaps
+      are latent, not live. Owed on the TO:R24-40, TO:R40-80 and TO:BUS townhouse path (431-2
+      reaches it; not Middle Housing): L764-L767 431-6.1 B(3), parking lots and garages not within
+      40 ft of a street corner (needs a court-to-corner check; nothing measures it); L851-L856
+      431-6.2 B(4)(b), landscaping around and within the parking area at least 10% of its area (no
+      field); and, misfiled 2026-11-30 under "TO MH districts", L1032-L1046 431-8.2 E to G: beside
+      an existing R-5 or R-6 neighbourhood a Type #5 (TO:R24-40) or #6 (TO:R40-80) 411-6 buffer
+      and a setback no less than that district's rear yard, the same Section 411 buffers the TO
+      block comment lists NOT ENCODED (411-5's TO:R24-40/TO:BUS and TO:R40-80 rows,
+      411/411-5.txt#L55-L65). The layer's three neighbour facts are NMU-shaped (they put TO:R24-40
+      on the residential side, which would charge a TO:R24-40 lot a buffer beside its own
+      district), so the buffers need TO-shaped neighbour facts in code. Held as before: L762-L763
+      parking_building_buffer_ft 5. The rest does not bind: L130-L477 streets, blocks, pathways
+      and lights (L426 TO:RC refuses the pod); L531-L701 and L814-L816 facade, window, entry,
+      garage and fence details (2026-10-14-unchecked-design-details; the pod has no garage); L832
+      a wall option; L935-L942 apartment open space; L1013-L1031 TO:R9-12 to TO:R18-24 (Middle
+      Housing, outside 431 by 431-2; the pod is under 35 ft); L1113-L1119 signs.
     fingerprint: a1fb1729a490ffce
   "community-plan.north-bethany-subarea.txt#":
     queue: condition
@@ -470,15 +494,18 @@ readings:
     fingerprint: fa2c6694392278af
   "501-8.txt#501-8":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      old-cards (2026-12-04): 501-8.1 B(1)(d) and B(3) put middle housing site access under
-      501-8.5 F intersectional sight distance: 10 x road speed along the crossroad (250-550 ft at
-      25-55 mph), eye 15 ft back from the pavement edge, eye 3.5 ft and object 4.25 ft; encode as
-      clear_vision.driveway (wedge, as Clackamas) for all urban unincorporated zones (ENCODED
-      oldcards-wash 2026-12-04: clear_vision.driveway, 250-550 ft, eye 15 ft); dedication,
-      spacing and corner access already held; or/washington/_unincorporated/501/501-8.txt#L23-L39,
-      #L349-L383; _unincorporated.yaml#L6215-L6227, #L2037-L2066, #L2333-L2356
+      CLOSED washco-reread (2026-12-09): the standard the 2026-12-04 ruling ordered encoded is
+      held. 501-8.1 B(1)(d) and B(3) put middle housing site access under 501-8.5 F intersectional
+      sight distance (501/501-8.txt#L22, #L35-L36), now the layer's clear_vision.driveway: wedge,
+      sight 250-550 ft, eye 15 ft back, pavement edge basis, quoting #L369 (commit 740eda01a; test
+      flats/tests/test_oldcards_wash.py). The other card lines were read on 2026-12-04 and still
+      stand: L26-L29 dedication (row_to_centerline_*_ft held per zone), L52 existing paving, L230
+      single detached and duplex, L255-L283 access spacing (driveway_spacing.yaml
+      or/washington/_unincorporated, 501-8.5 B), L296-L340 the access study, L364-L368 speed and
+      eye/object heights, L454-L473 traffic mitigation. The section file is unchanged since the
+      2026-10-31 cut.
     fingerprint: 375fb2e5ce34e8d8
   "501-2.txt#501-2":
     queue: missed
@@ -2067,6 +2094,19 @@ readings:
       cdc.410.grading-drainage.txt#410 (chapter/nothing_here) over several section files, and this
       is one.]
     fingerprint: 68b14ae5990388fc
+  "408-9.txt#408-9":
+    queue: missed
+    outcome: not_here
+    note: >-
+      washco-reread (2026-12-09), whole section read (408/408-9.txt#L1-L38). 408-9 is the design
+      of an accessway, trail or greenway the development builds: its heights are a fence within
+      ten feet of an accessway (L8, five feet) and a lamp post (L15, sixteen feet), not the
+      building; its widths (L5-L6, L29-L35) size the accessway. A lot owes one only where a map
+      shows it (Steph 2026-12-07, 2026-12-07-washco-walkway-ignore-unless-mapped), and every such
+      lot is held YELLOW by drawn_areas.washington_408_accessway on R-5 to R-25+ and the four NB
+      districts, and on NMU/CCMU's min_lot_sqft. Nothing here changes a number the screen holds
+      for the pod.
+    fingerprint: b5627eda1da01707
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).
@@ -6718,11 +6758,39 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-11-05'
       quote: "or/washington/_unincorporated/407/407-1.txt#L7-L9,L14-L16,L21-L24"
+    open_space_min_sqft:
+      # washco-reread (2026-12-09, card 306-7.txt#306-7 re-read). 390-11.6
+      # makes "The Dimensional Requirements of Section 306-7" this district's
+      # standards (390-11.txt#L62-L63), and the pod is "Other housing"
+      # (306-7.2, not Middle Housing), so 306-7.2 E binds it: "A minimum
+      # contiguous outdoor area of 250 square feet shall be provided on each
+      # lot, excluding driveways, of which no dimension shall be less than 10
+      # feet", not "allocated for use by more than one dwelling"
+      # (306-7.txt#L152-L154). Read as NMU and CCMU read the same words of
+      # 307-7.2 E (washco-mixed-use, 2026-12-08; rulings.yaml
+      # 2026-12-09-washco-outdoor-area-each-dwelling): 250 sq ft for each
+      # dwelling, its own piece 10 ft across. The reductions of E(1) (140 sq
+      # ft, with an acre of common open space on the site) and E(2) (a covered
+      # front porch, rulings.yaml 2026-11-08-no-porch-end-door) are not taken.
+      # The 2026-11-30 card ruling left this out as "YELLOW at most"; a Type II
+      # review that may add conditions is GREEN with CLEAR-OBJECTIVE inside the
+      # UGB (2026-10-15-clear-objective-green-flag), so it is owed here. (The
+      # 411 buffer on the side and rear yards above still holds every lot of
+      # this district out of GREEN.)
+      per_dwelling: 250
+      cite: "Washington County CDC 306-7.2 E (by 390-11.6), Required Outdoor Area: a minimum contiguous outdoor area of 250 square feet on each lot, excluding driveways, not allocated for use by more than one dwelling"
+      quote: "or/washington/_unincorporated/306/306-7.txt#L152-L154"
+      via: "or/washington/_unincorporated/390/390-11.txt#L62-L63"
+    private_open_space_min_dimension_ft:
+      value: 10
+      cite: Washington County CDC 306-7.2 E (by 390-11.6), Required Outdoor Area, no dimension less than 10 feet
+      quote: "or/washington/_unincorporated/306/306-7.txt#L152-L154"
+      via: "or/washington/_unincorporated/390/390-11.txt#L62-L63"
     notes: >-
       DRAFT. North Bethany R-24 is not a Middle Housing district; the pod is
       Attached Dwelling Units (Type II): 19 to 24 units per acre, yards
-      10 front / 10 side / 10 street side / 20 rear, 50 ft. Owes
-      min_lot_sqft.
+      10 front / 10 side / 10 street side / 20 rear, 50 ft, 250 sq ft of
+      outdoor area for each home. Owes min_lot_sqft.
   R-25+ NB:
     cite_default:
       cite: Washington County CDC 390-12 (R-25+ North Bethany District)
@@ -6833,6 +6901,12 @@ zones:
   # to an R-5 or R-6 lot line equal to that district's rear yard and the
   # 35 ft height within 100 ft of one (431-8.2 E, G); Section 411 buffers;
   # facade, window and entry details (a design checklist, Steph 2026-10-14).
+  # washco-reread (2026-12-09): also NOT ENCODED, 431-6.2 B(4)(b)'s parking
+  # area landscaping, 10% of its area. The corner, buffer and landscaping
+  # gaps are owed, not moot: the Type II review here is GREEN with
+  # CLEAR-OBJECTIVE inside the UGB (2026-10-15-clear-objective-green-flag),
+  # so the townhouse path can open. No run-142 lot of these three districts
+  # is GREEN; see the readings card cdc.431.transit-design.txt#431.
   # A flat roof with a parapet and cornice is allowed in every TO residential
   # district but TO:R9-12 (431-5.3 B(11)(e)), which is Middle Housing only and
   # outside 431. Section 411 (held since 2026-11-06) exempts Middle Housing
