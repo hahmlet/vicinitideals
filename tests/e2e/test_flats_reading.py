@@ -118,8 +118,11 @@ def test_skipping_swaps_the_next_card_in_without_a_page_load(
     # Either shape says the same thing, and neither can be true of the old DOM
     # (before the click the card prints its remaining count with no skip
     # clause), so a slow swap cannot pass this by accident.
+    # 30 s, not the 5 s default: the skip re-ranks the whole missed queue, and on
+    # the CI runner a heavy first card (44 statements) took longer than 5 s to
+    # swap (daily CI 2026-12-09, twice; prod passes in 32 s for the whole test).
     expect(page.locator("#reading-card")).to_contain_text(
-        re.compile(r"1 skipped|Skipped past 1", re.I)
+        re.compile(r"1 skipped|Skipped past 1", re.I), timeout=30_000
     )
     if _has_card(page):
         assert _card_heading(page) != first, "it moved on"
