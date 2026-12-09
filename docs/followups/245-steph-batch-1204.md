@@ -177,3 +177,5 @@ only townhouses, so the one-lot fourplex is covered too (RED beside a mapped tra
 
 29. **WashCo: the county may require a 15 ft walkway/trail strip across a lot to a big neighbouring parcel (wash-408-5).** Fail or closer
    look? Built: closer look (yellow) -- the county can waive it and nothing says where it would go (7,460 lots held).
+
+**Next batch (12-09):** T-top frontages outside Portland -- Gresham ~109, Beaverton ~13 (rulings-1209 hand-off). Steph's 12-09 'let them through' was asked for Portland only; read each city's corner-driveway wording first, ask only if it differs.
