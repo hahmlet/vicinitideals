@@ -114,9 +114,15 @@ def test_the_refusals_hold_the_use_row_only(cornelius: Layer) -> None:
         # 223: 18.60.050 (B)(1)-(2) read as GMU's); the lot still reads UNKNOWN, no dimension held.
         # cards-240-work 2026-12-07: and 18.60.060 (A)'s named-street share, 100 held
         # for GREEN with a 0 floor (no street traced); still no dimension, still UNKNOWN.
+        # washington-cities-cards 2026-12-09: 18.60.050's dimensions are now held, and
+        # 18.60.060 (A)'s zero maximum front setback as a frontage band of 0 on every street
+        # (test_washington_cities_cards.py).
         extra = (
             {"parking_behind_building_lines", "building_frontage_min_pct",
-             "building_frontage_min_pct_least"}
+             "building_frontage_min_pct_least", "building_frontage_band_ft",
+             "min_lot_sqft", "setback_front_ft", "setback_front_max_ft", "setback_side_ft",
+             "setback_street_side_max_ft", "setback_rear_ft", "max_height_ft",
+             "max_height_stories", "min_building_height_ft"}
             if zone == "CMU"
             else set()
         )
@@ -124,8 +130,8 @@ def test_the_refusals_hold_the_use_row_only(cornelius: Layer) -> None:
         if zone == "CMU":
             # Ground-floor dwellings are a conditional use (18.60.030(B)); ORS
             # 197A.400 reduces the hearing to clear and objective standards
-            # inside a UGB (2026-10-15), and no dimension is encoded, so the
-            # lot reads UNKNOWN rather than green.
+            # inside a UGB (2026-10-15); the 18.60.050 dimensions are held
+            # since 2026-12-09.
             (door,) = held.values["quadplex_allowed"].variants
             assert tuple(door.when) == ("conditional_use",)
             assert "ORS 197A.400" in door.prov.cite

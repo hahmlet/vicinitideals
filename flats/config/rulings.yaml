@@ -7935,6 +7935,40 @@
     - flats/score/screen.py
     - flats/config/jurisdictions/or/washington/beaverton.yaml
 
+- id: 2026-12-09-beaverton-parapet-yellow
+  kind: ruling
+  date: 2026-12-09
+  scope:
+    county: washington
+    city: beaverton
+    zones: [MR, CM-MR, CM-HDR, CM-CS, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S]
+  question: >-
+    Beaverton BDC 60.05.15.2.A (or/washington/beaverton/60.05/60.05.15.txt#L32-L35),
+    reached in MR, CM-MR and the Commercial and Multiple Use zones through
+    60.05.11.3 (60.05/60.05.11.txt#L11): every roof under 4:12 must carry a
+    parapet at least 12 in above the roof line, with a datum line or a
+    recessed top floor. The pod's roof is flat with no parapet
+    (2026-11-12-pod-height-19ft-1in-no-parapet). RED, YELLOW with a flag, or
+    a design detail that does not hold the lot?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. By analogy with
+    2026-11-10-tigard-cornice-yellow and 2026-11-11-clackamas-pitched-roof-yellow
+    (a flat roof the code allows only with a 12 in add-on): YELLOW with the
+    ROOF-CORNICE flag, never RED on it and never GREEN. Not read as an
+    unchecked design detail (2026-10-14-unchecked-design-details), because
+    the two roof rulings are the nearer cases.
+  effect: >-
+    flat_roof_cornice_min_in 12 in the fourteen zones above
+    (CLOSER_LOOK_ROOF_CORNICE). G -> Y only; the Commercial and Multiple Use
+    zones held no GREEN in run 142, so the GREENs it can touch are in MR and
+    CM-MR. Downtown (RC-BC, RC-OT, RC-MU, RC-DT) is exempt from 60.05
+    (70.05.15.7); RMA, RMB, RMC and CM-RM use 60.05.60 for a quadplex
+    (60.05.11.1-2, a quadplex is a multi-dwelling only in MR, CM-MR,
+    Commercial and Multiple Use zones, bdc.90.definitions.txt#L781).
+  source: coordinator call 2026-12-09 (lane washington-cities-cards, card 60.05.15.txt#60.05.15)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+
 - id: 2026-12-07-canby-street-side-15-drive-elsewhere
   kind: ruling
   date: 2026-12-07

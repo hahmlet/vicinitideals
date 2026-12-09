@@ -297,7 +297,10 @@ pytestmark = pytest.mark.unit
 # 2026-12-07-canby-townhouse-density-cap-off): Canby R-1.5 max_density_du_per_acre exempt: true
 # on unit_lots; 16.18.030 (A)(3) prints the 13 an acre for two-, three- and four-family dwellings
 # only (16.18/16.18.030.txt#L16). The plex path was already exempt by the state layer.
-EXPECTED = {"stated": 491, "numeric": 293, "marker": 0, "dash": 2, "silent": 22}
+# 491 -> 492 stated on 2026-12-09 (flats/washington-cities-cards, coverage wave 2 L4): Cornelius
+# CMU min_lot_sqft exempt: true -- 18.60.050 (A) prints "No minimum lot size is required"
+# (18.60/18.60.050.txt#L3,L5).
+EXPECTED = {"stated": 492, "numeric": 293, "marker": 0, "dash": 2, "silent": 22}
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

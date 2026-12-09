@@ -329,13 +329,16 @@ readings:
     fingerprint: 60858d3ea9f27661
   "60.05.15.txt#60.05.15":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      oldcards-hbt (2026-12-04): Building design standards; they reach the pod in Commercial and
-      Multiple Use zones (60.05.11.txt#L11). Every card line is Industrial, non-residential, over
-      30 ft, Compact Detached (single-detached, bdc.90.definitions.txt#L799-L800), or design the
-      pod can meet. Encode is for the OFF-CARD rule: roofs below 4:12 need a 12 in parapet, and
-      the pod has none; not held (no parapet field); 60.05.15.txt#L33-L35
+      The rule the old ruling ordered encoded is now held. oldcards-hbt (2026-12-04): building
+      design standards reach the pod in MR, CM-MR and the Commercial and Multiple Use zones
+      (60.05.11.txt#L11); every card line is Industrial, non-residential, over 30 ft, Compact
+      Detached (bdc.90.definitions.txt#L799-L800), or design the pod can meet. The off-card rule,
+      roofs below 4:12 with a parapet at least 12 in above the roof line (60.05.15.txt#L32-L35),
+      is held as flat_roof_cornice_min_in 12 in those fourteen zones, YELLOW with ROOF-CORNICE
+      (washington-cities-cards 2026-12-09; coordinator call 2026-12-09-beaverton-parapet-yellow,
+      by analogy with 2026-11-10-tigard-cornice-yellow).
     fingerprint: 16fb219cb8f21da7
   "60.05.20.txt#60.05.20":
     queue: condition
@@ -1683,6 +1686,19 @@ zones:
       value: 20
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -2661,6 +2677,19 @@ zones:
       value: 1.5
       cite: "Beaverton BDC Table 20.22.15, J.0 Maximum Floor Area Ratio"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L79-L81,L194"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -2814,6 +2843,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L37,L49"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -3029,6 +3071,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L22,L28"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -3240,6 +3295,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L22,L26"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -3443,6 +3511,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L22,L27"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -3635,6 +3716,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L22,L29"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -3838,6 +3932,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L22,L30"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -4045,6 +4152,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L37,L44"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -4270,6 +4390,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L37,L47"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -4496,6 +4629,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L37,L48"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -4730,6 +4876,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L37,L50"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -4966,6 +5125,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L37,L51"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").
@@ -5199,6 +5371,19 @@ zones:
       cite: "Beaverton BDC 60.05.20.6.A.1-2, parking no closer than 20 feet to the right-of-way"
       quote: "or/washington/beaverton/60.05/60.05.20.txt#L1,L114-L119"
       via: "or/washington/beaverton/10/10.25.txt#L37,L52"
+    flat_roof_cornice_min_in:
+      # 60.05.15.2.A, reached through 60.05.11.3 ("all other districts"):
+      # a roof under 4:12 must carry a parapet at least 12 in above the roof
+      # line, with a datum line (or a recessed top floor). The pod's roof is
+      # flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-
+      # parapet). Held as Tigard's cornice is, a flat roof allowed with a
+      # 12 in add-on: YELLOW with ROOF-CORNICE, never RED on it and never
+      # GREEN (coordinator call 2026-12-09-beaverton-parapet-yellow, by
+      # analogy with 2026-11-10-tigard-cornice-yellow; washington-cities-cards).
+      value: 12
+      cite: "Beaverton BDC 60.05.15.2.A, all roofs with a slope of less than 4:12 pitch articulated with a parapet wall projecting vertically above the roof line at least 12 inches (coordinator call 2026-12-09, YELLOW with flag)"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L1,L3,L32-L35"
+      via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
     open_space_min_pct:
       # 60.05.25.2.A, residential developments of 4 to 7 units of Attached
       # Housing; reached through 60.05.11.3 ("all other districts").

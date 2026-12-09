@@ -2169,7 +2169,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_SECOND_APPROACH]
   ROOF-CORNICE:
-    description: "The code wants a sloped roof and allows a flat one only with a cornice of a printed height (Tigard 18.280.040.J: extending at least 6 in from the facade and at least 12 in tall) or a roof deck of no more than 150 sq ft; the pod's roof is flat and its catalog shows no cornice. Steph 2026-11-10 (rulings.yaml 2026-11-10-tigard-cornice-yellow): YELLOW with this flag, not RED (the bounds are the cornice the pod shows and the height asked, inches)"
+    description: "The code wants a sloped roof and allows a flat one only with a cornice of a printed height (Tigard 18.280.040.J: extending at least 6 in from the facade and at least 12 in tall) or a roof deck of no more than 150 sq ft, or with a parapet (Beaverton 60.05.15.2.A: a roof under 4:12 carries a parapet at least 12 in above the roof line); the pod's roof is flat and its catalog shows no cornice or parapet. Steph 2026-11-10 (rulings.yaml 2026-11-10-tigard-cornice-yellow): YELLOW with this flag, not RED (the bounds are the cornice the pod shows and the height asked, inches); Beaverton by coordinator call 2026-12-09-beaverton-parapet-yellow"
     kind: parametric
     risk: possible
     severity: 4
