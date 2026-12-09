@@ -913,12 +913,21 @@ DSCR cap (closed form `P = NOI/DSCR/12/factor`, DS being linear in P), the
 Operating Reserve DS basis, the fixed-debt DSCR total and the DSCR
 denominator all read this one factor, so sized DSCR = realised DSCR.
 
-**Lumpy debt service downstream.** Cash-flow rows carry DS only in payment
-months. Waterfall DSCR annualises from rolling 12-month sums when the
-stabilized window has zero-DS months between payments (monthly loans:
-median month × 12, unchanged). The Stabilization-anchor validator compares
-a payment against the NOI of the months it covers. Prepay penalty and the
-investor export's balloon read the schedule's balance.
+**Cash flow books monthly set-asides (slice B).** The payment calendar
+sets *when* interest and principal are paid (and so the balance, the
+interest and the payoff), but the cash-flow DS line books the monthly
+set-aside toward each payment — interest as it accrues, each principal
+payment in equal monthly parts across its interval — the way a bond trustee
+or lender collects it (`LoanSchedule.set_aside_by_month`). A bond year's
+set-asides equal that year's payments. Why: after the reserve is seeded the
+engine treats a month's positive cash flow as distributable and a negative
+month as a reserve draw, so a lumpy coupon month would bleed the reserve
+and shift distributions. (Slice A booked the payments on their due dates.)
+Waterfall DSCR still annualises from rolling 12-month sums if a stabilized
+window ever has zero-DS months between payments, and the Stabilization-
+anchor validator still compares a payment against the NOI of the months it
+covers — both inert while DS is monthly. Prepay penalty and the investor
+export's balloon read the schedule's balance.
 
 **Simple-form loans** with a `payments` block are laid out on a schedule
 translated from their two-phase carry (construction carry until lease-up,
@@ -1066,6 +1075,40 @@ both reserves recomputed per pass.
 
 **Unused at end of model.** OR is held; released as part of the
 exit cash flow at payoff.
+
+**Sizing rule (Dec 2026, FOLLOWUPS 250 B; alembic 0155).**
+`OperationalInputs.operation_reserve_sizing`:
+
+| Rule | Reserve | In the gap-fill divisor |
+|---|---|---|
+| `months` (default) | basis × `operation_reserve_months` (above, unchanged) | `f_m · R` |
+| `max_annual_ds` | the largest year's debt service — a bond DSRF | `f_m · 12` |
+| `tax_exempt_lesser_of` | least of 10% of the loan, the largest year's DS, 125% × the average year's DS (federal DSRF limit) | `min(0.10, 12·f_m, 1.25·g)` |
+| `fixed` | `operation_reserve_fixed_amount` | constant added to effective uses |
+
+`f_m` is the sizer's monthly-equivalent DS per $ (for custom payment terms
+the largest year ÷ 12, §2.12), so `12·f_m` is the largest year exactly. `g`
+is the average year's DS per $ over the loan's paying life (interest-only
+years + amortization; pre-funded IR/CI months excluded) —
+`_avg_annual_ds_per_dollar`. The write-back mirrors the rule on the final
+principals (`_or_amount_for_rule`) and records which term bound in the Use
+line's note. The OpEx fallback (`ds_check < opex_monthly`) applies to
+`months` only. With several auto-sized loans the tax-exempt write-back takes
+the minimum on the totals, the sizer per loan — a small Sources/Uses residue
+is possible in that case.
+
+**Earnings.** `operation_reserve_earnings_rate_pct` (annual %): from the
+month after the reserve is seeded (first stabilized month) until exit, the
+reserve balance (capped at the reserve amount) earns `rate/12` a month,
+booked as a "Reserve Interest Earnings" capital-event inflow in that month's
+net cash flow — a DSRF's earnings credited against debt service. Not NOI and
+not debt service, so DSCR is unchanged. Blank = no earnings (as before).
+
+**A bond's capitalized interest fund** is already an interest-reserve carry
+phase of N months on a fully drawn loan (`duration: months`,
+`draw_type: fully_drawn`): N months of interest on par. DBC CDCO: 6 months on
+$14.73M at 7.5% + $430K at 9% = $571,725. Earnings on unspent proceeds are the
+float-earnings source (Appendix I).
 
 ### Stabilization milestone is required
 

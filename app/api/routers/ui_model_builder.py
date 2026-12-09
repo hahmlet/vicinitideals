@@ -1151,6 +1151,30 @@ async def _builder_panel_oob_response(
     return HTMLResponse(panel_html + oob_pill + oob_nav)
 
 
+
+_OR_SIZING_CHOICES = ("months", "max_annual_ds", "tax_exempt_lesser_of", "fixed")
+
+
+def _apply_reserve_settings(inputs, form) -> None:
+    """Operating Reserve sizing rule / fixed amount / earnings rate (250 B).
+
+    Only fields present on the form are touched, so other forms that post to
+    the same handler leave the stored values alone.
+    """
+    from app.utils.form_helpers import _fd
+
+    if "operation_reserve_sizing" in form:
+        rule = str(form.get("operation_reserve_sizing") or "months").strip()
+        inputs.operation_reserve_sizing = rule if rule in _OR_SIZING_CHOICES else "months"
+    if "operation_reserve_fixed_amount" in form:
+        amt = _fd(form.get("operation_reserve_fixed_amount"))
+        inputs.operation_reserve_fixed_amount = amt if amt is not None and amt >= 0 else None
+    if "operation_reserve_earnings_rate_pct" in form:
+        rate = _fd(form.get("operation_reserve_earnings_rate_pct"))
+        inputs.operation_reserve_earnings_rate_pct = (
+            rate if rate is not None and 0 < rate <= 20 else None
+        )
+
 @router.post("/ui/forms/{model_id}/{item_type}", response_class=HTMLResponse)
 @router.put("/ui/forms/{model_id}/{item_type}/{item_id}", response_class=HTMLResponse)
 async def handle_form_create_or_update(
@@ -2604,6 +2628,7 @@ async def save_model_settings(
                 inputs.operation_reserve_months = int(operation_reserve_months)
             except Exception:
                 pass
+        _apply_reserve_settings(inputs, form)
         _ahp_val = (form.get("affordable_housing_project") == "1")
         inputs.affordable_housing_project = _ahp_val
         # Scenario-level toggle — propagate to every project's OperationalInputs

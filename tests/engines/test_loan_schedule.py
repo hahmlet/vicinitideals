@@ -282,3 +282,31 @@ def test_absurd_terms_are_clamped_not_looped() -> None:
         base_rate_pct=6.0, base_amort_years=30, terms=PaymentTerms(),
     )
     assert len(sched.rows) == 2400
+
+
+def test_set_aside_smooths_payments_and_sums_to_them() -> None:
+    """The cash flow books monthly set-asides: interest as it accrues, each
+    principal payment in equal parts over its interval. Same total."""
+    sched = build_loan_schedule(
+        principal=D("14730000"), phases=_io_then_pi(48, 7.5, 31), n_months=420,
+        base_rate_pct=7.5, base_amort_years=31, terms=_bond_terms(),
+    )
+    sa = sched.set_aside_by_month()
+    assert set(sa) == set(range(420))  # every month carries a set-aside
+    assert sa[0] == D("92062.500000")  # 14.73M × 7.5% / 12
+    for y in range(35):
+        year_paid = _yearly(sched, y)
+        year_set = sum((sa[m] for m in range(y * 12, y * 12 + 12)), D("0"))
+        assert abs(year_paid - year_set) < D("0.01"), y
+    # Bond year 5: 130,000 principal → 10,833.33 a month on top of interest.
+    assert abs(sched.rows[50].principal_set_aside - D("130000") / 12) < D("0.001")
+
+
+def test_monthly_loan_set_aside_equals_payments() -> None:
+    sched = build_loan_schedule(
+        principal=D("1000000"), phases=_io_then_pi(12, 6.0, 30), n_months=60,
+        base_rate_pct=6.0, base_amort_years=30, terms=PaymentTerms(),
+    )
+    paid = sched.debt_service_by_month()
+    sa = sched.set_aside_by_month()
+    assert all(abs(paid[m] - sa[m]) < D("0.000002") for m in paid)

@@ -140,10 +140,19 @@ class ScheduleRow:
     interest_paid: Decimal = ZERO
     principal_paid: Decimal = ZERO
     balance_end: Decimal = ZERO
+    # Monthly set-aside toward the payments: the interest that accrued this
+    # month (paying phases only) plus this month's share of the next
+    # principal payment. Sums to the payments over the loan's life.
+    interest_accrued: Decimal = ZERO
+    principal_set_aside: Decimal = ZERO
 
     @property
     def debt_service(self) -> Decimal:
         return self.interest_paid + self.principal_paid
+
+    @property
+    def set_aside(self) -> Decimal:
+        return self.interest_accrued + self.principal_set_aside
 
 
 @dataclass
@@ -151,7 +160,17 @@ class LoanSchedule:
     rows: list[ScheduleRow] = field(default_factory=list)
 
     def debt_service_by_month(self) -> dict[int, Decimal]:
+        """Payments on their due dates (lumpy for non-monthly calendars)."""
         return {r.loan_month: r.debt_service for r in self.rows if r.debt_service}
+
+    def set_aside_by_month(self) -> dict[int, Decimal]:
+        """Monthly set-aside toward the next payment (what the cash flow books).
+
+        The way a bond trustee or lender collects it: interest as it accrues,
+        principal in equal monthly parts across its payment interval. For a
+        monthly-pay loan this equals ``debt_service_by_month``.
+        """
+        return {r.loan_month: _q(r.set_aside) for r in self.rows if r.set_aside}
 
     def balance_after(self, loan_month: int, original: Decimal) -> Decimal:
         """Balance after the payments of ``loan_month`` (``original`` before any)."""
@@ -246,7 +265,9 @@ def build_loan_schedule(
         rate = _dec(ph.get("rate_pct")) or _dec(base_rate_pct)
 
         if ct in _PAYING_CARRY and balance > ZERO and rate > ZERO:
-            accrued += balance * rate / HUNDRED / TWELVE
+            _month_interest = balance * rate / HUNDRED / TWELVE
+            accrued += _month_interest
+            row.interest_accrued = _month_interest
 
             if ct == "pi":
                 if pi_start is None or ph.get("start_loan_month") != pi_start:
@@ -287,6 +308,12 @@ def build_loan_schedule(
                 accrued = ZERO
         row.balance_end = balance
         sched.rows.append(row)
+        if row.principal_paid > ZERO and pi_start is not None:
+            # Spread this principal payment over the months it covers.
+            first = max(pi_start, m - p_every + 1)
+            share = row.principal_paid / Decimal(m - first + 1)
+            for r in sched.rows[first:m + 1]:
+                r.principal_set_aside += share
     return sched
 
 

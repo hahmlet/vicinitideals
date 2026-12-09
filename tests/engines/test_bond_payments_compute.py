@@ -2,9 +2,9 @@
 
 A bond-style permanent loan — semi-annual interest, annual principal rounded
 to $5,000, two interest-only years, sold at 94 — run through
-``compute_cash_flows``. Checks the engine end to end: lumpy debt service on
-the bond calendar, an Original Issue Discount Use, Sources = Uses, DSCR on
-annual debt service, and a second compute that changes nothing.
+``compute_cash_flows``. Checks the engine end to end: monthly set-asides that
+add up to the bond year's payments, an Original Issue Discount Use, Sources =
+Uses, DSCR on annual debt service, and a second compute that changes nothing.
 """
 from __future__ import annotations
 
@@ -119,13 +119,16 @@ async def test_bond_calendar_oid_and_sources_equal_uses(session: AsyncSession) -
     )
     assert abs(uses_total - src_total) <= D("2"), (uses_total, src_total)
 
-    # Debt service only on the bond calendar: coupons every 6th loan month,
-    # i.e. never in two consecutive months, and two per 12-month window.
+    # The cash flow books the monthly set-aside toward each bond payment
+    # (bond-fund deposits): DS in every month after the loan starts, and a
+    # bond year's set-asides add up to that year's payments.
     rows = await _rows(session, deal_id)
     paying = [r.period for r in rows if D(str(r.debt_service or 0)) > 0]
     assert paying, "bond must pay debt service"
     gaps = {b - a for a, b in zip(paying, paying[1:])}
-    assert gaps <= {6}, gaps
+    assert gaps == {1}, gaps
+    io_year = sum((D(str(r.debt_service)) for r in rows[paying[0]:paying[0] + 12]), D("0"))
+    assert abs(io_year - par * D("0.06")) < D("1"), (io_year, par * D("0.06"))
 
     # DSCR is on annual debt service (largest year), not one coupon × 12.
     outputs = (await session.execute(
