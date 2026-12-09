@@ -3376,10 +3376,12 @@ async def _auto_size_debt_modules(
                     }
                 continue
             # On 2nd+ compute, the engine-managed FC row from the prior pass
-            # is already in total_uses via the initial use_lines sum.  For
-            # auto-sized modules subtract it back out so divisor fold-in can
-            # re-derive FC from the freshly-solved principal (no double-count).
-            # Fixed modules re-add the correct amount below from known principal.
+            # is already in total_uses via the initial use_lines sum.  Subtract
+            # it back out for EVERY module (auto and pre-sized): auto modules
+            # re-derive FC via the divisor fold-in from the freshly-solved
+            # principal; pre-sized modules re-add P × pct below from their known
+            # principal. Either way it counts once (guarded by
+            # tests/engines/test_fixed_debt_finance_cost_recompute.py).
             if _cc_exist is not None and getattr(_cc_exist, "is_auto_finance_cost", False):
                 total_uses -= _q(Decimal(str(getattr(_cc_exist, "amount", 0) or 0)))
             _cc_data[id(_ccm)] = {
