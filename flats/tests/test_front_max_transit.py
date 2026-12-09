@@ -338,3 +338,21 @@ def test_a_far_street_near_another_line_is_not_cleared() -> None:
     # A second transit street along the rear: both TRANSIT, a tie to settle.
     both = pt.front_max_classes(_map(DIVISION, (rear, "NE REAR ST", "TA")), LOT, _chains(THROUGH))
     assert both == (pt.TRANSIT, pt.TRANSIT)
+
+
+def test_a_through_lots_far_street_behind_the_lot_is_not_reached() -> None:
+    """pdx-measure-leftovers 2026-12-09: the RM maximum (33.120.220.C.1.b) is
+    met on the transit street frontages. A through lot's far street read
+    MAYBE only because Division, which its near street fronts, runs within
+    reach with the lot itself between is no transit street: the reach is the
+    near street alone, as front_max_classes reads it."""
+    tm = _map(DIVISION)
+    # Before: the far street (150 ft off Division, parallel) read MAYBE.
+    assert pt.front_max_classes(tm, LOT, _chains(THROUGH)) == (pt.TRANSIT, pt.CLEAR)
+    assert pt.front_max_reach(tm, NO_DISTRICT, LOT, _chains(THROUGH), THROUGH) == ((True, False), False)
+    # An unclassified segment along the far street keeps it reached.
+    rear = LineString([(-200, 150), (300, 150)])
+    got = pt.front_max_reach(_map(DIVISION, unclassified=[rear]), NO_DISTRICT, LOT, _chains(THROUGH), THROUGH)
+    assert got == ((True, True), False)
+    # Inside a district every street is reached, as before.
+    assert pt.front_max_reach(tm, DISTRICT, LOT, _chains(THROUGH), THROUGH)[0] == (True, True)
