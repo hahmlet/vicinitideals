@@ -586,7 +586,7 @@ types:
     approved_on: null
     raised_from: [SIGHT_CORNER_PARKING]
   SIGHT-CORNER-ENGINEER:
-    description: "The building, or the parking court or drive where the city keeps cars out of the area, stands where the corner clear-vision area might reach; the city engineer sets that area's size case by case (Oregon City 10.32.020, Hillsboro DCS 230.5.1), so it was drawn at its largest plausible size. Steph 2026-11-14: GREEN with this flag"
+    description: "The building, or the parking court or drive where the city keeps cars out of the area, stands where the corner clear-vision area might reach; the city engineer sets that area's size case by case (Oregon City 10.32.020, Hillsboro DCS 230.5.1; in Cornelius CMU the facilities and design review committee, CMC 18.150.070 (C), drawn at the city's own 15 ft), so it was drawn at its largest plausible size. Steph 2026-11-14: GREEN with this flag; Cornelius CMU by coordinator call 2026-12-09-cornelius-cmu-sight-case-by-case-green"
     kind: categorical
     risk: unlikely
     # Steph 2026-11-14 ("Green", rulings.yaml 2026-11-14-oregon-city-/

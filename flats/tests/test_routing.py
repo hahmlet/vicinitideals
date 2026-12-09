@@ -575,10 +575,18 @@ OPEN = {
     # ft, G.2) is held, and those three streets are not measured.
     "or/washington/tigard 18.140.040 -> 18.140.030",
     "or/washington/tigard 18.280.040 -> 18.920.030",
-    "or/washington/tigard 18.660.040 -> 18.660.090",
     "or/washington/tigard 18.660.070 -> 18.930",
     "or/washington/tigard 18.660.070 -> 18.920",
     "or/washington/tigard 18.660.070 -> 18.920.030",
+    # 2026-12-09 (washington-cities-cards): TMU's right-of-way widths now quote
+    # 18.660.090, so .040 -> .090 is followed and .090's own pointers count.
+    # .090 -> 18.660.9 and -> 18.660.10 are its own Tables 18.660.9 and
+    # 18.660.10 (the section's L133-L149 and L207-L211), read and quoted for the
+    # widths; the parser takes the table numbers for sections. .090 -> 18.930
+    # (L82) SWITCHES OFF vision clearance at TMU intersections, as .070 does.
+    "or/washington/tigard 18.660.090 -> 18.660.9",
+    "or/washington/tigard 18.660.090 -> 18.660.10",
+    "or/washington/tigard 18.660.090 -> 18.930",
     # 2026-10-15 (FOLLOWUPS 81): 18.910 is stored for its right-of-way table,
     # which surfaces TMU's adequate-utilities sentence (tdc.18.660 L208):
     # easements, sanitary sewers and undergrounding of utilities. Read: public
@@ -785,6 +793,12 @@ FOLLOWED = {
     # the ledger when Tigard was cut into sections (2026-10-24): the routing
     # words were in another sentence on the same printed line.
     "or/washington/tigard 18.660.060 -> 18.660.040",
+    # 2026-12-09 (washington-cities-cards): TMU's right-of-way widths quote
+    # 18.660.090, which closes these.
+    "or/washington/tigard 18.660.040 -> 18.660.090",
+    "or/washington/tigard 18.660.090 -> 18.660.040",
+    "or/washington/tigard 18.660.090 -> 18.910",
+    "or/washington/tigard 18.660.090 -> 18.910.030",
     # 2026-10-01, later: the same 18.280.020 quote (MUC's exempt yards and
     # height). Its subsection C sends MU-CBD and TMU rowhouses to 18.650 and
     # 18.660, which the layer reads for those two zones' own blocks.

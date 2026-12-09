@@ -2749,13 +2749,22 @@ clear_vision:
     status: read
     legs_ft: 15
     basis: curb
-    except_zones:
+    # CMU is not excepted outright: 18.150.070 (C) has the facilities and design
+    # review committee set "the requirements of visibility at intersections in the
+    # CMU zoning district ... on a case-by-case basis" (cmc.18.150.special-use.txt#L219),
+    # a judgement-only rule. Coordinator call 2026-12-09-cornelius-cmu-sight-case-by-case-green
+    # (the 2026-10-15 ORS 197A.400 rule, as Oregon City and Hillsboro): GREEN with
+    # SIGHT-CORNER-ENGINEER where the building or court reaches the city's own 15 ft
+    # area, the only figure the code prints (washington-cities-cards).
+    unsettled_zones:
     - CMU
+    engineer_set: 2026-12-09-cornelius-cmu-sight-case-by-case-green
     quote: or/washington/cornelius/cmc.18.150.special-use.txt#L207-L211
     says: extending 15 feet along the leg of each intersection
-    cite: CMC 18.150
+    cite: CMC 18.150.070
     note: '''beginning at the intersection of the projected curb lines''; no ''wall, hedge or other planting
-      or structure''; except the CMU district. Curb basis: the middle way.'
+      or structure''; except the CMU district, where (C) leaves intersection visibility to the facilities
+      and design review committee case by case (#L219): GREEN with a flag there. Curb basis: the middle way.'
     ruling: 2026-11-09-curb-position-middle-way
   driveway:
     status: read

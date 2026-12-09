@@ -84,3 +84,35 @@ def test_tigard_triangle_streets_are_wider(rules) -> None:
     assert got.get("row_to_centerline_named_ft") == [["72nd Avenue", 104]]
     # Collector and arterial keep the citywide widths (wider than the Triangle's).
     assert got.get("row_to_centerline_collector_ft") == 96
+
+
+def test_cornelius_cmu_corner_area_is_the_committees_and_flags_green(rules) -> None:
+    """18.150.070 (C): CMU intersection visibility is set case by case by the
+    facilities and design review committee (cmc.18.150.special-use.txt#L219).
+    Coordinator call 2026-12-09-cornelius-cmu-sight-case-by-case-green: GREEN
+    with SIGHT-CORNER-ENGINEER, drawn at the city's own 15 ft."""
+    from flats.geom import sight_triangle as sight
+    from flats.score.screen import SIGHT_CORNER_CURB, SIGHT_CORNER_ENGINEER
+    from flats.tests.test_sight_triangle import square
+
+    cv = load_rules()[CORNELIUS].clear_vision
+    corner = cv.corner
+    assert corner.status == "read" and corner.unsettled_zones == ("CMU",)
+    assert "CMU" not in corner.except_zones
+    assert corner.engineer_set == "2026-12-09-cornelius-cmu-sight-case-by-case-green"
+    # The drive's own area still excepts CMU: (C) speaks of intersections only.
+    assert "CMU" in cv.driveway.except_zones and not cv.driveway.engineer_set
+    lot, edges = square()
+    cmu = sight.corner_areas(lot, edges, corner, "CMU")
+    assert cmu.reason == SIGHT_CORNER_ENGINEER and cmu.low.is_empty
+    # Every other zone keeps the measured 15 ft area, held as before.
+    other = sight.corner_areas(lot, edges, corner, "R-7")
+    assert other.reason == SIGHT_CORNER_CURB
+
+
+def test_the_cornelius_sight_call_is_in_the_register() -> None:
+    from pathlib import Path
+
+    text = Path("flats/config/rulings.yaml").read_text(encoding="utf-8")
+    assert "- id: 2026-12-09-cornelius-cmu-sight-case-by-case-green\n" in text
+    assert "660-046-0225(1)(c)" in text  # the parapet call's state check
