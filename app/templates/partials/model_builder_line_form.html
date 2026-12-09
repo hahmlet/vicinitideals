@@ -1038,6 +1038,70 @@ function ulTimingChanged(val) {
 </div>
 {%- endmacro %}
 
+{# Payments block — debt-only (FOLLOWUPS 250 A). How often interest and
+   principal are paid, the principal shape, rounding, and the issue price.
+   All blank/default = monthly mortgage-style payments at face value. #}
+{%- macro payment_terms_fields(pay, price_val) %}
+{%- set _ie = (pay.get('interest_every_months') or 1) | int -%}
+{%- set _pe = (pay.get('principal_every_months') or 1) | int -%}
+{%- set _am = pay.get('amortization') or 'level' -%}
+{%- set _freqs = [(1, 'Monthly'), (3, 'Quarterly'), (6, 'Semi-annual'), (12, 'Annual')] -%}
+<div class="form-section" id="payments-section" data-testid="payments-section">
+  <input type="hidden" name="payments_section" value="1">
+  <div class="form-section-title">Payments</div>
+  <div class="form-row">
+    <div class="form-field">
+      <label class="form-label">Interest paid</label>
+      <select class="form-select" name="payments_interest_every_months">
+        {% for n, lbl in _freqs %}<option value="{{ n }}" {% if n == _ie %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Principal paid</label>
+      <select class="form-select" name="payments_principal_every_months">
+        {% for n, lbl in _freqs %}<option value="{{ n }}" {% if n == _pe %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-field">
+      <label class="form-label">Principal shape</label>
+      <select class="form-select" name="payments_amortization" onchange="(function(s){var r=document.getElementById('payments-custom-row');if(r)r.style.display=s.value==='custom'?'':'none';})(this)">
+        <option value="level" {% if _am == 'level' %}selected{% endif %}>Level payment</option>
+        <option value="equal_principal" {% if _am == 'equal_principal' %}selected{% endif %}>Equal principal</option>
+        <option value="custom" {% if _am == 'custom' %}selected{% endif %}>Custom schedule</option>
+      </select>
+      <div class="form-hint">Level = same total payment each period (mortgage / bond). Equal = same principal each period.</div>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Round principal to ($)</label>
+      <input class="form-input" type="number" name="payments_principal_round_to" step="1" min="0"
+             value="{{ pay.get('principal_round_to') or '' }}" placeholder="blank = no rounding">
+      <div class="form-hint">e.g. 5,000 for bonds; the last payment clears the rest.</div>
+    </div>
+  </div>
+  <div class="form-row" id="payments-custom-row" {% if _am != 'custom' %}style="display:none"{% endif %}>
+    <div class="form-field">
+      <label class="form-label">Custom principal schedule (% of loan per payment)</label>
+      <input class="form-input" type="text" name="payments_principal_schedule_pct"
+             value="{{ (pay.get('principal_schedule_pct') or []) | join(', ') }}" placeholder="e.g. 2, 2, 3, 3, 5">
+      <div class="form-hint">One % per principal payment, in order. Whatever is left is due with the last payment.</div>
+    </div>
+  </div>
+  <div class="form-row" style="margin-bottom:12px">
+    <div class="form-field">
+      <label class="form-label">Issue price
+        <span style="font-weight:400;font-size:11px;color:var(--text-muted)">per $100 of face value</span>
+      </label>
+      <input class="form-input" type="number" name="source_issue_price_pct" step="0.001" min="1" max="100"
+             value="{{ price_val }}" placeholder="100 — sold at face value">
+      <div class="form-hint">Below 100 = sold at a discount: the loan amount stays the face value and the discount becomes an "Original Issue Discount" row in Uses.</div>
+    </div>
+    <div class="form-field"></div>
+  </div>
+</div>
+{%- endmacro %}
+
 {%- macro permanent_debt_fields(term_val, rate_val, cp_val, stack_val, hold_val='', dscr_val='') %}
 <div class="form-row" style="margin-bottom:12px">
   {# Amortization is only meaningful when the loan runs to maturity.  The
@@ -1600,6 +1664,10 @@ function ulTimingChanged(val) {
         existing.source.finance_cost_pct if existing.source and existing.source.get('finance_cost_pct') is not none else ''
     ) }}
   </div>
+  {{ payment_terms_fields(
+      (existing.carry.get('payments') if existing.carry and existing.carry.get('payments') else {}),
+      (existing.source.get('issue_price_pct') if existing.source and existing.source.get('issue_price_pct') is not none else '')
+  ) }}
   <script>
   (function() {
     var exitSel  = document.querySelector('#line-item-drawer select[name="exit_vehicle"]');

@@ -1453,6 +1453,40 @@ def _payment_due_this_period(period: int, payment_frequency: str) -> bool:
     return True
 
 
+def _annual_stabilized_debt_service(stabilized_rows: list[CashFlow]) -> Decimal | None:
+    """Annual debt service over the stabilized window.
+
+    Monthly-pay loans: median positive month × 12 (unchanged). Loans paid
+    less often than monthly (semi-annual coupons, annual principal) leave
+    zero-DS months between payments; there the median month would be a
+    single coupon, so annualise from rolling 12-month sums instead.
+    """
+    series = [
+        _to_decimal(row.debt_service)
+        for row in sorted(stabilized_rows, key=lambda r: r.period)
+    ]
+    positive_idx = [i for i, v in enumerate(series) if v > ZERO]
+    if not positive_idx:
+        return None
+    first, last = positive_idx[0], positive_idx[-1]
+    has_gaps = any(v <= ZERO for v in series[first:last + 1])
+    if not has_gaps or len(series) < 12:
+        return _annualized_median([v for v in series if v > ZERO])
+    window_sums = [
+        sum(series[i:i + 12], ZERO)
+        for i in range(first, max(first + 1, last - 10))
+        if i + 12 <= len(series)
+    ]
+    window_sums = [w for w in window_sums if w > ZERO]
+    if not window_sums:
+        return _annualized_median([v for v in series if v > ZERO])
+    window_sums.sort()
+    mid = len(window_sums) // 2
+    if len(window_sums) % 2:
+        return _q(window_sums[mid])
+    return _q((window_sums[mid - 1] + window_sums[mid]) / Decimal("2"))
+
+
 def _compute_dscr(
     cash_flows: list[CashFlow], outputs: OperationalOutputs | None
 ) -> Decimal | None:
@@ -1462,13 +1496,7 @@ def _compute_dscr(
     if not stabilized_rows:
         return None
 
-    stabilized_annual_debt_service = _annualized_median(
-        [
-            _to_decimal(row.debt_service)
-            for row in stabilized_rows
-            if _to_decimal(row.debt_service) > ZERO
-        ]
-    )
+    stabilized_annual_debt_service = _annual_stabilized_debt_service(stabilized_rows)
     if stabilized_annual_debt_service is None or stabilized_annual_debt_service <= ZERO:
         return None
 

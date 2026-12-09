@@ -874,6 +874,68 @@ Resolution lives in [`app/engines/grant_caps.py`](../app/engines/grant_caps.py) 
 - Use deleted → grant's eligibility list shrinks via `eligible_module_ids` referential cleanup; if it empties, grant reverts to legacy mode on next save.
 - Use timing changes → grant's `active_phase_*` recomputes on next compute.
 
+### 2.12 Payment calendar, amortization shape and issue price (Dec 2026)
+
+Any debt Source can carry generic payment terms on `carry.payments`
+(FOLLOWUPS 250 slice A; engine `app/engines/loan_schedule.py`). Built for
+bonds but not bond-specific — annual-pay notes, quarterly bank loans and
+straight-line seller notes use the same keys.
+
+| Key | Values | Default |
+|---|---|---|
+| `interest_every_months` | 1, 3, 6, 12 | 1 |
+| `principal_every_months` | 1, 3, 6, 12 | 1 |
+| `amortization` | `level`, `equal_principal`, `custom` | `level` |
+| `principal_schedule_pct` | list of % of the balance at amortization start, one per principal payment (`custom`) | — |
+| `principal_round_to` | e.g. 5000 | none |
+
+**Defaults change nothing.** A loan with no `payments` block (or all
+defaults) is never routed through `loan_schedule` — it keeps the monthly
+PMT path above, so existing deals do not move.
+
+**Math.** Interest accrues monthly at `rate/12` on the outstanding balance
+and is paid at the end of each interest interval, counted from the loan's
+first month (semi-annual → loan months 5, 11, 17 …). Principal intervals
+count from the first month of the PI phase. `level` keeps the total
+payment per principal interval level: `D = B·i / (1 − (1+i)^−n)` with
+`i = rate × every / 12`, `n = amort_years × 12 / every`; principal =
+`D − interest for the interval`. Monthly/monthly reproduces `_monthly_pmt`
+exactly; annual principal with semi-annual coupons gives the level annual
+debt service of a bond sizing. Rounding rounds the *cumulative* principal
+target to the increment, so the balance never drifts off plan and the last
+payment (which clears the balance) stays level. IR / CI phases make no
+payments here — still funded up front.
+
+**Sizer = payer.** `_custom_ds_factor(module)` is the monthly-equivalent
+debt service per $1: the largest 12-month debt service of the amortizing
+phase ÷ 12 (interest-only loans: `rate/12`). The gap-fill `pmt_factor`, the
+DSCR cap (closed form `P = NOI/DSCR/12/factor`, DS being linear in P), the
+Operating Reserve DS basis, the fixed-debt DSCR total and the DSCR
+denominator all read this one factor, so sized DSCR = realised DSCR.
+
+**Lumpy debt service downstream.** Cash-flow rows carry DS only in payment
+months. Waterfall DSCR annualises from rolling 12-month sums when the
+stabilized window has zero-DS months between payments (monthly loans:
+median month × 12, unchanged). The Stabilization-anchor validator compares
+a payment against the NOI of the months it covers. Prepay penalty and the
+investor export's balloon read the schedule's balance.
+
+**Simple-form loans** with a `payments` block are laid out on a schedule
+translated from their two-phase carry (construction carry until lease-up,
+operation carry after).
+
+**Issue price → Original Issue Discount.** `source.issue_price_pct` is the
+price per $100 of face value (e.g. 94). `source.amount` stays the face (par)
+amount — owed, and interest-bearing. The discount `par × (100 − price)/100`
+is written as a `{label} — Original Issue Discount` Use (cost category soft,
+dev-fee bucket `total_finance_costs`) funded out of par, so cash received is
+`par × price/100`. It rides the Total Finance Costs %-of-principal path:
+folded into the gap-fill divisor (Sources = Uses in one pass), added at
+`par × pct` for pre-sized loans, included in refi net proceeds. A prior
+pass's OID row is subtracted before re-deriving it; the row is removed when
+the price returns to par or the Source is deleted. Premiums (> 100) are
+not modelled yet.
+
 ---
 
 ## 3. Reserves

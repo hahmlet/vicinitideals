@@ -1,0 +1,87 @@
+"""E2E: debt drawer "Payments" block round-trip (FOLLOWUPS 250 slice A).
+
+User flow: add a debt Source → open its edit drawer → set a bond payment
+calendar (semi-annual interest, annual principal, $5,000 rounding), a custom
+principal schedule and an issue price of 94 → save → reopen → every value
+persisted and re-rendered; switching the shape back to Level hides the custom
+schedule row.
+
+Engine behaviour (lumpy debt service, Original Issue Discount Use, Sources =
+Uses) is covered by tests/engines/test_bond_payments_compute.py.
+
+Run:
+    $env:E2E_BASE_URL="https://viciniti.deals"
+    uv run pytest tests/e2e/test_loan_payments_flow.py -m e2e -v
+"""
+
+from __future__ import annotations
+
+import uuid
+
+import pytest
+from playwright.sync_api import Page
+
+from tests.e2e.helpers import wait_for_htmx
+from tests.e2e.seed import create_e2e_scenario
+from tests.e2e.test_eligibility_editors_flow import (
+    _add_debt,
+    _open_edit_drawer,
+    _open_sources_panel,
+)
+
+pytestmark = pytest.mark.e2e
+
+_D = "#line-item-drawer"
+
+
+def test_debt_drawer_payment_terms_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E LoanPayments {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Bond Series A")
+
+    ready = f'{_D} select[name="payments_interest_every_months"]'
+    _open_edit_drawer(page, "Bond Series A", ready)
+
+    # Defaults on a new loan: monthly / monthly / level, no rounding, at par.
+    assert page.locator(ready).input_value() == "1"
+    assert page.locator(f'{_D} select[name="payments_principal_every_months"]').input_value() == "1"
+    assert page.locator(f'{_D} select[name="payments_amortization"]').input_value() == "level"
+    assert not page.locator(f"{_D} #payments-custom-row").is_visible()
+    assert page.locator(f'{_D} input[name="source_issue_price_pct"]').input_value() == ""
+
+    page.select_option(ready, "6")
+    page.select_option(f'{_D} select[name="payments_principal_every_months"]', "12")
+    page.select_option(f'{_D} select[name="payments_amortization"]', "custom")
+    custom = page.locator(f'{_D} input[name="payments_principal_schedule_pct"]')
+    custom.wait_for(state="visible", timeout=3_000)
+    custom.fill("2, 2.5, 3")
+    page.fill(f'{_D} input[name="payments_principal_round_to"]', "5000")
+    page.fill(f'{_D} input[name="source_issue_price_pct"]', "94")
+    # Required on the debt edit form; blank silently blocks submit.
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Bond Series A", ready)
+    assert page.locator(ready).input_value() == "6"
+    assert page.locator(f'{_D} select[name="payments_principal_every_months"]').input_value() == "12"
+    assert page.locator(f'{_D} select[name="payments_amortization"]').input_value() == "custom"
+    assert page.locator(f"{_D} #payments-custom-row").is_visible()
+    assert page.locator(
+        f'{_D} input[name="payments_principal_schedule_pct"]'
+    ).input_value() == "2.0, 2.5, 3.0"
+    assert float(page.locator(f'{_D} input[name="payments_principal_round_to"]').input_value()) == 5000
+    assert float(page.locator(f'{_D} input[name="source_issue_price_pct"]').input_value()) == 94
+
+    # Back to Level hides the custom schedule row and saving drops the list.
+    page.select_option(f'{_D} select[name="payments_amortization"]', "level")
+    assert not page.locator(f"{_D} #payments-custom-row").is_visible()
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Bond Series A", ready)
+    assert page.locator(f'{_D} select[name="payments_amortization"]').input_value() == "level"
+    assert page.locator(ready).input_value() == "6"

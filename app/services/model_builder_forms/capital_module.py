@@ -28,6 +28,31 @@ _APS_TO_MS = {
 }
 
 
+def parse_payments_form(form) -> dict:
+    """``carry.payments`` from the drawer fields; {} when all defaults."""
+    out: dict = {}
+    for key in ("interest_every_months", "principal_every_months"):
+        n = _fi(form.get(f"payments_{key}"), 1) or 1
+        if n in (3, 6, 12):
+            out[key] = n
+    style = (form.get("payments_amortization") or "level").strip()
+    if style == "equal_principal":
+        out["amortization"] = style
+    elif style == "custom":
+        pcts: list[float] = []
+        for part in str(form.get("payments_principal_schedule_pct") or "").replace(";", ",").split(","):
+            v = _fd(part.strip().rstrip("%"))
+            if v is not None and Decimal(str(v)) > 0:
+                pcts.append(float(v))
+        if pcts:
+            out["amortization"] = "custom"
+            out["principal_schedule_pct"] = pcts
+    round_to = _fd(form.get("payments_principal_round_to"))
+    if round_to is not None and Decimal(str(round_to)) > 0:
+        out["principal_round_to"] = float(round_to)
+    return out
+
+
 async def save_capital_module(
     session: AsyncSession,
     model_id: UUID,
@@ -156,6 +181,17 @@ async def save_capital_module(
         if amort:
             _op_phase["amort_term_years"] = amort
         carry_d = {"phases": [constr_phase, _op_phase]}
+    # Payment calendar + amortization shape + issue price (debt drawer's
+    # "Payments" block, FOLLOWUPS 250 A). Only touched when the block was on
+    # the form; other forms keep the stored values (see the edit path below).
+    _payments_section_present = form.get("payments_section") == "1"
+    if _payments_section_present:
+        _pay = parse_payments_form(form)
+        if _pay:
+            carry_d["payments"] = _pay
+        _price = _fd(form.get("source_issue_price_pct"))
+        if _price is not None and Decimal("0") < Decimal(str(_price)) < Decimal("100"):
+            source_d["issue_price_pct"] = float(_price)
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -320,6 +356,11 @@ async def save_capital_module(
             # Preserve internal-only source keys (auto_size) not exposed in the UI form
             if (row.source or {}).get("auto_size"):
                 source_d["auto_size"] = True
+            if not _payments_section_present:
+                if (row.carry or {}).get("payments"):
+                    carry_d["payments"] = (row.carry or {})["payments"]
+                if (row.source or {}).get("issue_price_pct") is not None:
+                    source_d["issue_price_pct"] = (row.source or {})["issue_price_pct"]
             data["source"] = source_d
             for k, v in data.items():
                 setattr(row, k, v)
