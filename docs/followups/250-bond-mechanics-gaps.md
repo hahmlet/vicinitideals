@@ -1,6 +1,6 @@
 # 250. Bond financing mechanics the engine does not model (DBC Finance CDCO sizing, 11-23-26)
 
-[Claude] [Steph: GO + worktree OK] -- finance; Steph named finance 2026-12-08.
+[Claude] -- finance; Steph named finance 2026-12-08. Steph GO 2026-12-08 (all slices, worktrees OK; coordinate releases with the FLATS Primary Development Agent).
 
 **Source.** Investor pricing quote: "CDCO Sizing (reduced project seller's note) 11-23-26.pdf"
 (DBC Finance, PFA Affordable Housing Revenue Bonds, Series 2027A tax-exempt
@@ -13,8 +13,10 @@ build from scratch. Seller's note can be senior or junior (usually junior), so
 no "seller note" type: it is an ordinary loan using the settings in D.
 Every new setting defaults to today's behaviour, so existing deals do not move.
 
+**Status:** A LIVE 2026-12-09 (main 0a9b5a68b; E2E tests/e2e/test_loan_payments_flow.py green on prod). Next: B.
+
 **Revised plan (slices, in order):**
-A. Loan payment settings (extend the carry schedule): payment frequency for
+A. [LIVE] Loan payment settings (extend the carry schedule): payment frequency for
    interest and for principal separately (monthly/quarterly/semi-annual/annual;
    carry.payment_frequency exists but only the waterfall reads it); amortization
    shape: mortgage-style level P&I (today) / level total annual payment / typed
@@ -54,6 +56,19 @@ reproduce DBC's schedule (DSRF $1,275,625, cap-I $549,508.91, annual DS rows,
 par to the $5,000) -- page 4 of the PDF is the answer key. Existing engine
 regression tests must stay green (defaults = today).
 
-**Pending:** Steph GO + worktree OK (engine work -> ../vicinitideals-worktrees/bond-mechanics/,
-one slice per branch). Nice-to-have: a second, different quote (bank loan,
+**Slice A as built:** carry.payments {interest_every_months, principal_every_months,
+amortization level|equal_principal|custom, principal_schedule_pct, principal_round_to}
++ source.issue_price_pct (<100 only; premium deferred). Engine app/engines/loan_schedule.py;
+cashflow routes ONLY loans with non-default payments through it. Sizer/DSCR/OR-basis/
+fixed-debt/prepay read _custom_ds_factor (largest 12-month PI DS / 12). Waterfall DSCR
+uses rolling 12-month sums when DS is lumpy; stabilization validator compares a payment
+to the NOI it covers. OID = "{label} — Original Issue Discount" Use via the Total Finance
+Costs %-of-principal path. Debt drawer has a Payments block. Docs FINANCIAL_MODEL §2.12.
+Not done in A: par rounded to $5,000 denominations ("additional proceeds") -- fold into B
+or C; the legacy simple-form per-phase payment_frequency selects (construction/operation)
+are still ignored by cashflow -- unify with the new block later (check prod for non-monthly
+values first). Note for B: OR on DS basis x 12 months already equals MADS for a level
+custom-pay bond.
+
+**Pending:** one slice per branch, worktree ../vicinitideals-worktrees/<slug>/. Nice-to-have: a second, different quote (bank loan,
 quarterly pay) to prove the settings are general.
