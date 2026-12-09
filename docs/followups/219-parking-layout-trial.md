@@ -24,3 +24,11 @@ current lanes (213-218) are shipped.
 
 ## 2026-12-07: Steph GO on the trial (question tool)
 Lane parking-trial-219 (off flats/rel18 5e13e3116; prototype behind an OFF switch); hand-off ../vicinitideals-worktrees/parking-trial-219.handoff.md.
+
+## 2026-12-09: trial result and Steph's follow-up
+Trial done (hand-off ../vicinitideals-worktrees/parking-trial-219.handoff.md): parallel parking 29 GREEN + ~60 YELLOW
+of 3,222 reds; ceiling with NO parking 2,982 of 4,186 near misses not red. Steph asked 'what about the parking solver,
+doesn't that help either?' Told: the screen already tries every position/angle; the untested idea is SPLIT parking
+(2 + 2 in different spots) -- offered a cheap test on the 1,239 lots missing by under 5 ft after the Tue reset.
+The real lever is the stall count (Steph ruling 2026-09-18: 4 is the floor, 'enough to sell'); asked whether a pod
+with fewer than 4 stalls would sell where the code requires fewer. Awaiting Steph on both.
