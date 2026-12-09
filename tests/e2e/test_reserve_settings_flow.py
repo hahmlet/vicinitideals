@@ -21,7 +21,12 @@ import pytest
 from playwright.sync_api import Page
 
 from tests.e2e.helpers import wait_for_htmx
-from tests.e2e.seed import create_e2e_scenario
+from tests.e2e.seed import (
+    _extract_project_id,
+    create_e2e_scenario,
+    run_deal_setup_wizard,
+    submit_timeline_wizard,
+)
 
 pytestmark = pytest.mark.e2e
 
@@ -35,7 +40,8 @@ def _open_settings(page: Page, base_url: str, model_id: str) -> None:
         "() => { const w = document.getElementById('timeline-wizard');"
         " if (w) { w.style.display = 'none'; w.remove(); } }"
     )
-    page.click('button:has-text("Settings")')
+    # The header's ⚙ Settings button (the sidebar has its own "Settings").
+    page.click("button[onclick*=\"openDrawer('model-settings-drawer')\"]")
     page.wait_for_selector(f'{_DR} select[name="operation_reserve_sizing"]',
                            state="visible", timeout=8_000)
 
@@ -52,6 +58,13 @@ def test_reserve_sizing_rule_and_earnings_roundtrip(logged_in_page: Page, base_u
         logged_in_page, deal_name=f"E2E ReserveRule {suffix}", deal_type="acquisition"
     )
     page = logged_in_page
+    # The debt / reserve settings show once the timeline and deal setup are done.
+    project_id = _extract_project_id(page)
+    submit_timeline_wizard(page, model_id, project_id)
+    run_deal_setup_wizard(
+        page, model_id, debt_types=["permanent_debt"],
+        debt_terms={"permanent_debt": {"rate_pct": "6.5", "amort_years": "30"}},
+    )
     _open_settings(page, base_url, model_id)
 
     sizing = page.locator(f'{_DR} select[name="operation_reserve_sizing"]')
