@@ -1109,6 +1109,25 @@ jurisdictions:
         quote_also: or/clackamas/canby/cmc.16.10.070.txt#L215,L267-L271,L279
 
   or/clackamas/estacada:
+    # SCOPE, read 2026-12-09 (lane clackamas-small-cards; coverage triage
+    # 232-8b). 16.116.010 opens as the standards "to which partitions and
+    # subdivisions must conform" (16.116.010.txt#L3), but its access item
+    # (D)(5) is written for any access: "New and modified accesses shall
+    # conform to this and other sections of the code" (#L28). The zones that
+    # admit the pod send their development there: D, NCR, MMU and CMU say
+    # "Vehicle access shall conform to EMC 16.116 Design Standards and
+    # Improvements" (16.26/16.26.040.txt#L59, 16.25/16.25.050.txt#L87,
+    # 16.33/16.33.030.txt#L100, 16.37/16.37.060.txt#L73), and R-2, R-3, C-1
+    # and C-2 that "Sidewalks, driveways and service driveways shall conform
+    # to standards established by this code" (16.20/16.20.040.txt#L56,
+    # 16.24/16.24.040.txt#L65, 16.28/16.28.040.txt#L19,
+    # 16.32/16.32.040.txt#L54), and 16.116.010 (D)(5) is the driveway-location
+    # standard this code establishes. So the rows below reach the pod's new
+    # driveway on an existing lot in every admitting zone, settled by reading,
+    # and are applied to every lot (no change to what was built 2026-11-29).
+    # The estacada.yaml card on 16.116.010 ("not_here") is about the two land
+    # division lines it carded (#L107 dead-end streets, #L120 flag-lot staff).
+    #
     # EMC 16.116.010 (C), read 2026-11-29 (FOLLOWUPS 232, rank18 item 8).
     # (C)(1): the distance from a street intersection to a driveway "shall
     # meet the minimum spacing requirements for the street classification

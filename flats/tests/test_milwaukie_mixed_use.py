@@ -181,7 +181,9 @@ def test_the_commercial_mixed_use_numbers(milwaukie: Layer) -> None:
     assert _value(milwaukie, "SMU", "setback_front_ft").value == 10
     assert _value(milwaukie, "SMU", "setback_front_max_ft").value == 15
     assert _value(milwaukie, "NMU", "setback_front_max_ft").value == 10
-    assert _value(milwaukie, "GMU", "setback_front_max_ft").value == 20
+    # 2026-12-09 (clackamas-small-cards): 19.303.4.C.2.b(1)'s 10 ft on the mapped
+    # commercial edges, charged on every GMU lot until the edge is traced.
+    assert _value(milwaukie, "GMU", "setback_front_max_ft").value == 10
     assert _value(milwaukie, "GMU", "setback_front_ft").value == 15
 
 

@@ -535,7 +535,10 @@ pytestmark = pytest.mark.unit
 # beside parking_alley_backout_ft records RICAP 11 MP5 (back-out pads of one or two stalls) as
 # NOT ENCODED, ruled out -- 33.266.130 does not reach the one-lot pod and the change only loosens.
 # 2026-12-08 (rel18 round 4): state-gaps -1 and drive-street-ricap +1 summed -> 322.
-EXPECTED ={"notes": 162, "comments": 322, "tests": 21}
+# 322 -> 323 comments on 2026-12-09 (clackamas-small-cards, triage 247-23): Estacada C-1's
+# comment records the 16.28.040 rows that stay unencoded (parking, sidewalks, fences,
+# drive-through, the 16.28.050 exceptions) -- none sets a yard, height or lot figure.
+EXPECTED ={"notes": 162, "comments": 323, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

@@ -793,7 +793,10 @@ readings:
     note: >-
       oldcards-clack (2026-12-04): GMU/NMU/SMU detailed standards. Step back and bonuses don't
       reach a 20 ft pod; the 10 ft maximum on mapped commercial edges (an image) is not held.
-      19.303/19.303.4.txt#L120-L125
+      19.303/19.303.4.txt#L120-L125. ENCODED clackamas-small-cards 2026-12-09: GMU
+      setback_front_max_ft 10 on every lot (the figure is not traced); NMU's own 10 ft
+      maximum (C.2.c, #L133) was already held. The GMU step back above 45 ft (#L62) and the
+      height bonuses (#L74-L91) do not reach the pod.
     fingerprint: a29796814856d117
   "19.307.3.txt#19.307.3":
     queue: missed
@@ -3331,11 +3334,18 @@ zones:
           quote: "or/clackamas/milwaukie/19.301/19.301.4.txt#L99"
     setback_front_max_ft:
       # 20 ft in the zone; 10 ft on the commercial edges of Figure
-      # 19.303.4.C.2.b (an image, not traced). The 20 is held; a pod set 10-20
-      # ft back on a commercial edge would be over the 10, and that is
-      # unmeasured.
-      value: 20
-      quote: "or/clackamas/milwaukie/19.300.base-zones.txt#L1000-L1001,L1188"
+      # 19.303.4.C.2.b (an image, not traced). Until 2026-12-09 the 20 was
+      # held, so a pod set 10-20 ft back on a commercial edge passed
+      # unmeasured -- a possible false GREEN. Now the smaller 10 is charged
+      # on every GMU street line (lane clackamas-small-cards, card
+      # 19.303.4.txt#19.303.4), as Estacada D holds its smaller maximum. The
+      # minimum is none, so the pod can still be drawn within 10 ft of the
+      # street; the cost is only to a plan that puts its court in front.
+      value: 10
+      cite: MMC 19.303.4.C.2.b(1), maximum street setback 10 ft for properties shown as having a commercial edge on Figure 19.303.4.C.2.b (an image not traced, so charged on every GMU lot; 20 ft elsewhere in the zone)
+      url: https://ecode360.com/print/MI4969?guid=43860500
+      quote: "or/clackamas/milwaukie/19.303/19.303.4.txt#L120-L125"
+      via: "or/clackamas/milwaukie/19.300.base-zones.txt#L1000-L1001,L1188"
     setback_side_ft:
       value: 0
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L69-L70"
