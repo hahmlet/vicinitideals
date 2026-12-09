@@ -2479,7 +2479,9 @@ before printing so the whole thing has loaded. Nothing changes on the map
 until Washington County's map is built (the agent's item 17(d)), so there is
 no rush.
 
-## 29. A 15-minute favour: save five chapters of Molalla's code as PDFs
+## 29. A 15-minute favour: save five chapters of Molalla's code as PDFs — NOT NEEDED (2026-12-09)
+
+**Closed 2026-12-09:** a slow retry by the agent brought all five chapters down. Nothing for you to do.
 
 **Added 2026-10-07.** Molalla (3,188 lots) is the one of the four Clackamas
 cities in item 53 whose rules the agent could not finish reading. Its code
