@@ -116,9 +116,14 @@ readings:
       L101, L113-L114 (loosens/cottages). L56-L57, L103-L108 (detached). L58 (missed): 2,400 sq ft
       per unit lot. L98-L100 (missed): unit lots 24 ft wide, 60 ft deep, 24 ft at the street; pod
       units are 20 ft. L110 (missed): 400 sq ft outdoor area per unit lot. New word-number line
-      L23 as triaged in missed_reading_2026_11_30. Not encoded: R-9 NB is Type II conditioned
-      (YELLOW at most) and holds no one-lot base for these fields; listed in the cards-wash
-      hand-off.
+      L23 as triaged in missed_reading_2026_11_30. RE-CHECKED washco-transit-431 (2026-12-09):
+      the 2026-11-30 reason, "R-9 NB is Type II conditioned (YELLOW at most)", is wrong since
+      2026-10-15-clear-objective-green-flag (a review that may add conditions is GREEN with
+      CLEAR-OBJECTIVE inside the UGB), so L58, L98-L100 and L110 stay owed on the unit-lot form
+      (each line is "attached dwelling units on individual lots"; the one-lot form is held on
+      the B(4) side yard). Not a live false GREEN: R-9 NB's side and rear yards are qualified by
+      washington_county_411_buffer (304-7.txt#L84-L85) and min_lot_sqft is still unheld, so no
+      R-9 NB lot can be GREEN until both are answered; encode these three then.
     fingerprint: 5c746e5d1a9cc5a6
   "305-6.txt#305-6":
     queue: condition
@@ -396,30 +401,33 @@ readings:
     fingerprint: 10055e02ee8e6904
   "cdc.431.transit-design.txt#431":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      RE-READ washco-reread (2026-12-09), card unchanged. Still open, and the 2026-11-30 note's
-      "all three zones are Type II conditioned, YELLOW at most" is wrong: a Type II review that
-      may add conditions is GREEN with CLEAR-OBJECTIVE inside the UGB
-      (2026-10-15-clear-objective-green-flag). Run 142 has no GREEN in TO:R24-40 (18 Y), TO:R40-80
-      (2 Y) or TO:BUS (none listed), every one held by PARKING-COURT-GROUND-UNREAD, so the gaps
-      are latent, not live. Owed on the TO:R24-40, TO:R40-80 and TO:BUS townhouse path (431-2
-      reaches it; not Middle Housing): L764-L767 431-6.1 B(3), parking lots and garages not within
-      40 ft of a street corner (needs a court-to-corner check; nothing measures it); L851-L856
-      431-6.2 B(4)(b), landscaping around and within the parking area at least 10% of its area (no
-      field); and, misfiled 2026-11-30 under "TO MH districts", L1032-L1046 431-8.2 E to G: beside
-      an existing R-5 or R-6 neighbourhood a Type #5 (TO:R24-40) or #6 (TO:R40-80) 411-6 buffer
-      and a setback no less than that district's rear yard, the same Section 411 buffers the TO
-      block comment lists NOT ENCODED (411-5's TO:R24-40/TO:BUS and TO:R40-80 rows,
-      411/411-5.txt#L55-L65). The layer's three neighbour facts are NMU-shaped (they put TO:R24-40
-      on the residential side, which would charge a TO:R24-40 lot a buffer beside its own
-      district), so the buffers need TO-shaped neighbour facts in code. Held as before: L762-L763
-      parking_building_buffer_ft 5. The rest does not bind: L130-L477 streets, blocks, pathways
-      and lights (L426 TO:RC refuses the pod); L531-L701 and L814-L816 facade, window, entry,
-      garage and fence details (2026-10-14-unchecked-design-details; the pod has no garage); L832
-      a wall option; L935-L942 apartment open space; L1013-L1031 TO:R9-12 to TO:R18-24 (Middle
-      Housing, outside 431 by 431-2; the pod is under 35 ft); L1113-L1119 signs.
-    fingerprint: a1fb1729a490ffce
+      ENCODED washco-transit-431 (2026-12-09); the text is unchanged, the card moved only because
+      this lane quotes its lines. The 2026-11-30 "YELLOW at most"
+      premise was wrong (2026-10-15-clear-objective-green-flag); every standard this card owed on
+      the TO:R24-40, TO:R40-80 and TO:BUS townhouse path is now held. L764-L767 431-6.1 B(3), no
+      parking lot within 40 ft of a street corner: parking_building_buffer_ft qualified_by
+      washington_to_parking_street_corner_unmeasured (nothing measures the court from a corner).
+      L851-L856 431-6.2 B(4)(b), parking-area landscaping at least 10%: parking_lot_line_buffer_ft
+      (407-6.4's 5 ft strip, by 413-4.10 and this line's "see Section 407") qualified_by
+      washington_to_parking_landscape_unmeasured. L1032-L1046 431-8.2 E to G and the 411 buffers
+      the TO block listed NOT ENCODED: setback_side_ft and setback_rear_ft from the 411-5 rows
+      (411/411-5.txt#L55-L65) through five new neighbour facts on the matrix columns, the
+      TO:R24-40 35 ft height beside R-5/R-6 (L1032-L1037) as a max_height_ft variant, and 411-4's
+      parking-free buffer as parking_required_yard_prohibited. Also held from lines this card
+      dismissed or never named: L518-L529 431-5.2 B(2), entries face the street with no angle
+      (entrance_faces_street, entrance_angle_max_deg exempt); L820-L823 431-6.2 B(3)(a)
+      parking_street_setback_ft 5; L1068-L1072 431-9.2, min_landscaped_pct exempt. Held as before:
+      L762-L763 parking_building_buffer_ft 5. The rest does not bind: L130-L477 streets, blocks,
+      pathways and lights (L426 TO:RC refuses the pod; L405-L428 TO:BUS build-to held as
+      building_frontage_min_pct); L531-L701 and L814-L816 facade, window, entry, garage and fence
+      details (2026-10-14-unchecked-design-details; the pod has no garage); L759-L761 and L868-L871
+      parking not between a front facade and the street (the court stands behind the building);
+      L832 a wall option (L820-L823 holds the stricter strip); L935-L942 apartment open space;
+      L1006-L1008 massing (a design detail); L1011-L1031 TO:R9-12 to TO:R18-24 (Middle Housing,
+      outside 431 by 431-2; the pod is under 35 ft); L1113-L1119 signs.
+    fingerprint: b92a02ff00d6bd4d
   "community-plan.north-bethany-subarea.txt#":
     queue: condition
     outcome: never
@@ -4109,6 +4117,64 @@ neighbours:
       zero-buffer column but are residential, so all four are on the false
       side with the residential districts. Every unplaced district (see
       abuts_residential_zone) leaves the fact unstated.
+  # 411-5 COLUMNS (lane washco-transit-431, 2026-12-09). The NMU-shaped
+  # facts above put TO:R18-24, TO:R24-40 and TO:R40-80 with the residential
+  # districts, which is right for 392-8 but not for the transit oriented rows
+  # of the matrix: the TO:R24-40/TO:BUS row prints 5 4 4 0 0 1 and the
+  # TO:R40-80 row 6 6 6 5 4 0 across the six developed columns
+  # (411/411-5.txt#L42-L65), so a TO:R24-40 lot owes nothing beside its own
+  # district and a TO:R40-80 lot owes a type 4 buffer beside TO:R24-40. These
+  # five facts are the columns as printed; the TO yards read them. The
+  # districts the matrix names no column for (North Bethany, INST, FD-10/20,
+  # rural) are on neither list, so a line beside one leaves every column
+  # fact unstated unless another line settles it True (footnote 1 sends the
+  # UGB, a city line and the Institutional District to the Review
+  # Authority, 411/411-5.txt#L66-L69).
+  washington_411_beside_r5_r6:
+    true_for: [R-5, R-6]
+    false_for: [R-9, R-15, TO:R9-12, R-24, R-25+, TO:R12-18, NC, OC, TO:R18-24, NMU, CBD, GC, TO:BUS, TO:RC, TO:R24-40, CCMU, IND, TO:EMP, TO:R40-80]
+    quote: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L4-L5"
+    cite: >-
+      Washington County CDC 411-5, Screening and Buffering Matrix, adjacent
+      land use district: the first column, R-5 and R-6
+    note: >-
+      True is the first column only. The TO:R24-40/TO:BUS row owes type 5 there and the TO:R40-80 row type 6; 431-8.2 E-G name the same R-5 or R-6 neighbourhood. Every other district the matrix places is false.
+  washington_411_beside_residential:
+    true_for: [R-5, R-6, R-9, R-15, TO:R9-12, R-24, R-25+, TO:R12-18]
+    false_for: [NC, OC, TO:R18-24, NMU, CBD, GC, TO:BUS, TO:RC, TO:R24-40, CCMU, IND, TO:EMP, TO:R40-80]
+    quote: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L4-L9"
+    cite: >-
+      Washington County CDC 411-5, Screening and Buffering Matrix, adjacent
+      land use district: the first three columns, R-5/R-6, R-9/R-15/TO:R9-12 and R-24/R-25+/TO:R12-18
+    note: >-
+      True is the first three columns, the residential districts at R-24/R-25+/TO:R12-18 density or lower. TO:R18-24, TO:R24-40 and TO:R40-80 are residential but the matrix files them with the commercial and employment columns, so they are false here, unlike abuts_residential_zone.
+  washington_411_beside_column_4:
+    true_for: [NC, OC, TO:R18-24, NMU]
+    false_for: [R-5, R-6, R-9, R-15, TO:R9-12, R-24, R-25+, TO:R12-18, CBD, GC, TO:BUS, TO:RC, TO:R24-40, CCMU, IND, TO:EMP, TO:R40-80]
+    quote: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L10-L12"
+    cite: >-
+      Washington County CDC 411-5, Screening and Buffering Matrix, adjacent
+      land use district: the fourth column, NC/OC, TO:R18-24 and NMU
+    note: >-
+      True is the fourth column, NC/OC, TO:R18-24 and NMU: no buffer from the TO:R24-40/TO:BUS row, type 5 from the TO:R40-80 row. Every other placed district is false.
+  washington_411_beside_column_5:
+    true_for: [CBD, GC, TO:BUS, TO:RC, TO:R24-40, CCMU]
+    false_for: [R-5, R-6, R-9, R-15, TO:R9-12, R-24, R-25+, TO:R12-18, NC, OC, TO:R18-24, NMU, IND, TO:EMP, TO:R40-80]
+    quote: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L13-L17"
+    cite: >-
+      Washington County CDC 411-5, Screening and Buffering Matrix, adjacent
+      land use district: the fifth column, CBD/GC, TO:BUS, TO:RC, TO:R24-40 and CCMU
+    note: >-
+      True is the fifth column, CBD/GC, TO:BUS, TO:RC, TO:R24-40 and CCMU: no buffer from the TO:R24-40/TO:BUS row, type 4 from the TO:R40-80 row. Every other placed district is false.
+  washington_411_beside_column_6:
+    true_for: [IND, TO:EMP, TO:R40-80]
+    false_for: [R-5, R-6, R-9, R-15, TO:R9-12, R-24, R-25+, TO:R12-18, NC, OC, TO:R18-24, NMU, CBD, GC, TO:BUS, TO:RC, TO:R24-40, CCMU]
+    quote: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L21"
+    cite: >-
+      Washington County CDC 411-5, Screening and Buffering Matrix, adjacent
+      land use district: the sixth column, IND, TO:EMP, TO:R40-80 (and TO:R80-120, which no layer zone carries)
+    note: >-
+      True is the sixth column, IND, TO:EMP and TO:R40-80: type 1 from the TO:R24-40/TO:BUS row (developed), none from the TO:R40-80 row developed but type 1 vacant. Every other placed district is false.
 zones:
   R-5:
     cite_default:
@@ -6896,24 +6962,28 @@ zones:
   # design standards for the non-Middle-Housing paths (375-4.1, 375-4.2: a
   # Type I or II use that misses them is heard as Type III). ENCODED: common
   # open space (431-7.2) on the townhouse path in TO:R24-40, TO:R40-80 and
-  # TO:BUS, and TO:BUS's build-to share (431-5.1 B(1)). NOT ENCODED: parking
-  # and garages kept 40 ft from a street corner (431-6.1 B(3)); the setback
-  # to an R-5 or R-6 lot line equal to that district's rear yard and the
-  # 35 ft height within 100 ft of one (431-8.2 E, G); Section 411 buffers;
-  # facade, window and entry details (a design checklist, Steph 2026-10-14).
-  # washco-reread (2026-12-09): also NOT ENCODED, 431-6.2 B(4)(b)'s parking
-  # area landscaping, 10% of its area. The corner, buffer and landscaping
-  # gaps are owed, not moot: the Type II review here is GREEN with
-  # CLEAR-OBJECTIVE inside the UGB (2026-10-15-clear-objective-green-flag),
-  # so the townhouse path can open. No run-142 lot of these three districts
-  # is GREEN; see the readings card cdc.431.transit-design.txt#431.
+  # TO:BUS, and TO:BUS's build-to share (431-5.1 B(1)). ENCODED by lane
+  # washco-transit-431 (2026-12-09), the townhouse path being GREEN-able
+  # (the Type II review is GREEN with CLEAR-OBJECTIVE inside the UGB,
+  # 2026-10-15-clear-objective-green-flag): the Section 411 buffers and
+  # 431-8.2 E-G as the interior yards (411-5 column facts in `neighbours`),
+  # with 411-4 keeping parking out of them; the 35 ft height beside R-5/R-6
+  # in TO:R24-40; 431-5.2 B(2) entries facing the street; 431-6.2 B(3)'s
+  # 5 ft strip from a street; 407-6.4's strip; 431-9.2's "no minimum
+  # landscaping percentage". HELD, nothing measures them: parking kept 40 ft
+  # from a street corner (431-6.1 B(3)) and parking-area landscaping of 10%
+  # of its area (431-6.2 B(4)(b)), two unmeasured facts on every lot of the
+  # three districts. Facade, window and entry details stay a design
+  # checklist (Steph 2026-10-14). See the readings card
+  # cdc.431.transit-design.txt#431.
   # A flat roof with a parapet and cornice is allowed in every TO residential
   # district but TO:R9-12 (431-5.3 B(11)(e)), which is Middle Housing only and
   # outside 431. Section 411 (held since 2026-11-06) exempts Middle Housing
   # (411-1.3 B), so TO:R9-12 to TO:R18-24 owe it nothing. B(2) prints "None" for the
-  # frontage minimum in TO:R24-40 and TO:R40-80; other yard questions remain
-  # owed because the footnotes refer to Section 418 and Sections 411 and 431
-  # (L1025, L1030-L1032).
+  # frontage minimum in TO:R24-40, TO:R40-80 and TO:BUS; note (H)'s 411 and
+  # 431 interior yards are held in those three zones (washco-transit-431),
+  # and (E)'s Section 418 runs through the layer's 418 rows (L1025,
+  # L1030-L1032).
   TO:R9-12:
     entrance_faces_street:
       value: unclear
@@ -7284,6 +7354,159 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-10-22'
       quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L750,L758,L762-L763"
+      # 431-6.1 B(3) (lane washco-transit-431, 2026-12-09): "Parking lots,
+      # garages, including garages serving residential uses, and parking
+      # structures shall not be located within 40 feet of a street corner".
+      # The court is a parking lot (2026-12-05-washco-parking-lot-definition);
+      # nothing measures it from the street corner, so the lot is held. Every
+      # lot, not only a corner lot: a court on the lot beside a narrow corner
+      # lot can stand within 40 feet of the corner too, and the registry will
+      # not take the measured corner_lot fact as an unanswerable one.
+      qualified_by:
+        fact: washington_to_parking_street_corner_unmeasured
+        cite: "Washington County CDC 431-6.1 B(3), parking lots and garages not within 40 feet of a street corner -- the drawn court is not measured from the corner"
+        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L758,L764-L767"
+    setback_side_ft:
+      # SECTION 411 BUFFERS (lane washco-transit-431, 2026-12-09). Table B(2)
+      # note (H): no minimum interior yard "except as necessary to comply with
+      # the screening and buffering standards of Sections 411 and 431"; 411
+      # reaches the townhouse path (it exempts only a single detached house and
+      # Middle Housing, 411-1.3) and is "inclusive of ... the setback
+      # requirements and design standards of the transit oriented districts"
+      # (411-1.1), so the interior yard is the buffer. the TO:R24-40/TO:BUS row of the 411-5 matrix prints 5 4 4 0 0 1 across the
+      # developed columns (4 3 3 0 0 0 vacant; 411-3.2 A-B, the developed figure
+      # is the larger, taken). 431-8.2 E (TO:R24-40 beside an existing R-5 or
+      # R-6 neighbourhood: type #5) and G (no less than that district's rear
+      # yard, 15 ft, 302-7/303-7; the buffer may sit inside it) agree with the
+      # first column and add nothing past 25.
+      # Each type is held at its narrowest 411-6 option. Read from the 411-5
+      # column facts (neighbours block); any one line decides the figure for
+      # every side and rear yard, as NMU does, and every variant names the
+      # columns that would outrank it in `unless`, so they never tie. A street
+      # between owes nothing (411-3.2 C): only non-street lines are read.
+      value: 25
+      cite: "Washington County CDC 375 Table B(2) note (H) and 411-1.1, 411-6.5 type #5 (25 ft, its narrowest option), the TO:R24-40/TO:BUS row (5 4 4 0 0 1) beside R-5/R-6"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L40-L44"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L4-L5,L55-L60"
+      variants:
+        - value: 15
+          when: [washington_411_beside_residential]
+          unless: [washington_411_beside_r5_r6]
+          cite: "Washington County CDC 411-6.4 type #4 (15 ft, its narrowest option), the TO:R24-40/TO:BUS row beside R-9/R-15/TO:R9-12 and R-24/R-25+/TO:R12-18"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L6-L9,L55-L60"
+        - value: 5
+          when: [washington_411_beside_column_6]
+          unless: [washington_411_beside_residential]
+          cite: "Washington County CDC 411-6.1 type #1 (5 ft, its narrowest option), the TO:R24-40/TO:BUS row beside a developed IND/TO:EMP/TO:R40-80 district"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L15-L17"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L21,L55-L60"
+        - value: 0
+          when: [washington_411_beside_column_4]
+          unless: [washington_411_beside_residential, washington_411_beside_column_6]
+          cite: "Washington County CDC 375 Table B(2) note (H), no minimum interior yard in a transit oriented district; 411-5, the TO:R24-40/TO:BUS row owes no buffer beside NC/OC/TO:R18-24/NMU"
+          quote: "or/washington/_unincorporated/375/375-10.txt#L346,L359"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L10-L12,L55-L60"
+        - value: 0
+          when: [washington_411_beside_column_5]
+          unless: [washington_411_beside_residential, washington_411_beside_column_6, washington_411_beside_column_4]
+          cite: "Washington County CDC 375 Table B(2) note (H), no minimum interior yard in a transit oriented district; 411-5, the TO:R24-40/TO:BUS row owes no buffer beside CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/375/375-10.txt#L346,L359"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L13-L17,L55-L60"
+    setback_rear_ft:
+      # As setback_side_ft: the same 411-5 buffer on every interior line.
+      value: 25
+      cite: "Washington County CDC 375 Table B(2) note (H) and 411-1.1, 411-6.5 type #5 (25 ft, its narrowest option), the TO:R24-40/TO:BUS row (5 4 4 0 0 1) beside R-5/R-6"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L40-L44"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L4-L5,L55-L60"
+      variants:
+        - value: 15
+          when: [washington_411_beside_residential]
+          unless: [washington_411_beside_r5_r6]
+          cite: "Washington County CDC 411-6.4 type #4 (15 ft, its narrowest option), the TO:R24-40/TO:BUS row beside R-9/R-15/TO:R9-12 and R-24/R-25+/TO:R12-18"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L6-L9,L55-L60"
+        - value: 5
+          when: [washington_411_beside_column_6]
+          unless: [washington_411_beside_residential]
+          cite: "Washington County CDC 411-6.1 type #1 (5 ft, its narrowest option), the TO:R24-40/TO:BUS row beside a developed IND/TO:EMP/TO:R40-80 district"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L15-L17"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L21,L55-L60"
+        - value: 0
+          when: [washington_411_beside_column_4]
+          unless: [washington_411_beside_residential, washington_411_beside_column_6]
+          cite: "Washington County CDC 375 Table B(2) note (H), no minimum interior yard in a transit oriented district; 411-5, the TO:R24-40/TO:BUS row owes no buffer beside NC/OC/TO:R18-24/NMU"
+          quote: "or/washington/_unincorporated/375/375-10.txt#L346,L359"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L10-L12,L55-L60"
+        - value: 0
+          when: [washington_411_beside_column_5]
+          unless: [washington_411_beside_residential, washington_411_beside_column_6, washington_411_beside_column_4]
+          cite: "Washington County CDC 375 Table B(2) note (H), no minimum interior yard in a transit oriented district; 411-5, the TO:R24-40/TO:BUS row owes no buffer beside CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/375/375-10.txt#L346,L359"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L13-L17,L55-L60"
+    parking_required_yard_prohibited:
+      value: true
+      cite: Washington County CDC 411-4, all areas for screening and buffering shall remain void of buildings, parking and service areas (the interior yards here are the 411 buffer, 411-1.1)
+      quote: "or/washington/_unincorporated/411/411-4.txt#L1-L2"
+      via: "or/washington/_unincorporated/411/411-1.txt#L2"
+    parking_lot_line_buffer_ft:
+      # lane washco-transit-431 (2026-12-09). 413-4.10: "All parking lots shall
+      # be landscaped as required by Section 407-6" (413/413-4.txt#L22), and
+      # 431-6.2 B(4)(b) sends to 407 "for additional landscape requirements";
+      # 407-6.4 is the 5-foot strip, held in TO:R9-12 since 2026-11-05 and owed
+      # here too. It is not a share of the site, so 431-9.2 does not strike it.
+      # The strip is designed in (defaults: parking_lot_line_buffer_binds).
+      # HELD: 431-6.2 B(4)(b) also asks landscaping around and within the
+      # surface parking area of at least 10% of its area; the court is a
+      # parking lot (rulings.yaml 2026-12-05-washco-parking-lot-definition),
+      # and nothing sums the drawn landscaping against the court and lane.
+      value: 5
+      cite: Washington County CDC 407-6.4, minimum 5-foot landscape strip along any parking lot boundary, including access roads; reached through 413-4.10 and 431-6.2 B(4)(b)
+      url: https://api.municode.com/PublicationPdfDownload/3090
+      retrieved: '2026-11-05'
+      quote: "or/washington/_unincorporated/407/407-6.txt#L7"
+      via: "or/washington/_unincorporated/413/413-4.txt#L22"
+      qualified_by:
+        fact: washington_to_parking_landscape_unmeasured
+        cite: "Washington County CDC 431-6.2 B(4)(b), landscaping around and within surface parking areas not less than 10% of the total area of the parking area -- not measured on the drawn court"
+        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L845-L846,L851-L856"
+    parking_street_setback_ft:
+      # 431-6.2 B(3): a surface parking area beside a pedestrian street (any
+      # street but a freeway, alley or parking drive, 431-3.8) keeps (a) a
+      # 5-foot planting strip from the right-of-way or (b) a 36-42 inch wall
+      # no nearer than 2 feet, landscaped in front. 407-6.4's 5-foot strip
+      # runs along any parking lot boundary as well, so (b) does not relieve
+      # it: 5 ft either way. Reaches the court only where it meets a street
+      # (a through lot's rear street, a corner's side street).
+      value: 5
+      cite: Washington County CDC 431-6.2 B(3)(a), a 5-foot wide planting strip between the right-of-way and the parking area, and 407-6.4, a 5-foot landscape strip along any parking lot boundary
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L820-L823"
+      via: "or/washington/_unincorporated/407/407-6.txt#L7"
+    min_landscaped_pct:
+      # 431-9.2: "No minimum landscaping standard shall be set as a percentage
+      # of a development site"; 431 controls over 407-1.3 (431-2). The
+      # parking-area share of 431-6.2 B(4)(b) is held on
+      # parking_lot_line_buffer_ft above.
+      exempt: true
+      cite: Washington County CDC 431-9.2, no minimum landscaping standard set as a percentage of a development site in a transit oriented district (431-2, Section 431 controls)
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L1068-L1072"
+      via: "or/washington/_unincorporated/cdc.431.transit-design.txt#L18-L21"
+    entrance_faces_street:
+      # 431-5.2 B(2), not 430-84: the townhouse path here is not Middle
+      # Housing (431-2). Each townhouse unit fronting a pedestrian street has
+      # its own entry "directly from the street", and "In no case shall the
+      # primary entry be accessed through a side yard". The doors stay on the
+      # pod's 80 ft face toward a street (rulings.yaml 2026-11-08-no-porch-end-door).
+      value: required
+      cite: Washington County CDC 431-5.2 B(2), residential buildings fronting a pedestrian street have an entrance oriented on to it; townhouse units have separate entries directly from the street; no primary entry through a side yard
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L518-L524,L527-L529"
+    entrance_angle_max_deg:
+      # The layer default's 45 degrees is 430-84's Middle Housing allowance;
+      # 431-5.2 B(2) prints no angle, so the doors stand parallel to the street
+      # (flats.score.paper.door_rule reads no angle as nought).
+      exempt: true
+      cite: Washington County CDC 431-5.2 B(2), the entrance oriented on to the pedestrian street, no angle allowance printed (the 430-84 45-degree alternative is Middle Housing only, 431-2)
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L518-L524"
     review_discretion:
       # The townhouse row is the pod's only door here (four units on one lot
       # are not listed), and it is Type II: 375-4.2 holds a Type II use to
@@ -7302,6 +7525,17 @@ zones:
       value: 60
       cite: Washington County CDC 375 Table B(2), Maximum Building Height, TO:R24-40
       quote: "or/washington/_unincorporated/375/375-10.txt#L305,L309,L330-L339"
+      variants:
+        # 431-8.2 E: beside an existing R-5 or R-6 neighbourhood, new
+        # residential buildings within 100 feet of that property line no
+        # higher than 35 feet (or the nearest existing house's average
+        # elevation, whichever is highest). A lot touching R-5/R-6 is within
+        # 100 feet of it wherever the pod stands; the pod's design height
+        # clears 35 either way.
+        - value: 35
+          when: [washington_411_beside_r5_r6]
+          cite: Washington County CDC 431-8.2 E, new residential buildings within 100 feet of the property line abutting an R-5 or R-6 neighborhood no higher than 35 feet
+          quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L1032-L1037"
     min_lot_sqft:
       exempt: true
       cite: Washington County CDC 375 Table B(2), Minimum Lot Area None in TO:R24-40
@@ -7357,12 +7591,13 @@ zones:
       value: 40
       cite: Washington County CDC 375 Table C(2), maximum density TO:R24-40
       quote: "or/washington/_unincorporated/375/375-10.txt#L403-L404,L440,L449-L450,L456"
-    # B(2) prints "None" for the frontage minimum in this district. Other
-    # yards remain subject to the applicable sections and footnotes.
+    # B(2) prints "None" for the frontage minimum in this district; the
+    # interior yards are the 411-5 buffers above.
     notes: >-
       DRAFT. Transit Oriented residential district: four units on one lot
       not listed (false); townhouses on their own lots Type II, 60 ft,
-      24 to 40 units per acre.
+      24 to 40 units per acre. Interior yards are the 411-5 buffers (0 to
+      25 ft by neighbour).
   TO:R40-80:
     cite_default:
       cite: Washington County CDC 375 (Transit Oriented Districts), Table A, Table B(2) and Table C(2) (all other development)
@@ -7404,6 +7639,149 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-10-22'
       quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L750,L758,L762-L763"
+      # 431-6.1 B(3) (lane washco-transit-431, 2026-12-09): "Parking lots,
+      # garages, including garages serving residential uses, and parking
+      # structures shall not be located within 40 feet of a street corner".
+      # The court is a parking lot (2026-12-05-washco-parking-lot-definition);
+      # nothing measures it from the street corner, so the lot is held. Every
+      # lot, not only a corner lot: a court on the lot beside a narrow corner
+      # lot can stand within 40 feet of the corner too, and the registry will
+      # not take the measured corner_lot fact as an unanswerable one.
+      qualified_by:
+        fact: washington_to_parking_street_corner_unmeasured
+        cite: "Washington County CDC 431-6.1 B(3), parking lots and garages not within 40 feet of a street corner -- the drawn court is not measured from the corner"
+        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L758,L764-L767"
+    setback_side_ft:
+      # SECTION 411 BUFFERS (lane washco-transit-431, 2026-12-09). Table B(2)
+      # note (H): no minimum interior yard "except as necessary to comply with
+      # the screening and buffering standards of Sections 411 and 431"; 411
+      # reaches the townhouse path (it exempts only a single detached house and
+      # Middle Housing, 411-1.3) and is "inclusive of ... the setback
+      # requirements and design standards of the transit oriented districts"
+      # (411-1.1), so the interior yard is the buffer. the TO:R40-80 row of the 411-5 matrix (filed with IND and TO:EMP) prints
+      # 6 6 6 5 4 0 across the developed columns and 5 5 4 3 1 1 across the
+      # vacant ones; 411-3.2 A makes the first to develop beside a vacant
+      # parcel give the vacant figure, which is the larger only in its own
+      # column (type #1 against none), and vacancy is not read, so each column
+      # takes the larger. 431-8.2 F (beside an existing R-5 or R-6
+      # neighbourhood: type #6) and G (no less than that district's 15 ft rear
+      # yard) agree with the first column.
+      # Each type is held at its narrowest 411-6 option. Read from the 411-5
+      # column facts (neighbours block); any one line decides the figure for
+      # every side and rear yard, as NMU does, and every variant names the
+      # columns that would outrank it in `unless`, so they never tie. A street
+      # between owes nothing (411-3.2 C): only non-street lines are read.
+      value: 40
+      cite: "Washington County CDC 375 Table B(2) note (H) and 411-1.1, 411-6.6 type #6 (40 ft, its narrowest option), the TO:R40-80 row (6 6 6 5 4 0) beside R-5/R-6, R-9/R-15/TO:R9-12 and R-24/R-25+/TO:R12-18"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L49-L54"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L4-L9,L61-L65"
+      variants:
+        - value: 25
+          when: [washington_411_beside_column_4]
+          unless: [washington_411_beside_residential]
+          cite: "Washington County CDC 411-6.5 type #5 (25 ft, its narrowest option), the TO:R40-80 row beside NC/OC/TO:R18-24/NMU"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L40-L44"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L10-L12,L61-L65"
+        - value: 15
+          when: [washington_411_beside_column_5]
+          unless: [washington_411_beside_residential, washington_411_beside_column_4]
+          cite: "Washington County CDC 411-6.4 type #4 (15 ft, its narrowest option), the TO:R40-80 row beside CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L13-L17,L61-L65"
+        - value: 5
+          when: [washington_411_beside_column_6]
+          unless: [washington_411_beside_residential, washington_411_beside_column_4, washington_411_beside_column_5]
+          cite: "Washington County CDC 411-6.1 type #1 (5 ft, its narrowest option), the TO:R40-80 row beside a VACANT IND/TO:EMP/TO:R40-80 parcel (411-3.2 A; developed, none); vacancy is not read, so the larger"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L15-L17"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L21,L61-L65"
+    setback_rear_ft:
+      # As setback_side_ft: the same 411-5 buffer on every interior line.
+      value: 40
+      cite: "Washington County CDC 375 Table B(2) note (H) and 411-1.1, 411-6.6 type #6 (40 ft, its narrowest option), the TO:R40-80 row (6 6 6 5 4 0) beside R-5/R-6, R-9/R-15/TO:R9-12 and R-24/R-25+/TO:R12-18"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L49-L54"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L4-L9,L61-L65"
+      variants:
+        - value: 25
+          when: [washington_411_beside_column_4]
+          unless: [washington_411_beside_residential]
+          cite: "Washington County CDC 411-6.5 type #5 (25 ft, its narrowest option), the TO:R40-80 row beside NC/OC/TO:R18-24/NMU"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L40-L44"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L10-L12,L61-L65"
+        - value: 15
+          when: [washington_411_beside_column_5]
+          unless: [washington_411_beside_residential, washington_411_beside_column_4]
+          cite: "Washington County CDC 411-6.4 type #4 (15 ft, its narrowest option), the TO:R40-80 row beside CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L13-L17,L61-L65"
+        - value: 5
+          when: [washington_411_beside_column_6]
+          unless: [washington_411_beside_residential, washington_411_beside_column_4, washington_411_beside_column_5]
+          cite: "Washington County CDC 411-6.1 type #1 (5 ft, its narrowest option), the TO:R40-80 row beside a VACANT IND/TO:EMP/TO:R40-80 parcel (411-3.2 A; developed, none); vacancy is not read, so the larger"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L15-L17"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L21,L61-L65"
+    parking_required_yard_prohibited:
+      value: true
+      cite: Washington County CDC 411-4, all areas for screening and buffering shall remain void of buildings, parking and service areas (the interior yards here are the 411 buffer, 411-1.1)
+      quote: "or/washington/_unincorporated/411/411-4.txt#L1-L2"
+      via: "or/washington/_unincorporated/411/411-1.txt#L2"
+    parking_lot_line_buffer_ft:
+      # lane washco-transit-431 (2026-12-09). 413-4.10: "All parking lots shall
+      # be landscaped as required by Section 407-6" (413/413-4.txt#L22), and
+      # 431-6.2 B(4)(b) sends to 407 "for additional landscape requirements";
+      # 407-6.4 is the 5-foot strip, held in TO:R9-12 since 2026-11-05 and owed
+      # here too. It is not a share of the site, so 431-9.2 does not strike it.
+      # The strip is designed in (defaults: parking_lot_line_buffer_binds).
+      # HELD: 431-6.2 B(4)(b) also asks landscaping around and within the
+      # surface parking area of at least 10% of its area; the court is a
+      # parking lot (rulings.yaml 2026-12-05-washco-parking-lot-definition),
+      # and nothing sums the drawn landscaping against the court and lane.
+      value: 5
+      cite: Washington County CDC 407-6.4, minimum 5-foot landscape strip along any parking lot boundary, including access roads; reached through 413-4.10 and 431-6.2 B(4)(b)
+      url: https://api.municode.com/PublicationPdfDownload/3090
+      retrieved: '2026-11-05'
+      quote: "or/washington/_unincorporated/407/407-6.txt#L7"
+      via: "or/washington/_unincorporated/413/413-4.txt#L22"
+      qualified_by:
+        fact: washington_to_parking_landscape_unmeasured
+        cite: "Washington County CDC 431-6.2 B(4)(b), landscaping around and within surface parking areas not less than 10% of the total area of the parking area -- not measured on the drawn court"
+        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L845-L846,L851-L856"
+    parking_street_setback_ft:
+      # 431-6.2 B(3): a surface parking area beside a pedestrian street (any
+      # street but a freeway, alley or parking drive, 431-3.8) keeps (a) a
+      # 5-foot planting strip from the right-of-way or (b) a 36-42 inch wall
+      # no nearer than 2 feet, landscaped in front. 407-6.4's 5-foot strip
+      # runs along any parking lot boundary as well, so (b) does not relieve
+      # it: 5 ft either way. Reaches the court only where it meets a street
+      # (a through lot's rear street, a corner's side street).
+      value: 5
+      cite: Washington County CDC 431-6.2 B(3)(a), a 5-foot wide planting strip between the right-of-way and the parking area, and 407-6.4, a 5-foot landscape strip along any parking lot boundary
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L820-L823"
+      via: "or/washington/_unincorporated/407/407-6.txt#L7"
+    min_landscaped_pct:
+      # 431-9.2: "No minimum landscaping standard shall be set as a percentage
+      # of a development site"; 431 controls over 407-1.3 (431-2). The
+      # parking-area share of 431-6.2 B(4)(b) is held on
+      # parking_lot_line_buffer_ft above.
+      exempt: true
+      cite: Washington County CDC 431-9.2, no minimum landscaping standard set as a percentage of a development site in a transit oriented district (431-2, Section 431 controls)
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L1068-L1072"
+      via: "or/washington/_unincorporated/cdc.431.transit-design.txt#L18-L21"
+    entrance_faces_street:
+      # 431-5.2 B(2), not 430-84: the townhouse path here is not Middle
+      # Housing (431-2). Each townhouse unit fronting a pedestrian street has
+      # its own entry "directly from the street", and "In no case shall the
+      # primary entry be accessed through a side yard". The doors stay on the
+      # pod's 80 ft face toward a street (rulings.yaml 2026-11-08-no-porch-end-door).
+      value: required
+      cite: Washington County CDC 431-5.2 B(2), residential buildings fronting a pedestrian street have an entrance oriented on to it; townhouse units have separate entries directly from the street; no primary entry through a side yard
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L518-L524,L527-L529"
+    entrance_angle_max_deg:
+      # The layer default's 45 degrees is 430-84's Middle Housing allowance;
+      # 431-5.2 B(2) prints no angle, so the doors stand parallel to the street
+      # (flats.score.paper.door_rule reads no angle as nought).
+      exempt: true
+      cite: Washington County CDC 431-5.2 B(2), the entrance oriented on to the pedestrian street, no angle allowance printed (the 430-84 45-degree alternative is Middle Housing only, 431-2)
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L518-L524"
     review_discretion:
       # The townhouse row is the pod's only door here (four units on one lot
       # are not listed), and it is Type II: 375-4.2 holds a Type II use to
@@ -7476,11 +7854,11 @@ zones:
       value: 80
       cite: Washington County CDC 375 Table C(2), maximum density TO:R40-80
       quote: "or/washington/_unincorporated/375/375-10.txt#L405-L406,L440,L451-L452,L456"
-    # Other yards owed, as in TO:R24-40.
     notes: >-
       DRAFT. Transit Oriented residential district: four units on one lot
       not listed (false); townhouses on their own lots Type II, 80 ft,
-      40 to 80 units per acre. Other yards owed.
+      40 to 80 units per acre. Interior yards are the 411-5 buffers (5 to
+      40 ft by neighbour).
   TO:BUS:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
     # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
@@ -7579,6 +7957,159 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-10-22'
       quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L750,L758,L762-L763"
+      # 431-6.1 B(3) (lane washco-transit-431, 2026-12-09): "Parking lots,
+      # garages, including garages serving residential uses, and parking
+      # structures shall not be located within 40 feet of a street corner".
+      # The court is a parking lot (2026-12-05-washco-parking-lot-definition);
+      # nothing measures it from the street corner, so the lot is held. Every
+      # lot, not only a corner lot: a court on the lot beside a narrow corner
+      # lot can stand within 40 feet of the corner too, and the registry will
+      # not take the measured corner_lot fact as an unanswerable one.
+      qualified_by:
+        fact: washington_to_parking_street_corner_unmeasured
+        cite: "Washington County CDC 431-6.1 B(3), parking lots and garages not within 40 feet of a street corner -- the drawn court is not measured from the corner"
+        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L758,L764-L767"
+    setback_side_ft:
+      # SECTION 411 BUFFERS (lane washco-transit-431, 2026-12-09). Table B(2)
+      # note (H): no minimum interior yard "except as necessary to comply with
+      # the screening and buffering standards of Sections 411 and 431"; 411
+      # reaches the townhouse path (it exempts only a single detached house and
+      # Middle Housing, 411-1.3) and is "inclusive of ... the setback
+      # requirements and design standards of the transit oriented districts"
+      # (411-1.1), so the interior yard is the buffer. the TO:R24-40/TO:BUS row of the 411-5 matrix prints 5 4 4 0 0 1 across the
+      # developed columns (4 3 3 0 0 0 vacant; 411-3.2 A-B, the developed figure
+      # is the larger, taken). 431-8.2 E (TO:R24-40 beside an existing R-5 or
+      # R-6 neighbourhood: type #5) and G (no less than that district's rear
+      # yard, 15 ft, 302-7/303-7; the buffer may sit inside it) agree with the
+      # first column and add nothing past 25.
+      # Each type is held at its narrowest 411-6 option. Read from the 411-5
+      # column facts (neighbours block); any one line decides the figure for
+      # every side and rear yard, as NMU does, and every variant names the
+      # columns that would outrank it in `unless`, so they never tie. A street
+      # between owes nothing (411-3.2 C): only non-street lines are read.
+      value: 25
+      cite: "Washington County CDC 375 Table B(2) note (H) and 411-1.1, 411-6.5 type #5 (25 ft, its narrowest option), the TO:R24-40/TO:BUS row (5 4 4 0 0 1) beside R-5/R-6"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L40-L44"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L4-L5,L55-L60"
+      variants:
+        - value: 15
+          when: [washington_411_beside_residential]
+          unless: [washington_411_beside_r5_r6]
+          cite: "Washington County CDC 411-6.4 type #4 (15 ft, its narrowest option), the TO:R24-40/TO:BUS row beside R-9/R-15/TO:R9-12 and R-24/R-25+/TO:R12-18"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L6-L9,L55-L60"
+        - value: 5
+          when: [washington_411_beside_column_6]
+          unless: [washington_411_beside_residential]
+          cite: "Washington County CDC 411-6.1 type #1 (5 ft, its narrowest option), the TO:R24-40/TO:BUS row beside a developed IND/TO:EMP/TO:R40-80 district"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L15-L17"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L21,L55-L60"
+        - value: 0
+          when: [washington_411_beside_column_4]
+          unless: [washington_411_beside_residential, washington_411_beside_column_6]
+          cite: "Washington County CDC 375 Table B(2) note (H), no minimum interior yard in a transit oriented district; 411-5, the TO:R24-40/TO:BUS row owes no buffer beside NC/OC/TO:R18-24/NMU"
+          quote: "or/washington/_unincorporated/375/375-10.txt#L346,L359"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L10-L12,L55-L60"
+        - value: 0
+          when: [washington_411_beside_column_5]
+          unless: [washington_411_beside_residential, washington_411_beside_column_6, washington_411_beside_column_4]
+          cite: "Washington County CDC 375 Table B(2) note (H), no minimum interior yard in a transit oriented district; 411-5, the TO:R24-40/TO:BUS row owes no buffer beside CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/375/375-10.txt#L346,L359"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L13-L17,L55-L60"
+    setback_rear_ft:
+      # As setback_side_ft: the same 411-5 buffer on every interior line.
+      value: 25
+      cite: "Washington County CDC 375 Table B(2) note (H) and 411-1.1, 411-6.5 type #5 (25 ft, its narrowest option), the TO:R24-40/TO:BUS row (5 4 4 0 0 1) beside R-5/R-6"
+      quote: "or/washington/_unincorporated/411/411-6.txt#L40-L44"
+      via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L4-L5,L55-L60"
+      variants:
+        - value: 15
+          when: [washington_411_beside_residential]
+          unless: [washington_411_beside_r5_r6]
+          cite: "Washington County CDC 411-6.4 type #4 (15 ft, its narrowest option), the TO:R24-40/TO:BUS row beside R-9/R-15/TO:R9-12 and R-24/R-25+/TO:R12-18"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L33-L36"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L6-L9,L55-L60"
+        - value: 5
+          when: [washington_411_beside_column_6]
+          unless: [washington_411_beside_residential]
+          cite: "Washington County CDC 411-6.1 type #1 (5 ft, its narrowest option), the TO:R24-40/TO:BUS row beside a developed IND/TO:EMP/TO:R40-80 district"
+          quote: "or/washington/_unincorporated/411/411-6.txt#L15-L17"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L18-L21,L55-L60"
+        - value: 0
+          when: [washington_411_beside_column_4]
+          unless: [washington_411_beside_residential, washington_411_beside_column_6]
+          cite: "Washington County CDC 375 Table B(2) note (H), no minimum interior yard in a transit oriented district; 411-5, the TO:R24-40/TO:BUS row owes no buffer beside NC/OC/TO:R18-24/NMU"
+          quote: "or/washington/_unincorporated/375/375-10.txt#L346,L359"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L10-L12,L55-L60"
+        - value: 0
+          when: [washington_411_beside_column_5]
+          unless: [washington_411_beside_residential, washington_411_beside_column_6, washington_411_beside_column_4]
+          cite: "Washington County CDC 375 Table B(2) note (H), no minimum interior yard in a transit oriented district; 411-5, the TO:R24-40/TO:BUS row owes no buffer beside CBD/GC/TO:BUS/TO:RC/TO:R24-40/CCMU"
+          quote: "or/washington/_unincorporated/375/375-10.txt#L346,L359"
+          via: "or/washington/_unincorporated/411/411-5.txt#L2-L3,L13-L17,L55-L60"
+    parking_required_yard_prohibited:
+      value: true
+      cite: Washington County CDC 411-4, all areas for screening and buffering shall remain void of buildings, parking and service areas (the interior yards here are the 411 buffer, 411-1.1)
+      quote: "or/washington/_unincorporated/411/411-4.txt#L1-L2"
+      via: "or/washington/_unincorporated/411/411-1.txt#L2"
+    parking_lot_line_buffer_ft:
+      # lane washco-transit-431 (2026-12-09). 413-4.10: "All parking lots shall
+      # be landscaped as required by Section 407-6" (413/413-4.txt#L22), and
+      # 431-6.2 B(4)(b) sends to 407 "for additional landscape requirements";
+      # 407-6.4 is the 5-foot strip, held in TO:R9-12 since 2026-11-05 and owed
+      # here too. It is not a share of the site, so 431-9.2 does not strike it.
+      # The strip is designed in (defaults: parking_lot_line_buffer_binds).
+      # HELD: 431-6.2 B(4)(b) also asks landscaping around and within the
+      # surface parking area of at least 10% of its area; the court is a
+      # parking lot (rulings.yaml 2026-12-05-washco-parking-lot-definition),
+      # and nothing sums the drawn landscaping against the court and lane.
+      value: 5
+      cite: Washington County CDC 407-6.4, minimum 5-foot landscape strip along any parking lot boundary, including access roads; reached through 413-4.10 and 431-6.2 B(4)(b)
+      url: https://api.municode.com/PublicationPdfDownload/3090
+      retrieved: '2026-11-05'
+      quote: "or/washington/_unincorporated/407/407-6.txt#L7"
+      via: "or/washington/_unincorporated/413/413-4.txt#L22"
+      qualified_by:
+        fact: washington_to_parking_landscape_unmeasured
+        cite: "Washington County CDC 431-6.2 B(4)(b), landscaping around and within surface parking areas not less than 10% of the total area of the parking area -- not measured on the drawn court"
+        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L845-L846,L851-L856"
+    parking_street_setback_ft:
+      # 431-6.2 B(3): a surface parking area beside a pedestrian street (any
+      # street but a freeway, alley or parking drive, 431-3.8) keeps (a) a
+      # 5-foot planting strip from the right-of-way or (b) a 36-42 inch wall
+      # no nearer than 2 feet, landscaped in front. 407-6.4's 5-foot strip
+      # runs along any parking lot boundary as well, so (b) does not relieve
+      # it: 5 ft either way. Reaches the court only where it meets a street
+      # (a through lot's rear street, a corner's side street).
+      value: 5
+      cite: Washington County CDC 431-6.2 B(3)(a), a 5-foot wide planting strip between the right-of-way and the parking area, and 407-6.4, a 5-foot landscape strip along any parking lot boundary
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L820-L823"
+      via: "or/washington/_unincorporated/407/407-6.txt#L7"
+    min_landscaped_pct:
+      # 431-9.2: "No minimum landscaping standard shall be set as a percentage
+      # of a development site"; 431 controls over 407-1.3 (431-2). The
+      # parking-area share of 431-6.2 B(4)(b) is held on
+      # parking_lot_line_buffer_ft above.
+      exempt: true
+      cite: Washington County CDC 431-9.2, no minimum landscaping standard set as a percentage of a development site in a transit oriented district (431-2, Section 431 controls)
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L1068-L1072"
+      via: "or/washington/_unincorporated/cdc.431.transit-design.txt#L18-L21"
+    entrance_faces_street:
+      # 431-5.2 B(2), not 430-84: the townhouse path here is not Middle
+      # Housing (431-2). Each townhouse unit fronting a pedestrian street has
+      # its own entry "directly from the street", and "In no case shall the
+      # primary entry be accessed through a side yard". The doors stay on the
+      # pod's 80 ft face toward a street (rulings.yaml 2026-11-08-no-porch-end-door).
+      value: required
+      cite: Washington County CDC 431-5.2 B(2), residential buildings fronting a pedestrian street have an entrance oriented on to it; townhouse units have separate entries directly from the street; no primary entry through a side yard
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L518-L524,L527-L529"
+    entrance_angle_max_deg:
+      # The layer default's 45 degrees is 430-84's Middle Housing allowance;
+      # 431-5.2 B(2) prints no angle, so the doors stand parallel to the street
+      # (flats.score.paper.door_rule reads no angle as nought).
+      exempt: true
+      cite: Washington County CDC 431-5.2 B(2), the entrance oriented on to the pedestrian street, no angle allowance printed (the 430-84 45-degree alternative is Middle Housing only, 431-2)
+      quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L518-L524"
     review_discretion:
       # The townhouse row is the pod's only door here (four units on one lot
       # are not listed), and it is Type II: 375-4.2 holds a Type II use to
@@ -7611,16 +8142,23 @@ zones:
       exempt: true
       cite: Washington County CDC 375 Table B(2), Minimum Lot Area None in TO:BUS
       quote: "or/washington/_unincorporated/375/375-10.txt#L305,L309"
+    setback_front_ft:
+      # Table B(2) "frontage minimum (E)": None in TO:BUS, the second column
+      # (TO:RC TO:BUS TO:EMP ...), as in TO:R24-40 (lane washco-transit-431).
+      exempt: true
+      cite: Washington County CDC 375 Table B(2), minimum frontage yard None in TO:BUS
+      quote: "or/washington/_unincorporated/375/375-10.txt#L309,L342"
     setback_front_max_ft:
       value: 10
       cite: Washington County CDC 375 Table B(2), frontage yard maximum, TO:BUS
       quote: "or/washington/_unincorporated/375/375-10.txt#L309,L343"
-    # Yards owed, as in TO:R24-40. 375-7 (15) also lets the community plan
-    # require a minimum number of dwelling units on a TO:BUS site; not read.
+    # 375-7 (15) also lets the community plan require a minimum number of
+    # dwelling units on a TO:BUS site; not read.
     notes: >-
       DRAFT. Transit Oriented business district: four units on one lot not
       listed (false); townhouses on their own lots Type II, 20 to 80 ft.
-      Minimum FAR and yards not held.
+      Interior yards are the 411-5 buffers (0 to 25 ft by neighbour).
+      Minimum FAR not held.
   TO:RC:
     cite_default:
       cite: Washington County CDC 375 (Transit Oriented Districts), Table A and 375-7 (14)

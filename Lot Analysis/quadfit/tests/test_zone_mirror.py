@@ -1088,7 +1088,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # Clackamas SCMU ported.
     # 57 -> 65 on 2026-11-09 (FOLLOWUPS 162, flats/tigard-entrances): Tigard RES-A to
     # RES-E, MUR, MUC (18.280.040.H) and MU-CBD (18.650.080.A) record `required`.
-    "entrance_faces_street": 65,
+    # 65 -> 68 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, 431-5.2 B(2) entrance oriented to the street.
+    "entrance_faces_street": 68,
     #: rel4 move-read finding 2 (2026-11-08): the angle a door face may stand
     #: off the street (`entrance_angle_max_deg`, the printed 45 or 0) -- read
     #: by the FLATS facing fitter alone; quadfit has no angle column.
@@ -1219,7 +1221,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # RC-OT, RC-MU, RC-DT, 5 ft / 10 ft beside residential (BDC 70.20.05 S5.c, S9).
     # 40 -> 41 on 2026-12-04 (flats/new-cards): Portland CI2, Table 150-2's 5 ft L3
     # strip abutting an R zoned lot (homes allowed in CI2 since RICAP 11).
-    "parking_lot_line_buffer_ft": 41,
+    # 41 -> 44 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, 407-6.4's 5 ft strip through 413-4.10.
+    "parking_lot_line_buffer_ft": 44,
     # 16 -> 20 on 2026-11-09 (multco-pockets: Multnomah R5/R7/R10/R20 +4).
     # 20 -> 21 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "parking_side_yard_allowed": 21,
@@ -1263,7 +1267,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # restate the field so the townhouse variant cites 4.1152 S14(a)(i).
     # 6 -> 8 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
     # the 411-4 buffer void of parking.
-    "parking_required_yard_prohibited": 8,
+    # 8 -> 11 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, the 411-4 buffer void of parking.
+    "parking_required_yard_prohibited": 11,
     #: FOLLOWUPS 68 (2026-11-01): Portland RM1-RM4 and RX owe 33.120.206's
     #: 90 ft on ONE street, on Map 120-2 only; this pipeline sums frontage.
     # 5 -> 6 on 2026-11-09 (rel6: ci1-quadfit x pdx-map-120): CI1 is `like: RM1`

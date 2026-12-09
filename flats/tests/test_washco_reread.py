@@ -9,8 +9,8 @@ conditions is GREEN with CLEAR-OBJECTIVE. 306-7.2 E's Required Outdoor Area
 reaches R-24 NB through 390-11.6 and is now held there, read per dwelling as
 NMU and CCMU read 307-7.2 E (rulings.yaml
 2026-12-09-washco-outdoor-area-each-dwelling). The 408-9 card is ruled, the
-501-8 card is closed as encoded, and the 431 card stays open with its owed
-standards named.
+501-8 card is closed as encoded; the 431 card, left open here with its owed
+standards named, was encoded and closed by lane washco-transit-431.
 """
 
 from __future__ import annotations
@@ -34,7 +34,8 @@ RULED = {
     "307-7.txt#307-7": ("never", True),
     "408-9.txt#408-9": ("not_here", True),
     "501-8.txt#501-8": ("duplicate", True),
-    "cdc.431.transit-design.txt#431": ("encode", False),
+    # cdc.431.transit-design.txt#431 was ("encode", False) here; encoded and
+    # closed by washco-transit-431 (2026-12-09), tested in test_washco_transit_431.py.
 }
 
 
