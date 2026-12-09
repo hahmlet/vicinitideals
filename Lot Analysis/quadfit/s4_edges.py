@@ -147,7 +147,7 @@ TOOL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL_DIR))
 
 from common import DATA_DIR, NOT_A_TAXLOT_RE, load_geojson_features, load_rules, read_stage, write_stage
-from lotdims import bulb_circles, dimension_bounds, dimensions
+from lotdims import _front_runs, bulb_circles, dimension_bounds, dimensions
 
 PARALLEL_TOL_DEG = 30.0
 BEARING_CLUSTER_TOL_DEG = 20.0
@@ -385,6 +385,44 @@ def cluster_bearings(bearings_lengths: list[tuple[float, float]]) -> list[float]
             clusters.append([b, ln])
     clusters.sort(key=lambda c: -c[1])
     return [c[0] for c in clusters]
+
+
+def shape_odd(geom, n_edges: int) -> bool:
+    """Whether the lot is odd-shaped by the tier tests that do not turn on
+    its streets: a concave outline, a flag lot's pole, or more boundary
+    segments than a regular lot has (`classify_lot`'s tier C tests)."""
+    import shapely
+
+    hull_area = geom.convex_hull.area
+    if hull_area <= 0 or geom.area / hull_area < CONVEXITY_IRREGULAR or n_edges > MAX_EDGES_REGULAR:
+        return True
+    shrunk = geom.buffer(POLE_TEST_BUFFER_FT)
+    parts = shapely.get_parts(shrunk) if not shrunk.is_empty else []
+    return len(parts) > 1 and max((p.area for p in parts), default=0) < 0.8 * sum(p.area for p in parts)
+
+
+def joined_steps(lines: list, street: list) -> frozenset[int]:
+    """Which street lot lines are a step in ONE street's line, not a second
+    street (geometry-leftovers 2026-12-09; coordinator call
+    2026-12-06-jogged-front-one-line).
+
+    ``lines`` holds each lot line's ``(x1, y1, x2, y2, ...)`` in ring order
+    and ``street`` whether it faces a street. The step is read exactly as
+    `lotdims._front_runs` joins it for the widths: two street pieces running
+    the same way, joined by street-facing lines no longer than
+    `lotdims._JOG_MAX_FT` (10 ft) all told, each piece longer than the step,
+    and the stepped line wandering no more than that. Such a step faces the
+    street it steps, so it stays a street line; it only gives the lot no
+    second street direction. Counted as one, its bearing made the lot a
+    corner lot (tier B) and every lot line parallel to the step a REAR line:
+    1N129BD14700, a 55 x 103 ft R-5 lot with a 2.5 ft step in its front,
+    read both long side lines as rear lines (435 tier B lots in the
+    2026-12-02 s4, the second street only a step)."""
+    marked = [[e[0], e[1], e[2], e[3], "F" if f else "S"] for e, f in zip(lines, street)]
+    if sum(street) < 3:
+        return frozenset()
+    _runs, steps = _front_runs(marked, True)
+    return frozenset(i for i, m in enumerate(marked) if street[i] and tuple(m[:4]) in steps)
 
 
 def _turn_deg(a: float) -> float:
@@ -1863,8 +1901,12 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     alley_width = min((w for w, a in zip(alley_widths, alley_flags) if a and w is not None),
                       default=None)
 
+    # A step in one street's line (`joined_steps`) is no second street
+    # direction, on a lot regular by shape (odd shapes keep today's reading,
+    # as the widths do).
+    steps = frozenset() if shape_odd(geom, len(edges)) else joined_steps(edges, front_flags)
     front_bearings = cluster_bearings(
-        [(e[5], e[4]) for e, f in zip(edges, front_flags) if f]
+        [(e[5], e[4]) for i, (e, f) in enumerate(zip(edges, front_flags)) if f and i not in steps]
     )
     frontage_ft = sum(e[4] for e, f in zip(edges, front_flags) if f)
 
@@ -2492,7 +2534,11 @@ def without_streets(r: dict, drop: set[int]) -> dict:
                 "neighbour_samples": [], "alley_cover": []}
     lengths = [math.hypot(e[2] - e[0], e[3] - e[1]) for e in edges]
     bearings = [bearing_deg(e[0], e[1], e[2], e[3]) for e in edges]
-    fronts = cluster_bearings([(b, ln) for b, ln, f in zip(bearings, lengths, front) if f])
+    regular = r["tier"] != "C" and not r.get("lines_mode") and len(edges) <= MAX_EDGES_REGULAR
+    steps = joined_steps(edges, front) if regular else frozenset()
+    fronts = cluster_bearings(
+        [(b, ln) for i, (b, ln, f) in enumerate(zip(bearings, lengths, front)) if f and i not in steps]
+    )
     classed, samples = [], []
     for i, (e, ln, b, f, a) in enumerate(zip(edges, lengths, bearings, front, alley)):
         if f:
