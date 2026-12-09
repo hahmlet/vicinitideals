@@ -268,3 +268,17 @@ def test_custom_payment_balance_follows_rounded_schedule() -> None:
 def test_oid_rate(price, expected) -> None:
     m = _Mod(carry={}, source={"issue_price_pct": price})
     assert _resolve_oid_rate(m) == expected
+
+
+def test_absurd_terms_are_clamped_not_looped() -> None:
+    """Guard rail: a typo like 10,000,000-year amortization must not hang compute."""
+    f = monthly_equivalent_ds_per_dollar(rate_pct=6.0, amort_years=10_000_000, terms=PaymentTerms())
+    assert f > 0
+    t = payment_terms_from_carry({"payments": {
+        "amortization": "custom", "principal_schedule_pct": [1] * 1_000_000}})
+    assert len(t.principal_schedule_pct) == 1200
+    sched = build_loan_schedule(
+        principal=D("1000"), phases=_io_then_pi(0, 6.0, 30)[1:], n_months=10**9,
+        base_rate_pct=6.0, base_amort_years=30, terms=PaymentTerms(),
+    )
+    assert len(sched.rows) == 2400

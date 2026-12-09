@@ -52,6 +52,10 @@ TWELVE = Decimal("12")
 MONEY_PLACES = Decimal("0.000001")
 
 VALID_FREQUENCIES = (1, 3, 6, 12)
+#: Guard rails on user-entered terms: amortization longer than this, or a
+#: custom schedule with more entries, is clamped (keeps loops bounded).
+MAX_AMORT_YEARS = 100
+MAX_SCHEDULE_ENTRIES = MAX_AMORT_YEARS * 12
 AMORTIZATION_STYLES = ("level", "equal_principal", "custom")
 _PAYING_CARRY = ("io_only", "pi")
 
@@ -67,6 +71,15 @@ def _dec(value: object, default: Decimal = ZERO) -> Decimal:
         return Decimal(str(value))
     except Exception:  # noqa: BLE001 — bad input reads as the default
         return default
+
+
+def _amort(value: object, default: int = 30) -> int:
+    """Amortization years, clamped to 1..MAX_AMORT_YEARS (bad input → default)."""
+    try:
+        n = int(value) if value not in (None, "") else default  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        n = default
+    return max(1, min(n, MAX_AMORT_YEARS))
 
 
 def _freq(value: object) -> int:
@@ -101,7 +114,7 @@ def payment_terms_from_carry(carry: dict | None) -> PaymentTerms:
     if style not in AMORTIZATION_STYLES:
         style = "level"
     pcts = tuple(
-        p for p in (_dec(x) for x in (raw.get("principal_schedule_pct") or []))
+        p for p in (_dec(x) for x in list(raw.get("principal_schedule_pct") or [])[:MAX_SCHEDULE_ENTRIES])
         if p > ZERO
     )
     if style == "custom" and not pcts:
@@ -169,6 +182,7 @@ def principal_plan(
     balance: Decimal, rate_pct: Decimal, amort_years: int, every: int, terms: PaymentTerms,
 ) -> list[Decimal]:
     """Exact (unrounded) principal per installment over the amortizing phase."""
+    amort_years = _amort(amort_years)
     n = max(1, (amort_years * 12) // every) if amort_years > 0 else 1
     if terms.amortization == "equal_principal":
         return [balance / Decimal(n)] * n
@@ -205,6 +219,7 @@ def build_loan_schedule(
     ``n_months`` is how many loan months to lay out.
     """
     sched = LoanSchedule()
+    n_months = min(int(n_months), MAX_AMORT_YEARS * 12 * 2)  # loan life is bounded
     balance = _dec(principal)
     if balance <= ZERO or n_months <= 0:
         return sched
@@ -236,7 +251,7 @@ def build_loan_schedule(
             if ct == "pi":
                 if pi_start is None or ph.get("start_loan_month") != pi_start:
                     pi_start = int(ph.get("start_loan_month") or 0)
-                    amort = int(ph.get("amort_term_years") or base_amort_years or 30)
+                    amort = _amort(ph.get("amort_term_years") or base_amort_years)
                     pi_plan = principal_plan(balance, rate, amort, p_every, terms)
                     pi_cum_exact = ZERO
                     pi_cum_paid = ZERO
@@ -289,8 +304,8 @@ def monthly_equivalent_ds_per_dollar(
     default monthly/level shape this equals the standard monthly PMT factor.
     """
     rate = _dec(rate_pct)
-    amort = int(amort_years or 30)
-    if rate <= ZERO or amort <= 0:
+    amort = _amort(amort_years)
+    if rate <= ZERO:
         return ZERO
     unit = Decimal("1000000")
     months = amort * 12
