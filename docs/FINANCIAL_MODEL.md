@@ -754,6 +754,26 @@ Industry-standard loan sizing: the lender computes both LTV-based and DSCR-based
 
 **Why three-way MIN?** `P_gap` acts as a ceiling: no point funding more than the project actually needs. `P_ltv` and `P_dscr` are lender constraints. The binding one determines what the lender will actually write.
 
+### 2.8.1 Coverage tested every loan year, par rounding, coverage exclusions (Dec 2026, FOLLOWUPS 250 C)
+
+All three are per-loan keys on `CapitalModule.source`, apply in both `dscr_capped` and `dual_constraint`, and default to the old behaviour when absent.
+
+**`dscr_test`** — `"stabilized"` (default) tests DSCR once, against stabilized NOI (§2.7/§2.8). `"every_year"` tests every loan year in a window instead — the way a bond underwriter's coverage table works:
+
+1. A debt-free NOI projection is run once per compute (`_project_noi_by_period`: the same `_compute_period` pass, with no loans), giving NOI by month.
+2. Loan year *y* = 12 months counted from the loan's start month (its funding/dated date). `NOI_y` = that year's projected NOI; only full years inside the projection count.
+3. `d_y` = debt service per $1 of principal in loan year *y*, read from the loan's own payment schedule (§2.12; for default terms, the legacy synthesised schedule). Bond payments count as the monthly set-asides, so lumpy coupon months do not distort a year.
+4. For each tested year: `P_y = max(0, NOI_y / DSCR_min − fixed_other_DS) / d_y`. Years with `d_y = 0` are skipped.
+5. `P_dscr = min over tested years of P_y`; the year that gives the minimum is written to `source.dscr_binding_year`. If no full tested year falls inside the projection, the stabilized-year test is used instead.
+
+Window: `source.dscr_test_from_year` (default 1) to `source.dscr_test_to_year` (default: last loan year). Starting at year 2 or later leaves early years out of the test — e.g. when a capitalised-interest fund or a reserve carries them. In `dscr_capped`, `P = min(P_gap, P_dscr)`; in `dual_constraint` this `P_dscr` replaces the stabilized one in the three-way MIN.
+
+After the compute, `source.coverage_by_year` holds one row per loan year — `{year, noi, debt_service, dscr, tested}` — shown under the loan's Payments block in the line-item drawer, with the binding year in bold.
+
+**`par_round_to`** — after sizing, the principal is rounded **down** to a multiple of this amount (e.g. 5,000 for bond denominations). Rounding down never breaks the coverage minimum. Applies only when the engine sizes the loan.
+
+**`counts_in_coverage`** — `false` leaves this loan's debt service out of the *other* loans' coverage test (`_sum_fixed_debt_ds_annual` skips it). Use for a junior loan, e.g. a seller note paid from surplus cash, that the senior lender does not count. Default `true`.
+
 ### 2.9 Balloon balance tracking
 
 Remaining loan balance at any point in time, handling IO-then-amortizing transitions:

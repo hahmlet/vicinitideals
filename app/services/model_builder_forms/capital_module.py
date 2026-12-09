@@ -28,6 +28,32 @@ _APS_TO_MS = {
 }
 
 
+_COVERAGE_KEYS = (
+    "dscr_test", "dscr_test_from_year", "dscr_test_to_year",
+    "counts_in_coverage", "par_round_to",
+)
+
+
+def parse_coverage_form(form) -> dict:
+    """Coverage test + par rounding fields from the debt drawer (250 C).
+
+    Defaults (stabilized test, counts in coverage, no rounding) store nothing.
+    """
+    out: dict = {}
+    if (form.get("source_dscr_test") or "").strip() == "every_year":
+        out["dscr_test"] = "every_year"
+        for key in ("dscr_test_from_year", "dscr_test_to_year"):
+            n = _fi(form.get(f"source_{key}"), 0)
+            if n and 0 < n <= 100:
+                out[key] = n
+    if form.get("source_counts_in_coverage") not in ("1", "on", "true"):
+        out["counts_in_coverage"] = False
+    step = _fd(form.get("source_par_round_to"))
+    if step is not None and Decimal(str(step)) > 0:
+        out["par_round_to"] = float(step)
+    return out
+
+
 def parse_payments_form(form) -> dict:
     """``carry.payments`` from the drawer fields; {} when all defaults."""
     out: dict = {}
@@ -192,6 +218,7 @@ async def save_capital_module(
         _price = _fd(form.get("source_issue_price_pct"))
         if _price is not None and Decimal("0") < Decimal(str(_price)) < Decimal("100"):
             source_d["issue_price_pct"] = float(_price)
+        source_d.update(parse_coverage_form(form))
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -359,8 +386,13 @@ async def save_capital_module(
             if not _payments_section_present:
                 if (row.carry or {}).get("payments"):
                     carry_d["payments"] = (row.carry or {})["payments"]
-                if (row.source or {}).get("issue_price_pct") is not None:
-                    source_d["issue_price_pct"] = (row.source or {})["issue_price_pct"]
+                for _k in ("issue_price_pct",) + _COVERAGE_KEYS:
+                    if (row.source or {}).get(_k) is not None:
+                        source_d[_k] = (row.source or {})[_k]
+            # Engine-written coverage outputs survive an edit until the next compute.
+            for _k in ("coverage_by_year", "dscr_binding_year"):
+                if (row.source or {}).get(_k) is not None and _k not in source_d:
+                    source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d
             for k, v in data.items():
                 setattr(row, k, v)

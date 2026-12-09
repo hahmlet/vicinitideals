@@ -53,3 +53,16 @@ def test_custom_with_empty_list_falls_back_to_level() -> None:
 def test_unsupported_frequency_ignored() -> None:
     form = FormData([("payments_interest_every_months", "5")])
     assert parse_payments_form(form) == {}
+
+
+def test_coverage_fields() -> None:
+    from app.services.model_builder_forms.capital_module import parse_coverage_form
+
+    assert parse_coverage_form(FormData([
+        ("source_dscr_test", "stabilized"), ("source_counts_in_coverage", "1"),
+    ])) == {}
+    assert parse_coverage_form(FormData([
+        ("source_dscr_test", "every_year"), ("source_dscr_test_from_year", "2"),
+        ("source_dscr_test_to_year", "20"), ("source_par_round_to", "5,000"),
+    ])) == {"dscr_test": "every_year", "dscr_test_from_year": 2, "dscr_test_to_year": 20,
+            "counts_in_coverage": False, "par_round_to": 5000.0}

@@ -61,6 +61,15 @@ def test_debt_drawer_payment_terms_roundtrip(logged_in_page: Page, base_url: str
     custom.fill("2, 2.5, 3")
     page.fill(f'{_D} input[name="payments_principal_round_to"]', "5000")
     page.fill(f'{_D} input[name="source_issue_price_pct"]', "94")
+    # Coverage controls: defaults, then every loan year from year 2 to 20.
+    assert page.locator(f'{_D} select[name="source_dscr_test"]').input_value() == "stabilized"
+    counts = page.locator(f'{_D} input[name="source_counts_in_coverage"]')
+    assert counts.is_checked()
+    page.select_option(f'{_D} select[name="source_dscr_test"]', "every_year")
+    page.fill(f'{_D} input[name="source_dscr_test_from_year"]', "2")
+    page.fill(f'{_D} input[name="source_dscr_test_to_year"]', "20")
+    page.fill(f'{_D} input[name="source_par_round_to"]', "5000")
+    counts.uncheck()
     # Required on the debt edit form; blank silently blocks submit.
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
@@ -76,6 +85,11 @@ def test_debt_drawer_payment_terms_roundtrip(logged_in_page: Page, base_url: str
     ).input_value() == "2.0, 2.5, 3.0"
     assert float(page.locator(f'{_D} input[name="payments_principal_round_to"]').input_value()) == 5000
     assert float(page.locator(f'{_D} input[name="source_issue_price_pct"]').input_value()) == 94
+    assert page.locator(f'{_D} select[name="source_dscr_test"]').input_value() == "every_year"
+    assert page.locator(f'{_D} input[name="source_dscr_test_from_year"]').input_value() == "2"
+    assert page.locator(f'{_D} input[name="source_dscr_test_to_year"]').input_value() == "20"
+    assert float(page.locator(f'{_D} input[name="source_par_round_to"]').input_value()) == 5000
+    assert not page.locator(f'{_D} input[name="source_counts_in_coverage"]').is_checked()
 
     # Back to Level hides the custom schedule row and saving drops the list.
     page.select_option(f'{_D} select[name="payments_amortization"]', "level")

@@ -1041,7 +1041,7 @@ function ulTimingChanged(val) {
 {# Payments block — debt-only (FOLLOWUPS 250 A). How often interest and
    principal are paid, the principal shape, rounding, and the issue price.
    All blank/default = monthly mortgage-style payments at face value. #}
-{%- macro payment_terms_fields(pay, price_val) %}
+{%- macro payment_terms_fields(pay, price_val, src={}) %}
 {%- set _ie = (pay.get('interest_every_months') or 1) | int -%}
 {%- set _pe = (pay.get('principal_every_months') or 1) | int -%}
 {%- set _am = pay.get('amortization') or 'level' -%}
@@ -1097,8 +1097,62 @@ function ulTimingChanged(val) {
              value="{{ price_val }}" placeholder="100 — sold at face value">
       <div class="form-hint">Below 100 = sold at a discount: the loan amount stays the face value and the discount becomes an "Original Issue Discount" row in Uses.</div>
     </div>
-    <div class="form-field"></div>
+    <div class="form-field">
+      <label class="form-label">Round loan amount down to ($)</label>
+      <input class="form-input" type="number" name="source_par_round_to" step="1" min="0"
+             value="{{ src.get('par_round_to') or '' }}" placeholder="blank = no rounding">
+      <div class="form-hint">e.g. 5,000 for bond pieces. Applies when the engine sizes the loan.</div>
+    </div>
   </div>
+  {# Coverage test (FOLLOWUPS 250 C) #}
+  {%- set _dt = src.get('dscr_test') or 'stabilized' -%}
+  <div class="form-row">
+    <div class="form-field">
+      <label class="form-label">Coverage tested on</label>
+      <select class="form-select" name="source_dscr_test">
+        <option value="stabilized" {% if _dt != 'every_year' %}selected{% endif %}>Stabilized year</option>
+        <option value="every_year" {% if _dt == 'every_year' %}selected{% endif %}>Every loan year</option>
+      </select>
+      <div class="form-hint">Every loan year: the loan is sized so each year in the window clears the DSCR minimum against projected NOI.</div>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Test loan years (from – to)</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input class="form-input" type="number" name="source_dscr_test_from_year" min="1" step="1"
+               value="{{ src.get('dscr_test_from_year') or '' }}" placeholder="1" style="width:80px">
+        <span>–</span>
+        <input class="form-input" type="number" name="source_dscr_test_to_year" min="1" step="1"
+               value="{{ src.get('dscr_test_to_year') or '' }}" placeholder="last" style="width:80px">
+      </div>
+      <div class="form-hint">Skip early years a reserve carries (e.g. from 2).</div>
+    </div>
+  </div>
+  <div class="form-row" style="margin-bottom:12px">
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px">
+      <input type="checkbox" name="source_counts_in_coverage" value="1"
+             {% if src.get('counts_in_coverage') is not sameas false %}checked{% endif %}>
+      Counts in other loans' coverage test
+    </label>
+    <div class="form-hint" style="margin-left:24px">Untick for a junior loan (e.g. a seller note paid from leftover cash) that the senior lender leaves out.</div>
+  </div>
+  {%- if src.get('coverage_by_year') %}
+  <div style="margin-bottom:12px" data-testid="coverage-by-year">
+    <div class="form-label">Coverage by loan year (last compute)</div>
+    <table class="data-table" style="font-size:12px;width:100%">
+      <thead><tr><th>Year</th><th style="text-align:right">NOI</th><th style="text-align:right">Debt service</th><th style="text-align:right">Coverage</th></tr></thead>
+      <tbody>
+      {%- for r in src.get('coverage_by_year') %}
+        <tr style="{% if not r.tested %}color:var(--text-muted);{% endif %}{% if src.get('dscr_binding_year') == r.year %}font-weight:600;{% endif %}">
+          <td>{{ r.year }}{% if not r.tested %} (not tested){% endif %}{% if src.get('dscr_binding_year') == r.year %} — binds{% endif %}</td>
+          <td style="text-align:right">${{ '{:,.0f}'.format(r.noi|float) }}</td>
+          <td style="text-align:right">${{ '{:,.0f}'.format(r.debt_service|float) }}</td>
+          <td style="text-align:right">{{ '%.2fx'|format(r.dscr|float) if r.dscr else '—' }}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {%- endif %}
 </div>
 {%- endmacro %}
 
@@ -1666,7 +1720,8 @@ function ulTimingChanged(val) {
   </div>
   {{ payment_terms_fields(
       (existing.carry.get('payments') if existing.carry and existing.carry.get('payments') else {}),
-      (existing.source.get('issue_price_pct') if existing.source and existing.source.get('issue_price_pct') is not none else '')
+      (existing.source.get('issue_price_pct') if existing.source and existing.source.get('issue_price_pct') is not none else ''),
+      (existing.source or {})
   ) }}
   <script>
   (function() {

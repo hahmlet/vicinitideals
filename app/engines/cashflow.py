@@ -627,12 +627,26 @@ async def _compute_project_cashflow(
     from app.engines.grant_caps import resolve_grant_caps
     await resolve_grant_caps(capital_modules, use_lines, session)
 
+    # Coverage tested over the projection (FOLLOWUPS 250 C): when any loan
+    # tests every loan year, project NOI month by month first. NOI does not
+    # depend on debt, so a debt-free pass of the same period function gives
+    # the exact NOI the cash flow will show.
+    _noi_by_period: list[Decimal] | None = None
+    if any(_dscr_test_every_year(m) for m in capital_modules if _is_debt_cm(m)):
+        _noi_by_period = _project_noi_by_period(
+            deal_uuid=deal_uuid, project_id=project.id, phases=phases, inputs=inputs,
+            streams=streams, expense_lines=expense_lines, income_mode=income_mode,
+        )
+
     # Pre-size any auto_size=True debt modules before computing debt service
     await _auto_size_debt_modules(
         capital_modules, inputs, streams, expense_lines, use_lines, phases, session,
         prev_noi_stabilized=prev_noi_stabilized,
         income_mode=income_mode,
+        noi_by_period=_noi_by_period,
     )
+    if _noi_by_period is not None:
+        _write_coverage_by_year(capital_modules, _noi_by_period, phases)
 
     # After debt sizing, auto-size any DDF module with auto_size=True.
     # DDF is always last-resort: fills residual gap after all other sources.
@@ -2904,6 +2918,153 @@ def _sum_ir_lease_up_interest(modules: list, phases: list) -> Decimal:
     return total
 
 
+def _round_par(principal: Decimal, src: dict) -> Decimal:
+    """Round a sized loan DOWN to ``source.par_round_to`` (e.g. $5,000 bond
+    denominations). Down, so a DSCR / LTV cap is never exceeded; the few
+    dollars short surface as Sources gap / equity like any other shortfall."""
+    step = _to_decimal(src.get("par_round_to") or 0)
+    if step <= ZERO or principal <= ZERO:
+        return principal
+    return (principal / step).to_integral_value(rounding="ROUND_FLOOR") * step
+
+
+def _dscr_test_every_year(module) -> bool:
+    return str((getattr(module, "source", None) or {}).get("dscr_test") or "") == "every_year"
+
+
+def _loan_year_ds_per_dollar(module, phases: list) -> list[Decimal]:
+    """Debt service per $1 in each loan year (year 1 = the loan's first 12
+    months), on the loan's own payment terms — the same schedule the cash
+    flow pays (custom terms) or its default monthly P&I."""
+    from app.engines.loan_schedule import PaymentTerms as _PT, build_loan_schedule as _bls
+
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    mm = _build_milestone_month_map(phases)
+    start_abs = _loan_start_abs_month(module, phases)
+    resolved = _resolve_carry_schedule(schedule, mm, start_abs)
+    n_months = max(0, mm.get("_total", 0) - start_abs)
+    unit = Decimal("1000000")
+    sched = _bls(
+        principal=unit, phases=resolved, n_months=n_months,
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PT(),
+        apply_rounding=False,
+    )
+    by_month = sched.set_aside_by_month()
+    years = []
+    for y in range(n_months // 12):
+        years.append(sum((by_month.get(m, ZERO) for m in range(y * 12, y * 12 + 12)), ZERO) / unit)
+    return years
+
+
+def _loan_year_noi(module, noi_by_period: list[Decimal], phases: list) -> list[Decimal]:
+    """NOI in each full loan year inside the projection."""
+    start_abs = _loan_start_abs_month(module, phases)
+    out = []
+    y = 0
+    while start_abs + (y + 1) * 12 <= len(noi_by_period):
+        out.append(sum(noi_by_period[start_abs + y * 12:start_abs + (y + 1) * 12], ZERO))
+        y += 1
+    return out
+
+
+def _tested_years(module, n_years: int) -> range:
+    src = getattr(module, "source", None) or {}
+    first = max(1, int(src.get("dscr_test_from_year") or 1))
+    last = int(src.get("dscr_test_to_year") or n_years)
+    return range(first, min(last, n_years) + 1)
+
+
+def _principal_for_every_year_dscr(
+    module, noi_by_period: list[Decimal], phases: list, dscr_min: Decimal,
+    fixed_ds_annual: Decimal,
+) -> tuple[Decimal | None, int | None]:
+    """Largest principal whose debt service clears ``dscr_min`` in every
+    tested loan year (FOLLOWUPS 250 C).
+
+    DS is linear in principal, so year y allows
+    ``P ≤ (NOI_y / DSCR − fixed DS) / ds_per_dollar_y``; the answer is the
+    smallest over the tested years, and that year is the binding one. Years
+    with no debt service (pre-funded interest) do not constrain. None when no
+    full tested year falls inside the projection — the caller keeps the
+    stabilized-year cap.
+    """
+    per_dollar = _loan_year_ds_per_dollar(module, phases)
+    noi_years = _loan_year_noi(module, noi_by_period, phases)
+    n = min(len(per_dollar), len(noi_years))
+    best: Decimal | None = None
+    best_year: int | None = None
+    for y in _tested_years(module, n):
+        d = per_dollar[y - 1]
+        if d <= ZERO:
+            continue
+        room = noi_years[y - 1] / dscr_min - fixed_ds_annual
+        cap = max(ZERO, room) / d
+        if best is None or cap < best:
+            best, best_year = _q(cap), y
+    return best, best_year
+
+
+def _write_coverage_by_year(capital_modules: list, noi_by_period: list[Decimal], phases: list) -> None:
+    """Persist the year-by-year coverage table on each every-year-tested loan
+    (``source.coverage_by_year``): loan year, NOI, the loan's debt service,
+    coverage, and whether the year was tested."""
+    for m in capital_modules:
+        if not (_is_debt_cm(m) and _dscr_test_every_year(m)):
+            continue
+        src = dict(m.source or {})
+        par = _to_decimal(src.get("amount") or 0)
+        per_dollar = _loan_year_ds_per_dollar(m, phases)
+        noi_years = _loan_year_noi(m, noi_by_period, phases)
+        n = min(len(per_dollar), len(noi_years))
+        tested = set(_tested_years(m, n))
+        rows = []
+        for y in range(1, n + 1):
+            ds = _q(par * per_dollar[y - 1])
+            noi = _q(noi_years[y - 1])
+            rows.append({
+                "year": y, "noi": str(_whole_dollar(noi)), "debt_service": str(_whole_dollar(ds)),
+                "dscr": str((noi / ds).quantize(Decimal("0.0001"))) if ds > ZERO else None,
+                "tested": y in tested,
+            })
+        src["coverage_by_year"] = rows
+        m.source = src
+
+
+def _project_noi_by_period(
+    *, deal_uuid, project_id, phases: list, inputs, streams: list, expense_lines: list,
+    income_mode: str,
+) -> list[Decimal]:
+    """NOI for every period of the projection, from a debt-free pass of
+    ``_compute_period`` (NOI does not depend on debt)."""
+    first_stab = 0
+    acc = 0
+    for p in phases:
+        if p.period_type == PeriodType.stabilized:
+            first_stab = acc
+            break
+        acc += p.months
+    out: list[Decimal] = []
+    period = 0
+    stab_noi: Decimal | None = None
+    for phase in phases:
+        for month_index in range(phase.months):
+            res = _compute_period(
+                deal_model_id=deal_uuid, project_id=project_id, period=period, phase=phase,
+                month_index=month_index, inputs=inputs, streams=streams,
+                expense_lines=expense_lines, use_lines=[], stabilized_noi_monthly=stab_noi,
+                income_mode=income_mode, first_stab_period=first_stab,
+            )
+            if phase.period_type == PeriodType.stabilized and stab_noi is None:
+                stab_noi = res["noi"]
+            out.append(_to_decimal(res["noi"]))
+            period += 1
+    return out
+
+
 _OR_SIZING_RULES = ("months", "max_annual_ds", "tax_exempt_lesser_of", "fixed")
 #: Federal DSRF limit (tax-exempt bonds): the least of 10% of the issue, the
 #: largest year's debt service, and 125% of the average year's debt service.
@@ -3064,6 +3225,7 @@ async def _auto_size_debt_modules(
     session: "AsyncSession",
     prev_noi_stabilized: Decimal | None = None,
     income_mode: str = "revenue_opex",
+    noi_by_period: list[Decimal] | None = None,
 ) -> None:
     """Pre-size CapitalModules that have source.auto_size=True.
 
@@ -3799,6 +3961,7 @@ async def _auto_size_debt_modules(
             # The resulting Sources gap = (TPC + flat_costs + P_capped·perm_pct
             # + reserve) − P_capped − fixed is a real funding gap the user
             # must resolve via equity/scope.
+            p_gapfill_dc = principal
             if rate_pct and principal > ZERO and dscr_min > ZERO:
                 gf_ds_monthly = (
                     _q(principal * _cust_factor) if _cust_factor is not None
@@ -3831,6 +3994,21 @@ async def _auto_size_debt_modules(
                     # is on DS(P), not on P·(1−perm_pct).  Any closing cost
                     # shortfall surfaces as a real Sources gap downstream.
 
+            # Every-loan-year coverage test (250 C) replaces the
+            # stabilized-year cap: the gap-fill amount, capped by the worst
+            # tested year.
+            if _dscr_test_every_year(module) and noi_by_period is not None and dscr_min > ZERO:
+                _p_years, _bind_year = _principal_for_every_year_dscr(
+                    module, noi_by_period, phases, dscr_min, _fixed_debt_ds_annual,
+                )
+                if _p_years is not None:
+                    src["dscr_binding_year"] = _bind_year
+                    if _p_years < p_gapfill_dc:
+                        principal = _p_years
+                        src["binding_constraint"] = "dscr"
+                    else:
+                        principal = p_gapfill_dc
+
             _ltv_raw = src.get("ltv_pct")
             if _ltv_raw is not None:
                 _ltv = _percent(Decimal(str(_ltv_raw)))
@@ -3845,7 +4023,7 @@ async def _auto_size_debt_modules(
 
             if principal < ZERO:
                 principal = ZERO
-            src["amount"] = str(_whole_dollar(principal))
+            src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
                 _constr_ds_reserve += _q(principal * constr_io_factor)
                 if _constr_ds_source_module is None:
@@ -3898,6 +4076,14 @@ async def _auto_size_debt_modules(
                         )
                     )
 
+            if _dscr_test_every_year(module) and noi_by_period is not None and dscr_min > ZERO:
+                _p_years, _bind_year = _principal_for_every_year_dscr(
+                    module, noi_by_period, phases, dscr_min, _fixed_debt_ds_annual,
+                )
+                if _p_years is not None:
+                    p_dscr = _p_years
+                    src["dscr_binding_year"] = _bind_year
+
             principal = min(p_gapfill, p_ltv, p_dscr)
             if principal < ZERO:
                 principal = ZERO
@@ -3908,7 +4094,7 @@ async def _auto_size_debt_modules(
                 src["binding_constraint"] = "dscr"
             else:
                 src["binding_constraint"] = "gap_fill"
-            src["amount"] = str(_whole_dollar(principal))
+            src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
                 _constr_ds_reserve += _q(principal * constr_io_factor)
                 if _constr_ds_source_module is None:
@@ -3931,7 +4117,7 @@ async def _auto_size_debt_modules(
                     src["binding_constraint"] = "ltv"
         if principal < ZERO:
             principal = ZERO
-        src["amount"] = str(_whole_dollar(principal))
+        src["amount"] = str(_whole_dollar(_round_par(principal, src)))
         if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
             _constr_ds_reserve += _q(principal * constr_io_factor)
             if _constr_ds_source_module is None:
@@ -4577,6 +4763,8 @@ def _sum_fixed_debt_ds_annual(capital_modules: list) -> Decimal:
         src = m.source or {}
         if src.get("auto_size"):
             continue
+        if src.get("counts_in_coverage") is False:
+            continue  # e.g. a junior seller note left out of the senior test
         amt = _to_decimal(src.get("amount") or 0)
         if amt <= ZERO:
             continue
