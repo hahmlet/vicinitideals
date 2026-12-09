@@ -558,11 +558,17 @@ readings:
     fingerprint: 6d2270e49c42f085
   "4.0137.txt#4.0137":
     queue: condition
-    outcome: cant_tell
+    outcome: never
     note: >-
-      oldcards-mult (2026-12-04): Large Lot Subdivision option in LDR-5/LDR-7; lot dimensions
-      govern lot creation, but its yard setbacks (7.5 side, 15 street side, 25 rear) may bind
-      existing lots within such subdivisions, or/multnomah/gresham/4/4.0137.txt#L12-L24
+      RULED Steph 2026-12-09 ("Green + a flag", rulings.yaml
+      2026-12-09-gresham-large-lot-subdivision-green-flag, as the Bethany planned-development
+      call): no map shows which subdivisions took the Large Lot Subdivision option, so its yards
+      (7.5 interior side, 15 street side wall, 25 rear with no alley,
+      or/multnomah/gresham/4/4.0137.txt#L12-L24) never change the screen; an LDR-5 or LDR-7 lot of
+      at least 8,000 sq ft (#L10, the option's minimum lot) is screened on the zone's ordinary
+      yards and carries GRESHAM-LARGE-LOT-SUBDIVISION below the yellow line (flats/score/screen.py
+      ZONE_FLAGS). Earlier ruling: oldcards-mult (2026-12-04): condition cant_tell, the yards may
+      bind existing lots within such subdivisions.
     fingerprint: db62b262e584cf67
   "4.0140.txt#4.0140":
     queue: missed

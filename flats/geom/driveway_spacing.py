@@ -567,6 +567,22 @@ class PrivateRoads:
 
 
 @dataclass(frozen=True)
+class AcrossT:
+    """Where the entry's corner rule does not reach a street meeting the
+    frontage street from across it only (``across_t``; Portland TRN-10.40
+    D.1, "the corner of a lot where two streets intersect"): the lot facing
+    the top of a "T" has no corner of its own there, so that junction is not
+    spaced from (Steph 2026-12-09, ``ruling``; see :func:`cross_from_across`
+    for what counts as across). ``words`` the quote prints, as
+    :class:`StreetEnd`."""
+
+    ruling: str
+    cite: str
+    quote: str
+    words: str
+
+
+@dataclass(frozen=True)
 class ZoneRelief:
     """Intersection rules a zone's own code puts in place of the entry's."""
 
@@ -635,6 +651,10 @@ class SpacingRules:
     #: frontage on a private road or drive is clear of it (Portland). None:
     #: such a frontage is unread, as any the map does not class.
     private_roads: PrivateRoads | None = None
+    #: A street meeting the frontage street from across it only is no
+    #: corner of the lot's (Portland, Steph 2026-12-09); None elsewhere: it
+    #: is spaced from as any junction.
+    across_t: AcrossT | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
         """The rules as a lot of ``zone`` reads them: a ``zone_relief`` zone
@@ -698,6 +718,8 @@ class SpacingRules:
             out.append((self.private_roads.quote, None, self.private_roads.cite))
             if self.private_roads.quote_also:
                 out.append((self.private_roads.quote_also, None, self.private_roads.cite))
+        if self.across_t is not None:
+            out.append((self.across_t.quote, None, self.across_t.cite))
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
             for r in self.zone_relief.intersections:
@@ -893,6 +915,10 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if bool(private.quote_also) != bool(private.words_also):
             raise ValueError(f"{layer}: private_roads quote_also and words_also go together")
+    across = None
+    if raw.get("across_t"):
+        a = raw["across_t"]
+        across = AcrossT(str(a["ruling"]), str(a["cite"]), str(a["quote"]), str(a["words"]))
     return SpacingRules(
         layer=layer,
         map=raw.get("map"),
@@ -915,6 +941,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         street_end=end,
         zone_bar=bar,
         private_roads=private,
+        across_t=across,
     )
 
 
@@ -1502,6 +1529,51 @@ def cross_abuts_lot(
     return False
 
 
+def cross_from_across(
+    chain: Sequence[Edge], network: StreetNetwork, others: Sequence[int], point: tuple[float, float]
+) -> bool:
+    """Whether every crossing line at ``point`` runs off to the FAR side of
+    the frontage street and none into the lot's (Steph 2026-12-09, Portland:
+    the lot facing the top of a "T" has no corner of its own there).
+
+    The other half of :func:`cross_abuts_lot`, read the same way but proven
+    rather than assumed: each line must have a point
+    :data:`CROSS_ABUT_PROBE_FT` along it, one way or the other, lying more
+    than half that far away from the lot, and no such point lying more than
+    half that far toward it. A line too short to probe, one meeting so
+    obliquely that neither point is clear of the frontage street, or no
+    crossing line at all: not proven, False (the junction stays one the
+    driveway is spaced from)."""
+    from shapely.geometry import MultiLineString, Point
+    from shapely.ops import nearest_points
+
+    if not chain or not others:
+        return False
+    if cross_abuts_lot(chain, network, others, point):
+        return False
+    at = Point(point)
+    front = MultiLineString([[(e.x1, e.y1), (e.x2, e.y2)] for e in chain])
+    near = nearest_points(front, at)[0]
+    vx, vy = near.x - point[0], near.y - point[1]
+    run = math.hypot(vx, vy)
+    if run <= 1.0:
+        return False
+    vx, vy = vx / run, vy / run
+    for idx in others:
+        road = network.geoms[idx]
+        s0 = float(road.project(at))
+        far = False
+        for s in (s0 - CROSS_ABUT_PROBE_FT, s0 + CROSS_ABUT_PROBE_FT):
+            if not 0.0 <= s <= float(road.length):
+                continue
+            p = road.interpolate(s)
+            if (p.x - point[0]) * vx + (p.y - point[1]) * vy < -CROSS_ABUT_PROBE_FT / 2:
+                far = True
+        if not far:
+            return False
+    return True
+
+
 def lot_half_width(chain: Sequence[Edge], station: float, half_width: float) -> float:
     """The cross street's half right-of-way at ``station``, as measured off
     the lot where it can be (driveway-unread-2, 2026-12-05).
@@ -1793,7 +1865,13 @@ def _chain_reading(
     if found is None:
         return UNREAD, f"{cls}: intersections not read"
     junctions = []
+    across = 0
     for j in found:
+        if rules.across_t is not None and cross_from_across(chain, network, j.others, j.point):
+            # The top of a "T" seen from the lot facing it: no corner of the
+            # lot's, so not spaced from (Steph 2026-12-09).
+            across += 1
+            continue
         cross = cross_class(network, j.others, j.point, cmap, rules, industrial)
         signalized = (
             signals.settle(j.point)
@@ -1817,7 +1895,10 @@ def _chain_reading(
             half = lot_half_width(chain, j.station, half)
         junctions.append((j.station, half, cross, signalized, t_half))
     got = chain_answer(length, junctions, cls, rules)
-    return got, f"{cls}: {got} ({len(junctions)} intersection(s) in reach)"
+    said = f"{cls}: {got} ({len(junctions)} intersection(s) in reach)"
+    if across:
+        said += f"; {across} street(s) meeting from across, no corner of the lot's (ruling {rules.across_t.ruling})"  # type: ignore[union-attr]
+    return got, said
 
 
 #: The stricter of two answers for one frontage: blocked over unread over clear.
@@ -2517,6 +2598,7 @@ __all__ = [
     "UnlistedDefault",
     "load_signals",
     "t_top_half",
+    "cross_from_across",
     "load_maps",
     "lowest_frontages",
     "industrial_polygons",

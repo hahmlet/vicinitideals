@@ -141,12 +141,13 @@ def test_the_front_setback_takes_the_collector_number_as_its_base(village) -> No
     assert front.value == 20
     assert [(v.value, v.when) for v in front.variants] == [(12, ("local_street",))]
 
-    # 15 and 5 on a local street until 2026-11-29: 4.169(.01) puts the front on
-    # both streets of a corner lot, and the stricter of the printed figure and
-    # the front is held (coordinator, flats rel14-b, FOLLOWUPS 232).
+    # 15 and 5 on a local street, as printed. 2026-11-29 to 2026-12-09 the
+    # front (20, 12 local) was held by 4.169(.01) on both streets of a corner
+    # lot (coordinator); Steph 2026-12-09 took the gentler side yard
+    # (rulings.yaml 2026-12-09-wilsonville-corner-side-yard).
     street_side = village.values["setback_street_side_ft"]
-    assert street_side.value == 20
-    assert [(v.value, v.when) for v in street_side.variants] == [(12, ("local_street",))]
+    assert street_side.value == 15
+    assert [(v.value, v.when) for v in street_side.variants] == [(5, ("local_street",))]
 
 
 def test_the_combined_side_yard_bands_at_seventy_feet(village) -> None:

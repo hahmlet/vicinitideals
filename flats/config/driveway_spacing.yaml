@@ -1439,10 +1439,17 @@ jurisdictions:
     # crosswalks lie in the prolongation of the stem's sidewalks, outside its
     # curbs, so the apron must sit inside the stem's pavement prolonged, less
     # 3 ft for Metro's centreline straying off the pavement's middle.
-    # A lot ACROSS the street from a T's stem stays spaced from it (relieved
-    # only by this window): the exception relieves the top of the T, so the
-    # rule reaches it (rulings.yaml 2026-12-07-t-intersection-across-held,
-    # coordinator call).
+    # A lot ACROSS the street from a T's stem is NOT spaced from it
+    # (`across_t`, Steph 2026-12-09, "Let them through"; rulings.yaml
+    # 2026-12-09-pdx-t-across-let-through, overruling the coordinator's
+    # 2026-12-07-t-intersection-across-held): D.1 measures from "the corner
+    # of a lot where two streets intersect" (#L44), and a lot facing the top
+    # of a T has no corner of its own there. Taken only where every crossing
+    # line at the junction is proven to run off to the far side of the
+    # frontage street and none into the lot's (driveway_spacing.
+    # cross_from_across); a short or oblique line, or one running toward the
+    # lot, keeps the junction spaced from. The window above is now reached
+    # only where that proof fails.
     #
     # NOT TAKEN: D.8's narrow corner lot (#L126-L139), which D.1's second
     # bullet (#L48) keeps to "Narrow corner lots ... with a single house";
@@ -1489,6 +1496,11 @@ jurisdictions:
       cross: [local_service]
       cite: PBOT TRN-10.40 D.1, at a T intersection of two Local Service Traffic streets where separation from the property corner is unachievable, a driveway may be sited at the top of the T aligned with the opposing street, not in the legal crosswalk, with no design exception
       quote: or/multnomah/portland/trn-10.40.txt#L50
+    across_t:
+      ruling: 2026-12-09-pdx-t-across-let-through
+      cite: PBOT TRN-10.40 D.1, separation from property corner, measured from the corner of a lot where two streets intersect; a lot facing the top of a T has no such corner (Steph 2026-12-09)
+      quote: or/multnomah/portland/trn-10.40.txt#L44
+      words: "corner of a lot where two streets intersect"
     frontage: {}
     lowest_only:
       order:

@@ -3524,6 +3524,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [BETHANY_ASC1_PD]
+  GRESHAM-LARGE-LOT-SUBDIVISION:
+    description: "The lot is in Gresham's LDR-5 or LDR-7 and is at least 8,000 sq ft, so it may be inside a large lot subdivision (GDC 4.0137, or/multnomah/gresham/4/4.0137.txt#L1,L10,L12-L24), whose lots take larger yards: interior side 7.5 ft, street side wall 15 ft, rear 25 ft (no alley). No map shows which subdivisions used the option, so the lot is screened on the zone's ordinary yards. Steph 2026-12-09: \"Green + a flag\" (as the Bethany planned-development call) -- check the plat."
+    kind: categorical
+    risk: unlikely
+    # Steph 2026-12-09: green + a flag, below the yellow line.
+    severity: 2
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Check the lot's recorded subdivision plat (Multnomah County surveyor / Gresham land division file) for a large lot subdivision under GDC 4.0137; if it is one, re-check the pod against side 7.5 ft, street side 15 ft and rear 25 ft"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [GRESHAM_LARGE_LOT]
   RALEIGH-HILLS-ASC-U-CASE-74-96C:
     description: "The lot is Area of Special Concern U of the Raleigh Hills - Garden Home Community Plan (taxlot 1S123AA00100), where the conditions Washington County imposed on land use there in 1974 (Case #74-96C) continue, and any change to them takes a Type III hearing. Those conditions are not online and not held. Steph 2026-10-31: \"Yellow with flag\" -- the lot stays YELLOW until the conditions are read, and this flag says why."
     kind: categorical
