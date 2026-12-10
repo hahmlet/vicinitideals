@@ -180,6 +180,7 @@ from flats.geom.neighbour import (
 from flats.geom.park import PARK_FACTS, observed_parks
 from flats.geom import assigned_stalls, historic_lists
 from flats.geom import lot_line_buffer
+from flats.geom import plan_clearances
 from flats.geom import pdx_overlays as pdx
 from flats.geom import split_zone as split_zones
 from flats.geom.sidewalk import (
@@ -10273,6 +10274,10 @@ def _screen_lot_once(
         # Annexed land that keeps the county's zoning (pockets-measure).
         won = pocket_city_code_checked(won, lot)
         won = lot_line_buffer.checked(won, lot)
+        # Hillsboro's alley fire corridor and Beaverton's entrance walkway
+        # (cards-live-wash 2026-12-10).
+        won = plan_clearances.alley_centreline_checked(won, lot)
+        won = plan_clearances.entrance_walkway_checked(won, lot)
         # A street drawn through the lot, near the plan (rel11 G2).
         won = street_through_checked(won, lot, _WORKER.get("through_streets"))
         won = drive_touch_checked(won)

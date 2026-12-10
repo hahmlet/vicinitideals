@@ -3092,6 +3092,28 @@ zones:
       cite: TDC 44.300 Table 44-3, Maximum Setbacks, Front Setback 20 feet (44.315 asks 40 to 50 percent of the site width to meet it)
       quote: "or/clackamas/tualatin/44/44.300.txt#L76-L77"
       via: "or/clackamas/tualatin/44/44.300.txt#L2"
+    building_frontage_min_pct:
+      # cards-live-wash 2026-12-10 (card-readings work order 3): 44.315 was
+      # carded nofield; the share is now held. 50 percent where the site
+      # has 100 ft or more of street frontage (L3), 40 below that (L4),
+      # held as the band 40 to 50 (GREEN at 50, RED only under 40) rather
+      # than measuring which side of 100 ft the site falls. (3)'s plaza
+      # allowance (up to 20 percent of the requirement, L5-L11) is a relief
+      # bought with built amenities and is not taken.
+      value: 50
+      cite: TDC 44.315(1), on sites with 100 feet or more of street frontage, at least 50 percent of the site width must be occupied by a building(s) meeting the maximum setback standard
+      quote: "or/clackamas/tualatin/44/44.315.txt#L2-L3"
+      via: "or/clackamas/tualatin/44/44.315.txt#L1"
+    building_frontage_min_pct_least:
+      value: 40
+      cite: TDC 44.315(2), on sites with less than 100 feet of frontage, at least 40 percent of the site width
+      quote: "or/clackamas/tualatin/44/44.315.txt#L4"
+      via: "or/clackamas/tualatin/44/44.315.txt#L1"
+    building_frontage_basis:
+      value: site
+      cite: TDC 44.315, the percentage of a site frontage ... at least 50 percent of the site width
+      quote: "or/clackamas/tualatin/44/44.315.txt#L2-L3"
+      via: "or/clackamas/tualatin/44/44.315.txt#L1"
     setback_side_ft:
       value: 12
       cite: TDC 44.300 Table 44-3, Side and Rear Setback (based on structure height), 25 to under 30 feet

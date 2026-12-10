@@ -404,6 +404,16 @@ CLOSER_LOOK_POCKET_CITY_CODE = "CLOSER_LOOK_POCKET_CITY_CODE"
 #: neighbour was not read (:func:`flats.geom.lot_line_buffer.checked`;
 #: Gresham 9.0111(A), FOLLOWUPS 222). Never GREEN on that drawing.
 CLOSER_LOOK_LOT_LINE_BUFFER = "CLOSER_LOOK_LOT_LINE_BUFFER"
+#: The drawn building stands nearer an alley's centreline than the code
+#: allows beside an alley under 20 ft wide, or the alley's width was not
+#: measured (:func:`flats.geom.plan_clearances.alley_centreline_checked`;
+#: Hillsboro 12.50.130 J.1). Never GREEN on that drawing.
+CLOSER_LOOK_ALLEY_CENTRELINE = "CLOSER_LOOK_ALLEY_CENTRELINE"
+#: No clear strip of the code's walkway width stands before a wall that may
+#: carry the doors, on the lot and off the drawn lane and court
+#: (:func:`flats.geom.plan_clearances.entrance_walkway_checked`; Beaverton
+#: 60.05.20.7.A). Never GREEN on that drawing.
+CLOSER_LOOK_ENTRANCE_WALKWAY = "CLOSER_LOOK_ENTRANCE_WALKWAY"
 #: A street centreline that is no alley or private drive runs through the
 #: lot within reach of the drawn building, lane or court
 #: (:func:`flats.ingest.quadfit.street_through_checked`, rel11 move read G2:
@@ -7217,6 +7227,8 @@ __all__ = [
     "CLOSER_LOOK_LEVEE_REVIEW",
     "CLOSER_LOOK_POCKET_CITY_CODE",
     "CLOSER_LOOK_LOT_LINE_BUFFER",
+    "CLOSER_LOOK_ALLEY_CENTRELINE",
+    "CLOSER_LOOK_ENTRANCE_WALKWAY",
     "CLOSER_LOOK_STREET_THROUGH_LOT",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD",
     "CLOSER_LOOK_ROW_WIDTH_RANGE",

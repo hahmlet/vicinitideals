@@ -6043,12 +6043,19 @@ zones:
       # on the whole street: the side is not modelled, and the land south of
       # Springville is not North Bethany zoning, so the NB zones that front it
       # are the north side. Every other street keeps its class distance.
+      # Coordinator call 2026-12-10 (rulings.yaml
+      # 2026-12-10-north-bethany-road-a-39ft, not a Steph ruling): ASC Road
+      # Corridor 1B sets Road A (built as NW Shackelford Road) at "37 to 39
+      # feet from centerline" (L1188); 1A sends the same road to the same
+      # cross-section CL-1 (L1162-L1164, L1186). The top of the range, 39,
+      # is taken over the TSP collector's 37, as for Springville.
       value:
         - [NW Springville Road, 53]
-      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+        - [NW Shackelford Road, 39]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline; ASC Road Corridors 1A and 1B, Road A (NW Shackelford Road), cross-section CL-1: right-of-way 37 to 39 feet from centerline"
       url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
       retrieved: '2026-10-30'
-      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L1162-L1164,L1186-L1188,L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -6143,12 +6150,19 @@ zones:
       # on the whole street: the side is not modelled, and the land south of
       # Springville is not North Bethany zoning, so the NB zones that front it
       # are the north side. Every other street keeps its class distance.
+      # Coordinator call 2026-12-10 (rulings.yaml
+      # 2026-12-10-north-bethany-road-a-39ft, not a Steph ruling): ASC Road
+      # Corridor 1B sets Road A (built as NW Shackelford Road) at "37 to 39
+      # feet from centerline" (L1188); 1A sends the same road to the same
+      # cross-section CL-1 (L1162-L1164, L1186). The top of the range, 39,
+      # is taken over the TSP collector's 37, as for Springville.
       value:
         - [NW Springville Road, 53]
-      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+        - [NW Shackelford Road, 39]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline; ASC Road Corridors 1A and 1B, Road A (NW Shackelford Road), cross-section CL-1: right-of-way 37 to 39 feet from centerline"
       url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
       retrieved: '2026-10-30'
-      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L1162-L1164,L1186-L1188,L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -6371,12 +6385,19 @@ zones:
       # on the whole street: the side is not modelled, and the land south of
       # Springville is not North Bethany zoning, so the NB zones that front it
       # are the north side. Every other street keeps its class distance.
+      # Coordinator call 2026-12-10 (rulings.yaml
+      # 2026-12-10-north-bethany-road-a-39ft, not a Steph ruling): ASC Road
+      # Corridor 1B sets Road A (built as NW Shackelford Road) at "37 to 39
+      # feet from centerline" (L1188); 1A sends the same road to the same
+      # cross-section CL-1 (L1162-L1164, L1186). The top of the range, 39,
+      # is taken over the TSP collector's 37, as for Springville.
       value:
         - [NW Springville Road, 53]
-      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+        - [NW Shackelford Road, 39]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline; ASC Road Corridors 1A and 1B, Road A (NW Shackelford Road), cross-section CL-1: right-of-way 37 to 39 feet from centerline"
       url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
       retrieved: '2026-10-30'
-      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L1162-L1164,L1186-L1188,L2263-L2264,L2288-L2289"
     entrance_faces_street:
       # 2026-11-13 (FOLLOWUPS 112, pagecheck-34): was `unclear`, read off
       # 390-20.3 C, which binds "Multi-dwelling buildings" only (L3237). The
@@ -6498,12 +6519,19 @@ zones:
       # on the whole street: the side is not modelled, and the land south of
       # Springville is not North Bethany zoning, so the NB zones that front it
       # are the north side. Every other street keeps its class distance.
+      # Coordinator call 2026-12-10 (rulings.yaml
+      # 2026-12-10-north-bethany-road-a-39ft, not a Steph ruling): ASC Road
+      # Corridor 1B sets Road A (built as NW Shackelford Road) at "37 to 39
+      # feet from centerline" (L1188); 1A sends the same road to the same
+      # cross-section CL-1 (L1162-L1164, L1186). The top of the range, 39,
+      # is taken over the TSP collector's 37, as for Springville.
       value:
         - [NW Springville Road, 53]
-      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline"
+        - [NW Shackelford Road, 39]
+      cite: "North Bethany Subarea Plan (Bethany Community Plan chapter 2), ASC Road Corridors 4A and 4B, NW Springville Road: right-of-way 90 feet, property on the north side dedicates up to 53 feet from centerline; ASC Road Corridors 1A and 1B, Road A (NW Shackelford Road), cross-section CL-1: right-of-way 37 to 39 feet from centerline"
       url: https://washingtoncountyor.gov/lut/planning/documents/chapter-2-north-bethany-subarea-plan-text-09-2026/download
       retrieved: '2026-10-30'
-      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L2263-L2264,L2288-L2289"
+      quote: "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L1162-L1164,L1186-L1188,L2263-L2264,L2288-L2289"
     entrance_faces_street:
       value: unclear
       cite: "Washington County CDC 390 North Bethany: A primary building entrance that is oriented to, and visible from, the street, on multi-dwelling buildings; whether it reaches a quadplex is unsettled (FOLLOWUPS 153)"

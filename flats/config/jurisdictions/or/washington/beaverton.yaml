@@ -1357,6 +1357,34 @@ defaults:
     url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
     retrieved: '2026-09-29'
     quote: "or/washington/beaverton/bdc.60.05.design-review-standards.txt#L39-L60,L195-L206"
+  parking_lot_line_buffer_ft:
+    # cards-live-wash 2026-12-10 (card-readings work order 4). EDM 210.21.N.4
+    # (Driveway and Parking Lot Pavement Design and Construction): "Parking
+    # spaces in parking lots along the outer boundaries of a parking area ...
+    # shall be designed to include a continuous curb ... located not less
+    # than six (6) feet from the property line" (L222-L224). The court is "an
+    # area used for the parking of motor vehicles" (the 2025 EDM's Parking
+    # Lot); Steph 2026-11-28 (2026-11-28-beaverton-parking-lot-driveway) put
+    # the pod's DRIVE under H's residential driveways, not I's parking lot
+    # driveways, but said nothing of N.4's curb at the court. Held, not
+    # bound: parking_lot_line_buffer_binds is left unset, so a plan that
+    # fits only without the 6 ft is held YELLOW (PARKING-STRIP-UNCONFIRMED),
+    # never RED, until Steph says whether the pod's four stalls are a
+    # parking lot under N.4. The sentence names the parking spaces only, so
+    # the drive lane may run to the line (parking_lot_line_buffer_lane
+    # false, as Gladstone 17.48.040(2)(e)'s same wording). Street lines are
+    # parking_street_setback_ft's.
+    value: 6
+    cite: "Beaverton EDM 210.21.N.4, parking spaces in parking lots along the outer boundaries of a parking area shall be designed to include a continuous curb a minimum of four (4) inches high located not less than six (6) feet from the property line"
+    url: https://content.civicplus.com/api/assets/d763c241-c3ec-4e64-aac9-54276565d027
+    retrieved: '2026-11-09'
+    quote: "or/washington/beaverton/edm.210.21.driveways.txt#L222-L224"
+  parking_lot_line_buffer_lane:
+    value: false
+    cite: "Beaverton EDM 210.21.N.4 names the parking spaces along the outer boundaries of a parking area, not the driveway"
+    url: https://content.civicplus.com/api/assets/d763c241-c3ec-4e64-aac9-54276565d027
+    retrieved: '2026-11-09'
+    quote: "or/washington/beaverton/edm.210.21.driveways.txt#L222-L224"
   # PARKING COUNT. 60.30.10.3.A.1: "No minimum parking is required for any
   # use." Encoded as zero rather than left out, because an omitted minimum
   # lets the state cap resolve as though it were a requirement.
@@ -5446,10 +5474,13 @@ zones:
       # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
       # side yard here (parking_side_yard_allowed unset), so only the court
       # needed this figure (cards-wash, coordinator call 2026-11-30).
-      value: 5
-      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
-      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
-      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      # cards-live-wash 2026-12-10 (card-readings work order 4): EDM
+      # 210.21.N.4's curb stands "not less than six (6) feet from the
+      # property line" city-wide (see defaults); the stricter 6 replaces
+      # S5.c's 5 here. S9's 10 below is unchanged.
+      value: 6
+      cite: "Beaverton EDM 210.21.N.4, parking spaces along the outer boundaries of a parking area include a continuous curb located not less than six (6) feet from the property line (stricter than BDC Table 70.20.05.7.A S5.c, surface parking set back a minimum 5 feet from all property lines, 70.20/70.20.05.txt#L406,L409)"
+      quote: "or/washington/beaverton/edm.210.21.driveways.txt#L222-L224"
       variants:
         - value: 10
           when: [abuts_residential_zone]
@@ -5702,10 +5733,13 @@ zones:
       # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
       # side yard here (parking_side_yard_allowed unset), so only the court
       # needed this figure (cards-wash, coordinator call 2026-11-30).
-      value: 5
-      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
-      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
-      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      # cards-live-wash 2026-12-10 (card-readings work order 4): EDM
+      # 210.21.N.4's curb stands "not less than six (6) feet from the
+      # property line" city-wide (see defaults); the stricter 6 replaces
+      # S5.c's 5 here. S9's 10 below is unchanged.
+      value: 6
+      cite: "Beaverton EDM 210.21.N.4, parking spaces along the outer boundaries of a parking area include a continuous curb located not less than six (6) feet from the property line (stricter than BDC Table 70.20.05.7.A S5.c, surface parking set back a minimum 5 feet from all property lines, 70.20/70.20.05.txt#L406,L409)"
+      quote: "or/washington/beaverton/edm.210.21.driveways.txt#L222-L224"
       variants:
         - value: 10
           when: [abuts_residential_zone]
@@ -5957,10 +5991,13 @@ zones:
       # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
       # side yard here (parking_side_yard_allowed unset), so only the court
       # needed this figure (cards-wash, coordinator call 2026-11-30).
-      value: 5
-      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
-      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
-      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      # cards-live-wash 2026-12-10 (card-readings work order 4): EDM
+      # 210.21.N.4's curb stands "not less than six (6) feet from the
+      # property line" city-wide (see defaults); the stricter 6 replaces
+      # S5.c's 5 here. S9's 10 below is unchanged.
+      value: 6
+      cite: "Beaverton EDM 210.21.N.4, parking spaces along the outer boundaries of a parking area include a continuous curb located not less than six (6) feet from the property line (stricter than BDC Table 70.20.05.7.A S5.c, surface parking set back a minimum 5 feet from all property lines, 70.20/70.20.05.txt#L406,L409)"
+      quote: "or/washington/beaverton/edm.210.21.driveways.txt#L222-L224"
       variants:
         - value: 10
           when: [abuts_residential_zone]
@@ -6224,10 +6261,13 @@ zones:
       # yard is 10 ft and the rear 10 or 20, and no layer lets the lane into a
       # side yard here (parking_side_yard_allowed unset), so only the court
       # needed this figure (cards-wash, coordinator call 2026-11-30).
-      value: 5
-      cite: "Beaverton BDC Table 70.20.05.7.A S5.c, surface parking shall be set back a minimum 5 feet from all property lines"
-      quote: "or/washington/beaverton/70.20/70.20.05.txt#L406,L409"
-      via: "or/washington/beaverton/70.15/70.15.05.txt#L10-L14"
+      # cards-live-wash 2026-12-10 (card-readings work order 4): EDM
+      # 210.21.N.4's curb stands "not less than six (6) feet from the
+      # property line" city-wide (see defaults); the stricter 6 replaces
+      # S5.c's 5 here. S9's 10 below is unchanged.
+      value: 6
+      cite: "Beaverton EDM 210.21.N.4, parking spaces along the outer boundaries of a parking area include a continuous curb located not less than six (6) feet from the property line (stricter than BDC Table 70.20.05.7.A S5.c, surface parking set back a minimum 5 feet from all property lines, 70.20/70.20.05.txt#L406,L409)"
+      quote: "or/washington/beaverton/edm.210.21.driveways.txt#L222-L224"
       variants:
         - value: 10
           when: [abuts_residential_zone]

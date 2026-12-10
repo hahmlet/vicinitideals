@@ -1871,7 +1871,10 @@ def test_every_bracketed_row_reads_as_a_stretch(rules) -> None:
     # 61 -> 64 on 2026-12-04 (cedar-mill-roads, coordinator call
     # 2026-12-04-cedar-mill-asc12-98ft): Cedar Mill ASC 12's Murray, Barnes
     # and Cornell 98 ft rows, read through the drawn-area lever.
-    assert len(got) == 64
+    # 64 -> 65 on 2026-12-10 (cards-live-wash, coordinator call
+    # 2026-12-10-north-bethany-road-a-39ft): North Bethany's NW Shackelford
+    # Road row, read for its compass word as Springville's is.
+    assert len(got) == 65
     for zone, layer in (("R-MD", MILWAUKIE), ("KTTC", KING_CITY)):
         for label, _ in rules.resolve(layer, zone).get(dedication.NAMED_FIELD):
             if "(" in str(label):
