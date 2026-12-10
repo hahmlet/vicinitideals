@@ -836,3 +836,109 @@ def test_next_room_keeps_the_court_fixes_withheld(green) -> None:
     kept = dataclasses.replace(s, design=s.design.reserving(StairRoom(passes=1, fixes_tried=((6.0, 0.0, 1.0),))))
     got = fc.next_room(kept)
     assert got is not None and got.passes == 2 and got.fixes_tried == ((6.0, 0.0, 1.0),)
+
+
+# --- each face its own strip (FOLLOWUPS 253) ------------------------------------
+# Steph 2026-11-20 (rulings.yaml 2026-11-20-stair-room-reserved): the strip is
+# "as deep as that face's precast steps need". The geometry-leftovers sample
+# (12-09) held 7 stair-room REDs whose hits were all on one face -- back:
+# 1S126AA14400, 22E20CA00300, 22E20DB07200, 22E17BA00203; front: 1N231AC00103,
+# 1S125AA02100, 1S113CC02400 -- that a strip as deep as the worst door on BOTH
+# faces kept off the lot.
+
+#: In :data:`RING`'s frame (street to the south) the front face looks south
+#: and the back face north, degrees anticlockwise from east.
+SOUTH_DEG, NORTH_DEG = 270.0, 90.0
+
+
+def test_the_need_is_kept_per_face_and_a_clean_face_needs_none() -> None:
+    """1S126AA14400's shape: only the back doors' units land past the lot
+    line, so the back face keeps their run and the front face nothing."""
+    s = foundation_settings.load()
+    run = model.unit_run_in(4, s) / 12
+    lot = shapely.box(-10, -15, 100, 28)  # the rear lot line 3 ft off the back wall
+    got = _room([_door("back", 20.0, 4), _door("front", 20.0, 1)], lot=lot, court=None)
+    assert {(h["door"], h["hits"]) for h in got["hits"]} == {("back door 1", fc.LOT_LINE)}
+    faces = dict(map(tuple, got["need"][fc.FACES]))
+    assert set(faces) == {SOUTH_DEG, NORTH_DEG}
+    assert faces[NORTH_DEG] == pytest.approx(run, abs=0.01) and faces[SOUTH_DEG] == 0.0
+    assert got["need"]["lot_ft"] == pytest.approx(run, abs=0.01)
+
+
+def test_a_face_list_is_only_set_where_the_lot_strip_is() -> None:
+    got = _room([_door("back", 20.0, 4)], lot=shapely.box(-10, -15, 100, 90))
+    assert fc.FACES not in got["need"]
+
+
+def test_face_depth_reads_the_face_and_falls_back_to_the_deepest() -> None:
+    from flats.designs.model import FACE_TOL_DEG, face_depth, merge_faces
+
+    faces = ((SOUTH_DEG, 0.0), (NORTH_DEG, 6.25))
+    assert face_depth(faces, NORTH_DEG + FACE_TOL_DEG - 1, 6.25) == 6.25
+    assert face_depth(faces, SOUTH_DEG - 10, 6.25) == 0.0
+    assert face_depth(faces, -90.0, 6.25) == 0.0  # the same bearing, written the other way
+    # A face no placement measured (the plan turned a quarter) keeps the most.
+    assert face_depth(faces, 0.0, 6.25) == 6.25
+    assert face_depth((), SOUTH_DEG, 4.0) == 4.0
+    # Widening never narrows a face; a new bearing is added.
+    got = merge_faces(faces, ((SOUTH_DEG + 5, 3.5), (NORTH_DEG, 0.0)))
+    assert got == ((SOUTH_DEG, 3.5), (NORTH_DEG, 6.25))
+    assert merge_faces(got, ((0.0, 0.0),)) == (*got, (0.0, 0.0))
+
+
+ONE_FACE = {"court_ft": 0.0, "flank_ft": 0.0, "lot_ft": 6.25, fc.FACES: [[SOUTH_DEG, 0.0], [NORTH_DEG, 6.25]]}
+BACK_HIT = [{"door": "back door 1", "risers": 4, "run_ft": 6.25, "hits": fc.LOT_LINE, "by_ft": 0.6}]
+
+
+def test_next_room_keeps_each_face_and_widens_the_one_that_hits(green) -> None:
+    s = _with_hits(green, BACK_HIT, ONE_FACE)
+    got = fc.next_room(s)
+    assert got.lot_ft == 6.25 and got.faces == ((SOUTH_DEG, 0.0), (NORTH_DEG, 6.25))
+    # The same need again: no more to keep.
+    again = dataclasses.replace(s, design=s.design.reserving(got))
+    assert fc.next_room(again) is None
+    # Stood back, the front doors now land past the line: the front face widens,
+    # though the deepest kept (``lot_ft``) does not.
+    front = {**ONE_FACE, "lot_ft": 3.5, fc.FACES: [[SOUTH_DEG, 3.5], [NORTH_DEG, 0.0]]}
+    hit = [{"door": "front door 1", "risers": 1, "run_ft": 3.5, "hits": fc.LOT_LINE, "by_ft": 0.4}]
+    wider = fc.next_room(_with_hits(again, hit, front))
+    assert wider is not None and wider.passes == 2
+    assert wider.lot_ft == 6.25 and wider.faces == ((SOUTH_DEG, 3.5), (NORTH_DEG, 6.25))
+    # The plan turned a quarter: its faces are new ones, another pass reads them.
+    turned = {**ONE_FACE, fc.FACES: [[0.0, 6.25], [180.0, 0.0]]}
+    got = fc.next_room(_with_hits(again, BACK_HIT, turned))
+    assert got is not None and len(got.faces) == 4
+
+
+def test_a_strip_off_the_lot_on_a_face_that_keeps_none_is_not_charged() -> None:
+    lot = shapely.box(-5, -2, 75, 125)  # the front lot line 2 ft off the envelope
+    plain = _drawn()
+    assert stairs_off_lot(plain.building, StairLot(lot, 4.0))
+    assert not stairs_off_lot(plain.building, StairLot(lot, 4.0, ((SOUTH_DEG, 0.0), (NORTH_DEG, 4.0))))
+    assert stairs_off_lot(plain.building, StairLot(lot, 4.0, ((SOUTH_DEG, 4.0), (NORTH_DEG, 0.0))))
+    # A face the room does not name keeps the deepest: the uniform strip.
+    assert stairs_off_lot(plain.building, StairLot(lot, 4.0, ((0.0, 0.0), (180.0, 0.0))))
+
+
+def _faced(lot, faces):
+    fitter = Fitter(ENVELOPE, angles=(0.0,))
+    fit = fitter.fit(50.0, 25.0, allow_flip=False, placement=False, lane_ft=12.0)
+    return draw(fitter, fit, width_ft=50.0, depth_ft=25.0, lane_ft=12.0, court_depth_ft=30.0,
+                court_beyond_ft=10.0, street=SOUTH, stair_lot=StairLot(lot, 4.0, faces))
+
+
+def test_the_drawing_stands_back_only_for_the_face_whose_steps_need_it() -> None:
+    """The front lot line 2 ft off the envelope. The uniform strip stood the
+    plan 2 ft back for steps that only the BACK doors have; kept per face,
+    the front face keeps none and the plan stays at the street. A front face
+    that needs the room still stands the plan back."""
+    lot = shapely.box(-5, -2, 75, 125)
+    uniform = _drawn(stairs=4.0, lot=lot)
+    assert uniform.building.bounds[1] >= 2.0 - 0.06
+    back_only = _faced(lot, ((SOUTH_DEG, 0.0), (NORTH_DEG, 4.0)))
+    assert back_only is not None and back_only.fits
+    assert back_only.building.bounds[1] == pytest.approx(0.0, abs=0.51)
+    front = _faced(lot, ((SOUTH_DEG, 4.0), (NORTH_DEG, 0.0)))
+    assert front is not None and front.fits
+    assert front.building.bounds[1] >= 2.0 - 0.06
+    assert not stairs_off_lot(front.building, StairLot(lot, 4.0, ((SOUTH_DEG, 4.0), (NORTH_DEG, 0.0))))

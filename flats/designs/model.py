@@ -286,6 +286,44 @@ class Parking(BaseModel):
         return math.ceil(stalls) * self.stall_width_ft
 
 
+#: Degrees a drawn long face may turn from a bearing in
+#: :attr:`StairRoom.faces` and still keep that face's depth (FOLLOWUPS 253).
+#: The two long faces stand 180 degrees apart and a plan turned the other way
+#: round 90 degrees from either, so a face is never read as the other.
+FACE_TOL_DEG = 30.0
+
+
+def bearing_gap(a: float, b: float) -> float:
+    """Degrees between two bearings, 0..180."""
+    return abs((a - b + 180.0) % 360.0 - 180.0)
+
+
+def face_depth(faces: Iterable[tuple[float, float]], bearing_deg: float, default: float) -> float:
+    """The stair strip a long face facing ``bearing_deg`` keeps
+    (:attr:`StairRoom.faces`): the deepest kept at a bearing within
+    :data:`FACE_TOL_DEG`, else ``default`` (:attr:`StairRoom.lot_ft`, the
+    uniform strip -- a face no placement measured keeps the most)."""
+    got = [d for b, d in faces if bearing_gap(b, bearing_deg) <= FACE_TOL_DEG]
+    return max(got) if got else default
+
+
+def merge_faces(
+    kept: Iterable[tuple[float, float]], need: Iterable[tuple[float, float]]
+) -> tuple[tuple[float, float], ...]:
+    """``kept`` widened by ``need`` face by face: a need within
+    :data:`FACE_TOL_DEG` of a kept bearing raises that face to the deeper
+    (never narrows it); one at a new bearing is added."""
+    out = [(float(b), float(d)) for b, d in kept]
+    for b, d in need:
+        at = [i for i, (kb, _) in enumerate(out) if bearing_gap(kb, b) <= FACE_TOL_DEG]
+        if at:
+            for i in at:
+                out[i] = (out[i][0], max(out[i][1], float(d)))
+        else:
+            out.append((float(b), float(d)))
+    return tuple(out)
+
+
 class StairRoom(BaseModel):
     """Room the screen keeps for the precast steps at the doors (FOLLOWUPS 213).
 
@@ -296,7 +334,10 @@ class StairRoom(BaseModel):
     (:func:`flats.ingest.quadfit.foundation_checked`) sets it on a lot whose first
     placement left the steps no room and stands the plan again with it, so
     the fit, the drawing and every check after them see the strip. One depth
-    per kind, the worst door's run (uniform, not per door: the cautious side).
+    per kind, the worst door's run (uniform along a face, not per door: the
+    cautious side). On the lot each long face keeps its own doors' depth
+    (:attr:`faces`, FOLLOWUPS 253); a face the last placement did not measure
+    keeps :attr:`lot_ft`, the deepest kept on any face.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -308,8 +349,18 @@ class StairRoom(BaseModel):
     #: a court beside the building): the room is that much wider.
     flank_ft: float = Field(default=0.0, ge=0)
     #: Each long face stands at least this far inside the lot, where a window
-    #: allows (:func:`flats.fit.draw.draw` ``stair_lot``).
+    #: allows (:func:`flats.fit.draw.draw` ``stair_lot``) -- the deepest any
+    #: face keeps, kept on a face :attr:`faces` does not name.
     lot_ft: float = Field(default=0.0, ge=0)
+    #: Per long face (FOLLOWUPS 253; Steph 2026-11-20, "as deep as that face's
+    #: precast steps need"): ``(bearing_deg, depth_ft)``, the face's outward
+    #: direction on the ground (degrees anticlockwise from east, EPSG:2913)
+    #: and the worst run of ITS doors that landed past the lot line or in a
+    #: yard on a placement measured at that bearing (0 where none did). A
+    #: drawn face within :data:`FACE_TOL_DEG` of a bearing keeps that depth
+    #: (:func:`face_depth`); any other keeps :attr:`lot_ft`.
+    #: Empty: every face keeps :attr:`lot_ft` (the uniform strip).
+    faces: tuple[tuple[float, float], ...] = ()
     #: The most risers of a unit that landed in a required yard (FOLLOWUPS
     #: 214): the long faces' ``lot_ft`` is then kept inside the ground the
     #: setbacks leave steps that tall (:func:`flats.ingest.quadfit.stair_lot_of`),

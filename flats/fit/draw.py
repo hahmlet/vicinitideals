@@ -42,7 +42,7 @@ import shapely
 from shapely import affinity
 from shapely.geometry.base import BaseGeometry
 
-from flats.designs.model import Orientation
+from flats.designs.model import Orientation, face_depth
 from flats.fit.raster import Grid, cells_for
 from flats.fit.rectangle import Fit, Fitter
 from flats.geom.edges import PARALLEL_TOL_DEG
@@ -530,10 +530,18 @@ class StairLot:
     2026-11-20, rulings.yaml 2026-11-20-stair-room-reserved): a strip
     ``depth_ft`` deep along each long face of the building has to stand on
     ``lot`` (EPSG:2913 ft). Uniform along the face -- the worst door's run,
-    not a notch per door: the cautious side."""
+    not a notch per door: the cautious side. ``faces`` holds each face's own
+    depth by its outward bearing (FOLLOWUPS 253;
+    :attr:`flats.designs.model.StairRoom.faces`): a face it names keeps
+    that, any other ``depth_ft`` (the deepest)."""
 
     lot: BaseGeometry
     depth_ft: float
+    faces: tuple[tuple[float, float], ...] = ()
+
+    def depth_at(self, bearing_deg: float) -> float:
+        """The strip the long face facing ``bearing_deg`` keeps."""
+        return face_depth(self.faces, bearing_deg, self.depth_ft)
 
 
 def _lot_local(stairs: StairLot | None, grid: Grid) -> BaseGeometry | None:
@@ -551,19 +559,29 @@ def _stairs_bad(
     by1: np.ndarray,
     *,
     lot: BaseGeometry | None,
-    depth_ft: float,
+    stairs: StairLot | None,
+    angle_deg: float,
 ) -> np.ndarray:
-    """Which buildings (boxes in the grid's frame) leave a long face's stair
-    strip off the lot (:class:`StairLot`)."""
+    """Which buildings (boxes in the grid's frame, turned ``angle_deg`` from
+    the ground's) leave a long face's stair strip off the lot
+    (:class:`StairLot`): each face's own depth (:meth:`StairLot.depth_at`,
+    FOLLOWUPS 253) by its outward bearing on the ground."""
     bx0, by0, bx1, by1 = (np.atleast_1d(np.asarray(v, dtype=float)) for v in (bx0, by0, bx1, by1))
-    if lot is None:
-        return np.zeros(len(bx0), dtype=bool)
-    d = max(0.0, depth_ft - STAIR_TOL_FT)
+    bad = np.zeros(len(bx0), dtype=bool)
+    if lot is None or stairs is None:
+        return bad
+    # The two long faces, each as (outward bearing in the grid's frame, strip).
     if float(np.mean(bx1 - bx0)) >= float(np.mean(by1 - by0)):
-        strips = (shapely.box(bx0, by0 - d, bx1, by0), shapely.box(bx0, by1, bx1, by1 + d))
+        faces = ((-90.0, lambda d: shapely.box(bx0, by0 - d, bx1, by0)),
+                 (90.0, lambda d: shapely.box(bx0, by1, bx1, by1 + d)))
     else:
-        strips = (shapely.box(bx0 - d, by0, bx0, by1), shapely.box(bx1, by0, bx1 + d, by1))
-    return ~(shapely.covers(lot, strips[0]) & shapely.covers(lot, strips[1]))
+        faces = ((180.0, lambda d: shapely.box(bx0 - d, by0, bx0, by1)),
+                 (0.0, lambda d: shapely.box(bx1, by0, bx1 + d, by1)))
+    for local_deg, strip in faces:
+        d = max(0.0, stairs.depth_at(local_deg + angle_deg) - STAIR_TOL_FT)
+        if d > 0:
+            bad |= ~shapely.covers(lot, strip(d))
+    return bad
 
 
 def stairs_off_lot(building: BaseGeometry, stairs: StairLot) -> bool:
@@ -579,7 +597,7 @@ def stairs_off_lot(building: BaseGeometry, stairs: StairLot) -> bool:
     local = affinity.rotate(building, -angle, origin=origin)
     lot = affinity.rotate(stairs.lot, -angle, origin=origin)
     x0, y0, x1, y1 = local.bounds
-    return bool(_stairs_bad(x0, y0, x1, y1, lot=lot, depth_ft=stairs.depth_ft)[0])
+    return bool(_stairs_bad(x0, y0, x1, y1, lot=lot, stairs=stairs, angle_deg=angle)[0])
 
 
 def _l_span(x0, across: float, l_ft: float, overlap_ft: float, left: bool):
@@ -1188,8 +1206,7 @@ def _place(
                 spread = _spread(bx0, by0, bx1, by1, gpts)
                 far = _farthest(bx0, by0, bx1, by1, gpts)
                 stair_bad = _stairs_bad(
-                    bx0, by0, bx1, by1, lot=stair_lot,
-                    depth_ft=stairs.depth_ft if stairs is not None else 0.0,
+                    bx0, by0, bx1, by1, lot=stair_lot, stairs=stairs, angle_deg=grid.angle_deg,
                 )
                 court_bad = _yard_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
@@ -1312,7 +1329,6 @@ def _options(
         behind_local = _lines_local(behind, grid) if spec is not None else np.empty((0, 4))
         segs = _lines_local(stretch.lines, grid) if stretch is not None else np.empty((0, 4))
         stair_lot = _lot_local(stairs, grid)
-        stair_ft = stairs.depth_ft if stairs is not None else 0.0
         if ways is None:
             continue
         hits = np.argwhere(np.logical_or.reduce(list(ways.values())))
@@ -1352,7 +1368,8 @@ def _options(
                 ) & ~_stretch_bad(
                     wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
                     court=spec, stretch=stretch, segs=segs,
-                ) & ~_stairs_bad(bx0, by0, bx1, by1, lot=stair_lot, depth_ft=stair_ft)
+                ) & ~_stairs_bad(
+                    bx0, by0, bx1, by1, lot=stair_lot, stairs=stairs, angle_deg=grid.angle_deg)
                 if max_front_ft is not None:
                     ok &= building <= max_front_ft
                 for i in np.nonzero(ok)[0]:
@@ -1395,7 +1412,8 @@ def _options(
                             across_b=across_b, deep_b=deep_b, court=spec, stretch=stretch,
                             segs=segs,
                         )
-                        & ~_stairs_bad(bx0, by0, bx1, by1, lot=stair_lot, depth_ft=stair_ft)
+                        & ~_stairs_bad(
+                    bx0, by0, bx1, by1, lot=stair_lot, stairs=stairs, angle_deg=grid.angle_deg)
                     )
                     candidates = np.nonzero(valid)[0]
                     if not len(candidates):

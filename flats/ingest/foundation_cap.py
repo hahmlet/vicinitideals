@@ -71,7 +71,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from flats.designs.model import StairRoom
+from flats.designs.model import StairRoom, merge_faces
 from flats.foundation import cap as caps
 from flats.foundation import doors as door_face
 from flats.foundation import measure, model, place, support
@@ -147,6 +147,10 @@ _KEEP = {COURT: "court_ft", LANE: "flank_ft", LOT_LINE: "lot_ft", YARD: "lot_ft"
 #: The room's other key: the most risers of a unit that landed in a yard, so
 #: the next placement keeps the yards a unit that tall needs.
 YARD_RISERS = "yard_risers"
+#: And the lot strip per long face (FOLLOWUPS 253): ``[[bearing_deg,
+#: depth_ft], ...]`` for the front and back faces
+#: (:attr:`flats.designs.model.StairRoom.faces`).
+FACES = "faces"
 
 #: The bridge row's column: this lot x design's cap facts, JSON.
 ROW_COLUMN = "foundation_cap"
@@ -252,7 +256,15 @@ def stair_room_of(
     :func:`flats.ingest.quadfit.stair_yards_of`); key 0 is the ground with no
     projection at all, read for a count the map does not hold. A unit on the
     lot but off its ground lands in a yard (:data:`YARD`). None reads no
-    yard."""
+    yard.
+
+    The lot strip is also kept per long face (``need["faces"]``, FOLLOWUPS
+    253; Steph 2026-11-20, "as deep as that face's precast steps need"):
+    each face's outward bearing on the ground and the worst run of its own
+    doors that landed past the lot line or in a yard, 0 for a face whose
+    steps all had room. Set wherever ``need["lot_ft"]`` is."""
+    import math
+
     import shapely
 
     paving = [(COURT, _poly(court), 0.0 if beside else standoff_ft), (LANE, _poly(lane), 0.0)]
@@ -261,12 +273,14 @@ def stair_room_of(
     need = {k: 0.0 for k in _KEEP.values()}
     yard_risers = 0
     grown_yards: dict[int, Any] = {}
+    on_lot = {"front": 0.0, "back": 0.0}
     half = UNIT_WIDTH_FT / 2
     for d in r.doors:
         if not d.units:
             continue
         run_ft = model.unit_run_in(d.units, s) / 12.0
-        y0, y1 = (0.0, -run_ft) if d.face == "front" else (s.width_ft, s.width_ft + run_ft)
+        side = "front" if d.face == "front" else "back"
+        y0, y1 = (0.0, -run_ft) if side == "front" else (s.width_ft, s.width_ft + run_ft)
         xs = [d.x_ft - half, d.x_ft + half, d.x_ft]
         pts = fr.world(xs + xs, [y0] * 3 + [y1] * 3, s.length_ft, s.width_ft, s.box_ft)
         wall, foot = pts[:3], pts[3:]
@@ -290,6 +304,7 @@ def stair_room_of(
             off = max(float(shapely.Point(tuple(p)).distance(lot)) for p in foot)
             got.append((LOT_LINE, max(off, STAIR_TOL_FT)))
             need["lot_ft"] = max(need["lot_ft"], run_ft)
+            on_lot[side] = max(on_lot[side], run_ft)
         elif yards is not None:
             ground = yards.get(int(d.units), yards.get(0))
             if ground is not None:
@@ -301,6 +316,7 @@ def stair_room_of(
                         float(shapely.Point(tuple(p)).distance(ground)) for p in (*wall, *foot))
                     got.append((YARD, max(off, STAIR_TOL_FT)))
                     need["lot_ft"] = max(need["lot_ft"], run_ft)
+                    on_lot[side] = max(on_lot[side], run_ft)
                     yard_risers = max(yard_risers, int(d.units))
         for kind, by in got:
             hits.append({"door": name, "risers": int(d.units), "run_ft": round(run_ft, 2), "hits": kind,
@@ -308,6 +324,15 @@ def stair_room_of(
     out: dict[str, Any] = {k: round(v, 2) for k, v in need.items()}
     if yard_risers:
         out[YARD_RISERS] = yard_risers
+    if need["lot_ft"] > 0:
+        # Each face's outward bearing: the front doors' units run from y = 0
+        # toward -y in the frame (above), the back doors' from the back wall on.
+        fl, bl = (fr.world([0.0], [y], s.length_ft, s.width_ft, s.box_ft)[0]
+                  for y in (0.0, s.width_ft))
+        out_front = fl - bl
+        front_deg = math.degrees(math.atan2(float(out_front[1]), float(out_front[0])))
+        out[FACES] = [[round(front_deg % 360.0, 2), round(on_lot["front"], 2)],
+                      [round((front_deg + 180.0) % 360.0, 2), round(on_lot["back"], 2)]]
     return {"hits": hits, "need": out, "standoff_ft": standoff_ft}
 
 
@@ -646,12 +671,24 @@ def next_room(s: Any) -> StairRoom | None:
     need = s.foundation["stair_room"]["need"]
     widened = {k: max(getattr(cur, k), float(need.get(k) or 0.0)) for k in dict.fromkeys(_KEEP.values())}
     risers = max(cur.yard_risers, int(need.get(YARD_RISERS) or 0))
-    if all(widened[k] <= getattr(cur, k) + STAIR_TOL_FT for k in widened) and risers <= cur.yard_risers:
+    # Each long face widened to its own doors' run (FOLLOWUPS 253): a face
+    # never narrows, and one at a bearing not kept before is added -- that
+    # placement's faces, which stand where the room's earlier ones did not.
+    faces = merge_faces(cur.faces, (tuple(f) for f in need.get(FACES) or ()))
+    if (all(widened[k] <= getattr(cur, k) + STAIR_TOL_FT for k in widened) and risers <= cur.yard_risers
+            and not _faces_changed(cur.faces, faces)):
         return None
     # The court fixes withheld (FOLLOWUPS 225) stay withheld on every pass
     # after the first: dropped, the second pass took the withheld fix again
     # and the other-fixes search re-ran one fix six times (1S124CC07300).
-    return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1, fixes_tried=cur.fixes_tried)
+    return StairRoom(**widened, faces=faces, yard_risers=risers, passes=cur.passes + 1,
+                     fixes_tried=cur.fixes_tried)
+
+
+def _faces_changed(was: Sequence[tuple[float, float]], now: Sequence[tuple[float, float]]) -> bool:
+    """Whether ``now`` (:func:`flats.designs.model.merge_faces` of ``was``)
+    keeps a face ``was`` did not, or one deeper."""
+    return len(now) != len(was) or any(d > w + STAIR_TOL_FT for (_, w), (_, d) in zip(was, now))
 
 
 def _hit_words(hits: Sequence[Mapping[str, Any]]) -> str:

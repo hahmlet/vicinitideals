@@ -13890,7 +13890,10 @@ def stair_lot_of(s: Screened) -> StairLot | None:
     kept -- every first placement (FOLLOWUPS 213). Where a unit landed in a
     required yard (:attr:`flats.designs.model.StairRoom.yard_risers`), the
     strips stand on the ground the setbacks leave steps of every count up to
-    that one (FOLLOWUPS 214; :func:`stair_yards_of`), not the lot line."""
+    that one (FOLLOWUPS 214; :func:`stair_yards_of`), not the lot line.
+    Each long face keeps its own doors' depth where the room holds it
+    (:attr:`flats.designs.model.StairRoom.faces`, FOLLOWUPS 253); the ground
+    is the same for both."""
     room = s.design.stairs
     lot = s.lot.lot_geom
     if room is None or room.lot_ft <= 0 or lot is None or lot.is_empty:
@@ -13901,10 +13904,10 @@ def stair_lot_of(s: Screened) -> StairLot | None:
         if env is not None and env.setbacks is not None and here.lot_geom is not None and here.edges is not None:
             got = _stair_setbacks(s, here, range(1, room.yard_risers + 1))
             if got is not None:
-                return StairLot(_stair_ground(s, here, got[0]), room.lot_ft)
+                return StairLot(_stair_ground(s, here, got[0]), room.lot_ft, room.faces)
         elif env is not None and env.geom is not None:
-            return StairLot(env.geom, room.lot_ft)
-    return StairLot(lot, room.lot_ft)
+            return StairLot(env.geom, room.lot_ft, room.faces)
+    return StairLot(lot, room.lot_ft, room.faces)
 
 
 #: A stall band's standing in the choice of front: Steph's ruling of
