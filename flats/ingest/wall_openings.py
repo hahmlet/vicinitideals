@@ -18,9 +18,15 @@ every outside wall, a foot apart, each read to the first lot line it meets.
 :func:`wall_openings_checked` re-screens the plan on that distance and, where
 it is short, looks for another placement the fit allows that is not -- the
 same listing, the same verification and the same "nothing worse" test the
-flatter-spot search uses (:mod:`flats.ingest.flatter`). A plan with no such
-placement keeps its drawing and fails the check: RED, the exclusion Steph
-ruled ("fine to exclude").
+flatter-spot search uses (:mod:`flats.ingest.flatter`). Placements whose
+court stands clear of the front yards are tried first; where none of them
+keeps the walls 3 ft off, those whose court stands in a front yard are tried
+too (FOLLOWUPS 254: a through lot, both of whose ends are fronts, lists no
+clear court at all, and the drawing hugged a zero-setback side line while
+the lot had 80 ft to spare). Such a plan is held out of GREEN by the court's
+own check (:func:`flats.ingest.quadfit.court_yard_checked`), never passed.
+A plan with no such placement keeps its drawing and fails the check: RED,
+the exclusion Steph ruled ("fine to exclude").
 
 The pod's front and back walls carry its doors in every zone, so the same
 R302.1 distance holds those two walls everywhere (FOLLOWUPS 226): outside the
@@ -256,7 +262,7 @@ def _elsewhere(
 
     return stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads,
+        step_deg=step_deg, roads=roads, court_anywhere=True,
     )
 
 
@@ -272,6 +278,7 @@ def stood_elsewhere(
     relief: Any,
     step_deg: float,
     roads: Any,
+    court_anywhere: bool = False,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -283,7 +290,40 @@ def stood_elsewhere(
     across a side yard, off an alley or a side street has a drive the
     drawing does not place (as :mod:`flats.ingest.flatter`). Shared by the
     glass check here and the drive's gap to a lot line
-    (:func:`flats.ingest.quadfit.driveway_lot_line_placed`)."""
+    (:func:`flats.ingest.quadfit.driveway_lot_line_placed`).
+
+    The listing holds only placements whose court stands clear of the front
+    yards (:func:`flats.ingest.quadfit.drawing_for`); with
+    ``court_anywhere``, where none of those is found, the placements whose
+    court stands in a yard are listed and tried next (FOLLOWUPS 254). The
+    court finally drawn is read by
+    :func:`flats.ingest.quadfit.court_yard_checked` either way."""
+    for anywhere in (False, True) if court_anywhere else (False,):
+        got = _stood_listed(
+            s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads, court_anywhere=anywhere,
+        )
+        if got is not None:
+            return got
+    return None
+
+
+def _stood_listed(
+    s: Any,
+    lot: Any,
+    fitter: Any,
+    terrain: Any,
+    keep: Callable[[Any, dict[str, Any]], bool],
+    *,
+    rules: Any,
+    policy: Any,
+    relief: Any,
+    step_deg: float,
+    roads: Any,
+    court_anywhere: bool,
+) -> Any | None:
+    """:func:`stood_elsewhere` over one listing: the clear courts only, or
+    (``court_anywhere``) every court."""
     from flats.ingest import flatter
     from flats.ingest import quadfit as q
 
@@ -303,7 +343,8 @@ def stood_elsewhere(
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
         q.drawing_for(
-            at, fitter, listing=listing, max_front_ft=cap, include_frontmost=cap is not None
+            at, fitter, listing=listing, max_front_ft=cap, include_frontmost=cap is not None,
+            court_anywhere=court_anywhere,
         )
         if len(listing) > LISTED_MAX:
             step = (len(listing) - 1) / (LISTED_MAX - 1)

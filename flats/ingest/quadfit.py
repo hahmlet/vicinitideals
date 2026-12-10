@@ -13683,6 +13683,7 @@ def drawing_for(
     listing: list[Any] | None = None,
     max_front_ft: float | None = None,
     include_frontmost: bool = False,
+    court_anywhere: bool = False,
 ) -> dict[str, Any] | None:
     """Where the fit stood this design, for the lot page (FOLLOWUPS 5).
 
@@ -13701,11 +13702,15 @@ def drawing_for(
     :func:`court_yard_lines` names wherever a window allows (Steph
     2026-11-08): the nearest window whose court stands clear is drawn, and a
     listing holds only those; where none is clear the nearest is drawn and
-    :func:`court_in_front_yard` reads it.
+    :func:`court_in_front_yard` reads it. ``court_anywhere`` lists the
+    windows whose court stands in a yard too (FOLLOWUPS 254): the wall
+    openings' search asks for them where no window with a clear court keeps
+    the walls off the side lines, and :func:`court_yard_checked` still reads
+    the court finally drawn.
     """
     alley, corner = s.lot.facts.alley, s.lot.facts.corner
-    yard = court_yard_lines(s)
-    behind = court_behind_lines(s)
+    yard = () if court_anywhere else court_yard_lines(s)
+    behind = () if court_anywhere else court_behind_lines(s)
     rear = s.envelope.rear_cut_ft if s.envelope else None
     # A partial rear alley as the aisle: the court against its stretch
     # wherever a window allows (FOLLOWUPS 3(c); :func:`court_off_stretch`).
