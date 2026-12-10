@@ -1277,6 +1277,7 @@ def _options(
     behind: Iterable[tuple[float, float, float, float]] = (),
     l_cells: tuple[int, int] | None = None,
     l_len_ft: float = 0.0,
+    across_sweep: bool = False,
 ) -> list[_Placed]:
     """Every way the window can stand on the lot with the building toward
     the street and the court behind it, thinned to a lattice
@@ -1298,12 +1299,20 @@ def _options(
     window whose building leaves a long face's stair strip off the lot
     (:class:`StairLot`). ``l_cells`` and ``l_len_ft``: an L court, as
     :func:`_place`.
+
+    ``across_sweep`` adds, after the lattice, the window nearest the street
+    at EVERY cell across the lot (each column of the grid, each end and
+    flank): the lattice's few-foot stride can step over the narrow band of
+    windows that stand a building a few feet off a side line, and the
+    frontmost window alone is the one hugging it (FOLLOWUPS 254). The
+    wall-openings search asks for it only where the lattice found nothing.
     """
     out: list[_Placed] = []
     yard = tuple(yard)
     behind = tuple(behind)
     spec = court
     fronts: list[tuple[float, float, _Placed]] = []
+    swept: list[_Placed] = []
     if not len(street):
         return out
     for grid in grids:
@@ -1410,9 +1419,87 @@ def _options(
                     hit = all_hits[i]
                     placed = _Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left)
                     fronts.append((float(building[i]), float(spread[j]), placed))
+        if across_sweep:
+            swept.extend(
+                _swept(
+                    grid, all_hits, ways, d_cells, w_cells, street=street, across_b=across_b,
+                    deep_b=deep_b, lane_outside=lane_outside, max_front_ft=max_front_ft,
+                    court=spec, yard=yard_local, behind=behind_local, stretch=stretch,
+                    segs=segs, stair_lot=stair_lot, stair_ft=stair_ft, l_cells=l_cells,
+                    l_len_ft=l_len_ft,
+                )
+            )
     frontmost = _pick_near(fronts, max((g.res for g in grids), default=0.0))
     if frontmost is not None:
         out.insert(0, frontmost[2])
+    return out + swept
+
+
+def _swept(
+    grid: Grid,
+    hits: np.ndarray,
+    ways: dict[tuple[bool, bool], np.ndarray],
+    d_cells: int,
+    w_cells: int,
+    *,
+    street: np.ndarray,
+    across_b: float,
+    deep_b: float,
+    lane_outside: bool,
+    max_front_ft: float | None,
+    court: _Court | None,
+    yard: np.ndarray,
+    behind: np.ndarray,
+    stretch: AlleyStretch | None,
+    segs: np.ndarray,
+    stair_lot: BaseGeometry | None,
+    stair_ft: float,
+    l_cells: tuple[int, int] | None,
+    l_len_ft: float,
+) -> list[_Placed]:
+    """:func:`_options`' ``across_sweep``: of ``grid``'s windows ``hits``,
+    for each end and flank, the one nearest the street in every column
+    the same tests :func:`_options` lists by leave standing."""
+    out: list[_Placed] = []
+    pts = _local(street, grid)
+    res = grid.res
+    wx0 = grid.minx + hits[:, 1] * res
+    wy0 = grid.miny + hits[:, 0] * res
+    wx1 = wx0 + w_cells * res
+    wy1 = wy0 + d_cells * res
+    for low in (True, False):
+        by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
+        for left in ((False,) if lane_outside else (True, False)):
+            way = ways[(low, left)][hits[:, 0], hits[:, 1]]
+            if not way.any():
+                continue
+            far = _box_distance(
+                *_court_box(
+                    wx0, wy0, wx1, wy1, low=low, left=left, deep_b=deep_b, res=res,
+                    l_cells=l_cells, l_len_ft=l_len_ft,
+                ),
+                pts,
+            )
+            bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
+            building = _box_distance(bx0, by0, bx1, by1, pts)
+            ok = way & (building < far) & ~_yard_bad(
+                wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
+                court=court, yard=yard, behind=behind,
+            ) & ~_stretch_bad(
+                wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
+                court=court, stretch=stretch, segs=segs,
+            ) & ~_stairs_bad(bx0, by0, bx1, by1, lot=stair_lot, depth_ft=stair_ft)
+            if max_front_ft is not None:
+                ok &= building <= max_front_ft
+            idx = np.nonzero(ok)[0]
+            if not len(idx):
+                continue
+            # Nearest the street first, then one per column.
+            idx = idx[np.lexsort((hits[idx, 0], building[idx]))]
+            _, first = np.unique(hits[idx, 1], return_index=True)
+            for i in idx[np.sort(first)]:
+                hit = hits[i]
+                out.append(_Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left))
     return out
 
 
@@ -1447,6 +1534,7 @@ def draw(
     alley_lines: Iterable[tuple[float, float, float, float]] = (),
     flank_gap_ft: float = 0.0,
     stair_lot: StairLot | None = None,
+    across_sweep: bool = False,
 ) -> Drawing | None:
     """The fit drawn: room, building, lane and court, in world coordinates.
 
@@ -1589,6 +1677,7 @@ def draw(
                 behind=behind,
                 l_cells=l_cells,
                 l_len_ft=l_len,
+                across_sweep=across_sweep,
             )
         )
         return None

@@ -244,3 +244,47 @@ def test_pick_near_never_orders_on_the_placement() -> None:
     assert _pick_near([(1.0, 2.0, -3.0, 9.0, 4.0, a), (1.2, 2.0, -3.0, 1.0, 0.0, b)], 0.5)[-1] is a
     assert _pick_near([(1.0, 2.0, -3.0, 0.0, a), (1.1, 2.0, -4.0, 0.0, b)], 0.5)[-1] is b
     assert _pick_near([(1.0, 3.0, a), (1.1, 2.0, b)], 0.5)[-1] is b
+
+
+
+# --- FOLLOWUPS 254: the window nearest the street at every cell across ------------
+
+
+def _listed(*, sweep: bool) -> list[tuple[float, float, float, float]]:
+    """The buildings a listing holds: a 36 ft plan and its 12 ft lane on a
+    56 ft envelope (8 ft to slide across) whose front stands 1.5 ft back
+    but for a 2 ft nib at the west corner, under a 2.5 ft front maximum.
+    Every window that fits stands in rows 3-5 at half-foot cells, which the
+    lattice (every sixth cell) steps over: the 1N3E31DC -09300 pattern, where
+    the stair strip and the front maximum left a band the lattice missed."""
+    from shapely.ops import unary_union
+
+    envelope = unary_union([shapely.box(0, 1.5, 56, 120), shapely.box(0, 0, 2, 1.5)])
+    fitter = Fitter(envelope, angles=(0.0,))
+    fit = fitter.fit(36.0, 40.0, allow_flip=False, placement=False, lane_ft=12.0)
+    kw = dict(
+        width_ft=36.0, depth_ft=40.0, lane_ft=12.0, court_depth_ft=30.0, court_beyond_ft=10.0,
+        street=((0.0, 0.0, 56.0, 0.0),),
+    )
+    listing: list = []
+    draw(fitter, fit, listing=listing, max_front_ft=2.5, include_frontmost=True,
+         across_sweep=sweep, **kw)
+    return [draw(fitter, fit, where=where, **kw).building.bounds for where in listing]
+
+
+def _clear_3_ft(b) -> bool:
+    return b[0] >= 3.0 and 56.0 - b[2] >= 3.0
+
+
+def test_the_lattice_alone_lists_only_the_window_hugging_a_side_line() -> None:
+    plain = _listed(sweep=False)
+    assert plain and not any(_clear_3_ft(b) for b in plain), plain
+
+
+def test_the_sweep_lists_a_building_at_every_cell_across_the_slack() -> None:
+    swept = _listed(sweep=True)
+    assert any(_clear_3_ft(b) for b in swept), swept
+    # Half-foot steps across, lane west and lane east, all at the front row.
+    wests = {round(b[0], 1) for b in swept}
+    assert {0.0, 0.5, 3.0, 8.0, 12.0, 20.0} <= wests
+    assert all(b[1] == pytest.approx(1.5) for b in swept)

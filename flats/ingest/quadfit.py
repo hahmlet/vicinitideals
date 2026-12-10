@@ -13684,6 +13684,7 @@ def drawing_for(
     max_front_ft: float | None = None,
     include_frontmost: bool = False,
     court_anywhere: bool = False,
+    across_sweep: bool = False,
 ) -> dict[str, Any] | None:
     """Where the fit stood this design, for the lot page (FOLLOWUPS 5).
 
@@ -13706,7 +13707,9 @@ def drawing_for(
     windows whose court stands in a yard too (FOLLOWUPS 254): the wall
     openings' search asks for them where no window with a clear court keeps
     the walls off the side lines, and :func:`court_yard_checked` still reads
-    the court finally drawn.
+    the court finally drawn. ``across_sweep`` is :func:`flats.fit.draw.
+    draw`'s: the listing holds the window nearest the street at every cell
+    across the lot too.
     """
     alley, corner = s.lot.facts.alley, s.lot.facts.corner
     yard = () if court_anywhere else court_yard_lines(s)
@@ -13750,6 +13753,7 @@ def drawing_for(
             yard_moves=False,
             flank_gap_ft=s.design.flank_reserve_ft,
             stair_lot=stair_lot_of(s),
+            across_sweep=across_sweep,
         )
         return None if got is None else got.to_json(s.envelope.geom if s.envelope else None)
     if s.fit.column:
@@ -13801,6 +13805,7 @@ def drawing_for(
         stretch=stretch,
         flank_gap_ft=s.design.flank_reserve_ft,
         stair_lot=stair_lot_of(s),
+        across_sweep=across_sweep,
         **_column_draw(s.design, s.rules, alley, s.fit, s.lot),
     )
     if got is None:

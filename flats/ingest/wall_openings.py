@@ -293,15 +293,18 @@ def stood_elsewhere(
     (:func:`flats.ingest.quadfit.driveway_lot_line_placed`).
 
     The listing holds only placements whose court stands clear of the front
-    yards (:func:`flats.ingest.quadfit.drawing_for`); with
-    ``court_anywhere``, where none of those is found, the placements whose
-    court stands in a yard are listed and tried next (FOLLOWUPS 254). The
-    court finally drawn is read by
-    :func:`flats.ingest.quadfit.court_yard_checked` either way."""
-    for anywhere in (False, True) if court_anywhere else (False,):
+    yards (:func:`flats.ingest.quadfit.drawing_for`), on a lattice a few
+    feet apart. With ``court_anywhere`` (FOLLOWUPS 254), where none of
+    those is found, the same is listed again with the window nearest the
+    street at every cell across the lot (``across_sweep``: the lattice can
+    step over the band a few feet off a side line), and then with the
+    placements whose court stands in a yard too. The court finally drawn is
+    read by :func:`flats.ingest.quadfit.court_yard_checked` either way."""
+    passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
+    for anywhere, sweep in passes:
         got = _stood_listed(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-            step_deg=step_deg, roads=roads, court_anywhere=anywhere,
+            step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
         )
         if got is not None:
             return got
@@ -321,9 +324,14 @@ def _stood_listed(
     step_deg: float,
     roads: Any,
     court_anywhere: bool,
+    across_sweep: bool,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
-    (``court_anywhere``) every court."""
+    (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
+    and the window nearest the street at every cell across. The swept
+    listing reads the maximum front setback with the same
+    :data:`flats.ingest.flatter.FRONT_TOL_FT` the drawn building is held to
+    below: the listing measures to street points two feet apart."""
     from flats.ingest import flatter
     from flats.ingest import quadfit as q
 
@@ -342,9 +350,11 @@ def _stood_listed(
     for angle in flatter._angles(s, fitter):
         at = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=angle))
         listing: list[Any] = []
+        listed_cap = cap + flatter.FRONT_TOL_FT if across_sweep and cap is not None else cap
         q.drawing_for(
-            at, fitter, listing=listing, max_front_ft=cap, include_frontmost=cap is not None,
-            court_anywhere=court_anywhere,
+            at, fitter, listing=listing, max_front_ft=listed_cap,
+            include_frontmost=cap is not None, court_anywhere=court_anywhere,
+            across_sweep=across_sweep,
         )
         if len(listing) > LISTED_MAX:
             step = (len(listing) - 1) / (LISTED_MAX - 1)
