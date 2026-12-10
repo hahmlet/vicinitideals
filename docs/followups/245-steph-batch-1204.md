@@ -181,3 +181,7 @@ only townhouses, so the one-lot fourplex is covered too (RED beside a mapped tra
 **Next batch (12-09):** T-top frontages outside Portland -- Gresham ~109, Beaverton ~13 (rulings-1209 hand-off). Steph's 12-09 'let them through' was asked for Portland only; read each city's corner-driveway wording first, ask only if it differs.
 - Estacada driveway width (clackamas-small-cards 60c9bb7f3): table has a 12 ft single-family row and a 24 ft multi-family row; a fourplex fits neither by the code's definitions. Built 24 ft (safe). 12 ft would let narrower lots pass. Toward green.
 - WashCo transit zones (washco-transit-431 0ad80ed2, ~20 yellow lots): '10% of the parking area planted' -- designed into the plan like the planted strip (12-05 ruling), or held yellow? Toward green.
+
+## Next batch, added 12-10 (lane front-max-l8, flats/front-max-l8 575199a87)
+- **King City corner front maximum:** the code calls every street side a front, but its table gives a corner lot a smaller yard on the second street. Does the 26 ft maximum distance from the street apply on both streets of a corner, or only the main one? Built meanwhile: corners pass only within 26 ft of both streets, otherwise YELLOW.
+- **Gresham through lots (a street at each end):** coordinator call extends Steph's "main street only" corner ruling to these, so the half-frontage building rule is owed on the main street only. Confirm, or should both ends owe it? (If both: those lots go back to YELLOW/RED.)
