@@ -1090,6 +1090,11 @@ def _allocate_capital_calls(
         module_states,
         key=lambda state: (
             1 if not _module_active_for_phase(state.module, phase_name) else 0,
+            # Equity is the residual funder: loans and grants fund ahead of
+            # it whatever its stack position (an auto-created Owner Equity
+            # at stack 1 used to absorb every call, so the loan was never
+            # drawn and never repaid).
+            1 if _is_equity_module(state.module) else 0,
             state.module.stack_position,
             state.module.label.lower(),
         ),

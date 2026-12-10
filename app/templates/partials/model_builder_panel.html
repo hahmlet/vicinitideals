@@ -1693,7 +1693,7 @@
       <div class="stat-card" style="cursor:help"
            title="Internal Rate of Return on equity's cash: equity pays what the loans and grants do not, receives the cash flow after debt service, and the sale proceeds after the loans are paid off.&#10;&#10;Computed monthly over {{ outputs.total_timeline_months }} months.{{ '&#10;Unlevered (no loans): ' + ('%.1f%%' | format(outputs.project_irr_unlevered | float)) if outputs.project_irr_unlevered else '' }}{{ '&#10;Exit cap rate: ' + ('%.1f%%' | format(_exit_cap)) if _exit_cap else '' }}&#10;&#10;'No equity in' = loans and grants fund the whole cost, so there is no equity return to measure.">
         <div class="stat-label">Project IRR (Levered)</div>
-        {%- set _no_equity = (not outputs.project_irr_levered) and outputs.project_irr_unlevered and not outputs.equity_required %}
+        {%- set _no_equity = (not outputs.project_irr_levered) and outputs.project_irr_unlevered and (outputs.equity_required or 0) | float < 1 %}
         <div class="stat-value" data-testid="irr-levered">{% if _no_equity %}No equity in{% elif outputs.project_irr_levered %}{{ '%.1f%%' | format(outputs.project_irr_levered | float) }}{% else %}—{% endif %}</div>
       </div>
       <div class="stat-card" style="cursor:help"

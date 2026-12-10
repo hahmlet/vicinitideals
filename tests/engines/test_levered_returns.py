@@ -55,11 +55,20 @@ def test_equity_goes_in_first_up_to_equity_required() -> None:
 
 
 @pytest.mark.unit
-def test_equity_ahead_of_the_loan_in_stack_takes_the_whole_shortfall() -> None:
-    loan = Funder(kind="capped", cap=D("600"), payoff_fraction=D("1"))
-    eq = equity_series([D("-1000"), D("1200")], [Funder(kind="equity"), loan], exit_index=1)
-    assert eq == [D("-1000"), D("1200")]
-    assert loan.funded == 0
+def test_equity_is_the_last_funder_whatever_its_stack_position() -> None:
+    """Alcove Northwest (prod): Owner Equity at stack 1, loan at stack 2 —
+    the loan was never drawn, so its debt service ran with no loan money."""
+    from app.engines.equity_flows import funders_in_stack_order
+
+    class _M:
+        def __init__(self, vt, pos, amt):
+            self.id, self.vehicle_type, self.stack_position = object(), vt, pos
+            self.label, self.source = vt, {"amount": amt}
+    eq_mod, loan_mod = _M("equity", 1, "0"), _M("debt", 2, "600")
+    funders = funders_in_stack_order([eq_mod, loan_mod], {loan_mod.id: D("1")})
+    assert [f.kind for f in funders] == ["capped", "equity"]
+    eq = equity_series([D("-1000"), D("1200")], funders, exit_index=1)
+    assert eq == [D("-400"), D("600")]
 
 
 @pytest.mark.unit

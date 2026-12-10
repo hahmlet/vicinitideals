@@ -269,7 +269,7 @@ def test_irr_is_positive(
     # is no equity cash, and the card says so instead of a rate (since the
     # 2026-12-10 returns fix the levered IRR is priced on equity's cash).
     if read_stat_raw(logged_in_page, "Project IRR (Levered)") == "No equity in":
-        assert read_stat_raw(logged_in_page, "Equity Required") == "—"
+        assert read_stat_raw(logged_in_page, "Equity Required") in ("—", "$0", "$1")
         return
     irr = read_stat_pct(logged_in_page, "Project IRR (Levered)")
     assert irr is not None, (

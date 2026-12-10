@@ -12,9 +12,9 @@ This module turns the series into the two the metrics name:
 * **Levered (equity)** = NCF + the part of each month's shortfall that
   outside capital (loans, grants) funds − loan payoffs at sale. Equity goes
   in first, up to the deal's Equity Required (Uses − loans, the lender's
-  usual order); after that shortfalls are funded in stack order — each loan
-  or grant up to its amount, the first equity source met takes everything
-  left. ``waterfall._allocate_capital_calls`` funds capital calls the same way.
+  usual order); after that shortfalls are funded by each loan or grant up
+  to its amount (in stack order), and equity takes everything left — equity
+  is always the last funder, whatever its stack position. ``waterfall._allocate_capital_calls`` funds capital calls the same way.
 
 Pure functions, no ORM: ``cashflow.py`` builds the inputs.
 """
@@ -103,13 +103,14 @@ def _vt(module) -> str:
 def funders_in_stack_order(
     capital_modules: list, payoff_fractions: dict, caps: dict | None = None,
 ) -> list[Funder]:
-    """Funding order — mirrors the waterfall's capital calls: stack
-    position, loans/grants up to their amount (``caps`` overrides
-    ``source.amount``, e.g. a project's share of a shared loan), the first
-    equity source takes the rest. A takeout loan is left out: its proceeds
+    """Funding order — mirrors the waterfall's capital calls: loans/grants
+    in stack order up to their amount (``caps`` overrides ``source.amount``,
+    e.g. a project's share of a shared loan), then equity takes the rest
+    (equity last even when its stack position is lower). A takeout loan is left out: its proceeds
     arrive through the refinance event already in the cash flow."""
     funders: list[Funder] = []
     for m in sorted(capital_modules, key=lambda m: (
+        _vt(m) == "equity",
         getattr(m, "stack_position", 0) or 0, str(getattr(m, "label", "")).lower()
     )):
         vt = _vt(m)
