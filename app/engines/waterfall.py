@@ -69,6 +69,10 @@ class ModuleState:
     outstanding_principal: Decimal = ZERO
     accrued_interest_due: Decimal = ZERO
     accrued_pref_due: Decimal = ZERO
+    # Payoff balance at sale ÷ principal, from the cash flow engine's
+    # "Loan Payoff Balance" exit items (None = not written: repay what
+    # the waterfall funded).
+    payoff_fraction: Decimal | None = None
 
 
 async def compute_waterfall(
@@ -132,6 +136,9 @@ async def compute_waterfall(
 
     total_project_cost = _resolve_total_project_cost(deal_model.operational_outputs, cash_flows)
     module_states = _build_module_states(capital_modules, total_project_cost)
+    _payoff_fractions = await _load_payoff_fractions(session, deal_uuid)
+    for _st in module_states:
+        _st.payoff_fraction = _payoff_fractions.get(_st.module.id)
 
     # Resolve asset management fee % from OperationalInputs (pre-waterfall deduction)
     _am_fee_pct = ZERO
@@ -823,10 +830,15 @@ async def _apply_levered_metrics(
     elif outputs.dscr is None:
         outputs.dscr = ZERO
 
+    # The cash flow engine writes both IRRs from the levered / unlevered
+    # series (app/engines/equity_flows.py); NCF alone is neither, so it is
+    # only a fallback when nothing was written.
     levered_irr = _compute_xirr_pct(levered_cashflows)
-    if levered_irr is not None:
+    if outputs.project_irr_levered is not None:
+        pass
+    elif levered_irr is not None:
         outputs.project_irr_levered = levered_irr
-    elif outputs.project_irr_levered is None:
+    else:
         outputs.project_irr_levered = (
             _to_decimal(outputs.project_irr_unlevered)
             if outputs.project_irr_unlevered is not None
@@ -844,6 +856,31 @@ async def _apply_levered_metrics(
             else None
         ),
     }
+
+
+async def _load_payoff_fractions(session: AsyncSession, deal_model_id: UUID) -> dict[UUID, Decimal]:
+    """Module id → payoff balance at sale ÷ principal, from the cash flow
+    engine's informational exit items."""
+    from app.models.cashflow import CashFlowLineItem
+
+    rows = (
+        await session.execute(
+            select(CashFlowLineItem.adjustments).where(
+                CashFlowLineItem.scenario_id == deal_model_id,
+                CashFlowLineItem.label.like("Loan Payoff Balance — %"),
+            )
+        )
+    ).scalars().all()
+    out: dict[UUID, Decimal] = {}
+    for adj in rows:
+        adj = adj or {}
+        if adj.get("detail") != "loan_payoff_balance":
+            continue
+        try:
+            out[UUID(str(adj["capital_module_id"]))] = Decimal(str(adj["payoff_fraction"]))
+        except (KeyError, ValueError, ArithmeticError):
+            continue
+    return out
 
 
 async def _load_deal_context(session: AsyncSession, deal_model_id: UUID) -> Scenario | None:
@@ -1023,6 +1060,10 @@ def _allocate_capital_calls(
             break
         if not _module_active_for_phase(state.module, phase_name):
             continue
+        if state.source.construction_retirement:
+            # A takeout loan funds through the refinance event already in
+            # the cash flow, not through capital calls.
+            continue
 
         remaining_commitment = _q(max(state.commitment - state.cumulative_contributed, ZERO))
         if remaining_commitment <= ZERO and _is_equity_module(state.module):
@@ -1078,13 +1119,13 @@ def _accrue_current_period_obligations(
             continue
 
         if _is_debt_module(state.module):
-            if state.carry.carry_type == "capitalized_interest" or state.carry.capitalized:
-                state.outstanding_principal = _q(state.outstanding_principal + accrual)
-            elif state.carry.carry_type == "accruing" and state.carry.payment_frequency == "at_exit":
-                state.accrued_interest_due = _q(state.accrued_interest_due + accrual)
-            else:
-                state.accrued_interest_due = _q(state.accrued_interest_due + accrual)
-        elif _is_equity_module(state.module):
+            # A loan's interest and principal are paid in the cash flow's
+            # debt service (net_cash_flow is already after them) and its
+            # balance is repaid at sale from the payoff schedule. Accruing
+            # here too charged the interest a second time, out of equity's
+            # cash (fixed 2026-12-10).
+            continue
+        if _is_equity_module(state.module):
             state.accrued_pref_due = _q(state.accrued_pref_due + accrual)
 
 
@@ -1146,7 +1187,13 @@ def _apply_tier_distribution(
                 "full_payoff",
                 "tranche_payoff",
             }:
-                due += state.outstanding_principal
+                # Repay the amortized balance on what this loan funded.
+                frac = state.payoff_fraction
+                due += (
+                    state.outstanding_principal
+                    if frac is None
+                    else _q(state.outstanding_principal * frac)
+                )
 
             amount = _q(min(remaining, due))
             if amount <= ZERO:

@@ -25,7 +25,7 @@ Designed for Phase 3 UI consumption:
   - ``rollup_waterfall(scenario_id, session)`` — joined distribution rows
     with per-project scope
   - ``rollup_irr(scenario_id, session)`` — combined levered IRR on the
-    summed NCF series
+    summed equity series (``rollup_equity_series``)
   - ``rollup_summary(scenario_id, session)`` — per-project outputs +
     aggregate totals in one payload
 
@@ -51,7 +51,12 @@ from app.models.capital import (
     WaterfallResult,
     WaterfallTier,
 )
-from app.models.cashflow import CashFlow, OperationalOutputs
+from app.engines.equity_flows import (
+    PAYOFF_LABEL_PREFIX,
+    equity_series,
+    funders_in_stack_order,
+)
+from app.models.cashflow import CashFlow, CashFlowLineItem, OperationalOutputs
 
 _ZERO = Decimal("0")
 
@@ -252,40 +257,109 @@ async def rollup_waterfall(
     return out
 
 
+async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list[Decimal]:
+    """Combined equity (levered) cash flow by period across all projects.
+
+    Per project, the same series the cash flow engine prices its Levered
+    IRR on (``app/engines/equity_flows.py``): NCF, plus the shortfalls the
+    project's loans and grants fund in stack order, minus the loan payoff
+    balances at sale (the engine's "Loan Payoff Balance" exit items). The
+    projects are then summed by period.
+    """
+    rows = (
+        await session.execute(
+            select(CashFlow.project_id, CashFlow.period, CashFlow.net_cash_flow)
+            .where(CashFlow.scenario_id == scenario_id)
+            .order_by(CashFlow.project_id, CashFlow.period)
+        )
+    ).all()
+    if not rows:
+        return []
+    by_project: dict = defaultdict(list)
+    for pid, period, ncf in rows:
+        by_project[pid].append((period, Decimal(str(ncf or 0))))
+
+    modules = list(
+        (
+            await session.execute(
+                select(CapitalModule).where(CapitalModule.scenario_id == scenario_id)
+            )
+        ).scalars()
+    )
+    junctions = (
+        await session.execute(
+            select(CapitalModuleProject.project_id, CapitalModuleProject.capital_module_id,
+                   CapitalModuleProject.amount)
+            .join(CapitalModule, CapitalModule.id == CapitalModuleProject.capital_module_id)
+            .where(CapitalModule.scenario_id == scenario_id)
+        )
+    ).all()
+    caps_by_project: dict = defaultdict(dict)
+    for pid, mid, amt in junctions:
+        if amt is not None:
+            caps_by_project[pid][mid] = Decimal(str(amt))
+    payoff_items = (
+        await session.execute(
+            select(CashFlowLineItem.project_id, CashFlowLineItem.period,
+                   CashFlowLineItem.adjustments)
+            .where(CashFlowLineItem.scenario_id == scenario_id,
+                   CashFlowLineItem.label.like(f"{PAYOFF_LABEL_PREFIX}%"))
+        )
+    ).all()
+    fracs_by_project: dict = defaultdict(dict)
+    exit_period_by_project: dict = {}
+    for pid, period, adj in payoff_items:
+        adj = adj or {}
+        try:
+            fracs_by_project[pid][UUID(str(adj["capital_module_id"]))] = Decimal(
+                str(adj["payoff_fraction"])
+            )
+        except (KeyError, ValueError, ArithmeticError):
+            continue
+        exit_period_by_project[pid] = period
+
+    multi = len(by_project) > 1
+    totals: dict[int, Decimal] = defaultdict(lambda: _ZERO)
+    for pid, series in by_project.items():
+        periods = [p for p, _ in series]
+        ncf = [v for _, v in series]
+        exit_period = exit_period_by_project.get(pid)
+        exit_idx = periods.index(exit_period) if exit_period in periods else None
+        # Shared loans split by the project's junction share; a module with
+        # no junction row to a project does not fund it on a multi-project
+        # deal (single-project deals fall back to source.amount).
+        caps = caps_by_project.get(pid, {})
+        mods = [m for m in modules if not multi or m.id in caps or str(
+            getattr(m, "vehicle_type", "")).replace("VehicleType.", "") == "equity"]
+        eq = equity_series(
+            ncf, funders_in_stack_order(mods, fracs_by_project.get(pid, {}), caps), exit_idx,
+        )
+        for p, v in zip(periods, eq):
+            totals[p] += v
+    return [totals[p] for p in sorted(totals)]
+
+
 async def rollup_irr(scenario_id: UUID, session: AsyncSession) -> Decimal:
-    """Combined levered IRR on the summed NCF series across all projects.
+    """Combined levered IRR on the summed equity series across all projects
+    (``rollup_equity_series``).
 
     Uses the engine's monthly-periodic XIRR helper so the IRR convention
     matches what per-project ``OperationalOutputs.project_irr_levered``
     reports. Returns Decimal percent (e.g. ``Decimal('12.3456')`` = 12.35%).
     Zero if the series has no sign change.
     """
-    result = await session.execute(
-        select(CashFlow.period, func.sum(CashFlow.net_cash_flow))
-        .where(CashFlow.scenario_id == scenario_id)
-        .group_by(CashFlow.period)
-        .order_by(CashFlow.period)
-    )
-    series: list[Decimal] = [Decimal(str(row[1] or 0)) for row in result]
-    return _engine_xirr(series)
+    return _engine_xirr(await rollup_equity_series(scenario_id, session))
 
 
 async def rollup_em(scenario_id: UUID, session: AsyncSession) -> Decimal:
-    """Combined equity multiple on the summed NCF series across all projects.
+    """Combined equity multiple on the summed equity series.
 
-    EM = total equity returned / total equity invested.
-    Uses the same NCF series as rollup_irr — positive periods are equity
-    distributions, negative periods are equity calls.
+    EM = total equity returned / total equity invested. Positive periods
+    are equity distributions, negative periods are equity calls.
     Returns Decimal ratio (e.g. ``Decimal('1.85')`` = 1.85×). Zero if no
     equity was invested.
     """
-    result = await session.execute(
-        select(CashFlow.period, func.sum(CashFlow.net_cash_flow))
-        .where(CashFlow.scenario_id == scenario_id)
-        .group_by(CashFlow.period)
-        .order_by(CashFlow.period)
-    )
-    series: list[Decimal] = [Decimal(str(row[1] or 0)) for row in result]
+    series = await rollup_equity_series(scenario_id, session)
     total_in = sum((abs(v) for v in series if v < _ZERO), _ZERO)
     total_out = sum((v for v in series if v > _ZERO), _ZERO)
     return (total_out / total_in).quantize(Decimal("0.000001")) if total_in > _ZERO else _ZERO

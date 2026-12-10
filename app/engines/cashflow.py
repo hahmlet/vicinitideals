@@ -51,7 +51,14 @@ from app.engines.bank_account_extractor import (
     extract_operating_proof_window,
 )
 from app.engines.newton_solve import solve_principal_for_dscr
+from app.engines.equity_flows import (
+    PAYOFF_LABEL_PREFIX,
+    equity_series as _equity_series,
+    funders_in_stack_order as _funders_in_stack_order,
+    unlevered_series as _unlevered_series,
+)
 from app.engines.loan_schedule import (
+    PaymentTerms as _PaymentTerms,
     build_loan_schedule as _build_loan_schedule,
     has_custom_payments as _has_custom_payments,
     monthly_equivalent_ds_per_dollar as _monthly_equivalent_ds_per_dollar,
@@ -808,6 +815,12 @@ async def _compute_project_cashflow(
     cash_flow_rows: list[CashFlow] = []
     line_item_rows: list[CashFlowLineItem] = []
     net_cash_flow_series: list[Decimal] = []
+    # Loan-driven cash already inside NCF (refi net proceeds +, exit prepay
+    # penalties −), per period — taken back out of the unlevered series.
+    _financing_series: list[Decimal] = []
+    _period_financing = ZERO
+    _exit_series_idx: int | None = None
+    _payoff_fractions: dict = {}
     draw_event_rows: list[CapitalDrawEvent] = []
 
     # Phase E: start at zero. Capital draws flow in period-by-period as uses fire.
@@ -958,6 +971,7 @@ async def _compute_project_cashflow(
                     period_result["net_cash_flow"] = _q(
                         period_result["net_cash_flow"] + _net
                     )
+                    _period_financing += _net
                     _refi_injected = True
 
 
@@ -1022,6 +1036,27 @@ async def _compute_project_cashflow(
                         period_result["net_cash_flow"] = _q(
                             period_result["net_cash_flow"] - _pp_cost
                         )
+                        _period_financing -= _pp_cost
+                # Loan payoff balances at sale (informational: NCF keeps the
+                # gross sale; the levered series and the waterfall's debt
+                # tiers repay these).
+                _exit_series_idx = len(net_cash_flow_series)
+                for _po_cm in capital_modules:
+                    _po_frac = _exit_payoff_fraction(_po_cm, phases)
+                    if _po_frac is None:
+                        continue
+                    _payoff_fractions[_po_cm.id] = _po_frac
+                    _po_amt = _to_decimal((_po_cm.source or {}).get("amount"))
+                    period_result["line_items"].append(_expense_line_item(
+                        deal_uuid, period,
+                        LineItemCategory.capital_event,
+                        f"{PAYOFF_LABEL_PREFIX}{getattr(_po_cm, 'label', 'Debt')}",
+                        _q(_po_amt * _po_frac),
+                        {"phase": "exit", "direction": "informational",
+                         "detail": "loan_payoff_balance",
+                         "capital_module_id": str(_po_cm.id),
+                         "payoff_fraction": float(_po_frac)},
+                    ))
 
             # Phase E: per-period draw inflow — capital arrives as uses fire.
             # BALANCE_ONLY reserves injected as lump at phase start (month_index==0).
@@ -1135,6 +1170,8 @@ async def _compute_project_cashflow(
             )
             line_item_rows.extend(period_result["line_items"])
             net_cash_flow_series.append(_q(period_result["net_cash_flow"]))
+            _financing_series.append(_period_financing)
+            _period_financing = ZERO
             period += 1
 
     # Phase E: bulk-insert draw events for this project (prior rows purged above
@@ -1243,8 +1280,19 @@ async def _compute_project_cashflow(
         else ZERO
     )
 
-    project_irr_unlevered = _compute_xirr(net_cash_flow_series)
-    project_irr_levered = project_irr_unlevered
+    # Unlevered = the property's own cash; levered = equity's cash after
+    # loans fund shortfalls and are repaid at sale (app/engines/equity_flows).
+    _ds_series = [_to_decimal(r.debt_service) for r in cash_flow_rows]
+    project_irr_unlevered = _compute_xirr(
+        _unlevered_series(net_cash_flow_series, _ds_series, _financing_series)
+    )
+    project_irr_levered = _compute_xirr(
+        _equity_series(
+            net_cash_flow_series,
+            _funders_in_stack_order(capital_modules, _payoff_fractions),
+            _exit_series_idx,
+        )
+    )
 
     outputs = OperationalOutputs(
         scenario_id=deal_uuid,
@@ -2640,6 +2688,41 @@ def _custom_payment_balance(
         terms=_payment_terms_from_carry(carry),
     )
     return sched.balance_after(months_elapsed - 1, principal)
+
+
+_PAYOFF_EXIT_TYPES = {"full_payoff", "tranche_payoff"}
+def _exit_payoff_fraction(module, phases: list) -> Decimal | None:
+    """Payoff balance at sale ÷ principal for a loan repaid at sale; None
+    when the module is not repaid there (not debt, bridge retired at refi,
+    forgiven / converted, no principal)."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if src.get("is_bridge"):
+        return None
+    exit_type = str(((getattr(module, "exit_terms", None) or {}).get("exit_type")) or "full_payoff")
+    if exit_type not in _PAYOFF_EXIT_TYPES:
+        return None
+    principal = _to_decimal(src.get("amount"))
+    if principal <= ZERO:
+        return None
+    carry = getattr(module, "carry", None) or {}
+    hold_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+    start_abs = _loan_start_abs_month(module, phases)
+    months = max(0, hold_months - start_abs)
+    if months == 0:
+        return Decimal("1")
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    resolved = _resolve_carry_schedule(schedule, _build_milestone_month_map(phases), start_abs)
+    terms = _payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms()
+    sched = _build_loan_schedule(
+        principal=principal, phases=resolved, n_months=months,
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=terms,
+    )
+    bal = sched.balance_after(months - 1, principal)
+    return max(ZERO, bal / principal)
 
 
 def _scheduled_operation_ds(

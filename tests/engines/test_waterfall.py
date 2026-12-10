@@ -276,7 +276,10 @@ async def test_compute_waterfall_persists_results_and_metrics(db_session: AsyncS
     gp_rows = [row for row in rows if row.capital_module_id == gp_equity.id]
     exit_rows = [row for row in rows if row.period == 3]
 
-    assert sum((Decimal(str(row.cash_distributed)) for row in debt_rows), Decimal("0")) > Decimal(
+    # The loan's interest is the rows' debt service (NCF is already after
+    # it); the waterfall repays its principal at sale and nothing more —
+    # it used to charge the interest a second time out of equity's cash.
+    assert sum((Decimal(str(row.cash_distributed)) for row in debt_rows), Decimal("0")) == Decimal(
         "60000"
     )
     assert sum((Decimal(str(row.cash_distributed)) for row in lp_rows), Decimal("0")) > Decimal(

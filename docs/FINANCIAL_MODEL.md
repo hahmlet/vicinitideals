@@ -2686,6 +2686,15 @@ DSCR is then computed from the `_default_cashflows` rows using the cashflow engi
 
 The spread between the two is the "leverage amplification" — positive if leverage is accretive, negative if the deal is over-levered.
 
+**How the engine builds both (fixed 2026-12-10, `app/engines/equity_flows.py`).** `net_cash_flow` is a hybrid: every Use is charged as a cost when it fires and debt service is subtracted, but loan proceeds never arrive in it and loans are not repaid at sale (the sale lands gross). Until 2026-12-10 both IRRs were taken on that series, so they came out equal on most deals (51 of 83 in prod). Now:
+
+- **Unlevered series** = `NCF + debt_service − financing`, where `financing` is the loan cash already inside NCF (refinance net proceeds +, exit prepay penalties −).
+- **Levered (equity) series** = `NCF + funded − payoff`: each month's shortfall (negative NCF) is funded in stack order — each loan, grant or forgivable loan up to its amount (a project's junction share on a multi-project deal), the first equity source takes the rest (mirrors the waterfall's capital calls; a takeout loan is skipped because its proceeds arrive in the refinance event). At sale each loan repays `funded × payoff_fraction`.
+- **`payoff_fraction`** = the loan's balance at sale ÷ principal, from its own payment schedule (`_exit_payoff_fraction`; custom payment terms honoured). The cash flow writes it as an informational exit item per loan, `"Loan Payoff Balance — {label}"` (`detail: loan_payoff_balance`, `capital_module_id`, `payoff_fraction`) — not in TPC, not in NCF. Bridges retired at refinance and forgiven / converted loans have none.
+- The cash flow engine writes `project_irr_levered` / `project_irr_unlevered`; the waterfall no longer overwrites them. `rollup_irr` / `rollup_em` (Underwriting tab, investor export hero, combined sensitivity grid) use `rollup_equity_series`, the same series summed across projects.
+
+**Waterfall loan tiers (same fix).** A loan's interest and principal are paid in the cash flow's debt service, so the waterfall no longer accrues interest on debt modules (it used to, and its debt tiers took that "interest" out of the post-debt-service cash — equity's operating distributions). A debt tier now pays only at sale: the payoff fraction × what the waterfall funded through capital calls.
+
 ### Unlevered IRR [investor, app]
 
 **Definition.** XIRR of TPC outflows, NOI inflows, and exit proceeds — the
@@ -2700,8 +2709,9 @@ unlevered_irr = XIRR(
 )
 ```
 
-**Engine source.** `OperationalOutputs.unlevered_irr` (computed by the
-cashflow engine per project, aggregated by `rollup_irr`).
+**Engine source.** `OperationalOutputs.project_irr_unlevered`, computed by
+the cashflow engine per project on `NCF + debt service − refinance/prepay
+cash` (see §7.6).
 
 **Notes / edge cases.** Unlevered IRR is the standard apples-to-apples metric
 for comparing assets across different capital stacks.
@@ -2719,8 +2729,9 @@ levered_irr = XIRR(
 )
 ```
 
-**Engine source.** `OperationalOutputs.levered_irr` (waterfall engine writes
-the authoritative value via `_apply_levered_metrics`).
+**Engine source.** `OperationalOutputs.project_irr_levered`, computed by the
+cashflow engine per project on the equity series (§7.6); combined across
+projects by `rollup_irr`. The waterfall only fills it if nothing was written.
 
 **Notes / edge cases.** Levered IRR > unlevered IRR when leverage is
 accretive; reversed when the deal is over-levered. The spread is what the
@@ -2742,6 +2753,12 @@ projects for scenario-wide display).
 **Notes / edge cases.** Negative levered CF triggers capital calls in the
 waterfall. Cumulative levered CF resets to the operating reserve at first
 stabilized month — see §6.3.
+
+**Known gap (2026-12-10).** Despite the name, this row is NCF: loan
+proceeds and the loan payoff at sale are not in it. The Levered IRR is
+priced on the equity series instead (§7.6). The investor export's per-year
+"Levered Cash Flow" and "Levered IRR (if exit at Y)" rows still read NCF —
+FOLLOWUPS 255.
 
 ### Unlevered Cash Flow [investor, app]
 
