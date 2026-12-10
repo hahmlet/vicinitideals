@@ -1140,7 +1140,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     # transit_else_one (33.130.215.C.2.d).
     # 43 -> 44 on 2026-12-05 (holds-pdx, flats/pdx-plan-measures): Portland EX's
     # transit_or_district (33.140.215).
-    "setback_front_max_streets": 44,
+    # 44 -> 56 on 2026-12-10 (flats/front-max-l8, FOLLOWUPS 247): Hillsboro
+    # SCR-LD, SCR-OTC, SCR-DNC, SCC-SC, SCC-MM, MU-VTC (`one`) and MU-C
+    # (`every`); Oregon City MUC-2 and Fairview R-10 and RM (`named_front`),
+    # with the zones that take them by `like`.
+    "setback_front_max_streets": 56,
     "setback_front_max_facade_pct": 16,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.

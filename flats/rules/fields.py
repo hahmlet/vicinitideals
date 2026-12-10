@@ -709,7 +709,14 @@ _F: tuple[FieldDef, ...] = (
         "(`setback_front_max_ft`) holds the building to, where a corner or "
         "through lot has more than one (FOLLOWUPS 147). `every`: each street "
         "line (Tigard Table 18.280.1, a maximum for both the front and the "
-        "street side). `front`: the front lot line alone. `one`: any one "
+        "street side). `front`: the front lot line alone, as the street "
+        "lines were cut: on a corner every street line is a front there, so "
+        "a corner is read as absent. `named_front`: the front lot line the "
+        "code names on a corner (`front_lot_line_corner`, the narrowest "
+        "frontage or the entrance's street) alone, the second street a "
+        "street side the maximum does not reach (Oregon City 17.04.490; "
+        "front-max-l8); a corner no plan names a front on, a through lot and "
+        "a lot on three streets are read as `front`. `one`: any one "
         "street, the applicant's pick. `corner_every`: both streets of a "
         "corner lot, and on a through lot or a lot on three streets the ones "
         "the code picks by a class FLATS does not hold (Portland "
@@ -740,6 +747,7 @@ _F: tuple[FieldDef, ...] = (
         choices=(
             "every",
             "front",
+            "named_front",
             "one",
             "corner_every",
             "conditional",

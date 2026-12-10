@@ -1556,7 +1556,12 @@ zones:
         cite: FMC 19.30.030(D), Front Yard Setbacks for Infill Housing in Established Residential Areas
         quote: "or/multnomah/fairview/19.30/19.30.030.txt#L286-L290,L294-L299,L301-L303,L305-L307"
     setback_front_max_streets:
-      value: front
+      # named_front (front-max-l8, 2026-12-10): row 8 is the front yard's
+      # maximum and row 11 gives the corner's other street a minimum alone
+      # ("Street Side Yard (corner) Setback Minimum", L190); 19.13 makes a
+      # corner's front the street of the main entrance, which the plan names
+      # (front_lot_line_corner: entrance).
+      value: named_front
       cite: FMC Table 19.30.030.A, Front Yard Setback Maximum; 19.30.030(D) separately governs front yard setbacks
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L160-L162,L190"
   R-7.5:
@@ -1776,7 +1781,12 @@ zones:
         cite: FMC 19.30.030(D), Front Yard Setbacks for Infill Housing in Established Residential Areas
         quote: "or/multnomah/fairview/19.30/19.30.030.txt#L286-L290,L294-L299,L301-L303,L305-L307"
     setback_front_max_streets:
-      value: front
+      # named_front (front-max-l8, 2026-12-10): row 8 is the front yard's
+      # maximum and row 11 gives the corner's other street a minimum alone
+      # ("Street Side Yard (corner) Setback Minimum", L190); 19.13 makes a
+      # corner's front the street of the main entrance, which the plan names
+      # (front_lot_line_corner: entrance).
+      value: named_front
       cite: FMC Table 19.30.030.A, Front Yard Setback Maximum; 19.30.030(D) separately governs front yard setbacks
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L160-L162,L190"
   R-10:
@@ -1991,6 +2001,13 @@ zones:
     setback_front_max_ft:
       value: 30
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L163"
+    setback_front_max_streets:
+      # named_front (front-max-l8, 2026-12-10), as R-6: row 8 holds the
+      # maximum on the front yard; row 11 gives a corner's other street a
+      # minimum alone (L190); 19.13 names the front by the main entrance.
+      value: named_front
+      cite: FMC Table 19.30.030.A, Front Yard Setback Maximum (row 8) and Street Side Yard (corner) Setback Minimum (row 11); FMC 19.13 Front Yard Orientation
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L160,L163,L190"
   RM:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
     # Zoned residential but no new detached house (or/multnomah/fairview/19.30/19.30.020.txt#L31-L42:
@@ -2229,6 +2246,13 @@ zones:
     setback_front_max_ft:
       value: 30
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L165"
+    setback_front_max_streets:
+      # named_front (front-max-l8, 2026-12-10), as R-6: row 8 holds the
+      # maximum on the front yard; row 11 gives a corner's other street a
+      # minimum alone (L190); 19.13 names the front by the main entrance.
+      value: named_front
+      cite: FMC Table 19.30.030.A, Front Yard Setback Maximum (row 8) and Street Side Yard (corner) Setback Minimum (row 11); FMC 19.13 Front Yard Orientation
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L160,L165,L190"
   RM/TOZ:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
     # Zoned residential but no new detached house (or/multnomah/fairview/19.30/19.30.020.txt#L31-L42:
