@@ -2575,10 +2575,16 @@ _F: tuple[FieldDef, ...] = (
         "other transit, then the highest class but a freeway or principal "
         "arterial), read off `LotFacts.street_line_transit` and "
         "`street_line_ranks` on any lot with two or more streets; held only "
-        "where the order picks one street on what was read. Absent is the "
-        "same as unheld: every "
+        "where the order picks one street on what was read. "
+        "`major_transit_then_class`: the code names one frontage by a major "
+        "transit street, then the higher functional classification, then the "
+        "longest frontage (Clackamas ZDO 1005.02(E)(3)), read off "
+        "`LotFacts.street_line_transit` (the county's Comprehensive Plan Maps "
+        "5-8a/5-8c, traced) and `street_line_ranks` on any lot with two or "
+        "more streets; held only where the order picks one street on what was "
+        "read. Absent is the same as unheld: every "
         "street for GREEN, the best street alone for RED.",
-        choices=("highest_class", "street_type", "transit_then_class"),
+        choices=("highest_class", "street_type", "transit_then_class", "major_transit_then_class"),
     ),
     # --- orientation ----------------------------------------------------
     FieldDef(
