@@ -843,6 +843,1320 @@ readings:
       26 (A.1 points Major Arterial driveway spacing there), and Sandy has no
       driveway_spacing.yaml entry 17.98/17.98.80.txt#L13,L20-L39
     fingerprint: f92d3f37024105ab
+  "17.08.30.txt#17.08.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Covers rebuilding after damage to a structure with a nonconforming use. The pod is
+      a new building that already has to meet the zone, and the screen keeps existing buildings as
+      they are. (flats/provenance/docs/or/clackamas/sandy/17.08/17.08.30.txt#L4 "If a structure
+      with a nonconforming use is damaged by any means to an extent exceeding 80 percent")
+    fingerprint: feb828eb128c4e15
+  "17.08.50.txt#17.08.50~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Limits how much an existing self-service storage facility in C-1 or C-2 can expand.
+      That is a commercial use, not the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.08/17.08.50.txt#L39 "Permitted expansion of an
+      existing self-service storage facility shall be limited to an increase in building footprint
+      of 20 percent")
+    fingerprint: 8ed5b1916f7f0e92
+  "17.10.30.txt#17.10.30~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: Sandy's rear
+      lot line, including the 10 ft line for triangular lots, is in lot_lines.yaml#L117-L124
+      (cited from sdc.17.10.txt); the other glossary lines are floodplain, retail, RV/manufactured
+      parks, trees and street widths, not the pod.
+    fingerprint: 411b137b52e41f13
+  "17.100.110.txt#17.100.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street design for land division: right-of-way widths, how far apart local streets
+      must be, cul-de-sac length. The pod builds on an existing lot and lays out no streets.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.110.txt#L22 "Local streets shall be
+      spaced no less than eight and no more than twelve streets per mile")
+    fingerprint: db2bca9eae5f4d34
+  "17.100.120.txt#17.100.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Block layout for land division: block length, intersection spacing, mid-block
+      accessways. These are subdivision design rules, not something the pod's lot has to meet.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.120.txt#L6 "Blocks shall provide for
+      two tiers of lots, and shall provide minimum intersection spacing of 150 feet.")
+    fingerprint: 78f6cf25f93bcf5b
+  "17.100.130.txt#17.100.130~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Easements that must be recorded for lots created by partition, replat or
+      subdivision. The pod sits on an existing lot that dedicates nothing, so this is the
+      land-division stage. (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.130.txt#L4
+      "shall be recorded along property lines abutting a right-of-way for all lots created by
+      partition, replat, or subdivision")
+    fingerprint: a7ba87e0f3a41ba2
+  "17.100.140.txt#17.100.140~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Minimum width for new public alleys and a ban on parking inside the alley
+      right-of-way. This is street design in the land-division chapter. The pod's stalls are on
+      its own lot. (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.140.txt#L6 "Public
+      alleys shall have a minimum width of 20 feet.")
+    fingerprint: bc6ab24c07e001b7
+  "17.100.180.txt#17.100.180~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 150 ft driveway gap from an intersecting street only applies on
+      collectors and arterials, and the Sandy entry already keeps every such frontage out of GREEN
+      (YELLOW with flag). The rest is new-street design (land division).
+      (flats/config/driveway_spacing.yaml#L1283-L1285 "Every other line -- a county collector or
+      arterial, Highway 26 ... -- is unread (YELLOW with the flag)")
+    fingerprint: f4e62f3c2c00b0d2
+  "17.100.20.txt#17.100.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Says how close a proposed collector or arterial must be to where the TSP draws it.
+      This is a test for a land division's street layout.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.20.txt#L28 "means that the streets'
+      proposed location is within 100 feet of the depicted location")
+    fingerprint: ff5392cf1131aa23
+  "17.100.220.txt#17.100.220~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street frontage for a lot being created in a land division. Middle-housing land
+      division lots are exempt by name. The pod's lot is an existing legal lot.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.220.txt#L10 "abut a public street
+      other than an alley for a width of at least 20 feet, with the exception of a lot created
+      through the middle housing land division")
+    fingerprint: d52492128a768e65
+  "17.100.270.txt#17.100.270~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sidewalk width for public streets built in a land division. This is public street
+      improvement, not a standard for siting the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.270.txt#L5 "Sidewalks shall be a
+      minimum width of six feet on local streets")
+    fingerprint: 4ece7a78df58b4b1
+  "17.100.290.txt#17.100.290~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street-tree spacing in a land-division street tree plan. The screen ignores trees
+      entirely. (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.290.txt#L4 "The street
+      tree plan shall provide street trees every 30 feet on center for all lots.")
+    fingerprint: 058ca7612f2ee519
+  "17.100.300.txt#17.100.300~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Grass seeding rate for disturbed lots where no house has been started. This is a
+      construction-stage erosion rule.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.300.txt#L5 "sown at not less than
+      four pounds to each 1,000 square feet of land area")
+    fingerprint: a376b97c9cfe9540
+  "17.100.320.txt#17.100.320~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cash deposit guaranteeing public improvements: bonding, a different stage.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.320.txt#L18 "secured by cash deposit
+      in the amount of ten percent of the value of the improvements")
+    fingerprint: 9035bb025b92fb09
+  "17.100.330.txt#17.100.330~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Performance bond amount for improvements: bonding, a different stage.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.330.txt#L17 "A performance bond
+      equal to 130 percent of the value of the guaranteed improvements shall be required")
+    fingerprint: 782ec8407ab77e03
+  "17.100.340.txt#17.100.340~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Performance guarantee and letter-of-credit amounts: bonding, a different stage.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.340.txt#L4 "the applicant shall
+      provide a performance guarantee equal to 130 percent of the cost of the improvements")
+    fingerprint: 1713c8b58c3fefa5
+  "17.100.40.txt#17.100.40~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): What a partition or replat tentative plan and plat must show: streets within 1,000
+      ft, how precise dimensions must be, the TSP location test. These are application contents.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.40.txt#L196 "All bearings and angles
+      shall be shown to the nearest one-second and all dimensions to the nearest 0.01 foot.")
+    fingerprint: 435f7674a8506231
+  "17.100.50.txt#17.100.50~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Land-division application contents: mailing labels, property lines within 50 ft to
+      be shown, plat precision. This is procedure.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.50.txt#L22 "List and two sets of
+      mailing labels for property owners within 100 feet of the subject property")
+    fingerprint: 4ff8da436fc0214e
+  "17.100.60.txt#17.100.60~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Subdivision tentative plan contents: contour intervals, sheet size and scale,
+      streets within 400 ft, plat precision. These are drawing and submittal rules.
+      (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.60.txt#L151 "The Tentative Plat and
+      Plan Set shall be drawn on a sheet 24 inches by 36 inches")
+    fingerprint: b875e9a9d3f23f40
+  "17.100.90.txt#17.100.90~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Distance within which ODOT must be notified. This is a notice radius, which is
+      procedure. (flats/provenance/docs/or/clackamas/sandy/17.100/17.100.90.txt#L8 "A notice to
+      ODOT is also required if the proposal is within 1,000 feet of Highway 26")
+    fingerprint: f34cb3ab781b8f53
+  "17.102.10.txt#17.102.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions in the tree chapter: stream setback areas where trees are protected,
+      and what counts as tree removal. The screen ignores tree rules entirely, and the chapter's
+      stream setbacks only govern trees.
+      (flats/provenance/docs/or/clackamas/sandy/17.102/17.102.10.txt#L31 "Tree removal means to
+      cut down a tree, 11 inches DBH or greater")
+    fingerprint: f50f429e0c6b14d0
+  "17.102.50.txt#17.102.50~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree-protection fencing during construction. The screen ignores tree rules, and
+      this is a construction-stage rule.
+      (flats/provenance/docs/or/clackamas/sandy/17.102/17.102.50.txt#L41 "Required fencing shall
+      be a minimum of six feet tall supported with metal posts")
+    fingerprint: c46f64f918be7d11
+  "17.102.80.txt#17.102.80~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Where tree-enforcement fine money goes. This is enforcement, not a site standard.
+      (flats/provenance/docs/or/clackamas/sandy/17.102/17.102.80.txt#L6 "At least 50 percent of
+      funds generated as a result of enforcement of this chapter shall be dedicated")
+    fingerprint: 0cc03039c746a998
+  "17.12.20.txt#17.12.20~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lists adjustments and variances of up to 20 percent as a decision type. These are
+      optional relief, and the screen takes none.
+      (flats/provenance/docs/or/clackamas/sandy/17.12/17.12.20.txt#L20 "Adjustments and Variances
+      of up to 20 percent of a Quantifiable Dimension which does not increase density.")
+    fingerprint: 1ef808035b6c9e3c
+  "17.12.30.txt#17.12.30~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lists variances above 20 percent as a decision type. This is optional relief, never
+      taken. (flats/provenance/docs/or/clackamas/sandy/17.12/17.12.30.txt#L41 "Variances greater
+      than 20 percent of a quantifiable dimension or variances which increase density.")
+    fingerprint: d9af0db79b98695a
+  "17.14.30.txt#17.14.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines affected parties for notice by a 100 ft radius. This is procedure.
+      (flats/provenance/docs/or/clackamas/sandy/17.14/17.14.30.txt#L10 "Affected parties shall
+      mean any owner and occupants of property within 100 feet of the subject property")
+    fingerprint: 5861bdf7ed6abaa9
+  "17.18.30.txt#17.18.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The scale a site plan must be drawn at. These are application contents.
+      (flats/provenance/docs/or/clackamas/sandy/17.18/17.18.30.txt#L36 "The site plan shall be
+      drawn at an approved engineering scale")
+    fingerprint: 1c63bec1f1149964
+  "17.22.10.txt#17.22.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Type II notice goes to ODOT within 200 ft of its facilities. This is a notice
+      radius, which is procedure. (flats/provenance/docs/or/clackamas/sandy/17.22/17.22.10.txt#L15
+      "ODOT, when the site is located within 200 feet of an ODOT facility")
+    fingerprint: be3f537045baaa12
+  "17.22.20.txt#17.22.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Type III and IV notice radii of 500 ft, 1,000 ft and 200 ft. This is procedure.
+      (flats/provenance/docs/or/clackamas/sandy/17.22/17.22.20.txt#L11 "Any person who owns
+      property within 500 feet of the development site")
+    fingerprint: 7850398899946c76
+  "17.26.40.txt#17.26.40~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Owner list required for a zone-change application. These are application contents.
+      (flats/provenance/docs/or/clackamas/sandy/17.26/17.26.40.txt#L55 "within 300 feet of the
+      boundaries of the parcel(s) proposed for a zoning district change")
+    fingerprint: 9e33220297fd75fc
+  "17.28.20.txt#17.28.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Mailing-label radii
+      for an appeal. This is appeals procedure.
+      (flats/provenance/docs/or/clackamas/sandy/17.28/17.28.20.txt#L35 "List and two sets of
+      mailing labels for property owners within 300 feet of the subject property")
+    fingerprint: c1c4c3370528637f
+  "17.28.70.txt#17.28.70~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How an appeal is filed: form, deposit, mailing labels, deadline. This is procedure.
+      (flats/provenance/docs/or/clackamas/sandy/17.28/17.28.70.txt#L22 "two sets of mailing labels
+      for property owners within 100 feet of the subject property")
+    fingerprint: 9a4d19552094c038
+  "17.34.10.txt#17.34.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Setback for livestock housing structures, on lots of at least one acre. That is an
+      accessory animal structure, not the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.34/17.34.10.txt#L47 "The structures for the
+      housing of such livestock shall be located within the rear yard")
+    fingerprint: 4d29875f752a7ccc
+  "17.34.30.txt#17.34.30~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Garage/carport setback in the SFR table. The pod has no garage, and SFR does not
+      allow a row house or multi-family dwelling, so the pod is refused in SFR anyway.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L491 "(sandy.yaml#L1607;
+      or/clackamas/sandy/17.34/17.34.30.txt#L4)")
+    fingerprint: 3b6c1f65b0e885f4
+  "17.34.40.txt#17.34.40~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): SFR rule on connecting to sewer within 200 ft. SFR refuses the pod
+      (sandy.yaml#L491), and the rule is a utility and permit matter, not a placement standard.
+      (flats/provenance/docs/or/clackamas/sandy/17.34/17.34.40.txt#L10 "Shall connect to municipal
+      sewer if service is currently within 200 feet of the site")
+    fingerprint: 0af64e24dfff3bd8
+  "17.34.50.txt#17.34.50~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): SFR access rule for narrow lots (40 ft frontage or less). SFR allows no row house
+      or multi-family dwelling, so the pod is refused there and this access rule never reaches it.
+      (flats/provenance/docs/or/clackamas/sandy/17.34/17.34.50.txt#L10 "Lots with 40 feet or less
+      of street frontage shall be accessed by a rear alley")
+    fingerprint: 36b0bac940288e69
+  "17.36.10.txt#17.36.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Distance of livestock
+      housing structures from neighbours: a separate accessory use and structure, not the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.36/17.36.10.txt#L59 "structures for the housing
+      of such livestock shall be located within the rear yard")
+    fingerprint: 000f0fd89b9c0db9
+  "17.36.40.txt#17.36.40~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sewer connection within 200 ft, otherwise septic with a county permit. A
+      pre-existing legal lot qualifies (L23), so this is a utility and permit stage with no
+      placement measure. (flats/provenance/docs/or/clackamas/sandy/17.36/17.36.40.txt#L23 "The
+      minimum size of the property is one acre or is a pre-existing legal lot")
+    fingerprint: 218c3813a2c64df0
+  "17.36.50.txt#17.36.50~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Read and answered in
+      sandy.yaml#L1559-L1561: R-1's alley-or-shared-private-driveway rule for lots with 40 ft of
+      frontage or less is met by the pod's one drive serving all four homes; a one-lot pod needs
+      80 ft of frontage, past the 40 ft trigger.
+    fingerprint: 60763b104032f89b
+  "17.38.10.txt#17.38.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Distance of livestock housing structures (100 ft): an accessory use and structure,
+      not the pod. (flats/provenance/docs/or/clackamas/sandy/17.38/17.38.10.txt#L67 "structures
+      for the housing of such livestock shall be located within the rear yard")
+    fingerprint: cc02b9abdedcdfeb
+  "17.38.40.txt#17.38.40~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-2 sewer connection within 200 ft, or septic on approval. A utility and permit
+      stage; nothing about placement is measured.
+      (flats/provenance/docs/or/clackamas/sandy/17.38/17.38.40.txt#L10 "Shall connect to municipal
+      sewer if service is currently within 200 feet of the site")
+    fingerprint: 218c3813a2c64df0
+  "17.38.50.txt#17.38.50~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Read and answered in
+      sandy.yaml#L1559-L1561: R-2's alley-or-shared-private-driveway rule for lots with 40 ft of
+      frontage or less is met by the pod's one drive serving all four homes; a one-lot pod needs
+      80 ft of frontage, past the 40 ft trigger.
+    fingerprint: 70bfef9b63ca46bd
+  "17.40.10.txt#17.40.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Distance of livestock housing structures (100 ft): an accessory use and structure,
+      not the pod. (flats/provenance/docs/or/clackamas/sandy/17.40/17.40.10.txt#L67 "structures
+      for the housing of such livestock shall be located within the rear yard")
+    fingerprint: cc02b9abdedcdfeb
+  "17.40.40.txt#17.40.40~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-3 sewer connection within 200 ft, or septic on approval. A utility and permit
+      stage; nothing about placement is measured.
+      (flats/provenance/docs/or/clackamas/sandy/17.40/17.40.40.txt#L10 "Shall connect to municipal
+      sewer if service is currently within 200 feet of the site")
+    fingerprint: 218c3813a2c64df0
+  "17.40.50.txt#17.40.50~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Read and answered in
+      sandy.yaml#L1559-L1561: R-3's alley-or-shared-private-driveway rule for lots with 40 ft of
+      frontage or less is met by the pod's one drive serving all four homes; a one-lot pod needs
+      80 ft of frontage, past the 40 ft trigger.
+    fingerprint: 92aaab5bed538021
+  "17.42.10.txt#17.42.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: C-1 commercial
+      building size limits and a cap on outdoor merchandise display: commercial uses, not the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.42/17.42.10.txt#L162 "Outdoor display or
+      storage of merchandise covering no more than ten percent")
+    fingerprint: 95fd7425330481fe
+  "17.42.20.txt#17.42.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Conditional-use triggers for outdoor merchandise display and commercial buildings
+      over 30,000 sq ft: commercial, not the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.42/17.42.20.txt#L34 "Buildings designed for one
+      or more occupants with more than 30,000 square feet")
+    fingerprint: 088cd6ef8af3037e
+  "17.44.10.txt#17.44.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-2 heading for uses permitted in buildings under 60,000 sq ft: a commercial size
+      threshold, not the pod. (flats/provenance/docs/or/clackamas/sandy/17.44/17.44.10.txt#L18
+      "Primary Uses Permitted Outright in buildings with less than 60,000 square feet")
+    fingerprint: 8f50871cd5fdf0b6
+  "17.44.20.txt#17.44.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-2 conditional use for buildings over 60,000 sq ft: commercial, not the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.44/17.44.20.txt#L22 "Buildings designed for one
+      or more occupants with more than 60,000 square feet")
+    fingerprint: fb8a4cb15d42af64
+  "17.46.10.txt#17.46.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-3 commercial building size limit (7,500 sq ft) and a cap on merchandise display:
+      commercial, not the pod. (flats/provenance/docs/or/clackamas/sandy/17.46/17.46.10.txt#L18
+      "Primary Uses Permitted Outright—Commercial (in buildings with up to 7,500 square feet")
+    fingerprint: 6a3c52c048b595d8
+  "17.46.20.txt#17.46.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-3 conditional-use triggers for merchandise display and buildings over 7,500 sq
+      ft: commercial, not the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.46/17.46.20.txt#L42 "Buildings designed for one
+      or more occupants with more than 7,500 square feet")
+    fingerprint: e00d548f7c2441e4
+  "17.48.20.txt#17.48.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: I-1 conditional uses:
+      large buildings, glazing on self-storage buildings, wall features on street facades.
+      Industrial and commercial uses; I-1 lists no dwelling.
+      (flats/provenance/docs/or/clackamas/sandy/17.48/17.48.20.txt#L46 "self-service storage
+      facility building that is facing a street shall at a minimum be comprised of 15 percent
+      glass")
+    fingerprint: 21b43ab527673c62
+  "17.48.30.txt#17.48.30~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): I-1 side setback when abutting a stricter district, siting of marijuana grow sites,
+      and notice. This governs industrial buildings on I-1 lots; I-1 refuses the pod
+      (sandy.yaml#L595). (flats/provenance/docs/or/clackamas/sandy/17.48/17.48.30.txt#L11
+      "None—Unless abutting a more restrictive district; if abutting, the min. setback is 30 ft.")
+    fingerprint: d2d6ad220826314d
+  "17.50.10.txt#17.50.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): I-2 incidental retail limited to under 35% of floor area: an industrial and
+      commercial use, not the pod.
+      (flats/provenance/docs/or/clackamas/sandy/17.50/17.50.10.txt#L59 "The retail use shall
+      occupy less than 35 percent of the gross floor area")
+    fingerprint: f6b7142a962cd5cd
+  "17.50.30.txt#17.50.30~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): I-2 setbacks, driveway spacing, buffer, grow-site and notice rules. These govern
+      industrial development on I-2 lots; I-2 lists no dwelling, so the pod is refused
+      (sandy.yaml#L603). (flats/provenance/docs/or/clackamas/sandy/17.50/17.50.30.txt#L43
+      "driveways for ingress or egress shall be limited to one per 150 feet")
+    fingerprint: d24fd8da11d4bab8
+  "17.52.30.txt#17.52.30~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): I-3 setbacks and driveway spacing govern industrial lots. I-3 lists no dwelling, so
+      the pod is refused (sandy.yaml#L611).
+      (flats/provenance/docs/or/clackamas/sandy/17.52/17.52.30.txt#L8 "None, unless abutting
+      another more restrictive district; if abutting, the minimum setback is 50'")
+    fingerprint: 9bd8957d2dcf3873
+  "17.54.110.txt#17.54.110~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Read and answered in
+      sandy.yaml#L1594-L1600: Bornstedt lots under 40 ft of frontage take access from an alley or
+      shared private driveway, which the pod's one drive serving four homes is; the garage lines
+      miss the pod (no garage).
+    fingerprint: 3de839e5ec86def7
+  "17.54.120.txt#17.54.120~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: Sandy's
+      entrance orientation is entrance_faces_street: unclear (sandy.yaml#L1268-L1282, an open
+      FOLLOWUPS 153 question naming the Bornstedt boulevards), so no lot is GREEN on it; the rest
+      is boulevard alignment and plan amendment, a street stage.
+    fingerprint: 4376a8d30edb565e
+  "17.54.130.txt#17.54.130~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Procedure for amending the parks plan in Bornstedt Village (moves of more than 100
+      ft): planning procedure, not a lot standard.
+      (flats/provenance/docs/or/clackamas/sandy/17.54/17.54.130.txt#L8 "shall be subject to the
+      Amendment procedures of Section 17.54.30.B.")
+    fingerprint: c76e9827cbaa3f34
+  "17.54.140.txt#17.54.140~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree-retention quota in Bornstedt Village. By standing decision the screen ignores
+      tree rules, so this orders nothing.
+      (flats/provenance/docs/or/clackamas/sandy/17.54/17.54.140.txt#L24 "at least nine trees, 11
+      inches DBH or greater, shall be retained for every one-acre")
+    fingerprint: f37c7998f55bcf37
+  "17.54.30.txt#17.54.30~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Tiers of plan
+      amendment (relocations, park size, a 20% density change). This is procedure plus an optional
+      density relief, which the screen does not take.
+      (flats/provenance/docs/or/clackamas/sandy/17.54/17.54.30.txt#L97 "Increase or decrease in
+      density, as much as 20 percent over or under density permitted")
+    fingerprint: 592bf547b5eff205
+  "17.54.70.txt#17.54.70~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: Village Commercial (C-3) allows housing only where 80% of the ground floor is
+      commercial. The pod is refused there, as the yaml already records.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L619 "commerce; the pod is refused there
+      (or/clackamas/sandy/17.54/17.54.70.txt#L28-L29)")
+    fingerprint: ddf517041b4bec52
+  "17.54.80.txt#17.54.80~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 10 ft corner street-side setback in Bornstedt Village matches the zone's
+      local-street variant (10 ft). The yaml charges 20 ft by default under 17.80.20 and does not
+      take the looser overlay figure.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L1785-L1792 "setback_street_side_ft:
+      value: 20 ... value: 10 when: [local_street]")
+    fingerprint: 06182f7cc57c44de
+  "17.54.90.txt#17.54.90~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: these are Village Commercial (C-3) setbacks. C-3 refuses the pod (80%
+      ground-floor commercial rule), so they never reach it.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L645
+      "(or/clackamas/sandy/17.54/17.54.70.txt#L28-L29; sandy.yaml#L1655)")
+    fingerprint: e6857556a7165f70
+  "17.56.10.txt#17.56.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the applicability bar (slopes over 25%, DOGAMI hazard) is held by the slope
+      screen and sandy_landslide. The other lines are exemptions that only loosen and are not
+      taken. (flats/config/reason_cites.yaml#L356 "sandy_landslide: {quote:
+      ["or/clackamas/sandy/17.56/17.56.10.txt#L4"")
+    fingerprint: 27fad1c6d60f8bdb
+  "17.56.30.txt#17.56.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Contents of the required topographic map and the 25 ft analysis areas that trigger
+      geologic studies. This is submittal and study content; the slope bar itself is held
+      (sandy.yaml#L653). (flats/provenance/docs/or/clackamas/sandy/17.56/17.56.30.txt#L6 "the
+      applicant shall submit a scaled topographic map at two-foot contour intervals")
+    fingerprint: 690ea3286c9115d0
+  "17.56.40.txt#17.56.40~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: Table 1 (which studies are required by slope band and hazard) is already
+      quoted by the sandy_landslide reasons, ruled 2026-12-08.
+      (flats/config/reason_cites.yaml#L356 ""or/clackamas/sandy/17.56/17.56.40.txt#L9-L17"],
+      ruling: ["2026-12-08-sandy-landslide-yell")
+    fingerprint: 1757c31974ed36d9
+  "17.56.50.txt#17.56.50~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held, and held stricter: Sandy's hillside rule bars development on slopes over 25%.
+      slope.yaml already removes ground over 15% from where the building and court may stand. The
+      other lines are report contents for the application. (flats/config/slope.yaml#L38
+      "steep_over_pct: 15.0"; 17.56/17.56.50.txt#L35 "No development, including creation of lots,
+      is permitted within areas with slopes greater than 25 percent")
+    fingerprint: a5289573c11edc2c
+  "17.60.10.txt#17.60.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines map the edges of the FSH overlay (steep slopes and a 25 ft band above
+      the top of a slope). Held: every FSH lot is YELLOW via sandy_fsh_overlay, and ground over
+      15% is carved out. (flats/config/jurisdictions/or/clackamas/sandy.yaml#L53-L57 "every lot
+      that could carry restricted area ... is YELLOW, never GREEN")
+    fingerprint: e9fc109cfe942f02
+  "17.60.110.txt#17.60.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 2,500 sq ft impervious cap applies only inside FSH restricted development
+      areas, and every lot that could carry one is held YELLOW.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L53-L57 "restricted development areas
+      lie 'within the FSH overlay district' ... YELLOW, never GREEN")
+    fingerprint: 8017bfc1416f0289
+  "17.60.20.txt#17.60.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the disturbance-area caps and the 3 ft cut/fill limit apply inside FSH
+      restricted areas, which are held YELLOW. The other lines are a tree-reduction option, the
+      single-family replacement rule and a planting guarantee.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L668 "Held: FSH lots are YELLOW and
+      ground over 15% is RED")
+    fingerprint: 964a04c213c10bc5
+  "17.60.30.txt#17.60.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the FSH stream and slope-break setbacks (80/50/25 ft) reach only FSH lots,
+      which are held YELLOW. L47 is an optional reduction that is not taken.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L348 "YELLOW by sandy_fsh_overlay
+      17.60/17.60.30.txt#L20")
+    fingerprint: ed513622126536d7
+  "17.60.50.txt#17.60.50~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This lists what the grading plan submittal must contain. The two-foot contour
+      interval is a drawing requirement, not a standard on the building. (17.60/17.60.50.txt#L19
+      "Grading Plan. The grading plan shall be specific to a proposed physical structure or use")
+    fingerprint: 8df241e55075df5a
+  "17.60.60.txt#17.60.60~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the impervious cap and 3 ft cut/fill limit apply within FSH restricted
+      development areas, held YELLOW. The discretionary exceptions are relief, not taken.
+      (17.60/17.60.60.txt#L48 "maximum impervious surface coverage within restricted development
+      areas shall be 2,500 square feet"; sandy.yaml#L57 "YELLOW, never GREEN")
+    fingerprint: 5e67f660e88e3e8a
+  "17.60.70.txt#17.60.70~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: new residential structures are barred in Sandy's special flood hazard area,
+      and the pod is carved RED there. Flood elevation, openings, maintenance and
+      appurtenant-structure rules therefore never reach it.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L66 "in Sandy's flood area the pod is
+      barred")
+    fingerprint: acf898d7e9e3fabd
+  "17.62.80.txt#17.62.80~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A sign-posting step in the historic demolition procedure. It places nothing on the
+      lot. (17.62/17.62.80.txt#L23 "The sign must be posted in a prominent and conspicuous place
+      within ten feet of a public street")
+    fingerprint: e428156da3e9503f
+  "17.66.10.txt#17.66.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Adjustment authority (up to 20% of a quantifiable provision). This is optional
+      relief, and no adjustment is sought. (17.66/17.66.10.txt#L32 "the Director may grant or deny
+      an adjustment if the request involves only the expansion or reduction by not more than 20
+      percent")
+    fingerprint: 95ef6cc3bf9094b5
+  "17.66.40.txt#17.66.40~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: An approval criterion
+      for a variance or adjustment in the relief chapter. No relief is sought, so it orders
+      nothing. (17.66/17.66.40.txt#L14 "The proposed development will not adversely affect
+      existing physical systems and natural systems")
+    fingerprint: 9aedeb2f309fa591
+  "17.66.50.txt#17.66.50~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A limit on what an adjustment may do (it may not cut amenities by more than 10%).
+      This is relief, and none is sought. (17.66/17.66.50.txt#L15 "Reduce project site amenities
+      such as screening and/or landscaping provisions by more than ten percent.")
+    fingerprint: fb8d9f40eee55b77
+  "17.68.10.txt#17.68.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Application contents: the vicinity info within 300 ft, the contour interval and
+      when a hazard analysis is required. Procedure, not a standard. (17.68/17.68.10.txt#L51
+      "Existing site conditions including contours at ten-foot intervals")
+    fingerprint: 999e50bde9c0321d
+  "17.68.30.txt#17.68.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Thresholds (10%) at which a change to an already-approved plan counts as a major
+      modification. This is a later procedural stage. (17.68/17.68.30.txt#L27 "Increase in the
+      total ground area proposed to be covered by structures by more than ten percent from what
+      was previously specified")
+    fingerprint: e553767650309f79
+  "17.70.20.txt#17.70.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Hearing notice: mailed 20 days ahead to owners within 100 ft. Notice procedure.
+      (17.70/17.70.20.txt#L4 "Notice of the public hearing shall be mailed not less than 20 days
+      prior")
+    fingerprint: a3088f0c681ade4a
+  "17.72.50.txt#17.72.50~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Chapter 17.72 covers congregate living complexes, a use other than the pod. The
+      storage space is an interior detail in any case. (17.72/17.72.10.txt#L4 "congregate living
+      customarily has less impact on surrounding properties than typical multi-family
+      developments")
+    fingerprint: 4362bcd887065b98
+  "17.74.10.txt#17.74.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Separation and total-area limits for accessory structures (sheds, detached
+      garages). The pod is one primary building with no accessory structure.
+      (17.74/17.74.10.txt#L5 "A detached accessory structure shall be separated from the primary
+      structure by at least six feet.")
+    fingerprint: ae2f365c7c4fca37
+  "17.74.30.txt#17.74.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exceptions allowed inside the clear-vision area for trimmed trees and raised signs.
+      The triangle itself is held (legs 30/20 ft), and trees and signs are not the pod.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L2374 "quote:
+      or/clackamas/sandy/17.74/17.74.30.txt#L6-L17")
+    fingerprint: c1e9989bf62d27a0
+  "17.74.40.txt#17.74.40~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Height limits for fences and retaining walls, plus industrial and barbed-wire
+      fencing. These are fences only, not the pod's building, court or drive.
+      (17.74/17.74.40.txt#L16 "The height of a fence or retaining wall in a front yard shall not
+      exceed four feet.")
+    fingerprint: fe78a2037d36c116
+  "17.74.70.txt#17.74.70~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The ADU facade-design rule and the ADU 200 ft sewer-connection rule. Both govern
+      ADUs, and the pod is not an ADU. (17.74/17.74.70.txt#L105 "The ADU shall connect to
+      municipal sewer if service is currently within 200 feet of the site")
+    fingerprint: 7d596888a6d69d97
+  "17.74.80.txt#17.74.80~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A home-occupation nameplate limit and a complaint procedure. These govern a
+      business use, not the building. (17.74/17.74.80.txt#L13 "No sign is used other than a
+      nameplate indicating the name of the resident ... not over two sq. ft.")
+    fingerprint: ba3f3cbedebe57a0
+  "17.74.90.txt#17.74.90~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size and siting standards for food and beverage carts, a commercial use that is not
+      the pod. (17.74/17.74.90.txt#L156 "Carts shall not exceed 20 feet in length")
+    fingerprint: 48f3e8b8c73c9329
+  "17.78.25.txt#17.78.25~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree-removal bars on annexation. This is the annexation stage, and tree rules are
+      ignored entirely. (17.78/17.78.25.txt#L25 "Where any trees six inches or greater DBH have
+      been removed on 25 percent or greater slopes in the ten years prior to the annexation
+      application.")
+    fingerprint: fc7d34feb04a57d9
+  "17.78.60.txt#17.78.60~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Annexation
+      application contents: the 1,000 ft owner list and the FSH mapping submittal. Procedure.
+      (17.78/17.78.60.txt#L19 "A list of property owners within 1,000 feet of the subject property
+      and two sets of mailing labels.")
+    fingerprint: 530f4c4ce58d207b
+  "17.82.20.txt#17.82.20~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A directness limit on the lit walkway from the transit street to the entrance. It
+      is a walkway layout detail the pod adapts to. Entrance angle and the front maximum setback
+      are already held. (17.82/17.82.20.txt#L24 "The connection may not be more than 20 feet
+      longer or 120 percent of the straight line distance.")
+    fingerprint: 0289eba0b458ccdb
+  "17.84.30.txt#17.84.30~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sidewalk widths, landscape strips and through-block paths are right-of-way or
+      land-division improvements. The 5 ft on-site walk, its directness and the bollard spacing
+      are walkway details the pod adapts to. (17.84/17.84.30.txt#L92 "The pedestrian circulation
+      system shall be at least five feet in width and shall connect the sidewalk")
+    fingerprint: d3ebc1508c860fd8
+  "17.84.40.txt#17.84.40~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A walkway is required
+      to a transit stop within 300 ft. It is a pedestrian path detail that sets no yard, court or
+      drive dimension. (17.84/17.84.40.txt#L19 "shall provide pedestrian walkways between the
+      buildings and the transit stop")
+    fingerprint: 03e7d0165ea7b13c
+  "17.84.50.txt#17.84.50~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street-network and street-construction specs: signal spacing, T-intersection
+      offsets, street grades, curve radii, intersection angle and tangent, curb radius, arterial
+      spacing, stub turnarounds. The pod builds no street. Frontage ROW dedication is held
+      separately. (flats/provenance/docs/or/clackamas/sandy/17.84/17.84.50.txt#L209 "Centerline
+      radii of curves shall not be less than 500 feet on arterial streets")
+    fingerprint: 5206342058cf3c8c
+  "17.84.90.txt#17.84.90~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: B requires an 8 ft
+      PUE along all street ROW, also for development without a land division (L39-L40).
+      easements.yaml lists no Sandy entry (L53-L86). Utility widths (A) and drainage dedication
+      (C) depend on site facts. (flats/provenance/docs/or/clackamas/sandy/17.84/17.84.90.txt#L21
+      "Public utility easements with a minimum width of eight feet shall be provided adjacent to
+      all street rights-of-way") Work: 8 ft PUE along every street line (SDC 17.84.90 B) is not in
+      easements.yaml; whether Sandy forbids building in a PUE is unread | it could keep the
+      building or its steps out of street-side yards under 8 ft | toward YELLOW/RED on corner lots
+      with narrow street-side yards Checked: easements.yaml is human-owned (needs a Steph ruling
+      to add Sandy); first read whether Sandy bars building in a PUE. Sandy has no screened lots
+      today, so no colour moves now.
+    fingerprint: e48c8f6b820c2390
+  "17.86.20.txt#17.86.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Criteria for land being dedicated as parkland: park accessways, park slope and
+      wetland shares, plus a fence cap. Under 17.86.40 the pod dedicates no parkland and pays a
+      fee. The L14 multifamily easement ties to new parkland dedication. Coordinator: check L14.
+      (flats/provenance/docs/or/clackamas/sandy/17.86/17.86.20.txt#L4 "Land required or proposed
+      for parkland dedication shall be contained within a continuous unit")
+    fingerprint: e3db5a110bc2a48e
+  "17.86.40.txt#17.86.40~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is how a parkland fee is split and when it is paid at permit, per lot of a
+      subdivision. It is a cost and a timing rule, not a fit.
+      (flats/provenance/docs/or/clackamas/sandy/17.86/17.86.40.txt#L36 "shall be pro-rated equally
+      among the lots and paid at the time of building permit issuance")
+    fingerprint: f4d02de52b3c61d5
+  "17.88.10.txt#17.88.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Income limits that qualify a project for the affordable-housing allowance. The
+      screen does not take that path (the pod is screened as market rate), and its bonuses only
+      loosen standards. Held note at sandy.yaml#L747-L753.
+      (flats/provenance/docs/or/clackamas/sandy/17.88/17.88.10.txt#L39 "made available to own or
+      rent to families with incomes of 80 percent or less")
+    fingerprint: 01c8f6c8a14b8ecb
+  "17.88.20.txt#17.88.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Affordability covenant (60% of median income, 60 years) that qualifies an
+      affordable-housing allowance. The pod does not take that optional path, so the line orders
+      nothing. (flats/provenance/docs/or/clackamas/sandy/17.88/17.88.20.txt#L11 "Affordability.
+      The housing is affordable to households with incomes equal to or less than 60 percent")
+    fingerprint: 4b5310e55c149275
+  "17.90.100.txt#17.90.100~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Contour intervals on
+      the site-analysis map: a drawing instruction in the design-review submission list
+      (application contents), not a standard.
+      (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.100.txt#L20 "Topographic contour lines
+      at two-foot intervals for slopes zero—ten percent")
+    fingerprint: c741a80cce355313
+  "17.90.110.txt#17.90.110~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Design standards for C-1/C-3. The pod is not allowed there (sandy.yaml
+      quadplex_allowed false; housing only above commercial), so none of these access, roof,
+      window, civic-space or recreation lines reach it.
+      (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.110.txt#L24 "For lots with frontage of
+      150 feet or less, shared access shall be required")
+    fingerprint: 46cadb637f27dcef
+  "17.90.120.txt#17.90.120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Design standards for C-2, I-1 and non-residential uses in residential zones. The
+      pod is residential and is not allowed in C-2 or I-1 (sandy.yaml quadplex_allowed false).
+      (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.120.txt#L24 "For lots with frontage of
+      150 feet or less, shared access shall be required")
+    fingerprint: 54167d7667848ad4
+  "17.90.130.txt#17.90.130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Design standards for the I-2/I-3 industrial districts (relief, colours, 20 ft
+      buffer, walkway, lighting). No dwellings are allowed there (sandy.yaml I-2, I-3
+      quadplex_allowed false). (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.130.txt#L139
+      "Minimum depth of the buffer shall be 20 feet measured from the property line")
+    fingerprint: 074ddfb28992cd3b
+  "17.90.150.txt#17.90.150~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Single-family/SRO/duplex facade menu: garage-width ratios (the pod has no garage),
+      porch size, 10% window trim, balcony and base materials. All are design details the pod can
+      adapt to. (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.150.txt#L96 "All facades
+      facing a street shall provide windows and doors with trim (four-inch minimum nominal width)
+      occupying a minimum of ten percent")
+    fingerprint: 998c28e2c371e18a
+  "17.90.160.txt#17.90.160~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Multi-family facade offsets, porch option and a visitor directory are design. The
+      recreation-area lines (incl. the 10 ft separation from parking at L113) apply only to
+      developments over five units, so they do not reach the pod's four.
+      (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.160.txt#L95 "for developments
+      containing more than five dwelling units at the rate of 200 square feet per dwelling unit")
+    fingerprint: f00a659f3327ec80
+  "17.90.40.txt#17.90.40~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A review-type rule: changing landscaping or civic space by up to 10% gets a Type I
+      review. It is procedure and sets no standard.
+      (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.40.txt#L19 "Modifications to the area
+      devoted to landscaping or civic space by not more than ten percent.")
+    fingerprint: 665ee88a3406c1cc
+  "17.90.80.txt#17.90.80~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lists what counts as a major change to an already-approved plan (more than 10%
+      increases or reductions). This is a later-stage procedure, not a standard on the lot.
+      (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.80.txt#L27 "Increase in the total
+      ground area proposed to be covered by structures or parking by more than ten percent")
+    fingerprint: 7c6e008059e10e57
+  "17.90.90.txt#17.90.90~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Site-plan drawing scale is an application-contents requirement.
+      (flats/provenance/docs/or/clackamas/sandy/17.90/17.90.90.txt#L7 "The site plan shall be
+      drawn at an approved engineering scale")
+    fingerprint: 4e39fa10e9a351c4
+  "17.92.10.txt#17.92.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree protection is ignored by ruling. Planter diameter (7.5 ft only where the curb
+      serves as a tire stop) is a landscaping detail the pod adapts to, e.g. with wheel stops. The
+      35% amenity allowance is optional relief.
+      (flats/provenance/docs/or/clackamas/sandy/17.92/17.92.10.txt#L24 "Planter and boundary areas
+      used for required plantings shall have a minimum diameter of five feet")
+    fingerprint: 68e5319b3ee77776
+  "17.92.100.txt#17.92.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sets how opaque the sight-obscuring screening must be (80%), not where anything
+      goes. It is a fence/shrub quality detail.
+      (flats/provenance/docs/or/clackamas/sandy/17.92/17.92.100.txt#L5 "shall be at least 80
+      percent opaque when viewed horizontally from between two and eight feet")
+    fingerprint: eb2f2bd932f608cb
+  "17.92.110.txt#17.92.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Screening of outdoor storage for commercial, industrial, public and semi-public
+      uses. The pod is residential.
+      (flats/provenance/docs/or/clackamas/sandy/17.92/17.92.110.txt#L4 "All outdoor storage areas
+      for commercial, industrial, public and semi-public uses are to be entirely screened")
+    fingerprint: eb2f2bd932f608cb
+  "17.92.130.txt#17.92.130~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Landscaping performance bond and occupancy extension: bonding and timing, a
+      different stage. (flats/provenance/docs/or/clackamas/sandy/17.92/17.92.130.txt#L4 "by
+      posting \"security\" equal to 130 percent of the cost of the landscaping")
+    fingerprint: 3cd7dae6b46afcd0
+  "17.92.30.txt#17.92.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree canopy classes, tree placement and pruning clearance. Trees are ignored by
+      standing ruling; these place trees, not the building or the court.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L784 "parking
+      (2026-11-01-trees-ignored-entered-per-lot) 17.92/17.92.30.txt#L4-L30")
+    fingerprint: 52fb855dbc71b075
+  "17.92.50.txt#17.92.50~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Planting mix (75% living), tree crown spread, and a 25% cap on hardscape features
+      inside the required landscaped area. These set what fills the landscaped area, not how much
+      is required (that is held separately).
+      (flats/provenance/docs/or/clackamas/sandy/17.92/17.92.50.txt#L6 "At least 75 percent of the
+      required landscaping area shall be planted with a combination of trees, shrubs")
+    fingerprint: 099230eb8996acd1
+  "17.92.80.txt#17.92.80~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 5 ft buffer around parking of 4+ spaces is met because the court is
+      searched inside the setback envelope (R-1/R-2/R-3 side 5 ft, rear 15 ft, street yards
+      larger). Coordinator should confirm the envelope also holds on unit lots.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L1520 "the sides are already outside the
+      envelope the court is searched in")
+    fingerprint: a2d9d4c63c60e50c
+  "17.92.90.txt#17.92.90~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fences and walls longer than 50 ft need offsets or material changes. This is a
+      fence appearance detail. (flats/provenance/docs/or/clackamas/sandy/17.92/17.92.90.txt#L29
+      "Expanses of fences and walls that are longer than 50 feet shall include offsets")
+    fingerprint: 5cd9e184f65fba9e
+  "17.94.00.txt#17.94.00~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Vehicle-length assumption for drive-up uses, which are commercial. The pod is not
+      one. (flats/provenance/docs/or/clackamas/sandy/17.94/17.94.00.txt#L4 "These provisions are
+      established to ensure safe, functional drive-up uses")
+    fingerprint: 1dc02a504feebb7a
+  "17.94.20.txt#17.94.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Drive-up aisles must sit 50 ft from residential zones. This governs a commercial
+      drive-up use, not the pod. (flats/provenance/docs/or/clackamas/sandy/17.94/17.94.20.txt#L11
+      "Drive-up aisles and windows must be located a minimum of 50 feet from residential zones")
+    fingerprint: d79fdc212cdf039b
+  "17.96.40.txt#17.96.40~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Manufactured dwelling park perimeter screening, space size and unit offsets. Parks
+      are another use. (flats/provenance/docs/or/clackamas/sandy/17.96/17.96.40.txt#L43 "A
+      manufactured home space that abuts the perimeter setback shall be a minimum of 4,000 square
+      feet.")
+    fingerprint: 0a9efa51d38a6e62
+  "17.96.60.txt#17.96.60~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Manufactured dwelling park streets, fire access, play areas, space coverage and
+      decks. All apply only to parks.
+      (flats/provenance/docs/or/clackamas/sandy/17.96/17.96.60.txt#L14 "The minimum width for
+      manufactured dwelling park streets shall be 20 feet.")
+    fingerprint: b67994ceb1198079
+  "17.96.70.txt#17.96.70~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Manufactured dwelling park landscaping (plant coverage, street focal points). This
+      is park chapter 17.96, another use.
+      (flats/provenance/docs/or/clackamas/sandy/17.96/17.96.70.txt#L30 "Street Focal Points. The
+      real or apparent end of a street")
+    fingerprint: b7bf030403f7541e
+  "17.98.10.txt#17.98.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A parking maximum for commercial or industrial zoned properties only. The pod is in
+      a residential zone. (flats/provenance/docs/or/clackamas/sandy/17.98/17.98.10.txt#L110
+      "Commercial or Industrial zoned properties shall not be permitted to exceed the minimum
+      off-street vehicle parking")
+    fingerprint: 0c66bb34952a48df
+  "17.98.100.txt#17.98.100~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: The 15% maximum
+      driveway grade (D) and the 15 ft from the curb return's point of curvature (E) apply to
+      every driveway, the pod's included. Only L6 (drive widths) is quoted; the B widths are
+      single-family/duplex and the 12 ft clearance is design.
+      (flats/provenance/docs/or/clackamas/sandy/17.98/17.98.100.txt#L27 "The nearest edge of a
+      driveway approach shall be located a minimum of 15 feet from the point of curvature") Work:
+      Driveway approach >=15 ft from curb-return PC/PT (also in cul-de-sacs) and driveway grade
+      <=15% | places/limits the pod's one drive on corner lots and steep lots; only a 20 ft
+      centreline spacing is held (driveway_spacing.yaml#L1300) | toward RED/REVIEW on corner lots
+      with short frontage and on steep frontages Checked: Sandy holds only the 20 ft
+      centre-to-centre spacing (driveway_spacing.yaml#L1295-L1304); the 15 ft from the curb
+      return's point of curvature and the 15% drive grade are unheld. Sandy has no screened lots
+      today.
+    fingerprint: ad333bce695f77c9
+  "17.98.120.txt#17.98.120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 5 ft buffer along the right-of-way is inside the street setbacks the
+      court already stays behind. The commercial screen (B) is another use, bays apply only at 20+
+      spaces, and the 10% landscaping and 5 ft walkway clearance are design.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L1520 "the sides are already outside the
+      envelope the court is searched in")
+    fingerprint: e89799105ba0df5e
+  "17.98.130.txt#17.98.130~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cost thresholds that trigger paving upgrades when an existing building is
+      remodelled. It is a permit trigger for alterations, not new placement.
+      (flats/provenance/docs/or/clackamas/sandy/17.98/17.98.130.txt#L19 "The estimated cost of the
+      remodeling, alteration or addition exceeds 20 percent of the value")
+    fingerprint: 32b61c0f8dece97c
+  "17.98.160.txt#17.98.160~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle parking location within 50 ft, 5 ft access aisle and 7 ft cover clearance.
+      Bike racks are a design detail the pod adapts to.
+      (flats/provenance/docs/or/clackamas/sandy/17.98/17.98.160.txt#L50 "An access aisle of at
+      least five feet wide shall be provided and maintained beside or between each row of bicycle
+      parking.")
+    fingerprint: 529d5d319f8367bd
+  "17.98.20.txt#17.98.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking ratios for congregate care, institutional, commercial and industrial uses.
+      The pod's multi-family ratio (L43) is held elsewhere.
+      (flats/config/jurisdictions/or/clackamas/sandy.yaml#L1390 "quote:
+      \"or/clackamas/sandy/17.98/17.98.20.txt#L40,L43\"")
+    fingerprint: 9a81f1a0f09fbe78
+  "17.98.200.txt#17.98.200~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): On-street parking for new subdivisions and partitions, including its parking-court
+      alternative. Multi-family is exempt, and an existing lot divides nothing.
+      (flats/provenance/docs/or/clackamas/sandy/17.98/17.98.200.txt#L12 "multi-family
+      developments, and conversions of single-family homes to duplexes are exempt from this
+      standard")
+    fingerprint: f9988fa70adab934
+  "17.98.50.txt#17.98.50~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: parking must keep the 5 ft minimum and the building setback from street lot
+      lines. The court is searched inside the setback envelope, and Sandy's residential street
+      setbacks are at least 5 ft. (flats/config/jurisdictions/or/clackamas/sandy.yaml#L1520 "the
+      sides are already outside the envelope the court is searched in")
+    fingerprint: 2087f58003958123
+  "17.98.80.txt#17.98.80~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the A.1 spacing is in driveway_spacing.yaml; non-local frontages are held out
+      of GREEN. The 175 ft STA footnote is on Highway 26 and quoted in footnotes/sandy.yaml#L94.
+      (flats/config/driveway_spacing.yaml#L1303 "quote:
+      or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14")
+    fingerprint: f7494ceb7e5dc691
+words:
+  "tree @ 17.102.10.txt#l23":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree definition for the tree-removal chapter. Steph's standing decision says trees
+      are ignored entirely. (flats/provenance/docs/or/clackamas/sandy/17.102/17.102.10.txt#L23
+      "Tree: For the purposes of this chapter, tree means any living, standing, woody plant having
+      a trunk 11 inches DBH")
+    fingerprint: 9ebdcbe75dad0f35
+
 code:
 # Sandy Development Code (Title 17 of the Sandy Municipal Code), the
 # city's adopted code as Municode publishes it (Supplement 5, through

@@ -678,6 +678,611 @@ readings:
       2026-12-08 on the section file or/clackamas/west-linn/54/54.020.txt, after the code-library
       cut detached the ruling made on 54.landscaping.txt#54.020 (condition/never).]
     fingerprint: bea93de9958426b7
+  "02.030.txt#02.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions only. Corner lot (135 deg) is held at yaml#L694-L698. The FAR 0.30
+      floor and Type I/II lines are held via net-area FAR. The rest is flood, accessory, RV,
+      store, story or landscape-mix wording that does not reach the pod. L889 irregular-lot rear
+      line is a measurement convention; coordinator should check it is held.
+      (flats/config/jurisdictions/or/clackamas/west-linn.yaml#L697 "max_intersection_angle_deg:
+      135.0")
+    fingerprint: 9009608fa562b8e3
+  "08.050.txt#08.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Agricultural/livestock use conditions (100 ft from residences, 1 acre); a use the
+      pod is not. (or/clackamas/west-linn/08/08.050.txt#L11 "poultry or livestock shall not be
+      permitted within 100 feet of any residence")
+    fingerprint: c4079c507e89be41
+  "09.050.txt#09.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Agricultural/livestock use conditions; a use the pod is not.
+      (or/clackamas/west-linn/09/09.050.txt#L11 "Agricultural or horticultural use; provided, that
+      no retail or wholesale business sales office")
+    fingerprint: c4079c507e89be41
+  "10.050.txt#10.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Agricultural/livestock use conditions; a use the pod is not.
+      (or/clackamas/west-linn/10/10.050.txt#L11 "Agricultural or horticultural use; provided, that
+      no retail or wholesale business sales office")
+    fingerprint: c4079c507e89be41
+  "10.070.txt#10.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the FAR 0.30 floor on the whole property only loosens the Type I/II
+      exclusion. The yaml holds FAR on net developable area with slope_25 may_less, which is the
+      stricter reading. (flats/config/jurisdictions/or/clackamas/west-linn.yaml#L1070 "(each
+      zone's .070, 02/02.030.txt#L638-L643) and subtracted for density")
+    fingerprint: a98e3436e0bee268
+  "11.050.txt#11.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Agricultural/livestock use conditions; a use the pod is not.
+      (or/clackamas/west-linn/11/11.050.txt#L13 "Agricultural or horticultural use; provided, that
+      no retail or wholesale business sales office")
+    fingerprint: 3166cc59b7a461b1
+  "12.050.txt#12.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Agricultural/livestock use conditions; a use the pod is not.
+      (or/clackamas/west-linn/12/12.050.txt#L13 "Agricultural or horticultural use; provided, that
+      no retail or wholesale business sales office")
+    fingerprint: 3166cc59b7a461b1
+  "13.050.txt#13.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Agricultural/livestock use conditions; a use the pod is not.
+      (or/clackamas/west-linn/13/13.050.txt#L15 "Agricultural or horticultural use; provided, that
+      no retail or wholesale business sales office")
+    fingerprint: 6f4b411238dede46
+  "13.070.txt#13.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: in R-5, max FAR
+      does not apply to quadplexes or townhouses (L59), so the FAR 0.30 floor cannot reach the
+      pod. It only loosens in any case. (or/clackamas/west-linn/13/13.070.txt#L59 "Maximum FAR
+      does not apply to duplexes, triplexes, quadplexes, townhouses or cottage clusters.")
+    fingerprint: 3ea0c2083b9ecc5d
+  "14.050.txt#14.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Conditions for senior/handicapped housing conditional use (community space,
+      storage, 25% landscaping); a different building. (or/clackamas/west-linn/14/14.050.txt#L39
+      "A minimum of 25 percent of the property shall be in landscaping.")
+    fingerprint: 360e35783579975b
+  "14.070.txt#14.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: in R-4.5, max FAR does not apply to quadplexes or townhouses (L58). The 0.30
+      floor only loosens. (or/clackamas/west-linn/14/14.070.txt#L58 "Maximum FAR does not apply to
+      duplexes, triplexes, quadplexes, townhouses or cottage clusters.")
+    fingerprint: 5cf5378864ec7b9c
+  "15.050.txt#15.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Conditions for senior/handicapped housing conditional use in R-3; a different
+      building. (or/clackamas/west-linn/15/15.050.txt#L37 "A minimum of 25 percent of the property
+      shall be in landscaping.")
+    fingerprint: e3b0eec28c96373d
+  "15.070.txt#15.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: in R-3, max FAR does not apply to quadplexes, multifamily or townhouses
+      (L54). The 0.30 floor only loosens. (or/clackamas/west-linn/15/15.070.txt#L54 "Maximum FAR
+      does not apply to duplexes, triplexes, quadplexes, multifamily units, townhouses")
+    fingerprint: a98e3436e0bee268
+  "16.050.txt#16.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Conditions for senior/handicapped housing conditional use in R-2.1; a different
+      building. (or/clackamas/west-linn/16/16.050.txt#L47 "A minimum of 25 percent of the property
+      shall be in landscaping.")
+    fingerprint: 3bf175ea72c5aa72
+  "16.070.txt#16.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: in R-2.1, max FAR does not apply to quadplexes, multifamily or townhouses
+      (L59). The 0.30 floor only loosens. (or/clackamas/west-linn/16/16.070.txt#L59 "Maximum FAR
+      does not apply to duplexes, triplexes, quadplexes, multifamily units, townhouses")
+    fingerprint: 3ea0c2083b9ecc5d
+  "18.070.txt#18.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): NC rear yard. NC allows housing only above a permitted use, and the yaml holds NC
+      quadplex_allowed false, so this never reaches the pod (held).
+      (or/clackamas/west-linn/18/18.070.txt#L19 "d. For a rear yard, 25 feet.")
+    fingerprint: 7f9d99b4bb4e60d2
+  "19.070.txt#19.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): GC arterial setback. GC allows dwellings only above the first floor, and the yaml
+      holds GC quadplex_allowed false, so a standalone pod is barred (held).
+      (or/clackamas/west-linn/19/19.070.txt#L17 "the maximum building setback shall be 20 feet")
+    fingerprint: 1b3beddc686dd854
+  "21.050.txt#21.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floor-area cap on eating and drinking establishments; a commercial use, not the
+      pod. (or/clackamas/west-linn/21/21.050.txt#L17 "Eating and drinking establishments that do
+      not constitute more than 20 percent of the total floor area")
+    fingerprint: 3b729b66c4a52605
+  "22.050.txt#22.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Campus Industrial cap on accessory uses at 10% of floor area. CI has no dwelling
+      use; not the pod. (or/clackamas/west-linn/22/22.050.txt#L19 "shall not exceed 10 percent of
+      the total floor area occupied by the permitted use")
+    fingerprint: e4d1d731f07e8d0a
+  "22.070.txt#22.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CI landscaping minimum. CI has no dwelling use and the yaml holds CI
+      quadplex_allowed false (held). (or/clackamas/west-linn/22/22.070.txt#L67 "A minimum of 25
+      percent of the development site area shall be used for landscaping")
+    fingerprint: cf9c481a27241e8b
+  "22.080.txt#22.080~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CI district landscaping standard; an industrial zone where the pod is barred.
+      (or/clackamas/west-linn/22/22.080.txt#L35 "A minimum of 25 percent of the developed site
+      area shall be used for landscaping.")
+    fingerprint: 448b99ac35583788
+  "25.040.txt#25.040~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Historic district exemptions from review (mechanical screening, solar, skylights,
+      sidewalks, facade alteration). These decide which review path applies, not what may be
+      built. (or/clackamas/west-linn/25/25.040.txt#L107 "Alteration of a facade when 100 square
+      feet or less of the structure's facade is being altered")
+    fingerprint: 3aff1d5a011f6034
+  "25.050.txt#25.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Historic review application contents (supplementary drawings); procedure.
+      (or/clackamas/west-linn/25/25.050.txt#L20 "Supplementary. For additions that increase the
+      gross square footage ... by more than 50 percent")
+    fingerprint: 3a351c7efc619f04
+  "25.060.txt#25.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Historic alteration standards for decks and for accessory-structure spacing from
+      the house. The pod has no deck or accessory structure.
+      (or/clackamas/west-linn/25/25.060.txt#L101 "Two-story accessory structures shall be at least
+      10 feet from the house")
+    fingerprint: b646d2c4a19e29f8
+  "25.070.txt#25.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L66 district 10 ft side-street setback was read and left: the earlier ruling found
+      it looser than every zone's held side-street yard. L68 is a projection relief. L63 and L70
+      cover accessory structures only. (or/clackamas/west-linn/25/25.070.txt#L66 "Setbacks from
+      side streets shall be 10 feet for both developed and undeveloped streets")
+    fingerprint: 92c77f8be206599f
+  "27.060.txt#27.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain administrator duties (provide BFE and freeboard, CLOMR/LOMR, substantial
+      damage determinations). This is permit-stage procedure.
+      (or/clackamas/west-linn/27/27.060.txt#L20 "Provide to building officials the base flood
+      elevation (BFE) and requirement for one foot of freeboard")
+    fingerprint: 1b854b6ff623bd4b
+  "27.070.txt#27.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood construction specs: equipment and tanks 1 ft above BFE, 2 ft above grade in
+      unnumbered A zones, fill balance. These are building-permit engineering met by the
+      foundation; the SFHA itself is a separate overlay reason (fema_sfha).
+      (or/clackamas/west-linn/27/27.070.txt#L65 "the elevation requirement ... is a minimum of two
+      feet above the highest adjacent grade")
+    fingerprint: 234192d95f17a78f
+  "27.080.txt#27.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood-area construction rules: the lowest floor at 1 ft above BFE, crawlspace and
+      vent limits, nonresidential floodproofing, appurtenant sheds. These are building-code
+      construction details. The flood area is handled as an overlay in the yaml. Sets no setback,
+      height, coverage or parking figure. (or/clackamas/west-linn/27/27.080.txt#L54 "lowest floor,
+      including basement, elevated at or above one foot above the base flood elevation";
+      flats/config/jurisdictions/or/clackamas/west-linn.yaml#L439-L449)
+    fingerprint: 0c28ae4a486ca391
+  "27.100.txt#27.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): AO/AH shallow-flood rules: floor elevation to the FIRM depth or 2 ft, and
+      floodproofing. These are construction details inside the flood area, which the yaml handles
+      as an overlay (west-linn.yaml#L446-L447). No figure on the lot.
+      (or/clackamas/west-linn/27/27.100.txt#L14 "elevated above the highest grade adjacent to the
+      building ... at least two feet")
+    fingerprint: 3b2bf32fe321898f
+  "28.030.txt#28.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held since FOLLOWUPS
+      105 round 6: the Chapter 28 protection area intersected with the HCAs is traced
+      (areas/or/clackamas/west-linn/ch28-river-protection-hca.geojson) and a lot touching it is
+      YELLOW as west_linn_river_protection (west-linn.yaml#L725-L733;
+      flats/rules/resource_overlays.py#L1236-L1252); a lot in the area with no HCA needs no permit
+      (28.040.S-T).
+    fingerprint: ba797c8966d50c0d
+  "28.040.txt#28.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This section lists what is exempt from the river-protection permit. Its figures are
+      conditions for an exemption, not standards on a new pod: minor modifications,
+      site-investigation clearing, trails, accessory structures, and the 15 ft top-of-bank
+      condition at L52. The binding setback is in 28.110 C (card 5).
+      (or/clackamas/west-linn/28/28.040.txt#L51 "shall be exempt from a Willamette or Tualatin
+      River Protection Area permit")
+    fingerprint: 326faa2a8f5f5e4b
+  "28.110.txt#28.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: a lot whose
+      Chapter 28 area holds HCA land is YELLOW as west_linn_river_protection, and the plain card
+      already reads 28.110 that way (west-linn.yaml#L411-L419, #L725-L733); top-of-bank ground
+      beside streams and rivers is carved by the west_linn_wra_* overlays
+      (overlays.yaml#L1484-L1599); docks and boathouses are other structures.
+    fingerprint: ca2292d7e35b2ffe
+  "28.120.txt#28.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are site plan submittal contents: drawing scale, a 2 ft contour map, and a
+      wetland delineation within 25 ft. They are application requirements, not standards on the
+      lot. (or/clackamas/west-linn/28/28.120.txt#L5 "The applicant shall submit a site plan drawn
+      to an appropriate scale")
+    fingerprint: 643163bfa8761818
+  "32.030.txt#32.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Table 32-1 rows for additions to existing houses, cantilevers, decks, small
+      accessory structures, fences and lighting inside a WRA. New houses are 'No' in a WRA, and
+      the screen carves the WRA off the lot. Held. (west-linn.yaml#L809-L815 "The screen already
+      carves the WRA layers off the lot and asks the building, lane and court clear of them")
+    fingerprint: df1e6078543abe41
+  "32.040.txt#32.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Covers exempt trails,
+      site investigations, additions to existing structures, accessory structures, patios and
+      fences. Structures must stay out of the WRA (D.1), which the carve already enforces. A 5 ft
+      cantilever allowance only loosens. Held. (or/clackamas/west-linn/32/32.040.txt#L71
+      "Structures shall be located out of the WRA"; west-linn.yaml#L813-L815)
+    fingerprint: a5f0fc4c1f6f2812
+  "32.060.txt#32.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: The Table 32-2 WRA
+      widths are held: the screen carves the WRA layers, and off-map streams are flagged at 200
+      ft. Trail standards govern other structures. The 25 ft geotechnical reduction and the 4 ft
+      sidewalk are optional loosenings. Daylighting is optional. (west-linn.yaml#L809-L821
+      "flagged at Table 32-2's widest fixed width, row C's 200 ft")
+    fingerprint: 86ccf7b600561c56
+  "32.080.txt#32.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Table 32-4 describes the ecological functions weighed in the optional alternate
+      review. It is descriptive and binds nothing; it is also mostly about tree canopy, which is
+      ignored. (west-linn.yaml#L583-L589 "descriptive, not a pod standard")
+    fingerprint: b3f24104bbf82788
+  "32.090.txt#32.090~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mitigation ratio for off-site WRA disturbance (2:1). It is permit mitigation, and
+      the pod is not placed in the WRA. (or/clackamas/west-linn/32/32.090.txt#L33 "two square feet
+      of WRA shall be created, enhanced or restored")
+    fingerprint: b23088260894ecdd
+  "32.100.txt#32.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mitigation planting: tree and shrub rates and spacing, species diversity, survival
+      rate, and a 125% planting bond. These cover plantings, trees and bonding; none is a siting
+      figure. (or/clackamas/west-linn/32/32.100.txt#L13 "five trees and 25 shrubs per every 500
+      square feet of disturbance area")
+    fingerprint: ac64baf147388382
+  "32.110.txt#32.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Hardship relief inside a WRA: how the MDA is computed, setback cuts of up to 50%,
+      landscape cuts, and MDA transfer. These are optional loosenings the screen does not take.
+      The garage setbacks name a garage the pod lacks. (or/clackamas/west-linn/32/32.110.txt#L68
+      "Setbacks required by the underlying zoning district may be reduced up to 50 percent")
+    fingerprint: 594804ab41c2ae0d
+  "38.060.txt#38.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lets eaves and cornices project up to 36 in into yards, keeping a 3 ft side yard,
+      and lets decks extend into easements with 12 ft clearance. Both are projection allowances
+      that only loosen, and eaves are design. (or/clackamas/west-linn/38/38.060.txt#L5 "may extend
+      or project into a required yard not more than 36 inches")
+    fingerprint: e8ccb56065680e6e
+  "41.010.txt#41.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Front-setback exception on 25% slopes for garages only. Other structures keep the
+      zone setback, and the pod has no garage. (or/clackamas/west-linn/41/41.010.txt#L6 "All
+      structures other than the garage shall meet the setback requirement of the underlying zone")
+    fingerprint: 68ed5b1b7c038045
+  "41.020.txt#41.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The more-than-10 ft grade difference is a condition of the optional sloped-lot
+      height exception. The screen charges the zone height and does not take the exception.
+      (or/clackamas/west-linn/41/41.020.txt#L5 "may exceed the building height standard, provided
+      the following are met")
+    fingerprint: a226993575522c19
+  "42.040.txt#42.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 30 ft clear-vision triangle at street corners and at accessways 24 ft or wider
+      is held in the clear_vision block of west-linn.yaml (corner legs 30, wide-driveway legs 30).
+      (west-linn.yaml#L640-L650; or/clackamas/west-linn/42/42.040.txt#L3 "points which are 30 feet
+      distant from the intersection")
+    fingerprint: ff0abbfb4de1d1b5
+  "43.020.txt#43.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Chapter 43 applies to
+      new single-family attached construction, so it reaches form (b) townhouses. But the
+      chapter's only standard (43.040) is side-wall articulation, a design detail the pod can
+      adapt to. (or/clackamas/west-linn/43/43.020.txt#L3 "shall apply to all new single-family
+      attached and detached construction")
+    fingerprint: 74933fd80530de0f
+  "43.040.txt#43.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Side-wall planes of 700 sq ft or less, with 2 ft offsets. This is façade
+      articulation. The pod's side wall (25 ft x ~20 ft, about 500 sq ft, ≤22 ft to the eaves)
+      does not trigger it and is exempt in any case. (or/clackamas/west-linn/43/43.040.txt#L6 "the
+      elevation must be divided into distinct planes of 700 square feet or less")
+    fingerprint: beb45205f416ca98
+  "46.070.txt#46.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Allows cottage-cluster parking more than 200 ft away with a pedestrian path. It
+      applies to cottage clusters only, not the pod. (or/clackamas/west-linn/46/46.070.txt#L16
+      "Parking for cottage clusters may be further than 200 feet")
+    fingerprint: 33f5d0fe568f972b
+  "46.090.txt#46.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The surface-parking cap applies only to land uses with more than 65,000 sq ft of
+      floor area. The pod has about 4,000 sq ft, so it never reaches the threshold.
+      (flats/provenance/docs/or/clackamas/west-linn/46/46.090.txt#L23 "For land uses with more
+      than 65,000 square feet of floor area, surface parking may not consist")
+    fingerprint: aa140e74a0c8f158
+  "46.110.txt#46.110~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Reservoir (queuing) spaces for drive-in uses: banks, restaurants, theatres, gas
+      stations, car washes. A four-unit residential pod has no drive-in service.
+      (flats/provenance/docs/or/clackamas/west-linn/46/46.110.txt#L3 "All uses providing drive-in
+      service as defined by this code shall provide, on the same site, a reservoir space")
+    fingerprint: 34cca2a03d5ae151
+  "46.130.txt#46.130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Loading-berth size applies only to buildings that receive and distribute
+      merchandise by truck, with berth thresholds set by industrial or commercial floor area.
+      Dwellings are not reached. (flats/provenance/docs/or/clackamas/west-linn/46/46.130.txt#L3
+      "which receive and distribute material or merchandise by truck, shall provide and maintain
+      off-street loading")
+    fingerprint: a809e9ff38dd6897
+  "46.150.txt#46.150~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Most lines are
+      non-residential, design, bicycle or 12+-stall layouts, and the 20 ft driveway is read and
+      cleared (yaml#L1637). But L53-57 caps driveway centreline grade (15%, 12% last 18 ft);
+      yaml#L1613 says no field holds it.
+      (flats/provenance/docs/or/clackamas/west-linn/46/46.150.txt#L53 "The maximum driveway grade
+      for single-family housing shall be 15 percent.") Work: driveway centreline grade max 15%
+      (12% last 18 ft), 46.150(A)(15); yaml#L1613-L1626 records it NOT ENCODED for want of a field
+      | reaches the pod's driveway (townhouse form is single-family attached) on hillside lots |
+      toward REVIEW/RED on steep lots Checked: Same work order as 48.030:
+      west-linn.yaml#L1613-L1626 records the 15% / 12% driveway grade as NOT ENCODED for want of a
+      carrier.
+    fingerprint: 47a457523205c754
+  "48.025.txt#48.025~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The maximum block length is a standard for making blocks and street networks in
+      land division. An existing lot dedicates nothing and builds no blocks. The yaml records it
+      as a non-binding mention. (flats/config/jurisdictions/or/clackamas/west-linn.yaml#L807
+      "other mentions are block length and subdivision paths (48/48.025.txt#L66, #L71;")
+    fingerprint: a5aca37cee97678f
+  "48.030.txt#48.030~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: 48.030(B)(3) caps
+      driveway grade at 15% (12% in the last 18 ft) for 2-4 homes, and yaml#L1613 says no field
+      holds it. The >150 ft clearance and fire turnaround lines (L38, L46, L61-62) are TVF&R-set
+      fire geometry and only reach deep or flag lots.
+      (flats/provenance/docs/or/clackamas/west-linn/48/48.030.txt#L30 "Maximum driveway grade
+      shall be 15 percent.") Work: driveway centreline grade max 15%, last 18 ft 12%,
+      48.030(B)(3); yaml#L1613-L1626 NOT ENCODED (no carrier) | binds the pod's driveway to the
+      rear court on sloped lots | toward REVIEW/RED on steep lots; also check that fire_roads.yaml
+      covers the 20 ft clearance and turnaround for drives over 150 ft Checked: Same work order as
+      46.150 (driveway grade carrier, west-linn.yaml#L1613-L1626).
+    fingerprint: e4ba8657e798ce84
+  "48.040.txt#48.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 12 ft pickup-window driveway width applies to drive-through and non-residential
+      service drives. The pod has no pickup window.
+      (flats/provenance/docs/or/clackamas/west-linn/48/48.040.txt#L14 "Pickup window driveways may
+      be 12 feet wide unless the Fire Chief determines additional width is required.")
+    fingerprint: c995a4211ebb69f2
+  "54.020.txt#54.020~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L31 is non-residential. The interior-landscaping percentages start at 10 spaces and
+      the pod has 4-8. Shade trees, canopy and street trees are trees (ignored). Planting spacing
+      and ground cover are design. The 5 ft strip is held (yaml#L1516).
+      (flats/provenance/docs/or/clackamas/west-linn/54/54.020.txt#L44 "Parking lots with 10 to 20
+      spaces shall have a minimum five percent of the interior")
+    fingerprint: bd7faff9276f1867
+  "54.070.txt#54.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is a summary table restating 54.020. The 15 ft strip where parking exceeds 50%
+      of frontage is held (yaml#L1536). The 20% figure is non-residential. Interior landscaping
+      for 1-9 cars is 0%, and the pod has 4-8 stalls. Held.
+      (flats/config/jurisdictions/or/clackamas/west-linn.yaml#L1536 quote:
+      "or/clackamas/west-linn/54/54.020.txt#L34,L55-L57,L66-L67")
+    fingerprint: 3b975edb6bacb498
+  "59.050.txt#59.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Wall-sign area limits for MU uses. Signs are not the pod.
+      (flats/provenance/docs/or/clackamas/west-linn/59/59.050.txt#L8 "Shall not exceed 10 percent
+      of the square footage of the front elevation.")
+    fingerprint: 5bab8f5ed6b84bc7
+  "59.070.txt#59.070~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A front porch of at least 25 sq ft and 5 ft deep. Porch size is a design detail the
+      pod adapts to under the unchecked-design-details ruling.
+      (flats/provenance/docs/or/clackamas/west-linn/59/59.070.txt#L78 "The porch shall have a
+      minimum area of 25 square feet, with a minimum depth of five feet.")
+    fingerprint: f94dd6ca5557e26e
+  "pwds.5-street-requirements.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Mostly
+      street-construction specs (other stage). The curb-cut distances from intersections are held
+      in driveway_spacing.yaml#L714-L719, the 5 ft from the property line in
+      driveway_lot_line.yaml#L178, and the 30 ft between cuts needs two cuts (pod has one).
+      Unclear: L510.
+      (flats/provenance/docs/or/clackamas/west-linn/pwds.5-street-requirements.txt#L510
+      "Closed-end accessways which exceed 100 ft. in length shall be provided with an approved
+      turnaround.") Checked: Street construction specs; curb-cut distances and the 5 ft from the
+      property line held (driveway_spacing.yaml#L714-L719, driveway_lot_line.yaml#L143-L178); the
+      100 ft accessway turnaround is a multi-family fire detail the hose-reach check stands in
+      for.
+    fingerprint: 3da0ab2639476eb1
+  "tsp.cross-sections.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 6 ft typical landscape strip is a design element of a new street cross-section
+      (street construction). The yard effect of constrained cross-sections under 38.030 B was
+      already read and held under the 25 ft centreline rule.
+      (flats/provenance/docs/or/clackamas/west-linn/tsp.cross-sections.txt#L49 "Landscape Strips
+      Can be included on all streets 6 feet typical (5 feet for minor arterials)")
+    fingerprint: a2af37d315cd7f7a
 definitions:
   # "Corner lot. A lot or parcel abutting on two intersecting streets other
   # than an alley, excluding lots or parcels with boundary line angles greater

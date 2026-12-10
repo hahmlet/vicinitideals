@@ -713,6 +713,690 @@ readings:
       no commercial space, so the 3,000 sq ft live/work cap is for another building type
       (or/clackamas/happy-valley/16.44/16.44.140.txt#L5,L10).
     fingerprint: d0896322c4e4493e
+  "16.12.030.txt#16.12.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions chapter. Flagged lines define signs, wireless, trails, habitat,
+      manufactured parks, senior housing, garage-free terms; corner lot already held (yaml L957).
+      None sets a figure for the pod.
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L957
+      "or/clackamas/happy-valley/16.12/16.12.030.txt#L1081-L1083")
+    fingerprint: e7b747a64a805261
+  "16.22.010.txt#16.22.010~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Adjustment/variance route for FU-10 dimensional standards; optional loosening, not
+      taken. (flats/provenance/docs/or/clackamas/happy-valley/16.22/16.22.010.txt#L91 "If the
+      adjustment exceeds 10% of the applicable dimensional standard")
+    fingerprint: 7a2afc49e7845d5b
+  "16.22.020.txt#16.22.020~prose":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Flagged lines are
+      zone-name headings over purpose paragraphs; the lot size is part of the district's name, not
+      a standard. Table lot areas are held separately.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.22/16.22.020.txt#L9 "Residential—Forty
+      thousand Square Feet (R-40).") Checked: Zone-name headings with the lot size in the name;
+      extractor took a heading for a sentence.
+    fingerprint: 090026575a4ed73e
+  "16.22.030.txt#16.22.030~prose":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Flagged lines are
+      zone-name headings (R-10, R-8.5, R-7) over purpose paragraphs, not standards. The zone
+      tables are held. (flats/provenance/docs/or/clackamas/happy-valley/16.22/16.22.030.txt#L9
+      "Residential—Ten thousand Square Feet (R-10).") Checked: Zone-name headings with the lot
+      size in the name; extractor took a heading for a sentence.
+    fingerprint: 88a537cb18b38a71
+  "16.22.040.txt#16.22.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-5 heading and purpose line. An 'average lot size' describes the district and is
+      not a per-lot test. R-5's Table 16.22.040-2 figures are held in the yaml R5 block.
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L2925
+      "or/clackamas/happy-valley/16.22/16.22.040.txt#L146,L151")
+    fingerprint: 4722ef47b7f7aca5
+  "16.22.050.txt#16.22.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Covers parks, garage/carport entrances (the pod has none), cottage clusters,
+      accessory structures/ADUs, the front-garage driveway, and fences. The corner reduction and 4
+      ft projections are optional loosenings. The porch is design.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.22/16.22.050.txt#L516 "If located in the
+      front, the garage opening and the driveway shall not exceed a width of 10 feet.")
+    fingerprint: b4caf812b7ba775c
+  "16.22.060.txt#16.22.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is a use-table row for taverns and bars (1,500 ft from schools); it does not
+      govern a residential building.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.22/16.22.060.txt#L78 "Taverns, bars and
+      cocktail lounges (1,500 feet from school uses, public parks and churches)")
+    fingerprint: eba7ab491e68c209
+  "16.23.010.txt#16.23.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Self-storage cap, RCMU office floor area and structured-parking facades in the
+      mixed-use commercial zones. The yaml refuses the pod in these zones, and the pod has no
+      structured parking.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.23/16.23.010.txt#L302 "Parking
+      structures located within 20 feet of pedestrian facilities")
+    fingerprint: 0be4b759e623fdeb
+  "16.23.020.txt#16.23.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Daycare-in-office and service-commercial share in VC/VO; commercial uses in zones
+      that refuse the pod.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.23/16.23.020.txt#L323 "Permitted service
+      commercial uses may be provided within an office development")
+    fingerprint: d4f1cba7ce8a3bda
+  "16.23.030.txt#16.23.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Retail footprint caps, self-storage, and the Rock Creek nonresidential-share
+      condition in CCC/MCC. These are commercial-center standards in zones that refuse the pod.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.23/16.23.030.txt#L26 "Single-use retail
+      buildings are limited to a maximum square footage of 60,000 square feet")
+    fingerprint: e582f61d366a1066
+  "16.25.005.txt#16.25.005~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Covers the RC-ME retail cap, employment setbacks against residential zones, and
+      master-plan application and modification rules. RC-ME allows no new market-rate dwelling, so
+      the pod is never placed here.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.25/16.25.005.txt#L110 "Side/rear yard 50
+      feet when abutting a residential zoning district")
+    fingerprint: 7cf14a6ed1ed64d1
+  "16.25.010.txt#16.25.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): EC/IC industrial use caps, the Rock Creek 50 ft setback for employment buildings
+      abutting residential zones, warehouse office share and mulch. These govern industrial
+      buildings; the yaml refuses the pod in EC/IC.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.25/16.25.010.txt#L272 "minimum setback
+      for buildings and outdoor storage or activities within the Rock Creek Employment Center")
+    fingerprint: 0670b7bb8df6cfb6
+  "16.31.030.txt#16.31.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A Planned Mixed Use master-plan review criterion (10 ft evergreen buffer near
+      single-family uses). The yaml says PMU's use table does not admit a four-unit building.
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L929 "Neither district's use
+      table admits a four-unit building")
+    fingerprint: 44438d208619c944
+  "16.32.010.txt#16.32.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines the conservation (25%+) and transition (15-24.99%) slope areas of the
+      steep-slopes overlay. The overlay is held as the happy_valley_slope REVIEW reason, so the
+      pod is never GREEN on such a lot. (flats/config/reason_cites.yaml#L264 "happy_valley_slope:
+      {quote: ["or/clackamas/happy-valley/16.32/16.32.020.txt#L3-L5")
+    fingerprint: db6185ab037a86a1
+  "16.32.020.txt#16.32.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The overlay applicability line (slopes >15%) is the exact line the
+      happy_valley_slope reason quotes. (flats/config/reason_cites.yaml#L264
+      "or/clackamas/happy-valley/16.32/16.32.020.txt#L3-L5")
+    fingerprint: 3229843a71ac7db2
+  "16.32.040.txt#16.32.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The sliding scale of buildable transition-slope area (30/40/50%) and an
+      isolated-pocket relief apply only inside the slope overlay, which the slope reason already
+      turns to REVIEW. The pocket rule only loosens.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.32/16.32.040.txt#L43 "a maximum of 50%
+      of the transition slope area is designated buildable")
+    fingerprint: c53d787eee5c7b4b
+  "16.32.045.txt#16.32.045~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemptions from the slope overlay (small cut, fill or additions under 1,000 sf).
+      These only loosen, and the pod's ~2,000 sf footprint does not qualify anyway.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.32/16.32.045.txt#L21 "net increase in
+      ground floor area of less than 1,000 square feet")
+    fingerprint: dc6f0fa3559869ec
+  "16.32.050.txt#16.32.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Conditions on the uses allowed in unbuildable slope area: the 3,500 sf impervious
+      cap belongs to the single-family residence concession, and the 3 ft cut/fill limit is a
+      construction condition. The pod is not an allowed use there.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.32/16.32.050.txt#L25 "Construction,
+      re-construction or expansion of a single-family residence on a legal lot of record")
+    fingerprint: 5b0c8babe31f38e3
+  "16.32.070.txt#16.32.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Steep-slope application contents (topo map contours, geotech analysis areas,
+      grading plan contents). These are submittal requirements, a procedure. The slope overlay is
+      already a flag. (flats/provenance/docs/or/clackamas/happy-valley/16.32/16.32.070.txt#L5 "the
+      applicant shall submit a scaled topographic map at two-foot contour intervals")
+    fingerprint: f8493d41b1d38f7c
+  "16.32.100.txt#16.32.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: a soft approval
+      criterion (site development on <15% slope 'to the greatest degree practicable'). The
+      steep-slope overlay is already screened as happy_valley_slope. The line sets no fixed
+      number. (flats/config/reason_cites.yaml#L264 "happy_valley_slope: {quote:
+      [\"or/clackamas/happy-valley/16.32/16.32.020.txt#L3-L5\"")
+    fingerprint: 99e1fc750995ac83
+  "16.33.050.txt#16.33.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Compatibility guideline for an ADDITION to a designated historic building. The pod
+      is new construction, not an alteration. Historic protection is held in
+      historic/protection.yaml.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.33/16.33.050.txt#L59 "The addition is
+      visually compatible with any historic building which is adjacent or within 250 feet")
+    fingerprint: 2673ab3dac088260
+  "16.34.020.txt#16.34.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: NROZ applicability (200 ft from protected water / mapped HCA) and the 100 ft
+      verification reach. Both are overlay geometry already in the screening layer and the quadfit
+      overlays. (Lot Analysis/quadfit/config/overlays.yaml#L1677 "(16.34/16.34.060.txt#L12).
+      Nearer than that, verification is the")
+    fingerprint: ae1f60700c552125
+  "16.34.030.txt#16.34.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): NROZ exemptions: nuisance-plant removal, existing-structure expansion, minor
+      encroachments, site-investigation clearing, trails. These are optional exits from the
+      overlay and only loosen it; the screen does not take them.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.34/16.34.030.txt#L73 "Minor
+      encroachments not to exceed 120 square feet of impervious surface")
+    fingerprint: cb894b6227dd97c4
+  "16.34.050.txt#16.34.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held by the overlay layer: density credit for land inside a mapped HCA/WQRA
+      (10%/20% counted). The habitat area is carved or flagged by the overlay layer, and the
+      earlier ruling on L30 is the same.
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L381
+      "\"16.34.050.txt#16.34.050\":")
+    fingerprint: 07d81d7ea3b482a2
+  "16.34.060.txt#16.34.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Map-verification procedure (notice radii, slope measurements, aerial photos,
+      mapping distances) and vegetated-corridor table rows. The corridor widths are overlay
+      geometry, as the earlier ruling says; the rest is procedure.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.34/16.34.060.txt#L12 "development may be
+      permitted without map verification")
+    fingerprint: b3c071e655609bf3
+  "16.34.070.txt#16.34.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Application contents, utility disturbance widths, mitigation planting, HCA
+      partition/tract rules (land division), a backyard reduction (relief) and trail siting. None
+      of it is a pod standard outside the overlay layer.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.34/16.34.070.txt#L334 "When partitioning
+      a property into parcels there shall be no more than a 30 percentage point difference")
+    fingerprint: 7773e0e35c52530b
+  "16.34.075.txt#16.34.075~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Application requirements for a WQRA/HCA review (maps, plant-community plots) and
+      the ecological-function table used in that review. This is procedure inside the overlay.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.34/16.34.075.txt#L142 "Application
+      Requirements. The applicant shall provide all items described in Section 16.34.070(A)")
+    fingerprint: 2d8630d40a600d64
+  "16.34.080.txt#16.34.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Five-year mitigation monitoring: survival rate and replanting of bare spots. This
+      is post-approval maintenance, a later stage.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.34/16.34.080.txt#L8 "A minimum of 80%
+      survival of trees and shrubs of those species planted is required")
+    fingerprint: 35c19e2158dc513e
+  "16.35.040.txt#16.35.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: grading and parking elevations inside the regulated floodplain. Per the
+      yaml's 16.35 note, the floodplain is already screened by the fema_floodway carve and
+      fema_sfha flag. (flats/provenance/docs/or/clackamas/happy-valley/16.35/16.35.040.txt#L41
+      "Long-term parking in the floodplain may be located at an elevation of no more than one foot
+      below")
+    fingerprint: 60b0115071f344c9
+  "16.35.050.txt#16.35.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Notice radius for a flood-chapter variance and its decision. This is procedure, and
+      no variance is sought.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.35/16.35.050.txt#L19 "Upon receiving an
+      application to vary the requirements of Chapter 16.35")
+    fingerprint: 1eda70765b1b0bf9
+  "16.36.040.txt#16.36.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Right-of-way widths for named collectors in the Pleasant Valley center master plan.
+      This is street design, and an existing lot dedicates nothing; the earlier ruling flags the
+      master plan as HAPPY-VALLEY-CENTER-PLAN.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.36/16.36.040.txt#L35 "SE 177th Avenue –
+      3 Lane Collector With No Parking 69 feet")
+    fingerprint: 4b124614b3c4da97
+  "16.41.030.txt#16.41.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L46/L51 driveway widths are for single-family and two-family dwellings only. The 12
+      ft clearance and 12%/15% driveway slope were read and deliberately left as site facts
+      nothing measures (yaml note).
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L1487 "site facts nothing
+      measures: 12 feet of vertical clearance, a 12 percent")
+    fingerprint: 5641f8a15fe1bc4e
+  "16.41.040.txt#16.41.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Transit-stop pathway and siting options include a pedestrian plaza instead of
+      placing within 20 ft, so the pod can adapt. The 5 ft pathway width is design, and B exempts
+      quadplexes and SF attached from the entrance-connection rule.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.41/16.41.040.txt#L48 "or provide a
+      pedestrian plaza at the transit stop or a street intersection")
+    fingerprint: 5d049c6a41530ef3
+  "16.42.030.txt#16.42.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: L159's 10 ft
+      parking-perimeter buffer sits in 16.42.030(D), and 16.42.020 says single-family attached
+      dwellings and quadplexes 'are not subject to Section 16.42.030(D), (F), (G), (H), (J) and
+      (K)' (16.42/16.42.020.txt#L4), so it reaches other development, not the pod in either form.
+    fingerprint: 6f9ea94e38d4ee43
+  "16.42.050.txt#16.42.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree survey, protection zones, removal mitigation, drainageway tree removal and
+      limbing. Tree rules are ignored entirely under the standing decision.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.42/16.42.050.txt#L250 "Removal of trees
+      will not be allowed within 30 feet of the high water mark")
+    fingerprint: 728ca828f5d09169
+  "16.42.060.txt#16.42.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L14 buffers commercial/industrial structures near residential. L35 is fencing
+      material and height along stormwater facilities, which is design. Neither moves the pod.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.42/16.42.060.txt#L14 "a buffer between a
+      commercial or industrial structure that is within 100 feet")
+    fingerprint: c0049a54d71417d1
+  "16.42.080.txt#16.42.080~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Location of
+      recreation-area tracts created by land division (max 50% in an NROZ/flood overlay). This is
+      subdivision design, as in the earlier ruling.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.42/16.42.080.txt#L26 "No more than 50%
+      of each recreation area tract may be in a Natural Resource Overlay Zone")
+    fingerprint: b6e5e5c7290d1b25
+  "16.43.030.txt#16.43.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held/not the pod: on-street and off-site parking credits are optional relief; the
+      other ratios are non-residential uses or >65,000 sq ft. The compact cap does not bind
+      because the yaml charges every stall at standard 9x18.5.
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L1222 "parking_stall_width_ft:
+      value: 9"; 16.43.030.txt#L608 "shall not exceed 35 percent of the minimum parking stalls")
+    fingerprint: c5493e1cd73bec9a
+  "16.43.040.txt#16.43.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 5 ft access aisle beside bicycle parking rows is part of how the bicycle racks
+      are laid out. Under the standing ruling that is a design detail the pod adapts to.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.43/16.43.040.txt#L53 "An access aisle of
+      at least five feet wide shall be provided")
+    fingerprint: 6e5dbe2741eda5be
+  "16.43.050.txt#16.43.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are loading berth sizes (Type A and Type B) for buildings that need loading
+      berths. A 4-unit residential pod with a 4-8 stall court has no loading berth.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.43/16.43.050.txt#L38 "Type \"A\" berths
+      shall be at least 60 feet long")
+    fingerprint: da5925b9d3dc0666
+  "16.44.010.txt#16.44.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Multifamily design standards (roofs, offsets, the 50% frontage cap on parking lots,
+      recreation areas). Happy Valley defines multifamily as 5 or more units (earlier ruling), so
+      a 4-unit pod is outside it.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.010.txt#L191 "Parking lots in
+      multifamily developments shall not occupy more than 50%")
+    fingerprint: 0a37525e55e06cc5
+  "16.44.020.txt#16.44.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Wireless tower rules: tower spacing, the visual study, tower height, fencing and
+      landscaping around the base, and the service driveway. They govern towers, not dwellings.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.020.txt#L245 "A new support
+      structure or support tower shall not be constructed")
+    fingerprint: 436c122b804ac184
+  "16.44.040.txt#16.44.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Light fixture shielding is a lighting detail. The yaml also notes that quadplex and
+      single-family attached lighting is excepted from this section.
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L682 "reaches the pod
+      (or/clackamas/happy-valley/16.44/16.44.040.txt#L60)")
+    fingerprint: 5e68f9047ce43c45
+  "16.44.045.txt#16.44.045~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mobile home park standards: home separation, roads, hydrants, recreation area,
+      accessory buildings and patios. The pod is not a mobile home park.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.045.txt#L11 "A minimum 10 feet
+      distance shall be maintained between mobile homes.")
+    fingerprint: a36bbb7211340e53
+  "16.44.050.txt#16.44.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floor-area caps for an ADU relative to the primary residence. The pod is not an
+      ADU. (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.050.txt#L29 "The maximum
+      gross habitable floor area (GHFA) of an attached ADU")
+    fingerprint: b7219ae8da6db415
+  "16.44.055.txt#16.44.055~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Optional gate setback, wall or berm material along arterial and collector frontage,
+      a fence landscape strip, retaining-wall relief, and pool/porch/deck/athletic-court
+      allowances. These are fence/accessory items or optional; none moves the building or court.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.055.txt#L38 "Walls and earthen
+      berms along arterial or collector streets in residential districts.")
+    fingerprint: 38eb92ae884f0d7d
+  "16.44.070.txt#16.44.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rules for keeping animals: lot area per animal and setbacks for pens and coops.
+      They do not govern a dwelling.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.070.txt#L6 "Cows, horses, sheep
+      or goats may not be kept on lots less than 40,000 square feet.")
+    fingerprint: ca5335fb0a70a49e
+  "16.44.080.txt#16.44.080~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Building mass and floor-area caps for neighborhood commercial and mixed-use
+      buildings. The pod is residential only.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.080.txt#L30 "neighborhood
+      commercial or mixed-use (residential and commercial) building shall not exceed 60 feet")
+    fingerprint: 4e2d360d42a25184
+  "16.44.090.txt#16.44.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Drive-through facility placement relative to the street. That is a commercial use,
+      not the pod. (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.090.txt#L11 "None
+      of the drive-up, drive-in or drive-through facilities")
+    fingerprint: 10a89165bc2bfb26
+  "16.44.100.txt#16.44.100~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A limit on how reflective materials may be near conservation landmarks and scenic
+      resources. Material choice is a design detail the pod adapts to.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.100.txt#L33 "unless the
+      material used is designated as anti-reflective or 11% or less reflective")
+    fingerprint: 22e17e818dd8903d
+  "16.44.120.txt#16.44.120~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Residential facade design standards: window percentage, a menu of unit-definition
+      features, and roof-form variety. Under the standing ruling these are design details.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.120.txt#L26 "A minimum of 15%
+      of the area of all street-facing façades must include windows")
+    fingerprint: a79f01ddd8705fe5
+  "16.44.130.txt#16.44.130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cottage cluster standards (separation, floor area, courtyard, parking). They apply
+      only to cottage cluster projects, which the pod is not.
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L706 "not
+      (or/clackamas/happy-valley/16.44/16.44.130.txt#L5).")
+    fingerprint: e90ede9cf55304b0
+  "16.44.140.txt#16.44.140~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps the nonresidential share of a live/work unit. The pod has no nonresidential
+      space. (flats/provenance/docs/or/clackamas/happy-valley/16.44/16.44.140.txt#L14 "The
+      nonresidential area shall not be more than 50 percent of the area of each live/work unit.")
+    fingerprint: c6f1bd4a861eecba
+  "16.63.020.txt#16.63.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: L112 caps a density
+      transfer from constrained land made through PUD or Design Review, which is optional relief
+      not taken. L175 is a roof-variety design item. Neither binds the pod.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.63/16.63.020.txt#L111 "may be
+      transferred to portions of the site ... through the PUD or Design Review process")
+    fingerprint: d8ce09699dd70c90
+  "16.63.030.txt#16.63.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Subdivision design: perimeter lot sizes, and a drive-lane easement recorded on the
+      plat. Both belong to the land-division stage; an existing lot takes neither step.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.63/16.63.030.txt#L37 "shall be so
+      indicated on the face of the subdivision or partition plat")
+    fingerprint: 8f8345397afc0939
+  "16.63.050.txt#16.63.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): What a partition or subdivision application must contain: circulation plans,
+      topographic survey and tree survey. Application contents are not the screen; trees are
+      ignored. (flats/provenance/docs/or/clackamas/happy-valley/16.63/16.63.050.txt#L18 "All
+      partition proposals shall include neighborhood circulation plans")
+    fingerprint: f3592b42746fc1bb
+  "16.63.060.txt#16.63.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are approval criteria for a preliminary plat: the 20 ft fire drive, 5 ft
+      utility easements and 30 ft conservation easements in subdivisions/PUDs. That is the
+      land-division stage. The fire-code reach is the OFC itself, not this section.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.63/16.63.060.txt#L1 "§ 16.63.060.
+      Approval criteria—Preliminary plat.")
+    fingerprint: 9aadd7ffb427e5d0
+  "16.63.080.txt#16.63.080~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A final-plat condition: 80% of public improvements done plus a performance
+      guarantee. This is bonding and plat procedure.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.63/16.63.080.txt#L20 "if 80% of the
+      required public improvements are complete, and the developer has provided a performance
+      guarantee")
+    fingerprint: 860215bede26e255
+  "16.63.090.txt#16.63.090~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Public improvements must be installed, or 80% done and bonded, before the final
+      plat is certified. This is construction and bonding procedure.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.63/16.63.090.txt#L4 "the
+      subdivider/partitioner shall provide a performance guarantee for the incomplete work")
+    fingerprint: 1b5d8696d57b73c1
+  "16.63.130.txt#16.63.130~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are all PUD rules: eligibility, the open-space note, natural-area planting %,
+      a no-spray buffer, recreation-area separation, staging, and the minor-change threshold. The
+      pod files no PUD; the earlier other_stage ruling stands (yaml#L345).
+      (flats/config/jurisdictions/or/clackamas/happy-valley.yaml#L345
+      "\"16.63.130.txt#16.63.130\":")
+    fingerprint: 0ff0abd9280c464a
+  "16.65.030.txt#16.65.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Mailing radius (300
+      ft) for the neighbourhood-meeting notice on a master plan. This is notice procedure.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.65/16.65.030.txt#L42 "shall be mailed to
+      those property owners and residents within 300 feet of the proposed master plan")
+    fingerprint: b7f659712446db70
+  "16.65.050.txt#16.65.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Contents of a master plan application: a vicinity map covering 300 ft. Application
+      contents only. (flats/provenance/docs/or/clackamas/happy-valley/16.65/16.65.050.txt#L35 "A
+      vicinity map drawn to scale depicting existing bus stops, streets, driveways")
+    fingerprint: f1b6f5508aeded4d
+  "16.65.090.txt#16.65.090~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Thresholds for minor versus major changes between the preliminary and final master
+      plan. This is master-plan procedure the pod does not file; agrees with the earlier ruling
+      (yaml#L600). (flats/provenance/docs/or/clackamas/happy-valley/16.65/16.65.090.txt#L34
+      "\"Major\" in this subsection means by more than 100 feet, or 15%, relative to setbacks")
+    fingerprint: 2e54b156d09dccb6
+  "16.67.015.txt#16.67.015~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Who may start a zoning map amendment (75% of owners). Legislative procedure, not a
+      site standard. (flats/provenance/docs/or/clackamas/happy-valley/16.67/16.67.015.txt#L7 "must
+      be initiated by at least 75% of the property owners")
+    fingerprint: 6fc5f7d057fa0d2b
+  "16.67.030.txt#16.67.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Application contents for a plan/zone change: a conceptual plan covering a 500 ft
+      radius. Process only (yaml#L749 already says so for this chapter).
+      (flats/provenance/docs/or/clackamas/happy-valley/16.67/16.67.030.txt#L36 "neighborhood
+      circulation plan within a 500 foot radius of the subject site")
+    fingerprint: 1c4353de37cd776f
+  "16.72.020.txt#16.72.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rebuilding a damaged building that holds a nonconforming use (75% valuation, 12
+      months). It governs existing nonconforming uses, not a new conforming pod.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.72/16.72.020.txt#L50 "When a building
+      which contains a nonconforming use is damaged to an extent exceeding 75% of its valuation")
+    fingerprint: bb708c75c1e0f045
+  "16.72.030.txt#16.72.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rebuilding a damaged nonconforming building. It governs existing nonconforming
+      structures, not the new pod, and the screen does not demolish.
+      (flats/provenance/docs/or/clackamas/happy-valley/16.72/16.72.030.txt#L33 "When a
+      nonconforming building is damaged to an extent exceeding 75% of its valuation")
+    fingerprint: cf582615b2bdd426
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "16.6":

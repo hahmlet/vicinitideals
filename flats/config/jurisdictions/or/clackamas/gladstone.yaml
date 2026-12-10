@@ -709,6 +709,847 @@ readings:
       Public Works approval; a median's 2 ft setback from the lane is roadway design, not lot
       placement (pwds.5.streets.txt#L624-L627).
     fingerprint: f57a5da159412213
+  "17.06.180.txt#17.06.180~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This only defines what counts as a sight-obscuring fence or hedge (80% opaque). It
+      is screening material and sets no setback or ground area the pod needs.
+      (flats/provenance/docs/or/clackamas/gladstone/17.06/17.06.180.txt#L5 "arranged in such a way
+      as to obscure vision at least 80 percent")
+    fingerprint: 33ea97839a8a15f2
+  "17.06.210.txt#17.06.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: this sets the grade that height is measured from. The residential max height
+      of 35 ft is held. The pod is 19-20 ft, so how grade is averaged cannot change its answer.
+      (flats/provenance/docs/or/clackamas/gladstone/17.06/17.06.210.txt#L5 "average elevation of
+      the finished ground elevation at the centers of all walls of a building")
+    fingerprint: 1706817ed9cf7d25
+  "17.06.295.txt#17.06.295~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 10-ft rear-line rule for irregular or triangular lots is quoted in
+      lot_lines.yaml. (flats/config/lot_lines.yaml#L103 "rear:
+      \"or/clackamas/gladstone/17.06/17.06.295.txt#L5-L6\"")
+    fingerprint: e46c82141b05c4a8
+  "17.06.329.txt#17.06.329~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines a manufactured dwelling park: a place that rents out space for four or more
+      separate manufactured or prefab dwellings. The pod is one attached 4-unit building, not
+      rented space for separate dwellings.
+      (flats/provenance/docs/or/clackamas/gladstone/17.06/17.06.329.txt#L3 "the primary purpose of
+      which is to rent or lease space")
+    fingerprint: 0a9ed44b3d8f7e8b
+  "17.06.450.txt#17.06.450~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines the residential PUD size (80,000 sq ft) and who approves a smaller PUD.
+      That is a separate PUD application path, not one building on an existing lot.
+      (flats/provenance/docs/or/clackamas/gladstone/17.06/17.06.450.txt#L6 "must be approved by
+      Planning Commission per GMC § 17.38.020")
+    fingerprint: 58c064adfe020430
+  "17.06.503.txt#17.06.503~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines a monument sign. Signs do not reach the pod.
+      (flats/provenance/docs/or/clackamas/gladstone/17.06/17.06.503.txt#L5 "“Monument sign” means
+      a sign that extends to the ground")
+    fingerprint: deafe1b338e1f8f0
+  "17.06.507.txt#17.06.507~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Says when a basement or under-floor space counts as a story. The pod is two storeys
+      on a site-built foundation with no basement. Even if it counted, three storeys would still
+      fit the DCO's three-storey cap.
+      (flats/provenance/docs/or/clackamas/gladstone/17.06/17.06.507.txt#L6 "such basement, cellar
+      or unused under floor space shall be considered a story")
+    fingerprint: d405f8b053c97c27
+  "17.06.510.txt#17.06.510~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines a half-story under a gable, hip or gambrel roof. The pod has a flat roof
+      and two full storeys. (flats/provenance/docs/or/clackamas/gladstone/17.06/17.06.510.txt#L5
+      "a story under a gable, hip, or gambrel roof")
+    fingerprint: d2e1961421e43e6b
+  "17.10.030.txt#17.10.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The porch and recessed-entry sizes are items on the ADU design menu in R-7.2's
+      accessory-building section. An ADU is a different building.
+      (flats/provenance/docs/or/clackamas/gladstone/17.10/17.10.030.txt#L111 "Covered porch at
+      least five feet deep")
+    fingerprint: c06fd70beb46e327
+  "17.10.050.txt#17.10.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Porches may project 5 ft and eaves, cornices and similar features 2 ft into
+      required setbacks. These allowances only loosen the setbacks; the screen charges the printed
+      setback. (flats/provenance/docs/or/clackamas/gladstone/17.10/17.10.050.txt#L21 "may project
+      a maximum of two feet into a required setback area")
+    fingerprint: 6b1c156990078c44
+  "17.10.055.txt#17.10.055~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: The 6-ft separation
+      between cottages belongs to cottage clusters, a housing type the screen does not place.
+      (flats/provenance/docs/or/clackamas/gladstone/17.10/17.10.055.txt#L36 "Cottages shall be
+      separated by a minimum distance of six feet.")
+    fingerprint: 75aaeba118ce5310
+  "17.10.060.txt#17.10.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L12: a garage-wall share, and the pod has no garage. L37 and L41: exceptions to
+      sidewalk and frontage improvements, which are street works at permit stage and only loosen.
+      (flats/provenance/docs/or/clackamas/gladstone/17.10/17.10.060.txt#L41 "When sidewalks and
+      other frontage improvements would be located on land with cross slopes greater than nine
+      percent")
+    fingerprint: 882f05a9d47648cf
+  "17.10.065.txt#17.10.065~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cottage cluster design standards (courtyard, paths, cluster parking, screening,
+      garages). They are switched on only by the cottage cluster housing type.
+      (flats/provenance/docs/or/clackamas/gladstone/17.10/17.10.065.txt#L51 "minimum of 150 square
+      feet per cottage within the associated cluster")
+    fingerprint: f9d6555356ee4154
+  "17.12.030.txt#17.12.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-5 copy of card 9: the porch and recessed-entry items on the ADU design menu in
+      the accessory-building section. An ADU is a different building.
+      (flats/provenance/docs/or/clackamas/gladstone/17.12/17.12.030.txt#L107 "Recessed entry area
+      at least two feet deep")
+    fingerprint: 31a9400c39d8a272
+  "17.12.050.txt#17.12.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-5's 2-ft projection allowance for eaves, cornices and similar features. It only
+      loosens the setbacks, so it is not taken.
+      (flats/provenance/docs/or/clackamas/gladstone/17.12/17.12.050.txt#L31 "may project a maximum
+      of two feet into a required setback area")
+    fingerprint: 8d48736f53370955
+  "17.12.055.txt#17.12.055~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-5 copy of the 6-ft cottage separation. Cottage clusters are a housing type the
+      screen does not place. (flats/provenance/docs/or/clackamas/gladstone/17.12/17.12.055.txt#L36
+      "Cottages shall be separated by a minimum distance of six feet.")
+    fingerprint: 75aaeba118ce5310
+  "17.12.060.txt#17.12.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A covered entry porch of at least 40 sq ft and 5 ft each way is a porch-size design
+      detail, and a 5-ft porch may project into the front setback. The garage-wall line (no
+      garage) and the sidewalk exceptions (frontage works) do not reach the pod.
+      (flats/provenance/docs/or/clackamas/gladstone/17.12/17.12.060.txt#L27 "each be at least 40
+      square feet in area and neither the width nor the depth shall be less than five feet")
+    fingerprint: f7fce4e552b6a2ba
+  "17.12.065.txt#17.12.065~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-5 copy of the cottage cluster design standards (courtyard, paths, cluster
+      parking, garages). The screen does not place cottage clusters.
+      (flats/provenance/docs/or/clackamas/gladstone/17.12/17.12.065.txt#L12 "Each cottage within a
+      cluster must either abut the common courtyard")
+    fingerprint: f9d6555356ee4154
+  "17.14.055.txt#17.14.055~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MR zone cottage cluster standards (separation, orientation, courtyard, paths,
+      parking screening, garages). All are cottage-cluster-only.
+      (flats/provenance/docs/or/clackamas/gladstone/17.14/17.14.055.txt#L16 "Cottages shall be
+      separated by a minimum distance of six feet.")
+    fingerprint: 96310965425947c4
+  "17.16.060.txt#17.16.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-1: the 2-ft feature projection only loosens. The 10-ft setback for AC and
+      heat-pump equipment from a residential-zone line places mechanical equipment, which the pod
+      can put elsewhere; it does not place the building.
+      (flats/provenance/docs/or/clackamas/gladstone/17.16/17.16.060.txt#L38 "minimum setback
+      requirement from the lot line abutting the residential zoning district shall be 10 feet")
+    fingerprint: 113a178a8ef1dad5
+  "17.18.060.txt#17.18.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-2: a 10-ft setback for AC, heat pumps and similar equipment from a line abutting
+      a residential zone. Equipment placement is something the pod can adapt; the building's
+      setbacks are held. (flats/provenance/docs/or/clackamas/gladstone/17.18/17.18.060.txt#L34 "no
+      minimum setback requirements for central air conditioners, heat pumps and similar equipment
+      except")
+    fingerprint: dc291faf41980d96
+  "17.20.045.txt#17.20.045~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-3 screening height for outdoor storage of merchandise, materials, equipment and
+      vehicles. That is a commercial storage use, not the pod.
+      (flats/provenance/docs/or/clackamas/gladstone/17.20/17.20.045.txt#L33 "stored merchandise
+      and materials shall not exceed the height of required screening")
+    fingerprint: f5e8f5c1f5849b00
+  "17.20.050.txt#17.20.050~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-3: the 2-ft feature projection only loosens. The 10-ft equipment setback from a
+      residential-zone line places mechanical equipment, which the pod can adapt to.
+      (flats/provenance/docs/or/clackamas/gladstone/17.20/17.20.050.txt#L42 "Equipment Setbacks.
+      There shall be no minimum setback requirements for central air conditioners, heat pumps")
+    fingerprint: f6e63e0020ba79f1
+  "17.21.dco.txt#17.21.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the C-2 Town Center block has a 5-ft MAXIMUM front setback
+      (gladstone.yaml#L2402-L2403) that brings the building forward. Its note says entrances
+      within 10 ft and Portland Ave driveway rules were read. The 5-ft street buffer matches held
+      parking_street_setback_ft 5 (card 21 ruling).
+      (flats/config/jurisdictions/or/clackamas/gladstone.yaml#L2356 "protection, entrances within
+      10 ft of the right-of-way) and the Portland")
+    fingerprint: 8adef9f1cf8e6adb
+  "17.21.dco.txt#17.21.070~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): DCO building design: glass tint, pedestrian shelters, cornice lines, balcony size
+      and clearance, material changes for 3+ storeys. These are measurable design details the pod
+      adapts to; the existing yaml note already says so.
+      (flats/config/jurisdictions/or/clackamas/gladstone.yaml#L634 "articulation, shelter depth
+      and guardrails are design details the pod can meet")
+    fingerprint: 9b223030c475a6b3
+  "17.21.dco.txt#17.21.080~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): One of three ways to screen DCO surface parking: a planting mix (80% deciduous
+      trees, 80% evergreen shrubs). It is a plant choice and takes no measured ground.
+      (flats/provenance/docs/or/clackamas/gladstone/17.21.dco.txt#L359 "trees, of which at least
+      80 percent are deciduous")
+    fingerprint: 737bd4ae02630991
+  "17.22.020.txt#17.22.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 17.22's primary uses are research, offices and manufacturing; no dwelling appears
+      in the lines read (L1-L20). The storage share and the 20% landscaping are performance
+      standards for those uses.
+      (flats/provenance/docs/or/clackamas/gladstone/17.22/17.22.020.txt#L11 "Research. Research
+      offices and laboratories, including testing facilities")
+    fingerprint: d55088761a196667
+  "17.22.030.txt#17.22.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 20% cap on indoor display and sales area for a manufacturing business. That is a
+      commercial or industrial use, not the pod.
+      (flats/provenance/docs/or/clackamas/gladstone/17.22/17.22.030.txt#L49 "Indoor areas for
+      display and sale of products manufactured by the same business")
+    fingerprint: 27b4514359ef9bc9
+  "17.22.060.txt#17.22.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Office Park (OP) rules: a 55 ft setback from the centre line of a perimeter access
+      road and a 20 ft perimeter landscape strip. OP refuses the pod outright (earlier ruling), so
+      neither can reach it. (flats/provenance/docs/or/clackamas/gladstone/17.22/17.22.060.txt#L76
+      "No structure shall be erected closer than 55 feet from the center line of a perimeter
+      access road.")
+    fingerprint: 719c611688c9d78b
+  "17.22.070.txt#17.22.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): OP development standards: perimeter fence setback, sign setbacks and directory sign
+      areas. These cover fences and signs in a zone that refuses the pod (OP quadplex_allowed
+      false, earlier ruling).
+      (flats/provenance/docs/or/clackamas/gladstone/17.22/17.22.070.txt#L56 "The maximum area
+      allowed for a directory oriented primarily toward on-site vehicle circulation shall be 50
+      square feet.")
+    fingerprint: 6dd98e67dd569cde
+  "17.24.045.txt#17.24.045~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 6 ft screening height for outdoor storage of merchandise, equipment and vehicles
+      in the industrial chapter. It governs a storage use, not a dwelling or its parking court.
+      (flats/provenance/docs/or/clackamas/gladstone/17.24/17.24.045.txt#L32-L33 "Required
+      screening shall be a minimum of six feet high. ... stored merchandise and materials shall
+      not exceed")
+    fingerprint: f5e8f5c1f5849b00
+  "17.24.060.txt#17.24.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L38 lets eaves and similar features project 2 ft into a setback, which only loosens
+      it. L46 sets a 10 ft setback for heat pumps and AC units from a line that abuts a
+      residential zone. Where mechanical units sit is a design detail the pod can adapt to.
+      (flats/provenance/docs/or/clackamas/gladstone/17.24/17.24.060.txt#L46 "There shall be no
+      minimum setback requirements for central air conditioners, heat pumps and similar equipment
+      except")
+    fingerprint: aae6a42fa8990f62
+  "17.25.020.txt#17.25.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Where the Habitat Conservation Area District applies, including 100 ft beyond a
+      Habitat Conservation Area. That outer strip only triggers a construction management plan and
+      map verification (17.25.060). The overlay's extent belongs to the screening layer
+      (gladstone.yaml#L257-L259).
+      (flats/provenance/docs/or/clackamas/gladstone/17.25/17.25.020.txt#L7 "The HCAD also applies
+      to any area that is less than 100 feet outside the boundary of an HCA")
+    fingerprint: 0d8df78b4c3dbefb
+  "17.25.030.txt#17.25.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions for the habitat overlay (bankfull stage, footprint, development,
+      canopy, vegetation classes). They set no dimension for a building; they feed the habitat
+      disturbance accounting, already closed at gladstone.yaml#L248-L268.
+      (flats/provenance/docs/or/clackamas/gladstone/17.25/17.25.030.txt#L13 "A roofed structure
+      includes any structure more than six feet above grade at any point")
+    fingerprint: 9bcd88970905b31e
+  "17.25.040.txt#17.25.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemptions from the habitat overlay: replacing an existing structure, disturbance
+      of 120 sq ft or less, site-investigation clearing, trails. These are optional ways out that
+      only loosen the rule; tree and planting lines are ignored.
+      (flats/provenance/docs/or/clackamas/gladstone/17.25/17.25.040.txt#L53 "Development that will
+      have a disturbance area that does not exceed 120 square feet.")
+    fingerprint: ced24763b5c9e890
+  "17.25.060.txt#17.25.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): When a construction management plan and habitat map verification are required, and
+      which review process applies. This is procedure, not a dimension.
+      (flats/provenance/docs/or/clackamas/gladstone/17.25/17.25.060.txt#L7 "A Construction
+      Management Plan (CMP), consistent with Section 17.25.080, shall be required for development
+      in the HCAD")
+    fingerprint: 8b2cae728034481e
+  "17.25.070.txt#17.25.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Application contents: aerial photograph scales, topographic contour intervals,
+      grading-plan contours, utility mapping limits. These are submittal requirements, a different
+      stage. (flats/provenance/docs/or/clackamas/gladstone/17.25/17.25.070.txt#L172 "A topographic
+      map of the subject property, drawn to scale and shown by contour lines of two-foot
+      intervals")
+    fingerprint: 7226d3888bb3fe46
+  "17.25.090.txt#17.25.090~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The habitat map verification method: reclassifying developed areas, locating the
+      water resource within 200/150/100 ft, slope sampling, and the Table 1 rows. Same procedure
+      already ruled nothing_here (gladstone.yaml#L233-L246).
+      (flats/provenance/docs/or/clackamas/gladstone/17.25/17.25.090.txt#L65 "Slope shall be
+      measured in 25-foot increments away from the water resource")
+    fingerprint: 911a03e52fb72b42
+  "17.25.100.txt#17.25.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held as already ruled
+      (gladstone.yaml#L248-L268): Table 3 caps disturbance of the habitat area, not lot coverage,
+      and the screening layer holds the overlay. The rest is utility widths, subdivision tracts
+      (land division), and mitigation planting (trees/design).
+      (flats/config/jurisdictions/or/clackamas/gladstone.yaml#L257-L259 "Every figure describes
+      how much of a MAPPED HABITAT AREA may be disturbed, which is a share of the overlay")
+    fingerprint: 4bb51faf56723adb
+  "17.27.wq.txt#17.27.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the vegetated corridor widths and slope method of Table 1 are corridor
+      geometry, carved by the overlay layer (Title 3, plus the off-map 200 ft yellow flag).
+      Footnotes L106/L108 are held in footnotes/gladstone.yaml; the 25 ft reduction only loosens.
+      (flats/config/jurisdictions/or/clackamas/gladstone.yaml#L283-L285 "so it is corridor
+      geometry -- carved by the overlay layer, which has held Gladstone's WQ district")
+    fingerprint: 53d880252e9427f6
+  "17.27.wq.txt#17.27.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An allowed activity in the water-quality corridor: removing vegetation other than
+      trees, up to 10% of the corridor. It is an exemption that only loosens, and it concerns
+      vegetation. (flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L192 "Removal of
+      vegetation, except trees of 1.5 inches or greater caliper, provided such removal shall not
+      result in more than 10 percent")
+    fingerprint: 77dc0f38885a2331
+  "17.27.wq.txt#17.27.042~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Application contents: a topographic map at 5 ft contours. A submittal requirement,
+      as with this section's earlier ruling.
+      (flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L266 "A topographic map of the
+      site at contour intervals of five feet or less showing a delineation")
+    fingerprint: a026992765484709
+  "17.27.wq.txt#17.27.045~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Allowances inside the water-quality corridor: walkways and bike paths within 30 ft,
+      stormwater pretreatment encroaching 25 ft or 5 ft, plus mitigation planting tiers. They only
+      loosen the corridor the overlay already carves; planting is design/trees.
+      (flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L428 "A stormwater pretreatment
+      facility may encroach a maximum of 25 feet into the outside boundary")
+    fingerprint: 5a4d28819e022761
+  "17.27.wq.txt#17.27.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lot-of-record and buildable-lot variances and the reduced corridor minimums for
+      width averaging. These are discretionary relief, which is not sought; the screen charges the
+      Table 1 corridor. (flats/provenance/docs/or/clackamas/gladstone/17.27.wq.txt#L560 "Buildable
+      Lot Variance. A buildable lot variance may be approved for a lot that is partially inside")
+    fingerprint: b5833583768b1dd5
+  "17.29.060.txt#17.29.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A flood-chapter exemption for maintaining or remodelling existing structures below
+      50% of market value. It is an exemption for existing buildings, not a new pod.
+      (flats/provenance/docs/or/clackamas/gladstone/17.29/17.29.060.txt#L31 "Normal maintenance,
+      repairs, or remodeling of structures, such as re-roofing and replacing siding")
+    fingerprint: b5ae7c72d3c9a2de
+  "17.29.100.txt#17.29.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Flood construction
+      standards: lowest floor 1 ft above the design flood elevation, crawlspace vents, flood
+      velocity, manufactured homes. The site-built foundation can be raised (a construction
+      stage). Unclear: whether the screen flags flood areas elsewhere.
+      (flats/provenance/docs/or/clackamas/gladstone/17.29/17.29.100.txt#L151 "New construction and
+      substantial improvement of any residential structure shall have the lowest floor, including
+      basement, elevated") Checked: Flood construction details (elevated floor, vents) at the
+      building permit; FEMA flood ground is held by the flood carve and the fringe ruling
+      2026-10-06-fema-fringe-stays-yellow.
+    fingerprint: 2b68ade4467a1622
+  "17.29.110.txt#17.29.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Advisory text about insurance rates where no flood elevation data exist; the review
+      happens at building-permit stage. It binds nothing.
+      (flats/provenance/docs/or/clackamas/gladstone/17.29/17.29.110.txt#L7 "Failure to elevate at
+      least two feet above grade in these zones may result in higher insurance rates.")
+    fingerprint: dcfedb51fe695e85
+  "17.29.150.txt#17.29.150~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are flood-chapter definitions (special flood hazard area, base flood,
+      floodway, substantial damage/improvement) plus one crawl-space condition inside a
+      definition. None of them is a lot-fit standard. The definitions are read correctly, so there
+      is nothing for the extractor to fix.
+      (flats/provenance/docs/or/clackamas/gladstone/17.29/17.29.150.txt#L112 "“Floodway” means the
+      channel of a river or other watercourse and the adjacent land areas")
+    fingerprint: f461a2f1a4b93c0b
+  "17.48.030.txt#17.48.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Parking-lot tree
+      canopy (trees are ignored), parking exceptions through variance or minor exception (relief,
+      not taken), and parking ratios for rooming houses, churches, schools and auditoriums (other
+      uses). The residential parking ratio is held in this layer.
+      (flats/provenance/docs/or/clackamas/gladstone/17.48/17.48.030.txt#L334 "1 space per 6 seats
+      or 8 feet of bench length in the main auditorium")
+    fingerprint: 5e712b037bfaa510
+  "17.48.040.txt#17.48.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking that abuts a residential zone must be screened by a fence, hedge or berm at
+      least 6 ft high. The height of a sight-obscuring fence is a detail the pod adapts to. The 20
+      ft rule for loading facilities does not apply: the pod has no loading space.
+      (flats/provenance/docs/or/clackamas/gladstone/17.48/17.48.040.txt#L19 "Required screening
+      shall be a minimum of six feet high")
+    fingerprint: 2a32b0bbe6d3c51b
+  "17.48.050.txt#17.48.050~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle rack locking method and the 7 ft clearance under a bike-parking cover.
+      Bicycle parking is design under Steph's standing decision and does not decide whether the
+      pod fits the lot. (flats/provenance/docs/or/clackamas/gladstone/17.48/17.48.050.txt#L104
+      "provide seven-foot minimum overhead clearance")
+    fingerprint: a8f3c6901bff9b4a
+  "17.50.020.txt#17.50.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: 17.50.020(6) walkways
+      reach 'nonresidential and multi-family developments' (17.50.020.txt#L31); Gladstone defines
+      a quadplex apart (17.06.145) and a multi-household dwelling as five or more households
+      (17.06.141.txt#L5), and middle housing takes single-household standards under OAR 660-046
+      (17.06.149), so the pod is neither.
+    fingerprint: ade6668350a514c4
+  "17.50.030.txt#17.50.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Spacing of street and accessway connections, and variances to street spacing. This
+      is street-network and land-division design. An existing lot builds no streets.
+      (flats/provenance/docs/or/clackamas/gladstone/17.50/17.50.030.txt#L29 "spacing between full
+      streets or access way connections of not more than 330 feet")
+    fingerprint: c7712e258b06bf6c
+  "17.50.040.txt#17.50.040~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street layout: alignment offsets, turnarounds on stub streets, intersection
+      tangents and radii, cul-de-sac length, grades, curves, alley radii, and the 20 ft minimum
+      width for a private street serving up to six units. These govern new streets. The pod's
+      driveway is not a new street.
+      (flats/provenance/docs/or/clackamas/gladstone/17.50/17.50.040.txt#L102 "In no case shall a
+      private street be less than 20 feet in width.")
+    fingerprint: d0ebfb7ab5bfba73
+  "17.50.050.txt#17.50.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sets which intersections a traffic impact analysis must cover. That is application
+      content, not a standard on the lot.
+      (flats/provenance/docs/or/clackamas/gladstone/17.50/17.50.050.txt#L86 "All intersections
+      where the analysis shows that 10 percent or more of an approach volume")
+    fingerprint: 3a2a8316789a1af4
+  "17.76.020.txt#17.76.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rebuilding a destroyed nonconforming use or development. This governs existing
+      buildings, not the new pod; occupied buildings stay as they are.
+      (flats/provenance/docs/or/clackamas/gladstone/17.76/17.76.020.txt#L84 "If a nonconforming
+      use or a nonconforming development is destroyed by any cause to an extent exceeding 75
+      percent")
+    fingerprint: 8342b2b1ace5962f
+  "17.76.040.txt#17.76.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 20 ft setback for a garage vehicle entrance or the open side of a carport. The pod
+      has no garage or carport. The rest of the section is optional setback reductions that are
+      not taken. (flats/provenance/docs/or/clackamas/gladstone/17.76/17.76.040.txt#L48 "a minimum
+      setback of twenty feet (20’) shall be maintained between a garage vehicle entrance or an
+      open side of a carport")
+    fingerprint: 7bbe04c1480bfd62
+  "17.80.021.txt#17.80.021~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An exemption from design review for small additions. This is permit procedure, and
+      the pod is not an addition.
+      (flats/provenance/docs/or/clackamas/gladstone/17.80/17.80.021.txt#L63 "Building or site
+      additions of less than 250 square feet that are not visible from streets")
+    fingerprint: 1e78963db0418c81
+  "17.80.061.txt#17.80.061~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): What a design-review application must contain: natural features, contour intervals
+      and slope analysis bands. These are submittal contents, not standards on the lot.
+      (flats/provenance/docs/or/clackamas/gladstone/17.80/17.80.061.txt#L88 "A slope analysis
+      shall be provided showing portions of the site according to the following slope ranges")
+    fingerprint: 00a365d34068daf0
+  "17.80.090.txt#17.80.090~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A condition of approval: an 8 ft utility easement along the public right-of-way,
+      never wider than the minimum setback. It sits inside the setback, where nothing is built, so
+      it is an approval-stage condition that does not move the pod. I did not check
+      easements.yaml. (flats/provenance/docs/or/clackamas/gladstone/17.80/17.80.090.txt#L17 "in
+      cases where a setback is less than eight feet, the PUE shall be the width of the minimum
+      setback")
+    fingerprint: a09a189c5a776fd8
+  "pwds.5.streets.txt#5~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 5 ft minimum between a curb cut and the property line is already in
+      driveway_lot_line.yaml. (flats/config/driveway_lot_line.yaml#L88 quote:
+      "or/clackamas/gladstone/pwds.5.streets.txt#L480")
+    fingerprint: 90347726c15cae9a
+  "pwds.5.streets.txt#5.0012~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): No on-street parking within 45 or 30 ft of a curb return. This is street design;
+      the pod parks off-street.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L84 "no parking is allowed
+      within 30 ft. of curb return")
+    fingerprint: e9dd43b411f5ab67
+  "pwds.5.streets.txt#5.0014~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Defines the study
+      area for a traffic study. This is application content.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L125 "All roads, ramps, and
+      intersections through which peak hour site traffic composes at least 5%")
+    fingerprint: 68eb4f9d01d1cd7a
+  "pwds.5.streets.txt#5.0015~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tangent length at street intersections and spacing between street intersections.
+      This is design for new streets.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L183 "a tangent section of
+      a minimum of 25 ft.")
+    fingerprint: e88ba4844f7cc6d1
+  "pwds.5.streets.txt#5.0018~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street design speeds and stopping sight distance. This is roadway design.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L235 "25 MPH or based on
+      minimum 150-200 ft. stopping sight")
+    fingerprint: 1f9e3cfdd9514b62
+  "pwds.5.streets.txt#5.0023~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Minimum street grade and the slope of cul-de-sac bulbs. This is roadway design.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L298 "Minimum grade for all
+      streets shall be 0.0050 ft. per ft.")
+    fingerprint: f9c5e9c32d4ee467
+  "pwds.5.streets.txt#5.0040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Curb control-joint spacing and the placement of drainage block-outs. These are
+      construction specifications.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L345 "Control joint spacing
+      in curbs shall be at a 15 ft. maximum")
+    fingerprint: ba00f2322999c0ab
+  "pwds.5.streets.txt#5.0050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Sidewalk width,
+      planter strip, slopes and clearances. These are built within the dedicated right-of-way, not
+      on the lot. (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L378 "Sidewalks
+      shall be within the dedicated right-of-way")
+    fingerprint: e11e2a3392bbcdcd
+  "pwds.5.streets.txt#5.0062~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bikeway slopes and grades. This is public bikeway design.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L423 "Bikeway grades shall
+      be limited to a maximum of 5%.")
+    fingerprint: 1ff54a0a0d3bf9ff
+  "pwds.5.streets.txt#5.0063~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Offsets of ditches and culverts from a bikeway. This is public bikeway
+      construction. (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L436 "the
+      ends of the pipe shall be no closer than 5 ft. from the edge")
+    fingerprint: b5ae5bfe52e5ad2a
+  "pwds.5.streets.txt#5.0070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the curb-cut distances from intersections and the spacing between cuts are in
+      driveway_spacing.yaml. The extra driveway on 250 ft frontages is for commercial sites and
+      only loosens. The pod has one cut, so the 30 ft gap between two cuts on one lot never
+      arises. (flats/config/driveway_spacing.yaml#L1253 quote:
+      or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L471-L472)
+    fingerprint: 40600389df8bad17
+  "pwds.5.streets.txt#5.0090~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Maximum cul-de-sac length and bulb radius. This is design for a new street the pod
+      never builds. (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L572
+      "Cul-de-sacs shall not be more than 400 ft. in length")
+    fingerprint: 112494d4f4275c93
+  "pwds.5.streets.txt#5.0102~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: PWDS 5.0102.1's
+      private residential accessways and their 150 ft turnaround are for 'multi-family
+      developments' (pwds.5.streets.txt#L597-L601), which in Gladstone means five or more
+      households (17.06.141.txt#L5); the pod's hose reach is checked by the fire access screen.
+    fingerprint: 0afab6c297198a9a
+  "pwds.5.streets.txt#5.0140~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Spacing of roadway delineators. This is street traffic-control design.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L655 "Maximum spacing of
+      delineators shall be the numerical value of the design speed, in ft.")
+    fingerprint: 80a9a3493fd89a25
+words:
+  "arterials @ pwds.5.streets.txt#l536":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The definition sits in the street-lighting subsection (E follows the IES
+      illumination table in D). It sets lighting levels by street class, not driveway or access
+      numbers for the pod. (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L517
+      "It is the policy of the City to light streets to the IES Standards listed below:")
+    fingerprint: 8911f87fc8e96f87
+
+  "collector @ pwds.5.streets.txt#l539":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The same street-lighting definitions block. Collector here picks the foot-candle
+      level. It is not how driveway_spacing.yaml's street class (L463-L476) is measured.
+      (flats/provenance/docs/or/clackamas/gladstone/pwds.5.streets.txt#L528 "Collector
+      Intermediate 0.8 foot-candles")
+    fingerprint: 40609e2fe7e6e94e
+  "exterior @ 2.48.010.txt#l13":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exterior of a historic landmark, for historic review. The pod is new construction,
+      not a landmark, and the term concerns appearance, not a measure.
+      (flats/provenance/docs/or/clackamas/gladstone/2.48/2.48.010.txt#L13 "“Exterior” means any
+      portion of the outside of an historic landmark")
+    fingerprint: d67c00a6d3e35cd2
+  "manufactured home @ 17.29.150.txt#l125":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Gladstone's flood-chapter manufactured home is built on a permanent chassis. The
+      pod is panelized on a site-built foundation, so the term does not reach it.
+      (flats/provenance/docs/or/clackamas/gladstone/17.29/17.29.150.txt#L125 "which is built on a
+      permanent chassis")
+    fingerprint: 83bd609ae3bb19a6
+  "new construction @ 17.29.150.txt#l138":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain-chapter term that only dates which structures count as new. A new pod is
+      new construction under either meaning, and no number we hold depends on it.
+      (flats/provenance/docs/or/clackamas/gladstone/17.29/17.29.150.txt#L138 "“New construction”
+      means structures for which the “start of construction” commenced on or after the effective
+      date of this chapter.")
+    fingerprint: c727c5e9c21e2385
+  "structure @ 17.25.030.txt#l170":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Habitat-chapter meaning only leaves out minor improvements such as fences and
+      poles. The pod is a structure under both meanings, so no number moves.
+      (flats/provenance/docs/or/clackamas/gladstone/17.25/17.25.030.txt#L170 "Structure: A
+      building or other major improvement that is built, constructed, or installed, not including
+      minor improvements")
+    fingerprint: 2918d40a1719283b
+  "structure @ 17.29.150.txt#l185":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain meaning (walled and roofed building, manufactured home, tank). The pod
+      is a structure under both meanings, and the rule file holds nothing that rests on this word.
+      (flats/provenance/docs/or/clackamas/gladstone/17.29/17.29.150.txt#L185 "“Structure” means a
+      walled and roofed building, a manufactured home or a gas or liquid storage tank")
+    fingerprint: da66e796c8ac5081
 definitions:
   # "'Corner lot' means the total area of a lot abutting on two or more streets,
   # other than an alley, at their intersection."

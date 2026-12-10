@@ -465,6 +465,549 @@ readings:
       after the code-library cut detached the ruling made on cmc.16.21.050.txt#16.21.050
       (chapter/nothing_here).]
     fingerprint: ad1d8d6a61064e40
+  "16.04.212.txt#16.04.212~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines an eco-roof, including the plants covering 50% of the roof deck. It sets no
+      standard. A green roof only counts as pervious, which is an optional way to loosen the
+      impervious cap. (flats/provenance/docs/or/clackamas/canby/16.04/16.04.212.txt#L5 "covering
+      at least 50% of the roof deck surface")
+    fingerprint: a2f9c4f57c48a82f
+  "16.04.228.txt#16.04.228~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Defines grade plane,
+      the base that height is measured from, using the lowest points within 6 ft of the building.
+      It sets no figure. The pod is 19-20 ft; I did not read the held height caps, so how much
+      room is left is unchecked. (flats/provenance/docs/or/clackamas/canby/16.04/16.04.228.txt#L4
+      "between the building and a point 6 feet from the building") Checked: Grade plane
+      definition; sets no figure.
+    fingerprint: 125381345313de49
+  "16.04.240.txt#16.04.240~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Home-occupation rules: the 600 sq ft accessory-building limit and the 2 sq ft
+      nameplate sign. These govern a business use, a sign and an accessory building, not the pod.
+      (flats/provenance/docs/or/clackamas/canby/16.04/16.04.240.txt#L12 "The occupation shall not
+      be carried on in an accessory building")
+    fingerprint: ca9664003eb7f053
+  "16.04.253.txt#16.04.253~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A roof counts as pervious if all its runoff is captured and reused. This is an
+      option that loosens the impervious-surface limit, and the screen does not take it.
+      (flats/provenance/docs/or/clackamas/canby/16.04/16.04.253.txt#L6 "Roof surfaces are also
+      considered 'pervious' when 100% of the annual average roof runoff is captured")
+    fingerprint: c002bc740295ade1
+  "16.04.255.txt#16.04.255~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Part of the infill-home definition, which covers single-family homes, manufactured
+      homes, duplexes and triplexes only. A fourplex or a townhouse row is not on the list
+      (canby.yaml L454-L464 says the same).
+      (flats/provenance/docs/or/clackamas/canby/16.04/16.04.255.txt#L3 "two-family dwellings,
+      duplexes and triplexes on lots that are located in an R-1 or R-1.5")
+    fingerprint: 323856783afc89fe
+  "16.04.310.txt#16.04.310~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the corner-lot definition, with its 135-degree limit, is already quoted in
+      canby.yaml at L2755. (flats/config/jurisdictions/or/clackamas/canby.yaml#L2755 "quote:
+      \"or/clackamas/canby/16.04/16.04.310.txt#L3-L4\"")
+    fingerprint: fda13855db36a9a0
+  "16.04.565.txt#16.04.565~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Stealth-design techniques for telecommunications structures. These govern a
+      different structure. (flats/provenance/docs/or/clackamas/canby/16.04/16.04.565.txt#L3
+      "visual presence of telecommunications support structures, antennas")
+    fingerprint: 77940254d919c4f1
+  "16.04.567.txt#16.04.567~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines a story above grade plane. The 6 ft / 12 ft figures only decide when a
+      basement counts as a story. The pod has no basement (it sits on a slab-type site-built
+      foundation), so the figures never apply to it.
+      (flats/provenance/docs/or/clackamas/canby/16.04/16.04.567.txt#L3 "a basement shall be
+      considered as a story above grade plane where")
+    fingerprint: 4ea88d9ae8798010
+  "16.04.670.txt#16.04.670~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the ban on obstructions in the vision-clearance triangle is already quoted in
+      canby.yaml clear_vision, where parked vehicles count as obstructions.
+      (flats/config/jurisdictions/or/clackamas/canby.yaml#L3617 "vehicles_quote:
+      or/clackamas/canby/16.04/16.04.670.txt#L3-L8")
+    fingerprint: 086b6811caa474f8
+  "16.08.110.txt#16.08.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fence height along pathways in commercial and industrial zones. The pod builds no
+      fence. (flats/provenance/docs/or/clackamas/canby/16.08/16.08.110.txt#L25 "private fences
+      along public pedestrian pathways may be constructed up to eight feet")
+    fingerprint: 7276f5f80fbb76b6
+  "16.08.160.txt#16.08.160~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Frontage improvements a permit needs: 16 or 20 ft of paving and 20 ft of
+      right-of-way clearance. The property 'has or will have' them, so they are street work done
+      at permit time, not a limit on placing the building.
+      (flats/provenance/docs/or/clackamas/canby/16.08/16.08.160.txt#L4 "an applicant shall
+      demonstrate that the development property has or will have the following")
+    fingerprint: 2c979fb46c158255
+  "16.10.030.txt#16.10.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Optional cuts to required parking: up to 60% for shared use and up to 10% for
+      density. The screen charges the full printed parking count.
+      (flats/provenance/docs/or/clackamas/canby/16.10/16.10.030.txt#L33 "may be reduced by up to
+      10% if one of the following is demonstrated")
+    fingerprint: 2caefd9124f6bdbd
+  "16.10.070.txt#16.10.070~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Most lines close:
+      compact stalls and the 50 ft intersection exception are relief, paving is design, circular
+      drives are single-family, and notes (1)/(3) are held in footnotes L31/L58. L318 is not held:
+      next to an alley 20 ft wide or less, the alley setback grows to give 24 ft for backing out
+      of parking. (flats/provenance/docs/or/clackamas/canby/16.10/16.10.070.txt#L318 "the property
+      line setback abutting the alley shall increase to provide a minimum of 24 feet") Work: Alley
+      maneuvering: where the alley is 20 ft wide or less, alley width plus setback must give 24 ft
+      for backing from parking areas | applies to the pod's court on alley-access lots; nothing
+      seen in canby.yaml (I checked stall/aisle L2799-L2824 only) | toward RED/REVIEW on shallow
+      alley-loaded lots if the court is drawn at the alley line Checked: Canby has no screened
+      lots today; binds the court on alley-loaded lots where the alley is 20 ft wide or less.
+    fingerprint: 6aa058b215bcc38c
+  "16.10.100.txt#16.10.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle parking aisle and rack clearances, plus the transit-centre bike rate. Bike
+      parking is a design detail the pod adapts to, and transit centres are another use.
+      (flats/provenance/docs/or/clackamas/canby/16.10/16.10.100.txt#L6 "A minimum five (5) foot
+      aisle for bicycle maneuvering shall be provided")
+    fingerprint: 5b0c60b625a28f22
+  "16.13.010.txt#16.13.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): North Redwood block widths, pathway spacing and average lot size. These are
+      subdivision and land-division design, a stage an existing lot never goes through.
+      (flats/provenance/docs/or/clackamas/canby/16.13/16.13.010.txt#L42 "Block widths should be
+      approximately 280 feet whenever possible.")
+    fingerprint: c3504f99f304844c
+  "16.130.020.txt#16.130.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 75 ft Molalla riparian setback inside the city is flagged in canby.yaml.
+      The county's 100 ft applies outside city limits, which is not Canby's layer. 'Substantial
+      improvement' concerns existing structures.
+      (flats/config/jurisdictions/or/clackamas/canby.yaml#L2488 "the Molalla's 75 ft riparian
+      corridor (16.130.030.txt#L6), in which 16.130.040 A bars")
+    fingerprint: 79a0a3a80c7961e3
+  "16.130.030.txt#16.130.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 75 ft riparian corridor at L6 is flagged in canby.yaml. L8 is the
+      county's 100 ft setback outside city limits.
+      (flats/config/jurisdictions/or/clackamas/canby.yaml#L2488 "the Molalla's 75 ft riparian
+      corridor (16.130.030.txt#L6)")
+    fingerprint: 0f3259040ffd7103
+  "16.130.080.txt#16.130.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A reduction that lets structures into the riparian setback, capped at 50% of its
+      width. This is optional relief and the screen does not take it; the 75 ft corridor stays
+      flagged. (flats/provenance/docs/or/clackamas/canby/16.130/16.130.080.txt#L3 "Structures and
+      impervious surfaces may be placed within the 75-100 foot riparian setback")
+    fingerprint: 095ebc3be1bf141b
+  "16.140.020.txt#16.140.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: this defines an associated wetland as one within 75 ft of the Molalla
+      top-of-bank. That falls inside the 75 ft riparian corridor already flagged in canby.yaml.
+      (flats/config/jurisdictions/or/clackamas/canby.yaml#L2489 "is flagged 75 ft from the federal
+      map's Molalla line")
+    fingerprint: cd8902c58003038e
+  "16.140.030.txt#16.140.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the requirement for a wetland delineation within 50 ft of a significant
+      wetland is flagged around the National Wetlands Inventory in canby.yaml.
+      (flats/config/jurisdictions/or/clackamas/canby.yaml#L2492 "the 16.140.030 delineation reach,
+      50 ft from a wetland (16.140.030.txt#L3-L7), is")
+    fingerprint: f7bc53d92d273317
+  "16.16.010.txt#16.16.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): ADU floor-area caps and manufactured-home siding rules. Both govern other
+      buildings, and R-1 refuses the pod anyway.
+      (flats/provenance/docs/or/clackamas/canby/16.16/16.16.010.txt#L22 "A detached accessory
+      dwelling may not exceed 800 square feet of floor area")
+    fingerprint: baa1a171277b95fd
+  "16.16.030.txt#16.16.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: R-1 development
+      standards. The R-1 use list refuses the pod: canby.yaml holds R-1 quadplex_allowed false,
+      and the townhouse lines need a planned unit development (land division). The
+      vision-clearance line is also held at L3605.
+      (flats/config/jurisdictions/or/clackamas/canby.yaml#L418 "(16.16/16.16.010.txt#L3-L7), and
+      canby.yaml holds R-1 quadplex_allowed false")
+    fingerprint: 8c08305721dfd58d
+  "16.18.030.txt#16.18.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-1.5 lines: the lot-area exception and deed restriction are land division, L56/L69
+      cover accessory structures, and the pervious-roof and shade-yard lines are relief. Vision
+      clearance is held (canby.yaml L3631). The six-unit group separation never applies to one
+      group of four. (flats/provenance/docs/or/clackamas/canby/16.18/16.18.030.txt#L35 "record a
+      deed restriction with the final plat that prevents the re-division")
+    fingerprint: e312b13d29e15e1c
+  "16.20.020.txt#16.20.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Commercial C-R uses up to 3,000 sq ft, allowed in R-2 only inside a planned unit
+      development. These are commercial uses, not the pod.
+      (flats/provenance/docs/or/clackamas/canby/16.20/16.20.020.txt#L7 "Uses listed as permitted
+      outright in the C-R zone (Section 16.24.010), not to exceed 3,000 square feet")
+    fingerprint: aa0b4c3ed02771b1
+  "16.20.030.txt#16.20.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-2 lines: accessory-structure yards and height, the pervious-roof and shade-yard
+      relief, and recreation space required only for multi-family over 10 units (the pod has 4).
+      Vision clearance is held (canby.yaml L3631).
+      (flats/provenance/docs/or/clackamas/canby/16.20/16.20.030.txt#L84 "Multi-family developments
+      exceeding ten units shall provide 150 square feet of recreation space")
+    fingerprint: 780c5ce5bc0fbe05
+  "16.21.050.txt#16.21.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Infill-home standards applied to remodels of existing infill homes. The infill-home
+      list does not include a fourplex or a townhouse row, and the screen does not remodel.
+      (flats/provenance/docs/or/clackamas/canby/16.21/16.21.050.txt#L6 "The standards also apply
+      to remodels of existing infill homes")
+    fingerprint: ad1a5b20a24dcb95
+  "16.21.070.txt#16.21.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Multi-family design menu: 60% of the points, frontage-building bands and 15%
+      glazing. These are scored design elements the pod can meet through design choices.
+      (flats/provenance/docs/or/clackamas/canby/16.21/16.21.070.txt#L22 "In order to \"pass\" this
+      table 60% of total possible points shall be earned")
+    fingerprint: 585a044eb002fb29
+  "16.22.010.txt#16.22.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-1 commercial uses (bakery, brew pub, confectionery) with a 7,000 sq ft cap on
+      manufacturing. These are commercial uses.
+      (flats/provenance/docs/or/clackamas/canby/16.22/16.22.010.txt#L38 "Provided the
+      manufacturing does not exceed 7000 square feet of floor space.")
+    fingerprint: d7e35c4b366aba13
+  "16.22.030.txt#16.22.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the C-1 15 ft vision clearance is held as zone_legs_ft C-1 15. The 11 ft
+      sidewalk is a commercial frontage improvement, which is street construction at another
+      stage. (flats/config/jurisdictions/or/clackamas/canby.yaml#L3621 "C-1 15 ft
+      (16.22.030.txt#L27)")
+    fingerprint: 68486bc0c74dc974
+  "16.24.010.txt#16.24.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-R commercial uses with a 7,000 sq ft cap on manufacturing. These are commercial
+      uses, not the pod. (flats/provenance/docs/or/clackamas/canby/16.24/16.24.010.txt#L44
+      "provided the manufacturing does not exceed 7,000 square feet of total floor area")
+    fingerprint: 417a13de60587d2f
+  "16.24.030.txt#16.24.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: C-R's 10 ft rear yard next to residential is looser than the R-1.5 rear yard
+      that C-R keeps. The 15/30 ft vision clearance is in clear_vision (alley 10/15 ft, street 30
+      ft). The accessory reduction is another building; the overhang cap is design.
+      (flats/config/jurisdictions/or/clackamas/canby.yaml#L3611 "alley_legs_ft:")
+    fingerprint: 34f69698a3c5e3c8
+  "16.28.030.txt#16.28.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-2 yards, vision clearance, sidewalks and overhangs. The pod is not permitted in
+      C-2 (canby.yaml holds C-2 quadplex_allowed false, per the earlier ruling), so none of these
+      govern a zone it can stand in.
+      (flats/provenance/docs/or/clackamas/canby/16.28/16.28.030.txt#L13 "Remaining property none,
+      except ten feet where abutting a residential zone.")
+    fingerprint: e9526e1d30d61cc0
+  "16.30.030.txt#16.30.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are the C-M zone's street yards, vision clearance, sidewalk width and
+      overhang limit. The pod is not allowed in C-M (canby.yaml C-M quadplex_allowed false;
+      dwellings limited to a caretaker's), so none of these lines can bind it.
+      (flats/provenance/docs/or/clackamas/canby/16.30/16.30.030.txt#L13 "Properties not fronting
+      on Highway 99E or S. Ivy Street shall maintain a 10 foot street yard setback.")
+    fingerprint: 2feca248a578b13b
+  "16.32.030.txt#16.32.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are the M-1 zone's street yards, vision clearance and overhang limit. The pod
+      is not allowed in M-1 (quadplex_allowed false; only a caretaker's dwelling), so nothing here
+      reaches it. (flats/provenance/docs/or/clackamas/canby/16.32/16.32.030.txt#L32 "Vision
+      clearance distances shall be fifteen feet from any alley or driveway and thirty feet")
+    fingerprint: 0c87f74f600385f9
+  "16.34.030.txt#16.34.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the M-2 zone's vision clearance. M-2 lists no dwelling and the yaml refuses
+      the pod there. (flats/provenance/docs/or/clackamas/canby/16.34/16.34.030.txt#L27 "Vision
+      clearance distances shall be fifteen feet from any alley or driveway and thirty feet")
+    fingerprint: 9346e1350e10d86a
+  "16.35.040.txt#16.35.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines are about conditional uses in the I-O overlay: footprint and share
+      limits for retail and commercial uses. They govern commercial uses in industrial zones, not
+      housing. (flats/provenance/docs/or/clackamas/canby/16.35/16.35.040.txt#L19 "any retail or
+      commercial use with a building footprint exceeding 50,000 square feet")
+    fingerprint: 2dd7b17bf4711e03
+  "16.35.045.txt#16.35.045~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is an I-O use the code prohibits: commercial or retail uses over 50,000 sq ft
+      in M-1 or M-2. It is not about a dwelling.
+      (flats/provenance/docs/or/clackamas/canby/16.35/16.35.045.txt#L41 "commercial or retail uses
+      over 50,000 square feet are prohibited.")
+    fingerprint: 97f084c76337c246
+  "16.35.050.txt#16.35.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are I-O overlay yards, parking limits, curb-cut spacing and storage
+      screening. They replace the C-M, M-1 and M-2 standards, and the pod is refused in all three
+      zones (canby.yaml#L317-L322). (flats/config/jurisdictions/or/clackamas/canby.yaml#L322
+      "(16.35.050.txt#L3-L4), and I-O permits only those zones' uses")
+    fingerprint: 8a14295707c23e62
+  "16.41.050.txt#16.41.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L16 is for drive-through uses. L46 caps footprints at 20,000-30,000 sq ft; the
+      pod's footprint is 2,000. L95 and L99 cover only parking beside a building (between it and a
+      side lot line), not the pod's rear court. The 15 ft setback and 40% frontage rules from the
+      same paragraph are already held (canby.yaml#L3410-L3417).
+      (flats/provenance/docs/or/clackamas/canby/16.41/16.41.050.txt#L91 "parking shall be
+      permitted between a building and an interior lot line that is not a rear lot line")
+    fingerprint: 38d380ab8860af78
+  "16.41.060.txt#16.41.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines only say which projects the downtown design standards apply to (new
+      development, remodels over 60%). That is a scope rule, not a measure for the pod.
+      (flats/provenance/docs/or/clackamas/canby/16.41/16.41.060.txt#L66 "Design standards apply
+      only to the following: (1) new developments")
+    fingerprint: 36c59961e1a3b809
+  "16.46.010.txt#16.46.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: 16.46.010 B sets a 20 ft two-lane drive for townhouse and multi-family
+      developments, the same 20 ft access width the yaml already holds. Its unit caps (30 on one
+      access) never bind 4 units. L8 is for single-family roads. L52 is an off-site road exaction
+      (nexus test). (flats/config/jurisdictions/or/clackamas/canby.yaml#L2690-L2691 "the same 20
+      ft the encoded 3-to-19-unit access width already asks")
+    fingerprint: 3a67937a39a9adbe
+  "16.46.020.txt#16.46.020~prose":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: No config line quotes
+      this section. It sets a vision clearance of 10 ft where a driveway or alley meets a street
+      and 30 ft at street corners. Where an alley is 20 ft wide or less, the setback from the
+      alley grows so that alley plus setback give 24 ft for backing out of parking. Both reach the
+      pod's driveway and an alley-fed court.
+      (flats/provenance/docs/or/clackamas/canby/16.46/16.46.020.txt#L9 "the setback abutting the
+      alley shall increase to provide a minimum of 24 feet for maneuvering") Work: Canby: setback
+      from an alley of 20 ft or less grows to give 24 ft of backing room; vision triangles of 10
+      ft (driveway/alley) and 30 ft (street corner) | the setback eats into depth on alley-fed
+      lots; the triangle cuts into corner lots | toward RED on shallow alley-loaded or corner
+      lots. Check whether a vision triangle is held from another Canby section (could not grep).
+      Checked: Vision triangles are held (canby.yaml#L3598-L3625, quoted from 16.16.030); only the
+      24 ft alley maneuvering rule is unheld -- the same order as 16.10.070 (p-canby-1#13). Canby
+      has no screened lots today.
+    fingerprint: e3247e3ef6d87908
+  "16.46.030.txt#16.46.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: Canby's
+      access-spacing table is encoded from the other cut of the same section, cmc.16.46.030.txt,
+      in driveway_spacing.yaml#L1020-L1070 (330 ft arterial, 100 ft collector, local
+      from-intersection figures, street_class_canby), so the card's copy adds nothing unheld.
+    fingerprint: 6bf8ca683a6995c6
+  "16.49.030.txt#16.49.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines say when site and design review or site plan review is triggered (5,000
+      sq ft of floor area added, 2,500 sq ft of pervious area lost, paving). That is procedure.
+      L35 only points to 16.49.150, which is its own card; this line measures nothing itself.
+      (flats/provenance/docs/or/clackamas/canby/16.49/16.49.030.txt#L35 "All new paved areas and
+      parking lots in excess of 2,500 square feet must meet the requirements of Section
+      16.49.150.")
+    fingerprint: fe7cf66d584e9391
+  "16.49.40.txt#16.49.40~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines are the pass mark for the site design points menu (60% of the points,
+      10% of them from LID) and the scoring for how far trash storage sits from lot lines. Points
+      are earned by design choices; no line bars the pod.
+      (flats/provenance/docs/or/clackamas/canby/16.49/16.49.40.txt#L44 "In Ord.er to “pass” this
+      table 60% of total possible points shall be earned,")
+    fingerprint: c52d7a645e43dcdf
+  "16.64.010.txt#16.64.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are street design rules for subdivisions: T-intersection offsets,
+      intersection angles, corner radii, cul-de-sac length, street grades and curve radii. The pod
+      builds no street on an existing lot.
+      (flats/provenance/docs/or/clackamas/canby/16.64/16.64.010.txt#L51 "The cul-de-sac shall not
+      exceed a length of 400 feet.")
+    fingerprint: 387d9c9e3df0b5ab
+  "16.64.030.txt#16.64.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are subdivision improvement rules: 12 ft utility easements along street lot
+      lines, mid-block pedestrian ways and their width and lighting, and access to the Molalla
+      path. They apply when land is divided; an existing lot dedicates nothing.
+      (flats/provenance/docs/or/clackamas/canby/16.64/16.64.030.txt#L5 "Utility easements twelve
+      feet in width shall be required along all street lot lines unless specifically waived.")
+    fingerprint: f67c57f09087cce3
+  "16.64.040.txt#16.64.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the flag-lot access strip widths (L57-L60) govern creating a flag lot, and
+      their 20 ft equals the 20 ft access width the yaml holds. L62 applies when a flag lot is
+      created. L71 (three side yards plus one 20 ft yard) is no stricter than the held 20 ft rear
+      and larger front yards. (flats/config/jurisdictions/or/clackamas/canby.yaml#L2690-L2692 "ask
+      an access strip at least twenty feet wide, paved full width, the same 20 ft")
+    fingerprint: e1ad28f04b94eb4f
+  "16.76.010.txt#16.76.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This line says land sloped over 20% does not count toward a planned unit
+      development's open space. It applies only to PUDs; the pod is screened as one building on an
+      existing lot, not as a PUD.
+      (flats/provenance/docs/or/clackamas/canby/16.76/16.76.010.txt#L13 "Areas of land where the
+      average slope exceeds 20 percent where there is no associated usable amenity provided")
+    fingerprint: 91593600f015d737
+  "cfd.conditions-of-construction.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 26 ft road (L84) and the 300 ft dead end are in fire_roads.yaml.
+      Turnouts, grades and gates are for long fire roads and gates the pod lacks. Aerial roads
+      need buildings over 30 ft. L88-L89 is for two units or fewer. Fire flow, hydrants, FDC, roof
+      hatch and Knox box are building or utility stage. The 150 ft reach (L110) is not in
+      fire_roads.yaml; assumed equal to the screen's state figure, unconfirmed.
+      (flats/config/fire_roads.yaml#L102-L106 "or/clackamas/canby: value: 26")
+    fingerprint: 4bd434af04659f2d
+words:
+  "employees @ 16.35.040.txt#l9":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Employees, for the I-O industrial zone's conditional-use trigger. That is an
+      industrial zone and use, not the pod.
+      (flats/provenance/docs/or/clackamas/canby/16.35/16.35.040.txt#L5 "requires conditional use
+      approval in the I-O zone")
+    fingerprint: 981009181bba726b
+
 code:
 # American Legal Publishing, Canby Municipal Code (Title 16, Planning and
 # Zoning), the codifier's live current page, one document per section

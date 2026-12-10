@@ -592,6 +592,601 @@ readings:
       bdc.60.37.resource-overlay.txt#60.61 (chapter/nothing_here) over several section files, and
       this is one.]
     fingerprint: 61af2d25751a08d4
+  "10.35.txt#10.35~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the split-lot rule (whole lot goes to the majority district if the line moves
+      20 ft or less; beyond that it is a zone change) is in split_zone.yaml as majority_within, 20
+      ft, inclusive. (flats/config/split_zone.yaml#L31-L37 "rule: majority_within ... ft: 20 ...
+      inclusive: true ... section: \"BDC 10.35.2.C\"")
+    fingerprint: 26d55694aa0fd3f7
+  "20.05.15.txt#20.05.15~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These FAR footnotes add extra floor area for structures that existed by June 30,
+      2022, and cap the combined bonus. The pod is a new building, so they do not reach it; the
+      extra allowance would only loosen FAR anyway.
+      (or/washington/beaverton/20.05/20.05.15.txt#L303 "Single-detached, duplex, triplex, or
+      quadplex structures in existence as of June 30, 2022")
+    fingerprint: b9a430addb3ec625
+  "20.10.20.txt#20.10.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The flagged lines cover conditional-use triggers for shelters and other
+      non-residential uses, additions to existing detached houses, marijuana retail spacing and
+      the vehicle-sales setback. None of them governs the four-home pod.
+      (or/washington/beaverton/20.10/20.10.20.txt#L134 "Open air sales / display / storage of
+      vehicles for sale or lease shall be setback at least 20 feet")
+    fingerprint: f856806d40b1579f
+  "20.10.30.txt#20.10.30~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: These lines cap
+      open-air sales and the floor area of commercial establishments. They do not govern a
+      residential building. (or/washington/beaverton/20.10/20.10.30.txt#L8 "individual
+      establishments shall not exceed 15,000 square feet gross floor area")
+    fingerprint: 52d4ec012cecb543
+  "20.10.35.txt#20.10.35~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This caps accessory open-air sales for commercial establishments. It does not reach
+      residential use. (or/washington/beaverton/20.10/20.10.35.txt#L7 "Accessory open air sales /
+      display / storage shall constitute no more than 5%")
+    fingerprint: dc0caaf9d8b1472b
+  "20.10.40.txt#20.10.40~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This limits open-air sales of horticultural and food goods for commercial
+      establishments. It does not reach the pod. (or/washington/beaverton/20.10/20.10.40.txt#L6
+      "Permitted for horticultural and food merchandise only")
+    fingerprint: 1e4f52d6136a1edd
+  "20.15.20.txt#20.15.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines size showrooms and retail in industrial and office zones and keep rail
+      yards 200 ft from residential zones. Those zones allow no dwellings, so the pod is already
+      refused there. (or/washington/beaverton/20.15/20.15.20.txt#L131 "switching yards, spur or
+      holding tracks and freight depots, but not within 200 feet of a residential zone")
+    fingerprint: e27c91223e1ddf28
+  "20.20.20.txt#20.20.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These Multiple Use footnotes size commercial, office, industrial and rail uses, and
+      cover additions to existing detached houses. They do not govern a four-unit residential
+      building. (or/washington/beaverton/20.20/20.20.20.txt#L244 "maximum building footprint size
+      for a building involving a single use shall be 10,000 square feet")
+    fingerprint: 643431d9c97dd2d0
+  "20.22.20.txt#20.22.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines set opening hours near residential zones, marijuana retail spacing, and
+      size limits for single-use buildings and commercial uses. None of them is a residential
+      standard that reaches the pod. (or/washington/beaverton/20.22/20.22.20.txt#L181 "Buildings
+      larger than 10,000 square feet, for a single use, are subject to approval of a Conditional
+      Use")
+    fingerprint: 5f6c1b6ca0d5c08e
+  "20.22.30.txt#20.22.30~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: These lines belong to
+      the CM-CS minimum-commercial rule: the live/work credit, the exemption where 30,000 sq ft of
+      commercial space exists within 600 ft, and how that distance is measured. The earlier ruling
+      already found the rule reaches the pod and is not held.
+      (or/washington/beaverton/20.22/20.22.30.txt#L11 "If 30,000 square feet of leasable
+      commercial space with a certificate of occupancy is present within 600 feet") Work: ALREADY
+      ORDERED: CM-CS sites need at least 6,000 sq ft of commercial space unless 30,000 sq ft
+      exists within 600 ft | an all-residential pod cannot meet it | toward RED/REVIEW on CM-CS
+      lots without the nearby commercial space Checked: ALREADY ORDERED by the plain card on CM-CS
+      minimum commercial space.
+    fingerprint: 42f691283cd1a00c
+  "20.22.35.txt#20.22.35~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines govern small-scale commercial uses in CM-RM: where they may go, the
+      6,000 sq ft site cap, the smoking buffer and outdoor dining setbacks. They do not govern the
+      residential pod. (or/washington/beaverton/20.22/20.22.35.txt#L21 "Maximum site size on which
+      uses listed in Section 20.22.35.1.A are allowed: 6,000 square feet")
+    fingerprint: 7869463dc44e17a7
+  "20.22.40.txt#20.22.40~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Housing variety and integration (two categories, 50 ft between groupings, 300 ft
+      reach) apply only to developments of 3 or more net acres. The held CM-RM minimum density
+      already makes those lots RED for one pod. L54-L55 are a non-regulatory figure caption.
+      (or/washington/beaverton/20.22/20.22.40.txt#L28 "developments 3 to 15 net acres shall
+      provide dwelling types from at least two of the categories")
+    fingerprint: 3da9c561a06a6a4c
+  "40.21.10.txt#40.21.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: This sets how design
+      review applies when development built before June 30, 2022 is damaged and replaced. The pod
+      is new construction, so it does not reach it.
+      (or/washington/beaverton/40.21/40.21.10.txt#L31 "If structural damage or destruction is less
+      than or equal to fifty percent (50%)")
+    fingerprint: c7c317ecbe869c99
+  "40.45.15.txt#40.45.15~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is an eligibility test (affordability at 120% of median income) for an
+      Expedited Land Division. That is a land-division procedure; an existing lot divides nothing.
+      (or/washington/beaverton/40.45/40.45.15.txt#L381 "Will be sold or rented to households with
+      incomes below 120 percent of the median family income")
+    fingerprint: 438e0d9ad7192635
+  "40.90.10.txt#40.90.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This lists tree removals that need no Tree Plan. Steph's standing ruling ignores
+      tree rules entirely. (or/washington/beaverton/40.90/40.90.10.txt#L5 "Removal of up to four
+      (4) Community Trees, or up to 10% of the number of Community Trees")
+    fingerprint: ce3fdf7910dbbf76
+  "40.90.15.txt#40.90.15~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are the thresholds that decide which Tree Plan application is needed (trees,
+      DBH percentages, trails in sensitive areas). That is a permit procedure, and tree rules are
+      ignored. (or/washington/beaverton/40.90/40.90.15.txt#L50 "Removal of five (5) or more
+      Community Trees, or more than 10% of the number")
+    fingerprint: 056994b51acfdf08
+  "60.05.15.txt#60.05.15~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Articulation, materials, entry features, foundation exposure and parapet options
+      are design the pod adapts to. The 200 ft length cap never binds an 80 ft pod. The rest
+      covers buildings over 20,000 sq ft or 30 ft, structured parking, non-residential buildings
+      and Compact Detached housing. (or/washington/beaverton/60.05/60.05.15.txt#L6
+      "Multi-dwellings in all applicable Residential zones ... shall be limited in length to 200
+      feet")
+    fingerprint: cf1a073cb55f45a0
+  "60.05.20.txt#60.05.20~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: 60.05.20.7.A asks a
+      10 ft walkway along a building elevation with a primary entrance in Commercial and Multiple
+      Use zones (L122), relieved only where the building is within 10 ft of a 10 ft public
+      sidewalk; nothing holds that depth in front of the pod's entrance face. The 8-stall island
+      (L70-L80) is design: the court's rows can be split. Work: 10 ft walkway along the entrance
+      face in Beaverton Commercial/Multiple Use zones | adds depth in front of the 80 ft face |
+      toward RED on shallow C/MU lots
+    fingerprint: 15ab4fcbdb7905ee
+  "60.05.25.txt#60.05.25~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flagged lines are subsection 3 landscape/PAOS rules (8+ units, non-residential or
+      mixed use; the pod takes 2.A, held at 15%), plant specs, tree/grading-near-tree rules,
+      buffers middle housing reads N/A, other-use buffers, CM plazas.
+      (flats/provenance/docs/or/washington/beaverton/60.05/60.05.25.txt#L96 "Commercial,
+      Employment/Industrial, and Residential districts: A minimum of 10 percent of site area")
+    fingerprint: ac016ace6c4de349
+  "60.05.30.txt#60.05.30~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lighting cutoff angle and foot-candle limits for outdoor recreation, plus where
+      Natural Area lighting rules apply; lighting is a design detail the pod adapts to.
+      (flats/provenance/docs/or/washington/beaverton/60.05/60.05.30.txt#L69 "The maximum permitted
+      illumination at the property line ... shall not exceed 2 foot-candles.")
+    fingerprint: d9ef0109a060c941
+  "60.05.35.txt#60.05.35~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Design guidelines: façade articulation (and an industrial version), sustainable
+      roofs on buildings over 20,000 sf, a base for commercial buildings over 30 ft. Design, or a
+      building that is not the pod.
+      (flats/provenance/docs/or/washington/beaverton/60.05/60.05.35.txt#L17 "should be articulated
+      with architectural features such as windows, dormers, off-setting walls")
+    fingerprint: 4975b6fa8b2e42da
+  "60.05.45.txt#60.05.45~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L122/L126 are buffers for non-residential and conditional uses (not the pod).
+      L128's 25 ft Nature Park buffer is held on CM side and rear yards by qualified_by
+      abuts_cooper_mountain_nature_park.
+      (flats/config/jurisdictions/or/washington/beaverton.yaml#L2427 "Minimum Side or Rear Yards
+      Abutting Cooper Mountain Nature Park property, 25 feet in every CM column")
+    fingerprint: 1ca4a6852ee0ec1d
+  "60.05.50.txt#60.05.50~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lighting guideline near Natural Areas, the Resource Overlay and the Nature Park:
+      keep light levels low and wildlife-friendly. Lighting is design.
+      (flats/provenance/docs/or/washington/beaverton/60.05/60.05.50.txt#L18 "illumination should
+      be limited to the lowest levels and fewest locations practicable")
+    fingerprint: 462328478ad090f3
+  "60.05.60.txt#60.05.60~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemptions for detached structures and manufactured homes, small-scale commercial
+      landscaping and plazas, waste-container screening (design), and cottage-cluster lines
+      (L1064, L1431, L1507). None sets a pod standard.
+      (flats/provenance/docs/or/washington/beaverton/60.05/60.05.60.txt#L145 "RM Small-scale
+      Commercial Uses. At least 15 percent of the total gross lot area shall be landscaped.")
+    fingerprint: 206e51f7bd23a876
+  "60.05.65.txt#60.05.65~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Section governs five- and six-unit multi-dwelling structures in CM-RM only. The pod
+      is four units, so the porch size and parking-screening lines do not reach it (earlier
+      ruling). (flats/config/jurisdictions/or/washington/beaverton.yaml#L366
+      "or/washington/beaverton/60.05/60.05.65.txt#L7")
+    fingerprint: f110b7f5bc04c965
+  "60.10.25.txt#60.10.25~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: a lot in the
+      FEMA floodway fringe is already YELLOW (ruling 2026-10-06-fema-fringe-stays-yellow), so the
+      conditional use 60.10.25 requires of other residential uses there (L6) cannot make a false
+      GREEN; the flagged line is manufactured dwellings.
+    fingerprint: 94fb895c396c2c3a
+  "60.15.10.txt#60.15.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Grading differentials
+      near property lines (60.15.10.txt#L12) govern cut and fill at the grading permit; steep
+      ground is held by slope.yaml's bands (rulings 2026-10-04-slope-grade-bands,
+      2026-10-04-steep-ground-before-placement), and the tree lines are ignored.
+    fingerprint: b055aa6b8625b612
+  "60.15.15.txt#60.15.15~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street-tree spacing for land divisions. Trees are ignored, and a land division is a
+      different stage from the existing lot.
+      (flats/provenance/docs/or/washington/beaverton/60.15/60.15.15.txt#L24 "For all other land
+      divisions, trees shall be planted at a maximum linear spacing of 30 feet")
+    fingerprint: 89c4caf8ce1ab8d5
+  "60.30.10.txt#60.30.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Max-parking ratio basis per 1,000 sf (non-residential), commercial CFEC maximums,
+      the 65,000 sf surface-parking cap, bicycle parking placement (design), and
+      commercial/assembly/industrial table rows. None reaches the 4-unit pod.
+      (flats/provenance/docs/or/washington/beaverton/60.30/60.30.10.txt#L12 "Parking maximums for
+      the following commercial and retail uses")
+    fingerprint: 42634bdf6d83d596
+  "60.30.15.txt#60.30.15~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L16 is an estimating guide, not a standard. L23 sizes required RV spaces (none
+      required for the pod). L67-L92 are the tree-canopy overlap method for parking lots (trees
+      ignored). The pod's stalls and aisles are held (earlier ruling).
+      (flats/provenance/docs/or/washington/beaverton/60.30/60.30.15.txt#L16 "For estimating
+      available parking area, use 350 sq. ft. per vehicle")
+    fingerprint: 1bbe039c2abfa779
+  "60.37.10.txt#60.37.10~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definition of Forest Canopy, used to map the Resource Overlay boundary. That is a
+      mapping method; the overlay itself is held as a drawn area.
+      (flats/provenance/docs/or/washington/beaverton/60.37/60.37.10.txt#L25 "“Forest Canopy” means
+      areas that are part of a contiguous grove of trees of one acre or larger")
+    fingerprint: 4aaf9164959ea36b
+  "60.37.15.txt#60.37.15~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rows of the Resource Overlay boundary-mapping table and the forest-canopy footnote.
+      These are a mapping protocol, not lot standards; the overlay is held by drawn_areas (earlier
+      ruling). (flats/provenance/docs/or/washington/beaverton/60.37/60.37.15.txt#L43 "CWS
+      Vegetated Corridor Forest canopy1 within 300 feet of stream centerline")
+    fingerprint: 940a5d963a921345
+  "60.37.25.txt#60.37.25~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemptions from the Resource Overlay rules (minor clearing, residential activities
+      under 500 sf, low-impact facilities). They only loosen and impose nothing on the pod.
+      (flats/provenance/docs/or/washington/beaverton/60.37/60.37.25.txt#L23 "provided that the new
+      disturbance of the Resource Overlay does not exceed 500 square feet")
+    fingerprint: a6614f43af288ca8
+  "60.37.30.txt#60.37.30~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Resource Overlay rules for land divisions (tracts, easements, mitigation bonding)
+      and property line adjustments (building envelope). The pod's existing lot makes neither.
+      (flats/provenance/docs/or/washington/beaverton/60.37/60.37.30.txt#L6 "when a property
+      containing any Resource Overlay is divided, the applicant must place at least 80 percent")
+    fingerprint: 0d911c6b5668e5f5
+  "60.37.35.txt#60.37.35~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Lighting near the
+      Resource Overlay and the Nature Park must follow the Natural Area lighting standards.
+      Lighting is design. (flats/provenance/docs/or/washington/beaverton/60.37/60.37.35.txt#L15
+      "Lighting within 25 feet of the Resource Overlay and within 100 feet from the property line
+      of Cooper")
+    fingerprint: 234f5c3087dac2da
+  "60.37.40.txt#60.37.40~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Subsection 1 covers
+      middle housing on existing lots. Inside the Resource Overlay, permanent disturbance is
+      capped at 4,000 sq ft and encroachment is allowed only for the shortfall below 6,000 sq ft
+      outside it. The yaml leaves RO unencoded as overlay work.
+      (or/washington/beaverton/60.37/60.37.40.txt#L8 "No more than 4,000 square feet within the
+      Resource Overlay shall be permanent disturbance area.") Work: RO disturbance cap 4,000 sq ft
+      and the 6,000 sq ft outside-first rule (#L7-L8); beaverton.yaml#L1531 lists RO as not
+      encoded | the pod's footprint, parking court and drive can pass 4,000 sq ft | toward RED or
+      REVIEW on lots partly in the Resource Overlay Checked: beaverton.yaml#L1531-L1533 records
+      the Resource Overlay (RO) as not encoded (overlay data); wetland and riparian parts are
+      partly met by the CWS corridor flag and carve (overlays.yaml#L642-L740).
+    fingerprint: de7bc8bb4e8aa786
+  "60.37.45.txt#60.37.45~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Resource Overlay mitigation rules: planting counts and species mix, plant survival,
+      invasive cover, and a 110% financial guarantee. These are planting specs and bonding. None
+      places the building or the parking. (or/washington/beaverton/60.37/60.37.45.txt#L15 "Trees
+      at least 1.5-inch DBH shall be planted at a quantity of at least 10 per 1,000 square feet")
+    fingerprint: 046860d56286fa65
+  "60.37.50.txt#60.37.50~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Alternative Review (a
+      discretionary route that is not taken) sets what goes in the application, a utility mapping
+      radius and a 110% financial guarantee. These are procedure and bonding.
+      (or/washington/beaverton/60.37/60.37.50.txt#L7 "Alternative Review application shall include
+      the information described in Sections 60.37.50.1.A through C")
+    fingerprint: 3ff31e9575665b85
+  "60.50.05.txt#60.50.05~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 500/700 sq ft combined footprint caps apply to accessory structures. The pod is
+      the primary building and has no accessory structure.
+      (or/washington/beaverton/60.50/60.50.05.txt#L9 "the combined footprint of all accessory
+      structures may not exceed five hundred (500) square feet")
+    fingerprint: 47ecae0f076bc5c7
+  "60.50.15.txt#60.50.15~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 3 ft limit governs an optional bay-window projection into a yard. The pod's box
+      has no bay windows, so it does not bind the main wall.
+      (or/washington/beaverton/60.50/60.50.15.txt#L15 "In no case shall such bay windows be
+      located less than 3 feet from a property line.")
+    fingerprint: 2e874aa86a59238b
+  "60.50.25.txt#60.50.25~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Special uses (kennels, animal hospitals, hospitals, mineral extraction, vehicle
+      camping, shelters) are not the pod. The visitable living area (L112) is an interior layout
+      detail the pod can adapt to. (or/washington/beaverton/60.50/60.50.25.txt#L7 "Kennels, riding
+      academies and stables shall be located not less than 200 feet from any lot line.")
+    fingerprint: ea747d440d7637e4
+  "60.55.25.txt#60.55.25~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Block-length accessways are a connectivity dedication, which an existing lot does
+      not owe. The 5 ft walkways are path design. 'Other development' walkways and transit-stop
+      siting reach commercial and institution buildings.
+      (or/washington/beaverton/60.55/60.55.25.txt#L75 "Commercial and institution buildings at or
+      near major transit stops shall provide for pedestrian access")
+    fingerprint: 6716ca91c5533d4a
+  "60.55.30.txt#60.55.30~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street-tree spacing along the frontage. Trees are ignored by standing decision, and
+      the trees stand in the street landscaping, not on lot ground the pod needs.
+      (or/washington/beaverton/60.55/60.55.30.txt#L11 "Street trees shall be planted at a maximum
+      linear spacing of 30 feet along street frontages")
+    fingerprint: 7417f0bbf9fa77e5
+  "60.55.35.txt#60.55.35~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Private alleys are an
+      option a site 'may' use for primary access (60.55.35.txt#L30-L33); the pod reaches its court
+      by its own drive, which ruling 2026-10-02-beaverton-common-driveway reads as a common
+      driveway, not an alley, so the alley widths do not reach it.
+    fingerprint: 13e5231f37ecce83
+  "60.55.40.txt#60.55.40~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Siting standards for transit shelters and sidewalk furniture in the right of way.
+      The pod is neither. (or/washington/beaverton/60.55/60.55.40.txt#L6 "All transit shelters and
+      sidewalk furniture shall meet the following standards.")
+    fingerprint: aa393ed87058a818
+  "60.60.15.txt#60.60.15~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Share of surveyed tree DBH to preserve in SNRAs and Groves. Trees are ignored by
+      standing decision, and a shortfall goes to a Tree Plan 3 hearing (discretionary, not taken).
+      (or/washington/beaverton/60.60/60.60.15.txt#L15 "Twenty five percent (25%) of the DBH of
+      non-exempt surveyed trees found on a project site.")
+    fingerprint: a9dcda2d01a338cb
+  "60.60.20.txt#60.60.20~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Specification for the tree-protection construction fence. This is construction
+      stage, and trees are ignored. (or/washington/beaverton/60.60/60.60.20.txt#L7 "The fence
+      shall be a four foot (4') tall orange plastic or snow fence")
+    fingerprint: f146a6c9d5e47196
+  "60.60.25.txt#60.60.25~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree-removal mitigation: DBH thresholds, planting ratios and a 110% performance
+      security, with a fee in lieu for any shortfall. Trees are ignored, and nothing here places
+      the building or the parking. (or/washington/beaverton/60.60/60.60.25.txt#L11 "insured
+      through a performance security, equal to 110 percent of the cost of the landscaping")
+    fingerprint: 6be187e59e04d413
+  "70.15.20.txt#70.15.20~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Downtown use-table footnotes 6, 9 and 10 limit commercial, retail and single-use
+      floor area and footprint. They attach to non-residential rows, not quadplex or townhouse
+      rows. The pod's 2,000 sq ft footprint is under 10,000 anyway.
+      (or/washington/beaverton/70.15/70.15.20.txt#L98 "The maximum building footprint size for a
+      building involving a single use shall be 10,000 square feet.")
+    fingerprint: cc1b1370ae2246b0
+  "70.15.25.txt#70.15.25~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Active ground-floor
+      uses on mapped Type A and B frontages need a minimum depth of 25 ft. This belongs to the
+      active-use standard the earlier ruling ordered; nothing in the config cites 70.15.25.
+      (or/washington/beaverton/70.15/70.15.25.txt#L10 "Active ground floor uses shall have a
+      minimum depth of 25 feet measured from the street-facing facade.") Work: ALREADY ORDERED:
+      active ground-floor use map (Figure 70.15.25.1) and its percentage and 25 ft depth | an
+      all-residential pod cannot supply active use on A/B frontages | toward RED on lots fronting
+      mapped Type A/B streets Checked: ALREADY ORDERED by the plain card's active ground-floor use
+      order (Figure 70.15.25.1 not traced).
+    fingerprint: 91cb2de011f0b862
+  "70.20.05.txt#70.20.05~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Pedestrian amenity per 100 sq ft of hardscape, 60% landscaping of setbacks for
+      facades without unit entries (the pod has individual entries), and one tree per 1,000 sq ft.
+      These are design and planting counts. (or/washington/beaverton/70.20/70.20.05.txt#L526
+      "Sites under one acre shall provide one tree per 1,000 square feet of site area not occupied
+      by a structure.")
+    fingerprint: 6ece7b664d64336d
+  "70.20.10.txt#70.20.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Facade modulation applies to buildings over 30 ft with facades over 100 ft; the pod
+      is 20 ft tall with an 80 ft face. The rest covers terrace walls (design), roofs over 20,000
+      sq ft, structured parking and the Rossi Building facade. None reaches the pod.
+      (or/washington/beaverton/70.20/70.20.10.txt#L63 "For buildings taller than 30 feet, measured
+      from grade plane to eave or top of parapet")
+    fingerprint: 673608eeeda30e19
+  "bdc.90.definitions.txt#~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are definitions only: flood, light, sign, tree, wireless, AMI and plaza
+      terms. The measuring terms (grade, story, floor area, rear lot line) serve standards held
+      elsewhere, and none is a standard in itself.
+      (or/washington/beaverton/bdc.90.definitions.txt#L205 "Base Flood. The flood having a one
+      percent chance of being equaled or exceeded in any given year.")
+    fingerprint: 914e8c69532e40ed
+  "edm.210.21.driveways.txt#210.21~prose":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Three parking-lot
+      rules: drive at least 10 ft from a side lot line, no stalls within 20 ft of the right of
+      way, and a perimeter curb at least 6 ft from the property line. All reach the court. Not
+      held in the config lines I read; 6 config hits not shown to me were not checked.
+      (or/washington/beaverton/edm.210.21.driveways.txt#L88 "Parking lot driveways shall be
+      located not closer than ten (10) feet to a side lot line") Work: parking-lot drive 10 ft
+      from side lot line (#L88; 60.05.60 S12 may relieve this in RMA/RMB/RMC/CM-RM), stalls 20 ft
+      from ROW (#L91), perimeter curb 6 ft from property line (#L224) | shrinks the court's
+      footprint and the drive's position | toward RED on narrow or shallow lots Checked:
+      driveway_lot_line.yaml#L26-L50 holds S12's 3/6 ft only in RMA, RMB, RMC and CM-RM; elsewhere
+      EDM 210.21.I.2's 10 ft drive clearance from a side lot line and I.4's curb 6 ft from every
+      property line around the stalls are unheld.
+    fingerprint: 7d2d9536e190cd2e
+  "edm.sd.211.residential-driveway.txt#~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A drawing note on using Section A-A for curb-tight sidewalk aprons where the
+      sidewalk is 10 ft or wider. This is apron construction in the right of way, a public-works
+      permit detail. (or/washington/beaverton/edm.sd.211.residential-driveway.txt#L1 "Section A-A
+      may be used for curb-tight sidewalk driveway aprons if sidewalks width is 10' or more.")
+    fingerprint: e7713b0bcc92da2e
+words:
+  "site @ 60.05.25.txt#l89":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A note to Table 60.05.25.3.A, which governs developments of 8+ units and
+      non-residential uses. The pod falls under 60.05.25.2 (15% open space), which is held. The
+      footnote was already dismissed for this reason.
+      (flats/config/footnotes/or/washington/beaverton.yaml#L1833-L1836 "That table governs
+      developments of eight or more units, non-residential")
+    fingerprint: 2a392b56a142a075
+
 crossrefs:
   "70.20.05.3.1":
     outcome: read

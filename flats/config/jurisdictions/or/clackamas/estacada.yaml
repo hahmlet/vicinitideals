@@ -416,6 +416,417 @@ readings:
       at least 20 required parking spaces (16.76/16.76.050.txt#L3); the pod needs six (eight on
       unit lots), so the condition never holds.
     fingerprint: 3ecdb6823682d488
+  "16.08.010.txt#16.08.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: clear vision 15 ft legs, flag staff 25 ft and curved corner lot are already
+      in the rule files. Airport surfaces, flood, store and access-drive lines are definitions;
+      the airport rules sit in the overlay chapter.
+      (flats/config/jurisdictions/or/clackamas/estacada.yaml#L85-L86 "clear_vision.corner legs_ft
+      15, quote 16.08.010.txt#L99")
+    fingerprint: 0ca251434ab0a8ba
+  "16.116.010.txt#16.116.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 50 ft access-from-intersection rule (L32-L33) is in
+      driveway_spacing.yaml. Cross-access, private street, cul-de-sac, easements, block length and
+      subdivision permits govern land division and street building.
+      (flats/config/driveway_spacing.yaml#L1181-L1184 "figure_ft: 50 ... quote:
+      or/clackamas/estacada/16.116/16.116.010.txt#L32")
+    fingerprint: 0766c82fc05c3fc8
+  "16.116.020.txt#16.116.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Quality rules for park land dedicated at final plat. A land-division dedication; an
+      existing lot dedicates nothing.
+      (flats/provenance/docs/or/clackamas/estacada/16.116/16.116.020.txt#L59 "flat, dry,
+      obstacle-free, contiguous space on at least 50 percent of the total required area")
+    fingerprint: 7f0cec89a8412073
+  "16.116.030.txt#16.116.030~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Street widths,
+      paving, grades and curves are street-building specs. But the private-access spacing column
+      is held at 100 ft for every collector, while major collector rows L10-L11 print 200 ft.
+      (flats/config/driveway_spacing.yaml#L1170-L1171 "figure_ft: 100 ... 200 feet on a major
+      collector and 100 feet on a minor collector") Work: private driveway spacing 200 ft on a
+      major collector (L10-L11), held as 100 | the pod's one driveway on a major-collector
+      frontage | toward RED/REVIEW on major-collector frontages under 200 ft; check whether the
+      100 ft was chosen because collectors are not split Checked: Held too loose:
+      driveway_spacing.yaml#L1160-L1171 maps Major Collector to 'collector' and charges 100 ft,
+      though its own cite says 200 ft on a major collector (16.116.030.txt#L9-L10). An encode fix
+      (split the class), not a new field. Estacada has no screened lots today.
+    fingerprint: 731164d0b4396a66
+  "16.116.050.txt#16.116.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 80% completion threshold and 125% surety bond for plat recording: bonding
+      procedure. (flats/provenance/docs/or/clackamas/estacada/16.116/16.116.050.txt#L18 "A surety
+      bond in the amount of 125% of the cost estimate of remaining work")
+    fingerprint: 5f9651c7b6235d0e
+  "16.120.020.txt#16.120.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Contour-interval requirement for a land-division application drawing: application
+      contents. (flats/provenance/docs/or/clackamas/estacada/16.120/16.120.020.txt#L41 "Contour
+      lines at two-foot interval if ten (10) percent slope or less")
+    fingerprint: 977b9bc0a312cf58
+  "16.132.020.txt#16.132.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mailed hearing notice to owners within 100/300 ft: notice procedure, not a lot
+      standard. (flats/provenance/docs/or/clackamas/estacada/16.132/16.132.020.txt#L9 "notices
+      shall be mailed to all owners of property within one hundred (100) feet")
+    fingerprint: 6d9df8235a5f9d28
+  "16.16.040.txt#16.16.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-1 block; the yaml refuses the pod in R-1 (outright list stops at two-unit
+      commonwall). Currin Creek 70 ft is held in overlays/reason_cites; geotech and subdivision
+      mix rules are procedure. (flats/config/reason_cites.yaml#L334 "estacada_currin_creek:
+      {quote: ["or/clackamas/estacada/16.16/16.16.040.txt#L118"")
+    fingerprint: 90f2d0b16db29788
+  "16.20.040.txt#16.20.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bedroom window sill >15 ft sets side setback at sill/3, or sprinklers instead. The
+      pod's sills (~20 ft roof) give at most ~5 ft, under the held 10 ft free side. Accessory 5 ft
+      is another structure; geotech is procedure.
+      (flats/provenance/docs/or/clackamas/estacada/16.20/16.20.040.txt#L43 "The bedroom may
+      instead be equipped with an automatic fire sprinkler system")
+    fingerprint: ad234d10ac15951b
+  "16.24.040.txt#16.24.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-3, same window rule: the sill/3 setback (or sprinklers) never exceeds the held
+      side setbacks for a ~20 ft pod, so the pod adapts. L59 is for accessory structures, not the
+      pod. (flats/provenance/docs/or/clackamas/estacada/16.24/16.24.040.txt#L51 "The bedroom may
+      instead be equipped with an automatic fire sprinkler system")
+    fingerprint: 39f505aa0d5c6470
+  "16.25.020.txt#16.25.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the multi-family 200 ft named-street band (L15) is the fourplex band already
+      held (ruling 2026-10-08-estacada-ncr-named-streets). Single-family, childcare and youth
+      services lines govern other uses.
+      (flats/config/jurisdictions/or/clackamas/estacada.yaml#L1267 "quote:
+      "or/clackamas/estacada/16.25/16.25.020.txt#L17"")
+    fingerprint: 642f138d0493c2fb
+  "16.25.040.txt#16.25.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: NCR conditional uses:
+      large childcare and youth support facilities, not the pod.
+      (flats/provenance/docs/or/clackamas/estacada/16.25/16.25.040.txt#L7 "Large childcare
+      facility as defined in EMC 16.08, not within 200 feet")
+    fingerprint: 98ad26c63c3e372e
+  "16.25.050.txt#16.25.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: Currin Creek 70 ft (L75) is in overlays/reason_cites. Window sill/3 never
+      beats held setbacks (design). Shade-tree landscaping is for conditional uses and trees are
+      ignored; L83 is land division. (flats/config/reason_cites.yaml#L334
+      ""or/clackamas/estacada/16.25/16.25.050.txt#L75"], status: verified")
+    fingerprint: 73586d6c2ed681d1
+  "16.26.030.txt#16.26.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Downtown conditional commercial uses (lumber yard, service station) kept 100 ft
+      from Broadway; not a dwelling.
+      (flats/provenance/docs/or/clackamas/estacada/16.26/16.26.030.txt#L19 "Automobile service
+      station, except within one hundred (100) feet of Broadway Street")
+    fingerprint: eb5a06e38ef4e4a1
+  "16.26.040.txt#16.26.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lakeshore Trail easement: re-read 2026-12-05. It never reaches a D lot open to the
+      fourplex (trail is across OR 224, nearest point 407 ft away).
+      (flats/config/jurisdictions/or/clackamas/estacada.yaml#L271 "the Lakeshore Trail standards
+      (16.26/16.26.040.txt#L77,L82,L84: a public")
+    fingerprint: fc618352f1583da5
+  "16.26.050.txt#16.26.050~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Downtown design items: cladding mix, glazing %, transparent entries, articulation,
+      awnings and civic-space points. D committee review is already held as judgement.
+      (flats/provenance/docs/or/clackamas/estacada/16.26/16.26.050.txt#L103 "Fifty (50) percent of
+      the face of a building's ground floor ... shall be transparent")
+    fingerprint: bcc473ff7c327df9
+  "16.28.020.txt#16.28.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-1 retail repair shop placed 100 ft from a residential zone; a commercial use, not
+      the pod. (flats/provenance/docs/or/clackamas/estacada/16.28/16.28.020.txt#L7 "Repair shop
+      ... not less than one hundred (100) feet from a residential zone")
+    fingerprint: 2dd3f03f6ad554f5
+  "16.32.040.txt#16.32.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): C-2, same window rule: sill/3 (or sprinklers) never exceeds the held setbacks for a
+      ~20 ft pod. L43 is accessory structures, not the pod.
+      (flats/provenance/docs/or/clackamas/estacada/16.32/16.32.040.txt#L35 "The bedroom may
+      instead be equipped with an automatic fire sprinkler system")
+    fingerprint: d3e08b56c99fe3d5
+  "16.33.030.txt#16.33.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MMU block; the yaml refuses the pod in MMU (master plan first). Window and
+      accessory-structure lines do not bind.
+      (flats/provenance/docs/or/clackamas/estacada/16.33/16.33.030.txt#L66 "An accessory structure
+      not used for human habitation")
+    fingerprint: 3fd3ead5b2368c94
+  "16.37.020.txt#16.37.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CMU outright uses: restaurant and office floor-area caps, not dwellings.
+      (flats/provenance/docs/or/clackamas/estacada/16.37/16.37.020.txt#L25 "Professional office
+      ... no more than 1,500 square feet")
+    fingerprint: beb19426a4b5deef
+  "16.37.040.txt#16.37.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CMU conditional use: restaurant over 1,500 sq ft; not a dwelling.
+      (flats/provenance/docs/or/clackamas/estacada/16.37/16.37.040.txt#L3 "Restaurant, cafe,
+      bakery ... greater than 1,500 square feet")
+    fingerprint: 6965b55a2b395cf1
+  "16.37.060.txt#16.37.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CMU, same window rule: sill/3 (or sprinklers) never exceeds held setbacks for a ~20
+      ft pod. L39 is accessory structures, not the pod.
+      (flats/provenance/docs/or/clackamas/estacada/16.37/16.37.060.txt#L31 "The bedroom may
+      instead be equipped with an automatic fire sprinkler system")
+    fingerprint: 9f0fb41b263369de
+  "16.39.025.txt#16.39.025~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): M-1 industrial accessory display-area caps; a zone the yaml refuses the pod in.
+      (flats/provenance/docs/or/clackamas/estacada/16.39/16.39.025.txt#L7 "no more than fifteen
+      percent (15%) of the floor area of the industrial use")
+    fingerprint: 457eaea15d0bf98d
+  "16.39.030.txt#16.39.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Industrial sanctuary commercial floor-area cap; an industrial zone, not the pod.
+      (flats/provenance/docs/or/clackamas/estacada/16.39/16.39.030.txt#L29 "shall not exceed
+      fifteen (15) percent of the total floor area occupied by a primary industrial use")
+    fingerprint: c815ff260f789ff5
+  "16.39.040.txt#16.39.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): M-1 setback of 20 ft from residential-abutting lines binds the M-1 lot, where the
+      pod is refused, not a residential lot next door.
+      (flats/provenance/docs/or/clackamas/estacada/16.39/16.39.040.txt#L3 "The setback from any
+      property line abutting a residentially zoned property shall be a minimum of twenty (20)
+      feet")
+    fingerprint: c94b28febe56c9eb
+  "16.42.040.txt#16.42.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A-P Airport zone block: 20 ft from residential zones for non-residential uses, 200
+      ft runway setback, sill-height side setback, accessory rear. The yaml refuses the pod in
+      A-P. L73 geotech is held via 16.68.
+      (flats/provenance/docs/or/clackamas/estacada/16.42/16.42.040.txt#L19 "For all
+      non-residential uses in the A-P zone, the following standards shall apply")
+    fingerprint: 4b5585f5994ceae1
+  "16.44.030.txt#16.44.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 10% landscaping is part of the O-S standards block. O-S allows only public
+      trails, facilities and parks, and the yaml refuses the pod there.
+      (flats/provenance/docs/or/clackamas/estacada/16.44/16.44.030.txt#L9 "At least ten (10)
+      percent of the total area developed shall be landscaped")
+    fingerprint: 2eab5fc0d0293bdf
+  "16.52.040.txt#16.52.040~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 90,000 sq ft minimum park size is a term of a planned development (P-D overlay,
+      5+ acres, approved plan). The screen never takes the P-D path; it is a land-division design
+      stage. (flats/provenance/docs/or/clackamas/estacada/16.52/16.52.040.txt#L47 "Parks shall
+      contain a minimum of ninety thousand (90,000) square feet.")
+    fingerprint: 680b26cdbbbaa3e2
+  "16.52.050.txt#16.52.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: P-D approval
+      criteria. L8 sets the 250 ft review area and L36 is an optional loosening of the P-D front
+      setback. This is a discretionary planned-development path the screen never takes.
+      (flats/provenance/docs/or/clackamas/estacada/16.52/16.52.050.txt#L8 "the lands at least two
+      hundred fifty (250) feet from the outside boundary ... shall be considered")
+    fingerprint: 6073b12c9069db8f
+  "16.54.020.txt#16.54.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 5,000 ft radius only triggers notice of land-use applications to the airport
+      sponsor and ODAV. It is a notice procedure, not a standard on the lot.
+      (flats/provenance/docs/or/clackamas/estacada/16.54/16.54.020.txt#L5 "Notice shall be
+      provided to the airport sponsor and the ODAV when the property ... is located within 5,000
+      feet")
+    fingerprint: e37cc08c82d6cb0e
+  "16.54.050.txt#16.54.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L41 is the approach-surface extent for public assembly limits; L68 cross-refers to
+      the water-impoundment rules. Neither reaches a dwelling, and the airport overlay was
+      released (ruling 2026-12-08-estacada-airport-private-use-released).
+      (flats/provenance/docs/or/clackamas/estacada/16.54/16.54.050.txt#L68 "See EMC 16.54.060
+      prohibiting or regulating water impoundments within 5,000 or 10,000 feet")
+    fingerprint: a9a6e5295f6de2ce
+  "16.60.030.txt#16.60.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Accessory structures over 15 ft must meet zone setbacks. This governs detached
+      accessory structures, which the pod has none of. The zone setbacks the pod meets are held.
+      (flats/provenance/docs/or/clackamas/estacada/16.60/16.60.030.txt#L7 "Structures over fifteen
+      (15) feet must meet the setback standards established in each zoning district.")
+    fingerprint: a24acfb35753485f
+  "16.60.050.txt#16.60.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L11 (kennels, animal hospitals, outdoor amusement: 75 ft) and L13 (clubs, lodges,
+      pools: 30 ft) govern other uses. L6 belongs to the optional setback averaging, a relief not
+      taken. (flats/provenance/docs/or/clackamas/estacada/16.60/16.60.050.txt#L13 "Clubs, lodges,
+      fraternal organizations, community swimming pools ... no closer than thirty (30) feet")
+    fingerprint: 94c6e8d24d61294c
+  "16.75.050.txt#16.75.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Chapter 16.75 reaches only land divisions and Multifamily (5+ units). The pod's
+      fourplex is not Multifamily. The 5 ft walkway width and surface are a walkway design detail
+      the pod adapts to. (flats/provenance/docs/or/clackamas/estacada/16.75/16.75.010.txt#L5 "The
+      requirements of this Chapter apply to land divisions pursuant to Division IV and to the
+      following land uses")
+    fingerprint: eeace1c04dfd2f89
+  "16.75.070.txt#16.75.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: 16.75 scope is land
+      divisions and Multifamily (5+), not a fourplex. A pod at a front setback of 20 ft or less is
+      within 20 ft of the transit street, otherwise a plaza is offered. Unclear: whether unit-lot
+      townhouses fall under this land-division scope.
+      (flats/provenance/docs/or/clackamas/estacada/16.75/16.75.070.txt#L3 "shall be located within
+      20 feet of the stop, a transit street, or an intersecting street, or else provide a
+      pedestrian plaza") Checked: 16.75 reaches land divisions and multifamily of five or more.
+    fingerprint: ba5fe8d78494ce12
+  "16.76.010.txt#16.76.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are non-residential parking and bicycle ratios (funeral home, assembly,
+      retail, colleges, medical, worship), bike rack and placement details, and a Downtown transit
+      reduction (relief not taken). Held: the residential minimum of 1.5 per unit (2 on unit
+      lots). (flats/config/jurisdictions/or/clackamas/estacada.yaml#L641 quote:
+      "or/clackamas/estacada/16.76/16.76.010.txt#L66-L68")
+    fingerprint: 3c0a7905f1e7e004
+  "16.76.030.txt#16.76.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is an optional substitution of extra bicycle parking for up to 25% of the
+      vehicle minimum. It only loosens the requirement, it is not taken, and the printed minimum
+      stays charged. (flats/provenance/docs/or/clackamas/estacada/16.76/16.76.030.txt#L4 "This
+      additional bicycle parking may substitute for no more than 25 percent of required minimum
+      vehicle parking.")
+    fingerprint: 8fc798d51fc371b7
+  "16.76.050.txt#16.76.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Transit-plaza dimensions belong to an optional parking substitution open only to
+      sites with 20+ required spaces. The pod needs 6–8, so the option is never used and orders
+      nothing. (flats/provenance/docs/or/clackamas/estacada/16.76/16.76.050.txt#L13 "Be at least
+      300 square feet in area and be shaped so that a ten foot by ten foot square will fit")
+    fingerprint: 2aee93bff55edf30
+  "emc.16.68.txt#16.68.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: hazard guidelines apply at 33% slope. slope.yaml already takes ground over
+      15% off the building and court, so 33% ground cannot pass. The mapped hazards are carried as
+      a landslide YELLOW note. (flats/config/jurisdictions/or/clackamas/estacada.yaml#L767 "the
+      slope screen already takes ground over 15 percent off the building and court")
+    fingerprint: 46050fe221cbe073
+  "emc.16.68.txt#16.68.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: a geotech analysis is required for landslide areas plus 100 ft
+      (estacada_landslide/_scarp YELLOW, ruling 2026-12-08) and for slopes over 33% (covered by
+      the slope screen). It is a study requirement, not a dimension.
+      (flats/config/jurisdictions/or/clackamas/estacada.yaml#L775 "flag the lot within 100 ft of a
+      SLIDO deposit or scarp flank (YELLOW")
+    fingerprint: 262d7490ef60d063
 code:
 - id: "emc.16.84.040"
   url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT

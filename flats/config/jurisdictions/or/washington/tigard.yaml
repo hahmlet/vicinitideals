@@ -553,6 +553,694 @@ readings:
       on the section file or/washington/tigard/18.420/18.420.030.txt, after the code-library cut
       detached the ruling made on tdc.18.420.landscaping.txt#18.420.030 (missed/not_here).]
     fingerprint: e2e898c08dc0e00d
+  "18.110.030.txt#18.110.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): School bus parking on high school sites and limits on indoor sales and services in
+      the RES-E zone. Both govern nonresidential uses, not the 4-unit residential pod.
+      (flats/provenance/docs/or/washington/tigard/18.110/18.110.030.txt#L90 "School bus parking on
+      public high school sites is allowed as an accessory use")
+    fingerprint: e888ef54a2909227
+  "18.120.030.txt#18.120.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Per-tenant gross floor area caps for warehouse/wholesale uses in commercial zones.
+      These are nonresidential uses, as in the earlier ruling at tigard.yaml#L218.
+      (flats/provenance/docs/or/washington/tigard/18.120/18.120.030.txt#L363 "The maximum gross
+      floor area is 20,000 square feet per tenant")
+    fingerprint: 6a8cf9ffc7aef5d7
+  "18.130.030.txt#18.130.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Industrial-zone cap of one establishment of up to 5,000 sq ft per lot. It governs a
+      nonresidential use, not a dwelling.
+      (flats/provenance/docs/or/washington/tigard/18.130/18.130.030.txt#L95 "A maximum of one
+      establishment with a maximum gross floor area of 5,000 square feet")
+    fingerprint: 032d1bad0c83f5dc
+  "18.140.050.txt#18.140.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): PR-zone (parks and recreation) setbacks for playgrounds, bathrooms and concessions,
+      plus projections and glare. PR prohibits residential use (earlier ruling), so the pod never
+      stands there. (flats/provenance/docs/or/washington/tigard/18.140/18.140.050.txt#L69
+      "Bathrooms and concession stands must be set back a minimum distance of 50 feet")
+    fingerprint: 2560a3ff47ce95bf
+  "18.210.020.txt#18.210.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Maximum fence and wall heights inside setbacks. These cap fences; the pod builds no
+      fence. (flats/provenance/docs/or/washington/tigard/18.210/18.210.020.txt#L9 "Fences and
+      walls in a required front setback may be a maximum of 3 feet")
+    fingerprint: d3c6e46cb20e0112
+  "18.210.030.txt#18.210.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Optional setback relief: reductions to preserve trees, and projections for eaves,
+      chimneys and unroofed porches. Each only loosens a setback, and the flat-box pod has none of
+      these elements. Not taken.
+      (flats/provenance/docs/or/washington/tigard/18.210/18.210.030.txt#L27 "Required front
+      setbacks may be reduced by a maximum of 25 percent")
+    fingerprint: 225a8b19d4eed7e0
+  "18.210.040.txt#18.210.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Allows accessory solar panels and ground-mounted solar under 528 sq ft. These are
+      accessory installations, not the pod.
+      (flats/provenance/docs/or/washington/tigard/18.210/18.210.040.txt#L9 "ground-mounted solar
+      installations smaller than 528 square feet, or solar batteries are allowed")
+    fingerprint: c2452400add45073
+  "18.270.040.txt#18.270.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Entrance and window rules for Quads. In Tigard a Quad is stacked two-over-two, so
+      the pod is a rowhouse here (earlier ruling, tigard.yaml#L260-L266).
+      (flats/provenance/docs/or/washington/tigard/18.270/18.270.040.txt#L113 "At least one main
+      entrance to the quad must be either parallel to")
+    fingerprint: 23b42d7db6d44751
+  "18.270.050.txt#18.270.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Total floor-area cap for accessory structures in the quads chapter. The pod is a
+      rowhouse in Tigard and builds no accessory structure.
+      (flats/provenance/docs/or/washington/tigard/18.270/18.270.050.txt#L7 "The total maximum
+      floor area of all accessory structures on the lot is 528 square feet.")
+    fingerprint: edc63900b9a41b07
+  "18.280.040.txt#18.280.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held. Tandem-driveway widths and spacing apply only when access is not shared, and
+      the pod's rear court is shared access (D.1.b). Detached-garage rules: the pod has no garage.
+      The yaml records both as read and not encoded.
+      (flats/config/jurisdictions/or/washington/tigard.yaml#L1345 "NOT ENCODED: tandem driveways
+      (18.280.040.D.1.a, L101-L117): a driveway per two units")
+    fingerprint: e32df17abdd4344d
+  "18.30.020.txt#18.30.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: Tigard's rear
+      and side lot lines, including the 10 ft line on irregular lots, are in
+      lot_lines.yaml#L159-L163 (mode imaginary, cited from tdc.18.30.definitions.txt#L1297); the
+      other definitions are flood, mobile home park, affordability and tree terms, not the pod.
+    fingerprint: 1518356c39041bbf
+  "18.320.040.txt#18.320.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Commercial-zone site design for nonresidential and mixed-use development: setbacks,
+      parking screening, paths, utilities, driveway count. Residential development takes its
+      housing-type chapter instead (earlier ruling, tigard.yaml#L270-L275).
+      (flats/config/jurisdictions/or/washington/tigard.yaml#L275 "nonresidential and mixed-use
+      development (18.320/18.320.040.txt#L16); residential")
+    fingerprint: cf672df0abace5ce
+  "18.320.050.txt#18.320.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Commercial-zone building design (entrances, windows, projections, facade
+      variation). Applies to nonresidential and mixed-use development only; residential
+      development takes its housing-type chapter (18.320.020.A-B, per earlier ruling).
+      (flats/provenance/docs/or/washington/tigard/18.320/18.320.050.txt#L21 "A required building
+      entrance must be at an angle that is no more than 45 degrees")
+    fingerprint: 9af415259eb951d3
+  "18.320.070.txt#18.320.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Window screening for adult entertainment uses. Governs that use, not a dwelling.
+      (flats/provenance/docs/or/washington/tigard/18.320/18.320.070.txt#L37 "Windows less than 7
+      feet from the ground must be covered or screened such that sales areas")
+    fingerprint: e819d62c6dbee770
+  "18.40.030.txt#18.40.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held. The rule that distances are measured to the closest wall is read in the yaml.
+      Excluding chimneys, eaves and bay windows only loosens the measurement, and the flat-box pod
+      has none of them. (flats/config/jurisdictions/or/washington/tigard.yaml#L963 "made to the
+      closest wall of the structure" are printed above it (18.40/18.40.030.txt#L13-L15, L37-L40))
+    fingerprint: 8417ed4214875469
+  "18.40.040.txt#18.40.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held. The yaml reads the height base points 1 and 2. Measured from either base
+      point, the ~20 ft pod's height stays the same or lower, so this cannot move it past a height
+      limit. (flats/config/jurisdictions/or/washington/tigard.yaml#L983 "Figure caption for height
+      base point 1, defined in words (18.40/18.40.040.txt#L5-L6, L31-L32)")
+    fingerprint: e863aabe294f0ce0
+  "18.40.090.txt#18.40.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How to measure tree trunk diameter (split and multi-stemmed trunks). A tree
+      measurement; trees are ignored.
+      (flats/provenance/docs/or/washington/tigard/18.40/18.40.090.txt#L29 "For multi-stemmed
+      trees, the size is determined by measuring all the trunks at 4.5 feet")
+    fingerprint: 3431e6f249c10ca0
+  "18.410.030.txt#18.410.030~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Parking-lot path
+      width and separation, lighting cutoff angle, and tree canopy are details the pod adapts to
+      (trees are ignored; rowhouse parking is exempt from canopy per L241). The coverage cap
+      applies only at 65,000 sq ft or more.
+      (flats/provenance/docs/or/washington/tigard/18.410/18.410.030.txt#L69 "Paths must be a
+      minimum of four feet in width, exclusive of vehicle overhangs")
+    fingerprint: 56b87072269af85f
+  "18.410.040.txt#18.410.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Window and exit-warning rules for parking structures. The pod has a surface court
+      only, no structured parking.
+      (flats/provenance/docs/or/washington/tigard/18.410/18.410.040.txt#L6 "All street-facing
+      facades of parking structures must include windows")
+    fingerprint: eae0f902c21c7fdc
+  "18.410.050.txt#18.410.050~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Where bicycle parking goes and the lighting cutoff angle. Bicycle racks and
+      lighting are design details the pod adapts to.
+      (flats/provenance/docs/or/washington/tigard/18.410/18.410.050.txt#L11 "Required bicycle
+      parking must be located within 50 feet of a required or main entrance")
+    fingerprint: cd868aa8c2e58c85
+  "18.420.030.txt#18.420.030~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Container sizes and spacing for landscaping plants. Plant spacing is design (as in
+      the earlier ruling, tigard.yaml#L541).
+      (flats/provenance/docs/or/washington/tigard/18.420/18.420.030.txt#L31 "Minimum container
+      size at planting is 1 gallon, and maximum plant spacing is 3 feet on center.")
+    fingerprint: 31ba517f2521763c
+  "18.420.040.txt#18.420.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L-2 mix of planting in landscape areas: shrub and hardscape percentages and trees
+      per 600 sq ft. This is what goes inside a required area, not its size; design.
+      (flats/provenance/docs/or/washington/tigard/18.420/18.420.040.txt#L40 "A minimum of 50% of
+      the total required landscape area must include small, medium, or large shrubs")
+    fingerprint: db2bc40e12078b57
+  "18.420.060.txt#18.420.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Where street trees go in or near the right-of-way. Trees are ignored, and this sets
+      no lot or building dimension.
+      (flats/provenance/docs/or/washington/tigard/18.420/18.420.060.txt#L41 "Street trees may be
+      planted a maximum of six feet from the right-of-way")
+    fingerprint: 142926ef120bf6c0
+  "18.510.010.txt#18.510.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Purpose statement of the floodplain chapter (FEMA program, zero-foot-rise
+      floodway). States intent and applicability; sets no measured standard on the pod.
+      (flats/provenance/docs/or/washington/tigard/18.510/18.510.010.txt#L12 "These regulations are
+      intended to implement the comprehensive plan and floodplain management program")
+    fingerprint: 1cbdf8dbbb7550d8
+  "18.510.020.txt#18.510.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sorts sensitive-lands actions into review types (allowed, Type I, Type II) and
+      covers accessory structures. A procedure stage, not a placement standard; the screen's slope
+      cut over 15% is stricter (tigard.yaml#L176-L183).
+      (flats/provenance/docs/or/washington/tigard/18.510/18.510.020.txt#L130 "are processed
+      through a Type II procedure, as provided in Section 18.710.060")
+    fingerprint: a703a1e50edf746b
+  "18.510.050.txt#18.510.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: Tigard wetlands
+      and their 25-200 ft CWS vegetated corridor are flagged and carved for Tigard by
+      washington_cws_corridor and its no-build carve (Lot
+      Analysis/quadfit/config/overlays.yaml#L642-L740, Metro Title 3 as proxy).
+    fingerprint: 7310b5109619a603
+  "18.510.070.txt#18.510.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the floodway-encroachment and steep-slope review criteria were read and left
+      unencoded on purpose. FEMA-area lots stay YELLOW through fema_sfha, and the screen's own
+      >15% slope cut is stricter than this 25% review.
+      (flats/config/jurisdictions/or/washington/tigard.yaml#L684 "Type II sensitive lands review
+      (#L195) whose criteria are judgement words")
+    fingerprint: 231b7e7da8542b11
+  "18.510.080.txt#18.510.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: the Tualatin
+      and Fanno/Ball/Ash Creek vegetated corridors are Clean Water Services corridors, flagged and
+      carved for Tigard by washington_cws_corridor (Lot
+      Analysis/quadfit/config/overlays.yaml#L642-L740, Title 3 riparian buffers as proxy).
+    fingerprint: 03287dcdb7b0185d
+  "18.510.110.txt#18.510.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Habitat-map verification method. The lines are what a site map must show, survey
+      distances for locating features, vegetation-cover definitions and map corrections: a
+      classification step and application contents, not a setback.
+      (flats/provenance/docs/or/washington/tigard/18.510/18.510.110.txt#L43 "Locate the top of
+      bank of all streams, rivers, and open water within 200 feet")
+    fingerprint: e69ec0c386a97ca5
+  "18.620.040.txt#18.620.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bridgeport Village setbacks for commercial buildings only. The pod is residential.
+      (flats/provenance/docs/or/washington/tigard/18.620/18.620.040.txt#L29 "Commercial: 10 feet
+      front and street side; zero interior side and rear")
+    fingerprint: 306cfe7f7fbb0bb4
+  "18.620.070.txt#18.620.070~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Walkway width and paving, first-storey window share, facade features every 50 ft,
+      and foundation material are all design details the pod can adapt to. The rule for buildings
+      over 300 ft long cannot reach an 80 ft building.
+      (flats/provenance/docs/or/washington/tigard/18.620/18.620.070.txt#L62 "must include windows,
+      doors, or display areas on a minimum of 50% of the first-story facade")
+    fingerprint: 38bd83885482c949
+  "18.620.080.txt#18.620.080~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Roof-line offsets (4 ft variation at least every 40 ft) are a facade-massing
+      detail. The pod can adapt with a parapet or step, and no figure on the lot changes.
+      (flats/provenance/docs/or/washington/tigard/18.620/18.620.080.txt#L21 "Roof-line offsets
+      must be provided at intervals of 40 feet or less")
+    fingerprint: 4f03aaef7200420b
+  "18.640.060.txt#18.640.060~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: On apartment and
+      rowhouse sites, L50 bars parking lots within 40 ft of the River Terrace Boulevard ROW: a
+      parking-location limit that reaches the pod's court, and nothing holds it. Every other line
+      is design, conditional use, or a walkway connection.
+      (flats/provenance/docs/or/washington/tigard/18.640/18.640.060.txt#L50 "may not include
+      nonresidential buildings or uses (e.g., parking lots...) within 40 feet of the River Terrace
+      Boulevard ROW") Work: No parking lot within 40 ft of the River Terrace Boulevard ROW on
+      apartment or rowhouse sites | limits where the rear court can go on Boulevard-abutting lots
+      | toward RED on shallow Boulevard lots. The earlier ruling says these lots are already RED
+      on the porch, so there is no false GREEN today Checked: Masked today: River Terrace
+      Boulevard lots are already RED on the porch (earlier ruling); Tigard has no screened lots in
+      coverage.csv.
+    fingerprint: 99279e49f57fa7d2
+  "18.640.070.txt#18.640.070~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L7 is an optional density calculation for planned developments (relief the screen
+      does not take). The rest is the E design menu: articulation, windows, entrances, porch and
+      roof elements. L282 and L308 are garage rules, and the pod has no garage.
+      (flats/provenance/docs/or/washington/tigard/18.640/18.640.070.txt#L141 "At least 12 percent
+      of the area of each street-facing facade must include windows")
+    fingerprint: 8290a4c1b0d59049
+  "18.640.080.txt#18.640.080~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street cross-section design (median width, commercial-collector ROW width). These
+      are street construction guidelines set by the City Engineer, and an existing lot dedicates
+      nothing. (flats/provenance/docs/or/washington/tigard/18.640/18.640.080.txt#L109
+      "Right-of-way width must be 78 feet, plus additional right-of-way")
+    fingerprint: e6e620368cfcbf62
+  "18.640.090.txt#18.640.090~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street spacing exceptions and the block-perimeter maximum shape street layout at
+      land division. They are not a standard for placing a building on an existing lot.
+      (flats/provenance/docs/or/washington/tigard/18.640/18.640.090.txt#L18 "The perimeter of
+      blocks formed by streets must not exceed a total of 1,600 feet")
+    fingerprint: 96dbba82d4c2b76a
+  "18.640.100.txt#18.640.100~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The court spacing and 5 ft perimeter strip govern courts that hold required
+      ON-STREET spaces, an option the code offers instead of frontage parallel parking. They do
+      not govern the pod's own off-street court. The base on-street rule stays with the earlier
+      cant_tell. (flats/provenance/docs/or/washington/tigard/18.640/18.640.100.txt#L38 "may be
+      provided in parking courts that are interspersed throughout the development when all of the
+      following")
+    fingerprint: d8990eb5fb9f1684
+  "18.650.010.txt#18.650.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Purpose text describing the 99W-Hall subarea, which mentions 45 ft mixed-use
+      buildings. It orders nothing; the binding height and standards sit in the later
+      development-standard sections.
+      (flats/provenance/docs/or/washington/tigard/18.650/18.650.010.txt#L43 "It allows development
+      of mixed-use and retail buildings that vary in scale")
+    fingerprint: 29151bb703b4456d
+  "18.650.030.txt#18.650.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Thresholds that decide whether a downtown modification gets Type I or Type II
+      review. This is a procedure, and it also concerns nonresidential floor area.
+      (flats/provenance/docs/or/washington/tigard/18.650/18.650.030.txt#L75 "An increase in the
+      floor area proposed for a nonresidential use by less than 10%")
+    fingerprint: 29f6502a642fd39e
+  "18.650.050.txt#18.650.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A cap of 60,000 sq ft gross floor area per building or tenant in MU-CBD. The pod is
+      about 4,000 sq ft, so the cap can never bind it, and nothing needs holding.
+      (flats/provenance/docs/or/washington/tigard/18.650/18.650.050.txt#L95 "The maximum allowed
+      gross floor area is 60,000 square feet per building or tenant")
+    fingerprint: 76389b81d3d99286
+  "18.650.080.txt#18.650.080~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: L340: residential
+      buildings with 4 or more units must give shared outdoor space of at least 10% of the site,
+      on top of private space. It reaches the pod's quadplex form and nothing holds it. Windows,
+      awnings and materials are design; L302 and the garage line do not reach the pod.
+      (flats/provenance/docs/or/washington/tigard/18.650/18.650.080.txt#L340 "Shared outdoor space
+      must be a minimum of 10 percent of the development site") Work: MU-CBD shared outdoor space
+      of at least 10% of the site for buildings with 4+ units (18.650.080.txt#L310,L338-L340); the
+      fee-in-lieu and credits are relief the screen does not take | takes site area from the court
+      and yard | toward RED on tight MU-CBD lots. Per the earlier ruling, every MU-CBD lot is
+      already RED on the 20 ft minimum height (tigard.yaml#L2575), so there is no false GREEN
+      Checked: Masked today: every MU-CBD lot is RED on the 20 ft minimum height
+      (tigard.yaml#L2575).
+    fingerprint: 65d0a1d37a60f7a5
+  "18.650.090.txt#18.650.090~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street and frontage improvements and a multi-use pathway on public easements
+      through the block, set by the redevelopment-value trigger. These are dedications and public
+      improvements, and an existing lot dedicates nothing.
+      (flats/provenance/docs/or/washington/tigard/18.650/18.650.090.txt#L48 "the applicant must
+      provide multi-use pathway on public easements or rights-of-way through the block")
+    fingerprint: 619e36998bc54f0d
+  "18.650.100.txt#18.650.100~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 20% setback adjustment and the affordable-housing definitions behind the height
+      and density bonuses are optional relief, which the screen does not take.
+      (flats/provenance/docs/or/washington/tigard/18.650/18.650.100.txt#L6 "Required setbacks may
+      be reduced or increased up to 20% provided")
+    fingerprint: 37d25870cc2e5569
+  "18.660.020.txt#18.660.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: An exemption for new
+      buildings or expansions under 800 sq ft. The pod is about 4,000 sq ft, so it never
+      qualifies, and the exemption would only loosen anyway.
+      (flats/provenance/docs/or/washington/tigard/18.660/18.660.020.txt#L86 "construction of a new
+      building that is less than 800 square feet in size")
+    fingerprint: b7e0a95bc71401e9
+  "18.660.050.txt#18.660.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Design-standard exemptions for small accessory buildings, additions, and new
+      buildings more than 35 ft behind existing buildings. They only loosen, and setbacks and
+      driveways still apply. (flats/provenance/docs/or/washington/tigard/18.660/18.660.050.txt#L94
+      "Exempt from all site and building design standards in Sections 18.660.070 and 18.660.080
+      except")
+    fingerprint: bc7ab30f9d686fbe
+  "18.660.070.txt#18.660.070~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The L129-L130 island sizes apply only to parking areas with more than 10 spaces
+      (L120), and the pod has at most 8. L44 is tree relief, L148 loading, L196 bikes, L220/L224
+      fences, L234/L246 street screens, L64 utilities and L358 tree fencing: design or not the
+      pod. (flats/provenance/docs/or/washington/tigard/18.660/18.660.070.txt#L120 "Off-street
+      parking areas with more than 10 spaces, but less than 20,000 square feet")
+    fingerprint: cff72517e8882c7b
+  "18.660.080.txt#18.660.080~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tigard Triangle building design rules: entrance grade (individual residences
+      exempt), weather-protection size, balcony and awning projections into the right-of-way,
+      window area. These are design details the pod can adapt to.
+      (flats/provenance/docs/or/washington/tigard/18.660/18.660.080.txt#L60 "There is no grade
+      requirement for entrances to individual residences.")
+    fingerprint: 9aadaefe3c70e017
+  "18.660.090.txt#18.660.090~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Mostly street and
+      block design (intersection angles, block perimeter, midblock paths, lane/sidewalk/trail
+      widths). But L204 and L240 are Triangle right-of-way widths, which the earlier ruling found
+      missed because the Triangle requires dedication.
+      (flats/provenance/docs/or/washington/tigard/18.660/18.660.090.txt#L240 "An additional 4′ of
+      right-of-way is required to accommodate bus pull-outs in parking lanes at bus stop locations
+      only.") Work: ALREADY ORDERED: Triangle right-of-way widths (Table 18.660.9/10 maximums, the
+      54 ft over Red Rock Creek, +4 ft at bus stops) | dedication moves the front lot line |
+      toward RED/REVIEW on shallow Triangle frontage lots Checked: ALREADY ORDERED by the plain
+      card on Triangle right-of-way widths (dedication).
+    fingerprint: c213978e47435bde
+  "18.670.050.txt#18.670.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: tigard.yaml
+      holds MUE with quadplex_allowed false, so the 30 percent non-residential floor-area rule for
+      residential use in MUE (18.670.050.txt#L146-L154) reaches no lot the pod stands on; L84 is a
+      per-tenant commercial cap.
+    fingerprint: c6c2674e0191b1ca
+  "18.670.070.txt#18.670.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Washington Square
+      site design standards are for nonresidential and mixed-use development. Residential
+      development takes its housing-type standards in Part 18.200 instead.
+      (flats/provenance/docs/or/washington/tigard/18.670/18.670.070.txt#L13 "Residential
+      development, except for mixed-use development, is subject to standards of the applicable
+      housing type in Part 18.200")
+    fingerprint: 498a33b5934b6909
+  "18.670.080.txt#18.670.080~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Washington Square building design standards (entrances, facades, projections,
+      windows) are for nonresidential and mixed-use buildings. Residential takes its housing-type
+      chapter, as the earlier ruling and the yaml MUR note record.
+      (flats/provenance/docs/or/washington/tigard/18.670/18.670.080.txt#L109 "Windows are required
+      on all street-facing facades located within 35 feet of the street property line")
+    fingerprint: 5b5f87f24fd468fc
+  "18.670.090.txt#18.670.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Private outdoor space (48 sq ft, 5 ft) is in 18.670.090, which covers apartment or
+      mixed-use developments. The yaml already rules the pod is neither.
+      (flats/config/jurisdictions/or/washington/tigard.yaml#L834 "Common space for \"all apartment
+      or mixed-use developments\" (18.670/18.670.090.txt#L5,")
+    fingerprint: f275821e01739728
+  "18.670.100.txt#18.670.100~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held, wider:
+      Greenburg Road is an arterial, and road_ranges.yaml#L65-L70 already takes Tigard arterial
+      right-of-way at up to 128 ft (Table 18.910.1), more than the 75 ft maximum Table 18.670.6
+      prints for it (18.670.100.txt#L25).
+    fingerprint: 4a133aed1ac3bfa4
+  "18.805.030.txt#18.805.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lot shape and cul-de-sac/private-street frontage minimums for lots being created.
+      An existing lot is a lot of record, and lot creation binds only when a pod declares a plat.
+      (flats/config/jurisdictions/or/washington/tigard.yaml#L872 "Lot creation; binds only when a
+      pod declares a plat.")
+    fingerprint: 55e6056e4034f557
+  "18.840.030.txt#18.840.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Greenway dedication in the special flood hazard area, under the land-division
+      chapter's special provisions (18.840.030 also governs sublot plats). This is a
+      land-division-stage dedication.
+      (flats/provenance/docs/or/washington/tigard/18.840/18.840.030.txt#L29 "the city will require
+      the dedication of sufficient open land area for a greenway")
+    fingerprint: afc32871b1cb31f9
+  "18.910.030.txt#18.910.030~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Mostly
+      street-construction and land-division rules (future streets plan, connectivity, tangents,
+      grades, final asphalt lift). But L636's 20 ft minimum alley width is the open alley-width
+      question the earlier cant_tell ruling named.
+      (flats/provenance/docs/or/washington/tigard/18.910/18.910.030.txt#L636 "Alleys shall be no
+      less than 20 feet in width.") Work: ALREADY ORDERED: alley widths (16/20 ft) and cul-de-sac
+      bulb radii not held | alley-access pods and lots on a cul-de-sac bulb may need to dedicate |
+      toward REVIEW where the alley is narrower than 20 ft Checked: ALREADY ORDERED by the plain
+      card's cant_tell on alley widths.
+    fingerprint: 92eaf1fa3401407d
+  "18.910.040.txt#18.910.040~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Block perimeter limit (2,000 ft) and spacing of bike/pedestrian connections are
+      street-network rules for land division, not standards on an existing lot.
+      (flats/provenance/docs/or/washington/tigard/18.910/18.910.040.txt#L13 "The perimeter of
+      blocks formed by streets shall not exceed 2,000 feet")
+    fingerprint: e0c448461e88d1a5
+  "18.910.050.txt#18.910.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Standard 15 ft width for public main-line utility easements, settled case by case
+      with utilities when service is arranged. This is a permitting-stage arrangement, not a lot
+      standard. (flats/provenance/docs/or/washington/tigard/18.910/18.910.050.txt#L10 "The city's
+      standard width for public main line utility easements shall be 15 feet")
+    fingerprint: cc99d076c66bc1bb
+  "18.910.070.txt#18.910.070~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sidewalk extension within 300 ft, the 5 ft planter strip in street design, and an
+      improvement criterion. These are street improvement specs, not the lot.
+      (flats/provenance/docs/or/washington/tigard/18.910/18.910.070.txt#L25 "A planter strip
+      separation of at least 5 feet between the curb and the sidewalk shall be required in the
+      design of streets")
+    fingerprint: 874bc7ac184e26c9
+  "18.910.110.txt#18.910.110~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Minimum widths for multi-use paths and trails in the Greenway Trail plan. These are
+      path construction specs, not a standard on the lot.
+      (flats/provenance/docs/or/washington/tigard/18.910/18.910.110.txt#L35 "The minimum width for
+      multi-use paths separated from the road ... is 10 feet.")
+    fingerprint: a634566c865d0e66
+  "18.920.030.txt#18.920.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: Tigard 18.920.030 driveway setback from intersections and collector/arterial
+      spacing are in driveway_spacing.yaml. Fire turnarounds and turnouts are for drives over
+      150/200 ft. L169 is for nonresidential uses; rowhouse access goes to 18.280.
+      (flats/config/driveway_spacing.yaml#L34-L35 "Tigard's \"no practical alternative\",
+      18.920.030, carried to middle housing by OAR 660-046-0220")
+    fingerprint: f5a7d15d41b17f93
+  "18.930.040.txt#18.930.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: tigard.yaml
+      clear_vision legs_ft holds 30 ft and 35 ft on an arterial (tigard.yaml#L3386-L3395), read
+      from street_class_tigard, which is 18.930.040.txt#L5's arterial triangle.
+    fingerprint: 2efb2592aa5f18c0
+  "tsp.2040.4.7.motor-vehicle.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): TSP narrative of crash statistics (share of collisions at arterial intersections).
+      It is data, not a standard.
+      (flats/provenance/docs/or/washington/tigard/tsp.2040.4.7.motor-vehicle.txt#L324 "Over half
+      of collisions (and 60% of fatal and severe injury")
+    fingerprint: fd45563c37667e21
+  "tsp.2040.8.1.code-changes.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): TSP narrative on program goals and a greenhouse-gas statistic, broken across two
+      columns. No standard.
+      (flats/provenance/docs/or/washington/tigard/tsp.2040.8.1.code-changes.txt#L54 "almost 36
+      percent of Oregon's total GHG emissions")
+    fingerprint: 9bf976f2f8ad9c3d
+words:
+  "streets @ 18.910.020.txt#l23":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Scoped to chapter 18.910 (street improvements), which the rule file does not quote
+      (0 hits). The held frontage and setback values come from other chapters on the main
+      glossary; I did not open 18.910's other sections, so the coordinator should confirm.
+      (or/washington/tigard/18.910/18.910.020.txt#L23 "as used in this chapter, the term
+      \"streets\" shall mean \"public streets\"")
+    fingerprint: beb480071f29bebd
+
 code:
 # Title 18, the Community Development Code, on General Code's eCode360
 # (TI5024), current through Ordinance 26-13 of July 14, 2026. Every chapter

@@ -1743,6 +1743,87 @@ readings:
       streets: mount height, davit arm length, replacement pole height. Governs poles in the
       right-of-way, not a dwelling (17.zoning.txt#L19290-L19349).
     fingerprint: a2b80be11d48edfc
+  "16.12.016.txt#16.12.016~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Minimum right-of-way and pavement widths for alleys. This is street/alley design
+      for when an alley is built. The pod uses an existing street or alley and builds none.
+      (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.016.txt#L91 "Alleys shall have a
+      minimum right-of-way width of twenty feet and a minimum pavement width of sixteen feet")
+    fingerprint: 20205e7954b2da56
+  "16.12.018.txt#16.12.018~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Limit on how far a
+      new street's centerline may be offset from an existing one, with the city engineer's
+      mitigation. This is street layout; the pod lays out no street.
+      (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.018.txt#L4 "Offset from the
+      centerline by no more than five feet, provided appropriate mitigation")
+    fingerprint: 62cc1b7040f243a4
+  "16.12.020.txt#16.12.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Straight-street length required next to an intersection on an arterial or
+      collector. This is street design at land division and never applies to placing a building on
+      an existing lot. (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.020.txt#L4
+      "shall have at least one hundred feet of tangent adjacent to the intersection")
+    fingerprint: 44be576dae4c1c51
+  "16.12.032.txt#16.12.032~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Hedge or shrub planting in the planter strips of a required public accessway. This
+      is a planting detail of a public improvement; it sets no setback or size for the pod.
+      (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.032.txt#L18 "Either an evergreen
+      hedge screen of thirty to forty-two inches high or shrubs spaced no more than four feet
+      apart")
+    fingerprint: 979e019bf5d7204f
+  "16.12.035.txt#16.12.035~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A driveway steeper
+      than 15% needs the city engineer's approval, which the screen does not seek. slope.yaml's
+      15% limit covers the building and its court; unclear whether it also covers the drive from
+      the street. (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.035.txt#L65 "No
+      driveway with a slope of greater than fifteen percent shall be permitted without approval";
+      flats/config/slope.yaml#L37-L38) Work: Maximum driveway slope of 15% unless the city
+      engineer approves | the pod's single driveway must climb from the street to the rear court |
+      toward RED/YELLOW on lots where the drive line is steeper than 15%. Held if slope.yaml's
+      ground limit (L37-L43) is applied to the driveway strip as well as the building and court.
+      Checked: slope.yaml takes steep ground off the building and court only (slope.yaml#L32-L43),
+      not the drive; the same missing driveway-grade carrier as West Linn 46.150/48.030 and Sandy
+      17.98.100.
+    fingerprint: 225e3be78fb2bf30
+  "17.zoning.txt#17.16.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking callouts in the cottage cluster diagram (clusters of up to 5 spaces, 10 ft
+      from other property lines). Section 17.16.070 governs cottage clusters, which are not the
+      pod. The earlier ruling stands.
+      (flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L5704 "No parking within 10
+      feet from other property lines (except alley).")
+    fingerprint: 1db0bc7000a1171d
+  "historic-preservation.city-page.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): City web page listing review procedures: new construction in a historic district
+      goes to Type III review by the Historic Review Board. This is procedure, not a measured
+      standard. The historic-district restriction itself is held in historic/protection.yaml.
+      (flats/provenance/docs/or/clackamas/oregon-city/historic-preservation.city-page.txt#L22-L23
+      "New Construction in Historic Districts ... Type III review by HRB w/ appeal to City
+      Commission"; flats/config/historic/protection.yaml#L355)
+    fingerprint: 60b18dc351292b0c
 crossrefs:
   "402.16.7":
     outcome: misread

@@ -1083,6 +1083,373 @@ readings:
       code-library cut detached the ruling made on 75.access-management.txt#75.030
       (nofield/other_stage).]
     fingerprint: 3fc4e76c8c8e0f5e
+  "31.definitions-a.txt#31~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions only: what counts as a building, a cottage's 899 sq ft footprint
+      (cottage cluster, not the pod), and the height datum method. A ~20 ft pod is far under
+      Tualatin's 35 ft caps either way.
+      (flats/provenance/docs/or/clackamas/tualatin/31.definitions-a.txt#L209 "of not more than 899
+      square feet in size that is part of and subject to the")
+    fingerprint: f51033d9706b817e
+  "31.definitions-a.txt#31.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definition of a Gateway Tower Element in a CG commercial centre of 3+ acres near
+      I-5. A tower in a commercial zone, not a dwelling.
+      (flats/provenance/docs/or/clackamas/tualatin/31.definitions-a.txt#L312 "development that is
+      in the General Commercial (CG) Planning District and within a 1,000 foot radius")
+    fingerprint: 351b0f02d81296ec
+  "31.lot-lines.txt#~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the rear-lot-line rule, including the 10 ft line for triangular lots, is
+      already quoted in lot_lines.yaml for Tualatin. (flats/config/lot_lines.yaml#L128 "rear:
+      \"or/clackamas/tualatin/31.lot-lines.txt#L7-L11\"")
+    fingerprint: 045378e644acffd6
+  "31.060.txt#31.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions of a manufactured dwelling park, a small-lot subdivision (conditional
+      use) and a recreational vehicle. None of these is the pod.
+      (flats/provenance/docs/or/clackamas/tualatin/31/31.060.txt#L24 "Any place where four or more
+      manufactured dwellings are located within 500 feet of one another")
+    fingerprint: 4053a3d50bf01e28
+  "36.420.txt#36.420~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An optional density trade at subdivision: small single-family RL lots in exchange
+      for dedicating greenway land, sized against the abutting lot. The pod sits on an existing
+      lot that dedicates nothing. (flats/provenance/docs/or/clackamas/tualatin/36/36.420.txt#L2
+      "creation of single-family lots smaller than 6,500 square feet will be permitted if land is
+      dedicated")
+    fingerprint: 67dcf8b7f8715374
+  "40.320.txt#40.320~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Foundation rule for a
+      manufactured home (at least 1 ft above grade). The pod is not a manufactured home.
+      (flats/provenance/docs/or/clackamas/tualatin/40/40.320.txt#L9 "The manufactured home must be
+      placed on an excavated and back-filled foundation")
+    fingerprint: 514a3beb4f18c82c
+  "41.300.txt#41.300~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 50 ft cap applies only to setbacks for conditional uses. The pod's RML rows are
+      held (41.300 L12-L119). (flats/provenance/docs/or/clackamas/tualatin/41/41.300.txt#L102-L103
+      "Conditional Uses — As determined through Architectural Review process, no greater than 50
+      feet")
+    fingerprint: 41abbd137fa4f459
+  "43.315.txt#43.315~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 40/50% building-frontage share applies only to buildings at Table 43-3's
+      maximum setback, and Table 43-3 (RH) prints only minimum setbacks, so the share has nothing
+      to bind. The plaza and tree lines are an option or design.
+      (flats/provenance/docs/or/clackamas/tualatin/43/43.300.txt#L51 "MINIMUM SETBACKS")
+    fingerprint: d71bf16e3b15a733
+  "44.315.txt#44.315~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: RH-HR has a held 20
+      ft maximum front setback, and 40% (frontage under 100 ft) or 50% of site width must be
+      building at that line. Not held as building_frontage_min_pct; the yaml note says so.
+      (flats/config/jurisdictions/or/clackamas/tualatin.yaml#L693-L694 "40/50 percent share at the
+      20 ft max is NOT held as building_frontage_min_pct") Work: Building frontage at least 40% of
+      site width (50% at 100 ft+ frontage) within the 20 ft max setback, RH-HR | the pod gives
+      only 80 ft of frontage | toward RED on RH-HR lots wider than 160 ft (or 200 ft at the 40%
+      share) Checked: tualatin.yaml#L688-L694 records the RH-HR 40/50 percent frontage share NOT
+      held; the field building_frontage_min_pct exists, so this is an encode. Ruling
+      2026-10-21-wide-lot-frontage-more-pods may let a second pod fill a wide lot.
+    fingerprint: d71bf16e3b15a733
+  "51.210.txt#51.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CN cap of 10,000 sq ft for a nonresidential occupant. A commercial use limit; the
+      pod is residential. (flats/provenance/docs/or/clackamas/tualatin/51/51.210.txt#L4 "A
+      nonresidential occupant must not occupy more than 10,000 square feet")
+    fingerprint: 1d44bf7358c2b0ac
+  "51.310.txt#51.310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CN frontage share applies to commercial buildings only, and CN refuses the pod
+      anyway. (flats/provenance/docs/or/clackamas/tualatin/51/51.310.txt#L7 "Commercial buildings
+      must meet the following frontage requirements")
+    fingerprint: 44a150bc25137120
+  "53.210.txt#53.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: CC floor-area cap on
+      home-improvement retail. A commercial use.
+      (flats/provenance/docs/or/clackamas/tualatin/53/53.210.txt#L4 "must not be greater than
+      65,000 square feet of gross floor area per building or tenant")
+    fingerprint: 86e0830f942678bb
+  "53.310.txt#53.310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CC frontage share is addressed to commercial buildings only.
+      (flats/provenance/docs/or/clackamas/tualatin/53/53.310.txt#L10 "Commercial buildings must
+      meet the following frontage requirements")
+    fingerprint: 26a3c73bd39f847b
+  "54.220.txt#54.220~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A pet day care's outdoor area must be 500 ft from residential districts. This
+      limits the pet business, not housing.
+      (flats/provenance/docs/or/clackamas/tualatin/54/54.220.txt#L46 "The subject lot is not
+      within 500 feet of a residential planning district")
+    fingerprint: d06f6938c1f57e61
+  "54.310.txt#54.310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Where a Gateway Tower Element may stand in a CG commercial centre. A tower, not a
+      dwelling. (flats/provenance/docs/or/clackamas/tualatin/54/54.310.txt#L3 "The Gateway Tower
+      element must be located within a 3.0 acre or larger commercial center")
+    fingerprint: 737a4c1255c4d082
+  "56.210.txt#56.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MC floor-area cap on a child day care centre. A commercial use in a zone that
+      refuses the pod. (flats/provenance/docs/or/clackamas/tualatin/56/56.210.txt#L8 "Child day
+      care center must not be greater than 4,000 square feet of gross floor area")
+    fingerprint: 3d01496fca24c878
+  "60.210.txt#60.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): ML limits on office, commercial, service-station and conditional uses (shares, size
+      caps, spacing from residential and day care). All bind the non-residential use in an
+      industrial zone that refuses the pod.
+      (flats/provenance/docs/or/clackamas/tualatin/60/60.210.txt#L41 "A conditional use must not
+      be located closer than 300 feet to any residential planning district")
+    fingerprint: f8dfaa532ee590ef
+  "60.310.txt#60.310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): ML spur rail tracks kept 200 ft from residential, and sound barriers within 450 ft
+      of residential. Both bind the industrial site, not the dwelling.
+      (flats/provenance/docs/or/clackamas/tualatin/60/60.310.txt#L3 "Spur rail tracks are not
+      permitted within 200 feet of an adjacent residential district")
+    fingerprint: efd5963f09aebaa1
+  "61.210.txt#61.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MG office share, the Limited Commercial Setback and service-station spacing from
+      day care. Industrial and commercial uses in a zone that refuses the pod.
+      (flats/provenance/docs/or/clackamas/tualatin/61/61.210.txt#L5 "Office uses must not exceed
+      25 percent of the total gross floor area")
+    fingerprint: 978db64695e90337
+  "61.310.txt#61.310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MG sound barriers within 450 ft of residential. They bind the industrial building's
+      doors and equipment. (flats/provenance/docs/or/clackamas/tualatin/61/61.310.txt#L8 "Sound
+      barriers must be used to intercept all straight-line lateral")
+    fingerprint: a89bc227557e8af1
+  "62.210.txt#62.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MP commercial and office size limits. MP refuses the pod.
+      (flats/provenance/docs/or/clackamas/tualatin/62/62.210.txt#L21 "Office uses must not exceed
+      25 percent of the total gross floor area")
+    fingerprint: a4da70a20d1fb09d
+  "62.300.txt#62.300~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MP 45-degree height plane from the 50/100 ft setback line. MP refuses the pod at
+      the use table. (flats/provenance/docs/or/clackamas/tualatin/62/62.300.txt#L85 "100-foot
+      setback line at a slope of 45 degrees extending away from the setback line")
+    fingerprint: 01567847b2ba61f9
+  "62.310.txt#62.310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MP spur rail tracks kept 200 ft from residential. This binds the industrial site,
+      not a dwelling. (flats/provenance/docs/or/clackamas/tualatin/62/62.310.txt#L4 "Spur rail
+      tracks are not permitted within 200 feet of an adjacent residential district")
+    fingerprint: ede6102b31480a1d
+  "64.210.txt#64.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MBP card-lock fuelling facility kept 3,000 ft from another one. A fuel use in a
+      zone that refuses the pod. (flats/provenance/docs/or/clackamas/tualatin/64/64.210.txt#L31
+      "Industrial card lock fueling facility with 3,000 feet separation from another facility")
+    fingerprint: 94a9fa272284ea65
+  "64.310.txt#64.310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MBP spur rail and sound-barrier distances from residential. Both bind industrial
+      sites. (flats/provenance/docs/or/clackamas/tualatin/64/64.310.txt#L4 "Spur rail tracks are
+      not permitted within 200 feet of an adjacent residential district")
+    fingerprint: 657dd582ccbe6a21
+  "65.210.txt#65.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): BCE limits on food carts, warehouses and wholesale. Industrial and commercial uses
+      in a zone that refuses the pod.
+      (flats/provenance/docs/or/clackamas/tualatin/65/65.210.txt#L23 "No single building may
+      exceed 150,000 square feet in size.")
+    fingerprint: 543f9ede6f6d553f
+  "65.310.txt#65.310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): BCE spur rail, fence screening and sound barriers. All bind industrial sites in a
+      zone that refuses the pod. (flats/provenance/docs/or/clackamas/tualatin/65/65.310.txt#L2
+      "Spur rail tracks are not permitted within 200 feet of an adjacent residential district")
+    fingerprint: c8a9754f1ba13ea0
+  "68.110.txt#68.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Where to post the sign before demolishing a historic resource. A notice procedure;
+      the screen does not demolish. (flats/provenance/docs/or/clackamas/tualatin/68/68.110.txt#L51
+      "The applicant must post the sign within ten feet of a public street")
+    fingerprint: 3a7449e873fafba8
+  "68.140.txt#68.140~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Application contents for a landmark alteration permit: a list of owners within
+      1,000 ft. Procedure only. (flats/provenance/docs/or/clackamas/tualatin/68/68.140.txt#L22 "A
+      list of owners of property within 1,000 feet of the subject property")
+    fingerprint: f30bd5ccd8f0453a
+  "71.061.txt#71.061~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: the 40 ft
+      setback from the Wetlands Protected Area is drawn into the city's published setback classes
+      and carved by tualatin_wpd_nobuild (Lot Analysis/quadfit/config/overlays.yaml#L2081-L2088,
+      'which are 71.061's 40 ft drawn').
+    fingerprint: 0a3aa602d3010389
+  "71.065.txt#71.065~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Location of a pedestrian bridge corridor inside the WPA. A public facility, not the
+      pod. (flats/provenance/docs/or/clackamas/tualatin/71/71.065.txt#L4 "The pedestrian bridge
+      shall be located within 300 foot wide corridor")
+    fingerprint: c4f3ad3216b222d7
+  "71.900.txt#71.900~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Metes-and-bounds legal descriptions of the WPA, a road corridor and Sweek Pond. The
+      chapter queue has no not_a_statement outcome, so the card closes as nothing_here, as in the
+      earlier ruling. (flats/provenance/docs/or/clackamas/tualatin/71/71.900.txt#L11 "THENCE South
+      85° 35' 36\" West 141.04 feet to a")
+    fingerprint: 1034fd18b5d69fbc
+  "72.030.txt#72.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Widths of the NRPO greenway districts: district boundaries drawn from river and
+      creek features. The earlier ruling leaves them to the overlay layer.
+      (flats/config/jurisdictions/or/clackamas/tualatin.yaml#L175-L176 "Each is a district
+      boundary drawn from a feature ... the overlay layer's business")
+    fingerprint: 86a10275bc64f230
+  "72.040.txt#72.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 30% limit on wetland fill applies inside NRPO-WCNA wetlands, and the
+      screen already flags NRPO land on the lot (reason tualatin_nrpo_site).
+      (flats/config/reason_cites.yaml#L284 "tualatin_nrpo_site: {quote:
+      [\"or/clackamas/tualatin/72/72.040.txt#L22\"")
+    fingerprint: 8386a309a7ba578c
+  "73C.040.txt#73C.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Parking ratios for
+      hospitals, assembly, retail, office, restaurants and industry. Other uses' rows; the pod's
+      residential ratio is held. (flats/provenance/docs/or/clackamas/tualatin/73C/73C.040.txt#L139
+      "(vii) Restaurant 19.1 spaces per 1,000 square feet of gross floor area")
+    fingerprint: 9066cc8eca447060
+  "73C.090.txt#73C.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Institutional driveway width, and a 16 ft one-way minimum for multi-family (31.060,
+      which does not take in a quadplex), commercial and industrial uses. Middle-housing driveway
+      widths are held (73C.090 L1,L3-L6).
+      (flats/provenance/docs/or/clackamas/tualatin/73C/73C.090.txt#L94 "must not be less than 16
+      feet for multi-family residential developments (as defined in TDC 31.060)")
+    fingerprint: 5de2b091311acc9c
+  "73C.200.txt#73C.200~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How to measure tree-canopy overlap for canopy coverage. Trees are ignored by
+      standing decision. (flats/provenance/docs/or/clackamas/tualatin/73C/73C.200.txt#L8
+      "Significant overlap is defined as any overlap greater than five feet.")
+    fingerprint: 86cd273249e2fe4f
+  "75.020.txt#75.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 25 ft vision-clearance triangle at collector/arterial streets is in
+      tualatin.yaml clear_vision (10/25 ft), per the earlier ruling on this section.
+      (flats/config/jurisdictions/or/clackamas/tualatin.yaml#L1056 "\"75.020.txt#75.020\":")
+    fingerprint: 015f97b6e3f22a36
 crossrefs:
   "75.140":
     outcome: misread

@@ -102,11 +102,15 @@ def test_a_prose_card_takes_its_own_ruling_not_the_section_s() -> None:
     plain_key = worklist.card_key(card.path, card.section)
     from flats.rules.model import Reading
 
-    assert card.ruling is None, "no prose card has been ruled yet"
+    # The prose cards have been read (card-readings, 2026-12-10), so the card may
+    # carry a ruling of its own; what must hold is that a ruling on the section's
+    # plain card neither replaces nor supplies it.
+    before = card.ruling
     ruling = Reading(queue="nofield", outcome="design", note="y" * 80)
     again = worklist.cards(layer, store, rows=list(both), lots={}, overrides={plain_key: ruling})
     same = next(c for c in again if c.card_key == card.card_key)
-    assert same.ruling is None
+    assert same.ruling == before
+    assert same.ruling != ruling
 
 
 # --- local definitions ----------------------------------------------------------
