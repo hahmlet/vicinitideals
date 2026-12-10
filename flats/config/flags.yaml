@@ -1484,6 +1484,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_POCKET_CITY_CODE]
+  BACK-LOT-STANDARDS:
+    description: "Every street line of the lot is a private road or drive, so the lot has no frontage on a public street: a back lot in Milwaukie (MMC 19.201, \"a lot that does not have frontage on a public street, typically accessed via an easement over another property\"). MMC 19.504.6.C then asks 20 ft front and rear yards for middle housing, 10 ft side yards, a driveway paved 14 to 20 ft wide and an access easement at least 6 ft wider than the driveway its whole length. The lot was screened on the zone's ordinary yards with the private drive as its street, and the easement is on land nothing measures (lane cards-live-clack, 2026-12-10)."
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the pod with 20 ft front and rear yards and 10 ft side yards from the lot line nearest the street it takes access from, and confirm the recorded access easement is at least 6 ft wider than a 14 to 20 ft paved driveway"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   LEVEE-REVIEW-ZONE:
     description: "The drawn building stands within the drainage districts' 100 ft levee review area along a Columbia River or Columbia Slough levee (Portland Maps PPD_Flood_and_Natural_Resources/13, measured from the levee toe), or no fitting building was drawn on a lot that area reaches: the district (MCDD, now the Urban Flood Safety and Water Quality District) must review development there, and its rules were not read (Steph 2026-11-28, rulings.yaml 2026-11-28-levee-review-zone-yellow)"
     kind: categorical

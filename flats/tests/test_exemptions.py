@@ -297,7 +297,12 @@ pytestmark = pytest.mark.unit
 # 2026-12-07-canby-townhouse-density-cap-off): Canby R-1.5 max_density_du_per_acre exempt: true
 # on unit_lots; 16.18.030 (A)(3) prints the 13 an acre for two-, three- and four-family dwellings
 # only (16.18/16.18.030.txt#L16). The plex path was already exempt by the state layer.
-EXPECTED = {"stated": 491, "numeric": 293, "marker": 0, "dash": 2, "silent": 22}
+EXPECTED = {"stated": 491, "numeric": 302, "marker": 0, "dash": 2, "silent": 23}
+# 293 -> 302 numeric, 22 -> 23 silent on 2026-12-10 (flats/cards-live-clack): Clackamas County
+# parking_street_setback_ft (ZDO 1009.03(B)(1)'s strip at a right-of-way) is exempt: true in the
+# nine R-5 to R-30 and VR districts whose Table 1001-1 row leaves 1009 blank (1001.03.txt#L61,
+# L66-L72), as parking_lot_line_buffer_ft already is; Fairview TCC min_ground_story_ft is exempt
+# on the one-lot path, 19.65.090(A) reaching the four-townhouse form only (a 10 ft variant there).
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

@@ -2657,6 +2657,26 @@ overlays:
     coverage:
       portland: {grade: A, note: "Portland Maps Public/Zoning layer 0, the polygons whose OVRLY letters hold n, q, i, or g or r as a whole token (77 on 2026-12-08); 33.475's g* and r* are not these. Touch-only"}
 
+  # PCC 33.475, the River General (g*) and River Recreational (r*) overlays
+  # (lane cards-live-clack, 2026-12-10). 33.475.210 keeps everything not
+  # river-dependent out of the land within 50 ft landward of the top of bank
+  # (33.475.210.txt#L9-L10,L30-L31), and r* limits primary uses to
+  # river-dependent recreation, so no Household Living (33.475.200.txt#L5).
+  # The top of bank is Map 475-2 or a survey (#L12-L16); neither is held, so
+  # the 50 ft cannot be laid on the lot. Held as a FLAG (YELLOW) on every lot
+  # the letters touch, like pdx_greenway next door: a closer look, never a
+  # pass. r*'s ban is RED in truth on a lot wholly inside it; a flag is the
+  # conservative half (the portland.yaml 33.475 note counted 16 g* and 1 r*
+  # lots touched, all YELLOW already).
+  - key: pdx_river_gr
+    name: "Portland River General or River Recreational overlay (g*, r*) -- 50 ft river setback from the top of bank; r* bars housing (PCC 33.475)"
+    action: flag
+    jurisdictions: [portland]
+    citation: "PCC 33.475.210.C: 'The river setback extends from the top of the bank to a point 50 feet landward of the top of bank'; 33.475.210.D.2: development within or riverward of it 'must be river-dependent or river-related' except a 5 ft encroachment traded for setback elsewhere (E) or a Greenway Goal Exception; 33.475.200.B: 'Primary uses in the River Recreational overlay zone are limited to recreational uses that are river-dependent or river-related'; 33.475.030.A.1: sections 200-260 'apply to all sites in the River General and River Recreational overlay zones'. flats/provenance/docs/or/multnomah/portland/33.475/33.475.210.txt#L9-L10,L30-L31,L37; 33.475.200.txt#L4-L5; 33.475.030.txt#L12-L15"
+    confidence: verified
+    coverage:
+      portland: {grade: A, note: "Portland Maps Public/Zoning layer 0, the polygons whose OVRLY letters hold g* or r* (303 on 2026-12-10). Touch-only: over-reaches lots in the overlay more than 50 ft from the bank, whose line is not held"}
+
   # ---------------- Unincorporated Multnomah: the county's own Part 5 maps ----
   # FOLLOWUPS 232, read 2026-11-29. MCC Part 5 is stored whole, article by
   # article, under flats/provenance/docs/or/multnomah/_unincorporated/

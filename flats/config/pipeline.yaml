@@ -559,6 +559,20 @@ datasets:
     where: "OVRLY LIKE '%n%' OR OVRLY LIKE '%q%' OR OVRLY LIKE '%i%' OR OVRLY IN ('g', 'r') OR OVRLY LIKE 'g,%' OR OVRLY LIKE '%,g' OR OVRLY LIKE '%,g,%' OR OVRLY LIKE 'r,%' OR OVRLY LIKE '%,r' OR OVRLY LIKE '%,r,%'"
     serves: [or/multnomah/portland]
 
+  # PCC 33.475, the River General (g*) and River Recreational (r*) overlays
+  # (lane cards-live-clack, 2026-12-10): the starred letters on the zoning
+  # map (33.475.030.A, 33.475/33.475.030.txt#L2-L4), the ones overlay_pdx_greenway
+  # leaves out. 303 polygons on 2026-12-10. quadfit flags every lot they
+  # touch (overlays.yaml pdx_river_gr says why).
+  overlay_pdx_river_gr:
+    kind: arcgis
+    label: Portland River General and River Recreational overlay zones (g*, r*)
+    provides: overlay
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Zoning/MapServer/0
+    fields: [ZONE, OVRLY]
+    where: "OVRLY LIKE '%g*%' OR OVRLY LIKE '%r*%'"
+    serves: [or/multnomah/portland]
+
   # --- mapped corridors (flats/geom/corridor.py) ----------------------------
 
   scenic_corridors_pdx:

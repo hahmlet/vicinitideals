@@ -381,3 +381,33 @@ jurisdictions:
       # read here and no field holds the strip.
       - cite: Washington County CDC 430-46.1 and 430-46.5 A to C, middle housing on a flag lot keeps a 15 ft strip and a private-street driveway
         quote: "or/washington/_unincorporated/430/430-46.txt#L4-L9,L19-L22"
+  # Clackamas County (lane cards-live-clack, 2026-12-10; card-readings item on
+  # ZDO 1007.03). ZDO 202 defines a flag lot as one with "access to a road by
+  # means of a strip of lot or easement no greater than 25 feet in width"
+  # (zdo.202.definitions.txt#L283), and writes two standards for it that no
+  # field holds: its front lot line is moved inside the lot by the strip's
+  # width (#L287, so the front setback is measured from a line the screen does
+  # not draw), and 1007.03(A)(1) asks the strip at least 20 ft wide unless
+  # the Department of Transportation and Development and the fire marshal
+  # approve less (1007/1007.03.txt#L5), an approval, not a right. Read on
+  # every zone; `pole_max_ft` is the definition's own 25 ft, so a wider strip
+  # is never confirmed. No minimum lot width is listed (the base-zone
+  # sections zdo.315 and zdo.510 print no lot width): the widest-part and
+  # notch tests clear the ordinary lots. The other project measures are the WashCo entry's.
+  or/clackamas/_unincorporated:
+    fact: flag_lot
+    definition:
+      cite: Clackamas ZDO 202, Lot, Flag
+      quote: "or/clackamas/_unincorporated/zdo.202.definitions.txt#L283"
+    all_zones: true
+    confirm: true
+    widest_reaches_street: true
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    pole_max_ft: 25
+    held:
+      - cite: Clackamas ZDO 1007.03(A)(1), a flag-pole strip or access easement at least 20 feet wide unless a narrower width is approved by DTD and the fire marshal
+        quote: "or/clackamas/_unincorporated/1007/1007.03.txt#L5"
+      - cite: Clackamas ZDO 202, Lot Line, Front, exception 1, a flag lot's front lot line is inside the lot by the width of the access strip
+        quote: "or/clackamas/_unincorporated/zdo.202.definitions.txt#L285,L287"

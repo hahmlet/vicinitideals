@@ -197,7 +197,10 @@ readings:
       to access before the building is placed. The 45 foot separation from an intersection on the
       same page is deliberately left out of this ruling -- it is self-relieving on existing lots
       by the code's own words. Ruled `applies` so the card stays open as ordered work: an apron
-      field, then the encoding.
+      field, then the encoding. ENCODED cards-live-clack 2026-12-10: the side-line clearance
+      (B.4, 5 ft in R-MD/R-HD and 10 ft in every other zone, 12.16/12.16.040.txt#L50) is held in
+      flats/config/driveway_lot_line.yaml; the apron widths were already held
+      (driveway_approach_min/max_width_ft).
     fingerprint: 36d880618f23c9b3
   "19.505.1.txt#19.505.1":
     queue: nofield
@@ -2055,14 +2058,16 @@ defaults:
     retrieved: '2026-09-04'
     quote: "or/clackamas/milwaukie/12.16/12.16.040.txt#L185"
   #
-  # NOT ENCODED: 12.16.040.B.4, "The nearest edge of the driveway apron must
-  # be at least five (5) feet from the side property line in residential
-  # districts." This is a real constraint on this design and there is no field
-  # that can hold it: it sets a clearance between a driveway and a lot line,
-  # and every driveway field in the registry is a width. A pod that runs its
-  # drive up the side of the lot loses 5 ft of it to a rule nothing in the
-  # screen is measuring. Recorded here rather than encoded, and it needs a
-  # field before it can bind.
+  # ENCODED 2026-12-10 (lane cards-live-clack): 12.16.040.B.4, "The nearest
+  # edge of the driveway apron must be at least five (5) feet from the side
+  # property line in residential districts and at least ten (10) feet from
+  # the side property line in all other districts" -- held in
+  # flats/config/driveway_lot_line.yaml (or/clackamas/milwaukie: 5 ft in R-MD
+  # and R-HD, 10 ft in every other zone, side lines, YELLOW on a miss for the
+  # shared-accessway way out), measured on the drawn lane by
+  # flats.ingest.quadfit.driveway_lot_line_checked. Until then it was
+  # recorded here as NOT ENCODED for want of a field (the earlier note read
+  # only the 5 ft half of the sentence).
   # (or/clackamas/milwaukie/12.16/12.16.040.txt#L50-L51)
   #
   # NOT ENCODED: 12.16.040.B.5.a, 45 ft from the nearest intersecting face of

@@ -103,3 +103,31 @@ def test_the_quotes_print_the_figures(rules: RuleSet, store: ProvenanceStore) ->
     assert "300 square feet per dwelling unit" in rec
     shd = store.quote(rules.resolve(CLACKAMAS, "SHD").values["min_landscaped_pct"].prov.quote)
     assert "40 percent" in shd
+
+
+# --- 1009.03(B)(1) and 1009.06(C)(3): the strip at a street line (cards-live-clack, 2026-12-10)
+#: The pod districts that keep the 1009 column: five feet, VA ten (1009.03(B)(1)).
+STREET_STRIP = {z: 5 for z in ("PMD", "MR1", "MR2", "HDR", "SHD", "RCHDR", "SCMU", "RTL", "CC", "C3", "OC", "RCC", "RCO")}
+STREET_STRIP["VA"] = 10
+
+
+@pytest.mark.parametrize(("zone", "ft"), sorted(STREET_STRIP.items()))
+def test_the_strip_stands_parking_back_from_the_street(rules: RuleSet, zone: str, ft: int) -> None:
+    got = rules.resolve(CLACKAMAS, zone).values.get("parking_street_setback_ft")
+    assert got is not None and got.value == ft, zone
+    # Never past the building: every pod district's front setback holds the strip.
+    front = rules.resolve(CLACKAMAS, zone).values["setback_front_ft"].value
+    assert front >= ft, zone
+
+
+@pytest.mark.parametrize("zone", ("R5", "R7", "R10", "VR57", "VR45"))
+def test_the_middle_housing_row_owes_no_street_strip(rules: RuleSet, zone: str) -> None:
+    got = rules.resolve(CLACKAMAS, zone).values.get("parking_street_setback_ft")
+    assert got is None or got.value is None, zone
+
+
+def test_the_street_strip_quote_names_rights_of_way(rules: RuleSet, store: ProvenanceStore) -> None:
+    held = rules.resolve(CLACKAMAS, "HDR").values["parking_street_setback_ft"]
+    text = store.quote(held.prov.quote)
+    assert "rights-of-way" in text
+    assert "five feet" in text or "5 feet" in text

@@ -190,3 +190,55 @@ places:
     quote: "or/clackamas/west-linn/pwds.5-street-requirements.txt#L401"
     quote_also: "or/clackamas/west-linn/pwds.5-street-requirements.txt#L367-L368,L376"
     via: "or/clackamas/west-linn/48/48.025.txt#L17"
+
+  or/clackamas/milwaukie:
+    # MMC 12.16.040.B.4, Distance from Property Line: "The nearest edge of the
+    # driveway apron must be at least five (5) feet from the side property
+    # line in residential districts and at least ten (10) feet from the side
+    # property line in all other districts. This standard does not apply to
+    # accessways shared between two (2) or more properties."
+    # (12.16/12.16.040.txt#L50-L51). The Public Works Standards print the same
+    # sentence (pws.5-transportation-curb-access.txt#L348-L349). 12.16.040
+    # reaches the pod by name (E.3, plex development, L185), and until
+    # 2026-12-10 milwaukie.yaml recorded B.4 as NOT ENCODED for want of a
+    # field while the fit drew the lane into the side yard to the line
+    # (parking_side_yard_allowed lane_and_court): a possible false GREEN.
+    # Lane cards-live-clack (card 12.16.040, condition/applies, and the PWS
+    # copy; card-readings work order).
+    #
+    # Two entries, by district. "Residential districts" are the two
+    # residential base zone chapters, 19.301 Moderate Density Residential
+    # (R-MD) and 19.302 High Density Residential (R-HD)
+    # (19.300.base-zones.txt#L13,L382); every other zone (the mixed-use,
+    # commercial, employment and open-space zones) is "all other districts",
+    # 10 ft.
+    #
+    # The apron is the lane at the street: E.3 sizes it 12 to 20 ft
+    # (#L185), the drive's own width, and no wing is printed (the PWS
+    # standard drawings are not held). SIDE lines only, as the sentence says;
+    # the whole drawn lane is measured, the stricter answer, as the lane runs
+    # straight from the street. Short of the figure is YELLOW, never RED
+    # (`miss: yellow`): "does not apply to accessways shared between two or
+    # more properties" is a way out the screen cannot weigh (a neighbour's
+    # agreement) -- coordinator call by analogy with Gladstone and Oregon
+    # City above (coordinator's brief 2026-11-18). GREEN needs the full figure.
+    - zones: [R-MD, R-HD]
+      lines: [side]
+      miss: yellow
+      figures_ft: [5]
+      cite: >-
+        Milwaukie MMC 12.16.040.B.4: "The nearest edge of the driveway apron
+        must be at least five (5) feet from the side property line in
+        residential districts" ... "This standard does not apply to accessways
+        shared between two (2) or more properties."
+      quote: "or/clackamas/milwaukie/12.16/12.16.040.txt#L50"
+      quote_also: "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt#L348-L349"
+    - lines: [side]
+      miss: yellow
+      figures_ft: [10]
+      cite: >-
+        Milwaukie MMC 12.16.040.B.4: the nearest edge of the driveway apron
+        "at least ten (10) feet from the side property line in all other
+        districts" (not shared between two or more properties)
+      quote: "or/clackamas/milwaukie/12.16/12.16.040.txt#L50"
+      quote_also: "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt#L348-L349"
