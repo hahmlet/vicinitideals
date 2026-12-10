@@ -1291,6 +1291,7 @@ async def _compute_project_cashflow(
             net_cash_flow_series,
             _funders_in_stack_order(capital_modules, _payoff_fractions),
             _exit_series_idx,
+            equity_first=_q(equity_required),
         )
     )
 

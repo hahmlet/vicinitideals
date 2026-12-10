@@ -318,6 +318,15 @@ async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list
             continue
         exit_period_by_project[pid] = period
 
+    equity_first = {
+        pid: Decimal(str(eq or 0))
+        for pid, eq in (
+            await session.execute(
+                select(OperationalOutputs.project_id, OperationalOutputs.equity_required)
+                .where(OperationalOutputs.scenario_id == scenario_id)
+            )
+        ).all()
+    }
     multi = len(by_project) > 1
     totals: dict[int, Decimal] = defaultdict(lambda: _ZERO)
     for pid, series in by_project.items():
@@ -333,6 +342,7 @@ async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list
             getattr(m, "vehicle_type", "")).replace("VehicleType.", "") == "equity"]
         eq = equity_series(
             ncf, funders_in_stack_order(mods, fracs_by_project.get(pid, {}), caps), exit_idx,
+            equity_first=equity_first.get(pid, _ZERO),
         )
         for p, v in zip(periods, eq):
             totals[p] += v
@@ -348,6 +358,17 @@ async def rollup_irr(scenario_id: UUID, session: AsyncSession) -> Decimal:
     reports. Returns Decimal percent (e.g. ``Decimal('12.3456')`` = 12.35%).
     Zero if the series has no sign change.
     """
+    outs = (
+        await session.execute(
+            select(OperationalOutputs.project_irr_levered)
+            .where(OperationalOutputs.scenario_id == scenario_id)
+        )
+    ).all()
+    if len(outs) == 1 and outs[0][0] is not None:
+        # Single project: identity view of the engine's own number (the
+        # waterfall later rewrites Equity Required, which would shift the
+        # equity-first quota by the operating overflow).
+        return Decimal(str(outs[0][0]))
     return _engine_xirr(await rollup_equity_series(scenario_id, session))
 
 

@@ -44,6 +44,17 @@ def test_equity_series_loan_funds_shortfall_and_is_repaid_at_sale() -> None:
 
 
 @pytest.mark.unit
+def test_equity_goes_in_first_up_to_equity_required() -> None:
+    """Construction draws: equity's 300 first, then the loan, so the
+    unspent loan room (reserves the loan funded) is never charged."""
+    loan = Funder(kind="capped", cap=D("800"), payoff_fraction=D("1"))
+    eq = equity_series([D("-500"), D("-500"), D("1500")],
+                       [loan, Funder(kind="equity")], exit_index=2, equity_first=D("300"))
+    assert eq == [D("-300"), D("0"), D("1500") - D("700")]
+    assert loan.funded == D("700")
+
+
+@pytest.mark.unit
 def test_equity_ahead_of_the_loan_in_stack_takes_the_whole_shortfall() -> None:
     loan = Funder(kind="capped", cap=D("600"), payoff_fraction=D("1"))
     eq = equity_series([D("-1000"), D("1200")], [Funder(kind="equity"), loan], exit_index=1)

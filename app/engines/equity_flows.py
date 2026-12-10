@@ -10,10 +10,11 @@ This module turns the series into the two the metrics name:
 * **Unlevered** = NCF + debt service, with refinance cash and exit prepay
   penalties taken back out — the property's own cash flow, no loans.
 * **Levered (equity)** = NCF + the part of each month's shortfall that
-  outside capital (loans, grants) funds − loan payoffs at sale. Shortfalls
-  are funded in stack order, mirroring the waterfall's capital calls
-  (``waterfall._allocate_capital_calls``): each loan or grant up to its
-  amount, and the first equity source met takes everything left.
+  outside capital (loans, grants) funds − loan payoffs at sale. Equity goes
+  in first, up to the deal's Equity Required (Uses − loans, the lender's
+  usual order); after that shortfalls are funded in stack order — each loan
+  or grant up to its amount, the first equity source met takes everything
+  left. ``waterfall._allocate_capital_calls`` funds capital calls the same way.
 
 Pure functions, no ORM: ``cashflow.py`` builds the inputs.
 """
@@ -49,13 +50,21 @@ class Funder:
 
 def equity_series(
     ncf: list[Decimal], funders: list[Funder], exit_index: int | None,
+    equity_first: Decimal = ZERO,
 ) -> list[Decimal]:
-    """Equity's cash flow by period (negative = equity puts money in)."""
+    """Equity's cash flow by period (negative = equity puts money in).
+
+    ``equity_first`` = equity's share that goes in before any loan draws
+    (the deal's Equity Required)."""
     out: list[Decimal] = []
+    quota = max(ZERO, equity_first)
     for idx, amount in enumerate(ncf):
         eq = amount
         if amount < ZERO:
             need = -amount
+            own = min(need, quota)
+            quota -= own
+            need -= own
             for f in funders:
                 if need <= ZERO:
                     break

@@ -151,6 +151,21 @@ async def compute_waterfall(
     equity_states = [state for state in module_states if _is_equity_module(state.module)]
     gp_proxy_state = _resolve_gp_proxy_state(module_states, equity_states)
 
+    # Equity goes in first, up to the cash flow engine's Equity Required
+    # (Uses − loans); loans fund the shortfalls after that — the same order
+    # the levered IRR series uses (app/engines/equity_flows.py).
+    from sqlalchemy import func as _qfunc
+    _equity_quota = [
+        _to_decimal(
+            (
+                await session.execute(
+                    select(_qfunc.sum(OperationalOutputs.equity_required))
+                    .where(OperationalOutputs.scenario_id == deal_uuid)
+                )
+            ).scalar_one_or_none()
+        )
+    ]
+
     lp_cashflows: dict[int, Decimal] = {}
     gp_cashflows: dict[int, Decimal] = {}
     running_totals: dict[tuple[UUID, UUID], Decimal] = {}
@@ -173,7 +188,9 @@ async def compute_waterfall(
         net_cash = _to_decimal(cash_flow.net_cash_flow)
 
         if net_cash < ZERO:
-            capital_calls = _allocate_capital_calls(-net_cash, phase_name, module_states)
+            capital_calls = _allocate_equity_first(
+                -net_cash, phase_name, module_states, equity_states, _equity_quota
+            )
             for module_id, amount in capital_calls.items():
                 if amount <= ZERO:
                     continue
@@ -1038,6 +1055,29 @@ def _resolve_commitment(source: CapitalSourceSchema, total_project_cost: Decimal
     if source.draws:
         return _q(sum((_to_decimal(draw.amount) for draw in source.draws), ZERO))
     return ZERO
+
+
+def _allocate_equity_first(
+    required_amount: Decimal,
+    phase_name: str,
+    module_states: list[ModuleState],
+    equity_states: list[ModuleState],
+    quota: list[Decimal],
+) -> dict[UUID, Decimal]:
+    """Capital call: equity's remaining quota first (``quota[0]``, mutated),
+    then the usual stack-order allocation for the rest."""
+    required = _q(required_amount)
+    own = _q(min(required, max(quota[0], ZERO))) if equity_states else ZERO
+    allocations: dict[UUID, Decimal] = {state.module.id: ZERO for state in module_states}
+    if own > ZERO:
+        quota[0] = _q(quota[0] - own)
+        for mid, amt in _allocate_capital_calls(own, phase_name, equity_states).items():
+            allocations[mid] = _q(allocations[mid] + amt)
+    rest = _q(required - own)
+    if rest > ZERO:
+        for mid, amt in _allocate_capital_calls(rest, phase_name, module_states).items():
+            allocations[mid] = _q(allocations[mid] + amt)
+    return allocations
 
 
 def _allocate_capital_calls(
