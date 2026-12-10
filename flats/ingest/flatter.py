@@ -279,6 +279,7 @@ def flatter_checked(
             site_grade_tried=False,
             drive_grade_pct=None,
             drive_grade_tried=False,
+            drive_profile=None,
         )
         if facts.front_max_tried:
             # The maximum front setback measured where this spot stands the

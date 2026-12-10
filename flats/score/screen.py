@@ -65,6 +65,8 @@ from typing import Any, Callable, Mapping, Sequence
 
 from flats.designs.model import Design, Orientation, ParkingConfig, Plat
 from flats.fit.rectangle import Fit, Fitter
+from flats.fit import drive_grade as dg
+from flats.fit.slope import FT_PER_M
 from flats.fit.slope import load_rules as slope_rules
 from flats.geom.edges import Tier as GeometryTier
 from flats.geom.durham_apron import DURHAM_APRON_MIN_CLEARANCE_FT
@@ -1372,12 +1374,15 @@ SIDE_MAX_BOTH = "side_max_both"
 #: ``unmeasured``, so it reports as ``FACT_UNOBSERVED``.
 STREET_SIDE_MAX = "street_side_setback_max_ft"
 STREET_SIDE_MAX_HELD = "street_side_max"
-#: The ground under the drawn drive against a stated maximum driveway grade
-#: (``driveway_max_grade_pct``; Beaverton EDM 210.21.G.1 and Standard Drawing
-#: 211, private driveway "MAX 15%" rising, "MAX 12%" falling,
-#: or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44).
-#: Held out of GREEN, never failed: the ground's fall is not the drive's
-#: finished grade, which may be cut or filled. Joins ``unmeasured``.
+#: The ground along the drawn drive, street line to court, against the
+#: driveway grades a code states (``driveway_max_grade_pct``,
+#: ``driveway_avg_grade_pct``, ``driveway_end_grade_pct``; Beaverton EDM
+#: 210.21.G.1 and Standard Drawing 211, West Linn CDC 46.150(A)(15) and
+#: 48.030(B)(3), (E)(5), Oregon City OCMC 16.12.035(K)(3), Sandy SDC
+#: 17.98.100(D), Happy Valley LDC 16.41.030(B)(6); :mod:`flats.fit.
+#: drive_grade`). Held out of GREEN, never failed: the ground's fall is not
+#: the drive's finished grade, which may be cut or filled. Joins
+#: ``unmeasured``.
 DRIVE_GRADE_HELD = "drive_grade"
 #: Feet past the maximum a drawn building may stand and still be read as
 #: within it: the raster the drawing stands the building on is cut in
@@ -2005,6 +2010,15 @@ class LotFacts:
     #: and no model covered it. Neither set: no lane, or nobody measured.
     drive_grade_pct: float | None = None
     drive_grade_tried: bool = False
+    #: The ground along the whole drawn drive, from the lot's street line to
+    #: the court (:func:`flats.fit.drive_grade.drive_line`), as ``(station,
+    #: elevation)`` pairs in feet off the 1 m model
+    #: (:meth:`flats.fit.slope.Terrain.profile`; lane drive-grade,
+    #: 2026-12-10). Read first where held: the steepest run along it, its
+    #: average and its last stretch against the caps the code states. None:
+    #: the 1 m model did not cover the drive, and ``drive_grade_pct`` (the
+    #: plane under the drive, 10 m model) answers alone.
+    drive_profile: tuple[tuple[float, float], ...] | None = None
     #: The yard every street line was held to for a utility easement the
     #: code forbids building on and nobody maps, feet (Steph 2026-10-01,
     #: ``flats/config/easements.yaml``): the bridge floors the street yards
@@ -5743,18 +5757,53 @@ def _street_side_max(
 
 
 def _drive_grade(rules: ZoneResolution, lot: LotFacts, unmeasured: set[str]) -> None:
-    """The fall of the ground under the drawn drive against a stated maximum
-    driveway grade (:data:`DRIVE_GRADE_HELD`). Over the maximum, or a lane
-    drawn that no elevation model covered, is held out of GREEN; within it,
-    or no lane (the court opens straight off the street), owes nothing."""
-    cap = _pct(rules, "driveway_max_grade_pct")
-    if cap is None:
+    """The ground along the drawn drive against the driveway grades a code
+    states (:data:`DRIVE_GRADE_HELD`): its steepest run
+    (``driveway_max_grade_pct``, over the slope ruling's run, ``run_m``), its
+    fall end to end (``driveway_avg_grade_pct``) and its last stretch before
+    the court (``driveway_end_grade_pct`` over ``driveway_end_run_ft``).
+
+    Read off the drive's profile from the 1 m model where it is held
+    (:attr:`LotFacts.drive_profile`), from the street line to the court; else
+    off the plane under the drive (``drive_grade_pct``, the 10 m model, which
+    may answer a slope check: rulings.yaml 2026-09-03-coarse-elevation-may-
+    grade-green), every cap against that one figure. Over any cap, a drive
+    too short to read the cap's run on, or a lane drawn that no model
+    covered, is held out of GREEN, never failed: the ground's fall is not the
+    finished drive's, which may be cut or filled. No lane (the court opens
+    straight off the street, or off an alley) owes nothing."""
+    top = _pct(rules, "driveway_max_grade_pct")
+    mean = _pct(rules, "driveway_avg_grade_pct")
+    last = _pct(rules, "driveway_end_grade_pct")
+    last_run = _pct(rules, "driveway_end_run_ft")
+    if last is not None and last_run is None:
+        last = None
+    if top is None and mean is None and last is None:
+        return
+    prof = lot.drive_profile
+    if prof is not None:
+        run_ft = slope_rules().run_m * FT_PER_M
+        if dg.length(prof) < run_ft:
+            unmeasured.add(DRIVE_GRADE_HELD)
+            return
+        got = dg.steepest(prof, run_ft)
+        if top is not None and (got is None or got > top):
+            unmeasured.add(DRIVE_GRADE_HELD)
+            return
+        got = dg.average(prof)
+        if mean is not None and (got is None or got > mean):
+            unmeasured.add(DRIVE_GRADE_HELD)
+            return
+        if last is not None and last_run is not None:
+            got = dg.end_grade(prof, last_run)
+            if got is None or got > last:
+                unmeasured.add(DRIVE_GRADE_HELD)
         return
     if lot.drive_grade_pct is None:
         if lot.drive_grade_tried:
             unmeasured.add(DRIVE_GRADE_HELD)
         return
-    if lot.drive_grade_pct > cap:
+    if any(cap is not None and lot.drive_grade_pct > cap for cap in (top, mean, last)):
         unmeasured.add(DRIVE_GRADE_HELD)
 
 

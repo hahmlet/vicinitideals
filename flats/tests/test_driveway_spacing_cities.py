@@ -657,3 +657,16 @@ def test_happy_valley_bars_collectors_and_arterials_only() -> None:
     spec = ds.spec_of(hv.map)
     words = [hv.class_of_rank(r, spec) for r in sorted(set(spec.rank.values()))]
     assert words == ["local", "neighborhood", "collector", "minor_arterial", "major_arterial", None]
+
+
+def test_sandy_holds_the_approach_fifteen_feet_past_the_curb_return() -> None:
+    """SDC 17.98.100 E (lane drive-grade, 2026-12-10): the approach's nearest
+    edge 15 ft past the point of curvature of the curb return, read past the
+    cross street's right-of-way line and the 35 ft return allowance -- 80 ft
+    from a 30 ft half-width cross street's centreline, where the 20 ft centre
+    to centre of Table 17.98.80.A.1 alone cleared at 20."""
+    sandy = _rules("or/clackamas/sandy")
+    figures = sorted((r.figure_ft, r.basis) for r in sandy.intersections)
+    assert figures == [(15, "curb_return"), (20, "centreline")]
+    assert ds.chain_answer(90.0, _at("local"), "local", sandy) == ds.UNREAD
+    assert ds.chain_answer(110.0, _at("local"), "local", sandy) == ds.CLEAR

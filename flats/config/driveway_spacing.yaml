@@ -1283,9 +1283,10 @@ jurisdictions:
     # (street_row_clackamas_city). Every other line -- a county collector
     # or arterial, Highway 26, a street the sources disagree on -- is unread
     # (YELLOW with the flag), the colour the width hold already gives it.
-    # So this entry only adds the local street's 20 ft, measured centre to
+    # So this entry adds the local street's 20 ft, measured centre to
     # centre from every intersecting street (any side, a cross street read
-    # or not); it can hold a lot, never open one.
+    # or not), and 17.98.100 E's 15 ft past the curb return (below); it can
+    # hold a lot, never open one.
     #
     # NOT HELD: the 20 ft between two driveways on a local street (see NOT
     # HELD above); (B)'s engineer approval and (C)'s one access to an
@@ -1302,6 +1303,23 @@ jurisdictions:
         cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a local street 20 feet, measured from center to center of adjacent approaches; TSP 2023 Table 5 leaves the local street to the Development Code
         quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
         quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L19-L20,L26-L34,L48-L52
+      # SDC 17.98.100 E (lane drive-grade, 2026-12-10, from the card-readings
+      # work order): "The nearest edge of a driveway approach shall be located
+      # a minimum of 15 feet from the point of curvature or tangency of the
+      # curb return on any street" (17.98/17.98.100.txt#L27). Measured past
+      # the cross street's curb return (`curb_return`: its right-of-way line
+      # plus the 35 ft return allowance; Sandy's own minimum curb corner
+      # radius is 28 ft, 17.84/17.84.50.txt#L225), as Sherwood's Point B rule
+      # is. Stricter than the 20 ft centre to centre above wherever both
+      # apply; can hold a lot, never open one. F's cul-de-sac stem-street
+      # return (L33) is the same 15 ft at the same kind of corner.
+      - driveway_on: [local]
+        cross: [local]
+        figure_ft: 15
+        basis: curb_return
+        cite: Sandy SDC 17.98.100 (E), the nearest edge of a driveway approach a minimum of 15 feet from the point of curvature or tangency of the curb return on any street
+        quote: or/clackamas/sandy/17.98/17.98.100.txt#L27
+        quote_also: or/clackamas/sandy/17.84/17.84.50.txt#L225
     street_end:
       cite: SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway)
       quote: or/clackamas/sandy/17.98/17.98.80.txt#L13

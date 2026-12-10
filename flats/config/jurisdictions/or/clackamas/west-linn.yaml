@@ -1399,6 +1399,55 @@ defaults:
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC48.html
     retrieved: '2026-08-27'
     quote: "or/clackamas/west-linn/48/48.030.txt#L52,L56-L57"
+  # DRIVEWAY GRADE (lane drive-grade, 2026-12-10, from the card-readings work
+  # order). Three sentences cap it, and the pod is read under all three: this
+  # file takes 48.030(E)'s multifamily drive for the widths above, and the
+  # 2026-11-09 ruling (rulings.yaml 2026-11-09-west-linn-pod-single-family)
+  # reads the pod as single-family for the clear-vision apex, so the stricter
+  # of the two branches is held on each axis.
+  #   48.030(B)(3): "Maximum driveway grade shall be 15 percent. The 15
+  #   percent shall be measured along the centerline of the driveway only.
+  #   Variations require approval of a Class II variance ... However, in no
+  #   case shall the last 18 feet in front of the garage exceed 12 percent
+  #   grade" (48/48.030.txt#L30-L34); 46.150(A)(15) says the same for
+  #   single-family housing (46/46.150.txt#L53-L58).
+  #   48.030(E)(5), multifamily: "The grade shall not exceed 10 percent on
+  #   average, with a maximum of 15 percent" (48/48.030.txt#L52,L64).
+  # The Class II variance is not taken (rulings.yaml 2026-10-02-no-variances).
+  # The pod has no garage (2026-09-08); "the last 18 feet in front of the
+  # garage" is read as the last 18 feet before the court its cars park in --
+  # the stretch the rule protects, and the stricter reading (a judgement,
+  # lane drive-grade). Read on the ground along the drawn drive from the
+  # street line to the court (flats/fit/drive_grade.py): over any of the
+  # three is MEASURE-DRIVE-GRADE, YELLOW, never RED (the drive may be cut or
+  # filled to grade).
+  driveway_max_grade_pct:
+    value: 15
+    cite: West Linn CDC 48.030(B)(3) and (E)(5), and 46.150(A)(15), maximum driveway grade 15 percent measured along the centerline of the driveway
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC48.html
+    retrieved: '2026-09-20'
+    quote: "or/clackamas/west-linn/48/48.030.txt#L30-L32,L64"
+    via: "or/clackamas/west-linn/46/46.150.txt#L53-L56"
+  driveway_avg_grade_pct:
+    value: 10
+    cite: West Linn CDC 48.030(E)(5), access and service drives for multifamily dwellings, grade not to exceed 10 percent on average
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC48.html
+    retrieved: '2026-09-20'
+    quote: "or/clackamas/west-linn/48/48.030.txt#L52,L64"
+  driveway_end_grade_pct:
+    value: 12
+    cite: West Linn CDC 48.030(B)(3) and 46.150(A)(15), the last 18 feet in front of the garage no more than 12 percent grade along the centerline
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC48.html
+    retrieved: '2026-09-20'
+    quote: "or/clackamas/west-linn/48/48.030.txt#L33-L34"
+    via: "or/clackamas/west-linn/46/46.150.txt#L57-L58"
+  driveway_end_run_ft:
+    value: 18
+    cite: West Linn CDC 48.030(B)(3) and 46.150(A)(15), the last 18 feet in front of the garage
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC48.html
+    retrieved: '2026-09-20'
+    quote: "or/clackamas/west-linn/48/48.030.txt#L33"
+    via: "or/clackamas/west-linn/46/46.150.txt#L57"
   # THE CURB CUT, from 48.060, and it is the rare pair stated flatly with no
   # use, no zone and no street attached: "A. Minimum curb cut width shall be
   # 16 feet. B. Maximum curb cut width shall be 36 feet." The floor is the

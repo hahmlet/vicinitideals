@@ -1078,7 +1078,7 @@ types:
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
   MEASURE-DRIVE-GRADE:
-    description: "The city caps the private driveway's grade (Beaverton EDM 210.21.G and Standard Drawing 211: 15% rising, 12% falling from the street; held at 12%). The ground under the drawn drive falls more than that, or no elevation model covered it: the drive may still be cut or filled to grade, so the lot is held, not failed"
+    description: "The city caps the private driveway's grade (Beaverton EDM 210.21.G and Standard Drawing 211, held at 12%; West Linn CDC 48.030 and 46.150, 15%, 10% on average, 12% over the last 18 ft; Oregon City OCMC 16.12.035.K.3, 15%; Sandy SDC 17.98.100.D, 15%; Happy Valley LDC 16.41.030.B.6, 12%). The ground along the drawn drive, from the street line to the parking, is steeper than that, the drive is too short to read, or no elevation model covered it: the drive may still be cut or filled to grade, so the lot is held, not failed"
     kind: categorical
     risk: possible
     severity: 5
@@ -1086,7 +1086,7 @@ types:
     resolution: measurement
     scope: per_lot
     key: [lot, design]
-    path: "Grade the drive (a driveway profile from the survey) against the city's maximum; until then held (oldcards-hbt, 2026-12-04)"
+    path: "Grade the drive (a driveway profile from the survey) against the city's maximum; until then held (oldcards-hbt, 2026-12-04; whole drive, drive-grade 2026-12-10)"
     priority: later
     status: pending
     approved_by: null

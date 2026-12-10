@@ -169,6 +169,9 @@ _LABELS: dict[str, str] = {
     "parking_island_sqft_per_space": "min. landscape island per parking space",
     "parking_row_end_island_ft": "min. width of the landscape island at each end of a parking row",
     "driveway_max_grade_pct": "max. driveway grade",
+    "driveway_avg_grade_pct": "max. average driveway grade",
+    "driveway_end_grade_pct": "max. grade of the driveway's last stretch before the parking",
+    "driveway_end_run_ft": "length of the driveway's last stretch the end grade caps",
     "fire_access_max_ft": "max. fire hose route to the farthest wall",
     "facade_glass_other_pct": "min. glass on a facade other than the street facade",
     "window_spacing_ft": "one window at least every so many feet of each floor of each elevation",
@@ -2286,16 +2289,49 @@ _F: tuple[FieldDef, ...] = (
     FieldDef(
         "driveway_max_grade_pct",
         "percent",
-        "Steepest longitudinal grade a code allows the private driveway, as a "
-        "percent. Beaverton EDM 210.21.G.1 sends driveway grades to the "
-        "Standard Drawings, and Drawing 211 prints the private driveway at "
-        "\"MAX 15%\" rising and \"MAX 12%\" falling from the right of way: "
-        "held at the stricter 12 whichever way the lot falls. The screen reads "
-        "the fall of the ground under the drawn drive (the plan's ``lane``, "
-        "``LotFacts.drive_grade_pct``); ground over this is held out of GREEN "
-        "(MEASURE-DRIVE-GRADE), never failed -- a finished grade can be cut "
-        "or filled, and ground over 15% is already off the plan "
-        "(flats/config/slope.yaml). Optional: absent means no grade is asked.",
+        "Steepest longitudinal grade a code allows the private driveway at any "
+        "point along it, as a percent. Beaverton EDM 210.21.G.1 sends driveway "
+        "grades to the Standard Drawings, and Drawing 211 prints the private "
+        "driveway at \"MAX 15%\" rising and \"MAX 12%\" falling from the right "
+        "of way: held at the stricter 12 whichever way the lot falls. West Linn "
+        "46.150(A)(15)/48.030(B)(3), Oregon City 16.12.035(K)(3) and Sandy "
+        "17.98.100(D) print 15; Happy Valley 16.41.030(B)(6) 12. The screen "
+        "reads the ground along the whole drawn drive, from the lot's street "
+        "line to the court (``LotFacts.drive_profile``, flats/fit/drive_grade.py), "
+        "steepest over the slope ruling's run (flats/config/slope.yaml run_m); "
+        "ground over this is held out of GREEN (MEASURE-DRIVE-GRADE), never "
+        "failed -- a finished grade can be cut or filled. Optional: absent "
+        "means no grade is asked.",
+        False,
+    ),
+    FieldDef(
+        "driveway_avg_grade_pct",
+        "percent",
+        "Greatest average grade a code allows the private driveway, end to end, "
+        "as a percent (West Linn 48.030(E)(5): \"The grade shall not exceed 10 "
+        "percent on average, with a maximum of 15 percent\"). Read as the "
+        "ground's fall from the lot's street line to the court over the drive's "
+        "length; over it is held out of GREEN (MEASURE-DRIVE-GRADE), never "
+        "failed. Optional: absent means no average is asked.",
+        False,
+    ),
+    FieldDef(
+        "driveway_end_grade_pct",
+        "percent",
+        "Steepest grade a code allows over the last stretch of the driveway "
+        "before the parking (``driveway_end_run_ft`` long), as a percent (West "
+        "Linn 46.150(A)(15) and 48.030(B)(3): \"the last 18 feet in front of the "
+        "garage\" at 12). The pod has no garage; the stretch is read in front of "
+        "the court its cars park in. Over it is held out of GREEN "
+        "(MEASURE-DRIVE-GRADE), never failed. Optional: absent, or no run "
+        "beside it, means no end grade is asked.",
+        False,
+    ),
+    FieldDef(
+        "driveway_end_run_ft",
+        "length_ft",
+        "How long the last stretch of the driveway ``driveway_end_grade_pct`` "
+        "caps is, feet (West Linn: 18). Optional: only beside that cap.",
         False,
     ),
     FieldDef(
@@ -3228,6 +3264,9 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_island_sqft_per_space",
         "parking_row_end_island_ft",
         "driveway_max_grade_pct",
+        "driveway_avg_grade_pct",
+        "driveway_end_grade_pct",
+        "driveway_end_run_ft",
         "open_space_min_pct",
         "open_space_min_sqft",
         # Stated only where a code stacks the share on the area (Beaverton

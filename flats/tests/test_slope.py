@@ -708,7 +708,33 @@ def test_the_bridge_hands_the_slopes_to_the_net_acre_on_lidar_only(
 def test_the_ground_under_the_drawn_drive_is_graded(tmp_path, corpus, policies) -> None:
     """oldcards-hbt 2026-12-04: a drawn lane is graded the way the pad is,
     for a city that caps the driveway's grade (screen._drive_grade)."""
-    _, s = screened(corpus, policies, bridge_terrain(tmp_path, plane(8.0)))
+    # lane drive-grade 2026-12-10: the fall ALONG the drive, street line to
+    # court. The row lot's drive runs north from its street: ground rising
+    # 8% northward is 8% along it; rising 8% eastward, across it, is flat.
+    _, s = screened(corpus, policies, bridge_terrain(tmp_path / "n", lambda x, y: y * 0.08))
     assert (s.drawing or {}).get("lane"), "the row lot draws its drive"
     assert s.facts.drive_grade_tried
+    assert s.facts.drive_profile is not None
     assert s.facts.drive_grade_pct == pytest.approx(8.0, abs=0.4)
+    _, s = screened(corpus, policies, bridge_terrain(tmp_path / "e", plane(8.0)))
+    assert s.facts.drive_grade_pct == pytest.approx(0.0, abs=0.6)
+
+
+def test_a_drive_is_profiled_from_the_street_line(tmp_path: Path) -> None:
+    """lane drive-grade 2026-12-10: the ground along a drive's centreline,
+    read across its width, falls as the plane does along it."""
+    from shapely.geometry import LineString
+
+    t = terrain(tmp_path, plane(10.0))
+    east = LineString([(X0 + 10, Y0 + 50), (X0 + 90, Y0 + 50)])
+    prof = t.profile(east, 12.0)
+    assert prof is not None and prof[-1][0] == pytest.approx(80.0, abs=0.5)
+    from flats.fit import drive_grade as dg
+
+    assert dg.average(prof) == pytest.approx(10.0, abs=0.3)
+    assert dg.steepest(prof, 16.4) == pytest.approx(10.0, abs=0.5)
+    north = LineString([(X0 + 50, Y0 + 10), (X0 + 50, Y0 + 90)])
+    assert dg.steepest(t.profile(north, 12.0), 16.4) == pytest.approx(0.0, abs=0.5)
+    # The 10 m model alone holds no profile: the plane answers instead.
+    coarse = terrain(tmp_path / "c", plane(10.0), res_m=10.0, fine=False)
+    assert coarse.profile(east, 12.0) is None

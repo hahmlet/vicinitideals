@@ -2228,6 +2228,23 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1377
     retrieved: '2026-08-27'
     quote: "or/clackamas/oregon-city/16.12/16.12.035.txt#L32"
+  # DRIVEWAY GRADE, 16.12.035.K.3 (lane drive-grade, 2026-12-10): "For all
+  # driveways ... No driveway with a slope of greater than fifteen percent
+  # shall be permitted without approval of the city engineer" (L60, L65).
+  # The city engineer's approval is not counted on (rulings.yaml
+  # 2026-10-02-no-variances: the way round is logged, not taken), so 15 is
+  # held; unlike the engineer-sized corner sight area
+  # (2026-11-14-oregon-city-engineer-sight-area-green) this is a printed
+  # figure the engineer may waive, not a standard only the engineer sizes.
+  # Read on the ground along the drawn drive from the street line to the
+  # court, steepest run (flats/fit/drive_grade.py): over is
+  # MEASURE-DRIVE-GRADE, YELLOW, never RED (the drive may be cut or filled).
+  driveway_max_grade_pct:
+    value: 15
+    cite: OCMC 16.12.035.K.3, no driveway with a slope of greater than fifteen percent without approval of the city engineer
+    url: https://api.municode.com/PublicationPdfDownload/1377
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/oregon-city/16.12/16.12.035.txt#L60,L65"
   # On one lot, OCMC 17.16.060.D, Triplex and quadplex development
   # requirements: "In residential zones, garages on the front facade and
   # off-street parking areas in the front yard, are permitted in compliance
