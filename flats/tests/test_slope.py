@@ -716,8 +716,11 @@ def test_the_ground_under_the_drawn_drive_is_graded(tmp_path, corpus, policies) 
     assert s.facts.drive_grade_tried
     assert s.facts.drive_profile is not None
     assert s.facts.drive_grade_pct == pytest.approx(8.0, abs=0.4)
+    assert s.facts.drive_cross_pct == pytest.approx(0.0, abs=0.6)
     _, s = screened(corpus, policies, bridge_terrain(tmp_path / "e", plane(8.0)))
     assert s.facts.drive_grade_pct == pytest.approx(0.0, abs=0.6)
+    # The fall across it (a note, DRIVE-CROSS-SLOPE, coordinator call 2026-12-10).
+    assert s.facts.drive_cross_pct == pytest.approx(8.0, abs=0.6)
 
 
 def test_a_drive_is_profiled_from_the_street_line(tmp_path: Path) -> None:

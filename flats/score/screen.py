@@ -507,6 +507,15 @@ CLOSER_LOOK_REVIEW_CONDITIONS = "CLOSER_LOOK_REVIEW_CONDITIONS"
 #: judged on its measured standards alone; the city may refuse at first and an
 #: appeal may be needed (:func:`clear_objective_reaches`, CLEAR-OBJECTIVE).
 CLEAR_OBJECTIVE = "CLEAR_OBJECTIVE"
+#: The ground falls across the drawn drive more steeply than the code lets
+#: the drive fall along it. The codes cap the grade ALONG the drive (Beaverton
+#: EDM 210.21.G.1 "longitudinal grades"; West Linn "along the centerline"),
+#: so this is no miss: a retaining wall or a cut beside the drive is a cost,
+#: as piles are (Steph 2026-12-04-pile-ground-green-with-flag) and basements
+#: (Steph 2026-11-18, "a DD item that reveals extra cost, not a deal
+#: breaker"). A note below the yellow line, DRIVE-CROSS-SLOPE (coordinator
+#: call 2026-12-10-drive-cross-slope-green-with-flag).
+DRIVE_CROSS_SLOPE = "DRIVE_CROSS_SLOPE"
 #: The approvals ORS 197A.400 reduces to the clear and objective standards
 #: where it reaches: a conditional use, and a review of a permitted use
 #: decided on judgement words (Canby's Type III site and design review). Not
@@ -2019,6 +2028,13 @@ class LotFacts:
     #: the 1 m model did not cover the drive, and ``drive_grade_pct`` (the
     #: plane under the drive, 10 m model) answers alone.
     drive_profile: tuple[tuple[float, float], ...] | None = None
+    #: How steeply the ground falls ACROSS the drawn drive, percent: the
+    #: plane under the drive's whole length less its fall along it (the
+    #: profile's average). No code caps it; over the drive's stated grade it
+    #: is a note, DRIVE-CROSS-SLOPE (a retaining wall or a cut to price),
+    #: never a hold (coordinator call 2026-12-10-drive-cross-slope-green-
+    #: with-flag). None: no profile, or no plane read.
+    drive_cross_pct: float | None = None
     #: The yard every street line was held to for a utility easement the
     #: code forbids building on and nobody maps, feet (Steph 2026-10-01,
     #: ``flats/config/easements.yaml``): the bridge floors the street yards
@@ -5807,6 +5823,25 @@ def _drive_grade(rules: ZoneResolution, lot: LotFacts, unmeasured: set[str]) -> 
         unmeasured.add(DRIVE_GRADE_HELD)
 
 
+def _drive_cross_over(rules: ZoneResolution, lot: LotFacts) -> tuple[float, float] | None:
+    """``(cap, cross-fall)`` where the ground falls across the drawn drive
+    more steeply than the strictest grade the code states for the drive
+    (:data:`DRIVE_CROSS_SLOPE`, a note); else None. Read only where a cap is
+    stated, as the drive's own grade is."""
+    caps = [
+        c for c in (
+            _pct(rules, "driveway_max_grade_pct"),
+            _pct(rules, "driveway_avg_grade_pct"),
+            _pct(rules, "driveway_end_grade_pct") if _pct(rules, "driveway_end_run_ft") is not None else None,
+        )
+        if c is not None
+    ]
+    if not caps or lot.drive_cross_pct is None:
+        return None
+    cap = min(caps)
+    return (cap, lot.drive_cross_pct) if lot.drive_cross_pct > cap else None
+
+
 def _wall_openings(
     rules: ZoneResolution,
     lot: LotFacts,
@@ -7010,6 +7045,8 @@ def _account(
         flag("RESOURCE-PERMIT", CLOSER_LOOK_RESOURCE, fact=key, source="mapped")
     if lot.steep_unconfirmed:
         flag("SLOPE-STEEP-COARSE", CLOSER_LOOK_STEEP_COARSE, source=lot.steep_source or "")
+    if (cross := _drive_cross_over(rules, lot)) is not None:
+        flag("DRIVE-CROSS-SLOPE", DRIVE_CROSS_SLOPE, bounds=cross, source="dem_1m")
     if lot.entrance_side_fit is not None:
         # The street-facing miss, reported honestly: the fit the code's
         # entrance standard allows, against what it needed (Steph 2026-11-10).

@@ -209,3 +209,27 @@ def test_the_new_caps_are_optional_fields() -> None:
         "driveway_end_grade_pct",
         "driveway_end_run_ft",
     } <= OPTIONAL_FIELDS
+
+
+# --- the fall across the drive: a note, not a hold (coordinator call
+# 2026-12-10-drive-cross-slope-green-with-flag, by analogy with Steph's
+# 2026-12-04 pile ground and 2026-11-18 basements: a cost, not a bar) ------
+
+
+def test_a_drive_on_a_side_bank_stays_green_with_a_note() -> None:
+    lot = facts(
+        drive_profile=_profile([(0, 0.0), (80, 2.0)]), drive_grade_tried=True, drive_cross_pct=20.0
+    )
+    got = run(lot, rules(**CAP))
+    assert "DRIVE-CROSS-SLOPE" in codes(got)
+    assert "MEASURE-DRIVE-GRADE" not in codes(got)
+    assert got.colour is Colour.green
+    (note,) = [f for f in got.flags if f.code == "DRIVE-CROSS-SLOPE"]
+    assert tuple(note.bounds) == (12.0, 20.0)
+
+
+def test_no_cross_slope_note_under_the_cap_or_where_no_grade_is_stated() -> None:
+    lot = facts(drive_profile=_profile([(0, 0.0), (80, 2.0)]), drive_grade_tried=True, drive_cross_pct=9.0)
+    assert "DRIVE-CROSS-SLOPE" not in codes(run(lot, rules(**CAP)))
+    lot = facts(drive_profile=_profile([(0, 0.0), (80, 2.0)]), drive_grade_tried=True, drive_cross_pct=30.0)
+    assert "DRIVE-CROSS-SLOPE" not in codes(run(lot, rules()))

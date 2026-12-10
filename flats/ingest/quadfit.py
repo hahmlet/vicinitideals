@@ -12975,7 +12975,9 @@ def _drive_ground(lane: Any, court: Any, lot: QuadfitLot, terrain: Any) -> dict[
     from flats.fit.slope import FT_PER_M, TEN_M
     from flats.fit.slope import load_rules as slope_rules
 
-    out: dict[str, Any] = {"drive_grade_pct": None, "drive_grade_tried": True, "drive_profile": None}
+    out: dict[str, Any] = {
+        "drive_grade_pct": None, "drive_grade_tried": True, "drive_profile": None, "drive_cross_pct": None,
+    }
     lane_poly = Polygon(lane)
     court_poly = Polygon(court) if court and len(court) >= 4 else None
     got = dg.drive_line(lane_poly, court_poly, lot.lot_geom)
@@ -12983,11 +12985,16 @@ def _drive_ground(lane: Any, court: Any, lot: QuadfitLot, terrain: Any) -> dict[
         return out
     line, width = got
     prof = terrain.profile(line, width)
+    plane = terrain.grade([line.buffer(width / 2.0, cap_style="flat")])
     if prof is not None:
         out["drive_profile"] = prof
         out["drive_grade_pct"] = dg.steepest(prof, slope_rules().run_m * FT_PER_M)
+        along = dg.average(prof)
+        if plane is not None and along is not None:
+            # The plane's fall less its fall along the drive: the fall across
+            # it (a note, DRIVE-CROSS-SLOPE; coordinator call 2026-12-10).
+            out["drive_cross_pct"] = math.sqrt(max(plane.pct**2 - along**2, 0.0))
         return out
-    plane = terrain.grade([line.buffer(width / 2.0, cap_style="flat")])
     if plane is not None and plane.source == TEN_M:
         out["drive_grade_pct"] = float(plane.pct)
     return out

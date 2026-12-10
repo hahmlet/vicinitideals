@@ -342,6 +342,7 @@ def stood_elsewhere(
             drive_grade_pct=None,
             drive_grade_tried=False,
             drive_profile=None,
+            drive_cross_pct=None,
         )
         if facts.front_max_tried:
             facts = dataclasses.replace(
