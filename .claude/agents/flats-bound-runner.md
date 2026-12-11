@@ -16,13 +16,15 @@ You run a bound on LXC 137 for a branch someone else built. You do not interpret
 
 ## How
 - Reach 137 only through `mcp__proxmox-mcp__ssh_exec container_id=137`, with timeout >= 90.
-  Never use sudo. Never pkill broadly.
+  No sudo. Kill processes by PID, not a broad `pkill` pattern, which can match and kill
+  your own session's shell.
 - Template: `/root/recipes/bound_splice/` (read its README.txt first).
   1. Copy it to `/root/<tag>/` and edit only the variables named in the README.
   2. Add a worktree for each SHA under `/root/wt/<sha8>`.
 - Start with `nohup bash /root/<tag>/run.sh ... &`.
   1. Register `/root/watch/<tag>.want` as `<your name>|/root/<tag>/done|/root/<tag>/FAILED.*`.
-  2. END YOUR TURN. Do not sleep or poll; the coordinator's watcher wakes you.
+  2. Then end your turn. The coordinator's watcher wakes you when `done` or `FAILED.*`
+     appears, so sleeping or polling only spends budget.
 - If it fails, read the log tail once, fix only a variable or path mistake, and re-run once. Otherwise
   report the failure with the log lines.
 - TLIDs contain spaces. Match on `re.sub(r"[\s-]","",tlid)`, never `.split()`.
@@ -34,7 +36,9 @@ These checks are the product:
 - The fingerprint: md5 of the sorted `tlid,live,new` lines, plus counts per transition.
 - The splice dir, assign dir, bundle dir and bundle md5 are reported.
 
-## Report (under 25 lines)
+## Report
+The coordinator reads several workers' reports in one context, so give these items as a
+list or table, without narrative:
 - The tag and every output path.
 - The base-vs-live result.
 - A table of moves by city/zone/transition.

@@ -26,7 +26,8 @@ You check a bound's moves. A GREEN that should not be green is the worst outcome
 - Use batch queries (one script per group). Do not re-print lots you have already read.
 - You edit nothing. A wrong move is a finding with: the lot, why, and the smallest fix.
 
-## Report (under 300 words)
+## Report
+List form, no narrative; every finding goes in however long the list gets:
 - Per group: the count, how many you read, and how many were right.
 - Every finding.
 - Any GREEN you would hold back, with its TLID.
