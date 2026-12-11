@@ -13,7 +13,7 @@ build from scratch. Seller's note can be senior or junior (usually junior), so
 no "seller note" type: it is an ordinary loan using the settings in D.
 Every new setting defaults to today's behaviour, so existing deals do not move.
 
-**Status:** A LIVE 2026-12-09 (0a9b5a68b). B LIVE 2026-12-09 (584ebfc7a, alembic 0155). C LIVE 2026-12-09 (aaa453bf3: every-loan-year coverage test with from/to window, binding year + coverage-by-year table in the loan drawer, par rounding down, counts_in_coverage flag; no migration; E2E test_loan_payments_flow green on prod). "Lowest year" needed no separate mode: every-year already binds on the lowest year. Returns fix LIVE 2026-12-10 (Steph: "fix returns first"; 6818b6b3e, ff1284766, c72c168f9, 6e1b0f318): levered/unlevered IRR on proper series (app/engines/equity_flows.py), waterfall debt tiers no longer re-charge interest and repay the payoff balance at sale, equity funds first up to Equity Required and last after loans; every deal recomputed via scripts/recompute_all_returns.py. Next: D (lien position + payment type).
+**Status:** A LIVE 2026-12-09 (0a9b5a68b). B LIVE 2026-12-09 (584ebfc7a, alembic 0155). C LIVE 2026-12-09 (aaa453bf3: every-loan-year coverage test with from/to window, binding year + coverage-by-year table in the loan drawer, par rounding down, counts_in_coverage flag; no migration; E2E test_loan_payments_flow green on prod). "Lowest year" needed no separate mode: every-year already binds on the lowest year. Returns fix LIVE 2026-12-10 (Steph: "fix returns first"; 6818b6b3e, ff1284766, c72c168f9, 6e1b0f318): levered/unlevered IRR on proper series (app/engines/equity_flows.py), waterfall debt tiers no longer re-charge interest and repay the payoff balance at sale, equity funds first up to Equity Required and last after loans; every deal recomputed via scripts/recompute_all_returns.py. D BUILT 12-10 on branch leftover-cash-loan (3b3e8fdc9), ships after FLATS rel18. Next: E (linked loans).
 
 **D design notes (from the returns fix):** a "pay from leftover cash" loan belongs in the waterfall: exclude it from the cash flow's debt service (so DSCR/NCF stay senior-only), let the waterfall accrue its interest (simple; compounding optional) and pay min(owed, % x available) each period in tier order, balance + unpaid interest due at sale. Debt tiers for scheduled loans now pay only at sale, so the tier order = lien order.
 
@@ -88,6 +88,19 @@ book monthly set-asides in the cash flow (bond-fund deposits) instead of lumpy
 payments on due dates -- a coupon month was draining the reserve after seeding.
 Carry to C: par rounded to $5,000 ("additional proceeds" -- DBC rounds up, excess is a
 Use); tax-exempt reserve with several auto loans can leave a small S&U residue.
+
+**Slice D as built:** lien position = Stack Position (already "1 = most senior";
+orders debt tiers, capital calls, levered series) -- no new field. Payment types:
+scheduled / interest-only / all-at-maturity already exist as carry types (pi,
+io_only, accruing); forgiveness = exit type forgiven. NEW: "From leftover cash"
+(source.leftover_cash {share_pct, compounds, rate_pct default interest_rate_pct}):
+engine reads its carry as none for the run (in-memory, restored after), accrues
+interest monthly, pays share% of positive cash interest-first in stack order,
+repays the rest at sale. Same math in equity_flows (levered IRR, rollup) and the
+waterfall debt tier; custom waterfalls get a tier auto-added. FINANCIAL_MODEL 2.13;
+tests/engines/test_leftover_cash_loans.py; E2E test_debt_drawer_leftover_cash_roundtrip.
+Known gap: the waterfall takes the asset-management fee before tiers, the levered
+series does not (pre-existing).
 
 **Pending:** one slice per branch, worktree ../vicinitideals-worktrees/<slug>/. Nice-to-have: a second, different quote (bank loan,
 quarterly pay) to prove the settings are general.
