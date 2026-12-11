@@ -1,7 +1,8 @@
 # 258. OM email intake: read the PDF, cite every number, one-click deal
 
-Steph 2026-12-11 (finance named; major feature -> check in before building,
-worktree). Waits on Steph's answers (below).
+Steph 2026-12-11 (finance named; major feature, worktree
+`../vicinitideals-worktrees/om-intake`, branch `feature/om-intake`).
+APPROVED 12-11: building.
 
 ## Goal
 
@@ -69,7 +70,11 @@ Steph forwards; it only has to work for Steph.
    compute.
 5. The "ready" email links straight to the review screen.
 
-## Pending Steph
+## Decided (Steph 2026-12-11)
 
-(a) Claude, or fully at home, for reading the OM; (b) preset by address, code
-word, or review-screen pick, and which presets; (c) go to build.
+(a) Claude reads the OM (API; PDF leaves the homelab; a few cents to ~$1 per
+OM). Keep the reader swappable so a home reader can replace it later.
+(b) Preset by the address forwarded to: one address per ProjectType
+(acquisition@ / valueadd@ / conversion@ / newbuild@ style); plain deals@ ->
+pick on the review screen.
+(c) Go: build on the worktree.
