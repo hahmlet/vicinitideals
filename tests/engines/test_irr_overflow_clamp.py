@@ -59,3 +59,34 @@ def test_all_positive_series_returns_none() -> None:
 @pytest.mark.unit
 def test_empty_series_returns_none() -> None:
     assert _compute_xirr_pct({}) is None
+
+
+# ── Project IRR (cashflow._compute_xirr → operational_outputs) ───────────────
+# Same overflow, other column: daily CI 2026-12-11 (test_phase_b_debt
+# perm_only_6mo) — the perm loan funded all but $0.17, the levered IRR came out
+# ~1.98e14 %, and INSERT INTO operational_outputs 500'd the compute.
+
+
+@pytest.mark.unit
+def test_project_irr_under_one_dollar_in_is_zero() -> None:
+    from app.engines.cashflow import _compute_xirr
+
+    series = [Decimal("-0.17")] + [Decimal("0")] * 30 + [Decimal("5000000")]
+    assert _compute_xirr(series) == Decimal("0")
+
+
+@pytest.mark.unit
+def test_project_irr_astronomical_rate_is_zero() -> None:
+    from app.engines.cashflow import _compute_xirr
+
+    series = [Decimal("-5"), Decimal("5000000")]  # x1,000,000 in a month
+    assert _compute_xirr(series) == Decimal("0")
+
+
+@pytest.mark.unit
+def test_project_irr_normal_series_unchanged() -> None:
+    from app.engines.cashflow import _compute_xirr
+
+    series = [Decimal("-1000000")] + [Decimal("0")] * 11 + [Decimal("1200000")]
+    pct = _compute_xirr(series)
+    assert Decimal("19") < pct < Decimal("21")

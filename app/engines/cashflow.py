@@ -115,6 +115,7 @@ MONEY_PLACES = Decimal("0.000001")
 ZERO = Decimal("0")
 ONE = Decimal("1")
 HUNDRED = Decimal("100")
+_XIRR_MAX_PCT = Decimal("1000000")  # 1,000,000% a year; beyond is noise
 PLACEHOLDER_DSCR = Decimal("1.250000")
 # Max annual rent increase for LTL catchup — prevents unrealistic 20%+ jumps
 LTL_CATCHUP_CAP_PCT = Decimal("10")
@@ -5709,8 +5710,10 @@ def _compute_xirr(cash_flows: list[Decimal]) -> Decimal:
         return ZERO
 
     has_positive = any(amount > ZERO for amount in cash_flows)
-    has_negative = any(amount < ZERO for amount in cash_flows)
-    if not (has_positive and has_negative):
+    money_in = -sum((amount for amount in cash_flows if amount < ZERO), ZERO)
+    # Under $1 in is "no equity in" (the UI says so): a return on cents is
+    # meaningless and can run past what the IRR column can hold.
+    if not has_positive or money_in < ONE:
         return ZERO
 
     dates = [_add_months(date(2026, 1, 1), idx) for idx in range(len(cash_flows))]
@@ -5718,9 +5721,12 @@ def _compute_xirr(cash_flows: list[Decimal]) -> Decimal:
         result = pyxirr.xirr(dates, [float(amount) for amount in cash_flows])
         if result is None or not (result == result):  # None or NaN
             return ZERO
-        return _q(Decimal(str(result)) * HUNDRED)
+        pct = _q(Decimal(str(result)) * HUNDRED)
     except Exception:
         return ZERO
+    # A rate this size only comes from a near-zero investment; storing it
+    # would overflow NUMERIC(18, 6) and fail the whole compute.
+    return pct if abs(pct) < _XIRR_MAX_PCT else ZERO
 
 
 def _expense_line_item(
