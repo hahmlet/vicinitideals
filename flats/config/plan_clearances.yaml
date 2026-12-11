@@ -1,0 +1,57 @@
+# Clear ground a code keeps beside the drawn building, measured against the
+# drawn plan after the fit (cards-live-wash 2026-12-10, card-readings work
+# orders 2 and 5). Read by flats/geom/plan_clearances.py; the screen steps
+# are flats.geom.plan_clearances.alley_centreline_checked and
+# entrance_walkway_checked, which flats.ingest.quadfit runs on the plan it
+# kept. Stored as printed. Each holds a GREEN at YELLOW and never makes a
+# lot RED: another placement may clear it, and what each turns on (the
+# alley's real width, the sidewalk beside a building at the line) is not
+# measured.
+#
+# Keys, both sections: `zones` the lot's zones the check runs in (empty =
+# every zone); each figure with its quote into the stored code text.
+
+alley_centreline:
+  or/washington/hillsboro:
+    # HCDC 12.50.130 J.1: "Adjacent to an alley right-of-way less than 20
+    # feet in width, the setback from the centerline of the alley shall be a
+    # minimum of 10 feet, to maintain a 20-foot wide emergency fire access
+    # corridor free of obstructions." 12.50.130 sets the general setback
+    # standards for every zone (the yaml's notes, hillsboro.yaml "12.50.130
+    # J"). The centreline is read half the alley's width off the lot line:
+    # the building must stand `from_centreline_ft` less half the width off
+    # it. Where nothing measured the width (alley_width_ft unset) the
+    # centreline is taken AT the lot line -- the full 10 ft, conservative --
+    # and an alley measured 20 ft or wider owes nothing.
+    zones: []
+    from_centreline_ft: 10
+    below_width_ft: 20
+    quote: "or/washington/hillsboro/12.50/12.50.130.txt#L114-L115"
+    says: "less than 20 feet in width, the setback from the centerline of the alley shall be a minimum of 10 feet"
+
+entrance_walkway:
+  or/washington/beaverton:
+    # BDC 60.05.20.7.A: "A walkway internal to the site is required along
+    # building elevations that include a primary building entrance ... The
+    # walkway shall be a minimum of 10 feet wide ... If adjacent to parking
+    # areas, the walkway shall be separated from the parking by a raised
+    # curb." 60.05.20.7 is "in Commercial and Multiple Use zones" (L119),
+    # and 60.05.11.3 sends every use but a single detached dwelling in every
+    # district other than RMA, RMB, RMC and CM-RM to 60.05.15-.30 (or the
+    # guidelines, 60.05.35-.50, a discretionary path; the standards are the
+    # clear and objective one). The Commercial (NS, CS, CM-CS, CC, GC) and
+    # Multiple Use (10.25) districts the pod screens in are listed; the four
+    # Downtown districts (RC-BC, RC-OT, RC-MU, RC-DT) take Chapter 70's
+    # design standards instead and are left out. The pod's doors stand on
+    # one of its long walls; a plan with a clear 10 ft strip on the lot,
+    # off the lane and court, before either long wall passes. Not taken:
+    # 7.A's sentence that the walkway is "not intended to be cumulative" for
+    # a building within 10 ft of the property line beside a public sidewalk
+    # 10 ft wide (no sidewalk width is measured), and 7.B's exemption for
+    # residential development fronting common greens or shared courts (the
+    # pod's parking court is neither).
+    zones: [NS, CS, CM-CS, CC, GC, RC-E, TC-MU, TC-HDR, CM-HDR, SC-MU, SC-HDR, SC-S]
+    width_ft: 10
+    quote: "or/washington/beaverton/60.05/60.05.20.txt#L119,L121-L122"
+    says: "The walkway shall be a minimum of 10 feet wide"
+    zones_quote: "or/washington/beaverton/60.05/60.05.11.txt#L4-L11"

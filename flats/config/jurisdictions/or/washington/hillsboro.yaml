@@ -2729,9 +2729,13 @@ defaults:
 # 12.50.130 J, increased setbacks beside substandard right-of-way
 # (12.50.130.txt#L114-L121). J.2, the streets named in Table 12.50.130-1,
 # is held in the defaults as row_to_centerline_named_ft (FOLLOWUPS 205).
-# NOT ENCODED: J.1, beside an alley under 20 feet wide the setback is at
-# least 10 feet from the alley's centerline. It needs the alley's width,
-# which nothing measures, and it only pushes the building back; a doubt.
+# J.1, beside an alley under 20 feet wide the setback is at least 10 feet
+# from the alley's centerline: held on the drawn plan since 2026-12-10
+# (cards-live-wash; flats/config/plan_clearances.yaml, the screen step
+# flats.geom.plan_clearances.alley_centreline_checked). The centreline is
+# half the measured alley width off the line, or at the line where the
+# width is unmeasured; a building nearer is YELLOW
+# (MEASURE-ALLEY-CENTRELINE), never RED.
 #
 # THE STORY IS TEN FEET (Steph 2026-09-29: "Yes, that math holds").
 # 12.50.140 B.6 measures height in the single-dwelling and multi-dwelling
@@ -2790,6 +2794,12 @@ defaults:
 #   against SCR zones is encoded in the SCC-DT block. SCR-MD and SCR-HD
 #   lots abutting SCC-DT and SCR-DNC's Arterial Exception Area are named
 #   there too (cdc.12.60-61.downtown.txt#L449-L455, L477-L533).
+#   Checked again 2026-12-10 (cards-live-wash, card-readings work order 1):
+#   12.61.500/600's 10 ft setback beside SCR zones and SCR-DNC's 12.61.700
+#   standards are masked, not missing -- every lot inside the Downtown Plan
+#   District is RED for the roof (rulings.yaml
+#   2026-11-14-hillsboro-downtown-roof-every-lot), and a lot the district
+#   line cuts is never GREEN (split zone). Read them when that changes.
 # - Orenco (12.62): no quadplex on an SCR-OTC lot under 7,500 square feet
 #   (12.62.300.txt#L12-L13), which the SCR-OTC minimum lot already
 #   says.

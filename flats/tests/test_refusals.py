@@ -541,7 +541,12 @@ pytestmark = pytest.mark.unit
 # 323 -> 321 comments on 2026-12-09 (flats/washco-transit-431): the two NOT ENCODED
 # comments over Washington County's TO zones (the 411-5 buffer rows, 431-6.2 B(4)(b)) are
 # encoded now; the corner and 10% parking standards are held by unmeasured facts instead.
-EXPECTED ={"notes": 162, "comments": 321, "tests": 21}
+# 322 -> 321 comments on 2026-12-10 (cards-live-wash): Hillsboro's "NOT ENCODED: J.1" comment
+# (12.50.130 J.1, the setback from a narrow alley's centreline) is gone because J.1 is now held
+# on the drawn plan (flats/geom/plan_clearances.py).
+# 2026-12-10 (rulings-1210 merge): washco-transit-431's 322 -> 321 and cards-live-wash's 322 -> 321
+# summed -> 320.
+EXPECTED ={"notes": 162, "comments": 320, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

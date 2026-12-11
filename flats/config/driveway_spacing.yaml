@@ -154,6 +154,16 @@ jurisdictions:
     # townhouses through 430-84.4 B(5) (#L876-L878) and which the quadplex
     # sentence prints (430-84.middle-housing.txt#L235-L237). Read as 501-8.5 B.
     # Nothing below encodes the townhouse sentence; this is the citation only.
+    # Not held, checked 2026-12-10 (cards-live-wash, card-readings work
+    # order 7): 501-8.5 B(2)'s Neighborhood Route gate, "Uses with less than
+    # 70 feet of frontage shall not be permitted a permanent single or
+    # separate direct access" (501/501-8.txt#L259-L262), is part of B, which reaches middle housing only through
+    # 430-84.3 B(4); (4)(b) and (c)(iii) give a lot on local streets or
+    # neighborhood routes its approaches outright (cdc.430-84.middle-
+    # housing.txt#L225-L245) and 430-84.4 B(5)(a) the townhouse its own
+    # (#L371-L377). The 2026-10-06 note on corner_access_street in
+    # _unincorporated.yaml reads B's use gates as standing; it only picks
+    # the lower street of two, the cautious side either way.
     applies:
       cite: CDC 501-8.5, for Middle Housing access spacing applies only to Triplexes, Quadplexes and Townhouses in the circumstances of 430-84.3 B(4); 430-84.3 B(4)(c)(ii), a Quadplex on a lot with more than one street frontage, frontages only on collector and/or arterial roads, meets the access spacing of 501-8.5 B
       quote: or/washington/_unincorporated/cdc.501.public-facilities.txt#L876-L878

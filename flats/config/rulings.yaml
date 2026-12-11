@@ -5468,6 +5468,31 @@
   source: FLATS coordinator 2026-11-30 (chat to the cards-wash worker), not a Steph ruling
   encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
 
+- id: 2026-12-10-north-bethany-road-a-39ft
+  kind: ruling
+  date: 2026-12-10
+  scope:
+    county: washington
+    city: _unincorporated
+    zones: [R-6 NB, R-9 NB, R-15 NB, R-24 NB]
+  question: >-
+    Along NW Shackelford Road (the North Bethany plan's "Road A") the county's
+    road standard dedicates 37 ft from the centreline for a collector, while
+    the North Bethany Subarea Plan sets the right-of-way at 37 to 39 ft from
+    the centreline. Which figure does the screen take?
+  ruling: >-
+    Coordinator call, NOT a Steph ruling (pending Steph): take the top of the
+    plan's range, 39 ft from centreline, by analogy with
+    2026-11-30-north-bethany-springville-53ft (the more specific document,
+    and the conservative reading).
+  effect: >-
+    The four North Bethany zones carry row_to_centerline_named_ft
+    [NW Shackelford Road, 39] beside Springville (ASC Road Corridors 1A and
+    1B, community-plan.north-bethany-subarea.txt#L1162-L1164,L1186-L1188). A
+    lot fronting Shackelford loses 2 ft of depth; it can only lose GREEN.
+  source: FLATS cards-live-wash worker 2026-12-10 (card-readings work order 7), coordinator call by analogy, not a Steph ruling
+  encoded_in: [flats/config/jurisdictions/or/washington/_unincorporated.yaml]
+
 - id: 2026-12-04-cedar-mill-asc12-98ft
   kind: ruling
   date: 2026-12-04

@@ -1514,6 +1514,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_LOT_LINE_BUFFER]
+  MEASURE-ALLEY-CENTRELINE:
+    description: "The drawn building stands nearer an alley's centreline than Hillsboro 12.50.130 J.1 allows: beside an alley right-of-way under 20 ft wide the setback from the alley's centreline is at least 10 ft, to keep a 20 ft fire access corridor clear (12.50/12.50.130.txt#L114-L115). The centreline is read half the measured width off the lot line, or at the lot line where nothing measured the alley's width (flats/config/plan_clearances.yaml; cards-live-wash 2026-12-10)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Measure the alley's right-of-way width (20 ft or wider owes nothing) and stand the building 10 ft from its centreline, or draw the building further from the alley line"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ALLEY_CENTRELINE]
+  MEASURE-ENTRANCE-WALKWAY:
+    description: "No 10 ft walkway strip stands before either long wall that may carry the doors, on the lot and off the drawn driveway lane and parking court: Beaverton 60.05.20.7.A asks a walkway internal to the site, 10 ft wide, along the elevation with the primary building entrance, curbed off any parking, in Commercial and Multiple Use zones (60.05/60.05.20.txt#L119,L121-L124). Its relief for a building within 10 ft of the line beside a 10 ft public sidewalk is not measured (flats/config/plan_clearances.yaml; cards-live-wash 2026-12-10)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan with a 10 ft walkway before the door wall, clear of the lane and court, or confirm a public sidewalk at least 10 ft wide beside a building within 10 ft of the street line"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ENTRANCE_WALKWAY]
   MEASURE-STREET-THROUGH-LOT:
     description: "A street centre line (not an alley or a private drive) runs through the lot within 50 ft of the drawn building, driveway lane or parking court: the lot may be cut by a road it does not own, and the plan may stand on its right-of-way (rel11 move read G2, Clackamas 21E11AB01100: WALTER through the lot, 25.8 ft from the court)"
     kind: categorical
