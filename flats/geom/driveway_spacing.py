@@ -573,8 +573,14 @@ class AcrossT:
     D.1, "the corner of a lot where two streets intersect"): the lot facing
     the top of a "T" has no corner of its own there, so that junction is not
     spaced from (Steph 2026-12-09, ``ruling``; see :func:`cross_from_across`
-    for what counts as across). ``words`` the quote prints, as
-    :class:`StreetEnd`."""
+    for what counts as across). Carried by analogy (coordinator 2026-12-11,
+    lane ttops-outside-pdx) only to codes that measure from a point on the
+    lot's own side of the street: Hillsboro's Point A, "the point of
+    intersection ... of right-of-way lines" (DCS Figure 230.6); Oregon
+    City's street corner, "on the same side of the road" (OCMC 16.12.035
+    A.3); and Beaverton's plex zones, "from property lines" (BDC Table
+    60.05.60.2 S12, through :class:`ZoneRelief`). ``words`` the quote
+    prints, as :class:`StreetEnd`."""
 
     ruling: str
     cite: str
@@ -590,6 +596,10 @@ class ZoneRelief:
     intersections: tuple[IntersectionRule, ...]
     cite: str
     quote: str
+    #: The zone's own rule measures from the lot's side of the street, so a
+    #: street meeting from across is no corner of the lot's there (Beaverton
+    #: S12, "from property lines"); None: the entry's ``across_t`` stands.
+    across_t: AcrossT | None = None
 
 
 @dataclass(frozen=True)
@@ -652,8 +662,9 @@ class SpacingRules:
     #: such a frontage is unread, as any the map does not class.
     private_roads: PrivateRoads | None = None
     #: A street meeting the frontage street from across it only is no
-    #: corner of the lot's (Portland, Steph 2026-12-09); None elsewhere: it
-    #: is spaced from as any junction.
+    #: corner of the lot's (Portland, Steph 2026-12-09; Hillsboro and Oregon
+    #: City, coordinator 2026-12-11); None elsewhere: it is spaced from as
+    #: any junction.
     across_t: AcrossT | None = None
 
     def for_zone(self, zone: str | None) -> SpacingRules:
@@ -664,7 +675,12 @@ class SpacingRules:
         z = str(zone or "")
         relief = self.zone_relief
         if relief is not None and z in relief.zones:
-            out = replace(out, intersections=relief.intersections, zone_relief=None)
+            out = replace(
+                out,
+                intersections=relief.intersections,
+                zone_relief=None,
+                across_t=relief.across_t if relief.across_t is not None else out.across_t,
+            )
         bar = self.zone_bar
         if bar is not None and z in bar.zones:
             out = replace(out, frontage={**out.frontage, **bar.frontage}, zone_bar=None)
@@ -722,6 +738,8 @@ class SpacingRules:
             out.append((self.across_t.quote, None, self.across_t.cite))
         if self.zone_relief is not None:
             out.append((self.zone_relief.quote, None, self.zone_relief.cite))
+            if self.zone_relief.across_t is not None:
+                out.append((self.zone_relief.across_t.quote, None, self.zone_relief.across_t.cite))
             for r in self.zone_relief.intersections:
                 out.append((r.quote, r.figure_ft, r.cite))
                 if r.quote_also:
@@ -801,6 +819,13 @@ def _intersection_rules(layer: str, raw: Sequence[Mapping[str, Any]] | None) -> 
     return out
 
 
+def _across_t(raw: Mapping[str, Any] | None) -> AcrossT | None:
+    """An ``across_t`` block (an entry's, or its ``zone_relief``'s)."""
+    if not raw:
+        return None
+    return AcrossT(str(raw["ruling"]), str(raw["cite"]), str(raw["quote"]), str(raw["words"]))
+
+
 def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
     frontage = _frontage_rules(raw.get("frontage"))
     unread = _frontage_rules(raw.get("unread"))
@@ -815,6 +840,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
             tuple(_intersection_rules(layer, z["from_intersections"])),
             str(z["cite"]),
             str(z["quote"]),
+            _across_t(z.get("across_t")),
         )
         if not relief.zones or not relief.intersections:
             raise ValueError(f"{layer}: zone_relief needs zones and from_intersections")
@@ -915,10 +941,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if bool(private.quote_also) != bool(private.words_also):
             raise ValueError(f"{layer}: private_roads quote_also and words_also go together")
-    across = None
-    if raw.get("across_t"):
-        a = raw["across_t"]
-        across = AcrossT(str(a["ruling"]), str(a["cite"]), str(a["quote"]), str(a["words"]))
+    across = _across_t(raw.get("across_t"))
     return SpacingRules(
         layer=layer,
         map=raw.get("map"),

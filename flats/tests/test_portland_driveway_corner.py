@@ -553,8 +553,12 @@ def test_the_across_release_is_portlands_and_quotes_the_corner_of_a_lot() -> Non
     assert across.ruling == "2026-12-09-pdx-t-across-let-through"
     assert across.quote == f"{DOC}#L44"
     assert across.words in " ".join(_line(44).split())
-    others = [k for k, r in ds.load_rules().items() if k != PORTLAND and r.across_t is not None]
-    assert others == []
+    # 2026-12-11 (lane ttops-outside-pdx): carried by coordinator call to
+    # Hillsboro and Oregon City (and Beaverton's plex zones through its
+    # zone_relief), whose codes also measure from the lot's own side; pinned
+    # in test_t_across_outside_pdx.py. Was: Portland only.
+    others = sorted(k for k, r in ds.load_rules().items() if k != PORTLAND and r.across_t is not None)
+    assert others == ["or/clackamas/oregon-city", "or/washington/hillsboro"]
 
 
 def test_a_lot_facing_the_top_of_a_t_is_not_spaced_from_the_stem() -> None:
