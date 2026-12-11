@@ -965,6 +965,44 @@ pass's OID row is subtracted before re-deriving it; the row is removed when
 the price returns to par or the Source is deleted. Premiums (> 100) are
 not modelled yet.
 
+### 2.13 Lien order and loans paid from leftover cash (Dec 2026, FOLLOWUPS 250 D)
+
+**Lien order = Stack Position** (1 = most senior). It already orders the
+waterfall's auto debt tiers, capital calls and the levered series; no
+separate senior/junior setting.
+
+**Payment types.** On a schedule (default: the carry settings — P&I, IO,
+interest reserve, capitalized/accruing interest paid at payoff) or **from
+leftover cash** (`source.leftover_cash = {share_pct=100, compounds=false,
+rate_pct=<interest_rate_pct>}`), the usual seller-note / soft-loan form.
+Forgiveness stays on the exit type (`forgiven`: nothing is repaid).
+
+A leftover-cash loan:
+- has **no scheduled payments**: for the engine run its carry reads as
+  `none` (`_leftover_cash_carry_overlay` sets the in-memory value without
+  dirtying the row and restores it after the run, so switching back brings
+  the stored carry back). No debt service, no interest reserve / capitalized
+  interest Use, no DSCR load, no amortized payoff item;
+- funds shortfalls like any loan (equity first up to Equity Required, then
+  loans in stack order, equity last);
+- **accrues** interest monthly on the principal it is owed (plus unpaid
+  interest when `compounds`), rounded to cents, from the month it funds;
+- each month with positive cash (after scheduled debt service, i.e. NCF > 0)
+  takes `share_pct` of the cash reaching it, **interest first**, then
+  principal; several leftover-cash loans are paid in stack order, each from
+  what the one before left;
+- at sale is repaid everything still owed (principal + unpaid interest);
+  nothing when forgiven.
+
+Same rules in two places: `app/engines/equity_flows.py` (`equity_series`,
+the levered IRR and the multi-project rollup) and the waterfall's debt tier
+(`_pay_leftover_cash_loan`; interest accrues in
+`_accrue_current_period_obligations`). They agree period by period when the
+loan's debt tier comes before the equity tiers and there is no asset
+management fee (the waterfall takes that first). A loan switched to
+leftover cash on a deal with a custom waterfall gets a debt tier right after
+the last debt tier. Tests: `tests/engines/test_leftover_cash_loans.py`.
+
 ---
 
 ## 3. Reserves
@@ -2758,7 +2796,7 @@ stabilized month — see §6.3.
 proceeds and the loan payoff at sale are not in it. The Levered IRR is
 priced on the equity series instead (§7.6). The investor export's per-year
 "Levered Cash Flow" and "Levered IRR (if exit at Y)" rows still read NCF —
-FOLLOWUPS 255.
+FOLLOWUPS 256.
 
 ### Unlevered Cash Flow [investor, app]
 

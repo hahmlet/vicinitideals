@@ -268,7 +268,8 @@ async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list
     """
     rows = (
         await session.execute(
-            select(CashFlow.project_id, CashFlow.period, CashFlow.net_cash_flow)
+            select(CashFlow.project_id, CashFlow.period, CashFlow.net_cash_flow,
+                   CashFlow.period_type)
             .where(CashFlow.scenario_id == scenario_id)
             .order_by(CashFlow.project_id, CashFlow.period)
         )
@@ -276,8 +277,11 @@ async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list
     if not rows:
         return []
     by_project: dict = defaultdict(list)
-    for pid, period, ncf in rows:
+    exit_period_by_project: dict = {}
+    for pid, period, ncf, ptype in rows:
         by_project[pid].append((period, Decimal(str(ncf or 0))))
+        if str(getattr(ptype, "value", ptype)) == "exit":
+            exit_period_by_project.setdefault(pid, period)
 
     modules = list(
         (
@@ -307,8 +311,7 @@ async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list
         )
     ).all()
     fracs_by_project: dict = defaultdict(dict)
-    exit_period_by_project: dict = {}
-    for pid, period, adj in payoff_items:
+    for pid, _period, adj in payoff_items:
         adj = adj or {}
         try:
             fracs_by_project[pid][UUID(str(adj["capital_module_id"]))] = Decimal(
@@ -316,7 +319,6 @@ async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list
             )
         except (KeyError, ValueError, ArithmeticError):
             continue
-        exit_period_by_project[pid] = period
 
     equity_first = {
         pid: Decimal(str(eq or 0))

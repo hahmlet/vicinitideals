@@ -1046,9 +1046,37 @@ function ulTimingChanged(val) {
 {%- set _pe = (pay.get('principal_every_months') or 1) | int -%}
 {%- set _am = pay.get('amortization') or 'level' -%}
 {%- set _freqs = [(1, 'Monthly'), (3, 'Quarterly'), (6, 'Semi-annual'), (12, 'Annual')] -%}
+{%- set _lc = src.get('leftover_cash') if src.get('leftover_cash') is mapping else none -%}
 <div class="form-section" id="payments-section" data-testid="payments-section">
   <input type="hidden" name="payments_section" value="1">
   <div class="form-section-title">Payments</div>
+  {# How the loan is paid (FOLLOWUPS 250 D). Senior / junior = Stack Position. #}
+  <div class="form-row">
+    <div class="form-field">
+      <label class="form-label">How it's paid</label>
+      <select class="form-select" name="source_payment_type" data-testid="payment-type"
+              onchange="(function(s){var r=document.getElementById('leftover-cash-row');if(r)r.style.display=s.value==='leftover_cash'?'':'none';})(this)">
+        <option value="scheduled" {% if _lc is none %}selected{% endif %}>On a payment schedule</option>
+        <option value="leftover_cash" {% if _lc is not none %}selected{% endif %}>From leftover cash</option>
+      </select>
+      <div class="form-hint">From leftover cash (e.g. a seller note): no scheduled payments. Interest at the loan's Interest Rate builds up and is paid, with the principal, out of the cash left after the scheduled loans; what is still owed is repaid at sale. Several such loans are paid in Stack Position order. The interest-period, payment and coverage settings don't apply.</div>
+    </div>
+  </div>
+  <div class="form-row" id="leftover-cash-row" {% if _lc is none %}style="display:none"{% endif %}>
+    <div class="form-field">
+      <label class="form-label">Share of leftover cash (%)</label>
+      <input class="form-input" type="number" name="source_leftover_share_pct" step="0.01" min="0" max="100"
+             value="{{ _lc.get('share_pct') if _lc and _lc.get('share_pct') is not none else '' }}" placeholder="100">
+      <div class="form-hint">e.g. 50 when the lender takes half of the cash left over each month.</div>
+    </div>
+    <div class="form-field">
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:24px">
+        <input type="checkbox" name="source_leftover_compounds" value="1"
+               {% if _lc and _lc.get('compounds') %}checked{% endif %}>
+        Unpaid interest earns interest
+      </label>
+    </div>
+  </div>
   <div class="form-row">
     <div class="form-field">
       <label class="form-label">Interest paid</label>

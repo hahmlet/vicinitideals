@@ -18,6 +18,13 @@ from app.models.capital import (
     WaterfallTier,
     WaterfallTierType,
 )
+from app.engines.equity_flows import (
+    LEFTOVER_REPAID_EXIT_TYPES,
+    LeftoverCashTerms,
+    leftover_cash_accrue,
+    leftover_cash_payment,
+    leftover_cash_terms,
+)
 from app.engines.dev_fee_balance import (
     compute_deferred_balance_schedule,
     serialize_balance_result,
@@ -73,6 +80,10 @@ class ModuleState:
     # "Loan Payoff Balance" exit items (None = not written: repay what
     # the waterfall funded).
     payoff_fraction: Decimal | None = None
+    # Paid from leftover cash (FOLLOWUPS 250 D): interest accrues into
+    # ``accrued_interest_due``; the debt tier pays the loan's share of the
+    # cash reaching it each period and everything owed at sale.
+    leftover: LeftoverCashTerms | None = None
 
 
 async def compute_waterfall(
@@ -584,6 +595,37 @@ async def _ensure_equity_and_tiers(
                     description="Auto: deferred Developer Fee paydown",
                 ))
                 await session.flush()
+        # A loan paid from leftover cash is only ever paid through its debt
+        # tier, so one added after the waterfall was set up gets a tier
+        # after the last debt tier (ahead of the equity tiers).
+        existing = list((await session.execute(
+            select(WaterfallTier).where(WaterfallTier.scenario_id == deal_uuid)
+        )).scalars())
+        targeted = {t.capital_module_id for t in existing if t.capital_module_id}
+        missing = [
+            m for m in debt_modules
+            if m.id not in targeted and leftover_cash_terms(m.source) is not None
+        ]
+        if missing:
+            debt_priorities = [
+                t.priority for t in existing
+                if _enum_value(t.tier_type) == WaterfallTierType.debt_service.value
+            ]
+            insert_priority = (max(debt_priorities) + 1) if debt_priorities else 1
+            for t in existing:
+                if t.priority >= insert_priority:
+                    t.priority += len(missing)
+            for offset, m in enumerate(missing):
+                session.add(WaterfallTier(
+                    scenario_id=deal_uuid,
+                    capital_module_id=m.id,
+                    priority=insert_priority + offset,
+                    tier_type=WaterfallTierType.debt_service,
+                    lp_split_pct=Decimal("0"),
+                    gp_split_pct=Decimal("0"),
+                    description=f"Auto: paid from leftover cash for {m.label}",
+                ))
+            await session.flush()
 
 
 async def get_waterfall_distribution_report(
@@ -1042,6 +1084,9 @@ def _build_module_states(
                 carry=carry,
                 exit_terms=exit_terms,
                 commitment=commitment,
+                leftover=(
+                    leftover_cash_terms(module.source) if _is_debt_module(module) else None
+                ),
             )
         )
     return states
@@ -1149,6 +1194,13 @@ def _accrue_current_period_obligations(
     period: int, phase_name: str, module_states: list[ModuleState]
 ) -> None:
     for state in module_states:
+        if state.leftover is not None:
+            # Builds up whether or not the loan is "active" this phase:
+            # the debt is owed until it is paid.
+            state.accrued_interest_due = leftover_cash_accrue(
+                state.outstanding_principal, state.accrued_interest_due, state.leftover
+            )
+            continue
         if state.outstanding_principal <= ZERO:
             continue
         if not _module_active_for_phase(state.module, phase_name):
@@ -1219,6 +1271,12 @@ def _apply_tier_distribution(
         remaining = available_cash
         for state in target_states:
             if not _is_debt_module(state.module):
+                continue
+            if state.leftover is not None:
+                amount = _pay_leftover_cash_loan(state, phase_name, remaining)
+                if amount > ZERO:
+                    allocations[state.module.id] = _q(allocations[state.module.id] + amount)
+                    remaining = _q(remaining - amount)
                 continue
             if not _module_active_for_phase(state.module, phase_name):
                 continue
@@ -1365,6 +1423,28 @@ def _apply_tier_distribution(
         return allocations
 
     return allocations
+
+
+def _pay_leftover_cash_loan(state: ModuleState, phase_name: str, cash: Decimal) -> Decimal:
+    """One period's payment to a loan paid from leftover cash: its share of
+    ``cash`` (interest first) before the sale; at the sale everything it is
+    owed, up to the cash there (nothing when the loan is forgiven)."""
+    if phase_name == PeriodType.exit.value:
+        if state.exit_terms.exit_type not in LEFTOVER_REPAID_EXIT_TYPES:
+            return ZERO
+        owed = state.accrued_interest_due + state.outstanding_principal
+        amount = _q(min(cash, owed))
+        paid_i = min(amount, state.accrued_interest_due)
+        paid_p = amount - paid_i
+    else:
+        paid_i, paid_p = leftover_cash_payment(
+            state.outstanding_principal, state.accrued_interest_due, cash, state.leftover
+        )
+        amount = _q(paid_i + paid_p)
+    state.accrued_interest_due = _q(state.accrued_interest_due - paid_i)
+    state.outstanding_principal = _q(max(state.outstanding_principal - paid_p, ZERO))
+    state.cumulative_distributed = _q(state.cumulative_distributed + amount)
+    return amount
 
 
 def _allocate_split_amounts(

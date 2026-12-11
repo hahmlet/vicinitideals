@@ -66,3 +66,20 @@ def test_coverage_fields() -> None:
         ("source_dscr_test_to_year", "20"), ("source_par_round_to", "5,000"),
     ])) == {"dscr_test": "every_year", "dscr_test_from_year": 2, "dscr_test_to_year": 20,
             "counts_in_coverage": False, "par_round_to": 5000.0}
+
+
+def test_leftover_cash_fields() -> None:
+    """250 D: "How it's paid" → source.leftover_cash (None = on a schedule)."""
+    from app.engines.equity_flows import leftover_cash_terms
+    from app.services.model_builder_forms.capital_module import parse_leftover_cash_form
+
+    assert parse_leftover_cash_form(FormData([("source_payment_type", "scheduled"),
+                                              ("source_leftover_share_pct", "50")])) is None
+    assert parse_leftover_cash_form(FormData([("source_payment_type", "leftover_cash"),
+                                              ("source_leftover_share_pct", "")])) == {}
+    lc = parse_leftover_cash_form(FormData([("source_payment_type", "leftover_cash"),
+                                            ("source_leftover_share_pct", "50"),
+                                            ("source_leftover_compounds", "1")]))
+    assert lc == {"share_pct": 50.0, "compounds": True}
+    terms = leftover_cash_terms({"leftover_cash": lc, "interest_rate_pct": 6})
+    assert terms is not None and terms.share == 0.5 and terms.compounds

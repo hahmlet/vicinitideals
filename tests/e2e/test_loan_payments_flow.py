@@ -99,3 +99,43 @@ def test_debt_drawer_payment_terms_roundtrip(logged_in_page: Page, base_url: str
     _open_edit_drawer(page, "Bond Series A", ready)
     assert page.locator(f'{_D} select[name="payments_amortization"]').input_value() == "level"
     assert page.locator(ready).input_value() == "6"
+
+
+def test_debt_drawer_leftover_cash_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """250 D: a seller note paid from leftover cash — pick it, set a 50%
+    share and compounding, save, reopen; switching back to a payment
+    schedule hides the leftover-cash row and saving clears it."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E LeftoverCash {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Seller Note")
+
+    ready = f'{_D} select[name="source_payment_type"]'
+    _open_edit_drawer(page, "Seller Note", ready)
+    assert page.locator(ready).input_value() == "scheduled"
+    row = page.locator(f"{_D} #leftover-cash-row")
+    assert not row.is_visible()
+
+    page.select_option(ready, "leftover_cash")
+    row.wait_for(state="visible", timeout=3_000)
+    page.fill(f'{_D} input[name="source_leftover_share_pct"]', "50")
+    page.check(f'{_D} input[name="source_leftover_compounds"]')
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Seller Note", ready)
+    assert page.locator(ready).input_value() == "leftover_cash"
+    assert page.locator(f"{_D} #leftover-cash-row").is_visible()
+    assert float(page.locator(f'{_D} input[name="source_leftover_share_pct"]').input_value()) == 50
+    assert page.locator(f'{_D} input[name="source_leftover_compounds"]').is_checked()
+
+    page.select_option(ready, "scheduled")
+    assert not page.locator(f"{_D} #leftover-cash-row").is_visible()
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Seller Note", ready)
+    assert page.locator(ready).input_value() == "scheduled"

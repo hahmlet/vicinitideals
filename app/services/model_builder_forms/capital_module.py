@@ -54,6 +54,20 @@ def parse_coverage_form(form) -> dict:
     return out
 
 
+def parse_leftover_cash_form(form) -> dict | None:
+    """``source.leftover_cash`` from the drawer (250 D); None = the loan pays
+    on its schedule (the default)."""
+    if (form.get("source_payment_type") or "").strip() != "leftover_cash":
+        return None
+    out: dict = {}
+    share = _fd(form.get("source_leftover_share_pct"))
+    if share is not None and Decimal("0") <= Decimal(str(share)) < Decimal("100"):
+        out["share_pct"] = float(share)
+    if form.get("source_leftover_compounds") in ("1", "on", "true"):
+        out["compounds"] = True
+    return out
+
+
 def parse_payments_form(form) -> dict:
     """``carry.payments`` from the drawer fields; {} when all defaults."""
     out: dict = {}
@@ -219,6 +233,9 @@ async def save_capital_module(
         if _price is not None and Decimal("0") < Decimal(str(_price)) < Decimal("100"):
             source_d["issue_price_pct"] = float(_price)
         source_d.update(parse_coverage_form(form))
+        _lc = parse_leftover_cash_form(form)
+        if _lc is not None:
+            source_d["leftover_cash"] = _lc
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -386,7 +403,7 @@ async def save_capital_module(
             if not _payments_section_present:
                 if (row.carry or {}).get("payments"):
                     carry_d["payments"] = (row.carry or {})["payments"]
-                for _k in ("issue_price_pct",) + _COVERAGE_KEYS:
+                for _k in ("issue_price_pct", "leftover_cash") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Engine-written coverage outputs survive an edit until the next compute.

@@ -102,6 +102,11 @@ class CapitalSourceSchema(BaseModel):
     # ``par × price/100``. Blank / 100 = sold at par. Premiums (> 100) are
     # not modelled yet.
     issue_price_pct: Decimal | None = Field(default=None, gt=0, le=100)
+    # Paid from leftover cash instead of on a schedule (FOLLOWUPS 250 D,
+    # e.g. a seller note): {"share_pct": 100, "compounds": false,
+    # "rate_pct": <default interest_rate_pct>}. Absent = scheduled payments.
+    # The engine ignores the loan's carry; app/engines/equity_flows.py.
+    leftover_cash: dict | None = None
 
     # ── Float-earnings (Day-1-draw deposit interest) fields ──────────────
     # On a *parent* source (vehicle_type debt/forgivable_loan/grant with

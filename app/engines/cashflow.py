@@ -28,6 +28,7 @@ def _diag(msg: str) -> None:
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from sqlalchemy.orm.attributes import set_committed_value as _set_committed_value
 
 from app.models.cashflow import (
     CashFlow,
@@ -55,6 +56,7 @@ from app.engines.equity_flows import (
     PAYOFF_LABEL_PREFIX,
     equity_series as _equity_series,
     funders_in_stack_order as _funders_in_stack_order,
+    leftover_cash_terms as _leftover_cash_terms,
     unlevered_series as _unlevered_series,
 )
 from app.engines.loan_schedule import (
@@ -451,15 +453,18 @@ async def compute_cash_flows(
         raise ValueError(f"Deal {deal_uuid} has no Project with OperationalInputs")
 
     last_summary: dict[str, Any] = {}
-    for project in projects:
-        last_summary = await _compute_project_cashflow(
-            deal_model=deal_model,
-            deal_uuid=deal_uuid,
-            project=project,
-            session=session,
-            project_start_override=start_overrides.get(project.id),
-            construction_monthly=construction_monthly,
-        )
+    try:
+        for project in projects:
+            last_summary = await _compute_project_cashflow(
+                deal_model=deal_model,
+                deal_uuid=deal_uuid,
+                project=project,
+                session=session,
+                project_start_override=start_overrides.get(project.id),
+                construction_monthly=construction_monthly,
+            )
+    finally:
+        _restore_leftover_cash_carry(session)
 
     # Phase D: reconcile module.source["amount"] = Σ(junction.amount) across all projects.
     # For single-project scenarios this is a no-op. For shared sources spanning multiple
@@ -501,6 +506,7 @@ async def _compute_project_cashflow(
     capital_modules = await _per_project_capital_modules(
         session, deal_uuid, project.id
     )
+    _leftover_cash_carry_overlay(session, capital_modules)
 
     # Build milestone_dates from ORM Milestone records, overlaying any stored in inputs
     orm_milestones = list((await session.execute(
@@ -1689,6 +1695,33 @@ async def _reconcile_module_amounts_from_junctions(
         module.source = src
 
 
+_LC_RESTORE_KEY = "leftover_cash_carry_restore"
+
+
+def _leftover_cash_carry_overlay(session: AsyncSession, capital_modules: list) -> None:
+    """A loan paid from leftover cash (FOLLOWUPS 250 D) has no scheduled
+    payments, no interest reserve and no capitalized interest: for this run
+    its carry reads as "none" everywhere in the engine. Its interest and
+    payments live in the levered series and the waterfall
+    (``app/engines/equity_flows.py``). The stored carry is untouched (the
+    in-memory value is set without marking the row dirty, and restored when
+    the run ends), so switching the loan back to scheduled payments brings
+    its old settings back."""
+    restore = session.info.setdefault(_LC_RESTORE_KEY, {})
+    for m in capital_modules:
+        if not _is_debt_cm(m) or _leftover_cash_terms(getattr(m, "source", None)) is None:
+            continue
+        if m.id in restore:
+            continue  # shared loan already overlaid by an earlier project
+        restore[m.id] = (m, m.carry)
+        _set_committed_value(m, "carry", {"carry_type": "none"})
+
+
+def _restore_leftover_cash_carry(session: AsyncSession) -> None:
+    for m, carry in (session.info.pop(_LC_RESTORE_KEY, None) or {}).values():
+        _set_committed_value(m, "carry", carry)
+
+
 async def _per_project_capital_modules(
     session: AsyncSession,
     scenario_id: UUID,
@@ -2699,8 +2732,8 @@ def _exit_payoff_fraction(module, phases: list) -> Decimal | None:
     if not _is_debt_cm(module):
         return None
     src = getattr(module, "source", None) or {}
-    if src.get("is_bridge"):
-        return None
+    if src.get("is_bridge") or _leftover_cash_terms(src) is not None:
+        return None  # leftover-cash loans: owed amount comes from equity_flows
     exit_type = str(((getattr(module, "exit_terms", None) or {}).get("exit_type")) or "full_payoff")
     if exit_type not in _PAYOFF_EXIT_TYPES:
         return None
@@ -4849,6 +4882,8 @@ def _sum_fixed_debt_ds_annual(capital_modules: list) -> Decimal:
             continue
         if src.get("counts_in_coverage") is False:
             continue  # e.g. a junior seller note left out of the senior test
+        if _leftover_cash_terms(src) is not None:
+            continue  # no scheduled payments to cover
         amt = _to_decimal(src.get("amount") or 0)
         if amt <= ZERO:
             continue
@@ -4925,6 +4960,8 @@ def _sum_debt_service(
         carry = m.carry or {}
         ct = _carry_type_for_phase(carry, is_construction)
         source = m.source or {}
+        if _leftover_cash_terms(source) is not None:
+            continue  # paid from leftover cash, not on a schedule
         amount = source.get("amount")
         if not amount:
             continue
