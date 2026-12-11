@@ -376,6 +376,138 @@ async def _extract_deal_info(
 
 
 # ---------------------------------------------------------------------------
+# OM reader (Claude, page citations) -- FOLLOWUPS 258
+# ---------------------------------------------------------------------------
+
+#: OM field key -> suggestion field_path the review/create routes already use.
+_OM_FIELD_PATH = {"asking_price": "acquisition_cost"}
+
+#: Claude takes 32 MB a request; base64 adds a third. Stay well under.
+_OM_MAX_PDF_BYTES = 20 * 1024 * 1024
+
+_STATE_CONFIDENCE = {"boxed": 1.0, "email": 0.9, "quoted": 0.3, "unsourced": 0.0}
+
+
+def _staged_pdfs(attachments_meta: list[dict], r: Any) -> list[tuple[str, str, bytes]]:
+    """(task_id, filename, bytes) for each staged PDF, biggest first, under the cap."""
+    found: list[tuple[str, str, bytes]] = []
+    for meta in attachments_meta:
+        tid = meta.get("proforma_task_id")
+        name = str(meta.get("filename") or "")
+        if not tid or not name.lower().endswith(".pdf"):
+            continue
+        data = r.get(f"proforma:{tid}:file")
+        if data:
+            found.append((tid, name, data))
+    found.sort(key=lambda t: len(t[2]), reverse=True)
+    out, total = [], 0
+    for item in found:
+        if total + len(item[2]) > _OM_MAX_PDF_BYTES:
+            continue
+        out.append(item)
+        total += len(item[2])
+    return out
+
+
+async def _read_om_for_email(
+    email_row: Any,
+    body_text: str | None,
+    attachments_meta: list[dict],
+    r: Any,
+    debug_log: list[str],
+) -> Any:
+    """Run the OM reader on the email's PDFs + text. None on failure (logged)."""
+    import time
+
+    from app.services.om_reader import OmDocument, read_om
+
+    pdfs = _staged_pdfs(attachments_meta, r)
+    docs = [OmDocument(title=name, pdf=data, task_id=tid) for tid, name, data in pdfs]
+    if body_text:
+        docs.append(OmDocument(
+            title="Forwarded email",
+            text=f"Subject: {email_row.subject or ''}\nFrom: {email_row.sender_email}\n\n{body_text}",
+        ))
+    debug_log.append(
+        f"OM reader: model={settings.om_reader_model} effort={settings.om_reader_effort} "
+        f"pdfs={[d.title for d in docs if d.pdf]} email_text={'yes' if body_text else 'no'}"
+    )
+    t0 = time.monotonic()
+    try:
+        reading = await asyncio.to_thread(
+            read_om, docs,
+            api_key=settings.anthropic_api_key,
+            model=settings.om_reader_model,
+            effort=settings.om_reader_effort,
+        )
+    except Exception as exc:
+        import traceback
+        debug_log.append(f"FAIL: OM reader {type(exc).__name__}: {exc}")
+        debug_log.append(traceback.format_exc())
+        email_row.reader_notes = [f"The OM reader failed ({type(exc).__name__}); fill the fields in by hand."]
+        return None
+    states: dict[str, int] = {}
+    for f in reading.fields:
+        states[f.state] = states.get(f.state, 0) + 1
+    debug_log.append(
+        f"OK: OM reader {time.monotonic() - t0:.1f}s model={reading.model} "
+        f"tokens in={reading.usage['input_tokens']} out={reading.usage['output_tokens']} "
+        f"fields={len(reading.fields)} states={states}"
+    )
+    for f in reading.fields:
+        debug_log.append(
+            f"  {f.key}: {f.printed!r} -> {f.normalized!r} [{f.state}] page={f.page}"
+        )
+    email_row.reader_notes = list(reading.notes)
+    return reading
+
+
+def _info_from_reading(reading: Any) -> ExtractedDealInfo:
+    """The few fields the ready email and old callers use, from pre-filled ones only."""
+    vals = {f.key: f.normalized for f in reading.fields if f.prefill}
+    price = vals.get("asking_price")
+    units = vals.get("unit_count")
+    return ExtractedDealInfo(
+        address=vals.get("address"),
+        asking_price=float(price) if price else None,
+        unit_count=int(units) if units else None,
+        property_type=vals.get("property_type"),
+        broker_name=vals.get("broker_name"),
+        broker_email=vals.get("broker_email"),
+    )
+
+
+def _persist_om_fields(session: Any, email_row: Any, reading: Any) -> int:
+    """One suggestion per field the reader returned, with where it sits.
+
+    ``suggested_value`` is set only for a value whose source was found (boxed
+    on the PDF page, or quoted from the email): anything else keeps what
+    Claude said in ``printed_value`` but never reaches the deal unless Steph
+    types it in on the review page.
+    """
+    from app.models.email_ingest import EmailDealSuggestion, SuggestionSourceType
+
+    n = 0
+    for f in reading.fields:
+        session.add(EmailDealSuggestion(
+            inbound_email_id=email_row.id,
+            opportunity_id=None,
+            field_path=_OM_FIELD_PATH.get(f.key, f.key),
+            suggested_value=f.normalized if f.prefill else None,
+            confidence=_STATE_CONFIDENCE.get(f.state, 0.0),
+            source_type=SuggestionSourceType.om_reader.value,
+            printed_value=f.printed,
+            source_state=f.state,
+            source_task_id=f.task_id,
+            source_page=f.page,
+            source_quote=(f.quote or None),
+            source_boxes=[b.as_dict() for b in f.boxes] or None,
+        ))
+        n += 1
+    return n
+
+
+# ---------------------------------------------------------------------------
 # MIME parsing
 # ---------------------------------------------------------------------------
 
@@ -552,8 +684,20 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
             email_row.attachments_meta = attachments_meta
             await session.commit()
 
-            # --- LLM extraction (60s timeout + parallel GPU usage check) ---
-            info = await _extract_deal_info(email_row.subject, body_text, log=debug_log)
+            # --- Reading: Claude reads the OM with page citations when a key
+            # is set (FOLLOWUPS 258); otherwise the old email-text-only path.
+            om_reading = None
+            if settings.anthropic_api_key and (body_text or _staged_pdfs(attachments_meta, _r)):
+                om_reading = await _read_om_for_email(
+                    email_row, body_text, attachments_meta, _r, debug_log
+                )
+            if om_reading is not None:
+                info = _info_from_reading(om_reading)
+            elif settings.anthropic_api_key:
+                info = ExtractedDealInfo()
+            else:
+                # --- LLM extraction (60s timeout + parallel GPU usage check) ---
+                info = await _extract_deal_info(email_row.subject, body_text, log=debug_log)
 
             # --- Resolve org ---
             from app.models.org import Organization
@@ -577,7 +721,10 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
             # they get linked to Opportunities when the user creates deals.
             # Includes broker_name/broker_email so review-submit can
             # find-or-create a Broker and link it to the Opportunity.
-            n_suggestions = await _persist_suggestions(session, email_row.id, info)
+            if om_reading is not None:
+                n_suggestions = _persist_om_fields(session, email_row, om_reading)
+            else:
+                n_suggestions = await _persist_suggestions(session, email_row.id, info)
             debug_log.append(f"Suggestions persisted: {n_suggestions}")
 
             email_row.proforma_task_ids = all_task_ids
@@ -631,18 +778,22 @@ async def _notify_org(
             )
             users = result.scalars().all()
 
+        from app.services.om_presets import PRESET_LABELS
+
         n_files = len(email_row.proforma_task_ids or [])
+        preset = PRESET_LABELS.get(email_row.preset or "", "pick on the review page")
         for user in users:
             if not user.email:
                 continue
-            subject = f"Email deal ready for review: {email_row.subject or email_row.sender_email}"
+            subject = f"Deal ready to check: {info.address or email_row.subject or email_row.sender_email}"
             body = (
-                f"{n_files} file{'s' if n_files != 1 else ''} staged for deal creation.\n\n"
+                f"{n_files} file{'s' if n_files != 1 else ''} read.\n\n"
                 f"From: {email_row.sender_email}\n"
                 f"Subject: {email_row.subject or '(no subject)'}\n"
-                f"Detected address: {info.address or '(not detected)'}\n"
-                f"Detected price: {'${:,.0f}'.format(info.asking_price) if info.asking_price else '(not detected)'}\n\n"
-                f"Assign deal names and file configs at:\n"
+                f"Deal type: {preset}\n"
+                f"Address: {info.address or '(not found)'}\n"
+                f"Asking price: {'${:,.0f}'.format(info.asking_price) if info.asking_price else '(not found)'}\n\n"
+                f"Check the numbers against the OM pages and create the deal:\n"
                 f"{settings.app_base_url}/ui/deals/email/{email_row.id}/review"
             )
             payload = {

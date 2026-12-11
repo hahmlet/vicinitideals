@@ -256,3 +256,23 @@ async def test_suggestion_in_another_org_is_404(
 
     await session.refresh(theirs)
     assert theirs.accepted is None
+
+
+async def test_webhook_reads_the_preset_from_the_forwarding_address(
+    client: AsyncClient, session: AsyncSession, webhook_secret: str
+) -> None:
+    """FOLLOWUPS 258: forwarding to valueadd@ picks the value-add deal type;
+    deals@ picks none (the review page asks)."""
+    await seed_org(session)
+    await session.commit()
+    sent = _payload(to=["Value Add <valueadd@viciniti.deals>"])
+    plain = _payload(to=["deals@viciniti.deals"], email_id="re_456")
+
+    with patch(_DELAY):
+        for body in (sent, plain):
+            resp = await client.post("/api/email-ingest", content=body, headers=_signed(body))
+            assert resp.status_code == 200, resp.text
+
+    rows = {r.to_address: r for r in await _inbound(session)}
+    assert rows["Value Add <valueadd@viciniti.deals>"].preset == "value_add"
+    assert rows["deals@viciniti.deals"].preset is None

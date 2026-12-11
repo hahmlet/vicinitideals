@@ -6,7 +6,7 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, String, Text, func
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -26,6 +26,7 @@ class SuggestionSourceType(str, enum.Enum):
     email_body = "email_body"
     proforma_xlsx = "proforma_xlsx"
     llm_extraction = "llm_extraction"
+    om_reader = "om_reader"  # Claude reading the OM PDF, with page citations
 
 
 class InboundEmail(Base):
@@ -63,6 +64,13 @@ class InboundEmail(Base):
     error_message: Mapped[str | None] = mapped_column(Text(), nullable=True)
     debug_log: Mapped[str | None] = mapped_column(Text(), nullable=True)
     attachments_meta: Mapped[list] = mapped_column(
+        JSONB().with_variant(JSON(), "sqlite"), nullable=False, default=list
+    )
+    # Address the email was forwarded to, and the deal type it names
+    # (ProjectType value; NULL = pick on the review page). FOLLOWUPS 258.
+    to_address: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    preset: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    reader_notes: Mapped[list] = mapped_column(
         JSONB().with_variant(JSON(), "sqlite"), nullable=False, default=list
     )
 
@@ -103,6 +111,18 @@ class EmailDealSuggestion(Base):
     confidence: Mapped[float | None] = mapped_column(Float(), nullable=True)
     source_type: Mapped[str] = mapped_column(String(40), nullable=False)
     accepted: Mapped[bool | None] = mapped_column(Boolean(), nullable=True)
+    # Where the value sits in the OM (om_reader suggestions). source_state:
+    # boxed (found on the cited page) | email (quoted from the email text) |
+    # quoted (cited, not found on the page) | unsourced. Only boxed/email
+    # values are pre-filled into the deal.
+    printed_value: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    source_state: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    source_task_id: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    source_page: Mapped[int | None] = mapped_column(Integer(), nullable=True)
+    source_quote: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    source_boxes: Mapped[list | None] = mapped_column(
+        JSONB().with_variant(JSON(), "sqlite"), nullable=True
+    )
 
     # Relationships
     inbound_email: Mapped["InboundEmail"] = relationship(

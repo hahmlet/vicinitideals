@@ -55,6 +55,11 @@ api = [
 worker = [
     "celery[redis]>=5.3",
     "instructor>=1.3",
+    # OM reader (FOLLOWUPS 258): Claude reads the forwarded OM PDF with page
+    # citations; PDFium finds each cited number on its page to box it.
+    "anthropic>=2.14.0",
+    "pypdfium2>=4",
+    "pillow>=10",
     "openpyxl>=3.1",
     "markitdown[all]>=0.0.1",
     "flower>=2.0",

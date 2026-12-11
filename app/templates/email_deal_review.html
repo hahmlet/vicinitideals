@@ -48,6 +48,27 @@
 .status-processing { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #1d4ed8; margin-bottom: 12px; }
 .warning-banner { background: #fffbeb; border: 1px solid #f59e0b; border-radius: 6px; padding: 10px 14px; font-size: 13px; color: #92400e; margin-bottom: 12px; }
 .action-bar { padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* OM check (FOLLOWUPS 258): page on the left, numbers on the right */
+.om-layout { display: grid; grid-template-columns: 1fr 1fr; height: calc(100vh - 113px); overflow: hidden; }
+.om-viewer { border-right: 1px solid var(--border); overflow-y: auto; padding: 12px 16px; background: var(--surface-muted); }
+.om-viewer-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 8px; }
+.om-page { position: relative; display: inline-block; width: 100%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.om-page img { width: 100%; display: block; }
+.om-box { position: absolute; border: 2px solid #dc2626; background: rgba(250, 204, 21, .25); border-radius: 2px; pointer-events: none; }
+.om-fields { width: 100%; border-collapse: collapse; font-size: 13px; }
+.om-fields td { padding: 6px 6px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+.om-fields input[type="text"] { width: 100%; box-sizing: border-box; padding: 5px 7px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; background: var(--bg); color: var(--text); }
+.om-label { width: 150px; color: var(--text-muted); font-size: 12px; }
+.om-src { width: 150px; font-size: 11px; }
+.om-src button { font-size: 11px; padding: 2px 7px; border-radius: 4px; border: 1px solid; cursor: pointer; background: none; }
+.om-src .boxed { border-color: #86efac; color: #166534; background: #f0fdf4; }
+.om-src .email { border-color: #93c5fd; color: #1e40af; background: #eff6ff; }
+.om-src .quoted { border-color: #fcd34d; color: #92400e; background: #fffbeb; }
+.om-src .unsourced, .om-src .missing { border-color: var(--border); color: var(--text-muted); }
+.om-said { font-size: 11px; color: #92400e; margin-top: 2px; }
+.om-tick { width: 40px; text-align: center; }
+.om-quote { font-size: 12px; color: var(--text-muted); background: var(--surface); border-left: 3px solid #dc2626; padding: 6px 10px; margin: 8px 0; white-space: pre-wrap; }
 </style>
 {% endblock %}
 
@@ -74,6 +95,175 @@
   </div>
 </div>
 
+{% if om_fields %}
+<div class="om-layout">
+  <!-- LEFT: the OM page, with the number boxed -->
+  <div class="om-viewer">
+    <div class="om-viewer-bar">
+      {% if pdf_files | length > 1 %}
+      <select id="om-file" onchange="omShow(this.value, 1, [], '')">
+        {% for f in pdf_files %}<option value="{{ f.task_id }}">{{ f.filename }}</option>{% endfor %}
+      </select>
+      {% else %}
+      <span style="font-weight:600">{{ pdf_files[0].filename if pdf_files else "" }}</span>
+      {% endif %}
+      <button type="button" class="btn btn-secondary btn-sm" onclick="omStep(-1)">‹</button>
+      <span>Page <span id="om-page-n">1</span> of <span id="om-page-of">{{ pdf_files[0].page_count if pdf_files else "?" }}</span></span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="omStep(1)">›</button>
+      <span id="om-field-label" style="margin-left:auto;font-weight:600"></span>
+    </div>
+    <div id="om-quote" class="om-quote" style="display:none"></div>
+    {% if pdf_files %}
+    <div class="om-page" id="om-page"><img id="om-img" alt="OM page" src=""></div>
+    {% else %}
+    <div class="no-files-msg">No PDF attached — the numbers below come from the email text.</div>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT: the numbers, each with where it came from -->
+  <div class="review-pane">
+    {% if email.status == 'failed' and email.error_message %}
+    <div class="warning-banner">⚠ Processing failed: {{ email.error_message }}</div>
+    {% endif %}
+    {% for note in email.reader_notes or [] %}
+    <div class="warning-banner">ⓘ {{ note }}</div>
+    {% endfor %}
+
+    <form method="POST" action="/ui/deals/email/{{ email.id }}/create-deals" id="om-form">
+      <div class="pane-title">Deal type</div>
+      <select name="deal_type" required style="padding:6px 8px;border:1px solid var(--border);border-radius:4px;margin-bottom:6px">
+        {% if not email.preset %}<option value="">— pick a deal type —</option>{% endif %}
+        {% for value, label in preset_options.items() %}
+        <option value="{{ value }}"{% if email.preset == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      {% if email.preset %}
+      <span style="font-size:11px;color:var(--text-muted)">from the address it was sent to ({{ email.to_address }})</span>
+      {% endif %}
+
+      <div class="pane-title" style="margin-top:16px">Numbers from the OM
+        <span style="font-weight:400;text-transform:none;letter-spacing:0">
+          — click a source to see it on its page; tick when checked
+          (<span id="om-ticked">0</span> of {{ om_fields | selectattr("value") | list | length }} ticked)
+        </span>
+      </div>
+      <table class="om-fields">
+        {% for f in om_fields %}
+        <tr id="om-row-{{ f.path }}">
+          <td class="om-label">{{ f.label }}</td>
+          <td>
+            <input type="text" name="field_{{ f.path }}" value="{{ f.value }}" autocomplete="off"
+                   {% if f.state in ('quoted', 'unsourced') %}placeholder="not filled — source not found"{% endif %}>
+            {% if f.state in ('quoted', 'unsourced') and f.printed %}
+            <div class="om-said">Claude read “{{ f.printed }}” but it isn’t on the cited page — check before typing it in.</div>
+            {% endif %}
+          </td>
+          <td class="om-src">
+            {% if f.state == 'boxed' %}
+            <button type="button" class="boxed" data-task="{{ f.task_id }}" data-page="{{ f.page }}"
+                    data-boxes='{{ f.boxes | tojson }}' data-quote="{{ f.quote }}" data-label="{{ f.label }}"
+                    onclick="omFromButton(this)">p. {{ f.page }} ✓</button>
+            {% elif f.state == 'email' %}
+            <button type="button" class="email" data-task="" data-page="" data-boxes="[]"
+                    data-quote="{{ f.quote }}" data-label="{{ f.label }}" onclick="omFromButton(this)">in email</button>
+            {% elif f.state == 'quoted' %}
+            <button type="button" class="quoted" data-task="{{ f.task_id or '' }}" data-page="{{ f.page or '' }}"
+                    data-boxes="[]" data-quote="{{ f.quote }}" data-label="{{ f.label }}"
+                    onclick="omFromButton(this)">p. {{ f.page }} ?</button>
+            {% elif f.state == 'unsourced' %}
+            <button type="button" class="unsourced" disabled>no source</button>
+            {% else %}
+            <button type="button" class="missing" disabled>not found</button>
+            {% endif %}
+          </td>
+          <td class="om-tick">
+            <input type="checkbox" name="checked_{{ f.path }}" value="1" title="Checked against the OM"
+                   {% if f.accepted %}checked{% endif %} onchange="omCount()">
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+
+      {% if staged_attachments %}
+      <div class="pane-title" style="margin-top:18px">Deal name and proforma pages</div>
+      <div style="overflow-x:auto">
+      {% with files=staged_attachments, show_deal_name=True %}
+        {% include "partials/proforma_config_table.html" %}
+      {% endwith %}
+      </div>
+      {% endif %}
+
+      <div style="margin-top:16px;display:flex;align-items:center;gap:12px">
+        <button type="submit" class="btn btn-primary">Create deal →</button>
+        <span style="font-size:12px;color:var(--text-muted)">Blank boxes stay blank in the deal.</span>
+      </div>
+    </form>
+
+    {% if email.body_text %}
+    <div class="suggestion-block" style="margin-top:20px">
+      <div class="suggestion-block-title">Email Body</div>
+      <div class="email-body-text">{{ email.body_text }}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function () {
+  const emailId = "{{ email.id }}";
+  const pageCounts = {{ pdf_files | map(attribute='page_count') | list | tojson }};
+  const taskIds = {{ pdf_files | map(attribute='task_id') | list | tojson }};
+  let cur = { task: taskIds[0] || "", page: 1 };
+
+  window.omShow = function (task, page, boxes, quote, label) {
+    const img = document.getElementById("om-img");
+    const holder = document.getElementById("om-page");
+    const q = document.getElementById("om-quote");
+    document.getElementById("om-field-label").textContent = label || "";
+    q.style.display = quote ? "block" : "none";
+    q.textContent = quote ? "“" + quote + "”" : "";
+    if (!img || !task) return;
+    cur = { task: task, page: Number(page) || 1 };
+    const i = taskIds.indexOf(task);
+    document.getElementById("om-page-n").textContent = cur.page;
+    document.getElementById("om-page-of").textContent = (i >= 0 && pageCounts[i]) || "?";
+    const sel = document.getElementById("om-file");
+    if (sel) sel.value = task;
+    holder.querySelectorAll(".om-box").forEach(b => b.remove());
+    img.src = "/ui/deals/email/" + emailId + "/om/" + task + "/page/" + cur.page + ".png";
+    (boxes || []).forEach(css => {
+      const d = document.createElement("div");
+      d.className = "om-box"; d.setAttribute("style", css);
+      holder.appendChild(d);
+    });
+    if (boxes && boxes.length) {
+      img.onload = () => holder.querySelector(".om-box").scrollIntoView({ block: "center" });
+    }
+  };
+  window.omFromButton = function (btn) {
+    omShow(btn.dataset.task, btn.dataset.page, JSON.parse(btn.dataset.boxes || "[]"),
+           btn.dataset.quote, btn.dataset.label);
+  };
+  window.omStep = function (d) {
+    const i = taskIds.indexOf(cur.task);
+    const max = (i >= 0 && pageCounts[i]) || 9999;
+    const next = Math.min(Math.max(cur.page + d, 1), max);
+    if (next !== cur.page) omShow(cur.task, next, [], "", "");
+  };
+  window.omCount = function () {
+    document.getElementById("om-ticked").textContent =
+      document.querySelectorAll('#om-form input[name^="checked_"]:checked').length;
+  };
+  omCount();
+  {% if first_source %}
+  omShow({{ first_source.task_id | tojson }}, {{ first_source.page | tojson }},
+         {{ first_source.boxes | tojson }}, {{ first_source.quote | tojson }}, {{ first_source.label | tojson }});
+  {% else %}
+  if (taskIds.length) omShow(taskIds[0], 1, [], "", "");
+  {% endif %}
+})();
+</script>
+{% else %}
 <div class="review-layout">
   <!-- LEFT: Config table -->
   <div class="review-pane review-pane-left">
@@ -165,6 +355,8 @@
     {% endif %}
   </div>
 </div>
+
+{% endif %}
 
 <div class="action-bar">
   <a href="/ui/email-inbox" class="btn btn-secondary">← Back to Inbox</a>
