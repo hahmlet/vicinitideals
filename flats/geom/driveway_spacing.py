@@ -1358,7 +1358,15 @@ class Fabric:
 
     polys: tuple[Any, ...]
     tree: Any
-    memo: dict[tuple[int, int], float | None] = field(default_factory=dict, compare=False, hash=False)
+    #: :func:`fabric_half_width`'s readings, keyed by the exact junction point
+    #: AND the crossing lines read there: one junction is read for a different
+    #: street from each frontage that meets it, so a key of the point alone
+    #: handed a lot the width read for its neighbour's cross street -- its own
+    #: frontage street's -- and the answer turned on which lot of the batch
+    #: came first (rel18-repro, 2026-12-11).
+    memo: dict[tuple[float, float, tuple[int, ...]], float | None] = field(
+        default_factory=dict, compare=False, hash=False
+    )
 
     @classmethod
     def build(cls, polys: Sequence[Any]) -> Fabric:
@@ -1422,7 +1430,7 @@ def fabric_half_width(
     or the reading is under :data:`CROSS_ROW_MIN_HALF_FT`."""
     if fabric is None or not others:
         return None
-    key = (round(point[0]), round(point[1]))
+    key = (float(point[0]), float(point[1]), tuple(sorted(int(k) for k in others)))
     if key in fabric.memo:
         return fabric.memo[key]
     from shapely.geometry import Point

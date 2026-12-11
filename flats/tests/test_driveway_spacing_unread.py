@@ -163,6 +163,32 @@ def test_a_street_with_too_few_places_read_is_unmeasured() -> None:
     assert ds.fabric_half_width(network, [0], (0.0, 0.0), fabric) is None
 
 
+def test_one_junction_reads_each_cross_street_its_own_width() -> None:
+    # A narrow street (25 ft half) along y=100 crosses a wide one (35 ft half)
+    # along x=0. A lot on the narrow street reads the wide one at the junction,
+    # a lot on the wide street reads the narrow one: the same point, two
+    # different answers, whichever lot is read first (rel18-repro 2026-12-11:
+    # the memo keyed by the point alone gave the second lot the first's).
+    from shapely.geometry import box
+
+    network = StreetNetwork.build(
+        [LineString([(0, -200), (0, 400)]), LineString([(-300, 100), (300, 100)])],
+        ["SE WIDE AVE", "SE NARROW ST"],
+    )
+    lots = []
+    for qx, qy in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+        x0 = 35.0 if qx > 0 else -35.0 - 200.0
+        y0 = 100.0 + 25.0 if qy > 0 else 100.0 - 25.0 - 200.0
+        lots += [box(x0 + i * 50, y0 + j * 50, x0 + i * 50 + 50, y0 + j * 50 + 50) for i in range(4) for j in range(4)]
+    point = (0.0, 100.0)
+    wide_first = ds.Fabric.build(lots)
+    assert ds.fabric_half_width(network, [0], point, wide_first) == pytest.approx(35.0)
+    assert ds.fabric_half_width(network, [1], point, wide_first) == pytest.approx(25.0, abs=0.5)
+    narrow_first = ds.Fabric.build(lots)
+    assert ds.fabric_half_width(network, [1], point, narrow_first) == pytest.approx(25.0, abs=0.5)
+    assert ds.fabric_half_width(network, [0], point, narrow_first) == pytest.approx(35.0)
+
+
 def test_no_fabric_is_unmeasured() -> None:
     network, _ = _cross(25.0, 25.0)
     assert ds.fabric_half_width(network, [0], (0.0, 100.0), None) is None
