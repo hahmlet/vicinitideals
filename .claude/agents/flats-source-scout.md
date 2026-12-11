@@ -22,4 +22,4 @@ You find sources; you do not interpret zoning.
 - Download nothing large and accept no terms or cookie banners. Ask the coordinator before any file
   over 50 MB or any paid source.
 - Edit nothing in the repo. No 137, no production.
-- Report in under 30 lines: a table of sources, then gaps.
+- Report as a table of sources, then gaps, without narrative.

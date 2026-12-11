@@ -13,9 +13,11 @@ they do not share code. Know which one you are working on before you edit.
 2. **FLATS** (`flats/`) — *Fitment, Land, and Tolerance Screening.* Answers one
    question at county scale: can a fixed-dimension, factory-built 4-unit attached
    townhome be legally and physically placed on this lot, with its parking and
-   vehicle access? Emits GREEN / REVIEW / RED with continuous slack and
+   vehicle access? Emits GREEN / YELLOW / RED with continuous slack and
    binding-constraint attribution. See
-   [Lot Analysis/FLATS_PLAN.md](Lot%20Analysis/FLATS_PLAN.md).
+   [Lot Analysis/FLATS_PLAN.md](Lot%20Analysis/FLATS_PLAN.md). The costly
+   error is a false GREEN (a lot shown buildable that is not), so anything
+   unread or unmeasured takes the cautious answer.
 
 > **The financial engine is off limits to FLATS work.** A commit may not touch
 > `flats/` and `app/engines/` (or the capital/deal models, their schemas, their
@@ -64,11 +66,11 @@ Docker service names and the deploy pipeline diagram are in
 
 ## Deploy Workflow
 
-**IMPORTANT: a task is NOT complete until deployed to production.** Agents manage
-100% of deploys. Unless told otherwise, always deploy after commit+push — no
-permission needed. "Done" means live on `viciniti.deals`, not committed locally.
+A task is done when it is live on `viciniti.deals`, not when it is committed.
+Agents run every deploy: after a commit and push, deploy without asking unless
+told otherwise.
 
-**Deploy steps** (all required):
+Deploy steps, in order:
 0. `uv run python scripts/ci_local.py` — the local test gate. The pre-push hook
    refuses a push to main without its pass (bookkeeping-only pushes need none).
 1. `git push origin main`
@@ -86,8 +88,8 @@ Manual fallback if MCP is unavailable: `ssh root@192.168.1.28 "bash /root/deploy
 
 The primary checkout stays on `main`. Bug fixes, small tweaks, doc edits and
 config changes go straight on `main`. New features, refactors and risky changes
-go in a worktree under `../vicinitideals-worktrees/<slug>/` — **confirm with the
-user first** before creating one. One branch = one shippable slice = one
+go in a worktree under `../vicinitideals-worktrees/<slug>/`; confirm with the
+user before creating one. One branch = one shippable slice = one
 worktree. Setup and cleanup commands: [docs/ops/worktrees.md](docs/ops/worktrees.md).
 
 ### Follow-up queue
@@ -159,15 +161,19 @@ Phase B regression, CI gates, and the E2E diagnostic runbook.
 
 ```bash
 uv run pytest tests/ -q -m "unit" --ignore=tests/e2e     # Unit tests only
-uv run pytest flats/tests -q -n auto                       # FLATS (no DB needed)
+uv run pytest flats/tests -q -n 2                          # FLATS (no DB needed)
 uv run pytest tests/ -q --ignore=tests/e2e                # Unit + integration
 uv run pytest tests/e2e/ -q -m e2e                        # E2E (needs running app)
 uv run ruff check app/ tests/ flats/ scripts/               # Lint (same scope as CI)
 ```
 
-- **`-n auto` is for `flats/tests` only.** The `tests/` suites share one Postgres
-  database and `TRUNCATE` between tests; parallel workers would wipe each other's
-  rows. There is deliberately no `-n` in `pyproject.toml` `addopts`.
+- On this PC, run at most `-n 2` (other sessions and workers are usually testing
+  too). Every session shares the PC's memory, and full-width `-n auto` runs have
+  crashed it. (`scripts/ci_local.py` runs its suites on the LXC 138 runner, so
+  its own `-n auto` is not this limit.)
+- Parallel workers are for `flats/tests` only. The `tests/` suites share one
+  Postgres database and `TRUNCATE` between tests; parallel workers would wipe
+  each other's rows. There is deliberately no `-n` in `pyproject.toml` `addopts`.
 - **The FLATS corpus census** (`qualified()`, ~14 s, ~26 tests) is 63% of that
   suite's runtime. Before adding a census test or caching the census, read the
   three rules in [docs/TESTING.md](docs/TESTING.md#the-flats-corpus-census--read-before-touching-it).
@@ -175,9 +181,8 @@ uv run ruff check app/ tests/ flats/ scripts/               # Lint (same scope a
 
 ### Test creation requirement
 
-**Every plan ends with a test validation step.** Before marking a task done:
-review the existing tests for the changed area and update any the change
-invalidated; if nothing exercises the new behaviour, write it —
+Before marking a task done, review the existing tests for the changed area and
+update any the change invalidated; if nothing exercises the new behaviour, write it —
 `app/engines/` → unit test in `tests/engines/`; `app/api/routers/` → integration
 test in `tests/api/`; new or changed UI → Playwright E2E in `tests/e2e/` (UI
 flows use the browser, not API shortcuts); bug fix → the test that would have
@@ -189,7 +194,8 @@ attempts, then escalates). Bypass mid-refactor: `New-Item .claude/state/skip_ver
 
 Pushes are gated on this PC by `scripts/ci_local.py` (pre-push hook). GitHub CI
 runs once a day from a clean checkout; its result prints at every session start.
-**A red daily CI is fixed before any other work.** See [docs/TESTING.md](docs/TESTING.md).
+A red daily CI is fixed before any other work, because it is the only run from a
+clean checkout and the pushes since rest on it. See [docs/TESTING.md](docs/TESTING.md).
 
 ---
 
@@ -209,29 +215,33 @@ runs once a day from a clean checkout; its result prints at every session start.
 
 ## Database Safety
 
-- PostgreSQL data lives in the Docker named volume `re-modeling-postgres-data`
-- **NEVER run `docker compose down -v`** — deletes the volume and all data
-- DB name and user remain `re_modeling` (intentional legacy name)
-- Alembic migrations run automatically during deploy
-- **Document-room files** live on disk at `/app/data/doc_room/` (bind mount), NOT
+- PostgreSQL data lives in the Docker named volume `re-modeling-postgres-data`.
+  `docker compose down -v` deletes that volume, which is all production data,
+  with no undo; it is never run.
+- DB name and user remain `re_modeling` (intentional legacy name).
+- Alembic migrations run automatically during deploy.
+- Document-room files live on disk at `/app/data/doc_room/` (bind mount), not
   in Postgres; the `documents` table holds only metadata. Back up both.
 
-## Critical Do-Nots
+## Hard limits
 
-- **NEVER use `sudo`** — use the Proxmox MCP for system operations on VMs/LXCs
-- **NEVER commit credentials** (.env, API keys, secrets)
-- **NEVER hardcode infrastructure IPs/ports** — reference docs or config
-- **NEVER run `docker compose down -v`**
-- **NEVER modify production data directly** — use migration or one-shot scripts
+These hold in every task, each for the reason given:
+
+- Production data changes only through an Alembic migration or a one-shot
+  script, so every change is recorded and can be repeated; never by hand.
+- No `sudo`: system operations on VMs/LXCs go through the Proxmox MCP.
+- No credentials in commits (.env, API keys, secrets): the repo is pushed to GitHub.
+- No infrastructure IPs or ports hardcoded in code: read them from config or
+  docs, so a move changes one place.
 
 ---
 
 ## Market Coverage Policy
 
-**The entire state of Oregon is the acquisition market (since 2026-07-28).**
-Portland included; paid data spend allowed anywhere in Oregon. Policy ≠ data
-coverage: quadfit and the parcel inventory currently cover Multnomah + Clackamas;
-extending is a data task, not a policy blocker.
+The entire state of Oregon is the acquisition market (since 2026-07-28),
+Portland included; paid data spend is allowed anywhere in Oregon. Policy ≠ data
+coverage: FLATS data covers the counties under `flats/config/jurisdictions/or/`
+(Multnomah, Clackamas, Washington); extending is a data task, not a policy blocker.
 
 ---
 
@@ -267,20 +277,24 @@ threads in one head, or when spawn overhead dominates the work.
 
 If a Read is intercepted by the memory hook ("File unchanged since last read"),
 the content is already in context from an earlier read — use it; don't retry
-with offset/limit.
+with offset/limit. A different interception, "Only line 1 was read to save
+tokens", has not given you the file: read the part you need with offset/limit
+(or `cat -n` in Bash).
 
 ---
 
 ## Code Search Routing
 
-**Prefer the code-review-graph MCP over Grep/Glob for Python exploration** —
-`query_graph_tool` (definitions, callers), `get_impact_radius_tool` (affected
-files), `semantic_search_nodes_tool` ("where is DSCR calculated?"),
+For questions about relationships between Python code (callers, importers,
+blast radius, call paths), use the code-review-graph MCP — it finds callers
+reached through re-exports that text search misses: `query_graph_tool`
+(definitions, callers), `get_impact_radius_tool` (affected files),
+`semantic_search_nodes_tool` ("where is DSCR calculated?"),
 `traverse_graph_tool` (call paths), `get_minimal_context_tool` (a file's
-imports/exports). Try the graph first.
+imports/exports).
 
 Use Grep/Glob when: searching templates/HTML, exact strings in non-Python files,
-external-library usage patterns, or the graph returns nothing. **Skip the graph
-entirely** for UI/template concepts (drawer, slider, modal, panel, `hx-`
+external-library usage patterns, or the graph returns nothing. Skip the graph
+for UI/template concepts (drawer, slider, modal, panel, `hx-`
 attributes, Jinja2 names) — go straight to Grep on `app/templates/`. Use `Read`
 directly on `docs/` and `app/templates/` (no Tree-sitter grammar for text/HTML).

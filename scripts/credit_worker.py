@@ -140,6 +140,20 @@ def sealed_env(base: dict, home: Path) -> dict:
     return env
 
 
+def system_prompt(name: str, budget: float, read_only: bool = False) -> str:
+    """CLAUDE.md, the worker rules, then this run's own facts: its budget and its tools.
+
+    ``--bare`` skips CLAUDE.md discovery, so the project rules travel here. The budget
+    is stated so the worker paces itself instead of being cut off mid-turn.
+    """
+    tools = READ_ONLY if read_only else ALLOWED
+    run = (f"\n\n## This run\n\nWorker: {name}. Budget: ${budget:.2f} for this brief; the run is"
+           f" stopped when spend reaches it. Tools you may use (anything else is refused):"
+           f" {', '.join(tools)}.\n")
+    return ((ROOT / "CLAUDE.md").read_text(encoding="utf-8") + "\n\n"
+            + RULES.read_text(encoding="utf-8") + run)
+
+
 def status() -> None:
     rows = _rows()
     print(f"committed ${committed(rows):.2f} of stop line ${STOP_LINE_USD:.2f}")
@@ -170,10 +184,10 @@ def run(name: str, tier: int, budget: float, brief: Path, cwd: Path, read_only: 
     run_id = uuid.uuid4().hex[:12]
     _append({"event": "start", "id": run_id, "name": name, "tier": tier, "budget_usd": budget,
              "brief": str(brief), "cwd": str(cwd), "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
-    # --bare skips CLAUDE.md discovery, so the project rules travel in the system prompt.
-    system = CREDIT_DIR / "system-prompt.md"
-    system.write_text((ROOT / "CLAUDE.md").read_text(encoding="utf-8") + "\n\n"
-                      + RULES.read_text(encoding="utf-8"), encoding="utf-8")
+    # One file per run: the prompt carries this worker's budget, and workers run side by side.
+    system = CREDIT_DIR / "prompts" / f"{run_id}.md"
+    system.parent.mkdir(parents=True, exist_ok=True)
+    system.write_text(system_prompt(name, budget, read_only), encoding="utf-8")
     cmd = [claude, "-p", "--bare", "--model", MODEL, "--max-budget-usd", str(budget),
            "--output-format", "json", "--permission-mode", "default",
            "--append-system-prompt-file", str(system),
@@ -194,9 +208,17 @@ def run(name: str, tier: int, budget: float, brief: Path, cwd: Path, read_only: 
     (OUT / f"{name}.md").write_text(str(result.get("result", "")) + "\n\n---\nstderr:\n" + proc.stderr[-4000:],
                                      encoding="utf-8")
     outcome = "error" if result.get("is_error") or proc.returncode else result.get("subtype", "ok")
+    # Refused tool calls are the harness problem nobody sees in an unattended run (12-08: every
+    # `uv run python scripts/...` call was refused for two days), so count them on every run.
+    denied = len(result.get("permission_denials") or [])
     _append({"event": "done", "id": run_id, "name": name, "cost_usd": cost, "outcome": outcome,
-             "turns": result.get("num_turns"), "minutes": round((time.time() - started) / 60, 1)})
+             "turns": result.get("num_turns"), "denied": denied,
+             "minutes": round((time.time() - started) / 60, 1)})
     print(f"{name}: ${cost:.2f} {outcome}; committed now ${committed():.2f}")
+    if denied:
+        print(f"  {denied} tool call(s) refused -- read the report's Harness problems section")
+    if "harness problems" not in str(result.get("result", "")).lower():
+        print("  no Harness problems section in the report")
     return 0 if outcome != "error" else 1
 
 
