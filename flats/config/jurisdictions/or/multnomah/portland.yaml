@@ -2269,8 +2269,9 @@ readings:
       Sections 200-260 "apply to all sites in the River General and River Recreational overlay
       zones" (33.475.030.txt#L12-L15). The listed L7 is only the accessory-retail allowance. The
       old reading found no r* use gate in flats/config, flats/rules or quadfit overlays.yaml, and
-      portland.yaml records one r* lot as YELLOW for the setback only (portland.yaml#L5741-L5744).
-      An unheld use ban is owed. [Re-read 2026-12-08 on the section file
+      portland.yaml records one r* lot as YELLOW for the setback only (the 33.475 note in the
+      overlays list). An unheld use ban is owed. HELD 2026-12-10 (cards-live-clack) as a closer
+      look: the quadfit flag pdx_river_gr holds every lot the r* (or g*) letters touch YELLOW. [Re-read 2026-12-08 on the section file
       or/multnomah/portland/33.475/33.475.200.txt, after the code-library cut detached the ruling
       made on 33.475.txt#33.475.200 (chapter/read_it).]
     fingerprint: 3a8a10ee308fefb0
@@ -3822,9 +3823,11 @@ readings:
       lets landmarks grow up to 10 percent within the setback (L33). The other says "Development
       that is not river-dependent or river-related may encroach up to 5 feet into the river
       setback" if the setback is widened elsewhere (L37). Neither tightens anything. The 50 ft
-      setback itself was read and touches YELLOW lots only, and the e overlay is carved whole
-      (flats/config/jurisdictions/or/multnomah/portland.yaml#L5396-L5400; Lot
-      Analysis/quadfit/config/overlays.yaml#L211-L219). [Re-read 2026-12-08 on the section file
+      setback itself (#L9-L10, L30-L31) is held since 2026-12-10 (lane cards-live-clack) as the
+      quadfit flag pdx_river_gr (Lot Analysis/quadfit/config/overlays.yaml, key pdx_river_gr):
+      every lot the g* or r* letters touch is YELLOW, because the top of bank (Map 475-2) is not
+      held. The e overlay is carved whole (overlays.yaml key pdx_river_e). [The earlier pointer
+      here, portland.yaml#L5396-L5400, had drifted onto the scenic corridor setback.] [Re-read 2026-12-08 on the section file
       or/multnomah/portland/33.475/33.475.210.txt: the code-library cut spread the lines of
       33.475.txt#33.475 (chapter/nothing_here) over several section files, and this is one.]
     fingerprint: 66d7f9394911ad82
@@ -4934,8 +4937,10 @@ code:
   # - 33.475 River overlays (g*, r*, e; #L89-L97): the River Environmental
   #   disturbance cap and 30 ft setback (440.O) are the pdx_river_e carve,
   #   which already takes the two greens carrying "e"; the 50 ft river
-  #   setback of g* and r* (#L209-L210) touches YELLOW lots only (16 g*, 1 r*).
-  #   Not encoded as a figure: it opens nothing and closes no green.
+  #   setback of g* and r* (#L209-L210) touched YELLOW lots only (16 g*, 1 r*).
+  #   Not encoded as a figure (the top of bank is not held); since 2026-12-10
+  #   every lot the g* or r* letters touch is a closer look (quadfit flag
+  #   pdx_river_gr, lane cards-live-clack), r*'s use limit (33.475.200.B) too.
   # - 33.508 Cascade Station / Portland International Center: Household
   #   Living prohibited (130.A.1, #L135-L137) until Ord. 192241 deletes it on
   #   2027-01-01 (amended/ord192241.txt#L3536-L3550); the district is EG2 and

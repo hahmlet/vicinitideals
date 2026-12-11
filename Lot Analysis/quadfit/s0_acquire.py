@@ -230,6 +230,13 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "url": f"{_PDX}/Zoning/MapServer/0",
         "fields": ["ZONE", "OVRLY"],
         "where": "OVRLY LIKE '%n%' OR OVRLY LIKE '%q%' OR OVRLY LIKE '%i%' OR OVRLY IN ('g', 'r') OR OVRLY LIKE 'g,%' OR OVRLY LIKE '%,g' OR OVRLY LIKE '%,g,%' OR OVRLY LIKE 'r,%' OR OVRLY LIKE '%,r' OR OVRLY LIKE '%,r,%'"},
+    # PCC 33.475 River General and River Recreational letters (g*, r*) off the
+    # zoning map (cards-live-clack, 2026-12-10): the starred twins the
+    # greenway layer above leaves out.
+    "overlay_pdx_river_gr": {
+        "url": f"{_PDX}/Zoning/MapServer/0",
+        "fields": ["ZONE", "OVRLY"],
+        "where": "OVRLY LIKE '%g*%' OR OVRLY LIKE '%r*%'"},
     # Gresham natural resource / hazard overlays
     "overlay_gresham_wetlands": {
         "url": f"{_GRE}/Environmental/MapServer/15",

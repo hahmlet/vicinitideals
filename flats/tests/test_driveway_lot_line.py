@@ -308,6 +308,62 @@ def test_west_linn_short_of_ten_feet_is_yellow_never_red(corpus, policies) -> No
     said = next(f.source for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG)
     assert "the code asks 10 ft (or/clackamas/west-linn/pwds.5-street-requirements.txt#L401)" in said
 
+# --- Milwaukie MMC 12.16.040.B.4 (lane cards-live-clack, 2026-12-10) ------------
+
+
+MILWAUKIE = "or/clackamas/milwaukie"
+
+
+def test_milwaukie_prints_five_feet_in_residential_districts_and_ten_elsewhere() -> None:
+    res = dll.place_for(MILWAUKIE, "R-MD")
+    assert res is not None and dll.place_for(MILWAUKIE, "R-HD") is res
+    assert res.figures_ft == (5.0,) and res.lines == frozenset({"side"}) and res.miss == "yellow"
+    other = dll.place_for(MILWAUKIE, "GMU")
+    assert other is not None and other.figures_ft == (10.0,) and other.miss == "yellow"
+    assert dll.place_for(MILWAUKIE, "DMU") is other and dll.place_for(MILWAUKIE, "C-G") is other
+    path, line = res.quote.split("#L")
+    said = (STORE / path).read_text(encoding="utf-8").splitlines()[int(line) - 1]
+    assert "at least five (5) feet from the side property line in residential districts" in said
+    assert "at least ten (10) feet from the side property line in all other districts" in said
+    body = __import__("yaml").safe_load(dll.CONFIG.read_text(encoding="utf-8"))["places"][MILWAUKIE]
+    pws, at = body[0]["quote_also"].split("#L")
+    a, b = (int(x.lstrip("L")) for x in at.split("-"))
+    copy = " ".join((STORE / pws).read_text(encoding="utf-8").splitlines()[a - 1 : b])
+    assert "at least 5 feet from the side property line" in copy and "at least 10 feet" in copy
+
+
+def test_milwaukie_rejects_two_catch_all_entries(tmp_path) -> None:
+    bad = tmp_path / "dll.yaml"
+    bad.write_text(
+        "places:\n  x:\n    - {figures_ft: [5], quote: a#L1}\n    - {figures_ft: [10], quote: a#L1}\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="at most one entry"):
+        dll.load.__wrapped__(bad)
+
+
+def test_milwaukie_r_md_short_of_five_feet_is_yellow_never_red(corpus, policies) -> None:  # noqa: F811
+    s = _beaverton(corpus, policies, 8, 90, zone="R-MD", layer=MILWAUKIE)  # 1 ft drawn, 3 ft room: 4
+    got = driveway_lot_line_checked(s)
+    assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
+    assert CLOSER_LOOK_DRIVEWAY_LOT_LINE in got.signed.reasons and DRIVEWAY_LOT_LINE not in got.signed.reasons
+    said = next(f.source for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG)
+    assert "the code asks 5 ft (or/clackamas/milwaukie/12.16/12.16.040.txt#L50)" in said
+
+
+def test_milwaukie_r_md_clear_at_five_feet_is_untouched(corpus, policies) -> None:  # noqa: F811
+    s = _beaverton(corpus, policies, 10, 90, zone="R-MD", layer=MILWAUKIE)  # 1 ft drawn, 5 ft room: 6
+    assert driveway_lot_line_checked(s) is s
+
+
+def test_milwaukie_mixed_use_asks_ten_feet(corpus, policies) -> None:  # noqa: F811
+    s = _beaverton(corpus, policies, 10, 90, zone="GMU", layer=MILWAUKIE)  # 6 ft: clears 5, not 10
+    got = driveway_lot_line_checked(s)
+    assert got.signed.triage is Triage.yellow
+    said = next(f.source for f in got.signed.flags if f.code == DRIVEWAY_LOT_LINE_FLAG)
+    assert "the code asks 10 ft" in said
+
+
 # --- bvt-drive-side: other placements, the slide's stop, the reason shown ------
 #
 # rel10 move read (rel10-full-moves.findings.md, findings 1 and 2): 31 Beaverton

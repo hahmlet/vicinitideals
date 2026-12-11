@@ -7689,6 +7689,41 @@
     - flats/ingest/quadfit.py
     - flats/config/flags.yaml
 
+- id: 2026-12-10-pdx-main-street-active-use-as-today
+  kind: ruling
+  date: 2026-12-10
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Centers Main Street overlay ("m") 33.415.200: on a site with frontage on
+    a transit street, 25 percent of the ground floor within 100 ft of it must
+    be a non-residential active use, but "Development that includes a
+    residential use is exempt from this standard until January 1, 2029"
+    (or/multnomah/portland/33.415.txt#L47-L49). Should the screen judge "m"
+    lots as if the exemption had already run out (the four homes have no
+    active use: RED on a transit-street lot), or as the code reads today?
+  ruling: >-
+    Coordinator call 2026-12-10, not a Steph ruling, by analogy with Steph's
+    2026-12-07-northwest-excused-building-counts-flag (the same 2029
+    residential exemption in the Northwest plan district: "Counts, but flag
+    it"). Screen the code as it reads on the day of the screen (homes
+    excused before 2029-01-01), and the lot carries a flag naming the 2029
+    sunset.
+  effect: >-
+    Already built before this entry (checked lane cards-live-clack): before
+    2029-01-01 an "m" lot carries PDX-MAIN-STREET-ACTIVE-USE at severity 2,
+    below the yellow line, saying when the exemption ends
+    (flats.geom.pdx_overlays.active_use, ACTIVE_USE_FROM); from that day a
+    lot the transit map reads as fronting a transit street is RED
+    (active_use_bind) and an unsettled one is the flag at its own severity.
+    The day is the law-in-force date of the screen (FLATS_LAW_ON, else
+    today). No colour moves.
+  source: coordinator call 2026-12-10 (lane cards-live-clack item 10; card-readings hand-off question on 33.415.200)
+  encoded_in:
+    - flats/geom/pdx_overlays.py
+    - flats/config/flags.yaml
+
 - id: 2026-12-07-pdx-design-corner-red
   kind: ruling
   date: 2026-12-07

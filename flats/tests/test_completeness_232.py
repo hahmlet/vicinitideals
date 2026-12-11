@@ -147,11 +147,13 @@ def test_estacada_spacing_is_printed_and_an_unread_street_is_held() -> None:
     # Its own TSP's Figure 12, traced (2026-11-29; flats/tests/test_estacada_tsp.py),
     # not a map lent by ruling.
     assert est.map == "street_class_estacada" and est.map_ruling is None
-    assert est.frontage["collector"].figure_ft == 100
+    # Table 16.116.030: 200 ft on a major collector, 100 on a minor (cards-live-clack 2026-12-10).
+    assert est.frontage["major_collector"].figure_ft == 200
+    assert est.frontage["minor_collector"].figure_ft == 100
     assert "arterial" in est.unread
     (rule,) = est.intersections
     assert (rule.figure_ft, rule.basis, set(rule.on)) == (50, "curb_return", {"local"})
-    assert set(rule.cross) == {"local", "collector", "arterial"}
+    assert set(rule.cross) == {"local", "minor_collector", "major_collector", "arterial"}
     assert "within fifty (50) feet of an intersection" in _text(rule.quote)
     # A frontage whose class nothing reads is unread: YELLOW, never GREEN.
     from flats.tests.test_driveway_spacing import _midblock
@@ -170,7 +172,8 @@ def test_estacada_fifty_feet_binds_once_a_class_is_read() -> None:
     # Under 50 ft from the cross street's centreline at every placement.
     assert ds.chain_answer(40.0, at, "local", est) == ds.BLOCKED
     # A collector spaces accesses from accesses, and no map holds them.
-    assert ds.chain_answer(2000.0, [], "collector", est) == ds.BLOCKED
+    assert ds.chain_answer(2000.0, [], "major_collector", est) == ds.BLOCKED
+    assert ds.chain_answer(2000.0, [], "minor_collector", est) == ds.BLOCKED
     assert ds.chain_answer(2000.0, [], "arterial", est) == ds.UNREAD
 
 

@@ -130,7 +130,10 @@ readings:
       subject to site design review (19.65/19.65.090.txt#L24-L26), reaches the pod only on the
       mixed_use path, an elective the scan never elects (flats/score/configure.py, nothing elected
       by default); were it ever elected, L79-L80 would hold its ground floor to 12 ft commercial
-      or 10 ft residential against the pod's 9 ft 2 in.
+      or 10 ft residential against the pod's 9 ft 2 in. CORRECTED 2026-12-10 (cards-live-clack):
+      this card read only the one-lot quadplex form; (A)(1) reaches the four-townhouse form, so
+      the TCC zone now holds R1's 10 ft as min_ground_story_ft on the unit_lots path (exempt on
+      the one-lot path).
     fingerprint: d9e2bfb045021cbd
   "19.30.080.txt#19.30.080":
     queue: condition
@@ -2485,6 +2488,25 @@ zones:
           when: [fairview_outside_storefront_district]
           cite: FMC Table 19.65.020(A) row 1.h, Quadplexes P; the storefront limits of 19.65.030(D) reach only the district Figure 19.65.030(B) maps
           quote: "or/multnomah/fairview/19.65.txt#L47-L49,L51-L62,L83-L85,L182-L184,L186-L188,L190,L196-L198"
+    # 19.65.090 R1 (lane cards-live-clack, 2026-12-10; card-readings card
+    # 19.65.090.txt#19.65.090~prose): "For ground floor area associated with a
+    # residential use, the height is 10 feet", floor to the bottom of the
+    # structure, 25 ft deep from the street facade (19.65/19.65.090.txt#L80-L82),
+    # required in the storefront district and elsewhere (#L87-L88). The
+    # section reaches "Three or more attached townhomes on their own lots"
+    # (#L10) but not one quadplex building on one lot (#L14, #L18; the
+    # 19.65.090 card above), so it binds the four-townhouse form only. The
+    # pod's storey is 9 ft 2 in (rulings.yaml 2026-11-12, 20x25): that form
+    # misses; the one-lot form is untouched, so no lot's colour moves.
+    min_ground_story_ft:
+      exempt: true
+      cite: FMC 19.65.090(A), the design standards reach three or more attached townhomes on their own lots, quadplex developments with more than one building and multi-unit housing; one four-unit building on one lot is none of them
+      quote: "or/multnomah/fairview/19.65/19.65.090.txt#L6,L10,L14,L18"
+      variants:
+        - value: 10
+          when: [unit_lots]
+          cite: FMC 19.65.090 R1, ground floor height for ground floor area associated with a residential use, 10 feet
+          quote: "or/multnomah/fairview/19.65/19.65.090.txt#L79-L82"
     # 19.65.100(A)(1), in words: "There is no minimum or maximum residential
     # density standard. Density shall be controlled by the applicable floor
     # area and building height standards." The chapter then states no floor

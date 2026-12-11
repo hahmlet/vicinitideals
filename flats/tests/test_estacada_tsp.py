@@ -95,13 +95,14 @@ def test_estacada_reads_the_traced_map() -> None:
     assert est.map == KEY
     assert est.classes == {
         "Local": "local",
-        "Minor Collector": "collector",
-        "Major Collector": "collector",
+        "Minor Collector": "minor_collector",
+        "Major Collector": "major_collector",
         "Arterial": "arterial",
     }
     spec = ds.spec_of(KEY)
     assert est.class_of_rank(0, spec) == "local"
-    assert est.class_of_rank(2, spec) == "collector"
+    assert est.class_of_rank(1, spec) == "minor_collector"
+    assert est.class_of_rank(2, spec) == "major_collector"
     assert est.class_of_rank(3, spec) == "arterial"
     # Undrawn and Private rank nothing: unread.
     assert spec.rank.get("Undrawn") is None and spec.rank.get("Private") is None
@@ -195,6 +196,16 @@ def test_a_lot_on_a_mapped_collector_is_blocked() -> None:
     answer, why = _read(400.0, "Minor Collector", "Local")
     assert answer == ds.BLOCKED, why
     assert "driveways spaced from other driveways" in why
+
+
+def test_each_collector_row_holds_its_own_figure() -> None:
+    # Table 16.116.030: 200 ft private on a major collector, 100 on a minor
+    # (cards-live-clack, 2026-12-10; the major was held at 100).
+    est = ds.rules_for(ESTACADA)
+    assert est.frontage["major_collector"].figure_ft == 200
+    assert est.frontage["minor_collector"].figure_ft == 100
+    answer, why = _read(400.0, "Major Collector", "Local")
+    assert answer == ds.BLOCKED, why
 
 
 def test_a_local_lot_within_fifty_feet_of_a_collector_corner_is_blocked() -> None:

@@ -1889,6 +1889,11 @@ class QuadfitLot:
     #: setback is measured from there. None where the code asks nothing of
     #: one, or nothing was read.
     sidewalk_easement_ft: float | None = None
+    #: The lot has street lines and every one is a private road or drive
+    #: (:func:`back_lot_of`): no frontage on a public street, a "back lot"
+    #: where the code writes its own standards for one
+    #: (:data:`BACK_LOT_CODES`, :func:`back_lot_checked`).
+    back_lot: bool = False
     #: The ground of other districts this lot lies in, where the maps put it
     #: in more than one (:mod:`flats.geom.split_zone`,
     #: :func:`with_split_zones`); empty on a lot in one.
@@ -2877,6 +2882,40 @@ def _street_kinds(row: Mapping[str, Any]) -> list[Any] | None:
     return kinds if isinstance(kinds, list) else None
 
 
+#: s4's ``street_kind_json`` values for a street line on a public way: a
+#: public street, or a slip road of the ordinary street grid (``connector``,
+#: RLIS 1321/1421/1471/1521 -- public, whatever the code makes of it).
+PUBLIC_STREET_KINDS: frozenset[str] = frozenset({"street", "connector"})
+
+
+def back_lot_of(row: Mapping[str, Any]) -> bool:
+    """Whether the lot has no frontage on a public street, reached only by a
+    private road or drive: it has street lines (s4's class ``F``), s4 read
+    a kind for every line, none of its street lines is on a public way
+    (:data:`PUBLIC_STREET_KINDS`) and at least one is a line only a private
+    road or drive makes (:data:`DRIVE_STREET_KINDS`).
+
+    False where s4 recorded no kinds (the row is read as s4 read it, with
+    no drive, as :func:`drive_reading` reads it), where no line is a street
+    (a landlocked lot keeps its own NO_FRONTAGE answer), and where the only
+    street lines are a freeway's or across a railroad (the limited reading's
+    own hold). Answered for every lot; read only where the lot's code
+    writes back-lot standards (:data:`BACK_LOT_CODES`)."""
+    kinds = _street_kinds(row)
+    if not kinds:
+        return False
+    try:
+        raw = json.loads(row.get("edges_json") or "[]")
+    except (TypeError, ValueError):
+        return False
+    if len(raw) != len(kinds):
+        return False
+    street = [k for e, k in zip(raw, kinds, strict=True) if len(e) > 4 and e[4] == STREET_CLASS]
+    if not street or any(k in PUBLIC_STREET_KINDS for k in street):
+        return False
+    return any(k in DRIVE_STREET_KINDS for k in street)
+
+
 #: The fact (pdx-gaps-1204, 2026-12-04): a lot with a front lot line on a
 #: shared court may hold only a house, an attached house or a duplex, with or
 #: without an ADU (PCC 33.110.263.C.1 in R20 to R2.5; 33.120.282.C.1 in the
@@ -3471,6 +3510,7 @@ def lot_from_row(
         jurisdiction=juris,
         zone=screened_zone(row, layers),
         layer_id=layer_id,
+        back_lot=back_lot_of(row),
         facts=facts,
         observed=observed,
         front_bearings=tuple(float(b) for b in json.loads(row.get("front_bearings_json") or "[]")),
@@ -7181,6 +7221,64 @@ def levee_review_checked(s: Screened, lot: QuadfitLot, area: Any = None) -> Scre
     return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
 
 
+BACK_LOT = "BACK-LOT-STANDARDS"
+#: The places whose code writes standards for a back lot, a lot with no
+#: frontage on a public street, that no field holds: (cite, the definition's
+#: quote, the standards' quote). Milwaukie MMC 19.201 "Back lot" means "a lot
+#: that does not have frontage on a public street, typically accessed via an
+#: easement over another property" (19/19.201.txt#L362), and 19.504.6.C
+#: holds one to 20 ft front and rear yards for middle housing, 10 ft side
+#: yards, a driveway paved 14 to 20 ft and an access easement 6 ft wider
+#: than the drive its whole length (19.504/19.504.6.txt#L80-L110); the
+#: easement is on other land and nothing measures it, and the yards are not
+#: the zone's (lane cards-live-clack, 2026-12-10).
+BACK_LOT_CODES: dict[str, tuple[str, str, str]] = {
+    "or/clackamas/milwaukie": (
+        "Milwaukie MMC 19.504.6.C, back lots: front and rear yards 20 ft for middle housing, side "
+        "yards 10 ft, a driveway paved at least 14 ft and at most 20 ft wide, and an access "
+        "easement at least 6 ft wider than the driveway throughout its length",
+        "or/clackamas/milwaukie/19/19.201.txt#L362",
+        "or/clackamas/milwaukie/19.504/19.504.6.txt#L80-L110",
+    ),
+}
+
+
+def back_lot_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the lot is a back lot
+    (:attr:`QuadfitLot.back_lot`, every street line a private road or drive)
+    in a place whose code writes back-lot standards no field holds
+    (:data:`BACK_LOT_CODES`): YELLOW with BACK-LOT-STANDARDS, never RED on
+    this alone; a lot already YELLOW or RED keeps its colour and the flag
+    rides along. The lot was screened on the ordinary yards (the private
+    drive read as its street, rulings.yaml
+    2026-11-28-private-drive-is-the-street-for-doors), and the access
+    easement the code sizes off the drive is on land nothing measures."""
+    code = BACK_LOT_CODES.get(str(lot.layer_id or ""))
+    if code is None or not lot.back_lot:
+        return s
+    cite, defined, quote = code
+    flag = flag_plan.Flag(
+        BACK_LOT,
+        flag_plan.LOT,
+        FACT_UNOBSERVED,
+        source=(
+            f"every street line of the lot is a private road or drive, so it has no frontage on a "
+            f"public street ({defined}); {cite} ({quote}): screened on the ordinary yards, and the "
+            f"easement is not measured"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if FACT_UNOBSERVED in x.reasons else (*x.reasons, FACT_UNOBSERVED)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags
+        if not any(f.code == flag.code for f in flags):
+            flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
 def pocket_city_code_checked(s: Screened, lot: QuadfitLot) -> Screened:
     """``s`` held out of GREEN where the lot is a ``zone: map`` pocket
     (:attr:`QuadfitLot.map_pocket`): land a city annexed that keeps the
@@ -10272,6 +10370,8 @@ def _screen_lot_once(
         won = hollywood_fourplex_flagged(won, lot)
         # The drainage districts' levee review area (Steph 2026-11-28).
         won = levee_review_checked(won, lot)
+        # A back lot, no frontage on a public street (Milwaukie 19.504.6.C).
+        won = back_lot_checked(won, lot)
         # Annexed land that keeps the county's zoning (pockets-measure).
         won = pocket_city_code_checked(won, lot)
         won = lot_line_buffer.checked(won, lot)

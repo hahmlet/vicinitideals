@@ -544,9 +544,13 @@ pytestmark = pytest.mark.unit
 # 322 -> 321 comments on 2026-12-10 (cards-live-wash): Hillsboro's "NOT ENCODED: J.1" comment
 # (12.50.130 J.1, the setback from a narrow alley's centreline) is gone because J.1 is now held
 # on the drawn plan (flats/geom/plan_clearances.py).
-# 2026-12-10 (rulings-1210 merge): washco-transit-431's 322 -> 321 and cards-live-wash's 322 -> 321
-# summed -> 320.
-EXPECTED ={"notes": 162, "comments": 320, "tests": 21}
+# 322 -> 321 comments on 2026-12-10 (flats/cards-live-clack): Clackamas County's "NOT ENCODED:
+# the strip's street half" (now parking_street_setback_ft) and Milwaukie's "NOT ENCODED:
+# 12.16.040.B.4" (now driveway_lot_line.yaml) are gone; Portland's 33.475 note keeps "Not encoded as
+# a figure" and Milwaukie's history line says the old note recorded it as NOT ENCODED.
+# 2026-12-10 (rulings-1210 merge): washco-transit-431, cards-live-wash and cards-live-clack each
+# -1 from 322, summed -> 319.
+EXPECTED ={"notes": 162, "comments": 319, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

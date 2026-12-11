@@ -423,6 +423,14 @@ PERMITS: tuple[Permit, ...] = (
         "PCC 33.440.310.A (new development needs greenway review) and 33.440.350.A (the "
         "Willamette Greenway design guidelines must be met)",
     ),
+    # Portland's River General and River Recreational overlays (cards-live-clack,
+    # 2026-12-10; quadfit overlays.yaml pdx_river_gr says which layer and why).
+    Permit(
+        "pdx_river_gr",
+        "Portland's River General or River Recreational overlay (g* or r* on the zoning map)",
+        "PCC 33.475.210 (nothing but river-dependent development within 50 ft of the top of "
+        "the bank) and 33.475.200.B (r* admits only river-dependent recreation)",
+    ),
     # Unincorporated Multnomah's own Part 5 maps (FOLLOWUPS 232, read
     # 2026-11-29; quadfit overlays.yaml multco_* says which layer and why).
     # Each asks for a county permit whose criteria nothing here measures.

@@ -1169,17 +1169,28 @@ jurisdictions:
     # or drive, drawn grey or not, is "Private" -- the sentence reaches City
     # streets only. Neither ranks: the frontage is unread and, as a cross
     # street, the strictest class. Each held line says why (`held`).
+    #
+    # TWO COLLECTOR ROWS (2026-12-10, lane cards-live-clack): the table prints
+    # 200 ft between private accesses on a major collector (#L10-L11) and
+    # 100 ft on a minor one (#L12-L13). They were one `collector` class held
+    # at 100, so a major-collector frontage reported half its own citation's
+    # figure. Each is its own class now (both still barred; no colour moves).
     map: street_class_estacada
     classes:
       Local: local
-      Minor Collector: collector
-      Major Collector: collector
+      Minor Collector: minor_collector
+      Major Collector: major_collector
       Arterial: arterial
     frontage:
-      collector:
+      major_collector:
+        figure_ft: 200
+        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 200 feet on a major collector
+        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9-L11
+        quote_also: or/clackamas/estacada/16.116/16.116.010.txt#L30
+      minor_collector:
         figure_ft: 100
-        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 200 feet on a major collector and 100 feet on a minor collector
-        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9-L10,L12
+        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 100 feet on a minor collector
+        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9,L12-L13
         quote_also: or/clackamas/estacada/16.116/16.116.010.txt#L30
     unread:
       arterial:
@@ -1187,7 +1198,7 @@ jurisdictions:
         quote: or/clackamas/estacada/16.116/16.116.010.txt#L25-L26
     from_intersections:
       - driveway_on: [local]
-        cross: [local, collector, arterial]
+        cross: [local, minor_collector, major_collector, arterial]
         figure_ft: 50
         basis: curb_return
         cite: EMC 16.116.010 (C)(2), new property access shall not be permitted within fifty feet of an intersection unless no other reasonable access is available; (C)(1) and Table 16.116.030, local streets 10 feet
