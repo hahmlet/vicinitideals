@@ -1,4 +1,4 @@
-# 255. Investor export: per-year levered rows still read NCF
+# 256. Investor export: per-year levered rows still read NCF
 
 [Claude] -- finance. Opened 2026-12-10 with the returns fix (Steph: "fix returns first").
 
