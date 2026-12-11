@@ -705,24 +705,40 @@ defaults:
   # Multi-Family Residential 24-30 ft (emc.12.12.txt#L29-L31). Title 12
   # defines neither row; Title 16's 16.08.010 makes a single-family dwelling
   # one unit and a multi-family dwelling five or more (16.08/16.08.010.txt
-  # #L157), so the fourplex sits in neither by those words. The table
-  # (Ord. 2016-002) has two residential rows and the pod is a multi-unit
-  # building, so the wider minimum is held: 24 ft for the drive whichever
-  # way it runs (the table prints one minimum, not a one-way and a two-way).
-  # The 30 ft maximum never binds a 24 ft drive. Open question for Steph in
-  # the lane hand-off (the 12 ft row would free narrower lots).
+  # #L157), so the fourplex sits in neither by those words. Built 2026-12-09
+  # on the wider 24 ft row (the safe side) pending Steph; STEPH RULED
+  # 2026-12-11 (rulings.yaml 2026-12-11-estacada-driveway-12ft-row): the pod
+  # takes the Single-Family Residential row, 12 ft, whichever way the drive
+  # runs (the table prints one minimum, not a one-way and a two-way). The
+  # row's 28 ft maximum never binds the drawn drive (12 ft, 20 ft on unit
+  # lots). On the four-townhouse-lot path the private road's own 20 ft floor
+  # (16.08.010, below) still holds, as a variant: every other check applies.
   driveway_min_width_two_way_ft:
-    value: 24
-    cite: Estacada EMC 12.12.025, private access driveway width, Multi-Family Residential minimum 24 feet (the stricter of the two residential rows; the fourplex is named in neither)
+    value: 12
+    cite: Estacada EMC 12.12.025, private access driveway width, Single-Family Residential minimum 12 feet (the row Steph ruled the pod takes, 2026-12-11)
     url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_12_STREETS,_SIDEWALKS_AND_PUBLIC_PLACES"
     retrieved: '2026-12-09'
-    quote: "or/clackamas/estacada/emc.12.12.txt#L25-L31"
+    quote: "or/clackamas/estacada/emc.12.12.txt#L25-L30"
+    variants:
+      - value: 20
+        when: [unit_lots]
+        cite: Estacada EMC 16.08.010, Road (access drive) and Private road, a private way serving three to six lots; in no case shall a private street be less than twenty feet in width
+        url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+        retrieved: '2026-11-29'
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L456"
   driveway_min_width_one_way_ft:
-    value: 24
-    cite: Estacada EMC 12.12.025, private access driveway width, Multi-Family Residential minimum 24 feet; the table prints one minimum for any private access driveway
+    value: 12
+    cite: Estacada EMC 12.12.025, private access driveway width, Single-Family Residential minimum 12 feet (the row Steph ruled the pod takes, 2026-12-11); the table prints one minimum for any private access driveway
     url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_12_STREETS,_SIDEWALKS_AND_PUBLIC_PLACES"
     retrieved: '2026-12-09'
-    quote: "or/clackamas/estacada/emc.12.12.txt#L25-L31"
+    quote: "or/clackamas/estacada/emc.12.12.txt#L25-L30"
+    variants:
+      - value: 20
+        when: [unit_lots]
+        cite: Estacada EMC 16.08.010, Private road, in no case shall a private street be less than twenty feet in width (one figure, either direction)
+        url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+        retrieved: '2026-11-29'
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L456"
   # 12.12.010: no private driveway with "a grade of fourteen (14) percent or
   # more at any point" within 40 ft of the right-of-way line, unless no part
   # of the first 20 ft exceeds four percent (emc.12.12.txt#L15). Held as
@@ -796,10 +812,11 @@ defaults:
   # recorded maintenance agreement (L458) is paperwork, not a measure.
   # (The private road's own floor, "In no case shall a private street be less
   # than twenty (20) feet in width" (16.08/16.08.010.txt#L452,L456), held here
-  # as driveway_min_width_*_ft 20 only_when unit_lots until 2026-12-09, is
-  # below 12.12.025's 24 ft, which now holds the drive on every path: one key,
-  # defaults above. YAML kept only the later of the two keys, so the 24 was
-  # silently dropped while both stood -- the reason they are one now.)
+  # as driveway_min_width_*_ft 20 only_when unit_lots until 2026-12-09, now
+  # rides as the unit_lots variant of the one key in the defaults above
+  # (12.12.025's 12 ft row on one lot, Steph 2026-12-11). YAML kept only the
+  # later of two same-named keys, so the 24 was silently dropped while both
+  # stood -- the reason they are one key now.)
   review_discretion:
     value: judgement
     only_when: [unit_lots]

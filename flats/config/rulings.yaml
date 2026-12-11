@@ -8818,3 +8818,124 @@
   encoded_in:
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
     - flats/rules/conditions.py
+
+- id: 2026-12-11-king-city-corner-front-max-both-streets
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: washington
+    city: king-city
+    zones: [R-9, R-12, KTTC, KTBB, KTC, KTRC]
+  question: >-
+    King City's tables print a maximum front setback of 26 ft (KCMC 16.84.040,
+    R-9 and R-12, 16.84/16.84.040.txt#L12-L13; Table 16.114-4 in Kingston
+    Terrace, 16.114/16.114.050.txt#L31-L32), and KCMC 16.24.020 makes every
+    lot line that abuts a street a front lot line, "In the case of more than
+    one front lot line" (kcc.16.24.definitions.txt#L462-L469), while the R-12
+    table also gives a corner a separate "front yard/side yard" minimum
+    (16.84/16.84.040.txt#L17-L18). On a corner lot, does the 26 ft maximum
+    reach both streets or only the main one?
+  ruling: >-
+    Steph 2026-12-11 (question tool): the 26 ft front-setback maximum applies
+    on BOTH streets of a corner lot.
+  effect: >-
+    No behaviour change: this is what lane front-max-l8 left built (its hand-off
+    question 1). King City sets no setback_front_max_streets, and the front
+    lot line is `both` (16.24.020), so a corner carries two fronts and the
+    maximum is read on both streets: the lot passes only where the drawn
+    building stands within 26 ft of both streets, is RED where it misses both,
+    and otherwise stays YELLOW (MEASURE-FRONT-MAX-STREET). The hold is
+    relabelled from an open question to this ruling (comment at
+    front_lot_line_corner in king-city.yaml).
+  source: Steph 2026-12-11 (question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/king-city.yaml
+    - flats/score/screen.py
+
+- id: 2026-12-11-clackamas-planned-hct-bands-yellow
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    Clackamas ZDO 202 makes a "major transit street" one with a Frequent
+    Service Bus Line on Comprehensive Plan Map 5-8a or "existing or planned
+    High Capacity Transit" on Map 5-8c
+    (or/clackamas/_unincorporated/zdo.202.definitions.txt#L331), and
+    1005.02(E)(3)(a) puts the building-frontage standard on that street
+    (1005/1005.02.txt#L56-L62). Map 5-8c draws the planned rapid-transit
+    corridors as broad bands, not on particular streets (one north of
+    Sunnyside Road, the Park Avenue to Oregon City extension). Does a street
+    beside a band count?
+  ruling: >-
+    Steph 2026-12-11 (question tool): a lot beside a planned band stays
+    YELLOW on the major-transit-street order, as lane clack-transit-trace
+    built it. Never GREEN on it.
+  effect: >-
+    No behaviour change. The bands are held in
+    major-transit-streets-unclassified.geojson as unplaced lines; a street
+    line near one reads MAYBE (flats/geom/major_transit.py), which leaves the
+    1005.02(E)(3) order unheld, so every street still needs the 50 percent
+    for GREEN and a lot that fills only one is YELLOW. A band can never make
+    a street a major transit street.
+  source: Steph 2026-12-11 (question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/config/areas/or/clackamas/_unincorporated/major-transit-streets-unclassified.geojson
+    - flats/geom/major_transit.py
+    - flats/score/screen.py
+
+- id: 2026-12-11-estacada-driveway-12ft-row
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: clackamas
+    city: estacada
+  question: >-
+    Estacada EMC 12.12.025 sets private access driveway widths by land use:
+    Single-Family Residential 12 ft minimum (28 maximum), Multi-Family
+    Residential 24 ft (30 maximum) (or/clackamas/estacada/emc.12.12.txt#L25-L31).
+    Title 16 makes a single-family dwelling one unit and a multi-family
+    dwelling five or more (16.08/16.08.010.txt#L157), so the fourplex is named
+    in neither row. Lane clackamas-small-cards built the 24 ft row as the safe
+    default. Which row does the pod take?
+  ruling: >-
+    Steph 2026-12-11 (question tool): the 12 ft row, not 24 ft. Every other
+    check still applies.
+  effect: >-
+    driveway_min_width_two_way_ft and driveway_min_width_one_way_ft are 12 in
+    Estacada's defaults (emc.12.12.txt#L25-L30), which is the pod's own
+    12 ft lane, so the one-lot drive is drawn as before 2026-12-09. On the
+    four-townhouse-lot path the private road's 20 ft floor (16.08.010,
+    16.08/16.08.010.txt#L452,L456) still holds, as a unit_lots variant, also
+    as before. Lots the 24 ft drive turned YELLOW or RED on the drive's width
+    (Estacada, every zone, mostly narrow lots with a rear court) move back
+    toward GREEN; nothing else moves.
+  source: Steph 2026-12-11 (question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/estacada.yaml
+
+- id: 2026-12-11-multnomah-urban-service-district-map-first
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: multnomah
+    city: _unincorporated
+    zones: [LR5, LR7, MR4]
+  question: >-
+    OAR 660-046-0220 caps a quadplex's minimum lot size at the detached
+    house's (or/660/660-046-0220.txt#L26-L29), but reaches unincorporated
+    county land only where it is "within an urban service district boundary"
+    (or/660/660-046-0020.txt#L57-L58). In Multnomah County LR5, LR7 and MR4
+    the county asks 4,500, 5,000 and 4,000 sq ft per unit for a multiplex
+    (or/multnomah/_unincorporated/39/39.4830.txt, 39.4862.txt, 39.4990.txt,
+    each (C)) against a detached minimum of 5,000, 7,000 and 4,500. No held
+    map draws the urban service district. Apply the state's smaller lot size?
+  ruling: >-
+    Steph 2026-12-11 (question tool): find the map first. PENDING THE MAP:
+    a scout is searching for the urban service district boundary.
+  effect: >-
+    No behaviour change. The state relief stays unapplied in these zones (the
+    cautious side), so the county's per-unit multiplex minimum holds until
+    the boundary is mapped and read.
+  source: Steph 2026-12-11 (question tool; FOLLOWUPS 245)

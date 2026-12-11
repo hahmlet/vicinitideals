@@ -1042,6 +1042,13 @@ defaults:
     # sentence that shows the code gives a corner lot two fronts. The card
     # showed only the first (page check 1097, 2026-10-25).
     quote: "or/washington/king-city/kcc.16.24.definitions.txt#L462-L469"
+  # THE 26 FT MAXIMUM ON A CORNER (R-9, R-12, KTTC, KTBB, KTC, KTRC): Steph
+  # 2026-12-11 (rulings.yaml 2026-12-11-king-city-corner-front-max-both-streets)
+  # ruled it applies on BOTH streets of a corner. Left open by lane
+  # front-max-l8 (2026-12-10) and built the same way, so nothing changes:
+  # setback_front_max_streets stays unset and the two fronts above carry the
+  # maximum on both streets -- within 26 ft of both passes, beyond it on both
+  # fails, beyond it on one is held YELLOW (MEASURE-FRONT-MAX-STREET).
 
 # THE LAYER-WIDE REFUSALS, one per standard, read 2026-09-29.
 #
