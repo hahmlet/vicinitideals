@@ -720,6 +720,13 @@ _OM_OPPORTUNITY_FIELDS: dict[str, tuple[str, str]] = {
 }
 
 
+#: Plausible ranges for whole-number Opportunity fields; outside = left unset.
+_INT_RANGES: dict[str, tuple[int, int]] = {
+    "units": (0, 100_000),
+    "year_built": (1700, 2100),
+}
+
+
 def _om_form_values(form: Any) -> dict[str, str]:
     """``field_<path>`` inputs from the OM review form, trimmed."""
     out: dict[str, str] = {}
@@ -733,12 +740,17 @@ def _form_decimal(text: str) -> Any:
     from decimal import Decimal, InvalidOperation  # noqa: PLC0415
 
     cleaned = (text or "").replace("$", "").replace(",", "").replace("%", "").strip()
-    if not cleaned:
+    # Typed text: refuse anything that is not a plain, sane-sized number
+    # ("1e999999", "NaN", 40-digit strings) before it reaches a column.
+    if not cleaned or len(cleaned) > 30:
         return None
     try:
-        return Decimal(cleaned)
+        value = Decimal(cleaned)
     except InvalidOperation:
         return None
+    if not value.is_finite() or abs(value.adjusted()) > 15:
+        return None
+    return value
 
 
 def _apply_om_values(opportunity: Any, values: dict[str, str]) -> None:
@@ -754,7 +766,9 @@ def _apply_om_values(opportunity: Any, values: dict[str, str]) -> None:
         if number is None:
             continue
         if kind == "int":
-            setattr(opportunity, attr, int(number))
+            low, high = _INT_RANGES.get(attr, (0, 1_000_000))
+            if low <= number <= high:
+                setattr(opportunity, attr, int(number))
         else:
             setattr(opportunity, attr, number)
 

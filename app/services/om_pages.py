@@ -24,6 +24,10 @@ _PDFIUM = threading.Lock()
 #: Render scale: 2 = 144 dpi, sharp enough to read a rent roll on screen.
 SCALE = 2.0
 
+#: Longest side of a drawn page in pixels. A broker PDF can declare a page of
+#: any size; without a cap a huge one would use up the web process's memory.
+MAX_SIDE_PX = 3000
+
 #: Most boxes one value gets when it is printed several times on its page.
 _MAX_BOXES = 4
 
@@ -150,6 +154,9 @@ def render_png(pdf_bytes: bytes, n: int, scale: float = SCALE) -> bytes | None:
                 return None
             page = pdf[n - 1]
             try:
+                width, height = page.get_size()
+                longest = max(width, height, 1.0)
+                scale = min(scale, MAX_SIDE_PX / longest)
                 image = page.render(scale=scale).to_pil()
             finally:
                 page.close()

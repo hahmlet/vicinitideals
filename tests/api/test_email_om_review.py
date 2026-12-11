@@ -204,3 +204,22 @@ async def test_create_deal_falls_back_to_the_address_preset(session):
     scenario_id = resp.headers["location"].split("/models/")[1].split("/")[0]
     scenario = await session.get(Scenario, uuid.UUID(scenario_id))
     assert ProjectType(scenario.project_type) == ProjectType.conversion
+
+
+@pytest.mark.parametrize("typed", ["1e999999", "NaN", "Infinity", "9" * 40, "abc"])
+def test_form_decimal_refuses_silly_numbers(typed):
+    from app.api.routers.email_ingest import _form_decimal
+
+    assert _form_decimal(typed) is None
+
+
+def test_out_of_range_whole_numbers_are_left_unset():
+    from types import SimpleNamespace
+
+    from app.api.routers.email_ingest import _apply_om_values
+
+    opp = SimpleNamespace(units=None, year_built=None)
+    _apply_om_values(opp, {"unit_count": "5000000", "year_built": "1066"})
+    assert opp.units is None and opp.year_built is None
+    _apply_om_values(opp, {"unit_count": "24", "year_built": "1978"})
+    assert opp.units == 24 and opp.year_built == 1978

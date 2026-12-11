@@ -277,3 +277,16 @@ def test_rendered_page_is_a_png(om_pdf):
     png = render_png(om_pdf, 2, scale=0.5)
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     assert render_png(om_pdf, 9) is None
+
+
+def test_huge_declared_page_is_drawn_capped():
+    """A PDF can declare any page size; the drawing stays under MAX_SIDE_PX."""
+    import io
+
+    from PIL import Image
+
+    from app.services.om_pages import MAX_SIDE_PX, render_png
+
+    pdf = make_pdf([[(72, 72, "x")]]).replace(b"/MediaBox [0 0 612 792]", b"/MediaBox [0 0 14400 14400]")
+    png = render_png(pdf, 1)
+    assert max(Image.open(io.BytesIO(png)).size) <= MAX_SIDE_PX
