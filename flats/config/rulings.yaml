@@ -8594,3 +8594,33 @@
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
     - flats/config/reason_cites.yaml
+- id: 2026-12-10-gresham-through-frontage-main-street
+  kind: ruling
+  date: 2026-12-10
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham 7.0420(J)(1)(a) asks 50 percent of the site's frontage to be
+    occupied by buildings. Steph ruled the corner lot owes it on the main
+    street only (2026-10-22-gresham-corner-frontage-main-street). Does a
+    through lot (a street at each end) owe it on both ends, or on the main
+    street only?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The corner
+    ruling extends by analogy: its "main street" is GDC 3.0100's Primary
+    Street (3/3.0103.txt#L762-L766), "the street with the highest
+    classification", a definition that is not about corners, and on two
+    streets of one class "the applicant shall identify the primary street
+    frontage". A through lot owes the share on its highest-classed street,
+    either one on a tie; a street whose class was not read keeps the lot
+    YELLOW, as on a corner.
+  effect: >-
+    flats.score.screen._primary_streets reads through lots too. Gresham
+    through lots held YELLOW on MEASURE-FRONTAGE-STREET (about a dozen in
+    the run of 2026-12-05) go GREEN where the drawn plan fills half the main
+    street, RED where one pod cannot, and stay YELLOW where a street is
+    unranked.
+  source: coordinator call 2026-12-10 (lane front-max-l8, FOLLOWUPS 247)
+  encoded_in:
+    - flats/score/screen.py

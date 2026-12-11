@@ -1332,6 +1332,18 @@ TRANSIT_OR_DISTRICT = "transit_or_district"
 #: and inside a district (33.130.215.C.2.c) the map marks every street, so
 #: neither reading is ever wrongly passed or failed.
 TRANSIT_ELSE_ONE = "transit_else_one"
+#: ``setback_front_max_streets`` for a maximum held on the front lot line
+#: alone, where the front is the line the code NAMES on a corner lot
+#: (``front_lot_line_corner``: the narrowest frontage, the entrance's street,
+#: the depth's): the plan's named front (:attr:`flats.ingest.quadfit.Screened.front_deg`)
+#: is the one front among the lot's streets, and the second street is a
+#: street side the maximum does not reach (front-max-l8, FOLLOWUPS 247).
+#: ``front`` reads the street lines as s4 cut them, every street of a corner
+#: a front, so on a corner it is unheld; this is the same reading on the
+#: plan's front. A corner whose front no plan named (a code that makes both
+#: streets fronts, an alley that bars the name), a through lot and a lot on
+#: three streets keep ``front``'s answer.
+NAMED_FRONT = "named_front"
 #: ``setback_front_max_streets`` readings whose owed streets a lot line
 #: nothing calls a street line can change (:attr:`LotFacts.front_max_reach_hidden`):
 #: a street there may be one the maximum is held on -- every street of a
@@ -5453,8 +5465,10 @@ def front_max_owed(
     and nothing here says which). None where nothing was measured.
 
     ``setback_front_max_streets`` says which (FOLLOWUPS 147): ``every``
-    street line; the ``front`` lot line alone (where the plan names one
-    front; several fronts are ``unheld``); ``one`` street at the
+    street line; the ``front`` lot line alone (where the lot's street lines
+    carry one front; several fronts are ``unheld``), and
+    :data:`NAMED_FRONT`, the same on the front a corner's plan names;
+    ``one`` street at the
     applicant's choice; ``corner_every``, both streets of a corner lot and,
     on any other lot, the streets of the highest transit street class where
     the city's map settles them (:data:`HIGHEST`,
@@ -5484,7 +5498,10 @@ def front_max_owed(
         if owed is not None and len(owed) == len(streets) and any(owed):
             return HIGHEST, streets
         return "unheld", streets
-    if which == "front":
+    if which in ("front", NAMED_FRONT):
+        # Under NAMED_FRONT the flags come from the plan's named front
+        # (:func:`flats.ingest.quadfit.front_max_streets`); the reading is
+        # ``front``'s on them.
         fronts = tuple(s for s in streets if s[0])
         if len(fronts) == 1:
             return "every", fronts
@@ -5937,7 +5954,7 @@ def _building_frontage(
     decides, :data:`BUILDING_FRONTAGE` where the plan was not measured or
     another placement could clear it.
 
-    Where the code names the primary of a corner lot by class
+    Where the code names the primary of a corner (or through) lot by class
     (``building_frontage_corner: highest_class``; GDC 3.0100 Primary Street,
     Rockwood 7.0512(A)(2) S3.a, Steph 2026-10-22) and every street's class
     was read (:attr:`LotFacts.street_line_ranks`), the share is owed on the
@@ -6234,10 +6251,20 @@ def _primary_streets(
     "When two streets have the same classification, the applicant shall
     identify the primary street frontage." A street whose class was not read
     could be the busier one, so one unread street leaves the primary unheld.
+
+    A through lot (:attr:`LotFacts.through_lot`) is read the same way
+    (front-max-l8, 2026-12-10, coordinator call
+    ``2026-12-10-gresham-through-frontage-main-street``): 3.0100's Primary
+    Street is not a corner-lot rule, and Steph's "main street only" of
+    2026-10-22 settles that the share is owed on that one street. Before,
+    a through lot owed it on both ends for GREEN and was held YELLOW
+    (MEASURE-FRONTAGE-STREET) on one.
     """
     if rules.get("building_frontage_corner") == TRANSIT_THEN_CLASS:
         return _transit_primary(lot, kept)
-    if rules.get("building_frontage_corner") != "highest_class" or not lot.corner:
+    if rules.get("building_frontage_corner") != "highest_class":
+        return None
+    if not (lot.corner or lot.through_lot):
         return None
     ranks = lot.street_line_ranks
     if len(kept) < 2 or len(ranks) != len(lot.street_lines_ft):

@@ -7023,8 +7023,13 @@ zones:
         cite: Washington County CDC 501-8.1 E and 501-8.2 H, a 9 or 10 ft pedestrian/utility easement recorded along frontage on a Special Area street (collectors included) in a Transit Oriented District, and 106-221, yards measured from an easement for public travel; held where the lot lies within 60 ft of a line or corridor of the county TSP Special Area Streets layers (drawn_areas washington_special_area_street_tod; ruling 2026-11-30-washington-special-area-map-2015)
         quote: "or/washington/_unincorporated/501/501-8.txt#L84-L88,L169-L171"
     setback_front_max_streets:
-      value: front
-      cite: Washington County CDC 375 Table B(1), front yard maximum
+      # named_front (front-max-l8, 2026-12-10): Table B(1) holds a front
+      # yard maximum and no street side row; 106-113.1 makes a corner's
+      # narrowest frontage the front lot line and 106-113.3 its longest a
+      # side lot line (cdc.106.definitions.txt#L627-L637), the front the plan
+      # names (front_lot_line_corner: shortest). TO:R18-24 takes it by like.
+      value: named_front
+      cite: Washington County CDC 375 Table B(1), front yard maximum; CDC 106-113.1 and 106-113.3, a corner lot's front and side lot lines
       quote: "or/washington/_unincorporated/375/375-10.txt#L263,L297"
     min_building_separation_ft:
       value: 6

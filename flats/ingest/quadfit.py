@@ -341,6 +341,7 @@ from flats.score.screen import (
     CLOSER_LOOK_DISTRICT_EDGE,
     FRONT_MAX,
     FRONT_MAX_DRAWN_TOL_FT,
+    NAMED_FRONT,
     COURT_SHAPED,
     PARKING_SETBACK_DOUBT,
     SIGHT_CORNER_ENGINEER,
@@ -10930,6 +10931,7 @@ def front_max_streets(
     edges = _front_max_edges(s)
     if not (drawing.get("fits") and ring and len(ring) >= 4) or edges is None:
         return None
+    edges = _named_front_edges(s, edges)
     cut = s.envelope is not None and s.envelope.source == "flats"
     if cut:
         edges = dedicated(edges, s.rules, lot.zone)
@@ -11146,6 +11148,37 @@ def _front_max_reading(edges: LotEdges) -> tuple[tuple[tuple[Edge, ...], ...], b
 def _front_max_chains(edges: LotEdges) -> tuple[tuple[Edge, ...], ...]:
     """The lot's streets as the maximum front setback reads them."""
     return _front_max_reading(edges)[0]
+
+
+def _named_front_edges(s: Screened, edges: LotEdges) -> LotEdges:
+    """``edges`` with the plan's named front named (:func:`name_front`) where
+    the zone holds its maximum on the front the code names
+    (``setback_front_max_streets: named_front``,
+    :data:`flats.score.screen.NAMED_FRONT`) and the plan named one
+    (:attr:`Screened.front_deg`): the second street's lines become street
+    sides, so only the front's street is flagged a front. Renaming changes
+    no line's place, so the streets measured are the same; a chord that runs
+    with neither street stays a front, and a street that carries it is read
+    as a second front (unheld), never as the side. Unchanged otherwise."""
+    front = getattr(s, "front_deg", None)
+    if front is None or s.rules.get("setback_front_max_streets") != NAMED_FRONT:
+        return edges
+    return name_front(edges, float(front))
+
+
+def _front_max_owed_rows(
+    s: Screened, measured: tuple[tuple[bool, float, float, float], ...]
+) -> tuple[int, ...]:
+    """Which of ``measured`` the maximum is owed on, for the slide toward
+    the worst of them (:func:`_front_max_flush`): the one front under
+    :data:`~flats.score.screen.NAMED_FRONT`, every street otherwise (the
+    slide toward a street side the maximum does not reach buys nothing).
+    ``front`` keeps its every-street slide: its lots were bounded on it."""
+    if s.rules.get("setback_front_max_streets") == NAMED_FRONT:
+        fronts = tuple(i for i, row in enumerate(measured) if row[0])
+        if len(fronts) == 1:
+            return fronts
+    return tuple(range(len(measured)))
 
 
 def _front_max_edges(s: Screened) -> LotEdges | None:
@@ -11442,8 +11475,13 @@ def _front_max_flush(
         return None
     cut = s.envelope.source == "flats"
     chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
+    owed = _front_max_owed_rows(s, measured)
     over, chain = max(
-        ((row[1] - float(cap), c) for row, c in zip(measured, chains, strict=True)),
+        (
+            (row[1] - float(cap), c)
+            for i, (row, c) in enumerate(zip(measured, chains, strict=True))
+            if i in owed
+        ),
         key=lambda t: t[0],
     )
     if pull:

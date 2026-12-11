@@ -3631,7 +3631,13 @@ zones:
       value: 20
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4598"
     setback_front_max_streets:
-      value: front
+      # named_front (front-max-l8, 2026-12-10): 17.04.490 names a corner's
+      # front, "the front lot line is that with the narrowest frontage", and
+      # the table holds the maximum on the front yard alone; the other street
+      # takes the corner side yard, a minimum only ("Minimum corner side yard
+      # setback 5 feet", L4605-L4606). Through lots (17.12.040.B, "the
+      # required front yard on each street", L4633-L4636) stay unheld.
+      value: named_front
       cite: OCMC Table 17.12.040, maximum front yard setback; 17.04.490 defines the front lot line
       quote: "or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L4598,L4605"
     setback_side_ft:
@@ -4415,6 +4421,16 @@ zones:
       # So a pod here must stand within five feet of the front lot line.
       value: 5
       quote: "or/clackamas/oregon-city/17.zoning.txt#L7157-L7158"
+    setback_front_max_streets:
+      # named_front (front-max-l8, 2026-12-10): G.1 is the front yard's
+      # five feet and G.3 the corner side yard's twenty
+      # (setback_street_side_max_ft below), so on a corner the five is owed on
+      # the front 17.04.490 names (the narrowest frontage) and the side street
+      # is held to twenty. Until now no front was named: a corner passed only
+      # within five feet of both streets and was held between.
+      value: named_front
+      cite: OCMC 17.29.060.G.1 and G.3, maximum front yard and corner side yard; 17.04.490 defines the front lot line
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L7157-L7158,L7162"
     setback_street_side_max_ft:
       # 17.29.060.G.3, the same paragraph as the five-foot front, and the same
       # missing exemption (17.29.050.I is MUC-1's). A corner side yard is
@@ -4422,11 +4438,9 @@ zones:
       # street to the main building" (17.04.1530), so the building's nearest
       # point must stand within twenty feet of the side street. Encoded
       # 2026-11-30 (cards-clack-2); until then set aside for want of a field.
-      # The front maximum above, read on every street (no
-      # setback_front_max_streets: unheld), already passed a corner lot only
-      # with the whole building within five feet of both streets, so this
-      # moves no lot today; it keeps the side street held should the front
-      # reading ever narrow to the front lot line alone.
+      # The front maximum above was read on every street (no
+      # setback_front_max_streets: unheld) until front-max-l8 (2026-12-10)
+      # narrowed it to the named front; this now holds the side street.
       value: 20
       cite: OCMC 17.29.060.G.3 (MUC-2, maximum corner side yard abutting street); 17.04.1530 defines the corner side yard's width
       quote: "or/clackamas/oregon-city/17.zoning.txt#L3871-L3875,L7157,L7162"
@@ -4783,8 +4797,12 @@ zones:
       value: 5
       quote: "or/clackamas/oregon-city/17.zoning.txt#L7629-L7630"
     setback_front_max_streets:
-      value: front
-      cite: OCMC 17.32.050.E.1, maximum front yard setback; 17.04.490 defines the front lot line
+      # named_front (front-max-l8, 2026-12-10): 17.04.490 names a corner's
+      # front (the narrowest frontage), and E.3 states the other street's
+      # maximum outright: "Corner side yard setback abutting street: None"
+      # (L7632).
+      value: named_front
+      cite: OCMC 17.32.050.E.1 and E.3, maximum front yard setback and no corner side yard maximum; 17.04.490 defines the front lot line
       quote: "or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L7629-L7632"
     max_coverage_pct:
       # Building plus parking lot, weakened to building alone -- see MUC-1.

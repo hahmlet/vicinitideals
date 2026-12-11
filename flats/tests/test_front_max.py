@@ -480,14 +480,13 @@ def test_washington_county_transit_oriented_maximum_uses_half_the_facade(corpus,
 @pytest.mark.parametrize(
     ("jurisdiction", "zone"),
     [
-        ("or/washington/_unincorporated", "TO:R9-12"),
-        ("or/clackamas/oregon-city", "C"),
-        ("or/clackamas/oregon-city", "R-2"),
+        # Washington County TO:R9-12, Oregon City C and R-2 and Fairview R-6
+        # and R-7.5 moved to named_front on 2026-12-10 (front-max-l8,
+        # test_front_max_l8.py). Wilsonville V stays: note 10 holds a Village
+        # Center corner's two facades, and the Village Center is not mapped.
         ("or/multnomah/gresham", "DMU"),
         ("or/multnomah/gresham", "DCL"),
         ("or/multnomah/gresham", "DEM"),
-        ("or/multnomah/fairview", "R-6"),
-        ("or/multnomah/fairview", "R-7.5"),
         ("or/clackamas/tualatin", "CC"),
         ("or/clackamas/west-linn", "MU"),
         ("or/clackamas/wilsonville", "V"),
