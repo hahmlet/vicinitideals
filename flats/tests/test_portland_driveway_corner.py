@@ -558,7 +558,13 @@ def test_the_across_release_is_portlands_and_quotes_the_corner_of_a_lot() -> Non
     # zone_relief), whose codes also measure from the lot's own side; pinned
     # in test_t_across_outside_pdx.py. Was: Portland only.
     others = sorted(k for k, r in ds.load_rules().items() if k != PORTLAND and r.across_t is not None)
-    assert others == ["or/clackamas/oregon-city", "or/washington/hillsboro"]
+    # Steph 2026-12-11 ("Yes, let them through") added Gresham, West Linn,
+    # Gladstone, Fairview and Beaverton.
+    assert others == [
+        "or/clackamas/gladstone", "or/clackamas/oregon-city", "or/clackamas/west-linn",
+        "or/multnomah/fairview", "or/multnomah/gresham", "or/washington/beaverton",
+        "or/washington/hillsboro",
+    ]
 
 
 def test_a_lot_facing_the_top_of_a_t_is_not_spaced_from_the_stem() -> None:

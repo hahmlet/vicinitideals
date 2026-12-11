@@ -9,8 +9,9 @@ street corner "on the same side of the road" (OCMC 16.12.035 A.3) and
 Beaverton's plex zones, "from property lines" (BDC Table 60.05.60.2 S12).
 Codes that measure from the side street itself (Gresham's curb return,
 Beaverton's EDM face of curb, West Linn's and Gladstone's right-of-way line,
-Fairview's street intersections) or count both sides of the road
-(Clackamas County, Sherwood) keep the junction.
+Fairview's street intersections) were asked of Steph, who answered
+2026-12-11 "Yes, let them through". Codes that count accesses on both sides
+of the road (Clackamas County, Sherwood) keep the junction.
 """
 
 from __future__ import annotations
@@ -41,6 +42,15 @@ CARRIED = {
     OREGON_CITY: "2026-12-11-oregon-city-t-across-let-through",
 }
 BEAVERTON_PLEX = "2026-12-11-beaverton-plex-t-across-let-through"
+GRESHAM = "or/multnomah/gresham"
+RULED = {
+    BEAVERTON: "2026-12-11-beaverton-t-across-let-through",
+    GRESHAM: "2026-12-11-gresham-t-across-let-through",
+    "or/clackamas/west-linn": "2026-12-11-west-linn-t-across-let-through",
+    "or/clackamas/gladstone": "2026-12-11-gladstone-t-across-let-through",
+    "or/multnomah/fairview": "2026-12-11-fairview-t-across-let-through",
+}
+HELD = ("or/clackamas/_unincorporated", "or/washington/sherwood")
 
 
 def _rules(layer: str, zone: str | None = None) -> ds.SpacingRules:
@@ -80,7 +90,8 @@ def _text(quote: str) -> str:
 def test_only_codes_measuring_from_the_lots_own_side_carry_the_release() -> None:
     rules = ds.load_rules()
     have = {k: r.across_t.ruling for k, r in rules.items() if r.across_t is not None}
-    assert have == {**CARRIED, PORTLAND: "2026-12-09-pdx-t-across-let-through"}
+    assert have == {**CARRIED, **RULED, PORTLAND: "2026-12-09-pdx-t-across-let-through"}
+    assert not set(HELD) & set(have)
     relief = {k: r.zone_relief.across_t.ruling for k, r in rules.items()
               if r.zone_relief is not None and r.zone_relief.across_t is not None}
     assert relief == {BEAVERTON: BEAVERTON_PLEX}
@@ -92,6 +103,14 @@ def test_each_release_quotes_the_words_that_put_the_point_on_the_lots_side(layer
     assert across is not None
     assert across.words in _text(across.quote)
     assert "coordinator call" in across.cite and "2026-12-09" in across.cite
+
+
+@pytest.mark.parametrize("layer", sorted(RULED))
+def test_each_steph_release_quotes_the_side_street_measure_it_overrides(layer: str) -> None:
+    across = _rules(layer).across_t
+    assert across is not None and across.ruling == RULED[layer]
+    assert across.words in _text(across.quote)
+    assert "Steph 2026-12-11" in across.cite
 
 
 def test_hillsboro_and_oregon_city_print_what_the_release_rests_on() -> None:
@@ -109,8 +128,9 @@ def test_beavertons_release_is_its_plex_zones_only() -> None:
     assert plex.words in _text(plex.quote)
     for zone in ("RMA", "RMB", "RMC", "CM-RM"):
         assert _rules(BEAVERTON, zone).across_t == plex
-    assert _rules(BEAVERTON, "SC-HDR").across_t is None
-    assert _rules(BEAVERTON).across_t is None
+    # Beaverton's other zones: Steph 2026-12-11, on the EDM's own words.
+    assert _rules(BEAVERTON, "SC-HDR").across_t.ruling == RULED[BEAVERTON]  # type: ignore[union-attr]
+    assert _rules(BEAVERTON).across_t.ruling == RULED[BEAVERTON]  # type: ignore[union-attr]
     # The quote the release rests on is listed with the entry's.
     assert plex.quote in {q for q, _, _ in ds.rules_for(BEAVERTON).quotes()}
 
@@ -121,6 +141,11 @@ def test_beavertons_release_is_its_plex_zones_only() -> None:
         (HILLSBORO, "R-7", CARRIED[HILLSBORO]),
         (OREGON_CITY, "R-8", CARRIED[OREGON_CITY]),
         (BEAVERTON, "RMC", BEAVERTON_PLEX),
+        (BEAVERTON, "SC-HDR", RULED[BEAVERTON]),
+        (GRESHAM, "LDR-7", RULED[GRESHAM]),
+        ("or/clackamas/west-linn", "R-10", RULED["or/clackamas/west-linn"]),
+        ("or/clackamas/gladstone", "R7.2", RULED["or/clackamas/gladstone"]),
+        ("or/multnomah/fairview", "R-6", RULED["or/multnomah/fairview"]),
     ],
 )
 def test_a_lot_facing_the_top_of_a_t_is_not_spaced_from_the_stem(layer: str, zone: str, ruling: str) -> None:
@@ -131,20 +156,20 @@ def test_a_lot_facing_the_top_of_a_t_is_not_spaced_from_the_stem(layer: str, zon
     assert "meeting from across" in why and ruling in why
 
 
-@pytest.mark.parametrize(("layer", "zone"), [(HILLSBORO, "R-7"), (OREGON_CITY, "R-8"), (BEAVERTON, "RMC")])
+@pytest.mark.parametrize(
+    ("layer", "zone"),
+    [(HILLSBORO, "R-7"), (OREGON_CITY, "R-8"), (BEAVERTON, "RMC"), (GRESHAM, "LDR-7"), (BEAVERTON, "SC-HDR")],
+)
 def test_a_crossing_is_still_a_corner(layer: str, zone: str) -> None:
     assert _t_lot(layer, zone, release=True, stem_north=True)[0] != ds.CLEAR
 
 
-@pytest.mark.parametrize(
-    ("layer", "zone"),
-    [("or/multnomah/gresham", "LDR-7"), (BEAVERTON, "SC-HDR")],
-)
-def test_codes_measuring_from_the_side_street_keep_the_junction(layer: str, zone: str) -> None:
-    """Gresham (curb return) and Beaverton's EDM (face of curb of the
-    intersecting street): an open question for Steph, the cautious side."""
-    assert _rules(layer, zone).across_t is None
-    assert _t_lot(layer, zone, release=True)[0] != ds.CLEAR
+@pytest.mark.parametrize("layer", HELD)
+def test_codes_counting_both_sides_of_the_road_keep_the_junction(layer: str) -> None:
+    """Clackamas County and Sherwood count accesses on both sides of the
+    road in their own words: not carried, and not asked of Steph."""
+    rules = ds.rules_for(layer)
+    assert rules is not None and rules.across_t is None
 
 
 def test_the_register_holds_the_calls_as_coordinator_calls() -> None:
@@ -156,6 +181,12 @@ def test_the_register_holds_the_calls_as_coordinator_calls() -> None:
         assert str(e["date"]) == "2026-12-11"
         assert e["ruling"].startswith("COORDINATOR CALL, not a Steph ruling")
         assert e["source"].startswith("coordinator call 2026-12-11")
+    for layer, rid in RULED.items():
+        e = entries[rid]
+        assert str(e["date"]) == "2026-12-11"
+        assert e["source"] == "Steph 2026-12-11 (question tool)"
+        assert "Yes, let them through" in e["ruling"] and "COORDINATOR CALL" not in e["ruling"]
+        assert e["scope"]["city"] == layer.rsplit("/", 1)[1]
     assert entries[BEAVERTON_PLEX]["scope"]["zones"] == ["RMA", "RMB", "RMC", "CM-RM"]
     # The two held by their own words quote them.
     assert "both sides of the roadway" in _text("or/clackamas/_unincorporated/roadway.220.txt#L27-L29")

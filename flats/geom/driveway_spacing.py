@@ -579,8 +579,11 @@ class AcrossT:
     intersection ... of right-of-way lines" (DCS Figure 230.6); Oregon
     City's street corner, "on the same side of the road" (OCMC 16.12.035
     A.3); and Beaverton's plex zones, "from property lines" (BDC Table
-    60.05.60.2 S12, through :class:`ZoneRelief`). ``words`` the quote
-    prints, as :class:`StreetEnd`."""
+    60.05.60.2 S12, through :class:`ZoneRelief`). Then by Steph 2026-12-11
+    ("Yes, let them through") to codes measuring from the side street's curb
+    or edge: Gresham, West Linn, Gladstone, Fairview and Beaverton's EDM.
+    Not to codes counting accesses on both sides of the road (Clackamas
+    County, Sherwood). ``words`` the quote prints, as :class:`StreetEnd`."""
 
     ruling: str
     cite: str
@@ -663,7 +666,8 @@ class SpacingRules:
     private_roads: PrivateRoads | None = None
     #: A street meeting the frontage street from across it only is no
     #: corner of the lot's (Portland, Steph 2026-12-09; Hillsboro and Oregon
-    #: City, coordinator 2026-12-11); None elsewhere: it is spaced from as
+    #: City, coordinator 2026-12-11; Gresham, West Linn, Gladstone, Fairview
+    #: and Beaverton, Steph 2026-12-11); None elsewhere: it is spaced from as
     #: any junction.
     across_t: AcrossT | None = None
 
