@@ -297,7 +297,12 @@ pytestmark = pytest.mark.unit
 # 2026-12-07-canby-townhouse-density-cap-off): Canby R-1.5 max_density_du_per_acre exempt: true
 # on unit_lots; 16.18.030 (A)(3) prints the 13 an acre for two-, three- and four-family dwellings
 # only (16.18/16.18.030.txt#L16). The plex path was already exempt by the state layer.
-EXPECTED = {"stated": 491, "numeric": 293, "marker": 0, "dash": 2, "silent": 22}
+# 491 -> 495 stated and 293 -> 296 numeric on 2026-12-09 (flats/washco-transit-431):
+# Washington County TO:R24-40, TO:R40-80 and TO:BUS min_landscaped_pct exempt (431-9.2 "No
+# minimum landscaping standard", cdc.431#L1068-L1072), entrance_angle_max_deg exempt (431-5.2
+# B(2) entrance oriented to the street, read as square-on, L518-L524), and TO:BUS
+# setback_front_ft exempt (375-10 Table B(2) prints None, 375-10.txt#L309,L342).
+EXPECTED = {"stated": 495, "numeric": 296, "marker": 0, "dash": 2, "silent": 22}
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

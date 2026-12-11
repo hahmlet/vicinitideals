@@ -8624,3 +8624,37 @@
   source: coordinator call 2026-12-10 (lane front-max-l8, FOLLOWUPS 247)
   encoded_in:
     - flats/score/screen.py
+
+- id: 2026-12-09-washco-outdoor-area-each-dwelling
+  kind: ruling
+  date: 2026-12-09
+  scope:
+    county: washington
+    city: _unincorporated
+  question: >-
+    Washington County's Required Outdoor Area (CDC 306-7.2 E and 307-7.2 E)
+    reads "A minimum contiguous outdoor area of 250 square feet shall be
+    provided on each lot, excluding driveways, of which no dimension shall be
+    less than 10 feet", and an easement area may not be "allocated for use by
+    more than one dwelling" (306/306-7.txt#L152-L154, 307/307-7.txt#L149-L151).
+    On the pod's one-lot form, is that 250 square feet for the lot or for
+    each of the four homes?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. 250 square
+    feet for EACH dwelling, its own piece at least 10 feet across: on the
+    townhouse form each unit lot is "each lot", and the area may not serve
+    more than one dwelling, so four homes on one lot cannot share one 250
+    square foot area. The stricter of the two readings, as King City holds
+    the same sentence (KCMC 16.84.050). The E(1) reduction to 140 square
+    feet (which needs an acre of common open space on the site) and the E(2)
+    porch reallocation (rulings.yaml 2026-11-08-no-porch-end-door) are not
+    taken.
+  effect: >-
+    open_space_min_sqft per_dwelling 250 and private_open_space_min_dimension_ft
+    10 in NMU and CCMU (307-7.2 E by 392-7 note (1); lane washco-mixed-use,
+    2026-12-08, recorded here) and R-24 NB (306-7.2 E by 390-11.6; lane
+    washco-reread, 2026-12-09). R-24 NB stays out of GREEN on its
+    washington_county_411_buffer yards, so no lot moves there today.
+  source: coordinator call 2026-12-09 (lane washco-reread, recording washco-mixed-use's reading of 2026-12-08)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
