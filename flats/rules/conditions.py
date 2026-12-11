@@ -684,22 +684,11 @@ _C: tuple[ConditionDef, ...] = (
         evidence="the Review Authority's buffer for the North Bethany districts -- not printed in CDC 411-5",
         assume=None,
     ),
-    ConditionDef(
-        "washington_to_parking_landscape_unmeasured",
-        "site_fact",
-        "Washington County CDC 431-6.2 B(4)(b), in every transit oriented "
-        "district the pod's townhouse path reaches (TO:R24-40, TO:R40-80, "
-        "TO:BUS): \"Landscaping around and within surface parking areas "
-        "shall not be less than 10% of the total area of the parking area\" "
-        "(cdc.431.transit-design.txt#L851-L856). The pod's court is a parking "
-        "lot in the county's words (rulings.yaml "
-        "2026-12-05-washco-parking-lot-definition). The fit draws the 407-6.4 "
-        "five-foot strip beside every lot line that is not a street, but "
-        "nothing sums the drawn landscaping against the court and lane, so "
-        "the share is unmeasured and the lot is held out of GREEN until it is.",
-        evidence="the drawn court, lane and strips -- landscaped area against parking area, not summed",
-        assume=None,
-    ),
+    # washington_to_parking_landscape_unmeasured (CDC 431-6.2 B(4)(b), 10% of the
+    # parking area landscaped) held every TO lot 2026-12-09 to 2026-12-10; Steph
+    # 2026-12-10 ruled it designed into the plan, like the planted strip
+    # (rulings.yaml 2026-12-10-washco-to-parking-landscaping-designed-in), so it
+    # holds nothing and is retired.
     ConditionDef(
         "washington_to_parking_street_corner_unmeasured",
         "site_fact",

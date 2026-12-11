@@ -41,7 +41,13 @@
 # West Linn's Local Commercial Street 50 ft, TSP Table 15): the pod has one
 # driveway, and the neighbours' driveways are not mapped. On every class
 # above a local street a printed driveway-to-driveway figure bars the
-# frontage. Durham 3.7.1.7 stays its own check (flats/geom/durham_apron.py).
+# frontage. Steph 2026-12-10 (rulings.yaml
+# 2026-12-10-neighbour-driveway-gap-flag): a gap to a NEIGHBOUR's driveway
+# is GREEN with a flag, never checked as a fail: the places whose code asks
+# one on a local street (Portland TRN-10.40 5 ft, Clackamas County 25,
+# Canby 10, Estacada 10, Sandy 20, West Linn 50, Wilsonville TC 100,
+# Fairview 50, Hillsboro 2 ft of curb) are in neighbour_driveways.yaml and
+# raise NEIGHBOUR-DRIVEWAY-GAP. Tualatin's 40 ft is the same property's. Durham 3.7.1.7 stays its own check (flats/geom/durham_apron.py).
 # Gresham PWS 6.03 A (no new driveway within 30 ft of a commercial or
 # industrial property line) is not held here: it is a lot-line rule, not a
 # street-class one (FOLLOWUPS 178 hand-off).

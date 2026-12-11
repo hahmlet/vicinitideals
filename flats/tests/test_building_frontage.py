@@ -368,7 +368,7 @@ def test_an_unread_street_class_holds_the_lot_on_which_street() -> None:
 
 
 def test_a_through_lot_owes_the_share_on_its_main_street_alone() -> None:
-    """front-max-l8, coordinator call 2026-12-10-gresham-through-frontage-main-street:
+    """front-max-l8, Steph 2026-12-10 (first a coordinator call), 2026-12-10-gresham-through-frontage-main-street:
     GDC 3.0100's Primary Street is not a corner rule, so a through lot owes
     7.0420(J)(1)(a)'s half on its highest-classed end, as Steph's "main
     street only" has a corner owe it."""

@@ -8667,7 +8667,10 @@
     through lot (a street at each end) owe it on both ends, or on the main
     street only?
   ruling: >-
-    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The corner
+    Steph 2026-12-10 (question tool): a through lot owes the half-frontage
+    building rule on its main street only. History: first built and
+    recorded the same day as a COORDINATOR CALL (lane front-max-l8,
+    FOLLOWUPS 247), which Steph's answer confirms unchanged. The corner
     ruling extends by analogy: its "main street" is GDC 3.0100's Primary
     Street (3/3.0103.txt#L762-L766), "the street with the highest
     classification", a definition that is not about corners, and on two
@@ -8681,7 +8684,7 @@
     the run of 2026-12-05) go GREEN where the drawn plan fills half the main
     street, RED where one pod cannot, and stay YELLOW where a street is
     unranked.
-  source: coordinator call 2026-12-10 (lane front-max-l8, FOLLOWUPS 247)
+  source: Steph 2026-12-10 (question tool; FOLLOWUPS 245)
   encoded_in:
     - flats/score/screen.py
 
@@ -8718,3 +8721,100 @@
   source: coordinator call 2026-12-09 (lane washco-reread, recording washco-mixed-use's reading of 2026-12-08)
   encoded_in:
     - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+
+- id: 2026-12-10-neighbour-driveway-gap-flag
+  kind: ruling
+  date: 2026-12-10
+  scope: {}
+  question: >-
+    Some codes require a gap between a new driveway and the driveway on the
+    neighbouring lot: Portland PBOT TRN-10.40, "A minimum of 5 feet of
+    straight curb must separate approaches regardless of the type of
+    driveway proposed or property ownership"
+    (or/multnomah/portland/trn-10.40.txt#L208), and Clackamas County,
+    Canby, Estacada, Sandy, West Linn, Wilsonville's Town Center, Fairview
+    and Hillsboro on a local street (flats/config/neighbour_driveways.yaml,
+    each figure as printed). The neighbours' driveways are not mapped. Is
+    the gap checked, held YELLOW, or noted?
+  ruling: >-
+    Steph 2026-12-10 (question tool): GREEN with a flag, a note to check the
+    neighbour's driveway on site. Not checked as a fail, and never held
+    YELLOW for this alone.
+  effect: >-
+    New flag NEIGHBOUR-DRIVEWAY-GAP (reason NEIGHBOUR_DRIVEWAY_GAP, risk
+    unlikely, severity 2, below the yellow line) on every lot with a street
+    line in a place listed in flats/config/neighbour_driveways.yaml
+    (Wilsonville: TC only). No colour moves. Places read and not listed
+    (busy-street-only figures, same-property gaps, Oregon City's exemption
+    for quadplexes and townhouses, standards not held) are recorded in that
+    file's header. Supersedes the cards-live-clack hand-off's cautious
+    option (a side-line setback of 8 to 20 ft in Portland), which was never
+    built.
+  source: Steph 2026-12-10 (question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/config/neighbour_driveways.yaml
+    - flats/rules/neighbour_driveways.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+    - flats/config/reason_cites.yaml
+    - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-10-beaverton-parking-curb-owed
+  kind: ruling
+  date: 2026-12-10
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    Beaverton EDM 210.21.N.4: "Parking spaces in parking lots along the
+    outer boundaries of a parking area shall be designed to include a
+    continuous curb a minimum of four (4) inches high located not less than
+    six (6) feet from the property line"
+    (or/washington/beaverton/edm.210.21.driveways.txt#L222-L224). Steph ruled
+    the pod's drive a home driveway (2026-11-28-beaverton-parking-lot-driveway).
+    Do the pod's four parking spaces need the 6 ft curb?
+  ruling: >-
+    Steph 2026-12-10 (question tool): YES, the pod's four spaces need the
+    curb.
+  effect: >-
+    As built on lane cards-live-wash (a9e4ce47f) and kept: Beaverton's
+    defaults hold parking_lot_line_buffer_ft 6 with
+    parking_lot_line_buffer_lane false (the drive lane may run to the line);
+    parking_lot_line_buffer_binds is left unset, so a plan that fits only
+    without the 6 ft is held YELLOW (PARKING-STRIP-UNCONFIRMED), never RED.
+    No change from that branch.
+  source: Steph 2026-12-10 (question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/beaverton.yaml
+
+- id: 2026-12-10-washco-to-parking-landscaping-designed-in
+  kind: ruling
+  date: 2026-12-10
+  scope:
+    county: washington
+    city: _unincorporated
+    zones: [TO:R24-40, TO:R40-80, TO:BUS]
+  question: >-
+    Washington County CDC 431-6.2 B(4)(b), in the transit oriented
+    districts: "Landscaping around and within surface parking areas shall
+    not be less than 10% of the total area of the parking area"
+    (or/washington/_unincorporated/cdc.431.transit-design.txt#L851-L856).
+    The pod's court is a parking lot in the county's words
+    (2026-12-05-washco-parking-lot-definition), and nothing sums the drawn
+    landscaping against the court and lane. Measure it, or design it in?
+  ruling: >-
+    Steph 2026-12-10 (question tool): designed into the plan, like the
+    planted strip (2026-12-05-planted-strip-designed-in-unincorporated). A
+    lot held only by it is released; every other check still applies.
+  effect: >-
+    The qualified_by washington_to_parking_landscape_unmeasured on
+    parking_lot_line_buffer_ft is removed from TO:R24-40, TO:R40-80 and
+    TO:BUS, and the site fact is retired from flats/rules/conditions.py
+    (built by lane washco-transit-431, 0ad80ed2f, 2026-12-09). The 40 ft
+    street-corner fact (washington_to_parking_street_corner_unmeasured,
+    431-6.1 B(3)) still holds every TO lot, so no lot opens to GREEN on
+    this ruling alone today; a lot moves only once that fact is measured.
+  source: Steph 2026-12-10 (question tool; FOLLOWUPS 245)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/rules/conditions.py

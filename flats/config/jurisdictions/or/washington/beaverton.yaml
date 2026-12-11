@@ -1366,11 +1366,12 @@ defaults:
     # area used for the parking of motor vehicles" (the 2025 EDM's Parking
     # Lot); Steph 2026-11-28 (2026-11-28-beaverton-parking-lot-driveway) put
     # the pod's DRIVE under H's residential driveways, not I's parking lot
-    # driveways, but said nothing of N.4's curb at the court. Held, not
-    # bound: parking_lot_line_buffer_binds is left unset, so a plan that
-    # fits only without the 6 ft is held YELLOW (PARKING-STRIP-UNCONFIRMED),
-    # never RED, until Steph says whether the pod's four stalls are a
-    # parking lot under N.4. The sentence names the parking spaces only, so
+    # driveways, but said nothing of N.4's curb at the court. Steph
+    # 2026-12-10 (rulings.yaml 2026-12-10-beaverton-parking-curb-owed): YES,
+    # the pod's four spaces need the curb. Held, not bound, as built:
+    # parking_lot_line_buffer_binds is left unset, so a plan that fits only
+    # without the 6 ft is held YELLOW (PARKING-STRIP-UNCONFIRMED), never
+    # RED. The sentence names the parking spaces only, so
     # the drive lane may run to the line (parking_lot_line_buffer_lane
     # false, as Gladstone 17.48.040(2)(e)'s same wording). Street lines are
     # parking_street_setback_ft's.

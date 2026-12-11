@@ -6,9 +6,10 @@ TO:R40-80 and TO:BUS now carry the 411 buffer (431-2 and 375-10 note (H) send
 an interior yard there) read per 411-5 column through five new neighbour
 facts, the 431-5.2 B(2) street-facing entrance, the 431-6.2 parking-lot
 standards, the 431-8.2 E height step-down beside R-5/R-6 and the 431-9.2
-landscaping exemption. Two parking-lot standards nothing measures (the 40 ft
-street-corner setback of 431-6.1 B(3) and the 10% landscaped share of
-431-6.2 B(4)(b)) hold every TO lot out of GREEN.
+landscaping exemption. The 40 ft street-corner setback of 431-6.1 B(3), which
+nothing measures, holds every TO lot out of GREEN. The 10% landscaped share of
+431-6.2 B(4)(b) held them too until Steph ruled it designed into the plan
+(2026-12-10, rulings.yaml 2026-12-10-washco-to-parking-landscaping-designed-in).
 """
 
 from __future__ import annotations
@@ -31,7 +32,9 @@ J = "washington_unincorporated"
 A = "washington_411_beside_"
 R56, RES, C4, C5, C6 = (A + "r5_r6", A + "residential", A + "column_4", A + "column_5", A + "column_6")
 FACTS = (R56, RES, C4, C5, C6)
-HOLDS = ("washington_to_parking_street_corner_unmeasured", "washington_to_parking_landscape_unmeasured")
+HOLDS = ("washington_to_parking_street_corner_unmeasured",)
+#: Steph 2026-12-10: designed in, no longer a hold (rulings-1210).
+DESIGNED_IN = "washington_to_parking_landscape_unmeasured"
 TO = ("TO:R24-40", "TO:R40-80", "TO:BUS")
 
 #: (held neighbour facts) -> side/rear buffer, per zone (411-5 developed row, 411-6 widths)
@@ -59,6 +62,7 @@ def test_the_column_facts_are_neighbour_facts() -> None:
         assert f in CONDITIONS and f in NEIGHBOUR_ZONE_CONDITIONS
     for f in HOLDS:
         assert f in CONDITIONS and f not in NEIGHBOUR_ZONE_CONDITIONS
+    assert DESIGNED_IN not in CONDITIONS
 
 
 @pytest.mark.parametrize("zone", TO)
@@ -72,10 +76,11 @@ def test_the_411_buffer_follows_the_neighbour_column(corpus, zone) -> None:
 
 
 @pytest.mark.parametrize("zone", TO)
-def test_every_to_lot_is_held_on_the_unmeasured_parking_standards(corpus, zone) -> None:
+def test_every_to_lot_is_held_on_the_unmeasured_corner_standard_only(corpus, zone) -> None:
     r = RuleSet(corpus).resolve(W, zone, set())
     for f in HOLDS:
         assert f in r.unencoded
+    assert DESIGNED_IN not in r.unencoded
     assert r.values["entrance_faces_street"].value == "required"
     assert "entrance_angle_max_deg" in r.exempted
     assert "min_landscaped_pct" in r.exempted
@@ -130,3 +135,11 @@ def test_the_431_card_is_closed(corpus) -> None:
     assert reading.outcome == "duplicate" and reading.outcome in READING_CLOSED
     assert "washco-transit-431" in reading.note
     assert not card.moved and not card.open
+
+
+def test_the_landscaping_share_is_designed_in_by_steph_ruling() -> None:
+    from flats import rulings
+
+    e = {r.id: r for r in rulings.load()}["2026-12-10-washco-to-parking-landscaping-designed-in"]
+    assert e.kind == "ruling"
+    assert e.source.startswith("Steph 2026-12-10")

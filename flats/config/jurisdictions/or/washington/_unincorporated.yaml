@@ -410,8 +410,10 @@ readings:
       parking lot within 40 ft of a street corner: parking_building_buffer_ft qualified_by
       washington_to_parking_street_corner_unmeasured (nothing measures the court from a corner).
       L851-L856 431-6.2 B(4)(b), parking-area landscaping at least 10%: parking_lot_line_buffer_ft
-      (407-6.4's 5 ft strip, by 413-4.10 and this line's "see Section 407") qualified_by
-      washington_to_parking_landscape_unmeasured. L1032-L1046 431-8.2 E to G and the 411 buffers
+      (407-6.4's 5 ft strip, by 413-4.10 and this line's "see Section 407"); the 10% share is
+      designed into the plan (Steph 2026-12-10, rulings.yaml
+      2026-12-10-washco-to-parking-landscaping-designed-in; held on an unmeasured fact
+      2026-12-09 to 2026-12-10). L1032-L1046 431-8.2 E to G and the 411 buffers
       the TO block listed NOT ENCODED: setback_side_ft and setback_rear_ft from the 411-5 rows
       (411/411-5.txt#L55-L65) through five new neighbour facts on the matrix columns, the
       TO:R24-40 35 ft height beside R-5/R-6 (L1032-L1037) as a max_height_ft variant, and 411-4's
@@ -426,8 +428,11 @@ readings:
       parking not between a front facade and the street (the court stands behind the building);
       L832 a wall option (L820-L823 holds the stricter strip); L935-L942 apartment open space;
       L1006-L1008 massing (a design detail); L1011-L1031 TO:R9-12 to TO:R18-24 (Middle Housing,
-      outside 431 by 431-2; the pod is under 35 ft); L1113-L1119 signs.
-    fingerprint: b92a02ff00d6bd4d
+      outside 431 by 431-2; the pod is under 35 ft); L1113-L1119 signs. Re-signed
+      rulings-1210 (2026-12-10): L845-L846, L851-L856 no longer quoted by a value, the 10%
+      share being designed in by Steph's ruling (fingerprint b92a02ff00d6bd4d ->
+      2cb3a0ab4dc95589).
+    fingerprint: 2cb3a0ab4dc95589
   "community-plan.north-bethany-subarea.txt#":
     queue: condition
     outcome: never
@@ -7489,20 +7494,20 @@ zones:
       # 407-6.4 is the 5-foot strip, held in TO:R9-12 since 2026-11-05 and owed
       # here too. It is not a share of the site, so 431-9.2 does not strike it.
       # The strip is designed in (defaults: parking_lot_line_buffer_binds).
-      # HELD: 431-6.2 B(4)(b) also asks landscaping around and within the
-      # surface parking area of at least 10% of its area; the court is a
-      # parking lot (rulings.yaml 2026-12-05-washco-parking-lot-definition),
-      # and nothing sums the drawn landscaping against the court and lane.
+      # DESIGNED IN: 431-6.2 B(4)(b) also asks landscaping around and within
+      # the surface parking area of at least 10% of its area (the court is a
+      # parking lot, rulings.yaml 2026-12-05-washco-parking-lot-definition;
+      # cdc.431.transit-design.txt#L845-L846,L851-L856). Steph 2026-12-10
+      # (rulings.yaml 2026-12-10-washco-to-parking-landscaping-designed-in):
+      # the plan draws the 10% in, like the planted strip (2026-12-05), so it
+      # no longer holds the lot; it was held on
+      # washington_to_parking_landscape_unmeasured from 2026-12-09 to 2026-12-10.
       value: 5
       cite: Washington County CDC 407-6.4, minimum 5-foot landscape strip along any parking lot boundary, including access roads; reached through 413-4.10 and 431-6.2 B(4)(b)
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-11-05'
       quote: "or/washington/_unincorporated/407/407-6.txt#L7"
       via: "or/washington/_unincorporated/413/413-4.txt#L22"
-      qualified_by:
-        fact: washington_to_parking_landscape_unmeasured
-        cite: "Washington County CDC 431-6.2 B(4)(b), landscaping around and within surface parking areas not less than 10% of the total area of the parking area -- not measured on the drawn court"
-        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L845-L846,L851-L856"
     parking_street_setback_ft:
       # 431-6.2 B(3): a surface parking area beside a pedestrian street (any
       # street but a freeway, alley or parking drive, 431-3.8) keeps (a) a
@@ -7764,20 +7769,20 @@ zones:
       # 407-6.4 is the 5-foot strip, held in TO:R9-12 since 2026-11-05 and owed
       # here too. It is not a share of the site, so 431-9.2 does not strike it.
       # The strip is designed in (defaults: parking_lot_line_buffer_binds).
-      # HELD: 431-6.2 B(4)(b) also asks landscaping around and within the
-      # surface parking area of at least 10% of its area; the court is a
-      # parking lot (rulings.yaml 2026-12-05-washco-parking-lot-definition),
-      # and nothing sums the drawn landscaping against the court and lane.
+      # DESIGNED IN: 431-6.2 B(4)(b) also asks landscaping around and within
+      # the surface parking area of at least 10% of its area (the court is a
+      # parking lot, rulings.yaml 2026-12-05-washco-parking-lot-definition;
+      # cdc.431.transit-design.txt#L845-L846,L851-L856). Steph 2026-12-10
+      # (rulings.yaml 2026-12-10-washco-to-parking-landscaping-designed-in):
+      # the plan draws the 10% in, like the planted strip (2026-12-05), so it
+      # no longer holds the lot; it was held on
+      # washington_to_parking_landscape_unmeasured from 2026-12-09 to 2026-12-10.
       value: 5
       cite: Washington County CDC 407-6.4, minimum 5-foot landscape strip along any parking lot boundary, including access roads; reached through 413-4.10 and 431-6.2 B(4)(b)
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-11-05'
       quote: "or/washington/_unincorporated/407/407-6.txt#L7"
       via: "or/washington/_unincorporated/413/413-4.txt#L22"
-      qualified_by:
-        fact: washington_to_parking_landscape_unmeasured
-        cite: "Washington County CDC 431-6.2 B(4)(b), landscaping around and within surface parking areas not less than 10% of the total area of the parking area -- not measured on the drawn court"
-        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L845-L846,L851-L856"
     parking_street_setback_ft:
       # 431-6.2 B(3): a surface parking area beside a pedestrian street (any
       # street but a freeway, alley or parking drive, 431-3.8) keeps (a) a
@@ -8092,20 +8097,20 @@ zones:
       # 407-6.4 is the 5-foot strip, held in TO:R9-12 since 2026-11-05 and owed
       # here too. It is not a share of the site, so 431-9.2 does not strike it.
       # The strip is designed in (defaults: parking_lot_line_buffer_binds).
-      # HELD: 431-6.2 B(4)(b) also asks landscaping around and within the
-      # surface parking area of at least 10% of its area; the court is a
-      # parking lot (rulings.yaml 2026-12-05-washco-parking-lot-definition),
-      # and nothing sums the drawn landscaping against the court and lane.
+      # DESIGNED IN: 431-6.2 B(4)(b) also asks landscaping around and within
+      # the surface parking area of at least 10% of its area (the court is a
+      # parking lot, rulings.yaml 2026-12-05-washco-parking-lot-definition;
+      # cdc.431.transit-design.txt#L845-L846,L851-L856). Steph 2026-12-10
+      # (rulings.yaml 2026-12-10-washco-to-parking-landscaping-designed-in):
+      # the plan draws the 10% in, like the planted strip (2026-12-05), so it
+      # no longer holds the lot; it was held on
+      # washington_to_parking_landscape_unmeasured from 2026-12-09 to 2026-12-10.
       value: 5
       cite: Washington County CDC 407-6.4, minimum 5-foot landscape strip along any parking lot boundary, including access roads; reached through 413-4.10 and 431-6.2 B(4)(b)
       url: https://api.municode.com/PublicationPdfDownload/3090
       retrieved: '2026-11-05'
       quote: "or/washington/_unincorporated/407/407-6.txt#L7"
       via: "or/washington/_unincorporated/413/413-4.txt#L22"
-      qualified_by:
-        fact: washington_to_parking_landscape_unmeasured
-        cite: "Washington County CDC 431-6.2 B(4)(b), landscaping around and within surface parking areas not less than 10% of the total area of the parking area -- not measured on the drawn court"
-        quote: "or/washington/_unincorporated/cdc.431.transit-design.txt#L845-L846,L851-L856"
     parking_street_setback_ft:
       # 431-6.2 B(3): a surface parking area beside a pedestrian street (any
       # street but a freeway, alley or parking drive, 431-3.8) keeps (a) a

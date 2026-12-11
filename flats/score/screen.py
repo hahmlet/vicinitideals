@@ -71,6 +71,7 @@ from flats.geom.durham_apron import DURHAM_APRON_MIN_CLEARANCE_FT
 from flats.rules.conditions import CONDITIONS, Tier
 from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
+from flats.rules.neighbour_driveways import NeighbourGap, gap_for
 from flats.rules.resolver import ALTERNATIVES, Verdict as RuleVerdict, ZoneResolution
 from flats.score.configure import Configuration
 from flats.score.court_ban import (
@@ -258,6 +259,19 @@ def setback_doubts(rules: ZoneResolution) -> dict[str, float]:
         if float(doubt) > held_ft:
             out[yard] = float(doubt)
     return out
+
+
+def _has_street_lines(lot: LotFacts) -> bool:
+    """Whether the lot's street lines were measured (a driveway can meet a
+    street): the lots :data:`NEIGHBOUR_DRIVEWAY_GAP` is raised on. A lot
+    whose streets nothing measured carries no note."""
+    return not lot.landlocked and (bool(lot.street_lines_ft) or lot.street_line_min_ft is not None)
+
+
+def neighbour_driveway_gap(rules: ZoneResolution) -> NeighbourGap | None:
+    """The gap the code asks between the pod's driveway and a neighbour's,
+    where it asks one (:data:`NEIGHBOUR_DRIVEWAY_GAP`; Steph 2026-12-10)."""
+    return gap_for(rules.jurisdiction, rules.zone)
 
 
 def front_yard_averaging(rules: ZoneResolution) -> bool:
@@ -691,6 +705,13 @@ CLOSER_LOOK_SINGLE_HOUSE_SETBACKS = "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS"
 #: 2026-11-30-wilsonville-front-yard-averaging-flag: GREEN with a warning --
 #: FRONT-YARD-AVERAGING, below the yellow line; the colour is not moved.
 FRONT_YARD_AVERAGING = "FRONT_YARD_AVERAGING"
+#: The code asks a gap between the pod's new driveway and a driveway on a
+#: neighbouring property (Portland TRN-10.40's 5 ft of straight curb, and the
+#: other places in flats/config/neighbour_driveways.yaml). The neighbours'
+#: driveways are not mapped. Steph 2026-12-10, rulings.yaml
+#: 2026-12-10-neighbour-driveway-gap-flag: GREEN with a flag --
+#: NEIGHBOUR-DRIVEWAY-GAP, below the yellow line; the colour is not moved.
+NEIGHBOUR_DRIVEWAY_GAP = "NEIGHBOUR_DRIVEWAY_GAP"
 SIDE_YARD_PARKING_SILENT = (
     "The code neither allows nor forbids parking in the side yard; "
     "see rulings.yaml 2026-11-05-side-yard-parking-silent-codes."
@@ -6263,7 +6284,7 @@ def _primary_streets(
     could be the busier one, so one unread street leaves the primary unheld.
 
     A through lot (:attr:`LotFacts.through_lot`) is read the same way
-    (front-max-l8, 2026-12-10, coordinator call
+    (front-max-l8, 2026-12-10, a coordinator call Steph confirmed the same day,
     ``2026-12-10-gresham-through-frontage-main-street``): 3.0100's Primary
     Street is not a corner-lot rule, and Steph's "main street only" of
     2026-10-22 settles that the share is owed on that one street. Before,
@@ -7096,6 +7117,8 @@ def _account(
             FRONT_YARD_AVERAGING,
             source=_cite(rules, "front_yard_averaging"),
         )
+    if _has_street_lines(lot) and (gap := neighbour_driveway_gap(rules)) is not None:
+        flag("NEIGHBOUR-DRIVEWAY-GAP", NEIGHBOUR_DRIVEWAY_GAP, source=gap.source)
     missing = approaches_missing(rules, design)
     if missing:
         flag(
@@ -7270,9 +7293,11 @@ __all__ = [
     "CLOSER_LOOK_ALLEY_STREET",
     "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS",
     "FRONT_YARD_AVERAGING",
+    "NEIGHBOUR_DRIVEWAY_GAP",
     "SETBACK_DOUBT_FIELDS",
     "setback_doubts",
     "front_yard_averaging",
+    "neighbour_driveway_gap",
     "DRIVEWAY_LOT_LINE",
     "PDX_PLAN_VEHICLE_AREA",
     "DRIVE_NO_STREET_CHECK",
