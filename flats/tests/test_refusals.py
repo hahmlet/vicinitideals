@@ -550,7 +550,11 @@ pytestmark = pytest.mark.unit
 # a figure" and Milwaukie's history line says the old note recorded it as NOT ENCODED.
 # 2026-12-10 (rulings-1210 merge): washco-transit-431, cards-live-wash and cards-live-clack each
 # -1 from 322, summed -> 319.
-EXPECTED ={"notes": 162, "comments": 319, "tests": 21}
+# 322 -> 323 comments on 2026-12-09 (clackamas-small-cards, triage 247-23): Estacada C-1's
+# comment records the 16.28.040 rows that stay unencoded (parking, sidewalks, fences,
+# drive-through, the 16.28.050 exceptions) -- none sets a yard, height or lot figure.
+# 2026-12-11 (rulings-1211 merge): clackamas-small-cards +1 on 319 -> 320.
+EXPECTED ={"notes": 162, "comments": 320, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

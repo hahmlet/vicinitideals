@@ -1146,7 +1146,17 @@ code:
   # inadequate -- the same strip 17.50.040(6) takes, encoded below in defaults.
   # 17.50.020(6) (L79-L87) asks an on-site pedestrian system for "new ...
   # multi-family developments", connecting the street to unit entrances and the
-  # parking: a walkway the screen does not draw (noticed, not ruled).
+  # parking: a walkway the screen does not draw. READ 2026-12-09 (lane
+  # clackamas-small-cards, triage 232-28): it does not reach the pod, so nothing
+  # is held and no ruling is needed. 17.50.010(1) puts the chapter's circulation
+  # standards on "all land divisions and ... all development that is subject to
+  # design review" (17.50/17.50.010.txt#L5-L7); 17.80.021(1)(a) excepts middle
+  # housing from design review (17.80/17.80.021.txt#L11). On the land-division
+  # path (unit lots) the rule's own subject still misses the pod: (6) binds "new
+  # nonresidential and multi-family developments" (17.50/17.50.020.txt#L31), and
+  # the code's multi-household dwelling is "five or more households"
+  # (17.06.definitions.txt#L299-L304); a quadplex is four (17.06/17.06.145.txt#L3).
+  # Not the 2026-12-07 Washington County walkway ruling by analogy: a reading.
   - id: "17.50.circulation"
     url: https://ecode360.com/print/GL4459?guid=51434135
     title: "Chapter 17.50 - Vehicular and Pedestrian Circulation"

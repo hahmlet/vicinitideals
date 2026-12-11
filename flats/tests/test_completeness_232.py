@@ -181,21 +181,25 @@ def test_estacada_fifty_feet_binds_once_a_class_is_read() -> None:
 
 
 def test_estacada_private_road_reaches_the_unit_lot_drive_only(rule_set: RuleSet) -> None:
+    # 2026-12-09 (clackamas-small-cards): the drive's width is EMC 12.12.025's
+    # 24 ft on every path now; the private road's 20 ft floor (16.08.010) is
+    # below it. The planning-commission judgement stays on the unit-lot path.
     one_lot = rule_set.resolve(ESTACADA, "R-3").values
     unit_lots = rule_set.resolve(ESTACADA, "R-3", conditions=frozenset({"unit_lots"})).values
-    for field in ("driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft", "review_discretion"):
-        assert one_lot.get(field) is None or one_lot[field].value is None, field
-    assert unit_lots["driveway_min_width_two_way_ft"].value == 20
+    assert one_lot.get("review_discretion") is None or one_lot["review_discretion"].value is None
     assert unit_lots["review_discretion"].value == "judgement"
-    text = _text(unit_lots["driveway_min_width_two_way_ft"].prov.quote)
-    assert "three to six lots or parcels" in text
-    assert "less than twenty (20) feet in width" in text
+    assert "three to six lots or parcels" in _text(unit_lots["review_discretion"].prov.quote)
+    for values in (one_lot, unit_lots):
+        for field in ("driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft"):
+            assert values[field].value == 24, field
+            text = _text(values[field].prov.quote)
+            assert "Multi-Family Residential" in text and "24" in text
 
 
 def test_estacada_private_road_widens_the_drive(rule_set: RuleSet) -> None:
     unit_lots = rule_set.resolve(ESTACADA, "R-3", conditions=frozenset({"unit_lots"}))
     one_lot = rule_set.resolve(ESTACADA, "R-3")
     used: list[str] = []
-    assert drive_width(unit_lots, 12.0, used) == 20.0
+    assert drive_width(unit_lots, 12.0, used) == 24.0
     assert used == ["driveway_min_width_two_way_ft"]
-    assert drive_width(one_lot, 12.0) == 12.0
+    assert drive_width(one_lot, 12.0) == 24.0

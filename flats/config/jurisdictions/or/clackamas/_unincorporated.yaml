@@ -1062,6 +1062,15 @@ crossrefs:
       build new streets to the county's own standards (or/metro/3.08/3.08.110.txt#L89-L91). A fourplex on an existing
       lot builds no new street, so neither branch is taken; nothing here sets a lot dimension,
       a setback or a driveway figure.
+  # --- coverage triage 232-39 (2026-12-09, clackamas-small-cards) ---------------
+  "10001":
+    outcome: misread
+    note: >-
+      Not a reference: the table title "Table 1001-1: Applicability of Section 10001"
+      (1001/1001.03.txt#L16) is "Section 1000" with its footnote mark run into the number by the
+      text extraction; footnote 1 is printed under the table (#L90). The subsection the table serves says Section 1000 applies "as identified in
+      Table 1001-1" (1001.03.txt#L3-L4), and its columns are the 1002 to 1021 sections of Section
+      1000 (#L18-L20). No Section 10001 exists in the ZDO.
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows ---------------------
   # Ruled from the citing sentence; the target section is not held. Each is a use-table
   # line naming another use, a procedure, or state session law.
