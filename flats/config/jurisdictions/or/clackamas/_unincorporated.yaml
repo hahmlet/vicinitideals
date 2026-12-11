@@ -4174,6 +4174,18 @@ zones:
     setback_front_ft:
       value: 15
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1592-L1599"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -4182,11 +4194,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       value: 50
       cite: Clackamas ZDO 1005.02(E), inside the UGB, except for industrial developments, a minimum of 50 percent of the street frontage of the development site shall have buildings located at the minimum front setback line
       url: https://www.clackamas.us/planning/zdo1005
@@ -4487,6 +4499,18 @@ zones:
     setback_front_ft:
       value: 15
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1592-L1599"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -4495,11 +4519,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       value: 50
       cite: Clackamas ZDO 1005.02(E), inside the UGB, except for industrial developments, a minimum of 50 percent of the street frontage of the development site shall have buildings located at the minimum front setback line
       url: https://www.clackamas.us/planning/zdo1005
@@ -4803,6 +4827,18 @@ zones:
     setback_front_ft:
       value: 15
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1592-L1599"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -4811,11 +4847,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       value: 50
       cite: Clackamas ZDO 1005.02(E), inside the UGB, except for industrial developments, a minimum of 50 percent of the street frontage of the development site shall have buildings located at the minimum front setback line
       url: https://www.clackamas.us/planning/zdo1005
@@ -5072,6 +5108,18 @@ zones:
       # one in this table stated as a number rather than a cross-reference.
       value: 18
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1600-L1607"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -5080,11 +5128,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       # The 18 ft maximum (setback_front_max_ft) bounds the band too; the
       # nearer, 10 ft, governs (share_band).
       value: 50
@@ -5322,6 +5370,18 @@ zones:
       # "15 feet[5]"; note 5 is about nonconforming detached houses.
       value: 15
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1592,L1596"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -5330,11 +5390,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       # Carried by like: HDR to SHD, RCHDR, RTL, CC, C3 and OC, and through
       # RCHDR to RCC and RCO, every one of which holds a 15 ft minimum front
       # setback (SHD its own 15, RCHDR note 8's 15, the rest HDR's).

@@ -1805,8 +1805,11 @@ class LotFacts:
     #: flags Frequent Service runs along it, ``T`` other routes only, ``N``
     #: none, None unread. Which street is the primary frontage where the code
     #: orders it by transit, then class (``building_frontage_corner:
-    #: transit_then_class``, Beaverton 60.05.15.6.A.1). Empty where nothing
-    #: read it, which leaves every street unread.
+    #: transit_then_class``, Beaverton 60.05.15.6.A.1). ``M`` a major transit
+    #: street off Clackamas Comprehensive Plan Maps 5-8a/5-8c
+    #: (:mod:`flats.geom.major_transit`, ``major_transit_then_class``, ZDO
+    #: 1005.02(E)(3)). Empty where nothing read it, which leaves every street
+    #: unread.
     street_line_transit: tuple[str | None, ...] = ()
     #: Each of those streets' Beaverton Downtown street type off Figure
     #: 70.15.15.1, on the same chains in the same order, as ``(street type,
@@ -6293,6 +6296,8 @@ def _primary_streets(
     """
     if rules.get("building_frontage_corner") == TRANSIT_THEN_CLASS:
         return _transit_primary(lot, kept)
+    if rules.get("building_frontage_corner") == MAJOR_TRANSIT_THEN_CLASS:
+        return _major_transit_primary(lot, kept)
     if rules.get("building_frontage_corner") != "highest_class":
         return None
     if not (lot.corner or lot.through_lot):
@@ -6311,6 +6316,16 @@ def _primary_streets(
 #: ``building_frontage_corner`` where the code orders the primary frontage
 #: by transit, then class: Beaverton 60.05.15.6.A.1 (:func:`_transit_primary`).
 TRANSIT_THEN_CLASS = "transit_then_class"
+
+#: ``building_frontage_corner`` where the code names the one frontage by a
+#: major transit street, then class, then length: Clackamas ZDO
+#: 1005.02(E)(3) (:func:`_major_transit_primary`).
+MAJOR_TRANSIT_THEN_CLASS = "major_transit_then_class"
+
+#: Two frontages closer in length than this are not told apart by
+#: 1005.02(E)(3)(c)'s "longest frontage": the lot lines are measured, not
+#: surveyed.
+LONGEST_FRONTAGE_TIE_FT = 1.0
 
 #: The highest class rank step (c) of that order may pick: 60.05.15.6.A.1.c
 #: excepts "those with freeway or principal arterial functional
@@ -6386,6 +6401,67 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     top = max(r for r, _ in eligible)
     # A tie at the top class: the owner chooses (Steph 2026-12-07).
     return tuple(a for r, a in eligible if r == top)
+
+
+def _major_transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | None:
+    """The one street on which Clackamas ZDO 1005.02(E) must be met where a
+    development has frontage on more than one street
+    (``building_frontage_corner: major_transit_then_class``, 1005.02(E)(3),
+    or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62: "a. If one of the
+    streets is a major transit street, the standard shall be met on that
+    street. b. If neither or both are a major transit street, then the
+    standard shall be met on the street with the higher functional
+    classification. c. If neither 1005.02(E)(3)(a) or (b) applies, then the
+    standard shall be met on the longest frontage."), as a one-index tuple
+    into ``kept``'s streets; None where that is not settled on what was read,
+    which leaves every street for GREEN.
+
+    Read off :attr:`LotFacts.street_line_transit` (``M`` a major transit
+    street, ``N`` not, :mod:`flats.geom.major_transit`) and
+    :attr:`LotFacts.street_line_ranks` (the county's functional class):
+
+    * any street's transit unread: None;
+    * exactly one ``M`` street: that street (a);
+    * two or more ``M`` streets beside an ``N`` street: None -- (b) speaks of
+      two streets, and which ones it compares is not read here;
+    * none, or every one, ``M``: the one highest-classed street (b), where
+      every street's class was read; else None;
+    * a tie at the top class: (c), the longest frontage -- held only where the
+      one longest street of all is also one of the top-classed (the answer is
+      the same whether (c) measures every street or only the tied ones), and
+      is longer than the next by :data:`LONGEST_FRONTAGE_TIE_FT`.
+
+    "Frontage on more than one street": any lot with two or more streets,
+    corner or through.
+    """
+    transit = lot.street_line_transit
+    n = len(lot.street_lines_ft)
+    if len(kept) < 2 or len(transit) != n:
+        return None
+    got = [transit[i] for i in kept]
+    if any(t not in ("M", "N") for t in got):
+        return None
+    major = [a for a, t in enumerate(got) if t == "M"]
+    if len(major) == 1:
+        return (major[0],)
+    if major and len(major) != len(got):
+        return None
+    ranks = lot.street_line_ranks
+    if len(ranks) != n:
+        return None
+    classes = [ranks[i] for i in kept]
+    if any(r is None for r in classes):
+        return None
+    top = max(r for r in classes if r is not None)
+    tied = [a for a, r in enumerate(classes) if r == top]
+    if len(tied) == 1:
+        return (tied[0],)
+    lengths = [float(lot.street_lines_ft[i]) for i in kept]
+    order = sorted(range(len(lengths)), key=lambda a: lengths[a], reverse=True)
+    first, second = order[0], order[1]
+    if first not in tied or lengths[first] - lengths[second] < LONGEST_FRONTAGE_TIE_FT:
+        return None
+    return (first,)
 
 
 def _pods_to_fill(

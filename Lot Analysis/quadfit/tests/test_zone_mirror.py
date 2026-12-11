@@ -1440,7 +1440,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: 2026-12-05 (rel17 second pack, holds-traces): Beaverton's 11 corridor and
     #: centre zones (CM-HDR, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S)
     #: owe the frontage share on the transit-then-class street; quadfit has no column.
-    "building_frontage_corner": 13,
+    # 13 -> 26 on 2026-12-10 (flats/clack-transit-trace): Clackamas ZDO 1005.02(E)(3)'s
+    # one frontage (major transit street, then class, then longest) in PMD, MR1, MR2, VA,
+    # HDR and by like SHD, RCHDR, RTL, CC, C3, OC, RCC, RCO.
+    "building_frontage_corner": 26,
     #: FOLLOWUPS 109 chunk 4 (2026-10-28): King City's five townhouse districts (R-9,
     #: R-12, R-15, R-24, AT) carry 16.84.050's per-lot outdoor area (no dimension under
     #: 10 ft), and with it 16.132's stalls and aisles, 16.136.030 A's 30 ft access strip,

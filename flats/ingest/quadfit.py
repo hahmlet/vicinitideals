@@ -196,7 +196,7 @@ from flats.geom.first_floor_uses import CONDITION as FIRST_FLOOR_FACT, observed_
 from flats.geom.street_types import CONDITION as STREET_TYPE_FACT, observed_street_types
 from flats.geom.street_typology import observed_typology
 from flats.geom import street_names
-from flats.geom import transit_streets
+from flats.geom import major_transit, transit_streets
 from flats.geom.street_class import (
     LOCAL_STREET,
     load_class_maps,
@@ -4880,6 +4880,30 @@ def with_street_transit(rows: list[dict[str, Any]], sources: Path | None) -> int
     for row, edges in asked:
         row["street_transit_json"] = json.dumps(transit_streets.read(edges, maps))
     return len(asked)
+
+
+def with_major_transit(rows: list[dict[str, Any]]) -> int:
+    """Read which street lines lie on a major transit street, in place
+    (``street_transit_json``, :mod:`flats.geom.major_transit`), and say on how
+    many lots. Only on a lot with more than one street line in a place whose
+    code names the frontage by it (:data:`flats.geom.major_transit.SERVES`,
+    ZDO 1005.02(E)(3)). The layer is held in the repo, so no snapshot is
+    needed; a lot with no shape is not read."""
+    import shapely
+
+    mt: major_transit.MajorTransit | None = None
+    n = 0
+    for row in rows:
+        if _layer_id(row) not in major_transit.SERVES or not row.get("lot_wkb"):
+            continue
+        edges = json.loads(row.get("edges_json") or "[]")
+        if sum(1 for e in edges if len(e) >= 5 and e[4] == STREET_CLASS) < 2:
+            continue
+        mt = mt or major_transit.load()
+        lot = shapely.from_wkb(bytes(row["lot_wkb"]))
+        row["street_transit_json"] = json.dumps(major_transit.read(edges, mt, lot))
+        n += 1
+    return n
 
 
 def with_sidewalk_easement(rows: list[dict[str, Any]], sources: Path | None) -> int:
@@ -13517,8 +13541,9 @@ def street_line_transit(edges: LotEdges | None) -> tuple[str | None, ...]:
     * ``N`` (no route) only where every line of the street at least
       :data:`TRANSIT_CHORD_FT` long read none -- a route along one stretch of
       the street is a route on it;
-    * ``F`` or ``T`` where the lines that read one read the same and cover
-      :data:`RANKED_SHARE` of the street, and no line read none;
+    * ``F`` or ``T`` (Beaverton), or ``M`` (a Clackamas major transit street,
+      :mod:`flats.geom.major_transit`), where the lines that read one read the
+      same and cover :data:`RANKED_SHARE` of the street, and no line read none;
     * None otherwise: unread, which leaves the primary frontage unheld.
 
     :attr:`flats.score.screen.LotFacts.street_line_transit`."""
@@ -13531,7 +13556,11 @@ def street_line_transit(edges: LotEdges | None) -> tuple[str | None, ...]:
         if total > 0 and long and all(e.street_transit == transit_streets.NO_TRANSIT for e in long):
             out.append(transit_streets.NO_TRANSIT)
             continue
-        read = [e for e in chain if e.street_transit in (transit_streets.FREQUENT, transit_streets.TRANSIT)]
+        read = [
+            e
+            for e in chain
+            if e.street_transit in (transit_streets.FREQUENT, transit_streets.TRANSIT, major_transit.MAJOR)
+        ]
         states = {e.street_transit for e in read}
         covered = sum(e.length_ft for e in read)
         if (
@@ -14915,6 +14944,9 @@ def run(
     carried = with_street_transit(rows, sources)
     if carried:
         log(f"bridge: transit per street line read on {carried:,} lots")
+    majored = with_major_transit(rows)
+    if majored:
+        log(f"bridge: major transit street per street line read on {majored:,} lots")
     eased = with_sidewalk_easement(rows, sources)
     if eased:
         log(f"bridge: worst-case sidewalk easement taken on {eased:,} lots")
