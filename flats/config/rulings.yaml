@@ -9556,3 +9556,32 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+- id: 2026-12-12-bent-frontage-is-one-street
+  kind: ruling
+  date: 2026-12-12
+  scope: {}
+  question: >-
+    Where an entrance standard requires the main entrance to face "the
+    street" within 45 degrees (WashCo CDC 430-84, Beaverton 60.05.60.2.S1,
+    Clackamas ZDO 845.02(B), Portland 33.120.231 / 33.110 C.2.b), what is
+    "the street" on a frontage that bends (a cul-de-sac bulb or a curve)?
+    The screen counted each short piece of the bend as its own street, so a
+    building turned up to 81 degrees passed on a 14-28 ft piece off its end
+    (false-GREEN round 6, FOLLOWUPS 261).
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The bend is
+    one street: touching pieces each under 40 ft with joints of 45 degrees
+    or less, 20 ft or more in total, are one bent run, and a door wall faces
+    it only where at least 20 ft of the run lies straight out in front of
+    that wall within the code's angle. A rounding between two long streets
+    (a corner) reads as before. None of the texts says what "the street" is
+    on a curve; the conservative reading holds a turned building rather
+    than pass it on a sliver. The 40 ft and 20 ft are judgement numbers.
+  effect: >-
+    About 32 run-144 GREENs go to YELLOW on the drawn-door hold
+    (ENTRANCE_DRAWN); none to RED, none gain. Lots with a plan that does
+    face the bend may stay YELLOW until the fitter searches door angles
+    against the bend (follow-on lane).
+  source: coordinator call 2026-12-12 (lane curve-entrance, FOLLOWUPS 261), conservative reading where the code text is silent
+  encoded_in:
+    - flats/ingest/quadfit.py
