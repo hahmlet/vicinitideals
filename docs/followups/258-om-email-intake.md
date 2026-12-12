@@ -92,5 +92,13 @@ pick on the review screen.
   scripts/om_reread_email.py: 18/18 fields boxed, ~22k in / 3k out tokens
   (~$0.15). E2E with E2E_OM_EMAIL_ID=72007e6c-... green. Older copy 4d26df96
   still holds the pre-fix reading.
+- 12-12 Steph's review of the first OM -> six fixes, decided 12-12 (building on
+  feature/om-intake): (1) scroll the whole PDF freely (stacked pages); (2) every
+  page labelled "Page N of M" so the pages fields can be checked; (3) DEALS HOLD
+  SEVERAL BROKERS: reader returns up to 3 brokers, review page ticks which go on
+  the deal, new opportunity_brokers link table (listing / co-listing), deal page
+  lists them; (4) never note that the forwarder is not the listing broker;
+  (5)+(6) each yellow note gets page buttons (boxed where it can) and must be
+  KEPT (copied into the deal's notes) or DISMISSED before Create.
 - Not done: Create still lands in the builder wizard (which imports the
   rent roll / operating statement pages); it does not run compute itself.
