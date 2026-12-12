@@ -88,6 +88,11 @@ SUITES = ("ruff", "firewall", "flats", "quadfit", "app_flats", "app_all")
 #: The ci-runner container's clone (LXC 138, reached by the ssh alias in CI_RUNNER,
 #: default "ci-runner"). Commits under test are pushed to its refs/ci/<sha>.
 RUNNER_REPO = "/root/ci/repo"
+#: One run at a time on the runner (FOLLOWUPS 262): 12 GB and no swap, so two runs crash
+#: each other's workers, and two runs of one commit share /root/ci/wt/<sha>. The lock is
+#: held by the remote shell for the whole run (an orphaned run keeps holding it).
+RUNNER_LOCK = "/root/ci/runner.lock"
+LOCK_WAIT_S = 5400
 
 
 def git(*args: str, check: bool = True) -> str:
@@ -215,6 +220,16 @@ def runner_reachable(runner: str) -> bool:
         return False
 
 
+def locked(command: str, head: str) -> str:
+    """Wrap a runner command in the runner lock: wait (saying so) while another run holds
+    it, give up after LOCK_WAIT_S, and record who holds it."""
+    return (f"exec 9>>{RUNNER_LOCK}; "
+            f"if ! flock -n 9; then echo \"ci_local: runner busy ($(cat {RUNNER_LOCK}.who 2>/dev/null)); waiting\"; "
+            f"flock -w {LOCK_WAIT_S} 9 || {{ echo 'ci_local: runner still busy, gave up'; exit 75; }}; fi; "
+            f"echo \"{head[:12]} since $(date -u +%H:%MZ)\" > {RUNNER_LOCK}.who; "
+            f"{command}")
+
+
 def run_remote(runner: str, head: str, base_sha: str, need: set[str]) -> int:
     """Test HEAD on the ci-runner container: push the commit there, run
     scripts/ci_runner.sh from that commit, stream its output back."""
@@ -225,8 +240,8 @@ def run_remote(runner: str, head: str, base_sha: str, need: set[str]) -> int:
     if push.returncode != 0:
         print(f"ci_local: could not push to {runner}: {push.stderr.strip()[:300]}")
         return 3
-    remote = (f"git -C {RUNNER_REPO} show {head}:scripts/ci_runner.sh | "
-              f"bash -s {head} {base_sha} {','.join(sorted(need))}")
+    remote = locked(f"git -C {RUNNER_REPO} show {head}:scripts/ci_runner.sh | "
+                    f"bash -s {head} {base_sha} {','.join(sorted(need))}", head)
     return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30",
                            runner, remote]).returncode
 

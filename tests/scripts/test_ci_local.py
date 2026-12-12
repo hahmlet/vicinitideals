@@ -69,3 +69,13 @@ def test_porcelain_keeps_the_first_character_of_the_first_path():
 def test_the_hook_accepts_the_remote_git_passes():
     args = ci.parser().parse_args(["check-push", "origin", "https://github.com/x/y.git"])
     assert args.cmd == "check-push"
+
+
+def test_the_remote_run_holds_the_runner_lock() -> None:
+    """FOLLOWUPS 262: one run at a time on LXC 138 -- the lock wraps the whole command,
+    a busy runner is waited on (and named), and a long wait gives up instead of piling on."""
+    got = ci.locked("echo RUN", "0123456789abcdef")
+    assert got.startswith(f"exec 9>>{ci.RUNNER_LOCK}; ")
+    assert "flock -n 9" in got and f"flock -w {ci.LOCK_WAIT_S} 9" in got and "exit 75" in got
+    assert got.endswith("echo RUN")
+    assert "0123456789ab since" in got
