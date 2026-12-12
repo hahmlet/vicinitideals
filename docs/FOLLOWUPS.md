@@ -150,6 +150,7 @@ the full one.)
 
 ## 2. Waiting on Steph
 
+259. [Claude] [Steph: pick] [scan: NO] **Spend the Claude Duet credits ($500/week x 4 from 12-11)** -- 4 ideas offered 12-11 (for-sale green lot hunter, zoning-change early warning, document errands, question nagger); waits on Steph's pick, then Claude writes the Duet instructions. [file](followups/259-claude-duet-credits.md)
 252. [Claude] [Steph: later] [scan: YES -- toward green] **Fewer or no parking stalls where street parking is freely available** -- Steph 12-09: will consider, highly location-dependent; LATER. Trial 219 ceiling: 2,982 of 4,186 near-miss reds not red with no parking. [file](followups/252-reduced-parking-by-location.md)
 245. [Claude] [Steph] [scan: YES] **Questions from the 12-04 lanes** -- 12-05 and 12-07 batches ANSWERED (27, building on flats/rulings-1207); only q10 LUZ open. [file](followups/245-steph-batch-1204.md)
 238. [Claude] [Steph] [scan: NO -- deals only] **Crexi hides year built, APN, NOI, parking unless logged in** -- units/sqft/lot/zoning FIXED 0e8be57e + backfill (285 rows); rest needs a Crexi account login on the scraper; waits on Steph. [file](followups/238-crexi-login-masked-fields.md)
