@@ -24,3 +24,8 @@ Classes to hunt and fix (lanes started 12-12):
 (c) fg6-leftovers: WashCo sewer mains layer looks incomplete (nearest main up to 27,074 ft in sewered Aloha) and no
     lot carries an unmeasured-sewer flag; Gladstone 12 in exposed-foundation limit unencoded; West Linn 48.030.D
     reading; two green lot pages print "held yellow" wording; Hillsboro 1N230DC06100 rests on NE 9th read as local.
+
+**12-12 lanes BUILT (all off flats/rel19 8e7918760; pack into rel20; hand-offs in ../vicinitideals-worktrees/<lane>.handoff.md):**
+- drive-strip-firsttry c0af56454: every kept plan's drive measured against the strip and the steps; census ~20 R + 29 Y WashCo uninc, ~3 R + 4 Y Hillsboro, up to ~22 step reds (mostly Portland R7). Nothing toward green.
+- curve-entrance b4e7a0966: bend = one street (coordinator call 2026-12-12-bent-frontage-is-one-street, registered); ~32 G->Y on ENTRANCE_DRAWN. Follow-on: the fitter still picks door angles from separate pieces, so lots with a plan facing the bend may stay YELLOW (toward-green lane); ~11 corner greens pass only via the rounding piece (watch).
+- fg6-leftovers 1e9d064fc: WashCo sewer was fine (screen reads CWS; quadfit's old nearest-main shows on the lot page, relabelled); Gladstone 12 in foundation (note under 4 ft cut, yellow at 4 ft+); West Linn 48.030.D 1 G->Y (21E24DD00207); green lot pages no longer show hold wording (93 lots). Steph Qs P1 (Gladstone dig) and P2 (West Linn private street) in the Duet queue (D18); built as the recommended options.
