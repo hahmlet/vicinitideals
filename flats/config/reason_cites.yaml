@@ -46,6 +46,7 @@ flags:
   ACCESS-DRIVEWAY-SPACING: {ruling: ["2026-11-09-busy-road-driveway-spacing-yellow"], config: driveway_spacing, measure: "every street frontage fails the code's driveway spacing from intersections or other driveways at every placement (flats/config/driveway_spacing.yaml)"}
   ACCESS-DRIVEWAY-SPACING-UNREAD: {config: driveway_spacing, measure: "the code spaces driveways by street class; street class, intersections or placement were not read well enough to show a clear spot on the frontage"}
   OWNER-HOUSING-AUTHORITY: {ruling: ["2026-11-18-housing-authority-land-yellow"], measure: "the county roll shows a housing authority owns the lot, with no building and no tax"}
+  ACCESS-MINOR-STREET-HOMES: {ruling: ["2026-12-12-gresham-dead-end-ten-homes-yellow"], doc: ["or/multnomah/gresham/a5.000.public-facilities.txt#L790-L794"], measure: "the lot's street lines lie on one named street only, along a dead end of that name not proven longer than 250 ft (flats.geom.minor_access.dead_end_only); nobody has counted the homes on it"}
   ACCESS-LIMITED-WAY: {ruling: ["2026-12-05-freeway-line-worse-of-two", "2026-11-27-freeway-line-red-only-yellow", "2026-11-19-freeway-only-lot-yellow", "2026-11-27-bridge-slip-road-limited"], measure: "a street line faces a freeway, a ramp or a street beyond a railroad; the lot was screened with and without that line and the worse answer kept"}
   ACCESS-STREET-RANK-UNKNOWN: {ruling: ["2026-10-09-unranked-corner-yellow"], measure: "a corner lot's street line has no street class, so nothing ranks which street is the quieter one"}
   THROUGH-ACCESS-BACK-STREET: {ruling: ["2026-09-30-through-lots"], measure: "through lot whose code sends the driveway to the lowest-class street; the rear street is quieter or unranked, and no plan is drawn off the back street"}
@@ -353,6 +354,9 @@ areas:
   beaverton_flood_edge: {quote: ["or/washington/beaverton/bdc.60.10.floodplain.txt#L48-L49,L52-L61,L119-L120"], status: verified}
   clackamas_greenway: {quote: ["or/clackamas/_unincorporated/zdo.705.txt#L27,L49,L55,L69"], ruling: ["2026-11-28-clackamas-greenway-yellow-within-100ft"], status: verified, why: "the area's cite numbers the 705 subsections one off from the held text; the held lines are cited"}
   wilsonville_greenway: {quote: ["or/clackamas/wilsonville/4/4.504.txt#L2", "or/clackamas/wilsonville/4/4.506.txt#L2", "or/clackamas/wilsonville/4/4.508.txt#L2-L3", "or/clackamas/wilsonville/4/4.510.txt#L2-L3", "or/clackamas/wilsonville/4/4.514.txt#L6"], status: verified}
+  # Steph 2026-12-12 (Duet batch 1, Q1.2 B): the two city greenways, flags since that day.
+  oregon_city_greenway: {quote: ["or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"], ruling: ["2026-12-12-greenway-permit-yellow-oregon-city"], status: verified}
+  milwaukie_greenway: {quote: ["or/clackamas/milwaukie/19.400.overlays.txt#L27,L180"], ruling: ["2026-12-12-greenway-permit-yellow-milwaukie"], status: verified}
   milwaukie_flood_metro: {quote: ["or/clackamas/milwaukie/18.flood-hazard.txt#L359-L368,L437,L683,L775,L1057-L1061,L1205"], status: verified}
   west_linn_flood_metro: {quote: ["or/clackamas/west-linn/02.definitions.txt#L340", "or/clackamas/west-linn/27.flood-management.txt#L71,L233,L317"], status: verified}
   oregon_city_flood_metro: {quote: ["or/clackamas/oregon-city/17.zoning.txt#L9922-L9942"], status: verified}

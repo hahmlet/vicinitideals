@@ -291,6 +291,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [HOUSING_AUTHORITY_LAND]
+  ACCESS-MINOR-STREET-HOMES:
+    description: "Gresham: the lot's only street may be a Minor Access Street (a dead end of 250 ft or less), which no more than ten homes may front or take access from (A5.501(F)1); nobody has counted the homes already on it (Steph 2026-12-12: yellow until counted)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person counts the homes fronting or reached from the dead-end street; ten or more already there closes the lot (rulings.yaml 2026-12-12-gresham-dead-end-ten-homes-yellow)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [MINOR_ACCESS_HOMES_UNCOUNTED]
   ACCESS-LIMITED-WAY:
     description: "One of this lot's street lines faces a freeway, a freeway or highway ramp, or a street on the far side of a railroad: no driveway, frontage or fire engine comes off it, and outside Portland no code read here says whether the line is still a street lot line for the yards"
     kind: categorical

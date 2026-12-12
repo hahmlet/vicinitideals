@@ -3021,6 +3021,7 @@ _REASON_WORDS = {
     "COUNTY_ROLL_RED": "the county's tax roll rules it out — public land, a tract or common parcel, open space, or a parcel the county values at $0 — red and left out of the scan (churches and charities are still screened)",
     "STREET_LINE_LIMITED_WAY": "one side of the lot faces a freeway, a ramp or a railroad rather than a street it can use — checked both as a street side and as an ordinary side, and held yellow for a person to look at that side",
     "HOUSING_AUTHORITY_LAND": "a housing authority owns the lot, with no building and no tax on the county's roll — held yellow for a person to decide, not ruled out as other public land is",
+    "MINOR_ACCESS_HOMES_UNCOUNTED": "the lot's only street may be one of Gresham's short dead-end streets, which no more than ten homes may use — held yellow until someone counts the homes already on it",
     "POD_CANNOT_FIT": "red by arithmetic: the lot is smaller than the building's footprint, or too narrow for a building 20 ft or wider — no zoning changes that",
     "COURT_WIDTH_UNMEASURED": "the fit was searched without the parking court's width",
     "STREET_RANK_UNKNOWN": "closer look: the lot's parking works off only one of its two streets, and a street has no class on file, so it is not known the street that works is the quieter one the code sends the driveway to",

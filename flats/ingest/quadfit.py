@@ -219,7 +219,7 @@ from flats.geom.named_street import (
 from flats.geom.one_street import one_street_column
 from flats.geom.roll import NO_DWELLING_FACT, no_existing_dwelling, owner_hold
 from flats.geom.roll import load_rules as load_roll_rules
-from flats.geom.minor_access import ends_long_column
+from flats.geom.minor_access import dead_end_only_column, ends_long_column
 from flats.geom.street_end import STREET_END_FACT, observed_street_end, street_end_column
 from flats.geom.stub_end import ROW_KEY as STUB_ENDS_KEY
 from flats.geom.stub_end import (
@@ -725,9 +725,10 @@ S5O_COLUMNS: tuple[str, ...] = (
     "carve_wkb",
     *GREENWAY_COLUMNS.values(),
     # The mapped areas a house goes up in only with a permit
-    # (:mod:`flats.rules.resource_overlays`); the FEMA fringe is already
-    # above, and pandas refuses a column named twice.
-    *(c for c in PERMIT_COLUMNS if c != "ovl_fema_sfha"),
+    # (:mod:`flats.rules.resource_overlays`); the FEMA fringe and the two city
+    # greenways (permits too since Steph 2026-12-12) are already above, and
+    # pandas refuses a column named twice.
+    *(c for c in PERMIT_COLUMNS if c != "ovl_fema_sfha" and c not in GREENWAY_COLUMNS.values()),
     # The carves with no flag twin, named when the plan or its drive touches
     # one (:data:`flats.rules.resource_overlays.CROSSINGS`, FOLLOWUPS 206);
     # the floodway is already above.
@@ -3469,6 +3470,7 @@ def lot_from_row(
         # A housing authority's bare, untaxed lot: held YELLOW (Steph
         # 2026-11-18, rulings.yaml 2026-11-18-housing-authority-land-yellow).
         owner_hold=str(row.get("owner_hold") or ""),
+        minor_access_only=_is_true(row.get("minor_access_only")),
         # A street line on a freeway, a ramp or beyond a railroad, held for
         # a closer look wherever this reading is screened at all.
         limited_way=limited_side if limited is not None else "",
@@ -4447,6 +4449,7 @@ def iter_rows(
             # Gresham: whether every street end near the lot closes a dead
             # end longer than A5.501(F)'s 250 ft Minor Access Street limit.
             street_end_runs_long=ends_long_column(frame, streets),
+            minor_access_only=dead_end_only_column(frame, streets),
             # The street ends near each lot, with the way each street runs
             # into its end: Hillsboro 12.50.110 D.4, line by line.
             stub_ends_json=stub_end_column(frame, streets),

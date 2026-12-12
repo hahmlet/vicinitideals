@@ -10,8 +10,11 @@ city's code on 2026-07-27 and after:
   envelope (``carve_wkb``), and FLATS places the building on what is left.
 * ``kill`` -- the code makes everything there a hearing. Portland's
   environmental zones are the z overlay's triggers (``constrained_sites_overlay``,
-  33.418.030) and Milwaukie's Willamette Greenway is ``willamette_greenway_zone``;
-  both are use rules in the corpus.
+  33.418.030), a use rule in the corpus. Milwaukie's and Oregon City's
+  Willamette Greenways were kills until 2026-12-12, when Steph ruled a lot
+  needing the greenway permit YELLOW in both (rulings.yaml
+  2026-12-12-greenway-permit-yellow-*): they are flags now, below, and
+  Milwaukie's use rule on ``willamette_greenway_zone`` stays.
 * ``flag`` -- the code lets a house go up there, with a permit, a report,
   mitigation planting or a raised floor. Nothing is taken off the lot.
 
@@ -834,6 +837,32 @@ PERMITS: tuple[Permit, ...] = (
         "a river's area on the federal stream map",
         "Estacada states no width outside Currin Creek; work in the channel is state "
         "removal-fill (ORS 196.810)",
+    ),
+    # The two city Willamette Greenways quadfit measures off each city's own
+    # map (FOLLOWUPS 42, 204 item 3). Steph 2026-12-12 (Duet batch 1, Q1.2,
+    # answer B): "both yellow for a closer look, matching the Clackamas
+    # greenway answer" (2026-11-28-clackamas-greenway-yellow-within-100ft).
+    # Oregon City's WRG closed the use until then and closes nothing now
+    # (oregon-city.yaml); Milwaukie's WG still makes the fourplex a
+    # conditional use (milwaukie.yaml, MMC 19.401.3), opened GREEN with
+    # CLEAR-OBJECTIVE inside the UGB, and this flag holds those lots YELLOW.
+    # A lot RED for anything else stays RED.
+    Permit(
+        "oregon_city_greenway",
+        "Oregon City's Willamette River Greenway overlay district reaches this lot: any new "
+        "building needs a greenway permit, decided on the city's considerations, and within "
+        "150 ft of low water on Planning Commission findings (Steph 2026-12-12: a closer look)",
+        "OCMC 17.48.050 (a Willamette River Greenway permit for all developments); 17.48.080 "
+        "(the considerations); 17.48.100 (compatibility review within 150 ft of low water); "
+        "ruling 2026-12-12-greenway-permit-yellow-oregon-city",
+    ),
+    Permit(
+        "milwaukie_greenway",
+        "Milwaukie's Willamette Greenway Zone reaches this lot: any new building is a greenway "
+        "conditional use (Steph 2026-12-12: a closer look)",
+        "MMC 19.401.3 (all development in the Willamette Greenway Zone is a conditional use); "
+        "19.401.5.D (a greenway conditional use for all development); ruling "
+        "2026-12-12-greenway-permit-yellow-milwaukie",
     ),
 )
 

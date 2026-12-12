@@ -1113,9 +1113,17 @@
     Steph 2026-12-12 (B): both yellow for a closer look, matching the
     Clackamas greenway answer.
   effect: >-
-    Oregon City lots held only by the greenway permit go from RED to YELLOW.
-    NOT BUILT on 2026-12-12: handed to the Primary Development Agent.
+    Oregon City lots held only by the greenway permit go from RED to YELLOW:
+    the WRG no longer closes the use in any zone, and a lot in it carries
+    RESOURCE-PERMIT oregon_city_greenway (CLOSER_LOOK_RESOURCE), as the
+    Clackamas County greenway does. quadfit's overlay is a flag, no longer a
+    kill.
   source: Steph 2026-12-12 (Duet question batch 1, Q1.2; question-triage.md batch 1)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/oregon-city.yaml
+    - flats/rules/resource_overlays.py
+    - flats/config/reason_cites.yaml
+    - Lot Analysis/quadfit/config/overlays.yaml
 
 - id: 2026-12-12-greenway-permit-yellow-milwaukie
   kind: ruling
@@ -1132,10 +1140,16 @@
     Steph 2026-12-12 (B): both yellow for a closer look, matching the
     Clackamas greenway answer.
   effect: >-
-    Milwaukie greens carrying the greenway warning drop to YELLOW. NOT BUILT
-    on 2026-12-12: handed to the Primary Development Agent (count the
-    Milwaukie greens it moves).
+    Milwaukie greens carrying the greenway warning drop to YELLOW: a lot in
+    the WG Zone carries RESOURCE-PERMIT milwaukie_greenway
+    (CLOSER_LOOK_RESOURCE) beside the CLEAR-OBJECTIVE flag. The use rule is
+    unchanged (R-MD/R-HD conditional use, the GMU/DMU unit-lot path closed),
+    and quadfit's overlay is a flag, no longer a kill.
   source: Steph 2026-12-12 (Duet question batch 1, Q1.2; question-triage.md batch 1)
+  encoded_in:
+    - flats/rules/resource_overlays.py
+    - flats/config/reason_cites.yaml
+    - Lot Analysis/quadfit/config/overlays.yaml
 
 - id: 2026-12-12-multnomah-future-street-plan-ignored
   kind: ruling
@@ -1172,9 +1186,16 @@
     leave it; Steph chose caution.)
   effect: >-
     A Gresham lot whose only street is a minor dead-end street is YELLOW until
-    the homes on it are counted. NOT BUILT on 2026-12-12: handed to the
-    Primary Development Agent.
+    the homes on it are counted (MINOR_ACCESS_HOMES_UNCOUNTED, flag
+    ACCESS-MINOR-STREET-HOMES). Read conservatively: a dead end not proven
+    longer than 250 ft (as 2026-12-05-gresham-minor-access-by-measure reads
+    it) whose name is the only named street the lot's street lines lie on; a
+    lot with no street line read is held where such an end is within 200 ft.
   source: Steph 2026-12-12 (Duet question batch 1, Q1.4; question-triage.md batch 1)
+  encoded_in:
+    - flats/geom/minor_access.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
 
 - id: 2026-12-12-portland-curve-corner-total-turn
   kind: ruling
