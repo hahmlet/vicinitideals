@@ -63,7 +63,7 @@ the full one.)
 235. [Claude] [Steph: one-lot 50 ft question] [scan: done] **Estacada street classes from the adopted 2024 TSP** -- LIVE rel14 (3ba28677 on main); open: Steph's question (does the 50 ft-from-corner driveway rule reach a one-lot fourplex? built: everywhere); a record that the Y->G gains were read one by one was not found. [file](followups/235-estacada-tsp-street-class.md)
 237. [Claude] [scan: maybe] **Clean Water Services standards held from an archive copy: check the 2026 revision** -- on the monthly sweep. [file](followups/237-cws-standards-revision.md)
 224. [Claude] [scan: maybe] **pypdf** -- DONE: cap lifted to 6.21.x with byte-identical stored text (f91168408, 11-28); 0 open Dependabot alerts 12-08. Remove when 7.x is weighed (150 of 279 PDFs read differently). [file](followups/224-pypdf-past-6-19.md)
-231. [Claude] [scan: NO] **Monthly credit runner as its own container on VM 104 docker-ai (Steph 12-01)** -- scraper deleted, 26 GB free, sealed container (Steph 12-01); build before Jan 8. Due-reminder BUILT. [file](followups/231-monthly-runner-off-pc.md)
+231. [Claude] [scan: NO] **Monthly credit runner as its own container on VM 104 docker-ai (Steph 12-01)** -- scraper deleted, 26 GB free, sealed container (Steph 12-01); build before Jan 8. Due-reminder BUILT. BUILDING 12-12: lane runner-231 (branch tools/runner-231; ../vicinitideals-worktrees/runner-231.handoff.md). [file](followups/231-monthly-runner-off-pc.md)
 241. [Claude] [Steph: delete the pre-upgrade snapshot?] [scan: NO] **Proxmox storage pool 92% full** -- 114 cleaned to 25 GB free (12-01); 360 GB pre-Proxmox-9 snapshot is the big win; dead easyocr/qdrant on 104. [file](followups/241-vm114-disk.md)
 
 213. [Claude] [Steph: entrance-side red?] [scan: done] **Foundation reply FD8: six-step cap, stair room, real doors** -- LIVE run 134 (2026-11-28, 677621dc); only Steph's entrance-side red-vs-yellow question open. [file](followups/213-foundation-fd8-six-step-cap.md)
@@ -94,7 +94,7 @@ the full one.)
 30. [Claude] **Net land area review** -- SHIPPED and live (d8d4a439, 995f0007, 183 values); remaining floodplain/resource-overlay areas stay unmeasured (`may_less`). [file](followups/30-net-land-area.md)
 36. [Claude] [Steph: the OAR strip question] [scan: YES] **Parking tool queue** -- mostly LIVE (f7ba7038, 1723db45, 1d3c89cb); OAR 660-046-0220 strip question still open for Steph; some cities' strips and chapters still unencoded. [file](followups/36-parking-tool-queue.md)
 21. [Claude] [Steph: worktree go; HUMAN_TODO 26] [scan: YES for (a)-(c); NO for (d)-(e)] **Post-2027 world** -- (b) built and live (runs 46, 49); (a) state layer to adopted Div 46 and (c) Oregon Homes path wait on Steph's worktree go. [file](followups/21-post-2027-world.md)
-64. [Claude] [scan: NO] **Measure the false-GREEN rate** -- ROUND 4 DONE on run 128: pooled 1 wrong + 2 doubtful of 100 (1%, was ~4%); class hunt 1 class / 4 lots of 9,517; fixes in item 201 (rel10); after rel10 propose the stopping signal to Steph. [file](followups/64-false-green-rate.md)
+64. [Claude] [scan: NO] **Measure the false-GREEN rate** -- round 4 (run 128) 1%, round 5 (run 134) 3%; ROUND 6 RUNNING 12-12 on run 144 (seeds 68 Multnomah / 69 Wash+Clack -> ../vicinitideals-worktrees/fg6-rate-A.md, -B.md); then propose the stopping signal to Steph. [file](followups/64-false-green-rate.md)
 
 ### 1b. Built lanes not merged yet (merge so they ride a weekly)
 
