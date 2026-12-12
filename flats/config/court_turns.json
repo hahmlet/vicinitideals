@@ -374,7 +374,8 @@
   },
   {
    "shape": "10|8.5|18|23|0|0",
-   "stall_ft": 1.0
+   "stall_ft": 1.0,
+   "dead_end_ft": 7.0
   }
  ],
  "carry_rule": "Steph 2026-11-27 (rulings.yaml 2026-11-27-deeper-court-passes): a deeper standoff passes where the standard court's measured paths, carried and checked pose by pose, pass",
