@@ -2,7 +2,7 @@
 
 Steph 2026-12-11 (finance named; major feature, worktree
 `../vicinitideals-worktrees/om-intake`, branch `feature/om-intake`).
-APPROVED 12-11. BUILT + LIVE 12-11 (7affac3e7, 90a9976cd, 4dd147bfc + security fix). Waits on Steph: a Claude key on VM 114 (HUMAN_TODO 33), then a real OM forwarded and the review page checked (E2E: tests/e2e/test_email_om_review.py with E2E_OM_EMAIL_ID).
+APPROVED 12-11. BUILT + LIVE 12-11 (7affac3e7, 90a9976cd, 4dd147bfc + security fix). Claude key on VM 114 12-11 (worker test call OK). Waits on Steph: a real OM forwarded and the review page checked (E2E: tests/e2e/test_email_om_review.py with E2E_OM_EMAIL_ID).
 
 ## Goal
 
@@ -82,8 +82,8 @@ pick on the review screen.
 ## Built 2026-12-11 (what is left)
 
 - Live without a key: address -> deal type, new review page, create-deals
-  with checked numbers. The reading itself waits on ANTHROPIC_API_KEY in
-  VM 114 `.env` (HUMAN_TODO 33); unset = the old email-text Ollama path.
+  with checked numbers. ANTHROPIC_API_KEY set in VM 114 `.env` 12-11
+  (backup .env.bak-* beside it); unset = the old email-text Ollama path.
 - After the key: forward one real OM to valueadd@, open the review page, run
   the E2E with E2E_OM_EMAIL_ID, read the debug log for token cost per OM.
 - Not done: Create still lands in the builder wizard (which imports the

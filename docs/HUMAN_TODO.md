@@ -5029,15 +5029,3 @@ to get around that. A person with a normal browser should have no trouble.
 **What to do:** search "Molalla Transportation System Plan 2018" (the city's planning page
 has it). Save the whole plan, including its figures (street classification maps), into the
 Files for Agent folder, and tell the agent. Until then Molalla lots that would pass show yellow.
-
-## 33. A 5-minute favour: a Claude key so forwarded OMs get read (FOLLOWUPS 258)
-
-The OM email intake is built and live, but it only reads the attached OM once the
-server has its own Claude key. Until then a forwarded email still arrives, the
-address still picks the deal type, and the review page still works, but the
-numbers are not read from the PDF.
-
-**What to do:** sign in at console.anthropic.com, go to API Keys, create a key named
-"viciniti OM reader" (a spend limit of ~$20/month is plenty: each OM costs a few cents
-to about a dollar). Then tell the agent "the OM key is ready" and paste it only into
-the server's settings file when the agent tells you how, not into the chat.
