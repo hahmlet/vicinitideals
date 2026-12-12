@@ -48,6 +48,7 @@ full re-screen lands. (Index lines carry a shortened tag; the item file has
 the full one.)
 
 ## 1. Claude -- priority
+261. [Claude] [scan: YES -- false GREENs] **False-GREEN round 6 findings: drive vs planted strip on first-try greens, curved-frontage entrances, WashCo sewer data** -- lanes drive-strip-firsttry, curve-entrance, fg6-leftovers started 12-12 (ride rel20). [file](followups/261-fg6-findings.md)
 260. [Claude] [scan: YES -- possible false GREENs] **Wilsonville 25% open space when townhomes sit on their own lots** -- from the 12-11 question triage; a reading, not a Steph question. [file](followups/260-wilsonville-open-space-split-lots.md)
 249. [Claude] [scan: YES -- likely toward green] **2027-01-01 state cut-over: Division 46 (LCDD 11-2026) and ORS 197A.420 as amended by HB 2138 go operative** -- refresh the held OAR 660-046-0010/-0020/-0220 and ORS 197A.420 (HOLD notes on their URL lines since 12-07, code-refresh-218), re-cite the 12-05 outside-UGB / small-city rulings into the new text, re-read the Medium City threshold (2,500 -> Estacada becomes a Medium City) and the dropped quadplex lot-size tiers. Not before 2027-01-01. [file](followups/249-state-cutover-2027.md)
 248. [Claude] [scan: YES -- possible wrong REDs] **392 fit-only reds where quadfit seats the court** -- FLATS finds ~15 ft behind the building, quadfit ~46+; lane behind-ground-392 (12-05). [file](followups/248-behind-ground-392.md)
@@ -94,7 +95,7 @@ the full one.)
 30. [Claude] **Net land area review** -- SHIPPED and live (d8d4a439, 995f0007, 183 values); remaining floodplain/resource-overlay areas stay unmeasured (`may_less`). [file](followups/30-net-land-area.md)
 36. [Claude] [Steph: the OAR strip question] [scan: YES] **Parking tool queue** -- mostly LIVE (f7ba7038, 1723db45, 1d3c89cb); OAR 660-046-0220 strip question still open for Steph; some cities' strips and chapters still unencoded. [file](followups/36-parking-tool-queue.md)
 21. [Claude] [Steph: worktree go; HUMAN_TODO 26] [scan: YES for (a)-(c); NO for (d)-(e)] **Post-2027 world** -- (b) built and live (runs 46, 49); (a) state layer to adopted Div 46 and (c) Oregon Homes path wait on Steph's worktree go. [file](followups/21-post-2027-world.md)
-64. [Claude] [scan: NO] **Measure the false-GREEN rate** -- round 4 (run 128) 1%, round 5 (run 134) 3%; ROUND 6 RUNNING 12-12 on run 144 (seeds 68 Multnomah / 69 Wash+Clack -> ../vicinitideals-worktrees/fg6-rate-A.md, -B.md); then propose the stopping signal to Steph. [file](followups/64-false-green-rate.md)
+64. [Claude] [scan: NO] **Measure the false-GREEN rate** -- round 4 (run 128) 1%, round 5 (run 134) 3%; round 6 (run 144, 12-12) 2% pooled (Mult 0/50, Wash+Clack 2/50 + 2 can't tell; fixes item 261); then propose the stopping signal to Steph. [file](followups/64-false-green-rate.md)
 
 ### 1b. Built lanes not merged yet (merge so they ride a weekly)
 
