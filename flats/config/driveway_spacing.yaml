@@ -1447,6 +1447,44 @@ jurisdictions:
       quote: or/clackamas/sandy/17.98/17.98.80.txt#L13
       words: "public street to driveway"
 
+  or/washington/forest-grove:
+    # FGDC 17.8.130 (lane forest-grove-streets, 2026-12-09). C: "No portion
+    # of a curb cut shall be located closer to an intersecting street
+    # right-of-way line than" 100 ft on an arterial of four or more lanes,
+    # 50 ft on a two- or three-lane arterial or a collector, "Twenty feet on
+    # a local street" (17.8/17.8.130.txt#L14-L19). D spaces curb cuts on
+    # arterial and collector streets 85 to 275 ft apart by speed limit
+    # (#L20-L28), a driveway-to-driveway rule no map can show met.
+    #
+    # THE MAP. Forest Grove's TSP Figure 8-1, traced (street_row_forest_grove,
+    # flats/config/areas/or/washington/forest-grove/street-class.geojson):
+    # every line it draws ranks nothing (`classes` empty), so an arterial,
+    # collector or neighborhood route frontage is unread (YELLOW), the colour
+    # the right-of-way width hold already gives it. A street it leaves out
+    # reads local only where Metro and OpenStreetMap both call it residential
+    # (`unlisted`, map_ruling). So this entry only adds C.4's 20 ft from every
+    # intersecting street's right-of-way line on a local frontage (a cross
+    # street read or not); it can hold a lot, never open one.
+    #
+    # NOT HELD: B.1.c's 30 ft between two curb cuts on one lot (the pod has
+    # one); E's discounting of single-family curb cuts (arterial and
+    # collector frontages only, already unread).
+    map: street_row_forest_grove
+    map_ruling: 2026-10-09-quiet-street-both-agree
+    classes: {}
+    unlisted: local
+    from_intersections:
+      - driveway_on: [local]
+        cross: [local]
+        figure_ft: 20
+        basis: right_of_way_line
+        cite: Forest Grove FGDC 17.8.130 C.4, no portion of a curb cut closer to an intersecting street right-of-way line than twenty feet on a local street
+        quote: or/washington/forest-grove/17.8/17.8.130.txt#L14-L15,L19
+    street_end:
+      cite: FGDC 17.8.130 C, no portion of a curb cut located closer to an intersecting street right-of-way line than the figures printed
+      quote: or/washington/forest-grove/17.8/17.8.130.txt#L15
+      words: "closer to an intersecting street right-of-way line"
+
   or/washington/hillsboro:
     # The city's 2022 TSP Figure 5-1 as the layer TSP Roadway Functional
     # Class Plan 2022 holds it (street_class_hillsboro; FOLLOWUPS 247(c),

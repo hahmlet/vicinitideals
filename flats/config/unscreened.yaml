@@ -103,15 +103,6 @@ switched_off:
 # --- cities with no rules file, by the taxlots' JURIS_CITY -----------------
 # Steph 2026-12-05: these stay YELLOW, each with a flag saying why.
 not_encoded:
-  FOREST GROVE:
-    colour: yellow
-    flag: CITY-CODE-NOT-HELD
-    ruling: 2026-12-05-small-cities-yellow
-    cite: null
-    words: >-
-      Forest Grove is not encoded yet: its code's chapters sit behind a
-      website check the agent will not get around, and wait on a person
-      saving them (HUMAN_TODO 28)
   NORTH PLAINS:
     colour: yellow
     flag: CITY-FOURPLEX-NOT-REQUIRED

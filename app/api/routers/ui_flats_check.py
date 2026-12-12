@@ -466,6 +466,7 @@ _WHERE: dict[str, str] = {
     "washington_411_beside_column_4": "next to an NC, OC, NMU or transit R18-24 district",
     "washington_411_beside_column_5": "next to a CBD, GC, CCMU or transit BUS, RC or R24-40 district",
     "washington_411_beside_column_6": "next to an IND or transit EMP or R40-80 district",
+    "abuts_industrial_zone": "next to an industrial zone",
     "abuts_nonresidential_zone": "where every non-street line borders a non-residential zone",
     "abuts_side_yard": "where the side line meets the neighbour's side yard",
     "abuts_park": "next to a park",

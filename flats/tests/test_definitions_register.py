@@ -123,6 +123,11 @@ def test_the_jurisdictions_that_have_been_read(rules: RuleSet) -> None:
         # greater than 135 degrees". A street is a way "for public use", so a
         # private drive does not count either.
         "or/washington/cornelius",
+        # 2026-12-09: Forest Grove (forest-grove-encode), from the second-hand
+        # parkingreform.org copy. 17.12.210 L2.b "CORNER LOT": at the
+        # intersection of two streets, the interior angle not exceeding 135
+        # degrees, so exactly 135 is a corner.
+        "or/washington/forest-grove",
         # 2026-09-29: Hillsboro, a draft from a cloud session. 12.01.500
         # "Lot, Corner" counts two street frontages meeting at an angle not
         # greater than 135 degrees, and says lots on an alley are not

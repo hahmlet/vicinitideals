@@ -189,6 +189,10 @@ LAYERS: tuple[str, ...] = (
     # 2026-11-30; ruling 2026-10-14-road-dedication).
     "or/clackamas/gladstone",
     "or/clackamas/sandy",
+    # FGDC 17.8.610 A.2 and I, Table 8-7's width by the TSP's class, the
+    # class read off quiet streets only (lane forest-grove-streets,
+    # 2026-12-09).
+    "or/washington/forest-grove",
     # MCC 39.4910(F) / 39.4782(E): the urban MR-4 and LR yards grow where the
     # street is narrower than its class's width (FOLLOWUPS 232).
     "or/multnomah/_unincorporated",
@@ -335,6 +339,7 @@ CLASS_BY_MAP: dict[str, str] = {
     "wilsonville": "street_row_wilsonville",
     "gladstone": "street_row_clackamas_city",
     "sandy": "street_row_clackamas_city",
+    "forest_grove": "street_row_forest_grove",
 }
 
 #: ``row_to_centerline_class_by`` -> each printed row of
@@ -405,6 +410,20 @@ WIDTH_ROWS: dict[str, dict[str, tuple[str, str]]] = {
         "collector – standard": ("street_row_clackamas_city", "collector"),
         "collector – minimum": ("street_row_clackamas_city", "collector"),
         "local": ("street_row_clackamas_city", "local"),
+    },
+    # Forest Grove FGDC 17.8.610 Table 8-7 (17.8.610.txt#L65-L79): the Local
+    # Street rows (58, 54, 50 ft by traffic) and the Cul-de-sac rows read as
+    # one class, so the line takes the widest; Local Industrial too, where a
+    # zone holds it (CC). The map reads only a quiet street (local); an
+    # arterial, collector or neighborhood route line is unread and takes the
+    # widest.
+    "forest_grove": {
+        "arterial": ("street_row_forest_grove", "arterial"),
+        "collector": ("street_row_forest_grove", "collector"),
+        "neighborhood route": ("street_row_forest_grove", "neighborhood_route"),
+        "local street": ("street_row_forest_grove", "local"),
+        "cul-de-sac": ("street_row_forest_grove", "local"),
+        "local industrial": ("street_row_forest_grove", "local"),
     },
 }
 
@@ -504,6 +523,9 @@ BUCKETS: dict[str, dict[int, str]] = {
     # Gladstone and Sandy: only a street the county map leaves out and Metro
     # and OpenStreetMap both call local ranks (``unlisted`` 0); nothing else.
     "street_row_clackamas_city": {0: "local"},
+    # Forest Grove: only a street Figure 8-1 leaves out that Metro and
+    # OpenStreetMap both call local ranks (``unlisted`` 0); nothing else.
+    "street_row_forest_grove": {0: "local"},
     # Table 18.910.1 rows: Arterial, Collector, Neighborhood Route, Local.
     # The TSP's Principal Arterial (99W, Barbur Blvd) takes the Arterial row,
     # the only one the table prints for it; a Freeway has no row (unread). A
@@ -549,6 +571,7 @@ READS: dict[str, tuple[str, ...]] = {
     "street_row_gresham": ("or/multnomah/gresham",),
     "street_row_wilsonville": ("or/clackamas/wilsonville",),
     "street_row_clackamas_city": ("or/clackamas/gladstone", "or/clackamas/sandy"),
+    "street_row_forest_grove": ("or/washington/forest-grove",),
     # Read for the class alone (FOLLOWUPS 222): West Linn's distance is one
     # figure for every street, but a line on Highway 43 or a freeway, or one
     # the map does not class, is held (:data:`WIDTHS_UNREAD`).
@@ -602,6 +625,27 @@ STREETS_FROM: dict[str, str] = {
 #: the map ranks it Local), a private road none the plan sets: each is
 #: unread on that map, takes the widest, and is held.
 WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
+    # Forest Grove FGDC 17.8.610 (forest-grove-encode, 2026-12-09): "Whenever
+    # existing rights-of-way adjacent to or within a tract are of less than
+    # standard width, additional rights-of-way shall be provided at the time
+    # of subdivision or development" (I, 17.8.610.txt#L129-L130), the
+    # standard being Table 8-7's minimum right-of-way by street class (#L55-
+    # L79: a local street 50 to 58 ft by traffic, a collector or arterial
+    # 66, a principal arterial 90 to 96), the class set by the
+    # Transportation System Plan (E.1.a, #L42-L43). The plan's Figure 8-1 is
+    # traced (street_row_forest_grove) but its colours are not read as
+    # classes: only a street it leaves out that Metro and OpenStreetMap both
+    # call local is read (the Local rows). Every other line -- one the figure
+    # or the county map draws, a Table 3-6 street, a state highway, a private
+    # road, a street the sources disagree on -- takes the widest and holds the
+    # lot (lane forest-grove-streets, 2026-12-09).
+    "or/washington/forest-grove": (
+        "street_row_forest_grove",
+        "Forest Grove FGDC 17.8.610 I and Table 8-7: a right-of-way narrower than its class's "
+        "standard is widened at development, to the class the Transportation System Plan sets; a "
+        "street line that is not a plain local street, or on a county, state or private road, has "
+        "a class the screen cannot read",
+    ),
     "or/clackamas/wilsonville": (
         "street_row_wilsonville",
         "Wilsonville 4.177(.02)C.1: right-of-way dedicated to the Transportation System Plan "

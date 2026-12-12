@@ -641,6 +641,32 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         access=False,
         dataset="street_class_clackamas",
     ),
+    # Forest Grove FGDC 17.8.610 A.2 and I dedicate a street to Table 8-7's
+    # right-of-way for "the type, design and location of the road as set
+    # forth in the Transportation System Plan" (E.1.a; flats/geom/
+    # dedication.py). The plan's Figure 8-1 (Ord. 2014-03, as Ord. 2022-05
+    # amended it) is a scan, traced onto Metro's centrelines (``traced``; the
+    # file's ``source`` says how, ``drawn`` true). The file holds every line
+    # the figure colours, every busy road Washington County's map draws
+    # beside it, every street Table 3-6 names and every line the figure
+    # partly colours; none ranks (the colours of a scan are not read as
+    # classes). A street the file leaves out is local by the plan's own
+    # words, "Any street not designated as either an arterial, collector, or
+    # neighborhood route is considered a local street" (tsp.2014.local-
+    # default.txt#L1-L2), but ranks Local only where Metro and OpenStreetMap
+    # both call it residential (``unlisted``; 2026-10-09-quiet-street-both-
+    # agree). Every other line is unread. For the dedication only, and the
+    # 17.8.130 C.4 driveway spacing that names it (driveway_spacing.yaml).
+    "street_row_forest_grove": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={},
+        unlisted=0,
+        access=False,
+        traced="or/washington/forest-grove/street-class.geojson",
+        serves=("or/washington/forest-grove",),
+    ),
     # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved
     # to the Public Works Standards") and A5.409 dedicate a street that does
     # not meet city standards "per Section A5.501 and the Public Works

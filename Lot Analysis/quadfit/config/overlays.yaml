@@ -87,6 +87,7 @@ slope_coverage:
   durham: {grade: C, note: "1 m bbox widened west on 2026-09-30; share not yet measured"}
   tigard: {grade: C, note: "1 m bbox widened west on 2026-09-30; share not yet measured"}
   cornelius: {grade: C, note: "1 m bbox widened west on 2026-09-30; share not yet measured"}
+  forest_grove: {grade: C, note: "inside the 1 m bbox (west edge -123.20); share not yet measured (forest-grove-encode 2026-12-09)"}
 
 sewer_coverage:
   portland: {grade: A, note: "BES mains, ownership+size"}
@@ -120,6 +121,7 @@ sewer_coverage:
   durham: {grade: X, note: "CWS-served, no main layer loaded"}
   tigard: {grade: X, note: "CWS-served, no main layer loaded"}
   cornelius: {grade: X, note: "CWS-served, no main layer loaded"}
+  forest_grove: {grade: X, note: "CWS-served, no main layer loaded"}
 
 overlays:
   # ---------------- Portland (all KILL via PCC 33.418 z triggers) ----------
@@ -525,7 +527,7 @@ overlays:
   - key: metro_wetlands
     name: "Metro regional wetland inventory (awareness)"
     action: flag
-    jurisdictions: [troutdale, wood_village, multnomah_unincorporated, washington_unincorporated, hillsboro, beaverton, sherwood, king_city, durham, tigard, cornelius]
+    jurisdictions: [troutdale, wood_village, multnomah_unincorporated, washington_unincorporated, hillsboro, beaverton, sherwood, king_city, durham, tigard, cornelius, forest_grove]
     citation: "no local wetland inventory in these jurisdictions; DSL removal-fill applies to the wetland footprint itself (no universal upland buffer in Oregon)"
     confidence: verified
     coverage:
@@ -540,6 +542,7 @@ overlays:
       durham: {grade: B, note: ""}
       tigard: {grade: B, note: ""}
       cornelius: {grade: B, note: ""}
+      forest_grove: {grade: B, note: ""}
 
   # ---------------- Oregon Department of State Lands (2026-10-05) ------------
   # FOLLOWUPS 42(d). A city's own wetland map is one layer of law; the state's
@@ -593,6 +596,7 @@ overlays:
       durham: {grade: X, note: "no approved LWI; NWI only"}
       tigard: {grade: X, note: "no local wetland inventory loaded (2026-10-07); NWI only"}
       cornelius: {grade: X, note: "no local wetland inventory loaded (2026-10-07); NWI only"}
+      forest_grove: {grade: X, note: "no local wetland inventory checked for (2026-12-09); NWI only"}
 
   - key: dsl_nwi_wetlands
     name: "National Wetlands Inventory wetland or pond (state removal-fill permit)"
@@ -623,6 +627,7 @@ overlays:
       durham: {grade: C, note: ""}
       tigard: {grade: C, note: ""}
       cornelius: {grade: C, note: ""}
+      forest_grove: {grade: C, note: ""}
 
   # ---------------- Washington County (2026-09-30) ---------------------------
   # One regime covers the whole urban county, cities and county alike: Clean
@@ -643,7 +648,7 @@ overlays:
     source: metro_title3
     name: "Clean Water Services vegetated corridor (Metro Title 3 as proxy)"
     action: flag
-    jurisdictions: [washington_unincorporated, hillsboro, beaverton, sherwood, king_city, durham, tigard, cornelius]
+    jurisdictions: [washington_unincorporated, hillsboro, beaverton, sherwood, king_city, durham, tigard, cornelius, forest_grove]
     citation: "Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22) 3.02.1(b): 'Prior to land use application or issuance of a building permit for a development activity ... the applicant shall secure a Service Provider Letter from the District'; 3.02.2(a): 'If Water Quality Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard Site Assessment is required'; Table 3-1: corridors of 0 to 125 ft under 25 percent slope, to 200 ft beside steeper ground. Read 2026-11-30 (cws-buffers); the local code sections that apply it are not yet cited. flats/provenance/docs/or/cws.dc-standards.ch3.txt#L153-L160,L200-L202,L222-L284"
     # 2026-12-05 (reason-cites lane): the citation read against the held text;
     # the lines are flats/config/reason_cites.yaml areas.washington_cws_corridor.
@@ -657,6 +662,7 @@ overlays:
       durham: {grade: C, note: "regional proxy"}
       tigard: {grade: C, note: "regional proxy"}
       cornelius: {grade: C, note: "regional proxy"}
+      forest_grove: {grade: C, note: "regional proxy"}
   # Read 2026-10-06 (FOLLOWUPS 42): none of these places regulates Metro's map
   # as such -- the Tualatin Basin Partners made it a voluntary program -- and
   # each binding rule sits on a local map. It stays a flag, the paperwork
@@ -673,7 +679,7 @@ overlays:
     source: metro_title13
     name: "Goal 5 habitat (Metro Title 13 as proxy)"
     action: flag
-    jurisdictions: [washington_unincorporated, beaverton, sherwood, king_city, durham, tigard, cornelius]
+    jurisdictions: [washington_unincorporated, beaverton, sherwood, king_city, durham, tigard, cornelius, forest_grove]
     citation: "Metro Title 13 as each Washington County jurisdiction implements it on its own map: Washington County CDC 422-4.4 ('a determination of exemption'), 422-9 tree retention; Beaverton BDC 60.60 (SNRA trees) and 60.37 (Cooper Mountain); Sherwood SZCDC 16.142.010/.020.C; King City KCC 16.114 Table 16.114-9; Durham DDC Table 2.18; Tigard and Cornelius not yet read, Metro's inventory standing in"
     # 2026-12-05 (reason-cites lane): the citation read against the held text;
     # the lines are flats/config/reason_cites.yaml areas.washington_habitat.
@@ -686,6 +692,7 @@ overlays:
       durham: {grade: C, note: "regional proxy"}
       tigard: {grade: C, note: "regional proxy"}
       cornelius: {grade: C, note: "regional proxy"}
+      forest_grove: {grade: C, note: "regional proxy"}
   # Hillsboro's own Goal 5 map (CDC 12.27.200-.255, Ord. 6473). Building in an
   # SNR Site past 12.27.220.A.9.b.iv's 200 sq ft takes an SNRP II, approved
   # only where adverse impacts are minimised "to the extent practicable"
@@ -734,7 +741,7 @@ overlays:
     name: "Clean Water Services vegetated corridor -- no-build (Metro Title 3 riparian + wetland buffers as proxy)"
     action: carve
     buffer_ft: 0
-    jurisdictions: [washington_unincorporated, hillsboro, beaverton, sherwood, king_city, durham, tigard, cornelius]
+    jurisdictions: [washington_unincorporated, hillsboro, beaverton, sherwood, king_city, durham, tigard, cornelius, forest_grove]
     citation: "Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22) 3.01.5: 'Except as allowed in Sections 3.04 and 3.05, no person shall erect any structure, conduct any development or construction activities ... within a Sensitive Area and Vegetated Corridor'; 3.05.9 admits other uses only 'as approved by the District through an Alternatives Analysis process as described in Section 3.07'; 3.07.3(c)5 and 3.07.4(c)6: 'No practicable alternative to the location of the development exists that will not disturb the Sensitive Area or Vegetated Corridor'; 3.07.2 minor encroachment (20% of depth and length) applies only to 'marginal or degraded Vegetated Corridors'"
     confidence: verified
     coverage:
@@ -746,6 +753,7 @@ overlays:
       durham: {grade: C, note: "regional proxy, as washington_unincorporated"}
       tigard: {grade: C, note: "regional proxy, as washington_unincorporated"}
       cornelius: {grade: C, note: "regional proxy, as washington_unincorporated"}
+      forest_grove: {grade: C, note: "regional proxy, as washington_unincorporated"}
 
   # ---------------- Unincorporated Clackamas --------------------------------
   # The county regulates habitat and water quality thoroughly and PROHIBITS
@@ -2489,7 +2497,7 @@ overlays:
     name: "Clean Water Services corridor off the maps held -- within 200 ft of a stream on the federal map (CWS D&C Standards 3.02.2, Table 3-1)"
     action: flag
     buffer_ft: 200
-    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius]
+    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, forest_grove]
     citation: "Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22) 1.03.65: a Sensitive Area 'Includes: 1. Existing and created wetlands; 2. Rivers, streams, and springs, whether flow is perennial or intermittent; or 3. Natural lakes, ponds, and in-stream impoundments' (no map named); 3.02.1(a): the prescreening 'does not eliminate the need to evaluate and protect Water Quality Sensitive Areas if they are subsequently discovered on, or within 200 feet of, the site'; 3.02.2(a): 'If Water Quality Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard Site Assessment is required'; 3.03.1(a): widths 'measured from the Edge of Sensitive Area'; Table 3-1: 0 to 125 ft where the slope is under 25 percent, 'Variable from 50-200 ft.' (125-200 ft on the Tualatin River) where it is 25 percent or more. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L689,L302-L315; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L222-L284"
     # 2026-12-05 (reason-cites lane): the citation read against the held text;
     # the lines are flats/config/reason_cites.yaml areas.cws_offmap_nhd.
@@ -2502,11 +2510,12 @@ overlays:
       king_city: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, Table 3-1's widest corridor and 3.02.2(a)'s site-assessment reach, because the stream's flow, drainage area and the slope beside it are not measured. OVER-reaches on flat ground (0 to 50 ft) and along intermittent streams draining under 10 acres (0 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. cws-buffers 2026-11-30"}
       durham: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, Table 3-1's widest corridor and 3.02.2(a)'s site-assessment reach, because the stream's flow, drainage area and the slope beside it are not measured. OVER-reaches on flat ground (0 to 50 ft) and along intermittent streams draining under 10 acres (0 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. cws-buffers 2026-11-30"}
       cornelius: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, Table 3-1's widest corridor and 3.02.2(a)'s site-assessment reach, because the stream's flow, drainage area and the slope beside it are not measured. OVER-reaches on flat ground (0 to 50 ft) and along intermittent streams draining under 10 acres (0 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. cws-buffers 2026-11-30"}
+      forest_grove: {grade: C, note: "NHD HR flowlines (ftype 460, 558, 334) buffered 200 ft, Table 3-1's widest corridor and 3.02.2(a)'s site-assessment reach, because the stream's flow, drainage area and the slope beside it are not measured. OVER-reaches on flat ground (0 to 50 ft) and along intermittent streams draining under 10 acres (0 ft); UNDER-reaches by half the channel, the line being the centre. A flag only. cws-buffers 2026-11-30"}
   - key: cws_offmap_nhd_area
     name: "Clean Water Services corridor off the maps held -- within 200 ft of a river's area on the federal map"
     action: flag
     buffer_ft: 200
-    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius]
+    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, forest_grove]
     citation: "As cws_offmap_nhd: CWS 1.03.65 counts every river and stream, Table 3-1 runs to 200 ft from the top of bank. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L689,L302-L315; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L200-L202,L253-L284"
     # 2026-12-05 (reason-cites lane): the citation read against the held text;
     # the lines are flats/config/reason_cites.yaml areas.cws_offmap_nhd_area.
@@ -2519,12 +2528,13 @@ overlays:
       king_city: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. cws-buffers 2026-11-30"}
       durham: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. cws-buffers 2026-11-30"}
       cornelius: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. cws-buffers 2026-11-30"}
+      forest_grove: {grade: C, note: "NHD HR StreamRiver area polygons buffered 200 ft from their edge, the bank at map scale. cws-buffers 2026-11-30"}
   - key: cws_offmap_nwi
     source: dsl_nwi_wetlands
     name: "Clean Water Services corridor off the maps held -- within 200 ft of a wetland on the National Wetlands Inventory"
     action: flag
     buffer_ft: 200
-    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, washington_unincorporated]
+    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, forest_grove, washington_unincorporated]
     citation: "As cws_offmap_nhd, for wetlands, lakes and ponds: 1.03.65 counts 'Existing and created wetlands' and 'Natural lakes, ponds', measured from 'The delineated boundary of the wetland' (1.03.21(c)); Table 3-1: 25 to 50 ft under 25 percent slope, to 200 ft beside steeper ground. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L689,L302-L315; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L253-L284"
     # 2026-12-05 (reason-cites lane): the citation read against the held text;
     # the lines are flats/config/reason_cites.yaml areas.cws_offmap_nwi.
@@ -2537,13 +2547,14 @@ overlays:
       king_city: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. A wetland on neither inventory stays unmeasured. cws-buffers 2026-11-30"}
       durham: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. A wetland on neither inventory stays unmeasured. cws-buffers 2026-11-30"}
       cornelius: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. A wetland on neither inventory stays unmeasured. cws-buffers 2026-11-30"}
+      forest_grove: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. A wetland on neither inventory stays unmeasured. cws-buffers 2026-11-30"}
       washington_unincorporated: {grade: C, note: "National Wetlands Inventory (wetland and pond types, as dsl_nwi_wetlands) buffered 200 ft. The wetland itself is dsl_nwi_wetlands' touch. A wetland on neither inventory stays unmeasured. cws-buffers 2026-11-30"}
   - key: cws_offmap_lwi
     source: dsl_lwi_wetlands
     name: "Clean Water Services corridor off the maps held -- within 200 ft of a wetland on the state's local wetland inventory"
     action: flag
     buffer_ft: 200
-    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, washington_unincorporated]
+    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, forest_grove, washington_unincorporated]
     citation: "As cws_offmap_nwi, on DSL's approved local wetland inventories. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L689,L302-L315; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L200-L202,L253-L284"
     # 2026-12-05 (reason-cites lane): the citation read against the held text;
     # the lines are flats/config/reason_cites.yaml areas.cws_offmap_lwi.
@@ -2556,6 +2567,7 @@ overlays:
       king_city: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. Tigard, Durham and Cornelius have no local inventory loaded, so only NWI reaches them. cws-buffers 2026-11-30"}
       durham: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. Tigard, Durham and Cornelius have no local inventory loaded, so only NWI reaches them. cws-buffers 2026-11-30"}
       cornelius: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. Tigard, Durham and Cornelius have no local inventory loaded, so only NWI reaches them. cws-buffers 2026-11-30"}
+      forest_grove: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. Tigard, Durham and Cornelius have no local inventory loaded, so only NWI reaches them. cws-buffers 2026-11-30"}
       washington_unincorporated: {grade: C, note: "DSL LWI polygons (as dsl_lwi_wetlands) buffered 200 ft. Tigard, Durham and Cornelius have no local inventory loaded, so only NWI reaches them. cws-buffers 2026-11-30"}
   # CWS 1.03.65 a.3 makes "Natural lakes, ponds, and in-stream
   # impoundments" Sensitive Areas, and Table 3-1 gives them 50 ft, to 200 ft
@@ -2571,7 +2583,7 @@ overlays:
     name: "Clean Water Services corridor off the maps held -- within 200 ft of a lake, pond or reservoir on the federal map (CWS D&C Standards 1.03.65, 3.02.2, Table 3-1)"
     action: flag
     buffer_ft: 200
-    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, washington_unincorporated, tualatin]
+    jurisdictions: [hillsboro, beaverton, tigard, sherwood, king_city, durham, cornelius, forest_grove, washington_unincorporated, tualatin]
     citation: "Clean Water Services Design and Construction Standards 1.03.65: a Sensitive Area includes '3. Natural lakes, ponds, and in-stream impoundments' and does not include '3. An off-stream recreational lake, wastewater treatment lagoon, fire pond or reservoir'; 3.02.2(a): 'If Water Quality Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard Site Assessment is required'; Table 3-1: 'Natural lakes, ponds, and in-stream impoundments' 50 ft, 'Variable from 50-200 ft.' beside 25 percent slope. flats/provenance/docs/or/cws.dc-standards.ch1.txt#L669-L678,L682-L687; flats/provenance/docs/or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L253-L266"
     confidence: verified
     coverage:
@@ -2582,6 +2594,7 @@ overlays:
       king_city: {grade: C, note: "NHD HR LakePond (390) and Reservoir (436) polygons buffered 200 ft from the shore at map scale. OVER-reaches around stormwater ponds, off-stream reservoirs, fire ponds and recreational lakes, which 1.03.65 b leaves out but NHD does not tell apart, and on flat ground (50 ft). A flag only. lakes-drainage 2026-12-07"}
       durham: {grade: C, note: "NHD HR LakePond (390) and Reservoir (436) polygons buffered 200 ft from the shore at map scale. OVER-reaches around stormwater ponds, off-stream reservoirs, fire ponds and recreational lakes, which 1.03.65 b leaves out but NHD does not tell apart, and on flat ground (50 ft). A flag only. lakes-drainage 2026-12-07"}
       cornelius: {grade: C, note: "NHD HR LakePond (390) and Reservoir (436) polygons buffered 200 ft from the shore at map scale. OVER-reaches around stormwater ponds, off-stream reservoirs, fire ponds and recreational lakes, which 1.03.65 b leaves out but NHD does not tell apart, and on flat ground (50 ft). A flag only. lakes-drainage 2026-12-07"}
+      forest_grove: {grade: C, note: "NHD HR LakePond (390) and Reservoir (436) polygons buffered 200 ft from the shore at map scale. OVER-reaches around stormwater ponds, off-stream reservoirs, fire ponds and recreational lakes, which 1.03.65 b leaves out but NHD does not tell apart, and on flat ground (50 ft). A flag only. lakes-drainage 2026-12-07"}
       washington_unincorporated: {grade: C, note: "NHD HR LakePond (390) and Reservoir (436) polygons buffered 200 ft from the shore at map scale. OVER-reaches around stormwater ponds, off-stream reservoirs, fire ponds and recreational lakes, which 1.03.65 b leaves out but NHD does not tell apart, and on flat ground (50 ft). A flag only. lakes-drainage 2026-12-07"}
       tualatin: {grade: C, note: "NHD HR LakePond (390) and Reservoir (436) polygons buffered 200 ft from the shore at map scale. OVER-reaches around stormwater ponds, off-stream reservoirs, fire ponds and recreational lakes, which 1.03.65 b leaves out but NHD does not tell apart, and on flat ground (50 ft). A flag only. lakes-drainage 2026-12-07"}
   # ---------------- Flood (FEMA NFHL split by attribute in s0) --------------

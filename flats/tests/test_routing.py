@@ -249,6 +249,11 @@ OPEN = {
     # buildings (17-3.2/17-3.2.020.txt#L3). The pod is one; entrance_faces_street is held
     # unclear off 17-3.2.030 itself, and nothing here loosens it.
     "or/clackamas/molalla 17-3.2.030 -> 17-3.2.020",
+    # 2026-12-09 (forest-grove-encode): 17.8.515 B's parking minimum and maximum hold "Except
+    # as ... modified under the variance process outlined in § 17.2.700" (17.8.515.txt#L34).
+    # Read: 17.2.700 is the variance and adjustment procedure (17.2.700.txt#L3-L5). The screen
+    # takes no variance (flag plan rulings, 2026-10-02); nothing for the pod.
+    "or/washington/forest-grove 17.8.515 -> 17.2.700",
     # 2026-12-06 (county-cuts): cutting WashCo 408 makes its pointer countable. 408-9.7 sends
     # trees in the right-of-way to 407-3. Read 12-06 (coordinator): 407-3 is procedure only --
     # applicability/exemptions (407-3.1-3.2), submission and tagging (407-3.3-3.4), and removal
@@ -667,6 +672,10 @@ FOLLOWED = {
     # of 17-3.3.030 and the lot standards of 17-2.2.040; both are read (clear_vision, zones).
     "or/clackamas/molalla 17-2.2.050 -> 17-3.3.030",
     "or/clackamas/molalla 17-2.2.050 -> 17-2.2.040",
+    # 2026-12-09 (forest-grove-encode): 17.8.710 sends new development in a historic district
+    # to the design standards of 17.5.220 (17.8.710.txt#L109), which the layer's
+    # historic_districts area quotes (17.5.220.txt#L4, L8).
+    "or/washington/forest-grove 17.8.710 -> 17.5.220",
     # note-links 2026-12-08: Portland 33.595 (Gateway), cut into sections, prints "See 33.120.210.D.3 or
     # 33.130.205.C.3" in 33.595.210 (FAR transfer limits for receiving sites); the router follows it to
     # 33.120.210, which is read.

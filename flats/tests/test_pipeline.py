@@ -100,7 +100,7 @@ def test_switching_a_jurisdiction_off_removes_it_from_the_run() -> None:
 def test_a_jurisdiction_nobody_declared_is_off() -> None:
     # Coverage is claimed, never assumed. Defaulting an unknown city to "on"
     # would have it screened against nothing.
-    assert not load_pipeline().enabled("or/washington/forest-grove")
+    assert not load_pipeline().enabled("or/washington/north-plains")
     assert load_pipeline().enabled("or/washington/beaverton"), "declared 2026-09-30"
 
 
@@ -169,6 +169,9 @@ _FEMA_STUDIES = {
     "or/washington/durham": ("41067C",),
     "or/washington/tigard": ("41067C",),
     "or/washington/cornelius": ("41067C",),
+    # NFHL layer 22: "City of Forest Grove", CID 410241, in 41067C (queried
+    # 2026-12-09, forest-grove-encode).
+    "or/washington/forest-grove": ("41067C",),
 }
 
 

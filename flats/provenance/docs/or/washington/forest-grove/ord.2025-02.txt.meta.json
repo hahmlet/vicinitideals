@@ -1,0 +1,12 @@
+{
+  "url": "https://www.forestgrove-or.gov/DocumentCenter/View/2869/ORD-2025-02-w-exhibits",
+  "retrieved": "2026-12-09",
+  "sha256": "c87398eff7dffd9ce29b233fbe46ea37055f5c13c221eae93eb106626a5e3c6c",
+  "extractor": "flats-html-text/9",
+  "amends": {
+    "passed": "2025-05-27 (second reading; effective 30 days after enactment)",
+    "articles": "Development Code Article 8 (17.8.300-17.8.360, floodplain management, renumbered) and Article 12 (17.12.210 flood definitions)",
+    "applies_to": "fgdc.art8 and fgdc.art12, the second-hand print current through Ord. 2024-07",
+    "form": "Exhibit A prints the amendment in strike-through and underline; the extraction runs both together, so a struck word and its replacement may sit side by side on one line"
+  }
+}

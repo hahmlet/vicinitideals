@@ -1,0 +1,28 @@
+§ 17.7.410 PROCEDURE.
+
+Table 7-1 describes the type of wireless communication facility and review procedure by zone.
+The placement, construction and/or modification of wireless communication facilities are subject to review and approval as indicated below.
+The two options for review are a Type I administrative decision or a Type III conditional use permit .
+NP indicates that the type of antenna or support structure is not permitted in that zone at that height.
+TABLE 7-1: WIRELESS FACILITY TYPES AND REVIEW PROCEDURES
+
+Zone
+Antenna or Support Structures
+R                  INST                   C                  TC                  I                  NMU
+
+Antenna attached to existing structures
+(i.e., towers, buildings , grain elevators                      AA                   AA                   AA                  AA                 AA                   AA
+or other structures )
+Monopoles – maximum height of 35 feet                           CU                   AA                   AA                 CU                  AA                   AA
+Monopoles – 36 feet to 70 feet in height                        NP                   NP                   CU                 CU                  AA                   NP
+Monopoles – greater than 70 feet                                NP                   NP                   CU                  NP                 AA                   NP
+
+Footnotes:
+R: Residential Zones                                   AA: Administrative Action – Type I Process
+C: Commercial zones           CU:           Conditional Use Permit – Type III Process
+TC: Town Center zones          NP: Not Permitted
+I: Industrial zones             INST                           : Institutional zones
+NMU: Neighborhood Mixed Use zones
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2016-3, passed 3-28-2016; Ord. 2023-03, passed 5-22-2023)
+

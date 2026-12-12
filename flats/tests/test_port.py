@@ -506,14 +506,17 @@ def test_every_quadfit_zone_arrives(dry: dict) -> None:
     # 217 on 2026-11-09 (rel6, combining flats/ci1-quadfit with FOLLOWUPS 52,
     # flats/dropped-lots-fairview): Clackamas SCMU, the last zone FLATS opens that
     # quadfit did not hold (34 lots dropped zone_not_in_rules).
-    # 226 on 2026-12-09 (molalla-encode): Molalla's nine zones.
+    # 226 on 2026-12-09 (molalla-encode): Molalla's nine zones. Forest Grove is FLATS-first
+    # (a Washington layer), so it adds no back-ported zone.
     assert dry["stats"]["zones"] == 226
     assert dry["stats"]["layers"] == 22  # 22 on 2026-12-09: + Molalla
     # 30 on 2026-12-09 (molalla-encode): Molalla, the last Clackamas city.
-    assert len(COUNTY) == 30
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    # 31 on 2026-12-11 (rel19 pack): Molalla and Forest Grove each +1 on 29.
+    assert len(COUNTY) == 31
     assert {j for j, c in COUNTY.items() if c in FLATS_FIRST} == {
         "washington_unincorporated", "hillsboro", "beaverton", "sherwood", "king_city", "durham",
-        "tigard", "cornelius",
+        "tigard", "cornelius", "forest_grove",
     }
 
 
@@ -594,7 +597,9 @@ def test_written_config_loads_through_the_real_loader() -> None:
     rules = _ruleset()
 
     # 31 on 2026-12-09 (molalla-encode): Molalla.
-    assert len(rules.layers) == 31  # 30 jurisdictions + the state layer
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    # 32 on 2026-12-11 (rel19 pack): Molalla and Forest Grove each +1 on 30.
+    assert len(rules.layers) == 32  # 31 jurisdictions + the state layer
     # 521 as of 2026-11-30: unincorporated Multnomah GGC and GSO, the Gorge
     # districts Troutdale's NSA pocket lots sit in (FOLLOWUPS 8(b)); both refuse the pod.
     # 519 as of 2026-10-14: Clackamas uninc SHD, RCHDR, RTL, CC, C3, OC, RCC and RCO,
@@ -731,7 +736,10 @@ def test_written_config_loads_through_the_real_loader() -> None:
     # then Wilsonville gained V and TC, the two zones its chapter states and no
     # ledger could see were absent.
     # 530 on 2026-12-09 (molalla-encode): Molalla's nine zone blocks.
-    assert sum(len(l.zones) for l in rules.layers.values()) == 530
+    # 534 on 2026-12-09 (forest-grove-encode): Forest Grove's thirteen zone
+    # blocks, six that admit the pod and seven refusals.
+    # 543 on 2026-12-11 (rel19 pack): 521 + Molalla 9 + Forest Grove 13.
+    assert sum(len(l.zones) for l in rules.layers.values()) == 543
 
 
 def test_state_parking_preemption_reaches_a_city_zone() -> None:

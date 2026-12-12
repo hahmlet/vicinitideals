@@ -557,7 +557,11 @@ pytestmark = pytest.mark.unit
 # 322 -> 323 comments on 2026-12-09 (molalla-encode, FOLLOWUPS 53(b)): Molalla's
 # new layer and its refusal blocks.
 # 2026-12-11 (rel19 pack): molalla +1 on 320 -> 321.
-EXPECTED ={"notes": 162, "comments": 321, "tests": 21}
+# 322 -> 324 comments on 2026-12-09 (forest-grove-encode): Forest Grove's layer records two
+# NOT ENCODED comments -- the list of standards read and ruled out (the parking aisle drawn
+# only in figures, among others) and the parking aisle note beside it.
+# 2026-12-11 (rel19 pack): forest-grove +2 on 321 -> 323.
+EXPECTED ={"notes": 162, "comments": 323, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

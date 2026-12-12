@@ -490,3 +490,12 @@ places:
         url: http://web.archive.org/web/20240420161925/https://www.codepublishing.com/OR/Cornelius/html/Cornelius15/Cornelius1505.html
         cite: data/flats/books/frost/cornelius/cmc-15.05/cmc-15.05-wayback-20240420.html#html
     caveat: Chapter 15.05 read from the web-archive copy of 2024-04-20; the live code site refuses automated readers.
+  or/washington/forest-grove:
+    name: Forest Grove
+    outcome: not_read
+    reason: >-
+      Encoded 2026-12-09 (forest-grove-encode). The city's residential plan
+      requirements were read for Cornelius, whose permits Forest Grove issues
+      under contract, but Forest Grove's own building code chapter was not:
+      its code site refuses automated readers. The note shows the state
+      figure for reference only.

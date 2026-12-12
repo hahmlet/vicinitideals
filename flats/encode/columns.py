@@ -905,6 +905,7 @@ _NEIGHBOUR_FACTS = frozenset(
         "washington_411_beside_column_4",
         "washington_411_beside_column_5",
         "washington_411_beside_column_6",
+        "abuts_industrial_zone",
     }
 )
 
