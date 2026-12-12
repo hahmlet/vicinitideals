@@ -145,6 +145,7 @@ from flats.geom.corner import (
     two_streets,
 )
 from flats.geom import corner_radius, dedication, row_width
+from flats.geom import private_street
 from flats.geom import springwater
 from flats.geom import pdx_plan_parking
 from flats.geom import pdx_plan_rules
@@ -1894,6 +1895,12 @@ class QuadfitLot:
     #: where the code writes its own standards for one
     #: (:data:`BACK_LOT_CODES`, :func:`back_lot_checked`).
     back_lot: bool = False
+    #: Every street line of the lot is private -- a private road or drive, or
+    #: a street run on a private lot of the taxlot fabric (a tract) -- in a
+    #: place whose code caps the homes a private street may serve
+    #: (:func:`flats.geom.private_street.private_only`,
+    #: :func:`private_street_homes_checked`). False elsewhere.
+    private_street_only: bool = False
     #: The ground of other districts this lot lies in, where the maps put it
     #: in more than one (:mod:`flats.geom.split_zone`,
     #: :func:`with_split_zones`); empty on a lot in one.
@@ -3511,6 +3518,7 @@ def lot_from_row(
         zone=screened_zone(row, layers),
         layer_id=layer_id,
         back_lot=back_lot_of(row),
+        private_street_only=private_street.applies(layer_id) and private_street.private_only(row),
         facts=facts,
         observed=observed,
         front_bearings=tuple(float(b) for b in json.loads(row.get("front_bearings_json") or "[]")),
@@ -4609,6 +4617,36 @@ def with_row_gaps(rows: list[dict[str, Any]], fabric: Path) -> int:
         got = row_width.gaps(json.loads(row.get("edges_json") or "[]"), lot, tree, polys)
         row["row_gaps_json"] = json.dumps(got)
         read += any(g[4] is not None for g in got)
+    return read
+
+
+def with_private_street(rows: list[dict[str, Any]], fabric: Path) -> int:
+    """Record, in place, on every row of a place whose code caps the homes a
+    private street may serve (:func:`flats.geom.private_street.applies`),
+    whether each street line runs on a private lot of the taxlot ``fabric``
+    (``private_street_json``, :func:`flats.geom.private_street.lines`), and
+    say on how many rows some line was read so. Private is
+    :data:`NOT_A_TAXLOT_RE`'s side, as :func:`with_row_gaps` reads it. A row
+    with no lot outline is left unread (fg6 leftovers, West Linn CDC
+    48.030(D))."""
+    import pandas as pd
+    import shapely
+
+    from flats.ingest.normalize import NOT_A_TAXLOT_RE
+
+    reached = [r for r in rows if private_street.applies(_layer_id(r)) and r.get("lot_wkb")]
+    if not reached:
+        return 0
+    frame = pd.read_parquet(fabric, columns=["TLID", "wkb"])
+    private = ~frame["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE.pattern, regex=True).to_numpy()
+    polys = shapely.from_wkb(frame.loc[private, "wkb"].to_numpy())
+    tree = shapely.STRtree(polys)
+    read = 0
+    for row in reached:
+        lot = shapely.from_wkb(bytes(row["lot_wkb"]))
+        got = private_street.lines(json.loads(row.get("edges_json") or "[]"), lot, tree, polys)
+        row[private_street.ROW_KEY] = json.dumps(got)
+        read += any(g is True for g in got)
     return read
 
 
@@ -7289,6 +7327,48 @@ def back_lot_checked(s: Screened, lot: QuadfitLot) -> Screened:
             f"every street line of the lot is a private road or drive, so it has no frontage on a "
             f"public street ({defined}); {cite} ({quote}): screened on the ordinary yards, and the "
             f"easement is not measured"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if FACT_UNOBSERVED in x.reasons else (*x.reasons, FACT_UNOBSERVED)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags
+        if not any(f.code == flag.code for f in flags):
+            flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+PRIVATE_STREET_HOMES = "PRIVATE-STREET-HOMES"
+
+
+def private_street_homes_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where every street line of the lot is private
+    (:attr:`QuadfitLot.private_street_only`) in a place whose code caps the
+    homes a private street may serve (``flats/config/private_street_homes.yaml``;
+    West Linn CDC 48.030(D): five or more single-family homes take a public
+    street, waivable only by variance). The pod's four homes plus any one home
+    already on the street reach five; how many the street serves is not
+    measured, and whether the code reaches a street already platted turns on
+    the land division chapter, which is not stored. YELLOW with
+    PRIVATE-STREET-HOMES, never RED on this alone; a lot already YELLOW or RED
+    keeps its colour and the flag rides along (fg6 leftovers, 2026-12-12)."""
+    place = private_street.place_for(lot.layer_id)
+    if place is None or not lot.private_street_only:
+        return s
+    flag = flag_plan.Flag(
+        PRIVATE_STREET_HOMES,
+        flag_plan.LOT,
+        FACT_UNOBSERVED,
+        source=(
+            f"every street line of the lot is a private road or runs on a private lot (a tract); "
+            f"{place.section} ({place.quote}) makes access to more than {place.max_homes_on_private} "
+            f"single-family homes ({place.single_family}) a public street, waivable only by variance: "
+            f"the pod's four plus any home already on the street reach it. How many homes the street "
+            f"serves is not measured, and whether the rule reaches a street already platted "
+            f"({place.reaches}) is not read"
         ),
     )
 
@@ -10396,6 +10476,8 @@ def _screen_lot_once(
         won = levee_review_checked(won, lot)
         # A back lot, no frontage on a public street (Milwaukie 19.504.6.C).
         won = back_lot_checked(won, lot)
+        # Homes on a private street (West Linn 48.030(D), fg6 leftovers).
+        won = private_street_homes_checked(won, lot)
         # Annexed land that keeps the county's zoning (pockets-measure).
         won = pocket_city_code_checked(won, lot)
         won = lot_line_buffer.checked(won, lot)
@@ -14451,6 +14533,13 @@ def row_for(s: Screened) -> dict[str, Any]:
         "foundation_cap": json.dumps(s.foundation, separators=(",", ":")) if s.foundation is not None else None,
         # The flag-lot shape reading the fact's answer rests on (FOLLOWUPS 247).
         "flag_shape": json.dumps(s.lot.flag_shape, separators=(",", ":")) if s.lot.flag_shape else None,
+        # The screen's own public sewer reading (flats.geom.sewer), so the lot
+        # page shows what the colour rests on rather than quadfit's pooled
+        # city-main distance, which holds no Clean Water Services or WES
+        # mains (fg6 leftovers, 2026-12-12). None where nothing read it.
+        sewer.ROW_STATE: s.lot.sewer.state if s.lot.sewer is not None else None,
+        sewer.ROW_MAIN_FT: s.lot.sewer.main_ft if s.lot.sewer is not None else None,
+        sewer.ROW_WHY: s.lot.sewer.why if s.lot.sewer is not None else None,
     }
 
 
@@ -15067,6 +15156,9 @@ def run(
     gapped = with_row_gaps(rows, fabric)
     if gapped:
         log(f"bridge: right-of-way gap across the street read on {gapped:,} lots")
+    tracted = with_private_street(rows, fabric)
+    if tracted:
+        log(f"bridge: a street line on a private lot (a tract) read on {tracted:,} lots")
     if owned:
         log(f"bridge: {owned:,} housing-authority lots held yellow")
     named = with_street_names(rows, sources)

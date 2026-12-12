@@ -3244,6 +3244,34 @@ async def test_ruled_red_unscreened_binds_are_said_in_words() -> None:
     assert "urban growth boundary" in _CHECK_WORDS["outside_ugb"]
 
 
+def test_the_lot_page_shows_the_screens_own_sewer_reading() -> None:
+    """fg6 leftovers (2026-12-12): the facts table leads with the sewer reading
+    the colour rests on, and labels quadfit's city-main distance as the older
+    measure it is (no Clean Water Services or WES mains in it)."""
+    from app.api.routers.ui_flats import _fact_rows
+    from flats.geom import sewer
+
+    rows = dict(
+        _fact_rows(
+            {
+                "sewer": {
+                    "main_dist_ft": 23137.0,
+                    "service": {"state": sewer.SERVED, "main_ft": 20.6, "why": "a public main within 800 ft (21 ft)"},
+                }
+            }
+        )
+    )
+    said = rows["Public sewer service (what the colour uses)"]
+    assert said.startswith("served") and "21 ft" in said
+    assert any("leaves out Clean Water Services" in k and v == "23,137 ft" for k, v in rows.items())
+    unread = dict(_fact_rows({"sewer": {"service": {"state": sewer.UNMEASURED, "why": sewer.UNSHAPED_WHY}}}))
+    assert unread["Public sewer service (what the colour uses)"].startswith("not measured")
+    for state in sewer.STATES:
+        from app.api.routers.ui_flats import _SEWER_SERVICE_WORDS
+
+        assert state in _SEWER_SERVICE_WORDS
+
+
 async def test_sewer_reasons_are_said_in_words() -> None:
     """No public sewer (Steph 2026-11-10) and an unmapped place read as
     sentences, never as their codes."""
@@ -3269,6 +3297,28 @@ async def test_foundation_cap_reasons_are_said_in_words() -> None:
     # No room for the steps (Steph 2026-11-20, rulings.yaml 2026-11-20-stair-no-room-red-flag).
     assert _REASON_WORDS[foundation_cap.STAIR_ROOM].startswith("foundation: no room for the steps")
     assert "steps" in _CHECK_WORDS[foundation_cap.STAIR_CHECK]
+
+
+async def test_a_green_lot_never_reads_as_held() -> None:
+    """fg6 leftovers (2026-12-12): 93 run-144 greens carried the stair move's
+    reason on the unsigned view, and their pages said "held yellow". On a
+    GREEN card the reason reads without any hold; elsewhere as before."""
+    from types import SimpleNamespace
+
+    from app.api.routers.ui_flats import _REASON_WORDS, _result_card, _said_reason
+    from flats.ingest import foundation_cap
+
+    code = foundation_cap.STAIR_MOVED
+    assert "held yellow" in _REASON_WORDS[code]
+    assert _said_reason(code, "yellow") == _REASON_WORDS[code]
+    green = _said_reason(code, "green")
+    assert "held" not in green and "yellow" not in green and green.startswith("foundation:")
+    row = SimpleNamespace(design_key="pod", tier="unknown", binding=None, slack_ft=None,
+                          checks={"colour": "green", "if_signed": "green", "reasons": ["RULE_UNVERIFIED", code],
+                                  "if_signed_reasons": []})
+    card = _result_card(row)
+    assert card["colour"] == "green"
+    assert not any("held" in r for r in card["reasons"]), card["reasons"]
 
 
 async def test_institutional_land_is_said_in_words() -> None:

@@ -77,6 +77,7 @@ from flats.foundation import doors as door_face
 from flats.foundation import measure, model, place, support
 from flats.foundation import settings as foundation_settings
 from flats.ingest import entrance_grade
+from flats.ingest import foundation_exposure as exposure_rules
 from flats.score import flags as flag_plan
 
 CHECK = "foundation_steps_cap"
@@ -115,13 +116,20 @@ ENTRANCE_GRADE = "ENTRANCE_GRADE"
 ENTRANCE_HELD = "ENTRANCE_GRADE_HELD"
 ENTRANCE_HELD_FLAG = "ENTRANCE-GRADE-HELD"
 ENTRANCE_RULING = "coordinator 2026-11-28, FOLLOWUPS 64 round 5 (fg5 F3)"
+#: Foundation showing above grade (Gladstone 17.10.060(5), 17.12.060(5);
+#: :mod:`flats.ingest.foundation_exposure`, fg6 leftovers): a cut under 4 ft
+#: is a note, a deeper one held YELLOW.
+EXPOSED_CUT_FLAG = exposure_rules.CUT_FLAG
+EXPOSED_HELD = exposure_rules.HELD_REASON
+EXPOSED_HELD_FLAG = exposure_rules.HELD_FLAG
 REASONS: tuple[str, ...] = (
     FOUNDATION_STEPS_CAP, NEAR_REASON, CLASS_UNREAD_REASON, UNMEASURED_REASON, CLOSE_REASON, STAIR_ROOM,
-    STAIR_MOVED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON,
+    STAIR_MOVED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON, *exposure_rules.REASONS,
 )
 #: The flags that hold a GREEN lot YELLOW, and the notes that do not.
-YELLOW_FLAGS = (NEAR_FLAG, CLASS_UNREAD_FLAG, UNMEASURED_FLAG, STAIR_MOVED_FLAG, ENTRANCE_HELD_FLAG)
-NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG)
+YELLOW_FLAGS = (NEAR_FLAG, CLASS_UNREAD_FLAG, UNMEASURED_FLAG, STAIR_MOVED_FLAG, ENTRANCE_HELD_FLAG,
+                EXPOSED_HELD_FLAG)
+NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG, EXPOSED_CUT_FLAG)
 #: Rides with the stair-room bind on a red lot.
 RED_FLAGS = (STAIR_ROOM_FLAG,)
 
@@ -335,6 +343,7 @@ def facts_for(
     yards_key: Any = None,
     yard_rule: str | None = None,
     entrance: tuple[entrance_grade.Rule, str | None, bool] | None = None,
+    exposure: exposure_rules.Rule | None = None,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the rear
@@ -345,14 +354,17 @@ def facts_for(
     lot's flag-lot and flood exemption (:func:`entrance_grade.exemption`)
     and whether each home is its own structure (:func:`entrance_for`) --
     measures the main entrance's distance from grade on the same floor
-    (``facts["entrance"]``, :func:`entrance_of`)."""
+    (``facts["entrance"]``, :func:`entrance_of`). ``exposure`` -- the place's
+    limit on foundation showing above grade (:func:`exposure_for`) -- is read
+    on the method the cap stands the building on (``facts["exposure"]``)."""
     ring = _ring_of(drawing)
     if ring is None or terrain is None:
         return None
     court, lane = (drawing or {}).get("court"), (drawing or {}).get("lane")
     key = (tlid, json.dumps(ring), required, json.dumps(court), json.dumps(lane), classes, tuple(streets),
            round(standoff_ft, 3), beside, None if lot is None else lot.wkb, _terrain_key(terrain), yards_key,
-           None if entrance is None else (entrance[0].section, entrance[1], entrance[2]))
+           None if entrance is None else (entrance[0].section, entrance[1], entrance[2]),
+           None if exposure is None else exposure.section)
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load()
@@ -386,6 +398,8 @@ def facts_for(
             facts["piles"] = piles_of(m, c, group, as_group, s)
         if entrance is not None:
             facts["entrance"] = entrance_of(placed, m, methods, c, group, s, entrance, terrain=terrain, lot=lot)
+        if exposure is not None:
+            facts["exposure"] = exposure_rules.exposure_facts(methods[c.best], exposure)
     if len(_CACHE) >= _CACHE_MAX:
         _CACHE.clear()
     _CACHE[key] = facts
@@ -459,7 +473,27 @@ def _flag(code: str, by: str, source: str) -> flag_plan.Flag:
 
 
 def _apply(x: Any, facts: Mapping[str, Any]) -> Any:
-    return _apply_entrance(_apply_cap(x, facts), facts.get("entrance"))
+    return _apply_exposure(_apply_entrance(_apply_cap(x, facts), facts.get("entrance")), facts.get("exposure"))
+
+
+def _apply_exposure(x: Any, got: Mapping[str, Any] | None) -> Any:
+    """Foundation showing above grade on the view (fg6 leftovers): a cut under
+    4 ft is a note (a flag, no reason, the colour unmoved); a deeper one is
+    held YELLOW on :data:`EXPOSED_HELD_FLAG`. Never RED; a RED view is left."""
+    from flats.score.screen import Triage
+
+    said = exposure_rules.exposure_flag(got)
+    if said is None or x.triage is Triage.red:
+        return x
+    code, reason, holds = said
+    if any(f.code == code for f in x.flags):
+        return x
+    flag = _flag(code, reason, f"{got['words']} -- {exposure_rules.RULING}")
+    if not holds:
+        return dataclasses.replace(x, flags=(*x.flags, flag))
+    reasons = x.reasons if reason in x.reasons else (*x.reasons, reason)
+    triage = Triage.yellow if x.triage is Triage.green else x.triage
+    return dataclasses.replace(x, triage=triage, flags=(*x.flags, flag), reasons=tuple(reasons))
 
 
 def _apply_entrance(x: Any, ent: Mapping[str, Any] | None) -> Any:
@@ -539,6 +573,13 @@ def standoff_of(s: Any) -> float:
     return gap
 
 
+def exposure_for(s: Any) -> exposure_rules.Rule | None:
+    """The limit on foundation showing above grade reaching ``s``'s lot
+    (:func:`flats.ingest.foundation_exposure.rule_for`), or None."""
+    lot = getattr(s, "lot", None)
+    return exposure_rules.rule_for(getattr(lot, "layer_id", None), getattr(lot, "zone", None))
+
+
 def entrance_for(s: Any) -> tuple[entrance_grade.Rule, str | None, bool] | None:
     """What :func:`facts_for` needs to measure the main entrance's distance
     from grade on ``s``, or None where the zone's entrance rule carries no
@@ -585,6 +626,7 @@ def checked(
         required=door_face.entrance_required(s.rules, side), classes=classes, tlid=tlid, county=county,
         standoff_ft=standoff_of(s), beside=bool(getattr(s.fit, "beside", False)),
         yards=yards, yards_key=yards_key, yard_rule=yard_rule, entrance=entrance_for(s),
+        exposure=exposure_for(s),
     )
     if facts is None:
         return s
