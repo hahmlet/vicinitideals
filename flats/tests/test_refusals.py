@@ -561,7 +561,10 @@ pytestmark = pytest.mark.unit
 # NOT ENCODED comments -- the list of standards read and ruled out (the parking aisle drawn
 # only in figures, among others) and the parking aisle note beside it.
 # 2026-12-11 (rel19 pack): forest-grove +2 on 321 -> 323.
-EXPECTED ={"notes": 162, "comments": 323, "tests": 21}
+# 2026-12-11 (rel19 pack, FOLLOWUPS 260): Wilsonville's "split plat is the open question ...
+# Not encoded either way" comment is gone -- the 4.113 25 percent is now encoded with the
+# state override on top: 323 -> 322.
+EXPECTED ={"notes": 162, "comments": 322, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.
