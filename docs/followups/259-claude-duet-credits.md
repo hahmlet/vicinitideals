@@ -1,34 +1,71 @@
-# 259. Spend the Claude Duet credits ($500/week, 4 weeks from 2026-12-11)
+# 259. Claude Duet one-time project ($500/week credits, 4 weeks from 2026-12-11)
 
-Steph 12-11: $500/week of free Claude Duet credits for 4 weeks. Duet is
-Anthropic's proactive agent app (own browser on a cloud machine, scheduled
-tasks, connected apps, messages Steph first). It does not work in this repo or
-on 137; Claude Code stays the builder. Duet is the outside eyes.
+Steph 12-11: a ONE-TIME project. Build nothing we come to rely on: no standing
+listing watch, no standing zoning watch. Three jobs, then stop. Remove this
+item when the three are done or the credits end (~2027-01-08).
 
-Offered (12-11), most value first:
-1. **For-sale green lot hunter** -- daily: browse Oregon land / teardown
-   listings (Zillow, Redfin, Crexi, LoopNet, Craigslist, county surplus) in
-   Multnomah, Clackamas, Washington; look each up on FLATS; message Steph only
-   the GREEN (and near-YELLOW) ones with the lot page link and asking price.
-   Setup: Duet must be able to look a lot up (sign in to viciniti.deals in its
-   browser, or connect the FLATS lookup tool as a connector).
-2. **Zoning-change early warning** -- watch the 30 places' planning commission
-   / council agendas and DLCD notices for proposed code amendments that touch
-   FLATS rules (middle housing, setbacks, parking, lot size, overlays); weekly
-   digest + same-day ping on an adoption. Earlier than the monthly code-change
-   check (item 218 / 217), which only sees adopted text.
-3. **Document fetch errands** -- hunt down the PDFs and maps the queue is
-   waiting on (Forest Grove six PDFs item 17, Wood Village 235.400/490 item 80,
-   Tigard downtown sub-area map HUMAN_TODO 31, overlay maps with no public
-   layer item 204, Gresham urban service boundary item 257, Crexi logged-in
-   fields item 238 if Steph makes an account) and drop them in the Files for
-   Agent folder.
-4. **Question nagger** -- send Steph the open [Steph] questions one at a
-   time in plain English, collect the answers in one doc Claude Code turns into
-   rulings.yaml entries.
+## How Duet and Claude Code talk (checked 12-11)
 
-Not offered: a GREEN spot-check by street view (Steph cut the green
-spot-check 11-28; 0 wrong in 30).
+- Native, official (support.claude.com "Get started with Claude Duet"): Duet
+  can start a Claude Code session and message a running one, in the cloud or
+  on this PC through Remote Control, and reads the session's reply in its own
+  thread. A Claude Code session cannot start a conversation with Duet; Duet
+  always speaks first. So Duet drives and the session answers.
+- Duet's permission lives under "Change Claude's access": web Settings >
+  General; phone Settings; Mac Settings > Connections > Other Claude apps.
+  Steph could not find it 12-11 -- open question.
+- The session must run on THIS PC (a cloud session cannot reach the FLATS
+  lot lookup or the database). Start it from the repo folder with:
+  `claude remote-control --name flats-duet --permission-mode auto`
+- Not used: the third-party bridge github.com/calebgrimes/claude-duet-bridge
+  (one person's project, 25 stars; needs a Cloudflare worker, a scheduled task
+  and a token on this PC, and gives an email-reading agent a shell here).
+  The native route does the same job.
 
-Next: Steph picks; Claude writes the Duet paste-in instructions for each pick.
-Remove this item after the 4 weeks end (~2027-01-08).
+## Brief for the flats-duet session (Duet's first message points here)
+
+You answer Duet. Do only these jobs, change no lot answers and no code, and
+commit only to the output files named below.
+- LOOKUP: Duet sends addresses or tax lot IDs. For each, call flats_find_lot
+  then flats_lot_report; reply one line each: address, county, tax lot ID,
+  colour, the main reason, the lot page link. Unfound = say so, never guess.
+- SOLD: once, pull GREEN lots with a county-recorded sale in the last 24
+  months (the stored assessor roll has sale price and date), newest first,
+  up to 100; flag rows where the price likely includes an existing house.
+- FETCH: Duet sends a document link; download it into the Files for Agent
+  folder, name it after its source, reply with the path. Public documents only.
+- QUESTIONS: from ../vicinitideals-worktrees/question-triage.md send the next
+  batch of about 5 when asked, only after the previous batch's answers are
+  filed. File each answer the same day (rulings register, scoped to its
+  place, plus the follow-up / HUMAN_TODO line). Every question offers a
+  write-in answer.
+
+## Job 1. Green lot price seed (up to 100 examples)
+For sale, under contract, or recently sold GREEN lots, with price, to seed
+what our green lots sell for. Duet: browse Zillow, Redfin, Crexi, LoopNet,
+Craigslist (land, lots, teardowns) in Multnomah, Clackamas, Washington; send
+addresses to the session in batches for colour; keep the greens; for each,
+find the sale or list price and the county record's sale history (PortlandMaps,
+Washington County, Clackamas County assessor pages). Plus the session's SOLD
+list. Output: one table -- address, tax lot, status (for sale / under
+contract / sold), price, date, source link, price includes a house y/n.
+Saved by the session to data/flats/price_seed_2026-12.csv.
+
+## Job 2. Document errands
+Find the documents the queue waits on; the session downloads them. Known list:
+Forest Grove six PDFs (item 17), Wood Village 235.400/490 human copy (item 80),
+Tigard downtown sub-area map (HUMAN_TODO 31), overlay maps with no public
+layer (item 204: Canby, Cornelius, Estacada, Sandy, Durham, Sherwood, Happy
+Valley, Clackamas historic), Gresham urban service boundary near Interlachen
+(item 257), Molalla PDFs (item 53 b). The question triage's chores list may
+add more. Never contact a city (Steph's rule): public web only.
+
+## Job 3. Question nagger
+FIRST a Claude Code triage (agent "Question Triage", launched 12-11, writes
+../vicinitideals-worktrees/question-triage.md): what earlier rulings already
+answer, what is no longer relevant, and the rest in batches of ~5 similar
+questions in plain English, each with a write-in answer. THEN Duet sends Steph
+one batch at a time, waits until all 5 are answered, hands the answers to the
+session to file, then asks for the next batch.
+
+Not offered: a GREEN spot-check by street view (Steph cut it 11-28).
