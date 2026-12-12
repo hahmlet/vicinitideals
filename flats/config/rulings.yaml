@@ -9329,3 +9329,39 @@
   source: Steph 2026-12-11 (question tool)
   encoded_in:
     - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-09-gresham-side-wall-articulation-menu
+  kind: ruling
+  date: 2026-12-09
+  scope:
+    county: multnomah
+    city: gresham
+    zones: [LDR-5, LDR-7, TR, TLDR, MDR-12, MDR-24, OFR, LDR-PV, MDR-PV, HDR-PV, NC-PV, VLDR-SW, LDR-SW, THR-SW, CMF, CMU, DRL-1, DRL-2]
+  question: >-
+    Gresham 7.0431(H) Side Wall Articulation asks townhouse facades that face
+    a street side setback, within 10 ft of its line, to use "a minimum of one
+    of the following": no side wall over 35 ft before a 2 ft offset, an upper
+    floor set back 4 ft, wall planes of at most 280 sq ft, or the side walls
+    set back "an additional 5 feet" from the street side setback line
+    (gresham/7/7.0431.txt#L101-L107). The pod has one straight wall and
+    cannot jog. Does it hold a corner lot off GREEN?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No. It is a
+    menu, like the 7.0431(G) menu the 2026-11-30 offset ruling left alone,
+    and the pod meets it: its 25 ft end wall is under the 35 ft limit when
+    that wall faces the side street, and option (d) is a siting choice.
+    Where the 80 ft wall faces the side street the pod can meet only (d);
+    that is treated as a measurable design and siting detail under
+    2026-10-14-unchecked-design-details. The 2026-11-30 RED narrowing
+    covers a mandatory offset, not a menu with a siting option.
+  effect: >-
+    Nothing moves: the reading card 7.0431 closes (missed, not_here) and no
+    field is added. It reaches only the townhouse (unit-lot) form, which
+    replaces the one-lot quadplex answer only where it clears the lot.
+    Stricter reading, if Steph overrules: 5 ft more street side setback for
+    the unit-lot form when its long wall faces the side street, which needs
+    an orientation-aware check (a summed figure in the YAML would not be as
+    printed).
+  source: coordinator call 2026-12-09 (lane gresham-pdx-cards, coverage wave 2 L1)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/gresham.yaml

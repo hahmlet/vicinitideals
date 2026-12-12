@@ -2867,28 +2867,19 @@ readings:
     queue: missed
     outcome: duplicate
     note: >-
-      122nd Avenue subdistrict. Most lines go with exterior display and storage, which is
-      accessory to Retail Sales And Service (33.521/33.521.300.txt#L11-L13). That covers the 20
-      percent storage cap, the 15 percent landscaping, the 24 ft wall line, the entrance, Table
-      521-1 and the 70 percent frontage share (L13, L22, L27-L28, L31, L41-L59, L75-L76).
-      L104-L131 cap retail, office, vehicle repair and fuel sales, which are other uses. The pod
-      has none of these. L99 is different: "When all the floor area on a site is in Residential
-      uses, the maximum setback from a street lot line is 20 feet" (33.521/33.521.300.txt#L99).
-      That reaches the pod on every 122nd Avenue site. The old ruling never named it. The 33.521
-      chapter card calls it held because CM2/CM3 carry 10 ft and the RM3 land is in a Pedestrian
-      District. CM2/CM3 do hold 10 ft corner_every (portland.yaml#L10558-L10568, L11013-L11023).
-      CE holds only transit_else_one (portland.yaml#L11437), RM1/RM2/RM3 only transit_or_district,
-      and single-dwelling zones hold no maximum. Map 521-1 is not in the stored text, so I cannot
-      confirm that no CE, RM off a Pedestrian District, or R land lies in the subdistrict, or that
-      every street of a corner lot is held. Encode, or confirm the zone mix and close it as a
-      duplicate. [Re-read 2026-12-08 on the section file
-      or/multnomah/portland/33.521/33.521.300.txt, after the code-library cut detached the ruling
-      made on 33.521.txt#33.521.300 (nofield/other_building).] [rel18 round 4, 2026-12-08: L99
-      is now held -- lane reread-gaps traced the 122nd Avenue subdistrict from the city's plan
-      district layer (drawn area ec_122nd_avenue_subdistrict, condition pdx_ec_122nd_avenue) and
-      sets the 20 ft street maximum on every street in CM2, CM3 and RM3; a lot the outline cuts is
-      held. Closed as a duplicate of that rule.]
-    fingerprint: 6971c10fb853e0c8
+      122nd Avenue subdistrict. Most lines go with exterior display and storage, accessory to
+      Retail Sales And Service (33.521/33.521.300.txt#L11-L13): the 20 percent storage cap, the 15
+      percent landscaping, the 24 ft wall line, the entrance, Table 521-1 and the 70 percent
+      frontage share (L13, L22, L27-L28, L31, L41-L59, L75-L76). L104-L131 cap retail, office,
+      vehicle repair and fuel sales, which are other uses; the pod has none. L99 (all-residential
+      site, 20 ft maximum street setback) is held: lane reread-gaps traced the subdistrict (drawn
+      area ec_122nd_avenue_subdistrict, condition pdx_ec_122nd_avenue) and sets the 20 ft maximum
+      on every street in CM2, CM3 and RM3 (setback_front_max_streets variant every, quote
+      33.521.txt#L347-L348,L477-L478); a lot the outline cuts is held. Closed as a duplicate of
+      that rule (rel18 round 4, 2026-12-08). [Re-fingerprinted 2026-12-09, lane gresham-pdx-cards:
+      the card moved only because L99, now cited, left its unread lines (6971c10fb853e0c8 ->
+      656558211de3d2af); every line still on it is covered above.]
+    fingerprint: 656558211de3d2af
   "33.530.050.txt#33.530.050":
     queue: condition
     outcome: cant_tell
@@ -5771,6 +5762,19 @@ words:
       (or/multnomah/portland/24.50/24.50.065.txt#L12 "For the purpose of this Section,
       recreational vehicle means any vehicle that is")
     fingerprint: 73893162dd56fa4e
+  "33.536.220.txt#33.536.220":
+    queue: missed
+    outcome: not_here
+    note: >-
+      coverage wave 2 (2026-12-09, gresham-pdx-cards): Hollywood maximum heights are "shown on Map
+      536-2" (33.536/33.536.220.txt#L2-L3), a raster on page 16 of the stored source
+      (https://www.portland.gov/sites/default/files/code/536-hollywood-pd_0.pdf, Map Revised May
+      24, 2018), read this lane: its printed limits are 45 ft (65 ft bonus), 65 ft (75 ft), 75 ft
+      (100 ft), 75 ft (120 ft), 100 ft and 75 ft; the shaded areas take base zone heights, held
+      per zone. The lowest, 45 ft, is above the pod's 25-30 ft, so the map never binds. The card's
+      lines L4-L5 only cap an adjustment that raises height, relief this screen never takes. The
+      transition limits of 33.536.230.C.2-C.3 are on their own card.
+    fingerprint: 763499f80e4776e0
 definitions:
   # "Corner Lot. A lot, adjusted lot, lot remnant, or lot of record that has
   # frontage on more than one intersecting street, and where the lot frontages
@@ -6120,6 +6124,16 @@ crossrefs:
       "(see 140.225)" under the Min. Landscaped Area row of Table 140-3
       (33.140/33.140.210.txt#L51-L52) is 33.140.225 Landscaped Areas with the "33." on the line
       above; held (33.140/33.140.225.txt#L1).
+  # Coverage wave 2 lane gresham-pdx-cards (2026-12-09).
+  "33.13.230":
+    outcome: misread
+    note: >-
+      Not a section: a printed typo. 33.595.250.E sets the West Portland Multicultural ground
+      floor window share "required by 33.130.230.B.2.a(1)" at 60 percent, then says "Until
+      January 1, 2029, the increase to 60 percent for 33.13.230.B.2.a(1) does not apply" to
+      residential development (33.595/33.595.250.txt#L16-L17). The same paragraph names the real
+      section one line up; 33.130.230 is stored and followed in its own right
+      (33.130/33.130.230.txt). No section 33.13 exists in Title 33.
 
 code:
   # Portland's HTML route for a chapter serves navigation furniture; the PDF is

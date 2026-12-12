@@ -410,24 +410,30 @@ readings:
     queue: condition
     outcome: cant_tell
     note: >-
-      new-cards (2026-12-04): Gresham Appendix 5.000 Public Facilities: permit release, street
-      classes, block lengths, dead ends, half streets, transit, light rail and paths. The
-      right-of-way strip is already held (row_to_centerline_every_street_width_by_class). Two
-      unheld limits could bind and the screen cannot measure their conditions: a trail easement on
-      a mapped path (A5.508, a5.000.public-facilities.txt#L931-L933,L947-L949) and ten units per
-      Minor Access Street (#L793). Whether the dead-end limit on land divisions (#L623-L625)
-      reaches the townhouse form is unsure because GDC 6.0500 is not stored.
+      RE-RULED coverage wave 2 (2026-12-09, gresham-pdx-cards): narrowed to one line. Trail
+      easement (A5.508, #L931-L933,L947-L949): ruled, ignore unless traced
+      (2026-12-07-gresham-trails-ignore-unless-traced). Dead-end limit on land divisions
+      (A5.402(G), #L623-L625): does not reach the pod's middle housing land division; 6.0503 sets
+      that division's criteria and 6.0503(E) says 6.0010-6.0412 do not apply
+      (or/multnomah/gresham/6.0500.middle-housing-land-division.txt#L28-L30,L63, stored this
+      lane), though zones outside the 6.0502 list (#L18-L22) would divide under 6.0200 and are not
+      settled here. Arterial crossing improvements (#L880) are off-site and Manager-required.
+      Still open: ten residential units per Minor Access Street (#L793); a lot at a short dead end
+      is mostly held YELLOW by the street-end rule (2026-12-05-gresham-minor-access-by-measure),
+      but the unit count of the street is unmeasured. Earlier ruling: new-cards (2026-12-04)
+      cant_tell on the same lines.
     fingerprint: 87532c4475b521af
   "pws.txt#":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      new-cards (2026-12-04): Gresham Public Works Standards (whole manual, pws.txt): pipe,
-      street, lighting, parks and construction-spec figures are not lot standards; the driveway,
-      clear-vision figures (6.03-6.04) are held; but the path/trail easement width
-      (pws.txt#L3926-L3929) is a dedication A5.508(A) imposes on a development the Paths and
-      Trails map crosses, reaching a quadplex via 4.0134(B), and nothing holds it, so the
-      condition applies.
+      RE-RULED coverage wave 2 (2026-12-09, gresham-pdx-cards): the one line that applied, the
+      path/trail easement width (pws.txt#L3926-L3929) asked through A5.508, is ruled by Steph:
+      ignore unless traced (rulings 2026-12-07-gresham-trails-ignore-unless-traced); FLATS holds
+      no Gresham trail geometry. The rest of the manual is pipe, street, lighting, park and
+      construction-spec figures, not lot standards; driveway and clear vision (6.03-6.04) are held
+      on their own cards. Earlier ruling: new-cards (2026-12-04): condition applies on the trail
+      easement.
     fingerprint: 6c84e92b5b47bc5d
   "10.1711.txt#10.1711":
     queue: chapter
@@ -471,27 +477,33 @@ readings:
     fingerprint: 7922f151bea22fcf
   "4.0110.txt#4.0110":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      oldcards-mult (2026-12-04): LDR-5 purpose statement; townhouse 25 du/ac and the 6.22 minimum
-      are both held (min is a flag, 2026-10-02-minimum-density-a-flag); quadplex maximum None per
-      Table 4.0130 D, or/multnomah/gresham/4/4.0130.txt#L30
+      RE-RULED coverage wave 2 (2026-12-09, gresham-pdx-cards): nothing left open: the LDR-5
+      purpose statement's figures are all held elsewhere. Townhouse 25 du/ac is the unit_lots
+      density variant and the 6.22 minimum a flag (2026-10-02-minimum-density-a-flag), quoted from
+      or/multnomah/gresham/4/4.0130.txt#L9-L10,L20-L22,L26,L32; the quadplex maximum is None
+      (#L30). Earlier ruling: oldcards-mult (2026-12-04) condition applies, same facts.
     fingerprint: a7e3f3f4601181ff
   "4.0111.txt#4.0111":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      oldcards-mult (2026-12-04): LDR-7 purpose statement; townhouse 25 du/ac held as unit_lots
-      variant and the 4.35 minimum held (a flag); quadplex row in Table 4.0130 D reads None,
-      or/multnomah/gresham/4/4.0130.txt#L30
+      RE-RULED coverage wave 2 (2026-12-09, gresham-pdx-cards): nothing left open: the LDR-7
+      purpose statement's figures are held elsewhere. Townhouse 25 du/ac is the unit_lots density
+      variant and the 4.35 minimum a flag, quoted from
+      or/multnomah/gresham/4/4.0130.txt#L9-L10,L20-L22,L26,L32; the quadplex row reads None
+      (#L30). Earlier ruling: oldcards-mult (2026-12-04) condition applies, same facts.
     fingerprint: 7b07916a79dd6f75
   "4.0112.txt#4.0112":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      oldcards-mult (2026-12-04): TLDR purpose statement; townhouse 25 and the 10 du/ac minimum
-      are held, quadplex maximum None, manufactured dwelling park line is another use,
-      or/multnomah/gresham/4/4.0130.txt#L30-L32
+      RE-RULED coverage wave 2 (2026-12-09, gresham-pdx-cards): nothing left open: the TLDR
+      purpose statement's townhouse 25 du/ac and 10 du/ac minimum are held (unit_lots variant;
+      minimum a flag), quoted from or/multnomah/gresham/4/4.0130.txt#L9-L10,L20-L22,L26,L32;
+      quadplex maximum None (#L30-L32); the manufactured dwelling park line is another use.
+      Earlier ruling: oldcards-mult (2026-12-04) condition applies, same facts.
     fingerprint: 1f4fb29dcb0440c0
   "4.0113.txt#4.0113":
     queue: missed
@@ -707,17 +719,16 @@ readings:
     fingerprint: cffcb0be0e134fdd
   "4.1152.txt#4.1152":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      oldcards-mult (2026-12-04): Gresham Downtown Design Guidelines and Standards. 4.1102(C)
-      takes the one-lot quadplex and DRL-1/DRL-2 townhouses out (4.1102.txt#L14-L15), but the pod
-      as four townhouses in DCC, DTM, DMU, DEM, DCL takes the Townhouse heading
-      (4.1152.txt#L3,L7). There S10's 2 ft offset is held and RED on every such lot (rulings
-      2026-11-30-gresham-townhouse-offset-red). Two A.2 S1 building-frontage shares (50-90%) are
-      missed and three parking-near-street lines are unsure, all moot under that RED. Everything
-      else is All Development (which excludes townhouses), Multi-Family, Townhouse Style,
-      commercial, menus or plantings. (4.1152.txt =
-      flats/provenance/docs/or/multnomah/gresham/4/4.1152.txt)
+      RE-RULED coverage wave 2 (2026-12-09, gresham-pdx-cards): moot. 4.1102(C) takes the one-lot
+      quadplex and DRL-1/DRL-2 townhouses out (4.1102.txt#L14-L15); the pod as four townhouses in
+      DCC, DTM, DMU, DEM, DCL is RED on S10's 2 ft offset every two units
+      (townhouse_offset_every_units, rulings 2026-11-30-gresham-townhouse-offset-red), so the two
+      missed A.2 S1 frontage shares and three unsure parking lines cannot change a colour, as
+      4.1252 was re-ruled. Earlier ruling: oldcards-mult (2026-12-04): Townhouse heading reaches
+      it (4.1152.txt#L3,L7); everything else is All Development, Multi-Family, Townhouse Style,
+      commercial, menus or plantings.
     fingerprint: 73453f2b96612fcd
   "4.1231.txt#4.1231":
     queue: missed
@@ -977,12 +988,19 @@ readings:
     fingerprint: b985b7d3b3e53dc7
   "7.0431.txt#7.0431":
     queue: missed
-    outcome: encode
+    outcome: not_here
     note: >-
-      oldcards-mult (2026-12-04): Gresham townhouse design standards (reach the pod's
-      four-townhouse form, or/multnomah/gresham/7/7.0431.txt#L3). Stall size and 15% open space
-      are held, but (H) side-wall articulation has no glazing escape here (unlike 7.0420) and is
-      unheld, #L102-L107.
+      RE-RULED coverage wave 2 (2026-12-09, gresham-pdx-cards): (H) Side Wall Articulation
+      (7.0431.txt#L101-L107) is a menu, "a minimum of one of the following", like the (G) menu the
+      2026-11-30 offset ruling left alone (rulings.yaml 2026-11-30-gresham-townhouse-offset-red,
+      7.0431 L95). It reaches only facades facing a street side setback and within 10 ft of its
+      line, and only the townhouse (unit-lot) form (#L3). The pod meets (a) outright when its 25
+      ft end wall faces the street side (35 ft limit, #L103), and (d) is a siting choice (5 ft
+      more off the line, #L107). Where the 80 ft wall faces the side street (a corner entry turned
+      to the side street, #A(1)(c)) the pod can meet only (d); treated as a measurable design and
+      siting detail under 2026-10-14-unchecked-design-details, recorded as COORDINATOR CALL
+      2026-12-09-gresham-side-wall-articulation-menu. Not a lot standard the screen holds. Earlier
+      ruling: oldcards-mult (2026-12-04): stall size and 15% open space are held; (H) was unheld.
     fingerprint: 7826d058e60f7fcf
   "7.0440.txt#7.0440":
     queue: condition
@@ -1012,17 +1030,17 @@ readings:
     fingerprint: e95d4c9663489d8b
   "7.0512.txt#7.0512":
     queue: condition
-    outcome: applies
+    outcome: never
     note: >-
-      oldcards-mult (2026-12-04): Rockwood Design District standards
-      (flats/provenance/docs/or/multnomah/gresham/7/7.0512.txt). They reach the pod only in its
-      townhouse (unit-lot) form inside the traced district. 7.0502(B) takes quadplexes out
-      (7.0502.txt#L11-L12), and "All Development" means "except townhouses ... unless otherwise
-      stated" (7.0512.txt#L3). The headings that reach it are Townhouse, MF+Townhouse and All
-      Development incl. Townhouse. Their figures are held (20 ft max setback, 18 ft approach, 12
-      ft maneuvering, stall size, 2 ft offset) or are design menus. Three lines are open (L589,
-      L625, L1379). Also unheld and not on this card: L1360, parking landscaping "including shared
-      auto parking areas for townhouse development" at 15 percent of hardscape.
+      RE-RULED coverage wave 2 (2026-12-09, gresham-pdx-cards): moot. The only form 7.0512 reaches
+      is the pod as unit-lot townhouses inside the traced Rockwood Design District (7.0502(B)
+      takes quadplexes out, 7.0502.txt#L11-L12; All Development excludes townhouses,
+      7.0512.txt#L3), and that form is RED there on the 2 ft offset every two units (S10;
+      townhouse_offset_every_units, rulings 2026-11-30-gresham-townhouse-offset-red). The open
+      lines (L589, L625, L1379, and L1360's 15 percent landscaping) cannot change a colour under
+      that RED, as 4.1252 was re-ruled. Earlier ruling: oldcards-mult (2026-12-04): headings
+      Townhouse, MF+Townhouse and All Development incl. Townhouse reach it; figures held or menus;
+      three lines open.
     fingerprint: 91e0d0c5995128f3
   "9.0610.txt#9.0610":
     queue: chapter
@@ -2386,6 +2404,16 @@ words:
       (or/multnomah/gresham/pws.txt#L1377 "Subdivision To divide an area or tract of land into 4
       or more lots")
     fingerprint: 47aa0c956d13a684
+  "5.0715.txt#5.0715":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      coverage wave 2 (2026-12-09, gresham-pdx-cards): Natural Resource Overlay map administration
+      and correction (or/multnomah/gresham/5/5.0715.txt): when the City updates the RA/NRO map,
+      how wetlands are added (Metro 3.07.340 criteria) and the Type I correction request with
+      Table 5.0715-1's criteria (3 ft wetland data accuracy is a survey standard). Procedure for
+      the map, no standard on the lot; the overlay itself is screened from the mapped layer.
+    fingerprint: 87bbb79f3dae3bdd
 definitions:
   # "Corner Lot. A lot that has frontage on two or more streets. A corner lot
   # also includes a lot abutting the inside curve of a street with a delta
@@ -2562,15 +2590,6 @@ crossrefs:
       frontage than the table states. It is a discretionary route to a smaller number than the
       one already screened against, and a screen that assumed the reduction would be granted
       would be guessing at a decision nobody has made.
-  "6.0500":
-    outcome: other_path
-    note: >-
-      Middle housing land division. Both mentions treat it as the procedure that turns one parent
-      lot into child lots -- a flag lot driveway may serve two lots, "the parent lot or parcel of
-      a middle housing land division (per Section 6.0500) shall be considered one lot". This
-      screen places the pod on the lot as it stands; the split plat is a path no pod in the
-      catalog declares. Fetch it the day one does.
-
   # --- FOLLOWUPS 105 (2026-11-08): the binding references left open, followed ---
   "4.125":
     outcome: misread
@@ -2887,6 +2906,14 @@ code:
   # and A5.409 dedicate abutting streets "per Section A5.501 and the Public
   # Works Standards". PWS 2.07 sends general utility easements to GCDC
   # 9.0301, and the PWS chapter 4 and 9.0504 grading pointers meet in 9.0500.
+  # Middle housing land division (lane gresham-pdx-cards, 2026-12-09): 6.0503
+  # sets its criteria and (E) says 6.0010-6.0412 do not apply, which settles
+  # whether A5.402(G)'s dead-end limit reaches the unit-lot form.
+  # Its crossref ruling (other_path, "fetch it the day one does") left the
+  # crossrefs block when the section was stored.
+  - id: "6.0500.middle-housing-land-division"
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-6.0500.pdf
+    title: "Section 6.0500 - Middle Housing Land Division"
   - id: "a5.000.public-facilities"
     url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-appendix-5.000.pdf
     title: "Appendix 5.000 - Public Facilities"
