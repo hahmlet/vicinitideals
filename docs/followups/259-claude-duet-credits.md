@@ -51,16 +51,19 @@ list. Output: one table -- address, tax lot, status (for sale / under
 contract / sold), price, date, source link, price includes a house y/n.
 Saved by the session to data/flats/price_seed_2026-12.csv.
 
-## Job 2. Document errands
+## Job 2. Document and research errands
 Find the documents the queue waits on; the session downloads them. Known list:
 Forest Grove six PDFs (item 17), Wood Village 235.400/490 human copy (item 80),
 Tigard downtown sub-area map (HUMAN_TODO 31), overlay maps with no public
 layer (item 204: Canby, Cornelius, Estacada, Sandy, Durham, Sherwood, Happy
 Valley, Clackamas historic), Gresham urban service boundary near Interlachen
 (item 257), Molalla PDFs (item 53 b). The question triage's chores list may
-add more. Never contact a city (Steph's rule): public web only.
+add more. Steph 12-11: hunt down ANY document the queue needs, but contact
+no one -- no emails, contact forms, records requests or calls, to any city,
+county, agency or person. Public web only. If a document can only be had by
+asking, list it (who holds it, what to ask for) for Steph to decide later.
 
-OFFERED 12-11 (Steph to say yes): widen Job 2 into research errands -- the
+YES (Steph 12-11): widen Job 2 into research errands -- the
 source-scout jobs in the queue (street-class maps 247c / 205 item 2, docs to
 fetch in 222 and 232, overlay maps with no layer 204, Gresham boundary 257,
 CWS 2026 standards revision 237): Duet finds the layer or document, its date
