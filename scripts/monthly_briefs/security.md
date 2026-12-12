@@ -8,8 +8,8 @@ The runner's audit (pip-audit against the exported lock, this morning) found:
 
 {AUDIT}
 
-Held on purpose, do NOT touch: pypdf is capped `<6.20` in pyproject by the extraction hold
-(flats/provenance/pdf_hold.py; FOLLOWUPS 224 owns lifting it).
+Held on purpose, do NOT move: the pypdf pin in pyproject belongs to the extraction hold
+(flats/provenance/pdf_hold.py; FOLLOWUPS 224 owns it). A pypdf fix outside the pin: report it.
 
 Steps:
 1. `uv lock --upgrade-package <name>` per package above, then `uv sync --all-extras`

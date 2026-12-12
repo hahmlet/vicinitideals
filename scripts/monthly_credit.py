@@ -57,7 +57,7 @@ SECURITY_BUDGET = 20.0
 CODE_CHANGES_BUDGET = 10.0
 BUILDING_CODES_BUDGET = 3.0
 # Locked below a fix on purpose; the audit lists them but they do not wake the worker.
-HELD = {"pypdf": "capped <6.20 by the extraction hold (FOLLOWUPS 224)"}
+HELD = {"pypdf": "pinned in pyproject by the extraction hold (FOLLOWUPS 224); a fix outside the pin waits for that item"}
 SWEEP_ARGS = ["--all", "--check", "--pace", "60", "--retry-after", "1800", "--retries", "3"]
 DRY_SWEEP_PATHS = ["or/ors.197.772.txt", "or/ors.92.031.txt"]  # two small state pages
 
@@ -348,7 +348,9 @@ class Runner:
         findings = [f"{len(live)} package(s) to fix" + (f": {', '.join(r['name'] for r in live)}" if live else ""),
                     *(f"held on purpose: {r['name']} {r['version']} ({len(r['ids'])} advisories) -- {r['held']}"
                       for r in held)]
-        return Outcome("ok" if live else "nothing", findings=findings, reports=["reports/audit.md"])
+        needs = [f"{r['name']} has {len(r['ids'])} advisory(ies) but is held: {r['held']}" for r in held]
+        return Outcome("ok" if live else "nothing", findings=findings, needs_steph=needs,
+                       reports=["reports/audit.md"])
 
     def do_security(self, step: Step) -> Outcome:
         live = [r for r in (self.audit_rows or []) if not r["held"]]
@@ -481,15 +483,15 @@ class Runner:
         brief = self.out / "briefs" / f"completeness-{slug}.md"
         brief.write_text(completeness_brief(step.place), encoding="utf-8")
         rules = self.repo / "flats" / "config" / "jurisdictions" / step.place[2]
-        missing = [str(rules)] if not rules.exists() else []
+        if not rules.exists():
+            return Outcome("error", findings=[f"missing: {rules}"],
+                           needs_steph=[f"{step.name}: its rules file is gone -- fix PLACES"])
         store = self.repo / "flats" / "provenance" / "docs" / step.place[2].removesuffix(".yaml")
-        if slug != "state" and not store.is_dir():
-            missing.append(str(store))
-        if missing:
-            return Outcome("error", findings=["missing: " + ", ".join(missing)],
-                           needs_steph=[f"{step.name}: the brief names files that are not there"])
+        note = [] if slug == "state" or store.is_dir() else ["no stored code text held for this place"]
         if self.dry:
-            return self._dry_worker(f"completeness-{slug}", brief, self.repo)
+            out = self._dry_worker(f"completeness-{slug}", brief, self.repo)
+            out.findings += note
+            return out
         name = f"t2-{slug}-{self.month}"
 
         def work() -> Outcome:
@@ -497,6 +499,7 @@ class Runner:
                            else "error")
 
         out = self._paid(work)
+        out.findings += note
         out.reports.append(self._keep(credit_worker.OUT / f"{name}.md", f"completeness-{slug}.md"))
         out.needs_steph.append(f"read reports/completeness-{slug}.md for gaps that could make a GREEN wrong")
         return out
