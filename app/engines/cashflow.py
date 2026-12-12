@@ -69,6 +69,7 @@ from app.engines.loan_schedule import (
     LinkedMember as _LinkedMember,
     linked_principal_plans as _linked_principal_plans,
 )
+from app.engines.loan_cost import Payment as _LCPayment, loan_cost_summary as _loan_cost_summary
 from types import SimpleNamespace as _SN
 from app.engines.source_routing import route_use_to_sources as _route_use_to_sources
 
@@ -671,6 +672,8 @@ async def _compute_project_cashflow(
     # After debt sizing, auto-size any DDF module with auto_size=True.
     # DDF is always last-resort: fills residual gap after all other sources.
     _auto_size_ddf_module(capital_modules, use_lines)
+    # What each loan costs over its full term (FOLLOWUPS 250 G).
+    _write_loan_costs(capital_modules, use_lines, phases)
 
     # Flush auto-sized module.source changes (held as ORM-dirty in memory) so
     # downstream raw-SQL reads see the auto-sized amounts. The earlier bulk
@@ -1798,6 +1801,112 @@ def _linked_loans_overlay(session: AsyncSession, capital_modules: list, phases: 
             }
             restore.setdefault(r.module.id, (r.module, r.module.carry))
             _set_committed_value(r.module, "carry", {**r.orig, "payments": payments})
+
+
+_PREFUNDED_CARRY = ("interest_reserve", "capitalized_interest")
+
+
+def _full_term_payments(module, phases: list, mm: dict) -> list[tuple[int, Decimal, Decimal]]:
+    """``(loan month, interest, principal)`` for a loan's full contractual
+    term: to the end of its amortization (or its hold term when it never
+    amortizes), whatever is left repaid with the last payment. Interest a
+    reserve or capitalized-interest phase pre-funds is still the loan's
+    interest, so it counts here as paid on the loan's calendar."""
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    principal = _to_decimal(src.get("amount"))
+    if principal <= ZERO:
+        return []
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    resolved = [
+        {**p, "carry_type": "io_only" if p.get("carry_type") in _PREFUNDED_CARRY else p.get("carry_type")}
+        for p in _resolve_carry_schedule(schedule, mm, _loan_start_abs_month(module, phases))
+    ]
+    pi = next((p for p in reversed(resolved) if p.get("carry_type") == "pi"), None)
+    if pi is not None:
+        amort = int(pi.get("amort_term_years") or src.get("amort_term_years") or 30)
+        months = int(pi.get("start_loan_month") or 0) + amort * 12
+    else:
+        months = int(_to_decimal(src.get("hold_term_years")) * 12) or 120
+    terms = _payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms()
+    sched = _build_loan_schedule(
+        principal=principal, phases=resolved, n_months=months,
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"), terms=terms,
+    )
+    out = [(r.loan_month, r.interest_paid, r.principal_paid) for r in sched.rows
+           if r.interest_paid or r.principal_paid]
+    left = sched.rows[-1].balance_end if sched.rows else principal
+    if left > ZERO:
+        last = (sched.rows[-1].loan_month if sched.rows else 0)
+        if out and out[-1][0] == last:
+            m_, i_, p_ = out.pop()
+            out.append((m_, i_, p_ + left))
+        else:
+            out.append((last, ZERO, left))
+    return out
+
+
+def _write_loan_costs(capital_modules: list, use_lines: list, phases: list) -> None:
+    """Loan cost summary (FOLLOWUPS 250 G) on every scheduled loan:
+    ``source.loan_cost`` = all-in TIC, arbitrage yield, NIC, average coupon,
+    average life, duration (app/engines/loan_cost.py), over the full term.
+    Finance costs = the loan's "Total Finance Costs" Use; issue discount = its
+    OID Use. A linked issue (250 E) is measured as a whole, on every member."""
+    mm = _build_milestone_month_map(phases)
+    loans = [m for m in capital_modules
+             if _is_debt_cm(m) and _leftover_cash_terms(getattr(m, "source", None)) is None]
+
+    def _costs(m) -> tuple[Decimal, Decimal]:
+        mid = getattr(m, "id", None)
+        fc = oid = ZERO
+        for ul in use_lines:
+            if getattr(ul, "source_capital_module_id", None) != mid:
+                continue
+            amt = _to_decimal(getattr(ul, "amount", 0))
+            if _is_oid_row(ul, mid):
+                oid += amt
+            elif getattr(ul, "is_auto_finance_cost", False) or (
+                getattr(ul, "label", "") or ""
+            ).endswith(" — Total Finance Costs"):
+                fc += amt
+        return fc, oid
+
+    groups: dict[str, list] = {}
+    for m in loans:
+        name = _payment_terms_from_carry(getattr(m, "carry", None) or {}).linked_issue
+        groups.setdefault(name.casefold() if name else f"__{id(m)}", []).append(m)
+    for key, members in groups.items():
+        starts = {m.id: _loan_start_abs_month(m, phases) for m in members}
+        first = min(starts.values())
+        flows: dict[int, list[Decimal]] = {}
+        par = fc = oid = ZERO
+        for m in members:
+            par += _to_decimal((m.source or {}).get("amount"))
+            f, o = _costs(m)
+            fc += f
+            oid += o
+            for month, i, p in _full_term_payments(m, phases, mm):
+                slot = flows.setdefault(starts[m.id] - first + month, [ZERO, ZERO])
+                slot[0] += i
+                slot[1] += p
+        summary = _loan_cost_summary(
+            [_LCPayment((mo + 1) / 12, i, p) for mo, (i, p) in sorted(flows.items())],
+            par=par, issue_discount=oid, other_costs=fc,
+        )
+        issue = _payment_terms_from_carry(members[0].carry or {}).linked_issue
+        for m in members:
+            src = dict(m.source or {})
+            if summary is None:
+                if "loan_cost" not in src:
+                    continue
+                src.pop("loan_cost", None)
+            else:
+                src["loan_cost"] = (
+                    {**summary, "issue": issue, "issue_par": float(par)}
+                    if len(members) > 1 else summary
+                )
+            m.source = src  # ORM dirty tracking — flushed with the sized amounts
 
 
 def _restore_leftover_cash_carry(session: AsyncSession) -> None:

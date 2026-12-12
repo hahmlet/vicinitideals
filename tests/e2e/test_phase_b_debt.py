@@ -458,6 +458,19 @@ def test_phase_b_debt(tc: dict, _seed_page, base_url: str) -> None:
         # Gap-fill: Sources = Uses within $100
         assert abs(gap) < 100, f"Sources ≠ Uses: gap=${gap:.0f} (sources={sources_total}, uses={uses_total})"
 
+    # ── Loan cost summary in the debt drawer (FOLLOWUPS 250 G) ───────────
+    if tc["id"] == "perm_only_6mo":
+        from tests.e2e.test_eligibility_editors_flow import _open_edit_drawer
+
+        _cost = '#line-item-drawer [data-testid="loan-cost"]'
+        page.evaluate(
+            "() => { const w = document.getElementById('timeline-wizard');"
+            " if (w) { w.style.display = 'none'; w.remove(); } }"
+        )
+        _open_edit_drawer(page, "Permanent Debt", _cost)
+        _cost_text = page.locator(_cost).inner_text()
+        assert "All-in rate (TIC)" in _cost_text and "Average life" in _cost_text
+
     # ── Carry-type math verification (API reads for engine output) ───────
     if "expect_carry_math" not in tc:
         return

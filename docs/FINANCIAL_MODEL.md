@@ -1063,6 +1063,32 @@ drawer sets one group.
 
 Tests: `tests/engines/test_fund_caps.py`.
 
+### 2.16 Loan cost summary (Dec 2026, FOLLOWUPS 250 G)
+
+Every scheduled loan (and a linked issue, §2.14, as a whole) gets
+`source.loan_cost`, written by each compute (`_write_loan_costs`) and shown in
+the debt drawer: arbitrage yield, TIC, all-in TIC, NIC, average coupon,
+average life, duration (`app/engines/loan_cost.py`).
+
+- **Payments** run to the loan's final payment, not the deal's hold: the
+  last amortizing phase's start + its amortization term (a loan that never
+  amortizes: its hold term), anything left repaid with the last payment.
+  Interest an interest reserve or capitalized-interest phase pre-funds still
+  counts, paid on the loan's calendar.
+- **Bond conventions:** yields compound semi-annually; a payment in loan
+  month `m` falls `(m + 1) / 12` years after the loan starts. Arbitrage yield
+  discounts to par − issue discount; TIC also takes off the underwriter's
+  discount; all-in TIC takes off every finance cost; NIC = (interest + issue
+  and underwriter's discount) / bond-years; duration = Macaulay at the TIC.
+  The DBC CDCO quote's page 2 reproduces to the last digit
+  (`tests/engines/test_loan_cost.py`).
+- **In the app** a loan has one finance-cost figure (its "Total Finance
+  Costs" Use), not an underwriter's discount apart from other costs of
+  issuance, so TIC = arbitrage yield there and all finance costs go to the
+  all-in TIC; the issue discount is the loan's OID Use.
+- Not built: an earnings-yield cap on reserve earnings (arbitrage
+  restriction feeding §3 reserve earnings).
+
 ---
 
 ## 3. Reserves

@@ -90,6 +90,16 @@ def test_dbc_issue_is_level_taxable_first_and_matches_mads() -> None:
     assert [_year(sched["A"], y, "principal_paid") for y in range(4, 7)] == [0, 0, 0]
     assert _year(sched["A"], 7, "principal_paid") == D("165000")
     assert sched["A"].rows[-1].balance_end == 0 and sched["B"].rows[-1].balance_end == 0
+    # DBC page 4, principal 2032-2062. Same in 24 of 31 years; the others one
+    # $5,000 piece apart (DBC's rounding choices), the final year absorbing it.
+    dbc = [130000, 140000, 155000, 170000, 180000, 195000, 210000, 225000, 240000,
+           260000, 280000, 300000, 325000, 345000, 375000, 400000, 430000, 460000,
+           495000, 535000, 575000, 615000, 665000, 715000, 765000, 825000, 885000,
+           955000, 1025000, 1100000, 1185000]
+    ours = [_year(sched["A"], y, "principal_paid") + _year(sched["B"], y, "principal_paid")
+            for y in range(4, 35)]
+    assert sum(1 for a, b in zip(ours, dbc) if a == b) >= 24
+    assert all(abs(a - b) <= 5000 for a, b in zip(ours[:-1], dbc[:-1]))
 
 
 @pytest.mark.unit
@@ -241,5 +251,10 @@ async def test_linked_loans_full_compute(session: AsyncSession) -> None:
         )
     ).scalars().all()
     by = {m.label: m for m in mods}
+    # The issue's cost is measured as a whole and shown on both loans (250 G).
+    cost_a, cost_b = by["Series A"].source["loan_cost"], by["Series B"].source["loan_cost"]
+    assert cost_a == cost_b and cost_a["issue_par"] == 1200000
+    assert cost_a["issue"].lower() == "bonds"
+    assert 6.0 < cost_a["average_coupon_pct"] < 8.0
     assert by["Series A"].carry == {"carry_type": "pi",
                                     "payments": {"linked_issue": "Bonds", "payoff_order": 2}}

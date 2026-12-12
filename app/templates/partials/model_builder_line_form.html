@@ -1147,6 +1147,25 @@ function ulTimingChanged(val) {
       <div class="form-hint">e.g. 5,000 for bond pieces. Applies when the engine sizes the loan.</div>
     </div>
   </div>
+  {# Loan cost summary (FOLLOWUPS 250 G), written by the last compute. #}
+  {%- set _lc_cost = src.get('loan_cost') if src.get('loan_cost') is mapping else none -%}
+  {% if _lc_cost %}
+  <div class="form-row" data-testid="loan-cost">
+    <div class="form-field">
+      <label class="form-label">What it costs over its full term{% if _lc_cost.get('issue') %} (whole "{{ _lc_cost.get('issue') }}" issue, {{ _lc_cost.get('issue_par') | float | currency }}){% endif %}</label>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;font-size:13px">
+        {%- macro _rate(lbl, v) %}<div>{{ lbl }}: <strong>{{ '%.3f%%' | format(v | float) if v is not none else '—' }}</strong></div>{% endmacro -%}
+        {{ _rate('All-in rate (TIC)', _lc_cost.get('all_in_tic_pct')) }}
+        {{ _rate('Yield before finance costs', _lc_cost.get('arbitrage_yield_pct')) }}
+        {{ _rate('Net interest cost', _lc_cost.get('nic_pct')) }}
+        {{ _rate('Average coupon', _lc_cost.get('average_coupon_pct')) }}
+        <div>Average life: <strong>{{ '%.1f' | format(_lc_cost.get('average_life_years') | float) }} yrs</strong></div>
+        <div>Duration: <strong>{{ '%.1f' | format(_lc_cost.get('duration_years') | float) if _lc_cost.get('duration_years') is not none else '—' }} yrs</strong></div>
+      </div>
+      <div class="form-hint">From the last compute, to the final payment. All-in counts the issue discount and the finance costs; "before finance costs" counts only the discount. Yields compound twice a year, as bond reports quote them.</div>
+    </div>
+  </div>
+  {% endif %}
   {# Funding limit (FOLLOWUPS 250 F): the most of one cost group this loan may pay. #}
   {%- set _fc = (src.get('fund_caps') or [{}])[0] if src.get('fund_caps') is sequence else {} -%}
   {%- set _fc_group = (_fc.get('buckets') or [''])[0] if _fc else '' -%}

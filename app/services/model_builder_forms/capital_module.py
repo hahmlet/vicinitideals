@@ -429,7 +429,7 @@ async def save_capital_module(
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Engine-written coverage outputs survive an edit until the next compute.
-            for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess"):
+            for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d
