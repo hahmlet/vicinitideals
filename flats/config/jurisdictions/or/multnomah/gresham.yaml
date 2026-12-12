@@ -2382,6 +2382,16 @@ readings:
       vision in gresham.yaml. (flats/provenance/docs/or/multnomah/gresham/pws.txt#L3056 "of the
       minor access street, including the turnaround, shall be 150 feet.")
     fingerprint: d84c3b3d06424c94
+  "5.0715.txt#5.0715":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      coverage wave 2 (2026-12-09, gresham-pdx-cards): Natural Resource Overlay map administration
+      and correction (or/multnomah/gresham/5/5.0715.txt): when the City updates the RA/NRO map,
+      how wetlands are added (Metro 3.07.340 criteria) and the Type I correction request with
+      Table 5.0715-1's criteria (3 ft wetland data accuracy is a survey standard). Procedure for
+      the map, no standard on the lot; the overlay itself is screened from the mapped layer.
+    fingerprint: 87bbb79f3dae3bdd
 words:
   "lot @ 7.0450.txt#l53":
     queue: local
@@ -2404,16 +2414,6 @@ words:
       (or/multnomah/gresham/pws.txt#L1377 "Subdivision To divide an area or tract of land into 4
       or more lots")
     fingerprint: 47aa0c956d13a684
-  "5.0715.txt#5.0715":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      coverage wave 2 (2026-12-09, gresham-pdx-cards): Natural Resource Overlay map administration
-      and correction (or/multnomah/gresham/5/5.0715.txt): when the City updates the RA/NRO map,
-      how wetlands are added (Metro 3.07.340 criteria) and the Type I correction request with
-      Table 5.0715-1's criteria (3 ft wetland data accuracy is a survey standard). Procedure for
-      the map, no standard on the lot; the overlay itself is screened from the mapped layer.
-    fingerprint: 87bbb79f3dae3bdd
 definitions:
   # "Corner Lot. A lot that has frontage on two or more streets. A corner lot
   # also includes a lot abutting the inside curve of a street with a delta

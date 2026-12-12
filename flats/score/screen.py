@@ -738,6 +738,18 @@ CLOSER_LOOK_SINGLE_HOUSE_SETBACKS = "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS"
 #: 2026-11-30-wilsonville-front-yard-averaging-flag: GREEN with a warning --
 #: FRONT-YARD-AVERAGING, below the yellow line; the colour is not moved.
 FRONT_YARD_AVERAGING = "FRONT_YARD_AVERAGING"
+#: The city's open space set-aside reaches the split plat (Wilsonville WC
+#: 4.113(.01)C, 25 percent of a Tentative Plat's Gross Development Area) and a
+#: state middle housing override holds it off (``open_space_set_aside_overridden``;
+#: coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+#: pending Steph): OPEN-SPACE-SET-ASIDE, below the yellow line; the colour is
+#: not moved.
+OPEN_SPACE_SET_ASIDE = "OPEN_SPACE_SET_ASIDE"
+#: The code requires a planned development permit before any building permit
+#: (``planned_development_required``; Wilsonville WC 4.140(.05)A, parcels over
+#: two acres), whose review and open space nothing here measures. Held out of
+#: GREEN, never RED (FOLLOWUPS 260).
+CLOSER_LOOK_PLANNED_DEVELOPMENT = "CLOSER_LOOK_PLANNED_DEVELOPMENT"
 #: The code asks a gap between the pod's new driveway and a driveway on a
 #: neighbouring property (Portland TRN-10.40's 5 ft of straight curb, and the
 #: other places in flats/config/neighbour_driveways.yaml). The neighbours'
@@ -5494,6 +5506,8 @@ def screen(
         closer = (*closer, CLOSER_LOOK_ALLEY_DRIVEWAY)
     if rules.get("townhouse_density_plan_unread") is True:
         closer = (*closer, CLOSER_LOOK_PLAN_DENSITY)
+    if rules.get("planned_development_required") is True:
+        closer = (*closer, CLOSER_LOOK_PLANNED_DEVELOPMENT)
     if parking_setback_doubt:
         closer = (*closer, PARKING_SETBACK_DOUBT)
     if stated_fit_fails:
@@ -7298,6 +7312,18 @@ def _account(
             CLOSER_LOOK_PLAN_DENSITY,
             source=_cite(rules, "townhouse_density_plan_unread"),
         )
+    if rules.get("planned_development_required") is True:
+        flag(
+            "PLANNED-DEVELOPMENT-REQUIRED",
+            CLOSER_LOOK_PLANNED_DEVELOPMENT,
+            source=_cite(rules, "planned_development_required"),
+        )
+    if rules.get("open_space_set_aside_overridden") is True:
+        flag(
+            "OPEN-SPACE-SET-ASIDE",
+            OPEN_SPACE_SET_ASIDE,
+            source=_cite(rules, "open_space_set_aside_overridden"),
+        )
     if front_yard_averaging(rules):
         flag(
             "FRONT-YARD-AVERAGING",
@@ -7480,6 +7506,8 @@ __all__ = [
     "CLOSER_LOOK_ALLEY_STREET",
     "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS",
     "FRONT_YARD_AVERAGING",
+    "OPEN_SPACE_SET_ASIDE",
+    "CLOSER_LOOK_PLANNED_DEVELOPMENT",
     "NEIGHBOUR_DRIVEWAY_GAP",
     "SETBACK_DOUBT_FIELDS",
     "setback_doubts",

@@ -5740,6 +5740,19 @@ readings:
       neighbour driveway locations, a site fact nothing measures | toward YELLOW at most on narrow
       frontages beside an existing approach
     fingerprint: 6d8ff5ce38d313f1
+  "33.536.220.txt#33.536.220":
+    queue: missed
+    outcome: not_here
+    note: >-
+      coverage wave 2 (2026-12-09, gresham-pdx-cards): Hollywood maximum heights are "shown on Map
+      536-2" (33.536/33.536.220.txt#L2-L3), a raster on page 16 of the stored source
+      (https://www.portland.gov/sites/default/files/code/536-hollywood-pd_0.pdf, Map Revised May
+      24, 2018), read this lane: its printed limits are 45 ft (65 ft bonus), 65 ft (75 ft), 75 ft
+      (100 ft), 75 ft (120 ft), 100 ft and 75 ft; the shaded areas take base zone heights, held
+      per zone. The lowest, 45 ft, is above the pod's 25-30 ft, so the map never binds. The card's
+      lines L4-L5 only cap an adjustment that raises height, relief this screen never takes. The
+      transition limits of 33.536.230.C.2-C.3 are on their own card.
+    fingerprint: 763499f80e4776e0
 words:
   "driveway @ trn-10.40.txt#l19":
     queue: local
@@ -5762,19 +5775,6 @@ words:
       (or/multnomah/portland/24.50/24.50.065.txt#L12 "For the purpose of this Section,
       recreational vehicle means any vehicle that is")
     fingerprint: 73893162dd56fa4e
-  "33.536.220.txt#33.536.220":
-    queue: missed
-    outcome: not_here
-    note: >-
-      coverage wave 2 (2026-12-09, gresham-pdx-cards): Hollywood maximum heights are "shown on Map
-      536-2" (33.536/33.536.220.txt#L2-L3), a raster on page 16 of the stored source
-      (https://www.portland.gov/sites/default/files/code/536-hollywood-pd_0.pdf, Map Revised May
-      24, 2018), read this lane: its printed limits are 45 ft (65 ft bonus), 65 ft (75 ft), 75 ft
-      (100 ft), 75 ft (120 ft), 100 ft and 75 ft; the shaded areas take base zone heights, held
-      per zone. The lowest, 45 ft, is above the pod's 25-30 ft, so the map never binds. The card's
-      lines L4-L5 only cap an adjustment that raises height, relief this screen never takes. The
-      transition limits of 33.536.230.C.2-C.3 are on their own card.
-    fingerprint: 763499f80e4776e0
 definitions:
   # "Corner Lot. A lot, adjusted lot, lot remnant, or lot of record that has
   # frontage on more than one intersecting street, and where the lot frontages

@@ -112,6 +112,8 @@ _LABELS: dict[str, str] = {
     "setback_rear_doubt_ft": "possible stricter rear setback (single-house figure)",
     "min_frontage_doubt_ft": "possible wider minimum frontage (single-house figure)",
     "front_yard_averaging": "front setback set by the neighbours' front yards",
+    "open_space_set_aside_overridden": "open space set-aside held off by state law",
+    "planned_development_required": "planned development permit required",
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
     "flat_roof_cornice_min_in": "flat roof allowed with a cornice at least (inches)",
@@ -1193,6 +1195,30 @@ _F: tuple[FieldDef, ...] = (
         "yellow line (Steph 2026-11-30, rulings.yaml "
         "2026-11-30-wilsonville-front-yard-averaging-flag). Optional: absent "
         "means no averaging rule was read.",
+    ),
+    FieldDef(
+        "open_space_set_aside_overridden",
+        "bool",
+        "True where the city's open space set-aside reaches the split plat "
+        "and a state middle housing override holds it off: Wilsonville WC "
+        "4.113(.01)C asks 25 percent of the Gross Development Area, which a "
+        "Middle Housing Land Division's Tentative Plat brings, and 4.232(.04)"
+        "(2) with OAR 660-046 keeps the unit lots one lot (coordinator call "
+        "2026-12-11-wilsonville-split-plat-open-space-override, pending "
+        "Steph). Stated on the townhouse plan only (`only_when: [unit_lots]`). "
+        "The lot keeps its colour and carries OPEN-SPACE-SET-ASIDE, below the "
+        "yellow line. Optional: absent means no such set-aside was read.",
+    ),
+    FieldDef(
+        "planned_development_required",
+        "bool",
+        "True where the code requires a planned development permit before any "
+        "building permit on the lot: Wilsonville WC 4.140(.05)A, all parcels "
+        "exceeding two acres used for residential development (a band on "
+        "`lot_sqft`, more than 87,120). The permit brings a Stage II review "
+        "and 4.113's open space, neither measured here, so the lot is held "
+        "YELLOW (CLOSER_LOOK_PLANNED_DEVELOPMENT), never RED. Optional: absent "
+        "means no such rule was read.",
     ),
     FieldDef(
         "roof_design_elements_min",
@@ -3159,6 +3185,10 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "min_frontage_doubt_ft",
         # Wilsonville's front-yard averaging (4.182), a flag only.
         "front_yard_averaging",
+        # Wilsonville's split-plat open space (4.113) and two-acre planned
+        # development (4.140(.05)A), FOLLOWUPS 260.
+        "open_space_set_aside_overridden",
+        "planned_development_required",
         # Design-district rules on the building itself (FOLLOWUPS 109 chunk
         # 3): a handful of districts state them and most zones state none.
         "max_mass_footprint_sqft",

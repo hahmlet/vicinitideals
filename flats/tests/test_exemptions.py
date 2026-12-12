@@ -297,7 +297,8 @@ pytestmark = pytest.mark.unit
 # 2026-12-07-canby-townhouse-density-cap-off): Canby R-1.5 max_density_du_per_acre exempt: true
 # on unit_lots; 16.18.030 (A)(3) prints the 13 an acre for two-, three- and four-family dwellings
 # only (16.18/16.18.030.txt#L16). The plex path was already exempt by the state layer.
-EXPECTED = {"stated": 505, "numeric": 318, "marker": 0, "dash": 2, "silent": 23}
+EXPECTED = {"stated": 506, "numeric": 318, "marker": 0, "dash": 2, "silent": 23}
+# 2026-12-11 (rel19 pack): washington-cities-cards (stated +1) on 505 -> 506.
 # 2026-12-11 (rel19 pack): forest-grove (stated +8, numeric +11) on rulings-1211's 497 / 307 / 23
 # -> 505 / 318 / 23.
 # 2026-12-11 (rulings-1211 merge): clackamas-small-cards (stated +2, numeric +2) on rulings-1210's

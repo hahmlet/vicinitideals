@@ -3470,9 +3470,10 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        # WDC 4.169(.01): corner lots meet the front yard setback on both
-        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
-        setback_street_side_ft: 15
+        # WDC 4.113(.02) corner side yard (Steph 2026-12-09, "Use the gentler
+        # side yard"): 10, and over 10,000 sq ft under 100 ft wide 20 percent
+        # of the width; the share rides on s5's corner edges (FLAT_BUT_BANDED).
+        setback_street_side_ft: 10
         min_lot_sqft: 7000
         min_lot_depth_ft: 70
         # WC 4.122 R zone lot width.
@@ -3482,7 +3483,6 @@ jurisdictions:
         max_coverage_pct: 50
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
-          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
           max_coverage_pct: [[7000, 45], [8000, 40], [12000, 25], [20000, 20]]
         source: "Wilsonville Development Code 4.122 (R Zone) + 4.113(.02) setbacks; Ord. 841 (middle housing)"
@@ -3507,7 +3507,7 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 5
         setback_rear_ft: 15
-        setback_street_side_ft: 15  # stricter of OTR's 10 and the 4.169 front (coordinator 2026-11-29)
+        setback_street_side_ft: 10  # OTR's printed side street (Steph 2026-12-09, gentler side yard)
         max_coverage_pct: 40
         min_lot_sqft: 7000
         min_frontage_ft: 35
@@ -3531,9 +3531,10 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        # WDC 4.169(.01): corner lots meet the front yard setback on both
-        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
-        setback_street_side_ft: 15
+        # WDC 4.113(.02) corner side yard (Steph 2026-12-09, "Use the gentler
+        # side yard"): 10, and over 10,000 sq ft under 100 ft wide 20 percent
+        # of the width; the share rides on s5's corner edges (FLAT_BUT_BANDED).
+        setback_street_side_ft: 10
         min_lot_sqft: 20000
         # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
         min_lot_depth_ft: 100
@@ -3542,7 +3543,6 @@ jurisdictions:
         max_coverage_pct: 20
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
-          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 (PDR Zones) Table 2 + 4.113(.02); Ord. 841"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3561,9 +3561,10 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        # WDC 4.169(.01): corner lots meet the front yard setback on both
-        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
-        setback_street_side_ft: 15
+        # WDC 4.113(.02) corner side yard (Steph 2026-12-09, "Use the gentler
+        # side yard"): 10, and over 10,000 sq ft under 100 ft wide 20 percent
+        # of the width; the share rides on s5's corner edges (FLAT_BUT_BANDED).
+        setback_street_side_ft: 10
         min_lot_sqft: 7000
         # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
         min_lot_depth_ft: 70
@@ -3572,7 +3573,6 @@ jurisdictions:
         max_coverage_pct: 45
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
-          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3591,9 +3591,10 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        # WDC 4.169(.01): corner lots meet the front yard setback on both
-        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
-        setback_street_side_ft: 15
+        # WDC 4.113(.02) corner side yard (Steph 2026-12-09, "Use the gentler
+        # side yard"): 10, and over 10,000 sq ft under 100 ft wide 20 percent
+        # of the width; the share rides on s5's corner edges (FLAT_BUT_BANDED).
+        setback_street_side_ft: 10
         min_lot_sqft: 7000
         # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
         min_lot_depth_ft: 60
@@ -3607,7 +3608,6 @@ jurisdictions:
         max_coverage_pct: 50
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
-          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3626,9 +3626,10 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        # WDC 4.169(.01): corner lots meet the front yard setback on both
-        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
-        setback_street_side_ft: 15
+        # WDC 4.113(.02) corner side yard (Steph 2026-12-09, "Use the gentler
+        # side yard"): 10, and over 10,000 sq ft under 100 ft wide 20 percent
+        # of the width; the share rides on s5's corner edges (FLAT_BUT_BANDED).
+        setback_street_side_ft: 10
         min_lot_sqft: 7000
         # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
         min_lot_depth_ft: 60
@@ -3640,7 +3641,6 @@ jurisdictions:
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
-          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3659,9 +3659,10 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        # WDC 4.169(.01): corner lots meet the front yard setback on both
-        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
-        setback_street_side_ft: 15
+        # WDC 4.113(.02) corner side yard (Steph 2026-12-09, "Use the gentler
+        # side yard"): 10, and over 10,000 sq ft under 100 ft wide 20 percent
+        # of the width; the share rides on s5's corner edges (FLAT_BUT_BANDED).
+        setback_street_side_ft: 10
         min_lot_sqft: 7000
         # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
         min_lot_depth_ft: 60
@@ -3670,7 +3671,6 @@ jurisdictions:
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
-          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3689,9 +3689,10 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 7
         setback_rear_ft: 20
-        # WDC 4.169(.01): corner lots meet the front yard setback on both
-        # streets (flats rel14-b, FOLLOWUPS 232): 15, and 20 over 10,000 sq ft.
-        setback_street_side_ft: 15
+        # WDC 4.113(.02) corner side yard (Steph 2026-12-09, "Use the gentler
+        # side yard"): 10, and over 10,000 sq ft under 100 ft wide 20 percent
+        # of the width; the share rides on s5's corner edges (FLAT_BUT_BANDED).
+        setback_street_side_ft: 10
         min_lot_sqft: 7000
         # WC 4.124 Table 2 lot width at building line and lot depth (rel14-b).
         min_lot_depth_ft: 60
@@ -3700,7 +3701,6 @@ jurisdictions:
         max_coverage_pct: 75
         lot_size_bands:
           setback_front_ft: [[10000, 20]]
-          setback_street_side_ft: [[10000, 20]]
           setback_side_ft: [[10000, 10]]
         source: "Wilsonville Development Code 4.124 Table 2 note B + 4.113(.02)"
         source_url: "https://library.municode.com/or/wilsonville/codes/code_of_ordinances?nodeId=CH4PLLADE_ZO_S4.124STAPALPLDEREZO"
@@ -3718,7 +3718,7 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 5
         setback_rear_ft: 15
-        setback_street_side_ft: 20  # stricter of RN's 10 and the 4.169 front 20 (coordinator 2026-11-29)
+        setback_street_side_ft: 10  # RN's printed corner side (Steph 2026-12-09, gentler side yard)
         min_lot_sqft: 4000
         min_lot_depth_ft: 60
         # WC 4.127 Table 8A (Frog Pond West).
@@ -3744,7 +3744,7 @@ jurisdictions:
         setback_front_ft: 20
         setback_side_ft: 5
         setback_rear_ft: 5
-        setback_street_side_ft: 20  # stricter of V's 15 and the 4.169 front 20 (coordinator 2026-11-29)
+        setback_street_side_ft: 15  # V's printed side street (Steph 2026-12-09, gentler side yard)
         min_lot_sqft: 7000
         min_lot_depth_ft: 50
         # WC 4.125 Table V-1, as applied to a quadplex by 4.125(.23)(B).
@@ -4019,33 +4019,33 @@ jurisdictions:
         notes: "Ported from the FLATS corpus (or/washington/_unincorporated TO:R18-24) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "TO:R24-40"
         quadplex_allowed: true
+        setback_side_ft: 25
+        setback_rear_ft: 25
         min_density_du_per_acre: 24
         setback_front_ft: 0
-        setback_side_ft: 25
-        setback_rear_ft: 25
         source: "Washington County CDC 375 Table A (Middle Housing N; no four-unit row) + 375-5.2 + 106-143"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/washington/_unincorporated TO:R24-40) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/washington/_unincorporated TO:R24-40) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "TO:R40-80"
         quadplex_allowed: true
+        setback_side_ft: 40
+        setback_rear_ft: 40
         min_density_du_per_acre: 40
         setback_front_ft: 0
-        setback_side_ft: 25
-        setback_rear_ft: 25
         source: "Washington County CDC 375 Table A (Middle Housing N; no four-unit row) + 375-5.2 + 106-143"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/washington/_unincorporated TO:R40-80) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/washington/_unincorporated TO:R40-80) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "TO:BUS"
         quadplex_allowed: true
-        setback_front_ft: 15
         setback_side_ft: 25
         setback_rear_ft: 25
+        setback_front_ft: 0
         source: "Washington County CDC 375 Table A (Middle Housing N; no four-unit row) + 375-5.2 + 106-143"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/washington/_unincorporated TO:BUS) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_front_ft, setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/washington/_unincorporated TO:BUS) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "TO:RC"
         quadplex_allowed: false
         source: "Washington County CDC 375 Table A (Middle Housing N, Townhouses N) + 375-7 (14)"
@@ -4090,8 +4090,8 @@ jurisdictions:
         quadplex_allowed: true
         min_density_du_per_acre: 20
         setback_front_ft: 15
-        setback_side_ft: 25
-        setback_rear_ft: 25
+        setback_side_ft: 40
+        setback_rear_ft: 40
         source: "Washington County CDC 313-5.3, new dwelling units except pursuant to 313-3.40"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
@@ -5708,13 +5708,14 @@ jurisdictions:
         notes: "Ported from the FLATS corpus (or/clackamas/estacada D) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "C-1"
         quadplex_allowed: true
-        setback_front_ft: 15
+        setback_front_ft: 0
         setback_side_ft: 10
-        setback_rear_ft: 15
+        setback_rear_ft: 10
+        setback_street_side_ft: 0
         source: "Estacada EMC 16.28.030, multi-family dwelling, triplex or fourplex is a conditional use"
         source_url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/clackamas/estacada C-1) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_front_ft, setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/clackamas/estacada C-1) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "MMU"
         quadplex_allowed: false
         source: "Estacada EMC 16.33.020 (A), before development a Facilities Plan and a City Council Master Development Plan must be approved; 16.33.060 (A), the CMU uses are then permitted"
@@ -5757,6 +5758,93 @@ jurisdictions:
         source_url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
         confidence: "needs_verification"
         notes: "Ported from the FLATS corpus (or/clackamas/estacada O-S) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+
+  molalla:
+    # Molalla Development Code, Title 17 (eCode360); the regional zoning fabric's CITY = 'Molalla' polygons. Outside Metro: JURIS_CITY MOLALLA is read off the Clackamas roll (molalla-encode, 2026-12-09).
+    eligible: true
+    juris_city_codes: [MOLALLA]
+    zoning_layer: zoning_molalla
+    zone_field: ZONE
+    orientation_constraint: entrance_only
+    zone_aliases:
+      "C1": "C-1"
+      "C2": "C-2"
+      "M1": "M-1"
+      "M2": "M-2"
+      "R1": "R-1"
+      "R2": "R-2"
+      "R3": "R-3"
+    zones:
+      - zone: "R-2"
+        quadplex_allowed: true
+        setback_front_ft: 10
+        setback_side_ft: 3
+        setback_rear_ft: 15
+        setback_street_side_ft: 10
+        min_lot_sqft: 12000
+        max_coverage_pct: 60
+        min_lot_width_ft: 80
+        min_density_du_per_acre: 6
+        source: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'S' in R-2, permitted subject to the special use standards (17-2.3.080) and Table 17-2.2.040.D; multifamily is three or more dwellings on the same lot (17-5.1.030)"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla R-2) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "R-3"
+        quadplex_allowed: true
+        setback_front_ft: 10
+        setback_side_ft: 3
+        setback_rear_ft: 15
+        setback_street_side_ft: 10
+        min_lot_sqft: 8000
+        max_coverage_pct: 80
+        min_lot_width_ft: 80
+        min_density_du_per_acre: 8
+        source: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'S' in R-3, permitted subject to the special use standards (17-2.3.080) and Table 17-2.2.040.D; multifamily is three or more dwellings on the same lot (17-5.1.030)"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla R-3) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "R-1"
+        quadplex_allowed: false
+        source: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'N' (not allowed) in R-1; the townhome row is a conditional use on lots at least 25 ft wide (Table 17-2.2.040.D), wider than the pod's 20 ft homes"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla R-1) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "R-5"
+        quadplex_allowed: false
+        source: "Molalla MDC 17-3.2.070 B.15, R-5 Historic District Design Standards: all residential development shall have a front porch; the pod has none (rulings.yaml 2026-11-08-no-porch-end-door)"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla R-5) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "C-1"
+        quadplex_allowed: false
+        source: "Molalla MDC 17-2.3.090 C.1, new residential uses shall not be located in a ground building floor space in the C-1 and C-2 zones; the pod's homes are on the ground floor"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla C-1) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "C-2"
+        quadplex_allowed: false
+        source: "Molalla MDC 17-2.3.090 C.1, new residential uses shall not be located in a ground building floor space in the C-1 and C-2 zones; the pod's homes are on the ground floor"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla C-2) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "M-1"
+        quadplex_allowed: false
+        source: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'N' (not allowed) in M-1"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla M-1) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "M-2"
+        quadplex_allowed: false
+        source: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'N' (not allowed) in M-2"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla M-2) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "PSP"
+        quadplex_allowed: false
+        source: "Molalla MDC Table 17-2.2.030, Multifamily Dwelling 'N' (not allowed) in PSP"
+        source_url: "https://ecode360.com/43126311"
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/clackamas/molalla PSP) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
 
   tigard:
     # Switched on 2026-10-07 (FOLLOWUPS 51); Metro's regional layer, as Durham.
@@ -6020,13 +6108,13 @@ jurisdictions:
         notes: "Ported from the FLATS corpus (or/washington/cornelius CC) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "CMU"
         quadplex_allowed: true
-        setback_front_ft: 25
-        setback_side_ft: 10
-        setback_rear_ft: 25
+        setback_front_ft: 0
+        setback_side_ft: 0
+        setback_rear_ft: 0
         source: "Cornelius CMC 18.60.020 (I) (dwellings above the ground floor) and 18.60.030 (B) (ground-floor dwellings conditional)"
         source_url: "https://ecode360.com/print/CO4396?guid=47338143"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/washington/cornelius CMU) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_front_ft, setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/washington/cornelius CMU) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "GMU"
         quadplex_allowed: true
         setback_front_ft: 5
@@ -6056,5 +6144,128 @@ jurisdictions:
         source_url: "https://ecode360.com/print/CO4396?guid=47338971"
         confidence: "needs_verification"
         notes: "Ported from the FLATS corpus (or/washington/cornelius NRO) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+
+  forest_grove:
+    # Forest Grove Development Code (parkingreform.org's copy of the American Legal text through Ord. 2024-07, with Ord. 2025-02); the city's own zoning layer, field zoning_name (forest-grove-encode, 2026-12-09).
+    eligible: true
+    juris_city_codes: [FOREST GROVE]
+    zoning_layer: zoning_forest_grove
+    zone_field: zoning_name
+    orientation_constraint: entrance_only
+    zone_aliases:
+      "R-10": "R-7"
+    zones:
+      - zone: "SR"
+        quadplex_allowed: true
+        setback_front_ft: 12
+        setback_side_ft: 25
+        setback_rear_ft: 25
+        source: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in SR; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove SR) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "R-7"
+        quadplex_allowed: true
+        setback_front_ft: 12
+        setback_side_ft: 25
+        setback_rear_ft: 25
+        min_lot_sqft: 7000
+        min_lot_width_ft: 50
+        min_lot_depth_ft: 75
+        source: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in R-7; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove R-7) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "R-5"
+        quadplex_allowed: true
+        setback_front_ft: 12
+        setback_side_ft: 25
+        setback_rear_ft: 25
+        min_lot_sqft: 7000
+        min_lot_width_ft: 34
+        min_lot_depth_ft: 60
+        source: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in R-5; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove R-5) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "RM"
+        quadplex_allowed: true
+        setback_front_ft: 12
+        setback_side_ft: 25
+        setback_rear_ft: 25
+        min_lot_sqft: 7000
+        min_lot_width_ft: 50
+        min_lot_depth_ft: 70
+        source: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in RM; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove RM) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "RH"
+        quadplex_allowed: true
+        setback_front_ft: 12
+        setback_side_ft: 25
+        setback_rear_ft: 25
+        min_lot_sqft: 7000
+        min_lot_width_ft: 50
+        min_lot_depth_ft: 70
+        source: "Forest Grove FGDC 17.3.120 Table 3-2, Quadplexes 'P' in RH; a quadplex is four dwelling units on a lot in any configuration (17.12.210)"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove RH) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "CC"
+        quadplex_allowed: true
+        setback_front_ft: 0
+        setback_side_ft: 25
+        setback_rear_ft: 25
+        setback_street_side_ft: 0
+        min_lot_sqft: 5000
+        min_lot_width_ft: 50
+        min_density_du_per_acre: 16.22
+        source: "Forest Grove FGDC 17.3.320 Table 3-8, Quadplexes 'P' in CC; footnote [2], residential units permitted as a stand-alone use in the CC zone"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove CC) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "NC"
+        quadplex_allowed: false
+        source: "Forest Grove FGDC 17.3.320 Table 3-8, Quadplexes 'N' in NC; residential units only with a mixed-use development (footnote [1])"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove NC) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "TCC"
+        quadplex_allowed: false
+        source: "Forest Grove FGDC 17.3.420 Table 3-10 footnote [1], new dwellings in the TCC zone are only permitted on or above the 2nd floor; the pod's homes are on the ground floor"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove TCC) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "TCT"
+        quadplex_allowed: false
+        source: "Forest Grove FGDC 17.3.420 Table 3-10, TCT housing types: Single Units, Attached and Duplexes 'P', Multi-Family Units 'P'; an attached dwelling stands on 'two or more contiguous, separate lots' (17.12.210) and a multiple-family dwelling holds 'at least five dwelling units' (17.12.210), so four homes on one lot is no row"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove TCT) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "INST"
+        quadplex_allowed: false
+        source: "Forest Grove FGDC 17.3.210 Table 3-6, Household Living 'N' in INST"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove INST) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "LI"
+        quadplex_allowed: false
+        source: "Forest Grove FGDC 17.3.520 Table 3-12, Household Living 'L[1]' in LI: one dwelling for a watchman employed on the premises"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove LI) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "GI"
+        quadplex_allowed: false
+        source: "Forest Grove FGDC 17.3.520 Table 3-12, Household Living 'L[1]' in GI: one dwelling for a watchman employed on the premises"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove GI) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+      - zone: "BIP"
+        quadplex_allowed: false
+        source: "Forest Grove FGDC 17.3.520 Table 3-12, Household Living 'N' in BIP"
+        source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
+        confidence: "needs_verification"
+        notes: "Ported from the FLATS corpus (or/washington/forest-grove BIP) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
 
   # <<< end of ported blocks

@@ -929,8 +929,12 @@ siteplan:
     # all three are the state middle-housing model code. Note the applicability
     # trap: the flat front-parking ban in this chapter is 845.04 and governs
     # COTTAGE CLUSTERS — what 845.02 gives a quadplex is the 50 percent cap.
+    # parking_street_setback_ft mirrored 2026-12-11 (rel19 pack) from cards-live-clack's
+    # 1009.03(B)(1) street half (flats _unincorporated.yaml parking_street_setback_ft, 5 ft;
+    # exempt in R-5 to R-30 and VR, where this citywide figure over-charges, the safe side).
     clackamas_unincorporated:
       approach_max_ft: 32
+      parking_street_setback_ft: 5
       parking_max_frontage_pct: 50
       alley_access_required: true
       front_lot_line_corner: both

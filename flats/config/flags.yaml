@@ -1833,6 +1833,37 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FRONT_YARD_AVERAGING]
+  OPEN-SPACE-SET-ASIDE:
+    description: "Wilsonville WC 4.113(.01)C asks 'an area equal to 25 percent of the size of the Gross Development Area' as open space, in pieces of at least 1,000 sq ft, half of it usable recreation; a Middle Housing Land Division brings a Tentative Plat and with it a Gross Development Area (4.001(85), 4.232(.05)A). The screen holds it off on the split plat: 4.232(.04)(2) keeps the unit lots one lot with the parent lot for compliance with OAR 660-046, which counts open space among design standards, and the Large Cities Model Code calls minimum open space standards invalid for quadplexes and townhouses. Coordinator call 2026-12-11 (rulings.yaml 2026-12-11-wilsonville-split-plat-open-space-override), pending Steph: GREEN with this flag; the colour is not moved"
+    kind: categorical
+    risk: possible
+    # Coordinator call 2026-12-11: green + a flag, below the yellow line.
+    severity: 2
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction]
+    path: "Confirm with the 4.232 land division file (or Steph's ruling) whether a split-plat pod owes 4.113's 25 percent open space; if it does, plan a quarter of the parent lot as open space or build the pod on one lot"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [OPEN_SPACE_SET_ASIDE]
+  PLANNED-DEVELOPMENT-REQUIRED:
+    description: "Wilsonville WC 4.140(.05)A: 'All parcels of land exceeding two acres in size that are to be used for residential, commercial or industrial development, shall, prior to the issuance of any building permit: 1. Be zoned for planned development; 2. Obtain a planned development permit' (or/clackamas/wilsonville/4/4.140.txt#L36-L38). The permit's Stage II review and 4.113's 25 percent open space are not measured here, so a lot over two acres is a closer look, never GREEN (FOLLOWUPS 260, coordinator call 2026-12-11)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Check whether the parcel already lies in an approved planned development; if not, plan the pod through a planned development permit with 25 percent of the parcel as open space (4.113(.01)C)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_PLANNED_DEVELOPMENT]
   NEIGHBOUR-DRIVEWAY-GAP:
     description: "The code asks a gap between this lot's new driveway and a driveway on a neighbouring property (Portland PBOT TRN-10.40: 'A minimum of 5 feet of straight curb must separate approaches regardless of ... property ownership'; the other places and their printed figures in flats/config/neighbour_driveways.yaml). The neighbours' driveways are not mapped, so the gap is not checked. Steph 2026-12-10 (rulings.yaml 2026-12-10-neighbour-driveway-gap-flag): GREEN with a flag; the colour is not moved"
     kind: categorical
@@ -3846,6 +3877,99 @@ types:
     scope: shared
     key: [jurisdiction, fact]
     path: "Check the lot's street lines against the stretches 4.1121(A) names (typed onto RLIS centrelines, flats.geom.first_floor_uses, FOLLOWUPS 203): a street line no traced centreline explains near a named stretch is held; read which side of E Powell or NE 3rd east of Hood the lot is on"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  # 2026-12-11 (rel19 pack, coordinator call on risk and severity, as the other
+  # neighbour-zone and unmeasured-distance facts): the six site facts washco-transit-431
+  # added for Washington County's transit oriented districts (CDC 431-6.1 B(3), 411-5).
+  FACT-WASHINGTON-411-BESIDE-COLUMN-4:
+    description: "Whether a lot line that is not a street line has the fourth column of Washington County's CDC 411-5 matrix across it (NC, OC, TO:R18-24 or NMU), which sets the buffer a transit oriented district owes"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Our own measure from the zoning layer per lot line (the s4 neighbour read)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WASHINGTON-411-BESIDE-COLUMN-5:
+    description: "Whether a lot line that is not a street line has the fifth column of Washington County's CDC 411-5 matrix across it (CBD, GC, TO:BUS, TO:RC, TO:R24-40 or CCMU), which sets the buffer a transit oriented district owes"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Our own measure from the zoning layer per lot line (the s4 neighbour read)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WASHINGTON-411-BESIDE-COLUMN-6:
+    description: "Whether a lot line that is not a street line has the sixth column of Washington County's CDC 411-5 matrix across it (IND, TO:EMP or TO:R40-80), which sets the buffer a transit oriented district owes"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Our own measure from the zoning layer per lot line (the s4 neighbour read)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WASHINGTON-411-BESIDE-R5-R6:
+    description: "Whether a lot line that is not a street line has Washington County's R-5 or R-6 district across it (CDC 411-5 first column; 431-8.2 B to G's existing R-5 or R-6 neighborhood)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Our own measure from the zoning layer per lot line (the s4 neighbour read)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WASHINGTON-411-BESIDE-RESIDENTIAL:
+    description: "Whether a lot line that is not a street line has one of the first three columns of Washington County's CDC 411-5 matrix across it (R-5 to R-25+, TO:R9-12, TO:R12-18), which the TO:R24-40, TO:BUS and TO:R40-80 rows buffer at type 4 or more"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Our own measure from the zoning layer per lot line (the s4 neighbour read)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-WASHINGTON-TO-PARKING-STREET-CORNER-UNMEASURED:
+    description: "Whether the court (a parking lot in Washington County's words) stands 40 feet or more from a street corner in a transit oriented district (CDC 431-6.1 B(3), cdc.431.transit-design.txt#L764-L767); nothing measures the distance yet, so every TO lot holds YELLOW on it"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Our own measure: the drawn court's distance from the corner of the lot's street lines, against 40 ft"
     priority: later
     status: pending
     approved_by: null

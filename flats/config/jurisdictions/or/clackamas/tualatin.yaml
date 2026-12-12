@@ -690,8 +690,11 @@ readings:
     outcome: design
     note: >-
       new-cards (2026-12-04): TDC 44.315 (RH-HR) frontage share; the line is optional plaza
-      landscaping. Context: L3-L4 40/50 percent share at the 20 ft max is NOT held as
-      building_frontage_min_pct (only setback_front_max_ft) 44/44.315.txt#L3-L4,L10
+      landscaping (44/44.315.txt#L10), a relief bought with built amenities and not taken.
+      [Refreshed 2026-12-11, rel19 pack: the L3-L4 40/50 percent share at the 20 ft max is
+      now HELD in RH/HR as building_frontage_min_pct 50, building_frontage_min_pct_least 40,
+      building_frontage_basis site (cards-live-wash, 2026-12-10); the earlier "NOT held" no
+      longer stands.]
     fingerprint: a3cc7279bed0b305
   "72.070.txt#72.070":
     queue: chapter
@@ -1180,18 +1183,15 @@ readings:
     fingerprint: d71bf16e3b15a733
   "44.315.txt#44.315~prose":
     queue: nofield
-    outcome: need_a_field
+    outcome: design
     note: >-
-      card-readings (2026-12-10), credit-reader, checked by the coordinator: RH-HR has a held 20
-      ft maximum front setback, and 40% (frontage under 100 ft) or 50% of site width must be
-      building at that line. Not held as building_frontage_min_pct; the yaml note says so.
-      (flats/config/jurisdictions/or/clackamas/tualatin.yaml#L693-L694 "40/50 percent share at the
-      20 ft max is NOT held as building_frontage_min_pct") Work: Building frontage at least 40% of
-      site width (50% at 100 ft+ frontage) within the 20 ft max setback, RH-HR | the pod gives
-      only 80 ft of frontage | toward RED on RH-HR lots wider than 160 ft (or 200 ft at the 40%
-      share) Checked: tualatin.yaml#L688-L694 records the RH-HR 40/50 percent frontage share NOT
-      held; the field building_frontage_min_pct exists, so this is an encode. Ruling
-      2026-10-21-wide-lot-frontage-more-pods may let a second pod fill a wide lot.
+      card-readings (2026-12-10), credit-reader, checked by the coordinator, said need_a_field:
+      the RH-HR 40% (frontage under 100 ft) or 50% share of site width as building at the 20 ft
+      maximum front was not held. Closed 2026-12-11 (rel19 pack): cards-live-wash encoded it on
+      2026-12-10 as building_frontage_min_pct 50, _least 40, basis site in RH/HR (tualatin.yaml,
+      the RH/HR zone block, 44/44.315.txt#L2-L4), held as the band 40 to 50 (GREEN at 50, RED
+      only under 40). What is left of the section is (3)'s plaza allowance (L5-L13), a relief
+      bought with built amenities and not taken: design.
     fingerprint: d71bf16e3b15a733
   "51.210.txt#51.210~prose":
     queue: nofield

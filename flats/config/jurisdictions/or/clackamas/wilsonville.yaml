@@ -2206,18 +2206,59 @@ defaults:
   # each counted piece to be at least 1,000 square feet, which is an amenity
   # for a neighbourhood rather than a yard on a lot.
   #
-  # THE SPLIT PLAT IS THE OPEN QUESTION and is written down rather than
-  # settled. A Middle Housing Land Division is processed as a land division
-  # (4.232(.05)A), so a Tentative Plat exists and with it a Gross Development
-  # Area; 25 percent of a 7,000 sq ft parent lot is 1,750, in one piece of at
-  # least 1,000, which would end that path here the way 4.125(.08) ends it in
-  # the Village. Pulling the other way: 4.232(.04)(2) says the resulting units
-  # "shall collectively be considered a single lot, along with the parent lot"
-  # for lot standards, and 4.232(.04)(1) only allows the division of a building
-  # "that could otherwise be built on the lot without a land division" -- so the
-  # building has already cleared the code before the plat is drawn. Not encoded
-  # either way, because a variant that guessed would decide the split path on
-  # this reading rather than on Wilsonville's.
+  # THE SPLIT PLAT, ENCODED 2026-12-11 (FOLLOWUPS 260, rel19 pack). A Middle
+  # Housing Land Division is processed as a land division (4.232(.05)A), so a
+  # Tentative Plat exists and with it a Gross Development Area; four unit lots
+  # are a subdivision, so 4.113(.01)B.1.a (partitions) does not excuse it.
+  # The city's rule is therefore held here on the `unit_lots` form: 25 percent
+  # of the parent lot, in pieces of at least 1,000 sq ft (fewer than ten lots,
+  # 4.113(.01)D.1; not held, 25 percent of any lot this screen sees is over
+  # 1,000), half of it usable recreation (D.3; not held). The 4.232(.04)(1)
+  # and (2) pull the other way: the building must be one "that could
+  # otherwise be built on the lot without a land division", and the units
+  # stay "collectively ... a single lot" for compliance with OAR 660-046.
+  #
+  # STATE OVERRIDE ON TOP, in each residential zone below (R, OTR, PDR1 to
+  # PDR6, RN, V): the coordinator call 2026-12-11-wilsonville-split-plat-
+  # open-space-override (pending Steph), by analogy to
+  # 2026-10-10-oregon-city-encode-approach-rule-with-override. Deleting those
+  # zone blocks puts this 25 percent back on every split-plat pod. The lot
+  # keeps its colour with OPEN-SPACE-SET-ASIDE, below the yellow line, so
+  # nobody relies on the split plat without reading 4.113. Zones that refuse
+  # the pod (TC, PDC, PDI, PF, the FDAH zones) carry the city rule unmoved.
+  open_space_min_pct:
+    exempt: true
+    cite: "Wilsonville 4.001(85), Gross Development Area is the area of a Stage I Master Plan or, if none is required, a Tentative Plat; a quadplex on a lot of record files neither, so 4.113(.01)C's 25 percent has no area to take"
+    url: https://api.municode.com/PublicationPdfDownload/1951
+    retrieved: '2026-12-11'
+    quote: "or/clackamas/wilsonville/4/4.001.txt#L154"
+    via: "or/clackamas/wilsonville/4/4.113.txt#L12"
+    variants:
+      - value: 25
+        when: [unit_lots]
+        cite: "Wilsonville 4.113(.01)C, the minimum open space area required in a development is an area equal to 25 percent of the size of the Gross Development Area; (.01)B.1, all residential development except partitions for non-Multi-family development; 4.232(.05)A, a Middle Housing Land Division is subject to the same procedures and requirements as conventional land divisions"
+        quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+        via: "or/clackamas/wilsonville/4/4.232.txt#L32"
+  # A PLANNED DEVELOPMENT ABOVE TWO ACRES (FOLLOWUPS 260, rel19 pack; the same
+  # coordinator call). 4.140(.05)A: "All parcels of land exceeding two acres
+  # in size that are to be used for residential, commercial or industrial
+  # development, shall, prior to the issuance of any building permit: 1. Be
+  # zoned for planned development; 2. Obtain a planned development permit"
+  # (4/4.140.txt#L36-L38). The permit brings 4.113's 25 percent (Stage II,
+  # 4.113(.01)B.2) and a review the state override above does not settle, so
+  # a parcel over two acres (87,120 sq ft) is held YELLOW
+  # (CLOSER_LOOK_PLANNED_DEVELOPMENT), never RED.
+  planned_development_required:
+    exempt: true
+    cite: "Wilsonville 4.140(.05)A, the planned development permit is required of parcels exceeding two acres only"
+    url: https://api.municode.com/PublicationPdfDownload/1951
+    retrieved: '2026-12-11'
+    quote: "or/clackamas/wilsonville/4/4.140.txt#L36"
+    variants:
+      - value: true
+        band: {measure: lot_sqft, more_than: 87120}
+        cite: "Wilsonville 4.140(.05)A, all parcels of land exceeding two acres in size that are to be used for residential development shall, before any building permit, be zoned for planned development and obtain a planned development permit"
+        quote: "or/clackamas/wilsonville/4/4.140.txt#L36-L38"
 
   # LANDSCAPING, read 2026-09-09 off the 4.planning.txt#4 reading card -- the
   # document-wide residue card, 285 measuring lines with no section of their
@@ -2293,6 +2334,25 @@ defaults:
 
 zones:
   R:
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -2525,6 +2585,25 @@ zones:
       <=10,000sf get 15/5/15 (2-story side=7, rear=20); lots >10,000sf get 20/10/20. Quadplex min lot
       7,000 (SFD/duplex/triplex 5,000).'
   OTR:
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -2696,6 +2775,25 @@ zones:
       retrieved: '2026-12-05'
       quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
       via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -2903,6 +3001,25 @@ zones:
       retrieved: '2026-12-05'
       quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
       via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3098,6 +3215,25 @@ zones:
       retrieved: '2026-12-05'
       quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
       via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3304,6 +3440,25 @@ zones:
       retrieved: '2026-12-05'
       quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
       via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3509,6 +3664,25 @@ zones:
       retrieved: '2026-12-05'
       quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
       via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3703,6 +3877,25 @@ zones:
       retrieved: '2026-12-05'
       quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
       via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3897,6 +4090,25 @@ zones:
       retrieved: '2026-12-05'
       quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
       via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -4156,6 +4368,25 @@ zones:
       retrieved: '2026-12-05'
       quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
       via: "or/clackamas/wilsonville/4/4.125.txt#L1020"
+    # STATE OVERRIDE on the city's 4.113 25 percent held in `defaults` (FOLLOWUPS
+    # 260; coordinator call 2026-12-11-wilsonville-split-plat-open-space-override,
+    # pending Steph). Delete this field and open_space_set_aside_overridden to
+    # put the city rule back on the split plat.
+    open_space_min_pct:
+      exempt: true
+      cite: "Wilsonville 4.232(.04)(2)(D), the units of a Middle Housing Land Division are collectively a single lot with the parent lot for compliance with ORS 197 and OAR 660-046; OAR 660-046-0020(4), private, open, shared, community or courtyard spaces are design standards; Large Cities Model Code (B)(1)(b) and (B)(2)(c), minimum open space standards are invalid for quadplexes and townhouses (coordinator call 2026-12-11, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.232.txt#L23,L27"
+      via: "or/oar.660-046.adopted-2026-08.txt#L228-L232"
+    open_space_set_aside_overridden:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.113(.01)C, 25 percent of the Gross Development Area as open space, which the split plat's Tentative Plat brings; held off by the state middle housing override (coordinator call 2026-12-11-wilsonville-split-plat-open-space-override, pending Steph)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-11'
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L5,L12"
+      via: "or/clackamas/wilsonville/4/4.232.txt#L32"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining

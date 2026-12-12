@@ -9509,3 +9509,50 @@
     - flats/score/screen.py
     - flats/ingest/quadfit.py
     - flats/config/flags.yaml
+
+- id: 2026-12-11-wilsonville-split-plat-open-space-override
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Wilsonville 4.113(.01)C asks 25 percent of a development's Gross
+    Development Area as open space, and a Middle Housing Land Division (the
+    pod on four townhouse lots) brings a Tentative Plat and so a Gross
+    Development Area. Does the split-plat pod owe it, given 4.232(.04)(2)
+    (the unit lots stay one lot for OAR 660-046 compliance), ORS 92.031 and
+    OAR 660-046 (open space is a design standard; the Large Cities Model Code
+    calls minimum open space standards invalid for quadplexes and
+    townhouses)? And what of a parcel over two acres (4.140(.05)A, a planned
+    development permit before any building permit)? (FOLLOWUPS 260)
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; pending Steph's confirmation. Encode
+    the city's 25 percent on the split-plat form with the state middle
+    housing override on top, as 2026-10-10 did Oregon City's approach rule:
+    the city rule stays in Wilsonville's `defaults`, the override in each
+    residential zone block, and deleting the override puts the rule back.
+    Split-plat greens stay GREEN with a flag naming the set-aside
+    (2026-10-15, judgement-only = green + flag). A parcel over two acres is
+    held YELLOW, because 4.140(.05)A requires a planned development permit
+    whose review and open space nothing here measures. A quadplex on one lot
+    files no Stage I plan or Tentative Plat, so it has no Gross Development
+    Area and owes nothing (4.001(85)). Against the call, for Steph to weigh:
+    OAR 660-046-0225 lets a Large City apply to middle housing the design
+    standards it applies to a detached house, and a four-lot detached-house
+    subdivision would owe the 25 percent too.
+  effect: >-
+    open_space_min_pct exempt with a 25 percent `unit_lots` variant in
+    Wilsonville `defaults`; exempt (the override) in R, OTR, PDR1 to PDR6,
+    RN and V, which also carry open_space_set_aside_overridden on
+    `unit_lots` (OPEN-SPACE-SET-ASIDE, severity 2, below the yellow line).
+    planned_development_required true on lots over 87,120 sq ft in every
+    Wilsonville zone (CLOSER_LOOK_PLANNED_DEVELOPMENT, YELLOW, flag
+    PLANNED-DEVELOPMENT-REQUIRED). Expected moves: Wilsonville GREEN lots
+    over two acres to YELLOW; no other colour moves.
+  source: coordinator call 2026-12-11 (rel19 pack, FOLLOWUPS 260 reading), by analogy to 2026-10-10-oregon-city-encode-approach-rule-with-override and 2026-10-15 judgement-only green + flag
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
+    - flats/rules/fields.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
