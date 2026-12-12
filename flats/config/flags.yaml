@@ -1484,6 +1484,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_POCKET_CITY_CODE]
+  BACK-LOT-STANDARDS:
+    description: "Every street line of the lot is a private road or drive, so the lot has no frontage on a public street: a back lot in Milwaukie (MMC 19.201, \"a lot that does not have frontage on a public street, typically accessed via an easement over another property\"). MMC 19.504.6.C then asks 20 ft front and rear yards for middle housing, 10 ft side yards, a driveway paved 14 to 20 ft wide and an access easement at least 6 ft wider than the driveway its whole length. The lot was screened on the zone's ordinary yards with the private drive as its street, and the easement is on land nothing measures (lane cards-live-clack, 2026-12-10)."
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the pod with 20 ft front and rear yards and 10 ft side yards from the lot line nearest the street it takes access from, and confirm the recorded access easement is at least 6 ft wider than a 14 to 20 ft paved driveway"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   LEVEE-REVIEW-ZONE:
     description: "The drawn building stands within the drainage districts' 100 ft levee review area along a Columbia River or Columbia Slough levee (Portland Maps PPD_Flood_and_Natural_Resources/13, measured from the levee toe), or no fitting building was drawn on a lot that area reaches: the district (MCDD, now the Urban Flood Safety and Water Quality District) must review development there, and its rules were not read (Steph 2026-11-28, rulings.yaml 2026-11-28-levee-review-zone-yellow)"
     kind: categorical
@@ -1514,6 +1529,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_LOT_LINE_BUFFER]
+  MEASURE-ALLEY-CENTRELINE:
+    description: "The drawn building stands nearer an alley's centreline than Hillsboro 12.50.130 J.1 allows: beside an alley right-of-way under 20 ft wide the setback from the alley's centreline is at least 10 ft, to keep a 20 ft fire access corridor clear (12.50/12.50.130.txt#L114-L115). The centreline is read half the measured width off the lot line, or at the lot line where nothing measured the alley's width (flats/config/plan_clearances.yaml; cards-live-wash 2026-12-10)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Measure the alley's right-of-way width (20 ft or wider owes nothing) and stand the building 10 ft from its centreline, or draw the building further from the alley line"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ALLEY_CENTRELINE]
+  MEASURE-ENTRANCE-WALKWAY:
+    description: "No 10 ft walkway strip stands before either long wall that may carry the doors, on the lot and off the drawn driveway lane and parking court: Beaverton 60.05.20.7.A asks a walkway internal to the site, 10 ft wide, along the elevation with the primary building entrance, curbed off any parking, in Commercial and Multiple Use zones (60.05/60.05.20.txt#L119,L121-L124). Its relief for a building within 10 ft of the line beside a 10 ft public sidewalk is not measured (flats/config/plan_clearances.yaml; cards-live-wash 2026-12-10)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Draw the plan with a 10 ft walkway before the door wall, clear of the lane and court, or confirm a public sidewalk at least 10 ft wide beside a building within 10 ft of the street line"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ENTRANCE_WALKWAY]
   MEASURE-STREET-THROUGH-LOT:
     description: "A street centre line (not an alley or a private drive) runs through the lot within 50 ft of the drawn building, driveway lane or parking court: the lot may be cut by a road it does not own, and the plan may stand on its right-of-way (rel11 move read G2, Clackamas 21E11AB01100: WALTER through the lot, 25.8 ft from the court)"
     kind: categorical
@@ -1773,6 +1818,22 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FRONT_YARD_AVERAGING]
+  NEIGHBOUR-DRIVEWAY-GAP:
+    description: "The code asks a gap between this lot's new driveway and a driveway on a neighbouring property (Portland PBOT TRN-10.40: 'A minimum of 5 feet of straight curb must separate approaches regardless of ... property ownership'; the other places and their printed figures in flats/config/neighbour_driveways.yaml). The neighbours' driveways are not mapped, so the gap is not checked. Steph 2026-12-10 (rulings.yaml 2026-12-10-neighbour-driveway-gap-flag): GREEN with a flag; the colour is not moved"
+    kind: categorical
+    risk: unlikely
+    # Steph 2026-12-10: green with a flag, never held yellow on this alone.
+    severity: 2
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "On site (or on aerial imagery), find the driveways on the neighbouring lots along the same street and check that the planned driveway keeps the code's gap from each; where it cannot, slide the driveway along the frontage or share an approach with the neighbour"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [NEIGHBOUR_DRIVEWAY_GAP]
   # --- Portland's overlays (flats/geom/pdx_overlays.py, FOLLOWUPS 109) ------
   PDX-MAIN-STREET-TRANSIT:
     description: "The townhouse form on a lot in Portland's Centers Main Street overlay (\"m\"): PCC 33.415.300.B bars \"Houses, attached houses, and duplexes\" within 100 ft of a transit street, and four homes each on its own lot are attached houses unless the lots come from a middle housing land division (33.910). No map of the city's transit streets is held, so every street is taken as one. The apartment form (a fourplex) is not barred."

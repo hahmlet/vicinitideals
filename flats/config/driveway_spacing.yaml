@@ -41,7 +41,13 @@
 # West Linn's Local Commercial Street 50 ft, TSP Table 15): the pod has one
 # driveway, and the neighbours' driveways are not mapped. On every class
 # above a local street a printed driveway-to-driveway figure bars the
-# frontage. Durham 3.7.1.7 stays its own check (flats/geom/durham_apron.py).
+# frontage. Steph 2026-12-10 (rulings.yaml
+# 2026-12-10-neighbour-driveway-gap-flag): a gap to a NEIGHBOUR's driveway
+# is GREEN with a flag, never checked as a fail: the places whose code asks
+# one on a local street (Portland TRN-10.40 5 ft, Clackamas County 25,
+# Canby 10, Estacada 10, Sandy 20, West Linn 50, Wilsonville TC 100,
+# Fairview 50, Hillsboro 2 ft of curb) are in neighbour_driveways.yaml and
+# raise NEIGHBOUR-DRIVEWAY-GAP. Tualatin's 40 ft is the same property's. Durham 3.7.1.7 stays its own check (flats/geom/durham_apron.py).
 # Gresham PWS 6.03 A (no new driveway within 30 ft of a commercial or
 # industrial property line) is not held here: it is a lot-line rule, not a
 # street-class one (FOLLOWUPS 178 hand-off).
@@ -154,6 +160,16 @@ jurisdictions:
     # townhouses through 430-84.4 B(5) (#L876-L878) and which the quadplex
     # sentence prints (430-84.middle-housing.txt#L235-L237). Read as 501-8.5 B.
     # Nothing below encodes the townhouse sentence; this is the citation only.
+    # Not held, checked 2026-12-10 (cards-live-wash, card-readings work
+    # order 7): 501-8.5 B(2)'s Neighborhood Route gate, "Uses with less than
+    # 70 feet of frontage shall not be permitted a permanent single or
+    # separate direct access" (501/501-8.txt#L259-L262), is part of B, which reaches middle housing only through
+    # 430-84.3 B(4); (4)(b) and (c)(iii) give a lot on local streets or
+    # neighborhood routes its approaches outright (cdc.430-84.middle-
+    # housing.txt#L225-L245) and 430-84.4 B(5)(a) the townhouse its own
+    # (#L371-L377). The 2026-10-06 note on corner_access_street in
+    # _unincorporated.yaml reads B's use gates as standing; it only picks
+    # the lower street of two, the cautious side either way.
     applies:
       cite: CDC 501-8.5, for Middle Housing access spacing applies only to Triplexes, Quadplexes and Townhouses in the circumstances of 430-84.3 B(4); 430-84.3 B(4)(c)(ii), a Quadplex on a lot with more than one street frontage, frontages only on collector and/or arterial roads, meets the access spacing of 501-8.5 B
       quote: or/washington/_unincorporated/cdc.501.public-facilities.txt#L876-L878
@@ -1109,6 +1125,25 @@ jurisdictions:
         quote_also: or/clackamas/canby/cmc.16.10.070.txt#L215,L267-L271,L279
 
   or/clackamas/estacada:
+    # SCOPE, read 2026-12-09 (lane clackamas-small-cards; coverage triage
+    # 232-8b). 16.116.010 opens as the standards "to which partitions and
+    # subdivisions must conform" (16.116.010.txt#L3), but its access item
+    # (D)(5) is written for any access: "New and modified accesses shall
+    # conform to this and other sections of the code" (#L28). The zones that
+    # admit the pod send their development there: D, NCR, MMU and CMU say
+    # "Vehicle access shall conform to EMC 16.116 Design Standards and
+    # Improvements" (16.26/16.26.040.txt#L59, 16.25/16.25.050.txt#L87,
+    # 16.33/16.33.030.txt#L100, 16.37/16.37.060.txt#L73), and R-2, R-3, C-1
+    # and C-2 that "Sidewalks, driveways and service driveways shall conform
+    # to standards established by this code" (16.20/16.20.040.txt#L56,
+    # 16.24/16.24.040.txt#L65, 16.28/16.28.040.txt#L19,
+    # 16.32/16.32.040.txt#L54), and 16.116.010 (D)(5) is the driveway-location
+    # standard this code establishes. So the rows below reach the pod's new
+    # driveway on an existing lot in every admitting zone, settled by reading,
+    # and are applied to every lot (no change to what was built 2026-11-29).
+    # The estacada.yaml card on 16.116.010 ("not_here") is about the two land
+    # division lines it carded (#L107 dead-end streets, #L120 flag-lot staff).
+    #
     # EMC 16.116.010 (C), read 2026-11-29 (FOLLOWUPS 232, rank18 item 8).
     # (C)(1): the distance from a street intersection to a driveway "shall
     # meet the minimum spacing requirements for the street classification
@@ -1159,17 +1194,28 @@ jurisdictions:
     # or drive, drawn grey or not, is "Private" -- the sentence reaches City
     # streets only. Neither ranks: the frontage is unread and, as a cross
     # street, the strictest class. Each held line says why (`held`).
+    #
+    # TWO COLLECTOR ROWS (2026-12-10, lane cards-live-clack): the table prints
+    # 200 ft between private accesses on a major collector (#L10-L11) and
+    # 100 ft on a minor one (#L12-L13). They were one `collector` class held
+    # at 100, so a major-collector frontage reported half its own citation's
+    # figure. Each is its own class now (both still barred; no colour moves).
     map: street_class_estacada
     classes:
       Local: local
-      Minor Collector: collector
-      Major Collector: collector
+      Minor Collector: minor_collector
+      Major Collector: major_collector
       Arterial: arterial
     frontage:
-      collector:
+      major_collector:
+        figure_ft: 200
+        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 200 feet on a major collector
+        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9-L11
+        quote_also: or/clackamas/estacada/16.116/16.116.010.txt#L30
+      minor_collector:
         figure_ft: 100
-        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 200 feet on a major collector and 100 feet on a minor collector
-        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9-L10,L12
+        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 100 feet on a minor collector
+        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9,L12-L13
         quote_also: or/clackamas/estacada/16.116/16.116.010.txt#L30
     unread:
       arterial:
@@ -1177,7 +1223,7 @@ jurisdictions:
         quote: or/clackamas/estacada/16.116/16.116.010.txt#L25-L26
     from_intersections:
       - driveway_on: [local]
-        cross: [local, collector, arterial]
+        cross: [local, minor_collector, major_collector, arterial]
         figure_ft: 50
         basis: curb_return
         cite: EMC 16.116.010 (C)(2), new property access shall not be permitted within fifty feet of an intersection unless no other reasonable access is available; (C)(1) and Table 16.116.030, local streets 10 feet

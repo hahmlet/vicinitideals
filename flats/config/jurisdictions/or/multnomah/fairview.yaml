@@ -130,7 +130,10 @@ readings:
       subject to site design review (19.65/19.65.090.txt#L24-L26), reaches the pod only on the
       mixed_use path, an elective the scan never elects (flats/score/configure.py, nothing elected
       by default); were it ever elected, L79-L80 would hold its ground floor to 12 ft commercial
-      or 10 ft residential against the pod's 9 ft 2 in.
+      or 10 ft residential against the pod's 9 ft 2 in. CORRECTED 2026-12-10 (cards-live-clack):
+      this card read only the one-lot quadplex form; (A)(1) reaches the four-townhouse form, so
+      the TCC zone now holds R1's 10 ft as min_ground_story_ft on the unit_lots path (exempt on
+      the one-lot path).
     fingerprint: d9e2bfb045021cbd
   "19.30.080.txt#19.30.080":
     queue: condition
@@ -1556,7 +1559,12 @@ zones:
         cite: FMC 19.30.030(D), Front Yard Setbacks for Infill Housing in Established Residential Areas
         quote: "or/multnomah/fairview/19.30/19.30.030.txt#L286-L290,L294-L299,L301-L303,L305-L307"
     setback_front_max_streets:
-      value: front
+      # named_front (front-max-l8, 2026-12-10): row 8 is the front yard's
+      # maximum and row 11 gives the corner's other street a minimum alone
+      # ("Street Side Yard (corner) Setback Minimum", L190); 19.13 makes a
+      # corner's front the street of the main entrance, which the plan names
+      # (front_lot_line_corner: entrance).
+      value: named_front
       cite: FMC Table 19.30.030.A, Front Yard Setback Maximum; 19.30.030(D) separately governs front yard setbacks
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L160-L162,L190"
   R-7.5:
@@ -1776,7 +1784,12 @@ zones:
         cite: FMC 19.30.030(D), Front Yard Setbacks for Infill Housing in Established Residential Areas
         quote: "or/multnomah/fairview/19.30/19.30.030.txt#L286-L290,L294-L299,L301-L303,L305-L307"
     setback_front_max_streets:
-      value: front
+      # named_front (front-max-l8, 2026-12-10): row 8 is the front yard's
+      # maximum and row 11 gives the corner's other street a minimum alone
+      # ("Street Side Yard (corner) Setback Minimum", L190); 19.13 makes a
+      # corner's front the street of the main entrance, which the plan names
+      # (front_lot_line_corner: entrance).
+      value: named_front
       cite: FMC Table 19.30.030.A, Front Yard Setback Maximum; 19.30.030(D) separately governs front yard setbacks
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L160-L162,L190"
   R-10:
@@ -1991,6 +2004,13 @@ zones:
     setback_front_max_ft:
       value: 30
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L163"
+    setback_front_max_streets:
+      # named_front (front-max-l8, 2026-12-10), as R-6: row 8 holds the
+      # maximum on the front yard; row 11 gives a corner's other street a
+      # minimum alone (L190); 19.13 names the front by the main entrance.
+      value: named_front
+      cite: FMC Table 19.30.030.A, Front Yard Setback Maximum (row 8) and Street Side Yard (corner) Setback Minimum (row 11); FMC 19.13 Front Yard Orientation
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L160,L163,L190"
   RM:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
     # Zoned residential but no new detached house (or/multnomah/fairview/19.30/19.30.020.txt#L31-L42:
@@ -2229,6 +2249,13 @@ zones:
     setback_front_max_ft:
       value: 30
       quote: "or/multnomah/fairview/19.30/19.30.030.txt#L165"
+    setback_front_max_streets:
+      # named_front (front-max-l8, 2026-12-10), as R-6: row 8 holds the
+      # maximum on the front yard; row 11 gives a corner's other street a
+      # minimum alone (L190); 19.13 names the front by the main entrance.
+      value: named_front
+      cite: FMC Table 19.30.030.A, Front Yard Setback Maximum (row 8) and Street Side Yard (corner) Setback Minimum (row 11); FMC 19.13 Front Yard Orientation
+      quote: "or/multnomah/fairview/19.30/19.30.030.txt#L160,L165,L190"
   RM/TOZ:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
     # Zoned residential but no new detached house (or/multnomah/fairview/19.30/19.30.020.txt#L31-L42:
@@ -2461,6 +2488,25 @@ zones:
           when: [fairview_outside_storefront_district]
           cite: FMC Table 19.65.020(A) row 1.h, Quadplexes P; the storefront limits of 19.65.030(D) reach only the district Figure 19.65.030(B) maps
           quote: "or/multnomah/fairview/19.65.txt#L47-L49,L51-L62,L83-L85,L182-L184,L186-L188,L190,L196-L198"
+    # 19.65.090 R1 (lane cards-live-clack, 2026-12-10; card-readings card
+    # 19.65.090.txt#19.65.090~prose): "For ground floor area associated with a
+    # residential use, the height is 10 feet", floor to the bottom of the
+    # structure, 25 ft deep from the street facade (19.65/19.65.090.txt#L80-L82),
+    # required in the storefront district and elsewhere (#L87-L88). The
+    # section reaches "Three or more attached townhomes on their own lots"
+    # (#L10) but not one quadplex building on one lot (#L14, #L18; the
+    # 19.65.090 card above), so it binds the four-townhouse form only. The
+    # pod's storey is 9 ft 2 in (rulings.yaml 2026-11-12, 20x25): that form
+    # misses; the one-lot form is untouched, so no lot's colour moves.
+    min_ground_story_ft:
+      exempt: true
+      cite: FMC 19.65.090(A), the design standards reach three or more attached townhomes on their own lots, quadplex developments with more than one building and multi-unit housing; one four-unit building on one lot is none of them
+      quote: "or/multnomah/fairview/19.65/19.65.090.txt#L6,L10,L14,L18"
+      variants:
+        - value: 10
+          when: [unit_lots]
+          cite: FMC 19.65.090 R1, ground floor height for ground floor area associated with a residential use, 10 feet
+          quote: "or/multnomah/fairview/19.65/19.65.090.txt#L79-L82"
     # 19.65.100(A)(1), in words: "There is no minimum or maximum residential
     # density standard. Density shall be controlled by the applicable floor
     # area and building height standards." The chapter then states no floor

@@ -1062,6 +1062,15 @@ crossrefs:
       build new streets to the county's own standards (or/metro/3.08/3.08.110.txt#L89-L91). A fourplex on an existing
       lot builds no new street, so neither branch is taken; nothing here sets a lot dimension,
       a setback or a driveway figure.
+  # --- coverage triage 232-39 (2026-12-09, clackamas-small-cards) ---------------
+  "10001":
+    outcome: misread
+    note: >-
+      Not a reference: the table title "Table 1001-1: Applicability of Section 10001"
+      (1001/1001.03.txt#L16) is "Section 1000" with its footnote mark run into the number by the
+      text extraction; footnote 1 is printed under the table (#L90). The subsection the table serves says Section 1000 applies "as identified in
+      Table 1001-1" (1001.03.txt#L3-L4), and its columns are the 1002 to 1021 sections of Section
+      1000 (#L18-L20). No Section 10001 exists in the ZDO.
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows ---------------------
   # Ruled from the citing sentence; the target section is not held. Each is a use-table
   # line naming another use, a procedure, or state session law.
@@ -2466,8 +2475,8 @@ defaults:
   # NOT IN R-5 TO R-30 OR THE VR DISTRICTS (2026-11-10, fg4-fixes): Table 1001-1
   # leaves the 1009 column blank for middle housing there (1001.03.txt#L61,L66-L72),
   # so those nine districts hold the strip exempt; every other district keeps it.
-  # NOT ENCODED: the strip's street half and 1009.06's five feet at a front lot
-  # line (FOLLOWUPS 146 round 4 hand-off).
+  # STREET HALF ENCODED 2026-12-10 (cards-live-clack): `parking_street_setback_ft`
+  # below, exempt and 10 ft wherever the strip is (FOLLOWUPS 146 round 4).
   parking_side_yard_allowed:
     value: lane_and_court
     cite: Clackamas ZDO 202, a setback is the distance between a structure and the lot line; no section bars surface parking from a side setback
@@ -2486,6 +2495,19 @@ defaults:
     url: https://www.clackamas.us/planning/zdo1009
     retrieved: '2026-11-05'
     quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60"
+  # THE STREET HALF (2026-12-10, lane cards-live-clack): 1009.03(B)(1) puts the
+  # same strip against "abutting lots or rights-of-way" (1009.03.txt#L58,L60), and
+  # 1009.06(C)(3) asks five feet of landscaping along front lot lines in every
+  # district but SCMU (or/clackamas/_unincorporated/1009/1009.06.txt#L7). Every
+  # district the pod enters sets the building 10 ft or more back from the
+  # front, so a court beside the building stands back of the strip there (`paper.py` charges only what the parking
+  # setback asks past the front setback).
+  parking_street_setback_ft:
+    value: 5
+    cite: Clackamas ZDO 1009.03(B)(1), five-foot landscaping strip at the perimeter of a surface parking area adjacent to abutting lots or rights-of-way; 1009.06(C)(3), five feet of landscaping abutting front lot lines
+    url: https://www.clackamas.us/planning/zdo1009
+    retrieved: '2026-12-10'
+    quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L58,L60"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street
@@ -2794,6 +2816,12 @@ zones:
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
       quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -2882,6 +2910,12 @@ zones:
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
     # district's, on either path.
     parking_lot_line_buffer_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
       exempt: true
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
@@ -2995,6 +3029,12 @@ zones:
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
       quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3098,6 +3138,12 @@ zones:
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
     # district's, on either path.
     parking_lot_line_buffer_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
       exempt: true
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
@@ -3211,6 +3257,12 @@ zones:
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
       quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3303,6 +3355,12 @@ zones:
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
       retrieved: '2026-11-10'
       quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
     quadplex_allowed:
       # Table 315-1, Quadplexes row, first column: "R-5 - R-30" reads P7,8 --
       # permitted, subject to note 7 (a lot of record may hold only one of the
@@ -3390,6 +3448,12 @@ zones:
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
     # district's, on either path.
     parking_lot_line_buffer_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
       exempt: true
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
@@ -3516,6 +3580,12 @@ zones:
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
     # district's, on either path.
     parking_lot_line_buffer_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
       exempt: true
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
@@ -3671,6 +3741,12 @@ zones:
     # 1001-1" (#L31-L32). So the layer's 1009.03(B)(1) strip is not this
     # district's, on either path.
     parking_lot_line_buffer_ft:
+      exempt: true
+      cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
+      url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
+      retrieved: '2026-11-10'
+      quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L3-L4,L61,L66-L72"
+    parking_street_setback_ft:
       exempt: true
       cite: Clackamas ZDO 1001.03 and Table 1001-1, middle housing in the R-5 to R-30, VR-4/5 and VR-5/7 Districts, no tick under 1009 Landscaping (ticked for middle housing in all other zoning districts)
       url: https://dochub.clackamas.us/documents/drupal/5bf0ce34-f47f-4f3b-a419-30d1f226e70c
@@ -4098,6 +4174,18 @@ zones:
     setback_front_ft:
       value: 15
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1592-L1599"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -4106,11 +4194,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       value: 50
       cite: Clackamas ZDO 1005.02(E), inside the UGB, except for industrial developments, a minimum of 50 percent of the street frontage of the development site shall have buildings located at the minimum front setback line
       url: https://www.clackamas.us/planning/zdo1005
@@ -4411,6 +4499,18 @@ zones:
     setback_front_ft:
       value: 15
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1592-L1599"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -4419,11 +4519,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       value: 50
       cite: Clackamas ZDO 1005.02(E), inside the UGB, except for industrial developments, a minimum of 50 percent of the street frontage of the development site shall have buildings located at the minimum front setback line
       url: https://www.clackamas.us/planning/zdo1005
@@ -4727,6 +4827,18 @@ zones:
     setback_front_ft:
       value: 15
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1592-L1599"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -4735,11 +4847,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       value: 50
       cite: Clackamas ZDO 1005.02(E), inside the UGB, except for industrial developments, a minimum of 50 percent of the street frontage of the development site shall have buildings located at the minimum front setback line
       url: https://www.clackamas.us/planning/zdo1005
@@ -4996,6 +5108,18 @@ zones:
       # one in this table stated as a number rather than a cross-reference.
       value: 18
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1600-L1607"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -5004,11 +5128,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       # The 18 ft maximum (setback_front_max_ft) bounds the band too; the
       # nearer, 10 ft, governs (share_band).
       value: 50
@@ -5098,6 +5222,12 @@ zones:
       would not have bound anyway) and minimum density ("See Section 1012").
     # 1009.03(B)(1): the perimeter strip is 10 feet in this district (FOLLOWUPS 146).
     parking_lot_line_buffer_ft:
+      value: 10
+      cite: Clackamas ZDO 1009.03(B)(1), in the OA, VA, VCS and VO Districts the minimum width shall be 10 feet
+      url: https://www.clackamas.us/planning/zdo1009
+      retrieved: '2026-11-05'
+      quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62"
+    parking_street_setback_ft:
       value: 10
       cite: Clackamas ZDO 1009.03(B)(1), in the OA, VA, VCS and VO Districts the minimum width shall be 10 feet
       url: https://www.clackamas.us/planning/zdo1009
@@ -5240,6 +5370,18 @@ zones:
       # "15 feet[5]"; note 5 is about nonconforming detached houses.
       value: 15
       quote: "or/clackamas/_unincorporated/315/315.04.txt#L1592,L1596"
+    building_frontage_corner:
+      # clack-transit-trace 2026-12-10: (E)(3) names the one frontage. A
+      # major transit street is read off Comprehensive Plan Maps 5-8a and
+      # 5-8c (ZDO 202, zdo.202.definitions.txt#L331), traced in
+      # flats/config/areas/or/clackamas/_unincorporated/major-transit-streets*.geojson
+      # (flats.geom.major_transit); the functional class off the county's
+      # road inventory (street_line_ranks). Unread anywhere: unheld.
+      value: major_transit_then_class
+      cite: Clackamas ZDO 1005.02(E)(3), if a development has frontage on more than one street, 1005.02(E) must be met on only one frontage -- a major transit street, else the street with the higher functional classification, else the longest frontage
+      url: https://www.clackamas.us/planning/zdo1005
+      retrieved: '2026-12-10'
+      quote: "or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62"
     building_frontage_min_pct:
       # fg4-fixes 2026-11-10 (false-green round 4, 19108 SE River Rd, C3):
       # 1005.02(E) noted 2026-09-09 but held only as axis_required. Half
@@ -5248,11 +5390,11 @@ zones:
       # design standards apply" (L3) and Table 1001-1 ticks Section 1005
       # for middle housing outside the R and VR districts. Held
       # conservatively: (E)(1)'s 20 ft relief bought with pedestrian
-      # amenities is not taken, and (E)(3)'s one-frontage rule (major
+      # amenities is not taken. (E)(3)'s one-frontage rule (major
       # transit street, then the higher functional class, then the
-      # longest) is not held -- FLATS holds no major-transit-street
-      # map -- so a lot on two streets needs every street for GREEN
-      # (building_frontage_corner absent).
+      # longest) is held since clack-transit-trace 2026-12-10
+      # (building_frontage_corner); where it names no one street on what
+      # was read, a lot on two streets needs every street for GREEN.
       # Carried by like: HDR to SHD, RCHDR, RTL, CC, C3 and OC, and through
       # RCHDR to RCC and RCO, every one of which holds a 15 ft minimum front
       # setback (SHD its own 15, RCHDR note 8's 15, the rest HDR's).
@@ -6013,6 +6155,12 @@ zones:
       url: https://www.clackamas.us/planning/zdo1009
       retrieved: '2026-11-05'
       quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62"
+    parking_street_setback_ft:
+      value: 10
+      cite: Clackamas ZDO 1009.03(B)(1), in the OA, VA, VCS and VO Districts the minimum width shall be 10 feet
+      url: https://www.clackamas.us/planning/zdo1009
+      retrieved: '2026-11-05'
+      quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62"
   # === The September 2026 map's thirty codes, ruled 2026-09-20 =============
   #
   # Steph's rule: every code the county map carries is read once, its reason
@@ -6128,6 +6276,12 @@ zones:
       question it is asked.
     # 1009.03(B)(1): the perimeter strip is 10 feet in this district (FOLLOWUPS 146).
     parking_lot_line_buffer_ft:
+      value: 10
+      cite: Clackamas ZDO 1009.03(B)(1), in the OA, VA, VCS and VO Districts the minimum width shall be 10 feet
+      url: https://www.clackamas.us/planning/zdo1009
+      retrieved: '2026-11-05'
+      quote: "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62"
+    parking_street_setback_ft:
       value: 10
       cite: Clackamas ZDO 1009.03(B)(1), in the OA, VA, VCS and VO Districts the minimum width shall be 10 feet
       url: https://www.clackamas.us/planning/zdo1009

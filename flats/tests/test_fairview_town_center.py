@@ -279,3 +279,14 @@ def test_the_town_center_citations_all_point_at_their_own_sentence(
     ready = readiness_for(fairview, store=ProvenanceStore())
     assert ready.no_evidence == ()
     assert ready.misquoted == ()
+
+
+# --- 19.65.090 R1 on the four-townhouse form (cards-live-clack, 2026-12-10)
+def test_r1_ground_floor_reaches_the_townhouse_form_only(rules: RuleSet) -> None:
+    one_lot = rules.resolve(FAIRVIEW, "TCC", POD)
+    assert "min_ground_story_ft" not in one_lot.values or one_lot.values["min_ground_story_ft"].value is None
+    townhomes = rules.resolve(FAIRVIEW, "TCC", (*POD, "unit_lots"))
+    held = townhomes.values["min_ground_story_ft"]
+    assert held.value == 10
+    text = " ".join(ProvenanceStore().quote(held.prov.quote).split())
+    assert "For ground floor area associated with a residential use, the height is 10 feet" in text

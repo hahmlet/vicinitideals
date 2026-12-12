@@ -900,6 +900,11 @@ _NEIGHBOUR_FACTS = frozenset(
         "abuts_residential_zone",
         "abuts_nonresidential_zone",
         "abuts_commercial_zone",
+        "washington_411_beside_r5_r6",
+        "washington_411_beside_residential",
+        "washington_411_beside_column_4",
+        "washington_411_beside_column_5",
+        "washington_411_beside_column_6",
     }
 )
 

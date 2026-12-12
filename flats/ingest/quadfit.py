@@ -180,6 +180,7 @@ from flats.geom.neighbour import (
 from flats.geom.park import PARK_FACTS, observed_parks
 from flats.geom import assigned_stalls, historic_lists
 from flats.geom import lot_line_buffer
+from flats.geom import plan_clearances
 from flats.geom import pdx_overlays as pdx
 from flats.geom import split_zone as split_zones
 from flats.geom.sidewalk import (
@@ -195,7 +196,7 @@ from flats.geom.first_floor_uses import CONDITION as FIRST_FLOOR_FACT, observed_
 from flats.geom.street_types import CONDITION as STREET_TYPE_FACT, observed_street_types
 from flats.geom.street_typology import observed_typology
 from flats.geom import street_names
-from flats.geom import transit_streets
+from flats.geom import major_transit, transit_streets
 from flats.geom.street_class import (
     LOCAL_STREET,
     load_class_maps,
@@ -341,6 +342,7 @@ from flats.score.screen import (
     CLOSER_LOOK_DISTRICT_EDGE,
     FRONT_MAX,
     FRONT_MAX_DRAWN_TOL_FT,
+    NAMED_FRONT,
     COURT_SHAPED,
     PARKING_SETBACK_DOUBT,
     SIGHT_CORNER_ENGINEER,
@@ -1887,6 +1889,11 @@ class QuadfitLot:
     #: setback is measured from there. None where the code asks nothing of
     #: one, or nothing was read.
     sidewalk_easement_ft: float | None = None
+    #: The lot has street lines and every one is a private road or drive
+    #: (:func:`back_lot_of`): no frontage on a public street, a "back lot"
+    #: where the code writes its own standards for one
+    #: (:data:`BACK_LOT_CODES`, :func:`back_lot_checked`).
+    back_lot: bool = False
     #: The ground of other districts this lot lies in, where the maps put it
     #: in more than one (:mod:`flats.geom.split_zone`,
     #: :func:`with_split_zones`); empty on a lot in one.
@@ -2875,6 +2882,40 @@ def _street_kinds(row: Mapping[str, Any]) -> list[Any] | None:
     return kinds if isinstance(kinds, list) else None
 
 
+#: s4's ``street_kind_json`` values for a street line on a public way: a
+#: public street, or a slip road of the ordinary street grid (``connector``,
+#: RLIS 1321/1421/1471/1521 -- public, whatever the code makes of it).
+PUBLIC_STREET_KINDS: frozenset[str] = frozenset({"street", "connector"})
+
+
+def back_lot_of(row: Mapping[str, Any]) -> bool:
+    """Whether the lot has no frontage on a public street, reached only by a
+    private road or drive: it has street lines (s4's class ``F``), s4 read
+    a kind for every line, none of its street lines is on a public way
+    (:data:`PUBLIC_STREET_KINDS`) and at least one is a line only a private
+    road or drive makes (:data:`DRIVE_STREET_KINDS`).
+
+    False where s4 recorded no kinds (the row is read as s4 read it, with
+    no drive, as :func:`drive_reading` reads it), where no line is a street
+    (a landlocked lot keeps its own NO_FRONTAGE answer), and where the only
+    street lines are a freeway's or across a railroad (the limited reading's
+    own hold). Answered for every lot; read only where the lot's code
+    writes back-lot standards (:data:`BACK_LOT_CODES`)."""
+    kinds = _street_kinds(row)
+    if not kinds:
+        return False
+    try:
+        raw = json.loads(row.get("edges_json") or "[]")
+    except (TypeError, ValueError):
+        return False
+    if len(raw) != len(kinds):
+        return False
+    street = [k for e, k in zip(raw, kinds, strict=True) if len(e) > 4 and e[4] == STREET_CLASS]
+    if not street or any(k in PUBLIC_STREET_KINDS for k in street):
+        return False
+    return any(k in DRIVE_STREET_KINDS for k in street)
+
+
 #: The fact (pdx-gaps-1204, 2026-12-04): a lot with a front lot line on a
 #: shared court may hold only a house, an attached house or a duplex, with or
 #: without an ADU (PCC 33.110.263.C.1 in R20 to R2.5; 33.120.282.C.1 in the
@@ -3469,6 +3510,7 @@ def lot_from_row(
         jurisdiction=juris,
         zone=screened_zone(row, layers),
         layer_id=layer_id,
+        back_lot=back_lot_of(row),
         facts=facts,
         observed=observed,
         front_bearings=tuple(float(b) for b in json.loads(row.get("front_bearings_json") or "[]")),
@@ -4838,6 +4880,30 @@ def with_street_transit(rows: list[dict[str, Any]], sources: Path | None) -> int
     for row, edges in asked:
         row["street_transit_json"] = json.dumps(transit_streets.read(edges, maps))
     return len(asked)
+
+
+def with_major_transit(rows: list[dict[str, Any]]) -> int:
+    """Read which street lines lie on a major transit street, in place
+    (``street_transit_json``, :mod:`flats.geom.major_transit`), and say on how
+    many lots. Only on a lot with more than one street line in a place whose
+    code names the frontage by it (:data:`flats.geom.major_transit.SERVES`,
+    ZDO 1005.02(E)(3)). The layer is held in the repo, so no snapshot is
+    needed; a lot with no shape is not read."""
+    import shapely
+
+    mt: major_transit.MajorTransit | None = None
+    n = 0
+    for row in rows:
+        if _layer_id(row) not in major_transit.SERVES or not row.get("lot_wkb"):
+            continue
+        edges = json.loads(row.get("edges_json") or "[]")
+        if sum(1 for e in edges if len(e) >= 5 and e[4] == STREET_CLASS) < 2:
+            continue
+        mt = mt or major_transit.load()
+        lot = shapely.from_wkb(bytes(row["lot_wkb"]))
+        row["street_transit_json"] = json.dumps(major_transit.read(edges, mt, lot))
+        n += 1
+    return n
 
 
 def with_sidewalk_easement(rows: list[dict[str, Any]], sources: Path | None) -> int:
@@ -7170,6 +7236,64 @@ def levee_review_checked(s: Screened, lot: QuadfitLot, area: Any = None) -> Scre
 
     def ask(x: Screening) -> Screening:
         reasons = x.reasons if CLOSER_LOOK_LEVEE_REVIEW in x.reasons else (*x.reasons, CLOSER_LOOK_LEVEE_REVIEW)
+        triage = Triage.yellow if x.triage is Triage.green else x.triage
+        flags = x.flags
+        if not any(f.code == flag.code for f in flags):
+            flags = (*flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+
+
+BACK_LOT = "BACK-LOT-STANDARDS"
+#: The places whose code writes standards for a back lot, a lot with no
+#: frontage on a public street, that no field holds: (cite, the definition's
+#: quote, the standards' quote). Milwaukie MMC 19.201 "Back lot" means "a lot
+#: that does not have frontage on a public street, typically accessed via an
+#: easement over another property" (19/19.201.txt#L362), and 19.504.6.C
+#: holds one to 20 ft front and rear yards for middle housing, 10 ft side
+#: yards, a driveway paved 14 to 20 ft and an access easement 6 ft wider
+#: than the drive its whole length (19.504/19.504.6.txt#L80-L110); the
+#: easement is on other land and nothing measures it, and the yards are not
+#: the zone's (lane cards-live-clack, 2026-12-10).
+BACK_LOT_CODES: dict[str, tuple[str, str, str]] = {
+    "or/clackamas/milwaukie": (
+        "Milwaukie MMC 19.504.6.C, back lots: front and rear yards 20 ft for middle housing, side "
+        "yards 10 ft, a driveway paved at least 14 ft and at most 20 ft wide, and an access "
+        "easement at least 6 ft wider than the driveway throughout its length",
+        "or/clackamas/milwaukie/19/19.201.txt#L362",
+        "or/clackamas/milwaukie/19.504/19.504.6.txt#L80-L110",
+    ),
+}
+
+
+def back_lot_checked(s: Screened, lot: QuadfitLot) -> Screened:
+    """``s`` held out of GREEN where the lot is a back lot
+    (:attr:`QuadfitLot.back_lot`, every street line a private road or drive)
+    in a place whose code writes back-lot standards no field holds
+    (:data:`BACK_LOT_CODES`): YELLOW with BACK-LOT-STANDARDS, never RED on
+    this alone; a lot already YELLOW or RED keeps its colour and the flag
+    rides along. The lot was screened on the ordinary yards (the private
+    drive read as its street, rulings.yaml
+    2026-11-28-private-drive-is-the-street-for-doors), and the access
+    easement the code sizes off the drive is on land nothing measures."""
+    code = BACK_LOT_CODES.get(str(lot.layer_id or ""))
+    if code is None or not lot.back_lot:
+        return s
+    cite, defined, quote = code
+    flag = flag_plan.Flag(
+        BACK_LOT,
+        flag_plan.LOT,
+        FACT_UNOBSERVED,
+        source=(
+            f"every street line of the lot is a private road or drive, so it has no frontage on a "
+            f"public street ({defined}); {cite} ({quote}): screened on the ordinary yards, and the "
+            f"easement is not measured"
+        ),
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if FACT_UNOBSERVED in x.reasons else (*x.reasons, FACT_UNOBSERVED)
         triage = Triage.yellow if x.triage is Triage.green else x.triage
         flags = x.flags
         if not any(f.code == flag.code for f in flags):
@@ -10270,9 +10394,15 @@ def _screen_lot_once(
         won = hollywood_fourplex_flagged(won, lot)
         # The drainage districts' levee review area (Steph 2026-11-28).
         won = levee_review_checked(won, lot)
+        # A back lot, no frontage on a public street (Milwaukie 19.504.6.C).
+        won = back_lot_checked(won, lot)
         # Annexed land that keeps the county's zoning (pockets-measure).
         won = pocket_city_code_checked(won, lot)
         won = lot_line_buffer.checked(won, lot)
+        # Hillsboro's alley fire corridor and Beaverton's entrance walkway
+        # (cards-live-wash 2026-12-10).
+        won = plan_clearances.alley_centreline_checked(won, lot)
+        won = plan_clearances.entrance_walkway_checked(won, lot)
         # A street drawn through the lot, near the plan (rel11 G2).
         won = street_through_checked(won, lot, _WORKER.get("through_streets"))
         won = drive_touch_checked(won)
@@ -10930,6 +11060,7 @@ def front_max_streets(
     edges = _front_max_edges(s)
     if not (drawing.get("fits") and ring and len(ring) >= 4) or edges is None:
         return None
+    edges = _named_front_edges(s, edges)
     cut = s.envelope is not None and s.envelope.source == "flats"
     if cut:
         edges = dedicated(edges, s.rules, lot.zone)
@@ -11146,6 +11277,37 @@ def _front_max_reading(edges: LotEdges) -> tuple[tuple[tuple[Edge, ...], ...], b
 def _front_max_chains(edges: LotEdges) -> tuple[tuple[Edge, ...], ...]:
     """The lot's streets as the maximum front setback reads them."""
     return _front_max_reading(edges)[0]
+
+
+def _named_front_edges(s: Screened, edges: LotEdges) -> LotEdges:
+    """``edges`` with the plan's named front named (:func:`name_front`) where
+    the zone holds its maximum on the front the code names
+    (``setback_front_max_streets: named_front``,
+    :data:`flats.score.screen.NAMED_FRONT`) and the plan named one
+    (:attr:`Screened.front_deg`): the second street's lines become street
+    sides, so only the front's street is flagged a front. Renaming changes
+    no line's place, so the streets measured are the same; a chord that runs
+    with neither street stays a front, and a street that carries it is read
+    as a second front (unheld), never as the side. Unchanged otherwise."""
+    front = getattr(s, "front_deg", None)
+    if front is None or s.rules.get("setback_front_max_streets") != NAMED_FRONT:
+        return edges
+    return name_front(edges, float(front))
+
+
+def _front_max_owed_rows(
+    s: Screened, measured: tuple[tuple[bool, float, float, float], ...]
+) -> tuple[int, ...]:
+    """Which of ``measured`` the maximum is owed on, for the slide toward
+    the worst of them (:func:`_front_max_flush`): the one front under
+    :data:`~flats.score.screen.NAMED_FRONT`, every street otherwise (the
+    slide toward a street side the maximum does not reach buys nothing).
+    ``front`` keeps its every-street slide: its lots were bounded on it."""
+    if s.rules.get("setback_front_max_streets") == NAMED_FRONT:
+        fronts = tuple(i for i, row in enumerate(measured) if row[0])
+        if len(fronts) == 1:
+            return fronts
+    return tuple(range(len(measured)))
 
 
 def _front_max_edges(s: Screened) -> LotEdges | None:
@@ -11442,8 +11604,13 @@ def _front_max_flush(
         return None
     cut = s.envelope.source == "flats"
     chains = _front_max_chains(dedicated(edges, s.rules, s.lot.zone) if cut else edges)
+    owed = _front_max_owed_rows(s, measured)
     over, chain = max(
-        ((row[1] - float(cap), c) for row, c in zip(measured, chains, strict=True)),
+        (
+            (row[1] - float(cap), c)
+            for i, (row, c) in enumerate(zip(measured, chains, strict=True))
+            if i in owed
+        ),
         key=lambda t: t[0],
     )
     if pull:
@@ -13374,8 +13541,9 @@ def street_line_transit(edges: LotEdges | None) -> tuple[str | None, ...]:
     * ``N`` (no route) only where every line of the street at least
       :data:`TRANSIT_CHORD_FT` long read none -- a route along one stretch of
       the street is a route on it;
-    * ``F`` or ``T`` where the lines that read one read the same and cover
-      :data:`RANKED_SHARE` of the street, and no line read none;
+    * ``F`` or ``T`` (Beaverton), or ``M`` (a Clackamas major transit street,
+      :mod:`flats.geom.major_transit`), where the lines that read one read the
+      same and cover :data:`RANKED_SHARE` of the street, and no line read none;
     * None otherwise: unread, which leaves the primary frontage unheld.
 
     :attr:`flats.score.screen.LotFacts.street_line_transit`."""
@@ -13388,7 +13556,11 @@ def street_line_transit(edges: LotEdges | None) -> tuple[str | None, ...]:
         if total > 0 and long and all(e.street_transit == transit_streets.NO_TRANSIT for e in long):
             out.append(transit_streets.NO_TRANSIT)
             continue
-        read = [e for e in chain if e.street_transit in (transit_streets.FREQUENT, transit_streets.TRANSIT)]
+        read = [
+            e
+            for e in chain
+            if e.street_transit in (transit_streets.FREQUENT, transit_streets.TRANSIT, major_transit.MAJOR)
+        ]
         states = {e.street_transit for e in read}
         covered = sum(e.length_ft for e in read)
         if (
@@ -14772,6 +14944,9 @@ def run(
     carried = with_street_transit(rows, sources)
     if carried:
         log(f"bridge: transit per street line read on {carried:,} lots")
+    majored = with_major_transit(rows)
+    if majored:
+        log(f"bridge: major transit street per street line read on {majored:,} lots")
     eased = with_sidewalk_easement(rows, sources)
     if eased:
         log(f"bridge: worst-case sidewalk easement taken on {eased:,} lots")

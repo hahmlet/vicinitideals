@@ -71,6 +71,7 @@ from flats.geom.durham_apron import DURHAM_APRON_MIN_CLEARANCE_FT
 from flats.rules.conditions import CONDITIONS, Tier
 from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
+from flats.rules.neighbour_driveways import NeighbourGap, gap_for
 from flats.rules.resolver import ALTERNATIVES, Verdict as RuleVerdict, ZoneResolution
 from flats.score.configure import Configuration
 from flats.score.court_ban import (
@@ -260,6 +261,19 @@ def setback_doubts(rules: ZoneResolution) -> dict[str, float]:
     return out
 
 
+def _has_street_lines(lot: LotFacts) -> bool:
+    """Whether the lot's street lines were measured (a driveway can meet a
+    street): the lots :data:`NEIGHBOUR_DRIVEWAY_GAP` is raised on. A lot
+    whose streets nothing measured carries no note."""
+    return not lot.landlocked and (bool(lot.street_lines_ft) or lot.street_line_min_ft is not None)
+
+
+def neighbour_driveway_gap(rules: ZoneResolution) -> NeighbourGap | None:
+    """The gap the code asks between the pod's driveway and a neighbour's,
+    where it asks one (:data:`NEIGHBOUR_DRIVEWAY_GAP`; Steph 2026-12-10)."""
+    return gap_for(rules.jurisdiction, rules.zone)
+
+
 def front_yard_averaging(rules: ZoneResolution) -> bool:
     """Whether the code sets the front yard from the neighbours' front yards
     (:data:`FRONT_YARD_AVERAGING`; Wilsonville WC 4.182)."""
@@ -404,6 +418,16 @@ CLOSER_LOOK_POCKET_CITY_CODE = "CLOSER_LOOK_POCKET_CITY_CODE"
 #: neighbour was not read (:func:`flats.geom.lot_line_buffer.checked`;
 #: Gresham 9.0111(A), FOLLOWUPS 222). Never GREEN on that drawing.
 CLOSER_LOOK_LOT_LINE_BUFFER = "CLOSER_LOOK_LOT_LINE_BUFFER"
+#: The drawn building stands nearer an alley's centreline than the code
+#: allows beside an alley under 20 ft wide, or the alley's width was not
+#: measured (:func:`flats.geom.plan_clearances.alley_centreline_checked`;
+#: Hillsboro 12.50.130 J.1). Never GREEN on that drawing.
+CLOSER_LOOK_ALLEY_CENTRELINE = "CLOSER_LOOK_ALLEY_CENTRELINE"
+#: No clear strip of the code's walkway width stands before a wall that may
+#: carry the doors, on the lot and off the drawn lane and court
+#: (:func:`flats.geom.plan_clearances.entrance_walkway_checked`; Beaverton
+#: 60.05.20.7.A). Never GREEN on that drawing.
+CLOSER_LOOK_ENTRANCE_WALKWAY = "CLOSER_LOOK_ENTRANCE_WALKWAY"
 #: A street centreline that is no alley or private drive runs through the
 #: lot within reach of the drawn building, lane or court
 #: (:func:`flats.ingest.quadfit.street_through_checked`, rel11 move read G2:
@@ -681,6 +705,13 @@ CLOSER_LOOK_SINGLE_HOUSE_SETBACKS = "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS"
 #: 2026-11-30-wilsonville-front-yard-averaging-flag: GREEN with a warning --
 #: FRONT-YARD-AVERAGING, below the yellow line; the colour is not moved.
 FRONT_YARD_AVERAGING = "FRONT_YARD_AVERAGING"
+#: The code asks a gap between the pod's new driveway and a driveway on a
+#: neighbouring property (Portland TRN-10.40's 5 ft of straight curb, and the
+#: other places in flats/config/neighbour_driveways.yaml). The neighbours'
+#: driveways are not mapped. Steph 2026-12-10, rulings.yaml
+#: 2026-12-10-neighbour-driveway-gap-flag: GREEN with a flag --
+#: NEIGHBOUR-DRIVEWAY-GAP, below the yellow line; the colour is not moved.
+NEIGHBOUR_DRIVEWAY_GAP = "NEIGHBOUR_DRIVEWAY_GAP"
 SIDE_YARD_PARKING_SILENT = (
     "The code neither allows nor forbids parking in the side yard; "
     "see rulings.yaml 2026-11-05-side-yard-parking-silent-codes."
@@ -1332,6 +1363,18 @@ TRANSIT_OR_DISTRICT = "transit_or_district"
 #: and inside a district (33.130.215.C.2.c) the map marks every street, so
 #: neither reading is ever wrongly passed or failed.
 TRANSIT_ELSE_ONE = "transit_else_one"
+#: ``setback_front_max_streets`` for a maximum held on the front lot line
+#: alone, where the front is the line the code NAMES on a corner lot
+#: (``front_lot_line_corner``: the narrowest frontage, the entrance's street,
+#: the depth's): the plan's named front (:attr:`flats.ingest.quadfit.Screened.front_deg`)
+#: is the one front among the lot's streets, and the second street is a
+#: street side the maximum does not reach (front-max-l8, FOLLOWUPS 247).
+#: ``front`` reads the street lines as s4 cut them, every street of a corner
+#: a front, so on a corner it is unheld; this is the same reading on the
+#: plan's front. A corner whose front no plan named (a code that makes both
+#: streets fronts, an alley that bars the name), a through lot and a lot on
+#: three streets keep ``front``'s answer.
+NAMED_FRONT = "named_front"
 #: ``setback_front_max_streets`` readings whose owed streets a lot line
 #: nothing calls a street line can change (:attr:`LotFacts.front_max_reach_hidden`):
 #: a street there may be one the maximum is held on -- every street of a
@@ -1762,8 +1805,11 @@ class LotFacts:
     #: flags Frequent Service runs along it, ``T`` other routes only, ``N``
     #: none, None unread. Which street is the primary frontage where the code
     #: orders it by transit, then class (``building_frontage_corner:
-    #: transit_then_class``, Beaverton 60.05.15.6.A.1). Empty where nothing
-    #: read it, which leaves every street unread.
+    #: transit_then_class``, Beaverton 60.05.15.6.A.1). ``M`` a major transit
+    #: street off Clackamas Comprehensive Plan Maps 5-8a/5-8c
+    #: (:mod:`flats.geom.major_transit`, ``major_transit_then_class``, ZDO
+    #: 1005.02(E)(3)). Empty where nothing read it, which leaves every street
+    #: unread.
     street_line_transit: tuple[str | None, ...] = ()
     #: Each of those streets' Beaverton Downtown street type off Figure
     #: 70.15.15.1, on the same chains in the same order, as ``(street type,
@@ -5453,8 +5499,10 @@ def front_max_owed(
     and nothing here says which). None where nothing was measured.
 
     ``setback_front_max_streets`` says which (FOLLOWUPS 147): ``every``
-    street line; the ``front`` lot line alone (where the plan names one
-    front; several fronts are ``unheld``); ``one`` street at the
+    street line; the ``front`` lot line alone (where the lot's street lines
+    carry one front; several fronts are ``unheld``), and
+    :data:`NAMED_FRONT`, the same on the front a corner's plan names;
+    ``one`` street at the
     applicant's choice; ``corner_every``, both streets of a corner lot and,
     on any other lot, the streets of the highest transit street class where
     the city's map settles them (:data:`HIGHEST`,
@@ -5484,7 +5532,10 @@ def front_max_owed(
         if owed is not None and len(owed) == len(streets) and any(owed):
             return HIGHEST, streets
         return "unheld", streets
-    if which == "front":
+    if which in ("front", NAMED_FRONT):
+        # Under NAMED_FRONT the flags come from the plan's named front
+        # (:func:`flats.ingest.quadfit.front_max_streets`); the reading is
+        # ``front``'s on them.
         fronts = tuple(s for s in streets if s[0])
         if len(fronts) == 1:
             return "every", fronts
@@ -5937,7 +5988,7 @@ def _building_frontage(
     decides, :data:`BUILDING_FRONTAGE` where the plan was not measured or
     another placement could clear it.
 
-    Where the code names the primary of a corner lot by class
+    Where the code names the primary of a corner (or through) lot by class
     (``building_frontage_corner: highest_class``; GDC 3.0100 Primary Street,
     Rockwood 7.0512(A)(2) S3.a, Steph 2026-10-22) and every street's class
     was read (:attr:`LotFacts.street_line_ranks`), the share is owed on the
@@ -6234,10 +6285,22 @@ def _primary_streets(
     "When two streets have the same classification, the applicant shall
     identify the primary street frontage." A street whose class was not read
     could be the busier one, so one unread street leaves the primary unheld.
+
+    A through lot (:attr:`LotFacts.through_lot`) is read the same way
+    (front-max-l8, 2026-12-10, a coordinator call Steph confirmed the same day,
+    ``2026-12-10-gresham-through-frontage-main-street``): 3.0100's Primary
+    Street is not a corner-lot rule, and Steph's "main street only" of
+    2026-10-22 settles that the share is owed on that one street. Before,
+    a through lot owed it on both ends for GREEN and was held YELLOW
+    (MEASURE-FRONTAGE-STREET) on one.
     """
     if rules.get("building_frontage_corner") == TRANSIT_THEN_CLASS:
         return _transit_primary(lot, kept)
-    if rules.get("building_frontage_corner") != "highest_class" or not lot.corner:
+    if rules.get("building_frontage_corner") == MAJOR_TRANSIT_THEN_CLASS:
+        return _major_transit_primary(lot, kept)
+    if rules.get("building_frontage_corner") != "highest_class":
+        return None
+    if not (lot.corner or lot.through_lot):
         return None
     ranks = lot.street_line_ranks
     if len(kept) < 2 or len(ranks) != len(lot.street_lines_ft):
@@ -6253,6 +6316,16 @@ def _primary_streets(
 #: ``building_frontage_corner`` where the code orders the primary frontage
 #: by transit, then class: Beaverton 60.05.15.6.A.1 (:func:`_transit_primary`).
 TRANSIT_THEN_CLASS = "transit_then_class"
+
+#: ``building_frontage_corner`` where the code names the one frontage by a
+#: major transit street, then class, then length: Clackamas ZDO
+#: 1005.02(E)(3) (:func:`_major_transit_primary`).
+MAJOR_TRANSIT_THEN_CLASS = "major_transit_then_class"
+
+#: Two frontages closer in length than this are not told apart by
+#: 1005.02(E)(3)(c)'s "longest frontage": the lot lines are measured, not
+#: surveyed.
+LONGEST_FRONTAGE_TIE_FT = 1.0
 
 #: The highest class rank step (c) of that order may pick: 60.05.15.6.A.1.c
 #: excepts "those with freeway or principal arterial functional
@@ -6328,6 +6401,67 @@ def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | No
     top = max(r for r, _ in eligible)
     # A tie at the top class: the owner chooses (Steph 2026-12-07).
     return tuple(a for r, a in eligible if r == top)
+
+
+def _major_transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | None:
+    """The one street on which Clackamas ZDO 1005.02(E) must be met where a
+    development has frontage on more than one street
+    (``building_frontage_corner: major_transit_then_class``, 1005.02(E)(3),
+    or/clackamas/_unincorporated/1005/1005.02.txt#L56-L62: "a. If one of the
+    streets is a major transit street, the standard shall be met on that
+    street. b. If neither or both are a major transit street, then the
+    standard shall be met on the street with the higher functional
+    classification. c. If neither 1005.02(E)(3)(a) or (b) applies, then the
+    standard shall be met on the longest frontage."), as a one-index tuple
+    into ``kept``'s streets; None where that is not settled on what was read,
+    which leaves every street for GREEN.
+
+    Read off :attr:`LotFacts.street_line_transit` (``M`` a major transit
+    street, ``N`` not, :mod:`flats.geom.major_transit`) and
+    :attr:`LotFacts.street_line_ranks` (the county's functional class):
+
+    * any street's transit unread: None;
+    * exactly one ``M`` street: that street (a);
+    * two or more ``M`` streets beside an ``N`` street: None -- (b) speaks of
+      two streets, and which ones it compares is not read here;
+    * none, or every one, ``M``: the one highest-classed street (b), where
+      every street's class was read; else None;
+    * a tie at the top class: (c), the longest frontage -- held only where the
+      one longest street of all is also one of the top-classed (the answer is
+      the same whether (c) measures every street or only the tied ones), and
+      is longer than the next by :data:`LONGEST_FRONTAGE_TIE_FT`.
+
+    "Frontage on more than one street": any lot with two or more streets,
+    corner or through.
+    """
+    transit = lot.street_line_transit
+    n = len(lot.street_lines_ft)
+    if len(kept) < 2 or len(transit) != n:
+        return None
+    got = [transit[i] for i in kept]
+    if any(t not in ("M", "N") for t in got):
+        return None
+    major = [a for a, t in enumerate(got) if t == "M"]
+    if len(major) == 1:
+        return (major[0],)
+    if major and len(major) != len(got):
+        return None
+    ranks = lot.street_line_ranks
+    if len(ranks) != n:
+        return None
+    classes = [ranks[i] for i in kept]
+    if any(r is None for r in classes):
+        return None
+    top = max(r for r in classes if r is not None)
+    tied = [a for a, r in enumerate(classes) if r == top]
+    if len(tied) == 1:
+        return (tied[0],)
+    lengths = [float(lot.street_lines_ft[i]) for i in kept]
+    order = sorted(range(len(lengths)), key=lambda a: lengths[a], reverse=True)
+    first, second = order[0], order[1]
+    if first not in tied or lengths[first] - lengths[second] < LONGEST_FRONTAGE_TIE_FT:
+        return None
+    return (first,)
 
 
 def _pods_to_fill(
@@ -7059,6 +7193,8 @@ def _account(
             FRONT_YARD_AVERAGING,
             source=_cite(rules, "front_yard_averaging"),
         )
+    if _has_street_lines(lot) and (gap := neighbour_driveway_gap(rules)) is not None:
+        flag("NEIGHBOUR-DRIVEWAY-GAP", NEIGHBOUR_DRIVEWAY_GAP, source=gap.source)
     missing = approaches_missing(rules, design)
     if missing:
         flag(
@@ -7217,6 +7353,8 @@ __all__ = [
     "CLOSER_LOOK_LEVEE_REVIEW",
     "CLOSER_LOOK_POCKET_CITY_CODE",
     "CLOSER_LOOK_LOT_LINE_BUFFER",
+    "CLOSER_LOOK_ALLEY_CENTRELINE",
+    "CLOSER_LOOK_ENTRANCE_WALKWAY",
     "CLOSER_LOOK_STREET_THROUGH_LOT",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD",
     "CLOSER_LOOK_ROW_WIDTH_RANGE",
@@ -7231,9 +7369,11 @@ __all__ = [
     "CLOSER_LOOK_ALLEY_STREET",
     "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS",
     "FRONT_YARD_AVERAGING",
+    "NEIGHBOUR_DRIVEWAY_GAP",
     "SETBACK_DOUBT_FIELDS",
     "setback_doubts",
     "front_yard_averaging",
+    "neighbour_driveway_gap",
     "DRIVEWAY_LOT_LINE",
     "PDX_PLAN_VEHICLE_AREA",
     "DRIVE_NO_STREET_CHECK",

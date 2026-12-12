@@ -1088,7 +1088,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # Clackamas SCMU ported.
     # 57 -> 65 on 2026-11-09 (FOLLOWUPS 162, flats/tigard-entrances): Tigard RES-A to
     # RES-E, MUR, MUC (18.280.040.H) and MU-CBD (18.650.080.A) record `required`.
-    "entrance_faces_street": 65,
+    # 65 -> 68 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, 431-5.2 B(2) entrance oriented to the street.
+    "entrance_faces_street": 68,
     #: rel4 move-read finding 2 (2026-11-08): the angle a door face may stand
     #: off the street (`entrance_angle_max_deg`, the printed 45 or 0) -- read
     #: by the FLATS facing fitter alone; quadfit has no angle column.
@@ -1140,7 +1142,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     # transit_else_one (33.130.215.C.2.d).
     # 43 -> 44 on 2026-12-05 (holds-pdx, flats/pdx-plan-measures): Portland EX's
     # transit_or_district (33.140.215).
-    "setback_front_max_streets": 44,
+    # 44 -> 56 on 2026-12-10 (flats/front-max-l8, FOLLOWUPS 247): Hillsboro
+    # SCR-LD, SCR-OTC, SCR-DNC, SCC-SC, SCC-MM, MU-VTC (`one`) and MU-C
+    # (`every`); Oregon City MUC-2 and Fairview R-10 and RM (`named_front`),
+    # with the zones that take them by `like`.
+    "setback_front_max_streets": 56,
     "setback_front_max_facade_pct": 16,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.
@@ -1219,7 +1225,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # RC-OT, RC-MU, RC-DT, 5 ft / 10 ft beside residential (BDC 70.20.05 S5.c, S9).
     # 40 -> 41 on 2026-12-04 (flats/new-cards): Portland CI2, Table 150-2's 5 ft L3
     # strip abutting an R zoned lot (homes allowed in CI2 since RICAP 11).
-    "parking_lot_line_buffer_ft": 41,
+    # 41 -> 44 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, 407-6.4's 5 ft strip through 413-4.10.
+    "parking_lot_line_buffer_ft": 44,
     # 16 -> 20 on 2026-11-09 (multco-pockets: Multnomah R5/R7/R10/R20 +4).
     # 20 -> 21 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "parking_side_yard_allowed": 21,
@@ -1263,7 +1271,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # restate the field so the townhouse variant cites 4.1152 S14(a)(i).
     # 6 -> 8 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
     # the 411-4 buffer void of parking.
-    "parking_required_yard_prohibited": 8,
+    # 8 -> 11 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, the 411-4 buffer void of parking.
+    "parking_required_yard_prohibited": 11,
     #: FOLLOWUPS 68 (2026-11-01): Portland RM1-RM4 and RX owe 33.120.206's
     #: 90 ft on ONE street, on Map 120-2 only; this pipeline sums frontage.
     # 5 -> 6 on 2026-11-09 (rel6: ci1-quadfit x pdx-map-120): CI1 is `like: RM1`
@@ -1430,7 +1440,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: 2026-12-05 (rel17 second pack, holds-traces): Beaverton's 11 corridor and
     #: centre zones (CM-HDR, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S)
     #: owe the frontage share on the transit-then-class street; quadfit has no column.
-    "building_frontage_corner": 13,
+    # 13 -> 26 on 2026-12-10 (flats/clack-transit-trace): Clackamas ZDO 1005.02(E)(3)'s
+    # one frontage (major transit street, then class, then longest) in PMD, MR1, MR2, VA,
+    # HDR and by like SHD, RCHDR, RTL, CC, C3, OC, RCC, RCO.
+    "building_frontage_corner": 26,
     #: FOLLOWUPS 109 chunk 4 (2026-10-28): King City's five townhouse districts (R-9,
     #: R-12, R-15, R-24, AT) carry 16.84.050's per-lot outdoor area (no dimension under
     #: 10 ft), and with it 16.132's stalls and aisles, 16.136.030 A's 30 ft access strip,
@@ -1438,7 +1451,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: coverage of buildings and paving -- counted on the keys above.
     # 5 -> 7 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
     # 307-7.2 E's 250 sq ft outdoor area, no dimension under 10 ft.
-    "private_open_space_min_dimension_ft": 7,
+    # 7 -> 8 on 2026-12-09 (flats/washco-reread): Washington County R-24 NB,
+    # 306-7.2 E's outdoor area by 390-11.6.
+    "private_open_space_min_dimension_ft": 8,
     #: FOLLOWUPS 109 chunk 5 (2026-10-29): Estacada D and Canby C-1 measured at last
     #: (ported from a variant). Canby's Downtown Overlay brings the floor-area minimum
     #: and the share counted at the minimum setback; with Estacada's Downtown rows they

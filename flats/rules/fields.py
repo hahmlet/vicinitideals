@@ -709,7 +709,14 @@ _F: tuple[FieldDef, ...] = (
         "(`setback_front_max_ft`) holds the building to, where a corner or "
         "through lot has more than one (FOLLOWUPS 147). `every`: each street "
         "line (Tigard Table 18.280.1, a maximum for both the front and the "
-        "street side). `front`: the front lot line alone. `one`: any one "
+        "street side). `front`: the front lot line alone, as the street "
+        "lines were cut: on a corner every street line is a front there, so "
+        "a corner is read as absent. `named_front`: the front lot line the "
+        "code names on a corner (`front_lot_line_corner`, the narrowest "
+        "frontage or the entrance's street) alone, the second street a "
+        "street side the maximum does not reach (Oregon City 17.04.490; "
+        "front-max-l8); a corner no plan names a front on, a through lot and "
+        "a lot on three streets are read as `front`. `one`: any one "
         "street, the applicant's pick. `corner_every`: both streets of a "
         "corner lot, and on a through lot or a lot on three streets the ones "
         "the code picks by a class FLATS does not hold (Portland "
@@ -740,6 +747,7 @@ _F: tuple[FieldDef, ...] = (
         choices=(
             "every",
             "front",
+            "named_front",
             "one",
             "corner_every",
             "conditional",
@@ -2575,10 +2583,16 @@ _F: tuple[FieldDef, ...] = (
         "other transit, then the highest class but a freeway or principal "
         "arterial), read off `LotFacts.street_line_transit` and "
         "`street_line_ranks` on any lot with two or more streets; held only "
-        "where the order picks one street on what was read. Absent is the "
-        "same as unheld: every "
+        "where the order picks one street on what was read. "
+        "`major_transit_then_class`: the code names one frontage by a major "
+        "transit street, then the higher functional classification, then the "
+        "longest frontage (Clackamas ZDO 1005.02(E)(3)), read off "
+        "`LotFacts.street_line_transit` (the county's Comprehensive Plan Maps "
+        "5-8a/5-8c, traced) and `street_line_ranks` on any lot with two or "
+        "more streets; held only where the order picks one street on what was "
+        "read. Absent is the same as unheld: every "
         "street for GREEN, the best street alone for RED.",
-        choices=("highest_class", "street_type", "transit_then_class"),
+        choices=("highest_class", "street_type", "transit_then_class", "major_transit_then_class"),
     ),
     # --- orientation ----------------------------------------------------
     FieldDef(

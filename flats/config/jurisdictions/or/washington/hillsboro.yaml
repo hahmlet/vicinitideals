@@ -2729,9 +2729,13 @@ defaults:
 # 12.50.130 J, increased setbacks beside substandard right-of-way
 # (12.50.130.txt#L114-L121). J.2, the streets named in Table 12.50.130-1,
 # is held in the defaults as row_to_centerline_named_ft (FOLLOWUPS 205).
-# NOT ENCODED: J.1, beside an alley under 20 feet wide the setback is at
-# least 10 feet from the alley's centerline. It needs the alley's width,
-# which nothing measures, and it only pushes the building back; a doubt.
+# J.1, beside an alley under 20 feet wide the setback is at least 10 feet
+# from the alley's centerline: held on the drawn plan since 2026-12-10
+# (cards-live-wash; flats/config/plan_clearances.yaml, the screen step
+# flats.geom.plan_clearances.alley_centreline_checked). The centreline is
+# half the measured alley width off the line, or at the line where the
+# width is unmeasured; a building nearer is YELLOW
+# (MEASURE-ALLEY-CENTRELINE), never RED.
 #
 # THE STORY IS TEN FEET (Steph 2026-09-29: "Yes, that math holds").
 # 12.50.140 B.6 measures height in the single-dwelling and multi-dwelling
@@ -2790,6 +2794,12 @@ defaults:
 #   against SCR zones is encoded in the SCC-DT block. SCR-MD and SCR-HD
 #   lots abutting SCC-DT and SCR-DNC's Arterial Exception Area are named
 #   there too (cdc.12.60-61.downtown.txt#L449-L455, L477-L533).
+#   Checked again 2026-12-10 (cards-live-wash, card-readings work order 1):
+#   12.61.500/600's 10 ft setback beside SCR zones and SCR-DNC's 12.61.700
+#   standards are masked, not missing -- every lot inside the Downtown Plan
+#   District is RED for the roof (rulings.yaml
+#   2026-11-14-hillsboro-downtown-roof-every-lot), and a lot the district
+#   line cuts is never GREEN (split zone). Read them when that changes.
 # - Orenco (12.62): no quadplex on an SCR-OTC lot under 7,500 square feet
 #   (12.62.300.txt#L12-L13), which the SCR-OTC minimum lot already
 #   says.
@@ -3950,6 +3960,16 @@ zones:
       value: 13
       cite: Hillsboro CDC Table 12.21.650-1, Maximum Setbacks, front yard
       quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L54-L57"
+    setback_front_max_streets:
+      # one (front-max-l8, 2026-12-10), as SCR-MD, MU-N and SCR-V: 12.50.130
+      # C.3.a meets a zone's maximum, for single detached dwellings and middle
+      # housing, "where at least 1 facade, including a porch, is located no
+      # farther from the property line than the setback specified for the
+      # zone"; the pod is middle housing. The side street keeps its own
+      # maximum (setback_street_side_max_ft).
+      value: one
+      cite: Hillsboro CDC 12.50.130 C.3.a, middle housing meets the maximum where at least one facade is within it
+      quote: "or/washington/hillsboro/12.50/12.50.130.txt#L33-L34"
     setback_street_side_max_ft:
       # ENCODED 2026-12-04 (oldcards-hbt): the maximum side setback "along
       # Street or Alley 5 feet" (interior lot line: None). The street half is
@@ -4129,6 +4149,15 @@ zones:
       value: 20
       cite: Hillsboro CDC Table 12.21.750-1, Maximum Setbacks Residential, front yard
       quote: "or/washington/hillsboro/12.21/12.21.750.txt#L21,L69-L70"
+    setback_front_max_streets:
+      # one (front-max-l8, 2026-12-10), as SCR-MD, MU-N and SCR-V: 12.50.130
+      # C.3.a meets a zone's maximum, for single detached dwellings and middle
+      # housing, "where at least 1 facade, including a porch, is located no
+      # farther from the property line than the setback specified for the
+      # zone"; the pod is middle housing.
+      value: one
+      cite: Hillsboro CDC 12.50.130 C.3.a, middle housing meets the maximum where at least one facade is within it
+      quote: "or/washington/hillsboro/12.50/12.50.130.txt#L33-L34"
     max_height_ft:
       # "2 stories or 35 feet", without "whichever is less": both are held,
       # the stricter reading, and at ten feet a story (12.50.140 B.6) two
@@ -4375,6 +4404,15 @@ zones:
       value: 25
       cite: Hillsboro CDC Table 12.21.850-1, Maximum Setbacks, front yard
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L57,L73-L74"
+    setback_front_max_streets:
+      # one (front-max-l8, 2026-12-10), as SCR-MD, MU-N and SCR-V: 12.50.130
+      # C.3.a meets a zone's maximum, for single detached dwellings and middle
+      # housing, "where at least 1 facade, including a porch, is located no
+      # farther from the property line than the setback specified for the
+      # zone"; the pod is middle housing.
+      value: one
+      cite: Hillsboro CDC 12.50.130 C.3.a, middle housing meets the maximum where at least one facade is within it
+      quote: "or/washington/hillsboro/12.50/12.50.130.txt#L33-L34"
     max_height_ft:
       stories: 2.5
       story_ft:
@@ -5917,6 +5955,15 @@ zones:
       value: 15
       cite: Hillsboro CDC Table 12.23.460-1, Maximum Setbacks, front yard, residential
       quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L42-L43,L48"
+    setback_front_max_streets:
+      # one (front-max-l8, 2026-12-10), as SCR-MD, MU-N and SCR-V: 12.50.130
+      # C.3.a meets a zone's maximum, for single detached dwellings and middle
+      # housing, "where at least 1 facade, including a porch, is located no
+      # farther from the property line than the setback specified for the
+      # zone"; the pod is middle housing.
+      value: one
+      cite: Hillsboro CDC 12.50.130 C.3.a, middle housing meets the maximum where at least one facade is within it
+      quote: "or/washington/hillsboro/12.50/12.50.130.txt#L33-L34"
     setback_side_max_ft:
       # ENCODED 2026-12-04 (oldcards-hbt): residential maximum side setback
       # "5 feet (none on alleys)". Read as both side walls, as SCR-MD/HD's
@@ -6077,6 +6124,16 @@ zones:
       value: 15
       cite: Hillsboro CDC Table 12.23.560-1, Maximum Setbacks, front yard, residential
       quote: "or/washington/hillsboro/12.23/12.23.560.txt#L35,L38-L40,L44"
+    setback_front_max_streets:
+      # one (front-max-l8, 2026-12-10), as SCR-MD, MU-N and SCR-V: 12.50.130
+      # C.3.a meets a zone's maximum, for single detached dwellings and middle
+      # housing, "where at least 1 facade, including a porch, is located no
+      # farther from the property line than the setback specified for the
+      # zone"; the pod is middle housing. The 50-foot route limitation (L39)
+      # stays a doubt on the figure, not on the street.
+      value: one
+      cite: Hillsboro CDC 12.50.130 C.3.a, middle housing meets the maximum where at least one facade is within it
+      quote: "or/washington/hillsboro/12.50/12.50.130.txt#L33-L34"
     max_height_ft:
       value: 50
       cite: Hillsboro CDC Table 12.23.560-1, Maximum Building Height
@@ -6456,6 +6513,16 @@ zones:
       value: 10
       cite: Hillsboro CDC Table 12.24.260-1, Maximum Setbacks, front yard
       quote: "or/washington/hillsboro/12.24/12.24.260.txt#L29,L57,L59-L61"
+    setback_front_max_streets:
+      # every (front-max-l8, 2026-12-10): the zone's own sentence, more
+      # specific than 12.50.130 (12.50.020): "On sites with frontage on
+      # Collector or Local streets, maximum front setbacks apply on all street
+      # frontages including Private Street tracts. On sites with frontage only
+      # on an Arterial street, maximum front setbacks apply on the Arterial
+      # street frontage." Either way every street the lot has.
+      value: every
+      cite: Hillsboro CDC Table 12.24.260-1, Maximum Setbacks, front yard, all street frontages
+      quote: "or/washington/hillsboro/12.24/12.24.260.txt#L59-L61"
     min_building_height_ft:
       # Forty-five feet, unqualified; the layout extraction of the page
       # (CDC12.24:24) puts "45 feet" in the Requirement column of the
@@ -6653,6 +6720,17 @@ zones:
       value: 20
       cite: Hillsboro CDC Table 12.24.360-1, Maximum Setbacks, front yard, quadplex
       quote: "or/washington/hillsboro/12.24/12.24.360.txt#L83,L98,L102,L109-L110"
+    setback_front_max_streets:
+      # one (front-max-l8, 2026-12-10), as SCR-MD, MU-N and SCR-V: 12.50.130
+      # C.3.a meets a zone's maximum, for single detached dwellings and middle
+      # housing, "where at least 1 facade, including a porch, is located no
+      # farther from the property line than the setback specified for the
+      # zone"; the pod is middle housing. In the South Hillsboro Plan District
+      # 12.65.130 offers Active Use Streets as a second way to comply, a
+      # loosening only.
+      value: one
+      cite: Hillsboro CDC 12.50.130 C.3.a, middle housing meets the maximum where at least one facade is within it
+      quote: "or/washington/hillsboro/12.50/12.50.130.txt#L33-L34"
     min_building_height_stories:
       # Residential: 3 stories inside the Center Cores, 2 outside. The
       # outside-core row is an EXPRESS exception, so under Steph's rule of

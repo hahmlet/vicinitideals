@@ -773,7 +773,17 @@ readings:
     note: >-
       oldcards-clack (2026-12-04): Table 44-3 RH-HR standards; most lines are other uses, but the
       100 ft yard beside a Wetland Protected Area binds any building and is not held (yaml notes
-      it unencoded) (or/clackamas/tualatin/44/44.300.txt#L72-L73).
+      it unencoded) (or/clackamas/tualatin/44/44.300.txt#L72-L73). READ AGAIN
+      clackamas-small-cards 2026-12-09, NOT ENCODED, cannot move a colour: the row is RH-HR's
+      alone (Table 43-3 for RH has no such row; whole-file grep of 43/), and the city's RH/HR
+      zoning polygons do touch the Wetlands Protected Area (TualGIS LandusePlanningExplorer/6
+      against EnvironmentalExplorer/25 TYPE 'Wetlands Protected Area', 0 ft apart, measured
+      2026-12-09), so it would bind some lots. But no RH/HR lot can be GREEN: Table 44-3's 26
+      units an acre minimum (#L11) is beyond four homes on its 10,000 sq ft minimum lot (#L28)
+      or four 10,000 sq ft unit lots, so every lot carries the minimum-density closer look,
+      and the lot-size hold of Table 58-7 (RH/HR min_lot_sqft qualified_by) holds them too.
+      The pod itself is kept off the WPA and its 40 ft setback by quadfit's tualatin_wpd_nobuild
+      carve. A yard measured from a resource line needs a field FLATS does not have (code lane).
     fingerprint: 3536417b0bea62d1
   "49.300.txt#49.300":
     queue: missed
@@ -930,7 +940,12 @@ readings:
     note: >-
       oldcards-clack (2026-12-04): Table 58-7, Central Tualatin Overlay lot standards by zone and
       block; the RH Block 25 and RH/HR Block 26/31/33 lot sizes are known-unheld
-      (yaml#L2337-L2347, FOLLOWUPS 52) and could bind townhouses there.
+      (yaml#L2337-L2347, FOLLOWUPS 52) and could bind townhouses there. HELD
+      clackamas-small-cards 2026-12-09: RH and RH/HR min_lot_sqft now carry qualified_by
+      inside_mapped_use_area citing the block rows (58/58.800.txt#L42-L51), so no lot in either
+      zone is GREEN until Map 10-3's Blocks 4, 25, 26, 31 and 33 are traced (drawn_areas); then
+      the 40,000 / 25,000 sq ft rows become variants on the traced lots. CC, CG, CO, ML and MG
+      rows were already held (CC/CO blocks traced) or refuse the pod.
     fingerprint: d9710a53948e5923
   "60.200.txt#60.200":
     queue: nofield
@@ -2909,6 +2924,18 @@ zones:
       cite: TDC 43.300 Table 43-3, Minimum Lot Size, All Other Permitted Uses
       quote: "or/clackamas/tualatin/43/43.300.txt#L22,L33"
       via: "or/clackamas/tualatin/43/43.300.txt#L2"
+      # HELD 2026-12-09 (lane clackamas-small-cards, card 58.800.txt#58.800):
+      # Table 58-7 sets RH Block 25 at 40,000 sq ft (and Blocks 25 and 4 may
+      # mix with CC uses, 58.600(2)), by block on Comprehensive Plan Map 10-3,
+      # and only the CC Residential Sub-District blocks and CO Block 1 are
+      # traced. No drawn area answers the fact for RH, so every RH lot is
+      # held out of GREEN until Blocks 4 and 25 are traced -- the condition
+      # the 2026-10-09 deferral set ("trace them before either zone shows a
+      # green"). RH showed 0 GREEN when this was added.
+      qualified_by:
+        fact: inside_mapped_use_area
+        cite: TDC 58.800(1) and Table 58-7, Residential High Density (RH), Minimum Lot Size, Block 25, 40,000 square feet; 58.110, the overlay's blocks are those of Comprehensive Plan Map 10-3 (Blocks 4 and 25 not traced)
+        quote: "or/clackamas/tualatin/58/58.800.txt#L1-L3,L42,L44"
       variants:
         - value: 1400
           when: [unit_lots]
@@ -3050,6 +3077,16 @@ zones:
       cite: TDC 44.300 Table 44-3, Minimum Lot Size, All Other Permitted Uses (townhouses have no row of their own; Steph's ruling of 2026-10-02)
       quote: "or/clackamas/tualatin/44/44.300.txt#L19,L28"
       via: "or/clackamas/tualatin/44/44.300.txt#L2"
+      # HELD 2026-12-09 (lane clackamas-small-cards, card 58.800.txt#58.800):
+      # Table 58-7 sets RH/HR Blocks 31 and 33 at 40,000 sq ft and Block 26 at
+      # 25,000, by block on Map 10-3, none traced; every RH/HR lot is held
+      # out of GREEN on the fact until they are (the 2026-10-09 deferral's
+      # condition). It never shows a green today anyway: 26 units an acre is
+      # beyond four homes on 10,000 sq ft (17.4 an acre), a closer look.
+      qualified_by:
+        fact: inside_mapped_use_area
+        cite: TDC 58.800(1) and Table 58-7, RH/HR, Minimum Lot Size, Blocks 31 and 33, 40,000 square feet, Block 26, 25,000 square feet; 58.110, blocks of Comprehensive Plan Map 10-3 (not traced)
+        quote: "or/clackamas/tualatin/58/58.800.txt#L1-L3,L47-L51"
     lot_of_record_relief:
       # 35.040: a nonconforming lot, one that met the standards when it was
       # created, may be occupied by a permitted use. When it was created and what
@@ -3092,6 +3129,28 @@ zones:
       cite: TDC 44.300 Table 44-3, Maximum Setbacks, Front Setback 20 feet (44.315 asks 40 to 50 percent of the site width to meet it)
       quote: "or/clackamas/tualatin/44/44.300.txt#L76-L77"
       via: "or/clackamas/tualatin/44/44.300.txt#L2"
+    building_frontage_min_pct:
+      # cards-live-wash 2026-12-10 (card-readings work order 3): 44.315 was
+      # carded nofield; the share is now held. 50 percent where the site
+      # has 100 ft or more of street frontage (L3), 40 below that (L4),
+      # held as the band 40 to 50 (GREEN at 50, RED only under 40) rather
+      # than measuring which side of 100 ft the site falls. (3)'s plaza
+      # allowance (up to 20 percent of the requirement, L5-L11) is a relief
+      # bought with built amenities and is not taken.
+      value: 50
+      cite: TDC 44.315(1), on sites with 100 feet or more of street frontage, at least 50 percent of the site width must be occupied by a building(s) meeting the maximum setback standard
+      quote: "or/clackamas/tualatin/44/44.315.txt#L2-L3"
+      via: "or/clackamas/tualatin/44/44.315.txt#L1"
+    building_frontage_min_pct_least:
+      value: 40
+      cite: TDC 44.315(2), on sites with less than 100 feet of frontage, at least 40 percent of the site width
+      quote: "or/clackamas/tualatin/44/44.315.txt#L4"
+      via: "or/clackamas/tualatin/44/44.315.txt#L1"
+    building_frontage_basis:
+      value: site
+      cite: TDC 44.315, the percentage of a site frontage ... at least 50 percent of the site width
+      quote: "or/clackamas/tualatin/44/44.315.txt#L2-L3"
+      via: "or/clackamas/tualatin/44/44.315.txt#L1"
     setback_side_ft:
       value: 12
       cite: TDC 44.300 Table 44-3, Side and Rear Setback (based on structure height), 25 to under 30 feet

@@ -1871,7 +1871,10 @@ def test_every_bracketed_row_reads_as_a_stretch(rules) -> None:
     # 61 -> 64 on 2026-12-04 (cedar-mill-roads, coordinator call
     # 2026-12-04-cedar-mill-asc12-98ft): Cedar Mill ASC 12's Murray, Barnes
     # and Cornell 98 ft rows, read through the drawn-area lever.
-    assert len(got) == 64
+    # 64 -> 65 on 2026-12-10 (cards-live-wash, coordinator call
+    # 2026-12-10-north-bethany-road-a-39ft): North Bethany's NW Shackelford
+    # Road row, read for its compass word as Springville's is.
+    assert len(got) == 65
     for zone, layer in (("R-MD", MILWAUKIE), ("KTTC", KING_CITY)):
         for label, _ in rules.resolve(layer, zone).get(dedication.NAMED_FIELD):
             if "(" in str(label):
@@ -2617,8 +2620,10 @@ def test_estacada_shared_drive_may_be_an_easement(rules) -> None:
     """Steph 2026-11-30 (2026-11-30-estacada-shared-drive-easement): the four
     lots' drive may be an easement across them, so it sets no yard; the code
     lets a private road be made "by deed or easement" and asks no tract. The
-    four-lot form keeps the private road's 20 ft and its judgement review,
-    and states nothing more about the drive."""
+    four-lot form keeps its judgement review and states nothing more about
+    the drive. (2026-12-09, clackamas-small-cards: the drive's width is EMC
+    12.12.025's 24 ft on both forms now, above the private road's 20 ft, so
+    the widths no longer differ between them.)"""
     import yaml
 
     from flats.rules.loader import CONFIG_ROOT
@@ -2630,6 +2635,6 @@ def test_estacada_shared_drive_may_be_an_easement(rules) -> None:
     one = rules.resolve("or/clackamas/estacada", "R-1")
     four = rules.resolve("or/clackamas/estacada", "R-1", ("unit_lots",))
     added = {k for k in four.values if four.get(k) != one.get(k)}
-    assert added == {
-        "driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft", "review_discretion", "parking_min_per_unit",
-    }
+    assert added == {"review_discretion", "parking_min_per_unit"}
+    for form in (one, four):
+        assert form.values["driveway_min_width_two_way_ft"].value == 24

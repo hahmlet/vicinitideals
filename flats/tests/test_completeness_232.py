@@ -147,11 +147,13 @@ def test_estacada_spacing_is_printed_and_an_unread_street_is_held() -> None:
     # Its own TSP's Figure 12, traced (2026-11-29; flats/tests/test_estacada_tsp.py),
     # not a map lent by ruling.
     assert est.map == "street_class_estacada" and est.map_ruling is None
-    assert est.frontage["collector"].figure_ft == 100
+    # Table 16.116.030: 200 ft on a major collector, 100 on a minor (cards-live-clack 2026-12-10).
+    assert est.frontage["major_collector"].figure_ft == 200
+    assert est.frontage["minor_collector"].figure_ft == 100
     assert "arterial" in est.unread
     (rule,) = est.intersections
     assert (rule.figure_ft, rule.basis, set(rule.on)) == (50, "curb_return", {"local"})
-    assert set(rule.cross) == {"local", "collector", "arterial"}
+    assert set(rule.cross) == {"local", "minor_collector", "major_collector", "arterial"}
     assert "within fifty (50) feet of an intersection" in _text(rule.quote)
     # A frontage whose class nothing reads is unread: YELLOW, never GREEN.
     from flats.tests.test_driveway_spacing import _midblock
@@ -170,7 +172,8 @@ def test_estacada_fifty_feet_binds_once_a_class_is_read() -> None:
     # Under 50 ft from the cross street's centreline at every placement.
     assert ds.chain_answer(40.0, at, "local", est) == ds.BLOCKED
     # A collector spaces accesses from accesses, and no map holds them.
-    assert ds.chain_answer(2000.0, [], "collector", est) == ds.BLOCKED
+    assert ds.chain_answer(2000.0, [], "major_collector", est) == ds.BLOCKED
+    assert ds.chain_answer(2000.0, [], "minor_collector", est) == ds.BLOCKED
     assert ds.chain_answer(2000.0, [], "arterial", est) == ds.UNREAD
 
 
@@ -178,15 +181,22 @@ def test_estacada_fifty_feet_binds_once_a_class_is_read() -> None:
 
 
 def test_estacada_private_road_reaches_the_unit_lot_drive_only(rule_set: RuleSet) -> None:
+    # 2026-12-09 (clackamas-small-cards) built 12.12.025's 24 ft row on every path; Steph
+    # 2026-12-11 (rulings.yaml 2026-12-11-estacada-driveway-12ft-row) put the pod on the 12 ft
+    # Single-Family row. The private road's 20 ft floor (16.08.010) still holds the unit-lot
+    # drive, and the planning-commission judgement stays on that path.
     one_lot = rule_set.resolve(ESTACADA, "R-3").values
     unit_lots = rule_set.resolve(ESTACADA, "R-3", conditions=frozenset({"unit_lots"})).values
-    for field in ("driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft", "review_discretion"):
-        assert one_lot.get(field) is None or one_lot[field].value is None, field
-    assert unit_lots["driveway_min_width_two_way_ft"].value == 20
+    assert one_lot.get("review_discretion") is None or one_lot["review_discretion"].value is None
     assert unit_lots["review_discretion"].value == "judgement"
-    text = _text(unit_lots["driveway_min_width_two_way_ft"].prov.quote)
-    assert "three to six lots or parcels" in text
-    assert "less than twenty (20) feet in width" in text
+    assert "three to six lots or parcels" in _text(unit_lots["review_discretion"].prov.quote)
+    for field in ("driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft"):
+        assert one_lot[field].value == 12, field
+        assert "Single-Family Residential 12 28" in _text(one_lot[field].prov.quote)
+        assert unit_lots[field].value == 20, field
+        text = _text(unit_lots[field].prov.quote)
+        assert "three to six lots or parcels" in text
+        assert "less than twenty (20) feet in width" in text
 
 
 def test_estacada_private_road_widens_the_drive(rule_set: RuleSet) -> None:

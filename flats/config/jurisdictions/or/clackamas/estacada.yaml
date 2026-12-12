@@ -227,6 +227,17 @@ readings:
       oldcards-clack (2026-12-04): 16.116.010 is the list of minimum standards "to which
       partitions and subdivisions must conform" (16.116/16.116.010.txt#L3); both lines govern new
       land divisions, not a pod on an existing lot of record.
+      SCOPE NARROWED (clackamas-small-cards, 2026-12-09; coverage triage 232-8b): the two carded
+      lines are the dead-end street length (#L107) and the flag-lot staff frontage (#L120), both
+      parts of making new lots, so not_here stands for them. It does NOT reach the access rows of
+      (D)(5) (#L28-L36): "New and modified accesses shall conform to this and other sections of
+      the code", whose driveway spacing every zone that admits the pod sends development to --
+      "Vehicle access shall conform to EMC 16.116" in D, NCR, MMU and CMU
+      (16.26/16.26.040.txt#L59, 16.25/16.25.050.txt#L87, 16.33/16.33.030.txt#L100,
+      16.37/16.37.060.txt#L73) and "driveways ... shall conform to standards established by this
+      code" in R-2, R-3, C-1 and C-2 (16.20/16.20.040.txt#L56, 16.24/16.24.040.txt#L65,
+      16.28/16.28.040.txt#L19, 16.32/16.32.040.txt#L54). Those rows are held for every lot in
+      flats/config/driveway_spacing.yaml (or/clackamas/estacada).
     fingerprint: f381a38ed45dc165
   "16.116.030.txt#16.116.030":
     queue: nofield
@@ -293,7 +304,9 @@ readings:
       oldcards-clack (2026-12-04): 16.28.040 is the C-1 standards block. C-1 is opened by the
       conditional_use variant but holds no dimensions ("its lots read UNKNOWN",
       estacada.yaml#L1249), so side/rear 10, height 45 and 5 percent landscaping are unheld
-      (16.28/16.28.040.txt#L15-L32).
+      (16.28/16.28.040.txt#L15-L32). ENCODED clackamas-small-cards 2026-12-09: the C-1 block
+      holds height 45, landscaping 5, no lot minimum/width/coverage, front and street side 0,
+      side and rear 0 or 10 on abuts_residential_zone (the layer's neighbours list).
     fingerprint: 00f08a2a70f04cb5
   "16.34.060.txt#16.34.060":
     queue: missed
@@ -505,6 +518,32 @@ code:
   end: "TYPICAL STREET AND PATH CROSS SECTION STANDARDS"
   extraction: plain
   allow_thin: true
+# NO FLOOD CHAPTER (lane clackamas-small-cards, 2026-12-09; coverage triage
+# 232-21). Title 16's chapter list (the print of Title_16_DEVELOPMENT, read
+# whole) has none: 16.68 Natural Hazard Areas covers landslides, high
+# groundwater, weak soils and steep slopes only (emc.16.68.txt#L17-L19), and
+# 16.08.010 defines "base flood", "FIRM" and "floodplain" without a chapter
+# that uses them. Titles 1, 2, 5, 8, 10, 12, 13 and 15 were printed and
+# grepped: no flood chapter. The reason is the map, not a gap: the Clackamas
+# County Flood Insurance Study (FEMA 41005CV001B, revised 2019-01-18) marks
+# Estacada (community 410016) "*" -- "No Special Flood Hazard Areas
+# Identified" -- on its cover (a lead, not stored: the PDF's cover text
+# extracts letter by letter). Any lot the current NFHL does draw is still
+# carved by quadfit's fema_floodway and flagged by fema_sfha, both
+# `jurisdictions: all`. Nothing to encode; nothing held.
+# EMC Title 12, Chapter 12.12 Private Driveways (lane clackamas-small-cards,
+# 2026-12-09; coverage triage 232-21). Named by 16.116.010 (D)(10)
+# ("Determinations of necessity regarding need, location, and design of
+# access ways shall take into consideration the requirements in EMC 12.12
+# Driveways", 16.116/16.116.010.txt#L114). The Title 12 print name carries a
+# comma; the bare "Title_12_STREETS..." spellings answer HTTP 500.
+- id: "emc.12.12"
+  url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_12_STREETS,_SIDEWALKS_AND_PUBLIC_PLACES"
+  title: "EMC Chapter 12.12 Private Driveways"
+  start: "Chapter 12.12 PRIVATE DRIVEWAYS"
+  nth: 2
+  end: "Chapter 12.16 STREET EXCAVATIONS"
+  allow_thin: true
 
 crossrefs:
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence.
@@ -659,6 +698,60 @@ defaults:
     url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
     retrieved: '2026-10-07'
     quote: "or/clackamas/estacada/16.08/16.08.010.txt#L352"
+  # THE DRIVEWAY (EMC 12.12, fetched and read 2026-12-09, lane
+  # clackamas-small-cards; 16.116.010 (D)(10) sends access design to it,
+  # 16.116/16.116.010.txt#L114). Table 12.12.025 sets private access
+  # driveway widths by land use: Single-Family Residential 12-28 ft,
+  # Multi-Family Residential 24-30 ft (emc.12.12.txt#L29-L31). Title 12
+  # defines neither row; Title 16's 16.08.010 makes a single-family dwelling
+  # one unit and a multi-family dwelling five or more (16.08/16.08.010.txt
+  # #L157), so the fourplex sits in neither by those words. Built 2026-12-09
+  # on the wider 24 ft row (the safe side) pending Steph; STEPH RULED
+  # 2026-12-11 (rulings.yaml 2026-12-11-estacada-driveway-12ft-row): the pod
+  # takes the Single-Family Residential row, 12 ft, whichever way the drive
+  # runs (the table prints one minimum, not a one-way and a two-way). The
+  # row's 28 ft maximum never binds the drawn drive (12 ft, 20 ft on unit
+  # lots). On the four-townhouse-lot path the private road's own 20 ft floor
+  # (16.08.010, below) still holds, as a variant: every other check applies.
+  driveway_min_width_two_way_ft:
+    value: 12
+    cite: Estacada EMC 12.12.025, private access driveway width, Single-Family Residential minimum 12 feet (the row Steph ruled the pod takes, 2026-12-11)
+    url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_12_STREETS,_SIDEWALKS_AND_PUBLIC_PLACES"
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/estacada/emc.12.12.txt#L25-L30"
+    variants:
+      - value: 20
+        when: [unit_lots]
+        cite: Estacada EMC 16.08.010, Road (access drive) and Private road, a private way serving three to six lots; in no case shall a private street be less than twenty feet in width
+        url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+        retrieved: '2026-11-29'
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L456"
+  driveway_min_width_one_way_ft:
+    value: 12
+    cite: Estacada EMC 12.12.025, private access driveway width, Single-Family Residential minimum 12 feet (the row Steph ruled the pod takes, 2026-12-11); the table prints one minimum for any private access driveway
+    url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_12_STREETS,_SIDEWALKS_AND_PUBLIC_PLACES"
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/estacada/emc.12.12.txt#L25-L30"
+    variants:
+      - value: 20
+        when: [unit_lots]
+        cite: Estacada EMC 16.08.010, Private road, in no case shall a private street be less than twenty feet in width (one figure, either direction)
+        url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+        retrieved: '2026-11-29'
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L456"
+  # 12.12.010: no private driveway with "a grade of fourteen (14) percent or
+  # more at any point" within 40 ft of the right-of-way line, unless no part
+  # of the first 20 ft exceeds four percent (emc.12.12.txt#L15). Held as
+  # printed, 14; the 20 ft relief is not taken (the screen does not read the
+  # first 20 ft apart). The screen reads the fall of the ground under the
+  # drawn drive: over the cap is MEASURE-DRIVE-GRADE, YELLOW, never RED (a
+  # finished grade may be cut or filled; Beaverton's field, the same way).
+  driveway_max_grade_pct:
+    value: 14
+    cite: Estacada EMC 12.12.010, no private driveway with a grade of fourteen percent or more within forty feet of the right-of-way line (the four percent first-twenty-feet relief not taken)
+    url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_12_STREETS,_SIDEWALKS_AND_PUBLIC_PLACES"
+    retrieved: '2026-12-09'
+    quote: "or/clackamas/estacada/emc.12.12.txt#L15"
   front_lot_line_corner:
     value: shortest
     cite: Estacada EMC 16.08.010, Lot line, front, in the case of a corner lot the shortest property line along a street
@@ -717,20 +810,13 @@ defaults:
   # judgement` on that path: inside the UGB GREEN with CLEAR-OBJECTIVE (Steph
   # 2026-10-15, ORS 197A.400); the 20 ft is a clear standard and stands. The
   # recorded maintenance agreement (L458) is paperwork, not a measure.
-  driveway_min_width_two_way_ft:
-    value: 20
-    only_when: [unit_lots]
-    cite: Estacada EMC 16.08.010, Road (access drive) and Private road, a private way serving three to six lots; in no case shall a private street be less than twenty feet in width
-    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
-    retrieved: '2026-11-29'
-    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L456"
-  driveway_min_width_one_way_ft:
-    value: 20
-    only_when: [unit_lots]
-    cite: Estacada EMC 16.08.010, Private road, in no case shall a private street be less than twenty feet in width (one figure, either direction)
-    url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
-    retrieved: '2026-11-29'
-    quote: "or/clackamas/estacada/16.08/16.08.010.txt#L452,L456"
+  # (The private road's own floor, "In no case shall a private street be less
+  # than twenty (20) feet in width" (16.08/16.08.010.txt#L452,L456), held here
+  # as driveway_min_width_*_ft 20 only_when unit_lots until 2026-12-09, now
+  # rides as the unit_lots variant of the one key in the defaults above
+  # (12.12.025's 12 ft row on one lot, Steph 2026-12-11). YAML kept only the
+  # later of two same-named keys, so the 24 was silently dropped while both
+  # stood -- the reason they are one key now.)
   review_discretion:
     value: judgement
     only_when: [unit_lots]
@@ -1559,8 +1645,87 @@ zones:
           when: [conditional_use]
           cite: "Estacada EMC 16.28.030 (15), multi-family dwelling, triplex or fourplex a conditional use; ORS 197A.400 reduces the hearing to the clear and objective standards inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)"
           quote: "or/clackamas/estacada/16.28/16.28.030.txt#L33"
+        - value: false
+          when: [conditional_use, unit_lots]
+          cite: Estacada EMC 16.28.020 and 16.28.030, the C-1 use lists name no commonwall dwelling (a dwelling on its own lot sharing a wall, 16.08.010), so the townhouse-lot path stays refused
+          quote: "or/clackamas/estacada/16.28/16.28.030.txt#L33"
+    # 16.28.040, the C-1 standards, encoded 2026-12-09 (lane
+    # clackamas-small-cards, card 16.28.040.txt#16.28.040, outcome encode;
+    # coverage triage 247-23 STD-NOT-ENCODED). Read as printed. Not encoded
+    # because they do not bind the pod: (2) parking is EMC 16.76, held at the
+    # layer defaults; (4) sidewalks and driveways "conform to standards
+    # established by this code" (16.116 and driveway_spacing.yaml); (5) the
+    # six-foot solid fence on a line that is the boundary with a residential
+    # district and the seven-foot fence cap (a wall the owner builds, no
+    # ground taken from the building, court or drive); (8) drive-through
+    # facilities (the pod has none). 16.28.050 lets 16.60.030-.050 modify
+    # setbacks; those exceptions are not taken (the larger yard is charged).
+    # No density row: 16.60.060 (B) says density is "provided in the base
+    # zone chapters" and 16.28 prints none; 16.60.070's minimum names R-3,
+    # NCR, C-2, MMU and CMU, not C-1.
+    min_lot_sqft:
+      exempt: true
+      cite: Estacada EMC 16.28.040 (1)(1), minimum lot size none
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L5-L8"
+    min_lot_width_ft:
+      exempt: true
+      cite: Estacada EMC 16.28.040 (1), the lot size and dimensions standard is "Minimum lot size, none"; no width is printed
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L5-L8"
+    max_height_ft:
+      value: 45
+      cite: Estacada EMC 16.28.040 (6), no building shall exceed a height of forty-five feet
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L29-L30"
+    max_coverage_pct:
+      exempt: true
+      cite: Estacada EMC 16.28.040, the C-1 standards print no lot coverage limit (the five percent landscaping is its own field)
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L3,L30,L32"
+    max_impervious_pct:
+      exempt: true
+      cite: Estacada EMC 16.28.040, the C-1 standards print no impervious surface limit (the five percent landscaping is its own field)
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L3,L30,L32"
+    min_landscaped_pct:
+      value: 5
+      cite: Estacada EMC 16.28.040 (7), a minimum of five percent of the area developed shall be landscaped
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L32"
+    # SETBACKS. "None required with the following exceptions": side and rear
+    # ten feet "if abutting a residential zone". No front or street-side
+    # figure is printed, so both are zero. The ten reads the layer's
+    # `neighbours: abuts_residential_zone` list (below): true on any line
+    # with a residential zone across it, false only when every line is read
+    # and none is; a line nobody could read leaves the lot UNKNOWN on it.
+    setback_front_ft:
+      value: 0
+      cite: Estacada EMC 16.28.040 (3), setbacks none required (the exceptions are side and rear only)
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L13-L17"
+    parking_street_setback_ft:
+      same_as: setback_front_ft
+      cite: Estacada EMC 16.28.040 (3), the front setback (none required)
+      url: https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L13"
+    setback_street_side_ft:
+      value: 0
+      cite: Estacada EMC 16.28.040 (3), setbacks none required; 16.08.010 makes every street side frontage, and no front figure is printed
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L13-L17"
+    setback_side_ft:
+      value: 0
+      cite: Estacada EMC 16.28.040 (3), setbacks none required
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L13"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: Estacada EMC 16.28.040 (3)(1), side setback ten feet if abutting a residential zone
+          quote: "or/clackamas/estacada/16.28/16.28.040.txt#L15"
+    setback_rear_ft:
+      value: 0
+      cite: Estacada EMC 16.28.040 (3), setbacks none required
+      quote: "or/clackamas/estacada/16.28/16.28.040.txt#L13"
+      variants:
+        - value: 10
+          when: [abuts_residential_zone]
+          cite: Estacada EMC 16.28.040 (3)(2), rear setback ten feet if abutting a residential zone
+          quote: "or/clackamas/estacada/16.28/16.28.040.txt#L17"
     notes: >-
-      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the fourplex conditional use (16.28.030(15)) is a hearing state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true; no dimensional standard is encoded for this zone yet, so its lots read UNKNOWN, not green. Before that:
+      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the fourplex conditional use (16.28.030(15)) is a hearing state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true. DIMENSIONS ENCODED 2026-12-09 (lane clackamas-small-cards): no lot minimum, width or coverage; front and street side none; side and rear none, ten where a residential zone is across the line; 45 ft; landscaping 5 percent. The townhouse-lot path is refused (no commonwall dwelling in the C-1 lists). Until then no dimensional standard was held and its lots read UNKNOWN. Before 2026-10-15:
       DRAFT. Refuses: the fourplex is a conditional use here.
   MMU:
     cite_default:
@@ -1709,6 +1874,28 @@ zone_rulings:
       "OS", the regional zoning layer's spelling of Estacada's O-S, Open
       Space and Public Facilities (EMC 16.44), on 2026-10-07. The block is O-S.
 
+# Which zones across a lot line make a C-1 side or rear yard ten feet
+# (EMC 16.28.040 (3); lane clackamas-small-cards, 2026-12-09). Only C-1 reads
+# it: no other Estacada block that admits the pod turns on a neighbour.
+neighbours:
+  abuts_residential_zone:
+    true_for: [R-1, R-2, R-3, NCR, C-2]
+    false_for: [C-1, R-C, H-C, O-C, D, MMU, CMU, M-1, A-P, O-S]
+    quote: "or/clackamas/estacada/16.12/16.12.010.txt#L7-L33"
+    cite: Estacada EMC 16.12.010, classification of zones (Residential, Commercial, Mixed-Use, Industrial and Open Space/Public Facility zones)
+    note: >-
+      Read by C-1's side and rear yards, "ten (10) feet if abutting a
+      residential zone" (16.28.040 (3), 16.28/16.28.040.txt#L15-L17).
+      16.12.010 (1) names four Residential Zones: R-1, R-2, R-3 and NCR. C-2
+      is "Residential Commercial", listed among the Mixed-Use Zones; it is
+      counted residential too, the reading that widens the yard, as Canby's
+      "Residential/Commercial" C-R is (canby.yaml neighbours). The false
+      side is every other base zone of 16.12.010: the commercial zones
+      (C-1, R-C, H-C, O-C), the other mixed-use zones (D, MMU, CMU, which
+      16.12.010 does not class residential), industrial (M-1, A-P) and O-S.
+      The overlays (H-R, P-D, ASC, W-R) are not base zones on the map. A
+      neighbour across the city line is unresolved, as everywhere.
+
 drawn_areas:
   downtown_back_streets:
     condition: inside_mapped_use_area
@@ -1747,4 +1934,29 @@ clear_vision:
     note: '16.60.010(2) (16.60/16.60.010.txt#L5): ''no planting, fence, wall, sign, banner, structure''
       over 2.5 ft. ''The corner intersection'' is not said to be of the lot lines or the curbs: read both
       ways, the middle way.'
+    ruling: 2026-11-09-curb-position-middle-way
+  # The private-road corner (triage 232-28, lane clackamas-small-cards,
+  # 2026-12-09). 16.60.010(1) keeps the area "from the intersection of a
+  # private road easement and a public street" (16.60/16.60.010.txt#L3), and
+  # the definition's triangle is drawn at a "private street and a public
+  # right-of-way" too (16.08/16.08.010.txt#L99). On the four-lot path the pod's
+  # drive is a Private road carried by easement (#L452; rulings.yaml
+  # 2026-11-30-estacada-shared-drive-easement), so its mouth takes the 15 ft
+  # triangle each side. The one-lot fourplex's drive is not a private road
+  # (it serves one lot), but "access drive" is a road too (#L440,L462): the
+  # rule is drawn on every path, the strict side. The drive check is never
+  # RED, so a building in it is YELLOW, not lost.
+  driveway:
+    status: read
+    kind: edge
+    legs_ft: 15
+    basis: unstated
+    quote: or/clackamas/estacada/16.08/16.08.010.txt#L99
+    says: private street and a public right-of-way, two sides of which are lines measured from the corner
+      intersection to a distance of fifteen (15) feet
+    cite: EMC 16.08.010; 16.60.010(1)
+    note: '16.60.010(1) (16.60/16.60.010.txt#L3) keeps the triangle where a private road easement meets
+      a public street; 16.08.010 L99 sizes it, 15 ft legs from the corner. Drawn at the pod''s drive on
+      every path (the four-lot drive is a private road, L452; an access drive is a road, L440,L462).
+      The corner is read the middle way, as at street corners.'
     ruling: 2026-11-09-curb-position-middle-way
