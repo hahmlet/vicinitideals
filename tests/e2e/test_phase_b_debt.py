@@ -460,14 +460,21 @@ def test_phase_b_debt(tc: dict, _seed_page, base_url: str) -> None:
 
     # ── Loan cost summary in the debt drawer (FOLLOWUPS 250 G) ───────────
     if tc["id"] == "perm_only_6mo":
-        from tests.e2e.test_eligibility_editors_flow import _open_edit_drawer
-
         _cost = '#line-item-drawer [data-testid="loan-cost"]'
         page.evaluate(
             "() => { const w = document.getElementById('timeline-wizard');"
-            " if (w) { w.style.display = 'none'; w.remove(); } }"
+            " if (w) { w.style.display = 'none'; w.remove(); }"
+            " const d = document.getElementById('line-item-drawer');"
+            " if (d && getComputedStyle(d).display !== 'none') d.style.display = 'none'; }"
         )
-        _open_edit_drawer(page, "Permanent Debt", _cost)
+        # The loan's own row in Sources -- not the Uses rows named after it
+        # ("Permanent Debt ... Total Finance Costs").
+        page.locator(
+            "tr[data-module-id]:has(td:has-text('Permanent Debt'))"
+        ).first.click()
+        page.wait_for_selector("#line-item-drawer", timeout=5_000)
+        wait_for_htmx(page)
+        page.wait_for_selector(_cost, state="visible", timeout=8_000)
         _cost_text = page.locator(_cost).inner_text()
         assert "All-in rate (TIC)" in _cost_text and "Average life" in _cost_text
 
