@@ -393,6 +393,18 @@ or/clackamas/sandy:
           sdc.17.84, sdc.17.86, sdc.17.88, sdc.17.90, sdc.17.92, sdc.17.94, sdc.17.96,
           sdc.17.98]
 
+or/clackamas/molalla:
+  # eCode360 chapter page (2026-12-09, molalla-encode): "§ 17-2.2.040 Lot and
+  # Development Standards." on its own line, printed twice -- once in the
+  # chapter's contents list, once over the text. A cross-reference ("set
+  # forth in § 17-3.6.030(D)(1)") never opens a line.
+  heading: '^§ (?P<n>17-\d\.\d\.\d{3}) [A-Z]'
+  # Each page opens "Chapter 17-2.2 ZONING DISTRICT REGULATIONS" (17-5.1 also
+  # "Division V Definitions") above its contents list.
+  front: [mdc.17-1.2, mdc.17-1.3, mdc.17-1.4, mdc.17-2.1, mdc.17-2.2, mdc.17-2.3, mdc.17-2.4,
+          mdc.17-3.1, mdc.17-3.2, mdc.17-3.3, mdc.17-3.4, mdc.17-3.5, mdc.17-3.6, mdc.17-4.1,
+          mdc.17-4.2, mdc.17-4.3, mdc.17-4.4, mdc.17-5.1]
+
 or/clackamas/canby:
   # Canby's code-library text prints one section per stored page:
   # "16.64.010 Streets." on its own line. The chapter exports (16.70 and

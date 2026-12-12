@@ -1075,6 +1075,9 @@ def test_a_conditioned_port_carries_its_larger_limb() -> None:
 #: Grew 2026-10-19 by the townhouse-lots merge (FOLLOWUPS 93, carrying 85): the zones
 #: the ORS 197A.400 lane admits and the townhouse unit-lot rows add front-max, density,
 #: landscaping, garage-entrance, unit-count and review-tier standards.
+#: Grew 2026-12-09 by Molalla (molalla-encode): R-2 and R-3 each add front-max
+#: (and its streets), density, landscaping, open-space dimension, side total,
+#: review tier and the lot-of-record relief and condition (+2 each).
 UNEXPRESSIBLE: dict[str, int] = {
     #: FOLLOWUPS 153 (2026-11-08): the front-door orientation rule per place
     #: (required / alternative / not_required / unclear). quadfit has one
@@ -1117,7 +1120,7 @@ UNEXPRESSIBLE: dict[str, int] = {
     # R-9 NB and R-24 NB, 25 percent (CDC 407-1.3); no lane re-counted this test.
     # 82 -> 84 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and
     # CCMU, 25 percent (CDC 407-1.3).
-    "min_landscaped_pct": 84,
+    "min_landscaped_pct": 86,
     # 2026-11-28 (rel12): flats/credit-pdx-narrow-cm, Portland CM2, CM3, CE, CX (33.130.215.B.1.b).
     "driveway_street_setback_barred": 4,
     # 2026-11-28 (rel12): flats/credit-beaverton-cm, Beaverton CM-RM S8 on top of S4.
@@ -1130,7 +1133,7 @@ UNEXPRESSIBLE: dict[str, int] = {
     # DCC and DTM hold Table 4.1130's maximum front.
     # 107 -> 108 on 2026-11-10 (rel7 assembly): flats/drift-wash (FOLLOWUPS 166): Cornelius GMU re-read from Ord. 2026-06.
     # 108 -> 114 on 2026-11-28 (rel12): flats/rm-max-front (FOLLOWUPS 205 item 1): Portland RM1-RM4, RX and CI1 hold Table 120-4's transit-street maximum front.
-    "setback_front_max_ft": 114,
+    "setback_front_max_ft": 116,
     #: FOLLOWUPS 147 (2026-11-08): which streets a maximum front holds (named
     #: streets, every street, the front) and the share of the facade it binds --
     #: qualifiers of `setback_front_max_ft`, which this pipeline already cannot place.
@@ -1146,11 +1149,12 @@ UNEXPRESSIBLE: dict[str, int] = {
     # SCR-LD, SCR-OTC, SCR-DNC, SCC-SC, SCC-MM, MU-VTC (`one`) and MU-C
     # (`every`); Oregon City MUC-2 and Fairview R-10 and RM (`named_front`),
     # with the zones that take them by `like`.
-    "setback_front_max_streets": 56,
+    # 56 -> 58 on 2026-12-11 (rel19 pack): Molalla R-2 and R-3 (molalla-encode, +2 on 44).
+    "setback_front_max_streets": 58,
     "setback_front_max_facade_pct": 16,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.
-    "max_density_du_per_acre": 63,
+    "max_density_du_per_acre": 65,
     "min_building_separation_ft": 22,
     "min_density_trigger_lot_sqft": 5,
     "min_units_at_trigger": 5,
@@ -1165,7 +1169,7 @@ UNEXPRESSIBLE: dict[str, int] = {
     "max_units": 11,
     # 25 -> 26 on 2026-11-10 (rel7 assembly): flats/drift-wash (FOLLOWUPS 166): Cornelius GMU re-read from Ord. 2026-06.
     "max_height_stories": 26,
-    "setback_side_total_ft": 3,
+    "setback_side_total_ft": 5,
     #: New on 2026-11-18 (FOLLOWUPS 205, flats/gap-fixes): Milwaukie R-MD,
     #: MMC 19.301.5.A -- over 7,000 sq ft one side yard is 5 ft and the other
     #: 10 ft. FLATS cuts its own envelope with the larger on one side; this
@@ -1306,7 +1310,7 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: The outdoor square (FOLLOWUPS 7(b)): quadfit charges the open-space
     #: AMOUNT, never its shape; FLATS measures the square on the lot.
     # 10 -> 11 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
-    "open_space_min_dimension_ft": 11,
+    "open_space_min_dimension_ft": 13,
     # 21 -> 22 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "driveway_min_width_one_way_ft": 22,
     # 21 -> 22 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
@@ -1356,7 +1360,7 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: blocks (SHD, RCHDR, RTL, CC, C3, OC, RCC, RCO) admitted by the same rule.
     #: 2026-11-08 (FOLLOWUPS 52, flats/dropped-lots-fairview): +1, Clackamas SCMU ported.
     #: 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): +1, MR4 through MCC 39.4960's design review.
-    "review_discretion": 49,
+    "review_discretion": 51,
     "type_i_max_buildable_sqft": 11,
     "type_i_density_escape_du_per_acre": 8,
     "type_i_standard_plat_required": 8,
@@ -1384,9 +1388,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 103 -> 104, 14 -> 15 and 52 -> 53 on 2026-12-05 (rel17 coverage pack): Estacada R-2
     # takes R-3's 16.84.040 lot-of-record relief, 5,000 sq ft floor and per-dwelling
     # condition (flats/glad-sight-240), mirrored once the row was re-ported.
-    "lot_of_record_relief": 104,
+    "lot_of_record_relief": 106,
     "lot_of_record_floor_sqft": 15,
-    "lot_of_record_condition": 53,
+    "lot_of_record_condition": 55,
     #: 2026-11-09 (FOLLOWUPS 167 item 3): Portland RX's relief reaches Table
     #: 120-3's 10 ft only, not 33.120.206's 90 ft variant; quadfit has no
     #: relief to narrow.

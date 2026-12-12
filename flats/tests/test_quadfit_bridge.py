@@ -553,7 +553,7 @@ def test_a_width_nobody_measured_is_none_not_zero() -> None:
 
 
 def test_a_jurisdiction_the_port_never_mapped_has_no_layer() -> None:
-    lot = lot_from_row(row(jurisdiction="molalla"))
+    lot = lot_from_row(row(jurisdiction="barlow"))
     assert lot.layer_id is None
 
 
@@ -650,7 +650,7 @@ def test_a_zone_the_corpus_does_not_hold_stays_unknown_signed_or_not(corpus, pol
 
 
 def test_a_jurisdiction_without_a_layer_is_reported_not_raised(corpus, policies) -> None:
-    lot = lot_from_row(row(jurisdiction="molalla"))
+    lot = lot_from_row(row(jurisdiction="barlow"))
     (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
     assert s.rules.verdict.value == "jurisdiction_not_encoded"
     assert s.screening.triage is Triage.unknown
@@ -1968,7 +1968,10 @@ def test_every_private_drive_ruling_quotes_the_line_it_points_at(layers) -> None
     # 23 the same day: Sandy rules street: true (17.10 Frontage: a public or private street).
     # 24 the same day: Estacada rules street: true (16.08.010 Road: a public or
     # private way).
-    assert len(ruled) == 24
+    # 25 on 2026-12-09: Molalla rules street: true (17-5.1.030 Street: a
+    # right-of-way for motor vehicle, pedestrian or bicycle travel, public
+    # or private not said).
+    assert len(ruled) == 25
     for layer_id, r in ruled.items():
         doc, _, rng = r.quote.partition("#L")
         a, _, b = rng.partition("-L")

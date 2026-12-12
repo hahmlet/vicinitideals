@@ -237,6 +237,18 @@ def rows() -> list[Routing]:
 #: multi-dwelling standards of 33.120.280. The pod is a primary structure;
 #: the pointer reaches a shed or a garage this screen never places.
 OPEN = {
+    # molalla-encode 2026-12-09: three pointers in sections Molalla's values are read from.
+    # 17-2.2.040's preamble ("Except as provided under Section 17-4.3.050") points at lot
+    # size averaging (A: a 20 percent modification granted in a land division, so no relief
+    # to an existing lot) and flag lots (B, held in flag_lot.yaml) (17-4.3/17-4.3.050.txt#L5,L17-L19).
+    "or/clackamas/molalla 17-2.2.040 -> 17-4.3.050",
+    # 17-2.2.050 sends reverse frontage lots to the fence rules of 17-3.4.040: fences and
+    # walls not part of a building (17-3.4/17-3.4.040.txt#L5,L9). The pod builds none.
+    "or/clackamas/molalla 17-2.2.050 -> 17-3.4.040",
+    # 17-3.2.030's orientation standards apply "pursuant to Section 17-3.2.020": to all new
+    # buildings (17-3.2/17-3.2.020.txt#L3). The pod is one; entrance_faces_street is held
+    # unclear off 17-3.2.030 itself, and nothing here loosens it.
+    "or/clackamas/molalla 17-3.2.030 -> 17-3.2.020",
     # 2026-12-06 (county-cuts): cutting WashCo 408 makes its pointer countable. 408-9.7 sends
     # trees in the right-of-way to 407-3. Read 12-06 (coordinator): 407-3 is procedure only --
     # applicability/exemptions (407-3.1-3.2), submission and tagging (407-3.3-3.4), and removal
@@ -651,6 +663,10 @@ OPEN = {
 #: are, and encoding them is what closed it: a redirect closes by a citation
 #: landing inside the target, which is the only answer this ledger takes.
 FOLLOWED = {
+    # molalla-encode 2026-12-09: 17-2.2.050 (setback exceptions) points at the vision clearance
+    # of 17-3.3.030 and the lot standards of 17-2.2.040; both are read (clear_vision, zones).
+    "or/clackamas/molalla 17-2.2.050 -> 17-3.3.030",
+    "or/clackamas/molalla 17-2.2.050 -> 17-2.2.040",
     # note-links 2026-12-08: Portland 33.595 (Gateway), cut into sections, prints "See 33.120.210.D.3 or
     # 33.130.205.C.3" in 33.595.210 (FAR transfer limits for receiving sites); the router follows it to
     # 33.120.210, which is read.

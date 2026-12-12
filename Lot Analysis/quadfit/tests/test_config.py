@@ -50,7 +50,9 @@ def test_juris_city_routing():
     assert rules.jurisdiction_for_juris_city("PORTLAND") == "portland"
     assert rules.jurisdiction_for_juris_city("maywood park".upper()) == "maywood_park"
     assert rules.jurisdiction_for_juris_city("SANDY") == "sandy"
-    assert rules.jurisdiction_for_juris_city("MOLALLA") is None
+    # Molalla encoded 2026-12-09 (molalla-encode); Barlow is not.
+    assert rules.jurisdiction_for_juris_city("MOLALLA") == "molalla"
+    assert rules.jurisdiction_for_juris_city("BARLOW") is None
 
 
 def test_portland_coverage_curve():

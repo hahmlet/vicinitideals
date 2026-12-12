@@ -554,7 +554,10 @@ pytestmark = pytest.mark.unit
 # comment records the 16.28.040 rows that stay unencoded (parking, sidewalks, fences,
 # drive-through, the 16.28.050 exceptions) -- none sets a yard, height or lot figure.
 # 2026-12-11 (rulings-1211 merge): clackamas-small-cards +1 on 319 -> 320.
-EXPECTED ={"notes": 162, "comments": 320, "tests": 21}
+# 322 -> 323 comments on 2026-12-09 (molalla-encode, FOLLOWUPS 53(b)): Molalla's
+# new layer and its refusal blocks.
+# 2026-12-11 (rel19 pack): molalla +1 on 320 -> 321.
+EXPECTED ={"notes": 162, "comments": 321, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

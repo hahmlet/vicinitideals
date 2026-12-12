@@ -1,0 +1,7 @@
+§ 17-2.2.070 Lot Coverage.
+
+Lot Coverage Calculation. The maximum allowable lot coverage, as provided in Tables 17-2.2.040.D and 17-2.2.040.E, and is calculated as the percentage of a lot or parcel covered by buildings and structures (as defined by the foundation plan area) at 30 inches or greater above the finished grade.
+It does not include paved surface-level developments such as driveways, steps, parking pads, and patios that do not meet the minimum elevation of 30 inches above grade.
+
+(Ord. 2017-08 §1)
+

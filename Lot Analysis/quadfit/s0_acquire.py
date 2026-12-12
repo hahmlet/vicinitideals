@@ -128,6 +128,10 @@ ARCGIS_LAYERS: dict[str, tuple[str, list[str]]] = {
         "https://maps.orcity.org/arcgis/rest/services/GLADSTONE/Gladstone_LandUseAndPlanning/MapServer/7",
         ["ZONE"],
     ),
+    "zoning_molalla": (
+        "https://maps.orcity.org/arcgis/rest/services/GLADSTONE/Gladstone_LandUseAndPlanning/MapServer/7",
+        ["ZONE"],
+    ),
     # West Linn: DESIGNATION carries the canonical hyphenated code (R-5, R-10);
     # the sibling ZONE field is a compressed alias.
     "zoning_west_linn": (
@@ -184,8 +188,9 @@ _WV = "https://services7.arcgis.com/5Loh3xXKWLd2M7xA/arcgis/rest/services"
 _METRO = "https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services"
 _HV = "https://services5.arcgis.com/fuVQ9NIPGnPhCBXp/arcgis/rest/services"
 _DSL = "https://maps.dsl.state.or.us/arcgis/rest/services"
-#: The urban three counties, with room: DSL's layers are statewide.
-DSL_BBOX_4326 = (-123.25, 45.15, -122.20, 45.75)
+#: The urban three counties, with room: DSL's layers are statewide. South
+#: edge 45.12 from 2026-12-09 (molalla-encode): Molalla sits at 45.136-45.163.
+DSL_BBOX_4326 = (-123.25, 45.12, -122.20, 45.75)
 _MIL = "https://services6.arcgis.com/8e6aYcxt8yhvXvO9/ArcGIS/rest/services/Milwaukie_Zoning/FeatureServer"
 _TUAL = "https://tualgis.ci.tualatin.or.us/server/rest/services/EnvironmentalExplorer/MapServer"
 _MULTCO = "https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning"
@@ -328,6 +333,13 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-122.36, 45.275, -122.305, 45.32)},
+    # Molalla (molalla-encode, 2026-12-09): the Water Resources overlay's
+    # streams and the state's riparian setback (overlays.yaml).
+    "overlay_nhd_flowline_molalla": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.62, 45.13, -122.55, 45.17)},
     # The rivers too wide for a line (the Willamette, Molalla and Pudding at
     # Canby, the Clackamas at Estacada): their banks, as NHD area polygons of
     # type 460 (StreamRiver). One box over the three cities, 31 polygons.
@@ -899,7 +911,10 @@ DEM10_UTM_DIR_NAME = "dem10_utm"
 DEM10_DATASET = "National Elevation Dataset (NED) 1/3 arc-second"
 DEM10_CRS = "EPSG:26910"          # same as the 3DEP 1 m tiles
 DEM10_RES_M = 10.0
-DEM10_CLIP_4326 = (-122.95, 45.20, -122.18, 45.70)
+# South edge 45.12 from 2026-12-09 (molalla-encode): Molalla, at 45.136-45.163,
+# lies in the same 1-degree tile; the clip's top-left corner, which fixes the
+# warped grid, is unchanged.
+DEM10_CLIP_4326 = (-122.95, 45.12, -122.18, 45.70)
 
 
 def raw_path(key: str) -> Path:

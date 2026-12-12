@@ -93,6 +93,10 @@ def test_the_jurisdictions_that_have_been_read(rules: RuleSet) -> None:
         "or/clackamas/gladstone",
         "or/clackamas/happy-valley",
         "or/clackamas/milwaukie",
+        # 2026-12-09: Molalla (molalla-encode). MDC 17-5.1.030 "Corner Lot": a
+        # lot at the intersection of two streets whose interior angle does not
+        # exceed 120 degrees.
+        "or/clackamas/molalla",
         "or/clackamas/oregon-city",
         "or/clackamas/rivergrove",
         # 2026-10-07: Sandy. SDC 17.10 "Lot, corner": a lot at the intersection

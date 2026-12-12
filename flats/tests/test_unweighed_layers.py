@@ -69,10 +69,12 @@ SWITCHED_OFF = {
 #: Canby, Estacada and Sandy (FOLLOWUPS 53, 2026-10-07) are in it for a different reason: its lots
 #: ARE on the Clackamas map, but the ledger was read from run 65, which holds
 #: them as JURISDICTION-NOT-ENCODED; the next weekly run weighs them and this
-#: entry comes out.
+#: entry comes out. Molalla (molalla-encode, 2026-12-09) the same way: its
+#: lots are on the map as JURISDICTION-NOT-ENCODED until the next screen.
 OWED_A_COUNTY: set[str] = {
     "or/clackamas/canby",
     "or/clackamas/estacada",
+    "or/clackamas/molalla",
     "or/clackamas/sandy",
     "or/washington/cornelius",
     "or/washington/tigard",

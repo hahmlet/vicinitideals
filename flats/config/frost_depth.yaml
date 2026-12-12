@@ -276,6 +276,14 @@ places:
     permits_by: Clackamas County Building Codes Division
     use_county: clackamas
 
+  or/clackamas/molalla:
+    name: Molalla
+    outcome: not_read
+    reason: >-
+      Encoded 2026-12-09 (molalla-encode); the city's building department and
+      any frost figure it prints were not looked for. The note shows the state
+      figure for reference only.
+
   or/clackamas/sandy:
     name: Sandy
     permits_by: City of Sandy Building Division

@@ -112,15 +112,6 @@ not_encoded:
       Forest Grove is not encoded yet: its code's chapters sit behind a
       website check the agent will not get around, and wait on a person
       saving them (HUMAN_TODO 28)
-  MOLALLA:
-    colour: yellow
-    flag: CITY-CODE-NOT-HELD
-    ruling: 2026-12-05-small-cities-yellow
-    cite: null
-    words: >-
-      Molalla is not encoded yet: five chapters of its code (special uses,
-      overlays, design, conditional uses, definitions) wait on a person
-      saving them (HUMAN_TODO 29)
   NORTH PLAINS:
     colour: yellow
     flag: CITY-FOURPLEX-NOT-REQUIRED

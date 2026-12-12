@@ -330,12 +330,15 @@ areas:
   state_riparian_clackamas_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
   state_riparian_canby: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
   state_riparian_sandy: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_molalla: {quote: ["or/660/660-046-0010.txt#L38-L39", "or/clackamas/molalla/17-2.4/17-2.4.030.txt#L45,L239"], status: verified}
   state_riparian_medium_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
   nhd_flowline_canby: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3", "or/clackamas/canby/cmc.16.130.020.txt#L39"], status: verified}
   canby_molalla_river_area: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3"], status: verified}
   canby_wetland_reach: {quote: ["or/clackamas/canby/cmc.16.140.030.txt#L3", "or/clackamas/canby/cmc.16.140.050.txt#L3-L5"], status: verified}
   nhd_flowline_sandy: {quote: ["or/clackamas/sandy/sdc.17.60.txt#L62,L332-L340"], status: verified}
   sandy_nhd_river_area: {quote: ["or/clackamas/sandy/sdc.17.60.txt#L62,L332-L336"], status: verified}
+  nhd_flowline_molalla: {quote: ["or/clackamas/molalla/17-2.4/17-2.4.030.txt#L45,L239"], status: verified}
+  molalla_wetland_reach: {quote: ["or/clackamas/molalla/17-2.4/17-2.4.030.txt#L49,L53,L239"], status: verified}
   estacada_currin_creek: {quote: ["or/clackamas/estacada/16.16/16.16.040.txt#L118", "or/clackamas/estacada/16.25/16.25.050.txt#L75"], status: verified}
   nhd_flowline_estacada: {quote: ["or/clackamas/estacada/16.16/16.16.040.txt#L118", "or/clackamas/estacada/16.56/16.56.020.txt#L3-L5", "or/ors.196.800-810.txt#L11,L153"], status: verified, why: "the state removal-fill law it leans on (ORS 196.810) was fetched 2026-12-05"}
   nhd_river_area: {quote: ["or/clackamas/estacada/16.16/16.16.040.txt#L118"], status: verified, why: "Estacada's Clackamas River setback heading carries no figure; the Currin Creek width is the only stated stream width"}

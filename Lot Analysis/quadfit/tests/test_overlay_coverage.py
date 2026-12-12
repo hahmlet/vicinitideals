@@ -125,6 +125,7 @@ FEMA_STUDIES = {
     "canby": ("41005C",),
     "sandy": ("41005C",),
     "estacada": ("41005C",),
+    "molalla": ("41005C",),
     "tigard": ("41067C",),
     "cornelius": ("41067C",),
 }
@@ -208,8 +209,9 @@ def test_an_overlay_declared_for_all_jurisdictions_says_so_explicitly() -> None:
 
 
 #: Every screened lot's bounding box, measured on the 2026-10-01 run (lon
-#: -123.00 to -122.37, lat 45.28 to 45.63), rounded outward.
-SCREENED_EXTENT_4326 = (-123.05, 45.25, -122.30, 45.70)
+#: -123.00 to -122.37, lat 45.28 to 45.63), rounded outward. South to 45.13
+#: from 2026-12-09, when Molalla (45.136-45.163) was encoded.
+SCREENED_EXTENT_4326 = (-123.05, 45.13, -122.30, 45.70)
 
 
 @pytest.mark.parametrize("slug", ["overlay_dsl_lwi_wetlands", "overlay_dsl_nwi_wetlands"])
