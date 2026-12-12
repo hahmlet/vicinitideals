@@ -504,3 +504,28 @@ def linked_principal_plans(
             break
     plans, _ = _simulate_linked(members, hi, every, n_intervals, round_to)
     return plans, hi
+
+
+def linked_largest_payment(
+    members: list[LinkedMember], plans: dict[object, list[Decimal]], every: int,
+) -> Decimal:
+    """The issue's largest interval payment (interest on every member plus
+    the principal ``plans`` retire) once principal is being paid. With
+    rounded plans this is what a bond quote calls maximum annual debt
+    service: the level payment ``D`` plus up to half a rounding step."""
+    bal = {m.key: m.principal for m in members}
+    per = {m.key: m.rate_pct / HUNDRED * Decimal(every) / TWELVE for m in members}
+    idx = {m.key: 0 for m in members}
+    n = max((-(-m.start_offset // every) + len(plans.get(m.key, []))) for m in members)
+    largest = ZERO
+    for k in range(n):
+        pay = sum((bal[m.key] * per[m.key] for m in members), ZERO)
+        for m in members:
+            if m.start_offset > k * every or idx[m.key] >= len(plans.get(m.key, [])):
+                continue
+            p = plans[m.key][idx[m.key]]
+            idx[m.key] += 1
+            pay += p
+            bal[m.key] -= p
+        largest = max(largest, pay)
+    return largest

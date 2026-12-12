@@ -21,6 +21,7 @@ from app.engines.loan_schedule import (
     LinkedMember,
     PaymentTerms,
     build_loan_schedule,
+    linked_largest_payment,
     linked_principal_plans,
     payment_terms_from_carry,
 )
@@ -100,6 +101,19 @@ def test_dbc_issue_is_level_taxable_first_and_matches_mads() -> None:
             for y in range(4, 35)]
     assert sum(1 for a, b in zip(ours, dbc) if a == b) >= 24
     assert all(abs(a - b) <= 5000 for a, b in zip(ours[:-1], dbc[:-1]))
+
+
+@pytest.mark.unit
+def test_largest_payment_is_the_quotes_mads() -> None:
+    # The level payment before rounding is ~$1,273,167; with $5,000 pieces the
+    # largest year is DBC's $1,275,625 -- the reserve and sizing basis.
+    members = _dbc_members()
+    plans, level = linked_principal_plans(members, 12, 31, D("5000"))
+    assert level < D("1275625")
+    assert linked_largest_payment(members, plans, 12) == D("1275625")
+    # No rounding: every payment is the level one.
+    plans0, level0 = linked_principal_plans(members, 12, 31)
+    assert abs(linked_largest_payment(members, plans0, 12) - level0) < D("0.02")
 
 
 @pytest.mark.unit
