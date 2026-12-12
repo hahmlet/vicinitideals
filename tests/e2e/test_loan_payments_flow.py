@@ -139,3 +139,34 @@ def test_debt_drawer_leftover_cash_roundtrip(logged_in_page: Page, base_url: str
     wait_for_htmx(page)
     _open_edit_drawer(page, "Seller Note", ready)
     assert page.locator(ready).input_value() == "scheduled"
+
+
+def test_debt_drawer_linked_issue_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """250 E: name a linked issue and a payoff order, save, reopen; clearing
+    the name saves the loan back to paying on its own."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E LinkedIssue {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Series B")
+
+    ready = f'{_D} input[name="payments_linked_issue"]'
+    _open_edit_drawer(page, "Series B", ready)
+    assert page.locator(ready).input_value() == ""
+    page.fill(ready, "2027 bonds")
+    page.fill(f'{_D} input[name="payments_payoff_order"]', "1")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Series B", ready)
+    assert page.locator(ready).input_value() == "2027 bonds"
+    assert page.locator(f'{_D} input[name="payments_payoff_order"]').input_value() == "1"
+
+    page.fill(ready, "")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Series B", ready)
+    assert page.locator(ready).input_value() == ""

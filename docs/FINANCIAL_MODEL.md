@@ -1003,6 +1003,42 @@ management fee (the waterfall takes that first). A loan switched to
 leftover cash on a deal with a custom waterfall gets a debt tier right after
 the last debt tier. Tests: `tests/engines/test_leftover_cash_loans.py`.
 
+### 2.14 Linked loans — several loans paid as one issue (Dec 2026, FOLLOWUPS 250 E)
+
+Loans whose `carry.payments.linked_issue` names match (case ignored) are
+planned together, e.g. a tax-exempt and a taxable bond series, or a loan's
+A and B notes. `carry.payments.payoff_order` (1 = first, default 1) orders
+them. A name on one loan alone changes nothing.
+
+- **One level payment.** `linked_principal_plans` (app/engines/loan_schedule.py)
+  finds the smallest level total payment `D` per principal interval that
+  retires the whole issue by the latest member's final maturity, and each
+  member by its own (its amortization term), with no balloon. Each interval
+  `D` covers every member's interest on the balances left; the rest is
+  principal, to the lowest payoff order first. A member takes no principal
+  before its own amortizing phase starts.
+- **Rounding.** With the lead member's `principal_round_to` (bonds: $5,000)
+  each interval's principal for the issue is rounded after the interest on
+  the balances actually left, so every payment is within half a step of `D`
+  (how serial maturities are set). The DBC CDCO quote reproduces exactly:
+  2027A $14.73M at 7.5% + 2027B $430K at 9%, taxable first, largest year
+  $1,275,625 = DBC's reserve.
+- **Lead member** (lowest payoff order) sets how often principal is paid for
+  the issue; each member keeps its own rate, interest calendar, carry phases
+  and final maturity.
+- **Engine route.** `_linked_loans_overlay` (cashflow.py), run after the
+  phase plan and again after debt sizing, gives each member's carry, for the
+  run only, a custom principal schedule (`amortization: custom`, the plan as
+  % of its balance at amortization start, zeros holding their place) plus
+  `linked_factor` = `D / interval months / issue principal`. Debt service,
+  payoff balances, coverage and the levered series read the member's custom
+  schedule as for any custom-payment loan (§2.12); the sizer reads
+  `linked_factor`, the same for every member, so their debt service adds up
+  to the level payment. Stored settings are untouched (same in-memory
+  mechanism as §2.13). Leftover-cash loans are never linked.
+
+Tests: `tests/engines/test_linked_loans.py`.
+
 ---
 
 ## 3. Reserves

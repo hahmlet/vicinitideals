@@ -82,14 +82,19 @@ def parse_payments_form(form) -> dict:
         pcts: list[float] = []
         for part in str(form.get("payments_principal_schedule_pct") or "").replace(";", ",").split(","):
             v = _fd(part.strip().rstrip("%"))
-            if v is not None and Decimal(str(v)) > 0:
-                pcts.append(float(v))
-        if pcts:
+            if v is not None and Decimal(str(v)) >= 0:
+                pcts.append(float(v))  # a 0 holds its place (no principal that time)
+        if any(p > 0 for p in pcts):
             out["amortization"] = "custom"
             out["principal_schedule_pct"] = pcts
     round_to = _fd(form.get("payments_principal_round_to"))
     if round_to is not None and Decimal(str(round_to)) > 0:
         out["principal_round_to"] = float(round_to)
+    # Linked loans (FOLLOWUPS 250 E): loans sharing a name are paid as one issue.
+    linked = str(form.get("payments_linked_issue") or "").strip()[:80]
+    if linked:
+        out["linked_issue"] = linked
+        out["payoff_order"] = max(1, min(_fi(form.get("payments_payoff_order"), 1) or 1, 99))
     return out
 
 

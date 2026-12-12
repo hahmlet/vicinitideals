@@ -66,6 +66,8 @@ from app.engines.loan_schedule import (
     monthly_equivalent_ds_per_dollar as _monthly_equivalent_ds_per_dollar,
     payment_terms_from_carry as _payment_terms_from_carry,
     schedule_from_legacy_carry as _schedule_from_legacy_carry,
+    LinkedMember as _LinkedMember,
+    linked_principal_plans as _linked_principal_plans,
 )
 from types import SimpleNamespace as _SN
 from app.engines.source_routing import route_use_to_sources as _route_use_to_sources
@@ -568,6 +570,8 @@ async def _compute_project_cashflow(
         capital_modules=capital_modules,
         orm_milestones=orm_milestones,
     )
+    # Linked loans (FOLLOWUPS 250 E): plan the issue before sizing.
+    _linked_loans_overlay(session, capital_modules, phases)
 
     # Look up previously computed NOI so auto-sizing uses the accurate value.
     # The estimate from _estimate_stabilized_noi_monthly misses escalation
@@ -659,6 +663,8 @@ async def _compute_project_cashflow(
         income_mode=income_mode,
         noi_by_period=_noi_by_period,
     )
+    # Linked loans: re-plan the issue on the sized amounts.
+    _linked_loans_overlay(session, capital_modules, phases)
     if _noi_by_period is not None:
         _write_coverage_by_year(capital_modules, _noi_by_period, phases)
 
@@ -1718,6 +1724,82 @@ def _leftover_cash_carry_overlay(session: AsyncSession, capital_modules: list) -
         _set_committed_value(m, "carry", {"carry_type": "none"})
 
 
+def _linked_loans_overlay(session: AsyncSession, capital_modules: list, phases: list) -> None:
+    """Loans that share a ``carry.payments.linked_issue`` name are paid as
+    one issue (FOLLOWUPS 250 E): one level total payment per principal
+    interval covers every member's interest, and the rest goes to principal
+    in ``payoff_order`` (1 first). For this run each member's principal
+    shape reads as the custom schedule the group plan gives it, so every
+    downstream path (debt service, payoff balance, sizer factor, coverage)
+    sees the linked plan with no other change. Same in-memory mechanism as
+    the leftover-cash overlay: nothing is written, the stored carry comes
+    back when the run ends. Called before sizing (plan from the entered
+    amounts) and again after it (plan from the sized amounts)."""
+    restore = session.info.setdefault(_LC_RESTORE_KEY, {})
+    groups: dict[str, list] = {}
+    for m in capital_modules:
+        if not _is_debt_cm(m) or _leftover_cash_terms(getattr(m, "source", None)) is not None:
+            continue
+        orig = restore[m.id][1] if m.id in restore else m.carry
+        name = _payment_terms_from_carry(orig or {}).linked_issue
+        if name:
+            groups.setdefault(name.casefold(), []).append((m, orig or {}))
+    if not groups:
+        return
+    mm = _build_milestone_month_map(phases)
+    for members in groups.values():
+        if len(members) < 2:
+            continue  # one loan alone keeps its own shape
+        rows = []
+        for m, orig in members:
+            src = getattr(m, "source", None) or {}
+            principal = _to_decimal(src.get("amount"))
+            raw = list(orig.get("schedule") or _schedule_from_legacy_carry(orig, src))
+            start_abs = _loan_start_abs_month(m, phases)
+            resolved = _resolve_carry_schedule(raw, mm, start_abs)
+            pi = next((p for p in reversed(resolved) if p.get("carry_type") == "pi"), None)
+            if pi is None or principal <= ZERO:
+                continue  # never amortizes / no principal: not part of the plan
+            rows.append(_SN(
+                module=m, orig=orig, principal=principal,
+                rate=_to_decimal(pi.get("rate_pct") or src.get("interest_rate_pct")
+                                 or orig.get("io_rate_pct")),
+                amort=int(pi.get("amort_term_years") or src.get("amort_term_years") or 30),
+                pi_abs=start_abs + int(pi.get("start_loan_month") or 0),
+                terms=_payment_terms_from_carry(orig),
+            ))
+        if len(rows) < 2:
+            continue
+        lead = min(rows, key=lambda r: r.terms.payoff_order)
+        every = lead.terms.principal_every_months
+        g_start = min(r.pi_abs for r in rows)
+        g_end = max(r.pi_abs + r.amort * 12 for r in rows)
+        n = -(-(g_end - g_start) // every)
+        plans, payment = _linked_principal_plans(
+            [_LinkedMember(key=r.module.id, principal=r.principal, rate_pct=r.rate,
+                           start_offset=r.pi_abs - g_start, payoff_order=r.terms.payoff_order,
+                           n_installments=(r.amort * 12) // every)
+             for r in rows],
+            every, n, lead.terms.principal_round_to,
+        )
+        total = sum((r.principal for r in rows), ZERO)
+        # Monthly-equivalent debt service per $1 of the issue: the sizer
+        # reads one factor for every member, so the members' debt service
+        # adds up to the level combined payment.
+        factor = payment / Decimal(every) / total
+        for r in rows:
+            pct = [str(x / r.principal * HUNDRED) for x in plans[r.module.id]]
+            payments = {
+                **(r.orig.get("payments") or {}),
+                "amortization": "custom",
+                "principal_schedule_pct": pct,
+                "principal_every_months": every,
+                "linked_factor": str(factor),
+            }
+            restore.setdefault(r.module.id, (r.module, r.module.carry))
+            _set_committed_value(r.module, "carry", {**r.orig, "payments": payments})
+
+
 def _restore_leftover_cash_carry(session: AsyncSession) -> None:
     for m, carry in (session.info.pop(_LC_RESTORE_KEY, None) or {}).values():
         _set_committed_value(m, "carry", carry)
@@ -2647,6 +2729,9 @@ def _custom_ds_factor(module) -> Decimal | None:
     carry = getattr(module, "carry", None) or {}
     if not _has_custom_payments(carry):
         return None
+    _linked = (carry.get("payments") or {}).get("linked_factor")
+    if _linked:
+        return _to_decimal(_linked)  # one factor for the whole linked issue
     src = getattr(module, "source", None) or {}
     schedule = _effective_carry_schedule(module)
     pi_phase = next(

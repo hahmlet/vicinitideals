@@ -12,6 +12,10 @@ notes, term notes). They live on ``CapitalModule.carry["payments"]``:
                                                   #   entry per principal payment
       "principal_round_to": 5000,                 # round each principal payment
                                                   #   (last payment clears the rest)
+      "linked_issue": "2027 bonds",               # loans sharing a name are planned
+      "payoff_order": 1,                          #   together (FOLLOWUPS 250 E):
+                                                  #   one level combined payment,
+                                                  #   principal to payoff_order 1 first
     }
 
 Every key is optional. With no ``payments`` block (or all defaults) the loan is
@@ -99,6 +103,8 @@ class PaymentTerms:
     amortization: str = "level"
     principal_schedule_pct: tuple[Decimal, ...] = ()
     principal_round_to: Decimal = ZERO
+    linked_issue: str = ""
+    payoff_order: int = 1
 
     @property
     def is_default(self) -> bool:
@@ -113,20 +119,35 @@ def payment_terms_from_carry(carry: dict | None) -> PaymentTerms:
     style = str(raw.get("amortization") or "level")
     if style not in AMORTIZATION_STYLES:
         style = "level"
+    # Zero entries hold their place (a year with no principal); a list with
+    # nothing above zero is no schedule at all.
     pcts = tuple(
-        p for p in (_dec(x) for x in list(raw.get("principal_schedule_pct") or [])[:MAX_SCHEDULE_ENTRIES])
-        if p > ZERO
+        max(ZERO, _dec(x)) for x in list(raw.get("principal_schedule_pct") or [])[:MAX_SCHEDULE_ENTRIES]
     )
+    if not any(p > ZERO for p in pcts):
+        pcts = ()
     if style == "custom" and not pcts:
         style = "level"  # nothing typed → behave like the default shape
     round_to = _dec(raw.get("principal_round_to"))
+    linked = str(raw.get("linked_issue") or "").strip()[:80]
     return PaymentTerms(
         interest_every_months=_freq(raw.get("interest_every_months")),
         principal_every_months=_freq(raw.get("principal_every_months")),
         amortization=style,
         principal_schedule_pct=pcts if style == "custom" else (),
         principal_round_to=round_to if round_to > ZERO else ZERO,
+        linked_issue=linked,
+        # Payoff order only means something inside a linked issue.
+        payoff_order=_order(raw.get("payoff_order")) if linked else 1,
     )
+
+
+def _order(value: object) -> int:
+    try:
+        n = int(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return 1
+    return max(1, min(n, 99))
 
 
 def has_custom_payments(carry: dict | None) -> bool:
@@ -394,3 +415,92 @@ def schedule_from_legacy_carry(carry: dict | None, source: dict | None) -> list[
                 "duration": {"type": "remainder"}, "rate_pct": rate,
                 "amort_term_years": amort})
     return out
+
+
+# ── Linked loans (FOLLOWUPS 250 E) ───────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class LinkedMember:
+    """One loan of a linked issue, as the group plan sees it."""
+
+    key: object
+    principal: Decimal
+    rate_pct: Decimal
+    #: Months from the group's amortization start to this loan's own
+    #: amortization start; it takes no principal before then.
+    start_offset: int = 0
+    payoff_order: int = 1
+    #: Principal installments the loan's own term allows (its final
+    #: maturity): whatever is left is due with the last one. 0 = no limit.
+    n_installments: int = 0
+
+
+def _simulate_linked(
+    members: list[LinkedMember], payment: Decimal, every: int, n_intervals: int,
+    round_to: Decimal = ZERO,
+) -> tuple[dict[object, list[Decimal]], Decimal]:
+    bal = {m.key: m.principal for m in members}
+    per = {m.key: m.rate_pct / HUNDRED * Decimal(every) / TWELVE for m in members}
+    order = sorted(members, key=lambda m: m.payoff_order)
+    plans: dict[object, list[Decimal]] = {m.key: [] for m in members}
+    short = ZERO  # principal a final maturity forced beyond the level payment
+    for k in range(n_intervals):
+        interest = sum((bal[m.key] * per[m.key] for m in members), ZERO)
+        avail = max(ZERO, payment - interest)
+        if round_to > ZERO:
+            # Round the issue's principal for the interval, after the interest
+            # on the balances actually left: every payment stays within half
+            # a step of the level payment (how a bond's serial maturities are
+            # set), and a rounding never carries into later years.
+            avail = _round_to(avail, round_to)
+        for m in order:
+            if m.start_offset > k * every:
+                continue  # not amortizing yet: no plan entry for this interval
+            if m.n_installments and len(plans[m.key]) >= m.n_installments:
+                continue  # past its own final maturity (already cleared)
+            take = min(avail, bal[m.key])
+            if m.n_installments and len(plans[m.key]) == m.n_installments - 1:
+                short += bal[m.key] - take
+                take = bal[m.key]  # final maturity: the rest is due now
+            plans[m.key].append(take)
+            bal[m.key] -= take
+            avail = max(ZERO, avail - take)
+    # Left unpaid at the end counts the same as a forced final payment.
+    return plans, short + sum(bal.values(), ZERO)
+
+
+def linked_principal_plans(
+    members: list[LinkedMember], every: int, n_intervals: int,
+    round_to: Decimal = ZERO,
+) -> tuple[dict[object, list[Decimal]], Decimal]:
+    """Principal per installment for each loan of a linked issue.
+
+    The loans are paid as one: a level total payment ``D`` per principal
+    interval covers every member's interest, and what is left goes to
+    principal in ``payoff_order`` (1 first; e.g. a taxable series retired
+    ahead of the tax-exempt one). ``D`` is the payment that retires the whole
+    issue in ``n_intervals``. A member's list starts at its own first
+    principal interval. With ``round_to`` each interval's principal for the
+    issue is rounded to that step (bonds: $5,000), so every payment is within
+    half a step of ``D``. Returns ``(plans, D)``.
+    """
+    total = sum((m.principal for m in members), ZERO)
+    if total <= ZERO or n_intervals <= 0:
+        return {m.key: [] for m in members}, ZERO
+    lo = ZERO
+    hi = total + sum(
+        (m.principal * m.rate_pct / HUNDRED * Decimal(every) / TWELVE for m in members), ZERO
+    )
+    tol = Decimal("0.01")
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        _, left = _simulate_linked(members, mid, every, n_intervals)
+        if left > tol:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < Decimal("0.0000001"):
+            break
+    plans, _ = _simulate_linked(members, hi, every, n_intervals, round_to)
+    return plans, hi

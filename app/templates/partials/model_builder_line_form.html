@@ -1113,7 +1113,22 @@ function ulTimingChanged(val) {
       <label class="form-label">Custom principal schedule (% of loan per payment)</label>
       <input class="form-input" type="text" name="payments_principal_schedule_pct"
              value="{{ (pay.get('principal_schedule_pct') or []) | join(', ') }}" placeholder="e.g. 2, 2, 3, 3, 5">
-      <div class="form-hint">One % per principal payment, in order. Whatever is left is due with the last payment.</div>
+      <div class="form-hint">One % per principal payment, in order (0 = no principal that time). Whatever is left is due with the last payment.</div>
+    </div>
+  </div>
+  {# Linked loans (FOLLOWUPS 250 E): several loans paid as one issue. #}
+  <div class="form-row" data-testid="linked-issue-row">
+    <div class="form-field">
+      <label class="form-label">Linked issue</label>
+      <input class="form-input" type="text" name="payments_linked_issue" maxlength="80"
+             data-testid="linked-issue" value="{{ pay.get('linked_issue') or '' }}" placeholder="blank = paid on its own">
+      <div class="form-hint">Give loans the same name (e.g. "2027 bonds", or a loan's A and B notes) to pay them as one: one level total payment each period, principal to the lowest payoff order first. The first loan in payoff order sets how often principal is paid and its rounding; each loan keeps its own rate and final maturity.</div>
+    </div>
+    <div class="form-field" style="max-width:140px">
+      <label class="form-label">Payoff order</label>
+      <input class="form-input" type="number" name="payments_payoff_order" min="1" max="99" step="1"
+             data-testid="payoff-order" value="{{ pay.get('payoff_order') or 1 }}">
+      <div class="form-hint">1 is paid off first.</div>
     </div>
   </div>
   <div class="form-row" style="margin-bottom:12px">

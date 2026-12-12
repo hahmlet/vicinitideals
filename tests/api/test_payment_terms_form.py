@@ -83,3 +83,28 @@ def test_leftover_cash_fields() -> None:
     assert lc == {"share_pct": 50.0, "compounds": True}
     terms = leftover_cash_terms({"leftover_cash": lc, "interest_rate_pct": 6})
     assert terms is not None and terms.share == 0.5 and terms.compounds
+
+
+def test_linked_issue_fields() -> None:
+    """250 E: a name links loans into one issue; payoff order only with a name."""
+    form = FormData([("payments_linked_issue", "  2027 bonds "),
+                     ("payments_payoff_order", "2")])
+    pay = parse_payments_form(form)
+    assert pay == {"linked_issue": "2027 bonds", "payoff_order": 2}
+    terms = payment_terms_from_carry({"payments": pay})
+    assert (terms.linked_issue, terms.payoff_order) == ("2027 bonds", 2)
+    assert parse_payments_form(FormData([("payments_linked_issue", ""),
+                                         ("payments_payoff_order", "3")])) == {}
+    assert parse_payments_form(FormData([("payments_linked_issue", "x"),
+                                         ("payments_payoff_order", "0")]))["payoff_order"] == 1
+
+
+def test_custom_schedule_keeps_zero_entries() -> None:
+    form = FormData([("payments_amortization", "custom"),
+                     ("payments_principal_schedule_pct", "0, 0, 50")])
+    assert parse_payments_form(form) == {
+        "amortization": "custom", "principal_schedule_pct": [0.0, 0.0, 50.0],
+    }
+    only_zero = FormData([("payments_amortization", "custom"),
+                          ("payments_principal_schedule_pct", "0")])
+    assert parse_payments_form(only_zero) == {}
