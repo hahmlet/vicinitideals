@@ -28,6 +28,8 @@ import argparse
 import io
 import json
 import os
+import re
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -55,6 +57,19 @@ FETCHED = CREDIT / "monthly"  # fetched-<date> markers live beside credit_due's 
 HOST = os.environ.get("MONTHLY_RUNNER_SSH", "104-docker-ai")
 VOLUME = os.environ.get("MONTHLY_RUNNER_VOLUME", "monthly-runner-data")
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=6"]
+
+
+# Everything read from the runner is untrusted: the box is sealed off precisely because a
+# worker inside it might go wrong. A date or month goes into ssh commands on VM 104 and
+# into local paths only after it matches these shapes exactly.
+DAY_RE = re.compile(r"\d{4}-\d{2}-\d{2}(-dry)?")
+MONTH_RE = re.compile(r"\d{4}-\d{2}")
+
+
+def checked(value: object, pattern: re.Pattern[str], what: str) -> str:
+    if not isinstance(value, str) or not pattern.fullmatch(value):
+        raise RuntimeError(f"runner gave a bad {what}: {value!r}")
+    return value
 
 
 def ssh(command: str, *, binary: bool = False, timeout: float = 120) -> bytes | str:
@@ -103,7 +118,9 @@ def notice_line(info: dict | None, fetched: set[str], today: date) -> str:
     if info is None:
         return ("Monthly runner (VM 104) not reachable -- check it: python scripts/monthly_fetch.py"
                 if today.day >= 8 else "")
-    if not info or info["date"] in fetched:  # no real run yet, or already home
+    if not info or not DAY_RE.fullmatch(str(info.get("date", ""))):
+        return "" if not info else "Monthly runner gave an unreadable run date -- check it: python scripts/monthly_fetch.py"
+    if info["date"] in fetched:  # already home
         return ""
     state = "running" if not info.get("finished") else info.get("status", "done")
     return (f"Monthly run {info['date']}: {state}, ${float(info.get('spent_usd', 0)):.2f}, "
@@ -117,18 +134,25 @@ def fetch(day: str | None) -> int:
     if not day:
         print("no real run on the runner yet (dry runs are fetched with --date <date>-dry)")
         return 2
-    summary = json.loads(str(ssh(f"cat {mp}/runs/{day}/summary.json")))
+    day = checked(day, DAY_RE, "run date")
+    run_dir = shlex.quote(f"{mp}/runs/{day}")
+    summary = json.loads(str(ssh(f"cat {run_dir}/summary.json")))
+    month = checked(summary.get("month"), MONTH_RE, "month")
+    if checked(summary.get("date"), DAY_RE, "summary date") != day:
+        raise RuntimeError(f"summary date {summary.get('date')!r} is not run {day}")
     if not summary.get("finished"):
         print(f"run {day} is still going ({len(summary.get('steps', []))} step(s) so far); fetch later")
         return 2
     dest = WORKTREES / f"monthly-{day}"
+    if dest.resolve().parent != WORKTREES.resolve():
+        raise RuntimeError(f"fetch target {dest} is outside {WORKTREES}")
     dest.mkdir(parents=True, exist_ok=True)
-    safe_extract(ssh(f"tar -C {mp}/runs/{day} -cf - .", binary=True, timeout=600), dest)
+    safe_extract(ssh(f"tar -C {run_dir} -cf - .", binary=True, timeout=600), dest)
     print(f"run files -> {dest}")
 
-    branch = f"monthly/security-{summary['month']}"
+    branch = f"monthly/security-{month}"
     has = subprocess.run(["ssh", *SSH_OPTS, HOST,
-                          f"git -c safe.directory='*' -C {mp}/repo rev-parse -q --verify refs/heads/{branch}"],
+                          f"git -c safe.directory='*' -C {shlex.quote(mp + '/repo')} rev-parse -q --verify refs/heads/{branch}"],
                          capture_output=True, text=True)
     if has.returncode == 0:
         subprocess.run(["git", "fetch", "--upload-pack", "git -c safe.directory=* upload-pack",
@@ -153,7 +177,7 @@ def fetch(day: str | None) -> int:
     FETCHED.mkdir(parents=True, exist_ok=True)
     (FETCHED / f"fetched-{day}").write_text(time.strftime("%Y-%m-%dT%H:%M:%S\n"), encoding="utf-8")
     if not summary.get("dry_run"):
-        (FETCHED / f"{summary['month']}.done").write_text(f"{day} (runner)\n", encoding="utf-8")
+        (FETCHED / f"{month}.done").write_text(f"{day} (runner)\n", encoding="utf-8")
     print(f"summary: {dest / 'summary.md'} -- {len(summary.get('needs_steph', []))} item(s) for Steph")
     return 0
 

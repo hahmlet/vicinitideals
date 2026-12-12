@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import pytest
 from datetime import date
 from pathlib import Path
 
@@ -232,3 +233,26 @@ def test_a_batch_over_its_step_budget_is_refused_before_anything_is_sent(monkeyp
                                             "messages": [{"role": "user", "content": "x" * 3000}]}}
     monkeypatch.setenv("CREDIT_BATCH_MAX_USD", "0.10")
     assert cb.run("t", [request], tmp_path, client=NoClient()) is None
+
+
+# --- runner data is untrusted (security review 2026-12-12) ------------------------------
+
+
+@pytest.mark.parametrize("bad", ["2027-01-08; rm -rf /", "../../etc", "2027-1-8", "", None, 20270108,
+                                 "2027-01-08-dry\n", "$(id)"])
+def test_a_bad_run_date_from_the_runner_is_refused(bad) -> None:
+    with pytest.raises(RuntimeError):
+        mf.checked(bad, mf.DAY_RE, "run date")
+
+
+def test_good_dates_and_months_pass() -> None:
+    assert mf.checked("2027-01-08", mf.DAY_RE, "run date") == "2027-01-08"
+    assert mf.checked("2027-01-08-dry", mf.DAY_RE, "run date") == "2027-01-08-dry"
+    assert mf.checked("2027-01", mf.MONTH_RE, "month") == "2027-01"
+    with pytest.raises(RuntimeError):
+        mf.checked("2027-01;x", mf.MONTH_RE, "month")
+
+
+def test_the_notice_never_echoes_an_unreadable_date() -> None:
+    line = mf.notice_line({"date": "$(touch /tmp/x)", "finished": True}, set(), date(2027, 1, 9))
+    assert "$(" not in line and "unreadable" in line
