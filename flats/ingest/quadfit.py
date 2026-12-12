@@ -335,6 +335,8 @@ from flats.score.screen import (
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
     DEDICATION_JOG_READ,
     DRIVE_NO_STREET_CHECK,
+    DRIVE_STRIP_CHECK,
+    CLOSER_LOOK_DRIVE_STRIP,
     DRIVEWAY_LOT_LINE,
     PDX_PLAN_VEHICLE_AREA,
     EDGE_SAG_READ,
@@ -10363,6 +10365,10 @@ def _screen_lot_once(
             # Before the strip's second reading: a plan that reading replaces
             # was red, and the reading measures its own.
             won = dataclasses.replace(won, room=_room(won, fitter))
+        # The designed-in planted strip against the kept plan's court, lane
+        # and drive, first try or not (drive-strip-firsttry): a miss is a
+        # bind the strip's readings below may still clear.
+        won = strip_drive_checked(won, lot, policy)
         won = strip_waived(
             won, lot, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, bound=bound, terrain=terrain,
@@ -10458,11 +10464,20 @@ def _capped(s: Screened, terrain: Any) -> Screened:
     lines of the reading it was screened on."""
     here = s.screened_on or s.lot
     yards = stair_yards_of(s, here)
+    # The drive to the street, for the steps' room (drive-strip-firsttry).
+    drive = steps_drive_of(s, here) if s.fit is not None else None
+    drive_key = None
+    if drive is not None:
+        how = _drive_lines(s, here)
+        drive_key = (
+            how["lines"], how["streets"], how["width_ft"], s.fit.angle_deg, lot_line_buffer_ft(s.rules),
+            s.rules.get("parking_lot_line_buffer_binds") is True, strip_reaches_lane(s.rules),
+        )
     return foundation_cap.checked(
         s, terrain=terrain, lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
         streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
         yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
-        yard_rule=None if yards is None else yards.rule,
+        yard_rule=None if yards is None else yards.rule, drive=drive, drive_key=drive_key,
     )
 
 
@@ -10658,7 +10673,7 @@ class _Waived:
 #: The checks a planted strip can move: the ground the building and its court
 #: stand on, and what is measured on the plan drawn there. A bind on any other
 #: check (a height, a lot size, the use) stays whatever the strip does.
-STRIP_MOVES: frozenset[str] = COURT_SHAPED | {"fire_access_ft", STEEP_GROUND}
+STRIP_MOVES: frozenset[str] = COURT_SHAPED | {"fire_access_ft", STEEP_GROUND, DRIVE_STRIP_CHECK}
 
 #: A fit short by more than this many strip widths is not read again: the
 #: strip gives the envelope back at most its own width off each line it
@@ -10751,43 +10766,56 @@ def strip_drawn_clear(s: Screened, lot: QuadfitLot, rules: ZoneResolution) -> bo
     lot through it at the entrance (Washington County 407-6.6 gives the
     entryway the same 5 ft along it). False wherever the drawing or the
     lot's lines are not there to measure: never a pass on a guess."""
-    import shapely
-
     strip = lot_line_buffer_ft(rules)
     plan = s.drawing
     if strip <= 0:
         return True
     if not plan or not plan.get("fits") or lot.edges is None:
         return False
-
-    def poly(ring: Any) -> Any:
-        if not ring or len(ring) < 4:
-            return None
-        got = shapely.Polygon(ring)
-        return got if got.is_valid else got.buffer(0)
-
-    court = poly(plan.get("court"))
+    court = _ring_poly(plan.get("court"))
     if court is None and s.design.parking.parks:
         return False
     paved = [court] if court is not None else []
     drives: tuple[Any, ...] = ()
     if strip_reaches_lane(rules):
-        lane = poly(plan.get("lane"))
+        lane = _ring_poly(plan.get("lane"))
         if lane is not None:
             paved.append(lane)
         drives = _front_drives(s, lot, plan)
+    lines, sides = _strip_lines(s, lot)
+    if not all(g.distance(line) + 1e-6 >= strip for g in paved for line in lines):
+        return False
+    if not drives:
+        return True
+    return all(g.distance(line) + 1e-6 >= strip for g in drives for line in sides)
+
+
+def _ring_poly(ring: Any) -> Any:
+    """A stored drawing's ring as a valid polygon; None where none is drawn."""
+    import shapely
+
+    if not ring or len(ring) < 4:
+        return None
+    got = shapely.Polygon(ring)
+    return got if got.is_valid else got.buffer(0)
+
+
+def _strip_lines(s: Screened, lot: QuadfitLot) -> tuple[list[Any], list[Any]]:
+    """``(lines, sides)``: the lot lines a planted strip runs along (every
+    line that is not a street; rear and side lines, alleys included), and
+    the same less what lies within a foot of a line a drive comes in from
+    (a street, an alley or a private road, as :func:`_front_drives` finds
+    them), so a drive's mouth is not read as hugging a boundary. The rest of
+    every line still counts. Both empty where the lot's lines are not held."""
+    import shapely
+
+    if lot.edges is None:
+        return [], []
     lines = [
         shapely.LineString(((e.x1, e.y1), (e.x2, e.y2)))
         for e in lot.edges.edges
         if e.cls not in (EdgeClass.front, EdgeClass.street_side) and e.street_rank is None
     ]
-    if not all(g.distance(line) + 1e-6 >= strip for g in paved for line in lines):
-        return False
-    if not drives:
-        return True
-    # The lines a drive comes in from, as _front_drives finds them; each lot
-    # line loses what lies along one (within a foot), so the drive's mouth
-    # is not read as hugging a boundary. The rest of every line still counts.
     edges = getattr(s, "street_edges", None) or lot.edges
     entry = [
         shapely.LineString(((e.x1, e.y1), (e.x2, e.y2)))
@@ -10796,8 +10824,295 @@ def strip_drawn_clear(s: Screened, lot: QuadfitLot, rules: ZoneResolution) -> bo
     ] + [shapely.LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lot.access]
     mouth = shapely.unary_union(entry).buffer(1.0) if entry else None
     sides = [line.difference(mouth) if mouth is not None else line for line in lines]
-    sides = [line for line in sides if not line.is_empty]
-    return all(g.distance(line) + 1e-6 >= strip for g in drives for line in sides)
+    return lines, [line for line in sides if not line.is_empty]
+
+
+def _least_ft(shapes: Sequence[Any], lines: Sequence[Any]) -> float:
+    """The least distance from any of ``shapes`` to any of ``lines``
+    (infinite where either is empty)."""
+    got = [float(g.distance(line)) for g in shapes if g is not None for line in lines]
+    return min(got) if got else math.inf
+
+
+@dataclasses.dataclass(frozen=True)
+class StripDrawn:
+    """How far a kept plan's paving stands off the lot lines a designed-in
+    planted strip runs along (:func:`strip_drawn_reading`). Each figure is
+    the least distance in feet, None where that part is not drawn or the
+    strip does not reach it (Gladstone names the spaces only)."""
+
+    strip_ft: float
+    court_ft: float | None
+    lane_ft: float | None
+    #: The drive to the street: the lane run on straight or the route
+    #: :func:`_front_drives` draws, else, where that hugs a line, the best
+    #: route over the lot held the strip's width off the lines
+    #: (:func:`flats.fit.front_drive.routed`).
+    drive_ft: float | None
+    #: Whether :attr:`drive_ft` is a route found here, not the drive the
+    #: rest of the screen draws.
+    drive_routed: bool = False
+
+    @property
+    def least_ft(self) -> float:
+        got = [v for v in (self.court_ft, self.lane_ft, self.drive_ft) if v is not None]
+        return min(got) if got else math.inf
+
+    @property
+    def short_ft(self) -> float:
+        return max(0.0, self.strip_ft - self.least_ft)
+
+    def words(self) -> str:
+        parts = [
+            f"{name} {v:.1f} ft"
+            for name, v in (("court", self.court_ft), ("lane", self.lane_ft), ("drive to the street", self.drive_ft))
+            if v is not None and v < 1e6
+        ]
+        said = ", ".join(parts) if parts else "nothing measured"
+        routed = " (the drive re-routed over the lot to keep the strip)" if self.drive_routed else ""
+        return (
+            f"the drawn paving's least distance to a lot line that is not a street: {said}{routed}; "
+            f"the planted strip is {self.strip_ft:g} ft"
+        )
+
+
+def strip_drawn_reading(
+    s: Screened, lot: QuadfitLot, rules: ZoneResolution, *, tol_ft: float = 0.0
+) -> StripDrawn | None:
+    """How far ``s``'s kept plan stands off the lot lines the planted strip
+    ``rules`` state runs along (:class:`StripDrawn`; drive-strip-firsttry,
+    2026-12-12). The court is measured to every line that is not a street;
+    where the strip reaches the lane (:func:`flats.score.paper.
+    strip_reaches_lane`) the lane is too, and the drive to the street to the
+    same lines less its mouth (:func:`_strip_lines`).
+
+    The lane (or the court's band) run on straight to a street, where the
+    screen keeps one (:func:`flats.fit.front_drive.straight`), is measured
+    first: it is drawn exactly. Where there is none, or it stands inside the
+    strip, a route over the lot held the strip's width off the lines and
+    clear of the building with no raster slack (:func:`flats.fit.
+    front_drive.routed`) is sought and measured as drawn (the raster is a
+    foot a cell or coarser: a foot or two more is asked where the first
+    route comes out short); where none keeps the strip, one held ``tol_ft``
+    less, then one held no strip at all, is measured, so a miss reads as
+    its size. The screen's own route (:func:`_front_drives`) is not
+    measured: it may graze the building by the raster's slack, which would
+    read the gap beside it wider than it is (fg6 lot 27: a 15.9 ft gap read
+    as 4.5 ft of strip beside a 12 ft drive, not 3.9). Where no route clear
+    of the building reaches a street at all, the drive keeps no strip (0).
+    The drive need not run straight: the plan paves whichever route keeps
+    the strip.
+
+    None where nothing can be measured: no strip, no fitting drawing, the
+    lot's lines not held, or no court drawn on a plan that parks."""
+    from flats.fit.front_drive import routed, straight
+
+    strip = lot_line_buffer_ft(rules)
+    plan = s.drawing
+    if strip <= 0 or not plan or not plan.get("fits") or lot.edges is None:
+        return None
+    court = _ring_poly(plan.get("court"))
+    if court is None and s.design.parking.parks:
+        return None
+    lines, sides = _strip_lines(s, lot)
+    reaches = strip_reaches_lane(rules)
+    lane = _ring_poly(plan.get("lane")) if reaches else None
+    court_ft = _least_ft([court], lines) if court is not None else None
+    lane_ft = _least_ft([lane], lines) if lane is not None else None
+    drive_ft: float | None = None
+    was_routed = False
+    if reaches and _front_drives(s, lot, plan):
+        how = _drive_lines(s, lot)
+        runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **how)
+        drive_ft = _least_ft(runs, sides) if runs else None
+        if drive_ft is None or drive_ft + 1e-6 < strip:
+
+            def best(keep: float) -> bool:
+                """The best route held ``keep`` off the lines, on the raster
+                as it falls and shifted half a cell (a band narrower than a
+                cell one steps over, the other lands in); whether any was
+                found."""
+                nonlocal drive_ft, was_routed
+                found = False
+                for shift in (0.0, 0.5):
+                    got = routed(plan, lot.lot_geom, keep_ft=keep, shift=shift, **how)
+                    if got is None:
+                        continue
+                    found = True
+                    there = _least_ft([got], sides)
+                    if drive_ft is None or there > drive_ft:
+                        drive_ft, was_routed = there, True
+                return found
+
+            # The strip, then a foot or two more where the raster's route
+            # comes out short of it (a harder hold never finds what the
+            # strip's own did not).
+            for keep in (strip, strip + 1.0, strip + 2.0):
+                if not best(keep) or drive_ft + 1e-6 >= strip:
+                    break
+            if drive_ft is None or drive_ft + 1e-6 < strip:
+                for keep in ((strip - tol_ft,) if tol_ft > 0 else ()) + (0.0,):
+                    if best(keep):
+                        break
+            if drive_ft is None:
+                drive_ft = 0.0
+    return StripDrawn(strip, court_ft, lane_ft, drive_ft, was_routed)
+
+
+#: Steph's rulings the drawn strip rests on, by place (rulings.yaml).
+STRIP_DESIGNED_IN_RULINGS = (
+    "2026-12-05-planted-strip-designed-in-unincorporated",
+    "2026-12-05-planted-strip-designed-in-hillsboro",
+    "2026-12-05-planted-strip-designed-in-tualatin",
+    "2026-12-05-planted-strip-designed-in-gladstone",
+)
+#: The flag :data:`CLOSER_LOOK_DRIVE_STRIP` rides with.
+DRIVE_STRIP_FLAG = "PARKING-STRIP-DRIVE"
+
+
+def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None = None) -> Screened:
+    """``s`` measured against the planted strip its zone designs into the
+    plan (``parking_lot_line_buffer_binds``; Steph 2026-12-05, rulings.yaml
+    ``2026-12-05-planted-strip-designed-in-*``: "where the strip stops the
+    plan fitting, the rule fails"), on the plan as kept, whether its first
+    try passed or not (drive-strip-firsttry, 2026-12-12; fg6 round 6 lot 27,
+    1S201CD07900: a first-try GREEN whose only drive passes the building in
+    15.9 ft, 12 ft of drive and a 5 ft strip short by 1.1 ft, was never
+    measured against the strip, because :func:`strip_drawn_clear` ran only on
+    the reading :func:`strip_waived` asks of a plan that missed).
+
+    The kept plan's court, lane and drive to the street
+    (:func:`strip_drawn_reading`): all clear of the strip, ``s`` unchanged;
+    short by no more than the fit's tolerance (``policy``'s ``fit_ft``: the
+    plan is drawn on the fit's raster), or not measurable (the lot's lines
+    not held, no court drawn), YELLOW with :data:`CLOSER_LOOK_DRIVE_STRIP`;
+    short by more, the bind :data:`DRIVE_STRIP_CHECK` and RED. The bind is
+    one the strip can move (:data:`STRIP_MOVES`), so :func:`strip_waived` and
+    :func:`stalls_assigned`, called after this, still try their readings.
+
+    Asked only of a GREEN (on either reading), as :func:`drive_street_checked`
+    is. A plan whose own rules state no strip (the waived readings) is not
+    asked: :func:`strip_drawn_clear` measured those. Never moves a lot
+    toward GREEN."""
+    if s.rules.get("parking_lot_line_buffer_binds") is not True:
+        return s
+    strip = lot_line_buffer_ft(s.rules)
+    if strip <= 0:
+        return s
+    if Triage.green not in (s.screening.triage, s.signed.triage):
+        return s
+    plan = s.drawing
+    if not plan or not plan.get("fits"):
+        return s
+    layer = getattr(s.lot, "layer_id", None)
+    tol = 0.0 if policy is None else policy.tolerance_for("fit_ft", layer)
+    got = strip_drawn_reading(s, lot, s.rules, tol_ft=tol)
+    if got is not None and got.short_ft <= 1e-6:
+        return s
+    ruled = ", ".join(STRIP_DESIGNED_IN_RULINGS)
+    if got is None or got.short_ft <= tol + 1e-6:
+        said = (
+            "the planted strip the plan draws in could not be measured against the drawn plan "
+            "(the lot's lines or the court are not held)"
+            if got is None
+            else f"{got.words()}: short by {got.short_ft:.1f} ft, inside the fit's {tol:g} ft tolerance; a survey decides"
+        ) + f" (Steph, rulings.yaml {ruled})"
+        flag = flag_plan.Flag(DRIVE_STRIP_FLAG, flag_plan.LOT, CLOSER_LOOK_DRIVE_STRIP, source=said)
+
+        def ask(x: Screening) -> Screening:
+            reasons = x.reasons if CLOSER_LOOK_DRIVE_STRIP in x.reasons else (*x.reasons, CLOSER_LOOK_DRIVE_STRIP)
+            triage = Triage.yellow if x.triage is Triage.green else x.triage
+            flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+            return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+        return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed))
+    least = round(got.least_ft, 1)
+    bind = flag_plan.Bind(
+        DRIVE_STRIP_CHECK,
+        least,
+        strip,
+        round(least - strip, 1),
+        source=(
+            f"{got.words()}: no drive, court and lane as placed keep it, short by {got.short_ft:.1f} ft; "
+            f"where the strip stops the plan fitting, the rule fails (Steph, rulings.yaml {ruled})"
+        ),
+    )
+
+    def red(x: Screening) -> Screening:
+        if any(b.check == DRIVE_STRIP_CHECK for b in x.binds):
+            return x
+        reasons = x.reasons if DRIVE_STRIP_CHECK in x.reasons else (*x.reasons, DRIVE_STRIP_CHECK)
+        return dataclasses.replace(x, triage=Triage.red, binds=(*x.binds, bind), reasons=reasons)
+
+    return dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
+
+
+def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
+    """For :func:`flats.ingest.foundation_cap.stair_room_of`: given the
+    precast steps at the doors (one shape), the drive the plan must pave to
+    the street outside its parking, as one shape and its width
+    (drive-strip-firsttry, 2026-12-12; fg6 round 6 latent L1, 1S3E06BA
+    -05000: the drive routed past the door face was kept clear of the
+    building but never of the steps).
+
+    The drive the screen draws (:func:`_front_drives`) where it misses the
+    steps (and, where a planted strip is designed in, keeps the strip:
+    :func:`strip_drawn_reading`'s measure); else a route over the lot held
+    off both (:func:`flats.fit.front_drive.routed`, the steps grown a foot
+    for the raster). Where none misses them, the drive that keeps the strip
+    (the one the strip check passed), else the screen's: the steps land on
+    it, and the stair-room pass reads that. None where no drive is drawn."""
+    plan = s.drawing
+    if not plan or not plan.get("fits"):
+        return None
+
+    def drive(avoid: Any) -> Any:
+        import shapely
+
+        from flats.fit.front_drive import DRIVE_FT, _poly, _width, routed
+
+        drives = _front_drives(s, lot, plan)
+        if not drives:
+            return None
+        parking = [g for g in (_ring_poly(plan.get("court")), _ring_poly(plan.get("lane"))) if g is not None]
+        paved = shapely.union_all(parking) if parking else None
+        building = _poly(plan.get("building"))
+        how = _drive_lines(s, lot)
+        wide = (_width(_poly(plan.get("lane")), building) if building is not None else None) or (
+            how["width_ft"] or DRIVE_FT
+        )
+        strip = (
+            lot_line_buffer_ft(s.rules)
+            if s.rules.get("parking_lot_line_buffer_binds") is True and strip_reaches_lane(s.rules)
+            else 0.0
+        )
+        _, sides = _strip_lines(s, lot) if strip > 0 else ([], [])
+
+        def outside(shapes: Sequence[Any]) -> Any:
+            got = shapely.union_all(list(shapes))
+            return got.difference(paved) if paved is not None else got
+
+        def kept(shapes: Sequence[Any]) -> bool:
+            return strip <= 0 or _least_ft(shapes, sides) + 1e-6 >= strip
+
+        def misses(shapes: Sequence[Any]) -> bool:
+            return outside(shapes).intersection(avoid).area <= 1e-3
+
+        if kept(drives) and misses(drives):
+            return outside(drives), wide
+        clear = routed(plan, lot.lot_geom, keep_ft=strip, avoid=avoid.buffer(1.0), **how)
+        if clear is not None and kept((clear,)) and misses((clear,)):
+            return outside((clear,)), wide
+        if kept(drives):
+            return outside(drives), wide
+        if strip > 0:
+            for keep in (strip, strip + 1.0):
+                alone = routed(plan, lot.lot_geom, keep_ft=keep, **how)
+                if alone is not None and kept((alone,)):
+                    return outside((alone,)), wide
+        return outside(drives), wide
+
+    return drive
 
 
 #: The standards a layout of stalls each beside its own unit and assigned to

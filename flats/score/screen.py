@@ -508,6 +508,19 @@ DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
 #: ``2026-12-07-no-drive-as-placed-red``) made the 2026-12-06 hold
 #: (:data:`CLOSER_LOOK_DRIVE_NO_STREET`) this failing check.
 DRIVE_NO_STREET_CHECK = "DRIVE_NO_STREET"
+#: Where the planted strip is designed into the plan (Steph 2026-12-05,
+#: ``parking_lot_line_buffer_binds``; Washington County CDC 407-6.4 "along any
+#: parking lot boundary, including access roads"), the kept plan's drawn
+#: court, its lane and the drive to the street stand less than the strip's
+#: width off a lot line that is not a street, by more than the fit's
+#: tolerance, and no drive routed over the lot keeps it
+#: (:func:`flats.ingest.quadfit.strip_drive_checked`, drive-strip-firsttry
+#: 2026-12-12): the strip stops the plan fitting, and the rule fails.
+DRIVE_STRIP_CHECK = "DRIVE_STRIP"
+#: The same, short of the strip by no more than the fit's tolerance, or not
+#: measured (no lot lines or no court drawn to measure): a closer look, never
+#: GREEN on it.
+CLOSER_LOOK_DRIVE_STRIP = "CLOSER_LOOK_DRIVE_STRIP"
 #: Gateway (PCC 33.526.340.C.1), East Corridor (33.521.290.C.1) or Hollywood
 #: (33.536.300.C): a drawn vehicle area stands between the building and the
 #: lot's only street, in front or past the building's side (Steph 2026-12-05,
@@ -7516,6 +7529,8 @@ __all__ = [
     "DRIVEWAY_LOT_LINE",
     "PDX_PLAN_VEHICLE_AREA",
     "DRIVE_NO_STREET_CHECK",
+    "DRIVE_STRIP_CHECK",
+    "CLOSER_LOOK_DRIVE_STRIP",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",
