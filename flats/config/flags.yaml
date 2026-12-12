@@ -1094,7 +1094,7 @@ types:
     raised_from: [FACT_UNOBSERVED]
   DRIVE-CROSS-SLOPE:
     description: "The ground falls across the drawn drive more steeply than the city lets the drive fall along it (the bounds: the city's strictest drive grade, then the fall across). The codes cap the grade along the drive (Beaverton EDM 210.21.G.1 longitudinal grades; West Linn along the centerline), so this is no miss: a retaining wall or a cut beside the drive is a cost, as piles are (Steph 2026-12-04, rulings.yaml 2026-12-04-pile-ground-green-with-flag) and basements are (Steph 2026-11-18: a due-diligence cost, not a deal breaker). Coordinator call 2026-12-10-drive-cross-slope-green-with-flag. A note only: the colour does not move."
-    kind: categorical
+    kind: parametric
     risk: possible
     severity: 1
     absorbs: null
