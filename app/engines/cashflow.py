@@ -1071,9 +1071,10 @@ async def _compute_project_cashflow(
                 # tiers repay these).
                 _exit_series_idx = len(net_cash_flow_series)
                 for _po_cm in capital_modules:
-                    _po_frac = _exit_payoff_fraction(_po_cm, phases)
-                    if _po_frac is None:
+                    _po_fracs = _loan_payoff_fractions(_po_cm, phases)
+                    if _po_fracs is None:
                         continue
+                    _po_frac, _po_by_period = _po_fracs
                     _payoff_fractions[_po_cm.id] = _po_frac
                     _po_amt = _to_decimal((_po_cm.source or {}).get("amount"))
                     period_result["line_items"].append(_expense_line_item(
@@ -1084,7 +1085,8 @@ async def _compute_project_cashflow(
                         {"phase": "exit", "direction": "informational",
                          "detail": "loan_payoff_balance",
                          "capital_module_id": str(_po_cm.id),
-                         "payoff_fraction": float(_po_frac)},
+                         "payoff_fraction": float(_po_frac),
+                         "payoff_fraction_by_period": _po_by_period},
                     ))
 
             # Phase E: per-period draw inflow — capital arrives as uses fire.
@@ -3021,10 +3023,13 @@ def _custom_payment_balance(
 
 
 _PAYOFF_EXIT_TYPES = {"full_payoff", "tranche_payoff"}
-def _exit_payoff_fraction(module, phases: list) -> Decimal | None:
-    """Payoff balance at sale ÷ principal for a loan repaid at sale; None
-    when the module is not repaid there (not debt, bridge retired at refi,
-    forgiven / converted, no principal)."""
+def _loan_payoff_fractions(module, phases: list) -> tuple[Decimal, dict[str, float]] | None:
+    """``(payoff fraction at sale, {period: fraction})`` for a loan repaid
+    at sale: payoff balance ÷ principal at the sale, and for each year-end
+    period before it (12, 24, …) the balance a sale at the end of that
+    period would repay ÷ principal (the export's "IRR if exit at year Y").
+    None when the module is not repaid at sale (not debt, bridge retired at
+    refi, forgiven / converted, no principal)."""
     if not _is_debt_cm(module):
         return None
     src = getattr(module, "source", None) or {}
@@ -3040,8 +3045,9 @@ def _exit_payoff_fraction(module, phases: list) -> Decimal | None:
     hold_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
     start_abs = _loan_start_abs_month(module, phases)
     months = max(0, hold_months - start_abs)
+    year_ends = range(12, hold_months, 12)
     if months == 0:
-        return Decimal("1")
+        return Decimal("1"), {str(p): 1.0 for p in year_ends}
     schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
     resolved = _resolve_carry_schedule(schedule, _build_milestone_month_map(phases), start_abs)
     terms = _payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms()
@@ -3052,7 +3058,14 @@ def _exit_payoff_fraction(module, phases: list) -> Decimal | None:
         terms=terms,
     )
     bal = sched.balance_after(months - 1, principal)
-    return max(ZERO, bal / principal)
+    # Period p is absolute month p (0-based); a sale at its end repays the
+    # balance after loan month p - start (the whole principal before the
+    # loan starts: whatever of it has funded is still owed).
+    by_period = {
+        str(p): round(float(max(ZERO, sched.balance_after(p - start_abs, principal)) / principal), 8)
+        for p in year_ends
+    }
+    return max(ZERO, bal / principal), by_period
 
 
 def _scheduled_operation_ds(

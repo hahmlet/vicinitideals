@@ -68,8 +68,13 @@ from app.engines.phase_plan import (
 )
 from app.engines.sensitivity_matrix import compute_sensitivity_matrix
 from app.engines.underwriting_rollup import (
+    EquityInputs,
+    equity_by_period,
+    load_equity_inputs,
+    project_equity,
     rollup_summary,
     rollup_waterfall,
+    unlevered_by_period,
 )
 from app.models.capital import (
     CapitalModule,
@@ -558,6 +563,9 @@ async def _load_all(session: AsyncSession, scenario_id: UUID) -> dict | None:
             else await _resolve_discount_rate_default(scenario, deal, session)
         ),
         "milestones": milestones_by_project,
+        # Equity / unlevered series inputs (app/engines/underwriting_rollup):
+        # the levered rows and the IRR-if-exit-at-Y matrix read these, not NCF.
+        "equity_inputs": await load_equity_inputs(scenario_id, session),
     }
 
 
@@ -962,6 +970,44 @@ def _period_to_year(period: int) -> int:
     if period == 0:
         return 0
     return (period - 1) // 12 + 1
+
+
+def _by_year(by_period: dict[int, Decimal]) -> dict[int, Decimal]:
+    out: dict[int, Decimal] = {}
+    for period, value in by_period.items():
+        year = _period_to_year(period)
+        out[year] = out.get(year, Decimal(0)) + value
+    return out
+
+
+def _equity_annual(ctx: dict) -> dict[str, dict[int, Decimal]]:
+    """Scenario-wide annual series the levered rows read (cached on ctx):
+    ``equity`` (the levered / equity series the engine prices Levered IRR
+    on, FINANCIAL_MODEL §7.6), its ``drawn`` (loans and grants funding
+    shortfalls) and ``repaid`` (leftover-cash payments, loan payoffs at
+    sale) parts, ``unlevered`` (NCF + DS − loan-driven cash) and that
+    loan-driven ``financing`` cash (refinance proceeds, prepay penalties).
+    Empty dicts when the scenario has not been computed."""
+    cached = ctx.get("_equity_annual")
+    if cached is not None:
+        return cached
+    out: dict[str, dict[int, Decimal]] = {
+        k: {} for k in ("equity", "drawn", "repaid", "unlevered", "financing")
+    }
+    inp: EquityInputs | None = ctx.get("equity_inputs")
+    if inp is not None:
+        parts: dict = {}
+        out["equity"] = _by_year(equity_by_period(inp, parts=parts))
+        out["drawn"] = _by_year({p: v[0] for p, v in parts.items()})
+        out["repaid"] = _by_year({p: v[1] for p, v in parts.items()})
+        out["unlevered"] = _by_year(unlevered_by_period(inp))
+        financing: dict[int, Decimal] = {}
+        for by_period in inp.financing.values():
+            for period, value in by_period.items():
+                financing[period] = financing.get(period, Decimal(0)) + value
+        out["financing"] = _by_year(financing)
+    ctx["_equity_annual"] = out
+    return out
 
 
 def _ddf_balance_annual(
@@ -1600,7 +1646,7 @@ def _build_uw_summary(ws, registry: CellRegistry, ctx: dict) -> None:
     # summed by period (NCF + DS = NOI − capital_outflows + capital_inflows),
     # then XIRR. Sibling to Combined Levered IRR for the standard
     # leverage-amplification read.
-    unlevered_irr = _combined_unlevered_irr(ctx["cash_flows"])
+    unlevered_irr = _combined_unlevered_irr(ctx.get("equity_inputs"))
     kv_row(
         ws, row, "Combined Unlevered IRR",
         unlevered_irr,
@@ -2152,20 +2198,6 @@ def _build_per_year_returns_matrix(
         getattr(default_inputs, "exit_cap_rate_pct", 0) or 0
     )
 
-    # Period-totals cache for IRR computations (sum across projects per period).
-    period_ncf: dict[int, Decimal] = {}
-    period_ds: dict[int, Decimal] = {}
-    period_noi: dict[int, Decimal] = {}
-    for cf_list in cash_flows.values():
-        for cf in cf_list:
-            p = cf.period
-            period_ncf[p] = period_ncf.get(p, Decimal(0)) + _coerce_decimal(cf.net_cash_flow or 0)
-            period_ds[p] = period_ds.get(p, Decimal(0)) + _coerce_decimal(cf.debt_service or 0)
-            period_noi[p] = period_noi.get(p, Decimal(0)) + _coerce_decimal(cf.noi or 0)
-    # Equity calls (capital_outflow) by period — needed for Cash-on-Cash
-    # denominators. Sum signed capital events per project across periods.
-    period_signed_events = _signed_capital_events_by_year(cash_flow_items)
-
     set_widths(ws, [30, *([14] * len(year_cols))])
     section_label(
         ws, start_row, "Per-Year Returns Matrix (BIW-style)",
@@ -2215,102 +2247,106 @@ def _build_per_year_returns_matrix(
         oer_per_year[y] = (opex / egi) if egi > 0 else None
     write_row("OER (OpEx ÷ EGI)", oer_per_year, "r_uw_matrix_oer", fmt=PCT)
 
+    # Rows 4-8 read the equity (levered) and unlevered series the engine
+    # prices its IRRs on (FINANCIAL_MODEL §7.6), not NCF: NCF carries the
+    # sale gross and no loan draws, so it is neither.
+    eq_annual = _equity_annual(ctx)
+    inp: EquityInputs | None = ctx.get("equity_inputs")
+
     # Row 4: Levered Cash Flow per year
-    levered_per_year = {y: annual.get(y, {}).get("net_cash_flow", Decimal(0)) for y in year_cols}
+    levered_per_year = {y: eq_annual["equity"].get(y, Decimal(0)) for y in year_cols}
     write_row("Levered Cash Flow", levered_per_year, "r_uw_matrix_levered_cf")
 
-    # Row 5: Unlevered CF per year (= NCF + DS)
-    unlevered_per_year = {
-        y: annual.get(y, {}).get("net_cash_flow", Decimal(0))
-           + annual.get(y, {}).get("debt_service", Decimal(0))
-        for y in year_cols
-    }
+    # Row 5: Unlevered CF per year (NCF + DS − refinance / prepay cash)
+    unlevered_per_year = {y: eq_annual["unlevered"].get(y, Decimal(0)) for y in year_cols}
     write_row("Unlevered Cash Flow", unlevered_per_year, "r_uw_matrix_unlevered_cf")
 
-    # Row 6: Cumulative Levered CF through year N
+    # Row 6: Cumulative Levered CF through year N (from Y0, the equity
+    # that goes in at close)
     cumulative_levered = {}
-    running = Decimal(0)
+    running = eq_annual["equity"].get(0, Decimal(0))
     for y in year_cols:
         running += levered_per_year.get(y, Decimal(0))
         cumulative_levered[y] = running
     write_row("Cumulative Levered CF", cumulative_levered, "r_uw_matrix_cumulative_levered")
 
-    # Row 7: Levered IRR-if-exit-at-Y_N
-    # Build once per year: NCF[0..N*12] with the last period augmented by
-    # (NOI[Y_N] * 12 / exit_cap) — a simulated sale at year-N's stabilized
-    # cap value. Engine NCF already nets the actual debt payoff at exit
-    # (when project actually exits at Y_N), but for years before exit we
-    # have to simulate.
-    levered_irr_per_year = _per_year_irr_series(
-        period_ncf, period_noi, year_cols, exit_cap_pct,
+    # Rows 7-8: IRR if the deal sold at the end of year N -- the series to
+    # that year, a sale at year-N NOI ÷ each project's exit cap, and each
+    # loan repaid its balance then. A project whose own sale comes first
+    # runs whole.
+    levered_irr_per_year, unlevered_irr_per_year = _per_year_irr_series(
+        inp, ctx, year_cols, exit_cap_pct,
     )
     write_row("Levered IRR (if exit at Y)", levered_irr_per_year, "r_uw_matrix_levered_irr", fmt=PCT)
-
-    # Row 8: Unlevered IRR-if-exit-at-Y_N — same but using NCF + DS
-    period_unlev = {p: period_ncf.get(p, Decimal(0)) + period_ds.get(p, Decimal(0))
-                    for p in period_ncf}
-    unlevered_irr_per_year = _per_year_irr_series(
-        period_unlev, period_noi, year_cols, exit_cap_pct,
-    )
     write_row("Unlevered IRR (if exit at Y)", unlevered_irr_per_year, "r_uw_matrix_unlevered_irr", fmt=PCT)
-
-    # Suppress an unused-local lint flag while keeping the variable
-    # documented for future Cash-on-Cash extensions.
-    _ = period_signed_events
 
     return cur + 1
 
 
 def _per_year_irr_series(
-    period_cf: dict[int, Decimal],
-    period_noi: dict[int, Decimal],
+    inp: EquityInputs | None,
+    ctx: dict,
     year_cols: list[int],
-    exit_cap_pct: Decimal,
-) -> dict[int, Decimal | None]:
-    """Compute IRR-if-exit-at-Y_N for each year in ``year_cols``.
+    default_exit_cap_pct: Decimal,
+) -> tuple[dict[int, Decimal | None], dict[int, Decimal | None]]:
+    """Levered and unlevered IRR-if-exit-at-Y_N for each year in ``year_cols``.
 
-    For each year N, take the period cash flow series from period 0
-    through period N×12, replace the last period's value with
-    ``cf + simulated_exit`` where ``simulated_exit = NOI(Y_N) ÷ exit_cap``.
-    Returns the IRR as a fraction (PCT-format ready), or None when the
-    series has no sign change / no exit cap configured / pyxirr unavailable.
+    For year N the sale is simulated at the end of period N×12: each
+    project not yet sold by then gets ``sale = its year-N NOI ÷ its exit
+    cap`` in that period, the series stops there, and on the levered side
+    each loan repays its balance at that period
+    (``underwriting_rollup.equity_by_period``). Returns IRRs as fractions
+    (PCT-format ready); None for a year with no sale value (no exit cap,
+    NOI ≤ 0) or no sign change.
     """
     from app.engines.cashflow import _compute_xirr  # late import — keep module imports lean
 
-    out: dict[int, Decimal | None] = {}
-    if exit_cap_pct <= 0:
-        return {y: None for y in year_cols}
+    levered: dict[int, Decimal | None] = {}
+    unlevered: dict[int, Decimal | None] = {}
+    if inp is None:
+        return {y: None for y in year_cols}, {y: None for y in year_cols}
+    noi_by_project: dict = {
+        pid: {cf.period: _coerce_decimal(cf.noi or 0) for cf in cfs}
+        for pid, cfs in (ctx.get("cash_flows") or {}).items()
+    }
+    caps: dict = {}
+    for pid, oi in (ctx.get("operational_inputs") or {}).items():
+        cap = _coerce_decimal(getattr(oi, "exit_cap_rate_pct", 0) or 0)
+        caps[pid] = cap if cap > 0 else default_exit_cap_pct
+
+    def _irr(series: dict[int, Decimal]) -> Decimal | None:
+        values = [series[p] for p in sorted(series)]
+        if not values:
+            return None
+        pct_whole = _compute_xirr(values)
+        return None if pct_whole == 0 else pct_whole / Decimal(100)
 
     for year_n in year_cols:
         max_period = year_n * 12
-        # Year-N annualized NOI: sum of monthly NOI in months (year_n*12 - 11)..year_n*12
-        ytd_noi_annual = sum(
-            (period_noi.get(p, Decimal(0)) for p in range(max_period - 11, max_period + 1)),
-            Decimal(0),
-        )
-        if ytd_noi_annual <= 0:
-            out[year_n] = None
-            continue
-        simulated_exit = ytd_noi_annual * Decimal(100) / exit_cap_pct
-
-        # Build clipped + augmented series
-        series: list[Decimal] = []
-        for p in sorted(period_cf):
-            if p > max_period:
+        sales: dict = {}
+        unsold = False
+        for pid in inp.ncf:
+            actual = inp.exit_period.get(pid)
+            if actual is not None and max_period >= actual:
+                continue  # sold by then: its own sale stands
+            unsold = True
+            noi = noi_by_project.get(pid, {})
+            year_noi = sum(
+                (noi.get(p, Decimal(0)) for p in range(max_period - 11, max_period + 1)),
+                Decimal(0),
+            )
+            cap = caps.get(pid, default_exit_cap_pct)
+            if year_noi <= 0 or cap <= 0:
+                sales = {}
                 break
-            value = period_cf[p]
-            if p == max_period:
-                value = value + simulated_exit
-            series.append(value)
-        if not series:
-            out[year_n] = None
+            sales[pid] = year_noi * Decimal(100) / cap
+        if unsold and not sales:
+            levered[year_n] = None
+            unlevered[year_n] = None
             continue
-        pct_whole = _compute_xirr(series)
-        if pct_whole == 0:
-            out[year_n] = None
-        else:
-            out[year_n] = pct_whole / Decimal(100)
-    return out
+        levered[year_n] = _irr(equity_by_period(inp, exit_period=max_period, sales=sales))
+        unlevered[year_n] = _irr(unlevered_by_period(inp, exit_period=max_period, sales=sales))
+    return levered, unlevered
 
 
 # ── Underwriting Pro Forma sheet ──────────────────────────────────────────────
@@ -2797,23 +2833,27 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
         "r_uw_cf_capital_events", series_key="capital_events",
     )
 
-    # Debt proceeds drawn at acquisition close (Y0) — show as explicit inflow so
-    # the LP can see: Acquisition Cost − Debt Proceeds = Net Equity Deployed.
-    _junc_dp: dict = {}
-    for _j in ctx.get("junctions", []):
-        _junc_dp[_j.capital_module_id] = _junc_dp.get(
-            _j.capital_module_id, Decimal(0)
-        ) + _coerce_decimal(_j.amount or 0)
-    _debt_y0 = Decimal(0)
-    for _m in ctx.get("capital_modules", []):
-        if _funder_class(_m) == "Debt":
-            _debt_y0 += _junc_dp.get(_m.id) or _coerce_decimal(
-                (_m.source or {}).get("amount") or 0
-            )
-    if _debt_y0 > Decimal(1):
+    # Loans and grants as the equity series books them (FINANCIAL_MODEL
+    # §7.6): what they fund of each year's shortfall (inflow), and what
+    # loans take back -- leftover-cash payments and the payoff balances at
+    # sale (outflow). With these the Levered row is the equity series the
+    # engine prices Levered IRR on, not NCF (whose sale is gross).
+    _eq_annual = _equity_annual(ctx)
+    if any(abs(v) > Decimal(1) for v in _eq_annual["drawn"].values()):
         write_series(
-            "Debt Proceeds (Y0 draws)", {0: _debt_y0},
+            "Loan & Grant Draws", _eq_annual["drawn"],
             "r_uw_cf_debt_proceeds", series_key="debt_proceeds",
+        )
+    if any(abs(v) > Decimal(1) for v in _eq_annual["repaid"].values()):
+        write_series(
+            "Loan Repayments (leftover cash + payoff at sale)",
+            {y: -v for y, v in _eq_annual["repaid"].items()},
+            "r_uw_cf_loan_repayments", series_key="loan_repayments",
+        )
+    if any(abs(v) > Decimal(1) for v in _eq_annual["financing"].values()):
+        write_series(
+            "Of Capital Events: Refinance / Prepay Cash", _eq_annual["financing"],
+            "r_uw_cf_financing", series_key="financing",
         )
 
     write_series(
@@ -2833,12 +2873,16 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
     noi_row = series_row["noi"]
     capevt_row = series_row["capital_events"]
     debt_proceeds_row = series_row.get("debt_proceeds")
+    repay_row = series_row.get("loan_repayments")
+    financing_row = series_row.get("financing")
     ds_row = series_row["debt_service"]
 
     def _levered_formula(col_letter: str) -> str:
         terms = [f"{col_letter}{noi_row}", f"+{col_letter}{capevt_row}"]
         if debt_proceeds_row is not None:
             terms.append(f"+{col_letter}{debt_proceeds_row}")
+        if repay_row is not None:
+            terms.append(f"+{col_letter}{repay_row}")
         terms.append(f"-{col_letter}{ds_row}")
         return "=" + "".join(terms)
 
@@ -2847,12 +2891,16 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
         series_key="levered",
     )
 
-    # Unlevered = Levered + Debt Service. Matches the engine path used by
-    # _combined_unlevered_irr (NCF + DS). Reads as "cash flow before debt".
+    # Unlevered = NOI + Capital Events − refinance / prepay cash (= NCF +
+    # DS − loan-driven cash, the engine's unlevered series). Reads as
+    # "cash flow before debt".
     lev_row = series_row["levered"]
 
     def _unlevered_formula(col_letter: str) -> str:
-        return f"={col_letter}{lev_row}+{col_letter}{ds_row}"
+        formula = f"={col_letter}{noi_row}+{col_letter}{capevt_row}"
+        if financing_row is not None:
+            formula += f"-{col_letter}{financing_row}"
+        return formula
 
     write_formula_series(
         "Unlevered Cash Flow", _unlevered_formula, "r_uw_cf_unlevered",
@@ -4264,7 +4312,25 @@ def _build_project_sheet(
         "Capital Events", capital_events_by_year, f"r_p{project_idx}_cf_capital_events"
     )
     write_proj_series("Debt Service", debt_series, f"r_p{project_idx}_cf_debt_service")
-    write_proj_series("Levered Cash Flow", ncf_series, f"r_p{project_idx}_cf_levered")
+    # Levered = the project's equity series, Unlevered = NCF + DS − loan-
+    # driven cash (FINANCIAL_MODEL §7.6); NCF is neither. Falls back to
+    # NCF only when the scenario has no stored compute to build them from.
+    _inp: EquityInputs | None = ctx.get("equity_inputs")
+    if _inp is not None and project.id in _inp.ncf:
+        levered_series = _by_year(dict(project_equity(_inp, project.id)))
+        _fin = _inp.financing.get(project.id, {})
+        _ds = _inp.debt_service.get(project.id, {})
+        unlevered_series = _by_year({
+            p: v + _ds.get(p, Decimal(0)) - _fin.get(p, Decimal(0))
+            for p, v in _inp.ncf[project.id]
+        })
+    else:
+        levered_series = ncf_series
+        unlevered_series = {
+            y: ncf_series.get(y, Decimal(0)) + debt_series.get(y, Decimal(0))
+            for y in year_cols
+        }
+    write_proj_series("Levered Cash Flow", levered_series, f"r_p{project_idx}_cf_levered")
 
     # Float earnings: T-Bond / money-market yield on reserve balances
     _fe_raw = getattr(outputs, "float_earnings_series", None) if outputs else None
@@ -4282,13 +4348,6 @@ def _build_project_sheet(
     if _float_series:
         write_proj_series("Float Earnings", _float_series, f"r_p{project_idx}_cf_float_earnings")
 
-    # V2-B: Unlevered = engine NCF + DS (matches IRR helper path).
-    # Cumulative = running sum of NCF (capital events already inside NCF
-    # via engine invariant; adding them separately would double-count).
-    unlevered_series = {
-        y: ncf_series.get(y, Decimal(0)) + debt_series.get(y, Decimal(0))
-        for y in year_cols
-    }
     write_proj_series(
         "Unlevered Cash Flow", unlevered_series, f"r_p{project_idx}_cf_unlevered"
     )
@@ -4296,7 +4355,7 @@ def _build_project_sheet(
     cumulative: dict[int, Decimal] = {}
     running = Decimal(0)
     for y in year_cols:
-        running += ncf_series.get(y, Decimal(0))
+        running += levered_series.get(y, Decimal(0))
         cumulative[y] = running
     write_proj_series("Cumulative Cash Flow", cumulative, f"r_p{project_idx}_cf_cumulative")
 
@@ -4503,6 +4562,10 @@ def _signed_capital_events_by_year_for_project(
             continue
         amount = _coerce_decimal(li.net_amount or 0)
         adjustments = li.adjustments or {}
+        if adjustments.get("direction") == "informational":
+            # "Loan Payoff Balance — Acquisition Loan" names a prefix but is
+            # not cash in NCF (the levered rows repay it).
+            continue
         if adjustments.get("direction") == "outflow":
             amount = -amount
         year = _period_to_year(li.period)
@@ -4613,30 +4676,20 @@ def _combined_dscr(per_project: list[dict]) -> Decimal | None:
     return (total_noi / total_ds) if total_ds > 0 else None
 
 
-def _combined_unlevered_irr(
-    cash_flows_by_project: dict[UUID, list[CashFlow]],
-) -> Decimal | None:
-    """Combined unlevered IRR — XIRR over per-period unlevered CF totals.
-
-    Sums each project's unlevered cash flow (NCF + DS) per period, then
-    runs the engine's pyxirr helper. Mirrors the rollup engine's path
-    for the levered version (``rollup_irr``) but reverses out debt
-    service so the result represents the asset-level return.
-    Returns None on the typical no-pyxirr / no-sign-change cases.
+def _combined_unlevered_irr(inp: EquityInputs | None) -> Decimal | None:
+    """Combined unlevered IRR — XIRR over the summed unlevered series
+    (NCF + DS − refinance / prepay cash, ``underwriting_rollup.
+    unlevered_by_period``), the asset-level return. None when not computed
+    or no sign change.
     """
     from app.engines.cashflow import _compute_xirr  # late import — keep this module's imports lean
 
-    period_totals: dict[int, Decimal] = {}
-    for cf_list in cash_flows_by_project.values():
-        for cf in cf_list:
-            ncf = _coerce_decimal(cf.net_cash_flow or 0)
-            ds = _coerce_decimal(cf.debt_service or 0)
-            unlevered = ncf + ds
-            period_totals[cf.period] = period_totals.get(cf.period, Decimal(0)) + unlevered
-    if not period_totals:
+    if inp is None:
         return None
-    series = [period_totals[p] for p in sorted(period_totals)]
-    pct_whole = _compute_xirr(series)
+    totals = unlevered_by_period(inp)
+    if not totals:
+        return None
+    pct_whole = _compute_xirr([totals[p] for p in sorted(totals)])
     if pct_whole == 0:
         return None
     # _compute_xirr returns percent as whole number (e.g. 12.34 = 12.34%);
