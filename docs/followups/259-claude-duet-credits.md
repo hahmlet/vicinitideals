@@ -68,4 +68,14 @@ questions in plain English, each with a write-in answer. THEN Duet sends Steph
 one batch at a time, waits until all 5 are answered, hands the answers to the
 session to file, then asks for the next batch.
 
+Triage DONE 12-11: 154 cleared by rulings, 74 obsolete, 32 analogy clears
+that let lots through (list S1-S32 in the triage file) need Steph's yes/no
+skim, 32 open questions in 7 batches. Send order: open batch 1 (possible
+false greens), then the 32 skim items as ~7 batches of 5 (each: "keep as
+built / change it / write in"), then open batches 2-7 (2.1 has a 2027-01-01
+deadline, so it goes no later than second). Evidence notes:
+../vicinitideals-worktrees/question-triage-notes/. Rulings made 12-04..12-11
+sit on the rel18 / rulings-12xx / ttops-outside-pdx branches, not yet on
+main: check those branches before filing an answer.
+
 Not offered: a GREEN spot-check by street view (Steph cut it 11-28).
