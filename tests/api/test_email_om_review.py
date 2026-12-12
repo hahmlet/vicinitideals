@@ -22,6 +22,7 @@ from sqlalchemy import select
 
 from app.api.deps import get_db
 from app.api.main import app
+from app.models.broker import Broker, OpportunityBroker
 from app.models.deal import ProjectType, Scenario
 from app.models.email_ingest import EmailDealSuggestion, InboundEmail
 from app.models.opportunity import Opportunity
@@ -49,7 +50,14 @@ async def _seed(session, *, preset: str | None = "value_add"):
         status="pending_review",
         to_address="valueadd@viciniti.deals" if preset else "deals@viciniti.deals",
         preset=preset,
-        reader_notes=["Pro forma NOI on p.5 differs from in-place."],
+        reader_notes=[
+            "Pro forma NOI on p.5 differs from in-place.",
+            {"text": "The name is spelled two ways.", "pins": [
+                {"task_id": TASK, "page": 1, "quote": "Brittany Place",
+                 "boxes": [{"x0": 0.1, "y0": 0.08, "x1": 0.4, "y1": 0.1}]},
+                {"task_id": TASK, "page": 3, "quote": "Rent Roll", "boxes": []},
+            ]},
+        ],
         proforma_task_ids=[TASK],
         attachments_meta=[{"proforma_task_id": TASK, "filename": "OM.pdf", "size_bytes": 2048}],
     )
@@ -72,6 +80,8 @@ async def _seed(session, *, preset: str | None = "value_add"):
     sug("noi", None, "unsourced", printed="$153,125")
     sug("broker_email", "jo@brokers.example", "email", quote="Jo jo@brokers.example")
     sug("rent_roll_pages", "3", "boxed", 3, printed="Rent Roll", boxes=box)
+    sug("broker2_name", "Zack Ostrom", "boxed", 1, boxes=box)
+    sug("broker2_email", "zack@brokers.example", "boxed", 1, boxes=box)
     await session.commit()
     return org, user, row
 
@@ -109,7 +119,19 @@ async def test_review_page_shows_sources_and_prefills(session):
     assert "Claude read “$153,125”" in html
     # Source buttons carry the page; the page count comes from the PDF.
     assert "p. 2 ✓" in html
-    assert 'id="om-page-of">3<' in html
+    # The whole OM is on the page, every page labelled with its number.
+    for n in (1, 2, 3):
+        assert f"Page {n} of 3" in html
+        assert f"/om/{TASK}/page/{n}.png" in html
+    # Brokers: the second broker the OM names is offered, ticked to go on.
+    assert 'name="field_broker2_name" value="Zack Ostrom"' in html
+    assert 'name="broker_on_2" value="1"\n                 checked' in html
+    assert "Add a broker by hand" in html  # broker 3 was not found
+    # Notes: each one must be kept or dismissed; cited pages are buttons.
+    assert 'name="note_0" value="keep" required' in html
+    assert 'name="note_1" value="dismiss" required' in html
+    assert "The name is spelled two ways." in html
+    assert 'onclick="omFromButton(this)">p. 3</button>' in html
     # Preset pre-selected, deal name and rent-roll pages pre-filled.
     assert '<option value="value_add" selected>' in html
     assert 'value="Brittany Place Apartments"' in html
@@ -161,6 +183,16 @@ async def test_create_deal_uses_preset_and_checked_numbers(session):
         "field_cap_rate": "6.25%",
         "field_broker_email": "jo@brokers.example",
         "field_broker_name": "Jo Broker",
+        "field_broker_phone": "503-555-0199",
+        "broker_on_1": "1", "broker_role_1": "listing",
+        "field_broker2_name": "Zack Ostrom",
+        "field_broker2_email": "zack@brokers.example",
+        "broker_on_2": "1", "broker_role_2": "co_listing",
+        "field_broker3_name": "No Email Person",
+        "field_broker3_email": "",
+        "broker_on_3": "1",
+        "note_0": "dismiss",
+        "note_1": "keep",
         "checked_acquisition_cost": "1",
         "checked_unit_count": "1",
         "task_id_0": TASK,
@@ -179,6 +211,17 @@ async def test_create_deal_uses_preset_and_checked_numbers(session):
     assert opp.noi is None  # blank stays blank
     assert Decimal(opp.cap_rate) == Decimal("6.25")
     assert opp.broker_id is not None
+    # Kept note is on the deal with the pages it cites; the dismissed one is not.
+    assert "The name is spelled two ways. (OM p. 1, 3)" in opp.notes
+    assert "Pro forma NOI" not in opp.notes
+    links = (await session.execute(
+        select(OpportunityBroker).where(OpportunityBroker.opportunity_id == opp.id)
+    )).scalars().all()
+    brokers = {b.id: b for b in (await session.execute(select(Broker))).scalars()}
+    on_deal = {(brokers[link.broker_id].email, link.role) for link in links}
+    assert on_deal == {("jo@brokers.example", "listing"), ("zack@brokers.example", "co_listing")}
+    assert brokers[opp.broker_id].email == "jo@brokers.example"
+    assert brokers[opp.broker_id].phone == "503-555-0199"
 
     scenario_id = resp.headers["location"].split("/models/")[1].split("/")[0]
     scenario = await session.get(Scenario, uuid.UUID(scenario_id))
@@ -192,6 +235,21 @@ async def test_create_deal_uses_preset_and_checked_numbers(session):
     assert rows["acquisition_cost"].suggested_value == "$2,400,000"
     assert rows["unit_count"].accepted is True
     assert rows["noi"].accepted is None
+    email_after = await session.get(InboundEmail, row.id)
+    assert [n["decision"] for n in email_after.reader_notes] == ["dismiss", "keep"]
+
+
+@pytest.mark.asyncio
+async def test_create_deal_refuses_until_every_note_is_settled(session):
+    org, user, row = await _seed(session)
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {}, data={
+        "field_property_name": "Brittany Place Apartments",
+        "note_0": "keep",  # note_1 left open
+        "task_id_0": TASK, "file_kind_0": "doc", "deal_name_0": "Brittany Place",
+    })
+    assert resp.status_code == 400
+    assert "Keep or dismiss every note" in resp.text
+    assert (await session.execute(select(Opportunity).where(Opportunity.org_id == org.id))).first() is None
 
 
 @pytest.mark.asyncio

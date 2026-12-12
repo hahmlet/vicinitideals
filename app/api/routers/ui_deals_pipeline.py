@@ -18,7 +18,7 @@ from sqlalchemy.orm import selectinload
 
 from app.api.deps import DBSession
 from app.config import settings
-from app.models.broker import Broker
+from app.models.broker import Broker, OpportunityBroker
 from app.models.capital import CapitalModule
 from app.models.deal import (
     Deal,
@@ -1424,6 +1424,7 @@ async def opportunity_detail(
         "request": request, "opp": opp,
         "brokers": await _broker_options(session),
         "opp_broker_id": str(opp.broker_id) if opp.broker_id else "",
+        "deal_brokers": await _deal_brokers(session, opp.id),
         **_base_ctx(user, dedup_count, "opportunities", conflicts_count=conflicts_count),
     })
 
@@ -1466,12 +1467,94 @@ async def set_opportunity_broker(
             return HTMLResponse("Not found", status_code=404)
     form = await request.form()
     opp.broker_id = _parse_optional_uuid(str(form.get("broker_id", "") or "").strip())
+    if opp.broker_id is not None:
+        await _link_deal_broker(session, opp.id, opp.broker_id, "listing")
     await session.commit()
+    return await _broker_partial(request, session, opp, saved=True)
+
+
+async def _deal_brokers(session: AsyncSession, opp_id: UUID) -> list[dict]:
+    """Every broker on a deal (FOLLOWUPS 258), listing brokers first."""
+    rows = (await session.execute(
+        select(OpportunityBroker)
+        .where(OpportunityBroker.opportunity_id == opp_id)
+        .options(selectinload(OpportunityBroker.broker).selectinload(Broker.brokerage))
+        .order_by(OpportunityBroker.role.desc(), OpportunityBroker.created_at)
+    )).scalars().unique().all()
+    out = []
+    for row in rows:
+        b = row.broker
+        name = " ".join(x for x in (b.first_name, b.last_name) if x) or (b.email or "Unknown")
+        out.append({
+            "id": str(row.id),
+            "name": name,
+            "firm": b.brokerage.name if b.brokerage else "",
+            "email": b.email or "",
+            "phone": b.phone or "",
+            "role": row.role,
+        })
+    return out
+
+
+async def _link_deal_broker(session: AsyncSession, opp_id: UUID, broker_id: UUID, role: str) -> None:
+    exists = (await session.execute(
+        select(OpportunityBroker.id)
+        .where(OpportunityBroker.opportunity_id == opp_id)
+        .where(OpportunityBroker.broker_id == broker_id)
+    )).scalar_one_or_none()
+    if exists is None and await session.get(Broker, broker_id) is not None:
+        session.add(OpportunityBroker(opportunity_id=opp_id, broker_id=broker_id, role=role))
+
+
+async def _broker_partial(request: Request, session: AsyncSession, opp: Opportunity, *, saved: bool) -> HTMLResponse:
     return templates.TemplateResponse(request, "partials/opportunity_broker.html", {
         "request": request, "opp": opp,
         "brokers": await _broker_options(session),
         "opp_broker_id": str(opp.broker_id) if opp.broker_id else "",
-        "broker_saved": True,
+        "deal_brokers": await _deal_brokers(session, opp.id),
+        "broker_saved": saved,
     })
+
+
+async def _owned_opportunity(request: Request, session: AsyncSession, opp_id: UUID) -> Opportunity | None:
+    user = await _get_user(session, request)
+    opp = await session.get(Opportunity, opp_id)
+    if opp is None:
+        return None
+    if settings.org_isolation_enabled and opp.org_id is not None:
+        user_org_id = getattr(user, "org_id", None) if user is not None else None
+        if user_org_id is None or opp.org_id != user_org_id:
+            return None
+    return opp
+
+
+@router.post("/ui/opportunities/{opp_id}/brokers/add", response_class=HTMLResponse)
+async def add_deal_broker(request: Request, opp_id: UUID, session: DBSession) -> HTMLResponse:
+    """Put another broker on the deal (listing or co-listing)."""
+    opp = await _owned_opportunity(request, session, opp_id)
+    if opp is None:
+        return HTMLResponse("Not found", status_code=404)
+    form = await request.form()
+    broker_id = _parse_optional_uuid(str(form.get("broker_id", "") or "").strip())
+    role = str(form.get("role") or "co_listing")
+    if broker_id is not None:
+        await _link_deal_broker(session, opp.id, broker_id, role if role in ("listing", "co_listing") else "co_listing")
+        await session.commit()
+    return await _broker_partial(request, session, opp, saved=broker_id is not None)
+
+
+@router.post("/ui/opportunities/{opp_id}/brokers/{link_id}/remove", response_class=HTMLResponse)
+async def remove_deal_broker(request: Request, opp_id: UUID, link_id: UUID, session: DBSession) -> HTMLResponse:
+    """Take a broker off the deal; the broker record itself stays."""
+    opp = await _owned_opportunity(request, session, opp_id)
+    if opp is None:
+        return HTMLResponse("Not found", status_code=404)
+    link = await session.get(OpportunityBroker, link_id)
+    if link is not None and link.opportunity_id == opp.id:
+        if opp.broker_id == link.broker_id:
+            opp.broker_id = None
+        await session.delete(link)
+        await session.commit()
+    return await _broker_partial(request, session, opp, saved=True)
 
 

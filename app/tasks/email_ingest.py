@@ -458,7 +458,7 @@ async def _read_om_for_email(
         debug_log.append(
             f"  {f.key}: {f.printed!r} -> {f.normalized!r} [{f.state}] page={f.page}"
         )
-    email_row.reader_notes = list(reading.notes)
+    email_row.reader_notes = [n.as_dict() for n in reading.notes]
     return reading
 
 

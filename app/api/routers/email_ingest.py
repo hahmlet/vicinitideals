@@ -295,7 +295,12 @@ async def email_deal_review(
 
     from app.services.om_presets import PRESET_LABELS  # noqa: PLC0415
 
-    om_fields = _om_review_fields(suggestions)
+    from app.services.om_reader import BROKER_KEYS  # noqa: PLC0415
+
+    all_fields = _om_review_fields(suggestions)
+    om_fields = [f for f in all_fields if f["path"] not in BROKER_KEYS]
+    om_brokers = _om_broker_slots(all_fields)
+    om_notes = _om_review_notes(email_row.reader_notes or [])
     legacy_suggestions = [s for s in suggestions if s.source_type != "om_reader"]
     _prefill_config_rows(email_row, staged_attachments, om_fields)
     first_source = next((f for f in om_fields if f["state"] == "boxed"), None)
@@ -305,6 +310,9 @@ async def email_deal_review(
         "email": email_row,
         "suggestions": legacy_suggestions,
         "om_fields": om_fields,
+        "om_brokers": om_brokers,
+        "om_notes": om_notes,
+        "om_ticked_of": sum(1 for f in all_fields if f["value"]),
         "first_source": first_source,
         "preset_options": PRESET_LABELS,
         "staged_attachments": staged_attachments,
@@ -410,6 +418,59 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
     return rows
 
 
+def _om_broker_slots(all_fields: list[dict]) -> list[dict]:
+    """The brokers the OM names, one slot each, for the review page.
+
+    A slot the reader found anything for is shown open and ticked to go on
+    the deal; empty slots are offered for typing a broker in by hand.
+    """
+    from app.services.om_reader import BROKER_SLOTS  # noqa: PLC0415
+
+    by_path = {f["path"]: f for f in all_fields}
+    slots = []
+    for n, *keys in BROKER_SLOTS:
+        rows = [by_path[k] for k in keys if k in by_path]
+        found = any(r["printed"] or r["value"] for r in rows)
+        slots.append({
+            "n": n,
+            "rows": rows,
+            "found": found,
+            "has_email": bool(by_path.get(keys[1], {}).get("value")),
+            "role": "listing" if n == 1 else "co_listing",
+        })
+    return slots
+
+
+def _om_review_notes(reader_notes: list[Any]) -> list[dict]:
+    """The reader's notes with the page buttons each one cites.
+
+    Old rows hold plain strings; new ones ``{"text", "pins", "decision"}``.
+    """
+    from app.services.om_pages import Box  # noqa: PLC0415
+
+    out = []
+    for i, raw in enumerate(reader_notes):
+        note = raw if isinstance(raw, dict) else {"text": str(raw), "pins": []}
+        pins = []
+        for pin in note.get("pins") or []:
+            if pin.get("email"):
+                pins.append({"email": True, "quote": pin.get("quote") or ""})
+            elif pin.get("task_id") and pin.get("page"):
+                pins.append({
+                    "task_id": pin["task_id"],
+                    "page": int(pin["page"]),
+                    "quote": pin.get("quote") or "",
+                    "boxes": [Box.from_dict(b).css() for b in pin.get("boxes") or []],
+                })
+        out.append({
+            "i": i,
+            "text": str(note.get("text") or ""),
+            "pins": pins,
+            "decision": note.get("decision"),
+        })
+    return out
+
+
 def _prefill_config_rows(email_row: Any, staged: list[dict], om_fields: list[dict]) -> None:
     """Deal name and revenue/opex pages from the reading, so nothing is typed."""
     vals = {f["path"]: f["value"] for f in om_fields if f["value"]}
@@ -500,6 +561,7 @@ async def email_create_deals(
         _seed_milestones,
     )
     from app.models.deal import Deal, ProjectType, UseLine, UseLinePhase
+    from app.models.broker import OpportunityBroker
     from app.models.email_ingest import EmailDealSuggestion, InboundEmail, InboundEmailStatus
     from app.models.opportunity import Opportunity, OpportunityStatus
     from app.models.org import User
@@ -564,6 +626,18 @@ async def email_create_deals(
     om_values = _om_form_values(form)
     if "acquisition_cost" in om_values:
         acq_cost = _form_decimal(om_values["acquisition_cost"]) or Decimal("0")
+
+    # Every reader note must be kept (copied onto the deal) or dismissed.
+    note_decisions: dict[int, str] = {}
+    if om_values:
+        for i, _note in enumerate(email_row.reader_notes or []):
+            choice = str(form.get(f"note_{i}") or "")
+            if choice not in ("keep", "dismiss"):
+                return HTMLResponse(
+                    "Keep or dismiss every note on the review page before creating the deal.",
+                    status_code=400,
+                )
+            note_decisions[i] = choice
     await _record_checks(session, inbound_email_id, form)
 
     # Broker suggestions: find-or-create a Broker and link it to each created
@@ -583,14 +657,14 @@ async def email_create_deals(
     broker_email_sugg = broker_suggs.get("broker_email")
     broker_name_sugg = broker_suggs.get("broker_name")
 
+    from app.services.om_reader import BROKER_KEYS  # noqa: PLC0415
+
     broker = None
-    if "broker_email" in om_values:
-        if om_values["broker_email"]:
-            broker = await find_or_create_broker_by_email(
-                session,
-                om_values["broker_email"],
-                full_name=om_values.get("broker_name") or None,
-            )
+    deal_brokers: list[tuple[Any, str]] = []
+    if BROKER_KEYS & set(om_values):
+        deal_brokers = await _om_deal_brokers(session, form, om_values)
+        main = next((b for b, role in deal_brokers if role == "listing"), None)
+        broker = main or (deal_brokers[0][0] if deal_brokers else None)
     elif (
         broker_email_sugg is not None
         and broker_email_sugg.accepted is not False
@@ -631,8 +705,15 @@ async def email_create_deals(
             broker_id=broker.id if broker is not None else None,
         )
         _apply_om_values(opportunity, om_values)
+        kept = _kept_notes_text(email_row.reader_notes or [], note_decisions)
+        if kept:
+            opportunity.notes = kept
         session.add(opportunity)
         await session.flush()
+        for deal_broker, role in deal_brokers:
+            session.add(OpportunityBroker(
+                opportunity_id=opportunity.id, broker_id=deal_broker.id, role=role,
+            ))
 
         top_deal = Deal(
             org_id=org_id,
@@ -693,6 +774,12 @@ async def email_create_deals(
             first_scenario_id = scenario.id
             email_row.opportunity_id = opportunity.id
 
+    if note_decisions:
+        email_row.reader_notes = [
+            {**(n if isinstance(n, dict) else {"text": str(n), "pins": []}),
+             "decision": note_decisions.get(i)}
+            for i, n in enumerate(email_row.reader_notes or [])
+        ]
     email_row.status = InboundEmailStatus.opportunity_created.value
     await session.commit()
 
@@ -773,8 +860,51 @@ def _apply_om_values(opportunity: Any, values: dict[str, str]) -> None:
             setattr(opportunity, attr, number)
 
 
+async def _om_deal_brokers(session: Any, form: Any, values: dict[str, str]) -> list[tuple[Any, str]]:
+    """(Broker, role) for each broker slot ticked to go on the deal.
+
+    A broker needs an email to be saved (it is the only safe way to tell two
+    brokers apart); a ticked slot without one is skipped. A phone fills an
+    empty phone on an existing broker, never overwrites one.
+    """
+    from app.services.broker_dedup import find_or_create_broker_by_email  # noqa: PLC0415
+    from app.services.om_reader import BROKER_SLOTS  # noqa: PLC0415
+
+    out: list[tuple[Any, str]] = []
+    seen: set[Any] = set()
+    for n, name_key, email_key, phone_key in BROKER_SLOTS:
+        if not form.get(f"broker_on_{n}"):
+            continue
+        email = values.get(email_key, "")
+        if not email or "@" not in email or len(email) > 255:
+            continue
+        b = await find_or_create_broker_by_email(session, email, full_name=values.get(name_key) or None)
+        phone = values.get(phone_key, "")[:50]
+        if phone and not b.phone:
+            b.phone = phone
+        if b.id in seen:
+            continue
+        seen.add(b.id)
+        role = str(form.get(f"broker_role_{n}") or "")
+        out.append((b, role if role in ("listing", "co_listing") else "co_listing"))
+    return out
+
+
+def _kept_notes_text(reader_notes: list[Any], decisions: dict[int, str]) -> str:
+    """The notes Steph kept, as the deal's notes, each with the pages it cites."""
+    lines = []
+    for i, raw in enumerate(reader_notes):
+        if decisions.get(i) != "keep":
+            continue
+        note = raw if isinstance(raw, dict) else {"text": str(raw), "pins": []}
+        pages = sorted({int(p["page"]) for p in note.get("pins") or [] if p.get("page")})
+        where = f" (OM p. {', '.join(str(p) for p in pages)})" if pages else ""
+        lines.append(f"- {note.get('text', '')}{where}")
+    return ("From the OM review:\n" + "\n".join(lines)) if lines else ""
+
+
 async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -> None:
-    """Mark each OM suggestion Steph ticked as accepted, and keep a fix she typed."""
+    """Mark each OM suggestion Steph ticked as accepted, and keep a typed fix."""
     from app.models.email_ingest import EmailDealSuggestion  # noqa: PLC0415
 
     checked = {k[len("checked_"):] for k in form if k.startswith("checked_")}

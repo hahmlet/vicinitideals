@@ -61,15 +61,29 @@ FIELDS: tuple[FieldSpec, ...] = (
     FieldSpec("operating_expenses", "Operating expenses", "money", "current annual total operating expenses"),
     FieldSpec("zoning", "Zoning", "text", "zoning designation"),
     FieldSpec("apn", "APN / tax lot", "text", "assessor parcel number(s) / tax lot ID"),
-    FieldSpec("broker_name", "Broker", "text", "listing broker's name"),
-    FieldSpec("broker_email", "Broker email", "text", "listing broker's email address"),
-    FieldSpec("broker_phone", "Broker phone", "text", "listing broker's phone number"),
+    FieldSpec("broker_name", "Broker", "text", "the first listing broker's name"),
+    FieldSpec("broker_email", "Broker email", "text", "the first listing broker's email address"),
+    FieldSpec("broker_phone", "Broker phone", "text", "the first listing broker's phone number"),
+    FieldSpec("broker2_name", "Broker 2", "text", "a second listing / co-listing broker's name, if the OM names one"),
+    FieldSpec("broker2_email", "Broker 2 email", "text", "the second broker's email address"),
+    FieldSpec("broker2_phone", "Broker 2 phone", "text", "the second broker's phone number"),
+    FieldSpec("broker3_name", "Broker 3", "text", "a third listing / co-listing broker's name, if the OM names one"),
+    FieldSpec("broker3_email", "Broker 3 email", "text", "the third broker's email address"),
+    FieldSpec("broker3_phone", "Broker 3 phone", "text", "the third broker's phone number"),
     FieldSpec("rent_roll_pages", "Rent roll pages", "pages",
               "the rent roll table: value = its heading as printed, then (pages X-Y) for the pages it spans"),
     FieldSpec("operating_statement_pages", "Operating statement pages", "pages",
               "the income/expense (operating) statement: value = its heading as printed, then (pages X-Y)"),
 )
 FIELD_BY_KEY = {f.key: f for f in FIELDS}
+
+#: Broker slots on the review page: (slot number, name key, email key, phone key).
+BROKER_SLOTS: tuple[tuple[int, str, str, str], ...] = (
+    (1, "broker_name", "broker_email", "broker_phone"),
+    (2, "broker2_name", "broker2_email", "broker2_phone"),
+    (3, "broker3_name", "broker3_email", "broker3_phone"),
+)
+BROKER_KEYS = frozenset(k for _n, *keys in BROKER_SLOTS for k in keys)
 
 SYSTEM = (
     "You read commercial real estate offering memorandums (OMs) and the broker "
@@ -92,10 +106,15 @@ def instructions() -> str:
         "state outright.\n"
         "- Where a figure appears as both current/in-place and pro forma, give the "
         "current/in-place one.\n"
+        "- Brokers: give every listing broker the OM names, the first as broker_*, "
+        "then broker2_*, broker3_*. The email was forwarded by the underwriting "
+        "team; whoever sent or forwarded it is not necessarily the listing broker, "
+        "so never comment on that.\n"
         "- One line per field, keys spelled exactly as listed, nothing else on "
         "the line. After the fields you may add lines starting `note |` for "
-        "anything the underwriter should know (conflicting figures, scanned "
-        "pages you could not cite).\n\n"
+        "anything the underwriter should check (conflicting figures, scanned "
+        "pages you could not cite). Cite the passages a note refers to. Do not "
+        "write a note that only repeats a field above.\n\n"
         f"Fields:\n{lines}"
     )
 
@@ -137,9 +156,27 @@ class OmField:
 
 
 @dataclass
+class OmNote:
+    """A note the reader left, with the passages it cites.
+
+    ``cites`` pairs each cited span of the note's text with its source;
+    ``pins`` (set by :func:`verify_notes`) are where those passages sit, so
+    the review page can show each one: ``{"task_id", "page", "boxes",
+    "quote"}`` for a PDF page, ``{"email": True, "quote"}`` for the email.
+    """
+
+    text: str
+    cites: list[tuple[str, Source]] = field(default_factory=list)
+    pins: list[dict[str, Any]] = field(default_factory=list)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"text": self.text, "pins": self.pins}
+
+
+@dataclass
 class OmReading:
     fields: list[OmField]
-    notes: list[str]
+    notes: list[OmNote]
     usage: dict[str, int]
     model: str
     raw_text: str
@@ -177,7 +214,19 @@ def _line_value(key: str, whole: str, segs: list[tuple[str, bool]]) -> str:
     return value
 
 
-def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str]:
+def _sources_of(cits: list[Any]) -> list[Source]:
+    out: list[Source] = []
+    for c in cits:
+        ctype = getattr(c, "type", "")
+        if ctype == "page_location":
+            out.append(Source(c.document_index, c.cited_text or "",
+                              c.start_page_number, c.end_page_number))
+        elif ctype == "char_location":
+            out.append(Source(c.document_index, c.cited_text or ""))
+    return out
+
+
+def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[OmNote], str]:
     """Turn the reply's text blocks into fields with the citations on each line.
 
     Cited spans come back as their own text blocks, so a line can be split
@@ -194,7 +243,7 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str
         spans.append((start, len(text), list(getattr(block, "citations", None) or [])))
 
     fields: dict[str, OmField] = {}
-    notes: list[str] = []
+    notes: list[OmNote] = []
     pos = 0
     for raw in text.split("\n"):
         line_start, line_end = pos, pos + len(raw)
@@ -203,13 +252,20 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str
         if not m:
             continue
         key, whole = m.group(1), m.group(2).strip()
+        value_start = line_start + m.start(2)
+        value_end = line_start + m.end(2)
         if key == "note":
-            notes.append(whole)
+            if whole:
+                note = OmNote(text=whole)
+                for s0, s1, cits in spans:
+                    lo, hi = max(s0, value_start), min(s1, value_end)
+                    if lo < hi and cits:
+                        for src in _sources_of(cits):
+                            note.cites.append((text[lo:hi].strip(), src))
+                notes.append(note)
             continue
         if key not in FIELD_BY_KEY or key in fields or not whole:
             continue
-        value_start = line_start + m.start(2)
-        value_end = line_start + m.end(2)
         segs: list[tuple[str, bool]] = []
         sources: list[Source] = []
         for s0, s1, cits in spans:
@@ -218,13 +274,7 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str
                 segs.append((text[lo:hi], bool(cits)))
             if s1 <= line_start or s0 >= line_end:
                 continue
-            for c in cits:
-                ctype = getattr(c, "type", "")
-                if ctype == "page_location":
-                    sources.append(Source(c.document_index, c.cited_text or "",
-                                          c.start_page_number, c.end_page_number))
-                elif ctype == "char_location":
-                    sources.append(Source(c.document_index, c.cited_text or ""))
+            sources.extend(_sources_of(cits))
         fields[key] = OmField(key=key, printed=_line_value(key, whole, segs), sources=sources)
     return list(fields.values()), notes, text
 
@@ -278,6 +328,45 @@ def verify(
         if f.doc is not None:
             f.task_id = docs[f.doc].task_id
         f.normalized = normalize(f)
+
+
+def verify_notes(
+    notes: list[OmNote],
+    docs: Sequence[OmDocument],
+    page_reader: Callable[[bytes, int], Any] = read_page,
+) -> None:
+    """Pin each note's cited passages to their page (boxed where found).
+
+    One pin per page (or one for the email); a passage that cannot be found
+    on its cited page still pins the page, unboxed, so Steph can look.
+    """
+    for note in notes:
+        by_page: dict[tuple[str, int], dict[str, Any]] = {}
+        email_pin: dict[str, Any] | None = None
+        for seg, src in note.cites:
+            if not 0 <= src.doc < len(docs):
+                continue
+            doc = docs[src.doc]
+            if doc.pdf is None:
+                if email_pin is None:
+                    email_pin = {"email": True, "quote": src.quote}
+                continue
+            first = src.start_page or 1
+            last = max((src.end_page or first + 1) - 1, first)
+            found_page, found_boxes = first, []
+            for n in range(first, last + 1):
+                page = page_reader(doc.pdf, n)
+                boxes = locate(page, seg, src.quote) if page is not None else []
+                if boxes:
+                    found_page, found_boxes = n, boxes
+                    break
+            pin = by_page.setdefault((doc.task_id or "", found_page), {
+                "task_id": doc.task_id, "page": found_page, "boxes": [], "quote": src.quote,
+            })
+            pin["boxes"].extend(b.as_dict() for b in found_boxes)
+        note.pins = sorted(by_page.values(), key=lambda p: (p["task_id"] or "", p["page"]))
+        if email_pin is not None:
+            note.pins.append(email_pin)
 
 
 # --- turning printed values into stored ones -------------------------------
@@ -391,6 +480,7 @@ def read_om(
         raise RuntimeError("Claude declined to read this document")
     fields, notes, raw = parse_response(message.content)
     verify(fields, docs, page_reader)
+    verify_notes(notes, docs, page_reader)
     usage = getattr(message, "usage", None)
     use = {
         "input_tokens": int(getattr(usage, "input_tokens", 0) or 0),

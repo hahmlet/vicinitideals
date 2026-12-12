@@ -16,7 +16,7 @@ from sqlalchemy import select
 
 from app.models.email_ingest import EmailDealSuggestion, InboundEmail
 from app.services.om_pages import Box
-from app.services.om_reader import OmField, OmReading
+from app.services.om_reader import OmField, OmNote, OmReading
 from app.tasks import email_ingest as task
 from tests.conftest import seed_org
 
@@ -59,7 +59,7 @@ async def test_reader_success_logs_each_field():
     row = SimpleNamespace(subject="Fwd: OM", sender_email="s@x.com", reader_notes=[])
     f = OmField(key="asking_price", printed="$1,000,000", state="boxed", page=2,
                 normalized="1000000")
-    reading = OmReading(fields=[f], notes=["check p.5"], usage={"input_tokens": 1, "output_tokens": 2},
+    reading = OmReading(fields=[f], notes=[OmNote("check p.5", pins=[{"task_id": "t", "page": 5, "boxes": [], "quote": "q"}])], usage={"input_tokens": 1, "output_tokens": 2},
                         model="claude-opus-5-5", raw_text="")
     log: list[str] = []
     with patch("app.services.om_reader.read_om", return_value=reading) as read:
@@ -67,7 +67,7 @@ async def test_reader_success_logs_each_field():
     assert out is reading
     docs = read.call_args.args[0]
     assert docs[-1].title == "Forwarded email" and "body" in docs[-1].text
-    assert row.reader_notes == ["check p.5"]
+    assert row.reader_notes == [{"text": "check p.5", "pins": [{"task_id": "t", "page": 5, "boxes": [], "quote": "q"}]}]
     assert any("asking_price" in line and "[boxed]" in line for line in log)
     info = task._info_from_reading(reading)
     assert info.asking_price == 1_000_000.0

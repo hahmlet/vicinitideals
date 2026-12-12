@@ -37,21 +37,25 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
     page = logged_in_page
     page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
 
-    img = page.locator("#om-img")
-    expect(img).to_be_visible(timeout=15_000)
-    page.wait_for_function(
-        "() => { const i = document.getElementById('om-img'); return i && i.complete && i.naturalWidth > 0; }",
-        timeout=20_000,
-    )
+    # The whole OM is laid out, every page labelled with its number.
+    labels = page.locator(".om-page-label")
+    expect(labels.first).to_be_visible(timeout=15_000)
+    count = labels.count()
+    assert count >= 2
+    expect(labels.nth(count - 1)).to_contain_text(f"Page {count} of {count}")
 
     source = page.locator(".om-src button.boxed").first
     expect(source).to_be_visible()
     source.click()
+    wrap = page.locator(".om-page-wrap.current")
+    expect(wrap).to_have_count(1)
+    img = wrap.locator("img")
     page.wait_for_function(
-        "() => { const i = document.getElementById('om-img'); return i.complete && i.naturalWidth > 0; }",
+        "() => { const i = document.querySelector('.om-page-wrap.current img');"
+        " return i && i.complete && i.naturalWidth > 0; }",
         timeout=20_000,
     )
-    box = page.locator("#om-page .om-box").first
+    box = wrap.locator(".om-box").first
     expect(box).to_be_visible()
     # The box sits on the page image, not off it.
     img_box, mark = img.bounding_box(), box.bounding_box()
@@ -59,8 +63,28 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
     assert img_box["x"] <= mark["x"] <= img_box["x"] + img_box["width"]
     assert img_box["y"] <= mark["y"] <= img_box["y"] + img_box["height"]
 
+    # The OM scrolls freely: the last page draws when scrolled to.
+    last = page.locator(".om-page-wrap").last
+    last.scroll_into_view_if_needed()
+    page.wait_for_function(
+        "() => { const w = document.querySelectorAll('.om-page-wrap');"
+        " const i = w[w.length - 1].querySelector('img'); return i.complete && i.naturalWidth > 0; }",
+        timeout=20_000,
+    )
+
     # Ticking a number moves the counter (nothing is saved until Create).
     before = int(page.locator("#om-ticked").inner_text())
     tick = page.locator('#om-form input[name^="checked_"]:not(:checked)').first
     tick.check()
     expect(page.locator("#om-ticked")).to_have_text(str(before + 1))
+
+    # A note with a page button shows that page; keeping it counts it done.
+    notes = page.locator(".om-note")
+    if notes.count():
+        pin = notes.locator(".om-pin").first
+        if pin.count():
+            pin.click()
+            expect(page.locator(".om-page-wrap.current")).to_have_count(1)
+        done = int(page.locator("#om-notes-done").inner_text())
+        notes.first.locator('input[value="keep"]').check()
+        expect(page.locator("#om-notes-done")).to_have_text(str(done + 1) if done == 0 else str(done))

@@ -87,7 +87,7 @@ def test_parse_attaches_citations_split_across_blocks():
     assert by["asking_price"].sources[0].start_page == 2
     assert by["unit_count"].sources[0].quote == "Units: 24"
     assert by["broker_email"].sources == []  # uncited -> stays unsourced
-    assert notes == ["Pro forma NOI differs."]
+    assert [n.text for n in notes] == ["Pro forma NOI differs."]
 
 
 def test_parse_drops_a_quote_repeated_after_the_value():
@@ -167,6 +167,59 @@ def test_value_claude_made_up_is_unsourced(om_pdf):
     verify([f], docs)
     assert f.state == "unsourced"
     assert not f.prefill
+
+
+def test_note_cites_become_page_pins_boxed_where_found(om_pdf):
+    from app.services.om_reader import verify_notes
+
+    blocks = [
+        _text("note | The cover says "),
+        _text("Brittany Place Apartments", _page_cit("Brittany Place Apartments 1234 SE", 1)),
+        _text(" but the summary lists "),
+        _text("Units: 24", _page_cit("Offering Summary Asking Price", 2)),
+        _text(" and the email says "),
+        _text("26 units", _char_cit("We have 26 units", 1)),
+        _text(".\nnote | Nothing cited here.\n"),
+    ]
+    _f, notes, _r = parse_response(blocks)
+    docs = [OmDocument(title="om.pdf", pdf=om_pdf, task_id="t1"),
+            OmDocument(title="Forwarded email", text="We have 26 units")]
+    verify_notes(notes, docs)
+    first, second = notes
+    assert first.text.startswith("The cover says Brittany Place Apartments")
+    pages = [(p.get("task_id"), p.get("page")) for p in first.pins if not p.get("email")]
+    assert pages == [("t1", 1), ("t1", 2)]
+    assert all(p["boxes"] for p in first.pins if not p.get("email"))
+    assert first.pins[-1] == {"email": True, "quote": "We have 26 units"}
+    assert second.pins == []
+    assert first.as_dict()["pins"] == first.pins
+
+
+def test_note_passage_not_on_its_page_still_pins_the_page(om_pdf):
+    from app.services.om_reader import verify_notes
+
+    _f, notes, _r = parse_response([
+        _text("note | Taxes are "),
+        _text("$29,494.30", _page_cit("Taxes: $29,494.30", 3)),
+        _text(".\n"),
+    ])
+    verify_notes(notes, [OmDocument(title="om.pdf", pdf=om_pdf, task_id="t1")])
+    assert notes[0].pins == [{"task_id": "t1", "page": 3, "boxes": [], "quote": "Taxes: $29,494.30"}]
+
+
+def test_three_broker_slots_cover_every_broker_key():
+    from app.services.om_reader import BROKER_KEYS, BROKER_SLOTS, FIELD_BY_KEY
+
+    assert [n for n, *_k in BROKER_SLOTS] == [1, 2, 3]
+    assert all(k in FIELD_BY_KEY for k in BROKER_KEYS)
+    assert len(BROKER_KEYS) == 9
+
+
+def test_instructions_ask_for_every_broker_and_not_the_forwarder():
+    from app.services.om_reader import instructions
+
+    text = instructions()
+    assert "broker2_*" in text and "never comment on that" in text
 
 
 def test_short_value_boxed_only_inside_its_quote(om_pdf):
