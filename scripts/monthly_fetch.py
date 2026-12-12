@@ -36,8 +36,21 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKTREES = ROOT.parent / "vicinitideals-worktrees"
-CREDIT = ROOT / "data" / "flats" / "credit"
+
+
+def _main_checkout(root: Path) -> Path:
+    """The primary checkout, also when this runs from a worktree (the ledger lives there)."""
+    try:
+        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                cwd=root, capture_output=True, text=True, check=True).stdout.strip()
+        return Path(common).parent
+    except (OSError, subprocess.CalledProcessError):
+        return root
+
+
+MAIN = _main_checkout(ROOT)
+WORKTREES = MAIN.parent / "vicinitideals-worktrees"
+CREDIT = MAIN / "data" / "flats" / "credit"
 FETCHED = CREDIT / "monthly"  # fetched-<date> markers live beside credit_due's <YYYY-MM>.done
 HOST = os.environ.get("MONTHLY_RUNNER_SSH", "104-docker-ai")
 VOLUME = os.environ.get("MONTHLY_RUNNER_VOLUME", "monthly-runner-data")
@@ -132,7 +145,7 @@ def fetch(day: str | None) -> int:
 
     ledger = CREDIT / "ledger.jsonl"
     row = ledger_row(summary)
-    if not already_spent(row["id"], ledger):
+    if not summary.get("dry_run") and not already_spent(row["id"], ledger):
         CREDIT.mkdir(parents=True, exist_ok=True)
         with ledger.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
