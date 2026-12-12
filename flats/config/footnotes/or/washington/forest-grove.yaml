@@ -1,0 +1,722 @@
+# Forest Grove Development Code (FGDC), the notes the census found under
+# values the layer encodes. Ruled in the rel19 pack, 2026-12-12: the
+# forest-grove lane (4b0fde24c) encoded the values without writing these
+# down, so test_qualified failed once the lane was merged. Each ruling
+# below was read against the stored text and the layer's own entries.
+notes:
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L101"
+    digest: "3460c2693800"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L102"
+    digest: "c6e28f90a66c"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L103"
+    digest: "f0ebf29319de"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L104"
+    digest: "2c64fcea40db"
+    state: dismissed
+    reason: >-
+      The RH note keeping new detached single-unit homes to existing lots
+      under 5,000 sq ft, to save RH land for multi-family housing. It
+      restricts detached homes only; the pod is a quadplex, which the note
+      does not reach.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L105"
+    digest: "d7d47ecad4c3"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L107"
+    digest: "b189516fb62c"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L109"
+    digest: "ba04b078543b"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L113"
+    digest: "83be147123bd"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L117"
+    digest: "aff3d3d7c839"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.120.txt#L119"
+    digest: "b3eb607f25f7"
+    state: dismissed
+    reason: >-
+      A note to Table 3-2, the residential use table, on a use other than
+      the pod (group living, home occupations, bed and breakfast inns,
+      accessory dwellings, manufactured homes, recreation, day care,
+      agriculture, wireless facilities). It does not sit on the Quadplex
+      row and says nothing about four homes on one lot.
+  - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L58"
+    digest: "ffe6864895fc"
+    state: encoded
+    encoded_as: >-
+      R-7 and R-5 min_lot_width_ft, measured at the front building line
+    reason: >-
+      Table 3-3 note [1], lot width measured at the front building line.
+      Encoded: R-7 and R-5 min_lot_width_ft (Quadplex row, 50 ft) quote it
+      and say 'measured at the front building line' (lane
+      forest-grove-encode).
+  - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L59"
+    digest: "3636e3a46ae3"
+    state: encoded
+    encoded_as: >-
+      R-7 and R-5 min_lot_sqft via 17.7.050 A; the maximum lot size not
+      charged
+    reason: >-
+      Table 3-3 note [2], minimum and maximum lot sizes apply to land
+      divisions. Encoded as the lane read it: the 15,000 sq ft maximum is
+      a land-division figure and is not charged, while the 7,000 sq ft
+      minimum binds an existing lot through 17.7.050 A (an existing lot
+      short of the area is limited to a single-family residence,
+      17.7.050.txt#L5).
+  - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L85"
+    digest: "ffe6864895fc"
+    state: encoded
+    encoded_as: >-
+      RM and RH min_lot_width_ft, measured at the front building line
+    reason: >-
+      Table 3-4 note [1], lot width measured at the front building line.
+      Encoded: RM and RH min_lot_width_ft (Quadplex row, 50 ft) quote it
+      and say 'measured at the front building line'.
+  - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L86"
+    digest: "4db3831749f1"
+    state: dismissed
+    reason: >-
+      Table 3-4 note [2] sits on the Single-family attached/townhome row's
+      depth (70 ft, 65 ft with alley access). The pod is screened as a
+      quadplex on one lot under the Quadplex row (70 ft); the note only
+      relaxes a row the pod is not read against.
+  - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L116"
+    digest: "fbdb078c42db"
+    state: dismissed
+    reason: >-
+      Table 3-5 note [1] sits on the Single-unit attached/townhouse row:
+      the end-of-series side yard (five feet or one foot per three feet of
+      eave height) and how townhouse lots are arranged. The pod is
+      screened as a quadplex on one lot under the Triplex and quadplex row
+      (5 ft interior side; the layer holds 6 ft, buffer C); the layer has
+      no unit_lots path. If one is added, read this note again: the larger
+      of the two figures is the cautious reading.
+  - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L119"
+    digest: "966f13f7751a"
+    state: dismissed
+    reason: >-
+      Table 3-5 note [2], one-story accessory buildings 5 ft from side and
+      rear lines. The pod is the primary building, not an accessory one.
+  - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L120"
+    digest: "be0f20fea077"
+    state: dismissed
+    reason: >-
+      Table 3-5 note [3], attached garages exiting to an alley may have a
+      5 ft rear yard. A relief from the 10 ft rear the layer holds; the
+      pod has no attached garage, and ignoring the relief can only turn a
+      lot RED the code might pass, never the reverse.
+  - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L121"
+    digest: "bf21f375df0d"
+    state: dismissed
+    reason: >-
+      Table 3-5 note [4], a larger rear yard 'may be required for
+      multi-family dwellings' abutting a lower-density zone, judged in
+      design review. Forest Grove's multiple-family dwelling holds at
+      least five units (17.12.210.txt#L167-L168), so a quadplex is not
+      one; and the note states no figure. The middle-housing path's
+      conditional approval is already held (review_discretion:
+      conditions).
+  - quote: "or/washington/forest-grove/17.3/17.3.210.txt#L88"
+    digest: "f3c4dcd7fc6c"
+    state: dismissed
+    reason: >-
+      A note to the Institutional zone's use table on a use other than the
+      pod. INST is refused (quadplex_allowed false; Steph's
+      institutional-land ruling holds it RED) and none of these opens a
+      quadplex: L92's exception reaches only uses incidental and accessory
+      to an institution, which a stand-alone quadplex is not.
+  - quote: "or/washington/forest-grove/17.3/17.3.210.txt#L90"
+    digest: "394b91ae149e"
+    state: dismissed
+    reason: >-
+      A note to the Institutional zone's use table on a use other than the
+      pod. INST is refused (quadplex_allowed false; Steph's
+      institutional-land ruling holds it RED) and none of these opens a
+      quadplex: L92's exception reaches only uses incidental and accessory
+      to an institution, which a stand-alone quadplex is not.
+  - quote: "or/washington/forest-grove/17.3/17.3.210.txt#L92"
+    digest: "1c0dde7e9317"
+    state: dismissed
+    reason: >-
+      A note to the Institutional zone's use table on a use other than the
+      pod. INST is refused (quadplex_allowed false; Steph's
+      institutional-land ruling holds it RED) and none of these opens a
+      quadplex: L92's exception reaches only uses incidental and accessory
+      to an institution, which a stand-alone quadplex is not.
+  - quote: "or/washington/forest-grove/17.3/17.3.210.txt#L93"
+    digest: "6828abe8aff3"
+    state: dismissed
+    reason: >-
+      A note to the Institutional zone's use table on a use other than the
+      pod. INST is refused (quadplex_allowed false; Steph's
+      institutional-land ruling holds it RED) and none of these opens a
+      quadplex: L92's exception reaches only uses incidental and accessory
+      to an institution, which a stand-alone quadplex is not.
+  - quote: "or/washington/forest-grove/17.3/17.3.210.txt#L94"
+    digest: "b3eb607f25f7"
+    state: dismissed
+    reason: >-
+      A note to the Institutional zone's use table on a use other than the
+      pod. INST is refused (quadplex_allowed false; Steph's
+      institutional-land ruling holds it RED) and none of these opens a
+      quadplex: L92's exception reaches only uses incidental and accessory
+      to an institution, which a stand-alone quadplex is not.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L100"
+    digest: "8d4dd0e022ae"
+    state: encoded
+    encoded_as: >-
+      NC quadplex_allowed false
+    reason: >-
+      Table 3-8 note [1], residential units only with a mixed-use
+      development in NC. Encoded: NC quadplex_allowed false quotes it.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L101"
+    digest: "e32ff7a93403"
+    state: encoded
+    encoded_as: >-
+      CC quadplex_allowed, min_density_du_per_acre 16.22,
+      max_density_du_per_acre 30.00
+    reason: >-
+      Table 3-8 note [2], residential units as a stand-alone use in CC at
+      16.22 to 30.00 units/net acre. Encoded: CC quadplex_allowed true,
+      min_density_du_per_acre and max_density_du_per_acre quote it.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L106"
+    digest: "d3b6d5747497"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L107"
+    digest: "ea03a9d1c426"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L109"
+    digest: "3370f8f0c0bb"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L111"
+    digest: "3151ac6920bd"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L112"
+    digest: "e700794ad170"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L115"
+    digest: "ec245906cab1"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L117"
+    digest: "8a27c0d81f0b"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L118"
+    digest: "9a60e8db40b5"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L119"
+    digest: "884a9e8fd673"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L120"
+    digest: "0e383163d115"
+    state: dismissed
+    reason: >-
+      A note to Table 3-8, the commercial use table, on a use other than
+      the pod (home occupations, lodging, restaurants, cannabis, outdoor
+      sales, vehicles, service stations, light industry). It does not sit
+      on the Quadplexes row and changes nothing CC's quadplex_allowed
+      holds.
+  - quote: "or/washington/forest-grove/17.3/17.3.330.txt#L28"
+    digest: "4e814a98205b"
+    state: dismissed
+    reason: >-
+      Table 3-9 note [1] sits on NC's maximum use size (FAR 0.4:1); CC's
+      cell reads No maximum. NC is refused.
+  - quote: "or/washington/forest-grove/17.3/17.3.330.txt#L29"
+    digest: "a8ceea176340"
+    state: encoded
+    encoded_as: >-
+      CC setback_side_ft, setback_rear_ft, parking_lot_line_buffer_ft
+      (17.8.425); review_discretion
+    reason: >-
+      Table 3-9 note [2] on the minimum setbacks: design review and the
+      Article 8 screening and buffering standards, with side or rear
+      setbacks where CC abuts a residential zone under 17.8.425. Encoded:
+      CC setback_side_ft, setback_rear_ft and parking_lot_line_buffer_ft
+      hold the 17.8.425 buffers; the middle-housing path's review is held
+      as review_discretion: conditions (17.2.430, 17.2.450).
+  - quote: "or/washington/forest-grove/17.3/17.3.330.txt#L31"
+    digest: "b4347b3f39c5"
+    state: encoded
+    encoded_as: >-
+      CC setback_front_max_ft 30, setback_front_max_facade_pct
+    reason: >-
+      Table 3-9 note [3], CC's maximum front setback (30 ft, at least 20
+      ft or 50% of the face). Encoded: CC setback_front_max_ft and
+      setback_front_max_facade_pct quote it. Item c's 'no maximum setback
+      east of Oak Street' is a relief no layer here measures, not taken.
+  - quote: "or/washington/forest-grove/17.3/17.3.330.txt#L37"
+    digest: "af5ff94a74f1"
+    state: dismissed
+    reason: >-
+      Table 3-9 note [4], a step-down in height 'may be required' for a
+      new commercial building within 20 ft of a lower-density zone, judged
+      in design review. The pod is residential, and the note states no
+      figure.
+  - quote: "or/washington/forest-grove/17.3/17.3.330.txt#L41"
+    digest: "470ce2937e07"
+    state: dismissed
+    reason: >-
+      Table 3-9 note [5] sits on the NMU column (development standards set
+      through a Mixed Use Planned Development). NMU is held YELLOW on its
+      own entry; the note does not reach CC.
+  - quote: "or/washington/forest-grove/17.3/17.3.330.txt#L43"
+    digest: "3d4502fdc7ec"
+    state: dismissed
+    reason: >-
+      Table 3-9 note [6], a 45 ft height only within a Village Center with
+      an approved MUPD: the NMU column. The pod is 20 ft tall.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L98"
+    digest: "ea9408d9d998"
+    state: encoded
+    encoded_as: >-
+      TCC quadplex_allowed false; TCT quadplex_allowed false
+    reason: >-
+      Table 3-10 note [1]: new TCC dwellings only on or above the second
+      floor (TCC quadplex_allowed false quotes it); TCT's stand-alone
+      dwellings meeting density open no row four homes on one lot can be
+      (TCT quadplex_allowed false, its notes).
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L101"
+    digest: "33f74671f70c"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L102"
+    digest: "fc015cb04815"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L104"
+    digest: "883bf7ebb8a3"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L105"
+    digest: "ee6fb490b531"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L106"
+    digest: "99711c4ec632"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L109"
+    digest: "5c55ae10e080"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L110"
+    digest: "eedbf4414d11"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L112"
+    digest: "33b6b3cbff4d"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L113"
+    digest: "b3eb607f25f7"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L114"
+    digest: "868d358a97cc"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L115"
+    digest: "30222f90fda8"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L116"
+    digest: "67910eba56f0"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L117"
+    digest: "1124bbe484ed"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L120"
+    digest: "5c86e685ccab"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L122"
+    digest: "f91d86e811ed"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L123"
+    digest: "4e7c81da32e6"
+    state: dismissed
+    reason: >-
+      A note to Table 3-10, the Town Center use table, on a use other than
+      housing. Both Town Center zones are refused (TCC: no new home on the
+      ground floor, note [1]; TCT: no row four homes on one lot can be)
+      and nothing here opens either.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L95"
+    digest: "a5b318d9b39e"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L96"
+    digest: "0aa5eb86e551"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L98"
+    digest: "50ffa778a7ea"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L100"
+    digest: "a0d6410ba8ee"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L102"
+    digest: "22aacc46db6c"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L105"
+    digest: "a3c6f391efe3"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L106"
+    digest: "dfdd73f62b7e"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L108"
+    digest: "83615815b4ed"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L109"
+    digest: "b3eb607f25f7"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L110"
+    digest: "5dbeb173357c"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L111"
+    digest: "5c7ddea37f5b"
+    state: dismissed
+    reason: >-
+      A note to Table 3-12, the industrial use table, on a use other than
+      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
+      none of these opens a quadplex; L95's watchman's dwelling is one
+      home on an industrial premises, not four.
+  - quote: "or/washington/forest-grove/17.8/17.8.425.txt#L100"
+    digest: "c46edf28b731"
+    state: dismissed
+    reason: >-
+      Table 8-3 note [1]: no buffer between like uses separated by a
+      street, and adjustments through Article 2. The layer holds the
+      buffers on interior lot lines only (street lines are
+      parking_street_setback_ft's), so the street waiver has nothing to
+      relax, and an adjustment is discretionary relief, not taken.
+  - quote: "or/washington/forest-grove/17.8/17.8.515.txt#L154"
+    digest: "06e932ea0dcf"
+    state: dismissed
+    reason: >-
+      Table 8-4's note [1], on a cell no row of the stored table marks (no
+      '[1]' appears above the footnotes). The Quadplexes row prints None
+      (Parking Zone A) and 1.0/DU (Parking Zone B) minimum and None
+      maximum, with no marker; the note does not reach it.
+  - quote: "or/washington/forest-grove/17.8/17.8.515.txt#L155"
+    digest: "4498bab60d74"
+    state: dismissed
+    reason: >-
+      Table 8-4's note [2], on the non-residential rows counted per 1,000
+      sq ft of floor area. The Quadplexes row prints None (Parking Zone A)
+      and 1.0/DU (Parking Zone B) minimum and None maximum, with no
+      marker; the note does not reach it.
+  - quote: "or/washington/forest-grove/17.8/17.8.515.txt#L156"
+    digest: "10868a123126"
+    state: dismissed
+    reason: >-
+      Table 8-4's note [3], on the Medical Centers row. The Quadplexes row
+      prints None (Parking Zone A) and 1.0/DU (Parking Zone B) minimum and
+      None maximum, with no marker; the note does not reach it.
+  - quote: "or/washington/forest-grove/17.8/17.8.610.txt#L81"
+    digest: "7221a21d08fe"
+    state: dismissed
+    reason: >-
+      Table 8-7's note on a narrower street's design (segment length,
+      hydrants, on-street parking, one-way traffic, curb-side sidewalks),
+      on the roadway column or a narrower row. The dedication reads the
+      right-of-way column, and the layer takes the widest row of each
+      class (Local Street 58 ft; CC's local line 66 ft), so a narrower
+      row's conditions cannot loosen what is held.
+  - quote: "or/washington/forest-grove/17.8/17.8.610.txt#L85"
+    digest: "42a4d5ced334"
+    state: dismissed
+    reason: >-
+      Table 8-7's note on a narrower street's design (segment length,
+      hydrants, on-street parking, one-way traffic, curb-side sidewalks),
+      on the roadway column or a narrower row. The dedication reads the
+      right-of-way column, and the layer takes the widest row of each
+      class (Local Street 58 ft; CC's local line 66 ft), so a narrower
+      row's conditions cannot loosen what is held.
+  - quote: "or/washington/forest-grove/17.8/17.8.610.txt#L89"
+    digest: "9f621c89a8e3"
+    state: dismissed
+    reason: >-
+      Table 8-7 note [3]: the City Engineer may reduce the right-of-way.
+      Discretionary relief, not taken; the full width is held.
+  - quote: "or/washington/forest-grove/17.8/17.8.610.txt#L90"
+    digest: "af57a582efb8"
+    state: dismissed
+    reason: >-
+      Table 8-7's note on a narrower street's design (segment length,
+      hydrants, on-street parking, one-way traffic, curb-side sidewalks),
+      on the roadway column or a narrower row. The dedication reads the
+      right-of-way column, and the layer takes the widest row of each
+      class (Local Street 58 ft; CC's local line 66 ft), so a narrower
+      row's conditions cannot loosen what is held.
+  - quote: "or/washington/forest-grove/17.8/17.8.610.txt#L92"
+    digest: "1980a3f97d7a"
+    state: dismissed
+    reason: >-
+      Table 8-7's note on a narrower street's design (segment length,
+      hydrants, on-street parking, one-way traffic, curb-side sidewalks),
+      on the roadway column or a narrower row. The dedication reads the
+      right-of-way column, and the layer takes the widest row of each
+      class (Local Street 58 ft; CC's local line 66 ft), so a narrower
+      row's conditions cannot loosen what is held.
+  - quote: "or/washington/forest-grove/17.8/17.8.610.txt#L93"
+    digest: "fa565585cc51"
+    state: dismissed
+    reason: >-
+      Table 8-7's note on a narrower street's design (segment length,
+      hydrants, on-street parking, one-way traffic, curb-side sidewalks),
+      on the roadway column or a narrower row. The dedication reads the
+      right-of-way column, and the layer takes the widest row of each
+      class (Local Street 58 ft; CC's local line 66 ft), so a narrower
+      row's conditions cannot loosen what is held.
+  - quote: "or/washington/forest-grove/17.8/17.8.610.txt#L94"
+    digest: "0d9de83de761"
+    state: dismissed
+    reason: >-
+      Table 8-7's note on a narrower street's design (segment length,
+      hydrants, on-street parking, one-way traffic, curb-side sidewalks),
+      on the roadway column or a narrower row. The dedication reads the
+      right-of-way column, and the layer takes the widest row of each
+      class (Local Street 58 ft; CC's local line 66 ft), so a narrower
+      row's conditions cannot loosen what is held.
+  - quote: "or/washington/forest-grove/17.8/17.8.610.txt#L95"
+    digest: "4e4c13d9aaa2"
+    state: dismissed
+    reason: >-
+      Table 8-7 note [8]: half-street improvements where a development
+      must build a new street on its boundary. The pod fronts existing
+      streets, and the half-street row (35 ft) is narrower than any width
+      held.
+  - quote: "or/washington/forest-grove/17.8/17.8.710.txt#L330"
+    digest: "d3126dfd5490"
+    state: dismissed
+    reason: >-
+      Note [1] to Table 8-8, the exterior materials of 17.8.710 H
+      (Neighborhood Commercial District): metal finishes. NC is refused,
+      and the note does not reach the quadplex standards of 17.8.710 F.5
+      the layer holds.
+  - quote: "or/washington/forest-grove/17.8/17.8.710.txt#L332"
+    digest: "48f183019974"
+    state: dismissed
+    reason: >-
+      17.8.710 H.3, safety standards for commercial buildings in the
+      Neighborhood Commercial District (security bars, motion lighting,
+      plazas, gated car parks). NC is refused, and none of it reaches the
+      quadplex standards of 17.8.710 F.5 the layer holds.

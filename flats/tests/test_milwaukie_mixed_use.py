@@ -185,6 +185,10 @@ def test_the_commercial_mixed_use_numbers(milwaukie: Layer) -> None:
     # commercial edges, charged on every GMU lot until the edge is traced.
     assert _value(milwaukie, "GMU", "setback_front_max_ft").value == 10
     assert _value(milwaukie, "GMU", "setback_front_ft").value == 15
+    # rel19 pack 2026-12-12: the two untraced edges, held together, left no
+    # legal setback (15 > 10); the maximum is held conditionally, so a pod
+    # beyond it is held out of GREEN, never failed.
+    assert _value(milwaukie, "GMU", "setback_front_max_streets").value == "conditional"
 
 
 def test_gmu_yards_toward_a_residential_neighbour_are_the_r_md_front_yard(

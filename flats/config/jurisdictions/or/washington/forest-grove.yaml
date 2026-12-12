@@ -93,6 +93,9 @@ code:
   url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
   title: "Forest Grove Development Code Article 12, Use Categories and Definitions (17.12)"
   start: "ARTICLE 12: USE CATEGORIES AND DEFINITIONS"
+  # The glossary is 17.12.210 (the rel19 pack, 2026-12-12): its terms are
+  # numbered within each letter, A1 to Z2, which the glossary reads in this span.
+  definitions_at: L462-L1185
 # Ordinance 2025-02 (passed 2025-05-27, effective 30 days later), the one
 # development-code ordinance the city published after the print's Ord.
 # 2024-07: FEMA's 2024 model floodplain ordinance, replacing 17.8.300-17.8.360

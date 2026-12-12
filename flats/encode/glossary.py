@@ -477,6 +477,31 @@ _LETTERED = re.compile(
 )
 
 
+#: A glossary numbered within each letter with the term in capitals: "A1.   ABUT/
+#: ABUTTING LOTS ..." then "A2.   ACCEPT. To receive ..." (Forest Grove FGDC
+#: 17.12.210). Quoted in place only inside a declared ``definitions_at`` span and
+#: only where at least ten such lines run in order (A1 < A2 < ... < B1), the
+#: shape of a list of terms; a term with no body on its line is read in the
+#: stacked form. Added by the rel19 pack (2026-12-12) for the forest-grove lane.
+_NUMBERED_TERM = re.compile(
+    r"^(?P<mark>[A-Z])(?P<n>\d{1,3})\.\s+(?P<term>[A-Z0-9][A-Z0-9 ,/'’()&\-]*[A-Z0-9)])\.(?:\s+(?P<body>\S.*))?$"
+)
+
+
+def _numbered_terms(lines: list[str]) -> list[str] | None:
+    """``lines`` with a run of :data:`_NUMBERED_TERM` lines quoted, or None."""
+    found = [(i, m) for i, line in enumerate(lines) if (m := _NUMBERED_TERM.match(line.strip()))]
+    keys = [(m.group("mark"), int(m.group("n"))) for _, m in found]
+    in_order = sum(1 for a, b in zip(keys, keys[1:]) if b > a)
+    if len(found) < 10 or in_order < 0.9 * (len(found) - 1):
+        return None
+    out = list(lines)
+    for i, m in found:
+        body = m.group("body")
+        out[i] = f'"{m.group("term")}". {body}' if body else f'"{m.group("term")}".'
+    return out
+
+
 def _quote_lettered(lines: list[str]) -> list[str]:
     """``lines`` with an unbroken A, B, C ... run of lettered terms quoted."""
     return _lettered(lines)[0]
@@ -544,6 +569,7 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool
     declared: frozenset[int] = frozenset()
     if lettered:
         lines, declared = _lettered(lines)
+        lines = _numbered_terms(lines) or lines
     out: list[Entry] = []
     spoken_for: set[int] = set()
     for i, raw in enumerate(lines):

@@ -1187,7 +1187,7 @@ readings:
     note: >-
       card-readings (2026-12-10), credit-reader, checked by the coordinator, said need_a_field:
       the RH-HR 40% (frontage under 100 ft) or 50% share of site width as building at the 20 ft
-      maximum front was not held. Closed 2026-12-11 (rel19 pack): cards-live-wash encoded it on
+      maximum front was not held then; that is no longer true. Closed 2026-12-11 (rel19 pack): cards-live-wash encoded it on
       2026-12-10 as building_frontage_min_pct 50, _least 40, basis site in RH/HR (tualatin.yaml,
       the RH/HR zone block, 44/44.315.txt#L2-L4), held as the band 40 to 50 (GREEN at 50, RED
       only under 40). What is left of the section is (3)'s plaza allowance (L5-L13), a relief

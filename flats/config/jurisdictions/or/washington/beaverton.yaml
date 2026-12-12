@@ -1165,7 +1165,10 @@ readings:
       footprint and the drive's position | toward RED on narrow or shallow lots Checked:
       driveway_lot_line.yaml#L26-L50 holds S12's 3/6 ft only in RMA, RMB, RMC and CM-RM; elsewhere
       EDM 210.21.I.2's 10 ft drive clearance from a side lot line and I.4's curb 6 ft from every
-      property line around the stalls are unheld.
+      property line around the stalls are unheld. Rel19 pack 2026-12-12: the 6 ft curb is no
+      longer unheld: cards-live-wash (2026-12-10) holds it as parking_lot_line_buffer_ft 6
+      (edm.210.21.driveways.txt#L222-L224), YELLOW when a plan fits only without it, never RED;
+      I.2's 10 ft drive was ruled by Steph 2026-11-28 (a home driveway, no 10 ft).
     fingerprint: 7d2d9536e190cd2e
   "edm.sd.211.residential-driveway.txt#~prose":
     queue: nofield

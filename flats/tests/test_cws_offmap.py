@@ -32,12 +32,17 @@ from flats.tests.test_screen import LOT, run
 ROOT = Path(__file__).resolve().parents[2]
 OVERLAYS = ROOT / "Lot Analysis" / "quadfit" / "config" / "overlays.yaml"
 STATE = ROOT / "flats" / "config" / "jurisdictions" / "or" / "_state.yaml"
-CITIES = ["hillsboro", "beaverton", "tigard", "sherwood", "king_city", "durham", "cornelius"]
+# + forest_grove on 2026-12-09 (forest-grove-encode): the city is a CWS member.
+CITIES = [
+    "hillsboro", "beaverton", "tigard", "sherwood", "king_city", "durham", "cornelius", "forest_grove",
+]
 STREAMS = ("cws_offmap_nhd", "cws_offmap_nhd_area")
 WETLANDS = ("cws_offmap_nwi", "cws_offmap_lwi")
 #: Every lot the pdxflood splice holds in the seven cities and unincorporated
 #: Washington County (-123.071..-122.746, 45.342..45.580), padded about 400 m.
-BOX = (-123.077, 45.338, -122.740, 45.584)
+#: West edge -123.077 -> -123.160 on 2026-12-09 (forest-grove-encode), so the
+#: box covers Forest Grove (pipeline.yaml overlay_cws_offmap_nhd).
+BOX = (-123.160, 45.338, -122.740, 45.584)
 
 CH3 = "or/cws.dc-standards.ch3.txt"
 CH1 = "or/cws.dc-standards.ch1.txt"

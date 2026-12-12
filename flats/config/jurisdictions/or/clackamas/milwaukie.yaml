@@ -4644,6 +4644,19 @@ zones:
       url: https://ecode360.com/print/MI4969?guid=43860500
       quote: "or/clackamas/milwaukie/19.303/19.303.4.txt#L120-L125"
       via: "or/clackamas/milwaukie/19.300.base-zones.txt#L1000-L1001,L1188"
+    # rel19 pack 2026-12-12: the 10 ft maximum is the commercial edge's, and on
+    # that edge "No minimum street setback is required" (19.303.4.txt#L124);
+    # the 15 ft minimum above is the residential street edge's (19.303.5).
+    # Neither figure is traced, so both are held on every lot, and together they
+    # left no legal front setback at all (test_height_ratio). `conditional`
+    # keeps the cautious side without the contradiction: a building beyond 10 ft
+    # (every pod, at 15 ft back) is held out of GREEN, never failed, until the
+    # commercial edges of Figure 19.303.4.C.2.b are traced.
+    setback_front_max_streets:
+      value: conditional
+      cite: MMC 19.303.4.C.2.b, the 10 ft maximum street setback only for properties shown as having a commercial edge on Figure 19.303.4.C.2.b (an image, not traced), which owe no minimum street setback; the 15 ft residential-edge minimum is held on every lot, so the maximum is held conditionally
+      url: https://ecode360.com/print/MI4969?guid=43860500
+      quote: "or/clackamas/milwaukie/19.303/19.303.4.txt#L118-L125"
     setback_side_ft:
       value: 0
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L69-L70"
