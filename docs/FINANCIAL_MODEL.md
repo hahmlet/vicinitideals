@@ -1039,6 +1039,30 @@ them. A name on one loan alone changes nothing.
 
 Tests: `tests/engines/test_linked_loans.py`.
 
+### 2.15 Percent caps on what a loan may fund (Dec 2026, FOLLOWUPS 250 F)
+
+`source.fund_caps = [{"buckets": [<cost group>...], "max_pct": X}]`: the
+loan may fund at most X% of its own principal of the Uses in those cost
+groups (the dev-fee basis buckets, `app/engines/dev_fee.py`
+`classify_basis_bucket`: Acquisition, Total Finance Costs, Remaining Soft
+Costs, ...). Built for the federal rule that a tax-exempt bond may pay costs
+of issuance only up to 2% of its proceeds; works for any similar limit. The
+drawer sets one group.
+
+- Applies to an auto-sized (gap-fill) loan, in the closed-form principal
+  solve `P · divisor = numerator` (§2.4). A capped group is `G0` (its Use
+  rows) plus, for Total Finance Costs, the loan's own %-of-principal finance
+  costs `g · P` (they ride the divisor; issue discount excluded). The excess
+  `max(0, G0 + g·P − X%·P)` is left out of what the loan covers:
+  `P · divisor = numerator − excess`, solved by iteration.
+- The excess is funded by the next source: equity, the residual, so
+  Sources = Uses holds. The amount is written to `source.fund_cap_excess`
+  and shown in the drawer.
+- Not applied on the sizer's fallback branches (OpEx-reserve fallback,
+  degenerate divisor, no-interest loans) or to fixed-amount loans.
+
+Tests: `tests/engines/test_fund_caps.py`.
+
 ---
 
 ## 3. Reserves

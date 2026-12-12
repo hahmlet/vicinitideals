@@ -1147,6 +1147,25 @@ function ulTimingChanged(val) {
       <div class="form-hint">e.g. 5,000 for bond pieces. Applies when the engine sizes the loan.</div>
     </div>
   </div>
+  {# Funding limit (FOLLOWUPS 250 F): the most of one cost group this loan may pay. #}
+  {%- set _fc = (src.get('fund_caps') or [{}])[0] if src.get('fund_caps') is sequence else {} -%}
+  {%- set _fc_group = (_fc.get('buckets') or [''])[0] if _fc else '' -%}
+  <div class="form-row" data-testid="fund-cap-row">
+    <div class="form-field">
+      <label class="form-label">May fund at most</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input class="form-input" type="number" name="source_fund_cap_pct" step="0.01" min="0" max="99.99"
+               data-testid="fund-cap-pct" value="{{ _fc.get('max_pct') if _fc and _fc.get('max_pct') is not none else '' }}"
+               placeholder="no limit" style="width:110px">
+        <span style="font-size:13px;white-space:nowrap">% of this loan toward</span>
+        <select class="form-select" name="source_fund_cap_group" data-testid="fund-cap-group">
+          <option value="" {% if not _fc_group %}selected{% endif %}>— choose costs —</option>
+          {% for key, lbl in cost_groups %}<option value="{{ key }}" {% if key == _fc_group %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-hint">e.g. 2% toward Total Finance Costs: a tax-exempt bond may pay costs of issuance only up to 2% of the bond. What is over the limit is paid by equity, and an auto-sized loan is sized down to match.{% if src.get('fund_cap_excess') %} Last compute: {{ src.get('fund_cap_excess') | float | currency }} over the limit.{% endif %}</div>
+    </div>
+  </div>
   {# Coverage test (FOLLOWUPS 250 C) #}
   {%- set _dt = src.get('dscr_test') or 'stabilized' -%}
   <div class="form-row">

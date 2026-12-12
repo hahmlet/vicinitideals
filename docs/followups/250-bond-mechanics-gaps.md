@@ -13,7 +13,7 @@ build from scratch. Seller's note can be senior or junior (usually junior), so
 no "seller note" type: it is an ordinary loan using the settings in D.
 Every new setting defaults to today's behaviour, so existing deals do not move.
 
-**Status:** A LIVE 2026-12-09 (0a9b5a68b). B LIVE 2026-12-09 (584ebfc7a, alembic 0155). C LIVE 2026-12-09 (aaa453bf3: every-loan-year coverage test with from/to window, binding year + coverage-by-year table in the loan drawer, par rounding down, counts_in_coverage flag; no migration; E2E test_loan_payments_flow green on prod). "Lowest year" needed no separate mode: every-year already binds on the lowest year. Returns fix LIVE 2026-12-10 (Steph: "fix returns first"; 6818b6b3e, ff1284766, c72c168f9, 6e1b0f318): levered/unlevered IRR on proper series (app/engines/equity_flows.py), waterfall debt tiers no longer re-charge interest and repay the payoff balance at sale, equity funds first up to Equity Required and last after loans; every deal recomputed via scripts/recompute_all_returns.py. D LIVE 2026-12-11 (3b3e8fdc9, merged eaa3b09e1; no migration; E2E test_loan_payments_flow green on prod; no existing deal uses it, so no recompute). E BUILT 12-11 on branch linked-loans (b3c95465e), ships after FLATS rel18. Next: F (percent caps on what a source may fund).
+**Status:** A LIVE 2026-12-09 (0a9b5a68b). B LIVE 2026-12-09 (584ebfc7a, alembic 0155). C LIVE 2026-12-09 (aaa453bf3: every-loan-year coverage test with from/to window, binding year + coverage-by-year table in the loan drawer, par rounding down, counts_in_coverage flag; no migration; E2E test_loan_payments_flow green on prod). "Lowest year" needed no separate mode: every-year already binds on the lowest year. Returns fix LIVE 2026-12-10 (Steph: "fix returns first"; 6818b6b3e, ff1284766, c72c168f9, 6e1b0f318): levered/unlevered IRR on proper series (app/engines/equity_flows.py), waterfall debt tiers no longer re-charge interest and repay the payoff balance at sale, equity funds first up to Equity Required and last after loans; every deal recomputed via scripts/recompute_all_returns.py. D LIVE 2026-12-11 (3b3e8fdc9, merged eaa3b09e1; no migration; E2E test_loan_payments_flow green on prod; no existing deal uses it, so no recompute). E and F BUILT 12-11 on branch linked-loans (E b3c95465e, F next commit), ship together after FLATS rel18. Next: G (loan cost summary).
 
 **D design notes (from the returns fix):** a "pay from leftover cash" loan belongs in the waterfall: exclude it from the cash flow's debt service (so DSCR/NCF stay senior-only), let the waterfall accrue its interest (simple; compounding optional) and pay min(owed, % x available) each period in tier order, balance + unpaid interest due at sale. Debt tiers for scheduled loans now pay only at sale, so the tier order = lien order.
 
@@ -112,6 +112,14 @@ $1,275,625 reproduced exactly (tests/engines/test_linked_loans.py), 2027B
 before and after sizing) + linked_factor for the sizer. Custom principal
 schedules now keep 0 entries (prod had none). FINANCIAL_MODEL 2.14. Lead member
 sets principal frequency; members keep rate, interest calendar, phases.
+
+**Slice F as built:** source.fund_caps [{buckets (dev-fee basis buckets), max_pct}]
+-- an auto-sized gap-fill loan funds at most max_pct% of its principal of those
+Uses (Total Finance Costs includes its own %-of-principal FC, not OID); the
+excess falls to equity (residual) and is written to source.fund_cap_excess,
+shown in the drawer ("May fund at most X% of this loan toward <group>").
+Engine _fund_cap_principal (iterated closed form). Not on the sizer fallback
+branches or fixed-amount loans. FINANCIAL_MODEL 2.15; tests/engines/test_fund_caps.py.
 
 **Pending:** one slice per branch, worktree ../vicinitideals-worktrees/<slug>/. Nice-to-have: a second, different quote (bank loan,
 quarterly pay) to prove the settings are general.

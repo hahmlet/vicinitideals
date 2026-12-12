@@ -2409,6 +2409,78 @@ def _is_oid_row(ul, module_id) -> bool:
     )
 
 
+def _fund_caps(module) -> list[tuple[frozenset, Decimal]]:
+    """``source.fund_caps`` (FOLLOWUPS 250 F): ``[{"buckets": [...],
+    "max_pct": 2}]`` — the loan may fund at most ``max_pct``% of its own
+    principal of the Uses in those cost groups (the dev-fee basis buckets);
+    the rest falls to the next source (equity, the residual). E.g. the 2%
+    limit on costs of issuance a tax-exempt bond may pay."""
+    from app.engines.dev_fee import BASIS_BUCKET_KEYS
+
+    out: list[tuple[frozenset, Decimal]] = []
+    raw = (getattr(module, "source", None) or {}).get("fund_caps") or []
+    if not isinstance(raw, list):
+        return out
+    for cap in raw:
+        if not isinstance(cap, dict):
+            continue
+        buckets = frozenset(
+            str(b) for b in (cap.get("buckets") or []) if str(b) in BASIS_BUCKET_KEYS
+        )
+        pct = _to_decimal(cap.get("max_pct"), Decimal("-1"))
+        if buckets and ZERO <= pct < HUNDRED:
+            out.append((buckets, pct / HUNDRED))
+    return out
+
+
+def _fund_cap_principal(
+    module, use_lines: list, cc_entry: dict | None,
+    principal: Decimal, numerator: Decimal, divisor: Decimal,
+) -> tuple[Decimal, Decimal] | None:
+    """Gap-fill principal when ``source.fund_caps`` limits what the loan may
+    fund, and the excess left to the next source. None = no caps.
+
+    The gap-fill solve is ``P · divisor = numerator``. A capped group's Uses
+    are ``G0`` (fixed rows) plus, for the finance-costs group, the loan's own
+    %-of-principal finance costs ``g · P`` (folded into ``divisor``). The loan
+    may fund ``c · P`` of them; the excess ``max(0, G0 + g·P − c·P)`` is
+    left out: ``P · divisor = numerator − excess``, solved by iteration
+    (a contraction: ``|g − c| < divisor``)."""
+    from app.engines.dev_fee import classify_basis_bucket
+
+    caps = _fund_caps(module)
+    if not caps or divisor <= ZERO:
+        return None
+    mid = getattr(module, "id", None)
+    cc = cc_entry or {}
+    g_fc = ZERO if cc.get("fc_overridden") else _to_decimal(cc.get("pct")) - _to_decimal(cc.get("oid"))
+
+    def _own_folded(ul) -> bool:  # this loan's own FC / OID rows ride the divisor
+        return getattr(ul, "source_capital_module_id", None) == mid and (
+            getattr(ul, "is_auto_finance_cost", False) or _is_oid_row(ul, mid)
+        )
+
+    groups = []
+    for buckets, c in caps:
+        g0 = sum(
+            (_to_decimal(getattr(ul, "amount", 0)) for ul in use_lines
+             if not _own_folded(ul) and classify_basis_bucket(ul) in buckets),
+            ZERO,
+        )
+        groups.append((g0, g_fc if "total_finance_costs" in buckets else ZERO, c))
+
+    p = principal
+    excess = ZERO
+    for _ in range(50):
+        excess = sum((max(ZERO, g0 + g * p - c * p) for g0, g, c in groups), ZERO)
+        new_p = _q((numerator - excess) / divisor)
+        if abs(new_p - p) < Decimal("0.01"):
+            p = new_p
+            break
+        p = new_p
+    return max(ZERO, p), _q(excess)
+
+
 # Maps CapitalModule.active_phase_start → UseLinePhase string for closing cost Use lines.
 # Covers both short-form values ("lease_up") and milestone-key variants ("operation_lease_up")
 # that the wizard stores verbatim from form data.  Unmapped values fall back to
@@ -4107,6 +4179,16 @@ async def _auto_size_debt_modules(
             ds_divisor = divisor - _or_coef - pmt_factor * Decimal(lease_up_months)
             if ds_divisor > ZERO:
                 principal = _q((effective_uses + _or_opex_fixed) / ds_divisor)
+                # Percent caps on what this loan may fund (FOLLOWUPS 250 F).
+                _capped = _fund_cap_principal(
+                    module, use_lines, _cc_data.get(id(module)), principal,
+                    effective_uses + _or_opex_fixed, ds_divisor,
+                )
+                src.pop("fund_cap_excess", None)
+                if _capped is not None:
+                    principal, _cap_excess = _capped
+                    if _cap_excess > ZERO:
+                        src["fund_cap_excess"] = str(_cap_excess)
                 # Capture lease-up carry = net debt service shortfall during lease-up.
                 # This becomes a Use line so Sources = Uses after compute.
                 if lease_up_months > 0:

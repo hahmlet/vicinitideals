@@ -318,6 +318,11 @@ templates.env.filters["pct"] = _fmt_pct
 templates.env.filters["multiple"] = _fmt_multiple
 templates.env.filters["number_fmt"] = _fmt_number
 templates.env.filters["urlencode"] = quote_plus
+# Cost groups (dev-fee basis buckets) for the debt drawer's funding limit
+# (FOLLOWUPS 250 F).
+from app.engines.dev_fee import BASIS_BUCKETS as _BASIS_BUCKETS  # noqa: E402
+
+templates.env.globals["cost_groups"] = _BASIS_BUCKETS
 
 
 # Phase color palette (milestone_type → CSS class)

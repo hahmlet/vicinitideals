@@ -108,3 +108,16 @@ def test_custom_schedule_keeps_zero_entries() -> None:
     only_zero = FormData([("payments_amortization", "custom"),
                           ("payments_principal_schedule_pct", "0")])
     assert parse_payments_form(only_zero) == {}
+
+
+def test_fund_cap_fields() -> None:
+    """250 F: one cost group and the most of it the loan may fund."""
+    from app.services.model_builder_forms.capital_module import parse_fund_caps_form
+
+    form = FormData([("source_fund_cap_group", "total_finance_costs"),
+                     ("source_fund_cap_pct", "2")])
+    assert parse_fund_caps_form(form) == [{"buckets": ["total_finance_costs"], "max_pct": 2.0}]
+    for group, pct in (("", "2"), ("total_finance_costs", ""), ("nope", "2"),
+                       ("total_finance_costs", "100")):
+        assert parse_fund_caps_form(FormData([("source_fund_cap_group", group),
+                                              ("source_fund_cap_pct", pct)])) == []

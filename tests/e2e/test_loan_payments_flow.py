@@ -170,3 +170,35 @@ def test_debt_drawer_linked_issue_roundtrip(logged_in_page: Page, base_url: str)
     wait_for_htmx(page)
     _open_edit_drawer(page, "Series B", ready)
     assert page.locator(ready).input_value() == ""
+
+
+def test_debt_drawer_fund_cap_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """250 F: a loan may fund at most 2% of itself toward finance costs —
+    set it, save, reopen; blanking the percent removes the limit."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E FundCap {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Tax-Exempt Bond")
+
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    group = f'{_D} select[name="source_fund_cap_group"]'
+    _open_edit_drawer(page, "Tax-Exempt Bond", ready)
+    assert page.locator(ready).input_value() == ""
+    page.fill(ready, "2")
+    page.select_option(group, "total_finance_costs")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Tax-Exempt Bond", ready)
+    assert float(page.locator(ready).input_value()) == 2
+    assert page.locator(group).input_value() == "total_finance_costs"
+
+    page.fill(ready, "")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Tax-Exempt Bond", ready)
+    assert page.locator(ready).input_value() == ""

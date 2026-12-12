@@ -68,6 +68,20 @@ def parse_leftover_cash_form(form) -> dict | None:
     return out
 
 
+def parse_fund_caps_form(form) -> list[dict]:
+    """``source.fund_caps`` from the drawer (250 F): one cost group and the
+    most this loan may fund of it, as % of the loan. [] = no limit."""
+    from app.engines.dev_fee import BASIS_BUCKET_KEYS
+
+    group = (form.get("source_fund_cap_group") or "").strip()
+    pct = _fd(form.get("source_fund_cap_pct"))
+    if group not in BASIS_BUCKET_KEYS or pct is None:
+        return []
+    if not (Decimal("0") <= Decimal(str(pct)) < Decimal("100")):
+        return []
+    return [{"buckets": [group], "max_pct": float(pct)}]
+
+
 def parse_payments_form(form) -> dict:
     """``carry.payments`` from the drawer fields; {} when all defaults."""
     out: dict = {}
@@ -241,6 +255,9 @@ async def save_capital_module(
         _lc = parse_leftover_cash_form(form)
         if _lc is not None:
             source_d["leftover_cash"] = _lc
+        _caps = parse_fund_caps_form(form)
+        if _caps:
+            source_d["fund_caps"] = _caps
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -408,11 +425,11 @@ async def save_capital_module(
             if not _payments_section_present:
                 if (row.carry or {}).get("payments"):
                     carry_d["payments"] = (row.carry or {})["payments"]
-                for _k in ("issue_price_pct", "leftover_cash") + _COVERAGE_KEYS:
+                for _k in ("issue_price_pct", "leftover_cash", "fund_caps") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Engine-written coverage outputs survive an edit until the next compute.
-            for _k in ("coverage_by_year", "dscr_binding_year"):
+            for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d
