@@ -31,7 +31,6 @@ import pytest
 
 from flats.encode.dispositions import notes as dispositions
 from flats.encode.footnotes import census
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -237,7 +236,7 @@ def test_and_the_cell_that_points_at_them_is_read_as_a_row(store: ProvenanceStor
     assert on_the_cell == {"8", "9"}
 
 
-def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks() -> None:
+def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks(qualified_rows) -> None:
     """Three hundred, and fifty-five of them left unread deliberately. The
     count is the point: the layer reported clean at
     zero, at fifty-seven, at seventy-seven, at eighty-four, at eighty-nine, at
@@ -351,9 +350,12 @@ def test_every_note_in_this_layer_is_ruled_and_none_of_them_blocks() -> None:
         # (zdo.709.txt#L36, #L38) were pinned here too until the same day, when
         # FOLLOWUPS 236 held the table's 200 ft on the federal stream flags and
         # both were read (clack-709-nhd): dismissed, neither widens past 200 ft.
-        + [("zdo.706.txt", n) for n in (543, 545, 554, 573, 575)]
+        # zdo.706.txt L543, L545, L554, L573, L575 until 2026-12-06, when the county
+        # cut put Table 706-3 to 706-5 in 706/706.10.txt; the same five notes, each
+        # opening the same words, split a sentence to a line (rel17 suite fix).
+        + [("706.10.txt", n) for n in (18, 21, 30, 50, 53)]
     )
-    rows = [r for r in qualified() if r.layer == CLACKAMAS]
+    rows = [r for r in qualified_rows() if r.layer == CLACKAMAS]
     # 74 until 2026-09-08, when Table 315-4's four districts were encoded and
     # every value in them fell under that table's sixteen notes. Asserted as a
     # floor rather than an equality from here: what this line is for is a

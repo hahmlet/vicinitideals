@@ -269,6 +269,25 @@ def test_the_sub_area_refusals_wait_on_a_map(tigard: Layer) -> None:
     assert tigard.zones["TMU"].values["quadplex_allowed"].variants == ()
 
 
+def test_mu_cbd_subareas_are_map_18_650_b_and_untraced(tigard: Layer) -> None:
+    """The four downtown sub-areas are drawn on Map 18.650.B (18.650.010,
+    Table 18.650.3 notes), not Map 18.650.A, the plan district's outline; the
+    cite said A until 2026-12-07 (leftovers-1207). The map is not held, so no
+    drawn area answers ``inside_mapped_use_area`` for MU-CBD and every
+    MU-CBD lot stays held on the 15 ft first-storey refusal."""
+    assert "on Map 18.650.B" in _text("or/washington/tigard/18.650/18.650.010.txt#L35")
+    assert "Map 18.650.B: Tigard Downtown Plan District Sub-Areas" in _text(
+        "or/washington/tigard/18.650/18.650.100.txt#L93"
+    )
+    assert "Map 18.650.A" in _text("or/washington/tigard/18.650/18.650.020.txt#L6")
+    (inside,) = tigard.zones["MU-CBD"].values["quadplex_allowed"].variants
+    assert "(Map 18.650.B)" in (inside.prov.cite or "")
+    assert not any(
+        "MU-CBD" in area.zones and area.condition == "inside_mapped_use_area"
+        for area in tigard.drawn_areas.values()
+    )
+
+
 def test_mu_cbd_holds_the_strictest_subarea(tigard: Layer) -> None:
     held = tigard.zones["MU-CBD"].values
     assert held["setback_front_ft"].value == 5

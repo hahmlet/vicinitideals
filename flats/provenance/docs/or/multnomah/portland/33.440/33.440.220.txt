@@ -1,0 +1,4 @@
+33.440.220 Floor Area Ratios
+The maximum floor area ratio (FAR) is 2 to 1 for the first 200 feet inland measured from the ordinary high water line, except in any of the following situations:
+A. The site is already subject to a more restrictive FAR; or
+B. The use is an industrial use in an IH or IG base zone.

@@ -444,3 +444,59 @@ def test_two_pages_filed_as_one_refuse() -> None:
     assert titled("PLANNING COMMISSION AND HEARINGS OFFICER") == "Planning Commission and Hearings Officer"
     assert titled("MEDIUM LOW DENSITY RESIDENTIAL ZONE (RML)") == "Medium Low Density Residential Zone (RML)"
     assert titled("Commercial Standards (Reserved).") == "Commercial Standards (Reserved)."
+
+
+def test_a_web_prints_closing_menu_is_in_no_section(tmp_path) -> None:
+    """Wood Village (2026-12-05): below the last section's history note the
+    page prints the site's closing menu. ``back`` ends the last section on the
+    line above its first line, and the menu stays in the proof copy only."""
+    rule = Rule(layer=LAYER, heading=RULE.heading, back=re.compile(r"^Your Selections\s*$"))
+    page = [
+        "TDC 40.100. Purpose.",  # 1
+        "The purpose of this zone is housing.",  # 2
+        "(Ord. 2-2022)",  # 3
+        "",  # 4
+        "Your Selections",  # 5  the closing menu starts here
+        "What's Nearby",  # 6
+        "Privacy Policy | Terms of Use",  # 7
+    ]
+    assert split(page, rule, "40.res") == [Section("40.100", 1, 4)]
+    # with no ``back`` the menu is the section's text, as before
+    plain = Rule(layer=LAYER, heading=RULE.heading)
+    assert split(page, plain, "40.res") == [Section("40.100", 1, 7)]
+    # written and checked: the section file ends at the history note
+    store = _store(tmp_path, page)
+    write(store, rule)
+    assert "Privacy" not in store.text_path(S100).read_text(encoding="utf-8")
+    assert check(store, {LAYER: rule}) == []
+
+
+def test_wood_village_sections_hold_no_site_menu_and_keep_header_margins() -> None:
+    """The stored Wood Village cut (2026-12-05): no section file carries the
+    site's closing menu, and the five indented column headers keep their
+    margin over the value columns."""
+    store = ProvenanceStore()
+    root = store.root / "or/multnomah/wood-village"
+    # The cut's own files, from its manifest (2026-12-05, rel17 coverage pack): reason-cites
+    # stored 430/430.210.txt whole, publisher furniture and all, in a chapter folder; it is a
+    # document of its own, not a section of this cut.
+    manifest = json.loads((root / "sections.json").read_text(encoding="utf-8"))
+    files = sorted(root / s[3] for d in manifest["documents"].values() for s in d["sections"])
+    assert len(files) == 73
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        assert "Privacy Policy" not in text and "What’s Nearby" not in text, f.name
+    header = (root / "210" / "210.310.txt").read_text(encoding="utf-8").splitlines()
+    assert any(re.match(r"^ {20,}LR12  LR7\.5$", ln) for ln in header)
+
+
+def test_metro_3_08_is_cut_and_its_title_notes_are_ruled() -> None:
+    """Metro Code 3.08 (2026-12-05): its two chapter-title notes were read and
+    dismissed as codification history, so the chapter is cut into sections."""
+    from flats.encode.dispositions import rulings
+
+    store = ProvenanceStore()
+    assert (store.root / "or/metro/3.08/3.08.110.txt").is_file()
+    ruled = {r.digest: r.state for r in rulings()["or/metro"]}
+    # the digests of notes 1 and 2 as the census captured them before the cut
+    assert ruled == {"06d4326dea6a": "dismissed", "12e778a2b7d3": "dismissed"}

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from flats.encode.qualified import caps, qualified, write_caps
+from flats.encode.qualified import caps, write_caps
 from flats.rules import caps as caps_module
 from flats.rules.caps import LEDGER, caps_for
 from flats.rules.loader import load_rules
@@ -33,11 +33,11 @@ def fresh() -> None:
 # --- the ledger --------------------------------------------------------
 
 
-def test_the_shipped_ledger_matches_what_the_corpus_says(tmp_path: Path) -> None:
+def test_the_shipped_ledger_matches_what_the_corpus_says(tmp_path: Path, qualified_rows) -> None:
     # The one failure mode a generated file has: somebody rules on a footnote
     # and forgets to regenerate, so the screen goes on certifying values a
     # ruling already qualified.
-    written = write_caps(qualified(), tmp_path / "caps.json")
+    written = write_caps(qualified_rows(), tmp_path / "caps.json")
     assert json.loads(written.read_text(encoding="utf-8")) == json.loads(
         LEDGER.read_text(encoding="utf-8")
     ), "flats/config/caps.json is stale — run python -m flats.encode.qualified --write-caps"
@@ -60,11 +60,11 @@ def test_a_missing_ledger_caps_nothing(tmp_path: Path, monkeypatch: pytest.Monke
     assert caps_for("or/clackamas/oregon-city", "R-5") == {}
 
 
-def test_only_unmeasured_notes_cap(tmp_path: Path) -> None:
+def test_only_unmeasured_notes_cap(tmp_path: Path, qualified_rows) -> None:
     # Dismissed notes were read and ruled irrelevant, and unread ones stop the
     # value being signed at all. Neither belongs here: this file is for the
     # third case, where the reading is done and the data is missing.
-    rows = qualified()
+    rows = qualified_rows()
     ledger = caps(rows)
     capped = {
         (row.layer, row.zone, row.standard)

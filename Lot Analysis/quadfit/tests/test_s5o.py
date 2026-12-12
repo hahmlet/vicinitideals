@@ -233,6 +233,44 @@ def test_keep_where_and_within_read_only_the_named_part(tmp_path, monkeypatch):
     assert s5o_overlays._load_layer_geoms("overlay_line", within="overlay_absent") is None
 
 
+def test_drop_matching_leaves_out_the_named_lines_and_only_them(tmp_path, monkeypatch):
+    """Milwaukie and Troutdale protect an intermittent stream only where 50
+    acres drain to it (lakes-drainage, 2026-12-07): the small lines NHDPlus
+    names are taken out of the NHD layer by permanent identifier. A line the
+    drop layer does not name stays, and an absent drop layer drops nothing."""
+    import s5o_overlays
+
+    monkeypatch.setattr(s5o_overlays, "RAW_DIR", tmp_path)
+    line = {"type": "LineString", "coordinates": [[0, 5], [100, 5]]}
+    _write_layer(tmp_path / "overlay_nhd.geojson", [
+        ({"permanent_identifier": "a"}, line),
+        ({"permanent_identifier": "b"}, line),
+        ({"permanent_identifier": None}, line),
+        ({}, line),
+    ])
+    _write_layer(tmp_path / "overlay_small.geojson", [
+        ({"permanent_identifier": "b"}, line),
+        ({"permanent_identifier": "z"}, line),  # not on the NHD layer
+        ({"permanent_identifier": None}, line),  # names nothing
+    ])
+    kept = s5o_overlays._load_layer_geoms(
+        "overlay_nhd", drop_matching=("overlay_small", "permanent_identifier"))
+    assert len(kept) == 3  # a, and the two lines with no identifier
+    gone = s5o_overlays._load_layer_geoms(
+        "overlay_nhd", drop_matching=("overlay_absent", "permanent_identifier"))
+    assert len(gone) == 4
+
+
+def test_drop_matching_is_parsed_and_read_once_per_reading():
+    from common import OverlaySpec
+
+    spec = OverlaySpec(key="k", name="n", action="flag", source="nhd",
+                       drop_matching={"layer": "small", "field": "permanent_identifier"})
+    assert spec.layer == "nhd"
+    assert (spec.drop_matching.layer, spec.drop_matching.field) == ("small", "permanent_identifier")
+    assert OverlaySpec(key="k", name="n", action="flag").drop_matching is None
+
+
 def test_within_several_layers_inset_keeps_only_the_resource_area(tmp_path, monkeypatch):
     """Portland 33.430.050: the transition area is the first 25 ft in from the
     combined outer edge of abutting p and c zones; the rest is resource area.
@@ -549,6 +587,40 @@ def test_gladstone_landslide_ground_is_flagged_and_never_carved():
         assert list(flags) == [True, False, False]
     region = carve_regions(lots, [_one("clackamas_landslide_core")], {"clackamas_landslide_core": slide})
     assert region[0] is None and region[1] is None
+
+
+def test_sandy_and_estacada_flag_the_dogami_landslide_ground_and_never_carve():
+    """Sandy SDC 17.56.10 applies the hillside chapter to slope hazards mapped
+    by DOGAMI (an engineering geology report, 17.56.40 Table 1 row C);
+    Estacada EMC 16.68.030 4.1 asks a geotechnical analysis of a recent
+    landslide and of all property within 100 ft of it. Both ruled YELLOW with
+    a note (2026-12-08-sandy- / estacada-landslide-yellow-note): the county's
+    SLIDO layers flag the lot, Estacada's grown by the 100 ft the code states,
+    and nothing is carved."""
+    import shapely
+    from shapely.geometry import box
+
+    from s5o_overlays import overlay_columns
+
+    slide = [box(0, 0, 60, 100)]
+    lots = _lots([
+        {"jurisdiction": "sandy", "lot_geom": box(40, 0, 140, 100)},       # holds some of it
+        {"jurisdiction": "sandy", "lot_geom": box(61, 0, 161, 100)},       # a foot clear
+        {"jurisdiction": "estacada", "lot_geom": box(150, 0, 250, 100)},   # 90 ft off: within 100
+        {"jurisdiction": "estacada", "lot_geom": box(170, 0, 270, 100)},   # 110 ft off: clear
+        {"jurisdiction": "gladstone", "lot_geom": box(40, 0, 140, 100)},   # not theirs
+    ])
+    for key, county, city, buffer_ft, want in (
+            ("sandy_landslide", "clackamas_landslide", "sandy", 0, [True, False, False, False, False]),
+            ("sandy_landslide_scarp", "clackamas_landslide_scarp", "sandy", 0, [True, False, False, False, False]),
+            ("estacada_landslide", "clackamas_landslide", "estacada", 100, [False, False, True, False, False]),
+            ("estacada_landslide_scarp", "clackamas_landslide_scarp", "estacada", 100, [False, False, True, False, False])):
+        site = _one(key)
+        assert (site.action, site.layer, site.jurisdictions, site.buffer_ft) == ("flag", county, [city], buffer_ft)
+        assert ("17.56.10" if city == "sandy" else "16.68.030") in site.citation
+        measured = [shapely.buffer(g, buffer_ft) for g in slide] if buffer_ft else slide
+        flags, _ = overlay_columns(lots, site, measured)
+        assert list(flags) == want, key
 
 
 def test_clackamas_floodplain_district_carves_the_flood_fringe_there_only():

@@ -1,0 +1,102 @@
+§ 19.704.3. TIS Requirements.
+
+A.
+
+TIS Scope
+
+The City Engineer shall determine the study area, study intersections, trip rates, traffic distribution, and required content of the TIS based on information provided by the applicant about the proposed development.
+
+1.
+
+The study area will generally comprise an area within a ½-mile radius of the Development site.
+If the City Engineer determines that development impacts may extend more than ½ mile from the development site, a larger study area may be required.
+
+2.
+
+If notice to ODOT or Clackamas County is required pursuant to Section 19.707, the City will coordinate with these agencies to provide a comprehensive TIS scope.
+
+B.
+
+TIS Content
+
+A project-specific TIS checklist will be provided by the City once the City Engineer has determined the TIS scope.
+A TIS must include all of the following elements, unless waived by the City Engineer.
+
+1.
+
+Introduction and Summary
+
+This section should include existing and projected trip generation including vehicular trips and mitigation of approved development not built to date; existing level and proposed level of service standard for City and County streets and volume to capacity for State roads; project build year and average growth in traffic between traffic count year and build year; summary of transportation operations; proposed mitigation(s); and traffic queuing and delays at study area intersections.
+
+2.
+
+Existing Conditions
+
+This section should include a study area description, including existing study intersection level of service.
+
+3.
+
+Impacts
+
+This section should include the proposed site plan, evaluation of the proposed site plan, and a project-related trip analysis.
+A figure showing the assumed future year roadway network (number and type of lanes at each intersection) should also be provided.
+
+4.
+
+Mitigation
+
+This section should include proposed site and areawide specific mitigation measures.
+Mitigation measures shall be roughly proportional to potential impacts pursuant to Section 19.705.
+
+5.
+
+Appendix
+
+This section should include traffic counts, capacity calculations, warrant analysis, and any information necessary to convey a complete understanding of the technical adequacy of the TIS.
+
+6.
+
+Transportation Performance
+
+This section should evaluate the potential impacts of the proposal on the City’s adopted non-vehicular-based transportation performance standards in the TSP, including the following:
+
+a.
+
+BLTS.
+
+b.
+
+PLTS.
+
+7.
+
+Multi-modal assessment
+
+This section should describe how the proposal supports pedestrian, bicycle, or transit goals, policies, or objectives in the TSP.
+
+C.
+
+TIS Methodology
+
+The City will include the required TIS methodology with the TIS scope.
+
+D.
+
+Neighborhood Through-Trip Study
+
+Any nonresidential development projected to add more than 25 through-vehicles per day to an adjacent residential local street or neighborhood route will require assessment and mitigation of residential street impacts.
+Through-trips are defined as those to and from a proposed development that have neither an origin nor a destination in the neighborhood.
+The through-trip study shall include all of the following:
+
+1.
+
+Existing number of through-trips per day on adjacent residential local streets or neighborhood routes.
+
+2.
+
+Projected number of through-trips per day on adjacent residential local streets or neighborhood routes that will be added by the proposed development.
+
+3.
+
+Traffic management strategies to mitigate for the impacts of projected through-trips consistent with Section 19.705 Rough Proportionality and Subsection 19.704.4 Mitigation.
+

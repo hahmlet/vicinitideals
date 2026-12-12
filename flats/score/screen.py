@@ -73,7 +73,14 @@ from flats.rules.fields import REQUIRED_FIELDS, SQFT_PER_ACRE
 from flats.rules.net_area import net_span
 from flats.rules.resolver import ALTERNATIVES, Verdict as RuleVerdict, ZoneResolution
 from flats.score.configure import Configuration
-from flats.score.court_ban import PARKING_COURT, PARKING_COURT_FIELD, parking_court_check
+from flats.score.court_ban import (
+    PARKING_COURT,
+    PARKING_COURT_FIELD,
+    PARKING_LOT_STREET,
+    PARKING_LOT_STREET_FIELD,
+    parking_court_check,
+    parking_lot_street_check,
+)
 from flats.score.flags import LOT as _THIS_LOT, Bind, Colour, Flag, colour as _colour, fact_code
 from flats.score.flags import make as make_flag
 from flats.score.flags import registry as _registry
@@ -143,6 +150,18 @@ class Triage(str, enum.Enum):
 #: Reasons a lot lands in UNKNOWN that are not a failed check.
 NO_FRONTAGE = "NO_FRONTAGE"
 GEOMETRY_UNREADABLE = "GEOMETRY_UNREADABLE"
+#: An odd-shaped lot whose rear and side lines the screen labelled itself, by
+#: its place's own definition or the coordinator's geometric rule (Steph
+#: 2026-12-05, rulings.yaml 2026-12-05-odd-shapes-screen-decides). A note:
+#: never holds a lot (flag GEOM-LINES-BY-RULE, severity 1).
+LINES_BY_RULE = "LINES_BY_RULE"
+#: An area-based limit (minimum lot size, density, coverage, floor area) the
+#: lot passes on the taxlot's area and fails once a typical access strip --
+#: which the code leaves out of lot area and no map shows -- is taken off it
+#: (Steph 2026-12-05, rulings.yaml 2026-12-05-west-linn-access-strip-close-
+#: calls: "Hold only close calls"; :mod:`flats.geom.access_strip`). Held
+#: YELLOW (flag AREA-ACCESS-STRIP-UNSEEN).
+AREA_ACCESS_STRIP_UNSEEN = "AREA_ACCESS_STRIP_UNSEEN"
 STANDARD_NOT_ENCODED = "STANDARD_NOT_ENCODED"
 USE_NOT_ENCODED = "USE_NOT_ENCODED"
 #: A standard here is written per corner, per alley, per slope — and the
@@ -396,6 +415,13 @@ CLOSER_LOOK_STREET_THROUGH_LOT = "CLOSER_LOOK_STREET_THROUGH_LOT"
 #: (:data:`flats.geom.dedication.WIDTHS_UNREAD`; Wilsonville 4.177(.02)C.1
 #: and the TSP's drawn street sections). The strip is unknown: never GREEN.
 CLOSER_LOOK_ROW_WIDTH_UNREAD = "CLOSER_LOOK_ROW_WIDTH_UNREAD"
+#: The plan misses at the widest right-of-way the code prints for a street
+#: class as a range and fits at the narrowest (``flats/config/
+#: road_ranges.yaml``; :func:`flats.ingest.quadfit.road_range_checked`;
+#: coordinator call 2026-12-04, rulings.yaml 2026-12-04-road-width-range).
+#: Which width the street takes is the engineer's call: never GREEN, never
+#: RED on the range alone.
+CLOSER_LOOK_ROW_WIDTH_RANGE = "CLOSER_LOOK_ROW_WIDTH_RANGE"
 #: Records beside the colour, below the yellow line, for a bound to name the
 #: lane a move came from (rel11 move read G1,
 #: :func:`flats.ingest.quadfit.marks_checked`): the lot's yard strips were
@@ -420,6 +446,15 @@ CLOSER_LOOK_DRIVE_TOUCH = "CLOSER_LOOK_DRIVE_TOUCH"
 #: (:func:`flats.ingest.quadfit.court_end_checked`, FOLLOWUPS 4(e)(iii)):
 #: the court as drawn has no way in. Never GREEN on it.
 CLOSER_LOOK_COURT_END = "CLOSER_LOOK_COURT_END"
+#: No drive as wide as the plan's runs from the drawn parking to a street
+#: line (a street, an alley or a private road a car may come in from) over
+#: the lot, clear of the building: neither the lane run on straight nor any
+#: route the lot leaves (:func:`flats.fit.front_drive.reaches_street`,
+#: :func:`flats.ingest.quadfit.drive_street_checked`; drive-to-side-line,
+#: 2026-12-06). The parking as drawn has no way in. Never GREEN on it. No
+#: longer raised since Steph 2026-12-07: the miss is the failing check
+#: :data:`DRIVE_NO_STREET_CHECK` (RED); kept so a stored reason still reads.
+CLOSER_LOOK_DRIVE_NO_STREET = "CLOSER_LOOK_DRIVE_NO_STREET"
 #: The fit holds the parking court only as an L -- the court behind the
 #: building narrower than the building and its lane, against the lane's
 #: outer edge (:attr:`flats.fit.rectangle.Fit.court_across_ft`, FOLLOWUPS
@@ -439,6 +474,23 @@ CLOSER_LOOK_DRIVEWAY_LOT_LINE = "CLOSER_LOOK_DRIVEWAY_LOT_LINE"
 #: The drive lane misses even the smaller floor, with the plan slid as far
 #: from the line as the building and court allow: the standard fails.
 DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
+#: No drive as wide as the plan's lane runs from the drawn parking to a street,
+#: alley or private road line over the lot, clear of the building, with the
+#: building placed as the fit placed it (:func:`flats.fit.front_drive.
+#: reaches_street`, :func:`flats.ingest.quadfit.drive_street_checked`): the
+#: parking has no way in, and the lot fails. Steph 2026-12-07 (rulings.yaml
+#: ``2026-12-07-no-drive-as-placed-red``) made the 2026-12-06 hold
+#: (:data:`CLOSER_LOOK_DRIVE_NO_STREET`) this failing check.
+DRIVE_NO_STREET_CHECK = "DRIVE_NO_STREET"
+#: Gateway (PCC 33.526.340.C.1), East Corridor (33.521.290.C.1) or Hollywood
+#: (33.536.300.C): a drawn vehicle area stands between the building and the
+#: lot's only street, in front or past the building's side (Steph 2026-12-05,
+#: rulings.yaml ``2026-12-05-gateway-side-drive-is-between``; East Corridor and
+#: Hollywood the same, Steph 2026-12-06), on a lot with no alley and no
+#: private road, so no placement clears it: the standard fails
+#: (:func:`flats.geom.pdx_plan_parking.barred`,
+#: :func:`flats.geom.pdx_plan_rules.barred`).
+PDX_PLAN_VEHICLE_AREA = "PDX_PLAN_VEHICLE_AREA"
 #: The pod is taken here only through a review whose decider may add
 #: conditions, or whose criteria weigh judgement words beside the measurable
 #: standards (:func:`review_with_conditions`). Steph 2026-10-14: "If it's
@@ -538,6 +590,14 @@ AREA_REVIEWS: dict[str, str] = {
         "7) and Cedar Hills - Cedar Mill (2, 7, 8); or each plan's general "
         "design element on a lot fronting an arterial or collector: shared "
         "or consolidated access required with the development permit"
+    ),
+    "wilsonville_iamp_overlay": (
+        "WDC 4.133 Wilsonville Road IAMP Overlay Zone: access to a public "
+        "street is a Class II decision after joint City and ODOT review "
+        "against the IAMP Access Management Plan (4.133.04(.04)), and a "
+        "Traffic Impact Analysis is judged on the least negative impact and "
+        "the most efficient use of land practicable, after which the City may "
+        "deny, approve, or approve with conditions (4.133.05(.01) C, E, F)"
     ),
 }
 
@@ -665,6 +725,14 @@ COURT_WIDTH_UNMEASURED = "COURT_WIDTH_UNMEASURED"
 #: is too big, and the corner, the lane and the side-street driveway it
 #: grants are not there. A person has to look at the lot (FOLLOWUPS 4).
 STREET_UNCONFIRMED = "STREET_UNCONFIRMED"
+#: The lot's only street line is a mapped private road that runs over a
+#: neighbour's land or across the lot itself, and the right to use it is
+#: taken as existing (Steph 2026-12-05, rulings.yaml
+#: ``2026-12-05-private-road-right-assumed``: "Assume the right exists", as
+#: lots are taken as legal). A note for the title report, below the yellow
+#: line: it holds nothing. The road's surface is not known and is not
+#: assumed paved.
+ROAD_RIGHT_ASSUMED = "ROAD_RIGHT_ASSUMED"
 #: Every street the lot fronts is one where the code spaces a new driveway
 #: from other driveways (a collector or arterial; no map holds driveways), or
 #: is measured short of the code's distance from a street intersection at
@@ -717,6 +785,20 @@ THROUGH_ACCESS_BACK_STREET = "THROUGH_ACCESS_BACK_STREET"
 PARKING_STRIP_UNCONFIRMED = "PARKING_STRIP_UNCONFIRMED"
 #: The field :data:`PARKING_STRIP_UNCONFIRMED` waives.
 STRIP_FIELD = "parking_lot_line_buffer_ft"
+#: The plan parks each stall beside its own unit and assigned to it, so the
+#: zone's planted strip and planting islands are not owed (Hillsboro
+#: 12.50.360.A.2, ``12.50/12.50.360.txt#L9``; Steph 2026-12-06: "Yes, try
+#: assigned stalls"). A note below the yellow line: "adjacent" is a
+#: coordinator call on the drawn plan (:mod:`flats.geom.assigned_stalls`).
+#: The bridge sets :attr:`LotFacts.stalls_assigned`.
+PARKING_STALLS_ASSIGNED = "PARKING_STALLS_ASSIGNED"
+PARKING_STALLS_ASSIGNED_RULING = "2026-12-06-hillsboro-assigned-stalls"
+#: Where Steph ruled the strip designed in (2026-12-05), the plan's sums
+#: missed with the strip but its drawn court and lane stand at least the
+#: strip's width off every lot line that is not a street: the strip is kept
+#: as drawn. A note below the yellow line, the colour unchanged. The bridge
+#: sets :attr:`LotFacts.strip_drawn`.
+PARKING_STRIP_DRAWN = "PARKING_STRIP_DRAWN"
 #: A lot fits the encoded setback but not the stricter single-house reading.
 PARKING_SETBACK_DOUBT = "PARKING_SETBACK_DOUBT"
 PARKING_SETBACK_DOUBT_RULING = "2026-11-05-troutdale-parking-abutting-setback"
@@ -782,6 +864,23 @@ REAR_COURT_SHORT = "REAR_COURT_SHORT"
 COURT_FRONT_YARD = "COURT_FRONT_YARD"
 #: The ruling :data:`COURT_FRONT_YARD` reads.
 COURT_FRONT_YARD_RULING = "2026-11-08-no-front-yard-parking-silent-codes"
+#: Some point of the drawn building's door faces stands further than the
+#: code's distance (``vehicle_access_to_entrance_max_ft``; Canby CMC
+#: 16.10.070(B)(4), 50 ft) from the drawn lane and court, or nothing was drawn
+#: to measure (:attr:`LotFacts.doors_far_from_vehicle`). Held out of GREEN,
+#: never RED: where the doors go is the design's (clack-gaps-1204).
+VEHICLE_FAR_FROM_DOORS = "VEHICLE_FAR_FROM_DOORS"
+#: The code spaces a driveway on a public alley from an intersection
+#: (``alley_driveway_intersection_min_ft``; Canby CMC 16.10.070(B)(9)(g),
+#: 50 ft), stated on a lot that abuts an alley, and no map holds where an
+#: alley meets a street. Held out of GREEN, never RED (clack-gaps-1204).
+CLOSER_LOOK_ALLEY_DRIVEWAY = "CLOSER_LOOK_ALLEY_DRIVEWAY"
+#: The code caps new townhouses by the density an approved planned
+#: development set for the lot (``townhouse_density_plan_unread``; Wilsonville
+#: WC 4.140(.10)E), stated on the townhouse plan only, and no map holds the
+#: planned developments or their densities. Held out of GREEN, never RED
+#: (clack-gaps-1204).
+CLOSER_LOOK_PLAN_DENSITY = "CLOSER_LOOK_PLAN_DENSITY"
 #: The field whose ``True`` lets the court stand between the building and a
 #: public street on the code's own conditions, so :data:`COURT_FRONT_YARD`
 #: holds only where they are not shown met (Clackamas ZDO 845.02(D); Steph
@@ -794,6 +893,12 @@ PARKING_FRONT_SHARE = "parking_front_share_allowed"
 ALLEY_COURT_OFF_STRETCH = "ALLEY_COURT_OFF_STRETCH"
 #: The ruling :data:`ALLEY_COURT_OFF_STRETCH` reads.
 ALLEY_COURT_OFF_STRETCH_RULING = "2026-09-28-partial-alley"
+#: The drawn court opens a stall off the drive within the code's stall-free
+#: throat (:attr:`LotFacts.court_in_drive_throat`; Wilsonville PWS
+#: 201.2.23(m), Steph 2026-12-08).
+COURT_IN_DRIVE_THROAT = "COURT_IN_DRIVE_THROAT"
+#: The ruling :data:`COURT_IN_DRIVE_THROAT` reads.
+COURT_IN_DRIVE_THROAT_RULING = "2026-12-08-wilsonville-drive-throat-no-stalls"
 #: The court's ground was not cut from the yards: the envelope is s5o's and
 #: FLATS could not name them (:attr:`LotFacts.court_ground_unread`;
 #: FOLLOWUPS 33(c)).
@@ -916,6 +1021,7 @@ CHECK_FIELD: dict[str, str] = {
     "wall_opening_gap_ft": "wall_opening_min_ft",
     "front_porch_gap_ft": "front_porch_within_ft",
     "front_porch_sqft": "front_porch_min_sqft",
+    "front_porch_depth_ft": "front_porch_min_depth_ft",
     "townhouse_offset": "townhouse_offset_every_units",
     "front_yard_vehicle_share": "parking_front_yard_max_pct",
     "side_street_yard_vehicle_share": "parking_side_street_yard_max_pct",
@@ -948,6 +1054,7 @@ CHECK_FIELD: dict[str, str] = {
     "parking_stalls": "parking_min_per_unit",
     "parking_cap": "parking_max_per_unit",
     PARKING_COURT: PARKING_COURT_FIELD,
+    PARKING_LOT_STREET: PARKING_LOT_STREET_FIELD,
     "covered_parking": "parking_covered_required",
     "open_space_pct": "open_space_min_pct",
     "open_space_sqft": "open_space_min_sqft",
@@ -1069,15 +1176,18 @@ def drive_setback_held(rules: "ZoneResolution", lot: "LotFacts", drive_ft: float
     Clear where the zone states no bar; where the drive meets no street
     (alley-fed, or none drawn); where the lot has exactly one street and is
     no corner, so that street is the only frontage and the exception holds;
-    and where every street line was read clear across the street, so no line
-    carries the setback. Anything else -- two or more streets, or streets
-    nobody measured -- is held. The street's class and the transit-street
+    where every street line was read clear across the street, so no line
+    carries the setback; and where the plan's drawn lane comes within the
+    setback of no barred street line (:attr:`LotFacts.drive_setback_lane_clear`,
+    holds-pdx 2026-12-05: the drive the plan draws is the one it uses).
+    Anything else -- two or more streets, or streets nobody measured, and no
+    lane measured -- is held. The street's class and the transit-street
     exception are not read: every street is local, the tight side."""
     if rules.get(DRIVE_SETBACK_FIELD) is not True:
         return False
     if not drive_ft:
         return False
-    if lot.streets_across_clear:
+    if lot.streets_across_clear or lot.drive_setback_lane_clear:
         return False
     return not (len(lot.street_lines_ft) == 1 and not lot.corner)
 
@@ -1131,6 +1241,70 @@ LOT_WIDTH_LINE = "lot_width_line"
 #: held nothing.
 LOT_DEPTH_LINE = "lot_depth_line"
 
+
+#: How far the most of a bounded width or depth must miss its minimum before
+#: it fails the lot (:func:`_bounded`). Half a foot: the screen's own
+#: measurement-artifact allowance for a fit (``slack.yaml`` ``fit_ft``), and a
+#: third of s4's 1.5 ft simplify tolerance.
+BOUND_NOISE_FT = 0.5
+
+
+def _bounded(
+    point: float | None, bounds: tuple[float, float] | None, threshold: float | None
+) -> float | None:
+    """The width or depth a minimum is judged on, where only BOUNDS on it were
+    measured (holds-lotdims, 2026-12-05).
+
+    A code that names no one line for its width (Cornelius 18.195.120 "ordinarily
+    measured parallel to the front lot line", no place along the depth), an
+    "average lot width" it never defines (Washington County NMU, CCMU), or a
+    corner lot whose city names no one front: the true figure is one of a set
+    the geometry stage measured whole, and ``bounds`` is the least and the most
+    of that set (:attr:`LotFacts.lot_width_bounds`). The lot passes on the least
+    only where even the least clears; fails on the most only where even the
+    most misses; anything between depends on the reading and is ``None`` --
+    unmeasured, which holds the lot. A measured ``point`` always wins.
+
+    The most fails the lot only where it misses by more than
+    :data:`BOUND_NOISE_FT`: a Washington County CCMU lot with an 85.0 ft front
+    and rear read 84.98 ft across, and a RED resting on two hundredths of a foot
+    of a simplified polygon is noise, not a verdict. Inside that margin it is
+    held. The least has no margin: a pass is never bought with noise.
+    """
+    if point is not None:
+        return point
+    if bounds is None or threshold is None:
+        return None
+    least, most = bounds
+    if least >= threshold:
+        return least
+    if most < threshold - BOUND_NOISE_FT:
+        return most
+    return None
+
+
+def _lifted_by_relief(
+    name: str,
+    relieved: frozenset[str],
+    *,
+    conditioned: bool,
+    base_only: bool,
+    from_variant: bool,
+) -> bool:
+    """Whether an existing lot of record is let off lot standard ``name``
+    whatever the lot measures (holds-lotdims, 2026-12-05).
+
+    Where the zone's ``lot_of_record_relief`` lifts the standard with no
+    condition the data lacks (``lot_of_record_condition`` unset), a lot that
+    measures wide enough passes and one that measures too narrow is let off
+    (``lot_check``): the measurement cannot move the answer, so an unmeasured
+    width or depth there is no reason to hold the lot (Steph 2026-10-21,
+    rulings.yaml 2026-10-21-existing-taxlots-are-lots-of-record). A relief
+    with a condition, a variant figure a base-only relief does not reach, or
+    the unit-lots plat (``relieved`` empty) still holds it.
+    """
+    return name in relieved and not conditioned and not (base_only and from_variant)
+
 #: The drawn building against a stated maximum front setback
 #: (``setback_front_max_ft``, FOLLOWUPS 147), in a zone that asks no building
 #: share of the frontage (where one is asked, :func:`_building_frontage`
@@ -1168,6 +1342,12 @@ TRANSIT_ELSE_ONE = "transit_else_one"
 #: GREEN (FOLLOWUPS 58, 2026-11-29), as :data:`TRANSIT_OR_DISTRICT` holds it;
 #: a fail on every measured street stands.
 FRONT_MAX_HIDDEN_HELD = frozenset({"corner_every", TRANSIT_ELSE_ONE, "conditional"})
+#: :func:`front_max_owed`'s answer where the code holds the maximum on the
+#: streets of the highest transit street classification and the map settles
+#: them (:attr:`LotFacts.front_max_highest`): those streets must clear, and a
+#: fail needs every street to miss, as :data:`TRANSIT_ELSE_ONE`'s does -- the
+#: drawn building may face the other street, and another placement may not.
+HIGHEST = "highest"
 FRONT_MAX_DRAWN = "front_max_drawn"
 FRONT_MAX_STREET = "front_max_street"
 
@@ -1192,6 +1372,13 @@ SIDE_MAX_BOTH = "side_max_both"
 #: ``unmeasured``, so it reports as ``FACT_UNOBSERVED``.
 STREET_SIDE_MAX = "street_side_setback_max_ft"
 STREET_SIDE_MAX_HELD = "street_side_max"
+#: The ground under the drawn drive against a stated maximum driveway grade
+#: (``driveway_max_grade_pct``; Beaverton EDM 210.21.G.1 and Standard Drawing
+#: 211, private driveway "MAX 15%" rising, "MAX 12%" falling,
+#: or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44).
+#: Held out of GREEN, never failed: the ground's fall is not the drive's
+#: finished grade, which may be cut or filled. Joins ``unmeasured``.
+DRIVE_GRADE_HELD = "drive_grade"
 #: Feet past the maximum a drawn building may stand and still be read as
 #: within it: the raster the drawing stands the building on is cut in
 #: half-foot cells (:data:`flats.fit.raster.GRID_FT`) and keeps a building
@@ -1243,6 +1430,28 @@ FRONT_PORCH_AREA = "front_porch_sqft"
 #: The pod's porch, square feet: it has none (rulings.yaml
 #: 2026-11-08-no-porch-end-door); the design catalog holds no porch field.
 POD_PORCH_SQFT = 0.0
+#: Every primary entrance must have a covered porch of a printed least depth
+#: (Sandy SDC 17.82.20, the second C: "Primary dwelling entrances ... shall
+#: include a covered porch at least five feet in depth", on all residential
+#: development adjacent to a transit street, 17.82.10). The check's name: the
+#: pod's porch depth, none (:data:`POD_PORCH_DEPTH_FT`), against that floor --
+#: it FAILS wherever the field reaches. Steph 2026-12-05, "Yes, red", as
+#: Oregon City and Tigard (rulings.yaml 2026-12-05-sandy-townhouse-porch-red).
+FRONT_PORCH_DEPTH = "front_porch_depth_ft"
+#: The pod's porch depth, feet: it has none (rulings.yaml
+#: 2026-11-08-no-porch-end-door).
+POD_PORCH_DEPTH_FT = 0.0
+#: ``front_porch_streets`` where the porch is owed only on a lot adjacent to a
+#: transit street, read off the map the maximum front setback reads
+#: (``setback_front_max_streets: transit_or_district``; Sandy 17.82.10,
+#: :attr:`LotFacts.front_max_classes`).
+FRONT_PORCH_TRANSIT = "transit"
+#: The porch is owed only beside a transit street, and the map cannot say
+#: whether the lot has one: a street it reads MAYBE (a bus route, or a line
+#: the traced figure only partly covers), a lot off the map, a lot line
+#: nothing calls a street line with a transit segment abreast of it, or
+#: nothing measured. Held out of GREEN, never failed.
+FRONT_PORCH_STREET = "front_porch_street"
 
 #: Townhouses must step their front every so many homes (Gresham GDC
 #: 4.1252(B)(1)(S9), 4.1152(B)(1)(S10), 7.0512(B)(7)(S10): "offset every two
@@ -1323,7 +1532,35 @@ class LotFacts:
     #: shares stated per depth and nothing else -- no check measures the lot
     #: against it, since it is a reading, not a measurement (FOLLOWUPS 68).
     depth_reading_ft: float | None = None
+    #: The least and the most the lot's width could be under every reading the
+    #: code leaves open, where no one reading is the code's (``_bounded``):
+    #: chords between the side lot lines along the whole depth, or every
+    #: street of a corner lot whose city names no front. Read only where the
+    #: point value above is ``None``; ``None`` here too leaves the lot held.
+    lot_width_bounds: tuple[float, float] | None = None
+    #: The same for an "average lot width" the code never defines.
+    avg_lot_width_bounds: tuple[float, float] | None = None
+    #: The same for the depth, over every street of such a corner lot.
+    lot_depth_bounds: tuple[float, float] | None = None
     geometry: GeometryTier = GeometryTier.clean
+    #: Why the outline is :attr:`GeometryTier.irregular`, in words: quadfit
+    #: s4's ``tier_why`` (a concave outline, a flag lot's pole, or more
+    #: boundary segments than read as lot lines). It rides on the
+    #: GEOM-UNREADABLE flag as its source so a reviewer sees which; empty
+    #: where s4 recorded none.
+    geometry_why: str = ""
+    #: Which reading labelled this odd-shaped lot's rear and side lines,
+    #: and why it was odd (quadfit s4 ``lines_by``; Steph 2026-12-05,
+    #: rulings.yaml 2026-12-05-odd-shapes-screen-decides): the screen
+    #: decides, so the lot is not held for its outline. Rides on the
+    #: GEOM-LINES-BY-RULE note. Empty where s4's own classes stand.
+    geometry_lines_by: str = ""
+    #: The lot area an access strip nobody has mapped could take off this
+    #: lot, in square feet, where the lot's code leaves such strips out of
+    #: lot area (West Linn CDC 02.030; :mod:`flats.geom.access_strip`).
+    #: Zero everywhere else. A lot whose area-based limit passes only by
+    #: less than this is held (:data:`AREA_ACCESS_STRIP_UNSEEN`).
+    access_strip_sqft: float = 0.0
     #: The rear setback the envelope was CUT with, in feet, when the envelope
     #: came from somewhere other than these rules -- quadfit's s5 carves the
     #: unconditioned number from its own zone table, and the screen resolves
@@ -1393,10 +1630,27 @@ class LotFacts:
     #: :func:`flats.ingest.quadfit.street_unconfirmed`). False where nothing
     #: read the road types, which is every caller but the bridge.
     street_unconfirmed: bool = False
+    #: The lot's only street line is a private road over a neighbour's land
+    #: or across the lot, read as the street with the right to use it
+    #: assumed (:data:`ROAD_RIGHT_ASSUMED`,
+    #: :func:`flats.ingest.quadfit.lot_from_row`). False everywhere else.
+    road_right_assumed: bool = False
     #: The plan was screened without the code's planted strip between
     #: parking and the lot lines (:data:`PARKING_STRIP_UNCONFIRMED`). False
     #: everywhere but the bridge's second reading of a lot the strip held.
     strip_waived: bool = False
+    #: The plan parks each stall beside its own unit and assigns it, so the
+    #: zone's planted strip and planting islands are not owed (Hillsboro
+    #: 12.50.360.A.2; :data:`PARKING_STALLS_ASSIGNED`). False everywhere but
+    #: the bridge's assigned-stall reading
+    #: (:func:`flats.ingest.quadfit.stalls_assigned`).
+    stalls_assigned: bool = False
+    #: The plan was screened without the strip where Steph ruled it designed
+    #: in, and its drawn court and lane keep the strip's width off every lot
+    #: line that is not a street (:data:`PARKING_STRIP_DRAWN`;
+    #: :func:`flats.ingest.quadfit.strip_drawn_clear`). False everywhere but
+    #: the bridge's drawn-strip reading.
+    strip_drawn: bool = False
     #: The mapped permit areas the lot touches, by quadfit overlay key
     #: (:data:`CLOSER_LOOK_RESOURCE`, :func:`flats.rules.resource_overlays.permits_on`).
     #: Empty where nothing read the overlays, which is every caller but the
@@ -1474,6 +1728,14 @@ class LotFacts:
     #: setback (:data:`DRIVE_SETBACK_STREET`) reaches none. False where
     #: nothing read it, which keeps the bar.
     streets_across_clear: bool = False
+    #: The drawn drive lane, measured on the plan's drawing against every
+    #: street line the code bars vehicle access through
+    #: (:func:`flats.geom.access_setback.barred_lines`), comes within the
+    #: barred setback of none (:func:`flats.ingest.quadfit.drive_setback_checked`):
+    #: the drive the plan uses does not cross it, so the bar
+    #: (:data:`DRIVE_SETBACK_STREET`) does not reach this plan. False where no
+    #: lane was drawn or measured, which keeps the hold.
+    drive_setback_lane_clear: bool = False
     #: The same streets in the same order, each measured only to where the
     #: rounded corner it shares with another street begins
     #: (:func:`flats.fit.frontage.street_lines_to_curve_ft`): a corner-lot
@@ -1495,6 +1757,14 @@ class LotFacts:
     #: (``building_frontage_corner``, GDC 3.0100). Empty where no map serves
     #: the lot, which leaves every street unranked.
     street_line_ranks: tuple[int | None, ...] = ()
+    #: Each of those streets' transit, on the same chains in the same order
+    #: (:func:`flats.ingest.quadfit.street_line_transit`): ``F`` a route TriMet
+    #: flags Frequent Service runs along it, ``T`` other routes only, ``N``
+    #: none, None unread. Which street is the primary frontage where the code
+    #: orders it by transit, then class (``building_frontage_corner:
+    #: transit_then_class``, Beaverton 60.05.15.6.A.1). Empty where nothing
+    #: read it, which leaves every street unread.
+    street_line_transit: tuple[str | None, ...] = ()
     #: Each of those streets' Beaverton Downtown street type off Figure
     #: 70.15.15.1, on the same chains in the same order, as ``(street type,
     #: S1 row)`` (:func:`flats.geom.street_typology.observed_typology`): the
@@ -1605,6 +1875,15 @@ class LotFacts:
     #: neither set means nobody measured, and the check goes unrun.
     front_porch_gap_ft: float | None = None
     front_porch_tried: bool = False
+    #: How the city's transit map reads each of ``front_max_streets``, in the
+    #: same order: ``transit``, ``clear`` or ``maybe``
+    #: (:func:`flats.geom.pdx_transit.front_max_classes`), where the zone
+    #: holds its maximum front setback only on a transit street
+    #: (``transit_or_district``); None where nothing measured it or the map
+    #: does not reach the lot. Read by a porch owed only beside a transit
+    #: street (``front_porch_streets: transit``, Sandy 17.82.10;
+    #: :func:`_front_porch_depth`).
+    front_max_classes: tuple[str, ...] | None = None
     #: The lot's named streets are two, and one unbroken run of lot line turns
     #: from one onto the other (:func:`flats.ingest.quadfit.front_max_corner`).
     #: A corner whatever the angle between them, where ``corner`` -- the
@@ -1612,6 +1891,13 @@ class LotFacts:
     #: line measured beside them with no name read does not make it three: its
     #: miss is a question already (:func:`flats.ingest.quadfit.front_max_streets`).
     front_max_corner: bool = False
+    #: Which of ``front_max_streets`` a commercial maximum held on the streets
+    #: of the highest transit street classification is owed on, where the
+    #: city's map settles it on a through lot or a site on three or more
+    #: streets (:func:`flats.ingest.quadfit.front_max_highest`, PCC
+    #: 33.130.215.C.2.c); None elsewhere, which leaves ``corner_every``'s
+    #: non-corner lot ``unheld``.
+    front_max_highest: tuple[bool, ...] | None = None
     #: The same route with the hose measured from the near curb itself
     #: rather than 10 ft out from it (:data:`flats.fit.fire.READINGS`,
     #: FOLLOWUPS 29). Measured only where the route misses and a curb or
@@ -1712,6 +1998,13 @@ class LotFacts:
     site_grade_pct: float | None = None
     site_grade_source: str | None = None
     site_grade_tried: bool = False
+    #: The fall across the ground under the plan's drawn drive (its
+    #: ``lane``), percent, read the same way as ``site_grade_pct``, against a
+    #: stated maximum driveway grade (``driveway_max_grade_pct``, Beaverton
+    #: EDM 210.21.G). ``drive_grade_tried`` with no number: a lane was drawn
+    #: and no model covered it. Neither set: no lane, or nobody measured.
+    drive_grade_pct: float | None = None
+    drive_grade_tried: bool = False
     #: The yard every street line was held to for a utility easement the
     #: code forbids building on and nobody maps, feet (Steph 2026-10-01,
     #: ``flats/config/easements.yaml``): the bridge floors the street yards
@@ -1759,12 +2052,27 @@ class LotFacts:
     #: court_yard_checked`; Steph 2026-11-08). False where nothing measured
     #: it. Holds the lot out of GREEN; the fit is not undone.
     court_front_yard: bool = False
+    #: Some point of the drawn building's door faces stands further than
+    #: ``vehicle_access_to_entrance_max_ft`` from the drawn lane and court in
+    #: a straight line, or nothing was drawn to measure (:func:`flats.ingest.
+    #: quadfit.doors_far_from_vehicle`; Canby CMC 16.10.070(B)(4),
+    #: clack-gaps-1204). False where the rule is not held or nothing ran.
+    #: Holds the lot out of GREEN; never RED.
+    doors_far_from_vehicle: bool = False
     #: The court leans on a rear alley that runs only PART of the rear line
     #: as its aisle, and the drawing kept stands it off the covered stretch
     #: (:func:`flats.ingest.quadfit.alley_court_checked`; Steph 2026-09-28,
     #: FOLLOWUPS 3(c)). False where nothing measured it. Holds the lot out of
     #: GREEN; the fit is not undone.
     alley_court_off_stretch: bool = False
+    #: The drawn court opens a stall off the drive within
+    #: ``parking_drive_clear_ft`` of the street the drive leaves by -- it runs
+    #: alongside the drawn lane there, or meets the street with no lane --
+    #: or no fitting drawing showed where the stalls stand
+    #: (:func:`flats.ingest.quadfit.drive_throat_checked`; Wilsonville PWS
+    #: 201.2.23(m), Steph 2026-12-08). False where the field is not held or
+    #: nothing measured it. Holds the lot out of GREEN; the fit is not undone.
+    court_in_drive_throat: bool = False
     #: The court's ground is the lot less the carve, not the lot less every
     #: yard but the rear: the envelope is quadfit's and FLATS could not name
     #: the yards (:attr:`flats.ingest.quadfit.Envelope.yards_read`; FOLLOWUPS
@@ -2468,6 +2776,18 @@ def _checks(
             return
         check(name, observed, threshold, is_maximum=name in _LOT_MAXIMA)
 
+    def lifted(name: str) -> bool:
+        """Whether the lot-of-record relief lets this lot off ``name`` whatever
+        the lot measures (:func:`_lifted_by_relief`)."""
+        held = rules.values.get(CHECK_FIELD.get(name, name))
+        return _lifted_by_relief(
+            name,
+            relieved,
+            conditioned=relief_condition,
+            base_only=base_only,
+            from_variant=bool(getattr(held, "when", ())),
+        )
+
     min_lot, lot_answered = lot_standard(
         rules, "min_lot_sqft", per_unit=per_unit, lots=design.units
     )
@@ -2682,11 +3002,12 @@ def _checks(
         rules, "min_lot_width_ft", per_unit=per_unit, lots=design.units
     )
     min_width = _row_of_home_lots(rules, design, "min_lot_width_ft", min_width, lot=lot)
-    if lot.lot_width_ft is not None and width_answered:
-        lot_check("min_lot_width_ft", lot.lot_width_ft, min_width)
+    seen_width = _bounded(lot.lot_width_ft, lot.lot_width_bounds, min_width)
+    if seen_width is not None and width_answered:
+        lot_check("min_lot_width_ft", seen_width, min_width)
     else:
         unchecked.append("min_lot_width_ft")
-        if width_answered and min_width is not None:
+        if width_answered and min_width is not None and not lifted("min_lot_width_ft"):
             unmeasured.add(LOT_WIDTH_LINE)
     # And the same axis measured at the midpoints, where a code states that
     # standard too. It is not a stricter reading of the row above: a lot can
@@ -2699,11 +3020,12 @@ def _checks(
         rules, "min_average_lot_width_ft", per_unit=per_unit, lots=design.units
     )
     min_avg = _row_of_home_lots(rules, design, "min_average_lot_width_ft", min_avg, lot=lot)
-    if lot.avg_lot_width_ft is not None and avg_answered:
-        lot_check("min_average_lot_width_ft", lot.avg_lot_width_ft, min_avg)
+    seen_avg = _bounded(lot.avg_lot_width_ft, lot.avg_lot_width_bounds, min_avg)
+    if seen_avg is not None and avg_answered:
+        lot_check("min_average_lot_width_ft", seen_avg, min_avg)
     else:
         unchecked.append("min_average_lot_width_ft")
-        if avg_answered and min_avg is not None:
+        if avg_answered and min_avg is not None and not lifted("min_average_lot_width_ft"):
             unmeasured.add(LOT_WIDTH_LINE)
     # The other axis. Thirty-eight zones state a minimum lot depth and nothing
     # had ever compared a lot against one, so every last one of them arrived
@@ -2711,11 +3033,12 @@ def _checks(
     min_depth, depth_answered = lot_standard(
         rules, "min_lot_depth_ft", per_unit=per_unit, lots=design.units
     )
-    if lot.lot_depth_ft is not None and depth_answered:
-        lot_check("min_lot_depth_ft", lot.lot_depth_ft, min_depth)
+    seen_depth = _bounded(lot.lot_depth_ft, lot.lot_depth_bounds, min_depth)
+    if seen_depth is not None and depth_answered:
+        lot_check("min_lot_depth_ft", seen_depth, min_depth)
     else:
         unchecked.append("min_lot_depth_ft")
-        if depth_answered and min_depth is not None:
+        if depth_answered and min_depth is not None and not lifted("min_lot_depth_ft"):
             unmeasured.add(LOT_DEPTH_LINE)
     # And a ceiling on the same number, stated as a multiple of the width
     # rather than in feet: Fairview 19.30 refuses a lot more than three times
@@ -2991,6 +3314,11 @@ def _checks(
     court_ban = parking_court_check(rules, design, policy, where)
     if court_ban is not None:
         out.append(court_ban)
+    # A court that is a parking lot owing a street connection
+    # (Washington County CDC 408-2.1 C; Steph 2026-12-05).
+    lot_street = parking_lot_street_check(rules, design, policy, where)
+    if lot_street is not None:
+        out.append(lot_street)
 
     # What the lot has left over for the open space and landscaping a code
     # asks of it: the lot less the building AND less the pavement its parking
@@ -3131,6 +3459,7 @@ def _checks(
     _side_max(rules, lot, check, unchecked, unmeasured)
     # The building's nearest point against a stated maximum corner side yard.
     _street_side_max(rules, lot, check, unchecked, unmeasured)
+    _drive_grade(rules, lot, unmeasured)
     # Glass on every non-street wall, and no wall that close to a side or
     # rear lot line (FOLLOWUPS 186).
     _wall_openings(rules, lot, check, unchecked, unmeasured)
@@ -3141,6 +3470,9 @@ def _checks(
     )
     # A porch on every home, at any distance (Park Place, 17.21.050.A).
     _front_porch_area(rules, check)
+    # A covered porch of a least depth at every entrance (Sandy 17.82.20 C,
+    # beside a transit street; Steph 2026-12-05).
+    _front_porch_depth(rules, lot, check, unchecked, unmeasured)
     # A step in the front every so many townhouses (Gresham, 2026-11-30).
     _townhouse_offset(rules, check)
 
@@ -3724,16 +4056,50 @@ L_COURT = True
 #: (:func:`flats.ingest.quadfit.screen_lot`). Outside a pass the fit is the
 #: rectangle's, so no caller meets an L it did not ask for.
 _L_PASS: contextvars.ContextVar[bool] = contextvars.ContextVar("flats_l_court_pass", default=False)
+#: One L court the search found: the design, the room to turn its court was
+#: searched with (:attr:`Fit.court_fix`, which sets the court's width) and
+#: the orientation the L stood in (:meth:`Fitter.fit_l`). The candidate the
+#: next-L retry withholds (:func:`flats.ingest.quadfit.l_court_next`). Not
+#: the angle: the grids are a degree apart, so the next-deepest L at the
+#: same fix is almost always the same L a degree turned, and the screen's
+#: own retries already draw the L taken at the other angles and placements
+#: where the hose misses it (:func:`flats.ingest.quadfit.fire_checked`).
+LKey = tuple[str, "tuple[float, float, float] | None", Orientation]
+#: The L courts this pass may not take: the ones an earlier pass took, whose
+#: drawn plan then failed a check another L could pass.
+_L_WITHHELD: contextvars.ContextVar[frozenset[LKey]] = contextvars.ContextVar(
+    "flats_l_court_withheld", default=frozenset()
+)
+#: Where this pass records every L court :func:`_l_court` hands back.
+_L_TAKEN: contextvars.ContextVar[set[LKey] | None] = contextvars.ContextVar(
+    "flats_l_court_taken", default=None
+)
+
+
+def l_key(design: Design, fit: Fit) -> LKey:
+    """The L candidate ``fit`` stands on (:data:`LKey`)."""
+    assert fit.orientation is not None
+    return (design.id, fit.court_fix, fit.orientation)
 
 
 @contextlib.contextmanager
-def l_court_pass():
-    """Search the L court (:func:`fit_for`) inside this block."""
-    token = _L_PASS.set(True)
+def l_court_pass(
+    *, withheld: frozenset[LKey] = frozenset(), taken: set[LKey] | None = None
+):
+    """Search the L court (:func:`fit_for`) inside this block.
+
+    ``withheld``: L candidates (:data:`LKey`) the search skips, so it takes
+    the next one in its own order -- the least-paving fix first, then of
+    its orientations the one with the deepest court run
+    (:meth:`Fitter.fit_l`). ``taken``: a set every L the
+    search hands back is added to."""
+    tokens = (_L_PASS.set(True), _L_WITHHELD.set(withheld), _L_TAKEN.set(taken))
     try:
         yield
     finally:
-        _L_PASS.reset(token)
+        _L_TAKEN.reset(tokens[2])
+        _L_WITHHELD.reset(tokens[1])
+        _L_PASS.reset(tokens[0])
 
 
 def l_court_live() -> bool:
@@ -3776,10 +4142,12 @@ def _l_court(
     if not (l_court_live() and design.parking.parks) or alley is not None:
         return None
     across = court_across(design, rules, alley, corner=corner)
+    withheld = _L_WITHHELD.get()
     for option in menu if menu is not None else (across.fixes or (across.fix,)):
         court = court_across(design, rules, alley, corner=corner, fix=option)
         if court.lane_ft <= 0 or not court.stalls:
             continue
+        skip = frozenset(o for d, f, o in withheld if d == design.id and f == court.fix)
         lane_ov = side_yard_lane_overlap_ft(rules, court.lane_ft, corner=corner)
         court_ov = side_yard_court_overlap_ft(
             rules, court.width_ft, lane_ft=court.lane_ft, corner=corner
@@ -3800,9 +4168,14 @@ def _l_court(
             allow_flip=not axis_required,
             placement=placement,
             lane_low_only=lane_ov > 0 or court_ov > 0,
+            skip=skip,
         )
         if got is not None:
-            return dataclasses.replace(got, court_fix=court.fix, stalls=court.stalls)
+            got = dataclasses.replace(got, court_fix=court.fix, stalls=court.stalls)
+            taken = _L_TAKEN.get()
+            if taken is not None:
+                taken.add(l_key(design, got))
+            return got
     return None
 
 
@@ -4693,6 +5066,43 @@ def _unwaived(
     return kept
 
 
+def _access_strip_close(
+    rules: ZoneResolution,
+    lot: LotFacts,
+    design: Design,
+    fit: Fit,
+    policy: SlackPolicy,
+    checks: Sequence[CheckResult],
+) -> tuple[str, ...]:
+    """The limits this lot passes on the taxlot's area and fails once an
+    unseen access strip (:attr:`LotFacts.access_strip_sqft`) is taken off its
+    lot area: West Linn's close calls (Steph 2026-12-05, rulings.yaml
+    2026-12-05-west-linn-access-strip-close-calls). Every standard is
+    measured again on the smaller area; only one that moves from not failing
+    to failing counts, so a lot with room to spare is not held. Empty where
+    the lot's code takes no strip out (``access_strip_sqft`` zero)."""
+    if lot.access_strip_sqft <= 0 or lot.lot_sqft <= 0:
+        return ()
+    less = dataclasses.replace(
+        lot,
+        lot_sqft=max(lot.lot_sqft - lot.access_strip_sqft, 1.0),
+        access_strip_sqft=0.0,
+    )
+    after, _, _ = _checks(rules, less, design, fit, policy)
+    before = {c.check: c.verdict for c in checks}
+    return tuple(
+        sorted(
+            {
+                c.check
+                for c in after
+                if c.verdict is Verdict.fails
+                and c.check in before
+                and before[c.check] is not Verdict.fails
+            }
+        )
+    )
+
+
 def screen(
     rules: ZoneResolution,
     lot: LotFacts,
@@ -4724,7 +5134,7 @@ def screen(
             flags=_flagged(
                 rules,
                 design,
-                [("GEOM-UNREADABLE", GEOMETRY_UNREADABLE, {})]
+                [("GEOM-UNREADABLE", GEOMETRY_UNREADABLE, {"source": "no lot area"})]
                 + [("SOLAR-SHADE", w, {}) for w in warned if w == SOLAR_SHADE],
             ),
         )
@@ -4732,6 +5142,7 @@ def screen(
     where = rules.jurisdiction
     across = court_across(design, rules, lot.alley, corner=lot.corner)
     checks, unchecked, unmeasured = _checks(rules, lot, design, fit, policy)
+    strip_close = _access_strip_close(rules, lot, design, fit, policy, checks)
     min_far_no_room = _min_far_cannot_fit(checks, lot, design)
     parking_setback_doubt = _parking_setback_doubt_fails(
         rules, lot, design, fit, checks, unchecked, policy
@@ -4849,6 +5260,7 @@ def screen(
         min_far_no_room=min_far_no_room,
         parking_setback_doubt=parking_setback_doubt,
         side_yard_silent=stated_fit_fails,
+        access_strip_close=strip_close,
     )
 
     if lot.open_space:
@@ -4896,8 +5308,10 @@ def screen(
             reasons.append(FACT_ASSUMED)
     if lot.landlocked:
         reasons.append(NO_FRONTAGE)
-    if lot.geometry is GeometryTier.irregular:
+    if lot.geometry is GeometryTier.irregular and not lot.geometry_lines_by:
         reasons.append(GEOMETRY_UNREADABLE)
+    if strip_close:
+        reasons.append(AREA_ACCESS_STRIP_UNSEEN)
     if lot.street_unconfirmed:
         reasons.append(STREET_UNCONFIRMED)
     if (spacing := _driveway_spacing_reason(rules, lot)) is not None:
@@ -4912,8 +5326,12 @@ def screen(
         reasons.append(REAR_COURT_SHORT)
     if lot.court_front_yard:
         reasons.append(COURT_FRONT_YARD)
+    if lot.doors_far_from_vehicle:
+        reasons.append(VEHICLE_FAR_FROM_DOORS)
     if lot.alley_court_off_stretch:
         reasons.append(ALLEY_COURT_OFF_STRETCH)
+    if lot.court_in_drive_throat:
+        reasons.append(COURT_IN_DRIVE_THROAT)
     if lot.court_ground_unread:
         reasons.append(COURT_GROUND_UNREAD)
     if "fit_across_ft" in unchecked:
@@ -4974,6 +5392,10 @@ def screen(
         closer = (*closer, CLOSER_LOOK_ROOF_GARDEN)
     if alley_read_as_street(rules):
         closer = (*closer, CLOSER_LOOK_ALLEY_STREET)
+    if rules.get("alley_driveway_intersection_min_ft") is not None:
+        closer = (*closer, CLOSER_LOOK_ALLEY_DRIVEWAY)
+    if rules.get("townhouse_density_plan_unread") is True:
+        closer = (*closer, CLOSER_LOOK_PLAN_DENSITY)
     if parking_setback_doubt:
         closer = (*closer, PARKING_SETBACK_DOUBT)
     if stated_fit_fails:
@@ -5034,8 +5456,10 @@ def front_max_owed(
     street line; the ``front`` lot line alone (where the plan names one
     front; several fronts are ``unheld``); ``one`` street at the
     applicant's choice; ``corner_every``, both streets of a corner lot and,
-    on any other lot, streets the code picks by a class nothing here holds
-    (Portland 33.130.215.C.2.c); ``transit_or_district``, the streets
+    on any other lot, the streets of the highest transit street class where
+    the city's map settles them (:data:`HIGHEST`,
+    :attr:`LotFacts.front_max_highest`; holds-pdx 2026-12-05) and ``unheld``
+    where it does not (Portland 33.130.215.C.2.c); ``transit_or_district``, the streets
     :attr:`LotFacts.front_max_reach` marks (``none`` where it marks none: the
     maximum does not reach the lot). Absent, nothing says which, and the lot
     is ``unheld``."""
@@ -5052,7 +5476,14 @@ def front_max_owed(
         # :func:`flats.ingest.quadfit.front_max_streets`) does not make a third.
         held = [s for s in streets if s[3] < s[2]]
         corner = lot.front_max_corner or (lot.corner and len(held) == 2)
-        return ("every" if corner else "unheld"), streets
+        if corner:
+            return "every", streets
+        # A through lot, or three or more streets, whose highest-classed
+        # streets the map settles (:attr:`LotFacts.front_max_highest`).
+        owed = lot.front_max_highest
+        if owed is not None and len(owed) == len(streets) and any(owed):
+            return HIGHEST, streets
+        return "unheld", streets
     if which == "front":
         fronts = tuple(s for s in streets if s[0])
         if len(fronts) == 1:
@@ -5187,6 +5618,11 @@ def _front_max(
         owed_at = [i for i, r in enumerate(lot.front_max_reach or ()) if r]
         passed, failed = all(clears[i] for i in owed_at), all(misses)
         strict = [strict[i] for i in owed_at] if passed else strict
+    elif how == HIGHEST:
+        # Only the highest-classed streets are owed (:data:`HIGHEST`).
+        owed_at = [i for i, r in enumerate(lot.front_max_highest or ()) if r]
+        passed, failed = all(clears[i] for i in owed_at), all(misses)
+        strict = [strict[i] for i in owed_at] if passed else strict
     else:
         passed, failed = all(clears), all(misses)
     if _front_max_conditional(rules):
@@ -5306,6 +5742,22 @@ def _street_side_max(
     unmeasured.add(STREET_SIDE_MAX_HELD)
 
 
+def _drive_grade(rules: ZoneResolution, lot: LotFacts, unmeasured: set[str]) -> None:
+    """The fall of the ground under the drawn drive against a stated maximum
+    driveway grade (:data:`DRIVE_GRADE_HELD`). Over the maximum, or a lane
+    drawn that no elevation model covered, is held out of GREEN; within it,
+    or no lane (the court opens straight off the street), owes nothing."""
+    cap = _pct(rules, "driveway_max_grade_pct")
+    if cap is None:
+        return
+    if lot.drive_grade_pct is None:
+        if lot.drive_grade_tried:
+            unmeasured.add(DRIVE_GRADE_HELD)
+        return
+    if lot.drive_grade_pct > cap:
+        unmeasured.add(DRIVE_GRADE_HELD)
+
+
 def _wall_openings(
     rules: ZoneResolution,
     lot: LotFacts,
@@ -5366,6 +5818,38 @@ def _front_porch_area(rules: ZoneResolution, check: Callable[..., None]) -> None
     if least is None or least <= 0:
         return
     check(FRONT_PORCH_AREA, POD_PORCH_SQFT, least, is_maximum=False)
+
+
+def _front_porch_depth(
+    rules: ZoneResolution,
+    lot: LotFacts,
+    check: Callable[..., None],
+    unchecked: list[str],
+    unmeasured: set[str],
+) -> None:
+    """The pod's porch against a covered porch of a least depth every
+    primary entrance must have (:data:`FRONT_PORCH_DEPTH`; Sandy SDC 17.82.20
+    C). Where the code owes it only beside a transit street
+    (``front_porch_streets: transit``, 17.82.10), the lot's streets as the
+    city's map reads them decide (:attr:`LotFacts.front_max_classes`): a
+    street it reads ``transit`` and the check fails; every street ``clear``
+    (and no lot line nothing calls a street line with a transit segment
+    abreast) and the porch is not owed; anything else is
+    :data:`FRONT_PORCH_STREET`, held out of GREEN, never failed."""
+    least = _pct(rules, "front_porch_min_depth_ft")
+    if least is None or least <= 0:
+        return
+    if rules.get("front_porch_streets") == FRONT_PORCH_TRANSIT:
+        from flats.geom.pdx_transit import CLEAR as MAP_CLEAR, TRANSIT as MAP_TRANSIT
+
+        classes = lot.front_max_classes
+        if not classes or MAP_TRANSIT not in classes:
+            if classes and not lot.front_max_reach_hidden and all(c == MAP_CLEAR for c in classes):
+                return
+            unchecked.append(FRONT_PORCH_DEPTH)
+            unmeasured.add(FRONT_PORCH_STREET)
+            return
+    check(FRONT_PORCH_DEPTH, POD_PORCH_DEPTH_FT, least, is_maximum=False)
 
 
 def _townhouse_offset(rules: ZoneResolution, check: Callable[..., None]) -> None:
@@ -5443,8 +5927,9 @@ def _building_frontage(
 
     Clearing that is not a pass. GREEN needs the drawn plan
     (:attr:`LotFacts.building_frontage_pct`) to clear the highest share on
-    every street the code may make the primary frontage: the primary is the
-    code's pick (transit, street class), which is not held. A corner lot
+    every street the code may make the primary frontage, unless the
+    primary is held (below: by class, or Beaverton's transit-then-class
+    order, :func:`_transit_primary`). A corner lot
     owes ``building_frontage_other_pct`` on the other street as well; a
     through lot under ``building_frontage_through_one`` owes one street.
     Anything between is held out of GREEN on what is not held --
@@ -5750,6 +6235,8 @@ def _primary_streets(
     identify the primary street frontage." A street whose class was not read
     could be the busier one, so one unread street leaves the primary unheld.
     """
+    if rules.get("building_frontage_corner") == TRANSIT_THEN_CLASS:
+        return _transit_primary(lot, kept)
     if rules.get("building_frontage_corner") != "highest_class" or not lot.corner:
         return None
     ranks = lot.street_line_ranks
@@ -5761,6 +6248,86 @@ def _primary_streets(
     top = max(r for r in got if r is not None)
     return tuple(a for a, r in enumerate(got) if r == top)
 
+
+
+#: ``building_frontage_corner`` where the code orders the primary frontage
+#: by transit, then class: Beaverton 60.05.15.6.A.1 (:func:`_transit_primary`).
+TRANSIT_THEN_CLASS = "transit_then_class"
+
+#: The highest class rank step (c) of that order may pick: 60.05.15.6.A.1.c
+#: excepts "those with freeway or principal arterial functional
+#: classifications". The rank is the city's TSP map's
+#: (:data:`flats.geom.street_class.CLASS_MAPS` ``street_class_beaverton``:
+#: 0 Local, 1 Neighborhood Route, 2 Collector, 3 Arterial, 4 Principal
+#: Arterial, 5 Freeway), the only map serving a place in this mode.
+TRANSIT_CLASS_TOP_RANK = 3
+
+
+def _transit_primary(lot: LotFacts, kept: Sequence[int]) -> tuple[int, ...] | None:
+    """The one street the code makes the primary frontage where it orders it
+    by transit, then class (``building_frontage_corner: transit_then_class``,
+    Beaverton 60.05.15.6.A.1, 60.05/60.05.15.txt#L93-L98: "a. Street with
+    Frequent Transit Service b. Street with non-frequent transit service c.
+    Street with the highest classification, (excepting those with freeway or
+    principal arterial functional classifications) d. A Primary Accessway"),
+    as an index into ``kept``'s streets; None where the order does not settle
+    it on what was read, which leaves every street for GREEN.
+
+    Read off :attr:`LotFacts.street_line_transit` and
+    :attr:`LotFacts.street_line_ranks`:
+
+    * any street unread: None;
+    * streets a flagged frequent route runs along (``F``): every one of them,
+      so any one filled is enough. Two or more frequent streets are a tie the
+      code breaks for nobody, and the owner chooses (Steph 2026-12-07,
+      ``2026-12-07-beaverton-frequent-tie-owner-chooses``). A street carrying
+      a route of unknown frequency (``T``, which may run four times an hour
+      at the peak) does not unsettle that: frequent, it ties with the ``F``
+      streets and the owner may still pick one of them; not, the ``F`` street
+      is the primary. The ``T`` street itself is never picked beside an
+      ``F`` street;
+    * no ``F``: one ``T`` street is the primary (frequent or not, it ranks
+      above a street with no transit); two: None;
+    * no transit on any street: the highest-classed street at or below
+      :data:`TRANSIT_CLASS_TOP_RANK`, where every street's class was read.
+      Two or more streets tied at that class: every one of them, so either
+      one filled is enough -- the owner chooses (Steph 2026-12-07,
+      ``2026-12-07-beaverton-tie-owner-chooses``; the share check takes
+      whichever street the building meets best, as ``highest_class`` does).
+      None where only freeways and principal arterials remain, which sends
+      the pick to a Primary Accessway this screen does not map.
+
+    Any lot with two or more streets, corner or through: "the site's Primary
+    Frontage" and 6.A.2's secondary frontage are asked of every parcel that
+    "abuts more than one public street".
+    """
+    transit = lot.street_line_transit
+    n = len(lot.street_lines_ft)
+    if len(kept) < 2 or len(transit) != n:
+        return None
+    got = [transit[i] for i in kept]
+    if any(t is None for t in got):
+        return None
+    frequent = [a for a, t in enumerate(got) if t == "F"]
+    other = [a for a, t in enumerate(got) if t == "T"]
+    if frequent:
+        # A tie of frequent streets: the owner chooses (Steph 2026-12-07); an
+        # unknown-frequency street beside them leaves any F street a pick.
+        return tuple(frequent)
+    if other:
+        return (other[0],) if len(other) == 1 else None
+    ranks = lot.street_line_ranks
+    if len(ranks) != n:
+        return None
+    classes = [ranks[i] for i in kept]
+    if any(r is None for r in classes):
+        return None
+    eligible = [(r, a) for a, r in enumerate(classes) if r is not None and r <= TRANSIT_CLASS_TOP_RANK]
+    if not eligible:
+        return None
+    top = max(r for r, _ in eligible)
+    # A tie at the top class: the owner chooses (Steph 2026-12-07).
+    return tuple(a for r, a in eligible if r == top)
 
 
 def _pods_to_fill(
@@ -5973,10 +6540,15 @@ def held_open(
     if config is None:
         return ()
     held = set(config.conditions) - set(config.assumed)
+    # A lot measured to be a flag lot where the city writes flag-lot
+    # standards no field holds (flats/config/flag_lot.yaml ``held``;
+    # FOLLOWUPS 247): the same case, named by the city rather than a value.
+    from flats.geom.flag_lot import held_on_true
+
     return tuple(
         sorted(
             n
-            for n in rules.unencoded
+            for n in rules.unencoded | held_on_true(rules.jurisdiction)
             if n in held
             and not (
                 n == "driveway_near_intersection_100ft"
@@ -6027,8 +6599,10 @@ _MEASURED_FLAG: dict[str, str] = {
     FRONT_MAX_STREET: "MEASURE-FRONT-MAX-STREET",
     SIDE_MAX_BOTH: "MEASURE-SIDE-MAX-BOTH",
     STREET_SIDE_MAX_HELD: "MEASURE-STREET-SIDE-MAX",
+    DRIVE_GRADE_HELD: "MEASURE-DRIVE-GRADE",
     WALL_OPENINGS_DRAWN: "MEASURE-WALL-OPENINGS",
     FRONT_PORCH_DRAWN: "MEASURE-FRONT-PORCH",
+    FRONT_PORCH_STREET: "MEASURE-FRONT-PORCH-STREET",
     ENTRANCE_TURNED: "ENTRANCE-TURNED",
     ENTRANCE_STREET: "ENTRANCE-STREET",
     ENTRANCE_DRAWN: "ENTRANCE-DRAWN",
@@ -6095,6 +6669,7 @@ def _account(
     warnings: Sequence[str],
     min_far_no_room: bool,
     side_yard_silent: bool = False,
+    access_strip_close: Sequence[str] = (),
 ) -> tuple[tuple[Flag, ...], tuple[Bind, ...]]:
     """The flag plan's record of one screening: every unknown as a flag and
     every confirmed miss as a bind (Steph's flag plan, 2026-10-02).
@@ -6132,10 +6707,31 @@ def _account(
         flag(_MEASURED_FLAG.get(name) or fact_code(name), FACT_UNOBSERVED, fact=name, source="unmeasured")
     if lot.landlocked:
         flag("ACCESS-NO-FRONTAGE", NO_FRONTAGE)
-    if lot.geometry is GeometryTier.irregular:
-        flag("GEOM-UNREADABLE", GEOMETRY_UNREADABLE)
+    if lot.geometry is GeometryTier.irregular and not lot.geometry_lines_by:
+        flag("GEOM-UNREADABLE", GEOMETRY_UNREADABLE, source=lot.geometry_why)
+    if lot.geometry_lines_by:
+        flag("GEOM-LINES-BY-RULE", LINES_BY_RULE, source=lot.geometry_lines_by)
+    if access_strip_close:
+        flag(
+            "AREA-ACCESS-STRIP-UNSEEN",
+            AREA_ACCESS_STRIP_UNSEEN,
+            source=f"passes only by less than a {lot.access_strip_sqft:,.0f} sq ft access strip: "
+            + ", ".join(access_strip_close),
+        )
     if lot.street_unconfirmed:
         flag("ACCESS-STREET-UNCONFIRMED", STREET_UNCONFIRMED)
+    if lot.road_right_assumed:
+        flag(
+            "ACCESS-ROAD-RIGHT-ASSUMED",
+            ROAD_RIGHT_ASSUMED,
+            source=(
+                "the only street line is a private road over a neighbour's land or across the lot; "
+                "the right to use it is assumed (Steph 2026-12-05, "
+                "2026-12-05-private-road-right-assumed) and is for the title report to confirm; "
+                "the road's surface is not known and not assumed paved: paving is for the title report "
+                "and the site visit (Steph 2026-12-06, 2026-12-06-private-road-green-without-paving)"
+            ),
+        )
     if any(
         c.check == DRIVEWAY_NEAR_INTERSECTION_100FT and c.verdict is Verdict.fails
         for c in checks
@@ -6156,15 +6752,31 @@ def _account(
         flag("ACCESS-LIMITED-WAY", STREET_LINE_LIMITED_WAY, source=lot.limited_way)
     if lot.strip_waived:
         flag("PARKING-STRIP-UNCONFIRMED", PARKING_STRIP_UNCONFIRMED, field=STRIP_FIELD)
+    if lot.stalls_assigned:
+        flag("PARKING-STALLS-ASSIGNED", PARKING_STALLS_ASSIGNED, source=PARKING_STALLS_ASSIGNED_RULING)
+    if lot.strip_drawn:
+        flag("PARKING-STRIP-DRAWN", PARKING_STRIP_DRAWN, field=STRIP_FIELD)
     if lot.rear_court_short:
         flag("PARKING-REAR-COURT-SHORT", REAR_COURT_SHORT)
     if lot.court_front_yard:
         flag("PARKING-COURT-FRONT-YARD", COURT_FRONT_YARD, source=COURT_FRONT_YARD_RULING)
+    if lot.doors_far_from_vehicle:
+        flag(
+            "ACCESS-VEHICLE-TO-DOORS",
+            VEHICLE_FAR_FROM_DOORS,
+            source=_cite(rules, "vehicle_access_to_entrance_max_ft"),
+        )
     if lot.alley_court_off_stretch:
         flag(
             "PARKING-ALLEY-COURT-OFF-STRETCH",
             ALLEY_COURT_OFF_STRETCH,
             source=ALLEY_COURT_OFF_STRETCH_RULING,
+        )
+    if lot.court_in_drive_throat:
+        flag(
+            "PARKING-COURT-IN-DRIVE-THROAT",
+            COURT_IN_DRIVE_THROAT,
+            source=COURT_IN_DRIVE_THROAT_RULING,
         )
     if lot.court_ground_unread:
         flag("PARKING-COURT-GROUND-UNREAD", COURT_GROUND_UNREAD)
@@ -6429,6 +7041,18 @@ def _account(
             CLOSER_LOOK_ALLEY_STREET,
             source=_cite(rules, "alley_read_as_street"),
         )
+    if rules.get("alley_driveway_intersection_min_ft") is not None:
+        flag(
+            "ALLEY-DRIVEWAY-INTERSECTION",
+            CLOSER_LOOK_ALLEY_DRIVEWAY,
+            source=_cite(rules, "alley_driveway_intersection_min_ft"),
+        )
+    if rules.get("townhouse_density_plan_unread") is True:
+        flag(
+            "PLAN-DENSITY-UNREAD",
+            CLOSER_LOOK_PLAN_DENSITY,
+            source=_cite(rules, "townhouse_density_plan_unread"),
+        )
     if front_yard_averaging(rules):
         flag(
             "FRONT-YARD-AVERAGING",
@@ -6567,10 +7191,15 @@ __all__ = [
     "SIGHT_CORNER_ENGINEER",
     "ALLEY_COURT_OFF_STRETCH",
     "ALLEY_COURT_OFF_STRETCH_RULING",
+    "COURT_IN_DRIVE_THROAT",
+    "COURT_IN_DRIVE_THROAT_RULING",
     "COURT_GROUND_UNREAD",
     "CORNER_READ_AS_BEND",
     "COURT_FRONT_YARD",
     "COURT_FRONT_YARD_RULING",
+    "VEHICLE_FAR_FROM_DOORS",
+    "CLOSER_LOOK_ALLEY_DRIVEWAY",
+    "CLOSER_LOOK_PLAN_DENSITY",
     "CURVE_ON_THE_LINE",
     "THROUGH_FRONT_GUESSED",
     "CLOSER_LOOK_MIN_DENSITY",
@@ -6590,10 +7219,12 @@ __all__ = [
     "CLOSER_LOOK_LOT_LINE_BUFFER",
     "CLOSER_LOOK_STREET_THROUGH_LOT",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD",
+    "CLOSER_LOOK_ROW_WIDTH_RANGE",
     "EDGE_SAG_READ",
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
     "CLOSER_LOOK_COURT_END",
+    "CLOSER_LOOK_DRIVE_NO_STREET",
     "CLOSER_LOOK_L_COURT_UNDRAWN",
     "CLOSER_LOOK_DRIVEWAY_SIDEWALK",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE",
@@ -6604,10 +7235,16 @@ __all__ = [
     "setback_doubts",
     "front_yard_averaging",
     "DRIVEWAY_LOT_LINE",
+    "PDX_PLAN_VEHICLE_AREA",
+    "DRIVE_NO_STREET_CHECK",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",
     "POD_PORCH_SQFT",
+    "FRONT_PORCH_DEPTH",
+    "POD_PORCH_DEPTH_FT",
+    "FRONT_PORCH_TRANSIT",
+    "FRONT_PORCH_STREET",
     "CLOSER_LOOK_SECOND_APPROACH",
     "CLOSER_LOOK_ROOF_CORNICE",
     "CLOSER_LOOK_HEIGHT_AS_MEASURED",
@@ -6618,11 +7255,16 @@ __all__ = [
     "CLOSER_LOOK_ROOF_ELEMENTS",
     "CLOSER_LOOK_REVIEW_CONDITIONS",
     "GEOMETRY_UNREADABLE",
+    "LINES_BY_RULE",
+    "AREA_ACCESS_STRIP_UNSEEN",
     "MIN_DENSITY_CHECKS",
     "SOFT_FLOOR_CHECKS",
     "NO_FRONTAGE",
     "OPTIMISTIC_CHECKS",
     "PARKING_STRIP_UNCONFIRMED",
+    "PARKING_STALLS_ASSIGNED",
+    "PARKING_STALLS_ASSIGNED_RULING",
+    "PARKING_STRIP_DRAWN",
     "PARKING_SETBACK_DOUBT",
     "PARKING_SETBACK_DOUBT_RULING",
     "REAR_COURT_SHORT",
@@ -6631,6 +7273,7 @@ __all__ = [
     "STREET_RANK_UNKNOWN",
     "THROUGH_ACCESS_BACK_STREET",
     "STREET_UNCONFIRMED",
+    "ROAD_RIGHT_ASSUMED",
     "DRIVEWAY_SPACING_BLOCKED",
     "DRIVEWAY_SPACING_UNREAD",
     "HOUSING_AUTHORITY_LAND",

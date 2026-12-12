@@ -165,6 +165,15 @@ class Edge:
     #: FOLLOWUPS 67 (b)). Read only where the lot's code asks a dedication
     #: (:func:`flats.geom.dedication.depth_ft`).
     half_width_ft: float | None = None
+    #: The gap across the street from this street lot line to the first
+    #: private lot of the taxlot fabric, at the narrowest ray
+    #: (:func:`flats.geom.row_width.line_gap`, FOLLOWUPS 239). None -- the
+    #: default, and the answer outside :data:`flats.geom.row_width.LAYERS`
+    #: or where too few rays found a lot across -- is unmeasured. Read only
+    #: with :attr:`half_width_ft`, as the lesser of the two
+    #: (:func:`flats.geom.row_width.full_width_ft`), by a clear-vision rule
+    #: sized by right-of-way width.
+    row_gap_ft: float | None = None
     #: Each stretch-limited row of a named-street table whose street this
     #: line may be on, read for whether the line lies on the stretch, as
     #: ``(printed row label, True / False / None)`` pairs
@@ -179,6 +188,12 @@ class Edge:
     #: default, and the answer where no centreline runs beside the line or
     #: nothing read it -- is unread, never a street of its own.
     street_name: str | None = None
+    #: The transit the street this line abuts carries, off Metro's TriMet
+    #: route lines (:mod:`flats.geom.transit_streets`): ``F`` a route flagged
+    #: Frequent Service, ``T`` other routes only, ``N`` none. None -- the
+    #: default, and the answer where nothing read the line or the reading was
+    #: unsure -- is unread. Beaverton's primary frontage order (60.05.15.6.A.1).
+    street_transit: str | None = None
     #: The street's class on each TSP map a dedication reads here, as
     #: ``(map key, class or None)`` pairs (:data:`flats.geom.dedication.BUCKETS`);
     #: a map left out, or a None, is unread.
@@ -238,6 +253,13 @@ class LotEdges:
     frontage_ft: float
     #: Lot area over convex-hull area. 1.0 is convex.
     convexity: float
+    #: The imaginary rear lot lines quadfit s4 drew on an odd-shaped lot the
+    #: screen labelled itself (Steph 2026-12-05, rulings.yaml
+    #: 2026-12-05-odd-shapes-screen-decides; s4 ``rear_lines_json``): "a line
+    #: 10 feet in length within the lot parallel to and at a maximum distance
+    #: from the front lot line", ``(x1, y1, x2, y2)`` each. The envelope takes
+    #: the rear setback from each of them too (:func:`flats.geom.envelope.buildable`).
+    rear_lines: tuple[tuple[float, float, float, float], ...] = ()
 
     @property
     def landlocked(self) -> bool:

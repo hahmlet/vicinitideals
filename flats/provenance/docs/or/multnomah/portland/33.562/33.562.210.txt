@@ -1,0 +1,3 @@
+33.562.210 Maximum Height
+The maximum building heights allowed are shown on Map 562-4.
+Heights greater than those shown on Map 562-4 are allowed under section 33.562.230, Bonus Options.

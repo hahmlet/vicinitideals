@@ -1,0 +1,182 @@
+[
+ {
+  "field": "front_yard_averaging",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "16706f7e6d0c5e304636a15a311fb9cae32534a8972fc055594bf7b2a072c6d4",
+  "new_quote": "or/multnomah/troutdale/5/5.020.txt#L2-L5",
+  "old_fingerprint": "9638f74d0fd03a000bf5ceced186d3a00dea844b36a9da82219a62accdf0c388",
+  "old_quote": "or/multnomah/troutdale/5.020.yard-exceptions.txt#L2-L6",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "80723010dca0f7d745d4a9edb3592d270a1d6eadcc817bdfc01b6703cbfd1512",
+  "new_quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
+  "old_fingerprint": "231f8eb9fab0a5a3262c3988aaa0afcbbe5a6e5716cfd614dfb6dfa1e93d7354",
+  "old_quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+  "when_key": "",
+  "zone": "MU-1"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "b19b949054eadf1e2b9547602f64d6bc9525fa0461f8c85a2e209e738851521f",
+  "new_quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
+  "old_fingerprint": "3e315311b6ce594611cfc931d9382ba18e5a82936ca1d2050e0b7c9b60ae7697",
+  "old_quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+  "when_key": "",
+  "zone": "MU-2"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "d249ef71ff793df649f125b73bb8ba8c10be635930c519f3b5fdbe5b2e1178a3",
+  "new_quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
+  "old_fingerprint": "c7d531b61c0a903fb3cae186954d4b5cc55eaccbcc447cf60e27ba9847b39dfa",
+  "old_quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+  "when_key": "",
+  "zone": "MU-3"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "0f87295d89f4bf7e81f2b6aa1310fd32d8a6ecff065c19ae9e69bb6d8e30440d",
+  "new_quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
+  "old_fingerprint": "f7d2ac006dd3e9c16e059203d86e8db83255fb5a7f8c6f6d0c59c921121d560c",
+  "old_quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+  "when_key": "",
+  "zone": "LDR-1"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "d42d8b4feb8a7e4936eef06fc0d9e88f34482ee1ed1600e4848ec9ec95a431fc",
+  "new_quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
+  "old_fingerprint": "760fc5dd3b60bf4b8d3d7d9b5555f521a7ad5febfe92cca378d1585a986dd75d",
+  "old_quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+  "when_key": "",
+  "zone": "LDR-2"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "282c7f3eca3dfa528fffcb1781d268cf4132353d936e0aae1fc7d05a11002710",
+  "new_quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
+  "old_fingerprint": "a027a385b7fe68f87be1dcb2141232676d0e5a7db6a7aa57882d5a8d7e59275e",
+  "old_quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+  "when_key": "",
+  "zone": "MDR"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "d2f536e695152d5419551aec06d12f77b3eebe0ef4ae353f3aaa8f0952f1375e",
+  "new_quote": "or/multnomah/troutdale/5/5.350.txt#L2-L3",
+  "old_fingerprint": "87515167ccee9ebe3cfac1f1ca80894cf0381966c16dc62ba735f601b6f7fe0e",
+  "old_quote": "or/multnomah/troutdale/5.350.nonconforming-lot.txt#L2-L5",
+  "when_key": "",
+  "zone": "HDR"
+ },
+ {
+  "field": "corner_access_street",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "c3a2859de5a1bd59cc69757693e0c42413ed4f5a1328d70398ee1571729ee0c5",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L27-L28",
+  "old_fingerprint": "daefdc93fc3cc2f49cce41978da2e935ce4b942302249ab7c645e14b2d80619d",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L199-L203",
+  "when_key": "through_lot+unit_lots",
+  "zone": "defaults"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "83a7d50286de5dd62f13391d1c8d9e78afc60aceaf3624103797e9728fde528d",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "fad67d0d009b3d03c227bc67e26b30d3ee38e3778632b5afcf05c2de0464f109",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "unit_lots",
+  "zone": "MU-1"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "404bcf66f2cf4106da008c396ddedebb971b2efe067e472f1334e838a461246b",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "a17984188cc40b0b1bbb2b177e1c1517ecedcb2ce40d682b6051310911d4d0ee",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "unit_lots",
+  "zone": "MU-2"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "6c4a7ce492fd3dfeca8e1d5e5aa8dd77535c477591cc7bc27b168d25b7e6e41e",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "e4becd11a6242f4e9ed357a9bfd56049e52081b7e48c3ac7e4562d7a75ce45e8",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "unit_lots",
+  "zone": "MU-3"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "9c2621851bd0b6d4de21c7ae5b1c9e74a06539413f2cff310da2fde4c8d88b51",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "2fb461830ada3eb3b814303533cdd457bc03cb4a28f2770c9f17182bffc201e2",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "unit_lots",
+  "zone": "LDR-1"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "147a2df63a2be231107664026e74c0d161bf8c432e4fe358b8580d4e923140fa",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "855f72a516808067994aa0899b7562c37667566b3bf73be005c9c98ecd58275b",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "unit_lots",
+  "zone": "LDR-2"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "36518d6d0958d501407fa699bcd37ba5eb18309757da08e3548ab3202eb3cf61",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "1c693ce463e8b2ee10818de37182c96653c8b5a8275787261e10f7806c880f19",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "unit_lots",
+  "zone": "MDR"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "d2aa4b1c795602e64f96211c18ba96bba31cf0597b094c9fb021142abd352269",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "36af955582fd078515af3eafcd13b239a541f97c7733c722a51084fd5ecc3b96",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "troutdale_town_center+unit_lots",
+  "zone": "MDR"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "6de950509905575d258ac946161174ecb277b2f26c23c53a6b6d15f79db72db3",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "654dc7e1fcd13e690160136b44cd158f690d04c51f8cf02d4f4a416670e7b3e2",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "unit_lots",
+  "zone": "HDR"
+ },
+ {
+  "field": "min_frontage_ft",
+  "layer": "or/multnomah/troutdale",
+  "new_fingerprint": "71d92318f3e378a464e59ed1ce923e7b53f1397aa633a0c561724a8d91281499",
+  "new_quote": "or/multnomah/troutdale/7/7.050.txt#L19-L20,L24",
+  "old_fingerprint": "6f15db4ad59b800fc5f9b88fe3cbdfd90e904a769ace092378e767e4765b43f8",
+  "old_quote": "or/multnomah/troutdale/7.land-divisions.txt#L186-L187,L195-L196",
+  "when_key": "troutdale_town_center+unit_lots",
+  "zone": "HDR"
+ }
+]

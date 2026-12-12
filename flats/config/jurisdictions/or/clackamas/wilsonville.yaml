@@ -33,9 +33,39 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
 
 
   ALSO NOT ENCODED: the key-lot front setback (half the sum of two neighbouring
-  yards), the future-street reservation, and the cottage-cluster/ADU and
-  attached-townhouse setback exceptions, none of which apply to a four-unit pod
-  on its own lot.
+  yards) and the cottage-cluster/ADU and attached-townhouse setback
+  exceptions, none of which apply to a four-unit pod on its own lot. The
+  future-street reservation, 4.113(.02)A.4 and B.4 (4/4.113.txt#L47, #L62:
+  "No structure shall be erected within the required setback for any future
+  street shown within the City''s adopted Transportation Master Plan or
+  Transportation Systems Plan"), can reach a pod (cov-clack-c, 2026-12-05)
+  and is ENCODED 2026-12-05 (wilsonville-future-streets): the TSP''s figures
+  that draw the planned streets (tsp.txt#L864-L875 lists them) are traced as
+  drawn_areas.future_streets with the city''s 14 2012 "Future" lines, and a
+  lot within a line''s setback reach plus its fit error is held open through
+  the qualified_by on arterial_setback_from_centerline_ft, never refused.
+
+
+  RULED OUT 2026-12-05 (cov-clack-c): "PDR-7" and "RA-H" are not zones a
+  Wilsonville lot carries. The city''s Zoning layer
+  (gis.wilsonvillemaps.com Map___Landuse_Dataset/FeatureServer/0, queried
+  2026-12-05) maps PDR-1 to PDR-6 and no PDR-7 (4.124''s Table 1 PDR-7 row
+  and its PDR-7-S yards have no mapped land), and no RA-H ("Residential
+  Agricultural H Holding", 4.planning.txt#L2918): its 21 codes are FDAHC,
+  FDAHI, FDAHP, FDAHR, FDAHV, OTR, PDC, PDI, PDI-RSIA, PDR1-PDR6, PF, PFC, R,
+  RN, TC and V, every one a zone block here. The holding land the code once
+  zoned RA-H is mapped as the Future Development holding zones (FDAH*).
+
+
+  ENCODED 2026-12-05 (cov-clack-c): the Wilsonville Road IAMP Overlay Zone
+  (4.133), drawn_areas.iamp_overlay, the city''s Figure I-1 traced. Inside it
+  access and the Traffic Impact Analysis are judged on more than measured
+  standards (4.133.04(.04), 4.133.05(.01) E, F): GREEN with CLEAR-OBJECTIVE
+  inside the urban growth boundary. The Access Management Plan''s Table 3
+  (ODOT 2009 IAMP, pages 24-25) acts only on the 22 driveways onto
+  Wilsonville Road itself; one is closed (access 6, Town Center Loop West),
+  the rest "may be evaluated for closure" on a change of use, which a pod on
+  a residential lot does not front.
 
 
   READ AND NOT ENCODED: Section 4.137.2''s Maximum Shade Point Height Standard
@@ -130,860 +160,28 @@ ingest:
   zone_field: ZONE_CODE
   strip_lowercase_suffix: false
 readings:
-  "4.planning.txt#4.163":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Wilsonville's FDA-H dimensional standards, filed under 4.163 because a cross-reference in
-      the prose above them -- "as provided in Section 4.184" -- is the nearest thing to a heading
-      the sectioning rule could find. The real home is Section 4.120, the Future Development
-      Agricultural-Holding zone, which begins three hundred lines earlier at line 4279. Thirty
-      thousand square feet of lot, thirty feet front and rear, ten feet side, and forty-five feet
-      from any lot line for a principal building or public swimming pool: a complete regime, for a
-      zone this file does not hold. Wilsonville's five FDA-H variants -- FDAHR, FDAHI, FDAHP,
-      FDAHV and FDAHC -- carry 164 lots between them and every one is zone_missing in the coverage
-      ledger. So this is not a standard we missed reading, it is a zone we have never encoded, and
-      it belongs to that queue. Holding land is also the least likely place in the city for this
-      product: thirty thousand square feet is nearly ten times what the residential zones ask.
-    fingerprint: addfc8eb134e7d25
-
-  "4.planning.txt#4.120":
-    queue: missed
-    outcome: not_here
-    note: >-
-      The rest of the same FDA-H section that reached the 4.163 card, split from it by the same
-      cross-reference problem: a minimum street frontage of 75 feet, a maximum height of 35 feet,
-      a garage or carport at least five feet behind the front of the nearest residential unit and
-      never less than twenty feet behind a sidewalk or right-of-way, and accessory buildings
-      exempted below 120 square feet and ten feet. Same zone, same answer -- FDA-H and its five
-      mapped variants are not encoded in this file, so none of these numbers has a zone to attach
-      to. The garage figures are moot for a second reason, this project having ruled the pod
-      carries none.
-    fingerprint: d27a502ff1f97c29
-  "4.planning.txt#4.184":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Conditional Use Permit regulations. The fifty-foot front, rear and side yards and the
-      five-acre minimum land area belong to the conditional-use standards for schools, churches,
-      municipal and government buildings and semi-public buildings, and the thirty feet and
-      fifteen feet below them are the setbacks for public utility structures and their detached
-      canopies. Every figure is selected by a use this screen does not place, and a conditional
-      use permit is a discretionary path rather than a clear and objective standard in any case.
-    fingerprint: 40d0a67bb317ff25
-  "4.planning.txt#4.176":
-    queue: missed
-    outcome: not_here
-    note: >-
-      RE-RULED 2026-09-09. The four lines still on this card are planting standards -- a
-      continuous shrub screen at least six feet high and ninety-five percent opaque, evergreen
-      trees at a minimum installed height of twelve feet, and the approved species lists split by
-      whether a tree matures over or under fifty feet -- and none of them measures the building or
-      the lot, so the outcome is the same one this card carried before. The REASON is not, and the
-      difference is the whole point of re-ruling rather than leaving it. This card used to close
-      on the sentence "none of them measures the building or the lot" applied to the whole of
-      Section 4.176, and 4.176(.03) measures the lot: "Not less than 15 percent of the total lot
-      area, shall be landscaped with vegetative plant materials." The old reading was true of
-      everything it looked at and stopped one subsection short, which is why it felt safe.
-      Wilsonville held no landscaping field at all, so the screen was giving the pod and its
-      parking court the whole lot minus setbacks on 7,333 lots. Found 2026-09-09 while working the
-      document-residue condition card, and encoded the same day as a layer default of
-      min_landscaped_pct 15 against total lot area -- which is why those two lines are cited now
-      and gone from this card, leaving only the planting standards. The applicability argument,
-      including the two sentences that read as though 4.176 were commercial-only and why neither
-      survives, sits in the note above that value in wilsonville.yaml. The distribution
-      requirement in the same subsection -- the landscaping must sit "in at least three separate
-      and distinct areas of the lot, one of which must be in the contiguous frontage area" -- is a
-      placement test no field here holds and is written down rather than encoded.
-    fingerprint: 1147c4ea8f64667a
-  "4.planning.txt#4.155":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Section 4.155's landscaping requirements for parking areas: a twelve-foot landscaped
-      buffer, islands every forty feet, at least twenty-five percent of required trees planted in
-      the interior, and one tree per eight or six spaces depending on the size of the lot. Nine
-      statements, all of them describing how a parking lot is planted rather than how large it
-      must be or where it may go, so none of them is a number this screen takes -- that part of
-      this ruling stands. THE SENTENCE THAT USED TO STAND HERE HAD IT BACKWARDS and is corrected
-      2026-09-09 rather than left to be re-read: it said "the fifteen percent is a share of the
-      parking area's landscaping rather than a share of the lot". It is the other way round.
-      4.155(.03)B.1 reads "At least 10% of each parking area shall be landscaped ... This
-      landscaping shall count towards the 15 percent total landscaping required in Section
-      4.176.03 for the site development" (L13266-L13269). Ten percent is the parking area's
-      share; fifteen percent is the site's, it is stated in 4.176(.03), and it is now encoded as
-      a layer default. Nothing in 4.155 changes, but the reason had to, because a dismissal that
-      argues from a swapped denominator would have gone on closing the number every time it was
-      met.
-    fingerprint: 27cf0b40899e32c1
-  "4.planning.txt#4.156":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Sign standards, the longest card in this layer at twenty-three statements and every one of
-      them about a sign: cap heights for lettering and logos, how far a sign may be moved
-      laterally, a variance path to exceed thirty-five feet in height, and a table of permitted
-      sign areas graded by building size. Signs are not part of what this screen places, and no
-      figure in the section reaches a dwelling.
-    fingerprint: 8fa20d7490b4d8c9
-  "4.planning.txt#4.156.05":
-    queue: missed
-    outcome: not_here
-    note: >-
-      More of the sign chapter: an exempt flag pole permitted above thirty feet, and sign face
-      areas of six and thirty-two square feet. Sign geometry throughout.
-    fingerprint: 9e9d8a6e55cd1e12
-  "4.planning.txt#4.156.07":
-    queue: missed
-    outcome: not_here
-    note: >-
-      A spacing rule for signs on the same street frontage -- at least two hundred feet apart. It
-      measures the distance between two signs, not any frontage the pod needs.
-    fingerprint: c0231c5e079613a2
-  "4.planning.txt#4.199":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Wireless and transmission towers: a tower more than two hundred feet in height must be
-      compatible with the existing structure. A tower height, on a use this screen does not place.
-    fingerprint: 4c553aa9f7e00560
-  "4.planning.txt#4.801":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Public utility structures in the right-of-way: a maximum height of fifty feet, and a second
-      fifty-foot limit on a structure contained within another structure, qualified by a ten
-      percent test. Utility equipment in a public right-of-way is neither the pod nor its lot.
-    fingerprint: a333e5e8842351c8
-  "4.planning.txt#4.803":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Guy wires for a transmission structure, limited to twenty feet in height. A guy wire is not
-      a building and this screen erects none.
-    fingerprint: ec2b9cc3d62f63df
-  "4.planning.txt#4.156.08":
-    queue: condition
-    outcome: never
-    note: >-
-      Sign standards. Every figure on the card measures a sign -- its height above grade, its
-      area, its setback from a property line -- and they landed against max_height_ft because a
-      sign height is stated in feet. A sign is not a building and this screen places a building.
-      There is no arrangement of these numbers that changes whether a 56 by 36 foot pod, its six
-      stalls and its access fit on a Wilsonville lot.
-    fingerprint: 161869c3ec74fc3e
-  "4.planning.txt#4.113":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Section 4.113 is titled "Standards Applying to Residential Developments in any Zone" and it
-      is in the section list of every Wilsonville zone a quadplex may be built in, so this card
-      had to be worked rather than scoped away. Most of it is already ours. Subsection (.02) is a
-      banded setback schedule -- one set for lots over 10,000 square feet and one for lots not
-      exceeding it -- and both bands are encoded on every zone that takes them, with the storey
-      split carried as a `multi_story` variant (side 5 becoming 7, rear 15 becoming 20, and the
-      pod is two storeys so the tighter limb is the one that binds), the party wall as
-      `attached_wall`, and the four-foot alley garage as `abuts_alley`. Nothing there is missed.
-      THE SENTENCE THE CARD STAYED OPEN ON IS ENCODED (2026-09-16). 4.113(.02)A.2: "In the case
-      of a corner lot less than 100 feet in width, abutting more than one street or tract with a
-      private drive, the side yard on the street or private drive side of such lot shall be not
-      less than 20 percent of the width of the lot, but not less than ten feet." From 2026-09-09
-      to 2026-09-16 this card was ruled `applies` on that one sentence: all three gates were
-      measured here -- `corner_lot`, lot area for the band, lot width -- and what was not held
-      was the VALUE, a setback stated as a share of the lot's own width, which no form in the
-      registry could hold; the field charged the ten-foot floor, and a corner lot over 10,000
-      square feet and eighty feet wide, which the code charges sixteen, read as clear. The
-      registry now has the form: `pct_of_lot_width` with a `floor_ft`, on a variant, turned into
-      feet from the lot's measured width when the lot is resolved, and refused -- not handed the
-      floor -- where the width is unmeasured. It is on setback_street_side_ft in every zone that
-      takes its setbacks from 4.113(.02) (R, OTR, PDR1 to PDR6), under `corner_lot` and two bands,
-      lot_sqft over 10,000 and lot_width_ft under 100. Counted on the county pipeline the day it
-      was encoded: 205 measured Wilsonville corner lots in that band, 199 already red and 4 review
-      on other grounds, 2 green at 76 and 78 ft; the pipeline's own envelope charges the larger of
-      the front and street-side setbacks on every street edge of a corner lot, and the over-10,000
-      front is 20, so 20 percent of any width under 100 never exceeds what it charges already and
-      no county verdict moves. (2026-11-29, FOLLOWUPS 232: the share is superseded by 4.169(.01), the front setback on both streets of a corner lot, 15 and 20 over 10,000 sq ft, held on the same seven zones; OTR, RN and V print their own street-side yards and keep them.) With that sentence quoted the card no longer carries a condition
-      and routes to the missed queue, where it is ruled not_here: nothing left on it is a
-      standard for this building on a lot of record that the layer misses -- the reasons follow,
-      line by line. Two sentences are unencodable for reasons already on the record. (.02)A.3
-      and B.3 set a key lot's front setback at
-      "one-half the sum of" the adjacent corner lot's yard and the adjacent interior lot's setback
-      -- the offset-from-another-standard shape, which nothing in the model can hold and which
-      also needs "key lot" as a geometry nobody computes. (.02)A.4 and B.4 forbid any structure
-      inside the setback for a FUTURE street shown on the adopted Transportation System Plan,
-      which is a map this project does not have and a prohibition rather than a number. Everything
-      else was read and does not move a verdict. (.03) Height Guidelines states no number at all
-      -- it is a list of things the Development Review Board MAY do, and the one limb with a
-      threshold reaches "buildings more than two stories in height", which a two-storey pod is
-      not. (.05) is stormwater facility widths in tracts and planters. (.14), Design Standards for
-      Detached Single-family and Middle Housing, does name this building and was read in full for
-      that reason: articulation by a 20 percent width difference or a five-foot horizontal offset,
-      20 percent of a facade in a different material, a 15 percent paint reflectance difference,
-      transparency at 12.5 or 10 percent depending on how many menu items are used, a 25 square
-      foot porch, an entrance within 45 degrees of the street, windows over 15 percent of each
-      public-facing facade. Every one of them is a facade treatment or a menu, and none changes
-      the rectangle the pod occupies. (.15) is Design Standards for Multi-Family Housing and
-      4.001(97) puts middle housing outside that term. (.10) is accessory dwelling units, (.12)
-      bed and breakfasts, (.07) fences, (.11) a reduced-setback agreement between neighbours,
-      which relaxes. THE OPEN SPACE SENTENCE IS THE FIND. (.01)C requires open space "equal to 25
-      percent of the size of the Gross Development Area", and this layer's standing note said in
-      as many words that nothing in 4.113 states an open space minimum. That claim has been
-      corrected in the layer rather than left standing, because a claim of silence is the one kind
-      nobody re-reads. It still does not reach a build on a lot of record, but for a reason about
-      the denominator: 4.001(85) defines Gross Development Area as the area of a Stage I Master
-      Plan, or where none is required a Tentative Plat, and a quadplex on an existing lot files
-      neither. (.01)B.2 fixes the amount at Stage II Final Plan review, (.01)D.2 counts only land
-      owned by the City, a homeowners' association or a Multi-family owner, and (.01)D.1 wants
-      each counted piece at 1,000 square feet or more. The split plat is the live question and is
-      written into the layer note rather than guessed at here. Last, five statements on this card
-      are not 4.113 at all -- the 10,000 square foot lot, 100 feet of frontage, 50 percent
-      coverage, 50-foot height and 125-foot depth at lines 15997 to 16001 are Section 4.184(.04),
-      Conditional Use Regulations for Churches, pulled onto this card by the cross-reference two
-      paragraphs above them that sends private parks to 4.113. Worth naming as an attribution slip
-      of the same family as the hoisted table: the citation is right about the lines and wrong
-      about whose section they are. Re-confirmed 2026-09-15: Table 2 note F (24 feet of frontage
-      when the lot fronts a cul-de-sac, line 4740) left the card when it was encoded as a
-      fronts_cul_de_sac variant. Lines 3013 to 3016, the corner side yard, left it 2026-09-16 the
-      same way. What the card holds after that, all of it ruled above: the open space sentence
-      and its denominator, the stormwater facility widths, the (.14) and (.15) design menus, the
-      ADU size and height, an existing dwelling's expansion ceiling, the garage door width, the
-      townhouse lot width of 20 feet (held, in every zone that states it), the subdivision
-      adjustment of up to 20 percent (a land division, not a lot of record) and the four church
-      figures that are 4.184.
-    fingerprint: 5e43f28bcf0e4b3b
-  "4.planning.txt#4.127":
-    queue: condition
-    outcome: cant_tell
-    note: >-
-      Section 4.127 is the Residential Neighborhood zone, Frog Pond, and it governs exactly one
-      zone in this layer -- RN, and no other zone's section list names it. RN holds
-      `quadplex_allowed: false` on a sentence that could not be plainer, 4.127(.02)B.1.a.ii:
-      "triplexes are permitted only on corner lots, and quadplexes are not permitted." So nothing
-      on this card can change a verdict today. It is filed as depending on the site rather than
-      closed because RN's refusal is the one in this corpus that is explicitly flagged rather than
-      settled. The Town Center note two zones down says why in its own words: the state mandate at
-      ORS 197A.420 and OAR 660-046 makes a city allow middle housing wherever it allows detached
-      single-family dwellings, Town Center allows no detached house so nothing attaches there, and
-      RN "is the opposite case: it allows detached houses and bans the quadplex in the same
-      section." That is why RN's dimensional standards are encoded in full underneath a false use
-      flag, and it is why closing this card as never would be wrong -- a section closed as never
-      is a section nobody reads again, and this one has a live argument standing over it. WHAT IS
-      ON THE CARD IF IT EVER OPENS. Two real tightenings, both turning on a mapped sub-area nobody
-      holds. 4.127's Table 8B note E: "In Urban Form 3, buildings or portions thereof greater than
-      either 2 stories or 25 feet in height shall have a minimum front setback of 20 feet" -- and
-      the pod is two storeys and twenty-six feet, so it crosses the height limb by a foot and
-      takes the twenty. And the note above it: where the minimum front setback is six feet it
-      exists to hold a public utility easement, and "if the City requires a wider PUE the minimum
-      setback shall increase to accommodate the PUE", which is a setback defined by another
-      authority's number and the same shape the offset gap already names. Both need the Urban Form
-      Type, and the Urban Form Types are drawn in prose as distances from streets -- the east
-      boundary "between 480 and 520 feet east of SW 60th Avenue", the west "between 360 and 400
-      feet west", the south "between 300 and 340 feet north of SW Kruse Road" -- with the exact
-      line left to the developer to propose. That is not a boundary a screen can compute; it is a
-      boundary an applicant negotiates. It also compounds a gap this zone already carries: RN
-      covers Frog Pond West, East and South and nothing published says which neighbourhood a lot
-      is in, which is why every dimension here was taken from the binding R-10 column rather than
-      the one that fits. The rest of the card is scope. The subdistrict descriptions at 6606 and
-      7112 to 7148 are map boundaries, not standards. The Table 6B reduction ratio, the 60 percent
-      unit-type cap on Net Development Area and the five-units-or-20-percent affordability
-      calculation are master-plan mix rules that operate on a Stage I area, not on a lot. The
-      transparency percentages at 7800 to 7808, the 50 percent projecting facade element and the
-      entrance-orientation rule are design menus. The 50 percent of building frontage on SW
-      Brisband Street belongs to a ground-floor commercial requirement in A-7. Note H's ten-foot
-      rear setback names cottage clusters and accessory dwelling units, and note I's coverage
-      ladder names lots holding only "Other Detached Units".
-    fingerprint: 1199fdf38d80318b
-  "4.planning.txt#4.132":
-    queue: condition
-    outcome: never
-    note: >-
-      Section 4.132 is the Town Center Zone and TC is the only zone in this layer whose section
-      list names it. TC is a decided RED and the argument was made the way this corpus requires
-      rather than off the use list alone: 4.132 runs 953 lines and never says quadplex, middle
-      housing, townhouse or duplex once; its single residential permitted use is Multiple-family
-      Dwelling Units; and 4.001(97) defines that term to exclude middle housing while 4.001(182)
-      puts the quadplex inside it. The state mandate does not reopen it either, because Town
-      Center permits no detached single-family dwelling for middle housing to attach to. So every
-      measurement on this card is a standard for a building that may not be built here. They are
-      also, read on their own terms, standards for a different building. The four sub-district
-      columns set a minimum front setback of zero and a MAXIMUM of ten to twenty feet, a maximum
-      side yard of twenty, and a minimum building height of TWO STORIES -- a build-to street wall
-      with active ground floors, which is the opposite of a detached pod with a parking court
-      behind it. The rest is block structure and streetscape: a 400-foot maximum block length, a
-      250-foot maximum to a mid-block crossing, 100-foot minimum block dimensions, street trees
-      every 30 feet of frontage, one seat per 250 square feet of plaza and one tree per 800. Two
-      more are height relaxations -- elevator machinery may rise 16 feet above the limit, and
-      roofs over 35 feet need integrated drainage. One is a parking placement rule, 50 percent of
-      the street frontage where parking may sit beside the building. The 12- and 13.5- and
-      16.5-foot figures at 8493 to 8503 are sidewalk and frontage-zone widths per the
-      Transportation System Plan, on the far side of the property line. Nothing here is a number
-      this screen would take even if the use were permitted, and the use is not.
-    fingerprint: 188869297c83d212
-  "4.planning.txt#4.137.2":
-    queue: condition
-    outcome: never
-    note: >-
-      Section 4.137.2, Solar Balance Point Standards, and this layer already carries the reading
-      in its notes: the Maximum Shade Point Height Standard "would refuse this building outright
-      wherever it reaches", because Table 2 allows a shade point of fourteen feet where the shade
-      reduction line sits five feet off the northern lot line and the pod is twenty-six. What
-      keeps it off every lot is where it reaches. 4.137(.01)B applies the solar access standard
-      only inside the S Overlay Zone, which the Council attaches by zone change and only where
-      protecting solar access is "specifically requested by the developer or owner of the site",
-      and the overlay travels in the zone label -- the code's own examples are PDR-S and R-S. No
-      Wilsonville label in this corpus carries the suffix, and that premise is guarded by a test
-      rather than asserted, because it is a claim about what the zoning layer emits and not about
-      what the ordinance says. Every statement on this card sits behind that gate. The twelve
-      include the definition of N as the north-south lot dimension capped at ninety feet, the
-      three exemptions that would spare a wall (an unheated space such as a garage, less than
-      twenty square feet of south-facing glazing, an undeveloped lot), Table 3's permitted shadow
-      heights at the solar feature, and the setback reductions at (.10) -- which are the only
-      lines on the card that touch a number this screen holds, and every one of them RELAXES: a
-      front yard "may be reduced to not less than 12.5 feet" in PDR-7-S, 7.5 in PDR-4-S, 15 in
-      PDR-1-S, with rears and sides likewise. A relaxation on a zone label that does not exist in
-      the data is twice removed from this building. If an S-suffixed label ever does arrive the
-      right answer is a refusal and not a setback, because the standard caps height as a function
-      of the lot's north-south dimension and where the ridge sits, which is a shape this registry
-      has no room for -- that consequence is already written into the layer note and this ruling
-      does not change it.
-    fingerprint: 42d60172c6a44a12
-  "4.planning.txt#4":
-    queue: condition
-    outcome: applies
-    note: >-
-      The residue card: 285 measuring lines that belong to no subsection the sectioner could name,
-      spread from line 251 to line 18,869 of a 19,000-line development code, touching ten fields.
-      It is the largest card in the queue and most of it is other people's buildings. One line in
-      it was the biggest single omission in this layer. THE FIND. 4.176(.03): "Not less than 15
-      percent of the total lot area, shall be landscaped with vegetative plant materials."
-      Wilsonville held no landscaping field at all, so the screen was handing the pod and its
-      parking court the whole lot minus setbacks. Now encoded as a layer default of 15 percent
-      against total lot area. It was not obvious and the argument is worth keeping. Two sentences
-      read as though 4.176 were a commercial standard -- 4.113(.12)9 makes a bed and breakfast
-      home, a use in a residential zone, "comply with the landscaping standards for commercial
-      development found in Section 4.176", and 4.420(.01)B.1 exempts "landscaping on residential
-      lots in residential zones" from Site Design Review. Neither survives. The first has an exact
-      twin one line above it sending the same use to "the off-street parking standards for
-      commercial development found in Section 4.155", and 4.155 plainly does reach residential --
-      its Table 5 opens with a middle-housing row -- so the phrase names a portion of a section
-      rather than the section's reach. The second is an exemption from REVIEW, and 4.420(.01)A.1
-      exempts residential structures only "as long as they meet established clear and objective
-      design and siting standards", which is the sentence that keeps a standard binding on a
-      building nobody reviews. Four things settled it the other way: the section's own opening
-      line, "for use throughout the City"; 4.155(.03)B.1, which says the ten percent parking-area
-      landscaping "shall count towards the 15 percent total landscaping required in Section
-      4.176.03 for the site development"; 4.138(.05)B restating fifteen percent for the Old Town
-      overlay; and the City's own summary of its review process at 4.008(.02)D, "For all projects,
-      at least 15 percent of the net site area must be landscaped", which is carried as
-      corroboration rather than as the standard because a paragraph describing a code is not the
-      code. The denominator differs between those last two and the operative one is taken -- total
-      lot area, which is also the stricter. Not carried: the same subsection asks the landscaping
-      to sit "in at least three separate and distinct areas of the lot, one of which must be in
-      the contiguous frontage area", a placement test no field here holds. TWO CLOSED RULINGS HAD
-      TO BE REOPENED to encode it, and both are the stale-dismissal shape this project already
-      catalogues. The missed-queue card on 4.176 was closed as not_here on the words "none of them
-      measures the building or the lot" -- true of every line it looked at, which were all
-      planting standards, and one subsection short of the one that measures the lot. It is now
-      outcome encode with the reason rewritten. Worse, the card on 4.155 dismissed the number on a
-      swapped denominator: it said "the fifteen percent is a share of the parking area's
-      landscaping rather than a share of the lot", and the code says the opposite -- ten percent
-      is the parking area's share, fifteen is the site's. That ruling's conclusion still stands,
-      because nothing in 4.155 is a number this screen takes, but the reason was rewritten, since
-      a dismissal arguing from a swapped denominator would have gone on closing the number every
-      time it was met. WHAT LOOKED LIKE OUR ZONE AND WAS NOT. Six lines carry the exact shape of a
-      residential dimension block -- minimum lot size 1,000 square feet for each unit, minimum
-      street frontage 100 feet, front yard 30, rear 30, side 24 -- and they are 4.116(.11), Hotels
-      or Motels. The subsection above them, 4.116(.10) Commercial developments generally, is where
-      the 35-foot height and the "None required except when abutting a more restrictive district"
-      setbacks come from. DENSITY DOES NOT BIND, which is worth stating because the R zone prints
-      a density ladder of 3, 5, 7.5 and 12 units per acre. Table 1's note b: "Middle housing
-      units, except townhouses, are not included in calculating maximum density beyond 1 unit per
-      lot or parcel." A quadplex on a lot of record is one unit for density. Note c gives
-      townhouses four times the ladder or 25 per acre, whichever is less, which is the split-plat
-      path again and is left where the layer note leaves it. THE VILLAGE NOTE WAS CHECKED RATHER
-      THAN SKIMMED and it does reach this building, which was the surprising half. Table V-1 note
-      17, "Dwellings on lots without alley access shall be at least 36 feet wide", sits on the
-      Single-Family Dwellings and Duplexes row, and 4.125(.23)(B) says that row's standards are
-      the ones a quadplex takes in the Village. So it applies. It does not bind: the catalog pod
-      is 56 or 80 feet wide. Note 18's one-driveway limit names single-family dwellings and
-      duplexes with front-loaded garages, and this building has no garage. SOLAR, AGAIN, AND AT A
-      DIFFERENT STAGE. 4.137(.05) is the solar access standard for new development and it is a
-      different animal from the 4.137.2 balance point already ruled never: that one needs an
-      S-suffixed overlay label no Wilsonville zone carries, while this one reaches any subdivision
-      or partition. It still does not reach a build on a lot of record, because all three of its
-      compliance routes -- the prescriptive north-south dimension, the protected solar building
-      line "designated on the subdivision or partition plat", and the performance option's deed
-      restrictions -- are things done when lots are drawn. Its exemptions are on the record for
-      the day the split plat is answered: four or more detached or attached homes within 250 feet,
-      less than 20 square feet of south-facing glazing, a lot under 3,000 square feet.
-      RELAXATIONS, DECLINED. 4.155's shared visitor parking trade lets individual lot size drop by
-      2.5 percent and open space fall "from 25 percent down to as low as 22.5 percent of gross
-      development area", both bought with HOA-owned shared spaces within 250 feet under
-      enforceable covenants. Conservative default declines it, and it is moot on a lot of record
-      anyway, where there is no Gross Development Area to take a share of. OTHER STAGES AND OTHER
-      BUILDINGS, which is the bulk. 4.237's land-division lot standards (25 feet of arc frontage
-      on a cul-de-sac, a 100-foot minimum average depth for through lots with planting screens).
-      4.179's solid waste and recycling areas, which trigger on "buildings containing more than
-      ten residential units". 4.176(.02)C, where "buildings larger than 24 feet in height" let the
-      Planning Director require larger or more mature plant materials -- the pod is 26 feet and
-      does cross that trigger, and what waits on the other side is nursery stock size, not lot
-      area, and a may rather than a shall. The Coffee Creek and Basalt Creek employment standards,
-      which is where the 150-foot driveway spacing, the 24-foot maximum driveway width, the
-      30-foot front setback and the frontage-and-acreage table running to 51 acres all come from.
-      4.156 signs, 4.175 lighting, 4.171 natural features, 4.172 flood plain. 4.138's Old Town
-      overlay, whose fifteen percent restates 4.176's, whose "up to 40 percent of lot frontage may
-      be used for parking" is a permission and not a cap, and whose ADU standards name a building
-      this is not. 4.132 Town Center and 4.127 Frog Pond, both ruled on their own cards today. And
-      the five church lines at 15,997 to 16,001, which are 4.184(.04) pulled onto a neighbouring
-      card by a cross-reference and are already named there. DEFINITIONS ACCOUNT FOR THE REST: an
-      alley "no more than 20 feet" wide, an accessory dwelling unit at 800 square feet, a cottage
-      footprint at 900, a driveway sight triangle of 120 degrees, "South facing: True south, or 20
-      degrees east of magnetic south". Measurements inside 4.001, which this project treats as
-      citywide standards where something points at them -- the nine-by-eighteen parking space in
-      this layer's own defaults came from exactly there -- and as vocabulary where nothing does.
-      IT STAYS OPEN on the distribution requirement above, and because a residue card refills
-      every time any part of this document is re-fetched.
-    fingerprint: b1abf8dfde6706e5
   "pws.201.2.23.txt#201.2.23":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      Wilsonville's Public Works Standards 201.2.23, Driveways -- fetched on 2026-09-01 for one
-      reason, to settle whether the drive aisle this city never dimensions in its code is
-      dimensioned in its engineering manual, and the answer written into this layer is that it is
-      not. All nine lines on this card are inside that read. THE AISLE IS NOT HERE: the word
-      appears seven times in 224 pages and every one is in 201.2.23(m), which is the THROAT, not
-      the lane -- a clear drive aisle "containing no parking spaces or intersecting drive aisles"
-      required for 50 feet back from the sidewalk on a driveway under 100 average daily trips,
-      reducible by the City Engineer to 20. It says how far in the first stall may sit, not how
-      wide the lane between two rows has to be. The chain runs on to Detail RD-1105, named
-      "Parking Lot Driveway Aisle", and that drawing is a raster scan with no text layer, so
-      nothing was read off it. THE TWO NUMBERS THE MANUAL DOES HOLD are on this card and are
-      refused on the ROUTE rather than the reading: 201.2.23(l)'s minimum access driveway width of
-      12 feet one-way and 20 feet two-way, and 201.2.23(e)'s 50-foot residential driveway spacing
-      from the nearest intersection. A 20-foot two-way minimum is the size of number that moves
-      lots. Chapter 4 sends this building to the manual in exactly one sentence,
-      4.113(.14)D.4.c.ii, and it is doubly conditional -- lots with more than one frontage, whose
-      frontages are ONLY on collectors and arterials -- and the inventory knows the streets a lot
-      touches for no lot in Oregon. The sentence is also the argument: a code does not carve out
-      what it already covers. And 201.2.23(j) settles what the manual takes itself to be doing --
-      "the City's authorized representative shall make the final determination of maximum driveway
-      width on a case-by-case basis" -- which is discretion, and ORS 197A.400 keeps discretion off
-      housing. The Table 2.12 access spacing rows on this card (1,320 and 1,000 feet on a major
-      arterial, 300 and 100 on a collector) ride the same route; since 2026-11-13 the screen knows
-      the streets a lot touches, so for a lot whose every frontage (two or more) is a collector or
-      arterial they are encoded in flats/config/driveway_spacing.yaml (FOLLOWUPS 178).
-    fingerprint: 2f1fa0785e59f725
-  "4.planning.txt#4.001":
     queue: nofield
-    outcome: not_a_statement
+    outcome: need_a_field
     note: >-
-      EIGHT LINES FROM WILSONVILLE'S DEFINITIONS SECTION AND TWO OF THEM ARE THE EXEMPLAR OF THIS
-      BUTTON. "East-west property line approximately 314 feet south of SW Kruse Road, and on the
-      east by property lines paralleling SW 60th Avenue approximately 863 feet to the east" is a
-      METES-AND-BOUNDS DESCRIPTION -- the legal boundary of a specific plan area, written into the
-      code the way a deed is written. It states no standard about any building; it says where a
-      line on a map runs. A ledger of measurements captured it because it contains feet, and that
-      is our bug rather than Oregon's. The rest of the card is definitional and equally inert: a
-      50-foot figure with its subject cut off, a dwelling unit whose ground-floor footprint is 40
-      percent or less of something, a luminaire's photometric hemisphere beyond 30 degrees from
-      nadir, the 21.3-degree solar altitude that appears in five codes in this corpus, a strip
-      under 20 feet wide that "shall not be recognized as a street", and a nine-by-eighteen space
-      required for each parking space WITHIN A GARAGE -- which the standing no-garage ruling
-      closes. Filed to the extractor list on the strength of the two boundary lines.
-    fingerprint: b2f9e38f0ee190fe
-  "4.planning.txt#4.030":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      Three procedural lines: no clearing or grading within 25 feet of an identified area, notice
-      to property owners within 250 feet of a proposal, and a request from owners representing at
-      least 80 percent of a specific area plan. A notice radius, a signature threshold and a
-      construction restriction during review -- the machinery of getting an application heard.
-      None of it is a dimension of a building, and the 25-foot clearing limb is a condition on
-      WORK rather than on what may finally stand.
-    fingerprint: 47fcd54fe66c45fd
-  "4.planning.txt#4.035":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      Contour intervals for a submitted survey: two-foot contours on slopes of 6 to 12 percent,
-      five-foot on 12 to 20, ten-foot above 20. A drafting instruction telling a surveyor how
-      finely to draw a map, in the same family as Gladstone's "one inch equaling 20 feet" ruled on
-      2026-09-03. It is not a statement about land at all; it is a statement about a drawing of
-      land.
-    fingerprint: 69d4c6eca75f793c
-  "4.planning.txt#4.1":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Four parking ratios stripped of the use rows they belong to -- 4.1 per 1,000 square feet, 5
-      per 1,000, 1 per 5,000, and a pair of them together. Square-foot ratios of this kind are
-      commercial and institutional rows; residential parking in this corpus is stated per dwelling
-      unit, and what the pod owes is already held. The card is also keyed "4.1", which is not a
-      section number in this code at all but the first cell of a table row that the sectioner took
-      for a heading -- the eighth instance of that shape this week.
-    fingerprint: 021af3df3b8caeff
-  "4.planning.txt#4.116":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Mixed-use floor-area splits: on-site parking not to exceed 30 percent, not more than 50
-      percent of total floor area in an "industrial mixed use" development, not less than 50
-      percent in a "commercial mixed use" one. Shares of a building that contains industry or
-      commerce. The pod contains four dwellings and nothing else, so both limbs are vacuous on it,
-      and the parking limb is a maximum.
-    fingerprint: 27d9843dc4a49360
-  "4.planning.txt#4.118":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Than 25 feet" with its subject cut off, and two lines of a density adjustment -- "units of
-      any requirement in Table 6B by the greater of five units or 20 percent", with the base for
-      that calculation being the number as written in the table. An adjustment to a unit count
-      against a table this layer does not read, expressed as a permission to vary rather than a
-      standard to meet. The pod is four units on one lot and no table 6B row governs it.
-    fingerprint: d3a1783e82333b7a
-  "4.planning.txt#4.123":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Accessory structures less than 120 square feet and ten feet in height are not subject to"
-      the standards that follow -- an exemption for a garden shed. A structure the pod does not
-      include, and an exemption rather than a requirement.
-    fingerprint: 9d29bc6dbcf32cd2
-  "4.planning.txt#4.124":
-    queue: nofield
-    outcome: not_a_statement
-    note: >-
-      "(feet)" -- a column unit label from the PDR zone's dimensional table, alone on a line. The
-      table it labels was read in full on 2026-09-09, when the R and PDR zone dimensions were
-      confirmed and Wilsonville's 15 percent landscaping default was encoded; what reached the
-      ledger is the word above the numbers. Filed to the extractor list with Milwaukie's five
-      stripped headers, which is the same bug in a different city.
-    fingerprint: fab7108da378b1f9
-  "4.planning.txt#4.125":
-    queue: nofield
-    outcome: design
-    note: >-
-      Ten lines and three families, all of them design. BICYCLE PARKING: short-term within 30 feet
-      of the main entrance, half of it covered where ten or more spaces are required, long-term
-      within 300 feet with half covered -- a rack's placement, ruled the same way in Portland,
-      Milwaukie and Happy Valley in this pass. STREET AND PATH GEOMETRY: a 20-foot clear distance
-      between curb extensions and a ramp grade of 8 to 12 percent, which are right-of-way details
-      on the far side of the lot line. AND SPECIFIC AREA PLAN MAPPING: zone designations and
-      streets within 50 feet of an SAP boundary, and significant resources with their 25-foot
-      impact areas within 50 feet of it -- what a plan submission must draw, at the
-      master-planning stage rather than the building stage. Nothing on the card takes ground from
-      a lot.
-    fingerprint: 4efec26915c3a7a2
-  "4.planning.txt#4.134":
-    queue: nofield
-    outcome: design
-    note: >-
-      Wilsonville's commercial design standards, and the gates are the answer. "Applies to a Front
-      Façade longer than 175 feet that has more than 5,250 square feet" of wall -- the pod's front
-      is 56 feet. Building expansions greater than 1,250 square feet; a primary building entrance
-      15 feet wide and 15 feet tall with a weather-protection zone 8 feet deep and 15 wide;
-      entrances located a maximum of 150 feet from a right-of-way; façade planes offset by at
-      least 2 feet. Every one of these shapes an elevation on a large commercial building, and the
-      two that carry thresholds open at three times the pod's frontage. A card that shows the
-      articulation rules without the 175-foot gate they hang behind is the rungs-without-the-door
-      shape this queue keeps producing.
-    fingerprint: 51ae553a4b4ffd55
-  "4.planning.txt#4.135":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Six lines out of the industrial and employment zone standards: retail operations south of
-      Boeckman Road over 50,000 square feet, a 530-foot maximum spacing between local access
-      streets, a 330-foot maximum block length without a pedestrian crossing, and three retail
-      floor-area caps at 3,000, 5,000 and 20,000 square feet. Employment land and commercial
-      floorplates, plus two block-and-street standards that apply to land being laid out rather
-      than to a building on an existing lot. Neither reaches a four-unit dwelling.
-    fingerprint: 6c26c079e5e47a96
-  "4.planning.txt#4.135.5":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      More of the same industrial chapter: 3,000 square feet of floor space in a single building
-      or 20,000 combined, fire exits within 100 feet of any residential district and of any
-      loading space, and a 40 percent development threshold on a parcel planned for industrial
-      use. Industrial land, industrial floorplates, and a fire-exit separation measured from our
-      kind of land outward.
-    fingerprint: 1d423ee81d11ceab
-  "4.planning.txt#4.136.5":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      ATTRIBUTION SLIP AND A CLEAN SCOPE ANSWER. The card is headed 4.136.5, the PF-C Public
-      Facility Corrections Zone, and its two lines are Section 4.137's solar lot options -- "has a
-      north-south dimension of 90 feet or more" and "has a front lot line that is oriented within
-      30 degrees of a true east-west axis" -- which sit on the next page under a running header
-      the sectioner took for a heading. On the merits 4.137 is doubly out of reach. 4.137(.03):
-      "the solar design standard in Section 4.137(.05) shall apply to applications for a
-      DEVELOPMENT TO CREATE LOTS OR BUILDING SITES in those base zones that have an 'S' (solar
-      access) Overlay Zone." Lot creation, not building placement -- and the overlay is applied by
-      the City Council through a zone change and only where "specifically requested by the
-      developer or owner of the site", so it exists on a parcel only because somebody asked for
-      it. The standard is also an 80-percent-of-lots test across a development, which is not a
-      thing a single existing parcel can pass or fail. This is the same shape as MCC 39.4790,
-      ruled on 2026-09-02, and worth the contrast with MCC 39.4801, which is genuinely open
-      precisely because its applicability sentence says "all structures" instead.
-    fingerprint: 1ee42d7d545dd908
-  "4.planning.txt#4.137":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      The solar access section itself -- shadow patterns at a 21.3-degree altitude and azimuths
-      22.7 and 54 degrees east and west of true south, a fully shielded luminaire emitting no more
-      than 0.5 percent of its flux above horizontal, slopes of ten percent or more oriented
-      greater than 45 degrees off south, no more than 20 percent of the lots in a phased
-      subdivision, and 20 percent of an existing structure's south-facing glazing. All of it hangs
-      on 4.137(.03), which applies the design standard to "applications for a development to
-      create lots or building sites in those base zones that have an 'S' (solar access) Overlay
-      Zone". Land division, in an overlay the Council applies on request. The exemption limbs and
-      the shade-reduction geometry are relief from a standard we are outside of, and the luminaire
-      rule is about a lamp.
-    fingerprint: 2227cc705f723ff5
-  "4.planning.txt#4.138":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Back a minimum of 20 feet from any sidewalk or traveled portion of a street across which"
-      -- 4.138(.05)A, the Old Town Overlay's standards for development under Site Design Review,
-      which (.03)A.1 limits to commercial, industrial, public facility, multi-family and mixed use
-      buildings. Single-family homes and middle housing go the other way: (.03)B.1 sends them to
-      Class I review against (.04), and (.04)B to the Old Town Residential Design Standards Book,
-      which OTR encodes (roof 4 in 12, height 25, setbacks, coverage). RE-RULED 2026-10-31
-      (design-districts chunk 9): the earlier note dismissed 4.138 because it appears in no zone's
-      section list, which is no argument for an overlay. The overlay was traced from its adopted
-      map (old-town-overlay.map-only.pdf) onto the taxlots: it holds every OTR lot and, besides
-      them, only PDC, PDI and FDA-H lots, each closed to the pod by its own use list. So the book
-      reaches no lot the OTR encoding does not already hold, and no drawn area is wired.
-    fingerprint: bae7ce6ff39de57a
-  "4.planning.txt#4.139":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Significant Resource Overlay Zone: a corridor a minimum 75 feet wide from the top of the
-      stream bank, a 120-square-foot cumulative area cap, and a 600-square-foot limit on increased
-      coverage over what existed before. A vegetated corridor is measured from a protected water
-      feature rather than from a lot line, which is why every corridor width in this corpus --
-      Gladstone's Metro Title 3 ladder, Fairview's creeks, Milwaukie's water quality resources,
-      Tualatin's wetlands, Portland's top-of-bank -- is carved by the natural-resource overlay
-      layer instead of becoming a yard. Encoding a corridor as a setback would apply it to every
-      lot in the city instead of the few the water reaches. The overlay for this county has held
-      Wilsonville's SROZ since the Clackamas environmental screening closed on 2026-09-03.
-    fingerprint: 875cef02f24037b8
-  "4.planning.txt#4.139.00":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      The SROZ corridor ladder printed as a table: 50 feet on the shallow limb, 15 feet on
-      another, and the branch for slopes of 25 percent or more running 150 feet or 200. Metro
-      Title 3 again, and the same answer as the sibling card -- corridor geometry measured from a
-      water feature, held by the overlay screening rather than by any field here.
-    fingerprint: d2924a47c17b716d
-  "4.planning.txt#4.139.06":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Within the Significant Resource Overlay Zone and/or its associated 25 foot Impact Area" --
-      the definition of where a review requirement applies. A boundary condition on an overlay,
-      which is the overlay layer's business, and a distance measured outward from a mapped
-      resource rather than inward from a lot line.
-    fingerprint: 482981a38443423e
-  "4.planning.txt#4.139.07":
-    queue: nofield
-    outcome: design
-    note: >-
-      Mitigation planting inside the SROZ: trees between eight and 12 feet on centre, and a
-      threshold at 3,000 square feet of land developed by impervious improvements within the zone.
-      A planting spacing is a nursery specification, and the impervious threshold decides when a
-      mitigation plan is required rather than how much building a lot may carry. Both sit inside
-      an overlay whose extent the screening layer holds.
-    fingerprint: 0732b523d3998868
-  "4.planning.txt#4.139.10":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      The SROZ's hardship relief: where at least 85 percent of a lot lies within the overlay on a
-      surveyed boundary, the City will allow up to 3,000 square feet of impervious residential
-      development, or 5,000 for another use, and applications are noticed to land less than 100
-      feet outside the boundary. This is the door out for a parcel the overlay has swallowed -- it
-      HANDS GROUND BACK, and the standing rule established on Gladstone's 17.25.110 applies: a
-      grade-C proxy boundary may take ground away but may not hand it back. The overlay extent
-      here comes from mapped resource inventories rather than from the surveyed line this relief
-      requires, so granting the 3,000 square feet on our own reading would loosen the screen on
-      the strength of a survey nobody has done.
-    fingerprint: 2c143f1fb3616864
-  "4.planning.txt#4.140":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      "Substantially modified (50 percent or more of the regulatory standards have been" changed
-      -- a test for when an approved plan has been altered enough to need a new review. A
-      procedural threshold about a decision, not about a building.
-    fingerprint: fe22e1c2b8958ecb
-  "4.planning.txt#4.154":
-    queue: nofield
-    outcome: design
-    note: >-
-      "Parking spaces along the boundaries of a parking lot over 650 square feet in area" must be
-      screened or landscaped. The gate is the interesting half: 650 square feet is about three
-      stalls, so a four-stall court is over it and the standard does apply -- and what it requires
-      is planting or a screen along the edge of an area whose size is already set by the stalls
-      and the aisle this layer holds. A perimeter treatment does not enlarge the court; it decides
-      what grows around it.
-    fingerprint: bdb23ee4517d5592
-  "4.planning.txt#4.156.06":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Ground mounted sign of 18 square feet or less in area and six feet or less in height above
-      ground" -- a sign allowance. A sign is not a building and nothing in this screen measures
-      one.
-    fingerprint: 098cec8a2c834915
-  "4.planning.txt#4.156.09":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Temporary sign allowances: a combined total of 24 square feet per lot, and a banner not
-      exceeding 32 square feet per face. Signs again.
-    fingerprint: 305403d826ce40c9
-  "4.planning.txt#4.156.11":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Land area required per animal: 10,000 square feet for a goat, llama or sheep, 2,000 for a
-      swine with a maximum of two per lot, 4,000 for an ostrich, 2,000 for an emu. Livestock
-      keeping standards. The card is also mis-keyed -- these lines are Section 4.162's, arriving
-      under 4.156.11's heading -- and the sibling card at 4.162 holds the horse and cow row from
-      the same list, which is the clearest possible demonstration that the sectioner split one
-      table across two headings.
-    fingerprint: b7a0089a0eef03fc
-  "4.planning.txt#4.162":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "One horse or cow: 20,000 square feet" -- the first row of the livestock table whose
-      remaining rows landed on the 4.156.11 card. Same list, same answer: the pod keeps no
-      animals, and a minimum land area per horse is not a minimum lot size for a dwelling.
-    fingerprint: 6ea8578346755de8
-  "4.planning.txt#4.172":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "A minimum of 25 percent of the provided parking spaces must be provided above the" -- a
-      share of parking required to be structured or elevated, in a district that asks for it. A
-      garage requirement, closed by the standing ruling that this pod has no garage, and a share
-      of a stall count rather than a dimension in any case.
-    fingerprint: 49efa9cb729fa97d
-  "4.planning.txt#4.176.03":
-    queue: nofield
-    outcome: design
-    note: >-
-      Two exemption limbs inside the parking-lot tree canopy standard: the canopy requirement is
-      met where "90 percent of parking spaces are within five parking spaces of a tree", and up to
-      25 percent of spaces may be exempted from the calculation. Both loosen. The section they sit
-      in is the one that matters in this chapter for a different reason -- 4.176(.03) is the
-      citywide 15 percent landscape area standard, read on 2026-09-09 and now encoded in this
-      layer as min_landscaped_pct -- and the number that binds is that 15 percent, not the canopy
-      arithmetic around it. A tree count is not a dimension this screen holds.
-    fingerprint: ad4e5b54609a9a64
-  "4.planning.txt#4.177":
-    queue: nofield
-    # Re-read 2026-11-29, lane pws-gw: was other_stage ("delivered when land
-    # is subdivided"), which (.02)C.1 contradicts. C.1 and C.3 are now
-    # encoded (the layer defaults); what is left designs the street itself.
-    outcome: other_stage
-    note: >-
-      Street standards, re-read 2026-11-29 (lane pws-gw) against the whole Public Works Standards
-      (pws.txt, the 2017 manual still current). The old reading here called this right-of-way
-      geometry "delivered when land is subdivided". (.02)C.1 says otherwise: "Prior to issuance
-      of a Certificate of Occupancy Building permits or as a part of the recordation of a final
-      plat, the City shall require dedication of rights-of-way in accordance with the
-      Transportation System Plan" (4.planning.txt#L15750-L15753), and (.01) reaches every
-      development, redevelopment included (L15731-L15738). So a pod on an existing lot dedicates
-      to the TSP width at building permit, as Gresham's A5.409 and Milwaukie's 19.708 do. (.02)B
-      sends the widths to "the ranges provided in Chapter 3 of the Transportation System Plan"
-      (L15746-L15748); that plan is held (tsp.txt, the 2013 TSP as amended through Ord. 877, the
-      Wayback copy captured 2025-10-28, since the city's own links answer 404), and its Chapter 3
-      street sections print each right-of-way only inside the drawing. Those drawings are now
-      transcribed and ENCODED in the layer defaults as row_to_centerline_every_street_width_by_class
-      (drawn: true, page, figure and box per number), each class at the widest figure printed
-      for it, the top of a range and the drawing over the narrower written note (coordinator
-      2026-11-29): Major Arterial 107, Minor Arterial 82, Collector 93, Local Street 66, and 107
-      for a line the class map does not read. The class is the city's Transportation Service
-      layer kept to its own streets (street_row_wilsonville); a line the map does not read, or
-      on a state, county or private road, stays held with MEASURE-ROW-WIDTH-UNREAD. (.02)C.3,
-      the special setback on every arterial of "55 feet from the centerline or 25 feet from the
-      right-of-way designated on the Master Plan, whichever is greater" (L15759-L15762), is
-      ENCODED too, as arterial_setback_from_centerline_ft 55 and arterial_setback_from_row_ft
-      25, read per arterial line as the least yard behind the dedicated line. The rest of the
-      section designs the street a subdivision builds -- connections, dead-end lengths, the
-      clear vision area (held under clear_vision) -- a different stage for a pod on an existing
-      lot.
-    fingerprint: 313fdc1fdd73a9d5
-  "4.planning.txt#4.199.60":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      "Additions of 50 percent or more in terms of additional dwelling units, gross floor area" --
-      the threshold at which an alteration to an existing development triggers a full review. A
-      rule about when a project must come back to the board, keyed to a percentage change against
-      what is already there. This screen places a new building on a lot; it has no existing
-      development to measure a 50 percent addition against.
-    fingerprint: 0d459988ff658e78
-  "4.planning.txt#4.514":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Related uses, shall be set back a minimum of 75 feet upland from the top of each bank" -- a
-      stream-bank setback in the Willamette River Greenway provisions. Corridor geometry measured
-      from a water feature, the same 75 feet the SROZ card states, and held by the
-      natural-resource overlay layer rather than by a yard field. From 2026-11-29 (FOLLOWUPS 232)
-      the greenway itself is held as a traced permit area (`wilsonville_greenway` in
-      flats/rules/resource_overlays.py, the city's adopted layer unioned with the state's 1976
-      line): a lot it touches is a closer look, YELLOW, because the 75 ft top-of-bank setback is
-      measured from a bank nobody here measures and the 4.508 conditional use is judgement-only.
-    fingerprint: 8bddd4c6875e04b8
-  "4.planning.txt#4.610":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      "The site is at least 30,000 square feet" -- a threshold in the tree preservation or
-      site-development provisions, above which a plan is required. A site more than three times
-      the size of a lot holding one pod, and what it triggers is a submission rather than a
-      standard.
-    fingerprint: f63872b7fd037f4c
-  "4.planning.txt#4.610.30":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      "Minimum scale of one inch equals 100 feet" for a submitted plan. A drafting instruction, in
-      the same family as Gladstone's one-inch-to-20-feet and Wilsonville's own contour intervals.
-      Not a statement about land.
-    fingerprint: 394bf3d40ffb092f
-  "4.planning.txt#4.620.10":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      "By placing stakes a minimum of 50 feet apart and tying ribbon, plastic tape, rope" -- how
-      to flag a tree protection or clearing boundary on the ground during construction. A
-      site-work instruction for the contractor. It cannot be checked by a screen and it constrains
-      nothing about what may finally stand.
-    fingerprint: 2c2f28f2a9a452f0
-  "4.planning.txt#4.802":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Shall not exceed 50 feet, except the following" and a 200-square-foot limit unless approved
-      through a Conditional Use Permit. Section 4.802 is in the signs and wireless provisions; a
-      50-foot ceiling is twice the pod's height and the 200 square feet is an area cap on a
-      structure the pod does not include. The conditional-use limb is discretion in any case.
-    fingerprint: f055033833a124b1
+      PWS 201.2.23 Driveways. L13 is commercial/industrial only ("For commercial or industrial
+      developments", wilsonville/pws.201.2.23.txt#L12-L13). L19 (50 ft from an intersection) and
+      L42-L44 (Table 2.12) are now held in driveway_spacing.yaml under ruling
+      2026-12-05-wilsonville-driveway-rules-every-lot. Still open: L90-L98, 201.2.23(m), "A clear
+      drive aisle, containing no parking spaces ... at all parking lot access driveways"
+      (#L87-L88). It must run "Within 50 feet of the back of sidewalk or right-of-way boundary"
+      for under 100 ADT (#L90-L91), and only the City Engineer's discretion cuts it to 20 ft
+      (#L98). wilsonville.yaml (L1499) says the throat "is a parking-lot rule, not held" but
+      nowhere settles that the pod's 4-stall court is not a parking lot. With the ruling now
+      sending 201.2.23 to every lot, stalls in a rear court roughly 40-58 ft behind the street
+      line could sit inside the 50 ft throat. Possible false GREEN, so this stays open rather than
+      nothing_here. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (chapter/nothing_here).] [rel18 round 4, 2026-12-08: the field now exists -- lane
+      reread-gaps holds parking_drive_clear_ft 50 in the defaults (Steph's ruling
+      2026-12-08-wilsonville-drive-throat-no-stalls); stalls flanking the lane inside the 50 ft
+      throat hold the lot YELLOW. The nofield queue has no "built" answer, so the card stays at
+      need_a_field until a reviewer closes it.]
+    fingerprint: dbaca7df7fb869c9
   "4.136.txt#4.136":
     queue: nofield
     outcome: other_building
@@ -1099,17 +297,19 @@ readings:
     queue: condition
     outcome: applies
     note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Old Town
-      Residential Design Standards Book (OTR). Held: height 25 for quadplexes (L331;
-      L262/L290-L292/L329 style caps are looser or excepted), setbacks 15/5/15 and street side 15
-      (diagram prints 10, L449/L481), coverage 40 (L522), roof 4 in 12. Not binding: style text
-      (L201, L246), context steps overridden for quadplexes (L214-L215), dormers (L256), ADU
-      (L406-L407), garages and driveways (L483-L513; no garage), cottage clusters (L500). NOT
-      HELD: L518-L519, on lots over 75 ft wide a single street-facing facade may not exceed 60
-      percent of lot width; the pod's 80 ft door face must face the street. Also each style
-      requires a street-facing porch at least 6x6 (L277, L310, L341): ruling needed. Both moot
-      today: OTR is RED on the flat roof (min_roof_pitch_in_12 4).
-    fingerprint: 3c177677e7d19f7e
+      Wilsonville's Old Town Residential Design Standards Book sets styles, height, setbacks,
+      coverage and porches. Most card lines are style text, context steps overridden for
+      quadplexes ("Regardless of context, triplexes, quadplexes, and townhouses are permitted to
+      be 25 feet", old-town-residential-design-standards.txt#L217), ADU, garage, cottage-cluster
+      and driveway detail (#L406-L407, #L500-L513), or held numbers (height 25, coverage 40
+      #L456/L522, setbacks #L492-L499). The porch (#L276-L277) is now held as
+      front_porch_min_depth_ft 6 (ruling 2026-12-07-wilsonville-old-town-porch-red). Still unheld
+      and binding: "the width of a single street-facing building facade shall not exceed or 60
+      percent of the lot width" on lots over 75 ft (#L518-L519). The pod's 80 ft face would need a
+      lot about 133 ft wide. It is moot today only because OTR is RED on roof pitch and porch. The
+      condition applies and work is still owed. [Re-read 2026-12-08: the card's words had changed
+      since the ruling (condition/applies).]
+    fingerprint: ad3454a876fdd917
   "4.120.txt#4.120":
     queue: missed
     outcome: not_here
@@ -1375,6 +575,330 @@ readings:
       on a land division (blocks, easements, pathways), not on a building placed on an existing
       lot of record, so it cannot bind the pod's fit.
     fingerprint: a8f5c22e2ed5d130
+  "4.139.08.txt#4.139.08":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.139.08 is a Class I administrative procedure letting
+      the Director shift the SROZ overlay boundary by up to two percent. It is an application
+      process that can only hand ground back, and the overlay extent is held by the environmental
+      screening layer, not by a lot field. Like the sibling 4.139.10 hardship relief, it is not
+      taken. or/clackamas/wilsonville/4.139/4.139.08.txt#L1-L3
+    fingerprint: 54ef3c0c30db0a6f
+  "4.154.txt#4.154":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.154, on-site pedestrian access. A primary pathway at
+      least five feet wide of a durable surface must connect building entrances to parking and the
+      public right-of-way. The path runs through yard ground the pod leaves open (front doors on
+      the 80 ft face toward the street), so it sets no building or lot dimension. Ruling
+      2026-10-14-unchecked-design-details. or/clackamas/wilsonville/4/4.154.txt#L8,L17
+    fingerprint: ae6617dc57ce946d
+  "4.180.txt#4.180":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.180 lists projections allowed into required yards. The
+      line is a permission for an uncovered porch, terrace or patio up to 2.5 ft high to come
+      within 10 ft of a front or street-side line (or 3 ft of an interior side). It loosens the
+      setback, it does not tighten it. For the pod's steps it is already held as
+      step_projections.yaml row wil-4.180-B2, with the interior side left out to be cautious
+      (2026-11-27-steps-count-as-porch). or/clackamas/wilsonville/4/4.180.txt#L7,L9
+    fingerprint: 14c64138c4be087c
+  "4.202.txt#4.202":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.202 authorises the land-division and condominium
+      process. The line is the notice rule for converting apartments to condominiums: tenants and
+      landowners within 100 feet are told. It is a notice step in a procedure the pod never takes,
+      since it is placed on an existing lot (2026-10-02-existing-lot-dedicates-nothing).
+      or/clackamas/wilsonville/4/4.202.txt#L12-L13
+    fingerprint: 9a0fa69f0f923f2c
+  "4.220.txt#4.220":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Wilsonville 4.220, final plat review for a subdivision or partition.
+      The line is the 150 percent financial guarantee for unfinished public improvements before a
+      plat is signed. This is a land-division step the pod on an existing tax lot does not take
+      (2026-10-02-existing-lot-dedicates-nothing; 2026-10-21-existing-taxlots-are-lots-of-record).
+      or/clackamas/wilsonville/4/4.220.txt#L1,L16
+    fingerprint: ae52fd2bf1755b09
+  "pws.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      new-cards (2026-12-04): Wilsonville Public Works Standards 2017, whole manual
+      (flats/provenance/docs/or/clackamas/wilsonville/pws.txt); almost all is bonds, plan sheets,
+      pavement, sewer, water, fiber and new-street design. Clear vision (201.2.22) is held under
+      clear_vision and Table 2.12 is held in driveway_spacing.yaml for 4.113(.14)D.4.c.ii lots.
+      Left open: 201.2.23 driveway rules (50 ft from intersection, 12/20 ft width, 50 ft
+      stall-free throat) were refused on the 2026-09-01 route reading, but 4.177(.01) sends every
+      development to the PWS (4.planning.txt#L15734-L15735) and PWS 201.1.04(b) sends all road
+      access to 201.2.23 (pws.txt#L2381-L2383). Held since Steph 2026-12-05 (every lot,
+      2026-12-05-wilsonville-driveway-rules-every-lot): (e) and (g) in driveway_spacing.yaml, (l)
+      as the driveway widths; the (m) stall-free throat is a parking-lot rule, not held.
+    fingerprint: 497df66e83d30e32
+  "tsp.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Wilsonville's Transportation System Plan. These lines are growth
+      forecasts, safety and travel-reduction goals, a bike-spacing aim and street cross-section
+      sidewalk widths. None is a lot or building standard. Each street's full right-of-way width,
+      which contains the sidewalks, is already held as
+      row_to_centerline_every_street_width_by_class (wilsonville.yaml#L1525). Cited lines:
+      tsp.txt#L1337-L1340, #L2762, #L2833.
+    fingerprint: 82ad4c979c9cc28a
+  "4.008.txt#4.008":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-clack (2026-12-04): A summary paragraph pointing to 4.113: 25% open space of Gross
+      Development Area (a Master Plan or tentative plat). Never on one existing lot; the
+      4-unit-lot split-plat form is the layer's recorded open question.
+      or/clackamas/wilsonville/4/4.113.txt#L12; wilsonville.yaml#L2048
+    fingerprint: 17417283b504c528
+  "4.030.txt#4.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Planning Director's Class I/II authority list: minor clearing
+      limits, lot line adjustments, minor alterations, temporary use permits. Procedure
+      thresholds, not standards for the pod; guessed height field is a temporary-use object.
+      or/clackamas/wilsonville/4/4.030.txt#L2-L92
+    fingerprint: 889ebe479ec8983b
+  "4.035.txt#4.035":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Site development permit submittal: contour intervals by slope
+      band and a notice list of owners within 100 feet. A drawing instruction and a notice radius,
+      not standards on land. or/clackamas/wilsonville/4/4.035.txt#L55-L65
+    fingerprint: e359f1d363cb2e36
+  "4.116.txt#4.116":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Standards for commercial developments in any zone:
+      office/retail floor shares, exterior sales, commercial height 35 ft and hotel/motel lot
+      dimensions. The pod is a residential use, not commercial.
+      or/clackamas/wilsonville/4/4.116.txt#L1-L2
+    fingerprint: 7004c08f6986ab8d
+  "4.118.txt#4.118":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Planned development zone standards: a height FLOOR protecting
+      fourplexes and townhouses (never limited below 25 ft) and a 110% landscaping bond. Neither
+      restricts the pod. or/clackamas/wilsonville/4/4.118.txt#L8-L9
+    fingerprint: 2c6e3fc519a4159d
+  "4.131.txt#4.131":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): PDC Planned Development Commercial zone: large retail limits
+      and block lengths for residential land divisions. PDC refuses the pod (quadplex_allowed
+      false, majority ground floor commercial). or/clackamas/wilsonville/4/4.131.txt#L9;
+      wilsonville.yaml#L4357-L4376
+    fingerprint: 04f6347a15fd06ac
+  "4.134.txt#4.134":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Coffee Creek Industrial Design Overlay
+      (or/clackamas/wilsonville/4/4.134.txt). The overlay is "an overlay district within the
+      PDI-RSIA Zone" (4.134.txt#L2) and takes its uses from 4.135.5(.03) (#L25). The yaml has
+      PDI-RSIA quadplex_allowed false, because residential is capped at 10% of floor area
+      (wilsonville.yaml L4460-L4483). So the pod never reaches a lot where these apply. The 30 ft
+      minimum height (#L318) would fail the pod if it did.
+    fingerprint: d74388a33487d2b2
+  "4.137.3.txt#4.137.3":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Solar access permit standards: the contour lines cap VEGETATION
+      height on lots burdened by a neighbour's permit, not buildings; nothing reaches the pod.
+      or/clackamas/wilsonville/4.137/4.137.3.txt#L34-L35
+    fingerprint: 709c8fdd3be9b503
+  "4.137.txt#4.137":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Solar Access for New Residential Development
+      (or/clackamas/wilsonville/4/4.137.txt). The design standard applies to "applications for a
+      development to create lots or building sites" in an S overlay zone (4.137.txt#L9). The
+      Council applies that overlay only on request (#L5). This is lot creation, and the yaml
+      records that no Wilsonville map label carries an S (wilsonville.yaml L41-L48).
+    fingerprint: 07cecee6c85a3924
+  "4.139.00.txt#4.139.00":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): SROZ definitions and Table NR-1 (Metro Title 3 vegetated
+      corridor widths) measured from a water feature; the mapped SROZ is carved/flagged by the
+      overlay layer (wilsonville_sroz, _core), not a lot field.
+      or/clackamas/wilsonville/4.139/4.139.00.txt#L48-L93
+    fingerprint: 9ce6f4cc3a3a52f2
+  "4.139.04.txt#4.139.04":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): SROZ exemptions list: a 120 sq ft minor-encroachment allowance
+      (a loosening) and the 600 sq ft expansion cap for EXISTING single family/duplex homes;
+      neither reaches a new 4-unit pod. or/clackamas/wilsonville/4.139/4.139.04.txt#L23-L30
+    fingerprint: 6338f5c62890db21
+  "4.139.05.txt#4.139.05":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): SROZ map verification procedure required for development within
+      or less than 100 ft outside the mapped SROZ; an application step, not a dimension.
+      Under-reach is recorded in overlays.yaml. or/clackamas/wilsonville/4.139/4.139.05.txt#L1-L9
+    fingerprint: 9d599e09beef0768
+  "4.139.06.txt#4.139.06":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): SRIR submittal and review criteria; the 25 ft impact area is
+      held as the wilsonville_sroz flag and the 5% ALCU cap by carving the whole SROZ
+      (wilsonville_sroz_core). Lot Analysis/quadfit/config/overlays.yaml#L1436-L1461;
+      or/clackamas/wilsonville/4.139/4.139.06.txt#L3
+    fingerprint: 4c31de380d004f07
+  "4.139.07.txt#4.139.07":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-clack (2026-12-04): SROZ mitigation planting plan: tree and shrub spacing, genus
+      diversity and five-year survival for permitted encroachments; nursery specification, not lot
+      geometry, and the SROZ itself is carved. or/clackamas/wilsonville/4.139/4.139.07.txt#L16-L41
+    fingerprint: 090104e2fdc905c8
+  "4.139.09.txt#4.139.09":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Class II review list; (.02) is relief for a single family
+      dwelling or duplex on a lot with under 5,000 sq ft buildable outside the SROZ. Another
+      building and a loosening. or/clackamas/wilsonville/4.139/4.139.09.txt#L6-L11
+    fingerprint: 93589f6a5dffc506
+  "4.139.10.txt#4.139.10":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): DRB quasi-judicial exceptions (unbuildable lot, large lot),
+      which hand SROZ ground back, and criteria for the City adding wetlands to the map. Reliefs
+      and map procedure, not standards. or/clackamas/wilsonville/4.139/4.139.10.txt#L2-L43
+    fingerprint: 95249970772b2681
+  "4.140.txt#4.140":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      The card now holds only 4.140(.10)C.1.b: an approved PD becomes non-conforming when its
+      zone's standards "have been substantially modified (50 percent or more ...)"
+      (wilsonville/4/4.140.txt#L148). That is a procedural status test on an earlier approval and
+      states nothing the pod is screened on. The old "encode" was owed for L160, "the lesser of:
+      (1) Four times the maximum net density ... or (2) 25 units per acre" (#L160). That line has
+      left the card and is held as townhouse_density_plan_unread under
+      2026-12-05-wilsonville-pd-only-held. Nothing is left to encode here. [Re-read 2026-12-08:
+      the card's words had changed since the ruling (missed/encode).]
+    fingerprint: 0f80daad75c64065
+  "4.156.07.txt#4.156.07":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Sign regulations in residential zones: ground-mounted sign area
+      and height, entrance spacing, park signs. Ledger guessed height/frontage/units fields but
+      every figure measures a sign. or/clackamas/wilsonville/4.156/4.156.07.txt#L1-L6
+    fingerprint: 6bdacb813263c4c7
+  "4.156.10.txt#4.156.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Lawn signs on City right-of-way: placement within 40 ft of an
+      intersection and 50 ft spacing. Temporary signs in the street, not a building on a lot.
+      or/clackamas/wilsonville/4.156/4.156.10.txt#L32-L42
+    fingerprint: c20e595a022ada3f
+  "4.156.11.txt#4.156.11":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table S-1 exempt lawn and rigid sign allowances (sign face
+      areas, tracts over 5 acres, subdivisions with 25% unsold); sign sizes only.
+      or/clackamas/wilsonville/4.156/4.156.11.txt#L13-L51
+    fingerprint: 8e50011c8b992b49
+  "4.162.txt#4.162":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Livestock and farm animals
+      (or/clackamas/wilsonville/4/4.162.txt). This is the land area needed for each animal kept on
+      a lot of an acre or more (4.162.txt#L3-L4). The pod keeps no animals, and an area per horse
+      is not a minimum lot size for a dwelling.
+    fingerprint: 98f7c2f75af07d14
+  "4.199.40.txt#4.199.40":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Outdoor lighting approval standards (non-residential uses and
+      common residential areas): luminaire setbacks and a 60-watt exception for wall-mounted
+      fixtures. Lamps, not the building. or/clackamas/wilsonville/4.199/4.199.40.txt#L2-L14
+    fingerprint: 6b66732c287c760a
+  "4.199.60.txt#4.199.60":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Lighting rules: major-addition trigger for pre-existing sites,
+      luminaire mounting height, and Table 9 uplight/light-level limits. The pod is new, and these
+      measure lamps not the building. or/clackamas/wilsonville/4.199/4.199.60.txt#L1-L45
+    fingerprint: c6e632ac9b09e53e
+  "4.232.txt#4.232":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Expedited and Middle Housing Land Divisions
+      (or/clackamas/wilsonville/4/4.232.txt). L20 bars a middle housing land division for "two,
+      three, or four-Unit Cluster Housing" on recently platted lots unless the units average 60%
+      or less of the minimum lot size (4.232.txt#L18-L20). Cluster Housing is detached units
+      (4.planning.txt#L421), and the pod is attached. It is also a land-division step, not a
+      building standard.
+    fingerprint: 720cb0f6e795e4b5
+  "4.514.txt#4.514":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Willamette River Greenway use management
+      (or/clackamas/wilsonville/4/4.514.txt). Development in the greenway is set back 75 ft upland
+      from the top of bank (4.514.txt#L6). This already binds and is held: the traced area
+      wilsonville_greenway in flats/rules/resource_overlays.py L889-L900 makes any lot it touches
+      YELLOW, never GREEN, citing 4.514(.04). other_building is only the nearest closed label
+      (prior reading, wilsonville.yaml L939-L950).
+    fingerprint: 539b6b66fa0d3796
+  "4.610.40.txt#4.610.40":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Type C tree removal permit submittal: a tree survey drawn at a
+      minimum scale of one inch to 100 feet. A drafting instruction for an application, not a
+      standard on land. or/clackamas/wilsonville/4.610/4.610.40.txt#L13-L18
+    fingerprint: 62f5f269d6e060b6
+  "4.610.50.txt#4.610.50":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Type D permit for commercial woodlot harvesting; 30,000 sq ft
+      is a criterion for designating a commercial woodlot, not a minimum lot size for dwellings.
+      or/clackamas/wilsonville/4.610/4.610.50.txt#L1-L8
+    fingerprint: cbb0e9464f1c4c4d
+  "4.620.10.txt#4.620.10":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Tree protection during construction: how protective barriers
+      and stake cordons are set out. A construction practice, not a standard on what may stand.
+      or/clackamas/wilsonville/4.620/4.620.10.txt#L8-L15
+    fingerprint: f5f3f505bcdcf642
 definitions:
   # "157. Lot, Corner: A lot either (1) where two intersecting lot lines each
   # abut a street or private drive or (2) where the shortest lot line abuts a
@@ -1433,8 +957,10 @@ code:
   # standards, and it holds two figures the Development Code does not -- a
   # 12-foot one-way and 20-foot two-way access driveway minimum, and a
   # 50-foot clear drive aisle at the mouth of a parking lot with no stalls in
-  # it. Neither is encoded, because the route the code opens is narrow and
-  # conditional; the reading is in this layer's parking note.
+  # it. Until 2026-12-05 neither was encoded, because the route the code
+  # opens was read narrow and conditional; Steph ruled the driveway rules
+  # reach every lot (2026-12-05-wilsonville-driveway-rules-every-lot), and
+  # the widths are now held (this layer's parking note).
   #
   # Sliced to the driveway subsection. The manual is 224 pages of pavement
   # sections, water mains and trench backfill, and nothing else in it is about
@@ -1534,6 +1060,33 @@ defaults:
     drawn: true
     read_by: flats-encoder pws-gw (Opus)
     read_on: '2026-11-29'
+  # TOWNHOUSES IN AN EXISTING PLANNED DEVELOPMENT (lane clack-gaps-1204,
+  # 2026-12-04). WC 4.140(.10)E: "For new townhouses in existing residential
+  # planned developments in residential zones, the allowed density shall be
+  # the lesser of: (1) Four times the maximum net density for the lot(s) or
+  # parcel(s) established in the approved plan, or (2) 25 units per acre"
+  # (4/4.140.txt#L160). D exempts a quadplex from density beyond one unit a
+  # lot (#L154, L158), so only the townhouse plan is reached. No plan's
+  # density is held, nor which lots lie in one. Until 2026-12-05 the
+  # townhouse plan was held YELLOW in every zone. PD ZONES ONLY since Steph
+  # 2026-12-05 ("Only PD zones held", rulings.yaml
+  # 2026-12-05-wilsonville-pd-only-held): townhouse_density_plan_unread now
+  # sits on the planned-development zones alone, in their zone blocks below.
+  # 4.110(.01) names them (4/4.110.txt): C, "Planned Development Residential,
+  # which shall be designated 'PDR'" (PDR-1 to PDR-7, L5-L12); D and E, PDC
+  # and PDI (L13-L14); I, RN, "The RN zone is a Planned Development
+  # Residential zone" (L18-L19; 4.127(.01), 4/4.127.txt#L3); J, TC, "The TC
+  # zone is a Planned Development zone" (L20-L21). The city's Zoning layer
+  # maps PDR1-PDR6 (no PDR-7), PDC, PDI, PDI-RSIA, RN, TC (layer note above).
+  # PDC, PDI, PDI-RSIA and TC refuse the pod, so the hold is set in PDR1 to
+  # PDR6 and RN. V is held too, a judgement on the cautious side: 4.110 does
+  # not call V a Planned Development zone, but 4.125(.22) treats the Village
+  # zone's approved SAPs, PDPs and FDPs as "approved plans" that become
+  # non-conforming "in the same manner as other planned developments"
+  # (4/4.125.txt#L1020); V is held already by its pattern book, so nothing
+  # moves there. Answered: R ("Developments in the 'R' zone are not intended
+  # to be Planned Developments", 4/4.122.txt#L3) and OTR (the same words,
+  # 4/4.123.txt#L3).
   row_to_centerline_class_by:
     value: wilsonville
     cite: "Wilsonville 4.177(.02)B, the City Engineer determines right-of-way widths using the ranges provided in Chapter 3 of the Transportation System Plan, and C.1, dedication in accordance with the TSP before a building permit; TSP Chapter 3, the roadway classifications throughout the city are shown in Figure 3-2 (the city's Transportation Service layer, Functional_Class, kept to the city's own streets: street_row_wilsonville)"
@@ -1546,6 +1099,14 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1951
     retrieved: '2026-11-29'
     quote: "or/clackamas/wilsonville/4.planning.txt#L15759-L15762"
+    # The required setback of a street the TSP plans but has not built is
+    # barred to structures too (4.113(.02) A.4/B.4). Where those streets and
+    # their setbacks fall is drawn only on NO SCALE figures (traced as
+    # drawn_areas.future_streets), so a lot within reach is held, not refused.
+    qualified_by:
+      fact: wilsonville_future_street
+      cite: "Wilsonville 4.113(.02) A.4 and B.4, no structure shall be erected within the required setback for any future street shown within the City's adopted Transportation Master Plan or Transportation Systems Plan; 4.177(.02)C.3 is that setback for an arterial"
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L47,L62"
   arterial_setback_from_row_ft:
     value: 25
     cite: "Wilsonville 4.177(.02)C.3, the arterial special setback: 55 feet from the centerline or 25 feet from the right-of-way designated on the Master Plan, whichever is greater (the Master Plan right-of-way read as the TSP width the dedication takes)"
@@ -1687,6 +1248,14 @@ defaults:
   # the drawing is a raster scan with no text layer at all, where P100 at
   # least published its stall size in a title block. Nothing was read off it.
   #
+  # SUPERSEDED 2026-12-05 (Steph, "Every lot", rulings.yaml
+  # 2026-12-05-wilsonville-driveway-rules-every-lot): the route argument in
+  # the next three paragraphs is overturned. 4.177(.01) sends all development
+  # to the Public Works Standards (4.planning.txt#L15734-L15735) and PWS
+  # 201.1.04(b) sends all road access to 201.2.23 (pws.txt#L2381-L2383), so
+  # (l)'s widths are held below (driveway_min_width_*) and (e) and (g) in
+  # flats/config/driveway_spacing.yaml, on every lot. Kept as written:
+  #
   # THE MANUAL DOES HOLD TWO NUMBERS THE CODE DOES NOT, and neither is
   # encoded, because of the route rather than the reading. 201.2.23(l):
   # "Access driveways shall have a minimum width of 12 feet for one-way
@@ -1734,6 +1303,53 @@ defaults:
   # fronting only local streets may have either two approaches totalling 32
   # feet on one frontage or one 16-foot approach per frontage. Street class,
   # alley presence and frontage count are three site facts nothing measures.
+  # DRIVEWAY WIDTH (Steph 2026-12-05, every lot). PWS 201.2.23(l): "Access
+  # driveways shall have a minimum width of 12 feet for one-way traffic and
+  # 20 feet for two way traffic" (pws.201.2.23.txt#L84). The pod's court is
+  # reached by one drive, two-way unless a loop is drawn, so the 20 raises
+  # the drawn lane (flats.score.paper.drive_width). (j)'s case-by-case
+  # maximum is discretion and not held; 4.113(.14)D.4's 32 ft approach total
+  # below still caps it. E.5.b's 12 ft parking and maneuvering cap on a
+  # townhouse lot (parking_maneuvering_max_width_ft) is a condition of the
+  # front-access option (4/4.113.txt#L404-L412), not of the pod's rear court
+  # (flats.score.paper.drive_width docstring), so it does not meet this 20.
+  driveway_min_width_two_way_ft:
+    value: 20
+    cite: Wilsonville PWS 201.2.23(l), access driveways a minimum width of 20 feet for two way traffic; reaches every lot through 4.177(.01) and PWS 201.1.04(b) (Steph 2026-12-05, rulings.yaml 2026-12-05-wilsonville-driveway-rules-every-lot)
+    url: https://wilsonvilleoregon.gov/DocumentCenter/View/8275/Public-Works-Construction-Standards-2017-PDF
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/wilsonville/pws.201.2.23.txt#L84-L85"
+    via: "or/clackamas/wilsonville/pws.txt#L2381-L2383"
+  # DRIVE THROAT (Steph 2026-12-08, rulings.yaml
+  # 2026-12-08-wilsonville-drive-throat-no-stalls). PWS 201.2.23(m): "A
+  # clear drive aisle, containing no parking spaces or intersecting drive
+  # aisles, shall be provided at all parking lot access driveways ... 1.
+  # Within 50 feet of the back of sidewalk or right-of-way boundary,
+  # whichever is greater, for access driveways with less than 100 Average
+  # Daily Trips (ADT)" (pws.201.2.23.txt#L87-L91); four homes make well
+  # under 100 trips a day, so (2)'s 100 ft is not reached. Steph: "for the
+  # length of a driveway, up to 50 feet, no parking slots; once the driveway
+  # ends, you can have parking slots right away." Measured on the drawn
+  # plan (flats.ingest.quadfit.court_in_drive_throat): a court alongside
+  # the drawn lane within 50 ft of the street line, or one meeting the
+  # street with no lane, is held out of GREEN (COURT_IN_DRIVE_THROAT). The
+  # City Engineer's cut to 20 ft (L98) is discretion and not taken. The band
+  # runs from the lot line (moved in by any held dedication); a sidewalk in
+  # an easement on the lot is not mapped.
+  parking_drive_clear_ft:
+    value: 50
+    cite: Wilsonville PWS 201.2.23(m)1, a clear drive aisle containing no parking spaces within 50 feet of the back of sidewalk or right-of-way boundary, whichever is greater, for access driveways with less than 100 ADT; read per Steph 2026-12-08 (no stall along the driveway for its first 50 ft; a court at its end is clear)
+    url: https://wilsonvilleoregon.gov/DocumentCenter/View/8275/Public-Works-Construction-Standards-2017-PDF
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/wilsonville/pws.201.2.23.txt#L87-L91"
+    via: "or/clackamas/wilsonville/pws.txt#L2381-L2383"
+  driveway_min_width_one_way_ft:
+    value: 12
+    cite: Wilsonville PWS 201.2.23(l), access driveways a minimum width of 12 feet for one-way traffic; reaches every lot through 4.177(.01) and PWS 201.1.04(b) (Steph 2026-12-05, rulings.yaml 2026-12-05-wilsonville-driveway-rules-every-lot)
+    url: https://wilsonvilleoregon.gov/DocumentCenter/View/8275/Public-Works-Construction-Standards-2017-PDF
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/wilsonville/pws.201.2.23.txt#L84-L85"
+    via: "or/clackamas/wilsonville/pws.txt#L2381-L2383"
   driveway_approach_max_width_ft:
     value: 32
     cite: Wilsonville Development Code 4.113(.14)D.4, total width of all driveway approaches per frontage
@@ -2314,6 +1930,25 @@ zones:
       value: 4
       cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Example Middle Housing Styles and Style Guidelines roof pitches"
       quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L371-L373,L414,L418,L422"
+    # THE STREET PORCH (FOLLOWUPS 240, cards-240-work 2026-12-07; card
+    # old-town-residential-design-standards.txt#, outcome applies). Step 2
+    # makes every project fit one of "the three architectural styles" (L209),
+    # and all three print "On each lot, at least one porch must be provided on
+    # a street-facing facade", 6 ft wide by 6 ft deep or larger (Western
+    # Farmhouse L276-L277, Craftsman L307-L308, L310, New Ranch L339-L342).
+    # The pod has no porch (rulings.yaml 2026-11-08-no-porch-end-door), so it
+    # fails here, RED -- a COORDINATOR CALL by analogy with Steph's four porch
+    # rulings (2026-11-28 Oregon City, 2026-11-30 Tigard, 2026-12-05
+    # Milwaukie and Sandy), rulings.yaml
+    # 2026-12-07-wilsonville-old-town-porch-red. Stored as printed: the 6 ft
+    # depth. Moves nothing today: OTR is RED on the roof pitch above.
+    # Not encoded, no field: L518-L519, on a lot over 75 ft wide at the front
+    # lot line a single street-facing facade may not exceed 60 percent of the
+    # lot width (the pod's 80 ft face needs a lot about 133 ft wide).
+    front_porch_min_depth_ft:
+      value: 6
+      cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Step 2 (one of three styles) and each style's porch: on each lot at least one porch on a street-facing facade, 6 ft wide by 6 ft deep or larger"
+      quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L209,L276-L277,L307-L308,L310,L339-L342"
     max_height_ft:
       value: 25
       cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Using Design Standards, Step 2.2.d"
@@ -2421,6 +2056,17 @@ zones:
       against 25), so OTR stays RED. quadfit confidence:
       needs_verification.'
   PDR1:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -2607,6 +2253,17 @@ zones:
     notes: 'quadfit confidence: verified | PDR-1 base min lot 20,000sf (>10,000 -> 20/10/20 setbacks).
       Depth 100ft, height 35ft. Permits duplex/triplex/quadplex outright.'
   PDR2:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -2781,6 +2438,17 @@ zones:
     notes: 'quadfit confidence: verified | Base min lot 7,000sf. Depth 70ft, height 35ft. Coverage curve
       45/40/25 as lot grows. 2-story: side 7/rear 20.'
   PDR3:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -2966,6 +2634,17 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (note B, PDR-3..7; base lot min 4,500).
       Depth 60ft, height 35ft. 2-story: side 7/rear 20. 24 ft frontage on a cul-de-sac.'
   PDR4:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3150,6 +2829,17 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (base lot min 3,000). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   PDR5:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3323,6 +3013,17 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (base lot min 2,000). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   PDR6:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3496,6 +3197,17 @@ zones:
     notes: 'quadfit confidence: verified | Quadplex needs 7,000sf (no base lot minimum). Depth 60ft, height
       35ft. 2-story: side 7/rear 20.'
   RN:
+    # Planned-development zone (4.110(.01)): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.110.txt#L5,L18-L19"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -3742,6 +3454,18 @@ zones:
       when East/South lots appear in the fabric (Table 8B, and (.06)F lets any single-family lot
       there be built as middle housing) or if the city declares West''s initial development done.'
   V:
+    # Held as a planned-development zone by 4.125(.22) (a judgement, layer
+    # note in defaults): the 4.140(.10)E townhouse density
+    # hold (Steph 2026-12-05, 2026-12-05-wilsonville-pd-only-held; layer note
+    # in defaults).
+    townhouse_density_plan_unread:
+      value: true
+      only_when: [unit_lots]
+      cite: "Wilsonville 4.140(.10)E, new townhouses in existing residential planned developments: the lesser of four times the maximum net density for the lot established in the approved plan, or 25 units per acre; D exempts quadplexes; held in the Planned Development zones only (4.110(.01))"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"
+      via: "or/clackamas/wilsonville/4/4.125.txt#L1020"
     # FRONT-YARD AVERAGING (WC 4.182; Steph 2026-11-30, rulings.yaml
     # 2026-11-30-wilsonville-front-yard-averaging-flag): "In any residential
     # zone" the front yard follows the existing front yards of two adjoining
@@ -4124,6 +3848,14 @@ zones:
       # MIDDLE HOUSING", and 4.001(182) puts the quadplex inside middle
       # housing. So the one residential use Town Center permits is the one
       # this product is not.
+      # RE-READ 2026-12-07 (FOLLOWUPS 218(b), Supp. No. 7): Ord. 903 added a
+      # second term, 4.001(192) "Multi-family housing" (three or more units,
+      # naming townhouses; 4/4.001.txt#L344-L345), which would take the pod
+      # in. 4.132 does not use it: its use is "Multiple-family Dwelling
+      # Units" (4/4.132.txt#L28), the term 4.001(97) defines, and a search
+      # of 4/4.132.txt finds no "Multi-family housing" (its one other
+      # mention, "multifamily buildings" at L440, is an entry-orientation
+      # design standard, not a use). The value stands.
       value: false
       quote: "or/clackamas/wilsonville/4.planning.txt#L572-L574,L8368,L8370"
     notes: 'THE OTHER HALF OF THE UNENCODED-ZONE GAP, read 2026-09-01 with the Village Zone. TC is 59
@@ -4455,6 +4187,79 @@ zones:
       all uses provided in the Master Plan", which is a plan for the
       corrections campus, not a door for a four-unit building on a lot --
       PF's reading of its own (.08)B, above.
+
+# Boundaries the code draws on a map nobody publishes as data, traced here
+# (flats/geom/drawn.py).
+drawn_areas:
+  future_streets:
+    condition: wilsonville_future_street
+    zones: [R, OTR, PDR1, PDR2, PDR3, PDR4, PDR5, PDR6, RN, V, TC, FDAHR, FDAHC, FDAHI, FDAHP, FDAHV, PDC, PDI, PF, PDI-RSIA, PFC]
+    file: or/clackamas/wilsonville/future-streets.geojson
+    within_ft: 78.5
+    source: >-
+      Traced 2026-12-05 (wilsonville-future-streets) from the city's 2013
+      Transportation System Plan as amended by Ord. No. 877 (DocumentCenter
+      View/2508, sha256 5c4b351d...): Figure 3-2 (functional classification,
+      future streets dashed in their class colour) and the quadrant project
+      figures 5-3, 5-4, 5-5, 5-6 and 5-8, georeferenced on street
+      intersections and the city's centrelines, plus the city's own 14
+      'Future' lines from its 2012 functional-class layer. 39 lines cut into
+      49 stretches; each states its project, legend class, WITHIN_FT and
+      EDGE_FT, and 13 stretches built since are RELEASED. The file's
+      source block holds the method, residuals and edge.
+    quote: "or/clackamas/wilsonville/4/4.113.txt#L47,L62"
+    cite: WDC 4.113(.02) A.4, B.4; 4.177(.02)C.3; TSP Roadway Extensions RE-04 to RE-17 and RE-P1 to RE-P15
+    note: >-
+      4.113(.02) A.4 (and B.4, word for word) bars any structure "within the
+      required setback for any future street shown within the City's adopted
+      ... Transportation Systems Plan". The required setback runs from the
+      planned street's right-of-way: the zone's street setback (20 ft at the
+      most here) or, for an arterial, 4.177's 55 ft from the centreline or 25
+      ft from the right-of-way, whichever is greater. Measured from the drawn
+      centreline that is 78.5 ft for a major arterial, 66 for a minor
+      arterial, 66.5 for a collector or main street and 53 for a local
+      street, each line's WITHIN_FT (within_ft here is the widest, used by a
+      line that states none). The figures are NO SCALE: the fit puts a line
+      60 to 210 ft from where it may lie, more than the setback is wide, so
+      no lot can be shown inside it and none is refused. True (any of the lot
+      within WITHIN_FT + EDGE_FT of any line) holds the lot open through the
+      qualified_by on arterial_setback_from_centerline_ft; False lifts it.
+      4.113 governs residential development in every zone, so all 21 zones
+      are asked. A stretch now built as a public RLIS street of the same
+      alignment, carrying the planned street's name within the line's edge
+      or lying within 30 ft of the traced line, is released (RELEASED,
+      BUILT_ALONG):
+      the screen measures that real street and its setbacks (coordinator call
+      2026-12-05-wilsonville-built-future-streets). A lot any unbuilt stretch
+      reaches stays held.
+  iamp_overlay:
+    condition: wilsonville_iamp_overlay
+    zones: [R, OTR, PDR1, PDR2, PDR3, PDR4, PDR5, PDR6, RN, V, TC, FDAHR, FDAHC, FDAHI, FDAHP, FDAHV, PDC, PDI, PF, PDI-RSIA, PFC]
+    file: or/clackamas/wilsonville/iamp-overlay.geojson
+    source: >-
+      Traced 2026-12-05 (cov-clack-c) from the city's IAMP Overlay map, its
+      current Figure I-1 (Esri GeoPDF of 2023-06-16, DocumentCenter/View/9141):
+      the boundary stroke read as a vector path and carried to the ground by
+      the map's own GPTS/LPTS, residual 0.72 ft, 961.8 acres. Grown 24 ft, the
+      width of the drawn line. Drawn provenance in the file's source block.
+    quote: "or/clackamas/wilsonville/4.133/4.133.02.txt#L2"
+    cite: WDC 4.133.02 (parcels wholly or partially within the IAMP Overlay Zone, as shown on Figure I-1); 4.133.04(.04) A-C; 4.133.05(.01) C.1.b, E.1.c, F
+    note: >-
+      Inside means a parcel wholly or partly in the overlay. Access to a
+      public street there "shall be granted only after joint review by the
+      City and the Oregon Department of Transportation" as a Class II
+      decision (4.133/4.133.04.txt#L14-L18), and a development needing a
+      4.004 Development Permit submits a Traffic Impact Analysis
+      (4.133.05.txt#L10-L14) approved only where the design has "the least
+      negative impact" and makes "the most efficient use of land and public
+      facilities as practicable" (#L35-L38); "The City may deny, approve, or
+      approve a development proposal with appropriate conditions" (#L44).
+      That is a review deciding on more than measured standards: GREEN with
+      CLEAR-OBJECTIVE inside the urban growth boundary (rulings.yaml
+      2026-10-15-clear-objective-green-flag), else a closer look with
+      REVIEW-CONDITIONS (flats/score/screen.py AREA_REVIEWS). A lot the
+      line cuts is asked as if inside. Every zone is listed: the overlay
+      lays its review over whatever zone lies under it (4.133.03, L2).
 
 # References beside an encoded value that cannot reach this building
 # (crossrefs ledger, flats/encode/crossrefs.py).

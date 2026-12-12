@@ -109,6 +109,9 @@ jurisdictions:
         #   or/multnomah/portland/33.110.txt#L746-L747
         setback_alley_ft: 0
         min_lot_sqft: 12000
+        # PCC 33.110.202 Table 110-3 (oldcards-pdx 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -125,6 +128,9 @@ jurisdictions:
         #   or/multnomah/portland/33.110.txt#L746-L747
         setback_alley_ft: 0
         min_lot_sqft: 6000
+        # PCC 33.110.202 Table 110-3 (oldcards-pdx 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -141,6 +147,9 @@ jurisdictions:
         #   or/multnomah/portland/33.110.txt#L746-L747
         setback_alley_ft: 0
         min_lot_sqft: 4200
+        # PCC 33.110.202 Table 110-3 (oldcards-pdx 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -157,6 +166,9 @@ jurisdictions:
         #   or/multnomah/portland/33.110.txt#L746-L747
         setback_alley_ft: 0
         min_lot_sqft: 3000
+        # PCC 33.110.202 Table 110-3 (oldcards-pdx 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/portland/33.110/33.110.202.txt#L25,L28-L32
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "PCC 33.110 Tables 110-2/110-4/110-5/110-7; 33.110.265.E"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -1658,6 +1670,9 @@ jurisdictions:
         #   or/multnomah/_unincorporated/33.110.txt#L710-L711
         setback_alley_ft: 0
         min_lot_sqft: 6000
+        # County copy of PCC 33.110.202 Table 110-3 (oldcards-mult 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/_unincorporated/33.110.txt#L372-L376
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Portland-administered pockets); 33.418"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -1674,6 +1689,9 @@ jurisdictions:
         #   or/multnomah/_unincorporated/33.110.txt#L710-L711
         setback_alley_ft: 0
         min_lot_sqft: 12000
+        # County copy of PCC 33.110.202 Table 110-3 (oldcards-mult 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/_unincorporated/33.110.txt#L372-L376
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Dunthorpe-Riverdale is largely R20); 33.418"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -1748,6 +1766,9 @@ jurisdictions:
         #   or/multnomah/_unincorporated/33.110.txt#L710-L711
         setback_alley_ft: 0
         min_lot_sqft: 4200
+        # County copy of PCC 33.110.202 Table 110-3 (oldcards-mult 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/_unincorporated/33.110.txt#L372-L376
+        min_lot_width_ft: 36
         coverage_curve: [[0, 0, 50], [3000, 1500, 37.5], [5000, 2250, 15], [20000, 4500, 7.5]]
         source: "Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
@@ -1823,6 +1844,9 @@ jurisdictions:
         #   or/multnomah/_unincorporated/33.110.txt#L710-L711
         setback_alley_ft: 0
         min_lot_sqft: 3000
+        # County copy of PCC 33.110.202 Table 110-3 (oldcards-mult 2026-12-04): RF through R5, 36 ft wide.
+        #   or/multnomah/_unincorporated/33.110.txt#L372-L376
+        min_lot_width_ft: 36
         source: "Portland Zoning Code 33.110 Tables 110-2/110-4/110-5/110-7 (Portland-administered pockets); 33.110.205"
         source_url: "https://www.portland.gov/sites/default/files/code/110-sd-zone_2.pdf"
         confidence: needs_verification
@@ -2538,6 +2562,7 @@ jurisdictions:
         setback_street_side_ft: 8
         min_lot_sqft: 3000
         max_coverage_pct: 75
+        min_density_du_per_acre: 10
         source: "HV LDC 16.22.050 (MUR-A, Mixed Use Residential-Attached); Table 16.22.050-1 permitted uses, Table 16.22.050-2 development standards"
         source_url: "https://ecode360.com/print/HA4934?guid=43529907"
         confidence: needs_verification
@@ -3245,6 +3270,16 @@ jurisdictions:
     # street frontage.
     #   or/clackamas/tualatin/31.definitions.txt#L22
     lot_width_measure: center_parallel
+    # holds-lotdims (2026-12-05): the corner lot's width, "the horizontal
+    # distance between the front lot line and a side lot line", is read on
+    # two lines nobody can pick between, so the corner is measured facing
+    # each street (`every`): s4 hands FLATS the narrower and the wider centre
+    # line, and FLATS passes the row only where the narrower clears it, fails
+    # it only where the wider misses, and holds the rest. (Steph made the
+    # shortest street the front for the YARDS, 2026-11-29; on a rectangle the
+    # narrower centre line is the one parallel to that front.)
+    #   or/clackamas/tualatin/31.definitions.txt#L22-L24
+    front_lot_line_rule: every
     # States a lot WIDTH and an AVERAGE lot width (TDC 31.060) and no lot
     # depth, so there is no depth measure to encode.
     zones:
@@ -3797,6 +3832,15 @@ jurisdictions:
     # Depth, Minimum Average", 392-8, has no definition of its own).
     #   or/washington/_unincorporated/cdc.106.definitions.txt#L663-L664
     lot_depth_measure: midpoints
+    # holds-lotdims (2026-12-05): NMU and CCMU's "Lot Width, Minimum Average"
+    # (85 ft, 392-8) is defined nowhere in CDC 106 (whole-document grep for
+    # "average": no lot-width entry), so no one line answers it. An average
+    # of widths lies between the narrowest and the widest, so s4 takes both,
+    # along the band between the side lot lines, facing the narrowest front;
+    # FLATS passes the row on the narrowest, fails it on the widest, and holds
+    # what lies between (flats.ingest.quadfit.WIDTH_BOUNDS).
+    #   or/washington/_unincorporated/392/392-8.txt#L11-L13
+    extra_width_measures: [band_least, band_most]
     zones:
       - zone: "R-5"
         quadplex_allowed: true
@@ -3977,8 +4021,8 @@ jurisdictions:
         quadplex_allowed: true
         min_density_du_per_acre: 24
         setback_front_ft: 0
-        setback_side_ft: 10
-        setback_rear_ft: 20
+        setback_side_ft: 25
+        setback_rear_ft: 25
         source: "Washington County CDC 375 Table A (Middle Housing N; no four-unit row) + 375-5.2 + 106-143"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
@@ -3987,8 +4031,8 @@ jurisdictions:
         quadplex_allowed: true
         min_density_du_per_acre: 40
         setback_front_ft: 0
-        setback_side_ft: 10
-        setback_rear_ft: 20
+        setback_side_ft: 25
+        setback_rear_ft: 25
         source: "Washington County CDC 375 Table A (Middle Housing N; no four-unit row) + 375-5.2 + 106-143"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
@@ -3996,8 +4040,8 @@ jurisdictions:
       - zone: "TO:BUS"
         quadplex_allowed: true
         setback_front_ft: 15
-        setback_side_ft: 10
-        setback_rear_ft: 20
+        setback_side_ft: 25
+        setback_rear_ft: 25
         source: "Washington County CDC 375 Table A (Middle Housing N; no four-unit row) + 375-5.2 + 106-143"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
@@ -4017,37 +4061,37 @@ jurisdictions:
       - zone: "NMU"
         quadplex_allowed: true
         setback_front_ft: 10
+        setback_side_ft: 15
+        setback_rear_ft: 15
         setback_street_side_ft: 10
         min_lot_sqft: 6000
         min_frontage_ft: 40
         min_lot_depth_ft: 50
         min_density_du_per_acre: 20
-        setback_side_ft: 10
-        setback_rear_ft: 20
         source: "Washington County CDC 392-4, Attached Dwelling Unit (Type II in NMU) + 106-70.1 B"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/washington/_unincorporated NMU) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/washington/_unincorporated NMU) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "CCMU"
         quadplex_allowed: true
         setback_front_ft: 10
+        setback_side_ft: 25
+        setback_rear_ft: 25
         setback_street_side_ft: 10
         min_lot_sqft: 6000
         min_frontage_ft: 40
         min_lot_depth_ft: 50
         min_density_du_per_acre: 20
-        setback_side_ft: 10
-        setback_rear_ft: 20
         source: "Washington County CDC 392-4, Attached Dwelling Unit (Type II in CCMU) + 106-70.1 B"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/washington/_unincorporated CCMU) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/washington/_unincorporated CCMU) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "CBD"
         quadplex_allowed: true
         min_density_du_per_acre: 20
         setback_front_ft: 15
-        setback_side_ft: 10
-        setback_rear_ft: 20
+        setback_side_ft: 25
+        setback_rear_ft: 25
         source: "Washington County CDC 313-5.3, new dwelling units except pursuant to 313-3.40"
         source_url: "https://api.municode.com/PublicationPdfDownload/3090"
         confidence: "needs_verification"
@@ -4902,6 +4946,15 @@ jurisdictions:
     # lines" (Milwaukie's form).
     #   or/washington/sherwood/16.10/16.10.020.txt#L236
     lot_depth_measure: average
+    # holds-lotdims (2026-12-05): "for corner lots, there shall be as many
+    # front lines as there are street frontages" (#L245), and the corner
+    # lot's width is "the horizontal distance between the front lot line and
+    # a side lot line" (#L249). No one front, so a corner lot is measured
+    # facing every street (`every`): FLATS passes the width and the depth
+    # only where they clear facing every street, fails them only where they
+    # miss facing every street, and holds the rest.
+    #   or/washington/sherwood/16.10/16.10.020.txt#L245-L249
+    front_lot_line_rule: every
     zones:
       - zone: "VLDR"
         quadplex_allowed: true
@@ -5624,10 +5677,13 @@ jurisdictions:
         setback_front_ft: 15
         setback_side_ft: 10
         setback_rear_ft: 15
+        setback_street_side_ft: 15
+        min_lot_sqft: 10000
+        max_coverage_pct: 55
         source: "Estacada EMC 16.20.020 and 16.20.030 (B), triplex and commonwall up to three units are outright; middle housing with four dwelling units is a conditional use"
         source_url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/clackamas/estacada R-2) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_front_ft, setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
+        notes: "Ported from the FLATS corpus (or/clackamas/estacada R-2) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "NCR"
         quadplex_allowed: true
         setback_front_ft: 15
@@ -5872,6 +5928,15 @@ jurisdictions:
     #   or/washington/cornelius/18.195/18.195.120.txt#L21
     lot_depth_measure: midpoints
     front_lot_line_rule: narrowest
+    # holds-lotdims (2026-12-05): with no place along the depth named, the
+    # width is every line between the side lot lines parallel to the front.
+    # s4 takes the narrowest and the widest along that band; FLATS passes the
+    # row on the narrowest, fails it on the widest, and holds what lies
+    # between (flats.ingest.quadfit.WIDTH_BOUNDS). Front: the narrowest
+    # frontage (Steph 2026-10-01, rulings.yaml
+    # 2026-10-01-cornelius-corner-front-narrowest).
+    #   or/washington/cornelius/18.195/18.195.120.txt#L27
+    extra_width_measures: [band_least, band_most]
     zone_aliases:
       "A2": "A-2"
       "C2": "C-2"

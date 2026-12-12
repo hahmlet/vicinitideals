@@ -48,7 +48,14 @@ def corpus() -> dict:
 
 @pytest.mark.parametrize(
     ("zone", "beside_a_house", "all_commercial"),
-    [*((z, 10, 0) for z in COMMERCIAL), ("EX", 5, 0), ("IR", 10, 10)],
+    [
+        *((z, 10, 0) for z in COMMERCIAL),
+        ("EX", 5, 0),
+        ("IR", 10, 10),
+        # 2026-12-04 (flats/new-cards): Table 150-2's CI2 column, 5 ft @ L3,
+        # once RICAP 11 let homes into CI2; no variant, as IR.
+        ("CI2", 5, 5),
+    ],
 )
 def test_the_strip_is_the_one_the_code_prints(corpus, zone, beside_a_house, all_commercial) -> None:
     rules = RuleSet(corpus)

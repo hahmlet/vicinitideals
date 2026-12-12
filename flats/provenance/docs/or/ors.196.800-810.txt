@@ -1,0 +1,179 @@
+196.800 Definitions for ORS 196.600 to 196.921. As used in ORS 196.600 to 196.921, unless the context requires otherwise:
+
+(1) “Channel relocation” means a change in location of a channel in which a new channel is dug and the flow is diverted from the old channel into the new channel if more than 50 cubic yards of material is removed in constructing the new channel or if it would require more than 50 cubic yards of material to completely fill the old channel.
+
+(2) “Estuary” means:
+
+(a) For waters other than the Columbia River, the body of water from the ocean to the head of tidewater that is partially enclosed by land and within which salt water is usually diluted by fresh water from the land, including all associated estuarine waters, tidelands, tidal marshes and submerged lands; and
+
+(b) For the Columbia River, all waters from the mouth of the river up to the western edge of Puget Island, including all associated estuarine waters, tidelands, tidal marshes and submerged lands.
+
+(3) “Fill” means the total of deposits by artificial means equal to or exceeding 50 cubic yards or more of material at one location in any waters of this state.
+
+(4) “General authorization” means an authorization granted under ORS 196.850 for a category of activities involving removal or fill, or both, without a permit.
+
+(5) “General permit” means a permit for removal activities or fill activities that are substantially similar in nature, are recurring or ongoing, and have predictable effects and outcomes.
+
+(6) “Intermittent stream” means any stream which flows during a portion of every year and which provides spawning, rearing or food-producing areas for food and game fish.
+
+(7) “Large woody debris” means any naturally downed wood that captures gravel, provides stream stability or provides fish habitat, or any wood placed into waters of this state as part of a habitat improvement or conservation project.
+
+(8) “Material” means rock, gravel, sand, silt and other inorganic substances, and large woody debris, removed from waters of this state and any materials, organic or inorganic, used to fill waters of this state.
+
+(9) “Mitigation” means the reduction of adverse effects of a proposed project by considering, in the following order:
+
+(a) Avoiding the effect altogether by not taking a certain action or parts of an action;
+
+(b) Minimizing the effect by limiting the degree or magnitude of the action and its implementation;
+
+(c) Rectifying the effect by repairing, rehabilitating or restoring the affected environment;
+
+(d) Reducing or eliminating the effect over time by preservation and maintenance operations during the life of the action by monitoring and taking appropriate corrective measures; and
+
+(e) Compensating for the effect by creating, restoring, enhancing or preserving substitute functions and values for the waters of this state.
+
+(10) “Person” means a person, a public body as defined in ORS 174.109, the federal government, when operating in any capacity other than navigational servitude, or any other legal entity.
+
+(11) “Practicable” means capable of being accomplished after taking into consideration the cost, existing technology and logistics with respect to the overall project purpose.
+
+(12) “Public use” means a publicly owned project or a privately owned project that is available for use by the public.
+
+(13) “Removal” means:
+
+(a) The taking of more than 50 cubic yards or the equivalent weight in tons of material in any waters of this state in any calendar year; or
+
+(b) The movement by artificial means of an equivalent amount of material on or within the bed of such waters, including channel relocation.
+
+(14) “Riprap” means the facing of a streambank with rock or similar substance to control erosion in accordance with rules adopted by the Department of State Lands.
+
+(15) “Water resources” includes not only water itself but also aquatic life and habitats therein and all other natural resources in and under the waters of this state.
+
+(16) “Waters of this state” means all natural waterways, tidal and nontidal bays, intermittent streams, constantly flowing streams, lakes, wetlands, that portion of the Pacific Ocean that is in the boundaries of this state, all other navigable and nonnavigable bodies of water in this state and those portions of the ocean shore, as defined in ORS 390.605, where removal or fill activities are regulated under a state-assumed permit program as provided in 33 U.S.C. 1344(g) of the Federal Water Pollution Control Act, as amended.
+
+(17) “Wetland conservation plan” means a written plan providing for wetland management containing a detailed and comprehensive statement of policies, standards and criteria to guide public and private uses and protection of wetlands, waters and related adjacent uplands and which has specific implementing measures and which apply to designated geographic areas of the State of Oregon.
+
+(18) “Wetlands” means those areas that are inundated or saturated by surface or ground water at a frequency and duration sufficient to support, and that under normal circumstances do support, a prevalence of vegetation typically adapted for life in saturated soil conditions. [Formerly 541.605 and then 196.670; 1999 c.373 §1; 2003 c.253 §7; 2003 c.738 §14; 2007 c.849 §2; 2009 c.343 §18; 2013 c.198 §1; 2023 c.403 §13]
+
+Note: Operation of the amendments to 196.800 by section 1, chapter 516, Oregon Laws 2001, is dependent upon further approval by the Legislative Assembly. See section 11, chapter 516, Oregon Laws 2001, as amended by section 19, chapter 11, Oregon Laws 2009. The text that is operative after that approval, including amendments by section 8, chapter 253, Oregon Laws 2003, section 15, chapter 738, Oregon Laws 2003, section 3, chapter 849, Oregon Laws 2007, section 19, chapter 343, Oregon Laws 2009, section 2, chapter 198, Oregon Laws 2013, and section 14, chapter 403, Oregon Laws 2023, is set forth for the user’s convenience.
+
+196.800. As used in ORS 196.600 to 196.921, unless the context requires otherwise:
+
+(1) “Channel relocation” means a change in location of a channel in which a new channel is dug and the flow is diverted from the old channel into the new channel.
+
+(2) “Estuary” means:
+
+(a) For waters other than the Columbia River, the body of water from the ocean to the head of tidewater that is partially enclosed by land and within which salt water is usually diluted by fresh water from the land, including all associated estuarine waters, tidelands, tidal marshes and submerged lands; and
+
+(b) For the Columbia River, all waters from the mouth of the river up to the western edge of Puget Island, including all associated estuarine waters, tidelands, tidal marshes and submerged lands.
+
+(3) “Fill” means the deposit by artificial means of material at one location in any waters of this state.
+
+(4) “General authorization” means an authorization granted under ORS 196.850 for a category of activities involving removal or fill, or both, without a permit.
+
+(5) “General permit” means a permit for removal activities or fill activities that are substantially similar in nature, are recurring or ongoing, and have predictable effects and outcomes.
+
+(6) “Intermittent stream” means any stream which flows during a portion of every year and which provides spawning, rearing or food-producing areas for food and game fish.
+
+(7) “Large woody debris” means any naturally downed wood that captures gravel, provides stream stability or provides fish habitat, or any wood placed into waters of this state as part of a habitat improvement or conservation project.
+
+(8) “Material” means rock, gravel, sand, silt and other inorganic substances, and large woody debris, removed from waters of this state and any materials, organic or inorganic, used to fill waters of this state.
+
+(9) “Mitigation” means the reduction of adverse effects of a proposed project by considering, in the following order:
+
+(a) Avoiding the effect altogether by not taking a certain action or parts of an action;
+
+(b) Minimizing the effect by limiting the degree or magnitude of the action and its implementation;
+
+(c) Rectifying the effect by repairing, rehabilitating or restoring the affected environment;
+
+(d) Reducing or eliminating the effect over time by preservation and maintenance operations during the life of the action by monitoring and taking appropriate corrective measures; and
+
+(e) Compensating for the effect by creating, restoring, enhancing or preserving substitute functions and values for the waters of this state.
+
+(10) “Person” means a person, a public body, as defined in ORS 174.109, the federal government, when operating in any capacity other than navigational servitude, or any other legal entity.
+
+(11) “Practicable” means capable of being accomplished after taking into consideration the cost, existing technology and logistics with respect to the overall project purpose.
+
+(12) “Public use” means a publicly owned project or a privately owned project that is available for use by the public.
+
+(13) “Removal” means:
+
+(a) The taking of material in any waters of this state; or
+
+(b) The movement by artificial means of material within the bed of such waters, including channel relocation.
+
+(14) “Riprap” means the facing of a streambank with rock or similar substance to control erosion in accordance with rules adopted by the Department of State Lands.
+
+(15) “Water resources” includes not only water itself but also aquatic life and habitats therein and all other natural resources in and under the waters of this state.
+
+(16) “Waters of this state” means all natural waterways, tidal and nontidal bays, intermittent streams, constantly flowing streams, lakes, wetlands, that portion of the Pacific Ocean that is in the boundaries of this state, all other navigable and nonnavigable bodies of water in this state and those portions of the ocean shore, as defined in ORS 390.605, where removal or fill activities are regulated under a state-assumed permit program as provided in 33 U.S.C. 1344(g) of the Federal Water Pollution Control Act, as amended.
+
+(17) “Wetland conservation plan” means a written plan providing for wetland management containing a detailed and comprehensive statement of policies, standards and criteria to guide public and private uses and protection of wetlands, waters and related adjacent uplands and which has specific implementing measures and which apply to designated geographic areas of the State of Oregon.
+
+(18) “Wetlands” means those areas that are inundated or saturated by surface or ground water at a frequency and duration sufficient to support, and that under normal circumstances do support, a prevalence of vegetation typically adapted for life in saturated soil conditions.
+
+Note: Sections 11 to 14, chapter 516, Oregon Laws 2001, provide:
+
+Sec. 11. The amendments to ORS 196.800, 196.810, 196.850, 196.895, 196.905 [renumbered 196.921], 196.990, 390.835, 421.628 and 459.047 by sections 1 to 10, chapter 516, Oregon Laws 2001, and the repeal of section 2, chapter 45, Oregon Laws 1989, by section 13, chapter 516, Oregon Laws 2001, become operative on January 2 of the even-numbered year following the date the United States Environmental Protection Agency grants authority by letter to the Department of State Lands to administer permits for the discharge of dredge or fill materials under section 404 of the Federal Water Pollution Control Act (P.L. 92-500, as amended) and the Legislative Assembly approves the grant of authority. [2001 c.516 §11; 2009 c.11 §19]
+
+Sec. 12. (1) The Department of State Lands may take any action necessary to prepare to fully implement the provisions of this 2001 Act prior to the operative date of this 2001 Act.
+
+(2) The department shall periodically report to the appropriate committee of the Legislative Assembly on the status of its effort to assume authority to administer permits for the discharge of dredge or fill materials under section 404 of the Federal Water Pollution Control Act (P.L. 92-500, as amended).
+
+(3) After the Legislative Assembly approves the grant of authority, the department shall notify the Legislative Assembly prior to the transfer of authority from the United States Environmental Protection Agency. [2001 c.516 §12]
+
+Sec. 13. Section 2, chapter 45, Oregon Laws 1989, is repealed. [2001 c.516 §13]
+
+Sec. 14. If, after assuming authority to administer permits for the discharge of dredge or fill materials under section 404 of the Federal Water Pollution Control Act (P.L. 92-500, as amended), the Department of State Lands seeks to relinquish the authority granted to the department by the federal government, the department shall, in compliance with ORS 171.130 and at least two years prior to the anticipated date for relinquishing the authority, submit to the Legislative Assembly a proposed legislative measure designed to implement a state permitting program for the dredging and filling of materials in the waters of this state. [2001 c.516 §14]
+
+196.805 Policy. (1) The protection, conservation and best use of the water resources of this state are matters of the utmost public concern. Streams, lakes, bays, estuaries and other bodies of water in this state, including not only water and materials for domestic, agricultural and industrial use but also habitats and spawning areas for fish, avenues for transportation and sites for commerce and public recreation, are vital to the economy and well-being of this state and its people. Unregulated removal of material from the beds and banks of the waters of this state may create hazards to the health, safety and welfare of the people of this state. Unregulated filling in the waters of this state for any purpose, may result in interfering with or injuring public navigation, fishery and recreational uses of the waters. In order to provide for the best possible use of the water resources of this state, it is desirable to centralize authority in the Director of the Department of State Lands, and implement control of the removal of material from the beds and banks or filling of the waters of this state.
+
+(2) The director shall take into consideration all beneficial uses of water including streambank protection when administering fill and removal statutes.
+
+(3) There shall be no condemnation, inverse condemnation, other taking, or confiscating of property under ORS 196.600 to 196.921 without due process of law. [Formerly 541.610 and then 196.675; 2003 c.738 §16; 2012 c.108 §7]
+
+196.806 Adoption of fees by rule. (1) In accordance with ORS chapter 183, the Director of the Department of State Lands shall adopt rules to establish fees for:
+
+(a) Applications for, and renewal of, removal or fill permits required under ORS 196.810;
+
+(b) The review of wetland delineation reports under ORS 196.818; or
+
+(c) General authorizations under ORS 196.850.
+
+(2)(a) In establishing fees under subsection (1) of this section, the director shall evaluate the impact of fully recovering, through fees, the costs to the Department of State Lands of administering the removal and fill program provided for under ORS 196.600 to 196.921.
+
+(b) The director shall establish project tiers for fees established under subsection (1)(a) of this section. In establishing project tiers, the director shall consider the administrative costs to the department, and the impacts on the waters of this state, associated with different project types.
+
+(c) The director shall establish project tiers for fees established under subsection (1)(b) of this section. In establishing project tiers, the director shall consider the administrative costs to the department associated with the review of wetland delineation reports for land parcels of different sizes.
+
+(d) A fee established under subsection (1)(c) of this section for a general authorization shall be based on the cost of processing the general authorization. [2023 c.403 §4]
+
+Note: 196.806 was enacted into law by the Legislative Assembly but was not added to or made a part of ORS chapter 196 or any series therein by legislative action. See Preface to Oregon Revised Statutes for further explanation.
+
+196.810 Permit for removal of material from or fill of waters; rules. (1)(a) Except as otherwise specifically permitted under ORS 196.600 to 196.921, a person may not remove any material from the beds or banks of any waters of this state or fill any waters of this state without a permit issued under authority of the Director of the Department of State Lands, or in a manner contrary to the conditions set out in the permit, or in a manner contrary to the conditions set out in an order approving a wetland conservation plan.
+
+(b) Notwithstanding the permit requirements of this section and notwithstanding the provisions of ORS 196.800 (3) and (13), if any removal or fill activity is proposed in essential indigenous anadromous salmonid habitat, except for those activities customarily associated with agriculture, a permit is required. “Essential indigenous anadromous salmonid habitat” as defined under this section shall be further defined and designated by rule by the Department of State Lands in consultation with the State Department of Fish and Wildlife and in consultation with other affected parties.
+
+(c) A person is not required to obtain a permit under paragraph (b) of this subsection for prospecting or other nonmotorized activities resulting in the removal from or fill of less than one cubic yard of material at any one individual site and, cumulatively, not more than five cubic yards of material within a designated essential indigenous anadromous salmonid habitat segment in a single year. Prospecting or other nonmotorized activities may be conducted only within the bed or wet perimeter of the waterway and may not occur at any site where fish eggs are present. Removal or filling activities customarily associated with mining require a permit under paragraph (b) of this subsection.
+
+(d) A permit is not required under paragraph (b) of this subsection for construction or maintenance of fish passage and fish screening structures that are constructed, operated or maintained under ORS 498.306, 498.316, 498.326 or 509.600 to 509.645.
+
+(e)(A) Notwithstanding the permit requirements of this section and notwithstanding the provisions of ORS 196.800 (3) and (13), if any removal or fill activity is proposed in Oregon’s territorial sea that is related to an ocean renewable energy facility as defined in ORS 274.870, a permit is required.
+
+(B) An application for a permit related to an ocean renewable energy facility in the territorial sea must include all of the information required by that part of the Territorial Sea Plan that addresses the development of ocean renewable energy facilities in the territorial sea.
+
+(C) The Department of State Lands may not issue a removal or fill permit for an ocean renewable energy facility that does not comply with the criteria described in that part of the Territorial Sea Plan that addresses the development of ocean renewable energy facilities in the territorial sea.
+
+(f) Nothing in this section limits or otherwise changes the exemptions under ORS 196.921.
+
+(g) As used in paragraphs (b) and (c) of this subsection:
+
+(A) “Bed” means the land within the wet perimeter and any adjacent nonvegetated dry gravel bar.
+
+(B) “Essential indigenous anadromous salmonid habitat” means the habitat that is necessary to prevent the depletion of indigenous anadromous salmonid species during their life history stages of spawning and rearing.
+
+(C) “Indigenous anadromous salmonid” means chum, sockeye, Chinook and Coho salmon, and steelhead and cutthroat trout, that are members of the family Salmonidae and are listed as sensitive, threatened or endangered by a state or federal authority.
+
+(D) “Prospecting” means searching or exploring for samples of gold, silver or other precious minerals, using nonmotorized methods, from among small quantities of aggregate.
+
+(E) “Wet perimeter” means the area of the stream that is under water or is exposed as a nonvegetated dry gravel bar island surrounded on all sides by actively moving water at the time the activity occurs.

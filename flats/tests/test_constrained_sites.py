@@ -86,13 +86,23 @@ def test_the_way_round_is_relief_and_never_a_permit() -> None:
 def test_the_lot_split_is_the_only_path_the_bind_carries(rules, layer, zone) -> None:
     got = rules.resolve(layer, zone, conditions=[FACT]).values["quadplex_allowed"]
     assert got.value is False
-    assert [(set(when), value) for when, value, _ in got.relief] == [({FACT, SPLIT}, True)]
+    # 2026-12-04 (rel17 round 2, pdx-gaps-1204 658f330e2): the shared-court hold
+    # (33.110.263) adds its own lot-split paths keyed on `pdx_shared_court_front`.
+    # Every path still runs through the split; the overlay's own path is unchanged.
+    # Kept apart so reverting 658f330e2 alone leaves this test true.
+    paths = [(set(when), value) for when, value, _ in got.relief]
+    assert all(SPLIT in when for when, _ in paths)
+    assert [p for p in paths if "pdx_shared_court_front" not in p[0]] == [({FACT, SPLIT}, True)]
 
 
 @pytest.mark.parametrize("layer,zone", OVERLAID)
 def test_the_path_quotes_the_attached_house_row(layers, layer, zone) -> None:
     held = layers[layer].zones[zone].values["quadplex_allowed"]
-    [variant] = [v for v in held.variants if SPLIT in v.when]
+    # 2026-12-04 (rel17 round 2): the shared-court hold's split variants quote
+    # 33.110.263; the overlay's path is the one without `pdx_shared_court_front`.
+    [variant] = [
+        v for v in held.variants if SPLIT in v.when and "pdx_shared_court_front" not in v.when
+    ]
     assert "Attached house" in ProvenanceStore().quote(variant.prov.quote)
 
 

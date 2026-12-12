@@ -2520,25 +2520,25 @@ notes:
   # The table is cited for one thing: its R/VR middle-housing row leaves the 1009
   # column blank. Its four notes, read whole; none reaches that cell.
 
-  - quote: "or/clackamas/_unincorporated/zdo.1001.txt#L126"
+  - quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L90"
     digest: "c7a11d5d0161"
     state: dismissed
     reason: >-
       says how a ticked section is read (review it for which subsections apply); the 1009 exemption rests on a blank cell in the R/VR middle-housing row, which this note does not reach, and every ticked section's encoded values were read from that section itself
 
-  - quote: "or/clackamas/_unincorporated/zdo.1001.txt#L129"
+  - quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L92"
     digest: "626487842e4d"
     state: dismissed
     reason: >-
       governs stormwater facilities, utility cabinets, utility facilities in rights-of-way and utility lines, none of which the pod is
 
-  - quote: "or/clackamas/_unincorporated/zdo.1001.txt#L132"
+  - quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L94"
     digest: "63ec16f53bf0"
     state: dismissed
     reason: >-
       governs level one to three mobile vending units, not a use the pod is
 
-  - quote: "or/clackamas/_unincorporated/zdo.1001.txt#L134"
+  - quote: "or/clackamas/_unincorporated/1001/1001.03.txt#L96"
     digest: "b5bf3777f9cd"
     state: dismissed
     reason: >-
@@ -2590,7 +2590,7 @@ notes:
     digest: "3483b6c4a813"
     state: dismissed
     reason: >-
-      sends sidewalk width to ZDO 1007, and Table 1007-1 (zdo.1007.txt#L185-L189) asks 5 ft on a local or connector street beside residential and 7 ft beside commercial -- the 5 ft and 7 ft the URBAN and URBAN COMMERCIAL rows already carry inside their 54 and 60 ft, so the right-of-way is not widened. The shoulder sentence is for sections without curb and sidewalk, which these two are not
+      sends sidewalk width to ZDO 1007, and Table 1007-1 (1007.04.txt#L52-L56) asks 5 ft on a local or connector street beside residential and 7 ft beside commercial -- the 5 ft and 7 ft the URBAN and URBAN COMMERCIAL rows already carry inside their 54 and 60 ft, so the right-of-way is not widened. The shoulder sentence is for sections without curb and sidewalk, which these two are not
 
   - quote: "or/clackamas/_unincorporated/roadway.c110.txt#L65"
     digest: "4fa37c3cabbf"
@@ -2648,7 +2648,7 @@ notes:
     digest: "4a7e181b818a"
     state: dismissed
     reason: >-
-      note 8 (C130 #L65 and C140 #L66, the same words), sends sidewalk width to ZDO 1007, whose Table 1007-1 (zdo.1007.txt#L185-L191) asks 5 to 8 ft on a collector and 6 to 8 ft on an arterial; the Plan figures the collector and arterial values hold print an 8 ft pedestrian facility at their widest, so the right-of-way is not widened. The shoulder sentence is for sections without curb and sidewalk, which the urban sections are not
+      note 8 (C130 #L65 and C140 #L66, the same words), sends sidewalk width to ZDO 1007, whose Table 1007-1 (1007.04.txt#L52-L58) asks 5 to 8 ft on a collector and 6 to 8 ft on an arterial; the Plan figures the collector and arterial values hold print an 8 ft pedestrian facility at their widest, so the right-of-way is not widened. The shoulder sentence is for sections without curb and sidewalk, which the urban sections are not
 
   - quote: "or/clackamas/_unincorporated/roadway.c130.txt#L67"
     digest: "c8d9f5ccf557"
@@ -2779,7 +2779,7 @@ notes:
   # FOLLOWUPS 58; ruled 2026-11-30, rel15-notes). The district is drawn from the
   # adopted HCA Map: "all parcels containing a Habitat Conservation Area" and
   # any area under 100 ft outside one, the HCAs "identified on maps adopted by
-  # reference" (zdo.706.txt#L7); an applicant may dispute the map by HCA Map
+  # reference" (706.02.txt#L3-L7); an applicant may dispute the map by HCA Map
   # Verification, which "does not amend the Comprehensive Plan" (#L9). Tables
   # 706-1 and 706-2 are that verification's method (706.09(E), #L452-L464,
   # #L507), so their notes say where an HCA lies inside the district, never
@@ -2788,83 +2788,83 @@ notes:
   # applies inside an HCA; nothing is encoded from those tables, so they are
   # left UNREAD on purpose, as Tables 510-3 and 513-2 are.
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L489"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L65-L66"
     digest: "3148cb649698"
     state: dismissed
     reason: >-
-      Table 706-1 note 1, how a vegetative cover type is assigned when riparian classes are located in HCA Map Verification (706.09(E), zdo.706.txt#L456-L464); the district is the adopted HCA Map's (706.02(A), #L7), so the note moves an HCA's edge inside it and never decides whether Section 706 reaches a lot
+      Table 706-1 note 1, how a vegetative cover type is assigned when riparian classes are located in HCA Map Verification (706.09(E), 706.09.txt#L25-L39); the district is the adopted HCA Map's (706.02(A), 706.02.txt#L3-L7), so the note moves an HCA's edge inside it and never decides whether Section 706 reaches a lot
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L491"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L68-L70"
     digest: "b9d6e3b46fc6"
     state: dismissed
     reason: >-
-      Table 706-1 note 2, a high gradient stream's riparian class and the applicant's way to dispute it, in HCA Map Verification (706.09(E), zdo.706.txt#L464); the district is the adopted HCA Map's (#L7)
+      Table 706-1 note 2, a high gradient stream's riparian class and the applicant's way to dispute it, in HCA Map Verification (706.09(E), 706.09.txt#L38-L39); the district is the adopted HCA Map's (706.02.txt#L3-L7)
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L493"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L72-L73"
     digest: "661aa08f512f"
     state: dismissed
     reason: >-
-      Table 706-1 note 3, habitats of concern taken as Class I riparian in HCA Map Verification (706.09(E), zdo.706.txt#L464); the district is the adopted HCA Map's (#L7)
+      Table 706-1 note 3, habitats of concern taken as Class I riparian in HCA Map Verification (706.09(E), 706.09.txt#L38-L39); the district is the adopted HCA Map's (706.02.txt#L3-L7)
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L495"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L75"
     digest: "543542597b24"
     state: dismissed
     reason: >-
-      Table 706-1 note 4, a small remnant flood area treated as developed and not habitat, in HCA Map Verification (706.09(E), zdo.706.txt#L464): a relaxation, and the district is the adopted HCA Map's (#L7)
+      Table 706-1 note 4, a small remnant flood area treated as developed and not habitat, in HCA Map Verification (706.09(E), 706.09.txt#L38-L39): a relaxation, and the district is the adopted HCA Map's (706.02.txt#L3-L7)
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L497"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L77"
     digest: "7ce592df1862"
     state: dismissed
     reason: >-
-      Table 706-1 note 5, limits a flood-area row to land within 300 ft of a river or stream, in HCA Map Verification (706.09(E), zdo.706.txt#L464): a narrowing, and the district is the adopted HCA Map's (#L7)
+      Table 706-1 note 5, limits a flood-area row to land within 300 ft of a river or stream, in HCA Map Verification (706.09(E), 706.09.txt#L38-L39): a narrowing, and the district is the adopted HCA Map's (706.02.txt#L3-L7)
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L519"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L101"
     digest: "3bfa37806021"
     state: dismissed
     reason: >-
-      Table 706-2 note 1, the 2040 design types of high urban development value; the table's own note says these are "only for use when making an adjustment pursuant to Subsection 706.09(E)(5)(a)" (zdo.706.txt#L517), HCA Map Verification, and the district is the adopted HCA Map's (#L7)
+      Table 706-2 note 1, the 2040 design types of high urban development value; the table's own note says these are "only for use when making an adjustment pursuant to Subsection 706.09(E)(5)(a)" (706.09.txt#L98-L99), HCA Map Verification, and the district is the adopted HCA Map's (706.02.txt#L3-L7)
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L521"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L103"
     digest: "e19745189e24"
     state: dismissed
     reason: >-
-      Table 706-2 note 2, the 2040 design types of medium urban development value, "only for use" in a 706.09(E)(5)(a) adjustment (zdo.706.txt#L517), HCA Map Verification
+      Table 706-2 note 2, the 2040 design types of medium urban development value, "only for use" in a 706.09(E)(5)(a) adjustment (706.09.txt#L98-L99), HCA Map Verification
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L523"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L105"
     digest: "a0d93ec96421"
     state: dismissed
     reason: >-
-      Table 706-2 note 3, the 2040 design types of low urban development value, "only for use" in a 706.09(E)(5)(a) adjustment (zdo.706.txt#L517), HCA Map Verification
+      Table 706-2 note 3, the 2040 design types of low urban development value, "only for use" in a 706.09(E)(5)(a) adjustment (706.09.txt#L98-L99), HCA Map Verification
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L525"
+  - quote: "or/clackamas/_unincorporated/706/706.09.txt#L107-L108"
     digest: "1c83f05557ce"
     state: dismissed
     reason: >-
-      Table 706-2 note 4, the HCA category of habitat in publicly owned parks and open spaces, a category assigned in HCA Map Verification (706.09(E), zdo.706.txt#L507-L515); it grades an HCA inside the district and does not draw the district (#L7)
+      Table 706-2 note 4, the HCA category of habitat in publicly owned parks and open spaces, a category assigned in HCA Map Verification (706.09(E), 706.09.txt#L88-L96); it grades an HCA inside the district and does not draw the district (706.02.txt#L3-L7)
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L712"
+  - quote: "or/clackamas/_unincorporated/706/706.10.txt#L223"
     digest: "9d4dd14cc591"
     state: dismissed
     reason: >-
-      Table 706-7 note 1, which wetlands count as hydrologically connected in the ecological-function table that 706.10(B) uses to compare practicable alternatives when development cannot avoid an HCA (zdo.706.txt#L682-L692): another application path, a judgement with no dimension
+      Table 706-7 note 1, which wetlands count as hydrologically connected in the ecological-function table that 706.10(B) uses to compare practicable alternatives when development cannot avoid an HCA (706.10.txt#L192-L203): another application path, a judgement with no dimension
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L714"
+  - quote: "or/clackamas/_unincorporated/706/706.10.txt#L225"
     digest: "364a19a30e65"
     state: dismissed
     reason: >-
-      Table 706-7 note 2, developed flood areas are not HCAs, in the ecological-function table of 706.10(B)'s alternatives analysis (zdo.706.txt#L682-L692): another application path, and a relaxation
+      Table 706-7 note 2, developed flood areas are not HCAs, in the ecological-function table of 706.10(B)'s alternatives analysis (706.10.txt#L192-L203): another application path, and a relaxation
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L716"
+  - quote: "or/clackamas/_unincorporated/706/706.10.txt#L227"
     digest: "cfd2c17aa91a"
     state: dismissed
     reason: >-
-      Table 706-7 note 3, what "other water body" includes, in the ecological-function table of 706.10(B)'s alternatives analysis (zdo.706.txt#L682-L692): another application path, a judgement with no dimension
+      Table 706-7 note 3, what "other water body" includes, in the ecological-function table of 706.10(B)'s alternatives analysis (706.10.txt#L192-L203): another application path, a judgement with no dimension
 
-  - quote: "or/clackamas/_unincorporated/zdo.706.txt#L765"
+  - quote: "or/clackamas/_unincorporated/706/706.10.txt#L276-L277"
     digest: "c30f072dce71"
     state: dismissed
     reason: >-
-      Table 706-8 note 1, lets newer habitat-friendly practices stand in for the table's list, which 706.10(B) asks a development in an HCA to use "to the extent practicable" (zdo.706.txt#L720-L728): a relaxation of a design list with no dimension
+      Table 706-8 note 1, lets newer habitat-friendly practices stand in for the table's list, which 706.10(B) asks a development in an HCA to use "to the extent practicable" (706.10.txt#L231-L239): a relaxation of a design list with no dimension
 
   # --- ZDO 709, Water Quality Resource Area District (stored by cm-transit-zdo;
   # ruled 2026-11-30, rel15-notes). Table 709-1's four notes set or relax the
@@ -2875,25 +2875,25 @@ notes:
   # and wetland flags (quadfit overlays.yaml clackamas_wqra_nhd, _nhd_area,
   # _nhd_lake, _lwi, _nwi), so both were read on 2026-11-30 (clack-709-nhd).
 
-  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L36"
+  - quote: "or/clackamas/_unincorporated/709/709.02.txt#L36-L40"
     digest: "27673e28e3cb"
     state: dismissed
     reason: >-
-      Table 709-1 note 1, how slope beside the resource is measured: at least three measurements per property, in 25 ft horizontal steps away from the resource until slope drops under 25 percent or 150 ft from the starting point is reached, and the top of a ravine or gully as the slope break. It picks the row and the break; the flags hold the table's widest row, 200 ft, whatever the slope (quadfit overlays.yaml clackamas_wqra_nhd and its siblings). It never widens past that: measuring stops 150 ft out, and a ravine whose top lies 150 ft or more away is 25 percent "for 150 feet or more", the 200 ft row, not the break-plus-50 row, which is for less than 150 ft (zdo.709.txt#L31-L32). It can only narrow the held reach
+      Table 709-1 note 1, how slope beside the resource is measured: at least three measurements per property, in 25 ft horizontal steps away from the resource until slope drops under 25 percent or 150 ft from the starting point is reached, and the top of a ravine or gully as the slope break. It picks the row and the break; the flags hold the table's widest row, 200 ft, whatever the slope (quadfit overlays.yaml clackamas_wqra_nhd and its siblings). It never widens past that: measuring stops 150 ft out, and a ravine whose top lies 150 ft or more away is 25 percent "for 150 feet or more", the 200 ft row, not the break-plus-50 row, which is for less than 150 ft (709.02.txt#L31-L32). It can only narrow the held reach
 
-  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L38"
+  - quote: "or/clackamas/_unincorporated/709/709.02.txt#L42"
     digest: "695120417b52"
     state: dismissed
     reason: >-
       Table 709-1 note 2, the corridor's width is measured horizontally; the flags buffer on the map's plane, which is a horizontal distance, so the 200 ft held is the note's measure (quadfit overlays.yaml clackamas_wqra_nhd and its siblings)
 
-  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L40"
+  - quote: "or/clackamas/_unincorporated/709/709.02.txt#L44"
     digest: "90d942d36efe"
     state: dismissed
     reason: >-
       Table 709-1 note 3, a corridor wider than 50 ft (or 15 ft) on a steep slope applies only uphill of the water resource: it narrows the corridor, a relaxation
 
-  - quote: "or/clackamas/_unincorporated/zdo.709.txt#L42"
+  - quote: "or/clackamas/_unincorporated/709/709.02.txt#L46"
     digest: "ae5d0f96443d"
     state: dismissed
     reason: >-

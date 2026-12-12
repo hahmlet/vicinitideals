@@ -140,7 +140,11 @@ def snapshot(store: ProvenanceStore, layer_id: str, known: Mapping[str, Rule] | 
         where[proof] = [(k,) for k in range(1, len(text[proof]) + 1)]
     layers = load_rules()
     cards = {}
-    for card in worklist.cards(layers[layer_id], store):
+    # A document-only layer (Metro's code, or/metro) has no jurisdiction file:
+    # no reading cards and no signed values of its own. Its citations live in
+    # other layers' files and move with them all the same.
+    owned = layer_id in layers
+    for card in worklist.cards(layers[layer_id], store) if owned else ():
         if card.path in where:
             cards[card.card_key] = (
                 card.fingerprint,
@@ -152,7 +156,7 @@ def snapshot(store: ProvenanceStore, layer_id: str, known: Mapping[str, Rule] | 
         held=where,
         pages={p: page_map.read(store, p) for p in text},
         cards=cards,
-        signed=_signed(layer_id, layers, set(text)),
+        signed=_signed(layer_id, layers, set(text)) if owned else {},
     )
 
 
@@ -316,6 +320,8 @@ def _carry_readings(
     known: Mapping[str, Rule] | None = None,
 ) -> tuple[list[str], list[tuple[str, str]]]:
     layers = load_rules()
+    if layer_id not in layers:
+        return [], []  # a document-only layer holds no reading cards
     layer = layers[layer_id]
     proofs = {_proof_of(store, p) for p in before.text}
     # Proof-copy line numbers repeat across proof copies, but a section file
@@ -352,6 +358,8 @@ def _carry_readings(
 
 def _reissue(before: Before, layer_id: str) -> list[tuple[tuple, str, str, str, str]]:
     layers = load_rules()
+    if layer_id not in layers:
+        return []  # a document-only layer signs no values of its own
     now = _signed(layer_id, layers, set(before.text) | _quoted_paths(layers[layer_id]))
     out = []
     for key, (fp, quote, payload, cite) in before.signed.items():
@@ -449,7 +457,9 @@ def recut(
     before = snapshot(store, layer_id, known)
     # A bare file name in prose ("40.300.txt L12") is read as this
     # jurisdiction's only in its own files; elsewhere a citation names its path.
-    own = {worklist.layer_path(layer_id), CONFIG_ROOT.parent / "footnotes" / f"{layer_id}.yaml"}
+    own = {CONFIG_ROOT.parent / "footnotes" / f"{layer_id}.yaml"}
+    if layer_id in load_rules():
+        own.add(worklist.layer_path(layer_id))
     chosen = list(files) if files is not None else config_files(CONFIG_ROOT)
     directory = store.root / layer_id
     saved = {p: p.read_bytes() for p in directory.rglob("*") if p.is_file()} if not write_files else {}

@@ -22,12 +22,21 @@ Conservative where unread, never a pass:
 
 * a drawn lot with no ground under the whole grid: YELLOW
   (:data:`UNMEASURED_FLAG`);
-* a lot whose ground class is not read or not sorted, with A under the cap
-  and B over it: YELLOW (:data:`CLASS_UNREAD_FLAG`) -- piles ground would
-  leave only B on piles.
+* (withdrawn 2026-12-04, rulings.yaml ``2026-12-04-unread-soil-green-with-flag``:
+  a lot whose ground class is not read or not sorted, with A under the cap and
+  B over it, was YELLOW on :data:`CLASS_UNREAD_FLAG` because piles ground
+  would leave only B on piles; piles no longer fail a lot, so it is judged as
+  ordinary ground with :data:`PILES_UNREAD_FLAG`. The flag stays registered
+  for rows written before.)
 
 Notes, no colour (below the yellow line): within 2 in under the cap
-(:data:`CLOSE_FLAG`).
+(:data:`CLOSE_FLAG`); ground that needs piles (:data:`PILES_FLAG`) or whose
+class is not read and may need them (:data:`PILES_UNREAD_FLAG`). Steph
+2026-12-04 (rulings.yaml ``2026-12-04-pile-ground-green-with-flag``): needing
+piles is a foundation cost, not a screen failure, so soft or swelling ground
+is judged on the cap and the steps' room as ordinary ground, on A or B door
+heights (:data:`flats.foundation.cap.JUDGED_AS`), and the note gives the B+P
+floor (doors about 25 in higher) so the steps can be confirmed.
 
 Room for the steps (Steph 2026-11-20, rulings.yaml
 ``2026-11-20-stair-room-reserved`` and ``2026-11-20-stair-no-room-red-flag``):
@@ -81,6 +90,13 @@ UNMEASURED_REASON = "FOUNDATION_UNMEASURED"
 UNMEASURED_FLAG = "FOUNDATION-UNMEASURED"
 CLOSE_REASON = "FOUNDATION_CAP_CLOSE"
 CLOSE_FLAG = "FOUNDATION-CAP-CLOSE"
+#: Notes (Steph 2026-12-04): the ground needs piles, or its class is not read
+#: and it may; the colour does not move.
+PILES_REASON = "FOUNDATION_PILES"
+PILES_FLAG = "FOUNDATION-PILES"
+PILES_UNREAD_REASON = "FOUNDATION_PILES_UNREAD"
+PILES_UNREAD_FLAG = "FOUNDATION-PILES-UNREAD"
+PILES_RULING = "Steph 2026-12-04, rulings.yaml 2026-12-04-pile-ground-green-with-flag"
 #: RED: no placement found leaves the steps at a door room (a bind on
 #: :data:`STAIR_CHECK`, with :data:`STAIR_ROOM_FLAG` to find the lot again).
 STAIR_CHECK = "foundation_stair_room"
@@ -101,11 +117,11 @@ ENTRANCE_HELD_FLAG = "ENTRANCE-GRADE-HELD"
 ENTRANCE_RULING = "coordinator 2026-11-28, FOLLOWUPS 64 round 5 (fg5 F3)"
 REASONS: tuple[str, ...] = (
     FOUNDATION_STEPS_CAP, NEAR_REASON, CLASS_UNREAD_REASON, UNMEASURED_REASON, CLOSE_REASON, STAIR_ROOM,
-    STAIR_MOVED, ENTRANCE_GRADE, ENTRANCE_HELD,
+    STAIR_MOVED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON,
 )
 #: The flags that hold a GREEN lot YELLOW, and the notes that do not.
 YELLOW_FLAGS = (NEAR_FLAG, CLASS_UNREAD_FLAG, UNMEASURED_FLAG, STAIR_MOVED_FLAG, ENTRANCE_HELD_FLAG)
-NOTE_FLAGS = (CLOSE_FLAG,)
+NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG)
 #: Rides with the stair-room bind on a red lot.
 RED_FLAGS = (STAIR_ROOM_FLAG,)
 
@@ -351,21 +367,49 @@ def facts_for(
     else:
         m = measure.with_inputs(placed.measured, {"ground_class": gc, "alt_ground_class": alt})
         group = support.group_of_class(support.effective_class_of(gc, alt), s)
+        # Pile ground, and ground not read or not sorted, is judged as ordinary
+        # ground (Steph 2026-12-04 and the coordinator call under it): the B+P
+        # floor is a foundation cost, noted, never a colour.
+        as_group = caps.judged(group)
         methods: dict[str, model.MethodResult] = {}
-        for name in caps.CAP_OPEN[group]:
+        for name in caps.CAP_OPEN[as_group]:
             methods[name] = model.slab(m, s) if name.startswith("A") else model.raised(m, s, piles=name == "B+P")
-        c = caps.cap_of(methods, group, s)
+        c = caps.cap_of(methods, as_group, s)
+        if as_group != group:
+            c = dataclasses.replace(c, group=group)
         room = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court, lane=lane,
                              standoff_ft=standoff_ft, beside=beside, yards=yards)
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}
+        if as_group != group:
+            facts["piles"] = piles_of(m, c, group, as_group, s)
         if entrance is not None:
             facts["entrance"] = entrance_of(placed, m, methods, c, group, s, entrance, terrain=terrain, lot=lot)
     if len(_CACHE) >= _CACHE_MAX:
         _CACHE.clear()
     _CACHE[key] = facts
     return facts
+
+
+def piles_of(m: Any, c: caps.Cap, group: str, as_group: str, s: Any) -> dict[str, Any]:
+    """The B+P floor on ground that needs piles, or whose class is not read and
+    may: the note's facts (Steph 2026-12-04). Never a colour."""
+    pm = model.raised(m, s, piles=True)
+    door, h = caps.worst(pm)
+    rise = h - c.height_in
+    on = (f"on piles (B+P) {door} is {h:.1f} in above the ground, {rise:.0f} in higher than "
+          f"{caps.SHORT.get(c.best, c.best)}'s worst door, "
+          + (f"{h - s.cap_in:.1f} in over" if pm.over_cap else f"{s.cap_in - h:.1f} in under")
+          + f" the {s.cap_in:g} in cap")
+    if group == support.NOT_SORTED:
+        words = (f"foundation: the ground class is not read and the ground may need piles; {on}; the cap and the "
+                 "steps' room are judged on A or B door heights, confirm the steps once the soil is read")
+    else:
+        words = (f"foundation: soft or swelling ground, screw piles needed; {on}; the cap and the steps' room are "
+                 "judged on A or B door heights as on ordinary ground, confirm the steps")
+    return {"group": group, "judged_as": as_group, "door": door, "height_in": round(h, 1),
+            "rise_in": round(rise, 1), "over_cap": bool(pm.over_cap), "words": words}
 
 
 def entrance_of(
@@ -472,6 +516,11 @@ def _apply_cap(x: Any, facts: Mapping[str, Any]) -> Any:
     notes = []
     if state == caps.CLOSE:
         notes.append((CLOSE_FLAG, CLOSE_REASON, str(facts.get("words"))))
+    piles = facts.get("piles")
+    if piles:
+        unread = piles.get("group") == support.NOT_SORTED
+        notes.append((PILES_UNREAD_FLAG if unread else PILES_FLAG, PILES_UNREAD_REASON if unread else PILES_REASON,
+                      f"{piles.get('words')} -- {PILES_RULING}"))
     for code, reason, source in notes:
         if not any(f.code == code for f in out.flags):
             out = dataclasses.replace(out, flags=(*out.flags, _flag(code, reason, source)))
@@ -561,6 +610,28 @@ def _red(x: Any) -> bool:
     return x.triage is Triage.red or x.colour is flag_plan.Colour.red
 
 
+def red_anew(alt: Any, first: Any) -> bool:
+    """Whether ``alt`` -- ``first``'s plan stood again keeping room for the
+    steps -- reads RED in a view (:func:`_red`) where ``first`` did not, or on
+    a bind ``first``'s view was not already red on.
+
+    A red the first placement carries in the same view on the same checks is
+    not the re-placement's: a check that fails at every spot (Tigard's 48 sq
+    ft porch the pod does not have, 18.280.040.I, rulings.yaml
+    2026-11-30-tigard-rowhouse-porch-red; ``POD_PORCH_SQFT`` is none) failed
+    the kept-room plan too, and 276 Tigard lots read RED on their steps'
+    room for it (stair-churn rel16, 1S125DA00200) though the steps had room.
+    That view stays as it read on the first placement (:func:`reconciled`
+    keeps a red first view), so nothing turns less red; only the other view
+    is read on the plan that leaves the steps room."""
+    for a, b in ((alt.signed, first.signed), (alt.screening, first.screening)):
+        if not _red(a):
+            continue
+        if not _red(b) or not {x.check for x in a.binds} <= {x.check for x in b.binds}:
+            return True
+    return False
+
+
 def next_room(s: Any) -> StairRoom | None:
     """The room to keep for the steps on ``s``'s next placement: what is
     kept now, widened to the worst unit's run on each kind its steps land on.
@@ -577,7 +648,10 @@ def next_room(s: Any) -> StairRoom | None:
     risers = max(cur.yard_risers, int(need.get(YARD_RISERS) or 0))
     if all(widened[k] <= getattr(cur, k) + STAIR_TOL_FT for k in widened) and risers <= cur.yard_risers:
         return None
-    return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1)
+    # The court fixes withheld (FOLLOWUPS 225) stay withheld on every pass
+    # after the first: dropped, the second pass took the withheld fix again
+    # and the other-fixes search re-ran one fix six times (1S124CC07300).
+    return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1, fixes_tried=cur.fixes_tried)
 
 
 def _hit_words(hits: Sequence[Mapping[str, Any]]) -> str:
@@ -633,7 +707,7 @@ _RANK = {"green": 0, "yellow": 1, "red": 2}
 #: placement that keeps the steps' room (FOLLOWUPS 221 F-B).
 PLACEMENT_HELD = frozenset({
     NEAR_REASON, NEAR_FLAG, CLASS_UNREAD_REASON, CLASS_UNREAD_FLAG, UNMEASURED_REASON, UNMEASURED_FLAG,
-    CLOSE_REASON, CLOSE_FLAG,
+    CLOSE_REASON, CLOSE_FLAG, PILES_REASON, PILES_FLAG, PILES_UNREAD_REASON, PILES_UNREAD_FLAG,
 })
 
 
@@ -691,7 +765,9 @@ def reconciled(first: Any, alt: Any) -> Any:
 
     * ``alt`` red on its own steps' room: it, with its own flag.
     * ``alt`` red for anything else: ``first`` RED on its steps' room (the plan
-      that leaves them room does not pass), the other reasons named.
+      that leaves them room does not pass), the other reasons named -- unless
+      every red view of ``alt`` is one ``first`` already read red on the same
+      checks (:func:`red_anew`): that red is the lot's, not the steps'.
     * Otherwise ``alt`` (its steps have room, or it would be red), and every
       view whose colour differs from ``first``'s carries
       :data:`STAIR_MOVED_FLAG` so the move is attributable: a better colour
@@ -717,7 +793,7 @@ def reconciled(first: Any, alt: Any) -> Any:
     reading red on the steps sent 11E25AA02800 to the narrow-lane search,
     whose GREEN then stood).
     """
-    if _red(alt.signed) or _red(alt.screening):
+    if red_anew(alt, first):
         if STAIR_ROOM in alt.signed.reasons or STAIR_ROOM in alt.screening.reasons:
             return alt
         why = ", ".join(dict.fromkeys(b.check for b in (*alt.signed.binds, *alt.screening.binds))) or "red"
@@ -773,6 +849,10 @@ def reconciled(first: Any, alt: Any) -> Any:
 
 __all__ = [
     "CHECK",
+    "PILES_FLAG",
+    "PILES_REASON",
+    "PILES_UNREAD_FLAG",
+    "PILES_UNREAD_REASON",
     "CLASS_UNREAD_FLAG",
     "CLOSE_FLAG",
     "ENTRANCE_CHECK",
@@ -795,6 +875,7 @@ __all__ = [
     "entrance_of",
     "facts_for",
     "next_room",
+    "red_anew",
     "no_room",
     "reconciled",
     "stair_hits",

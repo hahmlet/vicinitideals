@@ -492,7 +492,50 @@ pytestmark = pytest.mark.unit
 # note no longer refuses 17.29.060.G.3 (encoded as setback_street_side_max_ft), and West Linn's
 # comment no longer refuses 54.020(B)(3)(h)'s street strip (encoded as parking_street_setback_ft).
 # Summed 2026-11-30 (rel16 pack round 2, +cards-clack-2); recomputed on the merged tree at the end.
-EXPECTED ={"notes": 162, "comments": 317, "tests": 18}
+# 317 -> 316 comments on 2026-12-03 (flats/fg-222-rest, FOLLOWUPS 222): West Linn's 38.030 B
+# comment no longer refuses the TSP widths -- Exhibits 6-9 are read (each constrained half-width
+# within the 25 ft held) and the lines they cannot measure are held (MEASURE-ROW-WIDTH-UNREAD).
+# 162 -> 161 notes on 2026-12-05 (flats/cov-mult, FOLLOWUPS 222): Multnomah MR4's note no longer
+# refuses 39.4990(K) (the LR-line yard, held in lot_line_buffers.yaml).
+# 316 -> 315 comments on 2026-12-05 (coverage wave 1, cov-clack-a): West Linn's stale
+# refusal of 48.060(C)/(D) curb cut spacing now points at driveway_spacing.yaml, where it
+# has been encoded since the street-class layer arrived; it refuses nothing now.
+# 316 -> 317 comments on 2026-12-05 (flats/glad-sight-240, FOLLOWUPS 240): Estacada R-2's new
+# block records what 16.20.040 holds that does not bind the pod (the 7,500 sq ft conversion
+# minimum, the garage-door front, the bedroom-window side, the corner rear, the side PUE).
+# 2026-12-05 coverage pack (rel17): cov-mult notes -1; comments 316 -1 (cov-clack-a) +1
+# (glad-sight-240) = 316, checked on the merged tree.
+# 316 -> 318 comments on 2026-12-05 (rel17 coverage pack): two crossref rulings went stale when
+# their documents came into the store (West Linn "Public Works Standards", pwds.5-street-requirements;
+# Washington "430-46", cdc.430-46.flag-lot) and moved to READ AND NOT ENCODED comments, as Gresham's
+# did on 2026-08-20 (test_crossrefs::test_and_no_layer_in_the_corpus_carries_one).
+# 316 -> 315 comments on 2026-12-05 (flats/wash-gaps-2, coverage wave 1): Durham's comment no longer
+# refuses DDC 7.2, the Flood Management Area -- 7.2.11's floodway is the fema_floodway carve (a Durham
+# coverage row added) and the fringe limbs stay YELLOW under 2026-10-06-fema-fringe-stays-yellow.
+# rel17 coverage pack, after wash-gaps-2 (2026-12-05): 318 - 1 (Durham DDC 7.2) = 317 comments,
+# notes 161 (wash-gaps-2 sat on cov-wash, before cov-mult's -1), checked on the merged tree.
+# rel17 third pack (2026-12-05): 317 -> 318 comments, holds-misc c36e6608d -- Washington County
+# CDC 408 fetched and read, its four crossref rulings (408-6, 408-8.2, 408-9, 408-9.8) moved to
+# a READ AND NOT ENCODED comment.
+# 161 -> 162 notes, 318 -> 320 comments, 18 -> 20 tests on 2026-12-07 (flats/cards-240-work,
+# FOLLOWUPS 240): Lake Oswego's 50.04.001.1 card note records the floor-area formula as not
+# encoded (layer off and RED), and test_lake_oswego_zones says so twice where it guards it;
+# Wilsonville OTR's comment refuses the 60 percent facade rule (no field) and Cornelius GMU's
+# refuses the 40 percent / 20 ft enhanced-setback relief.
+# 320 -> 322 comments on 2026-12-07 (rel18 pack, round 1): cards-240-work's +2 (above) and
+# crossref-6's +2 summed -- crossref-6 added READ AND NOT ENCODED comments on the Gladstone
+# GMC 17.42 code entry and the Washington County CDC 405 code entry. Both lanes moved 318 -> 320
+# on their own branches; notes 162 and tests 20 are cards-240-work's alone.
+# 322 -> 321 comments on 2026-12-08 (lane state-gaps, FOLLOWUPS 249): the _state.yaml
+# "NOT ENCODED ... the boundary around everything in this file" note on OAR
+# 660-046-0010(2) is gone because the boundary is now encoded (residential_use).
+# 20 -> 21 tests the same day: test_oregon_city_commercial now says Oregon City's own
+# parking minimum is not encoded in MUC-1, MUC-2, MUD, C and WFDD (FOLLOWUPS 249 notes).
+# 322 -> 323 comments on 2026-12-08 (drive-street-ricap, FOLLOWUPS 86): Portland's comment
+# beside parking_alley_backout_ft records RICAP 11 MP5 (back-out pads of one or two stalls) as
+# NOT ENCODED, ruled out -- 33.266.130 does not reach the one-lot pod and the change only loosens.
+# 2026-12-08 (rel18 round 4): state-gaps -1 and drive-street-ricap +1 summed -> 322.
+EXPECTED ={"notes": 162, "comments": 322, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

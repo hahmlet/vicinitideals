@@ -1,0 +1,30 @@
+260.210 Accessory Uses.
+
+This section is included in your selections.
+
+Uses which are accessory to the permitted or conditional uses are allowed if they meet the development regulations of the base zone and any additional regulations stated in Section 300, pending a Design Review.
+Typical accessory uses are included in Section 710 – Use Categories.
+
+Table 260-1. Uses in the Open Space Zone
+
+OPEN SPACE CATEGORIES                                    OPEN SPACE CATEGORIES
+Natural Park, including wildlife preserves               Y
+Improved Park, including playgrounds/picnic areas        Y
+Sports Fields with lighting                              CU
+Sports Fields without lighting                           Y
+INSTITUTIONAL CATEGORIES                                 INSTITUTIONAL CATEGORIES
+Utility Facilities, such as towers or substations        CU
+Government Offices, including parking                    Y
+Government Structures, including field houses and shops  Y
+Community Centers                                        Y
+OTHER CATEGORIES                                         OTHER CATEGORIES
+Detention Facilities                                     N
+Mining                                                   N
+Radio and TV Broadcast Facilities                        N
+Railroad Lines and Utility Corridors                     CU
+
+Y = Yes, Permitted Use  CU = Conditional Use Review Required
+N = No, Prohibited Use  L = Permitted, but Subject to Limitations
+
+(Ord. 2-2020 § 1 (Att. A))
+

@@ -208,7 +208,15 @@ def load_line(file: str) -> Any:
     from shapely.ops import unary_union
 
     data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
-    return unary_union([shape(f["geometry"]) for f in data["features"]])
+    return unary_union([shape(f["geometry"]) for f in data["features"] if not _released(f)])
+
+
+def _released(feature: dict) -> bool:
+    """A stretch of a traced line kept in the file for the record but
+    answering no lot (``RELEASED: true``): a planned street built since,
+    which the screen measures as the real street it now is (coordinator call
+    2026-12-05-wilsonville-built-future-streets)."""
+    return (feature.get("properties") or {}).get("RELEASED") is True
 
 
 @lru_cache(maxsize=None)
@@ -219,7 +227,7 @@ def line_edge_ft(file: str) -> float:
     code's distance, so a lot the error could put inside is held."""
     data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
     return max(
-        (float((f.get("properties") or {}).get("EDGE_FT") or 0.0) for f in data["features"]),
+        (float((f.get("properties") or {}).get("EDGE_FT") or 0.0) for f in data["features"] if not _released(f)),
         default=0.0,
     )
 
@@ -234,7 +242,50 @@ def within_line(lot_geom: Any, line: Any, ft: float) -> bool | None:
     return bool(lot.distance(line) <= ft)
 
 
+@lru_cache(maxsize=None)
+def line_reaches(file: str) -> tuple[tuple[Any, float | None, float], ...] | None:
+    """Each feature of the traced line in ``file`` with its own reach, when
+    any feature states ``WITHIN_FT``: ``(geometry, WITHIN_FT or None,
+    EDGE_FT)``. A file whose lines are of different kinds (Wilsonville's
+    planned streets: an arterial's setback reaches further than a local
+    street's, and a schematic figure sits further from the ground than a
+    city vector) says each line's distance itself. None for a file no
+    feature of which states one: the area's single ``within_ft`` and the
+    widest edge answer it, as before."""
+    from shapely.geometry import shape
+
+    data = json.loads((AREAS_ROOT / file).read_text(encoding="utf-8"))
+    feats = data["features"]
+    if not any((f.get("properties") or {}).get("WITHIN_FT") is not None for f in feats):
+        return None
+    out = []
+    for f in feats:
+        if _released(f):
+            continue
+        props = f.get("properties") or {}
+        within = props.get("WITHIN_FT")
+        out.append(
+            (
+                shape(f["geometry"]),
+                None if within is None else float(within),
+                float(props.get("EDGE_FT") or 0.0),
+            )
+        )
+    return tuple(out)
+
+
 def observed_within(lot_geom: Any, file: str, ft: float) -> bool | None:
     """:func:`within_line` against the line traced in ``file``, the code's
-    ``ft`` widened by the tracing's own :func:`line_edge_ft`."""
-    return within_line(lot_geom, load_line(file), ft + line_edge_ft(file))
+    ``ft`` widened by the tracing's own :func:`line_edge_ft`. Where the
+    file's features state their own reach (:func:`line_reaches`), the lot is
+    within when it comes within any feature's ``WITHIN_FT`` (else ``ft``)
+    plus that feature's ``EDGE_FT``."""
+    reaches = line_reaches(file)
+    if reaches is None:
+        return within_line(lot_geom, load_line(file), ft + line_edge_ft(file))
+    if lot_geom is None or lot_geom.is_empty:
+        return None
+    return any(
+        within_line(lot_geom, geom, (ft if within is None else within) + edge)
+        for geom, within, edge in reaches
+    )

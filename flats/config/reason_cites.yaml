@@ -1,0 +1,362 @@
+# What every reason a lot can show rests on (Steph 2026-12-05: "traceability
+# to its reasoning"). Read by flats.score.cites, which attaches a `cite` to
+# every flag and bind where the bridge and the assign stage write a row. The
+# colour never reads it.
+#
+# Each entry names at least one of:
+#   ruling:  ids in flats/config/rulings.yaml
+#   doc:     held passages, path#Lnn under flats/provenance/docs
+#   measure: the measured fact (or that nothing was measured), where no code
+#            line applies -- with `design:` the design figure it is held to
+# and may add, resolved per lot from the zone's own provenance:
+#   fields:  zone fields whose quote is the code line
+#   config:  a per-place file (flats/config/<name>.yaml) whose block for the
+#            lot's jurisdiction holds the quotes that apply
+#
+# On top of the entry, flats.score.cites adds per lot: any held path#L or
+# ruling id the reason's own source names, a section in
+# pdx_overlay_cites.yaml it names, the quote of the field its key or check
+# names, the quote of every value a FACT flag's fact moves, and the area
+# quote of a RESOURCE-PERMIT flag's mapped area (areas:, below).
+#
+# flats/tests/test_reason_cites.py fails if any registry type, any bind
+# check the screen can raise, or any area lacks a path here, or if an id or
+# a passage does not resolve.
+
+families:
+  # 120 site-fact flags (FACT-*): the fact's own words from flags.yaml, plus,
+  # per lot, the quote of every encoded value the fact moves.
+  FACT-: {measure: "a site fact not in the data: {description}"}
+
+flags:
+  RULE-UNSIGNED: {ruling: ["2026-10-02-colour-as-if-signed"], measure: "nobody has signed the encoded standard against its quote"}
+  RULE-AMBIGUOUS: {measure: "two exceptions fit one standard equally well and the code does not say which governs; nothing measured settles it"}
+  ZONE-NOT-ENCODED: {ruling: ["2026-09-22-new-zone-code-warns"], measure: "the lot's zone is not encoded in flats/config/jurisdictions, so none of its standards are known"}
+  ZONE-REFERENCE-MISSING: {measure: "the zone adopts another zone's standards and that zone is not encoded in flats/config/jurisdictions"}
+  ZONE-REFERENCE-CYCLE: {measure: "two encoded zones adopt each other's standards, so neither resolves to a number"}
+  JURISDICTION-NOT-ENCODED: {measure: "no rule file for the lot's jurisdiction exists in flats/config/jurisdictions"}
+  USE-NOT-ENCODED: {fields: [quadplex_allowed], measure: "whether the zone permits a four-unit building is not encoded"}
+  STD-NOT-ENCODED: {measure: "the code imposes a required standard here that no encoded field supplies"}
+  GEOM-UNREADABLE: {measure: "the lot outline is too irregular or broken to measure"}
+  GEOM-LINES-BY-RULE: {ruling: ["2026-12-05-odd-shapes-screen-decides", "2026-12-05-odd-shapes-geometric-rule"], measure: "an odd-shaped lot whose rear and side lines the screen labelled itself, by the place's own lot-line definition where it has one (flats/config/lot_lines.yaml)"}
+  AREA-ACCESS-STRIP-UNSEEN: {ruling: ["2026-12-05-west-linn-access-strip-close-calls", "2026-12-05-west-linn-access-strip-margin"], doc: ["or/clackamas/west-linn/02.definitions.txt#L614", "or/clackamas/west-linn/48.access.txt#L111", "or/clackamas/west-linn/48.access.txt#L125"], measure: "an area-based limit passes on the taxlot's area and fails once a 20 ft access strip the lot's depth is taken off it"}
+  ACCESS-NO-FRONTAGE: {measure: "the lot touches no street line; any access easement is unseen"}
+  ACCESS-STREET-UNCONFIRMED: {measure: "a line read as a street exists only because of a private drive the lot may not abut; nothing measured shows the lot abuts it, and there is no reading without it to screen"}
+  ACCESS-ROAD-RIGHT-ASSUMED: {ruling: ["2026-12-05-private-road-right-assumed", "2026-12-06-private-road-green-without-paving"], measure: "the lot's only street line is a mapped private road over a neighbour's land or across the lot; the right to use it is assumed and its paving is not known (note only)"}
+  ACCESS-DRIVEWAY-SPACING: {ruling: ["2026-11-09-busy-road-driveway-spacing-yellow"], config: driveway_spacing, measure: "every street frontage fails the code's driveway spacing from intersections or other driveways at every placement (flats/config/driveway_spacing.yaml)"}
+  ACCESS-DRIVEWAY-SPACING-UNREAD: {config: driveway_spacing, measure: "the code spaces driveways by street class; street class, intersections or placement were not read well enough to show a clear spot on the frontage"}
+  OWNER-HOUSING-AUTHORITY: {ruling: ["2026-11-18-housing-authority-land-yellow"], measure: "the county roll shows a housing authority owns the lot, with no building and no tax"}
+  ACCESS-LIMITED-WAY: {ruling: ["2026-12-05-freeway-line-worse-of-two", "2026-11-27-freeway-line-red-only-yellow", "2026-11-19-freeway-only-lot-yellow", "2026-11-27-bridge-slip-road-limited"], measure: "a street line faces a freeway, a ramp or a street beyond a railroad; the lot was screened with and without that line and the worse answer kept"}
+  ACCESS-STREET-RANK-UNKNOWN: {ruling: ["2026-10-09-unranked-corner-yellow"], measure: "a corner lot's street line has no street class, so nothing ranks which street is the quieter one"}
+  THROUGH-ACCESS-BACK-STREET: {ruling: ["2026-09-30-through-lots"], measure: "through lot whose code sends the driveway to the lowest-class street; the rear street is quieter or unranked, and no plan is drawn off the back street"}
+  PARKING-STRIP-UNCONFIRMED: {ruling: ["2026-10-04-planted-strips-yellow"], fields: [parking_lot_line_buffer_ft], measure: "the plan fits only once the city's planted strip between parking and lot lines is dropped"}
+  PARKING-STALLS-ASSIGNED: {ruling: ["2026-12-06-hillsboro-assigned-stalls"], doc: ["or/washington/hillsboro/12.50/12.50.360.txt#L9"], fields: [parking_assigned_stalls_exempt], measure: "every stall stands within its own unit's stretch of wall, across no more than the 5 ft walk (coordinator call), with its aisle on ground the drawn plan holds"}
+  PARKING-STRIP-DRAWN: {ruling: ["2026-12-05-planted-strip-designed-in-unincorporated", "2026-12-05-planted-strip-designed-in-hillsboro", "2026-12-05-planted-strip-designed-in-tualatin", "2026-12-05-planted-strip-designed-in-gladstone"], fields: [parking_lot_line_buffer_ft], measure: "the drawn court, and the lane where the strip reaches it, stand at least the strip's width off every lot line that is not a street"}
+  PARKING-SETBACK-DOUBT: {ruling: ["2026-11-05-troutdale-parking-abutting-setback"], doc: ["or/multnomah/troutdale/9/9.095.txt#L3"], fields: [parking_lot_line_buffer_doubt_ft], measure: "the court clears the quadplex/townhouse setback but not the stricter single-house figure"}
+  PARKING-REAR-COURT-SHORT: {fields: [setback_rear_ft, parking_required_yard_prohibited], measure: "the drawn court stands inside the rear yard as measured from the line the city calls the rear, or that line could not be read"}
+  PARKING-COURT-FRONT-YARD: {ruling: ["2026-11-08-no-front-yard-parking-silent-codes"], measure: "the drawn court stands between the building and a front lot line in every placement tried"}
+  ACCESS-VEHICLE-TO-DOORS: {doc: ["or/clackamas/canby/cmc.16.10.070.txt#L120"], fields: [vehicle_access_to_entrance_max_ft], measure: "straight-line distance from the drawn door faces to the drawn drive and court (the street is not counted), or nothing was drawn", design: "front doors along the pod's 80 ft face"}
+  PARKING-ALLEY-COURT-OFF-STRETCH: {ruling: ["2026-09-28-partial-alley"], measure: "the drawn court stands off the stretch of rear line that the partial alley covers"}
+  PARKING-COURT-IN-DRIVE-THROAT: {ruling: ["2026-12-08-wilsonville-drive-throat-no-stalls"], doc: ["or/clackamas/wilsonville/pws.201.2.23.txt#L87-L91"], fields: [parking_drive_clear_ft], measure: "the drawn court runs alongside the drawn drive lane within the stall-free length of the street line the lane lies nearest (or meets the street with no lane drawn), or no fitting drawing showed the court"}
+  PARKING-COURT-GROUND-UNREAD: {measure: "the envelope is quadfit's and the yards were not named, so the court's allowed ground was read as the whole lot less the carve"}
+  SIGHT-CORNER-CURB: {ruling: ["2026-11-09-curb-position-middle-way", "2026-11-09-sight-triangle-corner-check"], measure: "curb position not mapped; the building is blocked with the curb at the lot line and clear with a generous offset"}
+  SIGHT-CORNER-UNSETTLED: {ruling: ["2026-11-09-sight-triangle-corner-check"], measure: "the city's corner clear-vision rule is unread or unclear, so the area was drawn at its largest plausible size"}
+  SIGHT-DRIVEWAY: {ruling: ["2026-11-09-curb-position-middle-way"], measure: "the drawn building is inside the driveway clear-vision area with the curb at the lot line; where the drive goes is not searched"}
+  SIGHT-DRIVEWAY-NOTE: {ruling: ["2026-11-09-portland-driveway-clear-zone-note"], doc: ["or/multnomah/portland/trn-10.40.txt#L83"], measure: "PBOT's 15 x 15 ft driveway clear zone, measured from the pavement edge, may reach the drawn building"}
+  SIGHT-CORNER-ALLEY: {ruling: ["2026-11-09-sight-triangle-corner-check"], measure: "where the alley's paving runs at a street-and-alley corner is not mapped"}
+  SIGHT-CORNER-PARKING: {ruling: ["2026-11-09-sight-triangle-corner-check", "2026-11-14-parked-cars-obstruct-sight"], measure: "the drawn court or drive reaches the corner clear-vision area at its largest size; court and drive placement is not searched for it"}
+  SIGHT-CORNER-ENGINEER: {ruling: ["2026-11-14-oregon-city-engineer-sight-area-green", "2026-11-14-hillsboro-engineer-sight-area-green"], measure: "the city engineer sets the corner area case by case; drawn at its largest plausible size"}
+  SIDE-YARD-PARKING-SILENT: {ruling: ["2026-11-05-side-yard-parking-silent-codes"], fields: [parking_side_yard_allowed, parking_side_yard_stated], measure: "the fit depends on the lane or court standing in a side setback the code neither allows nor forbids"}
+  FIT-COURT-WIDTH: {measure: "the fit was searched at the building's width alone, narrower than the parking the zone asks across the lot", design: "pod 80 x 25 ft"}
+  MEASURE-PAVEMENT: {fields: [min_landscaped_pct, open_space_min_pct, open_space_min_sqft, max_impervious_pct], measure: "the plan's pavement could not be drawn, so a leftover-ground standard stated net of pavement is unmeasured"}
+  MEASURE-OUTDOOR-SHAPE: {fields: [open_space_min_dimension_ft, private_open_space_min_dimension_ft], measure: "whether the leftover open space takes the code's shape (a square inside it, a patio per home) was not measured"}
+  MEASURE-FIRE-ROUTE: {ruling: ["2026-10-01-fire-access-150ft-red"], doc: ["or/ofc.2025.applications-guide.txt#L135-L138"], fields: [fire_access_max_ft], measure: "no hose route from the street round the drawn building to its farthest wall was found"}
+  FIRE-DEAD-END: {ruling: ["2026-11-10-fire-long-dead-end-yellow"], fields: [fire_access_max_ft], measure: "the hose reaches only if the truck drives an existing dead end past its turnaround length with no turnaround seen"}
+  FIRE-NARROW-STREET: {ruling: ["2026-11-10-narrow-street-fire-yellow", "2026-11-11-narrow-street-line-22ft"], doc: ["or/ofc.2025.applications-guide.txt#L171-L173"], measure: "the truck reaches only along a right-of-way under 22 ft (28 ft in Canby) whose paved width is not measured", design: "20 ft clear fire road"}
+  FIRE-WIDE-ROAD: {ruling: ["2026-11-19-fire-engine-on-a-wide-main-road", "2026-11-19-fire-engine-on-a-state-highway"], fields: [fire_access_max_ft], measure: "hose route measured from an engine on a wide main road or state highway whose centre line is more than 50 ft from the lot line"}
+  FIRE-HOSE-VALIDATE: {ruling: ["2026-11-21-fire-hose-five-ft", "2026-10-05-fire-hose-from-curb"], doc: ["or/ofc.2025.applications-guide.txt#L135-L137"], fields: [fire_access_max_ft], measure: "measured hose route past 150 ft (passes up to 155 ft)"}
+  FIRE-ROAD-UNCLEAR: {ruling: ["2026-11-19-fire-engine-on-a-state-highway"], measure: "the hose reaches only from a wide road with a second road line close beyond it, which centre lines cannot tell from a freeway"}
+  FIRE-HOSE-START: {ruling: ["2026-10-05-fire-hose-from-curb", "2026-10-05-unmeasured-street-narrow"], fields: [fire_access_max_ft], measure: "hose route misses measured from 10 ft out from the curb and reaches measured from the curb itself"}
+  CORNER-READ-AS-BEND: {ruling: ["2026-10-09-bend-is-one-street"], measure: "every street line is one street bending 45 degrees or more and the code states no corner test"}
+  THROUGH-FRONT-GUESSED: {ruling: ["2026-10-20-gresham-through-front-best-guess"], doc: ["or/multnomah/gresham/3/3.0103.txt#L603-L604,L611"], fields: [front_lot_line_through], measure: "through lot screened with each street line a front; the Manager's choice and any access control strip are unknown"}
+  CURVE-ON-THE-LINE: {ruling: ["2026-10-09-bend-is-one-street"], measure: "the street curve measured within a degree of the code's corner-clause angle, inside digitising error"}
+  MEASURE-SITE-GRADE: {ruling: ["2026-10-04-slope-grade-bands"], measure: "no elevation model covers the ground under the drawn plan"}
+  MEASURE-COURT-TURNS: {ruling: ["2026-11-27-deeper-court-passes", "2026-10-02-three-point-turn"], measure: "this rear-court shape is not in the turning ledger (flats/config/court_turns.json); no car was driven through it"}
+  MEASURE-SPRINGWATER-STRIP: {doc: ["or/multnomah/portland/33.537.txt#L271-L273,L283-L296"], measure: "the drawn building, lane, court or drive is within 20 ft of a lot line abutting the Springwater Corridor, or no plan was drawn clear of it"}
+  MEASURE-PDX-PLAN-PARKING: {doc: ["or/multnomah/portland/33.526.txt#L714-L726", "or/multnomah/portland/33.521.txt#L302-L308,L313-L338", "or/multnomah/portland/33.910/33.910.030.txt#L458,L1091"], ruling: ["2026-11-08-no-front-yard-parking-silent-codes", "2026-12-05-gateway-lane-between-coordinator-call"], measure: "the drawn court, lane or drive stands between the building and a street, or within 250 ft of a MAX centreline (flats/config/areas/or/multnomah/portland/max-lines.geojson), or no plan was drawn clear"}
+  MEASURE-PDX-PLAN-RULE: {doc: ["or/multnomah/portland/33.562.txt#L301,L310-L324", "or/multnomah/portland/33.561.txt#L197-L198", "or/multnomah/portland/33.536.txt#L409-L411,L462-L466", "or/multnomah/portland/33.575.txt#L62-L69", "or/multnomah/portland/33.532.txt#L111-L117,L138-L147", "or/multnomah/portland/33.545.txt#L33-L38"], ruling: ["2026-11-08-no-front-yard-parking-silent-codes"], measure: "the drawn court, lane or drive takes access from a named street on a site with other frontage, stands between the building and a street on a Sandy site, the walls seen from Sandy are off parallel, the FAR is over the Jantzen Beach .75, or the Lombard corner standards are missed (flats/geom/pdx_plan_rules.py), or no plan was drawn clear"}
+  MEASURE-DRIVE-STREET: {fields: [driveway_max_frontage_pct], measure: "the drive breaks the frontage cap on the shortest street and fits on a longer one; which street it crosses is not drawn"}
+  MEASURE-DRIVE-SETBACK-STREET: {doc: ["or/multnomah/portland/33.130/33.130.215.txt#L23,L28"], fields: [driveway_street_setback_barred], measure: "lot has more than one street (or unmeasured streets), not every one read clear across, and no drawn lane and court measured clear of every street line not read clear across (holds-pdx 2026-12-05)"}
+  MEASURE-LOT-WIDTH-LINE: {fields: [min_lot_width_ft, min_average_lot_width_ft], measure: "the lot's width was not measured on the line the code names (front or building line, middle, or average)"}
+  MEASURE-LOT-DEPTH: {fields: [min_lot_depth_ft, max_lot_depth_ratio], measure: "the lot's depth was not measured the way the code defines it"}
+  MEASURE-LOT-OF-RECORD: {ruling: ["2026-10-21-existing-taxlots-are-lots-of-record"], fields: [lot_of_record_relief, lot_of_record_condition], measure: "the lot-of-record relief depends on when the lot was created, who owned next door, or its reach to a per-dwelling area; none of these is in the data"}
+  MEASURE-BUILDING-FRONTAGE: {ruling: ["2026-10-21-frontage-share-measured-as-coded"], fields: [building_frontage_min_pct, building_frontage_other_pct], measure: "the building's share of the street frontage was not measured on a drawn plan, or falls short where another placement could clear it", design: "pod 80 x 25 ft"}
+  MEASURE-FRONTAGE-STREET: {fields: [building_frontage_min_pct, building_frontage_other_pct], measure: "the building share clears the lowest reading and not the highest; the street's type or which street is the primary frontage is not held"}
+  MEASURE-FRONTAGE-LINE: {fields: [min_frontage_ft, min_frontage_line, min_frontage_one_street, min_frontage_street_end], measure: "minimum frontage clears on streets summed or on the longest street, not on the shortest alone; or the corner-curve end point was not taken"}
+  MEASURE-FRONT-MAX-DRAWN: {fields: [setback_front_max_ft], measure: "no fitting building or no street line was drawn to measure the distance to the street on"}
+  MEASURE-FRONT-MAX-STREET: {fields: [setback_front_max_ft, setback_front_max_streets], measure: "the drawn building is within the front maximum on one reading and beyond it on another (which street, facade share, sidewalk easement)"}
+  MEASURE-SIDE-MAX-BOTH: {ruling: ["2026-11-09-hillsboro-scr-side-max-both", "2026-11-10-hillsboro-scr-dnc-side-max-both"], fields: [setback_side_max_ft], measure: "the drawn building stands beyond the side maximum from at least one side lot line, or nothing was drawn"}
+  MEASURE-STREET-SIDE-MAX: {fields: [setback_street_side_max_ft], measure: "the drawn building stands beyond the corner side-yard maximum from a possible side street, only one street was measured, or nothing was drawn"}
+  MEASURE-DRIVE-GRADE: {doc: ["or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44", "or/washington/beaverton/edm.210.21.driveways.txt#L45-L47"], fields: [driveway_max_grade_pct], measure: "the ground under the drawn drive falls more than the cap, or no elevation model covers it; finished grade is not measured"}
+  MEASURE-CORNER-HOME-LOT: {fields: [min_lot_width_ft, min_average_lot_width_ft, min_frontage_ft], measure: "it is not settled which home lots of the plat are corner lots (the parcel is not plainly two straight streets meeting at one corner)", design: "four 20 ft wide home lots"}
+  MEASURE-WALL-OPENINGS: {ruling: ["2026-11-29-door-wall-no-window-gap"], fields: [wall_opening_min_ft, facade_glass_other_pct], measure: "no fitting building was drawn to measure its walls against the side and rear lot lines", design: "door walls along both 80 ft faces"}
+  MEASURE-FRONT-PORCH: {ruling: ["2026-11-28-oregon-city-south-end-porch-red", "2026-11-08-no-porch-end-door"], doc: ["or/clackamas/oregon-city/17.zoning.txt#L6390-L6397"], fields: [front_porch_within_ft], measure: "no fitting building was drawn to measure its distance from the street lines", design: "pod has no porch"}
+  MEASURE-FRONT-PORCH-STREET: {ruling: ["2026-12-05-sandy-townhouse-porch-red", "2026-12-05-sandy-porch-reaches-one-lot"], doc: ["or/clackamas/sandy/17.82/17.82.20.txt#L30", "or/clackamas/sandy/17.82/17.82.10.txt#L4-L5"], fields: [front_porch_min_depth_ft, front_porch_streets], measure: "the transit map cannot say whether a street line the lot touches is a transit street (a maybe street, a lot off the map, or a lot line nothing calls a street line)", design: "pod has no porch"}
+  FRONTAGE-MORE-BUILDINGS: {ruling: ["2026-10-21-wide-lot-frontage-more-pods"], fields: [building_frontage_min_pct], measure: "rough count: enough pods side by side along the street could fill the required share", design: "pod 80 x 25 ft; 10 ft between pods where no separation is stated"}
+  ENTRANCE-TURNED: {fields: [entrance_faces_street], measure: "the fit stands the doors turned away from the street, and the zone's entrance rule is unread or unclear"}
+  ENTRANCE-DRAWN: {fields: [entrance_faces_street], measure: "no drawing shows the building with its doors toward a street the lot touches", design: "front doors along the pod's 80 ft face"}
+  ENTRANCE-SIDE-DOOR: {ruling: ["2026-11-10-side-door-fit-yellow", "2026-11-08-no-porch-end-door"], fields: [entrance_faces_street], measure: "the street-facing fit against the fit it needed, feet", design: "doors on the 80 ft face only; no street-facing end door"}
+  ENTRANCE-STREET: {fields: [entrance_faces_street], measure: "the code names one street for the doors and the lot has more than one street, or its streets were not measured"}
+  MEASURE-STREET-DIRECTION: {fields: [entrance_faces_street, orientation_constraint], measure: "which way the lot's street line runs was not measured"}
+  MEASURE-TOLERANCE: {measure: "a check misses or clears by less than its tolerance (flats/config/slack.yaml or the check's own allowance)"}
+  CHECK-OPTIMISTIC: {measure: "the check was computed from a proxy that favours the lot, not from the quantity the code names"}
+  FIT-TIGHT: {ruling: ["2026-09-25-tight-fit-green"], measure: "the fit's slack is within 0.5 ft either way", design: "pod 80 x 25 ft"}
+  SOLAR-SHADE: {ruling: ["2026-10-01-cornelius-solar-shade-warning"], doc: ["or/washington/cornelius/18.160/18.160.020.txt#L3-L4,L15-L29"], fields: [solar_shade_limit], measure: "the north shade point height is not measured"}
+  DENSITY-MIN: {ruling: ["2026-10-02-minimum-density-a-flag", "2026-10-21-big-lot-density-one-pod"], fields: [min_density_du_per_acre], measure: "lot density with one pod against the zone's minimum density", design: "one pod, four homes"}
+  FAR-MIN: {ruling: ["2026-11-04-min-floor-area-more-pods"], fields: [min_far], measure: "one pod's floor area over the lot area, against the code's minimum floor area ratio", design: "one pod, 80 x 25 ft, two storeys"}
+  DENSITY-USE: {doc: ["or/clackamas/estacada/16.26/16.26.020.txt#L11,L16"], fields: [min_density_conditions_use], measure: "the density one pod gives on the lot's area, against the density the use permission asks", design: "one pod, four homes"}
+  GROUND-FLOOR-USE: {doc: ["or/multnomah/gresham/4/4.1121.txt#L1-L6"], fields: [ground_floor_commercial_min_pct], measure: "not measured: how much of the building stands within 40 ft of the right-of-way", design: "four homes, no commercial ground floor"}
+  SLOPE-GRADE: {ruling: ["2026-10-04-slope-grade-bands"], measure: "the ground's grade under the building and its parking, from the elevation model (5% to 15%, or past 15% on the coarse 10 m map only)"}
+  ZONE-SPLIT: {ruling: ["2026-10-14-split-zones"], measure: "the drawn building, lane or court stands on another zoning district's part of the lot, and the city has no rule that puts the whole lot in one district"}
+  DISTRICT-EDGE: {ruling: ["2026-10-14-split-zones"], measure: "the drawn building, lane or court stands on the part of the lot across a traced district line (the lot is 90% or more on one side); the other side's rules were not read"}
+  MEASURE-PLAN-OFF-LOT: {measure: "the drawn drive lane or parking court stands more than 1 ft past the lot line"}
+  MEASURE-PLAN-ON-CARVE: {measure: "the drawn building, lane or court stands more than 0.5 ft onto ground an overlay carve takes off the lot, or no fitting plan was drawn on a lot a carve touches"}
+  MEASURE-PLAN-UNDRAWN: {measure: "the drawing kept for a would-be GREEN plan is missing, did not fit, or shows no building or no parking court, so the checks that read the drawn plan never ran"}
+  MEASURE-CORNER-RADIUS: {doc: ["or/clackamas/milwaukie/19.708/19.708.1.txt#L41-L43", "or/clackamas/milwaukie/pws.5-transportation-curb-access.txt#L43-L49"], measure: "the drawn building inside its street yard measured from the corner's rounded dedication line, the lane or court on the dedicated corner, or nothing fitting drawn", design: "curb return 25 or 35 ft, at the narrowest printed width behind the curb"}
+  POCKET-CITY-CODE: {measure: "the lot is inside a city but still zoned by the county, and was measured under the county's district; the city's annexation clause on which of its own rules replace the county's was not read"}
+  LEVEE-REVIEW-ZONE: {ruling: ["2026-11-28-levee-review-zone-yellow"], measure: "the drawn building stands within the drainage districts' 100 ft levee review buffer (measured from the levee toe), or no fitting building was drawn on a lot the buffer reaches; the district's rules were not read"}
+  MEASURE-LOT-LINE-BUFFER: {doc: ["or/multnomah/gresham/9/9.0100.buffering.txt#L24-L37,L224-L228,L257"], measure: "the drawn building, lane or court stands inside the buffer owed along a lot line that is not a street; the neighbour's use is read from its zone or the public-owner list", design: "10 ft standard-A buffer"}
+  MEASURE-STREET-THROUGH-LOT: {measure: "a street centre line (not an alley or private drive) runs through the lot within 50 ft of the drawn building, lane or court; the right-of-way it may have is not read"}
+  MEASURE-ROW-WIDTH-UNREAD: {ruling: ["2026-10-14-road-dedication"], measure: "no held text or drawing sets the right-of-way width of one of the lot's street lines (class unread, or a state, county or private road), so the dedication strip is unknown"}
+  MEASURE-ROW-WIDTH-RANGE: {ruling: ["2026-12-04-road-width-range"], measure: "the plan misses with the widest printed right-of-way for the street's class and fits with the narrowest (flats/config/road_ranges.yaml)"}
+  EDGE-SAG: {measure: "the lot's own line bows inside the traced edge; the yard strips were widened by that bow"}
+  DEDICATION-JOG: {measure: "a street line's half-width was read from the street across it, where the centre line jogs onto the lot's side but off the lot"}
+  ACCESS-DRIVE-TOUCH: {measure: "the lot's longest street line is shorter than the narrowest driveway the code allows here"}
+  ACCESS-COURT-END: {measure: "where the court is fed straight off the side street or alley, the drawn court touches that street's lot line along less than the narrowest driveway allowed here"}
+  ACCESS-DRIVE-NO-STREET: {measure: "no drive as wide as the plan's lane runs from the drawn parking to a street, alley or private road line over the lot, clear of the building (the lane run on straight, else the cheapest route the lot leaves)"}
+  PLAN-L-COURT-UNDRAWN: {measure: "the fit holds the parking court only as an L, and the plan kept for the lot draws none"}
+  ACCESS-STREET-SETBACK: {doc: ["or/multnomah/portland/33.130/33.130.215.txt#L19-L24"], measure: "the drawn drive lane runs through the 5 ft street setback facing an RF-RM2 or RMP zone on a lot with more than one street; the street's TSP class and being within 100 ft of a transit street are not read"}
+  ACCESS-DRIVEWAY-SIDEWALK-TYPE: {config: driveway_lot_line, measure: "the drive lane's gap to the lot line clears the code's smaller figure but not its larger one; the street's sidewalk type, which picks between them, is not held"}
+  ACCESS-DRIVEWAY-LOT-LINE: {config: driveway_lot_line, measure: "the drive lane misses even the smallest gap to a side lot line, with the plan slid as far as its building and court allow; a shared driveway the code accepts is not weighed"}
+  ALLEY-AS-STREET: {fields: [alley_read_as_street], measure: "the lot abuts an alley, and the screen read it as an alley, not as the street the city's code may count it as"}
+  ALLEY-DRIVEWAY-INTERSECTION: {doc: ["or/clackamas/canby/cmc.16.10.070.txt#L255,L273"], fields: [alley_driveway_intersection_min_ft], measure: "not measured: no map holds where the alley meets a street, so the parking's distance from that corner is unknown", design: "parking taken off the alley"}
+  PLAN-DENSITY-UNREAD: {doc: ["or/clackamas/wilsonville/4/4.140.txt#L154,L158,L160"], fields: [townhouse_density_plan_unread], measure: "no map holds which lots lie in an approved residential planned development, or any plan's density"}
+  SINGLE-HOUSE-SETBACKS: {ruling: ["2026-11-30-troutdale-single-house-setbacks-yellow"], doc: ["or/multnomah/troutdale/3/3.130.txt#L3,L12,L14,L20,L35,L42,L44,L49", "or/multnomah/troutdale/8/8.120.txt#L12"], measure: "the plan fits at the quadplex table's setbacks (3.130.B) but not at the single-house front and rear yards (3.130.A)"}
+  FRONT-YARD-AVERAGING: {fields: [front_yard_averaging], ruling: ["2026-11-30-wilsonville-front-yard-averaging-flag", "2026-12-05-troutdale-front-yard-averaging-flag"], measure: "not measured: the front yards of the neighbouring lots that set the required front yard"}
+  PDX-MAIN-STREET-TRANSIT: {doc: ["or/multnomah/portland/33.415.txt#L67-L69", "or/multnomah/portland/33.910.definitions.txt#L1086-L1087"], measure: "no map of transit streets is held, so every street is taken as one"}
+  PDX-MAIN-STREET-VEHICLE-AREA: {doc: ["or/multnomah/portland/33.415.txt#L94-L97"], measure: "the share of a street frontage the drawn lane and court face (or no drawing); every street taken as a transit street", design: "drive lane and parking court"}
+  PDX-MAIN-STREET-SETBACK: {doc: ["or/multnomah/portland/33.415.txt#L76-L77"], measure: "the share of the drawn building's street-facing facade within the base zone's maximum setback (or no drawing, or no maximum read)"}
+  PDX-MAIN-STREET-ACTIVE-USE: {doc: ["or/multnomah/portland/33.415.txt#L47-L49,L103-L104"], measure: "no map of transit streets is held, so every street is taken as one", design: "four homes, no non-residential ground floor"}
+  SEWER-UNMEASURED: {ruling: ["2026-11-10-no-public-sewer-red"], measure: "no sewer service layer is held for the place, or another provider's main runs in the street and no layer says whether it serves the lot"}
+  SEWER-STREET-MAIN: {ruling: ["2026-11-11-sewer-pipe-in-street-yellow", "2026-11-10-no-public-sewer-red"], measure: "the lot is outside every sewer district and service area with no main of its own provider within 800 ft, but another provider's public main runs in its street"}
+  ENTRANCE-GRADE-HELD: {doc: ["or/multnomah/portland/33.110/33.110.230.txt#L33-L34", "or/multnomah/portland/33.120/33.120.231.txt#L44-L45", "or/multnomah/_unincorporated/33.110.txt#L800-L802"], measure: "elevation-model ground at the outer corners of the street wall: the entrance is over 4 ft by 2 in or less, or the exemptions (flag lot, 20% slope, flood area) are not read", design: "entrance floor at the foundation the drawn building stands on"}
+  FOUNDATION-NEAR-CAP: {ruling: ["2026-11-20-foundation-near-cap-yellow", "2026-11-20-foundation-six-step-cap-red"], measure: "elevation-model ground at each door of the drawn building: the best method's worst door is over the cap by 2 in or less", design: "six precast steps, 51.5 in"}
+  FOUNDATION-CLASS-UNREAD: {ruling: ["2026-11-20-foundation-six-step-cap-red"], measure: "the lot's soil-survey ground-support class is not read or not sorted", design: "six precast steps, 51.5 in"}
+  FOUNDATION-UNMEASURED: {ruling: ["2026-11-20-foundation-six-step-cap-red"], measure: "nothing measured: the elevation models do not cover the drawn building, or its ground could not be read", design: "six precast steps, 51.5 in"}
+  FOUNDATION-CAP-CLOSE: {ruling: ["2026-11-20-foundation-six-step-cap-red"], measure: "elevation-model ground at each door: the best method's worst door is within 2 in under the cap", design: "six precast steps, 51.5 in"}
+  FOUNDATION-PILES: {ruling: ["2026-12-04-pile-ground-green-with-flag"], measure: "the soil-survey ground class is soft or swelling", design: "screw piles (B+P), floors about 25 in above a slab"}
+  FOUNDATION-PILES-UNREAD: {ruling: ["2026-12-04-pile-ground-green-with-flag", "2026-12-04-unread-soil-green-with-flag"], measure: "the soil-survey ground class is not read or not sorted", design: "screw piles (B+P), floors about 25 in above a slab"}
+  FOUNDATION-STAIR-ROOM: {ruling: ["2026-11-20-stair-room-reserved", "2026-11-20-stair-no-room-red-flag"], measure: "in every placement tried, a door's step unit lands on the drawn stalls, the drive lane or past the lot line", design: "precast step unit, 4 ft wide, as deep as its risers need"}
+  FOUNDATION-STAIR-MOVED: {ruling: ["2026-11-20-stair-room-reserved"], measure: "the plan, placed again to leave room for the steps, reads a different colour or reason than the first placement"}
+  HISTORIC-DEMOLITION-DELAY: {ruling: ["2026-12-07-fairview-demolition-delay-green-flag"], doc: ["or/multnomah/fairview/18.20/18.20.250.txt#L6-L10"], measure: "the lot matches a state historic survey entry in Fairview, where the board may only postpone a demolition, 120 days at most"}
+  HISTORIC-LISTING-UNSETTLED: {ruling: ["2026-10-14-protected-historic-red", "2026-11-06-historic-surveyed-yellow"], measure: "the lot matches a city, county or state historic list entry whose protection is not settled (surveyed only, list or code not held, an object, or an address match only)"}
+  PDX-COMMUNITY-DESIGN-STANDARDS: {doc: ["or/multnomah/portland/33.445.txt#L1142-L1144,L1768-L1769", "or/multnomah/portland/33.218.txt#L93-L100,L112-L118,L155"], measure: "not measured: the neighbours' front setbacks, alley access and the roof standards", design: "flat roof, no cornice or roof deck in the catalog"}
+  PDX-DESIGN-CORNER: {ruling: ["2026-12-07-pdx-design-corner-red"], doc: ["or/multnomah/portland/33.420.txt#L232-L233,L325-L357"], measure: "the lot against the City's adopted centers layer, the zone's design overlay, its street lines' setbacks and whether it is a corner lot"}
+  PDX-HOLLYWOOD-FOURPLEX: {ruling: ["2026-12-07-hollywood-subdistrict-a-fourplex-green-flag"], doc: ["or/multnomah/portland/33.536/33.536.210.txt#L5-L6", "or/multnomah/portland/33.910/33.910.030.txt#L781,L807-L809"], measure: "more than a tenth of the lot in Hollywood Subdistrict A"}
+  PDX-NW-ACTIVE-USE-2029: {ruling: ["2026-12-07-northwest-excused-building-counts-flag"], doc: ["or/multnomah/portland/33.562.txt#L301-L304,L310-L316"], measure: "a site over 10,000 sq ft fronting a main street or the streetcar, with the court and lane drawn behind the building"}
+  PDX-DESIGN-STANDARDS: {ruling: ["2026-10-14-unchecked-design-details"], doc: ["or/multnomah/portland/33.420.txt#L57-L60,L80-L82,L85,L254"], measure: "the lot is in the Design overlay in an RX, EX or CX zone outside the Central City; the design standards themselves are not checked"}
+  SLOPE-STEEP-COARSE: {ruling: ["2026-10-07-coarse-steep-yellow"], measure: "ground steeper than 15% shows only on the coarse 10 m elevation map, where it would keep the building and parking off the lot"}
+  ROOF-STYLE-BOOK-UNREAD: {ruling: ["2026-10-21-pod-roof-flat"], doc: ["or/clackamas/wilsonville/4/4.125.txt#L748-L750,L1034-L1035"], fields: [roof_style_book_unread], measure: "the roof forms the Villebois Pattern Book or Village Center standards allow are not read (the book is not held)", design: "flat roof"}
+  ROOF-ELEMENTS: {doc: ["or/clackamas/tualatin/73A/73A.030.txt#L3,L8"], fields: [roof_design_elements_min], measure: "the roof design elements the catalog shows, against the count asked", design: "flat roof, no roof design elements in the catalog"}
+  DRIVEWAY-SECOND-APPROACH: {ruling: ["2026-09-30-oregon-city-two-approaches-requirement"], doc: ["or/clackamas/oregon-city/16.12/16.12.035.txt#L32"], fields: [driveway_units_per_approach], measure: "the approaches the plan draws, against the approaches the code asks; no second approach's width, spacing or offset is held", design: "one shared drive approach"}
+  ROOF-CORNICE: {ruling: ["2026-11-10-tigard-cornice-yellow"], doc: ["or/washington/tigard/18.280/18.280.040.txt#L187,L191,L195"], fields: [flat_roof_cornice_min_in], design: "flat roof, no cornice in the catalog"}
+  HEIGHT-AS-MEASURED: {ruling: ["2026-11-12-height-measured-per-city"], fields: [min_building_height_ft], measure: "nothing measured: the slab's rise, the roofing and any parapet are unstated, and each city measures height its own way", design: "structure 18 ft 4 in above the slab, 20 ft overall"}
+  ROOF-GARDEN: {ruling: ["2026-11-11-clackamas-pitched-roof-yellow"], doc: ["or/clackamas/_unincorporated/1005/1005.03.txt#L1,L54,L62-L63"], fields: [flat_roof_outdoor_use_max_stories], design: "flat roof, two storeys, no roof garden in the catalog"}
+  DRIVEWAY-STATE-OVERRIDE: {ruling: ["2026-10-10-oregon-city-encode-approach-rule-with-override"], doc: ["or/clackamas/oregon-city/16.12/16.12.035.txt#L32", "or/oar.660-046.adopted-2026-08.txt#L227-L230,L783-L785"], fields: [driveway_units_per_approach], design: "one shared drive approach"}
+  # The mapped area's own passage comes from areas: (below), by the flag's fact.
+  RESOURCE-PERMIT: {measure: "part of the lot is a mapped stream, wetland, habitat or flood area (the fact names the layer)"}
+  REVIEW-CONDITIONS: {ruling: ["2026-10-14-review-tiers"], fields: [review_discretion, type_i_max_buildable_sqft, type_i_standard_plat_required]}
+  CLEAR-OBJECTIVE: {ruling: ["2026-10-15-clear-objective-green-flag"], doc: ["or/ors.197a.400.txt#L1-L3"], fields: [review_discretion, type_i_max_buildable_sqft, type_i_standard_plat_required]}
+  LAND-DIVISION: {ruling: ["2026-10-15-townhomes-separate-lots"], measure: "the lot clears only in the townhouse form (four unit lots), not as one building on one lot", design: "four townhouses on four unit lots"}
+  APPROVAL-NEEDED: {ruling: ["2026-10-02-no-variances"], measure: "not raised as a flag: RELIEF_UNCONFIRMED is logged on the bind it qualifies (flats/score/screen.py UNFLAGGED_REASONS); the type is parked"}
+  UTILITY-EASEMENT-ASSUMED: {measure: "no plat or title is read; the building was fitted clear of an easement assumed along every street line, as wide as the bounds (flats/config/easements.yaml)"}
+  ALLEY-IMPROVEMENT-UNCONFIRMED: {doc: ["or/washington/_unincorporated/cdc.430-84.middle-housing.txt#L231-L234", "or/washington/_unincorporated/409/409-3.txt#L42-L46"], fields: [alley_improved_required], measure: "the alley's width is measured, its paving is not", design: "parking taken off the alley"}
+  OC-ROAD-ZONE-STANDIN: {ruling: ["2026-10-14-oregon-city-road-zone-standin"], doc: ["or/clackamas/oregon-city/16.12/16.12.016.txt#L23-L24"], measure: "the zones on both sides of the street stand in for the plan designations the table asks for (plan map not held)"}
+  HAPPY-VALLEY-CENTER-PLAN: {ruling: ["2026-11-30-happy-valley-center-overlays-green-flag"], doc: ["or/clackamas/happy-valley/16.36/16.36.030.txt#L1-L6", "or/clackamas/happy-valley/16.37/16.37.030.txt#L1-L11"], measure: "not measured: the overlay's street, corridor, trail and park alignments and the 20 percent usable open space"}
+  BETHANY-ASC1-PD-CONDITIONS: {ruling: ["2026-10-30-bethany-asc1-green-with-flag"], doc: ["or/washington/_unincorporated/community-plan.bethany.txt#L1035-L1037"], measure: "the 1994 Central Bethany Planned Development's conditions are not held or read"}
+  RALEIGH-HILLS-ASC-U-CASE-74-96C: {ruling: ["2026-10-31-raleigh-hills-asc-u-yellow-with-flag"], doc: ["or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L1083-L1086"], measure: "the 1974 Case #74-96C conditions are not held or read"}
+  HILLSBORO-ACTIVE-USE-MAP-ILLUSTRATIVE: {ruling: ["2026-11-04-south-hillsboro-active-use-streets-traced"], doc: ["or/washington/hillsboro/12.65/12.65.030.txt#L11-L12"], measure: "the Active Use Street is traced from the illustrative Figure 12.65.930-A; the final street is set at the PUD"}
+  HILLSBORO-CENTER-CORE-ILLUSTRATIVE: {ruling: ["2026-11-04-south-hillsboro-centre-cores-traced"], doc: ["or/washington/hillsboro/12.65/12.65.030.txt#L4-L6"], measure: "the core boundary is traced from the illustrative Figure 12.65.930-A; the final boundary is set at the PUD"}
+  JURISDICTION-OFF: {ruling: ["2026-07-24-lake-oswego-excluded"], measure: "the lot's jurisdiction is switched off in the rules (eligible: false), so the lot was never screened"}
+  LOT-OUTSIDE-UGB: {measure: "the lot is unincorporated county land outside the urban growth boundary; the screen does not measure it"}
+  ZONE-MISSING: {measure: "the zoning layer gives the lot no zone"}
+  ZONE-POCKET: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone code is ruled a pocket to be read from another layer's zoning, and no district was read"}
+  ZONE-UNENCODABLE: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone is ruled unencodable in the jurisdiction file's zone_rulings: its standards are set case by case"}
+  ZONE-TO-READ: {ruling: ["2026-09-20-read-every-zone-code-once"], measure: "the lot's zone code is ruled worth reading in the jurisdiction file's zone_rulings and is not yet read"}
+  LOT-NOT-MEASURED: {measure: "the lot passed every gate, but the measuring pipeline dropped it before a fit"}
+  # The unscreened gates' flags (unscreened-colours, Steph 2026-12-05; added in the rel17 coverage pack).
+  # ORS 197A.420, which their words name, is held under Johnson City (johnson-city/ors.197a.420.txt).
+  OUTSIDE-UGB: {ruling: ["2026-12-05-outside-ugb-red"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L77-L84"], measure: "the lot lies outside the urban growth boundary that governs it (Metro's, except in the cities outside the Metro district); not screened"}
+  LAKE-OSWEGO-SWITCHED-OFF: {ruling: ["2026-12-05-lake-oswego-red", "2026-07-24-lake-oswego-excluded"], measure: "the lot is in Lake Oswego, which is switched off; not screened"}
+  CITY-CODE-NOT-HELD: {ruling: ["2026-12-05-small-cities-yellow"], measure: "the lot's city has no rules file because chapters of its code are not held yet; not screened"}
+  CITY-FOURPLEX-NOT-REQUIRED: {ruling: ["2026-12-05-small-cities-yellow"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L71-L72"], measure: "the lot's city has no rules file: a small city outside Metro the state does not require to allow a fourplex; not screened"}
+
+# Bind checks that read no single zone field (a check in
+# flats.score.screen.CHECK_FIELD takes its field's quote per lot instead).
+binds:
+  fit_ft: {fields: [setback_front_ft, setback_rear_ft, setback_side_ft, setback_street_side_ft, setback_side_total_ft, setback_alley_side_ft, parking_stall_width_ft, parking_stall_depth_ft, parking_aisle_two_way_ft, parking_aisle_one_way_ft], measure: "the widest the building, its parking court and drive could be placed inside the lot less its yards, against the size they need", design: "pod 80 x 25 ft plus its parking court and drive"}
+  steep_ground: {ruling: ["2026-10-04-slope-grade-bands", "2026-10-04-steep-ground-before-placement"], measure: "elevation-model ground steeper than 15% under every placement of the building and its parking"}
+  site_grade_pct: {ruling: ["2026-10-04-slope-grade-bands"], measure: "elevation-model grade of the ground under the drawn building and parking"}
+  use: {fields: [quadplex_allowed], measure: "the zone's use table does not permit a four-unit building"}
+  mapped_open_space: {ruling: ["2026-11-18-clackamas-open-space-red", "2026-11-28-gresham-open-space-red"], measure: "the lot touches a mapped open-space area"}
+  roll_red: {ruling: ["2026-10-09-tracts-and-zero-value-red", "2026-11-18-condo-common-ground-red"], measure: "the county roll marks the lot a tract, common ground or a zero-value parcel"}
+  PDX_PLAN_VEHICLE_AREA: {ruling: ["2026-12-05-gateway-side-drive-is-between", "2026-12-06-east-corridor-hollywood-same-as-gateway"], doc: ["or/multnomah/portland/33.526.txt#L714-L726", "or/multnomah/portland/33.521.txt#L302-L308,L313-L338", "or/multnomah/portland/33.536.txt#L409-L411,L462-L466"], measure: "a drawn court, lane or drive stands between the building and the lot's only street, in front or past the building's side, on a lot with no alley and no private road, in every placement tried"}
+  institutional_share: {ruling: ["2026-10-06-institutional-land-red", "2026-10-06-church-school-is-school"], measure: "the share of the lot held by a public or institutional owner or use"}
+  pod_footprint_area: {measure: "the lot's buildable area against the pod's footprint", design: "pod 80 x 25 ft (2,000 sq ft)"}
+  pod_width: {measure: "the lot's widest buildable span against the pod's width", design: "pod 25 ft wide"}
+  historic_listed: {ruling: ["2026-10-14-protected-historic-red"], measure: "the lot matches a protected historic listing"}
+  pdx_protected_resource: {ruling: ["2026-10-16-design-review-default-red"], measure: "the lot is in a Portland protected-resource overlay the screen does not clear"}
+  pdx_historic_review: {ruling: ["2026-10-14-protected-historic-red", "2026-10-16-design-review-default-red"], measure: "the lot is in a Portland historic or conservation district that sends new building to review"}
+  pdx_design_review: {ruling: ["2026-10-16-design-review-default-red"], doc: ["or/multnomah/portland/33.420.txt#L57-L60,L80-L82,L85,L254"], measure: "the lot is in Portland's Design overlay where new building goes to discretionary review"}
+  pdx_min_far: {doc: ["or/multnomah/portland/33.415.txt#L71"], measure: "one pod's floor area over the lot area, against the Main Street minimum floor area ratio", design: "one pod, 80 x 25 ft, two storeys"}
+  pdx_design_corner: {ruling: ["2026-12-07-pdx-design-corner-red"], doc: ["or/multnomah/portland/33.420.txt#L232-L233,L325-L357"], measure: "the lot is a corner lot nine tenths inside a neighborhood or town center of the City's adopted centers layer, in RX or CX with no street setback", design: "four homes, no lobby or commercial entrance"}
+  pdx_active_use: {doc: ["or/multnomah/portland/33.415.txt#L47-L49,L103-L104"], measure: "the ground floor's share in active use along a street taken as a transit street", design: "four homes, no non-residential ground floor"}
+  public_sewer_service: {ruling: ["2026-11-10-no-public-sewer-red"], measure: "the lot is outside every sewer district and service area, with no main of its own provider within 800 ft"}
+  entrance_grade: {doc: ["or/multnomah/portland/33.110/33.110.230.txt#L33-L34", "or/multnomah/portland/33.120/33.120.231.txt#L44-L45", "or/multnomah/_unincorporated/33.110.txt#L800-L802"], measure: "elevation-model ground at the outer corners of the street wall, against the 4 ft entrance limit", design: "entrance floor at the foundation the drawn building stands on"}
+  foundation_steps_cap: {ruling: ["2026-11-20-foundation-six-step-cap-red"], measure: "elevation-model ground at each door of the drawn building: the best method's worst door against the step cap", design: "six precast steps, 51.5 in"}
+  foundation_stair_room: {ruling: ["2026-11-20-stair-no-room-red-flag", "2026-11-20-stair-room-reserved"], measure: "in every placement tried, a door's step unit lands on the drawn stalls, the drive lane or past the lot line", design: "precast step unit, 4 ft wide"}
+  coverage_pct: {fields: [max_coverage_pct, coverage_curve], measure: "the pod's ground floor over the lot as it stands once any road strip is handed over, against the zone's coverage cap (a share, or a curve by lot size)", design: "pod 80 x 25 ft (2,000 sq ft ground floor)"}
+  court_turns: {ruling: ["2026-11-27-deeper-court-passes", "2026-10-02-three-point-turn"], measure: "the turning ledger (flats/config/court_turns.json) shows no car can be driven into and out of every stall of this rear-court shape"}
+  DRIVEWAY_NEAR_INTERSECTION_100FT: {doc: ["or/washington/durham/3/3.7.txt#L27"], measure: "the longest clear stretch of each frontage for a driveway apron, measured from mapped street intersections (cross street's half-width and a curb-return allowance taken off to pass; the centre-line distance to fail)", design: "drive apron"}
+  DRIVE_NO_STREET: {ruling: ["2026-12-07-no-drive-as-placed-red"], measure: "no drive as wide as the plan's lane runs from the drawn parking to a street, alley or private road line over the lot, clear of the building and the neighbours' lines (the lane run on straight, else the cheapest route the lot leaves), with the building placed as the fit placed it"}
+  DRIVEWAY_LOT_LINE: {config: driveway_lot_line, measure: "the drive lane's gap to a side lot line, with the plan slid as far as its building and court allow, against the code's least gap"}
+  # The unscreened gates' red binds (flats/config/unscreened.yaml, written by ingest/assign.py _gate_plan).
+  outside_ugb: {ruling: ["2026-12-05-outside-ugb-red"], doc: ["or/clackamas/johnson-city/ors.197a.420.txt#L62-L63,L77-L84"], measure: "the lot lies outside the urban growth boundary that governs it"}
+  jurisdiction_off: {ruling: ["2026-12-05-lake-oswego-red", "2026-07-24-lake-oswego-excluded"], measure: "the lot's jurisdiction is switched off (eligible: false)"}
+
+# Mapped resource areas a RESOURCE-PERMIT flag names by its fact
+# (flats/rules/resource_overlays.py AREAS). Read 2026-12-05 by the
+# reason-cites lane against the held text.
+areas:
+  pdx_ezone_p: {quote: ["or/multnomah/portland/33.418.txt#L22-L26,L40-L49"], status: partial, why: "PCC 33.430 (the environmental zones themselves) is not held; 33.418.030.A, which puts the z on every R20-R2.5 lot it touches, is"}
+  pdx_ezone_c: {quote: ["or/multnomah/portland/33.418.txt#L22-L26,L40-L49"], status: partial, why: "PCC 33.430 is not held; 33.418.030.A is"}
+  pdx_ezone_v: {quote: ["or/multnomah/portland/33.418.txt#L22-L26,L40-L49"], status: partial, why: "PCC 33.430 is not held; 33.418.030.A is"}
+  metro_wetlands: {quote: ["or/ors.196.800-810.txt#L11,L51,L55,L153"], status: verified, why: "ORS 196.800(3), (16), (18) and 196.810(1)(a), fetched 2026-12-05"}
+  dsl_lwi_wetlands: {quote: ["or/ors.196.800-810.txt#L11,L51,L55,L153"], status: verified}
+  dsl_nwi_wetlands: {quote: ["or/ors.196.800-810.txt#L11,L51,L55,L153"], status: verified}
+  wood_village_wqr: {quote: ["or/multnomah/wood-village/430.190.txt#L60", "or/multnomah/wood-village/430.140.txt#L60,L62", "or/multnomah/wood-village/430.170.txt#L62", "or/multnomah/wood-village/430/430.210.txt#L60,L80"], status: verified, why: "430.140, 430.170 and 430.190 fetched 2026-12-07 (streams-207) with browser impersonation"}
+  wood_village_hca: {quote: ["or/multnomah/wood-village/430.140.txt#L60,L62", "or/multnomah/wood-village/430/430.210.txt#L60,L74"], status: verified}
+  wood_village_wqr_nhd: {quote: ["or/multnomah/wood-village/430.140.txt#L60,L68,L82,L84", "or/multnomah/wood-village/430.130.txt#L64,L69,L74,L76", "or/multnomah/wood-village/430.170.txt#L62"], status: verified}
+  washington_cws_corridor: {quote: ["or/cws.dc-standards.ch3.txt#L153-L161,L163-L167,L200-L202,L253-L284"], status: verified}
+  washington_habitat: {quote: ["or/washington/_unincorporated/cdc.422.significant-natural-resources.txt#L31-L35,L153-L159,L435", "or/washington/beaverton/bdc.60.60.trees-and-vegetation.txt#L36,L54", "or/washington/beaverton/60.37/60.37.10.txt#L4-L7", "or/washington/sherwood/sdc.16.142.wetland-habitat.txt#L6-L12,L64-L68", "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L1433-L1435,L1524-L1534", "or/washington/durham/ddc.2.zoning-districts.txt#L359-L369"], status: verified}
+  hillsboro_snro: {quote: ["or/washington/hillsboro/cdc.12.27.overlay-zones.txt#L838-L843,L848-L853,L867-L870"], status: verified}
+  clackamas_hca: {quote: ["or/clackamas/_unincorporated/zdo.706.txt#L7,L166-L172,L178,L202-L206,L527-L531"], status: verified}
+  clackamas_wqra: {quote: ["or/clackamas/_unincorporated/zdo.709.txt#L7,L154-L160,L166,L192,L314-L318"], status: verified}
+  clackamas_wqra_nhd: {quote: ["or/clackamas/_unincorporated/zdo.709.txt#L7,L21,L23,L27-L34,L44-L48,L154-L160,L166,L172-L176,L192"], status: verified}
+  clackamas_wqra_nhd_area: {quote: ["or/clackamas/_unincorporated/zdo.709.txt#L7,L21,L27-L34,L48"], status: verified}
+  clackamas_wqra_nhd_lake: {quote: ["or/clackamas/_unincorporated/zdo.709.txt#L7,L21,L27-L34,L48,L54"], status: verified}
+  clackamas_wqra_lwi: {quote: ["or/clackamas/_unincorporated/zdo.709.txt#L9-L19,L27-L34,L48,L166-L192"], status: verified}
+  clackamas_wqra_nwi: {quote: ["or/clackamas/_unincorporated/zdo.709.txt#L9-L19,L27-L34,L48"], status: verified}
+  west_linn_rci: {quote: ["or/clackamas/west-linn/32.water-resource-areas.txt#L361-L368,L710"], status: verified}
+  west_linn_flood: {quote: ["or/clackamas/west-linn/27.flood-management.txt#L71,L87-L93,L309,L369"], status: verified}
+  wilsonville_sroz: {quote: ["or/clackamas/wilsonville/4.139/4.139.02.txt#L2-L7", "or/clackamas/wilsonville/4.139/4.139.03.txt#L12-L21"], status: verified}
+  happy_valley_nroz: {quote: ["or/clackamas/happy-valley/16.34/16.34.060.txt#L5-L7,L11-L12"], status: verified}
+  happy_valley_slope: {quote: ["or/clackamas/happy-valley/16.32/16.32.020.txt#L3-L5", "or/clackamas/happy-valley/16.34/16.34.060.txt#L5-L6"], status: verified}
+  milwaukie_hca: {quote: ["or/clackamas/milwaukie/19.402/19.402.5.txt#L4-L8", "or/clackamas/milwaukie/19.402/19.402.3.txt#L13,L81,L90", "or/clackamas/milwaukie/19.402/19.402.11.txt#L296-L305"], status: verified}
+  milwaukie_wqr: {quote: ["or/clackamas/milwaukie/19.402/19.402.3.txt#L22,L81,L94", "or/clackamas/milwaukie/19.402/19.402.5.txt#L4-L8", "or/clackamas/milwaukie/19.402/19.402.6.txt#L95-L110"], status: verified}
+  milwaukie_wetlands: {quote: ["or/clackamas/milwaukie/19.402/19.402.3.txt#L5,L29"], status: verified}
+  gladstone_hca: {quote: ["or/clackamas/gladstone/17.25.hcad.txt#L25,L67,L335-L343,L353,L405-L409,L988,L1000-L1005"], status: verified}
+  gladstone_wq: {quote: ["or/clackamas/gladstone/17.27.wq.txt#L51,L212-L216,L244-L248,L376-L380"], status: verified}
+  tualatin_wfa: {quote: ["or/clackamas/tualatin/71/71.030.txt#L2", "or/clackamas/tualatin/71/71.040.txt#L2-L5"], status: verified}
+  tualatin_stream_piped: {quote: ["or/clackamas/tualatin/72/72.040.txt#L19-L20"], status: verified}
+  gresham_hcra_site: {quote: ["or/multnomah/gresham/5.0700.natural-resource-overlay.txt#L85-L88,L112-L113,L202-L203,L314-L319"], status: verified}
+  gresham_wetlands_site: {quote: ["or/multnomah/gresham/5.0700.natural-resource-overlay.txt#L85-L88,L112-L113,L202-L203,L314-L319"], status: verified}
+  gresham_hgro_site: {quote: ["or/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L69-L78,L156-L167,L292-L295,L474-L476"], status: verified}
+  gresham_pra: {quote: ["or/multnomah/gresham/5.0700.natural-resource-overlay.txt#L110-L111,L125-L130,L170-L177,L331"], status: verified}
+  gresham_butte_scenic_site: {quote: ["or/multnomah/gresham/5.0600.gresham-butte-scenic-view.txt#L30,L45-L58"], status: verified}
+  gresham_open_space_site: {quote: ["or/multnomah/gresham/5.0500.open-space-overlay.txt#L91-L110,L112-L127,L144-L148"], ruling: ["2026-11-28-gresham-open-space-red"], status: verified}
+  troutdale_veco_site: {quote: ["or/multnomah/troutdale/4.zoning-district-overlays.txt#L388,L391-L395"], status: partial, why: "the area's cite names TDC 4.500, which the held chapter shows repealed and moved to chapter 14; the held overlay lines are cited"}
+  fairview_nrl_site: {quote: ["or/multnomah/fairview/19.106.txt#L1184,L1188-L1199"], status: verified}
+  west_linn_wra_stream_site: {quote: ["or/clackamas/west-linn/32.water-resource-areas.txt#L73,L81,L321"], status: verified}
+  west_linn_wra_ephemeral_site: {quote: ["or/clackamas/west-linn/32.water-resource-areas.txt#L73,L81,L321"], status: verified}
+  west_linn_wra_riparian_site: {quote: ["or/clackamas/west-linn/32.water-resource-areas.txt#L73,L81,L321"], status: verified}
+  west_linn_wetlands_site: {quote: ["or/clackamas/west-linn/32.water-resource-areas.txt#L73,L81,L321"], status: verified}
+  tualatin_nrpo_site: {quote: ["or/clackamas/tualatin/72/72.040.txt#L22", "or/clackamas/tualatin/72/72.060.txt#L16-L20"], status: verified}
+  tualatin_stream_buffer_site: {quote: ["or/clackamas/tualatin/72/72.040.txt#L22"], status: verified}
+  fema_sfha: {quote: ["or/multnomah/gresham/5/5.0120.txt#L1,L25-L26", "or/multnomah/_unincorporated/39.flood-hazard.txt#L646-L648,L831-L836", "or/multnomah/portland/24.50.txt#L245-L251", "or/clackamas/west-linn/27/27.070.txt#L89", "or/multnomah/troutdale/14.flood-management.txt#L286-L289,L928-L930"], status: verified}
+  pdx_flood_1996: {quote: ["or/multnomah/portland/24.50.txt#L149,L175,L249-L251,L363-L365"], status: verified}
+  pdx_watercourse_nhd: {quote: ["or/multnomah/portland/24.50/24.50.050.txt#L48-L55", "or/multnomah/portland/24.50/24.50.030.txt#L127-L128", "or/multnomah/portland/24.50/24.50.060.txt#L5,L59-L60,L63"], ruling: ["2026-12-08-pdx-unmapped-watercourse-50ft"], status: verified}
+  pdx_greenway: {quote: ["or/multnomah/portland/33.440.txt#L82-L87,L358-L359,L544-L545"], status: verified}
+  multco_flood_1996: {quote: ["or/multnomah/_unincorporated/39.flood-hazard.txt#L21-L28,L505-L508,L527-L532,L646-L648"], status: verified}
+  multco_sec: {quote: ["or/multnomah/_unincorporated/39.sec.txt#L21-L29,L62-L68,L636-L646"], status: verified}
+  multco_sec_s: {quote: ["or/multnomah/_unincorporated/39.sec.txt#L21-L30,L62-L69,L1219-L1224,L1850-L1880"], status: verified}
+  multco_sec_h: {quote: ["or/multnomah/_unincorporated/39.sec.txt#L21-L29,L62-L69,L813-L830"], status: verified}
+  multco_sec_wr: {quote: ["or/multnomah/_unincorporated/39.sec.txt#L21-L34,L62-L69,L1850-L1880"], status: verified}
+  multco_willamette_greenway: {quote: ["or/multnomah/_unincorporated/39.willamette-greenway.txt#L16-L25,L234-L239"], status: verified}
+  multco_geologic_hazard: {quote: ["or/multnomah/_unincorporated/39.geologic-hazards.txt#L125-L134,L437-L442"], status: verified}
+  pdx_scenic: {quote: ["or/multnomah/portland/33.480.txt#L37-L39,L60-L64,L106-L129,L148-L152,L243-L246"], status: verified}
+  oregon_city_geohazard: {quote: ["or/clackamas/oregon-city/17.zoning.txt#L10778-L10786,L10861-L10867,L11155-L11161,L11212-L11220"], status: verified}
+  clackamas_landslide: {quote: ["or/clackamas/_unincorporated/zdo.1003.txt#L13,L19,L21,L47"], status: verified}
+  clackamas_landslide_scarp: {quote: ["or/clackamas/_unincorporated/zdo.1003.txt#L13,L19,L21,L47"], status: verified}
+  gladstone_landslide: {ruling: ["2026-11-18-gladstone-landslide-yellow-note"], status: not_held, why: "Gladstone Municipal Code 17.58 is not held; the ruling sets the colour"}
+  gladstone_landslide_scarp: {ruling: ["2026-11-18-gladstone-landslide-yellow-note"], status: not_held, why: "Gladstone Municipal Code 17.58 is not held; the ruling sets the colour"}
+  washington_landslide: {quote: ["or/washington/_unincorporated/410/410-4.txt#L1-L4,L20-L34"], ruling: ["2026-11-28-washington-landslide-yellow-note"], status: verified}
+  washington_landslide_scarp: {quote: ["or/washington/_unincorporated/410/410-4.txt#L20-L34"], ruling: ["2026-11-28-washington-landslide-yellow-note"], status: verified}
+  washington_drainage_hazard: {quote: ["or/washington/_unincorporated/cdc.106.definitions.txt#L414-L416", "or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L36-L46,L93,L189-L206,L318-L326,L405-L420"], ruling: ["2026-11-29-washington-drainage-hazard-yellow-note"], status: verified}
+  washington_drainage_hazard_metro: {quote: ["or/washington/_unincorporated/cdc.106.definitions.txt#L414-L416", "or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L36-L46,L93,L189-L206,L318-L326,L405-L420"], ruling: ["2026-11-29-washington-drainage-hazard-yellow-note"], status: verified}
+  washington_drainage_hazard_nhd: {quote: ["or/washington/_unincorporated/cdc.106.definitions.txt#L414-L416", "or/washington/_unincorporated/cdc.421.floodplain-drainage-hazard.txt#L36-L46,L93,L189-L206,L318-L326,L405-L420"], ruling: ["2026-11-29-washington-drainage-hazard-yellow-note"], status: verified}
+  title3_offmap_nhd: {quote: ["or/clackamas/gladstone/17.27.wq.txt#L100,L112-L120", "or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L135,L139,L421-L431", "or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148", "or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367,L710", "or/multnomah/troutdale/4.zoning-district-overlays.txt#L388-L393,L1027"], status: verified}
+  title3_offmap_nhd_area: {quote: ["or/clackamas/gladstone/17.27.wq.txt#L100,L116", "or/clackamas/happy-valley/16.34.natural-resources.txt#L87", "or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148", "or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367", "or/multnomah/troutdale/4.zoning-district-overlays.txt#L388,L1027"], status: verified}
+  title3_offmap_nwi: {quote: ["or/clackamas/gladstone/17.27.wq.txt#L100,L602", "or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L415,L431", "or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148-L2149", "or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367", "or/multnomah/troutdale/4.zoning-district-overlays.txt#L388-L389,L1027-L1030"], status: verified}
+  title3_offmap_lwi: {quote: ["or/clackamas/gladstone/17.27.wq.txt#L100,L602", "or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L415,L431", "or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148-L2149", "or/clackamas/west-linn/32.water-resource-areas.txt#L71,L367", "or/multnomah/troutdale/4.zoning-district-overlays.txt#L388-L389,L1027-L1030"], status: verified}
+  title3_offmap_nhd_drained: {quote: ["or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148,L2156,L2160", "or/clackamas/milwaukie/19/19.201.txt#L526-L535", "or/multnomah/troutdale/4.zoning-district-overlays.txt#L388-L393,L1027", "or/multnomah/troutdale/1/1.040.txt#L252-L263"], status: verified}
+  title3_offmap_nhd_lake: {quote: ["or/clackamas/gladstone/17.27.wq.txt#L79,L100,L116", "or/clackamas/happy-valley/16.34.natural-resources.txt#L87,L139,L430-L431", "or/clackamas/milwaukie/19/19.201.txt#L532", "or/clackamas/milwaukie/19.400.overlays.txt#L2142,L2148", "or/multnomah/troutdale/1/1.040.txt#L260", "or/multnomah/troutdale/4.zoning-district-overlays.txt#L388,L1027"], status: verified}
+  wood_village_wqr_nhd_lake: {quote: ["or/multnomah/wood-village/430.130.txt#L69,L74", "or/multnomah/wood-village/430.140.txt#L60,L68"], status: verified}
+  fairview_lake_nhd: {quote: ["or/multnomah/fairview/19.106.txt#L1046-L1048,L1370"], status: verified}
+  fairview_nrl_nhd: {quote: ["or/multnomah/fairview/19.106.txt#L1370,L1381-L1383"], status: verified}
+  cws_offmap_nhd: {quote: ["or/cws.dc-standards.ch1.txt#L669-L678", "or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L226-L234,L253-L283"], status: verified}
+  cws_offmap_nhd_area: {quote: ["or/cws.dc-standards.ch1.txt#L302-L307,L669-L678", "or/cws.dc-standards.ch3.txt#L200-L202,L253-L283"], status: verified}
+  cws_offmap_nwi: {quote: ["or/cws.dc-standards.ch1.txt#L302-L312,L669-L678", "or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L253-L266"], status: verified}
+  cws_offmap_lwi: {quote: ["or/cws.dc-standards.ch1.txt#L302-L312,L669-L678", "or/cws.dc-standards.ch3.txt#L200-L202,L253-L266"], status: verified}
+  cws_offmap_nhd_lake: {quote: ["or/cws.dc-standards.ch1.txt#L669-L678,L682-L687", "or/cws.dc-standards.ch3.txt#L145-L151,L200-L202,L253-L266"], status: verified}
+  state_riparian_nhd: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_nhd_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_clackamas: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_clackamas_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_canby: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_sandy: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_medium_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  nhd_flowline_canby: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3", "or/clackamas/canby/cmc.16.130.020.txt#L39"], status: verified}
+  canby_molalla_river_area: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3"], status: verified}
+  canby_wetland_reach: {quote: ["or/clackamas/canby/cmc.16.140.030.txt#L3", "or/clackamas/canby/cmc.16.140.050.txt#L3-L5"], status: verified}
+  nhd_flowline_sandy: {quote: ["or/clackamas/sandy/sdc.17.60.txt#L62,L332-L340"], status: verified}
+  sandy_nhd_river_area: {quote: ["or/clackamas/sandy/sdc.17.60.txt#L62,L332-L336"], status: verified}
+  estacada_currin_creek: {quote: ["or/clackamas/estacada/16.16/16.16.040.txt#L118", "or/clackamas/estacada/16.25/16.25.050.txt#L75"], status: verified}
+  nhd_flowline_estacada: {quote: ["or/clackamas/estacada/16.16/16.16.040.txt#L118", "or/clackamas/estacada/16.56/16.56.020.txt#L3-L5", "or/ors.196.800-810.txt#L11,L153"], status: verified, why: "the state removal-fill law it leans on (ORS 196.810) was fetched 2026-12-05"}
+  nhd_river_area: {quote: ["or/clackamas/estacada/16.16/16.16.040.txt#L118"], status: verified, why: "Estacada's Clackamas River setback heading carries no figure; the Currin Creek width is the only stated stream width"}
+  clackamas_open_space: {quote: ["or/clackamas/_unincorporated/zdo.1103.txt#L3,L7-L15", "or/clackamas/_unincorporated/zdo.1011.txt#L65-L73"], ruling: ["2026-11-18-clackamas-open-space-red"], status: verified}
+  pdx_flood_edge: {quote: ["or/multnomah/portland/24.50.txt#L155,L181-L183"], ruling: ["2026-10-06-fema-fringe-stays-yellow"], status: verified}
+  pdx_flood_edge_wide: {quote: ["or/multnomah/portland/24.50.txt#L155,L181-L183"], ruling: ["2026-10-06-fema-fringe-stays-yellow"], status: verified}
+  gresham_flood_edge: {quote: ["or/multnomah/gresham/5.0100.floodplain.txt#L55-L57,L62-L71,L115-L119,L298-L304"], ruling: ["2026-10-06-fema-fringe-stays-yellow"], status: verified}
+  beaverton_flood_edge: {quote: ["or/washington/beaverton/bdc.60.10.floodplain.txt#L48-L49,L52-L61,L119-L120"], status: verified}
+  clackamas_greenway: {quote: ["or/clackamas/_unincorporated/zdo.705.txt#L27,L49,L55,L69"], ruling: ["2026-11-28-clackamas-greenway-yellow-within-100ft"], status: verified, why: "the area's cite numbers the 705 subsections one off from the held text; the held lines are cited"}
+  wilsonville_greenway: {quote: ["or/clackamas/wilsonville/4/4.504.txt#L2", "or/clackamas/wilsonville/4/4.506.txt#L2", "or/clackamas/wilsonville/4/4.508.txt#L2-L3", "or/clackamas/wilsonville/4/4.510.txt#L2-L3", "or/clackamas/wilsonville/4/4.514.txt#L6"], status: verified}
+  milwaukie_flood_metro: {quote: ["or/clackamas/milwaukie/18.flood-hazard.txt#L359-L368,L437,L683,L775,L1057-L1061,L1205"], status: verified}
+  west_linn_flood_metro: {quote: ["or/clackamas/west-linn/02.definitions.txt#L340", "or/clackamas/west-linn/27.flood-management.txt#L71,L233,L317"], status: verified}
+  oregon_city_flood_metro: {quote: ["or/clackamas/oregon-city/17.zoning.txt#L9922-L9942"], status: verified}
+  gladstone_flood_metro: {quote: ["or/clackamas/gladstone/17.29.flood.txt#L109,L113,L259"], status: verified}
+  west_linn_wra_wide: {quote: ["or/clackamas/west-linn/32.water-resource-areas.txt#L112-L113,L321,L361-L380"], status: verified}
+  west_linn_river_protection: {quote: ["or/clackamas/west-linn/28.river-protection.txt#L75,L123-L125,L175,L239,L245,L251-L260"], status: verified}
+  sandy_fsh_overlay: {quote: ["or/clackamas/sandy/sdc.17.60.txt#L62,L70,L141-L165,L193,L431,L439,L488"], status: verified}
+  # Areas the coverage lanes added, cited in the rel17 coverage pack (2026-12-05) from the
+  # passages each area's own cite in resource_overlays.py names.
+  canby_significant_wetland: {quote: ["or/clackamas/canby/cmc.16.140.030.txt#L3", "or/clackamas/canby/cmc.16.140.050.txt#L3-L5"], status: verified}
+  # overlay-maps-204 (FOLLOWUPS 204, 2026-12-08).
+  canby_hazard_overlay: {quote: ["or/clackamas/canby/cmc.16.40.txt#L17-L21,L55,L75-L80,L84-L93"], ruling: ["2026-12-08-canby-hazard-overlay-yellow"], status: verified}
+  sandy_landslide: {quote: ["or/clackamas/sandy/17.56/17.56.10.txt#L4", "or/clackamas/sandy/17.56/17.56.40.txt#L9-L17"], ruling: ["2026-12-08-sandy-landslide-yellow-note"], status: verified}
+  sandy_landslide_scarp: {quote: ["or/clackamas/sandy/17.56/17.56.10.txt#L4", "or/clackamas/sandy/17.56/17.56.40.txt#L15-L17"], ruling: ["2026-12-08-sandy-landslide-yellow-note"], status: verified}
+  estacada_landslide: {quote: ["or/clackamas/estacada/emc.16.68.txt#L15,L31", "or/clackamas/estacada/16.16/16.16.040.txt#L77"], ruling: ["2026-12-08-estacada-landslide-yellow-note"], status: verified}
+  estacada_landslide_scarp: {quote: ["or/clackamas/estacada/emc.16.68.txt#L31"], ruling: ["2026-12-08-estacada-landslide-yellow-note"], status: verified}
+  gladstone_greenway: {quote: ["or/clackamas/gladstone/17.28/17.28.020.txt#L5", "or/clackamas/gladstone/17.28/17.28.030.txt#L5", "or/clackamas/gladstone/17.28/17.28.050.txt#L29-L30"], ruling: ["2026-12-05-gladstone-greenway-yellow-within-100ft"], status: partial, why: "the GW district is drawn on the Gladstone Plan and Zoning Map, which is not held; the area is the 1976 state greenway line grown 100 ft"}
+  happy_valley_nroz_reach: {quote: ["or/clackamas/happy-valley/16.34/16.34.060.txt#L12"], status: verified}
+  king_city_drainage_hazard: {quote: ["or/washington/king-city/kcc.16.140.floodplain-drainage.txt#L487-L505,L522-L545"], ruling: ["2026-11-29-washington-drainage-hazard-yellow-note", "2026-12-05-king-city-flood-area-red"], status: partial, why: "the drainage hazard areas themselves are on no map; the 250 ft band runs from FEMA's boundary"}

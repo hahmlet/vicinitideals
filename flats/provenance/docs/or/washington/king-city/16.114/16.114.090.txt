@@ -4,7 +4,7 @@ A. Purpose. The purpose of this section is to establish procedures and criteria 
 Habitat Conservation Areas (HCA) in a manner that complies with Section 4 of Title 13 of Metro's
 Urban Growth Management Functional Plan on properties located within the Kingston Terrace
 District. The HCAs regulated by this chapter are limited to Class A and B Upland Wildlife Habitat
-Conservation Areas (Upland HCAs). These regulations are intended to supplement, but not dupli-cate, other requirements enforced by Clean Water
+Conservation Areas (Upland HCAs). These regulations are intended to supplement, but not duplicate, other requirements enforced by Clean Water
 Services (CWS), Oregon Division of State Lands, and federal agencies that may have jurisdiction over natural resources within these HCAs.
 B. Metro upland resource areas.
 The provisions of this section shall be used to determine whether applications for development permits may be approved, approved with conditions, or denied.
@@ -38,7 +38,7 @@ Removed vegetation shall be replaced as required by Section 16.114.090.1.
 iii. Maintenance of existing gardens, pas-tures, lawns, and landscape perimeters, including installation of new irrigation systems within them.
 Removed vegetation shall be replaced as required by Section 16.114.090.1.
 iv. Removal of nuisance or prohibited plants as identified on the Metro Native Plant List (Metro
-Resolution No. 98-2708) and the planting or prop-agation of plants identified as native plants on the
+Resolution No. 98-2708) and the planting or propagation of plants identified as native plants on the
 Metro Native Plant List. After such removal, all open soil areas greater than one thousand square feet must be replanted with native plants on the
 Metro Native Plan List.
 v. Maintenance, alteration, repair, and replacement of roads and utilities provided that additional permanent and impervious improvements within an Upland HCA, such as pavement or structures, do not exceed one thousand square feet in area.
@@ -152,7 +152,7 @@ i. Building height may be increased by ten feet in exchange for reducing buildin
 Table 16.114-8
 Part (a): Design and Construction Practices to Minimize Hydrologic Impacts
 1. Amend disturbed soils to original or higher level of porosity to regain infiltration and stormwater storage capacity.
-2. Use pervious paving materials for residential driveways, parking lots, walkways, and within cen-ters of cul-de-sacs.
+2. Use pervious paving materials for residential driveways, parking lots, walkways, and within centers of cul-de-sacs.
 3. Incorporate stormwater management in road rights-of-way.
 4. Landscape with rain gardens to provide on-lot detention, filtering of rainwater, and groundwater recharge.
 5. Use green roofs for runoff reduction, energy savings, improved air quality, and enhanced aesthet-ics.
@@ -247,7 +247,7 @@ Adjustments shall be considered in conjunction with a development ap-
 plication within an Upland HCA, and they shall be reviewed as a Type II City Manager decision in accordance with this title.
 1. To receive an adjustment to the Upland
 HCA requirements in this section, the applicant must demonstrate the following:
-a. The proposed adjustment does not repre-sent a deviation from the applicable standard by more than 20 percent.
+a. The proposed adjustment does not represent a deviation from the applicable standard by more than 20 percent.
 b. The mitigation requirements in Section
 16.114.090.1. will be satisfied.
 If the adjustment is related to these requirements, the applicant shall provide evidence from a qualified professional, including, but not limited to, an arborist, landscape architect, or biologist to demonstrate that the proposed alternative mitigation techniques will provide environmental and ecological benefits, which are equally effective mitigation for intru-sions into the Upland HCA.

@@ -36,12 +36,19 @@
 # of a printed figure (2026-11-29, lane pws-gw): GDC 9.0301 has every
 # residential land division dedicate an 8-foot general utility easement along
 # its street lines, PWS 2.07 and Table 2.07 print the same 8 feet and forbid a
-# building or any structure over it (or/multnomah/gresham/9.0300.easements.txt#L16,
+# building or any structure over it (or/multnomah/gresham/9/9.0301.txt#L3,
 # or/multnomah/gresham/pws.txt#L1567,L1579,L1582-L1584). The width is known;
 # whether a given lot carries one is not, so every street line is taken to:
 # the building and its steps fit 8 ft back -> green; otherwise the lot keeps
 # the code's own yards and the question open (yellow), and is never red on
 # this alone (`yellow_ft: null`).
+#
+# Unincorporated Clackamas County reads the same way since 2026-12-04
+# (coordinator call, rulings.yaml 2026-12-04-clackamas-pue-never-red-alone;
+# Steph may overrule): Roadway Standards 160.4(a) sets the 8 ft width only
+# "In the case of the requirement to dedicate a PUE" (roadway.160.txt#L24),
+# so the width is printed and whether a lot owes one is not -- the same
+# question as Gresham's, answered the same way (`yellow_ft: null`).
 
 utility_easement:
   or/washington/beaverton:
@@ -60,14 +67,19 @@ utility_easement:
   # Drawings C110/C130/C140 note it "IN ADDITION TO THE RIGHT OF WAY"
   # (roadway.c110.txt#L62). ZDO 315 note [18] treats a public utility
   # easement as something a building cannot stand in (315.04.txt#L1535).
-  # One number, so green and yellow are the same: fits clear of 8 ft on
-  # every street line -> answered; fits only inside it -> its miss is the
-  # answer. Every quadplex zone's front setback is 10 ft or more, so the
-  # floor bites on street-side yards only.
+  # Read 2026-11-29 with green and yellow the same (a miss inside 8 ft was
+  # the answer, red). Coordinator call 2026-12-04 (rulings.yaml
+  # 2026-12-04-clackamas-pue-never-red-alone, from the rel16 move read):
+  # 160.4(a) is conditional ("In the case of the requirement to dedicate a
+  # PUE", roadway.160.txt#L24), so like Gresham the easement alone never
+  # makes a lot red -- fits clear of 8 ft on every street line -> answered;
+  # fits only inside it -> the code's own yards, the question open (yellow).
+  # Every quadplex zone's front setback is 10 ft or more, so the floor bites
+  # on street-side yards only.
   or/clackamas/_unincorporated:
     green_ft: 8.0
-    yellow_ft: 8.0
-    ruled: "Roadway Standards 160.4(a), 8 ft PUE on all front lot lines; coordinator-directed 2026-11-29 (FOLLOWUPS 229), awaiting Steph"
+    yellow_ft: null
+    ruled: "Roadway Standards 160.4(a), 8 ft PUE on all front lot lines; coordinator-directed 2026-11-29 (FOLLOWUPS 229); never red on its own, coordinator call 2026-12-04 (2026-12-04-clackamas-pue-never-red-alone); not a Steph ruling, awaiting Steph"
   or/multnomah/gresham:
     green_ft: 8.0
     yellow_ft: null

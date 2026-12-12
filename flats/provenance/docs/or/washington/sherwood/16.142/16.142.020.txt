@@ -1,0 +1,95 @@
+16.142.020 Standards
+A. The applicant shall identify and describe the significance and functional value of wetlands on the site and protect those wetlands from adverse effects of the development.
+A facility complies with this standard if it complies with the criteria of subsections A.1.a and A.1.b, below:
+1. The facility will not reduce the area of wetlands on the site, and development will be separated from such wetlands by an area determined by the Clean Water Services
+Design and Construction Standards R&O 00-7 or its replacement provided Section
+16.138.090 does not require more than the requested setback.
+a. A natural condition such as topography, soil, vegetation or other feature isolates the area of development from the wetland.
+b. Impact mitigation measures will be designed, implemented, and monitored to provide effective protection against harm to the wetland from sedimentation, erosion, loss of surface or ground water supply, or physical trespass.
+c. A lesser setback complies with federal and state permits, or standards that will apply to state and federal permits, if required.
+2. If existing wetlands are proposed to be eliminated by the facility, the applicant shall demonstrate that the project can, and will develop or enhance an area of wetland on the site or in the same drainage basin that is at least equal to the area and functional value of wetlands eliminated.
+B. The applicant shall provide appropriate plans and text that identify and describe the significance and functional value of natural features on the site (if identified in the
+*Editor’s note— Ord. No. 2023-002, § 2, adopted March 7, 2023, amended the Code by renumbering former Ch. 16.144,
+§§ 16.144.010—16.144.030, as a new Ch. 16.142, §§ 16.142.010—16.142.030.
+See note at Ch. 16.140 for more information.
+16.142.020
+470.69 Supp. No. 22
+Community Development Plan, Part 2) and protect those features from impacts of the development or mitigate adverse effects that will occur.
+A facility complies with this standard if:
+1. The site does not contain an endangered or threatened plant or animal species or a critical habitat for such species identified by Federal or State government (and does not contain significant natural features identified in the Community Development Plan,
+Part 2, Natural Resources and Recreation Plan).
+2. The facility will comply with applicable requirements of the zone.
+3. The applicant will excavate and store topsoil separate from subsurface soil, and shall replace the topsoil over disturbed areas of the site not covered by buildings or pavement or provide other appropriate medium for re-vegetation of those areas, such as yard debris compost.
+4. The applicant will retain significant vegetation in areas that will not be covered by buildings or pavement or disturbed by excavation for the facility; will replant areas disturbed by the development and not covered by buildings or pavement with native species vegetation unless other vegetation is needed to buffer the facility; will protect disturbed areas and adjoining habitat from potential erosion until replanted vegetation is established; and will provide a plan or plans identifying each area and its proposed use.
+5. Development associated with the facility will be set back from the edge of a significant natural area by an area determined by the Clean Water Services Design and Construction standards R&O 00-7 or its replacement, provided Section 16.138.090A does not require more than the requested setback.
+Lack of adverse effect can be demonstrated by showing the same sort of evidence as in subsection A.1 above.
+C. When the Regionally Significant Fish and Wildlife Habitat map indicates there are resources on the site or within 50 feet of the site, the applicant shall provide plans that show the location of resources on the property.
+If resources are determined to be located on the property, the plans shall show the value of environmentally sensitive areas using the methodologies described in Sections 1 and 2 below.
+
+The Metro Regionally Significant Fish and Wildlife Habitat map shall be the basis for determining the location and value of environmentally sensitive habitat areas.
+In order to specify the exact locations on site, the following methodology shall be used to determine the appropriate boundaries and habitat values:
+1. Verifying boundaries of inventoried riparian habitat.
+Locating habitat and determining its riparian habitat class is a four-step process:
+a. Located the Water Feature that is the basis for identifying riparian habitat.
+1. Locate the top of bank of all streams, rivers, and open water within 200 feet of the property.
+2. Locate all flood areas within 100 feet of the property.
+3. Locate all wetlands within 150 feet of the property based on the Local Wetland
+Inventory map and on the Metro 2002 Wetland Inventory map (available from the Metro Data Resource Center, 600 NE Grand Ave., Portland, OR 97232).
+16.142.020
+470.70Supp. No. 22
+Identified wetlands shall be further delineated consistent with methods currently accepted by the Oregon Division of State Lands and the US Army Corps of Engineers.
+b. Identify the vegetative cover status of all areas on the property that are within 200 feet of the top of bank of streams, rivers, and open water, are wetlands or are within
+150 feet of wetlands, and are flood areas or are within 100 feet of flood areas.
+Vegetative cover status shall be as identified on the Metro Vegetative Cover map.
+In the event of a discrepancy between the Metro Vegetative Cover map and the existing site conditions, document the actual vegetative cover based on the following definitions along with a 2002 aerial photograph of the property;
+1. Low structure vegetation or open soils — Areas that are part of a contiguous area one acre or larger of grass, meadow, crop-lands, or areas of open soils located within 300 feet of a surface stream (low structure vegetation areas may include areas of shrub vegetation less than one acre in size if they are contiguous with areas of grass, meadow, crop-lands, orchards, Christmas tree farms, holly farms, or areas of open soils located within 300 feet of a surface stream and together form an area of one acre in size or larger).
+2. Woody vegetation — Areas that are part of a contiguous area one acre or larger of shrub or open or scattered forest canopy (less than 60% crown-closure) located within 300 feet of a surface stream.
+3. Forest canopy — Areas that are part of a contiguous grove of trees of one acre or larger in area with approximately 60% or greater crown closure, irrespective of whether the entire grove is within 200 feet of the relevant water feature.
+c. Determine whether the degree that the land slopes upward from all streams, rivers, and open water within 200 feet of the property is greater than or less than 25%
+(using the Clean Water Services Vegetated Corridor methodology); and
+d. Identify the riparian habitat classes applicable to all areas on the property using
+Table 8-1 below:
+
+Distance in feet from Water
+Feature
+Development/Vegetation Status
+Developed areas not providing vegetative cover
+Low structure vegetation or open soils
+Woody vegetation (shrub and scatted forest canopy)
+Forest Canopy
+(closed to open forest canopy)
+Surface Streams
+0-50 Class II Class I Class I Class I
+50-100 Class II Class I Class I
+100-150 Class II if slope
+>25%
+Class II if slope
+>25%
+Class II
+150-200 Class II if slope
+>25%
+Class II if slope
+>25%
+Class II if slope
+>25%
+Wetlands (Wetland feature itself is a Class I Riparian Area)
+0-100 Class I Class I
+100-150 Class II
+16.142.020
+470.71 Supp. No. 22
+Distance in feet from Water
+Feature
+Development/Vegetation Status
+Developed areas not providing vegetative cover
+Low structure vegetation or open soils
+Woody vegetation (shrub and scatted forest canopy)
+Forest Canopy
+(closed to open forest canopy)
+Flood Areas (undeveloped portion of a flood area is a Class I Riparian area)
+0-100 Class II Class II
+2. Verifying boundaries of inventoried upland habitat.
+Upland habitat was identified based on the existence of contiguous patches of forest canopy, with limited canopy openings.
+The "forest canopy" designation is made based on analysis of aerial photographs, as part of determining the vegetative cover status of land within the region.
+Upland habitat shall be as identified on the HCA map.
+The perimeter of an area delineated as "forest canopy" on the Metro Vegetative Cover map may be adjusted to more precisely indicate the drip line of the trees within the canopied area.
+(Ord. No. 2023-002, § 2, 3-7-2023; Ord. 2006-021; 2001-1119, § 1; 91-922)

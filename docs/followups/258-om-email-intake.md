@@ -86,5 +86,11 @@ pick on the review screen.
   (backup .env.bak-* beside it); unset = the old email-text Ollama path.
 - After the key: forward one real OM to valueadd@, open the review page, run
   the E2E with E2E_OM_EMAIL_ID, read the debug log for token cost per OM.
+- 12-11 first real OM (Fran-Mar, Gresham, to acquisition@): webhook 500'd until
+  INBOUND_EMAIL_ORG_ID was set in VM 114 .env (3 orgs now exist); reader glued a
+  repeated quote onto values -> fixed 376f71c3b; re-read with
+  scripts/om_reread_email.py: 18/18 fields boxed, ~22k in / 3k out tokens
+  (~$0.15). E2E with E2E_OM_EMAIL_ID=72007e6c-... green. Older copy 4d26df96
+  still holds the pre-fix reading.
 - Not done: Create still lands in the builder wizard (which imports the
   rent roll / operating statement pages); it does not run compute itself.

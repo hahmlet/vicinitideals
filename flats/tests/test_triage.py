@@ -405,11 +405,10 @@ def test_the_state_does_not_scan_a_city_s_code() -> None:
     from flats.provenance.store import ProvenanceStore
 
     store = ProvenanceStore()
-    held = {
-        p.rsplit("/", 1)[-1]
-        for p in store.documents()
-        if p.rsplit("/", 1)[0] == "or"
-    }
+    # documents_of, not "the parent folder is or/" (2026-12-05, rel17 coverage pack): library-242a
+    # cut the state's statutes and rules into chapter folders (or/660/660-023-0200.txt), which the
+    # store files under the state as a section a folder deeper.
+    held = {p.rsplit("/", 1)[-1] for p in store.documents_of("or")}
     docs = {m.doc for c in cards(load_rules()["or"]) for m in c.mentions}
 
     assert held, "the state layer does hold documents of its own"

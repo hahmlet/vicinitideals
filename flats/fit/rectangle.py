@@ -23,7 +23,7 @@ from __future__ import annotations
 import dataclasses
 import math
 from dataclasses import dataclass, field as _dc_field
-from typing import Callable, Iterable, Sequence
+from typing import Callable, Collection, Iterable, Sequence
 
 import numpy as np
 from shapely.geometry.base import BaseGeometry
@@ -716,6 +716,7 @@ class Fitter:
         allow_flip: bool = True,
         placement: bool = True,
         lane_low_only: bool = False,
+        skip: Collection[Orientation] = (),
     ) -> Fit | None:
         """The building and its lane in one strip, and the court behind it
         only as wide as the court -- an L, not the rectangle :meth:`fit`
@@ -742,6 +743,11 @@ class Fitter:
         margin is real: ``best_depth_ft`` is the strip's depth plus the
         court's in-envelope run, both in whole cells (rounded up as the
         rasterizer always rounds -- never more ground than the lot has).
+
+        ``skip`` holds orientations an earlier pass took an L in at this
+        court width and the screen then refused on a later check
+        (:func:`flats.ingest.quadfit.l_court_next`): never tried here, so
+        the other orientation's L is reported, or none.
         """
         options: list[tuple[Orientation, float, float]] = [
             (Orientation.width_facing, width_ft, depth_ft)
@@ -750,6 +756,8 @@ class Fitter:
             options.append((Orientation.depth_facing, depth_ft, width_ft))
         if self.doors is not None:
             options = [o for o in options if self.door_angles(o[0])]
+        if skip:
+            options = [o for o in options if o[0] not in skip]
         sides = (False,) if lane_low_only else (True, False)
         best: tuple[int, Fit, Grid, int, int, int, int] | None = None
         for orientation, side, deep in options:

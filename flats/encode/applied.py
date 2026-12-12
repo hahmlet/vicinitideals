@@ -181,6 +181,7 @@ _FIGURES = (
     "acre_sqft",
     "before_story",
     "plus_per_story_ft",
+    "plus_ft",
 )
 
 #: A band's bounds are figures a ruling quotes constantly -- "exempt below

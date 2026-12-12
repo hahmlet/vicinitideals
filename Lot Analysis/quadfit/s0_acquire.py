@@ -190,6 +190,7 @@ _MIL = "https://services6.arcgis.com/8e6aYcxt8yhvXvO9/ArcGIS/rest/services/Milwa
 _TUAL = "https://tualgis.ci.tualatin.or.us/server/rest/services/EnvironmentalExplorer/MapServer"
 _MULTCO = "https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning"
 _NHD = "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer"
+_NHDPLUS = "https://hydro.nationalmap.gov/arcgis/rest/services/NHDPlus_HR/MapServer"
 #: Clackamas County's part of the Metro UGB, padded ~400 m (ZDO 709 layers).
 _CLACK_UGB_BOX = (-122.815, 45.278, -122.368, 45.475)
 
@@ -223,6 +224,12 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     "overlay_pdx_scenic": {
         "url": f"{_PDX}/BPS_Zoning_Code_Layers/MapServer/137",
         "fields": ["OVRLY", "ZONE", "PLDIST"]},
+    # PCC 33.440 Greenway overlay letters off the zoning map (reread-gaps,
+    # 2026-12-08); g and r as whole tokens, so 33.475's g* and r* stay out.
+    "overlay_pdx_greenway": {
+        "url": f"{_PDX}/Zoning/MapServer/0",
+        "fields": ["ZONE", "OVRLY"],
+        "where": "OVRLY LIKE '%n%' OR OVRLY LIKE '%q%' OR OVRLY LIKE '%i%' OR OVRLY IN ('g', 'r') OR OVRLY LIKE 'g,%' OR OVRLY LIKE '%,g' OR OVRLY LIKE '%,g,%' OR OVRLY LIKE 'r,%' OR OVRLY LIKE '%,r' OR OVRLY LIKE '%,r,%'"},
     # Gresham natural resource / hazard overlays
     "overlay_gresham_wetlands": {
         "url": f"{_GRE}/Environmental/MapServer/15",
@@ -317,6 +324,14 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # The rivers too wide for a line (the Willamette, Molalla and Pudding at
     # Canby, the Clackamas at Estacada): their banks, as NHD area polygons of
     # type 460 (StreamRiver). One box over the three cities, 31 polygons.
+    # PCC 24.50.050.I's unidentified watercourses (reread-gaps, 2026-12-08):
+    # the Portland box; canals and ditches (336) too, since 24.50.030 SS makes
+    # a watercourse "either natural or artificial" (pipeline.yaml says why).
+    "overlay_pdx_watercourse_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334, 336)", "gtype": "polyline",
+        "bbox": (-122.84, 45.42, -122.46, 45.66)},
     "overlay_nhd_river_area": {
         "url": f"{_NHD}/9",
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
@@ -351,14 +366,53 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # padded about 400 m.
     "overlay_title3_offmap_nhd": {
         "url": f"{_NHD}/6",
-        "fields": ["gnis_name", "ftype", "fcode"],
+        "fields": ["gnis_name", "ftype", "fcode", "permanent_identifier"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.685, 45.335, -122.365, 45.565)},
+    # The intermittent and ephemeral streams under 50 acres of drainage
+    # (lakes-drainage, 2026-12-07): Milwaukie 19.201, Troutdale 1.040 and
+    # Wood Village 430.130 protect an intermittent stream only downstream of
+    # the point where 50 acres drain to it. NHD's lines carry no drainage
+    # area; NHDPlus HR's network flowlines carry it at each line's downstream
+    # end (totdasqkm, sq km; 50 acres = 0.2023), so no point on a line named
+    # here drains 50 acres. Read only as a list of permanent identifiers to
+    # leave out of overlay_title3_offmap_nhd (overlays.yaml drop_matching).
+    "overlay_title3_offmap_nhd_small": {
+        "url": f"{_NHDPLUS}/3",
+        "fields": ["permanent_identifier", "fcode", "totdasqkm"],
+        "where": "ftype = 460 AND fcode IN (46003, 46007) AND totdasqkm < 0.2023",
+        "gtype": "polyline",
+        "bbox": (-122.685, 45.335, -122.365, 45.565)},
+    # Natural lakes, primary protected water features in the same codes
+    # (lakes-drainage, 2026-12-07; overlays.yaml title3_offmap_nhd_lake,
+    # wood_village_wqr_nhd_lake, fairview_lake_nhd). LakePond only:
+    # reservoirs (436) are constructed.
+    "overlay_title3_offmap_nhd_lake": {
+        "url": f"{_NHD}/12",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 390",
         "bbox": (-122.685, 45.335, -122.365, 45.565)},
     "overlay_title3_offmap_nhd_area": {
         "url": f"{_NHD}/9",
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-122.685, 45.335, -122.365, 45.565)},
+    # OAR 660-046-0010(3)(a)(A)(iii)'s 100 ft state riparian setback (lane
+    # state-gaps 2026-12-08; overlays.yaml state_riparian_nhd, _nhd_area).
+    # One box over Portland, the Multnomah pockets, Gresham, Fairview and Wood
+    # Village inside the UGB (-122.84..-122.37, 45.43..45.65), padded ~400 m.
+    # Oregon City, Wilsonville and Tualatin borrow clackamas_wqra_nhd; Canby
+    # and Sandy borrow their own city boxes above.
+    "overlay_state_riparian_nhd": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.845, 45.42, -122.36, 45.655)},
+    "overlay_state_riparian_nhd_area": {
+        "url": f"{_NHD}/9",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE = 460",
+        "bbox": (-122.845, 45.42, -122.36, 45.655)},
     # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30;
     # overlays.yaml cws_offmap_*). Fetched by the FLATS acquire for the
     # Washington County run; here so a standalone s0 builds the same tree.
@@ -374,6 +428,17 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-123.077, 45.338, -122.740, 45.584)},
+    # CWS 1.03.65 a.3 natural lakes, ponds and in-stream impoundments
+    # (lakes-drainage, 2026-12-07; overlays.yaml cws_offmap_nhd_lake).
+    # LakePond and Reservoir both: an in-stream impoundment is a Sensitive
+    # Area and NHD does not say which reservoirs sit on a stream. The box is
+    # the CWS one widened to Tualatin's lots (-122.816..-122.723,
+    # 45.333..45.403), padded about 400 m.
+    "overlay_cws_offmap_nhd_lake": {
+        "url": f"{_NHD}/12",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE IN (390, 436)",
+        "bbox": (-123.077, 45.327, -122.717, 45.584)},
     # ---------------- Hillsboro -------------------------------------------
     # The city's own Goal 5 map (CDC 12.27.205.A), not Metro's: SNR Sites
     # (RES_TYPE Wetland / RipUp / Upland, LEVEL_ 1-4) and their Impact Areas

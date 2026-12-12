@@ -29,11 +29,14 @@ TIGARD = "or/washington/tigard"
 CANBY = "or/clackamas/canby"
 ESTACADA = "or/clackamas/estacada"
 CORNELIUS = "or/washington/cornelius"
+WEST_LINN = "or/clackamas/west-linn"
 ZONES = {
     TIGARD: {"RES-A", "RES-B", "RES-C", "RES-D", "RES-E", "MUR", "MUC", "MU-CBD", "TMU"},
     CANBY: {"R-1.5", "R-2", "C-R", "C-1"},
-    ESTACADA: {"C-2", "CMU", "R-3", "NCR"},
+    ESTACADA: {"C-2", "CMU", "R-3", "NCR", "R-2"},
     CORNELIUS: {"R-7", "R-10", "A-2", "CR"},
+    # cov-clack-a 2026-12-05: CDC 02.030 lot area leaves out a flag lot's drive.
+    WEST_LINN: {"R-40", "R-20", "R-15", "R-10", "R-7", "R-5", "R-4.5", "R-3", "R-2.1"},
 }
 #: The pole-exclusion sentence each layer's hold quotes.
 POLE = {
@@ -41,6 +44,7 @@ POLE = {
     CANBY: "excluding the access strip servicing a flag lot",
     ESTACADA: "staff portion of a flag lot",
     CORNELIUS: "pole portion",
+    WEST_LINN: "private driveway area of a flag lot",
 }
 #: Tigard's MUC and TMU state no lot area; only the 10 ft side yard reaches them.
 SIDE_ONLY = {"MUC", "TMU"}
@@ -66,6 +70,8 @@ def test_the_four_cities_read_their_own_fact_on_the_zones_they_hold() -> None:
     assert set(rules[TIGARD].frontage) == ZONES[TIGARD]
     assert rules[CANBY].frontage == {"R-1.5": 40.0, "R-2": 20.0, "C-R": 60.0, "C-1": 20.0}
     assert not rules[ESTACADA].frontage and not rules[CORNELIUS].frontage
+    # West Linn's definition prints one frontage, 35 ft, for every zone.
+    assert rules[WEST_LINN].frontage == dict.fromkeys(ZONES[WEST_LINN], 35.0)
 
 
 @pytest.mark.parametrize("layer", sorted(ZONES))
@@ -124,6 +130,10 @@ def test_the_city_s_frontage_settles_a_lot_the_outline_cannot() -> None:
     # Estacada and Cornelius define no frontage: the outline only.
     assert observed_flag_lot(ell, ESTACADA, "R-3") == {}
     assert observed_flag_lot(ell, CORNELIUS, "R-7") == {}
+    # West Linn: 35 ft of frontage or more is no flag lot (CDC 02.030).
+    assert observed_flag_lot(ell, WEST_LINN, "R-10") == {CODE_FACT: False}
+    short = ring([(0, 0), (30, 0), (30, 50), (100, 50), (100, 150), (0, 150)], {0})
+    assert observed_flag_lot(short, WEST_LINN, "R-10") == {}
 
 
 def test_the_bridge_reads_the_alias_zone(trusted) -> None:
@@ -219,3 +229,28 @@ def test_tigard_names_the_unanswered_flag_lot(trusted, policies, monkeypatch, zo
     held = _screen(trusted, policies, _row("tigard", zone, WIDE, box(5, 10, 115, 135)))
     assert held.signed.colour is not Colour.green
     assert _held_flag(held)
+
+
+GRESHAM = "or/multnomah/gresham"
+GRESHAM_ZONES = {"LDR-5": 35.0, "LDR-7": 40.0, "TLDR": 35.0, "TR": 35.0, "LDR/GB": 35.0, "LDR-PV": 35.0}
+
+
+def test_gresham_holds_a_flag_lot_s_sides_to_ten_feet(trusted) -> None:
+    """4.0136.A.2.a (4/4.0136.txt#L7-L8): the flag portion keeps 10 ft front
+    and side, against the zones' 5 ft side; the pole is narrower than the
+    district's required frontage (3.0103, #L573-L574). oldcards-mult,
+    2026-12-04."""
+    rules = load_rules()[GRESHAM]
+    assert rules.fact == CODE_FACT
+    assert rules.frontage == GRESHAM_ZONES
+    for zone in GRESHAM_ZONES:
+        plain = trusted.rules.resolve(GRESHAM, zone)
+        assert CODE_FACT in plain.levers, zone
+        assert trusted.rules.resolve(GRESHAM, zone, (CODE_FACT,)).get("setback_side_ft") == 10, zone
+        assert observed_flag_lot(rectangle(60, 120), GRESHAM, zone) == {CODE_FACT: False}
+        assert observed_flag_lot(ring(flag_shape(15, 100, 60, 80), {0}), GRESHAM, zone) == {}
+    held = trusted.rules.layers[GRESHAM].zones["LDR-7"].values["setback_side_ft"]
+    ten = next(v for v in held.variants if v.when == (CODE_FACT,))
+    assert "Front and side: 10 feet" in _text(ten.prov.quote)
+    # An L-shaped lot with 70 ft of frontage is no flag lot by Gresham's words.
+    assert observed_flag_lot(ring(ELL, {0}), GRESHAM, "LDR-7") == {CODE_FACT: False}

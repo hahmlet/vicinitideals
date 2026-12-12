@@ -338,6 +338,64 @@ def test_reconciled_red_elsewhere_is_red_on_the_steps(green) -> None:
     assert fc.reconciled(_with_hits(green), own) is own
 
 
+
+def _porch_red(green, *extra):
+    """The first placement's views on a Tigard lot (18.280.040.I, rulings.yaml
+    2026-11-30-tigard-rowhouse-porch-red): signed RED on the porch the pod
+    lacks at every spot, the screening view not red (the field unverified)."""
+    from flats.score import flags as flag_plan
+    from flats.score.screen import Triage
+
+    binds = (flag_plan.Bind("front_porch_sqft", 0.0, 48.0, 48.0), *extra)
+    signed = dataclasses.replace(green.signed, triage=Triage.red, binds=binds)
+    screening = dataclasses.replace(green.signed, triage=Triage.unknown, reasons=("RULE_UNVERIFIED",))
+    return dataclasses.replace(green, signed=signed, screening=screening)
+
+
+def test_a_red_the_first_placement_shares_is_not_the_steps(green) -> None:
+    """1S125DA00200 and 275 more Tigard lots (stair-churn rel16): the kept-room
+    plan read red only on the porch every placement fails, and the lot was
+    called RED on its steps' room. The red is the lot's: the signed view stays
+    the first's red, the other view reads the plan that leaves the steps room."""
+    from flats.score import flags as flag_plan
+    from flats.score.flags import Colour
+
+    first = _with_hits(_porch_red(green))
+    alt = dataclasses.replace(_porch_red(green), design=green.design.reserving(StairRoom(court_ft=6.25, passes=1)),
+                              foundation={"state": "fits", "stair_room": {"hits": [], "need": NEED}})
+    assert not fc.red_anew(alt, first)
+    out = fc.reconciled(first, alt)
+    assert out.signed is first.signed and out.signed.colour is Colour.red
+    for x in (out.signed, out.screening):
+        assert fc.STAIR_ROOM not in x.reasons
+        assert not any(b.check == fc.STAIR_CHECK for b in x.binds)
+    assert out.screening.colour is not Colour.red
+    assert out.foundation["stair_room"]["state"] == "moved"
+    # A red the first did not have is still the steps': the plan that leaves
+    # them room is red on something new.
+    fire = flag_plan.Bind("fire_access_ft", 150.0, 170.0, 20.0)
+    worse = dataclasses.replace(alt, signed=_porch_red(green, fire).signed)
+    assert fc.red_anew(worse, first)
+    assert fc.STAIR_ROOM in fc.reconciled(first, worse).screening.reasons
+    # Red in a view the first was not red in is the steps' too.
+    both = dataclasses.replace(alt, screening=alt.signed)
+    assert fc.red_anew(both, first)
+    assert fc.STAIR_ROOM in fc.reconciled(first, both).screening.reasons
+
+
+def test_the_loop_widens_past_a_red_the_first_placement_shares(green, monkeypatch) -> None:
+    """The loop stopped on the first kept-room plan red anywhere; one red only
+    on the first placement's shared porch is not the room's, so the steps are
+    stood clear and the lot is not RED on their room."""
+    from flats.score.flags import Colour
+
+    first = _porch_red(green)
+    out, seen = _loop(monkeypatch, first, lambda d: _porch_red(green))
+    assert len(seen) == 1
+    assert out.signed.colour is Colour.red and out.screening.colour is not Colour.red
+    for x in (out.signed, out.screening):
+        assert fc.STAIR_ROOM not in x.reasons
+
 # --- the screen's loop ----------------------------------------------------------
 
 
@@ -768,3 +826,13 @@ def test_a_corner_the_steps_do_not_push_is_unchanged() -> None:
     assert kept.building.equals(plain.building)
     x0, y0, _, _ = kept.building.bounds
     assert x0 == pytest.approx(0.0, abs=0.51) and y0 == pytest.approx(0.0, abs=0.51)
+
+
+def test_next_room_keeps_the_court_fixes_withheld(green) -> None:
+    """1S124CC07300 (rel16): the second pass dropped the fixes the
+    other-fixes search withheld, took the same fix again, and the search
+    tried one fix six times."""
+    s = _with_hits(green)
+    kept = dataclasses.replace(s, design=s.design.reserving(StairRoom(passes=1, fixes_tried=((6.0, 0.0, 1.0),))))
+    got = fc.next_room(kept)
+    assert got is not None and got.passes == 2 and got.fixes_tried == ((6.0, 0.0, 1.0),)

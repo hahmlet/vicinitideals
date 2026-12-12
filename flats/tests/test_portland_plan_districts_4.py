@@ -134,9 +134,21 @@ def test_the_figures_are_drawn_read_and_unquoted(portland, zone: str) -> None:
     assert floor.prov.quote in (
         "or/multnomah/portland/33.526.txt#L179-L180",
         "or/multnomah/portland/33.521.txt#L126-L127",
+        # rel18 round 4 (2026-12-08): note-links' cut, the same two sentences.
+        "or/multnomah/portland/33.521/33.521.220.txt#L7-L8",
     )
     by_fact = {var.when: var for var in floor.variants}
-    assert set(by_fact) == {(f,) for f in MIN_FAR}
+    # Northwest's text-printed 1.5 rides CM2 and CM3 too (pdx-plan-measures-2).
+    nw = {("pdx_nw_min_far_cm2",)} if zone == "CM2" else {("pdx_nw_min_far_cm3",)} if zone == "CM3" else set()
+    # West Portland's 1.5 (CM2, CM3, RM2) and Kenton's drawn 1:1 (CM2), pdx-plan-measures-3.
+    if zone in ("CM2", "CM3", "RM2"):
+        nw |= {("pdx_wp_min_far",)}
+    if zone == "CM2":
+        nw |= {("pdx_kenton_min_far",)}
+    # Hollywood Subdistrict A's 1:1 (CM2, CM3), rulings-1207 2026-12-07.
+    if zone in ("CM2", "CM3"):
+        nw |= {("pdx_hollywood_min_far",)}
+    assert set(by_fact) == {(f,) for f in MIN_FAR} | nw
     for fact in MIN_FAR:
         var = by_fact[(fact,)]
         assert float(var.value) == FIGURE[fact]

@@ -633,7 +633,12 @@ def test_nothing_in_the_screen_is_unquoted(audit_scan) -> None:
     # 1005.09 to Map 1005-1's street types, which nothing reads.
     # 26 -> 25 on 2026-11-09 (FOLLOWUPS 52): SCMU's front yard read off Map 1005-1
     # (10 ft, the Landscape minimum), no longer a placeholder.
-    assert len(placeholders) == 25
+    # 25 -> 22 on 2026-12-05 (rel17 coverage pack): Estacada R-2's three yards are read
+    # (flats/glad-sight-240, EMC 16.20.040) and port_from_flats.py re-ported the row.
+    # 22 -> 18 on 2026-12-08 (rel18 round 3, lane washco-mixed-use): Washington County
+    # NMU and CCMU's interior side and rear yards are read (CDC 392-8 note (3)) and
+    # port_from_flats.py re-ported the rows -- four placeholders gone.
+    assert len(placeholders) == 18
     assert agree > 460, agree
 
 
@@ -1108,7 +1113,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # LR7 take 39.8045(C)(1)'s 15 % landscaping through design review.
     # 80 -> 82 on 2026-11-30 (rel16 pack round 2): flats/cards-wash -- Washington County
     # R-9 NB and R-24 NB, 25 percent (CDC 407-1.3); no lane re-counted this test.
-    "min_landscaped_pct": 82,
+    # 82 -> 84 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and
+    # CCMU, 25 percent (CDC 407-1.3).
+    "min_landscaped_pct": 84,
     # 2026-11-28 (rel12): flats/credit-pdx-narrow-cm, Portland CM2, CM3, CE, CX (33.130.215.B.1.b).
     "driveway_street_setback_barred": 4,
     # 2026-11-28 (rel12): flats/credit-beaverton-cm, Beaverton CM-RM S8 on top of S4.
@@ -1131,7 +1138,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # Portland RM1-RM4, RX and CI1 (transit streets or a Pedestrian District; 50% of the facade).
     # 42 -> 43 on 2026-11-29 (rel15 pack, flats/yg-census, FOLLOWUPS 58): Portland CE's
     # transit_else_one (33.130.215.C.2.d).
-    "setback_front_max_streets": 43,
+    # 43 -> 44 on 2026-12-05 (holds-pdx, flats/pdx-plan-measures): Portland EX's
+    # transit_or_district (33.140.215).
+    "setback_front_max_streets": 44,
     "setback_front_max_facade_pct": 16,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.
@@ -1208,7 +1217,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 140-3's 5 ft, IR Table 150-2's 10 ft; quadfit has no neighbour fact.
     # 36 -> 40 on 2026-11-30 (rel16 pack round 2): flats/cards-wash -- Beaverton RC-BC,
     # RC-OT, RC-MU, RC-DT, 5 ft / 10 ft beside residential (BDC 70.20.05 S5.c, S9).
-    "parking_lot_line_buffer_ft": 40,
+    # 40 -> 41 on 2026-12-04 (flats/new-cards): Portland CI2, Table 150-2's 5 ft L3
+    # strip abutting an R zoned lot (homes allowed in CI2 since RICAP 11).
+    "parking_lot_line_buffer_ft": 41,
     # 16 -> 20 on 2026-11-09 (multco-pockets: Multnomah R5/R7/R10/R20 +4).
     # 20 -> 21 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "parking_side_yard_allowed": 21,
@@ -1221,6 +1232,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     # doubtful larger court buffer (20 ft, TDC 3.130.A, when the adjoining district
     # is unknown) as a question; quadfit has no neighbour fact.
     "parking_lot_line_buffer_doubt_ft": 7,
+    # 2026-12-05 (flats/holds-reading, coverage wave 2): the strip stands where OAR
+    # 660-046-0220(2)(e)(E) cannot reach -- Oregon City MUC-1, MUC-2, MUD, C and Clackamas
+    # MR1, MR2, HDR, RCHDR, C3, CC, OC, RCC (coordinator call 2026-12-05-oar-strip-*). quadfit
+    # has no strip waiver, so it screens these strips as binding already.
+    "parking_lot_line_buffer_binds": 15,
     # 2026-11-30 (rulings-1130b, Steph's 232 answers): Troutdale LDR-1, LDR-2 and MDR hold
     # the single-house table's 20 ft front and rear (3.130.A via 8.120.B.1.a.ii) beside the
     # quadplex yards; FLATS' bridge re-screens a GREEN at them. quadfit screens the quadplex yards.
@@ -1232,12 +1248,22 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 2026-11-30 (rulings-1130b): Tigard's rowhouse porch, 48 sq ft (TDC 18.280.040.I) in
     # RES-A to RES-E, MUC and MUR; the pod has none, RED in FLATS. quadfit has no porch column.
     "front_porch_min_sqft": 7,
+    # 2026-12-07 (cards-240-work, coordinator call 2026-12-07-wilsonville-old-town-porch-red):
+    # Wilsonville OTR's 6 ft by 6 ft street porch; the pod has none, RED in FLATS.
+    "front_porch_min_depth_ft": 1,
+    # 2026-12-07 (rulings-1207 batch 5, Steph 2026-12-07-canby-street-side-15-drive-elsewhere;
+    # rel18 pack round 2): Canby's 15 ft street side where the drive uses the other street
+    # (R-1.5, C-R by like, R-2). FLATS screens it again off the drawn drive
+    # (street_side_drive_checked); quadfit has no drive-aware street-side column.
+    "setback_street_side_no_drive_ft": 3,
     # 2026-11-30 (rulings-1130b): Wilsonville 4.182 front-yard averaging, a flag in FLATS only
     # (R, OTR, PDR1-PDR6, RN, V); the neighbours' front yards are not measured.
     "front_yard_averaging": 10,
     # 1 -> 6 on 2026-11-09 (pagecheck-findings): Gresham DCC, DTM, DMU, DEM and DCL
     # restate the field so the townhouse variant cites 4.1152 S14(a)(i).
-    "parking_required_yard_prohibited": 6,
+    # 6 -> 8 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
+    # the 411-4 buffer void of parking.
+    "parking_required_yard_prohibited": 8,
     #: FOLLOWUPS 68 (2026-11-01): Portland RM1-RM4 and RX owe 33.120.206's
     #: 90 ft on ONE street, on Map 120-2 only; this pipeline sums frontage.
     # 5 -> 6 on 2026-11-09 (rel6: ci1-quadfit x pdx-map-120): CI1 is `like: RM1`
@@ -1342,9 +1368,15 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: ownership) others ask.
     # 94 -> 95 and 43 -> 44 on 2026-11-08 (FOLLOWUPS 155): Portland CI1 on its
     # RICAP 11 block takes RM1's lot-of-record relief and condition.
-    "lot_of_record_relief": 95,
-    "lot_of_record_floor_sqft": 14,
-    "lot_of_record_condition": 44,
+    # 95 -> 103 and 44 -> 52 on 2026-12-04 (rel17 round 2): 33.110.202 Table 110-3's
+    # 36 ft width lifted by C.1/C.3/C.4.b on R20/R10/R7/R5, Portland (oldcards-pdx)
+    # and the county pockets' copy (oldcards-mult).
+    # 103 -> 104, 14 -> 15 and 52 -> 53 on 2026-12-05 (rel17 coverage pack): Estacada R-2
+    # takes R-3's 16.84.040 lot-of-record relief, 5,000 sq ft floor and per-dwelling
+    # condition (flats/glad-sight-240), mirrored once the row was re-ported.
+    "lot_of_record_relief": 104,
+    "lot_of_record_floor_sqft": 15,
+    "lot_of_record_condition": 53,
     #: 2026-11-09 (FOLLOWUPS 167 item 3): Portland RX's relief reaches Table
     #: 120-3's 10 ft only, not 33.120.206's 90 ft variant; quadfit has no
     #: relief to narrow.
@@ -1355,7 +1387,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: (FOLLOWUPS 170) -- Hillsboro SCR-MD, SCR-HD, SCR-DNC side maximum;
     #: flats/pockets-parking -- the pockets' alley back-out (R5-R20).
     "min_frontage_line": 29,
-    "setback_side_max_ft": 3,
+    #: flats/oldcards-hbt (2026-12-04) -- Hillsboro SCC-SC residential side max 5 ft.
+    "setback_side_max_ft": 4,
     "parking_alley_backout_ft": 4,
     #: 2026-11-08 (FOLLOWUPS 77, tigard-road-land merged into rescreen-1110):
     #: Washington County's R and TO zones and Milwaukie measure the minimum lot
@@ -1367,8 +1400,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: blocks, Washington County NMU and CCMU; quadfit draws no building.
     # fg4-fixes 2026-11-10: Clackamas ZDO 1005.02(E)'s share joins PMD, MR1, MR2,
     # VA, HDR and the eight zones that take HDR's standards: +13 on the three keys.
-    "building_frontage_min_pct": 43,
-    "building_frontage_min_pct_least": 5,
+    # cards-240-work 2026-12-07: Milwaukie DMU (19.508.4, 90 / floor 50), Cornelius
+    # GMU (Ord. 2026-06, 50 / floor 0) and CMU (18.60.060, 100 / floor 0): +3 on both.
+    # Tigard MUC's Bridgeport share is only_when the plan district and is not counted.
+    "building_frontage_min_pct": 46,
+    "building_frontage_min_pct_least": 8,
     # bvt-street-type 2026-11-29: Beaverton Downtown's S1 share row by row,
     # by the street type traced off Figure 70.15.15.1 (four blocks).
     "building_frontage_min_pct_by_street_type": 4,
@@ -1391,19 +1427,26 @@ UNEXPRESSIBLE: dict[str, int] = {
     "driveway_lane_narrow_ft": 4,
     #: Steph 2026-10-22: a Gresham corner lot owes the share on its main
     #: street only (GDC 3.0100 Primary Street), measured per street class.
-    "building_frontage_corner": 2,
+    #: 2026-12-05 (rel17 second pack, holds-traces): Beaverton's 11 corridor and
+    #: centre zones (CM-HDR, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S)
+    #: owe the frontage share on the transit-then-class street; quadfit has no column.
+    "building_frontage_corner": 13,
     #: FOLLOWUPS 109 chunk 4 (2026-10-28): King City's five townhouse districts (R-9,
     #: R-12, R-15, R-24, AT) carry 16.84.050's per-lot outdoor area (no dimension under
     #: 10 ft), and with it 16.132's stalls and aisles, 16.136.030 A's 30 ft access strip,
     #: 16.84.040's garage and maximum-front rows, note 3's 24 ft average width and the
     #: coverage of buildings and paving -- counted on the keys above.
-    "private_open_space_min_dimension_ft": 5,
+    # 5 -> 7 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
+    # 307-7.2 E's 250 sq ft outdoor area, no dimension under 10 ft.
+    "private_open_space_min_dimension_ft": 7,
     #: FOLLOWUPS 109 chunk 5 (2026-10-29): Estacada D and Canby C-1 measured at last
     #: (ported from a variant). Canby's Downtown Overlay brings the floor-area minimum
     #: and the share counted at the minimum setback; with Estacada's Downtown rows they
     #: add landscaping, maximum fronts, impervious, frontage shares, review tiers,
     #: a parking frontage cap and a height floor -- counted on the keys above.
-    "building_frontage_band_ft": 14,  # +13, fg4-fixes 2026-11-10 (1005.02(E))
+    #: 14 -> 16 on 2026-12-04 (clack-gaps-1204, rel17 round 3): Milwaukie R-MD and R-HD,
+    #: the 19.505.3.D.5 band stored as an offset from the required front setback.
+    "building_frontage_band_ft": 16,  # +13, fg4-fixes 2026-11-10 (1005.02(E))
     # 1 -> 2 on 2026-11-08 (FOLLOWUPS 147, 8adfedd5): Hillsboro MU-VTC's minimum
     # FAR, 0.5 inside the traced Center Cores and 0.4 outside (Table 12.24.360-1).
     # 2 -> 9 on 2026-11-19 (rel11 assembly): flats/commercial-fixes (FOLLOWUPS 203) --
@@ -1427,20 +1470,37 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: Multnomah Title 33 pocket zones R5, R7, R10, R20 and RF keep the court behind
     #: every street's building line (33.266.120.C.1.a(1)); FLATS draws it, quadfit
     #: draws no court against a building line (Portland holds it at city level).
-    "parking_behind_building_lines": 5,
+    #: 5 -> 8 on 2026-12-05 (flats/read-223-220, FOLLOWUPS 223; rel17 coverage pack): Cornelius
+    #: CMU and GMU (18.60.050(B), Ord. 2026-06 055(B)) and Fairview TCC (19.65.100(A)(2)) keep
+    #: the court behind every street's building line; Sherwood is not in the mirror's pairs.
+    #: 8 -> 9 on 2026-12-08 (rel18 round 3, lane estacada-30): Estacada NCR keeps parking
+    #: behind the Eagle Creek Rd building line (rulings.yaml
+    #: 2026-12-07-estacada-ncr-eagle-creek-parking-strict).
+    "parking_behind_building_lines": 9,
     #: New on 2026-11-30: flats/cards-clack-2 -- Oregon City MUC-2's maximum
     #: corner side yard, 20 ft (OCMC 17.29.060.G.3). FLATS measures the drawn
     #: building's nearest point to the side street; quadfit has no maximum
     #: street-side column.
-    "setback_street_side_max_ft": 1,
+    #: flats/oldcards-hbt (2026-12-04) -- Hillsboro SCR-LD 5 ft along a street.
+    "setback_street_side_max_ft": 2,
     #: New on 2026-11-30 (rel16 pack round 2; the lanes did not re-count this
     #: test). FLATS-only standards with no quadfit column:
     #: flats/cards-wash -- King City KTTC, KTBB, KTC, KTRC walkway beside the drive,
     #: 5 ft (16.114.120 H.1-H.3).
-    "driveway_walkway_ft": 4,
+    #: 2026-12-04 (oldcards-pdx, rel17 round 2): Portland EX, 6 ft path from the
+    #: main entrances to parking (33.140.240.B). 4 -> 5.
+    "driveway_walkway_ft": 5,
     #: flats/cards-wash -- Washington County TO:R24-40, TO:R40-80, TO:BUS, parking 5 ft
     #: off the building (CDC 431-6.1 B(2)).
-    "parking_building_buffer_ft": 3,
+    #: 3 -> 17 on 2026-12-08 (rel18 round 4, lane reread-gaps): Clackamas ZDO
+    #: 1005.02(D)(5)(e), a 7 ft walkway bordering the stalls, in the 14 zones Table 1001-1
+    #: sends to Section 1005 (PMD, MR1, MR2, VA, HDR, SHD, RCHDR, SCMU, RTL, CC, C3, OC,
+    #: RCC, RCO).
+    "parking_building_buffer_ft": 17,
+    #: New on 2026-12-08 (rel18 round 4, lane reread-gaps): Estacada NCR keeps the court
+    #: behind the building line of Eagle Creek Rd only (Steph 2026-12-08); quadfit has
+    #: no column naming the street.
+    "parking_behind_building_lines_street": 1,
     #: flats/cards-wash (coordinator call 2026-11-30-beaverton-downtown-unmeasured-yellow)
     #: -- Beaverton RC-BC, RC-OT, RC-MU, RC-DT row-end parking islands (BDC 70.20.05 S10).
     "parking_row_end_island_ft": 4,

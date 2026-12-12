@@ -97,42 +97,6 @@ readings:
       L5500,5520,5567,5569,5570,5576,5630,5655,5656,5662,5665,5673,5674,5710 (not the pod):
       cottage cluster standard. The earlier reading stands for the rest.
     fingerprint: 6a34bf689c2b134b
-  "16.12.streets.txt#16.12.016":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      Oregon City's street cross-sections, printed as a table of right-of-way and pavement widths
-      by street designation: an 88-foot right-of-way with 62 feet of pavement on the industrial
-      row, 85 and 59 on the residential one, and a narrower pair at 60/38 and 54/32 for the
-      shared-space designations, with 0.5-foot curbs, 5-foot sidewalks, 7.5-foot landscape strips,
-      6- and 7-foot bike lanes and 11- and 12-foot travel lanes. Also the alley: a 20-foot minimum
-      right-of-way with 16 feet of pavement, and the instruction that where an alley exists,
-      garage access comes from it. Right-of-way geometry, delivered when land is subdivided and a
-      street is built, on the far side of the lot line from anything this screen measures. The
-      alley line is the one worth naming because alley presence is on this project's
-      unmeasured-site-facts list and an alley-fed court is the cheapest version of this building;
-      the note here is that Oregon City would want the garage off the alley, and this pod has no
-      garage. The right-of-way column itself is now read for the dedication 16.12.011.B asks
-      of middle housing (row_to_centerline_*_ft in the defaults, 2026-10-14).
-    fingerprint: 26525af742250445
-  "16.12.streets.txt#16.12.035":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      TWO TABLES, BOTH SETTLED. The spacing table asks 175 feet from a street corner on a major or
-      minor arterial, 100 on a collector and 25 on a local street, and every row ends "for all
-      uses other than ... quadplexes and townhouses" -- but 16.12.035.B (#L22-L23) brings those
-      dwellings back to "the minimum distance from a street corner standard". So the corner
-      distance reaches the pod and is encoded in flats/config/driveway_spacing.yaml (FOLLOWUPS
-      178, 2026-11-13; the 2026-08 reading here missed B); the between-driveways half does not
-      reach it. The approach-size table is read and encoded: the
-      "Triplexes, quadplexes and cottage clusters" row gives 10 feet minimum and 36 feet maximum,
-      and those are the figures this layer holds. What is left on the card is the rows for other
-      buildings -- multi-family at 18 and 30 feet, and commercial, industrial, office,
-      institutional, mixed use and nonresidential at 12 one-way, 20 two-way and 40 feet maximum.
-      The 18-to-36-foot shared-driveway note for middle housing structures needs two structures
-      sharing one drive, which is a fact about a pair of projects rather than about a lot.
-    fingerprint: 9e3576c2264af5f8
   "17.zoning.txt#17":
     queue: nofield
     outcome: not_a_statement
@@ -177,6 +141,11 @@ readings:
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches
+      L2454-L2455, 'Net developable area: 4.84 acres X 0.8 = 3.87 acres (80% is developable, 20% is
+      right-of-way, slopes, etc.)'. It is the first line of the same worked example (L2451-L2466).
+      The 80 percent is the illustration's assumption; net developable area is defined in 17.04.810
+      (L2468-L2475). Ruling stands. Earlier ruling:
       A WORKED EXAMPLE, not a standard: "minimum net density = 7.0 du/acre X 3.87 acres = 27.09 du
       (round up) 28 units" and "maximum net density = 8.7 du/acre X 3.87 acres = 33 units",
       printed inside a definition to show a reader how the arithmetic runs on a hypothetical
@@ -186,11 +155,20 @@ readings:
       area, setbacks, coverage and the court and never a unit count against an acre. The rates the
       example multiplies -- 7.0 and 8.7 dwellings per acre -- are on the zone tables, where they
       can be read from the row that governs.
-    fingerprint: b19678090b545f22
+    fingerprint: 00eef9369b7dc2d5
   "17.zoning.txt#17.08.040":
     queue: nofield
-    outcome: not_a_statement
+    outcome: other_building
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the R-10/R-8/R-6 rows it once
+      held are now encoded (front L4138, side L4143, corner L4148, rear L4149). The three lines left
+      read cleanly, since each prints the same figure in all three columns (Table 17.08.040, header
+      L4131). L4141 is the cottage-cluster front setback, 10 ft (L4140-L4141). L4151 is the ADU and
+      cottage-cluster rear setback, 10 ft (L4151-L4152). Both are other buildings. L4145 is the
+      townhouse side yard: 0 ft on the attached side, 8/7/5 ft on the open side (L4144-L4146). That
+      is the same 8/7/5 held from the 'All' row (L4143), and the 0 ft applies only to a shared wall
+      on a lot line, so it can only loosen. Outcome changed from not_a_statement to other_building.
+      Earlier ruling:
       SHREDDED TABLE CELLS FROM THE R-10 DIMENSIONAL STANDARDS, and the damage is visible in the
       text itself: "tached)/8 feet tached) /7 feet tached)/5 fe et" is "0 feet (attached)/8 feet
       (side)" with the word broken across a hyphenation and the three zone columns run together on
@@ -201,18 +179,26 @@ readings:
       not at risk -- R-10, R-8 and R-6 are encoded in this file from these same tables, read
       properly. This is our OCR, not Oregon's code. Filed to the extractor list with its five
       siblings in this chapter.
-    fingerprint: 023b89c30b35fbeb
+    fingerprint: f703b59e2f4734b7
   "17.zoning.txt#17.10.040":
     queue: nofield
-    outcome: not_a_statement
+    outcome: other_building
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L4321.
+      The four lines on it are rows for other buildings, or rows that repeat a held figure. L4310:
+      single-family detached and duplex minimum lot size, 5,000 / 3,500 sq ft (L4310-L4311); the
+      quadplex row, 7,000 (L4313), is held. L4321: single-family and duplex coverage, 50% / 55%
+      (L4321-L4322); the triplex, quadplex and townhouse row, 70% / 80% (L4324-L4325), is held.
+      L4335: the townhouse side yard, 0 ft attached / 5 ft side (L4335-L4337), equals the held 5 ft
+      (L4333) and only loosens on a shared wall. L4342: the ADU and cottage-cluster rear yard, 10 ft
+      (L4342-L4343). Outcome changed from not_a_statement to other_building. Earlier ruling:
       The same shredding one chapter along: "All, except 0 feet (attached)/5 / feet (side)" split
       across two lines with the row label stranded beneath it, and "10 feet -- ADU, cot- / tage
       cluster" hyphen-broken. Two zone columns flattened together. The lot-size line that came
       through cleanly -- single-family detached and duplex at 5,000 square feet in one column and
       3,500 in the other -- is a different housing type's row in any case. Filed to the extractor
       list.
-    fingerprint: d4c91919e5cd1798
+    fingerprint: f389ea432072e24f
   "17.zoning.txt#17.10.050":
     queue: nofield
     outcome: other_building
@@ -249,6 +235,16 @@ readings:
     queue: nofield
     outcome: design
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L4996 and
+      tags L5051's column header '(square feet)' as a lot-size line. L4996 sits under a 17.14.080
+      page header (L4991) but is 17.14.040.B.1: a covered front porch of sixty square feet, five
+      feet deep (17.zoning.txt#L4995-L4998). Subsection B applies only 'if the garage projects in
+      front of the furthest forward living space on the street facing facade' (L4986-L4989), and the
+      pod has no garage. The same porch is also element A.6 (L4946-L4949), one of the menu a
+      quadplex or townhouse may pick from under 17.14.030 (17.16.060.B, L5395-L5396), which roof
+      overhangs, offsets and other facade items satisfy without taking ground. L5051 is the tree
+      table's lot-size band header (L5050-L5056); the bands set inches of tree diameter, not a lot
+      size. Ruling stands. Earlier ruling:
       Table 17.14.080.A, the residential tree requirement: minimum inches of tree DIAMETER per lot
       to be preserved, planted or paid into a tree fund, banded by lot size -- 4 inches under
       5,000 square feet, rising to 12 above 15,000. It does reach this building; the section opens
@@ -259,7 +255,7 @@ readings:
       which is the tell that this is not a land constraint. The card also carries the bare column
       header "Lot Size (square feet)", which is a stripped table label of the kind filed to the
       extractor list elsewhere in this pass.
-    fingerprint: 1d111c37f1b9ae8f
+    fingerprint: e6992a4084c3ce33
   "17.zoning.txt#17.20.040":
     queue: nofield
     outcome: design
@@ -277,6 +273,12 @@ readings:
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches
+      L9639-L9643. These are Table 17.41.080.A, 'Lot Size Reduction' (L9636-L9643): R-10 down to
+      5,000 sq ft, 50 ft wide and 65 ft deep, through R-3.5 down to 1,800, 20 and 45. That is the
+      same 17.41.080.F relief (L9619-L9635), granted 'in approving a subdivision or partition' in
+      exchange for a tree tract. It only loosens and is granted at a land division. Ruling stands.
+      Earlier ruling:
       ATTRIBUTION SLIP WITH A CLEAN ANSWER UNDERNEATH. The card is keyed "17.4" -- not a section
       number in this code but a running page header, "17.4 1. 080", that the sectioner took for a
       heading -- and its four rows are Table 17.41.080.B, "Reduced Dimensional Standards for
@@ -290,7 +292,7 @@ readings:
       Relief granted while lots are being drawn, in exchange for land given up elsewhere, at a
       decision-maker's discretion. It loosens, it is not available to a building on an existing
       lot, and the table's own heading names a different housing type besides.
-    fingerprint: 8417d0befdd60ad5
+    fingerprint: 6b019096c698f79f
   "17.zoning.txt#17.41.110":
     queue: nofield
     outcome: other_stage
@@ -325,6 +327,10 @@ readings:
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L13163
+      (R-10, 5,000 sq ft, 50 ft, 65 ft) and L13167 (R-3.5, 1,800 sq ft, 20 ft, 45 ft), the first and
+      last rows of Table 17.49.240.A (L13159-L13167). They are the same NROD density-transfer
+      reductions (17.49.240.C, L13144-L13151). Ruling stands. Earlier ruling:
       THE NROD DENSITY TRANSFER, AND THE SENTENCE ABOVE THE TABLES IS THE WHOLE ANSWER: "In order
       to allow for a transfer of density pursuant to subsection B above, the dimensional standards
       of the base zone MAY BE MODIFIED in order to minimize disturbance to the NROD. The
@@ -337,28 +343,42 @@ readings:
       underlying zone's average minimum lot size to be met across the division. A relaxation, at a
       different stage, on overlay land. R-3.5 is also a zone this file does not carry, which is a
       separate matter and is tracked with the district work rather than here.
-    fingerprint: 55e89cfb9adb3562
+    fingerprint: 79a51ba92f2e25f7
   "17.zoning.txt#17.49.255":
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L13202
+      and L13267. L13202 is 17.49.240.F, still printed under the 17.49.255 page header (L13193): on
+      commercial, institutional, industrial or multi-family land, the density transfer credit is ten
+      thousand square feet per acre of NROD (L13200-L13203). It is the same density transfer, at a
+      land division. L13267 is 17.49.255.B.7.a, one of the criteria for a Type I verification that a
+      site is not in the NROD: a street, driveway or paved area wider than fifteen feet with city
+      storm drainage, standing between the site and the water feature (L13264-L13269). It is a
+      procedure that can only lift the overlay, and nothing here models it. Ruling stands. Earlier
+      ruling:
       The last row of Table 17.49.240.C, arriving under the following section's number -- 1,800 to
       3,499 square feet at a 5-foot front, 15-foot rear, 5/0-foot side, 10-foot corner side and 55
       percent coverage, for TOWNHOUSES on a reduced lot. Same table, same ruling: reductions
       bought by transferring density off the Natural Resource Overlay during a land division, and
       a townhouse row besides. The split of one table across two section keys is the
       nearest-heading-above slip again, and it is the fourth instance in this chapter alone.
-    fingerprint: c6a4180b62031629
+    fingerprint: e7d898054967b3d9
   "17.zoning.txt#17.58.040":
     queue: nofield
     outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, oc-stale-cards): the card moved because the ledger now catches L16450.
+      That is 17.58.040.C.2.d.i: when an alteration triggers required upgrades to a nonconforming
+      site, the upgrades cost no more than ten percent of the value of the alteration
+      (L16447-L16453). It is a cost cap on altering an existing nonconforming development. A new pod
+      on a lot is not that, and money is not a dimension. Ruling stands. Earlier ruling:
       "Compliance Periods for Option 2": a site under 150,000 square feet gets 2 years, 150,000 to
       300,000 gets 3, 300,000 to 500,000 gets 4, over 500,000 gets 5. A SCHEDULE -- how long an
       applicant has to finish something -- keyed to site size, with the smallest band starting at
       three and a half acres. Time is not a dimension of land, and every band on this ladder is
       larger than a lot holding one pod.
-    fingerprint: 990dca765c9e318e
+    fingerprint: a8ae12474b1692fd
   "17.zoning.txt#17.62.055":
     queue: nofield
     outcome: design
@@ -773,6 +793,10 @@ readings:
     queue: nofield
     outcome: need_a_field
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): ALREADY BUILT: L20 is held in
+      flats/config/driveway_lot_line.yaml (or/clackamas/oregon-city, 5 ft from side lines;
+      cards-clack 16308bf7a). Open only because the reading ledger does not read that file.
+
       cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.12.035
       Driveways, read whole (L1-L73). L9/L11/L13/L18: corner distances 175/175/100/25 ft; the
       table excludes quadplexes but 16.12.035.B (L22) returns them to the corner distance, held in
@@ -802,8 +826,13 @@ readings:
     fingerprint: 9dad12255f7b6625
   "17.zoning.txt#17.29.060":
     queue: nofield
-    outcome: need_a_field
+    outcome: other_building
     note: >-
+      RE-RULED FOLLOWUPS 240 rest (2026-12-03, cards-240-rest): the card now holds only L7124,
+      printed under a 17.29.060 page header (L7116) but is 17.29.050.E.3, MUC-1's 30 ft maximum
+      corner side setback. 17.29.050.I exempts standalone residential development of fewer than
+      five units from maximum setbacks (17.zoning.txt#L7137-L7139), so it reaches only other
+      buildings. MUC-2's G.3 (L7162) left the card when it was encoded. Earlier ruling:
       cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 17.29.060
       MUC-2 dimensional standards (read L7130-L7175). L7162 is G.3, the MAXIMUM corner side
       setback abutting a street: twenty feet. Unlike MUC-1, whose 17.29.050.I exempts standalone
@@ -813,10 +842,10 @@ readings:
       this one as not encoded: 'there is no field for a maximum street-side setback' (MUC-2 notes;
       set_aside L3932-L3934). On a MUC-2 corner lot the pod must stand within 20 ft of the side
       street; nothing checks it. The earlier triage of L7124 (MUC-1) is right for MUC-1 only.
-      ENCODED 2026-11-30 (cards-clack-2): MUC-2 setback_street_side_max_ft 20 (L7162), measured
-      to the building's nearest point (17.04.1530, L3871-L3875). No false GREEN had stood: the
-      unheld front maximum (5 ft on every street) was already the stricter test on a corner.
-    fingerprint: c42d7fbff419ad60
+      ENCODED 2026-11-30 (cards-clack-2): MUC-2 setback_street_side_max_ft 20 (L7162), measured to
+      the building's nearest point (17.04.1530, L3871-L3875). No false GREEN had stood: the unheld
+      front maximum (5 ft on every street) was already the stricter test on a corner.
+    fingerprint: e7527ee673da72bc
   "17.zoning.txt#17.29.080":
     queue: nofield
     outcome: other_building
@@ -971,7 +1000,756 @@ readings:
       tower site paved 20 ft deep from the right-of-way. All govern telecommunication towers and
       their sites, not a dwelling. Nothing reaches the pod.
     fingerprint: ab945c1ca5bf5dd0
+  "16.12.016.txt#16.12.016":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Street design table and frontage-improvement specs for building a
+      street cross-section inside the right-of-way; the total ROW width is already held as
+      row_to_centerline_* dedication, the rest is street construction
+      (16.12/16.12.016.txt#L86-L87, L117).
+    fingerprint: d0e621fd7c4c4d7a
+  "16.12.018.txt#16.12.018":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Street centerline alignment for new streets, plus driveways 24 ft or
+      wider aligning with streets on adjacent sites; the pod's 12 ft drive lane is narrower and
+      builds no street (16.12/16.12.018.txt#L2-L5).
+    fingerprint: ba277220bc749c6d
+  "16.12.020.txt#16.12.020":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Intersection angle, tangent length and curb-return radius for laying
+      out new streets; street design at land division, never the lot (16.12/16.12.020.txt#L2-L6).
+    fingerprint: fefa25e22e67a38e
+  "16.12.024.txt#16.12.024":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Half-street approval and construction (20 ft pavement, no parking
+      signage); a street-building step the pod on an existing lot does not take
+      (16.12/16.12.024.txt#L2-L5).
+    fingerprint: e1245188222fcabf
+  "16.12.030.txt#16.12.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Block width and street spacing (530 ft max, 150 ft min) for laying
+      out new streets and blocks; land-division design, the pod builds no street
+      (16.12/16.12.030.txt#L5-L8).
+    fingerprint: 8cb46d85dde9dd96
+  "16.12.032.txt#16.12.032":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Public pedestrian/bicycle accessway design (ROW 15/24 ft, paving,
+      lighting, planting, slope); applies when an accessway is required, and even a 15 ft strip on
+      a 330+ ft frontage lot leaves 315 ft (16.12/16.12.032.txt#L4-L10).
+    fingerprint: 79089ffb88c21c33
+  "17.zoning.txt#17.04.040":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of alley as a way not more than twenty feet wide giving
+      access from a side other than the front; a definition, not a standard
+      (17.zoning.txt#L906-L910).
+    fingerprint: 39e97ef9005c3769
+  "17.zoning.txt#17.04.1010":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of recreational vehicle (400 sq ft or less, single
+      chassis); defines a vehicle, not a building standard (17.zoning.txt#L2841-L2850).
+    fingerprint: f7a0990e2223ed62
+  "17.zoning.txt#17.04.105":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of area of special flood hazard (one percent annual
+      chance); a definition of a mapped area (17.zoning.txt#L1019-L1023).
+    fingerprint: 648be9843fc7ae83
+  "17.zoning.txt#17.04.1140":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of temporary warming/cooling shelter by outside
+      temperature; a shelter use definition, nothing about the pod (17.zoning.txt#L3090-L3100).
+    fingerprint: 72ec8740ae0a3233
+  "17.zoning.txt#17.04.1145":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of slope and how it is calculated (25 ft runs, 50 ft
+      grade breaks over 10,000 sq ft lots); a measuring method, the steep-slope areas are read
+      from the city's mapped geohazard layer (17.zoning.txt#L3148-L3169).
+    fingerprint: 53c6547654af7304
+  "17.zoning.txt#17.04.1175":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of steep slopes as 25 percent or greater, removed from
+      the buildable lands inventory; a definition, slopes held through the mapped geohazard
+      overlay (17.zoning.txt#L3213-L3219).
+    fingerprint: e34fb71c69a83fe7
+  "17.zoning.txt#17.04.125":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of bankfull stage (two-year flood or one foot above mean
+      high water); a stream definition (17.zoning.txt#L1051-L1058).
+    fingerprint: daa23ac62d8347e2
+  "17.zoning.txt#17.04.1255":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of substantial damage (repair cost 50 percent of assessed
+      value); concerns damaged existing structures, not a new pod (17.zoning.txt#L3367-L3372).
+    fingerprint: 0c7466ad72fd36aa
+  "17.zoning.txt#17.04.130":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of base flood as the one percent annual chance (100-year)
+      flood; a definition (17.zoning.txt#L1060-L1063).
+    fingerprint: ca24d3d79ee44e17
+  "17.zoning.txt#17.04.1345":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of tree dripline (about one foot per inch of diameter); a
+      tree definition, trees ruled off (2026-11-01-trees-ignored-entered-per-lot)
+      (17.zoning.txt#L3547-L3552).
+    fingerprint: 83ef305158650d79
+  "17.zoning.txt#17.04.1355":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of a tree grove as trees no more than twenty feet apart;
+      a definition, trees ruled off (2026-11-01-trees-ignored-entered-per-lot)
+      (17.zoning.txt#L3560-L3562).
+    fingerprint: 77f0702f8af5595e
+  "17.zoning.txt#17.04.1365":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of heritage tree or grove (heritage trees within twenty
+      feet); a designation definition, trees ruled off (2026-11-01-trees-ignored-entered-per-lot)
+      (17.zoning.txt#L3586-L3594).
+    fingerprint: 7398d765b540561d
+  "17.zoning.txt#17.04.1370":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of imminent hazard tree (30 percent fallen or about to
+      fall); an emergency tree definition, nothing about siting (17.zoning.txt#L3596-L3602).
+    fingerprint: 805085d5dd4b10fe
+  "17.zoning.txt#17.04.1420":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of tree removal (fifty percent of crown, trunk or roots);
+      a definition, trees ruled off (2026-11-01-trees-ignored-entered-per-lot)
+      (17.zoning.txt#L3671-L3680).
+    fingerprint: 2f648ce6944c466f
+  "17.zoning.txt#17.04.230":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): The line is in 17.41.060.D replacement tree planting standards
+      (two-inch caliper or six-foot conifer), not the 17.04.230 definition; a planting spec, trees
+      ruled off (2026-11-01-trees-ignored-entered-per-lot) (17.zoning.txt#L9526-L9528).
+    fingerprint: d757b523537c2cb8
+  "17.zoning.txt#17.04.270":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of cul-de-sac as a street not more than 350 ft long
+      ending in a turnaround; a street definition (17.zoning.txt#L1303-L1309).
+    fingerprint: 1ec731b7e24bac9e
+  "17.zoning.txt#17.04.300":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of development for 17.49, counting removal of over ten
+      percent of WQRA vegetation; a definition, the NROD is mapped separately
+      (17.zoning.txt#L1408-L1416).
+    fingerprint: f534f268832494ee
+  "17.zoning.txt#17.04.310":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of direct pedestrian/bicycle access (out-of-direction
+      travel under fifty percent longer); a definition (17.zoning.txt#L1437-L1442).
+    fingerprint: eb79f91d26fe7ac8
+  "17.zoning.txt#17.04.475":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of floodway (raise water surface no more than one foot);
+      a definition of a mapped flood area (17.zoning.txt#L1653-L1657).
+    fingerprint: c0d70151c43a24e7
+  "17.zoning.txt#17.04.560":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of heritage grove (two heritage trees within twenty
+      feet); a definition, trees ruled off (2026-11-01-trees-ignored-entered-per-lot)
+      (17.zoning.txt#L1881-L1884).
+    fingerprint: fac9475d92ab22ee
+  "17.zoning.txt#17.04.562":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of highly constrained residential lot (vacant lot of
+      record with little buildable area outside the NROD, 50 x 50 ft); a definition used for
+      relief, and its count word is lost in the text (17.zoning.txt#L1886-L1890).
+    fingerprint: 19d9e5162f717f89
+  "17.zoning.txt#17.04.564":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of highly constrained commercial or industrial lot (over
+      75 percent in NROD); a definition for non-residential lots (17.zoning.txt#L1892-L1895).
+    fingerprint: 1f694923213ed37c
+  "17.zoning.txt#17.04.815":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of new construction, and for Chapter 17.40 historic
+      overlay, buildings over 200 sq ft or additions of 30 percent; a definition that triggers
+      historic review (17.zoning.txt#L2502-L2512).
+    fingerprint: 947372d40e0937fe
+  "17.zoning.txt#17.04.907":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Definition of pedestrian scale lighting (in general no higher than
+      twelve feet); a lighting definition (17.zoning.txt#L2638-L2644).
+    fingerprint: 9e9ee0a96e2fd853
+  "17.zoning.txt#17.14":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.14.030.G side-oriented garage allowance, garage wall not over
+      sixty percent of the facade; the pod has no garage (2026-09-08-pod-has-no-garage)
+      (17.zoning.txt#L4895-L4908).
+    fingerprint: a702ab81630f6d24
+  "17.zoning.txt#17.14.040":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): L4870-L4899 are 17.14.030.D-G garage options and L4941-L4972 the
+      17.14.040.A design-element menu; quadplex/townhouse reach 17.14.030
+      (17.zoning.txt#L5395-L5396, #L5223-L5224) but a no-garage home only picks five menu items
+      (#L4834-L4837); window/trim items meet it without ground.
+    fingerprint: 93c6b3bbec4c8527
+  "17.zoning.txt#17.14.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.14.050 main entrances governs single-family detached units and
+      duplexes only (17.zoning.txt#L5006-L5008); quadplex/townhouse entries are
+      17.16.060.C/17.16.030.D, already held in the yaml entry field.
+    fingerprint: 1ce2b9093c1109b6
+  "17.zoning.txt#17.14.090":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.14.090 street trees: middle housing installs a street tree per
+      OCMC 12.08 unless one exists per 35 ft of frontage (17.zoning.txt#L5152-L5159); a
+      right-of-way planting, trees ignored per ruling 2026-11-01-trees-ignored-entered-per-lot.
+    fingerprint: 25e0c7395350b07c
+  "17.zoning.txt#17.16.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): 17.16.030 townhouse design: L5226 is how garage width is measured
+      (pod has no garage) and L5261 a figure caption for the 45-degree entry option; entry
+      orientation is held in the yaml (17.zoning.txt#L5224-L5237).
+    fingerprint: f675363476241722
+  "17.zoning.txt#17.16.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.16.040.A.3 townhouse garage width cap of twelve feet
+      (17.zoning.txt#L5336); the pod has no garage, and the twelve-foot parking-area limb
+      (L5330-L5331) is held on unit_lots.
+    fingerprint: df6de8f6f19ac469
+  "17.zoning.txt#17.21.050":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): 17.21.050.D Park Place walkway, three feet wide from front door to
+      sidewalk, separate from driveway (17.zoning.txt#L6201-L6204); a path detail, and every Park
+      Place lot is already RED on porch and roof.
+    fingerprint: 86eacf12c275257b
+  "17.zoning.txt#17.21.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): 17.21.060 Park Place architectural details, a five-point menu of
+      finishes (17.zoning.txt#L6208-L6216); B brick or stone over ten percent of front is one
+      optional point.
+    fingerprint: c218684947c22312
+  "17.zoning.txt#17.21.080":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): L6230 sits under a 17.21.080 page header but is 17.21.060.G,
+      decorative shingles over ten percent, one optional point in the Park Place details menu
+      (17.zoning.txt#L6209-L6212,L6230-L6231).
+    fingerprint: e5d0adb4561f5606
+  "17.zoning.txt#17.22.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.22.030 South End alley-loaded garages: detached garages set back
+      no more than five feet from the alley (17.zoning.txt#L6354-L6358); the pod has no garage.
+    fingerprint: b333f76789c6682c
+  "17.zoning.txt#17.22.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): L6413 sits under a 17.22.060 header but is 17.22.050.C, South End
+      three-foot walkway from front door to sidewalk, separate from the driveway at the front
+      (17.zoning.txt#L6411-L6415); a path detail.
+    fingerprint: a27320c7ed9ea1b6
+  "17.zoning.txt#17.22.090":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.22.090 South End detached garages and accessory structures over
+      200 sq ft match the primary residence's design (17.zoning.txt#L6488-L6491); the pod builds
+      neither.
+    fingerprint: b57a6711e164abb5
+  "17.zoning.txt#17.24.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.24.020 NC permitted uses: store footprint caps for stand-alone
+      commercial and grocery buildings (17.zoning.txt#L6542-L6550); commercial uses, not the
+      dwelling.
+    fingerprint: 5f718ceeb9773ede
+  "17.zoning.txt#17.26.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.26.020 permitted uses list: retail trade footprint for a single
+      store capped at sixty thousand square feet (17.zoning.txt#L6825-L6830); a retail use, not
+      the dwelling.
+    fingerprint: 9d8e86a4de09c37d
+  "17.zoning.txt#17.29.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.29.030 MUC conditional uses: retail stores over sixty thousand
+      square feet need a conditional use (17.zoning.txt#L7060-L7067); a retail use, not the
+      dwelling.
+    fingerprint: ac7283d8acb18781
+  "17.zoning.txt#17.31.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.31.030 MUE limited uses: retail/restaurant share capped at twenty
+      percent of floor area, retail store 60,000 sq ft max (17.zoning.txt#L7335-L7351); commercial
+      uses only.
+    fingerprint: 4f874418749af04a
+  "17.zoning.txt#17.35.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.35.020 WFDD permitted uses: industrial uses capped at sixty
+      thousand square feet (17.zoning.txt#L8026-L8030); quadplexes are listed separately
+      (L8064-L8065) with no size figure.
+    fingerprint: d22a44c5a6138bf1
+  "17.zoning.txt#17.35.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.35.030 WFDD conditional uses: a freestanding single store over
+      forty thousand square feet is conditional (17.zoning.txt#L8101-L8104); retail only.
+    fingerprint: bc0e337d1d976aae
+  "17.zoning.txt#17.36.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.36.020 GI permitted uses: retail capped at 20,000 sq ft or five
+      percent of building area and ten percent of industrial land (17.zoning.txt#L8258-L8266); GI
+      prohibits other residential (L8256-L8257).
+    fingerprint: e025419bfd5f838b
+  "17.zoning.txt#17.37.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.37.060 CI Thimble Creek standards: retail/office outlet caps
+      (C.1-2) and the sustainability-feature menu (G) (17.zoning.txt#L8569-L8584,L8659-L8688); CI
+      refuses the quadplex (yaml CI quadplex_allowed false).
+    fingerprint: 9afd48c2403428f1
+  "17.zoning.txt#17.39.010":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): L8700-L8701 sit under a 17.39.010 header but are 17.37.060.G.7,
+      permeable paving in the CI Thimble Creek sustainability menu (17.zoning.txt#L8697-L8702); CI
+      refuses the quadplex.
+    fingerprint: e0eda8902c582113
+  "17.zoning.txt#17.39.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.39.030 Institutional district accessory uses: accessory retail
+      capped at twenty percent of floor area (17.zoning.txt#L8758-L8763); institutional uses, and
+      the I district does not list dwellings.
+    fingerprint: 4c987b9426dafa12
+  "17.zoning.txt#17.39.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.39.060 Institutional master plan required for sites over ten
+      acres that add 10,000 sq ft (17.zoning.txt#L8823-L8835); institutional development, not
+      dwellings (I refuses the quadplex).
+    fingerprint: fa833db568adef31
+  "17.zoning.txt#17.40.060":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.40.060.I Oregon Trail-Barlow Road corridor keeps a 30 ft open
+      visual corridor with no new building (17.zoning.txt#L9182-L9193); stricter hold exists: the
+      whole Barlow Trail Corridor overlay sets quadplex_allowed false.
+    fingerprint: b2ad67c61ad08368
+  "17.zoning.txt#17.41.020":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.41.020.C tree protection applicability: tree canopy removal over
+      25 percent on slopes over 25 percent is subject to the chapter (17.zoning.txt#L9357-L9360);
+      trees ignored per ruling 2026-11-01-trees-ignored-entered-per-lot.
+    fingerprint: f4c7597c26b4a276
+  "17.zoning.txt#17.41.120":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.41.120 tree mitigation cash-in-lieu price includes 150 percent of
+      materials, transport and planting (17.zoning.txt#L9728-L9732); a fee calculation, not a lot
+      constraint.
+    fingerprint: 64e2535b7e48ec46
+  "17.zoning.txt#17.41.130":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.41.130 tree protection during construction: fencing 4 ft tall,
+      posts 10 ft apart; no machinery repair within 10 ft of dripline (17.zoning.txt#L9759-L9784);
+      construction-period measures.
+    fingerprint: 2f15d2266caaa0b0
+  "17.zoning.txt#17.42.190":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.42.190.D: in AE zones with no designated floodway, development
+      needs proof of under one foot cumulative rise (17.zoning.txt#L10705-L10713); engineering at
+      permit, flood area held by fema_floodway carve and fema_sfha flag.
+    fingerprint: 64ce9063f120f6b8
+  "17.zoning.txt#17.44.035":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.44.035 exemptions from the geologic hazards chapter for small
+      cuts/fills, structures under 500 sq ft, minor tree removal (17.zoning.txt#L10819-L10842);
+      loosenings, and the hazard overlay itself is held.
+    fingerprint: f6328311a6cf8f7b
+  "17.zoning.txt#17.44.050":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Geologic hazards application contents: what the scaled drawings must
+      show (contour intervals, trees measured 4 ft up); a submittal list, no standard
+      (17.zoning.txt#L10957-L10965).
+    fingerprint: cee8a28b461c5979
+  "17.zoning.txt#17.44.090":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Geologic hazards stormwater: geotech report for infiltration near
+      10%+ slopes, no infiltration on 25%+ ground; permit-stage drainage engineering, not lot fit
+      (17.zoning.txt#L11278-L11284).
+    fingerprint: e599bdae42c5a023
+  "17.zoning.txt#17.44.100":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Geologic hazards construction standards; subsection G requires
+      building envelopes of 35% slope or less only on lots newly created by subdivision or
+      partition (17.zoning.txt#L11351-L11353).
+    fingerprint: c14b05272c856b0e
+  "17.zoning.txt#17.47.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Erosion and sediment control applicability: 1,000 sq ft of
+      impervious or disturbance triggers construction site runoff controls; a construction-stage
+      duty, not fit (17.zoning.txt#L11485-L11490).
+    fingerprint: cfb69e4d485c4808
+  "17.zoning.txt#17.47.080":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Erosion control maintenance and enforcement during construction; a
+      10% downstream turbidity rise triggers city enforcement action
+      (17.zoning.txt#L11620-L11624).
+    fingerprint: 3450f1eedd831938
+  "17.zoning.txt#17.48.080":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Willamette Greenway permit considerations; greenway setback set per
+      application within the 150 ft compatibility boundary. Screen kills every WRG lot
+      (willamette_greenway_zone false) (17.zoning.txt#L11863-L11875).
+    fingerprint: 9d5d53f968902da1
+  "17.zoning.txt#17.48.100":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Greenway compatibility review: within 150 ft of low-water line, Type
+      III Planning Commission findings. Held: oregon-city.yaml closes the use on
+      willamette_greenway_zone, quoting L11890-L11897 (17.zoning.txt#L11884-L11898).
+    fingerprint: b0f7d59f31dad82d
+  "17.zoning.txt#17.48.120":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Line sits in 17.48.110 B (page header 17.48.120): greenway
+      prohibition on subsurface sewage drainfields within 100 ft of low water; a septic facility,
+      and WRG lots are killed anyway (17.zoning.txt#L11916-L11918).
+    fingerprint: 29283cf1ddbb6764
+  "17.zoning.txt#17.49.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): NROD map as reference: the mapped boundary sits ten feet beyond the
+      vegetated corridor. Describes how the map was drawn; the screen carves that adopted map
+      (oregon_city_nrod) (17.zoning.txt#L12117-L12122).
+    fingerprint: 632a4637220908e0
+  "17.zoning.txt#17.49.120":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Notes 2 and 3 to the NROD vegetated corridor table (page header
+      17.49.120): how steep-slope corridors are measured; corridors come from water features and
+      are carved by oregon_city_nrod, same as ruled 17.49.110 (17.zoning.txt#L12516-L12525).
+    fingerprint: 29b1fba5702f8d3e
+  "17.zoning.txt#17.49.130":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Lines are 17.49.090.B: a single-family detached home or duplex on a
+      highly constrained vacant lot with under 3,000 sq ft buildable outside NROD; another
+      building type and a relief (17.zoning.txt#L12375-L12381).
+    fingerprint: 91392bcd119698c2
+  "17.zoning.txt#17.49.140":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.49.120.C creek setbacks for disturbance inside the NROD on highly
+      constrained lots, and 17.49.140 utility line disturbance widths in the NROD; all NROD ground
+      is carved by oregon_city_nrod (17.zoning.txt#L12569-L12601).
+    fingerprint: 73bd2ce5075b589c
+  "17.zoning.txt#17.49.150":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Line is 17.49.090.J: institutional, industrial or commercial
+      development on a vacant lot more than 75% covered by NROD; not residential, not the pod
+      (17.zoning.txt#L12399-L12403).
+    fingerprint: bcabff56aa979630
+  "17.zoning.txt#17.49.155":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Standards for stormwater facilities placed inside the NROD; over
+      1,000 sq ft of NROD impact goes Type III. Facility design inside carved ground
+      (17.zoning.txt#L12666-L12685).
+    fingerprint: 6137a2a62e885fe6
+  "17.zoning.txt#17.49.190":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Lines are 17.49.100.A, NROD general standards: native trees kept
+      unless within 10 ft of structures or 5 ft of new driveways; applies only to development
+      inside the NROD, which is carved (17.zoning.txt#L12415-L12430).
+    fingerprint: a103fb629c6958e0
+  "17.zoning.txt#17.49.220":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): NROD required site plans: contour intervals to draw on topography
+      and grading plans; application content only (17.zoning.txt#L13028-L13073).
+    fingerprint: c07a36d8b39a0f21
+  "17.zoning.txt#17.5":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Bicycle parking table and rack design (17.52.040); bike parking is
+      not required for exclusively residential use with fewer than five dwellings, so the 4-unit
+      pod owes none (17.zoning.txt#L15160-L15163).
+    fingerprint: 421fd55281ea584e
+  "17.zoning.txt#17.50":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Planning commission parking adjustment approval criteria (Type III):
+      showing 15% on-street vacancy to reduce minimum parking; a relief procedure the pod does not
+      use (17.zoning.txt#L14826-L14848).
+    fingerprint: 2c3465281efeab88
+  "17.zoning.txt#17.50.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Procedure types: who gets mailed notice for Type II and Type III
+      decisions (owners within 300 ft); procedure only (17.zoning.txt#L13524-L13556).
+    fingerprint: a58fb887d5a25c13
+  "17.zoning.txt#17.50.090":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Public notice contents and mailing for Type II and Type III/IV
+      applications to owners within 300 ft; procedure only (17.zoning.txt#L13896-L13951).
+    fingerprint: fabf7ebb49739652
+  "17.zoning.txt#17.50.100":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Posting of land use notice signs on the site: one per 600 ft of
+      frontage, within 10 ft of the street; procedure only (17.zoning.txt#L14045-L14056).
+    fingerprint: 61bcd61f6787dc78
+  "17.zoning.txt#17.50.140":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Performance guarantees for public improvements (120% or 150% of
+      estimated cost); financial security, not fit (17.zoning.txt#L14247-L14269).
+    fingerprint: 9a5cd1d33d5136c9
+  "17.zoning.txt#17.50.141":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Fee-in-lieu (150%) and public improvement warranty (15%, two years);
+      financial terms, not fit (17.zoning.txt#L14296-L14344).
+    fingerprint: fe10da1ff0af6b71
+  "17.zoning.txt#17.52":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Line is in 17.62.050.I temporary structures: those over 800 sq ft
+      limited to seven consecutive days; a temporary structure, not the pod
+      (17.zoning.txt#L17405-L17442).
+    fingerprint: 8e734618ca99af81
+  "17.zoning.txt#17.52.040":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): Bicycle parking (Table A) and the carpool/vanpool clause above it.
+      17.52.040.A exempts "exclusively residential use with less than five dwellings on-site", so
+      a 4-unit pod or four townhouses never trigger it; the rest are other uses
+      (17.zoning.txt#L15161-L15163).
+    fingerprint: 4cc0d94cee863869
+  "17.zoning.txt#17.52.090":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.52.090 loading areas, purpose limited to commercial, office,
+      retail and industrial uses with weekly 40-ft-wheelbase truck visits; a 4-unit residence is
+      neither (17.zoning.txt#L15429-L15436).
+    fingerprint: 834e825d192fbe54
+  "17.zoning.txt#17.54.110":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Lines L8403-L8411 are 17.37.030 industrial-district caps on retail
+      and office space; L15716-L15725 are 17.54.110 marijuana retailer separation distances.
+      Neither is a dwelling (17.zoning.txt#L8398-L8411, L15714-L15726).
+    fingerprint: 5946076f241ebd16
+  "17.zoning.txt#17.54.123":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.54.123 home occupations and cottage industry in the Thimble Creek
+      Concept Plan Area: limits on business trailers and in-home retail space, a use inside an
+      existing home, not the building's fit (17.zoning.txt#L15919-L15945).
+    fingerprint: 1836561c4f1107dd
+  "17.zoning.txt#17.56.010":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): The line is 17.56.040.A, a conditional-use criterion letting the
+      city limit openings within 50 ft of residential property. Yaml grep "conditional" shows no
+      Oregon City zone admits the pod as a conditional use (17.zoning.txt#L16085-L16090).
+    fingerprint: 68dfd37b6bf1a835
+  "17.zoning.txt#17.56.025":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.56.025 minor modifications to an already approved conditional use
+      permit, sorting additions up to 1,000 sq ft into minor review. Procedure for existing
+      permits, not a fit standard (17.zoning.txt#L16058-L16073).
+    fingerprint: 5e81e8e567d65158
+  "17.zoning.txt#17.56.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): The line is 17.56.040.H.3, shelters must mail notice of a yearly
+      community meeting to owners within 300 feet. A shelter is another use, and mailed notice is
+      procedure (17.zoning.txt#L16177-L16197).
+    fingerprint: dd56791204173fec
+  "17.zoning.txt#17.58.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.58.030.C, re-establishing a damaged lawful nonconforming
+      NON-residential use is barred if repair exceeds 60 percent of assessed value. Covers
+      existing nonconforming non-residential uses, not a new pod (17.zoning.txt#L16320-L16325).
+    fingerprint: 2394a325d942a170
+  "17.zoning.txt#17.62.040":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.62.040 site plan and design review application contents: contour
+      intervals, mapping radii, tree caliper for the inventory. These are submittal contents, not
+      siting standards (17.zoning.txt#L16958-L17063).
+    fingerprint: 9ecb506a10033cc5
+  "17.zoning.txt#17.65.070":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): 17.65.070 adjustments available only through a master plan or
+      planned unit development: up to 20 percent off dimensional standards, 10 percent more
+      density, 10 percent commercial. Loosenings via a process the pod on one lot does not use
+      (17.zoning.txt#L18774-L18811).
+    fingerprint: e2270a211562a23a
+  "17.zoning.txt#17.80.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.80.030 wireless facility exemptions: public safety antennas up to
+      fifteen feet above a roof are exempt. Telecommunication facilities only; the pod carries no
+      antenna (17.zoning.txt#L19107-L19130).
+    fingerprint: 064bf78e761e632a
+  "17.zoning.txt#17.80.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): 17.80.060.F wireless facilities on utility poles and light poles in
+      streets: mount height, davit arm length, replacement pole height. Governs poles in the
+      right-of-way, not a dwelling (17.zoning.txt#L19290-L19349).
+    fingerprint: a2b80be11d48edfc
 crossrefs:
+  "402.16.7":
+    outcome: misread
+    note: >-
+      A page footer, "402.16.7 Oregon City Supp. No. 44" (or/clackamas/oregon-
+      city/17.zoning.txt#L7818): the Municode page number of the printed code, not a section. Read
+      2026-12-07.
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target is not held).
   "12.08":
@@ -1092,6 +1870,23 @@ code:
   # -- the same publication, a different part of it. It turned out to hold
   # what Title 17 does not: the approach width table this building is
   # dimensioned by.
+  #
+  # Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 oregon-city),
+  # three readings that leave the pod untouched:
+  #   Coverage does not count the parking court. The residential tables' row
+  #   is "Maximum building lot coverage" (17.zoning.txt#L4125,L4320), and
+  #   where the code means parking too it says so: "Maximum lot coverage of
+  #   the building and parking lot" (#L7129). max_coverage_pct counts the
+  #   building only, as encoded.
+  #   17.14.035 (corner lots and through lots, #L4912) does not reach the
+  #   pod: 17.14.020 applies the chapter to "single-family detached
+  #   residential units and duplexes, referred to herein as 'residences'"
+  #   (#L4792-L4795), and 17.16.060.B sends a quadplex only to 17.14.030
+  #   (#L5395-L5397).
+  #   16.12.035.G (no backing onto a collector or arterial,
+  #   16.12/16.12.035.txt#L33) is met: the parking court turns a car on the
+  #   lot (ruling 2026-10-02-three-point-turn), as Estacada's C(6)
+  #   (driveway_spacing.yaml).
   - id: "16.12.streets"
     url: https://api.municode.com/PublicationPdfDownload/1377
     title: "Title 16, Chapter 16.12 - Streets, Sidewalks and Public Places"
@@ -1749,6 +2544,24 @@ defaults:
 zones:
   R-10:
     section: ["17.08.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.08.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -1958,6 +2771,24 @@ zones:
           quote: "or/clackamas/oregon-city/17.zoning.txt#L4155"
   R-8:
     section: ["17.08.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.08.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -2160,6 +2991,24 @@ zones:
           quote: "or/clackamas/oregon-city/17.zoning.txt#L4155"
   R-6:
     section: ["17.08.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.08.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.08.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4047-L4049,L14791-L14797"
     cite_default:
       cite: OCMC 17.08.020 (quadplex a permitted use) and Table 17.08.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -2362,6 +3211,24 @@ zones:
           quote: "or/clackamas/oregon-city/17.zoning.txt#L4155"
   R-5:
     section: ["17.10.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.10.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.10.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4240-L4242,L14791-L14797"
     cite_default:
       cite: OCMC 17.10.020 (quadplex a permitted use) and Table 17.10.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -2565,6 +3432,12 @@ zones:
           when: [abuts_alley]
           quote: "or/clackamas/oregon-city/17.zoning.txt#L4347"
   R-2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house: 17.12.020 lists duplexes to
+    # multi-family and only ADUs "for existing single-family detached" homes
+    # (or/clackamas/oregon-city/17.zoning.txt#L4499-L4507; rulings.yaml 2026-12-05-oar-strip-same-as-house),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     window_spacing_ft:
       # FOLLOWUPS 187. The concept plan areas only: 17.21 and 17.22 reach every
       # new quadplex and townhouse in Park Place and the South End (17.21.020,
@@ -2951,6 +3824,24 @@ zones:
       only projects of five or more units and cannot help a fourplex.
   R-3.5:
     section: ["17.10.", "17.16."]
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (OCMC 17.10.020), and 17.52.010 takes the detached house
+      # out of the parking chapter that sets the 17.52.060.C strip -- but not
+      # the quadplex. The state rule holds the quadplex to the house's
+      # standards, so the strip does not reach it here. The city rule stays in
+      # `defaults` with this override on top, the way 2026-10-10 did the
+      # approach rule: a filing under OAR 660-046-0235 flips it back by
+      # deleting this block. Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; OCMC 17.52.010, the parking chapter does not apply to single-family detached dwellings; OCMC 17.10.020, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/oregon-city/17.zoning.txt#L4240-L4242,L14791-L14797"
     cite_default:
       cite: OCMC 17.10.020 (quadplex a permitted use) and Table 17.10.040 (dimensional
         standards, including its garage setback row); middle housing standards OCMC
@@ -3241,7 +4132,23 @@ zones:
   #     than fixed because fixing it needs the adopted ordinance text, and it
   #     is the thing to read first at signing.
   MUC-1:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L6948 "The mixed-use corridor (MUC) district is designed to apply along selected sections of transportation corridors". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.29.", "17.16."]
+    parking_lot_line_buffer_binds:
+      # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
+      # OAR 660-046-0220(2)(e)(E) could strike it only on land "zoned for
+      # residential use", which from 2027 (ORS 197A.420(1)(j); Steph
+      # 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The corridor district is designed for retail, service and office (17.29.010) and permits a single-family dwelling only as a legally established non-conforming one (17.29.020.BB). So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: OCMC 17.29.010 and 17.29.020.BB, a commercial corridor district with no new detached house; ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L6947-L6951,L7032-L7033"
     cite_default:
       cite: OCMC 17.29.020 (permitted uses) and 17.29.050 (dimensional standards,
         MUC-1); middle housing standards OCMC 17.16.060
@@ -3402,7 +4309,23 @@ zones:
       17.4 IS encoded there -- the difference between the two districts is one
       clause somebody did not carry across.
   MUC-2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L6948 "The mixed-use corridor (MUC) district is designed to apply along selected sections of transportation corridors". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.29.", "17.16."]
+    parking_lot_line_buffer_binds:
+      # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
+      # OAR 660-046-0220(2)(e)(E) could strike it only on land "zoned for
+      # residential use", which from 2027 (ORS 197A.420(1)(j); Steph
+      # 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The corridor district is designed for retail, service and office (17.29.010) and permits a single-family dwelling only as a legally established non-conforming one (17.29.020.BB). So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: OCMC 17.29.010 and 17.29.020.BB, a commercial corridor district with no new detached house; ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L6947-L6951,L7032-L7033"
     cite_default:
       cite: OCMC 17.29.020 (permitted uses) and 17.29.060 (dimensional standards,
         MUC-2); middle housing standards OCMC 17.16.060
@@ -3577,7 +4500,23 @@ zones:
       side yard is encoded since 2026-11-30 as setback_street_side_max_ft
       (until then there was no field for it).
   MUD:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L7675 "The mixed-use downtown (MUD) district is designed to apply within the traditional downtown core". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.34.", "17.16."]
+    parking_lot_line_buffer_binds:
+      # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
+      # OAR 660-046-0220(2)(e)(E) could strike it only on land "zoned for
+      # residential use", which from 2027 (ORS 197A.420(1)(j); Steph
+      # 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. 17.34.040.D prohibits single-family detached units in the downtown district. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: OCMC 17.34.040.D, single-family detached residential units prohibited in MUD; ORS 197A.420(1)(j) zoned for residential use
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L7812-L7813,L7820-L7821"
     cite_default:
       cite: OCMC 17.34.020 (permitted uses) and 17.34.060 / 17.34.070 (dimensional
         standards, outside and within the downtown design district); middle housing
@@ -3772,7 +4711,23 @@ zones:
       so it is written down instead, and a batch view offering unit lots in
       MUD would be offering something the code forbids.
   C:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L7482 "Uses in the general commercial district are designed to serve the city and the surrounding area". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.32.", "17.16."]
+    parking_lot_line_buffer_binds:
+      # The 17.52.060.C strip stands here (read 2026-12-05, lane holds-reading).
+      # OAR 660-046-0220(2)(e)(E) could strike it only on land "zoned for
+      # residential use", which from 2027 (ORS 197A.420(1)(j); Steph
+      # 2026-09-29, post-2027 world) must allow a detached single-unit
+      # dwelling and not be zoned primarily commercial. The general commercial district (17.32.010) is zoned primarily for commercial uses. So a plan that
+      # misses only by the strip misses (coordinator call
+      # 2026-12-05-oar-strip-same-as-house).
+      value: true
+      cite: OCMC 17.32.010, the general commercial district; ORS 197A.420(1)(j) zoned for residential use excludes land zoned primarily for commercial uses
+      retrieved: '2026-12-05'
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L7481-L7485"
     cite_default:
       cite: OCMC 17.32.020 (permitted uses) and 17.32.050 (dimensional standards,
         general commercial); middle housing standards OCMC 17.16.060
@@ -3887,6 +4842,10 @@ zones:
       an interpretation; the paragraphs it would need are simply not in
       17.32.050 the way they are in 17.29.050 and 17.34.060.
   WFDD:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/oregon-city/17.zoning.txt#L7995 "The Willamette Falls Downtown (WFD) District applies to the historic Willamette Falls site". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["17.35.", "17.16."]
     cite_default:
       cite: OCMC 17.35.020 (permitted uses) and 17.35.060 (Willamette Falls Downtown

@@ -541,8 +541,9 @@ def test_every_held_lot_is_whole_residential_and_names_its_rule() -> None:
     # 101 from chunk 7, 381 from the chunk 6 re-read (FOLLOWUPS 135), 65 from chunk 8,
     # less the 17 East Hillsboro R-5 lots FOLLOWUPS 138 moved to the overlay (2026-10-31),
     # and the three R-24 lots it moved there the same day (mapped RH, so MR-2).
-    assert len(feats) == 527
-    assert len({f["properties"]["taxlot"] for f in feats}) == 527
+    # reread-gaps (2026-12-08): +48 Bonny Slope West lots (design elements 7 and 8).
+    assert len(feats) == 575
+    assert len({f["properties"]["taxlot"] for f in feats}) == 575
     plans = {f["properties"]["plan"] for f in feats}
     assert plans == {"Raleigh Hills - Garden Home", "Bull Mountain", *C6_PLANS, "Metzger - Progress", "East Hillsboro"}
     for f in feats:
@@ -552,9 +553,10 @@ def test_every_held_lot_is_whole_residential_and_names_its_rule() -> None:
         assert shape(f["geometry"]).is_valid
     whys = " ".join(f["properties"]["why"] for f in feats)
     for rule in ("ASC S", "ASC T", "ASC M", "ASC U", "ASC 1", "Pacific Highway", "pedestrian",
-                 "ASC 10", "ASC 6", "ASC 8", "ASC 3", "Winterborne", "Willow Creek"):
+                 "ASC 10", "ASC 6", "ASC 8", "ASC 3", "Winterborne", "Willow Creek",
+                 "Bonny Slope West design element 7", "Bonny Slope West design element 8"):
         assert rule in whys, rule
-    assert sum(data["source"]["counts"].values()) == 527
+    assert sum(data["source"]["counts"].values()) == 575
 
 
 def test_a_held_lot_is_inside_and_a_lot_off_the_maps_is_not() -> None:
@@ -627,16 +629,25 @@ def test_chunk_7_line_numbers_name_the_rules() -> None:
 C7_CONNECTIVITY_ZONES = ("R-5", "R-6", "R-9", "R-15")
 #: The chunk 6 plans' lands reach R-24 and R-25+ lots too (FOLLOWUPS 135).
 CONNECTIVITY_ZONES = (*C7_CONNECTIVITY_ZONES, "R-24", "R-25+")
+#: North Bethany's Map 19 (FOLLOWUPS 246, 2026-12-06): the NB districts the pod uses.
+NB_CONNECTIVITY_ZONES = ("R-6 NB", "R-9 NB", "R-15 NB", "R-24 NB")
 
 
 def test_the_connectivity_hold_sits_on_the_front_yard_of_r5_to_r25_only(washington: Layer) -> None:
     for zone in CONNECTIVITY_ZONES:
         field = washington.zones[zone].values["setback_front_ft"]
         assert field.qualified_by == "washington_local_street_connectivity", zone
-    assert set(washington.drawn_areas["washington_local_street_connectivity"].zones) == set(CONNECTIVITY_ZONES)
-    for zone in ("R-6 NB", "R-9 NB", "R-15 NB", "R-24 NB"):
-        levers = set().union(*(v.levers for v in washington.zones[zone].values.values()))
-        assert "washington_local_street_connectivity" not in levers, zone
+    assert set(washington.drawn_areas["washington_local_street_connectivity"].zones) == {
+        *CONNECTIVITY_ZONES, *NB_CONNECTIVITY_ZONES}
+    # The NB districts state no front-yard hold of their own: R-6 NB and R-15 NB
+    # inherit R-6's and R-15's rows through `like`; R-9 NB and R-24 NB state
+    # only the parking-lot street row on the lands (FOLLOWUPS 246).
+    for zone in NB_CONNECTIVITY_ZONES:
+        gated = {
+            name for name, v in washington.zones[zone].values.items()
+            if "washington_local_street_connectivity" in (*v.levers, *getattr(v, "only_when", ()))
+        }
+        assert gated == ({"parking_lot_street_required"} if zone in ("R-9 NB", "R-24 NB") else set()), zone
 
 
 def test_every_connectivity_lot_is_inside_or_cut_inside_the_band() -> None:
@@ -644,14 +655,15 @@ def test_every_connectivity_lot_is_inside_or_cut_inside_the_band() -> None:
 
     data = _c7_file("washington_local_street_connectivity")
     feats = data["features"]
-    # 1027 from chunk 7, 7125 from the chunk 6 re-read (FOLLOWUPS 135), 27 from chunk 8.
-    assert len(feats) == 8179 and sum(data["source"]["counts"].values()) == 8179
-    assert len({f["properties"]["taxlot"] for f in feats}) == 8179
+    # 1027 from chunk 7, 7125 from the chunk 6 re-read (FOLLOWUPS 135), 27 from chunk 8,
+    # 3157 from North Bethany's Map 19 (FOLLOWUPS 246).
+    assert len(feats) == 11336 and sum(data["source"]["counts"].values()) == 11336
+    assert len({f["properties"]["taxlot"] for f in feats}) == 11336
     assert {f["properties"]["plan"] for f in feats} == {
-        "Raleigh Hills - Garden Home", "Bull Mountain", *C6_PLANS, "Metzger - Progress"}
+        "Raleigh Hills - Garden Home", "Bull Mountain", *C6_PLANS, "Metzger - Progress", "North Bethany"}
     for f in feats:
         p = f["properties"]
-        assert p["zone"] in CONNECTIVITY_ZONES and p["why"] and "#L" in p["quote"]
+        assert p["zone"] in (*CONNECTIVITY_ZONES, *NB_CONNECTIVITY_ZONES) and p["why"] and "#L" in p["quote"]
         if p["answer"] == "inside":
             assert p["drawn_share_of_lot"] == 1
         else:
@@ -659,6 +671,43 @@ def test_every_connectivity_lot_is_inside_or_cut_inside_the_band() -> None:
             assert p["answer"] == "unanswered" and 0.12 < p["drawn_share_of_lot"] < 0.88
         geom = shape(f["geometry"])
         assert geom.is_valid and not geom.is_empty
+
+
+def test_north_bethany_lots_are_read_on_its_own_map_19() -> None:
+    """FOLLOWUPS 246 (nb-connectivity, 2026-12-06). Bethany's Map 7.1 sends the
+    subarea to Chapter 2's maps, whose Map 19 is a Local Street Connectivity
+    map; the subarea plan sends new development to the standards for those
+    lands. Every R-6 NB and R-15 NB lot is answered on that trace, so the
+    parking-lot street row they take through `like` is no blanket hold."""
+    from shapely.geometry import shape
+
+    def q(ref: str) -> str:
+        return " ".join(ProvenanceStore().quote(f"{WASHINGTON}/{ref}").split())
+
+    assert "See North Bethany Subarea Plan maps, Chapter 2" in q("community-plan.bethany.txt#L1669-L1671")
+    gde = q("community-plan.north-bethany-subarea.txt#L771,L923-L927")
+    assert "All development shall be consistent with the following design elements" in gde
+    assert "standards for Local Street Connectivity lands" in gde
+    data = _c7_file("washington_local_street_connectivity")
+    assert "Map 19 Local Street Connectivity" in data["source"]["map"]
+    assert "9c22e330fc22f4daeb9635dbb1cc5f7286cc38dfec8b2f934af3f8bcb5ae4a65" in data["source"]["map"]
+    nb = {k: v for k, v in data["source"]["counts"].items() if k.startswith("North Bethany|")}
+    assert nb == {
+        "North Bethany|R-6 NB|inside": 1570,
+        "North Bethany|R-6 NB|unanswered": 2,
+        "North Bethany|R-9 NB|inside": 507,
+        "North Bethany|R-15 NB|inside": 703,
+        "North Bethany|R-24 NB|inside": 375,
+    }
+    feats = [f for f in data["features"] if f["properties"]["plan"] == "North Bethany"]
+    assert {f["properties"]["quote"] for f in feats} == {
+        "or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L771,L923-L927"}
+    for zone in ("R-6 NB", "R-15 NB"):
+        f = next(f for f in feats if f["properties"]["zone"] == zone and f["properties"]["answer"] == "inside"
+                 and shape(f["geometry"]).geom_type == "Polygon")
+        assert _nb_facts(zone, shape(f["geometry"]))["washington_local_street_connectivity"] is True, zone
+    assert sorted(f["properties"]["taxlot"] for f in feats if f["properties"]["answer"] == "unanswered") == [
+        "1N117CA25800", "1N117CA27300"]
 
 
 def test_a_connectivity_lot_is_held_a_cut_lot_unknown_and_a_far_lot_clear() -> None:

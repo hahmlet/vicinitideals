@@ -673,7 +673,8 @@ def test_a_cards_set_aside_surveys_one_layers_reading_queue_not_all(monkeypatch)
     finally:
         check._set_aside_in.cache_clear()
 
-    assert calls == [document.rpartition("/")[0]]
+    # A section file sits in a chapter folder, so its layer is not its folder.
+    assert calls == [check._store().layer_of(document)]
 
 
 async def test_an_exempt_standard_is_asked_as_not_applying(client, session, monkeypatch):
@@ -719,6 +720,7 @@ async def test_a_townhouse_number_is_said_as_for_townhouses(client, session, mon
         ("lot_width_ft:<=<100", None, "on lots under 100 ft wide"),
         ("lot_width_ft:70+", None, "on lots 70 ft wide or more"),
         ("lrt_station_ft:>400", None, "over 400 ft from a light-rail station"),
+        ("lrt_station_land_ft:>1300", None, "over 1,300 ft from a light-rail station's land"),
         (
             "corner_lot+lot_sqft:>10000++lot_width_ft:<=<100",
             None,

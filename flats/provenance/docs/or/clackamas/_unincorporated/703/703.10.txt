@@ -1,0 +1,177 @@
+703.10 GENERAL FMD STANDARDS
+
+Development in the FMD shall comply with the following standards:
+
+A. Anchoring:
+
+All new construction and substantial improvements shall be anchored to prevent flotation, collapse, or lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy.
+
+B. Construction Materials and Methods, and Utilities:
+
+1. The following standards shall apply to below-grade crawl spaces.
+For more detailed information, refer to FEMA Technical Bulletin 11-01, Crawlspace Construction for Buildings Located in Special Flood Hazard Areas.
+For flood insurance purposes, there is an additional charge that is added to the basic flood insurance policy premium for structures that are built on below-grade crawl spaces.
+
+a. The building shall be designed and adequately anchored to resist flotation, collapse, and lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy.
+Hydrostatic loads and the effects of buoyancy can usually be addressed through the openings required by Subsection 703.10(B)(1)(b).
+Because of hydrodynamic loads, crawl-space construction is prohibited in areas with flood velocities greater than five feet per second unless the design is reviewed by a qualified design professional, such as a professional engineer or licensed architect.
+Other types of foundations are recommended for these areas.
+
+b. The crawl space shall have openings that equalize hydrostatic pressures by allowing the automatic entry and exit of floodwaters.
+The bottom of each flood vent opening shall be no more than one foot above the lowest adjacent exterior grade.
+
+c. Portions of the building below the base flood elevation (BFE) shall be constructed with materials resistant to flood damage.
+This includes not only the foundation walls of the crawl space used to elevate the building, but also any joists, insulation, or other materials that extend below the BFE.
+The recommended construction practice is to elevate the bottom of joists and all insulation above BFE.
+
+d. Any building utility systems within the crawl space shall be elevated above the BFE or designed so that floodwaters cannot enter or accumulate within the system components during flood conditions.
+Ductwork, in particular, shall either be placed above the BFE or sealed from floodwaters.
+
+e. The interior grade of a crawl space below the BFE shall not be more than two feet below the lowest adjacent exterior grade.
+
+f. The height of the below-grade crawl space, measured from the interior grade of the crawl space to the top of the crawl space foundation wall shall not exceed four feet at any point.
+The height limitation is the maximum allowable unsupported wall height according to the engineering analyses and building code requirements for flood hazard areas.
+
+g. There shall be an adequate drainage system that removes floodwaters from the interior area of the crawl space.
+The enclosed area shall be drained within a reasonable time after a flood event.
+The type of drainage system will vary because of the site gradient and other drainage characteristics, such as soil types.
+Possible options include natural drainage through porous, well-drained soils and drainage systems such as perforated pipes, drainage tiles, or gravel or crushed stone drainage by gravity or mechanical means.
+
+h. The velocity of floodwaters at the site should not exceed five feet per second for any crawl space.
+For velocities in excess of five feet per second, other foundation types should be used.
+
+2. All new construction and substantial improvements shall be constructed with materials and utility equipment resistant to flood damage, and using methods and practices that minimize flood damage.
+For more detailed information, refer to November 1999 FEMA Publication 348, Protecting Building Utilities from Flood Damage; and FEMA Technical Bulletin 2-93, Flood-Resistant Materials Requirements.
+
+3. New and replacement water supply systems shall be designed to minimize or eliminate infiltration of floodwaters into the system.
+
+4. New and replacement sanitary sewage systems shall be designed to minimize or eliminate infiltration of floodwaters into the system and discharge from the system into floodwaters.
+
+5. All equipment, machinery, appliances, and electrical boxes that pertain to electrical, ventilation, plumbing, and heating and air-conditioning systems and services, as well as outside fuel storage tanks, outside air-conditioning units, and other interior or exterior service facilities, systems, equipment, machinery, appliances, and other utilities shall be elevated or floodproofed so as to prevent water from entering or accumulating within the components during conditions of flooding.
+
+a. Floodproofed facilities, systems, equipment, machinery, and appliances — except for waterproofed wires and cables, as well as waterproofed and sealed plumbing pipes and other plumbing services — shall be certified as such by a preliminary and final floodproofing certificate.
+
+b. Except for manufactured dwelling electrical crossover connections, regulated pursuant to Subsection 703.11(A)(1), non-floodproofed facilities, systems, equipment, machinery, and appliances shall be elevated at least two feet above the BFE, except that duct systems may be elevated at least one foot above the BFE.
+
+6. Onsite wastewater disposal systems shall be located to avoid impairment to them or contamination from them during flooding consistent with Oregon Department of Environmental Quality regulations.
+
+7. A professional engineer or licensed architect shall certify that the design and methods of construction are in accordance with accepted standards of practice for meeting provisions of this subsection based on their development and/or review of the structural design, specifications, and plans.
+Such certifications shall be provided to the County.
+
+C. Substantial Improvement and Substantial Damage: A structure for which a substantial improvement or repair of substantial damage is proposed shall be elevated, retrofitted, upgraded, etc., such that the structure and all of its interior and exterior service facilities, systems, equipment, machinery and appliances shall be brought into compliance with the applicable standards of this section.
+
+D. Manufactured Dwellings:
+
+1. Manufactured dwellings to be placed or substantially improved shall be placed on a permanent foundation and elevated pursuant to Subsection 703.11.
+
+2. Manufactured dwellings shall be anchored to prevent flotation, collapse, or lateral movement, and shall be installed using methods and practices that minimize flood damage.
+Anchoring methods may include, but are not limited to, use of over-the-top or frame ties to ground anchors.
+
+3. Manufactured dwellings shall be placed utilizing the applicable designs and guidelines, as approved by the Building Codes Division, of the September 1985 FEMA Publication, Manufactured Home Installation in Flood Hazard Areas, and State of Oregon Manufactured Dwelling Installation Specialty Code, whichever is the most restrictive.
+
+E. Recreational Vehicles: Recreational vehicles shall comply with the requirements of Subsection 703.10(D) for manufactured dwellings or shall be:
+
+1. Located on the site for fewer than 180 consecutive days;
+
+2. Fully licensed and ready for highway use;
+
+3. Supported on wheels or a jacking system;
+
+4. Attached to services on the site only by quick-disconnect type utilities and security devices; and
+
+5. Void of any permanently attached additions.
+
+F. Fill:
+
+1. Any fill or other materials — except those proposed within the interior of, and inside the walls of, a crawl space, foundation, basement or enclosure floor — shall be shown to have a beneficial purpose and the amount thereof not greater than is necessary to achieve that purpose, as demonstrated by a plan submitted by the applicant, showing the uses to which the filled land will be put and the final dimensions of the proposed fill or other materials.
+
+2. Fill or other materials shall be protected against erosion by riprap, vegetative cover, or bulkheading.
+
+3. Structures may be allowed to be constructed on fill and thereby elevated above the BFE, subject to the following standards:
+
+a. The fill shall be placed such that the lowest adjacent finished grade of the fill to the foundation of the structure is at least two feet above the BFE.
+
+b. The lowest portion of the lowest structural support system of the building (i.e., the bottom of slab, bottom of footings, or bottom of any other lowest on-grade or sub-grade supporting member) shall be located at least one foot above the BFE.
+
+c. Placement of the fill shall require approval of a grading permit.
+
+d. The structure shall be constructed pursuant to the applicable standards of FEMA Technical Bulletin 10-01, Ensuring That Structures Built on Fill in or near Special Flood Hazard Areas Are Reasonably Safe from Flooding.
+
+All fill placed at or below the BFE shall be balanced with at least an equal amount of material removal either on-site, or from a nearby area at or below the BFE and in the same drainage basin.
+In addition, the following standards shall apply:
+
+a. Excavation below the level of the seasonal groundwater table shall not be used in balancing fill volumes against excavation volumes;
+
+b. The mean annual groundwater level shall be determined by soil morphology, or other available data on groundwater conditions;
+
+c. Balancing of a fill shall occur at the same time as the fill is placed on the development site;
+
+d. The site plan required in Subsection 703.09(A)(1) shall identify the area where material is removed from the floodplain to balance fill volumes, including pertinent elevations and volume of fill removed;
+
+e. A professional engineer or licensed architect shall certify that the amount of material removed balances the amount of fill material;
+
+f. A suitable recorded easement or similar legally binding mechanism, in a form acceptable to County Counsel shall be provided to the Planning Director, indicating that future development of the delineated area where material is removed to balance fill volumes is prohibited, and the delineated area cannot be used in the future as balancing for a fill; and
+
+g. When the balancing occurs off-site, the application shall also include:
+
+i. Authorization from the owner of the property where the balancing will occur; and
+
+ii. A legal description of the parcel where the balancing will occur.
+
+5. The following uses or activities are not subject to the provisions of Subsection 703.10(F)(4):
+
+a. Removal and/or fill necessary to plant new trees or vegetation;
+
+b. Removal and/or fill required for the construction of storm-water runoff detention facilities and/or structures; and
+
+c. Removal and/or fill required for the construction of other facilities such as levees designed specifically to reduce or mitigate flood impacts.
+
+G. Stream Crossings, Including Bridges and Culverts, and Transportation Projects:
+
+1. Stream crossings and transportation projects shall be designed as balanced removal and fill projects, or designed to not raise the BFE.
+
+2. Stream crossings and transportation projects that encroach into the floodway shall obtain a "no-rise" certification, or, if the "no-rise" condition cannot be achieved, shall obtain a Conditional Letter of Map Revision, prior to permitting the work, followed by a Letter of Map Revision after the work has been completed.
+
+3. Stream crossings and transportation projects shall be designed to minimize the area of fill in the special flood hazard area (SFHA) and to minimize erosive water velocities.
+
+4. Stream crossings shall be as close to perpendicular to the stream as practicable.
+
+5. Stream crossings shall be designed to allow fish passage.
+
+6. Stream crossings and transportation projects are subject to review and approval pursuant to applicable federal and state statutes and administrative rules.
+
+H. Subdivisions:
+
+1. Subdivisions shall be consistent with the need to minimize flood damage.
+
+2. Subdivisions shall have public utilities and facilities, such as sewer, gas, electrical, and water systems, located and constructed to minimize flood damage.
+
+3. Subdivisions shall have adequate drainage provided to reduce exposure to flood damage.
+
+I. Toxic or Hazardous Materials:
+
+1. The storage or use of toxic or hazardous materials in conjunction with nonresidential uses is prohibited, except as permitted in Subsection 703.10(I)(2).
+
+2. Storage or use of toxic or hazardous materials may be permitted if the applicant demonstrates the following:
+
+a. The proposed development requires toxic or hazardous materials for operation.
+
+b. An area outside the SFHA is not available to be used for storage or use of toxic or hazardous materials.
+
+c. The containers, structures, facilities and machinery that contain, use or process the toxic or hazardous materials shall be elevated:
+
+i. A minimum of two feet above the BFE in AE zones, as indicated on the FIRM or determined pursuant to Subsection 703.08(B);
+
+ii. A level to be determined pursuant to Subsection 703.11(C)(1) in unnumbered A zones, as indicated on the FIRM or determined pursuant to Subsection 703.08(B); or
+
+iii. The depth number specified on the Flood Insurance Rate Map — or a minimum of two feet above the highest adjacent grade if no depth number is specified — in shallow flooding areas.
+
+iv. The structures that support the containers, structures, facilities, and machinery that contain, use or process the toxic or hazardous materials shall comply with Subsections 703.10(A) and 703.10(B)(2) and (7).
+
+J. Critical Facilities: Construction of new critical facilities shall be, to the extent possible, located outside the limits of the Special Flood Hazard Area (SFHA).
+Construction of new critical facilities shall be permissible within the SFHA if no feasible alternative site is available.
+Critical facilities constructed within the SFHA shall have the lowest floor elevated three feet above base flood elevation or to the height of the 500-year flood, whichever is higher.
+Access to and from the critical facility shall also be protected to the height utilized above.
+Floodproofing and sealing measures shall be taken to ensure that toxic substances will not be displaced by or released into floodwaters.
+Access routes elevated to or above the level of the base flood elevation shall be provided to all critical facilities to the extent possible.
+

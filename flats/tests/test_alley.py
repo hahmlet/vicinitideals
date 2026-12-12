@@ -572,6 +572,10 @@ def test_four_cities_send_the_driveway_to_the_alley_in_the_corpus(layers) -> Non
         # A seventh 2026-11-28 (FOLLOWUPS 222): unincorporated Clackamas,
         # ZDO 845.02(C)(3)'s second sentence.
         layer_id_for("clackamas_unincorporated"),
+        # An eighth and ninth 2026-12-07 (crossref-6, FOLLOWUPS 105 round 6;
+        # rel18 pack round 1): Troutdale 8.120.C.5.c.i and Fairview
+        # 19.30.040(F)(3)(a), coordinator calls by analogy with Wilsonville.
+        "or/multnomah/troutdale", "or/multnomah/fairview",
     }
     # Milwaukie's alley sentence places a stall; it does not route the drive.
     assert layers[layer_id_for("milwaukie")].defaults.get("parking_alley_access_required") is None

@@ -286,6 +286,11 @@ def test_the_layers_that_read_their_lot_lines(corpus: dict) -> None:
         # 2026-11-14: C.3's commercial neighbour split from C.2's
         # single-family one (FOLLOWUPS 192, rulings-1114).
         ("or/washington/king-city", "abuts_commercial_zone"),
+        # 2026-12-08: NMU and CCMU interior yards, CDC 392-8 note (3) with the
+        # 411-5 buffer matrix (flats/washco-mixed-use).
+        ("or/washington/_unincorporated", "abuts_residential_zone"),
+        ("or/washington/_unincorporated", "abuts_lower_density_zone"),
+        ("or/washington/_unincorporated", "abuts_nonresidential_zone"),
     }
 
 

@@ -21,8 +21,8 @@ notes: Ported from quadfit rules.yaml. Every value is `draft` — quadfit's veri
   dwelling row of Table 19.303.2 cites it, and the ORS 197A.400 ruling (Steph 2026-10-15) already opens
   those rows to the clear and objective standards. The section holds none of its own that bind a
   4-unit attached townhome. The approval criteria are judgements, "suitable", "reasonably compatible"
-  and "mitigated to the extent practicable" (19.905.conditional-uses.txt#L45-L69). Criterion 5 points
-  back to "the base zone, any overlay zones or special areas, and the standards in Section 19.905" (L61).
+  and "mitigated to the extent practicable" (19.905.4.txt#L9-L33). Criterion 5 points
+  back to "the base zone, any overlay zones or special areas, and the standards in Section 19.905" (19.905.4.txt#L25).
   Those standards (19.905.9, L287-L401) start "A conditional use shall comply with the standards of the
   base zone" (L289). Extra yards "may be imposed as a condition of approval" (L295). The City "may limit
   or prohibit vehicle access ... to a residential street" (L301). For multifamily dwellings the
@@ -38,31 +38,6 @@ ingest:
   zone_field: ZONE
   strip_lowercase_suffix: false
 readings:
-  "19.500.supplementary.txt#19.505.4":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Cottage Cluster Housing, and the whole of 19.505.4 is written for a housing type this screen
-      does not place. Milwaukie says what one is: a minimum of 3 and a maximum of 12 cottages
-      round a common courtyard at least 15 ft wide at its narrowest, each cottage under a 900 sq
-      ft footprint and the cluster averaging no more than 1,400 sq ft a unit, with 6 ft of
-      separation between detached units. Four attached units on one lot is none of that. The card
-      is the longest in this layer because the section is a complete parallel dimensional regime
-      -- 25 feet or two storeys of height, 15 feet within five to ten feet of a rear lot line, six
-      feet between structures, five foot side and rear setbacks, a ten foot minimum and twenty
-      foot maximum front setback, ten feet between clusters, sixty and sixty-five percent
-      impervious caps -- and every number of it is switched on by the housing type rather than by
-      the zone. The table's own zone tables say so from the other side: 19.302.4 opens with "the
-      standards in Subsection 19.302.4 are not applicable to cottage cluster development". The
-      parking geometry in the same section is worth one note in passing, since it is the only
-      place in Milwaukie's code that says where stalls may not go -- not within 20 ft of a street
-      property line except an alley, not within 10 ft of any other property line with driveways
-      and drive aisles expressly permitted there, parking clusters separated from everything else
-      by 4 ft of landscaping, garages capped at four spaces and 10 ft from a cottage, garage doors
-      no wider than 20 ft. All of it is cottage-cluster-only, and this project has already ruled
-      the pod carries no garage.
-    fingerprint: 13f405d45de414c2
-
   "19.302.4.txt#19.302.4":
     queue: missed
     outcome: not_here
@@ -78,32 +53,25 @@ readings:
       states -- a relaxation, on a set of properties defined by a map this pipeline does not hold,
       so ignoring it refuses land the city would allow rather than the reverse.
     fingerprint: 069bb96bc1b7b358
-  "19.300.base-zones.txt#19.312.7":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Design standards for the North Milwaukie Innovation Area. The ground-floor street wall
-      defined as the area up to the finished ceiling or 15 ft above the floor, the required
-      primary entrance, the prohibition on mansard roofs below three storeys, and the 14 ft
-      minimum ground-floor height are all standards of Section 19.312, which governs the MUTSA and
-      NME sub-areas of that district. Milwaukie's two zones in this file are R-MD and R-HD, and
-      neither is in the Innovation Area. A fourteen-foot ground floor would be a real constraint
-      on a factory-built pod if the district ever came into scope, so this belongs on the zone-gap
-      side rather than being simply waved away: it is not a standard we missed, it is a district
-      we have never encoded.
-    fingerprint: 101378d2fde02980
   "19.511.txt#19.511":
     queue: missed
     outcome: not_here
     note: >-
-      Section 19.511 is the incentives section and every figure on the card raises a ceiling
-      rather than setting one: up to ten percentage points of extra lot coverage, a height
-      allowance for mixed-use residential in the Downtown Mixed Use and General Mixed Use zones,
-      and the affordable-housing incentives that open at a hundred percent of units restricted to
+      RE-RULED (2026-12-04, new-cards): Affordable housing incentives. The new lines are the AMI
+      eligibility shares, the setback, landscaping, lot area, width and coverage reductions, the
+      height bonus, the window reduction and the 100%-affordable or homeownership boosts. Every
+      one is a loosening available only to income-restricted projects; the pod is screened at
+      market rate. The earlier not_here ruling stands.
+      or/clackamas/milwaukie/19/19.511.txt#L14,L56 Earlier (missed/not_here): Section 19.511 is
+      the incentives section and every figure on the card raises a ceiling rather than setting
+      one: up to ten percentage points of extra lot coverage, a height allowance for mixed-use
+      residential in the Downtown Mixed Use and General Mixed Use zones, and the
+      affordable-housing incentives that open at a hundred percent of units restricted to
       households at or below eighty percent of area median income. Reading a bonus can only ever
       let more building through, so leaving it unread is the conservative direction as well as the
-      correct one. The two zones the bonuses name (DMU, GMU) are encoded as of 2026-10-08, with the base heights; the bonuses stay unread.
-    fingerprint: e785ae6c9b68304c
+      correct one. The two zones the bonuses name (DMU, GMU) are encoded as of 2026-10-08, with
+      the base heights; the bonuses stay unread.
+    fingerprint: 46fb01a0e1fcaa4f
   "19.606.4.txt#19.606.4":
     queue: missed
     outcome: not_here
@@ -148,30 +116,6 @@ readings:
       accessory use, matched to a height field only because it states a figure in feet. Nothing
       about a dwelling's dimensions is in it.
     fingerprint: 427d6c3a74725a7d
-  "19.300.base-zones.txt#19.600":
-    queue: missed
-    outcome: not_here
-    note: >-
-      RE-RULED 2026-10-08. One statement is left on this card, at L3976 in the footnotes of the
-      North Milwaukie Innovation Area table: "Properties in the MUTSA have a maximum front yard
-      setback of 10 ft. Properties on key streets in the NME have a maximum front yard setback of
-      30 ft." (The density header that used to share the card is now quoted.) The section key is
-      the nearest-heading pick-up rather than the section the line is in. Both districts it names
-      are encoded in this layer, MUTSA and NME, and both are quadplex_allowed false: the
-      Innovation Area's Table 19.312.2 lists no townhouse and no duplex/triplex/quadplex row, and
-      NME reads N on every residential row. A maximum setback on a use the zone refuses cannot
-      move a verdict, so there is nothing to encode until the city adds a housing row. The 10 ft
-      agrees with the 10 ft maximum held on DMU (19.508.4.A.2.b) only by coincidence of number. If
-      a middle-housing row is ever added to Table 19.312.2, this is the sentence to come back for.
-    fingerprint: b7bc381725ecc5cb
-  "19.300.base-zones.txt#19.312.6":
-    queue: missed
-    outcome: not_here
-    note: >-
-      A green building bonus in the North Milwaukie Innovation Area: proposals certified under
-      Section 19.510 are permitted an additional allowance. A bonus, in a district this file does
-      not encode, and reading it could only raise a limit.
-    fingerprint: 2319467dc89f2fd1
   "19.608.3.txt#19.608.3":
     queue: missed
     outcome: not_here
@@ -181,19 +125,6 @@ readings:
       a four-unit dwelling triggers none. The numbers measure a truck bay, not a building or a
       lot.
     fingerprint: bbe6ae4b4c2789c4
-  "19.300.base-zones.txt#19.308.5":
-    queue: condition
-    outcome: never
-    note: >-
-      Off-street parking standards of the C-CS zone, which is Milwaukie's commercial community
-      service district. This corpus encodes Milwaukie's R-MD and R-HD zones; C-CS is not among
-      them and the coverage ledger already carries it as a missing zone against 17 lots. Ruling
-      the condition never applies is a statement about the zones this file screens, not a claim
-      that the section is irrelevant to Milwaukie -- if C-CS is ever encoded, its own parking rows
-      come with it and this card is recomputed from the corpus rather than inherited from this
-      ruling. Seventeen lots is the whole exposure, and every one of them is already reported as
-      unscreened rather than screened green.
-    fingerprint: 3fff08ddf77729c4
   "19.501.1.txt#19.501.1":
     queue: condition
     outcome: applies
@@ -234,36 +165,23 @@ readings:
       figures and would not change the building's own height, coverage or setbacks, which are what
       this screen decides on. Nothing here can move max_height_ft for the pod.
     fingerprint: 466d3f4923ba78b4
-  "19.500.supplementary.txt#19.505.5":
-    queue: condition
-    outcome: never
-    note: >-
-      RE-RULED 2026-10-08. The earlier ruling (applies) was written about the townhouse lot
-      standards, and those lines are now quoted: the 1,500 sq ft minimum lot size is the unit_lots
-      variant of min_lot_sqft in R-MD, R-HD and DMU (GMU's table holds 1,500 as its base), and
-      the DMU variant cites 19.505.5.E.2 directly. What is left on the card is one sentence, 19.505.5.G (L2336): "On townhouse lots
-      with a lot width of 25 ft or less, there is no required side yard between an accessory
-      structure and a side lot line abutting a townhouse lot. All other accessory structure
-      regulations in Subsection 19.502.2.A apply." It relaxes the side yard of an ACCESSORY
-      structure, which the pod does not have (one primary structure holding four units, no
-      garage), and it moves nothing about the dwelling. It was matched to min_lot_width_ft only
-      because it prints the figure 25 ft. The sentence beside it keeps every other
-      accessory-structure rule in force, so the conservative direction is unchanged. Not encoded
-      in 19.505.5.E.1 either: the requirement of two abutting lots meeting the residential Tables
-      19.301.4 and 19.302.4 is recorded on the DMU notes as a standard no field holds.
-    fingerprint: a29592741a522e33
   "19.606.1.txt#19.606.1":
-    queue: condition
-    outcome: never
+    queue: nofield
+    outcome: other_building
     note: >-
-      The drive-aisle standard that switches on at more than five parking spaces. Two things close
-      it. The pod's requirement is four units at 1.5 stalls each, six stalls, which would clear
-      the threshold -- but Section 19.606 states its own scope, and middle housing is excluded
-      from it; that exclusion is already a refusal on this project's record rather than a reading
-      being made for the first time here. Milwaukie's middle-housing parking sits in 19.505, which
-      this corpus encodes. So the section is not a standard we missed for this building; it is a
-      standard the city itself directs away from it.
-    fingerprint: 21f98efcf9134388
+      RE-RULED (2026-12-04, new-cards): Parking stall and aisle table and the aisle width away
+      from stalls. The new lines are the five angle rows of Table 19.606.1. Section 19.606
+      excludes middle housing ("except for middle housing"), and the pod's stall comes from
+      19.607.1.A, held at 9 x 18 ft. The earlier never ruling stands.
+      or/clackamas/milwaukie/19.600.parking.txt#L459 Earlier (condition/never): The drive-aisle
+      standard that switches on at more than five parking spaces. Two things close it. The pod's
+      requirement is four units at 1.5 stalls each, six stalls, which would clear the threshold --
+      but Section 19.606 states its own scope, and middle housing is excluded from it; that
+      exclusion is already a refusal on this project's record rather than a reading being made for
+      the first time here. Milwaukie's middle-housing parking sits in 19.505, which this corpus
+      encodes. So the section is not a standard we missed for this building; it is a standard the
+      city itself directs away from it.
+    fingerprint: b0b146f92bf11f9b
   "12.16.040.txt#12.16.040":
     queue: condition
     outcome: applies
@@ -282,10 +200,16 @@ readings:
       field, then the encoding.
     fingerprint: 36d880618f23c9b3
   "19.505.1.txt#19.505.1":
-    queue: condition
-    outcome: never
+    queue: nofield
+    outcome: design
     note: >-
-      The middle-housing design menu: a list of elevation and articulation options from which a
+      RE-RULED (2026-12-04, new-cards): Design menu for 1-4 unit buildings. The articulation and
+      detailed-design options are choices ("a minimum of one of the following", "at least 5 of the
+      following"), and the pod can meet them with recesses, trim, siding and offsets. Ruling
+      2026-10-14-unchecked-design-details applies. L329 is a garage option and L363 is
+      detached-unit separation. The earlier never ruling stands, now under the design outcome.
+      or/clackamas/milwaukie/19.505/19.505.1.txt#L159,L263 Earlier (condition/never): The
+      middle-housing design menu: a list of elevation and articulation options from which a
       proposal satisfies a stated number. Twelve lines of figures, every one of them describing an
       option rather than a requirement, so no single number on the card is a standard a lot must
       be able to hold. The applicant chooses which items to meet, and a choice that is available
@@ -293,19 +217,7 @@ readings:
       ruled in Gladstone and Wilsonville, and it is being recorded again rather than assumed,
       because the menu structure has to be read in each city's own words to be sure the code
       really offers a choice and does not require all of them.
-    fingerprint: 362df975926991b6
-  "19.300.base-zones.txt#19.307.3":
-    queue: condition
-    outcome: never
-    note: >-
-      The development standards of Milwaukie's C-G zone -- the section opens "In a C-G Zone the
-      following standards shall apply" -- covering minimum lot width of 50 feet, average lot depth
-      of 80, a height ceiling of three storeys or 45 feet whichever is less, and a primary
-      entrance within 45 degrees of the street property line. C-G is Milwaukie's General
-      Commercial district and this corpus encodes R-MD and R-HD. Not a standard our reader missed;
-      a district nobody has encoded, which is the zone-gap ledger's business rather than this
-      queue's.
-    fingerprint: 235ce802e32a0440
+    fingerprint: 392164a845f6ab38
   "19.505.7.txt#19.505.7":
     queue: condition
     outcome: never
@@ -335,35 +247,6 @@ readings:
       pass on a bonus nobody has applied for. The conservative default here is not a preference,
       it is the whole design: an unelected bonus is not a standard the lot has met.
     fingerprint: 5f880c3490c17dd0
-  "19.500.supplementary.txt#19.505.3":
-    queue: condition
-    outcome: applies
-    note: >-
-      This one reaches the pod, and the applicability clause says so in its own words: the design
-      elements in Table 19.505.3.D "apply, as described below, to all multi-unit developments and
-      residential care facilities with 3 or more dwelling units on a single lot". Four units on
-      one lot is inside that, and the exemption beside it is for cottage clusters and rowhouses on
-      their own lots. What is already handled: D.1's private open space is encoded as 96 square
-      feet per ground-floor dwelling with the unit-lot exemption; D.2's common open space is
-      already recorded in this file as NOT ENCODED because it is triggered by "buildings with more
-      than 5 dwelling units" and four is not more than five; D.4.b's 50 percent of the linear
-      frontage OF THAT SIDE is already recorded as a different denominator from every other city's
-      street-frontage rule; and D.4.c, garages set 4 feet behind the front facade, needs a garage
-      this design does not have. What is left is D.5.c and D.5.d, and they are a standard nothing
-      here can hold. "For sites not on an arterial street, at least 50% of a site's street
-      frontage, excluding driveways, shall be occupied by buildings that are located no further
-      than 10 ft from the required setback line", and 20 feet where the site is on an arterial.
-      That is two rules in one sentence. The first is a maximum front setback, and it is
-      computable -- both Milwaukie zones that permit a quadplex state a 20-foot front minimum, so
-      the building must stand between 20 and 30 feet of the front lot line -- but the 30 is
-      arithmetic and appears nowhere on the page, and this model has no form for a standard stated
-      as an offset from another standard the way it has `per_height_ft` for one stated as a ratio.
-      Writing 30 would be inventing a number. The second is a minimum share of frontage the
-      building itself must cover, which no field in this registry states: it binds a fixed-width
-      pod on a wide lot, where half the frontage is more building than the pod is long. Both are
-      recorded here rather than encoded, and this card stays open as the standing request for the
-      offset form and the frontage-occupation field.
-    fingerprint: 9d4809ff8e8a6a46
   "19.301.5.txt#19.301.5":
     queue: condition
     outcome: never
@@ -401,19 +284,6 @@ readings:
       listed in the zone at all, and the unit-lots path is townhouses, whose minimum E.2.a is 25
       du/acre and is encoded.
     fingerprint: 87b1fcf4cefa2fc3
-  "19.500.supplementary.txt#19.508.4":
-    queue: condition
-    outcome: never
-    note: >-
-      The supplementary chapter's downtown half -- 19.508 is "Downtown Site and Building Design
-      Standards and Guidelines" -- and the same answer as 19.304.5 for the same reason: this layer
-      holds R-MD and R-HD, and neither is a downtown zone. The statements are facade standards in
-      any case: three-quarters of the ground-floor height at 15 feet or more measured floor to
-      ceiling, an upper-storey facade feature no less than every 30 feet, a primary entrance
-      within 5 feet of the corner, a canopy or marquee at least 10 feet long at the corner. A
-      pattern of glass and massing across an elevation is not a rule about where a wall may stand
-      on a lot.
-    fingerprint: cf0b881be951d4df
   "19.502.2.txt#19.502.2":
     queue: condition
     outcome: never
@@ -431,27 +301,6 @@ readings:
       structure or element (accessory, fence, sign, landscaping, cottage, commercial and the
       like). The earlier reading stands for the rest.
     fingerprint: d7d9732c5edc3212
-  "19.300.base-zones.txt#19.303.4":
-    queue: condition
-    outcome: cant_tell
-    note: >-
-      RE-RULED 2026-10-08 against the GMU/NMU/SMU encodings, replacing a ruling written when none
-      of the three was held. Five of the six statements loosen or do not reach a 26 ft pod: the 15
-      ft step back applies only above the base maximum height (45 ft in GMU), so a 26 ft building
-      never reaches it; the bonuses at L1148-L1160 (two bonuses, the residential 1 storey or 12
-      ft, the green-building 1 storey or 12 ft) only raise the ceiling and are not taken; the
-      primary-entrance rule at L1252 asks for an entrance within 45 degrees of the street property
-      line, a design choice the pod can make and no field measures. The sixth is the one that
-      turns on the site: L1192, "No minimum street setback is required. Maximum street setback is
-      10 ft", applies to properties shown as a commercial edge on Figure 19.303.4.C.2.b, an image
-      that is not stored. GMU holds the zone-wide 20 ft maximum (19.303.4.C.2.b) and the 15 ft
-      minimum of the residential street edges. The 10 ft maximum is tighter than the 20 held, but
-      on those edges the minimum is none, so a pod that fits at 15 to 20 ft can slide to 10 ft and
-      gains rear depth by doing so; the exposure is a wrong number in the report, not a false
-      GREEN. NMU's own maximum is 10 ft (19.303.4.C.2.c) and SMU's 15, with no commercial-edge
-      figure, so none of this reaches them. cant_tell because the figure is the missing fact; it stays on the
-      unmeasured list until the commercial edges are traced.
-    fingerprint: b292838d04354fe6
   "19.402.4.txt#19.402.4":
     queue: chapter
     outcome: nothing_here
@@ -504,9 +353,14 @@ readings:
   # (offmap-hunt) the federal stream map and both wetland inventories are flagged at the
   # table's widest corridor, 200 ft (#L2148): quadfit title3_offmap_nhd, _nhd_area, _nwi, _lwi.
   "19.402.15.txt#19.402.15":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: other_stage
     note: >-
+      RE-RULED (2026-12-04, new-cards): WQR location table and the HCA boundary-verification
+      method. The new lines are the 15 ft secondary-feature corridor row, the 100 ft flood search
+      radius and the HCA table rows. All of them draw a resource boundary, which the overlay layer
+      holds (NR map, plus off-map features flagged at 200 ft). The earlier nothing_here ruling
+      stands. or/clackamas/milwaukie/19.402/19.402.15.txt#L3-L5 Earlier (chapter/nothing_here):
       Table 19.402.15 and its map-verification procedure -- the machinery that decides where a
       water quality resource or habitat conservation area actually lies: flood areas within 100
       feet of the property, the 0-to-100 and 101-to-150 foot bands, whether the site is within 300
@@ -518,7 +372,7 @@ readings:
       measured from a feature the parcel data locates, never from a lot line, so it carves
       buildable area rather than becoming a Value. The verification options in the same subsection
       are how an applicant argues the map is wrong, which is a hearing rather than a standard.
-    fingerprint: 5b19886847964385
+    fingerprint: 30791361c8cccd49
   "19.402.6.txt#19.402.6":
     queue: chapter
     outcome: nothing_here
@@ -532,67 +386,27 @@ readings:
       lot can hold. The rest of 19.402.6 is limited tree removal, major pruning and utility
       connections, all of them activities rather than dimensions.
     fingerprint: b3de7f08785edecd
-  "19.600.parking.txt#19.609.4":
-    queue: nofield
-    outcome: design
-    note: >-
-      Milwaukie's bicycle parking dimensions, and they are Portland's Table 266-7 almost cell for
-      cell: a standard space 6 feet by 2 with 3 feet 4 inches of clearance, side-by-side at 1 foot
-      6, wall-attached, diagonal at 45 to 60 degrees, vertical at 3 feet 4 by 1 foot 5, stacked,
-      and a larger space at 8 feet. Then the locker rules -- a minimum depth of 6 feet and a door
-      at least 2 feet wide -- the requirement that long-term parking be covered by something
-      permanent and impervious, and an electrical outlet within 10 feet of at least 5 percent of
-      spaces. A rack's footprint is not a building's. All of it fits on a wall of the rear court
-      or inside it, no field in this registry measures a bicycle space, and the same table was
-      ruled the same way on Portland's 33.266.21 card in this pass.
-    fingerprint: 6752857f0381a532
   "19.202.4.txt#19.202.4":
     queue: nofield
     outcome: other_stage
     note: >-
-      The ARITHMETIC of Milwaukie's density calculation rather than its rates: divide the net area
-      by 43,560 to get acres, then multiply by the units-per-acre figure, for the minimum on one
-      line and the maximum on the other. 43,560 is the number of square feet in an acre, which is
-      a constant rather than a standard, and the operands the formula multiplies are on the zone
-      tables. Two sentences on why the card closes rather than opening work. Density is measured
-      against a SITE at entitlement, and this screen asks whether one pod fits one existing lot --
-      it measures lot area, setbacks, coverage and the court, never a unit count against an acre,
-      which is the same reason Gladstone's net-acre definition closed on 2026-09-03. And where a
-      minimum density does bite it is already handled by a field: Portland carries its RM floors
-      as sqft_per_unit precisely so what is checked is the operand the table prints rather than a
-      quotient nothing prints. Nothing on this card is such an operand.
-    fingerprint: 68727c6a9496b8aa
-  "19.300.base-zones.txt#19.301.4":
-    queue: nofield
-    outcome: not_a_statement
-    note: >-
-      "Lot size (square feet)" and "1. Minimum yard requirements for primary structures (ft)" --
-      two more table row labels stripped of their cells, in the section that states the
-      residential base zones' dimensions. The numbers themselves are encoded in this layer for
-      R-MD and R-HD; what reached the ledger is the header above them. Same extractor shape as the
-      19.303.3, 19.312.5, 19.510 and 19.201 cards in this pass, and the reason to rule all five
-      the same way is that four of them being one bug is worth knowing.
-    fingerprint: 1a4e89788ccfb7c4
-  "19.300.base-zones.txt#19.201":
-    queue: nofield
-    outcome: not_a_statement
-    note: >-
-      "1. Density requirements (dwelling units per acre)" -- a table row label with no cells, plus
-      one footnote that is a whole sentence: "A townhouse is permitted on a corner lot up to 3,500
-      sq ft in area." The footnote is real but it is about a TOWNHOUSE on a corner lot, which is a
-      different building on a lot smaller than this pod could use; it loosens a minimum lot size
-      for somebody else. The header half goes to the extractor list with its four siblings.
-    fingerprint: b0168dc63d860c1c
-  "19.300.base-zones.txt#19.312.5":
-    queue: nofield
-    outcome: not_a_statement
-    note: >-
-      "3. Setbacks (ft)" -- a table row label with nothing beside it. Section 19.312 is one of the
-      eight Milwaukie districts this project already lists as declared but never encoded, so the
-      cells this header is missing are cells nobody has read; that is a separate and larger job,
-      tracked on its own, and it is not made smaller by ruling on a fragment. Filed to the
-      extractor list.
-    fingerprint: 27565de3a738282b
+      RE-RULED (2026-12-04, new-cards): Milwaukie density arithmetic. The new line is L92, the 25%
+      natural-slope deduction from net area for MAXIMUM density. Quadplexes are exempt from max
+      density (milwaukie.yaml max_density_du_per_acre exempt:true), and slope_25 is already in the
+      net-area list. The earlier ruling stands. or/clackamas/milwaukie/19.202/19.202.4.txt#L92
+      Earlier (nofield/other_stage): The ARITHMETIC of Milwaukie's density calculation rather than
+      its rates: divide the net area by 43,560 to get acres, then multiply by the units-per-acre
+      figure, for the minimum on one line and the maximum on the other. 43,560 is the number of
+      square feet in an acre, which is a constant rather than a standard, and the operands the
+      formula multiplies are on the zone tables. Two sentences on why the card closes rather than
+      opening work. Density is measured against a SITE at entitlement, and this screen asks
+      whether one pod fits one existing lot -- it measures lot area, setbacks, coverage and the
+      court, never a unit count against an acre, which is the same reason Gladstone's net-acre
+      definition closed on 2026-09-03. And where a minimum density does bite it is already handled
+      by a field: Portland carries its RM floors as sqft_per_unit precisely so what is checked is
+      the operand the table prints rather than a quotient nothing prints. Nothing on this card is
+      such an operand.
+    fingerprint: c64e7ec8fffe9afe
   "19.304.3.txt#19.304.3":
     queue: nofield
     outcome: other_building
@@ -605,23 +419,19 @@ readings:
     queue: nofield
     outcome: other_building
     note: >-
-      The Business Industrial Zone BI's development standards, re-printed by Ord. 2265 (9/1/2026;
-      re-fetched 2026-11-09, FOLLOWUPS 166) as Table 19.310.4: no minimum lot size or frontage,
-      front 20 feet, street side 10 feet, side and rear 10 feet against a residential zone and
-      none otherwise, a 45-foot height and 15 percent landscaping. An industrial zone whose use
-      table (19.310.2.F) prohibits anything not listed, and it lists no dwelling, so the layer
-      refuses the zone and these numbers govern no building FLATS places. (This key held the
-      limited-use floor-area cap before Ord. 2265; that is now 19.310.3.)
-    fingerprint: d1d62affb4ba09bb
-  "19.300.base-zones.txt#19.500":
-    queue: nofield
-    outcome: design
-    note: >-
-      "Trees shall have a minimum 2-in caliper at time of planting, measured at 4 ft above grade."
-      A nursery specification: how thick a trunk must be on the day it goes in the ground. It says
-      nothing about how much land is planted, which is the only thing about landscaping that
-      competes with a building, and the areas themselves are set elsewhere.
-    fingerprint: a1eafe284acbe50d
+      RE-RULED (2026-12-04, new-cards): Business Industrial BI table. The new lines are the
+      frontage, setback-header, height, 15% landscaping and the Hwy 224 20% landscaping note. BI
+      lists no dwelling, so it is refused (milwaukie.yaml BI quadplex_allowed false). The earlier
+      ruling stands. or/clackamas/milwaukie/19.310/19.310.4.txt#L5-L21 Earlier
+      (nofield/other_building): The Business Industrial Zone BI's development standards,
+      re-printed by Ord. 2265 (9/1/2026; re-fetched 2026-11-09, FOLLOWUPS 166) as Table 19.310.4:
+      no minimum lot size or frontage, front 20 feet, street side 10 feet, side and rear 10 feet
+      against a residential zone and none otherwise, a 45-foot height and 15 percent landscaping.
+      An industrial zone whose use table (19.310.2.F) prohibits anything not listed, and it lists
+      no dwelling, so the layer refuses the zone and these numbers govern no building FLATS
+      places. (This key held the limited-use floor-area cap before Ord. 2265; that is now
+      19.310.3.)
+    fingerprint: b755394a7af4ea12
   "19.501.2.txt#19.501.2":
     queue: nofield
     outcome: design
@@ -655,17 +465,21 @@ readings:
     fingerprint: c353c627264ebe4e
   "19.606.2.txt#19.606.2":
     queue: nofield
-    outcome: design
+    outcome: other_building
     note: >-
-      Interior parking-area landscaping: at least 25 square feet per space, in planting areas of
-      at least 120 square feet, dispersed through the lot. The 25 square feet is a share of a
-      parking area whose size is already determined by the stalls and aisle this layer encodes --
-      it says how much of that area is planted rather than adding to it, and Portland states the
-      identical standard at 45 square feet with the same effect. Where it would bite is a large
-      surface lot; four stalls carry 100 square feet of planting, less than one of the
-      120-square-foot beds the same sentence requires, which is the tell that the rule is written
-      for a different scale.
-    fingerprint: a8504ce207293751
+      RE-RULED (2026-12-04, new-cards): Parking-lot perimeter and interior landscaping. The new
+      line is the perimeter strip (4 ft downtown, 8 ft elsewhere along a right-of-way). Both
+      standards exempt middle housing outright, and interior landscaping starts only above 10
+      spaces. The earlier design ruling's result (does not bind) stands, now on firmer ground.
+      or/clackamas/milwaukie/19.606/19.606.2.txt#L15,L87 Earlier (nofield/design): Interior
+      parking-area landscaping: at least 25 square feet per space, in planting areas of at least
+      120 square feet, dispersed through the lot. The 25 square feet is a share of a parking area
+      whose size is already determined by the stalls and aisle this layer encodes -- it says how
+      much of that area is planted rather than adding to it, and Portland states the identical
+      standard at 45 square feet with the same effect. Where it would bite is a large surface lot;
+      four stalls carry 100 square feet of planting, less than one of the 120-square-foot beds the
+      same sentence requires, which is the tell that the rule is written for a different scale.
+    fingerprint: ff81399170872785
   "19.606.3.txt#19.606.3":
     queue: nofield
     outcome: design
@@ -730,14 +544,18 @@ readings:
     queue: nofield
     outcome: other_building
     note: >-
-      The MANUFACTURING ZONE M's development standards, re-printed by Ord. 2265 (9/1/2026;
-      re-fetched 2026-11-09, FOLLOWUPS 166) as Table 19.309.3 (formerly 19.309.6): front 20 feet,
-      no side yard, street side 10 feet, no rear yard (a yard abutting a residential district
-      matches that district's), a 45-foot height and 15 percent vegetation. An industrial zone
-      whose use table (19.309.2.G) prohibits anything not listed, and it lists no dwelling, so the
-      layer refuses the zone and these numbers govern no building FLATS places. The old
-      one-curb-cut-per-150-feet allowance is no longer in this table.
-    fingerprint: c9df20dc615a1b59
+      RE-RULED (2026-12-04, new-cards): Manufacturing zone M table. The new lines are the
+      frontage-None, 45 ft height and 15% vegetation rows. M's use table prohibits every unlisted
+      use and lists no dwelling, so the zone is refused (milwaukie.yaml M quadplex_allowed false).
+      The earlier ruling stands. or/clackamas/milwaukie/19.309/19.309.3.txt#L3,L13-L18 Earlier
+      (nofield/other_building): The MANUFACTURING ZONE M's development standards, re-printed by
+      Ord. 2265 (9/1/2026; re-fetched 2026-11-09, FOLLOWUPS 166) as Table 19.309.3 (formerly
+      19.309.6): front 20 feet, no side yard, street side 10 feet, no rear yard (a yard abutting a
+      residential district matches that district's), a 45-foot height and 15 percent vegetation.
+      An industrial zone whose use table (19.309.2.G) prohibits anything not listed, and it lists
+      no dwelling, so the layer refuses the zone and these numbers govern no building FLATS
+      places. The old one-curb-cut-per-150-feet allowance is no longer in this table.
+    fingerprint: 645fb862822fbdba
   "19.310.3.txt#19.310.3":
     queue: nofield
     outcome: other_building
@@ -747,29 +565,30 @@ readings:
       large a secondary use may be inside an industrial district. A different zone and a different
       building, and a maximum in any case.
     fingerprint: 7986e09682f5f655
-  "18.flood-hazard.txt#18.24.030":
+  "18.24.030.txt#18.24.030":
     queue: chapter
     outcome: nothing_here
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L1301 (not the pod): names another use, structure or element (accessory,
       fence, sign, landscaping, cottage, commercial and the like).
-    fingerprint: 744a347276bdf6d3
+    fingerprint: b5cc6620cf469505
   "19.508.4.txt#19.508.4":
     queue: condition
     outcome: applies
     note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: DMU design
-      elements. In DMU the pod is permitted only as townhouses on unit lots, and townhouses take
-      only elements A, E and M, plus 19.505.5 (19.508.2.A.2, 19.508.2.txt#L17-L33). So the B, C,
-      D, G-L and N lines (L194-L1319, L1481-L1485) do not reach it. Where they would, they are
-      design or heights above 35/45 ft. L575 is for nonresidential buildings, L90 for Main Street,
-      and L1365-L1394 are plaza design details. Element A does bind. L35 sets 50 percent frontage
-      occupancy on tertiary streets, and milwaukie.yaml DMU holds no building_frontage_min_pct
-      (the notes call it unencoded, with no field, but that field now exists). L59 asks for a 0-2
-      ft build-to on the mapped block faces, where the yaml holds only setback_front_max_ft 10. No
-      false GREEN today: the DMU variant needs inside_mapped_use_area.
-    fingerprint: 5f66badc08ed02c7
+      Same card and lines as the conflict item. The 2026-12-07 ruling still holds. Townhouses in
+      DMU take elements A, E and M
+      (flats/provenance/docs/or/clackamas/milwaukie/19.508/19.508.2.txt#L17-L33). The A frontage
+      occupancy is built (building_frontage_min_pct 90, least 50). The build-to on Figure
+      19.508.4.A.2.b's faces is still unencoded: "75% of the building's first floor must be built
+      to the front lot line with a zero-foot setback" (19.508/19.508.4.txt#L59). A figure no layer
+      carries decides where it applies, so the card stays open. Every other line is an element
+      that skips townhouses, a Main Street or nonresidential rule, a plaza design detail, or a
+      height above the pod. No false GREEN today, because the DMU variant needs
+      inside_mapped_use_area. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (condition/applies).]
+    fingerprint: 9981c14fa9f74cc5
   "12.24.030.txt#12.24.030":
     queue: chapter
     outcome: nothing_here
@@ -783,7 +602,7 @@ readings:
       The 45/35 ft heights the card matched are building heights and have nothing to do with a
       fence. Nothing binds the pod.
     fingerprint: db98e047feb4ecd2
-  "16.32.tree-code.txt#16.32.042":
+  "16.32.042.txt#16.32.042":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -794,7 +613,319 @@ readings:
       serves can be met by planting or by fee in lieu (16.32.042 E, L839-L843), so it cannot keep
       the pod off a lot, and a planted tree's crown is not a siting constraint on the building.
       Nothing binds.
-    fingerprint: 18bd70dee4d9e549
+    fingerprint: 506a068d900f60fa
+  "16.32.005.txt#16.32.005":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Purpose clause of Milwaukie's Tree Code. A 2040 citywide canopy goal
+      is an aim, not a lot standard, and trees are ignored by ruling
+      2026-11-01-trees-ignored-entered-per-lot. or/clackamas/milwaukie/16.32/16.32.005.txt#L10
+    fingerprint: 3010a23a6bc8005a
+  "18.20.090.txt#18.20.090":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Flood openings in enclosed areas below the lowest floor of a
+      building in the flood area. This is a construction detail, not a siting rule, and the flood
+      fringe stays YELLOW by ruling 2026-10-06-fema-fringe-stays-yellow.
+      or/clackamas/milwaukie/18.20/18.20.090.txt#L2-L29
+    fingerprint: 0a3569bbd2437c57
+  "18.20.130.txt#18.20.130":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Flood rules for manufactured dwellings (HUD-code homes on chassis).
+      The pod is not a manufactured dwelling, and flood is YELLOW by ruling
+      2026-10-06-fema-fringe-stays-yellow. or/clackamas/milwaukie/18.20/18.20.130.txt#L1-L18
+    fingerprint: d77cff65dc35bbbf
+  "18.24.040.txt#18.24.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Table of mitigation multipliers for floodplain no-net-loss. It sets
+      how much off-site mitigation an approved flood-area project owes, not where a building may
+      stand; ruling 2026-10-06-fema-fringe-stays-yellow.
+      or/clackamas/milwaukie/18.24/18.24.040.txt#L81-L84
+    fingerprint: 91717c56c59fd6e6
+  "19.402.11.txt#19.402.11":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): WQR mitigation table. It sets planting obligations after a water
+      quality resource disturbance is approved. The WQR itself is carved by the overlay layer
+      (milwaukie_wqr), so this is a later-stage mitigation duty.
+      or/clackamas/milwaukie/19.402/19.402.11.txt#L206,L236
+    fingerprint: a5eb689672ba07a3
+  "19.402.13.txt#19.402.13":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): HCA/WQR rules for partitions, subdivisions and property line
+      adjustments. The 85% HCA lines pick the review type and how HCA is shared among new parcels.
+      The pod sits on an existing lot (2026-10-02-existing-lot-dedicates-nothing), and HCA/WQR
+      ground is carved by the overlay. or/clackamas/milwaukie/19.402/19.402.13.txt#L3,L76
+    fingerprint: 3f9dc8ef8e7f1011
+  "19.402.14.txt#19.402.14":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Natural-resource adjustments that let lot width, depth and frontage
+      shrink by 10% when land is divided to avoid a WQR or HCA. Both lines loosen a standard and
+      apply only to land division. or/clackamas/milwaukie/19.402/19.402.14.txt#L34-L42
+    fingerprint: e061fd22b94859f2
+  "19.505.2.txt#19.505.2":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Garage and carport standards for houses and plexes. The pod has no
+      garage or carport, so ruling 2026-09-08-pod-has-no-garage decides it.
+      or/clackamas/milwaukie/19.505/19.505.2.txt#L13,L35
+    fingerprint: 711242e7f81624b5
+  "19.505.6.txt#19.505.6":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Live/work units, a dwelling with a nonresidential part on the ground
+      floor. The pod is four plain dwellings with no live/work unit, so the 25% nonresidential
+      share never reaches it. or/clackamas/milwaukie/19.505/19.505.6.txt#L7,L73
+    fingerprint: fddfef45e3268e72
+  "19.602.3.txt#19.602.3":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): When parking rules apply to redevelopment of existing parking. The
+      50% line covers re-excavating an existing parking lot of a quarter acre or more. The pod
+      builds a new 4-stall court, and 19.606 excludes middle housing anyway.
+      or/clackamas/milwaukie/19.602/19.602.3.txt#L26-L27
+    fingerprint: 1e9bb481de402652
+  "19.605.4.txt#19.605.4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): EV-charging conduit shares for commercial and industrial buildings,
+      multi-unit buildings of 5 or more units, and structured parking. The pod has 4 units, so no
+      row reaches it, and conduit is a fit-out cost, not ground.
+      or/clackamas/milwaukie/19.605/19.605.4.txt#L4
+    fingerprint: 65d536fc6349ba2f
+  "19.607.1.txt#19.607.1":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      new-cards (2026-12-04): Residential parking-area limits for quadplexes (townhouses are
+      excluded at L61). Uncovered parking and maneuvering may not exceed 30% of the required
+      street-side yard area. The 50% front-yard share is held, but milwaukie.yaml#L1488-L1489 says
+      the 30% street-side cap has no field. On a corner lot the drive or a side lane can cross or
+      run in that yard. or/clackamas/milwaukie/19.607/19.607.1.txt#L4,L69
+    fingerprint: 0c21ab6ff18aed14
+  "19.610.2.txt#19.610.2":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Carpool and vanpool spaces. These apply only to new industrial,
+      institutional and commercial development with 20 or more spaces (19.610.1), so they never
+      reach a 4-unit residential building. or/clackamas/milwaukie/19.610/19.610.1.txt#L3
+    fingerprint: 652c0311ca1232d6
+  "19.708.1.txt#19.708.1":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Table 19.708.1 sets intersection spacing and block perimeter for new
+      streets laid out in a land division. The pod builds no street on an existing lot
+      (2026-10-02-existing-lot-dedicates-nothing). The dedication width this section does reach is
+      held as row_to_centerline_every_street_width_ft.
+      or/clackamas/milwaukie/19.708/19.708.1.txt#L157-L169
+    fingerprint: 22563e96ad739c3d
+  "pws.5-transportation-curb-access.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): PWS Section 5.0040-5.0093, which covers pavement, curb, sidewalk,
+      bikeway, accessway and street-tree specs. The binding figures are held: curb radii in
+      corner_radius.yaml, arterial/collector access spacing in driveway_spacing.yaml, apron widths
+      in milwaukie.yaml. The rest is right-of-way build-out (a cost) or trees, ignored by ruling
+      2026-11-01-trees-ignored-entered-per-lot. milwaukie.yaml#L1313-L1340
+    fingerprint: 81bd703dc8c1862d
+  "16.32.044.txt#16.32.044":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Tree-removal permit criteria; the 10 ft figure lets a tree near
+      a dwelling be removed, a permission, not a siting standard for the pod.
+      16.32.044.txt#L126
+    fingerprint: 2c4c3f89dd0f3634
+  "18.20.080.txt#18.20.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Critical facilities in the floodplain (schools, hospitals,
+      emergency services, hazmat); the 3 ft elevation applies only to those, never to a four-unit
+      dwelling. 18.flood-hazard.txt#L125,L967
+    fingerprint: 27b02a1882dd4396
+  "19.201.txt#19.201":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): MMC 19.201 definitions (basement, commercial vehicle, FAR
+      example, pruning, cottage cluster, steep slopes, tree); definitions set no standard, and the
+      one figure that matters (25% steep slope) is held as slope_25 (milwaukie.yaml#L2363;
+      19/19.201.txt#L726).
+    fingerprint: a39920d74b8ebbc3
+  "19.301.4.txt#19.301.4":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): R-MD Table 19.301.4; three lines are bare row headers whose
+      cells are encoded (bands, yards, density) and one is a townhouse corner-lot loosening. Same
+      as the earlier base-zones card. 19.301/19.301.4.txt#L28,L92,L176,L195
+    fingerprint: 779e6effd7e0933d
+  "19.303.3.txt#19.303.3":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-clack (2026-12-04): Commercial mixed-use summary table (GMU/NMU/SMU). Headers are
+      encoded, but GMU's 50% frontage occupancy on mapped block faces is not held; field
+      building_frontage_min_pct exists. 19.303/19.303.3.txt#L73-L78
+    fingerprint: 6d775050cc92c671
+  "19.303.4.txt#19.303.4":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): GMU/NMU/SMU detailed standards. Step back and bonuses don't
+      reach a 20 ft pod; the 10 ft maximum on mapped commercial edges (an image) is not held.
+      19.303/19.303.4.txt#L120-L125
+    fingerprint: a29796814856d117
+  "19.307.3.txt#19.307.3":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): C-G General Commercial standards; C-G permits no dwelling and
+      is refused in milwaukie.yaml (quadplex_allowed false), so none of these reach the pod.
+      19.307/19.307.3.txt#L3
+    fingerprint: 23d4e4371653f529
+  "19.308.5.txt#19.308.5":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): C-CS standards for a community-scale shopping center; zone
+      permits no dwelling and is refused in milwaukie.yaml (quadplex_allowed false).
+      19.308/19.308.1.txt#L3
+    fingerprint: 5efd9fcd39f4399d
+  "19.310.6.txt#19.310.6":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Business Industrial design standards (facade articulation
+      menu); BI lists no dwelling and is refused in milwaukie.yaml (quadplex_allowed false).
+      19.310/19.310.6.txt#L149-L153
+    fingerprint: a907a1bb32e13fd9
+  "19.312.5.txt#19.312.5":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): North Milwaukie Innovation Area table (NME, MUTSA); both zones
+      refuse a four-unit building in milwaukie.yaml (quadplex_allowed false), so the table never
+      reaches the pod. 19.312/19.312.5.txt#L17-L19
+    fingerprint: 0d55b88df00affc1
+  "19.312.6.txt#19.312.6":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): NMIA detailed standards (refused NME/MUTSA zones): a
+      green-building height bonus and a tree planting size; neither reaches the pod.
+      19.312/19.312.6.txt#L5,L13
+    fingerprint: de5fe2cf5235b1e0
+  "19.312.7.txt#19.312.7":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Design standards for MUTSA and NME key streets; both zones
+      refuse a fourplex in milwaukie.yaml, so the mansard ban, 14 ft ground floor and front
+      parking cap never reach the pod. 19.312/19.312.7.txt#L3
+    fingerprint: 1e039ac233d17cdb
+  "19.401.4.txt#19.401.4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Willamette Greenway definitions; the 4.5 ft figure defines how
+      a tree's diameter at breast height is measured, not a building standard.
+      19.401/19.401.4.txt#L11
+    fingerprint: aeccce6915ffa226
+  "19.505.3.txt#19.505.3":
+    queue: condition
+    outcome: never
+    note: >-
+      RE-RULED (2026-12-04, oldcards-clack): D.5.c-d's 50 percent of the street frontage,
+      excluding driveways, filled by building (19.505/19.505.3.txt#L172-L173) is now held as
+      building_frontage_min_pct 50 with building_frontage_less_drive, one-lot plan only, and
+      (clack-gaps-1204, 2026-12-04) L172's band as building_frontage_band_ft offset_from
+      setback_front_ft plus_ft 10 in R-MD and R-HD, so the share is measured; L173's 20 ft arterial
+      band is not held (the 10 ft band is stricter). Those lines left the card. What is left does not bind
+      the pod: L132 upper-floor open space (every pod unit is ground floor), L138-L142 common open
+      space and play areas for more than 5 units, L164 garages (none), L183-L184 and L258 facade
+      and roof menu options, L222 screening planting, L277-L278 sight lines to the street from
+      doors and living-room windows, a design standard (2026-10-14-unchecked-design-details).
+      Earlier (condition/applies): oldcards-clack (2026-12-04): Multi-unit design standards reach
+      the pod on one lot (3+ units on a lot). Most lines are not triggered, but D.5.c/d's 50%
+      building frontage within 10/20 ft of setback is unheld. 19.505/19.505.3.txt#L40,L172-L173
+    fingerprint: ed305995889978bf
+  "19.505.4.txt#19.505.4":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Cottage Cluster Housing; standards "apply to cottage cluster
+      housing" only. The pod is four attached units, not a cluster of 3-12 cottages, so no line
+      reaches it. 19.505/19.505.4.txt#L14
+    fingerprint: 929b5323cb591695
+  "19.505.5.txt#19.505.5":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): MMC 19.505.5 townhouse design menu (articulation, windows,
+      entrance, porch, detailed design) and accessory side yard; each line is optional, a design
+      detail ruled not to block green (2026-10-14-unchecked-design-details), met by the pod's
+      street-facing door face (entrance_faces_street, milwaukie.yaml#L1372), or about accessory
+      structures (or/clackamas/milwaukie/19.505/19.505.5.txt#L36-L37,L139,L323).
+    fingerprint: f6161eff176acbff
+  "19.609.4.txt#19.609.4":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): MMC 19.609.4 bicycle parking dimensions, lockers and long-term
+      siting; 19.609.1 exempts "plex developments" and "townhouses" from all of Section 19.609, so
+      neither pod path is reached (or/clackamas/milwaukie/19.609/19.609.1.txt#L4).
+    fingerprint: 8325d35cf2cd5231
+  "19.703.3.txt#19.703.3":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): MMC 19.703.3.C.5 safety and functionality frontage improvements
+      (paved street width along the frontage); public street work in the right-of-way, read and
+      left unencoded as a cost not ground (milwaukie.yaml#L1496-L1500;
+      19.703.3.txt#L41-L53).
+    fingerprint: a39a197105daed3d
+  "pws.5-transportation.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Milwaukie Public Works Standards 5.0021-5.0030, design rules
+      for building public streets (curve radii, street grades, on-street parking widths); street
+      engineering, not lot placement
+      (or/clackamas/milwaukie/pws.5-transportation.txt#L33-L37,L112-L115).
+    fingerprint: 54c132eab5a3c8d8
+  "18.08.010.txt#18.08.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      This is the definitions section of Milwaukie's flood hazard title. L60 defines the flood
+      protection elevation as "one foot above the Design Flood Elevation"
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L60). That is a term, not
+      a siting rule. L234 is one limb of the recreational-vehicle definition: "400 square feet ...
+      or less" (#L226,#L234). The pod is not an RV. Flood land is handled by ruling
+      2026-10-06-fema-fringe-stays-yellow, with no flood-specific carve. [Re-read 2026-12-08 on
+      the section file or/clackamas/milwaukie/18.08/18.08.010.txt, after the code-library cut
+      detached the ruling made on 18.flood-hazard.txt#18.08.010 (chapter/nothing_here).]
+    fingerprint: 7fc2d43d79a172bd
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "19.904":
@@ -982,56 +1113,56 @@ crossrefs:
     note: >-
       "Chapter 19.1000 contains the City's land use review procedures" (19.106/19.106.1.txt#L5;
       19.107/19.107.3.txt#L4); 19.700 names it for who decides mitigation and for notice
-      (19.700.public-facility-improvements.txt#L535, #L625). Process only.
+      (19.704.4.txt#L10-L12, 19.707.1.txt#L3). Process only.
   "19.1009":
     outcome: procedure
     note: >-
       "Appeal of a land use decision is subject to the provisions of Chapter 19.1009"
-      (19.700.public-facility-improvements.txt#L343). An appeal, no standard.
+      (19.703.5.txt#L14-L15). An appeal, no standard.
   "13.28":
     outcome: procedure
     note: >-
-      Capital Improvements: 19.700 coordinates with it (19.700.public-facility-improvements.txt#L17)
+      Capital Improvements: 19.700 coordinates with it (19.700.txt#L23)
       and pays for oversizing the City Engineer asks through "a reimbursement district or a system
-      development charge (SDC) credit in accordance with Chapter 13.28" (#L1050). Money owed or
+      development charge (SDC) credit in accordance with Chapter 13.28" (19.709.4.txt#L4). Money owed or
       credited, no ground and no dimension.
   "13.30":
     outcome: procedure
     note: >-
-      Reimbursement Districts: coordination (19.700.public-facility-improvements.txt#L17) and a way to
-      be repaid for "off-site Public facility improvements fronting other properties" (#L1038). Money
+      Reimbursement Districts: coordination (19.700.txt#L23) and a way to
+      be repaid for "off-site Public facility improvements fronting other properties" (19.709.2.txt#L33). Money
       between owners, no ground on this lot.
   "13.32":
     outcome: fee_in_lieu
     note: >-
       Fee in Lieu of Construction: improvements are built "except as allowed by Chapter 13.32 Fee in
       Lieu of Construction" and "the applicant may request to pay a fee in lieu of constructing the
-      required transportation facility improvements" (19.700.public-facility-improvements.txt#L247,
-      #L329). It trades the frontage work for cash; the dedication (19.708.1.D.3) is not what it
+      required transportation facility improvements" (19.703.3.txt#L15,
+      19.703.4.txt#L37-L39). It trades the frontage work for cash; the dedication (19.708.1.D.3) is not what it
       waives.
   "15.36":
     outcome: procedure
     note: >-
-      "Chapter 15.36 Public Works Standards" (19.700.public-facility-improvements.txt#L17) is the
+      "Chapter 15.36 Public Works Standards" (19.700.txt#L23) is the
       chapter adopting the PWS; the PWS sections 19.700 sends a lot to are held and read
       (pws.5-transportation.txt, pws.5-transportation-curb-access.txt). Adoption, no figure of its own.
   "12.04":
     outcome: procedure
     note: >-
       "Abutting property owners are responsible for maintaining sidewalks and landscape strips in
-      accordance with Chapter 12.04" (19.700.public-facility-improvements.txt#L850). Upkeep of the
+      accordance with Chapter 12.04" (19.708.3.txt#L38). Upkeep of the
       right-of-way, after the fact.
   "12.08":
     outcome: procedure
     note: >-
       "Utility improvements are subject to the requirements of Chapter 12.08" in a sentence on the
       City Engineer monitoring project completion, inspection, bond release and enforcement
-      (19.700.public-facility-improvements.txt#L1054). Permits for work in the right-of-way.
+      (19.709.5.txt#L3-L5). Permits for work in the right-of-way.
   "3.08":
     outcome: other_path
     note: >-
       "Formation of a local improvement district in accordance with Chapter 3.08 for off-site public
-      facility improvements fronting other properties" (19.700.public-facility-improvements.txt#L1042):
+      facility improvements fronting other properties" (19.709.2.txt#L37):
       one way to finance work off the lot, a branch the screen does not take.
   "5.0191":
     outcome: design
@@ -1101,6 +1232,16 @@ code:
   - id: "19.400.overlays"
     url: https://ecode360.com/print/MI4969?guid=43861241
     title: "Chapter 19.400 - Overlay Zones and Special Areas"
+    # RULED OUT, the L-F Aircraft Landing Facility zone, 19.405 (coverage wave
+    # 1, cov-clack-a, 2026-12-05; FOLLOWUPS 222 milwaukie). 19.405.2.A limits
+    # height "according to requirements established by the Planning
+    # Commission or by other appropriate authorities" (19.405/19.405.2.txt#L7),
+    # no figure of its own, and 19.405.3.B says an L-F zone "shall be
+    # identified on the Zoning Map ... with the letters 'L-F'"
+    # (19.405/19.405.3.txt#L11-L12). The city's zoning service (ArcGIS Online
+    # COM_Zoning_SDE FeatureServer, read 2026-12-05) draws no L-F layer, and
+    # its zoning layer's ZONE values (BI, C-CS, C-G, DMU, GMU, M, MUTSA, NME,
+    # NMU, OS, R-HD, R-MD, SMU) carry no "L-F" suffix: no lot is in one.
   - id: "19.500.supplementary"
     url: https://ecode360.com/print/MI4969?guid=43861924
     title: "MMC Chapter 19.500 - Supplementary Development Regulations"
@@ -1208,6 +1349,38 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43861924
     retrieved: '2026-08-27'
     quote: "or/clackamas/milwaukie/19.505/19.505.1.txt#L238"
+  # TOWNHOUSE PORCH (Steph 2026-12-05, rulings.yaml
+  # 2026-12-05-milwaukie-townhouse-porch-red; found by oldcards-clack).
+  # 19.505.5.C.5: "Townhouses must include an area of transition between the
+  # public realm of the right-of-Way and the entry to the private dwelling":
+  # a vertical one, "an uncovered flight of stairs ... [that] must rise at
+  # least 3 ft, and not more than 8 ft, from grade", or a horizontal one, "a
+  # covered porch with a depth of at least 5 ft" (19.505.5.txt#L230-L241).
+  # The pod has neither (2026-11-08-no-porch-end-door; the ruling's question,
+  # "The pod has neither"). C's design standards "apply to townhouses when the
+  # closest wall of the street-facing facade is within 50 ft of a front or
+  # street side lot line" (#L36), so the printed 50 is held as
+  # front_porch_within_ft, the Oregon City South End mechanism
+  # (flats/ingest/porch.py): the drawn building's nearest distance to every
+  # street line, less the road strip and any sidewalk easement (nearer than
+  # the lot line, so stricter), another placement past 50 ft looked for, and
+  # within it the check fails, RED. C's way out is a Type III variance
+  # (#L39), not credited. TOWNHOUSES ONLY: 19.505.5 applies "to single
+  # dwellings on their own lot" sharing a common wall across a side lot line
+  # (B.1, #L17), and "Dwelling units that share a common side wall and are
+  # not on separate lots are subject to the standards for single detached
+  # dwellings, middle housing, or multi-unit housing" (B.3, #L26) -- so the
+  # quadplex on one lot is not reached; 19.505.1 (middle housing) offers a
+  # porch only as one choice in its menus (19.505.1.txt#L163,L238-L255,L268),
+  # never as a requirement. Hence only_when: [unit_lots].
+  front_porch_within_ft:
+    value: 50
+    only_when: [unit_lots]
+    cite: "Milwaukie MMC 19.505.5.C and C.5, townhouse design standards where the closest wall of the street-facing facade is within 50 ft of a front or street side lot line: a vertical transition (stairs rising 3 to 8 ft) or a horizontal transition (a covered porch at least 5 ft deep) at each entry; the pod has neither (Steph 2026-12-05, rulings.yaml 2026-12-05-milwaukie-townhouse-porch-red); townhouses on their own lots only (19.505.5.B.1, B.3)"
+    url: https://ecode360.com/print/MI4969?guid=43861924
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/milwaukie/19.505/19.505.5.txt#L36,L230-L241"
+    via: "or/clackamas/milwaukie/19.505/19.505.5.txt#L17,L26"
   # ADDITIONAL YARD ON MAJOR STREETS. 19.501.2.A: "buildings along certain
   # major streets are subject to additional yard requirements ... the
   # minimum distance from the center line of the right-of-way to the closest
@@ -1274,12 +1447,13 @@ defaults:
   #
   # The class is read off the city's TSP roadway map (street_row_milwaukie:
   # the city's own streets; D.1 sends county and ODOT streets to their own
-  # standards, not held) and the route rows off its freight and transit
-  # maps; a street on the bicycle map keeps the widest (item 3 widens a lane
-  # "where shared lanes or bicycle boulevards are planned" and prints no
-  # full width). A street whose class is unread, a county, state or joint
-  # street, a lot in a downtown zone (DMU, OS: 19.708.1.C sends them to the
-  # PWS downtown sections, Drawing 506A, not held) and a street line with a
+  # standards: the county's held below, ODOT's not) and the route rows
+  # off its freight and transit maps; a street on the bicycle map keeps
+  # the widest (item 3 widens a lane "where shared lanes or bicycle
+  # boulevards are planned" and prints no full width). A street whose class
+  # is unread, a state or joint street (a county one takes the county's
+  # width, below), a lot in a downtown zone (DMU, OS: 19.708.1.C sends them
+  # to the PWS downtown sections, Drawing 506A, not held) and a street line with a
   # downtown zone across it (a stand-in for a PAR street section, which no
   # map shows) or with its zones across unread keep the widest, 89 feet
   # (ruling 2026-10-14-road-dedication: an unranked street at its worst
@@ -1309,11 +1483,38 @@ defaults:
     cite: Milwaukie MMC 19.708.1.D.2, streets designed according to their modal functional classifications in the TSP (TSP roadway, freight, transit and bicycle classification maps)
     url: https://ecode360.com/print/MI4969?guid=43863213
     retrieved: '2026-11-28'
-    quote: "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L677-L697"
+    quote: "or/clackamas/milwaukie/19.708/19.708.1.txt#L17-L43"
+  # COUNTY FACILITIES (FOLLOWUPS 229 leftover, 2026-12-05; coordinator call
+  # 2026-12-05-milwaukie-county-facilities). 19.708.1.D.1: "County
+  # facilities must be designed consistent with County standards"
+  # (19.708.1.txt#L31-L33). The county's standards
+  # are the ones the unincorporated layer holds (_unincorporated.yaml
+  # row_to_centerline_*: local 54, collector 105, minor arterial 122, major
+  # arterial 106, Comprehensive Plan Figures 5-1a to 5-1c bounding Roadway
+  # Standard Drawings C110-C140). The streets the city's TSP roadway map
+  # marks JURISDIC COUNTY -- Harmony, Johnson Creek, Lake (part), Linwood,
+  # Oatfield, River and Rusk roads, every one an arterial or collector there
+  # -- were held at the city's widest, 89, narrower than any county arterial
+  # or collector; they now take the county's widest, the minor arterial's
+  # 122 (Figure 5-1b "ROW 70' - 122'", a picture, so `drawn`; its bottom is
+  # in flats/config/road_ranges.yaml). Harmony (major arterial, 92-106) and
+  # Rusk (collector, 56-105) are a few feet a side too deep. A line the
+  # county map is unread on (no centreline beside any of it) takes it too;
+  # a state (ODOT) or joint street keeps the 89 above. Read off
+  # street_route_milwaukie_county (flats/geom/street_class.py).
+  row_to_centerline_county_facility_width_ft:
+    value: 122
+    cite: Milwaukie MMC 19.708.1.D.1, "County facilities must be designed consistent with County standards"; Clackamas County Comprehensive Plan Figure 5-1b, Minor Arterial, "ROW 70' - 122'" (the top of the range, the widest county class; policy 5.R.2), the width the unincorporated layer holds for row_to_centerline_minor_arterial_ft
+    url: https://www.clackamas.us/sites/default/files/planning/5b.jpg
+    retrieved: '2026-11-29'
+    drawn: true
+    via: "or/clackamas/milwaukie/19.708/19.708.1.txt#L31-L33"
+    read_by: flats-encoder leftovers-194-229-201 (Opus)
+    read_on: '2026-12-05'
   # THE REST OF 19.700 AND PWS SECTION 5 (mil-wl-read, read whole 2026-11-29).
   # ENCODED elsewhere: the corner a curb return dedicates (19.708.1.D.3 "at
   # the corners of street Intersections to accommodate the required turning
-  # radii", 19.700.public-facility-improvements.txt#L697; PWS 5.0051, 25 or
+  # radii", 19.708.1.txt#L41-L43; PWS 5.0051, 25 or
   # 35 ft, pws.5-transportation-curb-access.txt#L43-L49) is
   # flats/config/corner_radius.yaml, cut from the corner the strip above
   # leaves, so the two are never counted twice; the straight strip itself is
@@ -1343,7 +1544,7 @@ defaults:
   #    apply "the same off-street parking surfacing, dimensional,
   #    landscaping, access, and circulation standards that apply to
   #    single-family detached dwellings in the same zone"
-  #    (or/oar.660-046-0220.txt#L100, #L139), so 19.700's most-restrictive
+  #    (or/660/660-046-0220.txt#L80, #L139), so 19.700's most-restrictive
   #    rule (#L17) cannot raise the pod to 100 ft; item 1's 45 ft carries
   #    the same relief (curb-access#L356-L358), as driveway_spacing.yaml's
   #    Milwaukie block reads it. 5.0082's first sentence, access "first from
@@ -1485,8 +1686,8 @@ defaults:
   # maneuvering areas cannot exceed 50% of the front yard area." An AREA
   # share, which is Portland's shape and not the share-of-frontage every other
   # city in this corpus states, and it is the reason those are two fields.
-  # The same subsection caps the street side yard at 30 percent -- a
-  # street-side standard this screen holds no field for. This 50 also carries
+  # The same subsection caps the street side yard at 30 percent, held below
+  # as `parking_side_street_yard_max_pct` (oldcards-clack, 2026-12-04). This 50 also carries
   # R-MD's and R-HD's 40 percent front-yard vegetation (19.301.5.C,
   # 19.302.5.D), which has no field: narrow it and that sentence goes unread.
   parking_front_yard_max_pct:
@@ -1495,6 +1696,23 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43862935
     retrieved: '2026-08-27'
     quote: "or/clackamas/milwaukie/19.607/19.607.1.txt#L16,L65"
+  # 19.607.1.D.2: "Uncovered parking spaces and maneuvering areas cannot
+  # exceed 30% of the required street side yard area." The scope sentence
+  # (L4) names quadplexes; D's own exclusion (L61) sends townhouses to
+  # 19.505.5, so the four-unit-lot plan is not held to it. On a corner lot the
+  # pod's drive in off the side street crosses that yard, and the screen
+  # measures the drive's width against the side street's length the way it
+  # does Portland's 20 (screen.py, side_street_yard_vehicle_share): a pass
+  # only against the SHORTEST street, a fail only against the LONGEST, held
+  # unchecked between. Possible false GREEN closed (new-cards hand-off,
+  # 19.607.1 need_a_field). Stored as printed.
+  parking_side_street_yard_max_pct:
+    value: 30
+    unless: [unit_lots]
+    cite: MMC 19.607.1.D.2, uncovered parking spaces and maneuvering areas as a share of the required street side yard area
+    url: https://ecode360.com/print/MI4969?guid=43862935
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/milwaukie/19.607/19.607.1.txt#L4,L61,L69"
   # 19.505.3.D.4.a, and it is a flat prohibition rather than a cap:
   # "On-site surface parking areas, garages, and vehicle maneuvering areas
   # shall not be located directly between the facade of a primary building(s)
@@ -1518,6 +1736,35 @@ defaults:
     url: https://ecode360.com/print/MI4969?guid=43861924
     retrieved: '2026-08-27'
     quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L40-L41,L161"
+  # 19.505.3.D.5.c-d, the half of the frontage the building must fill: "For
+  # sites not on an arterial street, at least 50% of a site's street
+  # frontage, excluding driveways, shall be occupied by buildings that are
+  # located no further than 10 ft from the required setback line" (L172; 20 ft
+  # on an arterial, L173). Same reach as D.4.a above (19.505.3.B, L40-L41):
+  # the quadplex on one lot, not the four unit lots. The share is held as
+  # printed. The band it is counted in (the required setback plus 10 ft) is
+  # held in R-MD and R-HD as `building_frontage_band_ft` with `offset_from:
+  # setback_front_ft` and `plus_ft: 10` -- the printed 10, the loader adds the
+  # zone's own setback (clack-gaps-1204, 2026-12-04; until then no band was
+  # stored and the one-lot plan was held YELLOW everywhere). A zone with no
+  # band and no maximum front setback still holds the share unchecked.
+  # oldcards-clack 2026-12-04, closing the possible false GREEN the 19.505.3
+  # card left open (an 80 ft pod cannot fill half of more than 160 ft of
+  # frontage, nor stand 30 ft back).
+  building_frontage_min_pct:
+    value: 50
+    unless: [unit_lots]
+    cite: MMC 19.505.3.D.5.c-d, at least 50% of a site's street frontage, excluding driveways, occupied by buildings near the required setback line; applicability at 19.505.3.B
+    url: https://ecode360.com/print/MI4969?guid=43861924
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L40-L41,L172-L173"
+  building_frontage_less_drive:
+    value: true
+    unless: [unit_lots]
+    cite: MMC 19.505.3.D.5.c-d, "excluding driveways"
+    url: https://ecode360.com/print/MI4969?guid=43861924
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L172-L173"
   # WHERE THE PARKING MAY SIT, THE SIDE HALF. `parking_side_prohibited` is the
   # townhouse-branch sentence "No off-street parking shall be allowed in the
   # front yard or side yard of a townhouse", held apart from
@@ -1949,6 +2196,25 @@ zones:
     setback_front_ft:
       value: 20
       quote: "or/clackamas/milwaukie/19.301/19.301.4.txt#L99"
+    # MMC 19.505.3.D.5.c: the building share (defaults, building_frontage_min_pct
+    # 50, one-lot plan) counts only "buildings that are located no further than
+    # 10 ft from the required setback line". Stored as printed: 10 ft past the
+    # front setback held just above, and the loader derives the band (Steph
+    # 2026-10-22, store as printed); the 30 is printed nowhere. A lot with
+    # more than one street is measured from the shallower of the front and
+    # street side yards (flats.ingest.quadfit.share_band). D.5.d's 20 ft on an
+    # arterial is NOT held: the arterial is not read here, and the 10 ft band
+    # is the stricter, so an arterial lot can only be held YELLOW short of the
+    # share it would meet, never GREEN on building the code would not count.
+    # clack-gaps-1204, 2026-12-04.
+    building_frontage_band_ft:
+      offset_from: setback_front_ft
+      plus_ft: 10
+      unless: [unit_lots]
+      cite: MMC 19.505.3.D.5.c, buildings located no further than 10 ft from the required setback line; applicability at 19.505.3.B
+      url: https://ecode360.com/print/MI4969?guid=43861924
+      retrieved: '2026-12-04'
+      quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L40-L41,L172"
     setback_side_ft:
       # 5 ft is what row C.1 prints. It is not the side yard this building
       # gets. Four rows below it the same table prints a side yard height
@@ -2267,6 +2533,25 @@ zones:
     setback_front_ft:
       value: 20
       quote: "or/clackamas/milwaukie/19.302/19.302.4.txt#L33"
+    # MMC 19.505.3.D.5.c: the building share (defaults, building_frontage_min_pct
+    # 50, one-lot plan) counts only "buildings that are located no further than
+    # 10 ft from the required setback line". Stored as printed: 10 ft past the
+    # front setback held just above (R-HD's own), and the loader derives the band (Steph
+    # 2026-10-22, store as printed); the 30 is printed nowhere. A lot with
+    # more than one street is measured from the shallower of the front and
+    # street side yards (flats.ingest.quadfit.share_band). D.5.d's 20 ft on an
+    # arterial is NOT held: the arterial is not read here, and the 10 ft band
+    # is the stricter, so an arterial lot can only be held YELLOW short of the
+    # share it would meet, never GREEN on building the code would not count.
+    # clack-gaps-1204, 2026-12-04.
+    building_frontage_band_ft:
+      offset_from: setback_front_ft
+      plus_ft: 10
+      unless: [unit_lots]
+      cite: MMC 19.505.3.D.5.c, buildings located no further than 10 ft from the required setback line; applicability at 19.505.3.B
+      url: https://ecode360.com/print/MI4969?guid=43861924
+      retrieved: '2026-12-04'
+      quote: "or/clackamas/milwaukie/19.505/19.505.3.txt#L40-L41,L172"
     setback_side_ft:
       # Same plane, five feet higher: Table 19.302.4 allows 25 ft at the
       # minimum side yard and the same 45 degrees. A 26 ft wall is one foot
@@ -2751,6 +3036,31 @@ zones:
       cite: MMC 19.508.4.A.2.b(2), maximum setback on block faces without a build-to line
       url: https://ecode360.com/print/MI4969?guid=43861924
       quote: "or/clackamas/milwaukie/19.508/19.508.4.txt#L73-L74"
+    # FOLLOWUPS 240 (cards-240-work, 2026-12-07; card 19.508.4.txt#19.508.4,
+    # outcome applies): 19.508.2.A.2.a sends townhouses -- the only form the
+    # pod takes here -- to 19.508.4.A Site Frontage, whose Table
+    # 19.508.4.A.2.a.(1) sets the share by block face: Main Street 90%,
+    # the five named secondary streets 75%, all others 50%, with Figure
+    # 19.508.4.A.2.a.(1) controlling over the names. Nothing here types a
+    # Milwaukie block face, so the highest share is held for GREEN and the
+    # lowest is the floor below which the pod fails anywhere: a lot between is
+    # held out of GREEN, never failed. Occupancy is building frontage over SITE
+    # frontage (A.2.a.(2)), the default basis. The 75% build-to line of
+    # A.2.b(1) on Figure 19.508.4.A.2.b's faces stays unencoded (an image no
+    # layer carries); the variant above needs inside_mapped_use_area, so
+    # nothing here is GREEN today either way.
+    building_frontage_min_pct:
+      value: 90
+      cite: MMC Table 19.508.4.A.2.a.(1), minimum frontage occupancy, Main Street 90% (the highest block-face share; block faces not traced)
+      url: https://ecode360.com/print/MI4969?guid=43861924
+      quote: "or/clackamas/milwaukie/19.508/19.508.4.txt#L26,L30-L33,L42"
+      via: "or/clackamas/milwaukie/19.508/19.508.2.txt#L17,L21"
+    building_frontage_min_pct_least:
+      value: 50
+      cite: MMC Table 19.508.4.A.2.a.(1), minimum frontage occupancy, Tertiary Streets (all others) 50% (the lowest block-face share)
+      url: https://ecode360.com/print/MI4969?guid=43861924
+      quote: "or/clackamas/milwaukie/19.508/19.508.4.txt#L26,L30,L32,L35,L42"
+      via: "or/clackamas/milwaukie/19.508/19.508.2.txt#L17,L21"
     setback_side_ft:
       value: 0
       quote: "or/clackamas/milwaukie/19.304/19.304.4.txt#L89-L91"
@@ -2805,9 +3115,10 @@ zones:
       Encoded 2026-10-08. By right ONLY on unit lots and ONLY where the lot is
       outside the Main Street townhouse bar and the south-of-Scott ground-floor
       bar (Figure 19.304-2, not traced), so the answer is never GREEN today.
-      UNENCODED: (1) frontage occupancy of 50/75/90% by block face and the
-      75% build-to rule on Main and the secondary streets
-      (19.508.4.A.2.a-b, figures not stored) -- no field; (2) the Figure
+      UNENCODED: (1) the 75% build-to rule on Main and the secondary streets
+      (19.508.4.A.2.b, figure not stored) -- no field (the 50/75/90% frontage
+      occupancy of 19.508.4.A.2.a is held since 2026-12-07 as
+      building_frontage_min_pct 90 with a 50 floor); (2) the Figure
       19.304-4 base height (held at 45, the low end of 45-55); (3) the
       Type I downtown design review itself, 19.907 not stored (see the block
       comment); (4) 19.505.5.E.1, which asks for two abutting lots meeting
@@ -2952,6 +3263,10 @@ zones:
       be reversed. Side and rear setbacks print "None" (L1005-L1008), encoded
       2026-10-15.
   GMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/milwaukie/19.300.base-zones.txt#L671 "central Milwaukie as a primary commercial center and promote a mix of uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: unclear
       cite: "Milwaukie MMC 19.300 mixed-use zones building orientation; whether a building turned end-on meets it is unsettled (FOLLOWUPS 153)"

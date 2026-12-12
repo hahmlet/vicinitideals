@@ -1,0 +1,23 @@
+5.0121                                       FLOODWAYS
+
+Located within the Floodplain Overlay District (areas of special flood hazard) are areas designated as floodways.
+The floodway is an extremely hazardous area due to the velocity of flood waters which carry debris, potential projectiles, and erosion potential.
+Due to this fact, encroachments, including fill, new construction, substantial improvements, retaining walls, and other development shall be prohibited.
+
+[5.0100]                                       -5
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (06/26)
+A.                        New installations of manufactured dwellings in the floodway are prohibited (2002 Oregon Manufactured
+Dwelling and Park Specialty Code). Manufactured dwellings may only be located in floodways according to one of the following conditions:
+1.                             If the manufactured dwelling already exists in the floodway, the placement was permitted at the time of the original installation, and the continued use is not a threat to life, health, property, or the general welfare of the public,            or
+2.                             A new manufactured dwelling is replacing an existing manufactured dwelling whose original placement was permitted at the time of installation and the replacement home will not be a threat to life, health, property, or the general welfare of the public and it meets the following criteria:
+a.                             As required by 44 CFR Chapter 1, Subpart 60.3(d)(3), it must be demonstrated through hydrologic and hydraulic analyses performed in accordance with standard engineering practices that the manufactured dwelling and any accessory buildings, accessory structures, or any property improvements (encroachments) will not result in any increase in flood levels during the occurrence of the base flood discharge,
+b.                           The replacement manufactured dwelling and any accessory buildings or accessory structures
+(encroachments) shall have the finished floor elevated a minimum of 18 inches (46 cm) above the
+BFE as identified on the Flood Insurance Rate Map,
+c.                                 The replacement manufactured dwelling is placed and secured to a foundation support system designed by an Oregon professional engineer or architect and approved by the authority having jurisdiction,
+d.                           The replacement manufactured dwelling, its foundation supports, and any accessory buildings, accessory structures, or property improvements (encroachments) do not displace water to the degree that it causes a rise in the water level or diverts water in a manner that causes erosion or damage to other properties,
+e.                             The location of a replacement manufactured dwelling is allowed by the local planning department’s ordinances, and
+f.                                      Any other requirements deemed necessary by the authority having jurisdiction.
+B.                          Exceptions to this prohibition are fences (except walls or footings for a fence that change the shape of the floodway), public bridges, outfall structures, and fire hydrants which are allowed subject to standards established in the City Public Works Standards.
+As required by 44 CFR Chapter 1, Subpart 60.3(d)(3), it must be demonstrated through hydrologic and hydraulic analyses performed in accordance with standard engineering practices that the fences and public bridges, and outfall structures will not result in any increase in flood levels during the occurrence of the base flood discharge.
+

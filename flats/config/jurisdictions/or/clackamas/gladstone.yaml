@@ -230,51 +230,21 @@ readings:
       copy: the words are unchanged and only the list labels and typography print differently, so
       this ruling stands.
     fingerprint: b59fdcb92be70d96
-  "17.06.definitions.txt#17.06.358":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      "Net acre" -- 43,560 square feet less road rights-of-way and other public dedications, and
-      less environmentally constrained areas: open water, the FM district, the WQ District, Goal 5
-      natural resource areas, slopes over 25 percent, and wetlands needing a Section 404 permit.
-      This is one of the denominators this project catalogues, and it is already read and quoted
-      in this layer's notes -- it is the sentence that names all four of Gladstone's environmental
-      overlays in one breath and the reason they were screened on 2026-09-03. It closes here
-      because of what it is a denominator FOR: net acre is the base for maximum DENSITY, units per
-      acre, and density is not what this screen tests. The screen asks whether one pod fits one
-      lot, so it measures lot area, setbacks, coverage and the court -- never a unit count against
-      an acre. Worth the reminder that seven cities in this corpus define a net acre seven
-      different ways, so this definition may never be borrowed sideways to another jurisdiction's
-      number.
-    fingerprint: c377bf0e3af20964
-  "17.25.hcad.txt#17.25.040":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      Exemptions from the Habitat Conservation Area District -- temporary clearing of up to 200
-      square feet per lot of record for site investigations and test pits, and utility facilities
-      adding less than 500 square feet of new impervious surface. Doors out of the overlay, so
-      they loosen, and the overlay itself was read in full on 2026-09-03 when all four of
-      Gladstone's environmental districts were screened for the first time. The decision lives
-      beside the screening layers rather than in this file, and one part of it is worth restating
-      here because it runs against instinct: 17.25.110 hands ground BACK -- "for parcels that
-      contain a Habitat Conservation Area, the minimum front, rear, and side yard setbacks shall
-      be zero" -- and it is deliberately unencoded, because the only HCA boundary anyone publishes
-      for Gladstone is Metro's regional inventory standing in for the HCA Map the Comprehensive
-      Plan adopts, and a grade C proxy may take ground away but may not hand it back.
-    fingerprint: 5f6381a29aad18cc
   "17.25.090.txt#17.25.090":
     queue: chapter
     outcome: nothing_here
     note: >-
-      A single table footnote -- "5 Only if within 300 feet of a river or surface stream" --
-      qualifying a row in the HCAD's classification table. It is a boundary condition on where the
-      overlay applies, which is the overlay layer's business and not this file's, and it is inside
-      the chapter read on 2026-09-03. A footnote that narrows where a map applies cannot state a
-      dimension for a building. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and
-      compared word for word with the codepublishing copy: the words are unchanged and only the
-      list labels and typography print differently, so this ruling stands.
-    fingerprint: 3c30d67ddefffb1b
+      RE-RULED (2026-12-04, new-cards): Moved card. New lines L77-L88 are the rows of Table 1
+      (Class I/II riparian by distance and cover), part of the HCA map-verification procedure;
+      earlier nothing_here stands (or/clackamas/gladstone/17.25/17.25.090.txt#L3,L67-L73). Earlier
+      (chapter/nothing_here): A single table footnote -- "5 Only if within 300 feet of a river or
+      surface stream" -- qualifying a row in the HCAD's classification table. It is a boundary
+      condition on where the overlay applies, which is the overlay layer's business and not this
+      file's, and it is inside the chapter read on 2026-09-03. A footnote that narrows where a map
+      applies cannot state a dimension for a building. Re-fetched from eCode360 on 2026-11-29
+      (FOLLOWUPS 218) and compared word for word with the codepublishing copy: the words are
+      unchanged and only the list labels and typography print differently, so this ruling stands.
+    fingerprint: e792a290398b9a02
   "17.25.100.txt#17.25.100":
     queue: chapter
     outcome: nothing_here
@@ -394,20 +364,23 @@ readings:
     queue: nofield
     outcome: design
     note: >-
-      Layout rules for a parking area: an accessible space no further than 200 feet from the
-      building measured in a straight line, required parking in the same district or a more
-      intensive one, up to 50 percent of spaces sized for compact cars, and a general instruction
-      to avoid large uninterrupted rows. The compact allowance is the applicant's choice and
-      loosens; the accessible-space distance is a placement rule inside an area whose size the
-      stalls and aisle already fix, and this project has already established that a four-unit
-      two-storey pod with no elevator owes no accessible stall under the state building code. The
-      one line that does state a dimension for the court -- "off-street parking and loading areas,
-      including parking spaces and access aisles, shall meet or exceed the minimum dimensional
-      standards identified in Tables 2 and 3" -- is a pointer, and those tables are read and
-      encoded in this layer. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and compared
-      word for word with the codepublishing copy: the words are unchanged and only the list labels
-      and typography print differently, so this ruling stands.
-    fingerprint: 067426905ba0c8ed
+      RE-RULED (2026-12-04, new-cards): Moved card. New lines L94-L96 are the compact-stall table
+      (8.5 x 16), a loosening the yaml declines on purpose; earlier design ruling stands
+      (flats/config/jurisdictions/or/clackamas/gladstone.yaml#L1133-L1136). Earlier
+      (nofield/design): Layout rules for a parking area: an accessible space no further than 200
+      feet from the building measured in a straight line, required parking in the same district or
+      a more intensive one, up to 50 percent of spaces sized for compact cars, and a general
+      instruction to avoid large uninterrupted rows. The compact allowance is the applicant's
+      choice and loosens; the accessible-space distance is a placement rule inside an area whose
+      size the stalls and aisle already fix, and this project has already established that a
+      four-unit two-storey pod with no elevator owes no accessible stall under the state building
+      code. The one line that does state a dimension for the court -- "off-street parking and
+      loading areas, including parking spaces and access aisles, shall meet or exceed the minimum
+      dimensional standards identified in Tables 2 and 3" -- is a pointer, and those tables are
+      read and encoded in this layer. Re-fetched from eCode360 on 2026-11-29 (FOLLOWUPS 218) and
+      compared word for word with the codepublishing copy: the words are unchanged and only the
+      list labels and typography print differently, so this ruling stands.
+    fingerprint: 68257b7be957f2c0
   "17.12.040.txt#17.12.040":
     queue: nofield
     outcome: other_building
@@ -572,6 +545,170 @@ readings:
       horizontal projection'. It defines a vehicle, not a standard on a lot or a building, and the
       pod is not a recreational vehicle. Nothing in it binds the pod's fit.
     fingerprint: 425ce4e834f70d2e
+  "17.06.195.txt#17.06.195":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Gladstone definition of floor area; the seven-foot attic headroom is
+      an exclusion inside a definition, not a standard
+      (or/clackamas/gladstone/17.06/17.06.195.txt#L5-L9).
+    fingerprint: 3b700d5ed1df23e6
+  "17.06.365.txt#17.06.365":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Gladstone definition of a nonaccess reservation (a street plug or
+      one-foot city-owned strip); a definition, no dimension on a lot
+      (or/clackamas/gladstone/17.06/17.06.365.txt#L5).
+    fingerprint: 99f2bfd0d02d7637
+  "17.76.040.txt#17.76.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone 17.76.040 setback exceptions that "may be authorized":
+      front-yard averaging and a 10 ft front on private streets; every one loosens
+      (or/clackamas/gladstone/17.76/17.76.040.txt#L5-L25; yaml gladstone.yaml#L645-L655).
+    fingerprint: 6ba3d27aac542685
+  "pwds.5.streets.txt#5.0021":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone Public Works Design Standards 5.0021, horizontal curve
+      radius tables by superelevation; engineering for building streets, not a lot
+      (or/clackamas/gladstone/pwds.5.streets.txt#L242-L268).
+    fingerprint: 779f2f93ff1b29fa
+  "pwds.5.streets.txt#5.0023":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone PWDS 5.0023 maximum street grades by class and
+      vertical-curve rule; street design, not lot placement
+      (or/clackamas/gladstone/pwds.5.streets.txt#L291-L300).
+    fingerprint: 477a32e4b5a3904d
+  "pwds.5.streets.txt#5.0040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone PWDS 5.0040 concrete curb; 3.5 percent cross-slope in
+      non-standard street sections is roadway design
+      (or/clackamas/gladstone/pwds.5.streets.txt#L338,L342-L344).
+    fingerprint: 14af6be9c4ea9a09
+  "pwds.5.streets.txt#5.0050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Gladstone PWDS 5.0050 sidewalks and curb ramps (ADA running and wing
+      slopes), built "within the dedicated right-of-way"; not on the lot
+      (or/clackamas/gladstone/pwds.5.streets.txt#L368,L380-L387).
+    fingerprint: e075a7cfeb70120c
+  "tsp.2017.cross-sections.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Gladstone 2017 TSP Tables 16-19, lane, parking, bike, sidewalk and
+      strip widths for building streets; the ROW widths used for dedication (L22-L24) are not on
+      this card (or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9,L19).
+    fingerprint: bca275ce5e19a410
+  "17.21.dco.txt#17.21.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Downtown Core Overlay exceptions; the 800/801 sq ft line
+      exempts additions to an existing building from the design rules, and the pod is a new
+      building on its lot, not an addition (or/clackamas/gladstone/17.21.dco.txt#L55,L63).
+    fingerprint: e99bfa4d47fd4055
+  "17.21.dco.txt#17.21.060":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-clack (2026-12-04): Downtown Core Overlay site design (C-2 in the Town Center);
+      17.21.060(6) sets parking 20 ft behind the street-facing facade on Portland Avenue parcels,
+      a placement rule no field holds, though every such lot is held YELLOW today
+      (17.21.dco.txt#L17,L137-L139; ruling 2026-10-09-gladstone-portland-avenue-yellow).
+    fingerprint: 130901e9233e9fd4
+  "17.21.dco.txt#17.21.070":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Downtown Core Overlay building design; the 35 ft / three-storey
+      cap is held as C-2's own figures, the 45 ft bonus only loosens, and articulation, shelter
+      depth and guardrails are design details the pod can meet (17.21.dco.txt#L157-L289;
+      gladstone.yaml#L2197-L2203; ruling 2026-10-14-unchecked-design-details).
+    fingerprint: 9bf44132ab35074d
+  "17.22.060.txt#17.22.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Office Park (OP) dimensional standards (30 ft perimeter setback
+      plus height step, 100 ft frontage, 35 ft height); OP refuses the pod outright, so none of
+      these figures can reach it (17.22/17.22.060.txt#L68-L104; gladstone.yaml#L1944-L1966).
+    fingerprint: 67c49de8058baa1b
+  "17.25.040.txt#17.25.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Habitat Conservation Area exemptions; the 500 sq ft line is the
+      cap on impervious surface for an exempt low-impact public recreation facility, a way out of
+      the overlay for another use (17.25/17.25.040.txt#L97-L109); the same section was ruled
+      nothing_here from the chapter copy (gladstone.yaml#L250-L253).
+    fingerprint: d6b394dc0c0e2513
+  "pwds.5.streets.txt#5.0041":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Public Works Design Standards 5.0041, minimum curb return radii
+      at street intersections by street class; this is how new streets and intersections are
+      built, not a rule on placing a building on an existing lot (pwds.5.streets.txt#L351-L363).
+    fingerprint: 783b5662148e7cdd
+  "pwds.5.streets.txt#5.0070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): PWDS 5.0070 driveways and approaches; the corner distances and
+      curb-cut spacing are held in driveway_spacing.yaml, and the 16 ft minimum and 36 ft maximum
+      cut are met by the pod's one 12 ft lane with 3 or 6 ft wings (pwds.5.streets.txt#L439-L476;
+      driveway_spacing.yaml#L992-L1054).
+    fingerprint: 4e8a772b6558c560
+  "pwds.5.streets.txt#5.0081":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): PWDS 5.0081 street lighting; PGE pole colour and 30 ft pole
+      height and the IES illumination table by street and area class are street-light engineering,
+      not a dimension on a lot or building (pwds.5.streets.txt#L494-L533).
+    fingerprint: 1226c9b666f8b2b1
+  "pwds.5.streets.txt#5.0090":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): PWDS 5.0090 dead-end streets and cul-de-sacs; the 200 ft line
+      lets a short dead-end street use another turnaround shape, which is design for a new street
+      the pod never builds (pwds.5.streets.txt#L568-L571).
+    fingerprint: e88bb996e7ad9e3d
+  "pwds.5.streets.txt#5.0101":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): PWDS 5.0101 alleys; the 12 ft paving in a 16 ft right-of-way is
+      the standard for new alleys dedicated in commercial and industrial developments, which the
+      pod neither builds nor dedicates (pwds.5.streets.txt#L583-L587).
+    fingerprint: 5d5d43db356f4292
+  "pwds.5.streets.txt#5.0110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): PWDS 5.0110 offset-crown local street design on adverse
+      topography; crown, cross-slope and curb-elevation limits for building a street, not for a
+      lot (pwds.5.streets.txt#L612-L619).
+    fingerprint: 1c1775bc80a86d0c
+  "pwds.5.streets.txt#5.0120":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): PWDS 5.0120 raised medians in the street, allowed only with
+      Public Works approval; a median's 2 ft setback from the lane is roadway design, not lot
+      placement (pwds.5.streets.txt#L624-L627).
+    fingerprint: f57a5da159412213
 definitions:
   # "'Corner lot' means the total area of a lot abutting on two or more streets,
   # other than an alley, at their intersection."
@@ -647,10 +784,10 @@ definitions:
 # "Except as provided in ... Chapter 17.76 (Exceptions)" (17.14/17.14.050.txt#L5). Read in full,
 # every subsection relaxes: projections and height exceptions, front-yard averaging, a 10 ft front on
 # a private street or flag access, the owner naming the front of a through lot, setback exceptions
-# that "may be authorized" (17.76.exceptions.txt#L121-L157). 17.76.040(5) says a flag lot's line
-# designation "may be modified to allow flexibility" (L139-L149), a discretionary relief; the screen
+# that "may be authorized" (17.76.040.txt#L5-L48). 17.76.040(5) says a flag lot's line
+# designation "may be modified to allow flexibility" (17.76.040.txt#L27-L37), a discretionary relief; the screen
 # measures 17.06.290's line, the stricter default. The one rule that could bind, 17.76.030 (an
-# undersized lot of record held to one single-household dwelling, L113), only bites a lot admitted by
+# undersized lot of record held to one single-household dwelling, 17.76.030.txt#L5-L6), only bites a lot admitted by
 # lot-of-record relief, and no Gladstone zone resolves lot_of_record_relief, so such a lot is already
 # held to the zone minimum. Reading it can admit lots, never reject one the screen admits.
 crossrefs:
@@ -780,23 +917,13 @@ crossrefs:
   # -- that the state cap on middle-housing parking disposed of the reference -- is an argument
   # about how many spaces and it answered nothing the geometry asks. The reading that replaced it
   # is in `defaults`, beside the numbers it produced.
-  "17.80":
-    outcome: procedure
-    note: >-
-      Design Review, named in the opening sentence of both 17.48.030 and 17.48.040. It is the
-      process a development goes through, not a dimension it has to meet, and the reading of which
-      developments those sections reach is recorded in `defaults` rather than settled by fetching a
-      procedure chapter. Nothing in 17.80 could add a number to a stall.
-  "17.80.090":
-    outcome: procedure
-    note: >-
-      Minor exception, the other half of 17.48.030(2)(e) and the only binding reference the parking
-      chapter opened: an exception to a minimum or maximum parking ratio of 25 percent or less is
-      granted through it, anything larger through the variance chapter. It stands beside the
-      parking minimum and maximum because it can move both, and it moves them for an applicant who
-      asks -- which is a thing a person does at a counter, not a thing a parcel is. A screen that
-      granted itself exceptions would be reporting what could be argued for rather than what the
-      code says.
+  # Rulings on "17.80" and "17.80.090" (procedure, unfetched) stood here until
+  # 2026-12-05, when lane holds-reading fetched Chapter 17.80 whole to cite
+  # 17.80.021(1)(a): "Single-household dwellings, middle housing, and their
+  # allowed accessory uses" are excepted from design review
+  # (17.80.021.txt#L1-L11). What they said still holds: design
+  # review is a process, and the 17.80.090 minor exception to a parking ratio
+  # is a thing an applicant asks for, which a screen does not grant itself.
   "17.52.060":
     outcome: procedure
     note: >-
@@ -869,6 +996,30 @@ code:
     # numbers in eCode360's one-label-per-line form, which the thinness guard
     # reads as a landing page. Read 2026-11-29: it is the chapter.
     allow_thin: true
+  - id: "17.80.design-review"
+    url: https://ecode360.com/print/GL4459?guid=51435166
+    title: "Chapter 17.80 - Design Review"
+    # Fetched 2026-12-05 (lane holds-reading) to cite 17.80.021(1)(a), which
+    # exempts single-household dwellings and middle housing from design review
+    # and so decides which developments the 17.48.040 parking strip reaches.
+    # eCode360 now answers a plain client with a challenge; the fetch used a
+    # browser-impersonating client and stored the print view whole.
+    allow_thin: true
+  # Fetched 2026-12-07 (FOLLOWUPS 105 round 6, standing download OK of
+  # 2026-11-09): 17.50.040 sends street design to "improvement specifications
+  # adopted pursuant to GMC Section 17.42.030" (17.50/17.50.040.txt#L5).
+  # READ 2026-12-07, NOT ENCODED (procedure): 17.42.030 says only that a
+  # developer's improvements conform to this title, GMC 12.02 (street
+  # excavation) and "any supplemental design and construction specifications
+  # adopted by the city" -- the Public Works Design Standards, held as
+  # pwds.5.streets -- and then sets plan approval, notice and inspection
+  # (17.42/17.42.030.txt#L5-L30). It states no dimension; the right-of-way
+  # widths 17.50.040(1) prints after the pointer are its own. 17.42.010 is a
+  # purpose and 17.42.020 bars goods and parking on the right-of-way.
+  - id: "17.42.general-provisions"
+    url: https://ecode360.com/print/GL4459?guid=51433906
+    title: "Chapter 17.42 - General Provisions (Development Standards)"
+    allow_thin: true
   # ---- The four environmental districts, read 2026-09-03 ----
   #
   # Gladstone superimposes four overlay districts on its base zoning, each its
@@ -915,7 +1066,12 @@ code:
   # publishes the Willamette River Greenway boundary as a line, not an area,
   # and the city's zoning service carries base zones only, so there is nothing
   # to draw the kill from. Short because it defers to Chapter 17.70, not
-  # because the URL is wrong.
+  # because the URL is wrong. HELD SINCE 2026-12-05 (lane cov-clack-b,
+  # coordinator call 2026-12-05-gladstone-greenway-yellow-within-100ft, by
+  # analogy to the county's "Yellow within 100 ft"): a lot within 100 ft of
+  # the state's 1976 line, either side, is YELLOW (resource_overlays TRACED
+  # gladstone_greenway, 17.28.greenway.txt#L27,L35,L107). Never RED; a lot
+  # wholly inside the line and more than 100 ft from it is not reached.
   - id: "17.28.greenway"
     url: https://ecode360.com/print/GL4459?guid=51433409
     title: "Chapter 17.28 - Greenway Conditional Use District (GW)"
@@ -1184,6 +1340,42 @@ defaults:
     url: https://ecode360.com/51434026
     retrieved: '2026-08-29'
     quote: "or/clackamas/gladstone/17.48/17.48.040.txt#L1,L5,L27-L29,L47-L50"
+  parking_lot_line_buffer_binds:
+    # DESIGNED IN (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-planted-strip-designed-in-gladstone): "Can we not
+    # design in the strip so that in those areas, we have a stripped parking
+    # lot?" The state's same-as-a-house rule (OAR 660-046-0220(2)(e)(E)) is not
+    # read to strike the strip, and the lot is no longer a closer look
+    # (PARKING-STRIP-UNCONFIRMED, 2026-10-04): the fit keeps the strip's
+    # width between the court and lane and every lot line that is not a
+    # street, so a plan that fits with it passes this rule and one that
+    # misses only by it misses (`flats.ingest.quadfit.strip_waived`).
+    # The strip as printed (lane rulings-1205-strip): 17.48.040(2)(e) sets
+    # "Parking spaces along the outer boundaries of a parking lot" back "a
+    # minimum of five feet from the property line", contained by a 4 in curb
+    # for which only a bumper rail may substitute (#L47-L50): no wall or
+    # planting option narrows the five feet. It reaches "All structures and
+    # developments subject to design review" (#L5). The spaces, not the aisle,
+    # are named; the screen keeps the whole court five feet off (conservative).
+    value: true
+    cite: GMC 17.48.040(2)(e), parking spaces set back five feet from the property line, held as designed in (Steph 2026-12-05)
+    url: https://ecode360.com/51434026
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/gladstone/17.48/17.48.040.txt#L5,L47-L50"
+  parking_lot_line_buffer_lane:
+    # The five feet of 17.48.040(2)(e) is owed by "Parking spaces along the
+    # outer boundaries of a parking lot" (#L49): the spaces, not the access
+    # aisle or the drive. So the strip designed in (Steph 2026-12-05,
+    # rulings.yaml 2026-12-05-planted-strip-designed-in-gladstone) keeps the
+    # court off the lot line and leaves the drive lane free to use the side
+    # setback (`parking_side_yard_allowed` lane_and_court, below). The lane's
+    # own gap to the line is still asked by the driveway floor
+    # (flats/config/driveway_lot_line.yaml, PWDS 5.0070(D)(5)).
+    value: false
+    cite: GMC 17.48.040(2)(e), the five-foot setback is owed by parking spaces along the outer boundaries of a parking lot
+    url: https://ecode360.com/51434026
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/gladstone/17.48/17.48.040.txt#L47-L50"
   # WHERE THE PARKING MAY SIT, THE SIDE HALF. `parking_side_prohibited` is the
   # townhouse-branch sentence "No off-street parking shall be allowed in the
   # front yard or side yard of a townhouse", held apart from
@@ -1350,6 +1542,7 @@ defaults:
     url: https://www.ci.gladstone.or.us/media/16616
     retrieved: '2026-11-30'
     quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L22"
+    via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13,L70"
   row_to_centerline_every_street_width_by_class:
     value:
       - ["Arterial", 46]
@@ -1359,12 +1552,13 @@ defaults:
     url: https://www.ci.gladstone.or.us/media/16616
     retrieved: '2026-11-30'
     quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L10-L12,L22-L24"
+    via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13"
   row_to_centerline_class_by:
     value: gladstone
     cite: "GMC 17.50.040(1)(a), right-of-way widths per Table 16 'consistent with a street's functional classification'; Ord. 1545 brings middle housing to Chapter 17.50's frontage requirements. The TSP's class map (Figure 9) is not held as data: a street the county inventory does not draw that Metro and OpenStreetMap both call local reads Local (2026-10-09-quiet-street-both-agree); every other line is unread (street_row_clackamas_city)"
     url: https://ecode360.com/print/GL4459?guid=51434135
     retrieved: '2026-11-30'
-    quote: "or/clackamas/gladstone/17.50.circulation.txt#L207,L219,L263"
+    quote: "or/clackamas/gladstone/17.50/17.50.040.txt#L1,L13,L70"
 zones:
   R7.2:
     max_density_du_per_acre:
@@ -2030,6 +2224,10 @@ zones:
       off for certain (lidar) and the FM district's floodplain as a maybe; the
       other deductions are ones nothing here measures and stay assumed absent.
   C2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/gladstone/17.18.c-2.txt#L13 "C-2 - COMMUNITY COMMERCIAL DISTRICT". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     # Gladstone TSP (2017) Table 16's "Commercial Zones" right-of-way:
     # Arterial 46-88, Collector 46-90. A line whose class is unread keeps the
     # widest, 90, and is held; a read class takes the range's bottom, the same
@@ -2040,6 +2238,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+      via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13,L70"
     like:
       # 17.18.060(5)(a): "Attached residential dwellings, townhouses, and
       # cottage cluster uses shall comply with the minimum lot area
@@ -2230,6 +2429,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+      via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13,L70"
     like:
       zone: MR
       cite: GMC 17.20.040(3), dwellings are a conditional use "subject to GMC Sections 17.14.050(1) through (5)", the Multi-Household district's dimensional standards
@@ -2324,6 +2524,7 @@ zones:
       url: https://www.ci.gladstone.or.us/media/16616
       retrieved: '2026-11-30'
       quote: "or/clackamas/gladstone/tsp.2017.cross-sections.txt#L9-L12,L23"
+      via: "or/clackamas/gladstone/17.50/17.50.040.txt#L13,L70"
     like:
       zone: R7.2
       cite: GMC 17.16.040(6), dwellings are a conditional use "subject to GMC Sections 17.10.050(1) through (4)", the R-7.2 district's dimensional standards
@@ -2462,13 +2663,31 @@ clear_vision:
     basis: lot_line
     source: data/flats/books/sight-manuals/gladstone/gmc-17.54-clear-vision.txt#L17-L40
     cite: GMC 17.54.020
+    # GMC 17.54.020(1)'s table as printed (L30-L39): Right-of-Way "80'" ->
+    # Measurement Each Lot Line "20'", "60'" -> "30'", "50' or less" -> "40'".
+    # Each street sizes its own side: the leg along a street's lot line is
+    # the one that street's measured width earns (flats/geom/row_width.py;
+    # FOLLOWUPS 239), and an unmeasured street's side keeps 40. A printed
+    # width is a floor (79.5 is under 80), a width between rows takes the
+    # next narrower row's leg, over 80 takes 20. Steph 2026-12-07, rulings.yaml
+    # 2026-12-07-gladstone-sight-each-street-own-side (replacing the
+    # coordinator's narrower-street-on-both, 2026-12-05-gladstone-sight-row-width).
+    row_width_legs_ft:
+    - [80, 20]
+    - [60, 30]
+    - [50, 40]
+    row_width_quote: data/flats/books/sight-manuals/gladstone/gmc-17.54-clear-vision.txt#L30-L39
     note: 'Measured along the property lines, 20/30/40 ft for an 80/60/50-or-less ft right of way (L17-L40).
       A building is barred: 17.54.010 applies the standards ''to all development in the city'' (L14), and
       (2)(a) excepts only ''permanent buildings existing on the date'' (L41, L48), so a new one is caught
-      (read 2026-11-13). The figure stays unsettled: the right-of-way width is not mapped, and a right of
-      way over 80 ft is not listed. Unsettled: the conservative default (rulings.yaml 2026-11-09-sight-triangle-corner-check):
-      the area bars buildings at its largest plausible size; a corner lot it reaches is YELLOW, never GREEN
-      and never RED on it.'
+      (read 2026-11-13). Since FOLLOWUPS 239 (2026-12-05) the right-of-way width is measured: the lesser
+      of twice the lot line''s distance to the mapped centre line and the gap across the street to the
+      first private lot of the county fabric, per street, and each street sizes its own side (row_width_legs_ft;
+      Steph 2026-12-07, rulings.yaml 2026-12-07-gladstone-sight-each-street-own-side). A street not
+      measured keeps the 40 ft leg on its own side. The rule stays
+      unsettled: the measured triangle is the largest the area may be, so a lot clear of it is GREEN, a
+      lot inside it YELLOW, and no lot is RED on it (rulings.yaml 2026-11-09-sight-triangle-corner-check):
+      the measure reads the street at its narrowest, never a figure the city is sure to keep.'
     # Parked vehicles (FOLLOWUPS 161): 'sign, fence, hedge, shrubbery, natural growth or other obstructions to the view' -- a parked car read as one (judgement, the conservative side).
     vehicles: true
     vehicles_quote: data/flats/books/sight-manuals/gladstone/gmc-17.54-clear-vision.txt#L20-L22

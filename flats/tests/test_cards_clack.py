@@ -39,6 +39,9 @@ def test_west_linn_unit_lots_are_single_family_and_not_asked(corpus: RuleSet) ->
 
 def test_west_linn_landscape_quote_is_the_printed_sentence(corpus: RuleSet) -> None:
     value = corpus.layers[WL].defaults["min_landscaped_pct"]
-    path, line = value.prov.quote.split("#L")
-    said = (STORE / path).read_text(encoding="utf-8").splitlines()[int(line) - 1]
+    path, span = value.prov.quote.split("#L")
+    # The city cut made the quote a range (#L26-L28), a sentence to a line: read it whole.
+    first, _, last = span.partition("-L")
+    lines = (STORE / path).read_text(encoding="utf-8").splitlines()
+    said = " ".join(lines[int(first) - 1 : int(last or first)])
     assert "Residential uses (non-single-family). A minimum of 25 percent of the gross site area" in said

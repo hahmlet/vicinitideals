@@ -71,13 +71,6 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L2 (not the pod): planned unit development density.
     fingerprint: 0770b9625c3a85d1
-  "kcc.16.124.landscaping.txt#16.124.130":
-    queue: nofield
-    outcome: not_a_statement
-    note: >-
-      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
-      written in words). L303 (not the pod): definition or landscaping text.
-    fingerprint: e6722c1c7d178d16
   "16.102.040.txt#16.102.040":
     queue: condition
     outcome: never
@@ -120,7 +113,7 @@ readings:
       (held): 25% slope avoidance, stricter in slope.yaml 15% RED (ruling
       2026-10-04-slope-grade-bands). L241, L250: mitigation and adjustment. New word-number lines
       L85, L87, L149, L150, L151 as triaged in missed_reading_2026_11_30.
-    fingerprint: 8ada1aa13ae14841
+    fingerprint: b3b548f89f5af230
   "16.114.110.txt#16.114.110":
     queue: nofield
     outcome: other_stage
@@ -230,18 +223,7 @@ readings:
       Terrace, for clusters). New word-number lines L8, L11, L12, L14, L55, L59, L69 as triaged in
       missed_reading_2026_11_30.
     fingerprint: 7a446ef39e6559d5
-  "kcc.16.124.landscaping.txt#16.124.110":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L213, L225 (inside held strip): tree
-      heights and spacing within the 16.124.110 buffer the yaml holds as
-      parking_lot_line_buffer_ft. L250-L252 (not the pod): the 10 ft buffers of Table 16.124.F-1
-      around parking that serves multi, mixed-use, commercial or institutional uses; the yaml
-      reads F as not reaching the stalls of a fourplex (L482-L484). New word-number lines L220,
-      L222 as triaged in missed_reading_2026_11_30.
-    fingerprint: 525a77d55d5700c9
-  "kcc.16.124.landscaping.txt#16.124.120":
+  "16.124.120.txt#16.124.120":
     queue: nofield
     outcome: other_building
     note: >-
@@ -250,17 +232,7 @@ readings:
       16.124.140 A, for parking in the limited commercial zone at one tree per ten stalls, which
       the 4-6 stalls of the pod never reach. New word-number lines L287, L292 as triaged in
       missed_reading_2026_11_30.
-    fingerprint: 2ffc44f92f87f364
-  "kcc.16.124.landscaping.txt#16.124.140":
-    queue: nofield
-    outcome: design
-    note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L316-L345 (design): 16.124.140 B
-      tree-canopy credit and the 30 percent canopy over parking, plus 16.124.150 reseeding rates
-      in the right column. Canopy hangs over the stalls and claims no ground the court or building
-      needs, as the Tualatin 30 percent canopy rule was read (tualatin.yaml L1260-L1265). New
-      word-number lines L338 as triaged in missed_reading_2026_11_30.
-    fingerprint: 2b1782002bfa9491
+    fingerprint: 5bbad78e523b0fb2
   "kcc.16.24.definitions.txt#16.140":
     queue: nofield
     outcome: not_a_statement
@@ -280,7 +252,229 @@ readings:
       lot line, shade point, south, sunchart); they define words and bind nothing. New word-number
       lines L758, L866, L867, L1001, L1010, L1012, L1196 as triaged in missed_reading_2026_11_30.
     fingerprint: ed7c49000c42164e
+  "16.104.060.txt#16.104.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): King City 16.104.060 is the commercial zone's outdoor-display rule
+      and the King City Plaza shopping-centre master plan triggers; business buildings only, never
+      the pod (or/washington/king-city/16.104/16.104.060.txt#L2-L12).
+    fingerprint: 866d92db4bdf578f
+  "16.114.080.txt#16.114.080":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Kingston Terrace Goal 5 wetland safe-harbor review: applicability,
+      submittal contours and delineation rules are procedure; the one standard (no development
+      within 25 ft of a map-only wetland, L103) sits inside the screen's 200 ft cws_offmap_lwi
+      flag, which lists king_city (Lot Analysis/quadfit/config/overlays.yaml#L2091-L2104), so no
+      field is needed (or/washington/king-city/16.114/16.114.080.txt#L103).
+    fingerprint: bc5f098e31e82c9f
+  "16.114.150.txt#16.114.150":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Kingston Terrace development plan review; it expressly does not
+      apply to quadplexes or middle housing on existing lots (16.114.150 B.1-B.2), so its
+      submittal, adjustment and modification figures never reach the pod
+      (or/washington/king-city/16.114/16.114.150.txt#L4-L6).
+    fingerprint: fbe04ccdb215bbb7
+  "16.132.100.txt#16.132.100":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): King City 16.132.100 loading area standards; off-street loading
+      binds commercial uses of 10,000 sq ft or more receiving goods by truck, not a 4-unit
+      residential pod (or/washington/king-city/16.132/16.132.100.txt#L10-L11).
+    fingerprint: 83c629514cedca87
+  "16.136.060.txt#16.136.060":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): King City 16.136.060 reservoir (stacking) lanes for drive-in uses
+      such as banks, restaurants, gas stations and attended parking facilities; the pod provides
+      no drive-in service (or/washington/king-city/16.136/16.136.060.txt#L2-L16).
+    fingerprint: 340b3690fe829f93
+  "16.146.040.txt#16.146.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): King City 16.146.040 lets density move off unbuildable ground
+      (floodplain, slopes over 20 percent, etc.) onto buildable ground; a density credit, not a
+      limit on where the pod sits (or/washington/king-city/16.146/16.146.040.txt#L2,L6,L19).
+    fingerprint: ea4837e6ff86d955
+  "16.124.050.txt#16.124.050":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): King City 16.124.050-060 street tree rules (root barriers, spacing
+      from lights, curbs and driveways) are planting specifications in the right-of-way strip; the
+      pod can meet them and they take no lot ground
+      (or/washington/king-city/kcc.16.124.landscaping.txt#L117-L136).
+    fingerprint: 987486f8d77f2149
+  "kcc.16.24.definitions.txt#16":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Solar-access definition of "undevelopable area" in 16.24.020 (slopes
+      over 20 percent facing away from south); a definition used by solar lot rules, not a
+      standard on the pod (or/washington/king-city/kcc.16.24.definitions.txt#L919-L934).
+    fingerprint: e64e8ab7be916f42
+  "kcc.16.24.definitions.txt#16.140.070":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Floodplain definitions in 16.24.020 (recreational vehicle, special
+      flood hazard area, substantial damage); definitions only, flood fringe is held YELLOW by
+      ruling 2026-10-06-fema-fringe-stays-yellow
+      (or/washington/king-city/kcc.16.24.definitions.txt#L309-L361).
+    fingerprint: 5b137fa3927016e5
+  "kcc.16.24.definitions.txt#16.24.040":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): OCR text of the 16.24.040 solar-access figures (shade reduction
+      line, protected solar building line); illustrations attached to definitions, not standards
+      (or/washington/king-city/kcc.16.24.definitions.txt#L1526-L1591).
+    fingerprint: 763d01b9516b6649
+  "16.102.050.txt#16.102.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): King City 16.102.050 NMU design table (entrances, windows, garage
+      doors, outdoor area, commercial frontage, 85% coverage); NMU admits no fourplex so none of
+      it ever reaches the pod; or/washington/king-city/16.102/16.102.050.txt#L1-L63;
+      king-city.yaml#L1897-L1908
+    fingerprint: b1fefba236621978
+  "16.94.050.txt#16.94.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): King City 16.94.050 R-12 design table; the entrance and
+      attached-unit outdoor area are held, and the flagged porch alternative, glazing,
+      garage-door, detached, multi-family and common-area rows never bind the pod (no garage,
+      design ruling); or/washington/king-city/16.94/16.94.050.txt#L1-L39;
+      king-city.yaml#L1296-L1308,L1382-L1388; rulings.yaml 2026-10-14-unchecked-design-details;
+      rulings.yaml 2026-11-08-no-porch-end-door
+    fingerprint: 390934d185f6937d
+  "16.84.050.txt#16.84.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): King City 16.84.050 design table (R-9, R-15, R-24, AT); entrance and
+      attached-unit outdoor area are held, and the flagged porch alternative, glazing,
+      garage-door, detached and common-area rows never bind the pod (no garage, design ruling);
+      or/washington/king-city/16.84/16.84.050.txt#L1-L36; king-city.yaml#L1112-L1126,L1198-L1204;
+      rulings.yaml 2026-10-14-unchecked-design-details; rulings.yaml 2026-11-08-no-porch-end-door
+    fingerprint: 065348b823cba4e1
+  "16.104.050.txt#16.104.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): King City 16.104.050 LC design rules (commercial entrances, 40%
+      glazing, sill height); LC refuses the pod, so nothing here reaches it;
+      or/washington/king-city/16.104/16.104.050.txt#L1-L12; king-city.yaml#L1909-L1919
+    fingerprint: fa731e75e01b56b8
+  "16.104.040.txt#16.104.040":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): King City 16.104.040 LC dimensional table; LC permits multi-family
+      of five or more units and no fourplex, so its lot, setback and height rows never apply to
+      the pod; or/washington/king-city/16.104/16.104.040.txt#L1-L51; king-city.yaml#L1909-L1919
+    fingerprint: 43bbcba0fda314f1
+  "16.132.040.txt#16.132.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): King City 16.132.040 parking maximums; flagged rows are retail,
+      office, automotive and public uses; the townhome row (1.5 per unit) is held;
+      or/washington/king-city/16.132/16.132.040.txt#L1-L27; king-city.yaml#L1134-L1139
+    fingerprint: 2ab3adf83a5d62d7
+  "16.132.070.txt#16.132.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): King City 16.132.070 bicycle minimums; flagged rows are retail,
+      office and automotive uses, and single-family attached needs none;
+      or/washington/king-city/16.132/16.132.070.txt#L4-L12,L17-L27; king-city.yaml#L176-L183
+    fingerprint: 399d5bd29c9f18d8
+  "16.136.040.txt#16.136.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): King City 16.136.040 access for non-residential uses by parking
+      count; the pod's residential drive is 16.136.030 A, held at 30 ft;
+      or/washington/king-city/16.136/16.136.040.txt#L1-L18;
+      or/washington/king-city/16.136/16.136.030.txt#L1-L2; king-city.yaml#L1170-L1181
+    fingerprint: 86b855a0dcf27153
+  "16.124.060.txt#16.124.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      The two-column page mixes 16.124.060 street-tree location and 16.124.090 exemptions. Trees
+      are "not be planted within two feet" of hard surfaces, tree-well cuts are "at least four by
+      four feet", and pruning gives "eight feet of clearance above sidewalks"
+      (or/washington/king-city/16.124/16.124.060.txt#L10, L19, L23). These are planting and
+      maintenance specifications, mostly in the street. No lot dimension could fail the pod.
+      [Re-read 2026-12-08 on the section file or/washington/king-city/16.124/16.124.060.txt, after
+      the code-library cut detached the ruling made on kcc.16.124.landscaping.txt#16.124.060
+      (nofield/design).]
+    fingerprint: 90e19484a92d3db4
+  "16.124.130.txt#16.124.130":
+    queue: nofield
+    outcome: design
+    note: >-
+      16.124.130 sets how fence, wall and landscaping heights are measured and caps a
+      berm-plus-fence at "the six-foot height limitation for screening"
+      (or/washington/king-city/16.124/16.124.130.txt#L3-L8). The other card lines are two-column
+      bleed from 16.124.140 B (tree canopy over parking areas, e.g. "minimum effective tree canopy
+      coverage of thirty (30) percent over all parking areas", #L33-L36, credited at 75 percent,
+      #L17-L21), the LC-zone island tree "minimum mature height of twenty feet" (#L1), and
+      16.124.150 revegetation seeding rates (#L38-L43). None is a dimension of the pod, its lot or
+      its stalls: they are fence and landscaping/canopy planting standards, which the screen does
+      not model and which trees in a setback strip can meet. Same substance as the old
+      "landscaping text, not the pod" (nothing owed); the nofield word for it is design, since the
+      lines are real requirements rather than non-statements. The half-acre threshold B.3 names is
+      printed nowhere in the stored King City text (grep of king-city/ for "16.124.140" and "tree
+      canopy"), which does not change the answer. [Re-read 2026-12-08 on the section file
+      or/washington/king-city/16.124/16.124.130.txt, after the code-library cut detached the
+      ruling made on kcc.16.124.landscaping.txt#16.124.130 (nofield/not_a_statement).]
+    fingerprint: 05ee43c4e5c4a545
+  "16.124.080.txt#16.124.080":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      The section file prints 16.124.080 with 16.124.110 buffering in the next column. L40-L52
+      give the tree and screen heights inside a required buffer, e.g. trees "not less than ten
+      feet high for decid[uous]" (16.124/16.124.080.txt#L38-L52). Those are planting specs; the
+      buffer width itself is held as parking_lot_line_buffer_ft (king-city.yaml#L962-L982).
+      L79-L81 are Table 16.124.F-1 rows for parking that serves "dwelling, multi, mixed-use,
+      commercial, and institutional development" next to fourplexes (#L59-L69). A fourplex is in
+      the protected class, not the parking class, as king-city.yaml#L945-L947 reads it. Nothing
+      owed. [Re-read 2026-12-08 on the section file or/washington/king-city/16.124/16.124.080.txt:
+      the code-library cut spread the lines of kcc.16.124.landscaping.txt#16.124.110
+      (nofield/other_building) over several section files, and this is one.]
+    fingerprint: 71691df968ffba7b
 crossrefs:
+  "16.124.110":
+    outcome: read
+    note: >-
+      Held and encoded. KCMC 16.124.110 Buffering/screening requirements is printed in the right-
+      hand column of the two-column Municode page, so its heading stands mid-line
+      (or/washington/king-city/kcc.16.124.landscaping.txt#L178) and the cut carried sections 090-110
+      inside the right column of 16.124.060-080 (16.124/16.124.080.txt#L4, the running heads at
+      #L17,L55, and the self-reference "comply with the standards of Sections 16.124.110" at #L83).
+      parking_lot_line_buffer_ft quotes its subsection C (16.124/16.124.080.txt#L19-L24). The column
+      defect in the cut is a known gap for the code library (FOLLOWUPS 73), not an unread rule. Read
+      2026-12-07.
+  "16.114.24":
+    outcome: misread
+    note: >-
+      A figure caption, "Figure 16.114.24 Alley" (or/washington/king-
+      city/16.114/16.114.120.txt#L317), not a section. The alley's numbers are the table row that
+      names the figure, "Figure 16.114-24 20.0-34.5 feet ... 14-20 feet" (#L252-L254), held in the
+      same file; the image adds no figure the row does not print. Read 2026-12-07.
   # --- FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, read from the citing sentence ---
   "16.164":
     outcome: other_path
@@ -460,6 +654,42 @@ code:
   title: "KCMC Chapter 16.136 - Circulation and Access"
   start: "CIRCULATION AND ACCESS"
   end: "Chapter 16.140"
+  extraction: plain
+# Coverage wave 1 (cov-wash, 2026-12-05): the four chapters Table 16.114-1
+# says apply in Kingston Terrace that the store did not hold (the
+# completeness check, docs/flats/completeness-2026-11/king-city.md item 4).
+# Read: 16.120 reaches HUD-code manufactured homes only, not a building under
+# the structural specialty code (kcc.16.24.definitions.txt#L1271-L1281);
+# 16.128 is a tree permit (no tree limit holds a lot, Steph
+# 2026-11-01-trees-ignored-entered-per-lot); 16.140 is the flood chapter,
+# carved RED with a 250 ft drainage-hazard closer look (overlays.yaml
+# king_city_flood_area / king_city_drainage_hazard, rulings.yaml
+# 2026-12-05-king-city-flood-area-red); 16.212 is street and accessway
+# layout for land divisions, applied in Kingston Terrace "as modified by
+# Section 16.114.120" (dedication not encoded, as 16.114.120's).
+- id: "kcc.16.120.manufactured-homes"
+  url: https://api.municode.com/PublicationPdfDownload/3913
+  title: "KCMC Chapter 16.120 - Manufactured/Mobile Home Regulations"
+  start: " MANUFACTURED/MOBILE HOME"
+  end: "Chapter 16.124"
+  extraction: plain
+- id: "kcc.16.128.tree-removal"
+  url: https://api.municode.com/PublicationPdfDownload/3913
+  title: "KCMC Chapter 16.128 - Tree Removal"
+  start: "TREE REMOV AL"
+  end: " PARKING AND LOADING"
+  extraction: plain
+- id: "kcc.16.140.floodplain-drainage"
+  url: https://api.municode.com/PublicationPdfDownload/3913
+  title: "KCMC Chapter 16.140 - Floodplain and Drainage Hazard Areas"
+  start: "FLOODPLAIN AND DRAINAGE HAZARD"
+  end: "WEST KING CITY PLANNING AREA"
+  extraction: plain
+- id: "kcc.16.212.neighborhood-circulation"
+  url: https://api.municode.com/PublicationPdfDownload/3913
+  title: "KCMC Chapter 16.212 - Neighborhood Circulation"
+  start: "NEIGHBORHOOD CIRCULATION"
+  end: "CITY OF KING CITY"
   extraction: plain
 - id: "kcc.16.144.vision-clearance"
   url: https://api.municode.com/PublicationPdfDownload/3913
@@ -728,22 +958,22 @@ defaults:
     cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
     url: https://api.municode.com/PublicationPdfDownload/3913
     retrieved: '2026-09-29'
-    quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198"
+    quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
     variants:
       - value: 5
         when: [abuts_lower_density_zone]
         cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-        quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205"
+        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
       - value: 10
         when: [abuts_commercial_zone]
         cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-        quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208"
+        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
       # Both: one strip off every line, the larger (one variant naming both,
       # so the two rows are not an equal tie).
       - value: 10
         when: [abuts_lower_density_zone, abuts_commercial_zone]
         cite: King City KCMC 16.124.110 C.2 and C.3, five feet beside a single-family zone and ten beside a commercial zone; the ten held off every non-street line
-        quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208"
+        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: King City KCMC 16.24, a setback runs from the wall or foundation of a building; no chapter bars parking from an interior side yard
@@ -942,7 +1172,7 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C buffers a commercial or multi-family property abutting a lesser zone; 16.84.010, Multi-dwelling N in R-9
-      quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L208"
+      quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L35"
       via: "or/washington/king-city/16.84/16.84.010.txt#L4,L14"
     min_lot_sqft:
       value: 1500
@@ -1950,7 +2180,34 @@ zones:
   # encoded either. 16.114.120 streets and dedication, which take ground
   # from a lot nothing measures.
   # ------------------------------------------------------------------
+  # Coverage wave 1, wash-gaps-2 (2026-12-05): the three Kingston Terrace gaps
+  # cov-wash left, read and closed.
+  # - Neighborhood circulation (16.212, "Applies as modified by Section
+  #   16.114.120", 16.114/16.114.020.txt#L58): RULED OUT for the pod. 16.212
+  #   reaches only partitions and subdivisions, site plan review and
+  #   conditional uses (kcc.16.212.neighborhood-circulation.txt#L9-L19); in
+  #   Kingston Terrace site plan review is "Exempt" (16.114.020.txt#L36), and
+  #   development plan review "shall not apply to" a quadplex on an existing
+  #   lot (16.114/16.114.150.txt#L4-L6), a Type I permit (#L12). The pod on a
+  #   lot of record is none of the three.
+  # - Kingston Terrace street widths (Table 16.114-11, 16.114/16.114.120.txt
+  #   #L77-L78): ALREADY ENCODED where they reach the lot. The table sets the
+  #   street's own build-out; the yard is taken from the 16.80.060
+  #   right-of-way lines (row_to_centerline_named_ft / _other_ft in the
+  #   defaults, 16.80/16.80.060.txt#L1-L12), which 16.114.020 keeps
+  #   (16.114.020.txt#L10, "Only Sections 16.80, 16.82, 16.84.060, and 16.114
+  #   apply").
+  # - Wetlands (16.114.080, a locally significant wetland on Figure 16.114-10
+  #   or within 100 ft of one, 16.114/16.114.080.txt#L18): ALREADY ENCODED as
+  #   a hold. The DSL Local Wetlands Inventory carries King City's Kingston
+  #   Terrace inventory (quadfit overlays dsl_lwi_wetlands, king_city row) and
+  #   cws_offmap_lwi flags every lot within 200 ft of it, past the 100 ft
+  #   reach; metro_wetlands flags the regional inventory.
   KTTC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/king-city/16.80/16.80.020.txt#L20 "Kingston Terrace Town Center Mixed-Use". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: King City KCMC Chapter 16.114 (KTTC Kingston Terrace Town Center), 16.114.040 and 16.114.050
       url: https://api.municode.com/PublicationPdfDownload/3913
@@ -1960,6 +2217,24 @@ zones:
       cite: King City KCMC 16.114.040 Table 16.114-2 (Duplex, Triplex, Fourplex Y) and 16.114.150 B.2 (middle housing on an existing lot allowed outright)
       quote: "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L114-L118,L142-L150,L3007-L3019"
       via: "or/washington/king-city/kcc.16.114.kingston-terrace.txt#L108-L110"
+      # The Regulating Plan, Figure 16.114-9, places a Municipal Zone (City
+      # Hall, library and public facilities at River Terrace Boulevard and
+      # the Fischer Road extension; the Clean Water Services pump station
+      # site) and the Town Center's public parks and open space (16.114.100
+      # B.2 and B.4). A lot on that ground is not a house lot, and touching
+      # mapped open space is RED outright (Steph 2026-11-18); the figure is a
+      # picture, traced since wash-gaps-2 (drawn_areas
+      # kingston_terrace_reserved, below): a lot touching the traced reserves
+      # grown 150 ft is held, a lot clear of them released. The registration
+      # leaves the reserves up to ~130 ft unplaced and B.4 only "illustrates"
+      # the parks, so the hold is never turned RED (coordinator call,
+      # ruling 2026-12-05-king-city-regulating-plan-traced). B.3's Mixed-Use Zone along
+      # River Terrace Boulevard defines what a mixed-use building holds; it
+      # does not require one, and Table 16.114-2 lets the fourplex in.
+      qualified_by:
+        fact: king_city_regulating_plan_reserved
+        cite: "King City KCMC 16.114.100 B.2 and B.4, the Regulating Plan (Figure 16.114-9) locates a Municipal Zone and the public parks and open space of the Town Center neighborhood"
+        quote: "or/washington/king-city/16.114/16.114.100.txt#L22-L26,L30-L31"
     # 16.124.110 C.1 (see the defaults): ten feet "on a commercial property
     # abutting a residential zone". KTTC admits retail sales and offices
     # (Table 16.114-2, 16.114/16.114.040.txt#L39-L41), so it is read as a
@@ -1969,39 +2244,39 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
-      quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198"
+      quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
       variants:
         - value: 5
           when: [abuts_lower_density_zone]
           cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
         - value: 10
           when: [abuts_commercial_zone]
           cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
         - value: 10
           when: [abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, a ten-foot buffer on a commercial property abutting a residential zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28"
         # Two or three facts true: one variant naming each set, so no two
         # rows are an equal tie (Value.under refuses ties as ambiguous). A
         # single-family neighbour is residential too, so C.1's ten governs.
         - value: 10
           when: [abuts_lower_density_zone, abuts_commercial_zone]
           cite: King City KCMC 16.124.110 C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
         - value: 10
           when: [abuts_lower_density_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1 and C.2, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L205"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32"
         - value: 10
           when: [abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1 and C.3, ten feet either way, held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201,L206-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35"
         - value: 10
           when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35"
     driveway_walkway_ft:
       # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
       # all "Development within Kingston Terrace", not only the multi-dwelling
@@ -2116,6 +2391,11 @@ zones:
       street side 8, rear 10; no height limit; coverage 90 percent of
       buildings and paving, the pod's court and drive counted.
   KTBB:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/king-city/kcc.16.114.kingston-terrace.txt#L157 "Office Y Y N N (office and retail allowed outright in Beef Bend)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: King City KCMC Chapter 16.114 (KTBB Kingston Terrace Beef Bend Neighborhood), 16.114.040 and 16.114.050
       url: https://api.municode.com/PublicationPdfDownload/3913
@@ -2134,39 +2414,39 @@ zones:
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
-      quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198"
+      quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
       variants:
         - value: 5
           when: [abuts_lower_density_zone]
           cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
         - value: 10
           when: [abuts_commercial_zone]
           cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
         - value: 10
           when: [abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, a ten-foot buffer on a commercial property abutting a residential zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28"
         # Two or three facts true: one variant naming each set, so no two
         # rows are an equal tie (Value.under refuses ties as ambiguous). A
         # single-family neighbour is residential too, so C.1's ten governs.
         - value: 10
           when: [abuts_lower_density_zone, abuts_commercial_zone]
           cite: King City KCMC 16.124.110 C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
         - value: 10
           when: [abuts_lower_density_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1 and C.2, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L205"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32"
         - value: 10
           when: [abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1 and C.3, ten feet either way, held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201,L206-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35"
         - value: 10
           when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208"
+          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35"
     driveway_walkway_ft:
       # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
       # all "Development within Kingston Terrace", not only the multi-dwelling
@@ -2750,3 +3030,33 @@ clear_vision:
       takes 20 ft in Kingston Terrace or 35 at a named street; the larger is drawn (the driveway check
       is never RED). Was 15 (A.3), short of both.'
     ruling: 2026-11-09-curb-position-middle-way
+
+# Coverage wave 1, wash-gaps-2 (2026-12-05): the Regulating Plan traced.
+drawn_areas:
+  kingston_terrace_reserved:
+    condition: king_city_regulating_plan_reserved
+    zones: [KTTC]
+    file: or/washington/king-city/kingston-terrace-reserved.geojson
+    # The file is already grown 150 ft past the union of three registrations
+    # (EDGE_FT 0), so touching it is the test. About 127 of the ~395 KTTC
+    # taxlots touch it: the four large unbuilt parcels east of River Terrace
+    # Boulevard (2S1170000203, -0204, -0208, -0400), 2S1180001404 to the
+    # west, 2S118DA10800, and the Kingston Terrace Town Center No. 2
+    # townhouse lots and tracts around Civic Lane, Verdi Lane and Abundance
+    # Avenue; the rest of KTTC is released.
+    within_ft: 1
+    source: >-
+      King City Figure 16.114-9, the Kingston Terrace Regulating Plan (KCMC
+      16.114.070), municode Title 16 PDF page 386: the Town Center Municipal
+      Zone hatch (two sites) and Park Zone green (three strips), traced and
+      carried to EPSG:2913 by three affine fits of the plan district boundary
+      to the zoning layer and Washington County taxlots, unioned and grown
+      150 ft. Traced 2026-12-05.
+    quote: "or/washington/king-city/16.114/16.114.100.txt#L22-L26,L30-L31"
+    cite: KCMC 16.114.100 B.2 (identifies the Municipal Zone) and B.4 (illustrates the public parks and open space)
+    note: >-
+      A hold, never a refusal: B.4 only illustrates the parks, and the three
+      registrations disagree by up to about 130 ft, more than half a strip's
+      width, so no lot can be said to sit on a reserve. The other KCMC
+      Kingston Terrace gaps cov-wash listed are ruled out in the KTTC
+      comments above the zone (circulation, street widths, wetlands).

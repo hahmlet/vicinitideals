@@ -85,7 +85,8 @@ def instructions() -> str:
         "state, in exactly this form:\n\n"
         "key | value exactly as printed\n\n"
         "Rules:\n"
-        "- Cite the passage each value comes from.\n"
+        "- Cite the passage each value comes from. Put only the value after the "
+        "bar: do not repeat its label or a quote of the passage after it.\n"
         "- Copy the value exactly as printed (keep $, commas, %, units). Do not "
         "round, convert, compute or estimate. Skip any field the documents do not "
         "state outright.\n"
@@ -157,6 +158,25 @@ class OmDocument:
 _LINE = re.compile(r"^\s*[-*]?\s*`?([a-z_]+)`?\s*\|\s*(.+?)\s*$")
 
 
+def _line_value(key: str, whole: str, segs: list[tuple[str, bool]]) -> str:
+    """The value on one line, without a supporting quote Claude may add.
+
+    Claude sometimes writes the value and then a cited quote that repeats it
+    with its label (`apn | R337354` + cited `Parcel ID: R337354`). The value
+    is the first piece after the bar, cited or not; a pages field keeps its
+    `(pages X-Y)` part wherever it sits.
+    """
+    pieces = [t.strip() for t, _cited in segs if t.strip()]
+    if not pieces:
+        return whole
+    value = pieces[0]
+    if FIELD_BY_KEY[key].kind == "pages" and not _PAGES.search(value):
+        m = _PAGES.search(whole)
+        if m:
+            value = f"{value} {m.group(0).strip()}"
+    return value
+
+
 def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str]:
     """Turn the reply's text blocks into fields with the citations on each line.
 
@@ -171,9 +191,7 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str
             continue
         start = len(text)
         text += block.text
-        cits = list(getattr(block, "citations", None) or [])
-        if cits:
-            spans.append((start, len(text), cits))
+        spans.append((start, len(text), list(getattr(block, "citations", None) or [])))
 
     fields: dict[str, OmField] = {}
     notes: list[str] = []
@@ -184,14 +202,20 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str
         m = _LINE.match(raw)
         if not m:
             continue
-        key, value = m.group(1), m.group(2).strip()
+        key, whole = m.group(1), m.group(2).strip()
         if key == "note":
-            notes.append(value)
+            notes.append(whole)
             continue
-        if key not in FIELD_BY_KEY or key in fields or not value:
+        if key not in FIELD_BY_KEY or key in fields or not whole:
             continue
+        value_start = line_start + m.start(2)
+        value_end = line_start + m.end(2)
+        segs: list[tuple[str, bool]] = []
         sources: list[Source] = []
         for s0, s1, cits in spans:
+            lo, hi = max(s0, value_start), min(s1, value_end)
+            if lo < hi:
+                segs.append((text[lo:hi], bool(cits)))
             if s1 <= line_start or s0 >= line_end:
                 continue
             for c in cits:
@@ -201,7 +225,7 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str
                                           c.start_page_number, c.end_page_number))
                 elif ctype == "char_location":
                     sources.append(Source(c.document_index, c.cited_text or ""))
-        fields[key] = OmField(key=key, printed=value, sources=sources)
+        fields[key] = OmField(key=key, printed=_line_value(key, whole, segs), sources=sources)
     return list(fields.values()), notes, text
 
 

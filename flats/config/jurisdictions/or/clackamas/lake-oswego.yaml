@@ -41,6 +41,110 @@ ingest:
   zoning_layer: zoning_lake_oswego
   zone_field: LAYER
   strip_lowercase_suffix: false
+readings:
+  "50.04.dimensional.txt#50.04.001.1":
+    queue: missed
+    outcome: encode
+    note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): RECORDED, not encoded (no field holds a
+      floor-area cap written as a formula of lot size): flats/tests/test_lake_oswego_zones.py now
+      fails if Lake Oswego is switched on while R-15, R-10, R-7.5, R-6, R-5 or R-DD lacks a
+      floor-area hold, and while the cap is unencoded this card must stay `encode`. The
+      R-DD/R-5/R-6 formula (2,750 + (lot - 6,000) x 0.19, L551-L568) is in the same test; the stale
+      R-5 'never binds' note is corrected.
+
+      MOOT (2026-12-05, lane glad-sight-240): Steph ruled Lake Oswego RED (coordinator, 2026-12-05),
+      so no lot here can reach GREEN and the floor-area cap below cannot move a colour. Left open on
+      purpose, not closed: it is real work the day Lake Oswego is switched on. FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole: Table 50.04.001-1 and
+      50.04.001.1.b-g (R-7.5, R-10, R-15), L30-L382. Lake Oswego is eligible:false, so no lot can
+      move. MISSED, binds: L92-L98 MAX. FLOOR AREA, base 3,000 sq ft + (lot size - 5,800) x 0.19,
+      applied to dwellings in all three zones
+      (or/clackamas/lake-oswego/50.04.dimensional.txt#L280) and not loosened for quadplexes by the
+      state rule, which only forbids a FAR for quadplexes below the detached house's
+      (or/660/660-046-0220.txt#L86-L87). The pod's 4,000 sq ft (two 2,000 sq ft storeys) needs a lot
+      of at least 11,063 sq ft: it binds R-7.5 lots of 7,500-11,062 and R-10 lots of
+      10,000-11,062; R-15's 15,000 minimum allows 4,748. The garage allowance (L99-L104,
+      600/750/850) needs a garage the pod lacks. No field holds a floor-area cap written as a
+      formula of lot size (max_far is a ratio), and LOC's definition of floor area is not stored
+      (the stored set is 50.03.002 and 50.04 only), so it is unread: two full storeys held. Encode
+      with the layer when Lake Oswego is switched on. Not binding: L44 minimum density 80 percent
+      of the maximum, which note [1] (L236) sets for subdivisions and note [2] exempts middle
+      housing from (L237-L238). L159, L168, L222 the Accessory Structure block. L240 note 3
+      historic-landmark relocation (loosens). L244 note 5 sloping-topography plane, the yaml holds
+      the flat-lot 28/30. L252 Charter 46A 50 ft (looser). L290-L300 accessory floor area. L324,
+      L328, L380 cottage clusters. L356 steep-slope front 18 ft, under the 25 held (loosens).
+    fingerprint: 55f8b238c0552c53
+
+  "50.04.dimensional.txt#50.04.001-2":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L410-L490), Lake Oswego is
+      eligible:false. L424, L428: 30 percent coverage for schools and school mixed use, another
+      use. L438: garage-footprint coverage exemption, loosens and the pod has no garage.
+      L466-L484: roof forms and cupolas above the base height, an exception that loosens. Nothing
+      binds the pod.
+    fingerprint: dee7fa324ad3d18f
+  "50.04.dimensional.txt#50.04.001-5":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole, Lake Oswego is eligible:false.
+      L788 note [1] of Table 50.04.001-5 (R-6 setbacks) defines the small accessory structure
+      column (under 600 sq ft, walls under 10 ft): another building. L798 the 6 ft porch
+      projection loosens. The R-6 primary-structure row the yaml holds is unchanged.
+    fingerprint: 2120f64f7f4b9803
+  "50.04.dimensional.txt#50.04.001-6":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L800-L871), Lake Oswego is
+      eligible:false. L805-L806 Table 50.04.001-6 sets side yards for ADDITIONS to structures
+      built before July 1, 2010 (L802): never a new pod. L828 the Durham Street front reduction to
+      3 ft loosens. L846, L858 multi-family abutting a less intensive use and the R-DD buffer
+      read; the R-DD 10 ft setback (L818) is the yaml's. L870 cottage separation, another
+      building.
+    fingerprint: 6a88fad1e96f8d35
+  "50.04.dimensional.txt#50.04.001-9":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L1083-L1190), Lake Oswego is
+      eligible:false. L1098-L1099 R-5 projects over half an acre may reach 50 ft (40 ft average):
+      loosens. L1109 the 28 ft flat-lot base is held (R-5 max_height_ft 28). L1117 sloped lots 35
+      ft and L1157 the sloping-topography plane: looser or unmeasured topography, the flat-lot 28
+      holds. L1121 the 60 ft rule only withholds the half-acre heights: the pod (about 20 ft)
+      stays under the 28 ft base. L1127 extra height for extra setback, L1167 R-DD average 40 ft:
+      loosen.
+    fingerprint: b497d0dba2224879
+  "50.04.dimensional.txt#50.04.001-13":
+    queue: condition
+    outcome: never
+    note: >-
+      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L1621-L1672), Lake Oswego is
+      eligible:false. L1638-L1639 R-2 projects over half an acre 35 ft (32 ft average): above the
+      pod (about 20 ft). L1649 flat lots 28 ft is held for R-0, R-2 and R-3 (max_height_ft 28).
+      L1653 sloping plane and L1657 sloped lots 35 ft: looser or topography. L1661 the 60 ft rule
+      caps a structure at the base height, which the pod is under. L1671 extra height: loosens.
+    fingerprint: be2c201179aae14e
+  "50.04.dimensional.txt#50.04.003-1":
+    queue: missed
+    outcome: not_here
+    note: >-
+      FOLLOWUPS 240 rest (2026-12-03, cards-240-rest), read whole (L2380-L2452), Lake Oswego is
+      eligible:false. Table 50.04.003-1 and 50.04.003.4.b are height EXCEPTIONS: elevator and
+      stair equipment (L2406-L2407), aerials (L2421), roof solar (L2429-L2433), FMU wind turbines
+      (L2441-L2449). Each lets something exceed the limit; none lowers it for the pod.
+    fingerprint: c8a8252cf514a236
+  "50.04.dimensional.txt#50.04.001-7":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): Lake Oswego R-5 lot coverage. The pod (quadplex or townhouse) is
+      covered by the height-banded table in (a); the 50% in (c) is for "all other structures"
+      only. Lake Oswego is also eligible:false.
+      or/clackamas/lake-oswego/50.04.dimensional.txt#L886,L902
+    fingerprint: 7a51777d10307c24
 crossrefs:
   "50.02.002.2": >-
     How a lot with two zonings is read: "If lot has multiple zones, e.g., R-0/EC, see LOC
@@ -402,7 +506,19 @@ zones:
 
       quadfit confidence: verified |
       Coverage is height-tiered (45% at <=22 ft — applies to a 2-story quadplex). Floor-area
-      formula cap noted, never binds ~1,000 sf building."
+      formula cap noted, never binds ~1,000 sf building.
+
+
+      CORRECTED 2026-12-07 (cards-240-work, FOLLOWUPS 240): the line above is stale. The pod
+      is 4,000 sq ft of floor (two 2,000 sq ft storeys), and Table 50.04.001-3's MAX. FLOOR
+      AREA for R-DD, R-5 and R-6 is 2,750 sq ft + (lot - 6,000) x 0.19 (50.04.dimensional.txt
+      #L551-L568; the 500 sq ft allowance is for a unit providing a garage, which the pod
+      lacks), so it binds every R-5 lot under about 12,579 sq ft. No field holds a cap
+      written as a formula of lot size and LOC's definition of floor area is not stored, so
+      it is not encoded. The layer is switched off and RED (rulings 2026-07-24-lake-oswego-
+      excluded, 2026-12-05-lake-oswego-red); flats/tests/test_lake_oswego_zones.py
+      (test_the_floor_area_formula_blocks_switching_lake_oswego_on) fails if the layer is
+      switched on while any of these zones lacks a floor-area hold."
   R-6:
     section: ["50.04.", "50.03.002"]
     cite_default:

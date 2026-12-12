@@ -1,0 +1,144 @@
+33.508.220 Maximum Development/Transportation Capacity
+A. Purpose. Development in the plan district is organized around both transportation constraints and opportunities: the capacity of the streets and freeways, and the two light rail stations within the plan district.
+The regulations of this section ensure that development will not overburden infrastructure, while creating a market incentive to encourage transit use and to choose a mix of complementary uses that maximize the potential for on-site local trips and spread auto trips throughout the day.
+The regulations of this section limit the impact of the plan district’s development on the vehicular system by setting maximum allocations of allowable development in the district.
+The limits are based on different types of allocations (for example, square footage, acres or hotel rooms).
+B. Limitations on the amount of development allowed.
+1. The regulations of this section address the amounts of each use that are allowed; all other regulations of this Title must also be met.
+2. Adjustments to the regulations in this section are prohibited.
+3. Development in the plan district is allowed as follows:
+a. Proposals that are within the limits of Table 508-1 are allowed.
+No transportation analyses are required for development within the limits of
+Table 508-1;
+
+Title 33, Planning and Zoning Chapter 33.508
+11/1/26 Cascade Station/Portland International Center Plan District
+
+508-7
+b. Trades from one category to another are allowed as specified in
+Table 508-1;
+c. Applicants may request approval of a proposal that exceeds the limits of Table
+508-1 by submitting a Transportation Impact Analysis (TIA).
+See Subsection C.
+4. As building permits are issued and when conversions are made as specified in Table
+508-1, PP&D will maintain records as to the amounts remaining in each use category.
+5. Transferring trips or allocations between Subdistrict A and B is prohibited.
+C. Cascade Station/Portland International Center Transportation Impact Analysis Review.
+An applicant may propose development that exceeds the allocation limits of Table 508-1 through a Cascade Station/Portland International Center Transportation Impact Analysis
+Review. See 33.807.
+The review is based on a Transportation Impact Analysis (TIA).
+This approach allows an applicant more flexibility but is more complex to use.
+In addition to the application requirements of Section 33.730.060, the applicant must prepare a TIA that includes the elements and analysis listed in 33.852.105.
+The TIA review may be used to exceed the maximum allocation limits in Table 508-1 or to establish lower trip generation rates.
+The TIA review may not be used to exceed the total trips in Table 508-1.
+Table 508-1
+Use Allocations and Respective Allowable Conversion Relationships
+
+Use
+Base Use
+Allocations
+Allowed
+Minimum
+Allocations
+After Trades
+
+Allowable Trades [3]
+Subdistrict A
+Office, Meeting Rooms and
+Exhibition Areas greater than 20,000 square feet [1], Daycare, Colleges
+
+1,115,000 sq. ft.
+
+557,500 sq. ft.
+
+370 sq. ft. office to 1 hotel room
+Hotel, Meeting Rooms and
+Exhibition Areas less than 20,000 square feet [1]
+250 rooms 250 rooms 1 hotel room to 370 sq. ft. office
+Quick Vehicle Servicing [2] 1 facility, up to
+12 fueling positions
+None 1 facility to 72,000 sq. ft. office
+[4]
+Retail Sales And Service, including
+Restaurants
+
+807,500 sq. ft.
+
+403,750 sq. ft.
+900 sq. ft. retail to 700 sq. ft.
+office
+470 sq. ft. retail to 1 hotel room
+Total Trips Subdistrict A: 2,085
+
+Subdistrict B
+Office, Meeting Rooms and
+Exhibition Areas greater than 20,000 square feet [1], Daycare, Colleges
+
+304,000 sq. ft.
+
+152,000 sq. ft.
+100 sq. ft. office to 400 sq. ft.
+industrial
+370 sq. ft. office to 1 hotel room
+Hotel, Meeting Rooms and
+Exhibition Areas less than 20,000 square feet [1]
+
+260 rooms
+
+130 rooms
+1 hotel room to 370 sq. ft. office
+1 hotel room to 1,500 sq. ft.
+industrial
+Retail Sales And Service, including
+Restaurants
+30,000 sq. ft. 15,000 sq. ft. 900 sq. ft. retail to 700 sq. ft.
+office
+470 sq. ft. retail to 1 hotel room
+Chapter 33.508 Title 33, Planning and Zoning
+Cascade Station/Portland International Center Plan District 11/1/26
+
+508-8
+Table 508-1
+Use Allocations and Respective Allowable Conversion Relationships
+
+Use
+Base Use
+Allocations
+Allowed
+Minimum
+Allocations
+After Trades
+
+Allowable Trades [3]
+Industrial Uses 2,100,000 sq. ft. 1,050,000 sq.
+ft.
+400 sq. ft. industrial to 100 sq. ft.
+office
+1,500 sq. ft. industrial to 1 hotel room
+Car Rental Facilities (including operations, service, storage and refueling facilities), Aviation and
+Surface Passenger Terminals,
+Commercial Parking
+100 acres (No maximum limit on building square footage)
+
+None
+
+None
+Total Trips Subdistrict B: 1,426
+
+Total Trips Subdistricts A and B: 3,511
+Notes:
+[1] Conference facilities, such as exhibition and meeting areas, are classified as Major Event Entertainment
+Uses. In this plan district, they are allowed only if built in conjunction with a hotel (see 33.508.120.A).
+If the net building area devoted to these uses is less than 20,000 square feet, it is considered accessory to the hotel, and is regulated by the plan district as a hotel, so there is no maximum square footage.
+If, however, the net building area is 20,000 square feet or more, it is regulated the same as Office Uses, and is subject to the same maximum square footage as office uses.
+[2] Fueling positions are the maximum number of vehicles that can be fueled simultaneously.
+Therefore, 12 fueling positions would allow 12 cars to fuel at one time.
+For example, if each pump had two fueling areas/nozzles (one each side), there could be up to 6 pumps.
+[3] Allowable trades read from left to right only.
+For example, Subdistrict A Retail can be traded to
+Subdistrict A Office at a ratio of 900 sq. ft. of retail to 700 sq. ft. of office.
+However, Subdistrict A Office cannot be traded to Subdistrict A Retail as there is no such ratio listed.
+Trades down to the minimums are allowed.
+Trades below the minimums are prohibited.
+[4] Quick Vehicle Service is not divisible; the facility may be converted to 72,000 sq. ft. of office, but fractions
+(such as trading 6 fueling positions to 36,000 sq. ft. of office) are not allowed.

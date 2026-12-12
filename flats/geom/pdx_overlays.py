@@ -134,7 +134,8 @@ RED (:data:`DESIGN_REVIEW_CHECK`). Elsewhere the design standards are the
 clear and objective track (residential floor area has no size limit, Table
 420-1 note [1]) and the lot keeps its colour with
 :data:`DESIGN_STANDARDS_FLAG` below the yellow line (Steph 2026-10-14: an
-unchecked measurable design detail does not block green). The Central City
+unchecked measurable design detail does not block green), except standard
+C1, corner features (:func:`corner_feature`; Steph 2026-12-07, RED). The Central City
 plan district is read as Map 415-1's Central City pattern area: on the
 city's own maps that area is the plan district plus one 0.5-million-sf
 neighbour (CCSA), to within 4 sf -- a little wider, never narrower.
@@ -244,6 +245,7 @@ MAIN_STREET_SETBACK_REASON = "PDX_MAIN_STREET_SETBACK"
 MAIN_STREET_ACTIVE_USE_REASON = "PDX_MAIN_STREET_ACTIVE_USE"
 COMMUNITY_DESIGN_REASON = "PDX_COMMUNITY_DESIGN_STANDARDS"
 DESIGN_STANDARDS_REASON = "PDX_DESIGN_STANDARDS"
+DESIGN_CORNER_REASON = "PDX_DESIGN_CORNER"
 REASONS: tuple[str, ...] = (
     MIN_FAR_REASON,
     PROTECTED_RESOURCE_REASON,
@@ -255,6 +257,7 @@ REASONS: tuple[str, ...] = (
     MAIN_STREET_ACTIVE_USE_REASON,
     COMMUNITY_DESIGN_REASON,
     DESIGN_STANDARDS_REASON,
+    DESIGN_CORNER_REASON,
 )
 #: The binds' check names.
 MIN_FAR_CHECK = "pdx_min_far"
@@ -262,8 +265,14 @@ PROTECTED_RESOURCE_CHECK = "pdx_protected_resource"
 HISTORIC_REVIEW_CHECK = "pdx_historic_review"
 DESIGN_REVIEW_CHECK = "pdx_design_review"
 ACTIVE_USE_CHECK = "pdx_active_use"
+DESIGN_CORNER_CHECK = "pdx_design_corner"
 CHECKS: tuple[str, ...] = (
-    MIN_FAR_CHECK, PROTECTED_RESOURCE_CHECK, HISTORIC_REVIEW_CHECK, DESIGN_REVIEW_CHECK, ACTIVE_USE_CHECK
+    MIN_FAR_CHECK,
+    PROTECTED_RESOURCE_CHECK,
+    HISTORIC_REVIEW_CHECK,
+    DESIGN_REVIEW_CHECK,
+    ACTIVE_USE_CHECK,
+    DESIGN_CORNER_CHECK,
 )
 _BIND_REASON: Mapping[str, str] = {
     MIN_FAR_CHECK: MIN_FAR_REASON,
@@ -271,6 +280,7 @@ _BIND_REASON: Mapping[str, str] = {
     HISTORIC_REVIEW_CHECK: HISTORIC_REVIEW_REASON,
     DESIGN_REVIEW_CHECK: DESIGN_REVIEW_REASON,
     ACTIVE_USE_CHECK: MAIN_STREET_ACTIVE_USE_REASON,
+    DESIGN_CORNER_CHECK: DESIGN_CORNER_REASON,
 }
 #: The flag types (``flats/config/flags.yaml``), each with its reason.
 MAIN_STREET_TRANSIT_FLAG = "PDX-MAIN-STREET-TRANSIT"
@@ -279,6 +289,7 @@ MAIN_STREET_SETBACK_FLAG = "PDX-MAIN-STREET-SETBACK"
 MAIN_STREET_ACTIVE_USE_FLAG = "PDX-MAIN-STREET-ACTIVE-USE"
 COMMUNITY_DESIGN_FLAG = "PDX-COMMUNITY-DESIGN-STANDARDS"
 DESIGN_STANDARDS_FLAG = "PDX-DESIGN-STANDARDS"
+DESIGN_CORNER_FLAG = "PDX-DESIGN-CORNER"
 FLAGS: Mapping[str, str] = {
     MAIN_STREET_TRANSIT_FLAG: MAIN_STREET_TRANSIT_REASON,
     MAIN_STREET_VEHICLE_FLAG: MAIN_STREET_VEHICLE_REASON,
@@ -286,248 +297,41 @@ FLAGS: Mapping[str, str] = {
     MAIN_STREET_ACTIVE_USE_FLAG: MAIN_STREET_ACTIVE_USE_REASON,
     COMMUNITY_DESIGN_FLAG: COMMUNITY_DESIGN_REASON,
     DESIGN_STANDARDS_FLAG: DESIGN_STANDARDS_REASON,
+    DESIGN_CORNER_FLAG: DESIGN_CORNER_REASON,
 }
+
+#: Table 420-2 C1, corner features (Steph 2026-12-07, rulings.yaml
+#: :data:`DESIGN_CORNER_RULING`): the City's adopted centers layer, standing
+#: for the code's "neighborhood or town center" (33.910 defines none).
+CENTERS_FILE = "or/multnomah/portland/centers.geojson"
+#: The layer's TYPE values read as the centers C1 names.
+CENTER_TYPES: frozenset[str] = frozenset({"Neighborhood Center", "Town Center"})
+#: Types the code may mean, held as maybe (Hayden Island). "Regional Center"
+#: (the Central City, Gateway) is neither, and not read.
+CENTER_MAYBE_TYPES: frozenset[str] = frozenset({"Neighborhood Status"})
+#: The zones in which the design overlay is read as surely on the lot
+#: (33.120.030.E, 33.130.030.F); EX is only taken as carrying it.
+DESIGN_SURE_ZONES: frozenset[str] = frozenset({"RX", "CX"})
+#: Zones whose street setback 33.130.215.B.1 may require (a civic corridor, a
+#: residential zone across a local street), read per line off the edges.
+STREET_SETBACK_PER_LINE_ZONES: frozenset[str] = frozenset({"CX"})
+DESIGN_CORNER_RULING = "2026-12-07-pdx-design-corner-red"
 
 #: Where the code says so, each with the stored lines that say it
 #: (``flats/provenance/docs``; ``flats/tests/test_pdx_overlays.py`` holds the
-#: quotes to them).
-CITES: Mapping[str, tuple[str, str, str]] = {
-    "min_far_inner": (
-        "PCC 33.415.310.A",
-        "or/multnomah/portland/33.415.txt#L71",
-        "In the Inner Pattern Area the minimum floor area ratio (FAR) for all new development is 0.5",
-    ),
-    "min_far_outer": (
-        "PCC 33.415.310.B",
-        "or/multnomah/portland/33.415.txt#L73-L74",
-        "In the Eastern and Western Pattern Area the minimum floor area ratio (FAR) for all new",
-    ),
-    "historic_district": (
-        "PCC 33.445.200.E.1",
-        "or/multnomah/portland/33.445.txt#L1058-L1059",
-        "of a contributing resource in a Historic District is subject to demolition review",
-    ),
-    "conservation_district": (
-        "PCC 33.445.210.E.1",
-        "or/multnomah/portland/33.445.txt#L1400-L1401",
-        "of a contributing resource in a Conservation District is subject to demolition review",
-    ),
-    "nr_district": (
-        "PCC 33.445.220.E.1",
-        "or/multnomah/portland/33.445.txt#L1491-L1493",
-        "of a contributing resource in a National Register District is subject to demolition",
-    ),
-    "nr_district_approval": (
-        "PCC 33.445.220.E.3",
-        "or/multnomah/portland/33.445.txt#L1528-L1529",
-        "If the review body approves demolition of the resource",
-    ),
-    "split_site": (
-        "PCC 33.700.070.F",
-        "or/multnomah/portland/33.700.txt#L329-L330",
-        "When a site is in more than one zone, the development standards of each zone apply to "
-        "the portion of the site in that zone",
-    ),
-    "historic landmark": (
-        "PCC 33.445.100.E.1",
-        "or/multnomah/portland/33.445.txt#L353-L355",
-        "of a Historic Landmark and demolition of a contributing resource is subject to",
-    ),
-    "conservation landmark": (
-        "PCC 33.445.110.E.1",
-        "or/multnomah/portland/33.445.txt#L595-L597",
-        "of a Conservation Landmark and demolition of a contributing resource is subject to",
-    ),
-    "national register landmark": (
-        "PCC 33.445.120.E.1",
-        "or/multnomah/portland/33.445.txt#L683-L685",
-        "of a National Register Landmark and demolition of a contributing resource is subject",
-    ),
-    # --- the rest of the Centers Main Street overlay (FOLLOWUPS 109) -------
-    "transit_ban": (
-        "PCC 33.415.300.B",
-        "or/multnomah/portland/33.415.txt#L67-L69",
-        "The following development is prohibited within 100 feet of a transit street: "
-        "A. Drive-through facilities; and B. Houses, attached houses, and duplexes.",
-    ),
-    "attached_house": (
-        "PCC 33.910 (Residential Structure Types)",
-        "or/multnomah/portland/33.910.definitions.txt#L1086-L1087",
-        "Attached House. Except for individual dwelling units on lots created through a middle "
-        "housing land division, a dwelling unit, located on its own lot",
-    ),
-    "transit_street": (
-        "PCC 33.910 (Street Types)",
-        "or/multnomah/portland/33.910.definitions.txt#L1393-L1394",
-        "Transit Street. A street that is classified in the Transportation System Plan as:",
-    ),
-    "vehicle_area_inner": (
-        "PCC 33.415.330.B.1",
-        "or/multnomah/portland/33.415.txt#L94-L95",
-        "In the Inner Pattern area, no more than 30 percent of any transit street frontage may "
-        "be used for vehicle areas",
-    ),
-    "vehicle_area_outer": (
-        "PCC 33.415.330.B.2",
-        "or/multnomah/portland/33.415.txt#L96-L97",
-        "In the Eastern and Western Pattern areas, no more than 50 percent of any transit "
-        "street frontage may be used for vehicle areas",
-    ),
-    "vehicle_areas": (
-        "PCC 33.910 (Vehicle Areas)",
-        "or/multnomah/portland/33.910.definitions.txt#L1505-L1506",
-        "Vehicle Areas. All the area on a site where vehicles may circulate or park including "
-        "parking areas, driveways",
-    ),
-    "max_setback": (
-        "PCC 33.415.320",
-        "or/multnomah/portland/33.415.txt#L77",
-        "of the building must meet the maximum building setback standard of the base zone.",
-    ),
-    "active_use": (
-        "PCC 33.415.200",
-        "or/multnomah/portland/33.415.txt#L47-L49",
-        "On sites with frontage on a transit street, at least 25 percent of the ground level "
-        "floor area located within 100 feet of the transit street must be in one of the "
-        "following active uses. Development that includes a residential use is exempt from "
-        "this standard until January 1, 2029.",
-    ),
-    "active_use_windows": (
-        "PCC 33.415.340",
-        "or/multnomah/portland/33.415.txt#L103-L104",
-        "Until January 1, 2029, the increase to 60 percent for 33.130.230.B.2.a(1) does not "
-        "apply to development that includes a residential use.",
-    ),
-    "street_facing_facade": (
-        "PCC 33.910 (Street-facing Facade)",
-        "or/multnomah/portland/33.910.definitions.txt#L1338-L1339",
-        "All the wall planes of a structure as seen from one side or view that are at an "
-        "angle of 45 degrees or less from a street lot line.",
-    ),
-    # --- Historic and Conservation Districts --------------------------------
-    "historic_district_review": (
-        "PCC 33.445.200.D.1.b",
-        "or/multnomah/portland/33.445.txt#L787-L790",
-        "following proposals in a Historic District are subject to historic resource review: "
-        "a. Exterior alterations; b. Building a new structure;",
-    ),
-    "conservation_district_review": (
-        "PCC 33.445.210.D",
-        "or/multnomah/portland/33.445.txt#L1142-L1148",
-        "When historic resource review is required, the Community Design Standards may be used "
-        "as an alternative for some proposals.",
-    ),
-    "historic_compatibility": (
-        "PCC 33.846.060.G.8",
-        "or/multnomah/portland/33.846.txt#L814-L815",
-        "Architectural compatibility. New additions, exterior alterations, or new construction "
-        "will be compatible with the massing, size, scale, and",
-    ),
-    "community_design_standards": (
-        "PCC 33.445.500",
-        "or/multnomah/portland/33.445.txt#L1768-L1769",
-        "The Community Design Standards provide a clear and objective alternative to historic "
-        "resource review",
-    ),
-    "community_design_central_city": (
-        "PCC 33.445.510.A",
-        "or/multnomah/portland/33.445.txt#L1788-L1790",
-        "Proposals affecting a Conservation Landmark or Conservation District in the Central City "
-        "plan district are not eligible to use the Community Design Standards",
-    ),
-    "community_design_setback": (
-        "PCC 33.218.100.B",
-        "or/multnomah/portland/33.218.txt#L93-L100",
-        "In any case, the structure may not be set back from the front lot line more than 25 feet.",
-    ),
-    "community_design_alley": (
-        "PCC 33.218.100.F.1",
-        "or/multnomah/portland/33.218.txt#L155",
-        "If the site is served by an alley, access for motor vehicles must be from the",
-    ),
-    # Roof re-read 2026-11-11 (FOLLOWUPS 181(b)): pitched 6/12 to 12/12 or the
-    # neighbours' pitch, flat only with a roof deck of 150 sq ft at most; in
-    # RM1, RM2 and RMP also a two-part cornice (110.F), in RM3 and up a
-    # cornice (140.O). A flat roof allowed with an add-on: the lot's YELLOW
-    # stands, and the flag names the roof.
-    "community_design_roof": (
-        "PCC 33.218.100.D",
-        "or/multnomah/portland/33.218.txt#L112-L118",
-        "Flat roofs are allowed when the space on top of the roof is no more than 150 square",
-    ),
-    "nr_district_no_review": (
-        "PCC 33.445.220.D",
-        "or/multnomah/portland/33.445.txt#L1476-L1477",
-        "Historic resource review is not required for development within the boundary of a "
-        "National Register District",
-    ),
-    # --- the Design overlay -------------------------------------------------
-    "design_required": (
-        "PCC 33.420.041.A",
-        "or/multnomah/portland/33.420.txt#L57-L60",
-        "the following must meet the design standards or be approved through design review: "
-        "A. New development;",
-    ),
-    "design_exempt": (
-        "PCC 33.420.045.A.2",
-        "or/multnomah/portland/33.420.txt#L80-L82",
-        "a. The only use on the site will be Household Living; b. There will be no more than four "
-        "dwelling units total on the site;",
-    ),
-    "design_exempt_zones": (
-        "PCC 33.420.045.A.2.d",
-        "or/multnomah/portland/33.420.txt#L85",
-        "d. The site is not zoned RX, EX, or CX;",
-    ),
-    "design_not_in_districts": (
-        "PCC 33.420.025",
-        "or/multnomah/portland/33.420.txt#L53-L54",
-        "This chapter does not apply to sites located within the boundary of a Historic Landmark, "
-        "Conservation Landmark, Historic District, or Conservation District.",
-    ),
-    "design_standards_central_city": (
-        "PCC 33.420.050.B.1",
-        "or/multnomah/portland/33.420.txt#L256-L257",
-        "1. In the Central City plan district.",
-    ),
-    "design_standards_residential": (
-        "PCC 33.420 Table 420-1 note [1]",
-        "or/multnomah/portland/33.420.txt#L254",
-        "There are no maximum limits for proposals where any of the floor area is in residential use.",
-    ),
-    "design_standards_gateway": (
-        "PCC 33.420.050.B.2.a",
-        "or/multnomah/portland/33.420.txt#L259-L260",
-        "any portion of the new development or alteration exceeds 35 feet in height",
-    ),
-    "design_standards_height": (
-        "PCC 33.420.050.B.3",
-        "or/multnomah/portland/33.420.txt#L268-L269",
-        "New buildings or additions when any portion of the new building or addition exceeds "
-        "75 feet in height",
-    ),
-    "design_review_guidelines": (
-        "PCC 33.825.055",
-        "or/multnomah/portland/33.825.txt#L177-L178",
-        "A design review application will be approved if the review body finds the applicant to "
-        "have shown that the proposal complies with the design guidelines for the area.",
-    ),
-    "rx_design": (
-        "PCC 33.120.030.E",
-        "or/multnomah/portland/33.120.txt#L136-L137",
-        "The Design overlay zone is applied to this zone.",
-    ),
-    "cx_design": (
-        "PCC 33.130.030.F",
-        "or/multnomah/portland/33.130.txt#L158-L159",
-        "The Design overlay zone is applied to this zone.",
-    ),
-    "gateway_open_area": (
-        "PCC 33.526.240.C",
-        "or/multnomah/portland/33.526.txt#L338-L339",
-        "The requirements of this section apply to sites 5 acres or more in area.",
-    ),
-}
+#: quotes to them). Kept in ``flats/config/pdx_overlay_cites.yaml`` -- config,
+#: not code -- as (section, held lines, the words on them).
+CITES_PATH = Path(__file__).resolve().parents[1] / "config" / "pdx_overlay_cites.yaml"
+
+
+def _load_cites(path: Path = CITES_PATH) -> dict[str, tuple[str, str, str]]:
+    import yaml
+
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))["cites"]
+    return {name: (str(c["cite"]), str(c["quote"]), str(c["text"])) for name, c in raw.items()}
+
+
+CITES: Mapping[str, tuple[str, str, str]] = _load_cites()
 
 
 @dataclass(frozen=True, slots=True)
@@ -1117,6 +921,118 @@ def facade_share(lot: Any, edges: Any, building: Any | None, max_ft: float) -> f
     return worst
 
 
+def _centers() -> tuple[tuple[Any, str, str], ...]:
+    """Every center of :data:`CENTERS_FILE` as ``(shape, name, type)``,
+    EPSG:2913, loaded once."""
+    global _CENTERS
+    if _CENTERS is None:
+        from shapely.geometry import shape
+
+        from flats.rules.loader import AREAS_ROOT
+
+        raw = json.loads((AREAS_ROOT / CENTERS_FILE).read_text(encoding="utf-8"))
+        _CENTERS = tuple(
+            (shape(f["geometry"]).buffer(0), str(f["properties"]["NAME"]), str(f["properties"]["TYPE"]))
+            for f in raw["features"]
+        )
+    return _CENTERS
+
+
+_CENTERS: tuple[tuple[Any, str, str], ...] | None = None
+
+
+def corner_feature(
+    reading: Reading | None,
+    zone: str | None,
+    height_ft: float | None,
+    lot: Any,
+    edges: Any,
+    centers: Sequence[tuple[Any, str, str]] | None = None,
+) -> tuple[str, str] | None:
+    """Table 420-2 C1, Corner Features on a Building, on the design
+    standards track (:func:`_design_track`): required of new development on
+    a corner lot in a neighborhood or town center where the zoning requires
+    no minimum building setback from a street lot line
+    (``33.420.txt#L325-L331``), and both of its options need a main entrance
+    to a lobby or commercial tenant space (``#L337-L341``, ``#L356-L357``),
+    which four townhouses do not have; a proposal that misses a standard goes
+    to design review (``#L232-L233``). Steph 2026-12-07: RED.
+
+    ``("red", why)`` where the lot is a corner lot, nine tenths inside a
+    center of :data:`CENTER_TYPES`, in a zone surely under the overlay
+    (:data:`DESIGN_SURE_ZONES`) and with no street setback (CX: every street
+    line off every civic corridor stretch and clear of a residential zone
+    across the street); ``("hold", why)`` where any of these is not settled
+    (a lot a center's outline cuts, a center of :data:`CENTER_MAYBE_TYPES`,
+    EX, a CX line not read clear, a corner not read); None where C1 does not
+    reach the lot (off the standards track, not a corner, outside every
+    center). ``centers`` defaults to :func:`_centers`."""
+    from flats.geom import sight_triangle
+    from flats.geom.drawn import INSIDE_SHARE, OUTSIDE_SHARE
+    from flats.geom.edges import EdgeClass, Tier
+
+    if reading is None or lot is None or lot.is_empty or lot.area <= 0:
+        return None
+    design = _design_track(reading, zone, height_ft)
+    if design is None or design[0] != "standards":
+        return None
+    z = (zone or "").strip().upper()
+    hits: list[tuple[str, str, float]] = []
+    for shape_, name, kind in centers if centers is not None else _centers():
+        if kind not in CENTER_TYPES and kind not in CENTER_MAYBE_TYPES:
+            continue
+        # The drawn areas' rule (flats.geom.drawn.observed_drawn): a tenth or
+        # less inside is outside, nine tenths or more inside is in.
+        share = lot.intersection(shape_).area / lot.area
+        if share > OUTSIDE_SHARE:
+            hits.append((name, kind, share))
+    if not hits:
+        return None
+    found = sight_triangle.corners(lot, edges) if edges is not None else ()
+    if not found and (edges is None or edges.tier is Tier.corner):
+        corner_read = None  # not read: a corner tier with no corner found, or no edges
+    else:
+        corner_read = bool(found)
+    if corner_read is False:
+        return None
+    rule = (
+        f"{CITES['design_corner'][0]}: a corner lot in a neighborhood or town center where the zoning "
+        f"requires no minimum street setback must have a main entrance to a lobby or commercial tenant "
+        f"space at the corner or on a corner plaza ({CITES['design_corner_entrance'][1]}, "
+        f"{CITES['design_corner_plaza'][1]}), which the four townhouses do not have; a proposal that "
+        f"misses a standard goes to design review ({CITES['design_standards_unmet'][1]})"
+    )
+    doubts: list[str] = []
+    inside = [(n, k) for n, k, s in hits if k in CENTER_TYPES and s >= INSIDE_SHARE]
+    if not inside:
+        n, k, s = max(hits, key=lambda h: h[2])
+        doubts.append(
+            f"the lot is {s:.0%} inside {n} ({k}, the City's adopted centers layer), not read as in a "
+            "neighborhood or town center or out of one"
+        )
+    if corner_read is None:
+        doubts.append("whether the lot is a corner lot is not read")
+    if z not in DESIGN_SURE_ZONES:
+        doubts.append(f"the design overlay is taken, not read, on {z or 'the zone'}")
+    if z in STREET_SETBACK_PER_LINE_ZONES:
+        lines = [
+            e for e in (edges.edges if edges is not None else ())
+            if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+        ]
+        if not lines or not all(e.off_corridor and e.across_clear for e in lines):
+            doubts.append(
+                "a street line may take 33.130.215.B.1's civic corridor or across-the-street setback, "
+                "where C1 does not reach"
+            )
+    where = ", ".join(f"{n} ({k})" for n, k in inside) or "a center"
+    if doubts:
+        return "hold", f"{rule}; held: {'; '.join(doubts)}"
+    return "red", (
+        f"{rule}; the lot is a corner lot in {where} with no street setback in {z} "
+        f"(Steph, rulings.yaml {DESIGN_CORNER_RULING}: RED)"
+    )
+
+
 def flags_for(
     reading: Reading | None,
     *,
@@ -1353,6 +1269,14 @@ def checked(s: Any, reading: Reading | None, on: date | None = None) -> Any:
     shop = active_use_bind(reading, frontage, on)
     if shop is not None:
         binds = (*binds, shop)
+    corner = corner_feature(
+        reading, zone, design.height_ft, getattr(s.lot, "lot_geom", None), getattr(s.lot, "edges", None)
+    )
+    corner_flag = None
+    if corner is not None and corner[0] == "red":
+        binds = (*binds, flag_plan.Bind(DESIGN_CORNER_CHECK, None, None, None, source=corner[1]))
+    elif corner is not None:
+        corner_flag = flag_plan.Flag(DESIGN_CORNER_FLAG, flag_plan.LOT, DESIGN_CORNER_REASON, source=corner[1])
     min_far_bind = next((b for b in binds if b.check == MIN_FAR_CHECK), None)
     min_far_flag = None
     if min_far_bind is not None and not _min_far_cannot_fit(
@@ -1395,6 +1319,8 @@ def checked(s: Any, reading: Reading | None, on: date | None = None) -> Any:
     )
     if min_far_flag is not None:
         flags = (*flags, min_far_flag)
+    if corner_flag is not None:
+        flags = (*flags, corner_flag)
     if not binds and not flags:
         return s
     from flats.score.screen import Triage
@@ -1469,6 +1395,9 @@ __all__ = [
     "CHECKS",
     "CITES",
     "COMMUNITY_DESIGN_FLAG",
+    "DESIGN_CORNER_CHECK",
+    "DESIGN_CORNER_FLAG",
+    "DESIGN_CORNER_REASON",
     "DESIGN_REVIEW_CHECK",
     "DESIGN_STANDARDS_FLAG",
     "FLAGS",
@@ -1488,6 +1417,7 @@ __all__ = [
     "binds_for",
     "building_of",
     "checked",
+    "corner_feature",
     "credited",
     "decode",
     "district_kind",

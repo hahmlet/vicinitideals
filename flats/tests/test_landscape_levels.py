@@ -25,7 +25,6 @@ from __future__ import annotations
 import pytest
 
 from flats.encode.footnotes import LANDSCAPE_LEVEL, RUNNING_HEADER, census
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -142,8 +141,8 @@ def test_the_limitation_that_had_a_page_stamp_in_the_middle_of_it(
     assert "Employment and Industrial Zones" not in first.text
 
 
-def test_no_ruling_was_left_pointing_at_the_old_wording() -> None:
+def test_no_ruling_was_left_pointing_at_the_old_wording(qualified_rows) -> None:
     """Five rulings were written against a sentence with furniture in it. A
     disposition binds to the words, so all five evaporated and all five were
     re-digested against what the codifier actually wrote."""
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

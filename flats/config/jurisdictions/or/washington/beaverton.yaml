@@ -17,14 +17,6 @@ ingest:
   juris_city_codes:
   - BEAVERTON
 readings:
-  "bdc.60.10.floodplain.txt#60.10.30":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
-      written in words). L156 (not the pod): definition text (flood, telecom support structures).
-    fingerprint: 31049f723338d261
-
   "60.05.25.txt#60.05.25":
     queue: condition
     outcome: never
@@ -51,6 +43,12 @@ readings:
     queue: condition
     outcome: cant_tell
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): ALREADY BUILT: L327's 25 ft Nature Park buffer
+      (S9) is held on every CM zone's side and rear yards by qualified_by
+      abuts_cooper_mountain_nature_park, whose cite names 60.05.60.2.S9 (rulings.yaml
+      2026-12-05-cooper-mountain-layers-held; wash-gaps-2 bf1ed7bf6). Open only because the
+      condition queue has no closed outcome for a held condition.
+
       FOLLOWUPS 240 wash (2026-11-30), whole card read. L327 (missed): 25 ft Cooper Mountain
       Nature Park buffer, yaml NOT ENCODED, boundary unmeasured. Held: L308 (CM-RM tract
       qualifier), L382 and L852 (50 percent frontage), L398 and L876 (3/6 ft driveway, ruling
@@ -79,18 +77,24 @@ readings:
     fingerprint: 1b17fc219a168297
   "70.20.05.txt#70.20.05":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. Missed: L60-L63 14 ft multi-use path in 20
-      ft right of way on mapped Future Connections; L190 10x10 ft corner hardscape at eight named
-      intersections; L561 (now held for the court) the S9 10 ft buffer, encoded by cards-wash as
-      parking_lot_line_buffer_ft 5 (S5.c) and 10 beside a residential zone; the drive lane in it
-      is not modelled; L588 70 sq ft, 6 ft island at each parking row end. Not binding: L75-L76
-      path detail, L133-L137 loosenings, L168 multi-building, L221-L243 setback treatment,
-      L274-L352 encroachments, fences, walkways, paving, L414-L476 screening and 1 acre sites,
-      L497-L602 planting specs. New word-number lines L595 as triaged in
-      missed_reading_2026_11_30.
-    fingerprint: b97416dc681487ef
+      RE-RULED FOLLOWUPS 240 rest (2026-12-03, cards-240-rest): every miss is now held. L60 (14 ft
+      path in a 20 ft right of way on mapped Future Connections) holds a lot YELLOW through
+      FACT-BEAVERTON-DOWNTOWN-CONNECTIONS-UNMEASURED; L190's corner area through
+      FACT-BEAVERTON-DOWNTOWN-CORNER-ENHANCEMENT; L588's row-end islands as
+      parking_row_end_island_ft; the S9 buffer as parking_lot_line_buffer_ft (coordinator call
+      2026-11-30-beaverton-downtown-unmeasured-yellow). L60 stays on the card only because a flag
+      path quotes no line. Earlier ruling: FOLLOWUPS 240 wash (2026-11-30), whole card read.
+      Missed: L60-L63 14 ft multi-use path in 20 ft right of way on mapped Future Connections;
+      L190 10x10 ft corner hardscape at eight named intersections; L561 (now held for the court)
+      the S9 10 ft buffer, encoded by cards-wash as parking_lot_line_buffer_ft 5 (S5.c) and 10
+      beside a residential zone; the drive lane in it is not modelled; L588 70 sq ft, 6 ft island
+      at each parking row end. Not binding: L75-L76 path detail, L133-L137 loosenings, L168
+      multi-building, L221-L243 setback treatment, L274-L352 encroachments, fences, walkways,
+      paving, L414-L476 screening and 1 acre sites, L497-L602 planting specs. New word-number
+      lines L595 as triaged in missed_reading_2026_11_30.
+    fingerprint: 840722a432d26e84
   "70.20.10.txt#70.20.10":
     queue: condition
     outcome: never
@@ -116,7 +120,518 @@ readings:
       20.22.45.3.C), wireless modifications (L2527-L2544). None is a standard. New word-number
       lines L243, L2529 as triaged in missed_reading_2026_11_30.
     fingerprint: 872cd06481069650
+  "60.55.40.txt#60.55.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): BDC 60.55.40 Transit Facilities sets siting standards for transit
+      shelters and sidewalk furniture in the right of way; the pod is neither, so nothing here
+      reaches it (or/washington/beaverton/60.55/60.55.40.txt#L6-L13).
+    fingerprint: de43fbd3bb393205
+  "edm.sd.211.residential-driveway.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      The field the old ruling asked for now exists. Drawing 211's private-driveway "MAX 15%" /
+      "MAX 12%" (or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44) is held as
+      driveway_max_grade_pct 12 (beaverton.yaml L1406-L1424), and "30' MAX / 12' MIN" (#L60) is
+      held too. The remaining carded figures are construction of the apron inside the
+      right-of-way: the "1:12 (8.33%)" apron slope (#L30), 4'-0" min and "2% SIDEWALK" cross-slope
+      (#L46-L47), and the 3', 6' and 5'-0" apron and wing dimensions (#L62, L68, L84). These are
+      public-works details at the permit stage. [Re-read 2026-12-08: the card's words had changed
+      since the ruling (nofield/need_a_field).]
+    fingerprint: ea1ea8b3ad39c7d4
+  "20.05.15.txt#20.05.15":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): BDC Table 20.05.15 residential (MR/RMA/RMB/RMC) standards; the
+      carded lines are cottage cluster and single-room-occupancy lot areas and height, garage
+      setbacks (the pod has no garage, ruling 2026-09-08-pod-has-no-garage), wireless heights and
+      FAR relief for existing buildings; none reaches the pod
+      (or/washington/beaverton/20.05/20.05.15.txt#L20-L23,L47-L60,L216-L226,L295-L305).
+    fingerprint: 1a665ee2e7bbbcbb
+  "20.05.16.txt#20.05.16":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 20.05.16 MR maximum FAR: 6.0 with 30% Regulated Affordable
+      Housing near frequent transit, otherwise 4.0; the carded line is the affordable-housing
+      bonus qualifier, and even the 4.0 base cannot bind the ~4,000 sq ft pod on a lot big enough
+      for its 2,000 sq ft footprint (or/washington/beaverton/20.05/20.05.16.txt#L5-L7).
+    fingerprint: b244ce2f48a37a19
+  "20.05.20.txt#20.05.20":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 20.05.20 use note 17: residential development in the South
+      Cooper Mountain Community Plan area must mix housing types by gross site size (two types
+      over 15 acres, three over 30) with 10% each; a lone pod (one type) on a 15+ acre SCMCP lot
+      fails and nothing holds it (or/washington/beaverton/20.05/20.05.20.txt#L102-L107); grep
+      "SCMCP|housing type|variety" in beaverton.yaml: no field.
+    fingerprint: 16f94cac44cedab6
+  "20.10.15.txt#20.10.15":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): BDC Table 20.10.15 commercial (NS/CS/CC/GC) wireless facility
+      standards; both carded lines are WCF tower and equipment shelter heights, not the pod
+      (or/washington/beaverton/20.10/20.10.15.txt#L31-L43).
+    fingerprint: 687419e3bf05e7e3
+  "20.10.16.txt#20.10.16":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 20.10.16 CS/CC/GC maximum FAR: 6.0 with 30% Regulated
+      Affordable Housing near frequent transit, else 4.0; the carded line is the affordable bonus
+      qualifier, and the 4.0 base never binds the pod
+      (or/washington/beaverton/20.10/20.10.16.txt#L4-L7).
+    fingerprint: b244ce2f48a37a19
+  "20.15.15.txt#20.15.15":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): BDC Table 20.15.15 Employment/Industrial (OI, OI-NC, IND)
+      setbacks, heights and wireless rows; beaverton.yaml sets quadplex_allowed false in all three
+      (no dwelling use, density N/A), so these never reach the pod
+      (or/washington/beaverton/20.15/20.15.15.txt#L10-L23,L68-L69).
+    fingerprint: ab4d859c35fdb6cf
+  "20.15.20.txt#20.15.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton land use table for the Employment/Industrial zones (OI,
+      OI-NC, IND); every line sizes retail, showroom or office uses, and these zones allow no
+      dwelling, so the pod is refused there (or/washington/beaverton/20.15/20.15.20.txt#L6,
+      beaverton.yaml#L5508)
+    fingerprint: bf30686da2a663ba
+  "20.15.30.txt#20.15.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 20.15.30 supplemental requirements for development in
+      Industrial districts (parking and loading in yards, storage, performance standards);
+      dwellings are not permitted there (beaverton.yaml OI/OI-NC/IND quadplex_allowed false), so
+      none reaches the pod (or/washington/beaverton/20.15/20.15.30.txt#L3-L8).
+    fingerprint: 7b79dacf9fb3bb1b
+  "20.20.15.txt#20.20.15":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton Multiple Use site standards; the 75/20 ft yards next to
+      residential (notes 4-5) print only in OI-WS, SC-E1 and SC-E3, which refuse the pod, and the
+      80/12 ft rows are wireless towers
+      (or/washington/beaverton/20.20/20.20.15.txt#L91-L94,L106-L107,L118-L126)
+    fingerprint: 63d48d6091856a77
+  "20.20.20.txt#20.20.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton Multiple Use land use table notes; six lines size
+      commercial, civic or industrial uses, and the housing-variety note 70 asks one type on sites
+      up to 15 acres, which the pod meets (or/washington/beaverton/20.20/20.20.20.txt#L365-L370)
+    fingerprint: 6a75788b5e1c69fa
+  "20.22.15.txt#20.22.15":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      The number the old ruling ordered encoded is now held. Table 20.22.15 G.6 sets "Minimum Side
+      or Rear Yards Abutting Cooper Mountain Nature Park property" at 25 ft in every CM column
+      (or/washington/beaverton/20.22/20.22.15.txt#L58-L61, note 25 at #L195). It is held as
+      qualified_by abuts_cooper_mountain_nature_park on each CM zone's side and rear yards, with
+      drawn_areas cooper_mountain_nature_park (beaverton.yaml L2303-L2309, L2402-L2414,
+      L6477-L6499). The remaining card lines do not bind. Lot areas (#L31-L37) are held, or apply
+      only to land divisions (note 1, #L157). Garage lines (#L66-L69, #L176) fall under ruling
+      2026-09-08-pod-has-no-garage. Building spacing (#L72, #L179) is for accessory structures.
+      WCF heights (#L118-L123) and the FAR rebuild allowance (#L186) are other buildings or
+      loosenings. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (missed/encode).]
+    fingerprint: 1ff834357578730f
+  "20.22.30.txt#20.22.30":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): CM-CS commercial minimum: new development on any CM-CS site must
+      include at least 6,000 sq ft of leasable commercial space unless 30,000 sq ft exists within
+      600 ft. The pod is four homes, CM-CS has quadplex_allowed true, and nothing holds this (no
+      ground_floor_commercial_min_pct or similar in the CM-CS block, beaverton.yaml L2294-L2458).
+      Possible false GREEN; or/washington/beaverton/20.22/20.22.30.txt#L5,L8,L11
+    fingerprint: 098d55d42ba97a97
+  "20.22.35.txt#20.22.35":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): CM-RM small-scale commercial uses (child care, eating and
+      drinking, office, retail, service). This section sets where they may go, their floor area,
+      outdoor dining and sales, and screening fences. None of it governs a four-home residential
+      pod; or/washington/beaverton/20.22/20.22.35.txt#L4-L12,L54
+    fingerprint: e5e0252aaca3a381
+  "20.22.40.txt#20.22.40":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): CM-RM housing variety and integration. It applies only when the
+      Parent Parcel is 3 or more net acres (L6-L7). CM-RM min density 10 du/net acre is held as a
+      hard floor (beaverton.yaml L1857), so 4 units need 0.4 acre or less and any lot this reaches
+      is already RED. If the min-density escape is ever credited, the two-category rule (L28, L33)
+      would fail a lone pod; or/washington/beaverton/20.22/20.22.40.txt#L6-L7,L28
+    fingerprint: ecfd82cf71b13400
+  "20.22.45.txt#20.22.45":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      The Parks Overlay rule the old ruling ordered encoded is now held. "If a property includes
+      Parks Overlay, required open space shall first be placed inside the Parks Overlay" and "set
+      aside in a tract" (or/washington/beaverton/20.22/20.22.45.txt#L28, L42). It is held as
+      drawn_areas cooper_mountain_parks_overlay on CM-MR, CM-HDR and CM-CS, and as
+      cooper_mountain_open_space_tract on CM-RM (beaverton.yaml L6449-L6476). The carded lines are
+      criteria for an alternative park location chosen through a discretionary partition or
+      subdivision (#L13-L20) and a 150 percent credit for dedication (#L48). Both are loosenings
+      or land-division paths that never fail the pod. [Re-read 2026-12-08: the card's words had
+      changed since the ruling (missed/encode).]
+    fingerprint: c5ddbbe53007d5d1
+  "20.25.05.txt#20.25.05":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Residential density exceptions. L31 lets an existing
+      single-detached house of 1,200+ sq ft count as two units toward minimum density in
+      RMA/RMB/RMC/CM-RM. That is a loosening; the screen holds minimum density as a hard floor
+      without the credit, the conservative side;
+      or/washington/beaverton/20.25/20.25.05.txt#L29-L31
+    fingerprint: 82524b2b8e416997
+  "20.25.10.txt#20.25.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): FAR accommodation. L18 raises max FAR 20 percent for
+      CM-CS/CM-HDR/CM-MR sites where Resource Overlay plus constrained land is 30 percent or more.
+      It is a bonus for constrained sites, not a limit, so not crediting it is conservative;
+      or/washington/beaverton/20.25/20.25.10.txt#L14,L18-L19
+    fingerprint: 8a791f84faaeeda8
+  "40.45.15.txt#40.45.15":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Land division procedures. L380 is an eligibility test for an
+      Expedited Land Division (80 percent of max net density). The pod divides nothing on an
+      existing lot (2026-10-02-existing-lot-dedicates-nothing);
+      or/washington/beaverton/40.45/40.45.15.txt#L371-L380
+    fingerprint: a69bf8aeab52f7ea
+  "60.05.12.txt#60.05.12":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Table 60.05.12 says which design standards apply to accessory
+      structures, non-habitable buildings and structures that are not buildings, by size and
+      street visibility. The pod is a primary dwelling building, not one of these;
+      or/washington/beaverton/60.05/60.05.12.txt#L5-L8
+    fingerprint: 60858d3ea9f27661
+  "60.05.15.txt#60.05.15":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): Building design standards; they reach the pod in Commercial and
+      Multiple Use zones (60.05.11.txt#L11). Every card line is Industrial, non-residential, over
+      30 ft, Compact Detached (single-detached, bdc.90.definitions.txt#L799-L800), or design the
+      pod can meet. Encode is for the OFF-CARD rule: roofs below 4:12 need a 12 in parapet, and
+      the pod has none; not held (no parapet field); 60.05.15.txt#L33-L35
+    fingerprint: 16fb219cb8f21da7
+  "60.05.20.txt#60.05.20":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton circulation and parking design standards (reached in
+      MR, CM-MR and Commercial/Multiple Use zones via 60.05.11.3; RMA-RMC and CM-RM use 60.05.60
+      instead, 60.05/60.05.11.txt#L5-L11); lines are screening, islands, garages, big lots, or
+      held by stricter figures
+    fingerprint: 22ce2c1c248d67f7
+  "60.05.45.txt#60.05.45":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Landscape and open space DESIGN GUIDELINES (the discretionary
+      track that replaces the 60.05.25 standards). L96 asks that retaining walls over 6 ft or 50
+      ft be treated or screened. That is a treatment, never a bar to the pod;
+      or/washington/beaverton/60.05/60.05.45.txt#L1-L3,L96
+    fingerprint: b26cec1afe2d233b
+  "60.05.65.txt#60.05.65":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton design standards for five- and six-unit multi-dwelling
+      structures in CM-RM only; the pod is four units (or four townhouses), so no line reaches it.
+      Grep of the whole doc for four/quadplex/townho/middle/triplex finds only five-plex/six-plex
+      lines; the 4-unit analogue is 60.05.60 (already ruled cant_tell).
+      or/washington/beaverton/60.05/60.05.65.txt#L7
+    fingerprint: 3fc49d79280b0889
+  "60.30.05.txt#60.30.05":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Off-street parking general rules. L5 lets businesses in the Open
+      Air Beaverton program use parking spaces for that program. Businesses only, not the pod's
+      four-car court; or/washington/beaverton/60.30/60.30.05.txt#L5-L7
+    fingerprint: 29fa951e5c797886
+  "60.30.15.txt#60.30.15":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Beaverton off-street parking lot design (stall/aisle table and
+      notes). The pod's 90-degree stalls and 22/20 ft middle-housing aisles are held
+      (beaverton.yaml#L877-L888, #L1281-L1288); card lines reach parallel or 60-degree stalls, 5+
+      unit buildings, half-acre lots, or a figure. or/washington/beaverton/60.30/60.30.15.txt#L26
+    fingerprint: 69891593fc2ad447
+  "60.50.03.txt#60.50.03":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Accessory dwelling units. An ADU is "permitted only in
+      conjunction with a single-detached dwelling", so its size, separation and rear-setback
+      relief never reach the pod; or/washington/beaverton/60.50/60.50.03.txt#L11
+    fingerprint: b205b5c2390ac788
+  "60.50.05.txt#60.50.05":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Residential accessory structures (not ADUs): size, 15 ft height,
+      setbacks. The pod is the primary building with a surface parking court, not an accessory
+      structure; or/washington/beaverton/60.50/60.50.05.txt#L6,L12,L16-L17
+    fingerprint: 9b0a9e4e9b8862a8
+  "60.50.10.txt#60.50.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Height exceptions for roof appurtenances. L4 keeps wireless
+      antennas and wind mounts over 15 ft under the height limit. Neither is part of the pod;
+      or/washington/beaverton/60.50/60.50.10.txt#L3-L4
+    fingerprint: dc100917c0b9e131
+  "60.50.15.txt#60.50.15":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Projections into required yards. Every line PERMITS a projection
+      (eaves, fire escapes, bay windows, decks); none sets a limit on the main wall. The pod's box
+      has no such projection credited, the conservative side;
+      or/washington/beaverton/60.50/60.50.15.txt#L4,L9-L17
+    fingerprint: aeb91d5d0a9c5e81
+  "60.50.20.txt#60.50.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Fences and walls: maximum fence heights by yard (6, 3, 4, 8 ft).
+      These are fence heights, not the pod; or/washington/beaverton/60.50/60.50.20.txt#L3-L9
+    fingerprint: 824218c2b1301a39
+  "60.50.25.txt#60.50.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Uses Requiring Special Regulation (kennels, hospitals, resource
+      extraction, vehicle camping, shelters, parks); every card line is a use the pod is not
+      (60.50/60.50.25.txt#L1-L3, L24-L25, L72).
+    fingerprint: 49b590cf16b28208
+  "60.55.35.txt#60.55.35":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      oldcards-hbt (2026-12-04): Access Standards; 3.E limits vehicular access onto Cooper
+      Mountain Neighborhood Routes west of SW 175th (none if intersections 350 ft or less apart,
+      one per 350 ft); not held anywhere (60.55/60.55.35.txt#L34-L39). ENCODED coverage wave 1
+      (cov-wash 2026-12-05): driveway_spacing.yaml zone_bar bars Neighborhood Route frontage in
+      the four CM zones.
+    fingerprint: e5cdfd0ada956108
+  "70.15.10.txt#70.15.10":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 70.15.10 Downtown (RC-BC/OT/MU/DT) height and density tables;
+      every carded line is a discretionary height increase above the held maximum, a pre-1999
+      small-site reduction of minimum density (a loosening; the yaml holds the full figure, e.g.
+      RC-BC 60, the cautious side, and a density miss is only a flag), the 100%-residential
+      qualifier the yaml already applies, or wireless facility heights
+      (or/washington/beaverton/70.15/70.15.10.txt#L15-L18,L49-L50,L213-L221).
+    fingerprint: e35ea165e28e88aa
+  "70.15.20.txt#70.15.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Downtown use table footnotes; superscripts 2, 3, 11, 12 attach to
+      meeting/social, RC-DT commercial, warehousing and recreation rows, never to quadplex or
+      townhouse rows (70.15/70.15.20.txt#L15-L16,L34,L80).
+    fingerprint: bc55f4990d34492b
+  "70.15.25.txt#70.15.25":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 70.15.25 Active Ground-floor Land Use: on streets mapped in
+      Figure 70.15.25.1, Type A (80%) and Type B (60%) frontages must hold commercial/active uses,
+      and only Type C admits ground-floor residential (70.15/70.15.25.txt#L3,L9,L33-L38); an
+      all-residential pod fails A/B, and nothing in beaverton.yaml cites 70.15.25 or traces this
+      use map (grep "70.15.25|use map" in flats/config: none); only the different design map
+      Figure 70.20.10.6.2 is traced.
+    fingerprint: bcaf297de75b99ab
+  "40.90.10.txt#40.90.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): BDC 40.90.10 lists actions that need no Tree Plan; the carded
+      lines are sidewalk pruning clearance and trail specs inside groves and SNRAs, exemptions
+      that set no standard for the building
+      (or/washington/beaverton/40.90/40.90.10.txt#L3-L4,L17,L35-L40).
+    fingerprint: c647dbe70669eb27
+  "edm.210.21.driveways.txt#210.21":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): EDM 210.21 Driveways; corner clearance header is held in
+      driveway_spacing.yaml, the rest is pavement spec, figure labels, or common-drive junction
+      grade (edm.210.21.driveways.txt#L13-L23,L55,L99,L208).
+    fingerprint: 94ea47c9e73f57d1
+  "wc.beaverton-upaa.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Washington County-Beaverton Urban Planning Area Agreement:
+      coordination area distance, the 500 ft Annexation Area A boundary and a garbled signature
+      line; intergovernmental procedure, and ruling 2026-09-29-beaverton-upaa-not-a-hold says the
+      BDC governs (or/washington/beaverton/wc.beaverton-upaa.txt#L139-L142,L302-L309,L361).
+    fingerprint: c7af4f570b18e1fd
+  "30.15.txt#30.15":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      BDC 30.15.2 merges substandard lots in single ownership. It says "No division of the parcel
+      shall be made which leaves any lot remaining with the width or area... below" the
+      requirements, with a 10% relief for a series of lots
+      (or/washington/beaverton/30/30.15.txt#L8-L10). This is a merger and division rule. The
+      adjoining-ownership condition and the area-deficiency limit (#L11-L12) are already held as
+      lot_of_record_condition adjoining_ownership and lot_of_record_relief lot_width in every
+      residential zone (beaverton.yaml L1585-L1592). Ruling 2026-10-21-lots-are-legal treats each
+      taxlot as a lot of record. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/30/30.15.txt, after the code-library cut detached the ruling made on
+      bdc.30.15.nonconforming-lots.txt#30.15 (nofield/other_stage).]
+    fingerprint: 16f23a123fecb04b
+  "60.10.30.txt#60.10.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      BDC 60.10.30 governs critical facilities in the floodway fringe. The carded line asks that
+      "Critical facilities... shall have the lowest floor elevated three feet above the base flood
+      elevation" (or/washington/beaverton/60.10/60.10.30.txt#L5). A critical facility is not the
+      pod, a four-unit residential building, and flood areas are screened separately. Nothing in
+      the section reaches the pod. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.10/60.10.30.txt, after the code-library cut detached the ruling
+      made on bdc.60.10.floodplain.txt#60.10.30 (chapter/nothing_here).]
+    fingerprint: bde7378d63494cd5
+  "60.37.15.txt#60.37.15":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      BDC 60.37.15 is the protocol that draws the Cooper Mountain Resource Overlay boundary, plus
+      the Type 1 / Type 3 boundary-correction applications. Table 60.37.15.1 includes "300 feet
+      from centerline, regardless of vegetation" for priority streams
+      (or/washington/beaverton/60.37/60.37.15.txt#L39). A correction report needs "2-foot
+      contours" (#L99). These are mapping method and application submittals, not lot standards.
+      The overlay itself is held by drawn_areas cooper_mountain_resource_overlay (within 25 ft
+      held out of GREEN, beaverton.yaml L6500-L6522). The old note's "recorded unencoded" is now
+      stale, but nothing is owed. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.37/60.37.15.txt, after the code-library cut detached the ruling
+      made on bdc.60.37.resource-overlay.txt#60.37.15 (chapter/nothing_here).]
+    fingerprint: 76c57e9caa676838
+  "60.37.25.txt#60.37.25":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      BDC 60.37.25 lists exemptions from the Resource Overlay rules. The carded lines exempt
+      restoration work "that do not include clearing or grading of more than 500 square feet or 50
+      cubic yards" (or/washington/beaverton/60.37/60.37.25.txt#L18-L19) and "Pruning trees and
+      shrubs within 10 feet of buildings" (#L26). They loosen; they impose no standard on the pod.
+      Exemption 1.B (work more than 25 ft from the overlay, #L8-L9) is the 25 ft reach the drawn
+      area already uses. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.37/60.37.25.txt, after the code-library cut detached the ruling
+      made on bdc.60.37.resource-overlay.txt#60.37.25 (chapter/nothing_here).]
+    fingerprint: 2c7d4999c4fc38d0
+  "60.37.30.txt#60.37.30":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      BDC 60.37.30 covers land divisions and property line adjustments of property containing the
+      Resource Overlay. Below 22,000 sq ft a tract is not required, "However, the applicant shall
+      place at least 80 percent of the Resource Overlay in protected easements"
+      (or/washington/beaverton/60.37/60.37.30.txt#L9-L10). This applies at the plat stage of a
+      division the pod's existing lot does not make. A lot within 25 ft of the overlay is already
+      held out of GREEN (beaverton.yaml L6500-L6522). The shared-driveway rule (#L21) is met by
+      the pod's shared court. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.37/60.37.30.txt, after the code-library cut detached the ruling
+      made on bdc.60.37.resource-overlay.txt#60.37.30 (chapter/nothing_here).]
+    fingerprint: 3036ec7eecba4399
+  "60.60.25.txt#60.60.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      BDC 60.60.25 sets mitigation for removing Significant Trees, Groves or SNRAs: mitigation
+      trees "spaced a minimum of ten (10) feet apart"
+      (or/washington/beaverton/60.60/60.60.25.txt#L5), replacement tree sizes (#L31-L32), and a
+      worked example that is "fictional" (#L56-L80). Any shortfall "shall be provided as a fee
+      in-lieu payment" (#L49). Nothing sets where the building or parking may stand. [Re-read
+      2026-12-08 on the section file or/washington/beaverton/60.60/60.60.25.txt, after the
+      code-library cut detached the ruling made on bdc.60.60.trees-and-vegetation.txt#60.60.25
+      (chapter/nothing_here).]
+    fingerprint: 97331a5f0656a50b
+  "60.37.40.txt#60.37.40":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      60.37.40 sets Resource Overlay standards by development type. L19's cap, "disturbance
+      area... limited to 50 percent of the total area of Resource Overlay on the lot"
+      (60.37/60.37.40.txt#L19), belongs to subsection 2, "Commercial development and
+      multi-dwellings of seven or more units" (#L17-L18). The pod is middle housing and falls
+      under subsection 1 (#L4-L6), which has its own 4,000 sq ft rule (#L8). That rule is not on
+      this card. Nothing owed here. [Re-read 2026-12-08 on the section file
+      or/washington/beaverton/60.37/60.37.40.txt: the code-library cut spread the lines of
+      bdc.60.37.resource-overlay.txt#60.61 (chapter/nothing_here) over several section files, and
+      this is one.]
+    fingerprint: 61af2d25751a08d4
 crossrefs:
+  "70.20.05.3.1":
+    outcome: read
+    note: >-
+      Figure 70.20.05.3.1 Future Connections, to which Table 70.20.05.3.A S1-S5 send streets and
+      public paths (or/washington/beaverton/70.20/70.20.05.txt#L45-L46). Traced: a lot on or cut by
+      its connections is held YELLOW on qualified_by beaverton_downtown_connections_unmeasured
+      (downtown-connections-unmeasured.geojson; coordinator call rulings.yaml 2026-11-30-beaverton-
+      downtown-unmeasured-yellow). Read 2026-12-07.
+  "70.20.05.4.2":
+    outcome: read
+    note: >-
+      Figure 70.20.05.4.2 Pedestrian Enhancement Locations, the eight intersections Table
+      70.20.05.4.A S4 names in its own text (or/washington/beaverton/70.20/70.20.05.txt#L180-L197).
+      Traced: a lot near one is held YELLOW on qualified_by beaverton_downtown_corner_enhancement
+      (downtown-corner-enhancement.geojson; rulings.yaml 2026-11-30-beaverton-downtown-unmeasured-
+      yellow). Read 2026-12-07.
+  "20.22.45.1":
+    outcome: read
+    note: >-
+      Figure 20.22.45.1: Cooper Mountain Parks Overlay park sizes
+      (or/washington/beaverton/20.22/20.22.45.txt#L27). The overlay is traced (drawn_areas
+      cooper_mountain_parks_overlay) and a lot that includes or touches it is held on qualified_by
+      cooper_mountain_parks_overlay (20.22.45.4). The park sizes size the parks, not the lot. Read
+      2026-12-07.
+  "60.37.10.1":
+    outcome: read
+    note: >-
+      Figure 60.37.10.1: Resource Overlay Boundary
+      (or/washington/beaverton/60.37/60.37.10.txt#L4,L28). Traced as drawn_areas
+      cooper_mountain_resource_overlay; a Cooper Mountain lot within 25 ft of it is held on
+      qualified_by cooper_mountain_resource_overlay (60.37.25.1.B). Read 2026-12-07.
+  "13":
+    outcome: read
+    note: >-
+      Two different 13s. "Metro Title 13" (60.37/60.37.10.txt#L7; bdc.90.definitions.txt#L1173) is
+      implemented in Beaverton by the Resource Overlay, 60.37, held and traced (see 60.37.10.1).
+      "Section 13, Chapter 639, Oregon Laws 2019" (10/10.18.txt#L10-L12) is HB 2001's rule that a
+      recorded instrument cannot bar middle housing; it can only widen what the zone allows, never
+      narrow it. Neither states a dimension the screen lacks. Read 2026-12-07.
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   "70.15.05.1":
     outcome: misread
@@ -516,7 +1031,7 @@ code:
 # end to end with their cross-references. What each does to the pod on an
 # existing lot, and why none of it moves a lot:
 #   60.10 Floodplain. Development in the floodway is prohibited except as
-#   listed (bdc.60.10.floodplain.txt#L82-L96): carved by `fema_floodway`. In
+#   listed (60.10.15.txt#L1-L15): carved by `fema_floodway`. In
 #   the floodway fringe a detached or duplex dwelling is prohibited on a lot
 #   under five acres, and "All other residential uses ... are allowed only as
 #   Conditional Uses" (#L114-L130), a Type 3 review with judgement findings:
@@ -524,16 +1039,19 @@ code:
 #   2026-10-06-fema-fringe-stays-yellow). The city floodplain layers touch
 #   no green (overlay inventory, run 128).
 #   60.37 Resource Overlay. Cooper Mountain only, Figure 60.37.10.1
-#   (bdc.60.37.resource-overlay.txt#L27-L31). Structures inside the overlay
-#   are prohibited unless exempt or approved (#L240-L247); anything more than
-#   25 ft from it is exempt (#L260-L261). Middle housing on an existing lot
+#   (60.37.10.txt#L1-L5). Structures inside the overlay
+#   are prohibited unless exempt or approved (60.37/60.37.20.txt#L4-L9); anything more than
+#   25 ft from it is exempt (60.37/60.37.25.txt#L8-L9). Middle housing on an existing lot
 #   may encroach only by the deficit below 6,000 sq ft of contiguous land
 #   outside it, with at most 4,000 sq ft of permanent disturbance and
 #   mitigation (#L390-L407); the Resource Overlay - Development application
 #   is Type 1 against those standards (bdc.txt 40.70.15.1, held in the
 #   downloaded code). Not encoded: the overlay layer touches no green
 #   (inventory, run 128), and the Metro Title 13 stand-in
-#   `washington_habitat` already flags what it covers. Alternative Review
+#   `washington_habitat` already flags what it covers. SINCE wash-gaps-2
+#   (2026-12-05) the city's overlay layer is held (drawn_areas
+#   cooper_mountain_resource_overlay): a CM lot within 25 ft is held out of
+#   GREEN on quadplex_allowed. Alternative Review
 #   (#L607-L612) is the judgement path, never taken.
 #   60.67 Significant Natural Resources. Two checks before a permit (the
 #   Local Wetland Inventory map, the riparian corridor list) that send the
@@ -750,6 +1268,39 @@ private_drives:
     On a corner lot the applicant picks which street line is the front
     (L1421-L1422), but that choice is not tied to where the car comes in.
 
+
+# Whether a slip road of the street grid is a street here (FOLLOWUPS 220,
+# re-read 2026-12-05 after the 11-27 UNCLEAR).
+freeways:
+  cite: "BDC Chapter 90 (Definitions: Street; Limited Access Street)"
+  note: >-
+    Beaverton defines "Street. A public way which affords the principal means
+    of access to abutting property" (bdc.90.definitions.txt L2484). The 11-27
+    reading left it UNCLEAR whether a short slip road, which joins two streets
+    and may carry little lot access, "affords the principal means of access".
+    Read harder, the chapter answers it itself: "Limited Access Street. A
+    Street which allows only indirect access to abutting properties primarily
+    by distributing traffic to intersecting lesser volume streets" (L1389-
+    L1390). A way that gives abutting land only indirect access is still "A
+    Street" here, so the access clause describes streets rather than sorting
+    public ways out of the class. A slip road joining two city streets is a
+    public way, and a street; its line is a street lot line. Whether a car
+    may turn in from it is the driveway and spacing rules' question
+    (BDC 60.55.25, EDM 210.21), as on any street.
+    s4 marks a line ``connector`` where its only way is RLIS TYPE 1321, 1421,
+    1471 or 1521, which Metro's Streets metadata (Metro Data Resource Center,
+    2018-10-23) defines as the ramp or slip road "used to enter or exit" a
+    primary arterial, an arterial, a tertiary street and a residential street
+    -- no freeway's ramp (RLIS 1120-1123). A slip road RLIS names for a freeway
+    or a bridge stays limited (s4 CONNECTOR_HELD_WORDS; bridge slip roads by
+    Steph 2026-11-27, rulings.yaml 2026-11-27-bridge-slip-road-limited), as do
+    a highway's ramp (1221-1223) and a line with a freeway on the same rays.
+    The code was not read on freeways: no street/quote/says is declared, and a
+    freeway line here is screened both ways and held, as on a silent layer.
+  connectors_street: true
+  connectors_quote: "or/washington/beaverton/bdc.90.definitions.txt#L2484"
+  connectors_says: "Street. A public way which affords the principal means of access to abutting property."
+
 neighbours:
   abuts_residential_zone:
     true_for: [MR, CM-MR, RMA, RMB, RMC, CM-RM]
@@ -875,6 +1426,25 @@ defaults:
     retrieved: '2026-11-28'
     quote: "or/washington/beaverton/edm.sd.211.residential-driveway.txt#L60"
     via: "or/washington/beaverton/edm.210.21.driveways.txt#L60-L71"
+  # DRIVE GRADE (oldcards-hbt 2026-12-04; the new-cards card on Drawing 211).
+  # EDM 210.21.G.1: "The minimum and maximum longitudinal grades for driveways
+  # shall be as shown on the Standard Drawings" (edm.210.21.driveways.txt
+  # #L45-L47). Drawing 211's elevation, read on the drawing itself (the
+  # stored text loses the arrows), marks the PRIVATE DRIVEWAY beyond the R/W
+  # line "MAX 15%" rising and "MAX 12%" falling (L41-L44). Held at the
+  # stricter 12 whichever way the lot falls (conservative). G.2 frees a drive
+  # under 20 ft long; not taken (the screen does not hold the drive's length
+  # here), so a short drive over 12% is held too. Read against the ground
+  # under the drawn lane: over 12% is MEASURE-DRIVE-GRADE, YELLOW, never RED
+  # (a finished grade may be cut or filled; ground over 15% is already off the
+  # plan, flats/config/slope.yaml).
+  driveway_max_grade_pct:
+    value: 12
+    cite: Beaverton EDM 210.21.G.1 and Standard Drawing 211, private driveway maximum grade 15% rising, 12% falling
+    url: https://content.civicplus.com/api/assets/c3c24a4c-9f32-43c9-baeb-a400f9ea4df8
+    retrieved: '2026-12-04'
+    quote: "or/washington/beaverton/edm.sd.211.residential-driveway.txt#L41-L44"
+    via: "or/washington/beaverton/edm.210.21.driveways.txt#L45-L47"
   front_lot_line_corner:
     value: owner
     cite: Beaverton BDC Chapter 90, Lot Line, Front (corner lot, either street, as determined by the applicant)
@@ -1039,10 +1609,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 34
       cite: "Beaverton BDC Table 20.05.15, D. Minimum Residential Density"
@@ -1175,10 +1745,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 17
       cite: "Beaverton BDC Table 20.05.15, D. Minimum Residential Density"
@@ -1375,10 +1945,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 10
       cite: "Beaverton BDC Table 20.05.15, D. Minimum Residential Density"
@@ -1584,10 +2154,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 7
       cite: "Beaverton BDC Table 20.05.15, D. Minimum Residential Density"
@@ -1753,9 +2323,17 @@ zones:
   # CM-CS CM-HDR CM-MR CM-RM, reprinted at each page break) and Table
   # 20.22.20.A. 10.25 lists CM-MR and CM-RM as Residential, CM-CS as
   # Commercial and CM-HDR as Multiple Use, which decides which of the
-  # 60.05 standards reach each. NOT ENCODED in all four: G.6, 25 feet
-  # from Cooper Mountain Nature Park (no condition holds that boundary),
-  # and I.1 minimum FAR (no field).
+  # 60.05 standards reach each. G.6, 25 feet from Cooper Mountain Nature
+  # Park (note 25: only on lines shared with the Nature Park), is held as a
+  # `qualified_by: abuts_cooper_mountain_nature_park` on each zone's side
+  # and rear yards, answered by the Nature Park as Metro ORCA and THPRD draw
+  # it (drawn_areas cooper_mountain_nature_park): a lot within 20 ft is held
+  # out of GREEN rather than charged 25 feet it may not owe, any other lot
+  # is released (cov-wash 2026-12-05, narrowed wash-gaps-2 2026-12-05; it
+  # was any ORCA park). quadplex_allowed carries
+  # `qualified_by: cooper_mountain_resource_overlay` (60.37, drawn_areas
+  # cooper_mountain_resource_overlay). NOT ENCODED in all four: I.1 minimum
+  # FAR (no field).
   # ------------------------------------------------------------------
   CM-RM:
     entrance_faces_street:
@@ -1796,6 +2374,10 @@ zones:
       value: true
       cite: "Beaverton BDC Table 20.22.20.A, 2.D Residential Dwellings - Triplex and Quadplex (CM-RM P)"
       quote: "or/washington/beaverton/20.22/20.22.20.txt#L6,L13-L21,L26"
+      qualified_by:
+        fact: cooper_mountain_resource_overlay
+        cite: "Beaverton BDC 60.37.10.1, the Resource Overlay standards apply to Cooper Mountain properties that contain the Resource Overlay as shown in Figure 60.37.10.1, its boundary on each property defined by 60.37.15; 60.37.20.1.E, no new structures or development in the overlay unless exempt or approved with a Resource Overlay application; 60.37.25.1.B, exempt only more than 25 feet from it. Held on a lot within 25 ft of the city's overlay layer (drawn_areas cooper_mountain_resource_overlay; wash-gaps-2 2026-12-05)"
+        quote: "or/washington/beaverton/bdc.60.37.resource-overlay.txt#L30-L32,L246-L247,L260-L261"
     min_lot_sqft:
       # Note 1, the same sentence as 20.05 note 2. C. Maximum Lot Area
       # (6,000) is note 4, lots with small-scale commercial uses only.
@@ -1807,10 +2389,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 10
       cite: "Beaverton BDC Table 20.22.15, E. Minimum Residential Density"
@@ -1840,11 +2422,19 @@ zones:
       value: 5
       cite: "Beaverton BDC Table 20.22.15, G.2.a Side Minimum and note 7"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L42-L46,L164-L167"
+      qualified_by:
+        fact: abuts_cooper_mountain_nature_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); the native plantings buffer, 25 ft on lines abutting the Nature Park (60.05/60.05.25.txt#L376). Held on a lot within 20 ft of the Nature Park as drawn (drawn_areas cooper_mountain_nature_park; wash-gaps-2 2026-12-05), released elsewhere"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
     setback_rear_ft:
       # Note 8 (10 feet) is for cottage cluster dwellings only.
       value: 15
       cite: "Beaverton BDC Table 20.22.15, G.4 Rear Minimum"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L53,L168"
+      qualified_by:
+        fact: abuts_cooper_mountain_nature_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); the native plantings buffer, 25 ft on lines abutting the Nature Park (60.05/60.05.25.txt#L376). Held on a lot within 20 ft of the Nature Park as drawn (drawn_areas cooper_mountain_nature_park; wash-gaps-2 2026-12-05), released elsewhere"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
     max_height_ft:
       value: 45
       cite: "Beaverton BDC Table 20.22.15, H.2 Building Height - Maximum"
@@ -2004,6 +2594,10 @@ zones:
       value: true
       cite: "Beaverton BDC Table 20.22.20.A, 2.D Residential Dwellings - Triplex and Quadplex (CM-MR P7)"
       quote: "or/washington/beaverton/20.22/20.22.20.txt#L6,L13-L21,L26,L152"
+      qualified_by:
+        fact: cooper_mountain_resource_overlay
+        cite: "Beaverton BDC 60.37.10.1, the Resource Overlay standards apply to Cooper Mountain properties that contain the Resource Overlay as shown in Figure 60.37.10.1, its boundary on each property defined by 60.37.15; 60.37.20.1.E, no new structures or development in the overlay unless exempt or approved with a Resource Overlay application; 60.37.25.1.B, exempt only more than 25 feet from it. Held on a lot within 25 ft of the city's overlay layer (drawn_areas cooper_mountain_resource_overlay; wash-gaps-2 2026-12-05)"
+        quote: "or/washington/beaverton/bdc.60.37.resource-overlay.txt#L30-L32,L246-L247,L260-L261"
     min_lot_sqft:
       exempt: true
       cite: "Beaverton BDC Table 20.22.15, B.2 Minimum Lot Area - Triplex and Quadplex (CM-MR N/A)"
@@ -2013,10 +2607,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 34
       cite: "Beaverton BDC Table 20.22.15, E. Minimum Residential Density"
@@ -2044,10 +2638,18 @@ zones:
       value: 5
       cite: "Beaverton BDC Table 20.22.15, G.2.a Side Minimum and note 7"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L42-L46,L164-L167"
+      qualified_by:
+        fact: abuts_cooper_mountain_nature_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); the native plantings buffer, 25 ft on lines abutting the Nature Park (60.05/60.05.25.txt#L376). Held on a lot within 20 ft of the Nature Park as drawn (drawn_areas cooper_mountain_nature_park; wash-gaps-2 2026-12-05), released elsewhere"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
     setback_rear_ft:
       value: 10
       cite: "Beaverton BDC Table 20.22.15, G.4 Rear Minimum"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L53"
+      qualified_by:
+        fact: abuts_cooper_mountain_nature_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); the native plantings buffer, 25 ft on lines abutting the Nature Park (60.05/60.05.25.txt#L376). Held on a lot within 20 ft of the Nature Park as drawn (drawn_areas cooper_mountain_nature_park; wash-gaps-2 2026-12-05), released elsewhere"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
     max_height_ft:
       value: 65
       cite: "Beaverton BDC Table 20.22.15, H.2 Building Height - Maximum"
@@ -2066,12 +2668,21 @@ zones:
       cite: "Beaverton BDC 60.05.25.2.A, 15 percent of the gross site area as Open Space for 4 to 7 attached units"
       quote: "or/washington/beaverton/60.05/60.05.25.txt#L1,L3-L4,L10-L13"
       via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
+      qualified_by:
+        fact: cooper_mountain_parks_overlay
+        cite: "Beaverton BDC 20.22.45.4, if a property includes Cooper Mountain Parks Overlay, required open space shall first be placed inside the Parks Overlay (4.A), contiguous with the overlay open space mapped next door (4.B), and set aside in a tract (4.D); BDC 60.05.25.16.A.3.a, Cooper Mountain open space through Open Space tracts in the Parks Overlay. Held on a lot that includes or touches the overlay as the city maps it (drawn_areas cooper_mountain_parks_overlay; cov-wash 2026-12-05, mapped wash-gaps-2 2026-12-05)"
+        quote: "or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42"
     notes: >-
       DRAFT. Quadplex permitted (units attached). No minimum lot; 14 ft wide;
       min 34 du/net acre; yards 10 / 5 / 10; 65 ft; FAR 1.5. A Residential
       district under 10.25, so none of the Commercial and Multiple Use parking
       or frontage rules; 15% open space (60.05.25.2.A).
   CM-HDR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.22.cooper-mountain.txt#L22 "intended to be primarily a residential district (plan designation not shown residential)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.22 (CM-HDR Cooper Mountain High Density Residential), Tables 20.22.15 and 20.22.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -2097,6 +2708,10 @@ zones:
       value: true
       cite: "Beaverton BDC Table 20.22.20.A, 2.D Residential Dwellings - Triplex and Quadplex (CM-HDR P7)"
       quote: "or/washington/beaverton/20.22/20.22.20.txt#L6,L13-L21,L26,L152"
+      qualified_by:
+        fact: cooper_mountain_resource_overlay
+        cite: "Beaverton BDC 60.37.10.1, the Resource Overlay standards apply to Cooper Mountain properties that contain the Resource Overlay as shown in Figure 60.37.10.1, its boundary on each property defined by 60.37.15; 60.37.20.1.E, no new structures or development in the overlay unless exempt or approved with a Resource Overlay application; 60.37.25.1.B, exempt only more than 25 feet from it. Held on a lot within 25 ft of the city's overlay layer (drawn_areas cooper_mountain_resource_overlay; wash-gaps-2 2026-12-05)"
+        quote: "or/washington/beaverton/bdc.60.37.resource-overlay.txt#L30-L32,L246-L247,L260-L261"
     min_lot_sqft:
       exempt: true
       cite: "Beaverton BDC Table 20.22.15, B.2 Minimum Lot Area - Triplex and Quadplex (CM-HDR N/A)"
@@ -2124,6 +2739,10 @@ zones:
       value: 0
       cite: "Beaverton BDC Table 20.22.15, G.2.a Side Minimum (N/A)"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L42-L44"
+      qualified_by:
+        fact: abuts_cooper_mountain_nature_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); the native plantings buffer, 25 ft on lines abutting the Nature Park (60.05/60.05.25.txt#L376). Held on a lot within 20 ft of the Nature Park as drawn (drawn_areas cooper_mountain_nature_park; wash-gaps-2 2026-12-05), released elsewhere"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
       variants:
         - value: 5
           when: [abuts_residential_zone]
@@ -2137,6 +2756,10 @@ zones:
       value: 0
       cite: "Beaverton BDC Table 20.22.15, G.4 Rear Minimum (N/A)"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L53"
+      qualified_by:
+        fact: abuts_cooper_mountain_nature_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); the native plantings buffer, 25 ft on lines abutting the Nature Park (60.05/60.05.25.txt#L376). Held on a lot within 20 ft of the Nature Park as drawn (drawn_areas cooper_mountain_nature_park; wash-gaps-2 2026-12-05), released elsewhere"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
       variants:
         - value: 5
           when: [abuts_residential_zone]
@@ -2198,6 +2821,10 @@ zones:
       cite: "Beaverton BDC 60.05.25.2.A, 15 percent of the gross site area as Open Space for 4 to 7 attached units"
       quote: "or/washington/beaverton/60.05/60.05.25.txt#L1,L3-L4,L10-L13"
       via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
+      qualified_by:
+        fact: cooper_mountain_parks_overlay
+        cite: "Beaverton BDC 20.22.45.4, if a property includes Cooper Mountain Parks Overlay, required open space shall first be placed inside the Parks Overlay (4.A), contiguous with the overlay open space mapped next door (4.B), and set aside in a tract (4.D); BDC 60.05.25.16.A.3.a, Cooper Mountain open space through Open Space tracts in the Parks Overlay. Held on a lot that includes or touches the overlay as the city maps it (drawn_areas cooper_mountain_parks_overlay; cov-wash 2026-12-05, mapped wash-gaps-2 2026-12-05)"
+        quote: "or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42"
     building_frontage_basis:
       # Measured as coded (rulings.yaml 2026-10-21-frontage-share-measured-
       # as-coded): 60.05.15.6.A sets the share of "a site frontage" and of
@@ -2214,8 +2841,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -2227,6 +2855,24 @@ zones:
       value: 35
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -2249,6 +2895,10 @@ zones:
       2.0. A Multiple Use district: parking out of the Primary Frontage and 20
       ft off the right-of-way, 35% vehicle frontage, 15% open space.
   CM-CS:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.22.cooper-mountain.txt#L18 "intended to require a minimum amount of commercial uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.22 (CM-CS Cooper Mountain Community Service), Tables 20.22.15 and 20.22.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -2274,6 +2924,10 @@ zones:
       value: true
       cite: "Beaverton BDC Table 20.22.20.A, 2.D Residential Dwellings - Triplex and Quadplex (CM-CS P7)"
       quote: "or/washington/beaverton/20.22/20.22.20.txt#L6,L13-L21,L26,L152"
+      qualified_by:
+        fact: cooper_mountain_resource_overlay
+        cite: "Beaverton BDC 60.37.10.1, the Resource Overlay standards apply to Cooper Mountain properties that contain the Resource Overlay as shown in Figure 60.37.10.1, its boundary on each property defined by 60.37.15; 60.37.20.1.E, no new structures or development in the overlay unless exempt or approved with a Resource Overlay application; 60.37.25.1.B, exempt only more than 25 feet from it. Held on a lot within 25 ft of the city's overlay layer (drawn_areas cooper_mountain_resource_overlay; wash-gaps-2 2026-12-05)"
+        quote: "or/washington/beaverton/bdc.60.37.resource-overlay.txt#L30-L32,L246-L247,L260-L261"
     min_lot_sqft:
       exempt: true
       cite: "Beaverton BDC Table 20.22.15, B.2 Minimum Lot Area - Triplex and Quadplex (CM-CS N/A)"
@@ -2301,6 +2955,10 @@ zones:
       value: 0
       cite: "Beaverton BDC Table 20.22.15, G.2.a Side Minimum (N/A)"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L42-L44"
+      qualified_by:
+        fact: abuts_cooper_mountain_nature_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); the native plantings buffer, 25 ft on lines abutting the Nature Park (60.05/60.05.25.txt#L376). Held on a lot within 20 ft of the Nature Park as drawn (drawn_areas cooper_mountain_nature_park; wash-gaps-2 2026-12-05), released elsewhere"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
       variants:
         - value: 5
           when: [abuts_residential_zone]
@@ -2314,6 +2972,10 @@ zones:
       value: 0
       cite: "Beaverton BDC Table 20.22.15, G.4 Rear Minimum (N/A)"
       quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L53"
+      qualified_by:
+        fact: abuts_cooper_mountain_nature_park
+        cite: "Beaverton BDC Table 20.22.15, G.6 Minimum Side or Rear Yards Abutting Cooper Mountain Nature Park property, 25 feet in every CM column, and note 25: only on property lines shared with Cooper Mountain Nature Park, landscaped to the buffer standards (60.05.60.2.S9 and the rest); the native plantings buffer, 25 ft on lines abutting the Nature Park (60.05/60.05.25.txt#L376). Held on a lot within 20 ft of the Nature Park as drawn (drawn_areas cooper_mountain_nature_park; wash-gaps-2 2026-12-05), released elsewhere"
+        quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
       variants:
         - value: 5
           when: [abuts_residential_zone]
@@ -2374,6 +3036,10 @@ zones:
       cite: "Beaverton BDC 60.05.25.2.A, 15 percent of the gross site area as Open Space for 4 to 7 attached units"
       quote: "or/washington/beaverton/60.05/60.05.25.txt#L1,L3-L4,L10-L13"
       via: "or/washington/beaverton/60.05/60.05.11.txt#L11"
+      qualified_by:
+        fact: cooper_mountain_parks_overlay
+        cite: "Beaverton BDC 20.22.45.4, if a property includes Cooper Mountain Parks Overlay, required open space shall first be placed inside the Parks Overlay (4.A), contiguous with the overlay open space mapped next door (4.B), and set aside in a tract (4.D); BDC 60.05.25.16.A.3.a, Cooper Mountain open space through Open Space tracts in the Parks Overlay. Held on a lot that includes or touches the overlay as the city maps it (drawn_areas cooper_mountain_parks_overlay; cov-wash 2026-12-05, mapped wash-gaps-2 2026-12-05)"
+        quote: "or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42"
     building_frontage_basis:
       # Measured as coded (rulings.yaml 2026-10-21-frontage-share-measured-
       # as-coded): 60.05.15.6.B sets the share of "the abutting Primary
@@ -2423,6 +3089,10 @@ zones:
   # answers for any residential zone, which is the stricter reading.
   # ------------------------------------------------------------------
   NS:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.10.commercial.txt#L17 "minimal areas of service and convenience uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.10 (NS Neighborhood Service), Tables 20.10.15 and 20.10.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -2461,10 +3131,10 @@ zones:
       # 20.05.15 note 2 keep the area for middle housing. Subsection 2 merges lots
       # in single ownership, which we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     lot_of_record_condition:
       value: adjoining_ownership
-      quote: "or/washington/beaverton/bdc.30.15.nonconforming-lots.txt#L4-L10,L18-L20"
+      quote: "or/washington/beaverton/30/30.15.txt#L4-L8,L11-L13"
     min_density_du_per_acre:
       value: 34
       cite: "Beaverton BDC Table 20.10.15, A. Minimum Density"
@@ -2593,8 +3263,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -2608,6 +3279,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L22,L26"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -2632,6 +3321,10 @@ zones:
       zone); 40 ft; FAR 3.0. Parking out of the Primary Frontage and 20 ft off
       the right-of-way, 35% vehicle frontage, 15% open space.
   CS:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.10.commercial.txt#L20 "a variety of business types". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.10 (CS Community Service), Tables 20.10.15 and 20.10.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -2773,8 +3466,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -2786,6 +3480,24 @@ zones:
       value: 35
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -2807,6 +3519,10 @@ zones:
       zone); no height limit (60 by a residential lot line); FAR 4.0. Parking
       and open space as NS.
   CC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.10.commercial.txt#L25 "multiple use employment and service centers". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.10 (CC Corridor Commercial), Tables 20.10.15 and 20.10.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -2942,8 +3658,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -2957,6 +3674,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L22,L29"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -2979,6 +3714,10 @@ zones:
       du/net acre; front 0 (max 16), side 0, rear 0; no height limit (60 by a
       residential lot line); FAR 4.0. Parking and open space as NS.
   GC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.10.commercial.txt#L27 "businesses requiring extensive land intensive outdoor storage and/or display". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.10 (GC General Commercial), Tables 20.10.15 and 20.10.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3122,8 +3861,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3137,6 +3877,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L22,L30"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3168,6 +3926,10 @@ zones:
   # one housing type of a site up to 15 acres, which the pod is.
   # ------------------------------------------------------------------
   RC-E:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L27 "support existing and future businesses and accommodate automobile oriented uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (RC-E Regional Center - East), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3306,8 +4068,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3321,6 +4084,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L44"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3370,6 +4151,10 @@ zones:
       Parking out of the Primary Frontage and 20 ft off the right-of-way, 35%
       vehicle frontage, 15% open space.
   TC-MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L40 "The TC-MU District primarily permits office, retail, and service uses.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (TC-MU Town Center - Multiple Use), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3508,8 +4293,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3523,6 +4309,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L47"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3572,6 +4376,11 @@ zones:
       Parking out of the Primary Frontage and 20 ft off the right-of-way, 35%
       vehicle frontage, 15% open space.
   TC-HDR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L44 "high-density residential neighborhoods (in a Town Center, a Multiple Use district)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (TC-HDR Town Center - High Density Residential), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3710,8 +4519,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3725,6 +4535,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L48"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3774,6 +4602,10 @@ zones:
       Parking out of the Primary Frontage and 20 ft off the right-of-way, 35%
       vehicle frontage, 15% open space.
   SC-MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L48 "Primary Permitted uses include office, retail, and service uses.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (SC-MU Station Community - Multiple Use), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -3921,8 +4753,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -3936,6 +4769,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L50"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -3986,6 +4837,11 @@ zones:
       Primary Frontage and 20 ft off the right-of-way, 35% vehicle frontage,
       15% open space.
   SC-HDR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L53 "high density residential neighborhoods (in a Station Community, a Multiple Use district)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (SC-HDR Station Community - High Density Residential), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -4133,8 +4989,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -4148,6 +5005,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L51"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -4198,6 +5073,10 @@ zones:
       Primary Frontage and 20 ft off the right-of-way, 35% vehicle frontage,
       15% open space.
   SC-S:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.20.20.multiple-use.txt#L62 "A variety of residential and commercial densities and intensities are required.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: "Beaverton BDC 20.20 (SC-S Station Community - Sunset), Tables 20.20.15 and 20.20.20.A"
       url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
@@ -4343,8 +5222,9 @@ zones:
       # the minimum and the maximum setback (16 feet where none is listed,
       # the band `setback_front_max_ft` holds). The Primary Frontage is the
       # code's pick -- frequent transit, then other transit, then street
-      # class -- which is not held, so a lot with more than one street is
-      # GREEN only where every street clears 60. Residential buildings are
+      # class -- held where `building_frontage_corner` settles it; where it
+      # does not, a lot with more than one street is GREEN only where every
+      # street clears 60. Residential buildings are
       # not excepted: only CM-CS buildings and non-residential or mixed
       # buildings in CM-HDR are (they go to B). 60.05.11.3 sends every use but
       # single-detached through 60.05.15-30 or the guidelines; the standards
@@ -4358,6 +5238,24 @@ zones:
       cite: "Beaverton BDC 60.05.15.6.A.2, 35 percent of the abutting secondary public street frontage where a parcel abuts more than one public street"
       quote: "or/washington/beaverton/60.05/60.05.15.txt#L89-L92,L99-L100"
       via: "or/washington/beaverton/10/10.25.txt#L37,L52"
+    building_frontage_corner:
+      # 60.05.15.6.A.1 a-d: the Primary Frontage is the street with Frequent
+      # Transit Service, then one with other transit, then the highest class
+      # but a freeway or principal arterial, then a Primary Accessway. Read off
+      # Metro's TriMet route lines (flats/geom/transit_streets.py; a TriMet
+      # Frequent Service flag is frequent by Chapter 90's four-an-hour-at-peak
+      # test, an unflagged route may be too) and the city's TSP classes
+      # (street_class_beaverton). Held only where the order picks one street
+      # on what was read; an unread street or two routes of unknown frequency
+      # leave every street owing 60 for GREEN, as before. A tie -- two
+      # frequent streets, or two streets at the top class with no transit --
+      # lets the owner choose, so either street filled is enough (Steph
+      # 2026-12-07, rulings.yaml 2026-12-07-beaverton-tie-owner-chooses and
+      # 2026-12-07-beaverton-frequent-tie-owner-chooses).
+      value: transit_then_class
+      cite: "Beaverton BDC 60.05.15.6.A.1, the Primary Frontage determined in order of importance: a. street with Frequent Transit Service; b. street with non-frequent transit service; c. street with the highest classification, excepting freeway or principal arterial; d. a Primary Accessway"
+      quote: "or/washington/beaverton/60.05/60.05.15.txt#L93-L98"
+      via: "or/washington/beaverton/bdc.90.definitions.txt#L1091-L1092"
     building_frontage_less_drive:
       # A.4.a "may be subtracted": the applicant's choice, so taken. The
       # sight-clearance areas (b) and natural areas (d) are what the site
@@ -4431,6 +5329,10 @@ zones:
   # measured standard the pod fails stays RED (Steph 2026-10-14).
   # ------------------------------------------------------------------
   RC-BC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.70.downtown.txt#L215 "pedestrian-oriented, high-density, mixed-use district around rail stations". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Beaverton BDC 70.15 Downtown S9: At least one primary building entrance shall face the primary frontage (FOLLOWUPS 153)"
@@ -4689,6 +5591,10 @@ zones:
       neither residential nor RC-DT). Surface parking out of the primary
       frontage and 6 ft off the street; 48 sq ft of open space a unit.
   RC-OT:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.70.downtown.txt#L283 "a mix of housing, jobs, and services". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Beaverton BDC 70.15 Downtown S9: At least one primary building entrance shall face the primary frontage (FOLLOWUPS 153)"
@@ -4940,6 +5846,10 @@ zones:
       street side 6, side and rear 10 (0 as RC-BC). Parking and open space
       as RC-BC.
   RC-MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.70.downtown.txt#L349 "a high-density neighborhood with a mix of uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Beaverton BDC 70.15 Downtown S9: At least one primary building entrance shall face the primary frontage (FOLLOWUPS 153)"
@@ -5190,6 +6100,10 @@ zones:
       front 6 (max 16), street side 6, side 10 and rear 20 (0 as RC-BC).
       Parking and open space as RC-BC.
   RC-DT:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/beaverton/bdc.10.general-provisions.txt#L210 "Regional Center - Downtown Transition RC-DT (a Multiple Use district, L204)". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: required
       cite: "Beaverton BDC 70.15 Downtown S9: At least one primary building entrance shall face the primary frontage (FOLLOWUPS 153)"
@@ -5659,7 +6573,87 @@ zone_rulings:
       stands on a street; nothing to screen.
 
 # Areas the city's own layers trace (flats/geom/drawn.py). FOLLOWUPS 204 item 4.
+# Cooper Mountain Nature Park was first read from Metro ORCA through a
+# `parks:` block (abuts_park, any Park or Natural Area across a line; cov-wash
+# 2026-12-05). Since wash-gaps-2 (2026-12-05) the Nature Park itself is drawn
+# (drawn_areas cooper_mountain_nature_park below), so the block is gone: a lot
+# beside any other park no longer carries G.6.
+
 drawn_areas:
+  cooper_mountain_parks_overlay:
+    condition: cooper_mountain_parks_overlay
+    zones: [CM-MR, CM-HDR, CM-CS]
+    file: or/washington/beaverton/cooper-mountain-parks-overlay.geojson
+    # "If a property includes Parks Overlay" (20.22.45.4): any part of the
+    # lot, so the reach is the polygon itself; 1 ft is the least distance the
+    # loader takes, and holds a lot that only touches the overlay's edge.
+    within_ft: 1
+    source: >-
+      City of Beaverton, Cooper Mountain Parks Overlay (pubCooperMtnPlanArea
+      MapServer/29, 9 polygons, 31.63 acres, last edited 2024-12-12), the
+      city's own layer, saved unchanged (retrieved 2026-12-05); it matches
+      the Cooper Mountain Community Plan AGOL layer 2 (Zone CMPO) exactly.
+    quote: "or/washington/beaverton/20.22/20.22.45.txt#L28-L29,L36,L42"
+    cite: BDC 20.22.45.4 A, B and D; 60.05.25.16.A.3.a
+    note: >-
+      20.22.45.4 puts a property's required open space inside the overlay
+      first, joined to the overlay open space mapped next door, "set aside in
+      a tract" -- a recorded non-buildable unit of land a quadplex on one
+      existing lot would have to create. A lot that includes or touches the
+      overlay is held out of GREEN on its open space (qualified_by
+      cooper_mountain_parks_overlay); a lot clear of it is released, the
+      section reaching only a property that includes the overlay. 31.36 of
+      the 31.63 acres lie in CM-RM, whose open space is already held for
+      every lot by cooper_mountain_open_space_tract, so CM-RM is not listed;
+      the rest touches one CM-HDR and one CM-CS lot (2026-12-05 taxlots).
+      Exceptions in 20.22.45.2 (the Nature Park, Winkelman Park) are public
+      land, not a pod site.
+  cooper_mountain_nature_park:
+    condition: abuts_cooper_mountain_nature_park
+    zones: [CM-RM, CM-MR, CM-HDR, CM-CS]
+    file: or/washington/beaverton/cooper-mountain-nature-park.geojson
+    # A shared property line is distance 0; the file's EDGE_FT (20) is added
+    # for the two sources' disagreement (Hausdorff 6.2 ft) and the taxlot
+    # fabric, so the reach is 21 ft. A lot across a street is further.
+    within_ft: 1
+    source: >-
+      Cooper Mountain Nature Park as Metro ORCA draws it (SITENAME 'Cooper
+      Mountain Nature Park', 6 units, Cooper Mountain Community Plan AGOL
+      FeatureServer/3) unioned with THPRD's park polygon (parks_THPRD
+      FeatureServer/0, OBJECTID_1 284, 232.3 acres); retrieved 2026-12-05.
+    quote: "or/washington/beaverton/20.22/20.22.15.txt#L23-L29,L58-L61,L195-L196"
+    cite: BDC Table 20.22.15 G.6 and note 25; 60.05.25 native plantings buffer
+    note: >-
+      Note 25: the 25 ft side or rear yard "only applies for property lines
+      shared with Cooper Mountain Nature Park". A lot within reach of the
+      park as drawn is held out of GREEN on its side and rear yards (True
+      holds, the 25 ft is not charged); any other lot is released. The park
+      is Metro land: land Metro buys later and adds to the park is not seen
+      until the layers are refetched. 15 CM-RM lots fall within reach on the
+      2026-12-05 taxlots, none in CM-MR, CM-HDR or CM-CS.
+  cooper_mountain_resource_overlay:
+    condition: cooper_mountain_resource_overlay
+    zones: [CM-RM, CM-MR, CM-HDR, CM-CS]
+    file: or/washington/beaverton/cooper-mountain-resource-overlay.geojson
+    within_ft: 25
+    source: >-
+      City of Beaverton, Cooper Mountain Resource Overlay (pubCooperMtnPlanArea
+      MapServer/8, 3 polygons, 583 acres, last edited 2024-12-12), the city's
+      own layer standing for Figure 60.37.10.1, saved unchanged (retrieved
+      2026-12-05).
+    quote: "or/washington/beaverton/bdc.60.37.resource-overlay.txt#L30-L32,L246-L247,L260-L261"
+    cite: BDC 60.37.10.1, 60.37.20.1.E, 60.37.25.1.B
+    note: >-
+      60.37 binds Cooper Mountain properties that contain the Resource
+      Overlay; no new structure or development in it unless exempt or
+      approved on a Resource Overlay application, and only work more than 25
+      feet from it is exempt. Its boundary on each property is fixed by the
+      60.37.15 mapping protocol, so the drawn line can move at the site. A
+      lot within 25 ft of the layer is held out of GREEN on quadplex_allowed
+      (wash-gaps-2 2026-12-05: cautious; before, the overlay was read as
+      touching no green, every CM-MR/HDR/CS lot then held on its open
+      space). 153 of 177 CM-RM lots and 4 of the 5 CM-MR/HDR/CS lots fall
+      within reach on the 2026-12-05 taxlots.
   beaverton_downtown_connections_unmeasured:
     condition: beaverton_downtown_connections_unmeasured
     zones: [RC-BC, RC-OT, RC-MU, RC-DT]
@@ -5718,7 +6712,7 @@ drawn_areas:
       Grove (a)", "(b)", "(c)"), queried in EPSG:2913 on 2026-11-18 and saved
       unchanged but for 0.01 ft precision: 212 polygons, about 778 acres,
       each with its grove code.
-    quote: "or/washington/beaverton/bdc.60.60.trees-and-vegetation.txt#L54-L62"
+    quote: "or/washington/beaverton/60.60/60.60.15.txt#L12-L18"
     cite: BDC 60.60.15.2.C; 40.90.15.2.A.2-3 and C.4; 40.90.15.3.A.1-2; Chapter 90, Significant Grove
     note: >-
       A Significant Grove is a grove "mapped on the City's Inventory of
@@ -5728,7 +6722,7 @@ drawn_areas:
       grove a project keeps 25 percent of the surveyed trees' DBH (15 percent
       in a Multiple Use zone) or goes to a Tree Plan Three public hearing
       (60.60.15.2.C.1, L54-L62); removing up to 75 (85) percent is Tree Plan
-      Two before the Director (bdc.40.90.tree-plan.txt#L116-L131), approved
+      Two before the Director (40.90.15.txt#L45-L58), approved
       where removal "is necessary to accommodate physical development where
       no reasonable alternative exists" (L143-L144), and more is Tree Plan
       Three, Type 3 (L181-L192). Those are judgement criteria and the

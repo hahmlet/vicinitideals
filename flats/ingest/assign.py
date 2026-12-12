@@ -11,7 +11,13 @@ for each lot it cannot colour, why:
   ``JURISDICTION_OFF``, ``OUTSIDE_UGB``, ``NO_ZONE``, ``ZONE_NOT_ENCODED``,
   ``ZONE_POCKET``, ``ZONE_UNENCODABLE``, ``ZONE_TO_READ``) gets one synthetic
   ``unknown`` row per design carrying that reason -- the same vocabulary the
-  resolver uses when the screen itself finds a zone it cannot hold;
+  resolver uses when the screen itself finds a zone it cannot hold --
+  except where ``flats/config/unscreened.yaml`` (:mod:`flats.ingest.unscreened`,
+  Steph 2026-12-05) answers the gate: a lot **outside the growth boundary**
+  (which beats city limits, measured or not) and a **Lake Oswego** lot are
+  RED with their flag and bind, as screened and as signed, a measured one's
+  rows set aside; a switched-off small city and an unencoded city stay
+  ``unknown`` with a flag that says why;
 * a lot with no gate in a zone whose rules FORBID the building
   (``quadplex_allowed: false``, settled -- no condition turns it true) gets
   the screen's own use-gate answer without a measurement: ``if_signed`` RED
@@ -123,10 +129,13 @@ class _Answered(tuple):
     plain four-tuple."""
 
     relief: Any = None
+    #: The quote of the zone's ``quadplex_allowed`` value, for the bind's cite.
+    quote: str | None = None
 
-    def __new__(cls, answer: UseGate, relief: Any) -> _Answered:
+    def __new__(cls, answer: UseGate, relief: Any, quote: str | None = None) -> _Answered:
         made = super().__new__(cls, answer)
         made.relief = relief
+        made.quote = quote
         return made
 
 #: Columns a bridge row carries (``flats.ingest.quadfit.row_for``); a synthetic
@@ -194,6 +203,7 @@ ROW_COLUMNS = (
     "sidewalk_easement_ft",
     "forms",
     "foundation_cap",
+    "flag_shape",
 )
 
 #: The flag type each gate raises on a lot the bridge never measured
@@ -201,7 +211,7 @@ ROW_COLUMNS = (
 GATE_FLAG = {
     "JURISDICTION_NOT_ENCODED": "JURISDICTION-NOT-ENCODED",
     "JURISDICTION_OFF": "JURISDICTION-OFF",
-    "OUTSIDE_UGB": "LOT-OUTSIDE-UGB",
+    "OUTSIDE_UGB": "OUTSIDE-UGB",
     "NO_ZONE": "ZONE-MISSING",
     "ZONE_NOT_ENCODED": "ZONE-NOT-ENCODED",
     "ZONE_POCKET": "ZONE-POCKET",
@@ -212,23 +222,28 @@ GATE_FLAG = {
 
 
 def _parts(lot: dict[str, Any]) -> dict[str, Any]:
-    """What a synthetic row's flag keys are made of."""
+    """What a synthetic row's flag keys are made of. A city no layer holds
+    is named the way the loader names it (``juris_city:<name>``)."""
+    city = str(lot.get("juris_city") or "").strip().lower()
     return {
-        "jurisdiction": lot.get("rules_layer") or lot.get("jurisdiction") or "(none)",
+        "jurisdiction": lot.get("rules_layer") or lot.get("jurisdiction") or (f"juris_city:{city}" if city else "(none)"),
         "zone": lot.get("zone") or "(none)",
         "lot": str(lot["tlid"]).rstrip(),
     }
 
 
-def _plan(flags: list[Any], binds: list[Any]) -> dict[str, Any]:
-    """The flag plan's three columns for a synthetic row."""
+def _plan(flags: list[Any], binds: list[Any], *, quotes: dict[str, str] | None = None) -> dict[str, Any]:
+    """The flag plan's three columns for a synthetic row. Each reason is
+    written with what it rests on (:mod:`flats.score.cites`), after the
+    colour is taken from the reasons without it."""
+    from flats.score import cites
     from flats.score import flags as flag_plan
 
     flag_plan.validate(flags)
     return {
         "colour": flag_plan.colour(binds, flags).value,
-        "flags": flag_plan.dumps(flags),
-        "binds": flag_plan.dumps(binds),
+        "flags": flag_plan.dumps(cites.cited(flags)),
+        "binds": flag_plan.dumps(cites.cited(binds, quotes=quotes)),
     }
 
 
@@ -256,8 +271,26 @@ def synthetic_row(lot: dict[str, Any], design: str, reason: str, step: str | Non
         "assumed_leaning": "",
         "unknown_leaning": "",
         # A use-gate row (:func:`prohibited_row`) writes its own.
-        **(_plan([_gate_flag(lot, reason)], []) if reason in GATE_FLAG else {}),
+        **(_gate_plan(lot, reason) if reason in GATE_FLAG else {}),
     }
+
+
+def _gate_plan(lot: dict[str, Any], reason: str) -> dict[str, Any]:
+    """A gated lot's flag plan: the gate's own flag, or the ruling's answer
+    where ``flats/config/unscreened.yaml`` gives one (Steph 2026-12-05) --
+    its flag with the reason in words, and for a RED answer its bind and a
+    red verdict both as screened and as signed."""
+    from flats.ingest.unscreened import load as load_unscreened
+    from flats.score import flags as flag_plan
+
+    plan = load_unscreened().plan_for(lot, reason)
+    if plan is None:
+        return _plan([flag_plan.make(GATE_FLAG[reason], reason, _parts(lot))], [])
+    flag = flag_plan.make(plan.flag, reason, _parts(lot), source=plan.source)
+    if not plan.red:
+        return _plan([flag], [])
+    bind = flag_plan.Bind(str(plan.bind), None, None, None, source=plan.source)
+    return {"triage": "red", "if_signed": "red", **_plan([flag], [bind])}
 
 
 def _gate_flag(lot: dict[str, Any], reason: str) -> Any:
@@ -316,10 +349,11 @@ def use_gate_for(rules: Any, relief: Any) -> Callable[[str, str], UseGate | None
             if use is not None and use.value is False and (not use.levers or _false_on_every_lever(layer_id, zone, use)):
                 path = relief.for_use(layer_id)
                 signed = "yellow" if path.available else "red"
+                quote = getattr(getattr(use, "prov", None), "quote", None)
                 if got.verdict is RuleVerdict.trusted:
-                    answer = _Answered((signed, USE_PROHIBITED, signed, USE_PROHIBITED), path)
+                    answer = _Answered((signed, USE_PROHIBITED, signed, USE_PROHIBITED), path, quote)
                 else:
-                    answer = _Answered(("unknown", got.reason or "RULE_UNVERIFIED", signed, USE_PROHIBITED), path)
+                    answer = _Answered(("unknown", got.reason or "RULE_UNVERIFIED", signed, USE_PROHIBITED), path, quote)
         memo[key] = answer
         return answer
 
@@ -366,7 +400,8 @@ def prohibited_row(lot: dict[str, Any], design: str, answer: UseGate) -> dict[st
         relief_tier=getattr(getattr(path, "tier", None), "value", None),
         relief_confirmed=bool(getattr(path, "confirmed", False)),
     )
-    row.update(_plan([], [bind]))
+    quote = getattr(answer, "quote", None)
+    row.update(_plan([], [bind], quotes={"quadplex_allowed": quote} if quote else None))
     return row
 
 
@@ -564,14 +599,15 @@ def assign(
     from flats.geom.roll import read as roll_read
     from flats.ingest.institutional import ROLL_COLUMNS
 
-    columns = ["county", "tlid", "jurisdiction", "zone", "zone_raw", "area_sqft", "gate", "rules_layer"]
+    columns = ["county", "tlid", "juris_city", "jurisdiction", "zone", "zone_raw", "area_sqft", "gate", "rules_layer", "inside_ugb"]
     columns += [c for c in ROLL_COLUMNS if c not in columns]
     import pyarrow.parquet as pq
 
     present = set(pq.read_schema(normalized / "lots.parquet").names)
     lots = pd.read_parquet(normalized / "lots.parquet", columns=[c for c in columns if c in present])
-    if "rules_layer" not in lots.columns:
-        lots["rules_layer"] = None
+    for c in ("rules_layer", "juris_city", "inside_ugb"):
+        if c not in lots.columns:
+            lots[c] = None
     lots = lots.astype(object).where(lots.notna(), None)
     lot_rows = lots.to_dict("records")
     by_tlid: dict[str, list[dict[str, Any]]] = {}
@@ -623,6 +659,29 @@ def assign(
         frame = frame[~frame["TLID"].map(lambda t: str(t).rstrip() in disagree)].reset_index(drop=True)
         measured -= disagree
         say(f"pockets: {len(disagree):,} measured lots set aside, quadfit read another zone than the lot table")
+
+    # The growth boundary and Lake Oswego (Steph 2026-12-05) answer RED by
+    # ruling, measured or not: a measurement there changes nothing, so the
+    # bridge's rows are set aside the way an institutional lot's are. The
+    # boundary is only believed where the lot table read it (some lot inside).
+    from flats.ingest.unscreened import load as load_unscreened
+
+    unscreened = load_unscreened()
+    if not any(r.get("inside_ugb") for r in lot_rows):
+        say("growth boundary: no lot reads inside it -- the boundary was not read; gates stay as written")
+        for row in lot_rows:
+            row["inside_ugb"] = None
+    for row in lot_rows:
+        row["gate"] = unscreened.gate_of(row)
+    ruled = {
+        t for t, rows in by_tlid.items()
+        if all(unscreened.ruled_red(r) for r in rows) and t not in inst_tlids
+    }
+    ruled_measured = len(ruled & measured)
+    if ruled_measured:
+        frame = frame[~frame["TLID"].map(lambda t: str(t).rstrip() in ruled)].reset_index(drop=True)
+        measured -= ruled
+        say(f"ruled red: {ruled_measured:,} measured lots set aside (outside the growth boundary, or Lake Oswego)")
 
     dropped = read_dropped(quadfit_dir / "s3_dropped.csv" if quadfit_dir else None)
     summary = json.loads((normalized / "summary.json").read_text(encoding="utf-8")) if (normalized / "summary.json").is_file() else {}
@@ -724,6 +783,7 @@ def assign(
             "institutional_by_category": dict(sorted((k, v) for k, v in by_category.items() if not k.startswith("roll_"))),
             "roll_by_tier": dict(sorted((k.removeprefix("roll_"), v) for k, v in by_category.items() if k.startswith("roll_"))),
             "institutional_were_scanned": inst_measured,
+            "ruled_red_were_scanned": ruled_measured,
             "pocket_zone_disagrees": len(disagree),
             "measured_not_in_lots": len(measured_not_in_lots),
             "measured_not_in_lots_examples": measured_not_in_lots[:20],

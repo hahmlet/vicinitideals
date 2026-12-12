@@ -1,0 +1,212 @@
+[
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "749ae8abdc6a828bc6da5ed25351fe3cd34f8b7de79e60cd1597587948be60f1",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "4268fe5fef6ca9b18c008397e5b5912f664c7b243d66c65141d91b4adc7cbeb6",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "R-10"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "19685b91093d8f194e666dc81e87dbdfda73f5243c73de84ecd48a85553ac491",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "025d39a93323e67e6ea3c0e73b61a31ce6acc7221d440bfdb27cd0318ccc59f6",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "R-8.5"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "a06cf98b88f0ada728bd434dcd66a67552af8718358e1daa82750ddae962e1be",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "c1897ffa89ad5717839321610525fc6d4f7d445a2a11123d558be4ea909bc57e",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "R-7"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "46573c9190a634bccdb361e8b61258426467725b2dfe376abd61f8b7408f1786",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "74a15a6ef796b3ab30319f7f81d1a651c3f1bb5ae8264dc6708ec61aea78736c",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "R-6"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "5265d70aa04263a9011a9c72b139aef46088f5eab067dfd8edb568f46dbf9102",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "c1ae830afabd681176d6d88f805d857bdb2c6fdb857030793de8607354da008e",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "R-4.5"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "dca1cb328e36952a95045a01ec9913b05181d771f3ee149ba9d6406e7010c5d5",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "7bbfbe159f4907c3ffce0d291034aeb1afe615a6656be8b4db6b7815475d3c92",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "SCR-LD"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "09c7e5762ce9c9cd025288884292f85b4ca3cc3c0fac8ac95984578c5dd45a8e",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "a85c1605fa3e2e84658bb8807d142d3f0176fcd323f3a7e1857d3f198cc24934",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "SCR-DNC"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "e6a6b3c5caea1a7aba77ed328f44decf2d867805c4eb71e6e1cbcfb0b5d6382f",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "5e2d537608d61b4920af97b4c57681a3cc652b821c785d557ffd663b8c33d788",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "MR-1"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "9ad175de8b612e733d97968939894c693a500bec936abf8e394f689612c1eee0",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "5c4e410b544e2d9cfe324fd346d63f4924e7d3513607136f165e813b20e3365d",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "MR-2"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "7d813147959629093ca4ec4fe39c52c3b08f59176befc06c74dd8715a7becfbf",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "a7741f887ab4b1886d05e975ebe38fd09f734e2a96b4753a256d175bbe6b7556",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "MR-3"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "0596e98f05d73e8c9ecc0ee2200bea026066d36598a3b799b18ee88b44bdd6dc",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "f05f4c6984ff5df52578cb08e445885ea22ba31916b2c0ade129b494f2fa2c0f",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "SCR-MD"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "f34a828ee6763627c81bd0eb891474a3e11c024c60bdfe94189853711fe7c4d2",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "52578c650dd49fb5399fff8e67a2995043105490f0e62c573bef0dd060f4eb1a",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "SCR-HD"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "d1d07baed9ee2954825b83c312760008a8f3ad4a4e0e13838912450036f2bae8",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "e2e2063dc84d346d631f7914e28d2b31b42c6a0792de387b58d8a6b58104598f",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "SCC-SC"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "4b33097610e3f85f9cb1a96c679505e6a801d4b17123dc1e7dd0ce2c727888fc",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "ecf06f1642795e454bc4ab57745d6dea0f12a7014626e90b6a4511100e47acbc",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "SCC-MM"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "ff06365a1254af72b7d0a052cb99780460a04d7df221c192a8258c92c0e2ca5c",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "f5619233a737bd29d806b9e967b5de592c6724dc0a7156646437f6cca1267a39",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "MU-N"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "3b2abf272fbb6634b1dfda95b4822959b7147a07bee3db98283139447e7f33e4",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "04db3d2868b154098a2f09c0c88be58cae58c4680b2fd6f7122692dc6209ca62",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "MU-C"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "1e999eff9304a2730f21723b605179e21133cbdb33458c85ab5e9127d0d06aef",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "4a42052ed7acbbdbc046aee5c6835488fe18bd521291a634898f7be6e3486599",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "MU-VTC"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "73f625a17b53c21f0fd146fc13151f8004f51c85b464c596502e25efbd8a0a3e",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "36953d90c6abf746e0accc66f47d049d4e9444376db53f8cf46d42e47e8e170c",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "SCR-V"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "44cc17311750c805c0ce82f844cf9a6050492cb543b80114a2d45e888fe7f7d9",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "e74018656da326e1e42734711e565315fc13ccc9f06af8564d29465aaafaeb48",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "UC-RM"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "2ac7996613e7d3ed728fd9606f288b23528f6177d6a8e7294ec18f1c94c500ab",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "9f92d967f1f80c5c28f2a0e922db48e679244a41176705342d5dc80376ea3250",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "UC-MU"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/washington/hillsboro",
+  "new_fingerprint": "046edb4a51381202b0fe766ead8455bc6e316f601a4cdb7e6371c472fd63e6e6",
+  "new_quote": "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5",
+  "old_fingerprint": "d154fe3fd1f166402ea67068f723c05d47f2d41e66e5225756a7a8e0c2126206",
+  "old_quote": "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8",
+  "when_key": "",
+  "zone": "UC-RP"
+ }
+]

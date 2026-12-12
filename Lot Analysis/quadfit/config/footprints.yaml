@@ -765,9 +765,13 @@ siteplan:
       approach_max_ft: 24
       parking_max_frontage_pct: 50
       building_buffer_ft: 4
+      # 2026-12-07 (crossref-6, coordinator call by analogy with Wilsonville):
+      # 19.30.040(F)(3)(a), a lot abutting an improved alley takes access from
+      # it (fairview/19.30/19.30.040.txt#L147).
+      alley_access_required: true
       front_lot_line_corner: entrance
       corner_access_street: lowest_class
-      cite: FMC 19.162.020(L)(1) approach; 19.30.040(E)(2); 19.163.030(E)(3)(b)
+      cite: FMC 19.162.020(L)(1) approach; 19.30.040(E)(2); 19.30.040(F)(3)(a) alley access; 19.163.030(E)(3)(b)
     # The hardest number in this family, and the only one that takes lots away.
     # LDC 16.41.030.B.1: a driveway to an off-street parking area is improved a
     # minimum of 20 ft for a two-way drive, 12 ft for a one-way. The lane this
@@ -902,13 +906,23 @@ siteplan:
     # 4.125, is moot: its 30 alley lots are all OTR. Taken 2026-09-13 at
     # Steph's approval of the reading; nothing says the alley is the aisle,
     # so the court keeps its own.
+    #
+    # The drive widths, 12 ft one-way and 20 ft two-way, are PWS 201.2.23(l)
+    # (`wilsonville/pws.201.2.23.txt#L84-L85`), mirrored 2026-12-06 from
+    # wilsonville.yaml: Steph's 2026-12-05 ruling (rulings.yaml
+    # 2026-12-05-wilsonville-driveway-rules-every-lot) sends every lot to the
+    # Public Works Standards through 4.177(.01) and PWS 201.1.04(b), where the
+    # September reading had held them to new streets. The drawn lane widens
+    # from the 12 ft design default to 20 ft.
     wilsonville:
       approach_max_ft: 32
+      drive_min_one_way_ft: 12
+      drive_min_two_way_ft: 20
       parking_max_frontage_pct: 50
       alley_access_required: true
       front_lot_line_corner: shortest
       corner_access_street: lowest_class
-      cite: Wilsonville Development Code 4.113(.14)D.3 and D.4; 4.113(.14)(D)(4)(c)(i) alley access
+      cite: Wilsonville Development Code 4.113(.14)D.3 and D.4; 4.113(.14)(D)(4)(c)(i) alley access; PWS 201.2.23(l) driveway widths
     # No stall geometry read at all, so this city is not laid out; the driveway
     # half was read and is recorded so the mirror does not report it unread.
     # ZDO 845.02 is Fairview's and Wilsonville's shape word for word, because
@@ -1016,8 +1030,14 @@ siteplan:
         MU-2: 15
         MU-3: 20
       front_lot_line_corner: owner
-      corner_access_street: any
-      cite: TDC 9.080(A) driveway widths; 8.120.C.5.a approach; 8.120.C.4.d frontage; 9.095(D) setback
+      # 2026-12-04 (oldcards-mult): 8.120.C.5.c.i, more than one frontage takes
+      # the lowest-class street (troutdale/8/8.120.txt#L71); was `any`.
+      corner_access_street: lowest_class
+      # 2026-12-07 (crossref-6, coordinator call by analogy with Wilsonville):
+      # 8.120.C.5.c.i, a lot abutting an improved alley takes access from it
+      # (troutdale/8/8.120.txt#L72).
+      alley_access_required: true
+      cite: TDC 9.080(A) driveway widths; 8.120.C.5.a approach; 8.120.C.4.d frontage; 8.120.C.5.c.i access street and alley; 9.095(D) setback
     # One rule, and the interesting part is everything absent around it. GMC
     # 17.48.040(2)(e): parking spaces along the outer boundaries of a parking
     # lot are "contained by a curb at least four inches high and set back a

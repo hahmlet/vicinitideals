@@ -333,7 +333,13 @@ def test_the_chapter_refused_one_standard_for_every_number_it_gave_up() -> None:
     # 17.50.020 on 2026-11-30 (dedicate-sandy-glad; rel16 pack round 2): its crossref
     # ruling moved into a READ AND NOT ENCODED comment beside Chapter 17.50's code
     # entry (with 17.50.020(6)'s walkway), a reading of 17.50, not a refusal of 17.48.
-    elsewhere = ("17.25", "17.10.065", "17.12.065", "R7.2", "17.21.040", "17.76", "17.58", "17.50.020")
+    # 17.42.030 on 2026-12-07 (crossref-6; rel18 pack round 1): Chapter 17.42
+    # fetched and read beside its code entry (procedure, no dimension), a
+    # reading of 17.42, not a refusal of 17.48.
+    elsewhere = (
+        "17.25", "17.10.065", "17.12.065", "R7.2", "17.21.040", "17.76", "17.58", "17.50.020",
+        "17.42.030",
+    )
     parking = [r for r in mine if not any(x in r.text for x in elsewhere)]
     # 7 -> 6 on 2026-10-02: the side and rear halves of 17.48.040(2)(e)
     # encoded as `parking_lot_line_buffer_ft`.
@@ -342,7 +348,8 @@ def test_the_chapter_refused_one_standard_for_every_number_it_gave_up() -> None:
     # 11 -> 12 on 2026-11-08: 17.76, above.
     # 12 -> 13 on 2026-11-18: 17.58 and 17.50, above.
     # 13 -> 14 on 2026-11-30: 17.50.020, above (dedicate-sandy-glad).
-    assert len(mine) == 14
+    # 14 -> 15 on 2026-12-07: 17.42.030, above (crossref-6).
+    assert len(mine) == 15
     # 7 -> 10 on 2026-09-19: the three corner-lot placement fields (FOLLOWUPS 5).
     # 10 -> 11 on 2026-09-29: front_lot_line_through (FOLLOWUPS 6(i)).
     # 11 -> 12 on 2026-10-02: parking_lot_line_buffer_ft.
@@ -350,4 +357,6 @@ def test_the_chapter_refused_one_standard_for_every_number_it_gave_up() -> None:
     # 14 -> 15 on 2026-11-08: entrance_faces_street (FOLLOWUPS 153).
     # 15 -> 18 on 2026-11-30 (dedicate-sandy-glad; rel16 pack round 2): the street dedication's
     # row_to_centerline_every_street_width_ft, _by_class and row_to_centerline_class_by.
-    assert len(load_rules()[GLADSTONE].defaults) == 18
+    # 18 -> 20 on 2026-12-05 (flats/rulings-1205-strip): parking_lot_line_buffer_binds (the
+    # strip designed in, Steph) and parking_lot_line_buffer_lane (17.48.040(2)(e) names spaces).
+    assert len(load_rules()[GLADSTONE].defaults) == 20

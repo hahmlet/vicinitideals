@@ -1,0 +1,252 @@
+[
+ {
+  "field": "row_to_centerline_class_by",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "1a9c889bd5dc086ed650f04628c9d7ecf04988773e868ddf0e016627a474be84",
+  "new_quote": "or/clackamas/_unincorporated/1007/1007.01.txt#L6",
+  "old_fingerprint": "e9225ae5d3254c00109fd921ae2d94b0ea284d0ae983b67e4f1f86a99a060516",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1007.txt#L5",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "b83385f8e81ad1c8528fee94f080085da1914cf90691f8e2cab414274a597e7e",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60",
+  "old_fingerprint": "bbd9cf58bbf86ce4a10de3c33ad1fa5e49b4c773b66b6960097c58e9a10cd8e1",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L112,L162,L164",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "417185609a673ffd9ed718fe39072f408059c8839e0cdc5673a7bf02b10f0a38",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19",
+  "old_fingerprint": "17f58965f0a70360b4871665b05cf4df2802a81156426d1482f775fe3af14bec",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55",
+  "when_key": "",
+  "zone": "PMD"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "f10a14b26b5a4f2474280e51f45badea62ce09dd770ae58b9462c876ce9237d6",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19",
+  "old_fingerprint": "3fe4ae0be0d054fa39ff091503a3ac44311191229549a6586b9af43645aa302a",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55",
+  "when_key": "",
+  "zone": "MR1"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "ebaaa2d771fdd0b0d2d6649a2bd49692623b4c7397c4ff847f7c99e13cd9d955",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7",
+  "old_fingerprint": "2ae3faca619c12f5925b74ba9de02d80eedda312276c209ca6af3afadc23b238",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L274",
+  "when_key": "",
+  "zone": "MR1"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "bbf7f0cda65f2a6972a9570f3f9bf36dca55406f74bdcf430ada5fed6140baec",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19",
+  "old_fingerprint": "4d584dd06461c7943faf8ddcab56a72ec24b30d9cc7b7faa1d2dc621afa4a246",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55",
+  "when_key": "",
+  "zone": "MR2"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "918c46a69c1f069433ff3d247fd359a37f6c79bc9897730312066db715c293b0",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7",
+  "old_fingerprint": "57358cc0737c3e1359ba3eaad3cf48906703769f96dfff4a44adbc7dccab5e12",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L274",
+  "when_key": "",
+  "zone": "MR2"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "153a678b946238d571523be1b7fa6a781250a7204fc2bc255d3b1cdcdd495196",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62",
+  "old_fingerprint": "bc911d3e5142d5a863456abedea467230a8cbad41973755f9d46fe12933f4e7c",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L112,L162,L164,L166",
+  "when_key": "",
+  "zone": "VA"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "7ad3450fd1d916ab0186da847faaa2b133973894bd457f1ff17e0e9e1ab4b878",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19",
+  "old_fingerprint": "d4c3b8a050478853f200da07d8678c4564278114be6da2de7d3df6c14b64e238",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55",
+  "when_key": "",
+  "zone": "VA"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "804c87aab1c5faba66d2676362fc526c9f9d99c3e300325c5dcb917507e31285",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L19",
+  "old_fingerprint": "097c2d5e457bc49a3e6653c7e388587cd0a039e13f78b23fa5528db3e16dae00",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L55",
+  "when_key": "",
+  "zone": "HDR"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "bfde1eaaa6d08e0fc61a0937500a40207272f53315f5524d13a90cf0b195078a",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L5-L7",
+  "old_fingerprint": "86bbf20a4ed8753c375f7004218a1a8be5887db516e30eeee7271a866fcd3370",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L274",
+  "when_key": "",
+  "zone": "HDR"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "dcb94cf6ae93441a7380fb53f94456a52aafe75342bbe7ae45fd53fafd124c67",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L22",
+  "old_fingerprint": "5b761af8c6d17b23b6dbaaf22134dd6188bf2f837bdc92a8f13794f558b03afc",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L58",
+  "when_key": "",
+  "zone": "SHD"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "e0a32b0a2b76ffbc40be0bdd4351efeb4f191c9ae3bae75ad3a487c922a5820b",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L19",
+  "old_fingerprint": "34437c720c99a21c4058ab5a5e63b051bc0dad15126d64bef33895019e0aebac",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L286",
+  "when_key": "",
+  "zone": "SHD"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "a65eda4db286638b81938222b4d2544e5d6a42e7cf3f01f86524a07015905258",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L18",
+  "old_fingerprint": "b497f004c5c6cb0f3475f2537bbde91049faa2e139cc072d67543595f45ba32c",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L54",
+  "when_key": "",
+  "zone": "RCHDR"
+ },
+ {
+  "field": "open_space_min_sqft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "5a0f4d7f4aab135e539546e2f06e6378f49715f769341641e86f5fa5d80b51d0",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.08.txt#L1,L3,L19",
+  "old_fingerprint": "ec24f6f58ede4ec21076a158d6c5a39d3d6bbaa27e75a5fd95e3c81785b9dd90",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L270,L272,L286",
+  "when_key": "",
+  "zone": "RCHDR"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "c29055f43693d21454d899cd9038e013c12d23d226797ac6cd4e600ceb3671c5",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62",
+  "old_fingerprint": "ad4039361b47dc1718f64ffb4a7b8fca635e4776fae720af5acde2914576be63",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L112,L162,L164,L166",
+  "when_key": "",
+  "zone": "OA"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "cef0f6dab525ce71dff64dcd09267abec5da261b6f18602db4f763512f80d378",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.03.txt#L3,L58,L60,L62",
+  "old_fingerprint": "8bf61b0cfb5d9a28e5a51c75825063ac58d77f75bcdb89569c7d6875392679dd",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L112,L162,L164,L166",
+  "when_key": "",
+  "zone": "VCS"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "b41e00c2d507b6025ff445ef25a2ce7d874a74c3d92bf2ec6f263b6bb97d4fa1",
+  "new_quote": "or/clackamas/_unincorporated/1009/1009.02.txt#L1,L3,L11,L13,L16",
+  "old_fingerprint": "7057357c6db47aa728386acf45e55b386912775f4f45639e352dedb2f9a9141b",
+  "old_quote": "or/clackamas/_unincorporated/zdo.1009.txt#L37,L39,L47,L49,L52",
+  "when_key": "",
+  "zone": "SCMU"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "f3d76c1764be6b71df25dd0739984463dc20ac4868f11e2a1a80721c3aab78be",
+  "new_quote": "or/clackamas/_unincorporated/707/707.06.txt#L94-L99",
+  "old_fingerprint": "98bfa5b53015614adb7d4b401de4e874b6fc64a2f066d94eae4ce7be697d18ae",
+  "old_quote": "or/clackamas/_unincorporated/zdo.707.txt#L302-L306",
+  "when_key": "clackamas_historic_landmark",
+  "zone": "R7"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "12237f9ef149015e80c469bc26cc24acb59065bef9f0df5d78b9cf1480087e14",
+  "new_quote": "or/clackamas/_unincorporated/707/707.06.txt#L94-L99",
+  "old_fingerprint": "7937ae6ed055532843ca2095388e79c0a74eb16532bf656711495c60df7973a6",
+  "old_quote": "or/clackamas/_unincorporated/zdo.707.txt#L302-L306",
+  "when_key": "clackamas_historic_landmark",
+  "zone": "R8.5"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "de8361f699ab53a9d8c39663f709e0a0d81f72bcd0ff4b4b591dd9a709216b58",
+  "new_quote": "or/clackamas/_unincorporated/707/707.06.txt#L94-L99",
+  "old_fingerprint": "5e0e2ac1c81907cc1d814b4ad602836955a15dcdfa5870e2f31f0ed0dc661501",
+  "old_quote": "or/clackamas/_unincorporated/zdo.707.txt#L302-L306",
+  "when_key": "clackamas_historic_landmark",
+  "zone": "R10"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "8261b1d15c683f152aeaa818d9fbdad669d930da91faf655eeed6c487d311503",
+  "new_quote": "or/clackamas/_unincorporated/707/707.06.txt#L94-L99",
+  "old_fingerprint": "35dde2cc7b793b5ffcb46a92e7b91980a4cea1dc68a835b64ef69573ba9fc788",
+  "old_quote": "or/clackamas/_unincorporated/zdo.707.txt#L302-L306",
+  "when_key": "clackamas_historic_landmark",
+  "zone": "R30"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "2a9dbae5509b679a381455afaf63550c84a809affe2b4b2ee70c363c3a81efd8",
+  "new_quote": "or/clackamas/_unincorporated/707/707.06.txt#L94-L99",
+  "old_fingerprint": "e89334ef18485cd92a03e24318a64028b32a6cb55e38c70c798e9f72c235b279",
+  "old_quote": "or/clackamas/_unincorporated/zdo.707.txt#L302-L306",
+  "when_key": "clackamas_historic_landmark",
+  "zone": "MR1"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "c18394d3c1f830020f5dd3a64734f77e0b2812334319cbf471d1bf86de6e49ac",
+  "new_quote": "or/clackamas/_unincorporated/707/707.06.txt#L94-L99",
+  "old_fingerprint": "93da9ae9453864007a8cc5379229645fa4565d479ac7c4cc434f1c5b02a9989a",
+  "old_quote": "or/clackamas/_unincorporated/zdo.707.txt#L302-L306",
+  "when_key": "clackamas_historic_landmark",
+  "zone": "HDR"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/clackamas/_unincorporated",
+  "new_fingerprint": "d8b2acb297fc4e907246bb46bd32d79be232c1cee3bc1ffc3767e154d4c7af4d",
+  "new_quote": "or/clackamas/_unincorporated/707/707.06.txt#L94-L99",
+  "old_fingerprint": "a5be6e46dd00655461a00db53c3d16adbfec4b26b500e33c6b79bc79a9a6ad2e",
+  "old_quote": "or/clackamas/_unincorporated/zdo.707.txt#L302-L306",
+  "when_key": "clackamas_historic_landmark",
+  "zone": "C3"
+ }
+]

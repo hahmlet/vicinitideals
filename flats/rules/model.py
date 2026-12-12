@@ -34,7 +34,7 @@ import enum
 import re
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Collection, Mapping
+from typing import Any, Collection, Mapping, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic import GetCoreSchemaHandler
@@ -623,6 +623,17 @@ class SightRule(BaseModel):
     #: rank leaves the corner's figures as options.
     class_map: str | None = None
     class_rank_min: int | None = None
+    #: Corners whose figure turns on the street's right-of-way width
+    #: (Gladstone GMC 17.54.020(1): 80 ft -> 20, 60 -> 30, 50 or less -> 40),
+    #: as printed ``(right-of-way, leg)`` rows; ``row_width_quote`` points at
+    #: the table. Each street sizes its own side: the leg along a street's
+    #: lot line is the one its measured width
+    #: (:func:`flats.geom.row_width.full_width_ft`) earns
+    #: (:func:`flats.geom.row_width.leg_ft`), and an unmeasured street's side
+    #: takes the largest figure (Steph 2026-12-07, rulings.yaml
+    #: 2026-12-07-gladstone-sight-each-street-own-side; FOLLOWUPS 239).
+    row_width_legs_ft: tuple[tuple[float, float], ...] = ()
+    row_width_quote: str | None = None
     #: Corners: the code leaves the area's size to the city engineer, case by
     #: case (Oregon City 10.32.020, Hillsboro DCS 230.5.1), and a ruling
     #: makes a lot held by it alone GREEN with a flag: the ruling's id
@@ -631,12 +642,25 @@ class SightRule(BaseModel):
     #: largest plausible size, and a measured rule elsewhere still binds
     #: (:data:`flats.score.screen.SIGHT_CORNER_ENGINEER`).
     engineer_set: str | None = None
+    #: Driveways whose code sizes the area by the drive's width (West Linn
+    #: CDC 42.040 and 42.050): a drawn drive at least ``wide_from_ft`` wide
+    #: (less :data:`flats.geom.sight_triangle.WIDE_TOL_FT`) also keeps clear
+    #: an ``edge`` area with legs ``wide_legs_ft``, on top of this rule's own
+    #: (clack-gaps-1204). Both or neither.
+    wide_from_ft: float | None = None
+    wide_legs_ft: tuple[float, ...] = ()
     quote: str | None = None
     says: str | None = None
     source: str | None = None
     cite: str = ""
     ruling: str | None = None
     note: str = ""
+
+    @model_validator(mode="after")
+    def _wide_is_a_pair(self) -> "SightRule":
+        if (self.wide_from_ft is None) != (not self.wide_legs_ft):
+            raise ValueError("wide_from_ft and wide_legs_ft go together")
+        return self
 
     @model_validator(mode="after")
     def _engineer_set_is_unsettled(self) -> "SightRule":
@@ -828,7 +852,9 @@ class Ruling(str):
 _GEOID = re.compile(r"^\d{5,7}-")
 
 #: Meta keys permitted alongside field names inside a zone block.
-ZONE_META = frozenset({"zone", "cite_default", "notes", "clauses", "like", "section", "amended"})
+ZONE_META = frozenset(
+    {"zone", "cite_default", "notes", "clauses", "like", "section", "amended", "residential_use"}
+)
 #: Meta keys permitted at the top level of a jurisdiction/layer file.
 LAYER_META = frozenset(
     {
@@ -995,7 +1021,22 @@ TRANSIT_MEASURES: tuple[str, ...] = (
     "transit_stop_ft",
     "frequent_route_ft",
 )
-LOT_MEASURES: tuple[str, ...] = ("lot_sqft", "lot_width_ft", "lot_depth_ft") + TRANSIT_MEASURES
+#: Distances measured as an interval rather than a point with a slack: the
+#: lot carries the far end under the measure's name and the near end under
+#: ``<measure>:near`` (:data:`NEAR_SUFFIX`), and :meth:`Band.holds` places the
+#: lot only where both ends agree. ``lrt_station_land_ft`` is Hillsboro's
+#: station read as the land its code defines (:mod:`flats.geom.station_land`).
+STATION_LAND_MEASURES: tuple[str, ...] = ("lrt_station_land_ft",)
+NEAR_SUFFIX = ":near"
+#: Every distance key a lot's ``transit_ft`` may carry.
+DISTANCE_KEYS: tuple[str, ...] = (
+    TRANSIT_MEASURES
+    + STATION_LAND_MEASURES
+    + tuple(f"{m}{NEAR_SUFFIX}" for m in STATION_LAND_MEASURES)
+)
+LOT_MEASURES: tuple[str, ...] = (
+    ("lot_sqft", "lot_width_ft", "lot_depth_ft") + TRANSIT_MEASURES + STATION_LAND_MEASURES
+)
 
 #: How much NEARER the true value may be than the measured one. A station is
 #: published as one point mid-platform and codes measure to the platform, up
@@ -1008,6 +1049,9 @@ MEASURE_SLACK: dict[str, float] = {
     "rail_stop_ft": 100.0,
     "lrt_station_ft": 100.0,
     "frequent_route_ft": 50.0,
+    # Read only where a lot lacks its ``:near`` end, which flats.geom.
+    # station_land always writes: the point's doubt, never none.
+    "lrt_station_land_ft": 100.0,
 }
 
 
@@ -1154,13 +1198,19 @@ class Band(BaseModel):
         if lot is None or self.measure not in lot:
             return None
         got = lot[self.measure]
-        slack = MEASURE_SLACK.get(self.measure, 0.0)
-        if not slack:
-            return self._contains(got)
-        # The true value lies somewhere in [got - slack, got]. In the band at
-        # both ends is in the band (a band is one interval); touching it
-        # anywhere else is a lot we cannot place.
-        near = max(0.0, got - slack)
+        measured_near = lot.get(f"{self.measure}{NEAR_SUFFIX}")
+        if measured_near is not None:
+            # An interval measured both ways (STATION_LAND_MEASURES): the
+            # true value lies in [near, got].
+            near = max(0.0, min(float(measured_near), got))
+        else:
+            slack = MEASURE_SLACK.get(self.measure, 0.0)
+            if not slack:
+                return self._contains(got)
+            # The true value lies somewhere in [got - slack, got].
+            near = max(0.0, got - slack)
+        # In the band at both ends is in the band (a band is one interval);
+        # touching it anywhere else is a lot we cannot place.
         if self._contains(near) and self._contains(got):
             return True
         low, low_closed = self.lower
@@ -1710,6 +1760,10 @@ class Value(BaseModel):
     #: Whether this state value is limited to jurisdictions that meet the
     #: Large City definition. Unmarked values retain the existing hierarchy.
     large_city_only: bool = False
+    #: Whether this state value reaches only zones "Zoned for Residential Use"
+    #: (OAR 660-046-0010(2)(a), 660-046-0020). Skipped in a zone marked
+    #: ``residential_use: false``; an unmarked zone keeps the hierarchy.
+    residential_use_only: bool = False
     #: The per-dwelling figure the code prints, where it prints one instead of
     #: the total. MCC 39.4862(C) states the LR-7 minimum lot size as "5,000
     #: square feet for each dwelling unit"; 20,000 appears nowhere in the
@@ -1915,6 +1969,18 @@ class Value(BaseModel):
     #: rather than feet because that is what the code counts.
     plus_per_story_ft: float | None = None
     before_story: float | None = None
+    #: A distance the code prints as so many feet PAST another standard's
+    #: line rather than as a number of its own. Milwaukie 19.505.3.D.5.c: the
+    #: building share counts buildings "located no further than 10 ft from the
+    #: required setback line" -- the page prints 10 and never the 30 a 20 ft
+    #: front setback comes to. `offset_from` names the standard whose line it
+    #: is measured from (a setback, held in the same block, as `same_as`
+    #: requires), `plus_ft` the printed feet, and `value` the sum the loader
+    #: derives (Steph 2026-10-22, store as printed). A reader that measures
+    #: each street line against its own required setback reads both off
+    #: :attr:`flats.rules.resolver.Resolved.offset_from`.
+    offset_from: str | None = None
+    plus_ft: float | None = None
     #: A height stated in STORIES, where the code elsewhere fixes how tall a
     #: story may be. Hillsboro's residential tables print "2 1/2 stories or 35
     #: feet, whichever is less", and 12.50.140 B.6 says "a residential 'story'
@@ -2392,6 +2458,41 @@ class Value(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _an_offset_is_feet_past_a_setback_line(self) -> Value:
+        """`offset_from` and `plus_ft` come together, add feet to a setback's
+        feet, and state the sum they come to."""
+        if self.offset_from is None and self.plus_ft is None:
+            return self
+        if self.offset_from is None or self.plus_ft is None:
+            raise ValueError(
+                f"{self.name}: a distance past another standard's line needs "
+                f"both the standard ('offset_from') and the feet ('plus_ft')"
+            )
+        if self.exempt or self.value is None:
+            raise ValueError(
+                f"{self.name}: 'offset_from' states what this standard comes "
+                f"to, and there is nothing here for it to have come to"
+            )
+        if self.offset_from == self.name:
+            raise ValueError(f"{self.name}: 'offset_from' points at itself")
+        try:
+            lent = field(self.offset_from)
+        except KeyError as exc:
+            raise ValueError(f"{self.name}: {exc.args[0]}") from exc
+        if (
+            self.definition.kind != "length_ft"
+            or lent.kind != "length_ft"
+            or not self.offset_from.startswith("setback_")
+        ):
+            raise ValueError(
+                f"{self.name}: 'offset_from' measures feet past a required "
+                f"setback line, and {self.offset_from} is not a setback in feet"
+            )
+        if isinstance(self.plus_ft, bool) or self.plus_ft <= 0:
+            raise ValueError(f"{self.name}: plus_ft {self.plus_ft} is not a distance")
+        return self
+
+    @model_validator(mode="after")
     def _a_yard_per_story_is_a_yard(self) -> Value:
         if self.plus_per_story_ft is None and self.before_story is None:
             return self
@@ -2613,7 +2714,12 @@ class Value(BaseModel):
             )
         deepest = max(_depth(v) for v in matches)
         best = [v for v in matches if _depth(v) == deepest]
-        if len(best) > 1:
+        # Two equally specific readings that print the same answer are not a
+        # question (2026-12-05, lane holds-reading): Oregon City's historic
+        # overlay and its greenway each close the quadplex, Wilsonville RN's
+        # corner and its over-10,000 sq ft band each ask 10 ft of side yard.
+        # The first in the code's order carries the citation.
+        if len(best) > 1 and not _agree(best):
             return Effective(
                 self.value,
                 self.prov,
@@ -2685,6 +2791,14 @@ def _bands_overlap(a: Band, b: Band) -> bool:
     high = min(a.upper, b.upper)
     high_closed = (a.upper_closed or a.upper > high) and (b.upper_closed or b.upper > high)
     return low < high or (low == high and closed and high_closed)
+
+
+def _agree(variants: Sequence[Variant]) -> bool:
+    """Whether every variant gives the same answer: the same value, both
+    exempt or neither, and the same printed figure behind a step-back."""
+    first = variants[0]
+    key = (first.value, first.exempt, first.before_step_back)
+    return all((v.value, v.exempt, v.before_step_back) == key for v in variants[1:])
 
 
 def _depth(v: Variant) -> int:
@@ -2868,6 +2982,16 @@ class Zone(BaseModel):
     clauses: tuple[str, ...] = ()
     #: Another zone whose standards this one adopts. See :class:`Incorporation`.
     like: Incorporation | None = None
+    #: False where the zone is not "Zoned for Residential Use" -- "a zoning
+    #: district in which residential dwellings are the primary use and which
+    #: implements a residential comprehensive plan map designation" (OAR
+    #: 660-046-0020, or/660/660-046-0020.txt#L118) -- so the middle-housing
+    #: reliefs that rule scopes out (660-046-0010(2)(a)) do not reach it.
+    #: Also False for a zone zoned residential that allows no new detached
+    #: house, which 660-046-0010(2)(b) lets off the division the same way.
+    #: None is unclassified and keeps the hierarchy as it was. Marking a zone
+    #: False only ever takes state relief away, never adds it.
+    residential_use: bool | None = None
     #: Code section numbers whose text states this zone's standards — "4.122",
     #: "19.115". Declared rather than inferred: most codes state standards in
     #: prose under a per-zone heading, and a paragraph is bound to a zone only

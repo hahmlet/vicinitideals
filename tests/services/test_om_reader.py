@@ -90,6 +90,29 @@ def test_parse_attaches_citations_split_across_blocks():
     assert notes == ["Pro forma NOI differs."]
 
 
+def test_parse_drops_a_quote_repeated_after_the_value():
+    # Seen on the first real OM (12-11): Claude wrote the value, then a cited
+    # quote of the passage; the quote was glued onto the value.
+    blocks = [
+        _text("apn | R337354 "),
+        _text("Parcel ID: R337354", _page_cit("Parcel ID: R337354", 3)),
+        _text("\nbroker_name | HOPE BERAKA "),
+        _text("HOPE BERAKA | hope@x.com | 503-679-9243", _page_cit("HOPE BERAKA", 1)),
+        _text("\nrent_roll_pages | "),
+        _text("RENT ROLL", _page_cit("Unit Current Rent", 4)),
+        _text(" (pages 4-4)\nzoning | "),
+        _text("Gresham DRL-2", _page_cit("Zoning: Gresham DRL-2", 3)),
+        _text("\n"),
+    ]
+    fields, _n, _r = parse_response(blocks)
+    by = {f.key: f for f in fields}
+    assert by["apn"].printed == "R337354"
+    assert by["apn"].sources[0].start_page == 3
+    assert by["broker_name"].printed == "HOPE BERAKA"
+    assert by["rent_roll_pages"].printed == "RENT ROLL (pages 4-4)"
+    assert by["zoning"].printed == "Gresham DRL-2"
+
+
 def test_parse_keeps_first_line_for_a_repeated_key():
     fields, _n, _r = parse_response([_text("noi | $100,000\nnoi | $120,000\n")])
     assert [f.printed for f in fields] == ["$100,000"]

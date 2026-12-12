@@ -1,0 +1,106 @@
+1007.07 Transportation Facilities Concurrency
+
+1 Subsection 1007.07 shall apply to the following development applications: design review, subdivisions, partitions, and conditional uses.
+
+2 Approval of a development shall be granted only if the capacity of transportation facilities is adequate or will be made adequate in a timely manner.
+The following shall be exempt from this requirement:
+
+1 Development that is located:
+
+1 In the Light Industrial, General Industrial, or Business Park District; and
+
+2 North of the Clackamas River; and
+
+3 West of Highway 224 (south of Highway 212) or 152nd Drive (north of Highway 212); and
+
+4 South of Sunnyside Road (east of 82nd Avenue) or Harmony Road (west of 82nd Avenue) or Railroad Avenue (west of Harmony Road); and
+
+5 East of Interstate 205 (south of Milwaukie Expressway) or the city limits of Milwaukie (north of the Milwaukie Expressway).
+
+2 Modification or replacement of an existing development (or a development that has a current land use approval even if such development has not yet been constructed) on the same property, provided that an increase in motor vehicle traffic does not result;
+
+3 Unmanned utility facilities, such as wireless telecommunication facilities, where no employees are present except to perform periodic servicing and maintenance;
+
+4 Mass transit facilities, such as light rail transit stations and park-and-ride lots;
+
+5 Home occupations to host events, which are approved pursuant to Section 806; and
+
+6 Development in Government Camp that is otherwise consistent with the Comprehensive Plan land use plan designations and zoning for Government Camp.
+
+3 As used in Subsection 1007.07(B), adequate means a maximum volume-to-capacity ratio (v/c), or a minimum level of service (LOS), as established by Comprehensive Plan Tables 5-2a, Motor Vehicle Capacity Evaluation Standards for the Urban Area, and 5-2b, Motor Vehicle Capacity Evaluation Standards for the Rural Area.
+Notwithstanding the definitions of "urban" and "rural" in Chapter 5, Transportation System Plan, of the Comprehensive Plan, Highway 212 shall be evaluated under Table 5-2a, if the subject property is inside the Portland Metropolitan Urban Growth Boundary.
+
+4 For the purpose of calculating capacity as required by Subsections 1007.07(B) and (C), the following standards shall apply:
+
+1 The methods of calculating v/c and LOS are established by the Clackamas County Roadway Standards.
+
+2 The adequacy standards shall apply to all roadways and intersections within the impact area of the proposed development.
+The impact area shall be identified pursuant to the Clackamas County Roadway Standards.
+
+5 As used in Subsection 1007.07(B), timely means:
+
+1 For facilities under the jurisdiction of the County, necessary improvements are included in the Five-Year Capital Improvement Program, fully funded, and scheduled to be under construction within three years of the date land use approval is issued;
+
+2 For facilities under the jurisdiction of the State of Oregon, necessary improvements are included in the Statewide Transportation Improvement Program (STIP) and scheduled to be under construction within four years of the date land use approval is issued;
+
+3 For facilities under the jurisdiction of a city or another county, necessary improvements are included in that jurisdiction's capital improvement plan, fully funded, and scheduled to be under construction within three years of the date land use approval is issued.
+
+4 Alternatively, timely means that necessary improvements will be constructed by the applicant or through another mechanism, such as a local improvement district.
+Under this alternative:
+
+1 Prior to issuance of a certificate of occupancy for a conditional use or a development subject to design review and prior to recording of the final plat for a subdivision or partition, the applicant shall do one of the following:
+
+1 Complete the necessary improvements; or
+
+2 For transportation facilities under the jurisdiction of the County, the applicant shall provide the county with a deposit, letter of credit, performance bond, or other surety satisfactory to county staff pursuant to Section 1311, Completion of Improvements, Sureties, and Maintenance.
+For transportation facilities under the jurisdiction of the state, a city, or another county, the applicant shall comply with the respective jurisdiction's requirements for guaranteeing completion of necessary improvements.
+This option is only available if the jurisdiction has a mechanism in place for providing such a guarantee.
+
+5 For a phased development, the first phase shall satisfy Subsections 1007.07(E)(1) through (4) at the time of land use approval.
+Subsequent phases shall be subject to the following:
+
+1 At the time of land use approval, necessary improvements shall be identified and the phase for which they are necessary shall be specified.
+
+2 Necessary improvements for a particular phase shall either:
+
+1 Comply with Subsections 1007.07(E)(1) through (3) at the time of building permit approval, except that the improvements shall be scheduled to be under construction within three years of building permit approval rather than within three years of land use approval; or
+
+2 Comply with Subsection 1007.07(E)(4), in which case the improvements shall be completed or guaranteed prior to issuance of a certificate of occupancy or recording of the final plat for the applicable phase.
+
+6 As used in Subsection 1007.07(E), necessary improvements are:
+
+1 Improvements identified in a transportation impact study as being required in order to comply with the adequacy standard identified in Subsection 1007.07(C).
+
+1 A determination regarding whether submittal of a transportation impact study is required shall be made based on the Clackamas County Roadway Standards, which also establish the minimum standards to which a transportation impact study shall adhere.
+
+2 If a transportation impact study is not required, County traffic engineering or transportation planning staff shall identify necessary improvements or the applicant may opt to provide a transportation impact study.
+
+7 Notwithstanding Subsections 1007.07(D) and (F)(1)(a), motor vehicle capacity calculation methodology, impact area identification, and transportation impact study requirements are established by the ODOT Transportation Analysis Procedures Manual for roadways and intersections under the jurisidiction of the State of Oregon.
+
+8 As an alternative to compliance with Subsection 1007.07(B), the applicant may make a voluntary substantial contribution to the transportation system.
+
+1 As used in this subsection, "substantial contribution" means construction of a roadway or intersection improvement that is all of the following:
+
+1 A complete project or a segment of a roadway identified in Comprehensive Plan Table 5-3a, 20-Year Capital Projects, 5-3b, Preferred Capital Projects, or 5-3c, Long-Term Capital Projects; the STIP; or the capital improvement plan (CIP) of a city or another county.
+
+1 For a segment of a roadway to qualify as a substantial contribution, the roadway shall be on or abutting the subject property; no less than the entire segment that is on or abutting the subject property shall be completed; and there shall be a reasonable expectation that the entire project—as identified in Comprehensive Plan Table 5-3a, 5-3b, or 5-3c; the STIP; or the CIP of a city or another county—will be completed within five years;
+
+2 Located within the impact area of the proposed development.
+The impact area shall be established by the Clackamas County Roadway Standards;
+
+3 Estimated to have a minimum construction cost of $527,000 in year 2004 dollars.
+The minimum construction cost shall on January 1st of each year following 2004 be adjusted to account for changes in the costs of acquiring and constructing transportation facilities.
+The adjustment factor shall be based on the change in average market value of undeveloped land, except resource properties, in the County according to the records of the County Tax Assessor, and the change in construction costs according to the Engineering News Record (ENR) Northwest (Seattle, Washington) Construction Cost Index; and shall be determined as follows:
+
+1 Change in Average Market Value X 0.50 + Change in Construction Cost Index X 0.50 = Minimum Construction Cost Adjustment Factor
+
+2 After the adjustment factor is applied to the previous year's minimum construction cost, the result shall be rounded to the nearest thousand.
+
+2 Prior to issuance of a certificate of occupancy for a conditional use or a development subject to design review and prior to recording of the final plat for a subdivision or partition, the applicant shall do one of the following:
+
+1 Complete the substantial contribution; or
+
+2 For transportation facilities under the jurisdiction of the County, the applicant shall provide the county with a deposit, letter of credit, performance bond, or other surety satisfactory to county staff pursuant to Section 1311.
+For transportation facilities under the jurisdiction of the state, a city, or another county, the applicant shall comply with the respective jurisdiction's requirements for guaranteeing completion of necessary improvements.
+This option is only available if the jurisdiction has a mechanism in place for providing such a guarantee.
+

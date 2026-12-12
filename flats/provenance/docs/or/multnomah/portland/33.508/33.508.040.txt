@@ -1,0 +1,9 @@
+33.508.040 Special Definitions
+These definitions are used only in the CS/PIC plan district.
+Lot. In this plan district, a lot includes both “lot” as defined in Chapter 33.910, Definitions, and “lease lot.” A lease lot is a parcel of land that is created as a result of a ground lease or sublease and which is clearly defined by a metes and bounds legal description and is a recorded document in the public record.
+References to lot lines, lot area, percentage of lot, and so on, are based on this definition of lot, but otherwise have the same meanings as in Chapter 33.910.
+Street. As defined in 33.910, but does not have to be a dedicated street or in a tract.
+Streets include those streets shown in Figure 508-8, Street Requirements in Subdistrict A.
+Story. A single floor of activity—other than parking—in a building.
+A story is not defined by a particular height.
+Use Regulations

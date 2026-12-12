@@ -58,7 +58,1949 @@ readings:
       loosening. Bicycle parking is not a modelled placement standard (no bicycle field in
       hillsboro.yaml). New word-number lines L3 as triaged in missed_reading_2026_11_30.
     fingerprint: 7a2493269db51a0a
+  "12.21.030.txt#12.21.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.21.030 explains how the subchapter is organised;
+      "approximately 80%" describes how densities are derived, the real figures sit in each zone
+      table and 12.50.120 (held, hillsboro.yaml#L359-L362, min_density_du_per_acre per zone);
+      or/washington/hillsboro/12.21/12.21.030.txt#L28-L33
+    fingerprint: 31c9359038bf8bf7
+  "12.22.030.txt#12.22.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.22.030 organisation of the multi-dwelling subchapter;
+      the 80 percent sentence describes how zone densities were set, the operative figures are in
+      zone tables and 12.50.120 (held per zone, hillsboro.yaml#L359-L362);
+      or/washington/hillsboro/12.22/12.22.030.txt#L31-L35
+    fingerprint: 586ebfe7fbf25956
+  "12.23.030.txt#12.23.030":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.23.030 organisation of the commercial subchapter; the
+      80 percent sentence explains how densities were derived, operative figures are in zone
+      tables and 12.50.120 (hillsboro.yaml#L359-L362);
+      or/washington/hillsboro/12.23/12.23.030.txt#L31-L35
+    fingerprint: 70036161f553d075
+  "12.24.030.txt#12.24.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.24.030 G.4.d prorates minimum density and FAR in the UC
+      zones when one parcel mixes residential and non-residential floor area; the pod is all
+      residential, so G.4.c applies the plain residential minimum (noted in
+      hillsboro.yaml#L3632-L3640); or/washington/hillsboro/12.24/12.24.030.txt#L40-L47
+    fingerprint: 5c2ee644550502c7
+  "12.26.140.txt#12.26.140":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.26.140 accessory uses in the institutional/commercial
+      zones; the 25 percent limit caps RV camping area approved through a PUD, not a residential
+      building; or/washington/hillsboro/12.26/12.26.140.txt#L4-L6
+    fingerprint: 1273dc18886b7ce8
+  "12.27.110.txt#12.27.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro Regulatory Floodplain Overlay applicability; "1% annual
+      chance" names the FEMA flood area, no placement figure; flood is not customised (ruling
+      2026-10-06-fema-fringe-stays-yellow) and floodplain is only a net-area deduction
+      (hillsboro.yaml#L919 may_less); or/washington/hillsboro/12.27/12.27.110.txt#L3
+    fingerprint: 05a2e55cc830da6d
+  "12.27.115.txt#12.27.115":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.27.115 floodplain administrator duties and Table
+      12.27.115-1 of FEMA map-revision filings (CLOMR/LOMR); a filing procedure, flood not
+      customised (ruling 2026-10-06-fema-fringe-stays-yellow);
+      or/washington/hillsboro/12.27/12.27.115.txt#L45-L56
+    fingerprint: 38699837a5575d03
+  "12.27.130.txt#12.27.130":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.27.130 general flood construction standards on RFO
+      properties (500-year line for critical facilities, tanks 1 ft above BFE); building-permit
+      flood detail, not customised (ruling 2026-10-06-fema-fringe-stays-yellow);
+      or/washington/hillsboro/12.27/12.27.130.txt#L2-L25
+    fingerprint: 429c2731cfe20ba5
+  "12.27.640.txt#12.27.640":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.27.640 Industrial Sanctuary (SID) overlay: staged
+      division of industrial land around 30-acre lots, under I-P standards; land division of
+      industrial land, not the pod; or/washington/hillsboro/12.27/12.27.640.txt#L3-L23
+    fingerprint: 0b0f707071762af7
+  "12.40.190.txt#12.40.190":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.40.190 manufactured dwellings placed on individual
+      lots; the floodplain bar is for a manufactured dwelling, which the pod is not (a 4-unit
+      attached building, not a mobile/manufactured home);
+      or/washington/hillsboro/12.40/12.40.190.txt#L1-L8
+    fingerprint: b82889f3444852bf
+  "12.50.030.txt#12.50.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.50.030 general applicability of the site standards; the
+      500 sq ft figure exempts minor alterations of existing sites, while new construction like
+      the pod is not exempt; or/washington/hillsboro/12.50/12.50.030.txt#L8-L18
+    fingerprint: 7ca7800816dcbf2d
+  "12.50.150.txt#12.50.150":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.50.150 FAR measurement; the lines are net-area credits
+      for non-residential FAR and exceptions for phased developments, all loosenings on
+      non-residential or phased projects; or/washington/hillsboro/12.50/12.50.150.txt#L15-L30
+    fingerprint: 501651eff58d1e34
+  "12.50.310.txt#12.50.310":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.50.310 parking applicability; the 50 percent / 3,000 sq
+      ft figure is the trigger for an expansion of an existing building, while the pod is new
+      construction (B.2.a); Hillsboro sets no parking minimum (L4);
+      or/washington/hillsboro/12.50/12.50.310.txt#L4-L11
+    fingerprint: 15a22c18d95926d1
+  "12.64.020.txt#12.64.020":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.020 AmberGlen applicability table, which old or new
+      code applies to expansions of buildings existing in 2012 by share of GFA; the pod is new
+      construction under current CDC standards;
+      or/washington/hillsboro/12.64/12.64.020.txt#L12-L40
+    fingerprint: 3346eb8cfbda4d32
+  "12.64.120.txt#12.64.120":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.120 AmberGlen exceptions to minimum non-residential
+      FAR for redeveloping under-built non-residential lots; the pod is residential and the rule
+      is a loosening; or/washington/hillsboro/12.64/12.64.120.txt#L3-L12
+    fingerprint: 08863581b567cf04
+  "12.64.310.txt#12.64.310":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.310 AmberGlen parking applicability; the 20 percent
+      figure triggers the section for expansions of existing structures (new construction already
+      covered by A.1); not a dimension on the pod;
+      or/washington/hillsboro/12.64/12.64.310.txt#L2-L5
+    fingerprint: 476e6867d62e5e3e
+  "12.64.330.txt#12.64.330":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.330 AmberGlen parking adjustments; the 75 percent
+      reduction is for bicycle parking above 50 spaces, which a 4-unit building never requires;
+      ledger's parking_min_per_unit guess is wrong;
+      or/washington/hillsboro/12.64/12.64.330.txt#L5-L6
+    fingerprint: 946c3afee2e0f55f
+  "12.64.520.txt#12.64.520":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.520 AmberGlen applicability of 12.64.500 to
+      development and to expansions over 20 percent of existing GFA; the figure is an expansion
+      trigger, new construction is already covered by A;
+      or/washington/hillsboro/12.64/12.64.520.txt#L2-L4
+    fingerprint: 6b2ad3abf09cd63a
+  "12.64.820.txt#12.64.820":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.820 AmberGlen applicability of 12.64.800 to new
+      development and to expansions of 2012 structures over 20 percent of GFA; the figure is an
+      expansion trigger only; or/washington/hillsboro/12.64/12.64.820.txt#L2-L7
+    fingerprint: ad83d2b7ea6ca47f
+  "12.64.920.txt#12.64.920":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.920 AmberGlen public-benefit adjustments (Type II):
+      lower minimum density or higher maximum parking for mixed use, affordability, LEED, public
+      art; all loosenings by adjustment, not credited (2026-10-02-no-variances);
+      or/washington/hillsboro/12.64/12.64.920.txt#L2-L52
+    fingerprint: d506666356746fd1
+  "12.64.940.txt#12.64.940":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.940 AmberGlen mixed-income bonus: a 20 percent cut
+      in minimum density for an affordability set-aside, a loosening granted by adjustment (not
+      credited, 2026-10-02-no-variances); ledger's max_units guess is wrong;
+      or/washington/hillsboro/12.64/12.64.940.txt#L2-L3
+    fingerprint: ae4fb6e87c4c57ec
+  "12.64.950.txt#12.64.950":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.950 AmberGlen green-building bonus: 10/20 percent
+      cut in minimum density or rise in maximum parking for LEED Gold/Platinum, a loosening by
+      adjustment (2026-10-02-no-variances); or/washington/hillsboro/12.64/12.64.950.txt#L2-L4
+    fingerprint: 6568069d55f219b9
+  "12.64.960.txt#12.64.960":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.64.960 AmberGlen public-art bonus: 10 percent cut in
+      minimum density or rise in maximum parking for art worth 1 percent of hard costs, a
+      loosening by adjustment (2026-10-02-no-variances);
+      or/washington/hillsboro/12.64/12.64.960.txt#L2-L4
+    fingerprint: 0809078a174d8dec
+  "12.65.220.txt#12.65.220":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      new-cards (2026-12-04): South Hillsboro landscaping: in developments subject to Development
+      Review at least 15 percent of the lot must be landscaped. Middle housing in R zones and MR-1
+      is exempt from DR (12.80.040.txt#L23), but a quadplex in MR-2, MR-3 or MU-VTC appears not,
+      and hillsboro.yaml holds no landscaping figure (grep "landscap": 0 hits). Masked today:
+      every South Hillsboro lot is RED for the parking court
+      (2026-11-28-hillsboro-pud-parking-court-red). D.1 35 ft railroad setback (L17) also unheld;
+      or/washington/hillsboro/12.65/12.65.220.txt#L9-L10
+    fingerprint: 06a1d42358c3f117
+  "12.65.360.txt#12.65.360":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): South Hillsboro parking-lot design extras apply only to parking lots
+      with more than 40 spaces; the 30 percent canopy is for those lots, the pod parks 4;
+      or/washington/hillsboro/12.65/12.65.360.txt#L3-L8
+    fingerprint: 555a829a1da2a0c1
+  "12.65.720.txt#12.65.720":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): South Hillsboro 12.65.720 design standards apply only to
+      multi-dwelling residential (12.65.710.txt#L6); a quadplex/townhouse is middle housing
+      (12.01.500.txt#L390) and takes 12.65.710 instead, whose side-window figure is held
+      (hillsboro.yaml facade_glass_other_pct 8, #L2418-L2427);
+      or/washington/hillsboro/12.65/12.65.720.txt#L3-L4
+    fingerprint: b8cb07ac3c819283
+  "12.66.230.txt#12.66.230":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): North Hillsboro Industrial Area tree mitigation; the 30 percent caps
+      specimen-tree preservation credit; industrial plan district and trees are ignored (ruling
+      2026-11-01-trees-ignored-entered-per-lot);
+      or/washington/hillsboro/12.66/12.66.230.txt#L2-L18
+    fingerprint: a0648e2f937ade2f
+  "12.66.830.txt#12.66.830":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): North Hillsboro Industrial Area required windows (Table 12.66.830-1:
+      20, 15, 10 percent of facade visible from the ROW); an industrial plan district design rule,
+      not the pod's ground; or/washington/hillsboro/12.66/12.66.830.txt#L2-L21
+    fingerprint: 560b8390f345942a
+  "12.68.320.txt#12.68.320":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): WHVS parking count adjustment: 50 percent cut in required parking
+      for age- or ability-restricted multi-dwelling, residential services or group living; a
+      loosening for other uses (Hillsboro sets no minimum anyway, 12.50.310.txt#L4);
+      or/washington/hillsboro/12.68/12.68.320.txt#L3-L5
+    fingerprint: 896ea15d989f7f0d
+  "12.68.350.txt#12.68.350":
+    queue: condition
+    outcome: never
+    note: >-
+      new-cards (2026-12-04): WHVS EV-charging rule applies to new multiple-dwelling and mixed-use
+      buildings with 5 or more units; the pod has 4, so the condition is never met (ledger's
+      max_units guess is wrong); or/washington/hillsboro/12.68/12.68.350.txt#L3-L4
+    fingerprint: ce7038b76cfb71c0
+  "12.80.040.txt#12.80.040":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.040 Development Review; the 10 and 15 percent
+      figures exempt expansions of existing multi-dwelling/commercial and industrial buildings,
+      while the pod is new development; or/washington/hillsboro/12.80/12.80.040.txt#L22-L28
+    fingerprint: c130d084f5b76933
+  "12.80.070.txt#12.80.070":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.070 Floodplain Activity permit submittals (show the
+      1% and, for critical facilities, 0.2% floodplain on plans); a submittal procedure, and flood
+      is not customised (2026-10-06-fema-fringe-stays-yellow);
+      or/washington/hillsboro/12.80/12.80.070.txt#L22-L28
+    fingerprint: b8bf09d075b7eb2f
+  "12.80.099.txt#12.80.099":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.099 expedited land division approval criteria (80
+      percent of max density or under 120 percent MFI); a land division, which the pod on an
+      existing lot never does (2026-10-02-existing-lot-dedicates-nothing);
+      or/washington/hillsboro/12.80/12.80.099.txt#L6-L15
+    fingerprint: 31381ed40ec303d8
+  "12.80.122.txt#12.80.122":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.122 PUD implementing applications; the 5 percent
+      figure limits density changes from an approved PUD concept plan; PUD procedure, not the
+      pod's by-right path; or/washington/hillsboro/12.80/12.80.122.txt#L16-L21
+    fingerprint: b92b58e5e83dfc6a
+  "12.80.150.txt#12.80.150":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.150 variances and adjustments: which process may
+      relax density, FAR, open space and how many lots an adjustment may touch; all relief
+      procedure, never credited (ruling 2026-10-02-no-variances); ledger's max_far/open_space
+      guesses are wrong; or/washington/hillsboro/12.80/12.80.150.txt#L13-L82
+    fingerprint: 2e3e1ff16e03cc92
+  "12.80.154.txt#12.80.154":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.154 minor adjustment approval criteria (adjustment
+      of 10 percent or less of a numeric standard); relief procedure, not credited (ruling
+      2026-10-02-no-variances); or/washington/hillsboro/12.80/12.80.154.txt#L8-L10
+    fingerprint: 764a36c0486a7867
+  "12.80.158.txt#12.80.158":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.158 standard-specific adjustment criteria: density
+      up to 120 percent of maximum with a PUD or Type III DR, and industrial shift parking above
+      maximum; loosenings by adjustment (2026-10-02-no-variances);
+      or/washington/hillsboro/12.80/12.80.158.txt#L3-L5
+    fingerprint: 7bda13fa2a1279fe
+  "12.80.168.txt#12.80.168":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Hillsboro 12.80.168 zone change approval criteria; the 1 percent
+      floodplain is named as an impact to weigh in a rezoning, a procedure the pod never uses;
+      or/washington/hillsboro/12.80/12.80.168.txt#L22-L31
+    fingerprint: 8042388ed198e04d
+  "12.01.200.txt#12.01.200":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): Zone-boundary interpretation rule for lots split by a zone line,
+      not a building standard; the 20 ft majority rule is already applied by split_zone.yaml for
+      Hillsboro (12.01.200.txt#L84).
+    fingerprint: 1c0526a0a6228ab8
+  "12.01.500.txt#12.01.500":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro definitions (12.01.500); every carded line is a
+      definition or illustration (common wall, tree dbh, floor area exclusions, industrial
+      building, RV, regulated affordable, half story), no standard reaches the pod;
+      12.01/12.01.500.txt#L73-L74,L562-L563
+    fingerprint: cdb4115ba46bb6b6
+  "12.21.450.txt#12.21.450":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): R-6 standards table, corner-lot front-yard row split over two
+      lines; the 20 ft is held on both corner fronts and the 10 ft is only a relief
+      (12.21.450.txt#L42-L45).
+    fingerprint: d01da35d7d8bee93
+  "12.21.550.txt#12.21.550":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): R-4.5 standards table; the flagged line is the cottage-cluster
+      setback, which never reaches the pod, and the corner-lot 15 ft is already held on both
+      fronts (12.21.550.txt#L35,L50-L51).
+    fingerprint: 13893744ff893de6
+  "12.21.650.txt#12.21.650":
+    queue: condition
+    outcome: applies
+    note: >-
+      Table 12.21.650-1 caps the SCR-LD side setback "along Street or Alley" at 5 ft
+      (or/washington/hillsboro/12.21/12.21.650.txt#L54-L62). The street half is now held as
+      setback_street_side_max_ft 5, but hillsboro.yaml says "NOT ENCODED: the alley half", so an
+      SCR-LD lot with a side alley is still the open case (hillsboro.yaml L3930-L3937). The
+      condition still applies and is partly owed. The carded lines themselves do not bind: the
+      detached-dwelling maximum lot size (#L15), and the rear garage-door setback (#L52), which
+      falls under ruling 2026-09-08-pod-has-no-garage. [Re-read 2026-12-08: the card's words had
+      changed since the ruling (condition/applies).]
+    fingerprint: 43ddcffe5854bb3d
+  "12.21.750.txt#12.21.750":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-OTC development standards table (12.21.750-1); carded rows
+      are cottage cluster, garage door, non-residential maximum front and non-residential minimum
+      height, none reach the pod (no garage, residential use); 12.21/12.21.750.txt#L51,L65,L77-L87
+    fingerprint: c69242e97f0049f9
+  "12.21.850.txt#12.21.850":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-DNC standards table (12.21.850-1); carded rows are
+      detached-house, cottage, garage, mixed-use and non-middle-housing rows or looser than what
+      is held; zone is RED anyway for flat roof (min_roof_pitch_in_12 4);
+      12.21/12.21.850.txt#L27,L102-L103
+    fingerprint: 6bfc161fa2926695
+  "12.22.150.txt#12.22.150":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): MR-1 standards table; two lines are cottage-cluster setbacks and
+      one is a 5 ft corner interior-yard relief below what the screen holds
+      (12.22.150.txt#L36,L55,L60).
+    fingerprint: 8bff40e1325afdc4
+  "12.22.410.txt#12.22.410":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-MD purpose statement; "generally within 1,300 to 2,600 feet
+      of a light rail station" describes where the zone is mapped and sets no standard
+      (12.22.410.txt#L3).
+    fingerprint: 013775e75bbe9c1f
+  "12.22.460.txt#12.22.460":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-MD standards table (12.22.460-1); carded rows reach detached
+      houses, multi-dwelling structures, commercial FAR or garage-door lots; pod rows (22 ft
+      width, 13 ft middle housing max front) are held; 12.22/12.22.460.txt#L18,L35,L82
+    fingerprint: 307435b2bbc8e3f3
+  "12.22.510.txt#12.22.510":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-HD purpose statement; "generally within 1,300 feet of a light
+      rail station" describes where the zone is mapped and sets no standard (12.22.510.txt#L3).
+    fingerprint: 20b8bdf76f868d4d
+  "12.22.550.txt#12.22.550":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-HD special use provisions; footprint cap for commercial or
+      mixed-use commercial buildings, not a residential quadplex or townhouses
+      (12.22.550.txt#L2-L4).
+    fingerprint: 34f8d6df54ec2c4a
+  "12.22.560.txt#12.22.560":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-HD standards table; the townhouse 13 ft maximum front setback
+      is not held (yaml "NOT ENCODED: the maximum front setback") and reaches the four-townhouse
+      screen (12.22.560.txt#L64-L73).
+    fingerprint: 9d398cdb41a65ad1
+  "12.23.130.txt#12.23.130":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): C-N use table; floor-area caps on educational services and
+      assembly facilities, commercial and institutional uses only (12.23.130.txt#L14,L21,L39).
+    fingerprint: 339ae4e3cf3c6c5b
+  "12.23.150.txt#12.23.150":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): C-N special provisions for commercial uses; per-use floor area
+      caps for businesses and eating establishments (12.23.150.txt#L2,L6,L11).
+    fingerprint: 6a8f2890cd8a472e
+  "12.23.160.txt#12.23.160":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): C-N commercial zone standards table; Table 12.23.120-1 marks
+      Quadplex N and Townhouse N, held quadplex_allowed false, so no row can reach the pod;
+      12.23/12.23.120.txt#L11-L12
+    fingerprint: 44caf0ff5f134a0e
+  "12.23.250.txt#12.23.250":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Commercial-zone special provision; business activity next to a
+      residential zone must be indoors or screened by a 6 ft fence, a business rule
+      (12.23.250.txt#L2-L3).
+    fingerprint: 9325cf31c1a9698e
+  "12.23.260.txt#12.23.260":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): C-G commercial zone standards table; Table 12.23.220-1 marks
+      Quadplex N and Townhouse N, held quadplex_allowed false; followed See 12.50.220 (landscaping
+      exempts middle housing); 12.23/12.23.220.txt#L18-L19
+    fingerprint: c60e899cf6908029
+  "12.23.450.txt#12.23.450":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): SCC-SC special provisions; commercial footprint and mixed-use
+      ground-floor rules; HCT rule reaches only multi-dwelling (5+ unit) development, not a
+      quadplex (12.23.450.txt#L7-L12; 12.01.500.txt#L278,L282).
+    fingerprint: dada0be27587c2ed
+  "12.23.460.txt#12.23.460":
+    queue: missed
+    outcome: encode
+    note: >-
+      Table 12.23.460-1 (SCC-SC) sets residential maximum setbacks. The side maximum, "Residential
+      5 feet (none on alleys)" (or/washington/hillsboro/12.23/12.23.460.txt#L49-L55), is now held
+      as setback_side_max_ft 5 (hillsboro.yaml L5878-L5888). The rear maximum, also "Residential 5
+      feet (none on alleys)" (#L56-L61), is still NOT ENCODED for want of a maximum-rear field
+      (hillsboro.yaml L5873-L5874). With a 15 ft front maximum it can fail a deep lot. The carded
+      L44, an extra 10 ft front yard by Development Review, is a loosening. Every SCC-SC lot is
+      already YELLOW on review_discretion, so there is no false GREEN today, but the rear maximum
+      is owed. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (missed/encode).]
+    fingerprint: 5eca8de2b1cbf019
+  "12.23.550.txt#12.23.550":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCC-MM special provisions; commercial share of mixed-use
+      buildings and self-storage height, neither reaches a residential quadplex
+      (12.23.550.txt#L5-L7,L14-L15).
+    fingerprint: cb97ac987e2bde1a
+  "12.23.560.txt#12.23.560":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): SCC-MM standards table; carded rows are a garage-door setback, a
+      loosening of the maximum front setback, and the commercial maximum front (residential 15 ft
+      is the pod's row); 12.23/12.23.560.txt#L27,L41-L47
+    fingerprint: 444ee4138dc78a56
+  "12.24.160.txt#12.24.160":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): MU-N standards table; L14/L69/L70 do not reach the pod, but L75's
+      "See also 12.50.140" leads to the MU-N/MU-C height transition (1 ft height per ft to
+      neighbour house within 20 ft), NOT ENCODED; 12.50/12.50.140.txt#L25-L28
+    fingerprint: 100a9d5297ee8011
+  "12.24.250.txt#12.24.250":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-hbt (2026-12-04): MU-C special provisions (12.24.250); drive-through rows do not
+      reach the pod; G/H 60% active ground floor on arterial/collector reaches it and is held as
+      quadplex_allowed false off local streets; MU-C also RED by 45 ft minimum height;
+      12.24/12.24.250.txt#L18-L25
+    fingerprint: 06dc169ab46a8fb8
+  "12.24.260.txt#12.24.260":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): MU-C standards table; the garage-door rear setback is for garages
+      the pod lacks, and the open space figure is already held stricter
+      (12.24.260.txt#L49-L51,L74).
+    fingerprint: 5e26048956303305
+  "12.24.350.txt#12.24.350":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): MU-VTC South Hillsboro special provisions: non-residential tenant
+      footprint caps and a PUD FAR adjustment for the Town Center Core; none governs a residential
+      building; 12.24/12.24.350.txt#L7-L8,L18-L19
+    fingerprint: 629f620fdb219a55
+  "12.24.360.txt#12.24.360":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): MU-VTC standards table; every carded line is a row for another
+      housing type, garage door or non-residential use; the quadplex rows are held separately
+      (12.24.360.txt#L56-L62,L109-L110).
+    fingerprint: 24762400ba0b96b3
+  "12.24.450.txt#12.24.450":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-V special provisions; commercial footprint caps, mixed-use
+      ground-floor rules and self-storage height; HCT rule reaches only multi-dwelling (5+ unit)
+      development (12.24.450.txt#L3-L14; 12.01.500.txt#L278,L282).
+    fingerprint: 5b8741ffd8080b98
+  "12.24.460.txt#12.24.460":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-V development standards table; every card line is another
+      building type (detached, duplex, commercial), the garage-door rear option, or a commercial
+      allowance; the pod's rows (width 20, rear 10, max front 15, 2-3 stories) are held in
+      hillsboro.yaml SCR-V, or/washington/hillsboro/12.24/12.24.460.txt#L36-L40,L73,L90-L92
+    fingerprint: bd0b89b6f485cc49
+  "12.24.560.txt#12.24.560":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): UC-RM standards table; the 75% front property line coverage by
+      the facade is unheld (yaml "No field"), though building_frontage_min_pct now exists; the 25
+      ft minimum height keeps UC-RM RED (12.24.560.txt#L57-L58,L66).
+    fingerprint: e992cd552e232ad4
+  "12.24.630.txt#12.24.630":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): UC-MU use table; the three lines are 800 ft LRT/HCT station
+      spacing for durable goods, self-storage and utility facilities, not household living (pod
+      row is L7 P); or/washington/hillsboro/12.24/12.24.630.txt#L7,L21
+    fingerprint: 5167eb122ad5cf58
+  "12.24.650.txt#12.24.650":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): UC-MU special use provisions; the line is an employment density
+      limit on manufacturing and production uses, not housing;
+      or/washington/hillsboro/12.24/12.24.650.txt#L7-L8
+    fingerprint: a7f73e14dcb72f1d
+  "12.24.660.txt#12.24.660":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): UC-MU development standards table; front property line coverage
+      (60%/75% of street frontage by first 3 stories) and ground-storey height (13/10 ft) bind the
+      pod but UC-MU holds neither, though fields exist (building_frontage_min_pct,
+      min_ground_story_ft); masked today by held 35 ft minimum height,
+      or/washington/hillsboro/12.24/12.24.660.txt#L34-L36,L47,L52-L54
+    fingerprint: 5069e530fbcfc1c8
+  "12.24.730.txt#12.24.730":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): UC-AC use table; lines cap facility size for
+      commercial/institutional uses and set utility station spacing; household living is a
+      separate row (L7 P); or/washington/hillsboro/12.24/12.24.730.txt#L7,L18-L52
+    fingerprint: 283f93d67298c3eb
+  "12.24.760.txt#12.24.760":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): UC-AC development standards table; front property line coverage
+      65%/60% of street frontage by first 2 stories binds a lone 80 ft pod on wide lots, not held
+      (yaml says NOT ENCODED, yet building_frontage_min_pct exists); masked by held 35 ft min
+      height and base quadplex refusal, or/washington/hillsboro/12.24/12.24.760.txt#L23-L29,L37
+    fingerprint: 37e2720ceb6357c9
+  "12.24.830.txt#12.24.830":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): UC-NC use table; lines cap facility/site size for commercial,
+      storage, vehicle service, industrial and institutional uses, none housing (household living
+      L7); or/washington/hillsboro/12.24/12.24.830.txt#L7,L18-L44
+    fingerprint: d668448a05faf771
+  "12.24.850.txt#12.24.850":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): UC-NC special use provisions; the line keeps self-service storage
+      800 ft from an LRT/HCT station, a rule for that use only;
+      or/washington/hillsboro/12.24/12.24.850.txt#L6-L7
+    fingerprint: 74361d2e27befa74
+  "12.24.860.txt#12.24.860":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): UC-NC development standards table; front property line coverage
+      80%/60% of street frontage by first 2 stories binds a lone 80 ft pod on wide lots, not held
+      (yaml NOT ENCODED; building_frontage_min_pct exists); masked by held 25 ft min height the 19
+      ft 1 in pod fails, or/washington/hillsboro/12.24/12.24.860.txt#L27-L36,L44
+    fingerprint: 1317618da638aabc
+  "12.24.930.txt#12.24.930":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): UC-OR use table; lines are station spacing and size caps for
+      durable goods, self-storage, vehicle service, assembly and utility uses, none housing;
+      or/washington/hillsboro/12.24/12.24.930.txt#L7,L18-L68
+    fingerprint: e36196fb43ae1e5c
+  "12.24.950.txt#12.24.950":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): UC-OR special use provisions; the line is an employment density
+      limit on manufacturing and production uses, not housing;
+      or/washington/hillsboro/12.24/12.24.950.txt#L6-L7
+    fingerprint: a908089145870d2d
+  "12.24.960.txt#12.24.960":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-hbt (2026-12-04): UC-OR development standards table; Front Property Line Coverage
+      needs 75% of primary street frontage filled by first 2 stories, not held for UC-OR;
+      or/washington/hillsboro/12.24/12.24.960.txt#L21-L22
+    fingerprint: b1d781dee3c526ea
+  "12.25.160.txt#12.25.160":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): I-G industrial development standards table; the pod cannot be
+      built in I-G at all (quadplex, townhouse and multiple-dwelling all N, held quadplex_allowed
+      false), so none of these lines reach it, or/washington/hillsboro/12.25/12.25.120.txt#L9-L11
+    fingerprint: 780f9e0ab319ebdc
+  "12.25.180.txt#12.25.180":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): I-G other regulations; evergreen buffer on I-G properties
+      abutting a residential zone; I-G permits no quadplex or townhouse so pod never there;
+      or/washington/hillsboro/12.25/12.25.120.txt#L10-L11
+    fingerprint: ad56b079e0d17aec
+  "12.25.250.txt#12.25.250":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): I-P special use provisions; floor-area caps on tutoring, private
+      universities and fitness centres, commercial/educational uses only;
+      or/washington/hillsboro/12.25/12.25.250.txt#L5-L16
+    fingerprint: 81b7c82324860284
+  "12.25.260.txt#12.25.260":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): I-P industrial park development standards table (setbacks, height
+      transitions, coverage, landscaping); the condition never applies because I-P refuses the pod
+      (quadplex, townhouse, multiple-dwelling N; held quadplex_allowed false),
+      or/washington/hillsboro/12.25/12.25.220.txt#L11-L15
+    fingerprint: 1a5c2bf0084d1705
+  "12.25.280.txt#12.25.280":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): I-P site standards (parking out of residential-abutting yards,
+      evergreen buffer); I-P permits no quadplex or townhouse so these never reach the pod;
+      or/washington/hillsboro/12.25/12.25.220.txt#L12-L13
+    fingerprint: 261ae034aacc16ae
+  "12.25.350.txt#12.25.350":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): I-S special use provisions; 20,000 sq ft single-use cap inside
+      commercial support nodes, a commercial-use limit; I-S also bars the pod;
+      or/washington/hillsboro/12.25/12.25.350.txt#L2-L10
+    fingerprint: dba748a5013445b9
+  "12.25.360.txt#12.25.360":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): I-S industrial sanctuary development standards table (300 x 600
+      ft lots, 35 ft front, industrial heights); I-S refuses the pod (quadplex, townhouse,
+      multiple-dwelling N; held quadplex_allowed false), so no line reaches it,
+      or/washington/hillsboro/12.25/12.25.320.txt#L11-L15
+    fingerprint: 2dcb0c2c2fc77c2a
+  "12.25.380.txt#12.25.380":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): I-S other regulations (parking out of residential-abutting yards,
+      evergreen buffer); I-S permits no quadplex or townhouse, so nothing to encode for the pod;
+      or/washington/hillsboro/12.25/12.25.320.txt#L12-L13
+    fingerprint: 0933435f92801133
+  "12.25.410.txt#12.25.410":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): SCBP purpose statement; "up to 5,200 feet from an LRT Station"
+      describes where the zone is mapped, not a standard;
+      or/washington/hillsboro/12.25/12.25.410.txt#L1-L3
+    fingerprint: 26029ecc9a7402ba
+  "12.25.430.txt#12.25.430":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCBP use table; lines let self-storage and warehousing locate
+      beyond 2,600 ft from an LRT station, other uses; pod not permitted in SCBP;
+      or/washington/hillsboro/12.25/12.25.420.txt#L17-L18
+    fingerprint: 1a61be1a062cdcbe
+  "12.25.450.txt#12.25.450":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCBP special use provisions; multi-tenant commercial building
+      footprint up to 20,000 sq ft, a commercial-use rule; pod not permitted in SCBP;
+      or/washington/hillsboro/12.25/12.25.450.txt#L2-L5
+    fingerprint: 7cfe92d560f850d2
+  "12.25.460.txt#12.25.460":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCBP station community business park standards table
+      (office/commercial FAR, commercial 2-story minimum, 5-story cap); SCBP refuses quadplex,
+      townhouse and multiple dwellings (held quadplex_allowed false), so lines reach only other
+      buildings, or/washington/hillsboro/12.25/12.25.420.txt#L16-L20
+    fingerprint: aa4d5bf115280bf6
+  "12.25.510.txt#12.25.510":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): SCI purpose statement; "within 3,900 feet of an LRT Station"
+      describes the zone's setting, no standard; SCI bars the pod anyway;
+      or/washington/hillsboro/12.25/12.25.510.txt#L1-L3
+    fingerprint: 6a89bf109def3b66
+  "12.25.530.txt#12.25.530":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCI use table; lines let self-storage and warehousing locate
+      beyond 2,600 ft from an LRT station, other uses; pod not permitted in SCI;
+      or/washington/hillsboro/12.25/12.25.520.txt#L11,L15
+    fingerprint: fde53efda4efa400
+  "12.25.550.txt#12.25.550":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCI special use provisions; multi-tenant commercial building
+      footprint up to 20,000 sq ft, a commercial-use rule; pod not permitted in SCI;
+      or/washington/hillsboro/12.25/12.25.550.txt#L2-L5
+    fingerprint: b68dbcdb8c278911
+  "12.25.560.txt#12.25.560":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCI development standards table (FAR by LRT distance, 30 ft
+      frontage, 4-storey max); SCI permits no quadplex or townhouse, so none reaches the pod;
+      or/washington/hillsboro/12.25/12.25.520.txt#L11,L15
+    fingerprint: 033db52793cec415
+  "12.25.660.txt#12.25.660":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): SSID Shute Road special industrial standards table (35/10/10
+      setbacks, industrial heights, 50% coverage); the condition never applies because SSID
+      refuses the pod (quadplex, townhouse, multiple-dwelling N; held quadplex_allowed false),
+      or/washington/hillsboro/12.25/12.25.620.txt#L18-L21
+    fingerprint: 2d9d66fa1659a24f
+  "12.25.680.txt#12.25.680":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): SSID site standards (parking out of residential-abutting yards,
+      evergreen buffer); SSID permits no quadplex or townhouse so these never reach the pod;
+      or/washington/hillsboro/12.25/12.25.620.txt#L18-L19
+    fingerprint: 5a4adca341ef4782
+  "12.25.750.txt#12.25.750":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): ESID special use provisions; floor-area caps on support
+      commercial clusters and an industrial permit threshold, not housing; ESID bars the pod;
+      or/washington/hillsboro/12.25/12.25.750.txt#L2-L12
+    fingerprint: e38363fc9456b374
+  "12.25.760.txt#12.25.760":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): ESID (Evergreen special industrial) development table; the zone
+      refuses quadplex and townhouse ("Quadplex N", "Townhouse N", caretaker house only), held as
+      quadplex_allowed false (hillsboro.yaml#L5705-L5708), so no figure here reaches the pod;
+      or/washington/hillsboro/12.25/12.25.720.txt#L12-L14; table at 12.25.760.txt#L4-L51
+    fingerprint: 85a6f3fe58220058
+  "12.25.780.txt#12.25.780":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): ESID site standards (parking out of residential-abutting yards,
+      evergreen buffer); ESID permits no quadplex or townhouse so these never reach the pod;
+      or/washington/hillsboro/12.25/12.25.720.txt#L13-L14
+    fingerprint: 28ace3c7066d99ab
+  "12.25.850.txt#12.25.850":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): HSID special use provisions; square-footage caps on support
+      commercial service buildings, a commercial-use rule; HSID bars the pod;
+      or/washington/hillsboro/12.25/12.25.850.txt#L3-L6
+    fingerprint: 2efce1f962fd8847
+  "12.25.860.txt#12.25.860":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): HSID (Helvetia special industrial) development table; the zone
+      refuses quadplex and townhouse, caretaker house only, held as quadplex_allowed false
+      (hillsboro.yaml#L5717-L5720), so nothing on the card is owed to the pod;
+      or/washington/hillsboro/12.25/12.25.820.txt#L12-L14; table at 12.25.860.txt#L4-L56
+    fingerprint: c6bf01b4041fb2cd
+  "12.25.880.txt#12.25.880":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): HSID site standards (parking out of residential-abutting yards,
+      evergreen buffer); HSID permits no quadplex or townhouse so these never reach the pod;
+      or/washington/hillsboro/12.25/12.25.820.txt#L13-L14
+    fingerprint: fce2e92144f6a900
+  "12.26.160.txt#12.26.160":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCFI (fair complex institutional) development table; housing is
+      limited to caretakers' single detached dwellings, quadplex and townhouse "N" (held
+      hillsboro.yaml#L5729-L5732); 12.40.107 opened, affordable-only SB 8 path (ruling
+      2026-10-19-page-check-market-rate); or/washington/hillsboro/12.26/12.26.160.txt#L8
+    fingerprint: edef4a9f825f1b12
+  "12.27.135.txt#12.27.135":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro Regulatory Floodplain Overlay construction standards
+      (grading caps, flood openings, crawlspaces, floor 1 ft above BFE); flood is not customised
+      (ruling 2026-10-06-fema-fringe-stays-yellow), the fringe lot is flagged YELLOW (fema_sfha)
+      and floodway carved (fema_floodway); or/washington/hillsboro/12.27/12.27.135.txt#L62-L66
+    fingerprint: 77a741c091f48830
+  "12.27.220.txt#12.27.220":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): SNRO exemptions (wildfire clearing, small exempt areas);
+      exemptions only loosen, too small for the pod; SNRO lots already YELLOW (hillsboro_snro);
+      or/washington/hillsboro/12.27/12.27.220.txt#L13-L24
+    fingerprint: bb43defaaeb0799c
+  "12.27.230.txt#12.27.230":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): SNRO Environmental Report contents (2-foot contours, tree
+      diameters); application content for an SNRP, a procedure; SNRO lots already flagged YELLOW;
+      or/washington/hillsboro/12.27/12.27.230.txt#L21-L34
+    fingerprint: e850da46f9792fcf
+  "12.27.235.txt#12.27.235":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro SNR Overlay development standards (6,000 sq ft cap in
+      the Impact Area, 4,000 permanent); the whole SNR Site and Impact Area is carved
+      (hillsboro_snro_core, overlays.yaml#L669-L678, stricter) and the lot flagged; no
+      hillsboro.yaml entry; or/washington/hillsboro/12.27/12.27.235.txt#L11,L24-L25
+    fingerprint: 220e6bcb58fffc7b
+  "12.27.240.txt#12.27.240":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): SNRO compensatory mitigation ratios and planting densities, owed
+      under the SNR permit; touching SNRO is already YELLOW (hillsboro_snro);
+      or/washington/hillsboro/12.27/12.27.240.txt#L8,L22,L30
+    fingerprint: f54f6fecaa7cdcc3
+  "12.27.250.txt#12.27.250":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): SNRO impact-area width table; the applicant may accept the mapped
+      boundary (12.27.250.txt#L4), and the screen carves the city SNRO layer of Sites and Impact
+      Areas (quadfit overlays.yaml#L669-L678 hillsboro_snro_core, buffer 0) and flags it
+      (L661-L668).
+    fingerprint: 0c8a67329967d4dc
+  "12.40.100.txt#12.40.100":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro accessory dwelling unit standards (floor area 250-750
+      sq ft, 3 ft setbacks for small detached ADUs, entry and glazing rules); the pod is four
+      attached primary homes, never an ADU, so none of it applies;
+      or/washington/hillsboro/12.40/12.40.100.txt#L1,L18-L20
+    fingerprint: a2bf69044d407069
+  "12.40.104.txt#12.40.104":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro accessory structures (sheds, detached garages): 3 ft
+      setback relief for small ones and a combined-coverage rule; the pod has no accessory
+      structure (no garage, ruling 2026-09-08-pod-has-no-garage); the middle-housing 10% is a
+      loosening left out on purpose (hillsboro.yaml#L1087-L1092);
+      or/washington/hillsboro/12.40/12.40.104.txt#L9,L16
+    fingerprint: 92879f997a1db84e
+  "12.40.107.txt#12.40.107":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro 12.40.107 covers SB 8 / HB 2008 affordable housing,
+      hotel-to-shelter conversions and non-temporary emergency shelters. The pod is screened as
+      market-rate housing (ruling 2026-10-19-page-check-market-rate), and these affordable rules
+      only loosen standards. The shelter rules are for another use, so the condition is never met.
+      or/washington/hillsboro/12.40/12.40.107.txt#L5,L19,L96
+    fingerprint: 664763c35d70192a
+  "12.40.110.txt#12.40.110":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Animal service facility standards (outdoor exercise areas,
+      noise); a commercial use, not a 4-unit home, so nothing reaches the pod
+      (12.40/12.40.110.txt#L1-L19).
+    fingerprint: ec57f02f5ab2c042
+  "12.40.120.txt#12.40.120":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Automobile service station conditional-use standards (location,
+      lot size, frontage, lighting); the condition is being a service station, which the pod never
+      is (12.40/12.40.120.txt#L1-L5).
+    fingerprint: 67182b3ea006edfd
+  "12.40.150.txt#12.40.150":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Day care facility standards (play-area fence 4-6 ft, location on
+      collectors); the condition is a day care, which the pod is not; a fence height anyway
+      (12.40/12.40.150.txt#L9-L13).
+    fingerprint: bf1bdb6bacb0aee1
+  "12.40.160.txt#12.40.160":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Flag lot table; card lines are the single detached, duplex and
+      commercial rows. The quadplex row (25 ft pole, L39) is held per zone as flag_lot
+      (hillsboro.yaml#L1296-L1298), not on this card.
+    fingerprint: 30332df8aa16ddc9
+  "12.40.170.txt#12.40.170":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Home occupation operating standards (share of floor area for a
+      business); a business-use rule, not a siting standard for the 4-unit building
+      (12.40/12.40.170.txt#L17-L20).
+    fingerprint: 12ad1f86f2af4525
+  "12.40.180.txt#12.40.180":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro 12.40.180 sets the standards for manufactured dwelling
+      projects (4+ chassis-built mobile homes on one site, a Conditional Use in MR-1). A
+      manufactured dwelling is "a single detached dwelling unit... built on a permanent chassis".
+      The pod is a 4-unit attached building, so none of these figures reach it (same reading as
+      12.40.190 at hillsboro.yaml#L140-L148). or/washington/hillsboro/12.40/12.40.180.txt#L1-L9;
+      or/washington/hillsboro/12.01/12.01.500.txt#L275,L295
+    fingerprint: 6bc34e16245f5af7
+  "12.40.194.txt#12.40.194":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Marijuana retail and production facility standards (1,000/500 ft
+      buffers, exhaust outlets); another use entirely, nothing reaches the pod
+      (12.40/12.40.194.txt#L8-L52).
+    fingerprint: c1d05dab59d39de8
+  "12.40.210.txt#12.40.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Places of assembly (churches, schools, stadiums) setbacks and a
+      50 ft height allowance; the condition is a place of assembly, which the pod never is
+      (12.40/12.40.210.txt#L1-L13).
+    fingerprint: dd731aff8b8e0f8d
+  "12.40.215.txt#12.40.215":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Psilocybin service center and production facility standards
+      (1,000/500 ft proximity buffers); another use, nothing reaches the pod
+      (12.40/12.40.215.txt#L8-L33).
+    fingerprint: 020759415d58a764
+  "12.40.220.txt#12.40.220":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Recreational vehicle and boat storage facility standards
+      (security, 5 ft perimeter landscaping); a commercial storage use, not the pod
+      (12.40/12.40.220.txt#L1-L9).
+    fingerprint: 951e813e41e34fed
+  "12.40.240.txt#12.40.240":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro 12.40.240 governs telecommunication facilities (towers,
+      antennas on poles and buildings, eligible modifications). Every figure measures a tower, a
+      pole or an antenna, not a dwelling. The ledger's max_height_ft guesses are wrong, and the
+      pod is never a telecom facility. or/washington/hillsboro/12.40/12.40.240.txt#L1-L3
+    fingerprint: cf03d57ca80fedd4
+  "12.40.260.txt#12.40.260":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Utility facility standards (minimum lot size 4,500 sq ft or base
+      zone, fencing); the condition is a utility facility, which the pod never is
+      (12.40/12.40.260.txt#L1-L8).
+    fingerprint: 4f3dad42ec1e92d5
+  "12.40.270.txt#12.40.270":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Vehicle wrecking yard conditional-use specifications (1 acre, 100
+      ft frontage, 40 ft setbacks); a wrecking yard, not the pod (12.40/12.40.270.txt#L1-L7).
+    fingerprint: 363a442f5cb47b9f
+  "12.50.120.txt#12.50.120":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro 12.50.120 is residential density. The 80% default
+      minimum is only a fallback, because each zone table prints its own minimum and those are
+      held per zone (hillsboro.yaml#L1251-L1254). Missing a minimum density is a flag, never a
+      bind (2026-10-02-minimum-density-a-flag; 2026-10-21-big-lot-density-one-pod). The other
+      lines are loosenings, single-detached rules or discretionary SNRO limits on lots already
+      held yellow. or/washington/hillsboro/12.50/12.50.120.txt#L9-L10
+    fingerprint: 6f67dce71e5a536b
+  "12.50.140.txt#12.50.140":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-hbt (2026-12-04): Building height measurement plus the MU-N/MU-C height transition
+      (L27-L28), which reaches a new pod near an existing house and is NOT ENCODED
+      (hillsboro.yaml#L3987-L3993); MU-N lots are YELLOW review-conditions (hillsboro.yaml#L4138).
+    fingerprint: d2609cd880b15dbc
+  "12.50.210.txt#12.50.210":
+    queue: condition
+    outcome: applies
+    note: >-
+      12.50.210 F.1 puts middle housing in the middle housing zones on the single-detached
+      open-space row: "exempt if compliant with Section 12.50.210.D; otherwise 3%"
+      (or/washington/hillsboro/12.50/12.50.210.txt#L22, L40-L42). The townhouse row is 5%
+      (#L50-L51). Both are now held as banded open_space_min_pct across the zones (hillsboro.yaml
+      L2982-L3012 and repeats), so the condition applies and is held. The remaining carded lines
+      are the D exemption, which is never credited (#L11-L13), the exclusions (#L15),
+      multi-dwelling and non-residential rows (#L63-L78), and natural and private open-space
+      credit rules and their dimensions (#L84-L124). These are loosenings or other building types.
+      [Re-read 2026-12-08: the card's words had changed since the ruling (condition/applies).]
+    fingerprint: 2f21067d90529160
+  "12.50.220.txt#12.50.220":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro 12.50.220 landscaping applies to Type II and III
+      projects "except for single detached dwellings and middle housing". The pod is middle
+      housing (12.01/12.01.500.txt#L390), so these plant sizes, spacings and the 10 ft tree-area
+      depth never reach it. Parking-lot landscaping is 12.50.360.F, its own card;
+      or/washington/hillsboro/12.50/12.50.220.txt#L9
+    fingerprint: a31f902abe69607a
+  "12.50.230.txt#12.50.230":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Tree preservation (mature and specimen tree sizes, protection
+      fence); tree limits are ignored by ruling 2026-11-01-trees-ignored-entered-per-lot,
+      teammates mark trees per lot YELLOW (12.50/12.50.230.txt#L6-L15).
+    fingerprint: fea2be96e873199e
+  "12.50.240.txt#12.50.240":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Exterior lighting levels, fixture heights and shielding; a
+      lighting plan any site can meet, not a placement or dimension standard for the pod
+      (12.50/12.50.240.txt#L5-L36).
+    fingerprint: d9ebbe5720b9d206
+  "12.50.250.txt#12.50.250":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Fence, wall, hedge and berm heights; the pod builds none of these
+      as part of the building, and fence heights never bind placement
+      (12.50/12.50.250.txt#L12-L67).
+    fingerprint: 0d3c24a1c6eb7843
+  "12.50.260.txt#12.50.260":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): Sight distance triangles must hold no structure 30 in to 10 ft;
+      held in clear_vision (hillsboro.yaml#L5898-L5923, quoting this line) under rulings
+      2026-11-09-sight-triangle-corner-check and 2026-11-14-hillsboro-engineer-sight-area-green.
+      No closed outcome names "held".
+    fingerprint: 01d73f5b9e843334
+  "12.50.270.txt#12.50.270":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): Waste and recycling storage. B.1 reaches all new construction
+      under Type II/III review in commercial, mixed-use and industrial zones. Outside R, MR-1,
+      SCR-LD and SCR-MD the pod needs Type II Development Review
+      (12.80/12.80.040.txt#L11,L23,L40), so in SCC-SC, SCC-MM and the MU zones it owes a 100 sq ft
+      shared enclosure: 12 ft gate, truck accessway 12 ft wide and 20 ft clear, approach slope 3%
+      max. E's curbside exemption needs 5+ townhouses. Not held (grep waste|trash|recycl in
+      hillsboro.yaml: 0). Every reached zone carries review_discretion (YELLOW), so it is a missed
+      RED, not a false GREEN; or/washington/hillsboro/12.50/12.50.270.txt#L4-L7,L22,L43,L48-L52
+    fingerprint: e77777f1a8246cfc
+  "12.50.320.txt#12.50.320":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Maximum parking tables for commercial, industrial and utility
+      uses (per 1,000 sq ft NFA); the residential table (quadplex/townhouse rows) is not on this
+      card (12.50/12.50.320.txt#L66-L168).
+    fingerprint: 6c0bd3fc5c4702c5
+  "12.50.350.txt#12.50.350":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Parking and loading location; every carded line is
+      non-residential parking, loading docks or parking structures; residential parking rules are
+      L3 and L14 (held elsewhere), not these (or/washington/hillsboro/12.50/12.50.350.txt#L4,L23).
+    fingerprint: 6ab362376ef30ebf
+  "12.50.360.txt#12.50.360":
+    queue: condition
+    outcome: applies
+    note: >-
+      12.50.360 reaches the pod's shared court as a common parking area "for the shared use of
+      more than 2 dwelling units" (or/washington/hillsboro/12.50/12.50.360.txt#L7-L8, L71). The
+      end-of-row island the old ruling found unheld, "at least 5 feet wide" (#L102), is now held
+      as parking_row_end_island_ft 5 (hillsboro.yaml L2431-L2445). The remaining carded lines do
+      not bind. Compact and universal stalls are alternatives (#L26, #L29). Wheel stops are
+      satisfied inside the stall (#L37). Plant coverage is design (#L74). The 5-6 ft fence is for
+      non-residential lots (#L97). The 10% cap is a loosening (#L107). Canopy rules start over ½
+      acre (#L113-L116), and EV rules cover commercial or 5+ units (#L129-L130). [Re-read
+      2026-12-08: the card's words had changed since the ruling (condition/applies).]
+    fingerprint: f4e1b72ea3e658d4
+  "12.50.410.txt#12.50.410":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro bicycle parking. Middle housing (quadplexes and
+      townhouses, 12.01/12.01.500.txt#L390) is exempt, so neither form of the pod owes bike
+      parking; the rest is commercial/institutional tables and rack specs
+      (or/washington/hillsboro/12.50/12.50.410.txt#L9).
+    fingerprint: 801c467e9e19a451
+  "12.50.420.txt#12.50.420":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): On-site pedestrian and bicycle circulation; middle housing
+      development review is exempt and quadplexes and townhouses are middle housing
+      (or/washington/hillsboro/12.50/12.50.420.txt#L6; 12.01/12.01.500.txt#L390).
+    fingerprint: eab02807583b6871
+  "12.50.430.txt#12.50.430":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Transit-stop connectivity; applies to new multiple dwelling
+      structures (5+ units) and non-residential development, and the dimensional lines reach
+      retail/commercial/office/institutional buildings only
+      (or/washington/hillsboro/12.50/12.50.430.txt#L8-L10; 12.01/12.01.500.txt#L278).
+    fingerprint: b67301f06f276797
+  "12.50.520.txt#12.50.520":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Street connectivity, block length and pedestrian accessways.
+      Applies only to development that builds a street or to non-middle-housing land divisions;
+      the pod on an existing lot does neither (or/washington/hillsboro/12.50/12.50.520.txt#L2-L6).
+    fingerprint: 88ca4de4c6f54a70
+  "12.50.530.txt#12.50.530":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Public street and alley design and improvement specs (widths,
+      lanes, cul-de-sac length); street design for streets "dedicated to the City", not pod
+      placement; any strip taken is 2026-10-14-road-dedication
+      (or/washington/hillsboro/12.50/12.50.530.txt#L23).
+    fingerprint: c9e943050abd5f91
+  "12.50.550.txt#12.50.550":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Sidewalk widths in the public/private street right-of-way and
+      keeping 5 ft clear past obstacles like benches and hydrants; street improvement, not pod
+      placement (or/washington/hillsboro/12.50/12.50.550.txt#L5,L10-L11).
+    fingerprint: a83ef06ef75e1a9a
+  "12.50.620.txt#12.50.620":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Public utilities general rules: application content for small
+      front setbacks and screening of above-ground utility equipment in named urban zones; neither
+      sets a siting dimension for the pod (or/washington/hillsboro/12.50/12.50.620.txt#L16-L17).
+    fingerprint: 680d7e51433e8bdb
+  "12.50.625.txt#12.50.625":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Power and communications undergrounding and fee-in-lieu. Middle
+      housing development is exempt outright, so the pod (quadplex or townhouses) owes none of it
+      (or/washington/hillsboro/12.50/12.50.625.txt#L10).
+    fingerprint: c171ba8c9a99dfde
+  "12.50.630.txt#12.50.630":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Site grading finish contours near property lines and near SNR
+      boundaries; finished-grade limits, and D.2 lets existing differentials stand; resource sites
+      themselves are flagged by hillsboro_snro
+      (or/washington/hillsboro/12.50/12.50.630.txt#L15,L25,L28).
+    fingerprint: b238be43a04934c5
+  "12.50.710.txt#12.50.710":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Residential design standards: glazing share, foundation exposure,
+      articulation and detailed-design menus. All are design details the pod can be adapted to;
+      ruling 2026-10-14-unchecked-design-details; the 6/12 roof is one menu choice
+      (or/washington/hillsboro/12.50/12.50.710.txt#L64-L70).
+    fingerprint: 0f5b8c0789d3a58b
+  "12.50.715.txt#12.50.715":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro middle-housing design standards. The plex driveway
+      total of 32 ft is held (hillsboro.yaml#L880-L885). The townhouse front-access widths are one
+      option; the rear-court pod meets the other route (D.2.c). Every other line is
+      cottage-cluster only. or/washington/hillsboro/12.50/12.50.715.txt#L47-L49
+    fingerprint: 345019f91a7b88b4
+  "12.50.720.txt#12.50.720":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro design standards for multiple-dwelling residential.
+      12.50.710 says 720 "applies only to multiple dwelling residential" (12.50.710.txt#L6),
+      meaning structures of 5 or more units (12.01.500.txt#L278). The quadplex pod is middle
+      housing (12.01.500.txt#L390), so its roof-pitch rule does not reach the flat roof.
+    fingerprint: 921b16bad357b196
+  "12.50.820.txt#12.50.820":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-hbt (2026-12-04): Main entry standards in non-residential light rail, mixed-use and
+      commercial/industrial zones: orientation, lighting, ornament; design items the pod can meet,
+      and the long-facade rule is for 200+ ft facades
+      (or/washington/hillsboro/12.50/12.50.820.txt#L2-L5,L12,L20).
+    fingerprint: 97a878c4db064fc8
+  "12.50.830.txt#12.50.830":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro ground-floor windows. D.1 covers 5+ unit multi-dwelling
+      and E covers non-residential, so neither reaches the pod. D.2's 20% townhouse glazing is a
+      design figure the pod's door wall can carry; that wall is held to the wall-opening floor in
+      every zone (screen.py#L5403-L5407).
+      or/washington/hillsboro/12.50/12.50.830.txt#L7-L8,L24-L25
+    fingerprint: cc2b0b4ce9b25fb2
+  "12.50.845.txt#12.50.845":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Step-backs above the third floor in light rail commercial and
+      mixed-use zones; the pod is 2 storeys so it never triggers
+      (or/washington/hillsboro/12.50/12.50.845.txt#L8-L9).
+    fingerprint: bf72ac409b0ce885
+  "12.50.870.txt#12.50.870":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Sidewalk dining and commercial displays for commercial
+      development in light rail, MU-VTC and SCC-MM frontages; not residential
+      (or/washington/hillsboro/12.50/12.50.870.txt#L3-L6,L12).
+    fingerprint: 7bb1127efbfffa3d
+  "12.50.875.txt#12.50.875":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Drive-through facility standards in light rail and mixed-use
+      zones; the pod has no drive-through (or/washington/hillsboro/12.50/12.50.875.txt#L1,L5,L8).
+    fingerprint: b66703c01f1d9e8c
+  "12.50.880.txt#12.50.880":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Outdoor storage fencing in industrial and non-residential light
+      rail development; the 6 ft is a fence height for storage, not a building height
+      (or/washington/hillsboro/12.50/12.50.880.txt#L3,L6).
+    fingerprint: 6ba5f3eca6ac8bdc
+  "12.50.920.txt#12.50.920":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro public benefit design elements. These are offered only
+      to offset an adjustment or variance in a discretionary application (12.50.910.txt#L6), and
+      the pod takes no variances. All three lines are design solutions offered against an
+      adjustment. or/washington/hillsboro/12.50/12.50.920.txt#L27-L35
+    fingerprint: 94a14e6788b9cb87
+  "12.50.930.txt#12.50.930":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro sustainable-development public benefits: solar, wind
+      and visitability practices. They apply only as offsets for a requested adjustment or
+      variance (12.50.910.txt#L6). The solar and wind rules are "where installed", and the pod
+      installs neither. or/washington/hillsboro/12.50/12.50.930.txt#L39-L47
+    fingerprint: 51d40d2aa85dbfb3
+  "12.61.300.txt#12.61.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Downtown Plan District street sidewalks and street trees in the
+      right-of-way; frontage improvements, and every lot inside the downtown line is RED for the
+      flat roof (2026-11-14-hillsboro-downtown-roof-every-lot)
+      (or/washington/hillsboro/12.61/12.61.300.txt#L66-L67).
+    fingerprint: 2efeaa266287ae81
+  "12.61.400.txt#12.61.400":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro SCC-DT (Downtown) zone standards. Every line reaches
+      SCC-DT only, and SCC-DT already refuses the pod: quadplex_allowed false with no relief
+      variant, because free-standing residential parking must be inside the structure
+      (hillsboro.yaml#L3575-L3583). So every lot there is RED.
+      or/washington/hillsboro/12.61/12.61.400.txt#L1
+    fingerprint: 0693fc1c1a8ac81e
+  "12.61.600.txt#12.61.600":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-MD downtown residential businesses (conditional use)
+      floor-area caps; the pod is housing only, and downtown lots are RED by
+      2026-11-14-hillsboro-downtown-roof-every-lot
+      (or/washington/hillsboro/12.61/12.61.600.txt#L4-L8).
+    fingerprint: c974db989241d9a7
+  "12.61.700.txt#12.61.700":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-hbt (2026-12-04): SCR-DNC downtown standards; D (block-face average front setback)
+      can deepen the pod's front yard and is NOT encoded (yaml mislabels it a relief), but every
+      SCR-DNC lot is RED for the flat roof (or/washington/hillsboro/12.61/12.61.700.txt#L10;
+      hillsboro.yaml#L2312-L2322,L2459-L2460).
+    fingerprint: 75d313a14fa36bc0
+  "12.61.800.txt#12.61.800":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-hbt (2026-12-04): Downtown Plan District architectural standards; porch figures are
+      only "encouraged", pilasters are one menu option, the gable/dormer is design; the flat-roof
+      ban (B.7) is already held as min_roof_pitch 4 for every lot inside the district
+      (hillsboro.yaml#L1504-L1507); or/washington/hillsboro/12.61/12.61.800.txt#L10,L29
+    fingerprint: ddb4e1281ca75d7d
+  "12.62.400.txt#12.62.400":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-hbt (2026-12-04): Orenco Townsite (SCR-OTC only) architectural standards; porch,
+      pilaster and gable figures are design details, and every SCR-OTC lot is already RED for the
+      flat-roof ban held as min_roof_pitch 4 (hillsboro.yaml#L2144-L2154);
+      or/washington/hillsboro/12.62/12.62.400.txt#L3,L9,L34
+    fingerprint: c89134bda835dc1a
+  "12.62.500.txt#12.62.500":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-hbt (2026-12-04): Orenco plan district standards for the Orenco Station (SCR-V)
+      sub-area. The 6,800 sq ft minimum lot next to Sunset Downs is unheld (SCR-V min_lot_sqft
+      exempt), and townhouse lots are exempt. No drawn boundary exists for the sub-area (grep
+      "sunset downs" in flats/config: 0 hits), so which lots it reaches cannot be told. The waiver
+      and the 40 ft front setback are loosenings.
+      or/washington/hillsboro/12.62/12.62.500.txt#L3-L4,L10,L12
+    fingerprint: 6ef75a7d1957ce0f
+  "12.63.300.txt#12.63.300":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hawthorn Farm/Fair Complex (SCBP business park) standards; the
+      200 ft figure only lets riparian land count toward usable open space, a credit (loosening),
+      not a standard the pod must meet; or/washington/hillsboro/12.63/12.63.300.txt#L6-L7
+    fingerprint: 0e24cc54733222bb
+  "12.64.110.txt#12.64.110":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen Table 12.64.110-1 exceptions to setbacks and heights;
+      every line is an allowance (projections, solar/wind equipment), so none tightens what the
+      base zone already gives; or/washington/hillsboro/12.64/12.64.110.txt#L2,L6-L21
+    fingerprint: ad26fc81c4fbe5e4
+  "12.64.210.txt#12.64.210":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen usable open space, which "all development in the
+      Amberglen Plan District" must provide (12.64.210.txt#L2). The residential rule is 100 sq ft
+      per dwelling (400 for the pod), or 5% of the gross lot over 1 acre. No UC zone holds
+      open_space_min_sqft, and the layer comment admits 12.50.210 is NOT ENCODED
+      (hillsboro.yaml#L1078-L1086). It reaches UC-RM, where the pod is not otherwise refused. The
+      public-access, seating-credit and improvement lines do not set a size. All UC zones are
+      YELLOW for review. or/washington/hillsboro/12.64/12.64.210.txt#L15-L17
+    fingerprint: 00937cd2e6ac82ae
+  "12.64.220.txt#12.64.220":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen landscaping Table 12.64.220-1, plant sizes and spacing
+      at planting; the figures are nursery sizes and planting intervals, not lot area or placement
+      standards; or/washington/hillsboro/12.64/12.64.220.txt#L45-L67
+    fingerprint: 90f92ac01875e742
+  "12.64.230.txt#12.64.230":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen tree preservation; 20 ft defines when a conifer is
+      "mature", a tree-limit definition, and no tree limit holds a lot
+      (2026-11-01-trees-ignored-entered-per-lot); or/washington/hillsboro/12.64/12.64.230.txt#L3
+    fingerprint: 924ff2f8530a0f87
+  "12.64.240.txt#12.64.240":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen exterior lighting; figures are light-pole heights for
+      sports fields and site lighting poles, not the building; the pod needs no light pole and
+      building height is held separately; or/washington/hillsboro/12.64/12.64.240.txt#L14,L18
+    fingerprint: bc168dc4cfb91ab9
+  "12.64.250.txt#12.64.250":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen Table 12.64.250-1 maximum fence and free-standing wall
+      heights by zone and yard; fences are not the pod and impose nothing on its placement;
+      or/washington/hillsboro/12.64/12.64.250.txt#L3-L16
+    fingerprint: aa4e2353c606c202
+  "12.64.260.txt#12.64.260":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen drive-through facilities for eating, drinking and
+      retail uses near HCT stations; a commercial use the pod is not;
+      or/washington/hillsboro/12.64/12.64.260.txt#L4-L5
+    fingerprint: 7afe271264677ebf
+  "12.64.320.txt#12.64.320":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen parking table, Table 12.64.320-1. Every line on the
+      card is a commercial, industrial or institutional row, or the table title. The quadplex row
+      (2 per unit maximum) matches the layer's held parking_max_per_unit 2 (hillsboro.yaml#L848,
+      comment L1123-L1125). or/washington/hillsboro/12.64/12.64.320.txt#L5-L10
+    fingerprint: 51298288f847d48e
+  "12.64.350.txt#12.64.350":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen loading spaces, required only for structures of at
+      least 25,000 sq ft GFA with heavy-truck deliveries; the pod is about 4,000 sq ft;
+      or/washington/hillsboro/12.64/12.64.350.txt#L2
+    fingerprint: 752dd2ac9c071c9b
+  "12.64.360.txt#12.64.360":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen parking location and design. Surface parking must sit
+      behind the building, or beside it at least 50 ft from any street. The screen draws only a
+      rear court, which is fine on an interior lot. Whether a corner-lot rear court facing the
+      side street counts as "beside" is unread and unheld. The other lines are loosenings, a
+      200,000 sq ft trigger, EV rules for commercial or 5+ unit buildings, and an arterial strip
+      that has a wall alternative. UC zones are YELLOW.
+      or/washington/hillsboro/12.64/12.64.360.txt#L3-L9
+    fingerprint: 4812b37caacda827
+  "12.64.550.txt#12.64.550":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen block length and street connectivity; block sizes are
+      set when streets and blocks are laid out, and an existing lot dedicates nothing
+      (2026-10-02-existing-lot-dedicates-nothing);
+      or/washington/hillsboro/12.64/12.64.550.txt#L5-L12
+    fingerprint: 42348c8afc48ff92
+  "12.64.630.txt#12.64.630":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen street trees; tree well size and spacing along
+      public/private street frontages, a street-improvement spec, not a placement standard on the
+      lot; or/washington/hillsboro/12.64/12.64.630.txt#L2,L8-L10
+    fingerprint: a31e076f9556860d
+  "12.64.640.txt#12.64.640":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen street cross-sections; raised-median rule is a street
+      design spec for collector and Green Boulevard streets, nothing on the lot;
+      or/washington/hillsboro/12.64/12.64.640.txt#L3,L44,L61
+    fingerprint: 762dfbc530ca28e4
+  "12.64.650.txt#12.64.650":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen streetscape; sidewalk zone widths for private streets
+      and street tree wells, a street-improvement spec, not the building site; the pod builds no
+      street; or/washington/hillsboro/12.64/12.64.650.txt#L10-L14,L41-L44
+    fingerprint: 693d94316903e2b0
+  "12.64.830.txt#12.64.830":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen massing; height transitions cap buildings at 35 to 105
+      ft, bulk plane starts at 65 ft, tower coverage applies over 65 ft; the 20 ft pod never
+      reaches any; or/washington/hillsboro/12.64/12.64.830.txt#L4-L7,L11,L15
+    fingerprint: 6bbe672f231f5ac6
+  "12.64.840.txt#12.64.840":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen building design and character. On this card: tenant
+      entrances, solar orientation "to the maximum extent feasible", ground-floor transparency, a
+      façade articulation menu (3 of 10 items), visitability for buildings over 50 units, and
+      materials. These are design standards not modelled (windows, materials, articulation) or do
+      not reach a 4-unit building. None is a placement measure that varies by lot.
+      or/washington/hillsboro/12.64/12.64.840.txt#L17,L23-L25,L37-L48,L55
+    fingerprint: 560bd734276cb09f
+  "12.64.850.txt#12.64.850":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): AmberGlen pedestrian active-use rule on primary street frontages
+      in Retail Focus Frontage Areas (12.64.850.txt#L3). 60% of the ground floor needs 13 ft
+      floor-to-ceiling and 30 ft leasable depth, which the pod (9 ft 2 in storeys, 25 ft deep)
+      fails. None of this is held. UC-AC/NC/OR refuse the quadplex outright (hillsboro.yaml#L5091)
+      and UC-MU's 35 ft minimum height fails every lot (#L5035). Figure 12.64.640-A is an image
+      (grep "Retail Focus" in cdc.12.64.amberglen.txt shows only references), so whether a Retail
+      Focus Area touches UC-RM cannot be ruled out.
+      or/washington/hillsboro/12.64/12.64.850.txt#L3,L7-L10
+    fingerprint: 01b84498269d0a5a
+  "12.65.130.txt#12.65.130":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro setbacks; the line lets porches, decks and stoops
+      project up to 4 ft into front or rear setbacks, a loosening; every SH lot screens RED anyway
+      (2026-11-28-hillsboro-pud-parking-court-red); or/washington/hillsboro/12.65/12.65.130.txt#L6
+    fingerprint: 098e4154cb79cf12
+  "12.65.230.txt#12.65.230":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro specimen tree table column headers (trunk
+      measured 4.5 ft above grade); headers define measurement, and no tree limit holds a lot
+      (2026-11-01-trees-ignored-entered-per-lot); SH lots RED anyway;
+      or/washington/hillsboro/12.65/12.65.230.txt#L11-L15
+    fingerprint: cc551595fbe1c805
+  "12.65.240.txt#12.65.240":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro exterior lighting levels, fixture heights, light
+      trespass and shielding; lighting design, not placement, and the light-pole line is a
+      sports-field exemption; SH lots RED anyway;
+      or/washington/hillsboro/12.65/12.65.240.txt#L12-L17,L27-L29,L46
+    fingerprint: 79eee4607b22bdbd
+  "12.65.250.txt#12.65.250":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro fence and free-standing wall heights (4 ft front,
+      6 ft side/rear); fences are not the pod; or/washington/hillsboro/12.65/12.65.250.txt#L12
+    fingerprint: c494d5459c1dea2b
+  "12.65.270.txt#12.65.270":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro lot orientation for plex lots under 50 ft wide, a
+      lot-layout rule (12.65.520.txt#L23); existing lot is a lot of record, but quadplex child
+      lots may be caught; masked, every SH lot RED (2026-11-28-hillsboro-pud-parking-court-red);
+      or/washington/hillsboro/12.65/12.65.270.txt#L3,L5
+    fingerprint: ed177ab28535a633
+  "12.65.350.txt#12.65.350":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro parking and loading location. It reaches only
+      South Hillsboro lots, which already screen RED through the PUD parking-court ruling
+      (hillsboro.yaml#L1203-L1218, rulings 2026-11-28-hillsboro-pud-parking-court-red). The 50%
+      street-frontage cap matches the held layer cap parking_area_max_frontage_pct 50
+      (hillsboro.yaml#L859). The rest is loosenings, loading screens, commercial EV and 5+ unit
+      EV. or/washington/hillsboro/12.65/12.65.350.txt#L5,L13,L19-L21,L29-L30
+    fingerprint: e7dbb193613dfd7e
+  "12.65.520.txt#12.65.520":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro block perimeter, street-connection spacing and
+      block orientation rules for laying out new streets at land division; the pod on an existing
+      lot lays out no streets (ruling 2026-10-02-existing-lot-dedicates-nothing); SH-only, those
+      lots already screen RED. or/washington/hillsboro/12.65/12.65.520.txt#L11
+    fingerprint: 5f8bd0d8629ad574
+  "12.65.560.txt#12.65.560":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro street tree spacing for trees "within the public
+      right-of-way"; a right-of-way planting spec that does not change what fits on the lot;
+      SH-only, those lots already screen RED. or/washington/hillsboro/12.65/12.65.560.txt#L2
+    fingerprint: f816f8c6a03de328
+  "12.65.710.txt#12.65.710":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro residential design standards, which reach
+      quadplexes and townhouses (12.65.710.txt#L5). Most lines are window, porch and materials
+      design, and the rear-window line is held. One is not: D.7.a (L56) says parking areas facing
+      the street may be at most 40% of the street-facing facade where there is no alley. Hillsboro
+      holds only the citywide 50%-of-frontage cap (hillsboro.yaml#L859-L864). It is hidden today
+      because every South Hillsboro lot is RED for the parking court
+      (2026-11-28-hillsboro-pud-parking-court-red, hillsboro.yaml#L1218).
+    fingerprint: 28e7507af54d53f8
+  "12.65.800.txt#12.65.800":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro design standards for non-residential and
+      mixed-use development (entries, cornices with flat roofs); a residential-only fourplex or
+      townhouses is neither, and SH lots already screen RED.
+      or/washington/hillsboro/12.65/12.65.800.txt#L1,L6
+    fingerprint: 8435d0d68b987bd9
+  "12.65.850.txt#12.65.850":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro Active Use Street standards, for every lot
+      fronting a traced Active Use Street (12.65.850.txt#L16). The 70-75% frontage coverage, 10/15
+      ft maximum setback and 15 ft ground storey are held (hillsboro.yaml#L1939-L2004). The
+      corner-entrance rule (L46) is not held. The rest is single-storey, design or definition
+      text. It only reaches South Hillsboro lots, and all of them are RED for the parking court
+      (2026-11-28-hillsboro-pud-parking-court-red).
+    fingerprint: f68525ec3da6036b
+  "12.65.940.txt#12.65.940":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): South Hillsboro street cross-section figure notes: buildings over
+      30 ft tall may need a 26 ft drivable street width; a street design note that the 20 ft pod
+      never triggers and that builds no street of its own.
+      or/washington/hillsboro/12.65/12.65.940.txt#L23
+    fingerprint: 3b85dfad59b91ae5
+  "12.66.130.txt#12.66.130":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): North Hillsboro Industrial Area plan district setbacks (edge
+      streets, Waible Creek greenspace, gateways, reduced front setbacks). The district covers
+      only I-P, I-S, HSID, ESID and SSID (12.66.020.txt#L4-L5), and each holds quadplex_allowed
+      false (hillsboro.yaml#L5642-L5643, #L5655-L5656). So none of it reaches a pod lot.
+    fingerprint: e354d82babd216eb
+  "12.66.220.txt#12.66.220":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): North Hillsboro Industrial Area landscaping for the edge-street
+      and Waible Creek setbacks (slope tables, planting density, green-roof alternative). The
+      district's zones are industrial only (12.66.020.txt#L4-L5), and each holds quadplex_allowed
+      false (hillsboro.yaml#L5642-L5643). This is not the pod's ground.
+    fingerprint: 1ca7871fedec2cc4
+  "12.66.250.txt#12.66.250":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): North Hillsboro Industrial Area fence and retaining-wall
+      standards; the plan district's base zones (I-P, I-S, HSID, ESID, SSID) all hold
+      quadplex_allowed false, so the pod never stands here.
+      or/washington/hillsboro/12.66/12.66.020.txt#L5
+    fingerprint: 6454c3e27b0055fd
+  "12.66.350.txt#12.66.350":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): North Hillsboro Industrial Area parking and loading location
+      rules (75 ft setback option, loading dock offsets, screening); industrial-only plan district
+      where the yaml holds quadplex_allowed false in every base zone.
+      or/washington/hillsboro/12.66/12.66.350.txt#L2
+    fingerprint: 205def058a5bbc2f
+  "12.66.840.txt#12.66.840":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): North Hillsboro Industrial Area façade articulation (feature
+      count and spacing, recesses, offsets, accents); design rules in an industrial plan district
+      where quadplex is not permitted in any base zone.
+      or/washington/hillsboro/12.66/12.66.840.txt#L2
+    fingerprint: bac10abfa6506d1f
+  "12.66.880.txt#12.66.880":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): North Hillsboro Industrial Area outdoor storage of inventory or
+      equipment, set back 75 ft from the front line; industrial outdoor storage, not housing, in
+      zones that bar quadplexes. or/washington/hillsboro/12.66/12.66.880.txt#L3
+    fingerprint: 89da946889b26e2b
+  "12.67.040.txt#12.67.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-hbt (2026-12-04): Witch Hazel Village street cross-sections; the 400 ft line is a
+      description of how local streets are laid out, a street design statement for new streets,
+      not a lot standard. or/washington/hillsboro/12.67/12.67.040.txt#L28-L30
+    fingerprint: 6a221310417a684c
+  "12.68.110.txt#12.68.110":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): Witch Hazel Village South exceptions to base-zone standards. They
+      cover small commercial uses, regulated-affordable-housing bonuses (coverage, density,
+      height, open space) and a 10 ft front setback for visitable units. Each is a different use
+      or a loosening. The pod is screened as market rate (2026-10-19-page-check-market-rate).
+      Every WHVS lot is already RED for the parking court; 12.68.110.txt#L3-L40
+    fingerprint: d5a4cd031407aa0d
+  "12.68.270.txt#12.68.270":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): WHVS solar access lot orientation: of new lots under 50 ft wide,
+      50% must have side lot lines within 20 degrees of east-west (12.68.270.txt#L5). That is a
+      lot-layout rule. On an existing lot the existing right-of-way fixes the orientation, which
+      is an exception (12.68.270.txt#L9). The other lines are exemptions. Every WHVS lot is
+      already RED for the parking court (2026-11-28-hillsboro-pud-parking-court-red).
+    fingerprint: 8e906e93cdc2accb
+  "12.68.340.txt#12.68.340":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): Witch Hazel Village South credit for on-street parking: a
+      reduction in required off-street parking and where on-street spaces may sit; a loosening the
+      screen does not rely on, plus a street placement rule.
+      or/washington/hillsboro/12.68/12.68.340.txt#L5
+    fingerprint: b52db203f2082bdf
+  "12.68.520.txt#12.68.520":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): Witch Hazel Village South block perimeter and street-connection
+      spacing for new street and alley layout; an existing lot lays out no streets (ruling
+      2026-10-02-existing-lot-dedicates-nothing). Its parking-court sentence (L23-L24) is already
+      encoded per the yaml. or/washington/hillsboro/12.68/12.68.520.txt#L7
+    fingerprint: 99c297b9f46bba52
+  "12.68.560.txt#12.68.560":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): Witch Hazel Village South street trees "within the public
+      right-of-way": planting area size and species; a right-of-way planting spec, not something
+      that limits the building on the lot. or/washington/hillsboro/12.68/12.68.560.txt#L2
+    fingerprint: 112ec6520384312f
+  "12.68.710.txt#12.68.710":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-hbt (2026-12-04): WHVS visitability standards, which are only "encouraged"
+      (12.68.710.txt#L5). Visitable units earn incentives: a 10 ft front setback, 55/60% coverage
+      and a density bonus. These loosen the rules and are not credited; L24 is part of the
+      definition of a visitable unit. Nothing here binds the pod, and WHVS lots are already RED
+      for the parking court.
+    fingerprint: 1e27b0bce36ab444
+  "12.68.820.txt#12.68.820":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-hbt (2026-12-04): Witch Hazel Village South main-entry standards are part of the
+      design standards for non-residential and mixed-use development, which apply "to all
+      commercial development in WHVS"; the residential pod is not commercial.
+      or/washington/hillsboro/12.68/12.68.810.txt#L3
+    fingerprint: bac744e97aeb9c9b
+  "12.68.830.txt#12.68.830":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Witch Hazel Village South ground floor windows, part of the
+      non-residential and mixed-use design standards that apply "to all commercial development in
+      WHVS"; the lines are a definition and a tint rule, and the residential pod is not reached.
+      or/washington/hillsboro/12.68/12.68.810.txt#L3
+    fingerprint: 9cf5eaed4740748c
+  "12.80.098.txt#12.80.098":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro subdivision application submittal list; the 500 ft
+      vicinity map is a procedure for creating four or more new lots, which the pod on an existing
+      tax lot does not do. or/washington/hillsboro/12.80/12.80.098.txt#L3
+    fingerprint: b91db1097530b8fd
+  "12.80.100.txt#12.80.100":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro procedure for modifying already-approved plans and
+      permits. The lines list what makes a modification "major" (height within 100 ft of
+      residential zones, slopes over 25%). This is procedure, not a standard for a new pod on an
+      existing lot; 12.80.100.txt#L2-L15
+    fingerprint: cdaf40b7ba148ecb
+  "12.80.120.txt#12.80.120":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-hbt (2026-12-04): Hillsboro Planned Unit Development. The lines cover uses allowed
+      in a commercial/industrial PUD: 60% of the area in plan-designation uses, and a 15,000 sq ft
+      retail cap. The pod uses no PUD; it is screened by right on an existing lot
+      (2026-10-02-no-variances); 12.80.120.txt#L18-L20
+    fingerprint: 02195e3124b70d9c
+  "dcs.230.6.driveways.txt#230.6":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      oldcards-hbt (2026-12-04): City driveway standards 230.6 and Figure 230.6; the spacing and
+      intersection figures are held in driveway_spacing.yaml, but the 2 ft curb between driveways
+      on neighbouring lots is held nowhere (dcs.230.6.driveways.txt#L6-L7).
+    fingerprint: f712f957b1e60c62
+  "12.70.040.txt#12.70.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      The carded line is 12.70.040 F.1.c, Type II mailed notice to "Property owners of record
+      within 200 feet of the perimeter property line"
+      (or/washington/hillsboro/12.70/12.70.040.txt#L33-L36). The old note's 500 ft Type III line
+      sits in 12.70.050. The 200 ft notice radius is the same kind of thing: procedure, with no
+      standard on the lot or the building. [Re-read 2026-12-08 on the section file
+      or/washington/hillsboro/12.70/12.70.040.txt, after the code-library cut detached the ruling
+      made on cdc.12.70.procedures.txt#12.70.040 (chapter/nothing_here).]
+    fingerprint: acd46f5585fedd9d
+  "12.70.110.txt#12.70.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      12.70.110 covers submittal and completeness. The carded lines are the expedited 100-day
+      review, open to "a multiple dwelling structure containing 5 or more dwelling units" with at
+      least 50% affordable at 80% MFI under a 30-year covenant
+      (or/washington/hillsboro/12.70/12.70.110.txt#L37, L59-L64). This is a review-timeline option
+      for a building type the pod is not; nothing about the lot or building. [Re-read 2026-12-08
+      on the section file or/washington/hillsboro/12.70/12.70.110.txt, after the code-library cut
+      detached the ruling made on cdc.12.70.procedures.txt#12.70.110 (chapter/nothing_here).]
+    fingerprint: 4ca2839819fdfa8d
+  "12.70.020.txt#12.70.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      These lines are rows of Table 12.70.020-1. They set the review type for "Pre-existing
+      Structure or Use Expansion (Amberglen Plan District)" by percent of existing floor area,
+      from under 10% (Type I) to over 20% (Type III) (12.70/12.70.020.txt#L148-L153). This is
+      procedure for expanding an existing building. The pod is new construction. [Re-read
+      2026-12-08 on the section file or/washington/hillsboro/12.70/12.70.020.txt: the code-library
+      cut spread the lines of cdc.12.70.procedures.txt#12.27.130 (chapter/nothing_here) over
+      several section files, and this is one.]
+    fingerprint: aaf9062ce0ac0669
+  "12.70.050.txt#12.70.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      12.70.050 is the Type III hearing procedure. L34 sends notice to owners "within 500 feet of
+      the perimeter property line" (12.70/12.70.050.txt#L34). L44 adds the Port as a notice party
+      for "A proposed zone change on property within 1020 feet of the Portland-Hillsboro Airport"
+      (#L44-L47). Notice rules for quasi-judicial applications set no lot or building standard.
+      The pod is screened by right. [Re-read 2026-12-08 on the section file
+      or/washington/hillsboro/12.70/12.70.050.txt: the code-library cut spread the lines of
+      cdc.12.70.procedures.txt#12.70.050-1 (chapter/nothing_here) over several section files, and
+      this is one.]
+    fingerprint: 4a8def3c947f7f75
+  "12.70.220.txt#12.70.220":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      12.70.220 sets out the Traffic Impact Analysis. It is required when a development will
+      "generate an average more than 50 peak hour vehicle trips" (12.70/12.70.220.txt#L6). The
+      card lines set the study area (intersections out to 600 ft, links at 10% of background
+      traffic, #L19-L21) and the driveways the report inventories (#L42). Four homes generate a
+      few peak trips, far under 50. In any case, these are the contents of a study, not a lot
+      standard. [Re-read 2026-12-08 on the section file
+      or/washington/hillsboro/12.70/12.70.220.txt: the code-library cut spread the lines of
+      cdc.12.70.procedures.txt#12.70, cdc.12.70.procedures.txt#12.70.210 (chapter/nothing_here)
+      over several section files, and this is one.]
+    fingerprint: 55f2db455a0a1101
 crossrefs:
+  "Public Works Standards":
+    outcome: read
+    note: >-
+      The Public Works Design and Construction Standards, 31 mentions. The part that reaches the
+      lot, driveways, is held as dcs.230.6.driveways. The rest is right-of-way construction:
+      sidewalks and street trees (or/washington/hillsboro/12.62/12.62.300.txt#L104,L108), street
+      lights (#L165), cross-sections (12.64/12.64.640.txt#L6), private and fire-access pavement
+      sections (12.64/12.64.610.txt#L13-L17; 12.64.640.txt#L113), and alley improvements a developer
+      pays for (12.50/12.50.360.txt#L19; 12.61/12.61.300.txt#L25) -- cost, not ground. Vision
+      clearance in the right-of-way (12.50/12.50.260.txt#L14) is the corpus-wide unmodelled vision
+      triangle, FOLLOWUPS 161. Read 2026-12-07.
   # 2026-11-30 (mcc-linebreak): two rows the rel16 pack listed, both state law read as CDC numbers.
   "141":
     outcome: misread
@@ -405,6 +2347,14 @@ defaults:
   # streets added together. A corner lot has two front lot lines here, so
   # its shortest street passes it and only its longest is a question.
   #
+  # FIGURES 12.50.110-A, -B, -C, -D (coverage wave 1, wash-gaps-2
+  # 2026-12-05; cov-wash listed them as "not traced"): RULED OUT, nothing to
+  # trace. Each "illustrates methods to measure" lot depth, width, frontage
+  # or (D) coverage (12.50/12.50.110.txt#L10,L20,L31,L42) for the minima
+  # that bind "lots created after September 4, 2014" (#L11,L21,L32); the
+  # measures themselves are the 12.01.500 definitions the yaml reads, and a
+  # GIS taxlot is a legal lot of record (Steph 2026-10-21). They are
+  # drawings of a definition, not a map of any lot.
   # STUB STREET ENDS (FOLLOWUPS 222). 12.50.110 D.4 (L35): "Property abutting
   # the end of a public or private street not ending in a cul-de-sac, or
   # which may be subject to future extension, shall not be considered as
@@ -476,6 +2426,67 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/4450
     retrieved: '2026-09-29'
     quote: "or/washington/hillsboro/12.50/12.50.360.txt#L70-L72,L88,L92"
+  parking_lot_line_buffer_binds:
+    # DESIGNED IN (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-planted-strip-designed-in-hillsboro): "Can we not
+    # design in the strip so that in those areas, we have a stripped parking
+    # lot?" The state's same-as-a-house rule (OAR 660-046-0220(2)(e)(E)) is not
+    # read to strike the strip, and the lot is no longer a closer look
+    # (PARKING-STRIP-UNCONFIRMED, 2026-10-04): the fit keeps the strip's
+    # width between the court and lane and every lot line that is not a
+    # street, so a plan that fits with it passes this rule and one that
+    # misses only by it misses (`flats.ingest.quadfit.strip_waived`).
+    # The strip as printed (lane rulings-1205-strip): F.1 reaches "common
+    # parking areas serving 3 or more dwelling units" (#L71); F.3.a's three
+    # options are a planter strip "at the width specified in Table
+    # 12.50.360-1" with trees (i) or a hedge (ii), or a 30-42 in wall or
+    # fence (iii) -- but the wall is "parallel to and at least 2 feet from the
+    # right-of-way line" (#L79-L86), a street option only. The table prints
+    # 6 ft on an arterial, 5 ft on other streets and 4 ft "At any other
+    # perimeter location" (#L87-L92). F.3.c's exceptions -- lots sharing
+    # driveways, landscaped open space beside (#L94-L95) -- are neighbours
+    # nothing measures, so they are not taken.
+    value: true
+    cite: Hillsboro CDC 12.50.360.F.1, F.3.a and Table 12.50.360-1, 4 ft perimeter planter strip, held as designed in (Steph 2026-12-05)
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-12-05'
+    quote: "or/washington/hillsboro/12.50/12.50.360.txt#L71,L79-L92,L94-L95"
+  parking_row_end_island_ft:
+    # ENCODED 2026-12-04 (oldcards-hbt, card 12.50.360): F.4.a.i asks a
+    # protected planting island "at the end of each parking row", each "at
+    # least 5 feet wide" (95 sq ft single-loaded). F.1 reaches the pod's
+    # court as a common parking area serving 3 or more dwelling units, the
+    # reading the 4 ft perimeter strip above already takes. Charged as 5 ft
+    # of row length at each end (flats.score.paper), as Beaverton's S10. The
+    # 10% cap (F.4.b, L106-L107) can shrink an island's area, not its 5 ft
+    # minimum width, so the width is held whole (conservative).
+    value: 5
+    cite: Hillsboro CDC 12.50.360.F.4.a.i, planting islands at the end of each parking row at least 5 feet wide
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-09-29'
+    quote: "or/washington/hillsboro/12.50/12.50.360.txt#L98-L102"
+    via: "or/washington/hillsboro/12.50/12.50.360.txt#L70-L71"
+  parking_assigned_stalls_exempt:
+    # ASSIGNED STALLS (Steph 2026-12-06, rulings.yaml
+    # 2026-12-06-hillsboro-assigned-stalls: "Yes, try assigned stalls").
+    # A.1.b reaches middle housing only "where parking is provided in common
+    # parking areas", which are "for the shared use of more than 2 dwelling
+    # units" (#L7-L8); A.2: parking in "individual garages, carports, or
+    # spaces, which are adjacent and assigned to individual units, is
+    # subject only to the standards of Subsection 12.50.360.C. regarding
+    # parking space dimensions" (#L9). So F.3's perimeter strip and F.4's
+    # row-end islands are not owed where each stall stands beside its own
+    # unit. The screen tries that layout after the drawn-strip court and
+    # takes it only where the drawn plan places every stall within its own
+    # unit's stretch of wall, across no more than the 5 ft walk
+    # (flats.geom.assigned_stalls; "adjacent" is a coordinator call: the
+    # definition at cdc.12.01.general.txt#L456-L458 speaks to separate lots
+    # and states no distance -- kept from it, no building in between).
+    value: true
+    cite: Hillsboro CDC 12.50.360.A.1.b and A.2, spaces adjacent and assigned to individual units are subject only to 12.50.360.C (space dimensions)
+    url: https://api.municode.com/PublicationPdfDownload/4450
+    retrieved: '2026-12-06'
+    quote: "or/washington/hillsboro/12.50/12.50.360.txt#L7-L9"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: Hillsboro CDC 12.50.350.C.1 permits surface parking in side-yard setbacks, subject to its location rule
@@ -734,14 +2745,17 @@ defaults:
 # first ceilings in the corpus under 26 feet. B.6 names residential zones
 # only, so the commercial "35 feet or 2½ stories" row keeps its feet.
 #
-# NOT ENCODED: 12.50.210 usable open space, "Variable" in the zone tables
+# 12.50.210 usable open space, "Variable" in the zone tables
 # (cdc.12.50.100-270.lot-and-site.txt#L744-L850), with an exemption list at
-# D (L756-L769) and a per-zone table at F (L783-L844). Only MU-N and MU-C
-# encode it: MU-N its own table's 100 square feet a unit, MU-C the 200 a
-# unit Table 12.50.210-1 asks of MU-C development with residential, which
-# is more than its own table's 100. The rest is a reading for the reviewer,
-# and the D exemption (small middle housing developments near a park) is a
-# relief on facts nobody measures.
+# D (L756-L769) and a per-zone table at F (L783-L844). MU-N holds its own
+# table's 100 square feet a unit and MU-C the 200 a unit Table 12.50.210-1
+# asks of MU-C development with residential. Since coverage wave 1
+# (cov-wash 2026-12-05) the middle housing zones (R-10 to R-4.5, SCR-LD,
+# SCR-OTC, SCR-DNC, MR-1, SCR-MD) hold the Single Detached row F.1 sends
+# them to, 3 percent under 3.0 acres, and MR-2, MR-3, SCR-HD and MU-N the
+# Duplex and Townhouses row for the townhouse form (a lone quadplex has no
+# row there). The D exemption (small developments near a park) is a relief
+# on facts nobody measures and is never taken.
 #
 # NOT ENCODED: 12.40.104 B.3 lets "middle housing in middle housing zones"
 # exceed the maximum lot coverage "by up to 10%" (cdc.12.40.special-uses.txt
@@ -906,7 +2920,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 3.5
       cite: Hillsboro CDC Table 12.21.150-1, Minimum Density
@@ -987,6 +3001,38 @@ zones:
           when: [corner_lot]
           cite: Hillsboro CDC Table 12.21.150-1, Maximum Lot Coverage, corner lot
           quote: "or/washington/hillsboro/12.21/12.21.150.txt#L42,L49-L50"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.150.txt#L53"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 10,000 sq ft lot, 70 x 90, frontage 12;
       min 3.5 du/na, max density off for quadplexes; yards 20 / 10 / 20;
@@ -1047,7 +3093,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 4
       cite: Hillsboro CDC Table 12.21.250-1, Minimum Density
@@ -1131,6 +3177,38 @@ zones:
           when: [corner_lot]
           cite: Hillsboro CDC Table 12.21.250-1, Maximum Lot Coverage, corner lot
           quote: "or/washington/hillsboro/12.21/12.21.250.txt#L44,L53-L54"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.250.txt#L57"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 8,500 sq ft lot, 65 x 90, frontage 12;
       min 4 du/na, max density off for quadplexes; yards 20 / 6 (8 corner) /
@@ -1216,7 +3294,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 5.0
       cite: Hillsboro CDC Table 12.21.350-1, Minimum Density
@@ -1296,6 +3374,38 @@ zones:
           when: [corner_lot]
           cite: Hillsboro CDC Table 12.21.350-1, Maximum Lot Coverage, corner lot
           quote: "or/washington/hillsboro/12.21/12.21.350.txt#L40,L49-L50"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.350.txt#L53"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft lot, 60 x 90, frontage 12;
       min 5 du/na, max density off for quadplexes; yards 20 / 5 (sum 13) /
@@ -1359,7 +3469,7 @@ zones:
       # may be developed. Under the zone's single-detached minimum it holds only
       # a house, duplex or townhouse, so the floor is that minimum.
       value: lot_standards
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     lot_of_record_floor_sqft:
       value: 6000
       quote: "or/washington/hillsboro/12.21/12.21.450.txt#L12"
@@ -1448,6 +3558,38 @@ zones:
           when: [corner_lot]
           cite: Hillsboro CDC Table 12.21.450-1, Maximum Lot Coverage, corner lot
           quote: "or/washington/hillsboro/12.21/12.21.450.txt#L50,L61-L62"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.450.txt#L65"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, 55 x 85,
       frontage 12; min 6 du/na, max density off for quadplexes; yards 20 /
@@ -1509,7 +3651,7 @@ zones:
       # may be developed. Under the zone's single-detached minimum it holds only
       # a house, duplex or townhouse, so the floor is that minimum.
       value: lot_standards
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     lot_of_record_floor_sqft:
       value: 4500
       quote: "or/washington/hillsboro/12.21/12.21.550.txt#L10"
@@ -1660,6 +3802,38 @@ zones:
           cite: Hillsboro CDC 12.65.850.D.6.a, at least 60% of Active Use 1 Street frontage of each primary building with an internal floor-to-ceiling height of at least 15 feet
           quote: "or/washington/hillsboro/12.65/12.65.850.txt#L75-L77"
           via: "or/washington/hillsboro/12.65/12.65.020.txt#L5,L15"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.550.txt#L68"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, 50 x 80,
       frontage 12; min 8 du/na, max density off for quadplexes; yards 15
@@ -1709,7 +3883,7 @@ zones:
       # may be developed. Under the zone's single-detached minimum it holds only
       # a house, duplex or townhouse, so the floor is that minimum.
       value: lot_standards
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     lot_of_record_floor_sqft:
       value: 3600
       quote: "or/washington/hillsboro/12.21/12.21.650.txt#L8-L9"
@@ -1772,12 +3946,21 @@ zones:
       cite: Hillsboro CDC Table 12.21.650-1, Minimum Setbacks, rear yard to dwelling
       quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L36,L48-L50"
     setback_front_max_ft:
-      # "Applicable to dwelling; not to garage door." NOT ENCODED: the
-      # maximum side setback "along Street or Alley 5 feet" (L1583-L1589);
-      # no field holds a maximum side setback.
+      # "Applicable to dwelling; not to garage door."
       value: 13
       cite: Hillsboro CDC Table 12.21.650-1, Maximum Setbacks, front yard
       quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L54-L57"
+    setback_street_side_max_ft:
+      # ENCODED 2026-12-04 (oldcards-hbt): the maximum side setback "along
+      # Street or Alley 5 feet" (interior lot line: None). The street half is
+      # held here, by flats.score.screen._street_side_max: a corner lot whose
+      # drawn building stands more than 5 ft from its side street is held out
+      # of GREEN (YELLOW), never failed. NOT ENCODED: the alley half -- no
+      # field holds a maximum setback from a side alley; an SCR-LD lot with an
+      # alley along a side line is the open case (handoff oldcards-hbt).
+      value: 5
+      cite: Hillsboro CDC Table 12.21.650-1, Maximum Setbacks, side yard along street or alley
+      quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L54-L62"
     max_height_ft:
       stories: 2.5
       story_ft:
@@ -1790,6 +3973,38 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.21.650-1, Maximum Lot Coverage None
       quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L71"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.650.txt#L72"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, width and
       frontage 30, no depth; min 9 du/na, max density off for quadplexes;
@@ -1933,6 +4148,38 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.21.750-1, Maximum Lot Coverage None
       quote: "or/washington/hillsboro/12.21/12.21.750.txt#L73,L97"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.750.txt#L98"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -2005,21 +4252,24 @@ zones:
       # may be developed. Under the zone's single-detached minimum it holds only
       # a house, duplex or townhouse, so the floor is that minimum.
       value: lot_standards
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     lot_of_record_floor_sqft:
       value: 3000
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L9"
     min_density_du_per_acre:
       # Within 1,300 feet of an LRT station 15 du/na, beyond it 9, banded
-      # on the measured distance to a MAX station (flats.geom.transit). A
-      # lot with no measured distance, or within the station point's 100 ft
-      # of doubt of the line, cannot be placed and is not guessed.
+      # on the distance to the station's LAND, nearest point to nearest
+      # point (12.01/12.01.400.txt#L10; "Transit Station",
+      # 12.01/12.01.500.txt#L654), measured both ways by
+      # flats.geom.station_land (holds-misc 2026-12-05): placed only where the nearest
+      # platform and the widest station land fall on one side of the line.
+      # A lot with no measured distance cannot be placed and is not guessed.
       value: 15
       cite: Hillsboro CDC Table 12.21.850-1, Minimum Density, within 1,300 ft. of an LRT station
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L15,L22-L23"
       variants:
         - value: 9
-          band: {measure: lrt_station_ft, more_than: 1300}
+          band: {measure: lrt_station_land_ft, more_than: 1300}
           cite: Hillsboro CDC Table 12.21.850-1, Minimum Density, beyond 1,300 ft. of an LRT station
           quote: "or/washington/hillsboro/12.21/12.21.850.txt#L15,L22,L24"
       measured_on:
@@ -2116,7 +4366,12 @@ zones:
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L57,L73,L79"
     setback_front_max_ft:
       # NOT ENCODED: the front-yard averaging of 12.61.700.D, Average Setback
-      # Conformance (12.61.700.txt#L9-L11), a relief.
+      # Conformance (12.61.700.txt#L9-L11). Not a relief: where the block
+      # face's existing homes sit more than 5 feet behind the table's front
+      # setback, new construction must match their average, a DEEPER front
+      # yard (corrected coverage wave 1, cov-wash 2026-12-05). No layer holds
+      # the neighbours' setbacks; every SCR-DNC lot is RED on its flat roof
+      # (max roof pitch above), which this cannot turn.
       value: 25
       cite: Hillsboro CDC Table 12.21.850-1, Maximum Setbacks, front yard
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L57,L73-L74"
@@ -2132,6 +4387,38 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.21.850-1, Maximum Building Coverage None
       quote: "or/washington/hillsboro/12.21/12.21.850.txt#L57,L95"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.21/12.21.850.txt#L96"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -2247,7 +4534,7 @@ zones:
       # may be developed. Under the zone's single-detached minimum it holds only
       # a house, duplex or townhouse, so the floor is that minimum.
       value: lot_standards
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     lot_of_record_floor_sqft:
       value: 4500
       quote: "or/washington/hillsboro/12.22/12.22.150.txt#L10"
@@ -2404,11 +4691,48 @@ zones:
           cite: Hillsboro CDC 12.65.850.D.6.a, at least 60% of Active Use 1 Street frontage of each primary building with an internal floor-to-ceiling height of at least 15 feet
           quote: "or/washington/hillsboro/12.65/12.65.850.txt#L75-L77"
           via: "or/washington/hillsboro/12.65/12.65.020.txt#L5,L16"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.22/12.22.150.txt#L72"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, 50 x 85,
       frontage 12; min 11 du/na, max density off for quadplexes; yards 15
       (20 on a corner lot) / 5 / 15; 35 ft; coverage 65%.
   MR-2:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/washington/hillsboro/12.22/12.22.220.txt#L6,L8:
+    # "Housing Types Permitted in the MR-2 Zone ... Single detached dwelling N"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.22.200 (MR-2 Multi-Dwelling Residential), Tables 12.22.220-1 and 12.22.250-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -2470,7 +4794,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 17
       cite: Hillsboro CDC Table 12.22.250-1, Minimum Density
@@ -2619,6 +4943,39 @@ zones:
           cite: Hillsboro CDC 12.65.850.D.6.a, at least 60% of Active Use 1 Street frontage of each primary building with an internal floor-to-ceiling height of at least 15 feet
           quote: "or/washington/hillsboro/12.65/12.65.850.txt#L75-L77"
           via: "or/washington/hillsboro/12.65/12.65.020.txt#L5,L17"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # Not a middle housing zone (12.01.200), so F.1's single detached row
+      # does not reach a quadplex, and Table 12.50.210-1 names no row for
+      # one: Single Detached, Duplex and Townhouses, and Multiple Dwelling
+      # Structure (five or more units, 12.01.500). The pod as one quadplex
+      # owes no share; built as townhouses on their own lots it takes the
+      # Duplex and Townhouses row. The D exemption is not taken.
+      exempt: true
+      cite: "Hillsboro CDC Table 12.50.210-1, no row for a quadplex outside the middle housing zones (Single Detached Residential, Duplex and Townhouses, Multiple Dwelling Structure)"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42,L50-L53"
+      via: "or/washington/hillsboro/12.22/12.22.250.txt#L51"
+      variants:
+        - value: 5
+          when: [unit_lots]
+          band: {measure: lot_sqft, at_most: 130680}
+          cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Duplex and Townhouses, exempt if compliant with 12.50.210.D, otherwise 5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40,L50-L51"
+        - value: 7.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Duplex and Townhouses 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54,L56"
+        - value: 10
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Duplex and Townhouses 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L60,L67"
+        - value: 12.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Duplex and Townhouses 12.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70,L72"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -2646,6 +5003,11 @@ zones:
       55 x 85, frontage 25; 17 to 21.25 du/na with no quadplex exemption;
       yards 15 / 5 / 10; 3 stories or 40 ft; coverage 50%.
   MR-3:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/washington/hillsboro/12.22/12.22.320.txt#L6,L8:
+    # "Housing Types Permitted in the MR-3 Zone ... Single detached dwelling N"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.22.300 (MR-3 Multi-Dwelling Residential), Tables 12.22.320-1 and 12.22.350-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -2697,7 +5059,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 23
       cite: Hillsboro CDC Table 12.22.350-1, Minimum Density
@@ -2843,6 +5205,39 @@ zones:
           cite: Hillsboro CDC 12.65.850.D.6.a, at least 60% of Active Use 1 Street frontage of each primary building with an internal floor-to-ceiling height of at least 15 feet
           quote: "or/washington/hillsboro/12.65/12.65.850.txt#L75-L77"
           via: "or/washington/hillsboro/12.65/12.65.020.txt#L5,L18"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # Not a middle housing zone (12.01.200), so F.1's single detached row
+      # does not reach a quadplex, and Table 12.50.210-1 names no row for
+      # one: Single Detached, Duplex and Townhouses, and Multiple Dwelling
+      # Structure (five or more units, 12.01.500). The pod as one quadplex
+      # owes no share; built as townhouses on their own lots it takes the
+      # Duplex and Townhouses row. The D exemption is not taken.
+      exempt: true
+      cite: "Hillsboro CDC Table 12.50.210-1, no row for a quadplex outside the middle housing zones (Single Detached Residential, Duplex and Townhouses, Multiple Dwelling Structure)"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42,L50-L53"
+      via: "or/washington/hillsboro/12.22/12.22.350.txt#L56"
+      variants:
+        - value: 5
+          when: [unit_lots]
+          band: {measure: lot_sqft, at_most: 130680}
+          cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Duplex and Townhouses, exempt if compliant with 12.50.210.D, otherwise 5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40,L50-L51"
+        - value: 7.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Duplex and Townhouses 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54,L56"
+        - value: 10
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Duplex and Townhouses 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L60,L67"
+        - value: 12.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Duplex and Townhouses 12.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70,L72"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -2913,7 +5308,7 @@ zones:
       # may be developed. Under the zone's single-detached minimum it holds only
       # a house, duplex or townhouse, so the floor is that minimum.
       value: lot_standards
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     lot_of_record_floor_sqft:
       value: 2000
       quote: "or/washington/hillsboro/12.22/12.22.460.txt#L8"
@@ -3027,11 +5422,48 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.22.460-1, Maximum Lot Coverage None
       quote: "or/washington/hillsboro/12.22/12.22.460.txt#L63,L90"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # The zone table's "Variable See Section 12.50.210" sends the row to
+      # Table 12.50.210-1, and F.1 puts quadplexes and townhouses in a
+      # middle housing zone (12.01.200) on its Single Detached Residential
+      # row: 3 percent of net acreage under 3.0 acres, rising with the
+      # development's size. The share is checked on the whole lot, which is
+      # at least the net acreage, so a pass here is a pass on the code's
+      # base. The D exemption (3 acres or less, within half a mile's walk of
+      # a public park or elementary school, yards of set size on 65 percent
+      # of the lots) is a relief on facts nobody measures and is not taken.
+      # E.1 refuses LANDSCAPING within 5 feet of a foundation, not ground:
+      # a patio or court there still counts, so no band comes off the room.
+      value: 3
+      cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Single Detached Residential, exempt if compliant with 12.50.210.D, otherwise 3 percent; 12.50.210.F.1, middle housing in middle housing zones subject to the single detached standards"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42"
+      via: "or/washington/hillsboro/12.22/12.22.460.txt#L91"
+      variants:
+        # The table's acreage bands; 3.0 to 3.1 and 15.0 to 15.1 acres fall
+        # between its rows and take the larger figure.
+        - value: 5
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Detached SDR 5 percent (3.0 acres is 130,680 sq ft)"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54-L55"
+        - value: 7.5
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Detached SDR 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L61"
+        - value: 10
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Detached SDR 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70-L71"
     notes: >-
       DRAFT. Quadplex permitted. 7,000 sq ft quadplex lot, width and
       frontage 22, no depth; min 18 du/na, max density off for quadplexes;
       yards 5 (max 13) / 5 / 10; 2 to 3 stories; no coverage limit.
   SCR-HD:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/washington/hillsboro/12.22/12.22.520.txt#L6,L8:
+    # "Housing Types Permitted in the SCR-HD Zone ... Single detached dwelling N"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.22.500 (SCR-HD Station Community Residential - High Density), Tables 12.22.520-1 and 12.22.560-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -3081,7 +5513,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 24
       cite: Hillsboro CDC Table 12.22.560-1, Minimum Density
@@ -3195,6 +5627,39 @@ zones:
       exempt: true
       cite: Hillsboro CDC Table 12.22.560-1, Maximum Lot Coverage None
       quote: "or/washington/hillsboro/12.22/12.22.560.txt#L61,L81"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # Not a middle housing zone (12.01.200), so F.1's single detached row
+      # does not reach a quadplex, and Table 12.50.210-1 names no row for
+      # one: Single Detached, Duplex and Townhouses, and Multiple Dwelling
+      # Structure (five or more units, 12.01.500). The pod as one quadplex
+      # owes no share; built as townhouses on their own lots it takes the
+      # Duplex and Townhouses row. The D exemption is not taken.
+      exempt: true
+      cite: "Hillsboro CDC Table 12.50.210-1, no row for a quadplex outside the middle housing zones (Single Detached Residential, Duplex and Townhouses, Multiple Dwelling Structure)"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42,L50-L53"
+      via: "or/washington/hillsboro/12.22/12.22.560.txt#L82"
+      variants:
+        - value: 5
+          when: [unit_lots]
+          band: {measure: lot_sqft, at_most: 130680}
+          cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Duplex and Townhouses, exempt if compliant with 12.50.210.D, otherwise 5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40,L50-L51"
+        - value: 7.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Duplex and Townhouses 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54,L56"
+        - value: 10
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Duplex and Townhouses 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L60,L67"
+        - value: 12.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Duplex and Townhouses 12.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70,L72"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -3349,6 +5814,10 @@ zones:
       a residential zone); front setback and height by figure (not
       encoded); two-story minimum; no parking between building and street.
   SCC-SC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/12.23/12.23.410.txt#L3 "high intensity commercial and community service Uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.23.400 (SCC-SC Station Community Commercial - Station Commercial), Tables 12.23.420-1 and 12.23.460-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -3374,16 +5843,17 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       # Free-standing: 30 du/na within 1,300 feet of an LRT station, 24
-      # beyond, banded on the measured distance to a MAX station.
+      # beyond, banded on the distance to the station's land
+      # (flats.geom.station_land, 12.01/12.01.400.txt#L10).
       value: 30
       cite: Hillsboro CDC Table 12.23.460-1, Minimum Density, free-standing, within 1,300 ft of an LRT station
       quote: "or/washington/hillsboro/12.23/12.23.460.txt#L4,L9-L12"
       variants:
         - value: 24
-          band: {measure: lrt_station_ft, more_than: 1300}
+          band: {measure: lrt_station_land_ft, more_than: 1300}
           cite: Hillsboro CDC Table 12.23.460-1, Minimum Density, free-standing, beyond 1,300 ft from an LRT station
           quote: "or/washington/hillsboro/12.23/12.23.460.txt#L4,L9,L13-L14"
       measured_on:
@@ -3407,7 +5877,7 @@ zones:
       quote: "or/washington/hillsboro/12.23/12.23.460.txt#L4,L16,L20-L23"
       variants:
         - value: 36
-          band: {measure: lrt_station_ft, at_most: 1300}
+          band: {measure: lrt_station_land_ft, at_most: 1300}
           cite: Hillsboro CDC Table 12.23.460-1, Maximum Density, free-standing, within 1,300 ft of an LRT station
           quote: "or/washington/hillsboro/12.23/12.23.460.txt#L4,L16-L19"
       measured_on:
@@ -3442,24 +5912,37 @@ zones:
       cite: Hillsboro CDC Table 12.23.460-1, Minimum Setbacks, rear yard none
       quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L36,L41"
     setback_front_max_ft:
-      # NOT ENCODED: the residential maximum side and rear setbacks, "5 feet
-      # (none on alleys)" (L1150-L1162); no field.
+      # NOT ENCODED: the residential maximum rear setback, "5 feet (none on
+      # alleys)" (12.23.460.txt#L56-L61); no maximum-rear field.
       value: 15
       cite: Hillsboro CDC Table 12.23.460-1, Maximum Setbacks, front yard, residential
       quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L42-L43,L48"
+    setback_side_max_ft:
+      # ENCODED 2026-12-04 (oldcards-hbt): residential maximum side setback
+      # "5 feet (none on alleys)". Read as both side walls, as SCR-MD/HD's
+      # same 5 ft (rulings 2026-11-09-hillsboro-scr-side-max-both): the
+      # check (flats.score.screen._side_max) holds a lot out of GREEN and
+      # never fails it, so an alley side line, which the table frees, is
+      # held too (conservative). Every SCC-SC lot is already YELLOW on
+      # review_discretion, so no colour moves today.
+      value: 5
+      cite: Hillsboro CDC Table 12.23.460-1, Maximum Setbacks, side yard, residential
+      quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L42,L49,L54-L55"
     min_building_height_ft:
       # 30 feet within 800 feet of an LRT station, "None" beyond
       # (L1163-L1167). The beyond-800-ft row is an EXPRESS exception, so
       # under Steph's rule of 2026-09-29 lots beyond 800 ft owe no minimum.
       # Banded on the measured distance to a MAX station
-      # (flats.geom.transit, 2026-09-30); a lot within the station point's
-      # 100 ft of doubt of the line, or never measured, is not placed.
+      # (flats.geom.transit, 2026-09-30), read as the station's land both
+      # ways since 2026-12-05 (flats.geom.station_land,
+      # 12.01/12.01.400.txt#L10, 12.01/12.01.500.txt#L654); a lot whose platform and land
+      # distances straddle the line, or never measured, is not placed.
       value: 30
       cite: Hillsboro CDC Table 12.23.460-1, Minimum Building Height, within 800 ft of an LRT station
       quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L62-L64"
       variants:
         - exempt: true
-          band: {measure: lrt_station_ft, more_than: 800}
+          band: {measure: lrt_station_land_ft, more_than: 800}
           cite: Hillsboro CDC Table 12.23.460-1, Minimum Building Height, beyond 800 ft of an LRT station, None
           quote: "or/washington/hillsboro/12.23/12.23.460.txt#L33,L62,L65-L66"
     max_height_ft:
@@ -3498,6 +5981,10 @@ zones:
       minimum setbacks, residential front maximum 15; minimum height 30 ft
       (the within-800-ft row, held everywhere, which the pod fails); 75 ft.
   SCC-MM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/12.23/12.23.510.txt#L3 "a mixture of commercial and community service uses oriented City-wide". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.23.500 (SCC-MM Station Community Commercial - Multi-Modal), Tables 12.23.520-1 and 12.23.560-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -3523,7 +6010,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 15
       cite: Hillsboro CDC Table 12.23.560-1, Minimum Density, free-standing
@@ -3655,6 +6142,10 @@ zones:
   #   layer-wide plan-district comment.
   # ------------------------------------------------------------------
   MU-N:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L237 "The MU-N zone implements the Mixed-Use Comprehensive Plan designation". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.100 (MU-N Mixed-Use - Neighborhood), Tables 12.24.120-1 and 12.24.160-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -3685,7 +6176,7 @@ zones:
       # may be developed. Under the zone's single-detached minimum it holds only
       # a house, duplex or townhouse, so the floor is that minimum.
       value: lot_standards
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     lot_of_record_floor_sqft:
       value: 4000
       quote: "or/washington/hillsboro/12.24/12.24.160.txt#L8,L11"
@@ -3793,6 +6284,42 @@ zones:
       per_dwelling: 100
       cite: Hillsboro CDC Table 12.24.160-1, Minimum Usable Open Space (residential development)
       quote: "or/washington/hillsboro/12.24/12.24.160.txt#L55,L88-L90"
+    open_space_min_pct:
+      # 12.50.210 usable open space (coverage wave 1, cov-wash 2026-12-05).
+      # Not a middle housing zone (12.01.200), so F.1's single detached row
+      # does not reach a quadplex, and Table 12.50.210-1 names no row for
+      # one: Single Detached, Duplex and Townhouses, and Multiple Dwelling
+      # Structure (five or more units, 12.01.500). The pod as one quadplex
+      # owes no share; built as townhouses on their own lots it takes the
+      # Duplex and Townhouses row. The D exemption is not taken.
+      # The zone table's own 100 sq ft a unit stays as open_space_min_sqft;
+      # 12.50.210.B reaches every zone whose base table states usable open
+      # space, and Table 12.50.210-1's first column names MU-N, so both hold.
+      exempt: true
+      cite: "Hillsboro CDC Table 12.50.210-1, no row for a quadplex outside the middle housing zones (Single Detached Residential, Duplex and Townhouses, Multiple Dwelling Structure)"
+      quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40-L42,L50-L53"
+      via: "or/washington/hillsboro/12.24/12.24.160.txt#L55,L88-L90"
+      variants:
+        - value: 5
+          when: [unit_lots]
+          band: {measure: lot_sqft, at_most: 130680}
+          cite: "Hillsboro CDC Table 12.50.210-1, under 3.0 net acres, Duplex and Townhouses, exempt if compliant with 12.50.210.D, otherwise 5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L40,L50-L51"
+        - value: 7.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 130680, at_most: 653400}
+          cite: "Hillsboro CDC Table 12.50.210-1, 3.1 to 15.0 acres, Duplex and Townhouses 7.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L54,L56"
+        - value: 10
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 653400, at_most: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, 15.1 to 50.0 acres, Duplex and Townhouses 10 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L59-L60,L67"
+        - value: 12.5
+          when: [unit_lots]
+          band: {measure: lot_sqft, more_than: 2178000}
+          cite: "Hillsboro CDC Table 12.50.210-1, over 50.1 acres, Duplex and Townhouses 12.5 percent"
+          quote: "or/washington/hillsboro/12.50/12.50.210.txt#L21-L25,L70,L72"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the
       by-right-only ruling of 2026-10-08, which made this zone red): new
@@ -3860,7 +6387,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       # The free-standing row; the 12 applies to upper floors of vertical
       # mixed-use buildings, which the pod is not.
@@ -3986,6 +6513,10 @@ zones:
       maximum; yards 5 (max 10) / 5 / 10; minimum height 45 ft, which the
       pod fails everywhere; 70 ft; 200 sq ft of usable open space a unit.
   MU-VTC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L954 "The MU-VTC zone implements the MU Comprehensive Plan designation.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.300 (MU-VTC Mixed-Use - Village Town Center), Tables 12.24.320-1 and 12.24.360-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -4053,7 +6584,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     # NOT ENCODED: density. "Within the South Hillsboro Plan District, see
     # Table 12.24.360-2" (L1223-L1227), and that table states minimum and
     # maximum dwelling-unit COUNTS for all mixed-use land north and south
@@ -4296,10 +6827,11 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       # 24 within 1,300 feet of an LRT station, 15 to 2,600 feet, 7 beyond,
-      # banded on the measured distance to a MAX station. The table writes
+      # banded on the distance to the station's land
+      # (flats.geom.station_land, 12.01/12.01.400.txt#L10). The table writes
       # "< 1,300" and "1,301-2,600": a lot between the two whole feet stays
       # on the 24, the stricter row.
       value: 24
@@ -4307,11 +6839,11 @@ zones:
       quote: "or/washington/hillsboro/12.24/12.24.460.txt#L12-L13,L21-L22"
       variants:
         - value: 15
-          band: {measure: lrt_station_ft, at_least: 1301, at_most: 2600}
+          band: {measure: lrt_station_land_ft, at_least: 1301, at_most: 2600}
           cite: Hillsboro CDC Table 12.24.460-1, Minimum Density, 1,301-2,600 feet from a LRT station
           quote: "or/washington/hillsboro/12.24/12.24.460.txt#L12,L21,L23-L24"
         - value: 7
-          band: {measure: lrt_station_ft, more_than: 2600}
+          band: {measure: lrt_station_land_ft, more_than: 2600}
           cite: Hillsboro CDC Table 12.24.460-1, Minimum Density, > 2,600 feet from a LRT station
           quote: "or/washington/hillsboro/12.24/12.24.460.txt#L12,L21,L25"
       measured_on:
@@ -4361,7 +6893,7 @@ zones:
       via: "or/washington/hillsboro/12.50/12.50.150.txt#L4,L7"
       variants:
         - value: 0.4
-          band: {measure: lrt_station_ft, more_than: 1300}
+          band: {measure: lrt_station_land_ft, more_than: 1300}
           cite: Hillsboro CDC Table 12.24.460-1, Minimum FAR, > 1,300 feet from an LRT station
           quote: "or/washington/hillsboro/12.24/12.24.460.txt#L12-L13,L33,L35"
     min_lot_width_ft:
@@ -4438,6 +6970,11 @@ zones:
       quadplexes; front 0 (max 15), side 5, rear 10; 2 to 3 stories; no
       coverage limit.
   UC-RM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # A new detached house only in a case no lot record here shows (or/washington/hillsboro/12.24/12.24.520.txt#L5,L7-L8:
+    # "Detached dwellings permitted only on lots platted for that purpose prior to July 5, 2012."). Unmeasured, so the conservative answer: OAR 660-046-0010(2)(b)
+    # lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.500 (UC-RM Urban Center - Residential Medium Density), Tables 12.24.520-1 and 12.24.560-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -4473,7 +7010,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 24
       cite: Hillsboro CDC Table 12.24.560-1, Minimum Residential Density
@@ -4591,6 +7128,11 @@ zones:
       25 to 55 ft; no coverage limit. The 75% front-facade occupancy is not
       encoded.
   UC-MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/washington/hillsboro/cdc.12.24.mixed-use-urban-center-zones.txt#L2062 "implements either the MU-UR Mixed-Use - Urban Residential Plan designation, the MU-UE ... or the MU-I". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.600 (UC-MU Urban Center - Mixed-Use Urban Density), Tables 12.24.620-1 and 12.24.660-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -4626,7 +7168,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 43
       cite: Hillsboro CDC Table 12.24.660-1, Minimum Residential Density
@@ -5136,6 +7678,11 @@ zones:
       holds, so refused for now. No lot or dimension minimums; min 30
       du/na; no minimum yards, front max 15; 25 to 85 ft.
   UC-RP:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # A new detached house only in a case no lot record here shows (or/washington/hillsboro/12.24/12.24.1020.txt#L5,L7:
+    # "Single detached dwelling L/N Permitted only for caretaker working on the property."). Unmeasured, so the conservative answer: OAR 660-046-0010(2)(b)
+    # lets the city off the division and its reliefs stop here.
+    residential_use: false
     cite_default:
       cite: Hillsboro CDC 12.24.1000 (UC-RP Urban Center - Research Park), Tables 12.24.1020-1 and 12.24.1060-1
       url: https://api.municode.com/PublicationPdfDownload/4450
@@ -5158,7 +7705,7 @@ zones:
       # zone's row is, or prints no figure beneath it for, the single-detached
       # minimum that 12.30.300 A holds a four-unit building to.
       value: lot_shape
-      quote: "or/washington/hillsboro/cdc.12.30.300.lots-of-record.txt#L2-L8"
+      quote: "or/washington/hillsboro/12.30/12.30.300.txt#L2-L5"
     min_density_du_per_acre:
       value: 18
       cite: Hillsboro CDC Table 12.24.1060-1, Minimum Residential Density, triplex and quadplex
@@ -5480,10 +8027,14 @@ drawn_areas:
       (RLIS taxlot 1S210CC01301 and the 20 ft strip to the addition), which
       was inside the UGB before 2018. The figure was registered to the
       addition and its red WHVS outline runs on the polygon all the way
-      round within the drawn line's width. The city publishes no WHVS layer
-      (LandUseGallery_Prod layer 22 holds the older 12.67 Witch Hazel
-      Village; layer 10 unnamed 2020 polygons; checked 2026-11-28). Drawn
-      provenance in the file's source block.
+      round within the drawn line's width. Checked again 2026-12-05
+      (wash-gaps-2): the city's Community Plan Areas layer
+      (LandUseGallery_Prod MapServer/22) does carry PLAN_AREA 'Witch Hazel
+      Village South', 151.35 acres against this file's 151.36; 0.004 acres
+      of the city's polygon lie outside this one, 0.02 acres of this one
+      outside the city's, Hausdorff 29.8 ft (the north-east square). The
+      held file is kept: it is the larger of the two everywhere that
+      matters. Drawn provenance in the file's source block.
     quote: "or/washington/hillsboro/12.68/12.68.020.txt#L2-L3,L5,L7-L12"
     cite: Hillsboro CDC 12.68.020.A-B, the plan district boundary (Figure 12.68.020-A) and its base zones (Table 12.68.020-1)
     note: >-

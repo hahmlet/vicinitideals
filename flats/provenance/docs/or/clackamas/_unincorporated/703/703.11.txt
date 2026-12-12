@@ -1,0 +1,58 @@
+703.11 SPECIFIC STANDARDS
+
+A. AE Zones with Designated Floodways: In AE zones with designated floodways, as indicated on the Flood Insurance Rate Map (FIRM) or determined pursuant to Subsection 703.08(B), development shall comply with the following criteria:
+
+1. Residential Construction: New construction and substantial improvement of a dwelling shall have the lowest floor, including basement, elevated at least two feet above the base flood elevation (BFE), except that new or substantially improved manufactured dwellings shall have the bottom of the longitudinal frame beam and electrical crossover connections elevated at least one foot above the BFE.
+Fully enclosed areas below the lowest floor that are subject to flooding are prohibited, or shall be designed to automatically equalize hydrostatic flood forces on exterior walls by allowing for the entry and exit of floodwaters.
+Designs for meeting this requirement shall either be certified by a professional engineer or licensed architect or shall meet or exceed the following minimum criteria.
+For more detailed information, refer to FEMA Technical Bulletin 1-93, Openings in Foundation Walls.
+
+a. A minimum of two openings having a total net area of not less than one square inch for every square foot of enclosed area subject to flooding shall be provided, unless the applicant provides documentation from a professional engineer or licensed architect that a flood vent manufacturer's product can provide less than one square inch of opening for every square foot of enclosed area and still meet National Flood Insurance Program standards.
+
+b. The bottom of all openings shall be no higher than one foot above grade.
+
+c. Openings may be equipped with screens, louvers, or other coverings or devices provided that they permit the automatic entry and exit of floodwaters.
+
+2. Nonresidential Construction: New construction and substantial improvement of a nonresidential structure shall either comply with Subsection 703.11(A)(1), or, together with attendant utility and sanitary facilities, shall comply with the following criteria.
+For more detailed information, refer to FEMA Technical Bulletin 3-93, Non-Residential Floodproofing — Requirements & Certification.
+
+a. The structure shall be floodproofed, so that below the point one foot above the BFE, the structure is watertight, with walls substantially impermeable to the passage of water.
+Applicants floodproofing nonresidential structures shall be notified in writing that flood insurance premiums will be based on rates that are one foot below the floodproofed level (e.g. a building floodproofed to one foot above the BFE will be rated as being floodproofed to the BFE).
+
+b. The structure shall have structural components capable of resisting hydrostatic and hydrodynamic loads and effects of buoyancy.
+
+c. A professional engineer or licensed architect shall certify that the design and methods of construction are in accordance with accepted standards of practice for meeting provisions of this subsection based on their development and/or review of the structural design, specifications, and plans.
+Such certifications shall be provided to the County.
+
+B. AE Zones without Designated Floodways: In AE zones without designated floodways, as indicated on the FIRM or determined pursuant to Subsection 703.08(B), development shall comply with Subsection 703.11(A) and the following criteria:
+
+1. The cumulative effect of the proposed development and all other existing and anticipated development, shall not increase the water surface elevation of the base flood more than one foot at any point.
+
+2. Whenever possible, structures shall be constructed with the longitudinal axis parallel to the direction of flood flow.
+
+3. So far as practical, structures shall be placed approximately on the same flood flow lines as those of adjoining structures.
+
+C. Unnumbered A Zones: In unnumbered A zones, as indicated on the FIRM or determined pursuant to Subsection 703.08(B), development shall comply with the following criteria:
+
+1. Proposed construction shall be reasonably safe from flooding.
+The test of reasonableness is a local judgment and includes use of historical data, high water marks, photographs of past flooding, post-flood improvements to the waterway, etc., where available.
+Failure to elevate the lowest floor to at least two feet above the highest grade may result in higher insurance rates.
+
+2. Proposed residential construction shall comply with Subsections 703.11(A)(1).
+Proposed nonresidential construction, together with attendant utility and sanitary facilities, shall comply with Subsections 703.11(A)(2).
+However, the level to which the structure must be elevated or floodproofed shall be determined pursuant to Subsection 703.11(C)(1).
+
+3. Proposed construction shall comply with Subsections 703.11(B)(2) and (3).
+
+4. The applicant shall provide base flood elevations for the area of development.
+Where base flood elevation data have not been provided or are not available from another authorized source, the data shall be generated for subdivisions or other proposed development that contain at least 50 lots or five acres, whichever is less.
+
+D. Areas of Shallow Flooding: In areas of shallow flooding, development shall comply with the following criteria:
+
+1. New construction and substantial improvement of a dwelling shall comply with Subsections 703.11(A)(1) and shall have the lowest floor, including basement, elevated above the highest adjacent grade of the building site to a minimum of two feet above the depth number specified on the FIRM.
+If no depth number is specified, the lowest floor shall be elevated at least two feet above the highest adjacent grade of the building site.
+
+2. New construction and substantial improvement of a nonresidential structure shall either comply with Subsection 703.11(D)(1), or, together with attendant utility and sanitary facilities, shall comply with Subsection 703.11(A)(2), except that the structure shall be floodproofed to the elevation identified in Subsection 703.11(D)(1).
+
+3. Adequate drainage paths shall be provided around structures on slopes to guide floodwaters around and away from proposed structures.
+

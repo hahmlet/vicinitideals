@@ -22,7 +22,7 @@ import os
 import subprocess
 import sys
 import time
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -31,8 +31,25 @@ import pytest
 import shapely
 
 from flats.ingest import batch, quadfit
+from flats.rules import step_projections
 
 ACRE = batch.SQFT_PER_ACRE
+
+
+def _clear_lru_caches(module) -> None:
+    for value in vars(module).values():
+        clear = getattr(value, "cache_clear", None)
+        if callable(clear):
+            clear()
+
+
+@pytest.fixture(autouse=True)
+def clear_shared_caches() -> None:
+    _clear_lru_caches(quadfit)
+    _clear_lru_caches(step_projections)
+    yield
+    _clear_lru_caches(quadfit)
+    _clear_lru_caches(step_projections)
 
 
 def _row(tlid: str, acres: float, **more) -> dict:
@@ -215,9 +232,12 @@ def test_a_chunk_in_flight_is_held_only_to_the_lots_it_has_left() -> None:
 
 def test_memory_a_chunk_in_flight_has_yet_to_reach_is_held_for_it() -> None:
     running = [batch.InFlight(need=10.0, rss=1.0, heavy=True)]
-    # free 20, less the 9 GB the running chunk may still take, less the reserve: 8 GB of room
-    assert batch.choose([_chunk(0, 8.5)], running, free_gb=20.0, idle_gb=0.5) == 0
-    assert batch.choose([_chunk(0, 9.0)], running, free_gb=20.0, idle_gb=0.5) is None
+    # free 20, less the 9 GB the running chunk may still take, less the reserve
+    # for one heavy chunk in flight (2 GB): 9 GB of room
+    assert batch.reserve_for(running) == 2.0
+    assert batch.choose([_chunk(0, 9.5)], running, free_gb=20.0, idle_gb=0.5) == 0
+    assert batch.choose([_chunk(0, 10.0)], running, free_gb=20.0, idle_gb=0.5) is None
+    assert batch.choose([_chunk(0, 9.5)], running, free_gb=20.0, idle_gb=0.5, reserve_gb=3.0) is None
 
 
 def test_one_worker_takes_the_chunks_in_their_order() -> None:
@@ -229,6 +249,270 @@ def test_unknown_free_memory_leaves_only_the_workers_as_the_limit() -> None:
     running = [batch.InFlight(50.0, 1.0, True)]
     assert batch.choose([_chunk(0, 40.0)], running, free_gb=None) == 0
     assert batch.choose([], running, free_gb=None) is None
+
+
+# --- the tail: the reserve, idle workers retired, why a chunk is held (FOLLOWUPS 244) ---
+
+
+def test_the_reserve_is_small_with_little_in_flight_and_grows_with_the_heavy_chunks() -> None:
+    light = batch.InFlight(1.0, 1.0, False)
+    heavy = batch.InFlight(5.0, 1.0, True)
+    assert batch.reserve_for([]) == batch.RESERVE_FLOOR_GB
+    assert batch.reserve_for([light] * 10) == batch.RESERVE_FLOOR_GB
+    assert batch.reserve_for([heavy]) == batch.RESERVE_FLOOR_GB + batch.RESERVE_PER_HEAVY_GB
+    assert batch.reserve_for([heavy] * 16) == batch.RESERVE_GB
+
+
+def test_one_heavy_chunk_in_flight_no_longer_holds_the_next_back_with_room_free() -> None:
+    # one heavy chunk at its 4 GB peak, 5 GB free: a 3.5 GB chunk on a 1 GB
+    # idle worker adds 2.5 GB, which the old 3 GB reserve refused
+    running = [batch.InFlight(4.0, 4.0, True)]
+    assert batch.choose([_chunk(0, 3.5)], running, free_gb=5.0, idle_gb=1.0) == 0
+    assert batch.choose([_chunk(0, 3.5)], running, free_gb=5.0, idle_gb=1.0, reserve_gb=batch.RESERVE_GB) is None
+
+
+@dataclass
+class _Fake:
+    """A worker as :func:`batch.dispatch` sees it."""
+
+    pid: int | None = 1
+    chunk: batch.Chunk | None = None
+    done: list = field(default_factory=list)
+    rss: float = 1.0
+    idle_since: float | None = 0.0
+
+
+def test_a_book_from_before_the_own_memory_basis_keeps_its_seconds_not_its_peaks(tmp_path) -> None:
+    path = tmp_path / "book.parquet"
+    pd.DataFrame({"TLID": ["a"], "acres": [2.0], "seconds": [50.0], "peak_mb": [11_000.0]}).to_parquet(path)
+    old = batch.LotBook.open(path)
+    assert old.seconds(_row("a", 2.0)) == 50.0 and old.peak_gb(_row("a", 2.0)) is None
+    old.record([{"TLID": "b", "acres": 1.0, "seconds": 9.0, "peak_mb": 1536.0}])
+    old.save()
+    again = batch.LotBook.open(path)
+    assert again.peak_gb(_row("b", 1.0)) == 1.5 and again.peak_gb(_row("a", 2.0)) is None
+
+
+def test_a_lot_on_a_worker_holding_the_parents_freed_pages_books_its_seconds_not_its_peak(
+    tmp_path, monkeypatch
+) -> None:
+    # FOLLOWUPS 244 review: the parent let 10 GB of rows go; the last worker
+    # forked with them now holds them alone, so its own memory reads 10 GB
+    # more than any lot of its used. Fake readings: 11.5 GB resident,
+    # 0.5 GB still shared, 10 GB shared when it was ready.
+    monkeypatch.setattr(quadfit, "_work_chunk", lambda rows: _fake_records(rows[0]))
+    monkeypatch.setattr(batch, "_reset_peak", lambda: True)
+    monkeypatch.setattr(batch, "_peak_mb", lambda: 12_000.0)
+    monkeypatch.setattr(batch, "_rss_mb", lambda pid="self": 11_500.0)
+    _, timing = batch.screen_one(0, _row("a", 2.0), shared_mb=500.0, shared_drop_mb=9_500.0)
+    assert timing["shared_drop_mb"] == 9_500.0 and timing["peak_mb"] == 11_500.0
+    book = batch.LotBook(tmp_path / "book.parquet")
+    book.record([timing])
+    assert book.seconds(_row("a", 2.0)) == timing["seconds"] and book.peak_gb(_row("a", 2.0)) is None
+    # a peak booked before stays; a worker whose shared part barely moved books its peak
+    book.record([{**timing, "TLID": "b", "peak_mb": 1_536.0, "shared_drop_mb": 0.0}])
+    book.record([{**timing, "TLID": "b"}])
+    assert book.peak_gb(_row("b", 2.0)) == 1.5
+    book.record([{**timing, "TLID": "c", "peak_mb": 3_072.0, "shared_drop_mb": 300.0}])
+    assert book.peak_gb(_row("c", 2.0)) == 3.0
+    # and the parent weighs that worker at what it holds of its own: 1 GB, not 11
+    assert batch.own_gb(11_500.0, 0.5, 10.0) < 1.5
+    assert batch.own_gb(2_048.0, 0.5, 0.5) == pytest.approx(1.5)
+    assert batch.own_gb(None, 0.0, 0.0) == 0.0
+
+
+def test_the_run_guard_stops_a_run_whose_inputs_or_code_moved(tmp_path) -> None:
+    package = tmp_path / "flats"
+    (package / "config").mkdir(parents=True)
+    (package / "tests").mkdir()
+    (package / "__pycache__").mkdir()
+    (package / "config" / "rules.yaml").write_text("a: 1", encoding="utf-8")
+    roads = tmp_path / "roads.parquet"
+    roads.write_bytes(b"one")
+    guard = batch.RunGuard({"roads": roads, "dem": None}, package=package)
+    guard()
+    # what a worker writes as it imports, and the tests, are not what it reads
+    (package / "__pycache__" / "x.cpython-313.pyc").write_bytes(b"x")
+    (package / "tests" / "test_x.py").write_text("x", encoding="utf-8")
+    guard()
+    roads.write_bytes(b"two!")
+    with pytest.raises(RuntimeError, match="roads changed since the run began.*re-launch"):
+        guard()
+    guard = batch.RunGuard({"roads": roads}, package=package)
+    (package / "config" / "rules.yaml").write_text("a: 22", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="flats code and config changed"):
+        guard()
+
+
+def test_the_rel16_stall_retires_the_idle_workers_and_the_heavy_tail_runs_side_by_side() -> None:
+    # 2026-12-04 on 137: the parent 10 GB, one heavy chunk at its peak,
+    # fifteen idle workers at 1 GB each, 3 GB free: nothing could start
+    tail = [_chunk(n, 3.0) for n in range(21)]
+    busy = _Fake(chunk=tail.pop(0), rss=4.0, idle_since=None)
+    idle = [_Fake(rss=1.0, idle_since=0.0) for _ in range(15)]
+    workers = [busy, *idle]
+    # held, but not long enough yet to retire anyone
+    starts, retire, hold = batch.dispatch(tail, workers, free_gb=3.0, processes=16, now=10.0)
+    assert starts == [] and retire == [] and hold.why == "memory" and hold.n == 1
+    assert hold.words().startswith("held: next chunk needs 4.0 GB, 3.0 GB free, 1 in flight")
+    starts, retire, hold = batch.dispatch(
+        tail, workers, free_gb=3.0, processes=16, now=batch.RETIRE_AFTER_SECONDS
+    )
+    assert starts == [] and retire == idle and len(tail) == 20
+    # their memory is the machine's again; new workers are spawned for the
+    # chunks it has room for, each weighed whole (its own baseline included)
+    starts, retire, hold = batch.dispatch(tail, [busy], free_gb=18.0, processes=16, now=61.0)
+    assert [w for w, _ in starts] == [None] * 5 and [c.n for _, c in starts] == [1, 2, 3, 4, 5]
+    assert sum(c.need for _, c in starts) <= 18.0 - batch.RESERVE_GB
+    assert retire == [] and hold.n == 6 and len(tail) == 15
+
+
+def test_a_busy_or_unheld_pool_retires_no_one() -> None:
+    idle = _Fake(rss=1.0, idle_since=0.0)
+    # every waiting chunk starts: nothing is held
+    starts, retire, hold = batch.dispatch([_chunk(0, 0.8)], [idle], free_gb=20.0, processes=1, now=1e6)
+    assert len(starts) == 1 and retire == [] and hold is None
+    # nothing waits: an idle worker is not retired either
+    assert batch.dispatch([], [_Fake(idle_since=0.0)], free_gb=0.0, processes=2, now=1e6)[1] == []
+    # a worker still setting up is not idle
+    busy = _Fake(chunk=_chunk(9, 6.0), rss=6.0, idle_since=None)
+    setting_up = _Fake(pid=None, idle_since=None)
+    _, retire, hold = batch.dispatch([_chunk(0, 6.0)], [busy, setting_up], free_gb=1.0, processes=2, now=1e6)
+    assert retire == [] and hold is None
+
+
+def _pool(needs, *, total, parent, processes, idle=1.0, length=3, retire_after=0.0, init=1):
+    """Run chunks through :func:`batch.dispatch` on a machine of ``total``
+    GB whose parent holds ``parent`` GB: an idle worker holds ``idle`` GB, a
+    busy one its chunk's whole need; a new worker is ready ``init`` ticks
+    after it is spawned and a chunk takes ``length`` ticks. Returns the tick
+    the last chunk ended, the most chunks running at once, and the most
+    memory the machine was asked for (a worker setting up counted at its
+    chunk's need)."""
+    waiting = [_chunk(i, n) for i, n in enumerate(needs)]
+    workers = [_Fake(rss=idle, idle_since=0.0) for _ in range(processes)]
+    ends: dict[int, int] = {}
+    ready_at: dict[int, int] = {}
+    t = most_busy = 0
+    most_memory = 0.0
+    while waiting or any(w.chunk is not None for w in workers):
+        for w in workers:
+            if w.pid is None and ready_at[id(w)] <= t:
+                w.pid = 1
+                if w.chunk is not None:
+                    ends[id(w)], w.rss = t + length, w.chunk.need
+            elif w.chunk is not None and w.pid is not None and ends[id(w)] <= t:
+                w.chunk, w.rss, w.idle_since = None, idle, t
+        free = total - parent - sum(w.rss for w in workers)
+        starts, retire, _ = batch.dispatch(
+            waiting, workers, free_gb=free, processes=processes, now=t, retire_after=retire_after
+        )
+        for w, chunk in starts:
+            if w is None:
+                w = _Fake(pid=None, rss=0.0, idle_since=None)
+                workers.append(w)
+                ready_at[id(w)] = t + init
+            w.chunk, w.idle_since = chunk, None
+            if w.pid is not None:
+                ends[id(w)], w.rss = t + length, chunk.need
+        for w in retire:
+            workers.remove(w)
+        most_busy = max(most_busy, sum(1 for w in workers if w.chunk is not None and w.pid is not None))
+        asked = parent + sum(w.rss for w in workers) + sum(w.chunk.need for w in workers if w.pid is None)
+        most_memory = max(most_memory, asked)
+        t += 1
+    return t, most_busy, most_memory
+
+
+def test_the_heavy_tail_no_longer_runs_one_chunk_at_a_time(monkeypatch) -> None:
+    tail = [3.0] * 21
+    shape = {"total": 32.0, "parent": 10.0, "processes": 16}
+    with monkeypatch.context() as m:  # as before: a flat 3 GB reserve, idle workers kept
+        m.setattr(batch, "RESERVE_FLOOR_GB", batch.RESERVE_GB)
+        m.setattr(batch, "RESERVE_PER_HEAVY_GB", 0.0)
+        before, before_busy, _ = _pool(tail, **shape, retire_after=math.inf)
+    assert before_busy == 1 and before >= 21 * 3
+    after, after_busy, most_memory = _pool(tail, **shape)
+    assert after_busy >= 5 and after * 3 <= before
+    assert most_memory <= 32.0 - batch.RESERVE_FLOOR_GB
+
+
+def test_why_a_chunk_is_held_is_said_once_each_time_it_changes() -> None:
+    said = batch.HoldLog()
+    hold = batch.Hold(3, "memory", 1, add=2.0, growth=0.5, reserve=2.0, free=3.0)
+    assert said.note(hold) == (
+        "bridge: held: next chunk needs 4.5 GB, 3.0 GB free, 1 in flight "
+        "(its lots 2.0 GB, 0.5 GB the chunks in flight may still take, 2.0 GB reserve)"
+    )
+    assert said.note(replace(hold, free=2.5)) is None  # free memory moves every second
+    assert said.note(replace(hold, in_flight=2)) is not None
+    assert said.note(None) is None
+    assert said.note(replace(hold, in_flight=2)) is not None
+
+
+def test_a_hold_names_a_lot_waiting_to_run_alone() -> None:
+    heavy = batch.InFlight(3.0, 3.0, True)
+    k, hold = batch._pick([_chunk(0, 3.0, solo=True), _chunk(1, 3.0)], [heavy], free_gb=60.0)
+    assert k is None and hold.why == "solo" and hold.n == 0 and "run alone" in hold.words()
+    k, hold = batch._pick([_chunk(1, 3.0)], [replace(heavy, solo=True)], free_gb=60.0)
+    assert k is None and hold.why == "alone" and "runs alone" in hold.words()
+
+
+def test_the_book_is_saved_as_each_chunk_finishes_not_only_at_the_end(tmp_path, monkeypatch) -> None:
+    # 2026-12-04: a killed run kept no costs, and its relaunch costed none of
+    # its lots from the book
+    monkeypatch.setattr(batch, "BOOK_SAVE_SECONDS", 0.0)
+    path = tmp_path / "cache" / "book.parquet"
+    on_disk: list[int] = []
+
+    def work_chunk(rows):
+        on_disk.append(len(batch.LotBook.open(path).entries) if path.exists() else 0)
+        return _fake_records(rows[0])
+
+    monkeypatch.setattr(quadfit, "_work_chunk", work_chunk)
+    rows = _rows()
+    _screen(rows, tmp_path, "run", cache=_cache(tmp_path), chunk_size=2)
+    # before each lot, every lot of the chunks before its own is on disk
+    expected: list[int] = []
+    for chunk in batch.plan(rows, processes=1, chunk_size=2):
+        expected += [len(expected)] * len(chunk)
+    assert on_disk == expected
+
+
+def test_a_run_that_lets_go_of_its_rows_writes_the_same_records(tmp_path, monkeypatch) -> None:
+    rows = _rows()
+    calls: list[str] = []
+    given: list = []
+
+    def work_chunk(chunk):
+        calls.append(chunk[0]["TLID"])
+        if chunk[0]["TLID"] == "T99":  # the lots the cache answered were let go first
+            assert given[: len(rows)] == [None] * len(rows)
+        return _fake_records(chunk[0])
+
+    monkeypatch.setattr(quadfit, "_work_chunk", work_chunk)
+
+    def run(name, cache=None):
+        parts = tmp_path / name / "parts"
+        parts.mkdir(parents=True)
+        return batch.screen_rows(
+            given, parts, processes=1, chunk_size=2, init=lambda *a: None, initargs=(),
+            cache=cache, log=lambda *a: None, release_rows=True,
+        )[0]
+
+    given[:] = list(rows)
+    cache = _cache(tmp_path)
+    _same(run("first", cache), _all_records(rows))
+    assert given == [None] * len(rows)
+    # a relaunch: every lot but the new one from the cache
+    extra = _row("T99", 0.4, zone="R5")
+    given[:] = [*rows, extra]
+    calls.clear()
+    _same(run("again", cache), _all_records([*rows, extra]))
+    assert calls == ["T99"] and given == [None] * (len(rows) + 1)
+    with pytest.raises(TypeError):
+        batch.screen_rows(tuple(rows), tmp_path, processes=1, chunk_size=2, init=lambda *a: None,
+                          initargs=(), release_rows=True)
 
 
 # --- the cache keys ---------------------------------------------------------------
@@ -503,9 +787,11 @@ def _dying_init(where: str, deaths: int, tlid: str, error: str = "") -> None:
     def work_chunk(rows):
         out = []
         for row in rows:
-            fd = os.open(os.path.join(where, "screened"), os.O_WRONLY | os.O_CREAT | os.O_APPEND)
-            os.write(fd, f"{row['TLID']}\n".encode("ascii"))
-            os.close(fd)
+            # one file per lot started: two workers appending to one file on
+            # Windows can lose a line (its O_APPEND is a seek, then a write)
+            screened = Path(where) / "screened"
+            screened.mkdir(exist_ok=True)
+            (screened / f"{row['TLID']}.{os.getpid()}.{time.time_ns()}").write_text("", encoding="ascii")
             if row["TLID"] == tlid:
                 if error:
                     raise ValueError(error)
@@ -532,7 +818,7 @@ def _screen_in_processes(rows, where: Path, deaths: int, tlid: str = "T05", cach
 
 
 def _screened(where: Path) -> list[str]:
-    return (where / "screened").read_text(encoding="ascii").split()
+    return [p.name.split(".")[0] for p in (where / "screened").iterdir()]
 
 
 def _all_records(rows) -> pd.DataFrame:
@@ -611,6 +897,64 @@ def test_a_lot_that_kills_its_worker_again_stops_the_run_and_a_relaunch_resumes(
 def test_a_lot_that_fails_stops_the_run_naming_it(tmp_path) -> None:
     with pytest.raises(RuntimeError, match=r"lot T06 at 3\.0 acres failed in a worker(.|\n)*bad geometry"):
         _screen_in_processes(_rows(), tmp_path, deaths=0, tlid="T06", error="bad geometry")
+
+
+@pytest.mark.timeout(900)
+@pytest.mark.usefixtures("one_spawner_at_a_time")
+def test_idle_workers_held_for_memory_are_retired_and_no_answer_moves(tmp_path, monkeypatch) -> None:
+    # No memory free: with one chunk in flight nothing else fits, so the idle
+    # worker is retired and the rest run one after another on the other.
+    monkeypatch.setattr(batch, "available_gb", lambda: 0.0)
+    monkeypatch.setattr(batch, "RETIRE_AFTER_SECONDS", 0.0)
+    rows = _rows()[:6]
+    parts = tmp_path / "parts"
+    parts.mkdir()
+    said: list[str] = []
+    frame, _, done = batch.screen_rows(
+        rows, parts, processes=2, chunk_size=2, init=_slow_init, initargs=(str(tmp_path), 1.0), log=said.append,
+    )
+    _same(frame, _all_records(rows))
+    assert sorted(_screened(tmp_path)) == sorted(r["TLID"] for r in rows)
+    assert done.retired >= 1 and done.meta()["workers_retired"] == done.retired
+    assert any("idle worker(s) retired" in line for line in said)
+    assert any(line.startswith("bridge: held: next chunk needs") for line in said)
+
+
+def _slow_init(where: str, seconds: float) -> None:
+    """:func:`_dying_init` with each lot taking ``seconds``, so the second
+    worker is ready while the first still screens."""
+    _dying_init(where, 0, "")
+    fast = quadfit._work_chunk
+
+    def work_chunk(rows):
+        time.sleep(seconds)
+        return fast(rows)
+
+    quadfit._work_chunk = work_chunk
+
+
+@pytest.mark.timeout(900)
+@pytest.mark.usefixtures("one_spawner_at_a_time")
+def test_a_worker_spawned_mid_run_first_checks_the_inputs_have_not_moved(tmp_path, monkeypatch) -> None:
+    # No memory free until the idle worker is retired, then plenty: the
+    # worker spawned then finds the inputs moved, and the run stops.
+    said: list[str] = []
+    checked: list[int] = []
+
+    def moved() -> None:
+        checked.append(1)
+        raise RuntimeError("bridge: roads changed since the run began")
+
+    monkeypatch.setattr(batch, "available_gb", lambda: 64.0 if any("retired" in x for x in said) else 0.0)
+    monkeypatch.setattr(batch, "RETIRE_AFTER_SECONDS", 0.0)
+    parts = tmp_path / "parts"
+    parts.mkdir()
+    with pytest.raises(RuntimeError, match="roads changed since the run began"):
+        batch.screen_rows(
+            _rows()[:6], parts, processes=2, chunk_size=2, init=_slow_init, initargs=(str(tmp_path), 1.0),
+            log=said.append, guard=moved,
+        )
+    assert checked == [1]
 
 
 def _note_oom_score(where: str) -> None:

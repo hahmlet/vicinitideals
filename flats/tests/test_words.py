@@ -27,6 +27,7 @@ reopen rather than stay silently shut.
 
 from __future__ import annotations
 
+from functools import lru_cache
 import re
 
 import pytest
@@ -67,6 +68,16 @@ pytestmark = pytest.mark.unit
 PORTLAND = "or/multnomah/portland"
 GRESHAM = "or/multnomah/gresham"
 HAPPY_VALLEY = "or/clackamas/happy-valley"
+
+
+@lru_cache(maxsize=1)
+def _layers() -> dict[str, Layer]:
+    return load_rules()
+
+
+@lru_cache(maxsize=None)
+def _cards(layer_id: str) -> tuple[Card, ...]:
+    return tuple(cards(_layers()[layer_id]))
 
 
 def _stems(text: str) -> tuple[str, ...]:
@@ -184,7 +195,7 @@ class TestUsageGate:
     """
 
     def test_a_word_the_code_never_writes_is_never_asked_about(self) -> None:
-        layer = load_rules()[PORTLAND]
+        layer = _layers()[PORTLAND]
         spoken = uses(PORTLAND, list(GOVERNS))
         asked = {c.term for c in cards(layer)}
         for term, count in spoken.items():
@@ -192,14 +203,14 @@ class TestUsageGate:
                 assert term not in asked, f"{term} asked about, never written"
 
     def test_every_card_names_a_field_this_jurisdiction_holds(self) -> None:
-        layer = load_rules()[GRESHAM]
+        layer = _layers()[GRESHAM]
         held = W._held(layer)
         for card in cards(layer):
             assert card.fields
             assert not set(card.fields) - held
 
     def test_a_card_carries_the_cost_of_being_wrong(self) -> None:
-        for card in cards(load_rules()[GRESHAM]):
+        for card in _cards(GRESHAM):
             assert card.values > 0, f"{card.term} would sort last forever"
 
     def test_a_word_buried_inside_a_longer_word_is_not_a_use_of_it(self) -> None:
@@ -276,7 +287,7 @@ class TestUseCategoryWords:
         city's own entry -- rather than on a count, because the queue is
         designed to empty and a test that needed it full would expire.
         """
-        made = [c for c in cards(load_rules()[HAPPY_VALLEY])
+        made = [c for c in _cards(HAPPY_VALLEY)
                 if c.term == "multifamily"]
         assert made, "Happy Valley writes multifamily and holds the permission"
         card = made[0]
@@ -289,7 +300,7 @@ class TestUseCategoryWords:
         by six rows in every city whether or not the question is real.
         """
         for layer_id in (PORTLAND, GRESHAM, HAPPY_VALLEY):
-            layer = load_rules()[layer_id]
+            layer = _layers()[layer_id]
             spoken = uses(layer_id, list(GOVERNS))
             asked = {c.term for c in cards(layer)}
             for term, count in spoken.items():
@@ -427,7 +438,7 @@ class TestMentions:
         """The finding this was built for. Portland's definitions chapter runs
         to 296 entries and defines neither of these words; its own text sends
         the reader to Chapter 33.930, Measurements, for both."""
-        found = {c.term: c for c in cards(load_rules()[PORTLAND])}
+        found = {c.term: c for c in _cards(PORTLAND)}
         for term in ("lot width", "building height"):
             card = found[term]
             assert card.standing == "silent"
@@ -553,7 +564,7 @@ class TestWhatWeCanOpen:
         self,
     ) -> None:
         for layer_id in (PORTLAND, GRESHAM):
-            for card in cards(load_rules()[layer_id]):
+            for card in _cards(layer_id):
                 assert set(card.held) | set(card.unheld) == set(card.sends)
                 assert not set(card.held) & set(card.unheld)
 
@@ -571,7 +582,7 @@ class TestWhatWeCanOpen:
 
         for layer_id in (PORTLAND, GRESHAM):
             waiting = {c.ref for c in feed(layer=layer_id)}
-            for card in cards(load_rules()[layer_id]):
+            for card in _cards(layer_id):
                 assert not set(card.held) & waiting, card.term
 
     def test_nothing_is_held_where_the_code_hands_the_word_nowhere(self) -> None:
@@ -737,7 +748,7 @@ class TestUndefinedHere:
         climb to the top of one queue for a word the other shows as answered.
         """
         for layer_id in (PORTLAND, GRESHAM):
-            layer = load_rules()[layer_id]
+            layer = _layers()[layer_id]
             silent = {c.term for c in cards(layer) if c.standing == "silent"}
             for chapter, (terms, _) in W.undefined_here(layer).items():
                 assert not set(terms) - silent, f"{layer_id} {chapter}"
@@ -756,12 +767,12 @@ class TestStandings:
     """
 
     def test_a_word_the_glossary_carries_is_defined(self) -> None:
-        found = [c for c in cards(load_rules()[GRESHAM]) if c.standing == "defined"]
+        found = [c for c in _cards(GRESHAM) if c.standing == "defined"]
         assert found
         assert all(c.says for c in found)
 
     def test_a_silent_word_shows_nothing_rather_than_something_close(self) -> None:
-        quiet = [c for c in cards(load_rules()[PORTLAND]) if c.standing == "silent"]
+        quiet = [c for c in _cards(PORTLAND) if c.standing == "silent"]
         for card in quiet:
             assert not card.says
             assert not card.exact
@@ -774,7 +785,7 @@ class TestStandings:
         """
         near = [
             c
-            for c in cards(load_rules()[PORTLAND])
+            for c in _cards(PORTLAND)
             if c.standing == "defined" and not c.exact
         ]
         assert near, "the corpus has qualified-only entries; the flag must find them"
@@ -785,14 +796,14 @@ class TestStandings:
         """Leading with the qualified flavour makes a reviewer read the special
         case as the rule.
         """
-        for card in cards(load_rules()[PORTLAND]):
+        for card in _cards(PORTLAND):
             if not card.exact:
                 continue
             first = card.says[0]
             assert W._bag(first.term) in W.forms(card.term)
 
     def test_the_standings_that_exist_are_the_standings_offered(self) -> None:
-        rows = feed()
+        rows = feed(layers=_layers())
         assert set(counts(rows)) == set(STANDINGS)
 
 
@@ -861,7 +872,7 @@ class TestRulings:
         ruled = Reading(
             queue="defined", outcome="matches", note="x" * 80, fingerprint=""
         )
-        rows = feed(overrides={GRESHAM: {"lot width": ruled}})
+        rows = feed(layers=_layers(), overrides={GRESHAM: {"lot width": ruled}})
         assert not any(c.layer == GRESHAM and c.term == "lot width" for c in rows)
         assert any(c.layer != GRESHAM and c.term == "lot width" for c in rows)
 
@@ -871,7 +882,7 @@ class TestRulings:
 
 class TestFeed:
     def test_the_heaviest_word_in_a_standing_comes_first(self) -> None:
-        rows = feed("defined")
+        rows = feed("defined", layers=_layers())
         assert rows == sorted(
             rows, key=lambda c: (-c.values, -c.lots, c.layer, c.term)
         )
@@ -880,26 +891,26 @@ class TestFeed:
         """Consequence is the sort, never a filter. A small city's word is
         still wrong if it is wrong.
         """
-        rows = feed()
+        rows = feed(layers=_layers())
         assert any(c.lots == 0 for c in rows) or all(c.lots for c in rows)
         assert len({c.layer for c in rows}) > 1
 
     def test_a_standing_serves_only_its_own_cards(self) -> None:
         for standing in STANDINGS:
-            assert all(c.standing == standing for c in feed(standing))
+            assert all(c.standing == standing for c in feed(standing, layers=_layers()))
 
     def test_filtering_by_jurisdiction_leaves_only_that_jurisdiction(self) -> None:
-        assert {c.layer for c in feed(layer=GRESHAM)} <= {GRESHAM}
+        assert {c.layer for c in feed(layer=GRESHAM, layers=_layers())} <= {GRESHAM}
 
     def test_filtering_by_standard_leaves_only_words_that_move_it(self) -> None:
-        rows = feed(field="max_height_ft")
+        rows = feed(field="max_height_ft", layers=_layers())
         assert rows
         assert all("max_height_ft" in c.fields for c in rows)
 
     def test_the_landing_counts_agree_with_the_queues_behind_them(self) -> None:
         got = tally()
         for standing in STANDINGS:
-            rows = feed(standing)
+            rows = feed(standing, layers=_layers())
             assert got[standing][0] == len(rows)
             assert got[standing][1] == sum(c.values for c in rows)
 
@@ -934,7 +945,7 @@ class TestAudit:
     """
 
     def _with(self, layer_id: str, words: dict[str, Reading]) -> dict[str, object]:
-        layers = dict(load_rules())
+        layers = dict(_layers())
         layers[layer_id] = layers[layer_id].model_copy(update={"words": words})
         return layers
 
@@ -945,7 +956,7 @@ class TestAudit:
         """An audit that disagrees with the queue behind it is worse than
         none: it would send a reviewer looking for work that is not there."""
         found = dict(W.audit().open_by_standing)
-        rows = feed()
+        rows = feed(layers=_layers())
         for standing in STANDINGS:
             assert found[standing] == sum(1 for c in rows if c.standing == standing)
 
@@ -961,7 +972,7 @@ class TestAudit:
         assert any("nothing rests on this" in row for row in found.settled)
 
     def test_a_ruling_made_against_wording_that_moved_is_reported(self) -> None:
-        term = next(c.term for c in feed(layer=GRESHAM))
+        term = next(c.term for c in feed(layer=GRESHAM, layers=_layers()))
         stale = Reading(
             queue="defined", outcome="matches", note="q" * 80, fingerprint="0" * 16
         )
@@ -972,11 +983,11 @@ class TestAudit:
     def test_a_jurisdiction_the_screen_is_switched_off_for_is_not_work(self) -> None:
         """Counting a switched-off city's cards would report a morning that
         does not exist."""
-        layers = dict(load_rules())
+        layers = dict(_layers())
         off = [k for k, v in layers.items() if not v.eligible]
         if not off:
             pytest.skip("every jurisdiction in the corpus is switched on")
-        rows = feed()
+        rows = feed(layers=_layers())
         assert sum(n for _, n in W.audit().open_by_standing) == len(rows)
         assert all(c.layer not in off for c in rows)
 
@@ -1095,7 +1106,7 @@ def test_washington_county_cards_quote_the_right_106_entries() -> None:
     """FOLLOWUPS 222. 106-211 and 106-143 were unread, so *townhouse* and
     *multifamily* read silent; *building height* led with 106-101, measured
     from mean sea level, over 106-101.1, the building-height entry."""
-    by = {c.term: c for c in cards(load_rules()["or/washington/_unincorporated"])}
+    by = {c.term: c for c in _cards("or/washington/_unincorporated")}
     lead = {t: (by[t].standing, by[t].exact, by[t].says[0].cite.rsplit("#", 1)[-1])
             for t in ("townhouse", "multifamily", "building height", "street")}
     assert lead["townhouse"] == ("defined", True, "L1104")

@@ -1,0 +1,348 @@
+3.08.710                                                                                                            Definitions
+
+For the purpose of this functional plan, the following definitions shall apply:
+
+A.                                                   "Accessibility" means the ease of access and the amount of time required to reach a given location or service by any mode of travel.
+
+B.                                  "Accessway" means right-of-way or easement designed for public access by bicycles and pedestrians, and may include emergency vehicle passage.
+
+C.                                                    “At a major transit stop” means a parcel or ownership that is adjacent to or includes a major transit stop, generally including portions of such parcels or ownerships that are within 200 feet of a major transit stop.
+
+D.                                            "Bikeway" means separated bike paths, striped bike lanes, or wide outside lanes that accommodate bicycles and motor vehicles.
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 24                     of 35
+E.                                                       "Boulevard design" means a design concept that emphasizes pedestrian travel, bicycling and the use of public transportation, and accommodates motor vehicle travel.
+
+F.                          "Capacity expansion" means constructed or operational improvements to the regional motor vehicle system that increase the capacity of the system.
+
+G.                                   “Chicane” means a movable or                                                                                                                                                                                                                                           permanent barrier used to create extra turns in a roadway to reduce motor vehicle
+speeds or to                                                                                                                                        prevent cars from driving across a pedestrian or bicycle accessway.
+
+H.                                   "Connectivity" means the degree to which the local and regional street, pedestrian, bicycle, transit and freight systems in a given area are interconnected.
+
+I.                              “Complete Streets” means streets that are designed to serve all modes of travel, including bicycles, freight delivery vehicles, transit vehicles and pedestrians of all ages and abilities.
+
+J.                                         “COO” means Metro’s Chief Operating Officer or the COO’s designee.
+
+K.                                         "DLCD” means the Oregon state agency under the direction of the Land Conservation and Development Commission.
+
+L.                                  “Deficiency” means a performance,                                                                                                                                                                                                                                                                                                                                                                                                                                          design     or operational constraint that limits travel by a given mode.
+Examples
+of deficiencies may                                                                                                                                                                                                                    include     unsafe designs, bicycle and pedestrian connections that contain obstacles (e.g.,
+missing      ADA-compliant                                              curb ramps,                                                                                           distances greater than
+330 feet between pedestrian crossings),                                                                                                                                                                                             transit
+overcrowding or inadequate frequency;                                                                                                                                                                                                                                                                                                                                                                                                                                                                  and  throughways                                                                                                                                      with
+less than six through lanes of capacity; arterials                                                                                                                                                                                                                                                                                                                                                                                                                                                                 with less than four through lanes that do not meet the standards in Table 3.08-2.
+
+M.                                  "Design type" means the conceptual areas depicted on the
+Metro 2040 Growth Concept Map and described in the RFP including Central City, Regional Center, Town Center,
+Station Community, Corridor, Main Street, Inner
+Neighborhood, Outer Neighborhood, Regionally Significant
+Industrial Area, Industrial Area and Employment Area.
+
+N.                  “Essential destinations” includes such places as hospitals, medical centers, grocery stores, schools, and
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 25                     of 35 social service centers with more than 200 monthly LIFT pick-ups.
+
+O.                                      "Full street connection" means right-of-way designed for public access by motor vehicles, pedestrians and bicycles.
+
+P.                                                       “Gap”                                            means a missing link or barrier in the “typical” urban transportation system for any mode that functionally prohibits travel where a connection might be expected to occur in accordance with the system concepts and networks in Chapter 2 of the RTP.
+There is a gap when a connection does not exist.
+But a gap also exists if a physical barrier, such as a throughway, natural feature, weight limits on a bridge or existing development, interrupts a system connection.
+
+Q.                                    "Growth Concept Map" means the conceptual map depicting the 2040 Growth Concept design types described in the RFP.
+
+R.                                                       “High capacity transit” means the ability to bypass traffic and avoid delay by operating in exclusive or semi-exclusive rights of way, faster overall travel speeds due to wide station spacing, frequent service, transit priority street and signal treatments, and premium station and passenger amenities.
+Speed and schedule reliability are preserved using transit signal priority at at-grade crossings and/or intersections.
+High levels of passenger infrastructure are provided at transit stations and station communities, including real-time schedule information, ticket machines, special lighting, benches, shelters, bicycle parking, and commercial services.
+The transit modes most commonly associated with high capacity transit include:
+
+•                                                       Light rail transit, light rail trains operating in exclusive or semi-exclusive right-of-way                                                                                                                                                                                                                                                                                                                                                                                                                                                            1
+
+•                                                       Bus rapid transit, regular or advanced bus vehicles operating primarily in exclusive or semi-exclusive right-of-way
+
+•                                                       Rapid streetcar, streetcar trains operating primarily in exclusive or semi-exclusive right-of-way
+
+1  Exclusive right-                                                                                                                       of-                way, as defined by Transportation Research Board TCRP report 17, includes
+fully grade-                                                                                        separated right-                                                                                                                       of-                way.
+Semi-                                                                        exclusive right-                                                                                                                       of-                way includes separate and shared rights of way as well light rail and pedestrian malls adjacent to a parallel roadway.
+Nonexclusive right-                                                                                                                                               of-                way includes operations in mixed traffic, transit mall and a light rail/pedestrian mall.
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 26                     of 35
+•                                                       Commuter rail, heavy rail passenger trains operating on exclusive, semi-exclusive or nonexclusive (with freight) railroad tracks
+
+S.                                      "Improved pedestrian crossing" means a marked pedestrian crossing and may include signage, signalization, curb extensions and a pedestrian refuge such as a landscaped median.
+
+T.                          "Institutional uses" means colleges and universities, hospitals and major government offices.
+
+U.                                                  "Landscape strip" means the portion of public right-of-way located between the sidewalk and curb.
+
+V.                                       "Land use decision"                             shall have the meaning of that term set forth in ORS 197.015(10).
+
+W.                                    "Land use regulation" means any local government zoning ordinance, land division ordinance adopted under
+ORS 92.044 or 92.046 or similar general ordinance establishing standards for implementing a comprehensive plan, as defined in ORS197.015.
+
+X.                                                       "Level-of-service (LOS)" means the ratio of the volume of motor vehicle demand to the capacity of the motor vehicle system during a specific increment of time.
+
+Y.                                          “Local trips” means trips that are five miles or shorter in length.
+
+Z.                                                       "Low-income families" means a household                                                                                                                                                                                                                                                                                                                                                                                                                                               who earned between
+0 and 1.99 times the federal Poverty level as defined in the most recently available U.S. Census.
+
+AA.                                                       "Low-income populations" means any readily identifiable group of low-income persons who live in geographic proximity and, if circumstances warrant, geographically dispersed or transient persons (such as migrant workers or
+Native Americans) who would be similarly affected by a
+TSP.
+
+BB.                                                   “Major Bus Stops” include most Frequent Service bus stops, most transfer locations between bus lines (especially when at least one of the bus lines is a frequent service line), stops at major ridership generators (e.g., schools, hospitals, concentrations of shopping, or high density
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 27                     of 35 employment                                                                                   or employment), and other high ridership bus stops.
+These stops may include shelters, lighting, seating, bicycle parking, or other passenger amenities and are intended to be highly accessible to adjacent buildings while providing for quick and efficient bus service.
+Major
+bus                 stop locations are designated                                                                                       in Figure 2.15            of the
+RTP.
+
+CC.                                                       “Major driveway” means a driveway that:
+
+1.                                        Intersects with a public street that is controlled, or is to be controlled in the planning period, by a traffic signal;
+2.                                    Intersects with                                                                                                                              an existing or planned arterial or collector street; or
+3.                                                   Would be an extension of an existing or planned local street, or of another major driveway.
+
+DD.                                            “Major transit stop” means transit centers, high capacity transit stations, major bus stops, inter-city                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 bus passenger terminals, inter-city rail passenger terminals and bike-transit facility as defined in Figure 2.15 of the
+Regional Transportation Plan.
+
+EE.                                            "Median" means the center portion of public right-of-way, located between opposing directions of motor vehicle travel lanes.
+A median is usually raised and may be landscaped, and usually incorporates left turn lanes for motor vehicles at intersections and major access points.
+
+FF.                                            "Metro" means the regional government of the metropolitan area, the elected Metro Council as the policy-setting body of the government.
+
+GG.                            "Metro boundary" means the jurisdictional boundary of
+Metro, the elected regional government of the metropolitan area.
+
+HH.                                                       "Minority" means a person who is:
+
+1.                                Black (having origins in any of the black racial groups of Africa);
+
+2.                                                  Hispanic (of Mexican, Puerto Rican, Cuban, Central or
+South American or other Spanish culture or origin, regardless of race);
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 28                     of 35
+3.                                                   Asian American (having origins in any of the original peoples of the Far East, Southeast Asia, the Indian subcontinent or the Pacific Islands);
+
+4.                                            American Indian and Alaska Native (having origins in any of the original peoples of North American and who maintain cultural identification through tribal affiliation or community recognition); or
+
+5.                                  Native Hawaiian                                                                                                                         or Other Pacifica Islander (having origins in any of the original peoples of Hawaii,
+Guam, Samoa or other Pacific Islands).
+
+II.                                                 "Minority population" means any readily identifiable group of minority persons who live in geographic proximity and, if circumstances warrant, geographically dispersed or transient persons (such as migrant workers or Native
+Americans) who would be similarly affected by a TSP.
+
+JJ.                                                       "Mixed-use development" includes areas of a mix of at least two of the following land uses and includes multiple tenants or ownerships:  residential, retail and office.
+This definition excludes large, single-use land uses such as colleges, hospitals, and business campuses.
+Minor incidental land uses that are accessory to the primary
+land use should not result                                                                                                                                                                              in a development being designated as "mixed-use development."
+The size and definition of minor incidental, accessory land uses allowed within large, single-use developments should be determined by cities and counties through their comprehensive plans andimplementing ordinances.
+
+KK.                                                    "Mobility" means the speed at which a given mode of travel operates in a specific location.
+
+LL.                                                       "Mode-split target" means the individual percentage of public transportation, pedestrian, bicycle and shared-ride trips expressed as a share of total person-trips.
+
+MM.                        "Motor vehicle" means automobiles, vans, public and private buses, trucks and semi-trucks, motorcycles and mopeds.
+
+NN.                                  "Motor vehicle level-of-service" means a measurement of congestion as a share of designed motor vehicle capacity of a road.
+
+OO.                                                       "Multi-modal" means transportation facilities or programs designed to serve many or all methods of travel, including
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 29                     of 35 all forms of motor vehicles, public transportation, bicycles and walking.
+
+PP.                                   "Narrow street design" means streets with less than 46 feet of total right-of-way and no more than 28 feet of pavement width between curbs.
+
+QQ.                                       “Near a major transit stop” means a parcel or ownership that is within 300 feet of a major transit stop.
+
+RR.                                                       "Non-SOV modal target" means a target for the percentage of total trips made in a defined area by means other than a private passenger vehicles carrying one occupant.
+
+SS.                               "Performance measure" means a measurement derived from technical analysis aimed at determining whether a planning
+policy is achieving the expected                            outcome or intent associated with the policy.
+
+TT.                                                       "Person-trips" means the total number of discrete trips by individuals using any mode of travel.
+
+UU.                                                 “Principal arterial” means limited-access                                                                                                                                                                                                                                                                                                                                                                                                                                          roads                                                       that serve longer-distance motor vehicle and freight trips and provide interstate, intrastate and cross-regional travel.
+See definition of Throughway.
+
+VV.                                        "Refinement plan" means an amendment to a transportation system plan which determines at a systems level the function, mode or general location of a transportation facility, service or improvement, deferred during system planning because detailed information needed to make the determination could not be reasonably obtained at that time.
+
+WW.                                         "Regional vehicle trips" are trips that are greater than five miles in length.
+
+XX.                                      "Residential Parking District" is a designation intended to protect residential areas from spillover parking generated by adjacent commercial, employment or mixed use areas, or other uses that generate a high demand for parking.
+
+YY.                        "RFP" means Metro’s Regional Framework Plan adopted pursuant to ORS chapter 268.
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 30                     of 35
+ZZ.                                                 "Routine repair and maintenance" means activities directed at preserving an existing allowed use or facility, without expanding the development footprint or site use.
+
+AAA.                                                       "RTFP" means this Regional Transportation Functional Plan.
+
+BBB.                                                       "Shared-ride" means private passenger vehicles carrying more than one occupant.
+
+CCC.                                  "Significant increase in Single Occupancy Vehicle (SOV) capacity" means a transportation project that increases the motor vehicle capacity of a roadway and warrants a new air quality conformity determination.
+This includes new facilities (e.g., a new arterial or throughway, a new interchange or interchange ramps, a new access road or a new bridge) or the addition of new, general-purpose or auxiliary lanes to an existing facility totaling one-quarter-lane mile or more in length.
+General-purpose lanes are defined as through travel lanes, two-way left turn lanes or dual turn lanes.
+Not included in this definition is any project that adds less than one-quarter lane-mile of general-purpose lane or auxiliary lane capacity.
+Also not included in this definition are realignments that replace rather than supplement existing roadways for through traffic, channelized turn lanes, climbing lanes, widening without adding new travel lanes, and facilities that are primarily for use by modes other than SOVs (such as bus lanes, HOV lanes, truck lanes, and
+bicycle and pedestrian facilities).
+Significant increases in SOV capacity should be assessed for individual facilities rather than for the planning area.
+
+DDD.                                                  "SOV" means a private motorized                                                                                                                                                                                                                                                                            passenger vehicle carrying one occupant (single-occupancy vehicle).
+
+EEE.                "Substantial compliance" means city and county comprehensive plans and implementing ordinances, on the whole, conform with the purposes of the performance standards in the functional plan and any failure to meet individual performance standard requirements is technical or minor in nature.
+
+FFF.                                                 "Throughway" means limited-access                                                                                                                                                                                                                                                                                                                                         roads                                                       that serve longer-distance motor vehicle and freight trips and provide interstate, intrastate and cross-regional travel.
+See definition for principal arterial.
+
+GGG.              "TPR" means the administrative rule entitles
+Transportation Planning Rule adopted by the Land
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 31                     of 35
+Conservation and Development to implement statewide planning Goal 12, Transportation.
+
+HHH.                      "Traffic calming" means street design or operational
+features intended to maintain low                          motor vehicle travel speed                                  to enhance safety for pedestrians, other non-motorized modes and adjacent land uses.
+
+III.                             "Transportation system management and operations" (TSMO) means programs and strategies that will allow the region to more effectively and efficiently manage existing and new multi-modal transportation facilities and services to preserve capacity and improve safety, security and reliability.
+TSMO has two components: (1) transportation system management, which focuses on making facilities better serve users by improving efficiency, safety and capacity; and (2) transportation demand management, which seeks to modify travel behavior in order to make more efficient use of facilities and services and enable users to take advantage of everything the transportation system offers.
+
+JJJ.                                                  "TriMet" means the regional service district that provides public mass transit to the region.
+
+KKK.                                                   "TSP" means a transportation system plan adopted by a city or county.
+
+LLL.                                         "UGB" means an urban growth boundary adopted pursuant to
+ORS 268.390(3).
+
+MMM.                                 "Update" means TSP amendments that change the planning horizon and apply broadly to a city or county and typically entails changes that need to be considered in the context of the entire TSP, or a substantial geographic area.
+
+NNN.                                  "Woonerf" means a street or group of streets on which pedestrians and bicyclists have legal priority over motor vehicles.
+
+(Ordinance No. 10-                                                                                                                                                                         1241B, § 5)
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 32                     of 35
+Table 3.08-1
+Regional Non-SOV Modal Targets
+(Share of average daily weekday trips for the year 2035)
+
+2040 Design Type                                                                           Non-Drive Alone Modal Target
+Portland central city                                                                                                     60-70%
+Regional centers
+Town                                            centers
+Main streets                                                                                                              45-                     55%
+Station communities
+Corridors
+Passenger intermodal facilities
+Industrial areas
+Freight intermodal facilities
+Employment areas                                                                                                          40-                     45%
+Inner neighborhoods
+Outer neighborhoods
+
+(Ordinance No. 10-                                                                                                                                                                         1241B, § 5)
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 33                     of 35
+Table 3.08-2
+Interim Regional Mobility Policy
+Deficiency Thresholds and Operating Standards
+Location                                                                                                                                                 Standard                                                           Standard
+PM 2-Hour
+Mid-                              Day                                      Peak A
+One-                              Hour                                 1st                 2nd
+Peak A                                                             Hou               Hour r
+Central City
+Regional Centers
+Town Centers                                                                                                                                                        .99                                                           1.1               .99
+Main Streets
+Station Communities
+Corridors
+Industrial Areas
+Intermodal Facilities
+Employment Areas                                                                                                                                                    .90                                                           .99                 .99
+Inner Neighborhoods
+Outer Neighborhoods
+
+I-84 (from I-                                                                     5 to I-                                                            205)                                                                                                                                                                                                                                                        .99                                           1.1                                               .99
+
+I-5 North (from Marquam Bridge to                                                                                                                                                                                                                     1.1                                               .99
+Interstate Bridge)                                                                                                                                                                                                                                                                                                                                              .99
+OR 99E (from Lincoln Street to OR 224                                                                                                                                                    .99                                                          1.1                                               .99
+interchange)
+US 26 (from I-405 to Sylvan                                                                                                                                                              .99                                                          1.1                                               .99
+interchange)
+I-405 B (I-                   5 South to I-                              5 North)                                                                                                                                                                                                                .99                                           1.1                                               .99
+Other Principal Arterial Routes                                                                                                                                     .90                                                           .99                 .99
+I-205 B
+I-84 (east of I-                                                                                                    205)
+I-5 (Marquam Bridge to Wilsonville)  B
+OR 217
+US 26 (west of Sylvan)
+US 30
+OR 8 (Murray Boulevard to Brookwood
+Avenue) B
+OR 212
+OR 224
+OR 47
+OR 213
+A.                          The demand-                                                                                                    to-                   capacity ratios in the table are for the highest two
+consecutive hours of weekday traffic volumes.
+The mid-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                day peak hour as
+the highest 60-                                                                                                                                           minute period between the hours of 9 a.m. and 3 p.m.
+The
+2nd hour is defined as the single 60-                                                                                                                                                      minute period either before or after
+the peak 60-                                                                                                             minute period, whichever is highest.
+B.                          A corridor refinement plan is required in Chapter 6 of the RTP, and will include a recommended mobility policy for each corridor.
+(Ordinance No. 10-                                                                                                                                                                         1241B, § 5)
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 34                     of 35
+Table 3.08-3 - Regional Parking Ratios
+(Parking ratios are based on spaces per 1,000 sq. ft of gross leasable area unless otherwise stated)
+Land Use                                                                                                                                                                                                                                                                                                                                                          Minimum Parking Maximum Maximum
+Requirements                                     Permitted                             Permitted
+(See Central City                                         Parking                      Parking Ratios
+Transportation                                      - Zone A:                             - Zone B:
+Management Plan for downtown Portland stds)
+Requirements May Not Transit and Rest of Region
+Exceed                                    Pedestrian
+Accessible 1
+Areas
+General Office (includes Office Park,                                                 2.7                                                       3.4                                                                                                                        4.1
+"Flex-                                        Space", Government Office & misc.
+Services) (gsf)
+Light Industrial                                                                      1.6                                                       None                                                                                                                        None
+Industrial Park
+Manufacturing (gsf)
+Warehouse (gross square feet; parking                                                 0.3                                                       0.4                                                                                                                        0.5
+ratios apply to warehouses 150,000 gsf or greater)
+Schools: College/                                                                     0.2                                                       0.3                                                                                                                        0.3
+University & High School
+(spaces/# of students and staff)
+Tennis Racquetball Court                                                              1.0                                                       1.3                                1.5
+Sports Club/Recreation Facilities                                                     4.3                                                       5.4                                6.5
+Retail/Commercial, including shopping                                                 4.1                                                       5.1                                                                                                                        6.2
+centers
+Bank with Drive-In                                                                    4.3                                                       5.4                                6.5
+Movie Theater                                                                         0.3                                                       0.4                                                                                                                        0.5
+(spaces/number of seats)
+Fast Food with Drive Thru                                                             9.9                                                       12.4                               14.9
+Other Restaurants                                                                     15.3                                                      19.1                               23
+Place of Worship                                                                      0.5                                                       0.6                                                                                                                        0.8
+(spaces/seats)
+Medical/Dental Clinic                                                                 3.9                                                       4.9                                5.9
+Residential Uses
+Hotel/Motel                                                                           1                                                         none                               none
+Single Family Detached                                                                1                                                         none                               none
+Residential unit, less than 500                                                       1                                                         none                                                                                                                        none
+square feet per unit, one bedroom
+Multi-family, townhouse, one bedroom                                                  1.25                                                      none                               none
+Multi-family, townhouse, two bedroom                                                  1.5                                                       none                               none
+Multi-                                        family, townhouse, three                1.75                                                      none                               none
+bedroom
+
+1          Ratios for uses not included in this table would be determined by cities and counties.
+In the event that a local government proposes a different measure, for example, spaces per seating area for a restaurant instead of gross leasable area,
+Metro may grant approval upon a demonstration by the local government that the parking space requirement is substantially similar to the regional standard.
+
+(Ordinance No. 10-                                                                                                                                                                         1241B, § 5)
+
+(Effective 09/12/12)                                                                                                                                                                                                                                                                                                                  3.08 - 35                     of 35

@@ -838,9 +838,19 @@ def test_footprints_yaml_sends_four_cities_driveways_to_the_alley():
     cl = sp.driveway_for("clackamas_unincorporated")
     assert cl is not None and cl.alley_access_required is True
     assert "845.02(C)(3)" in cl.cite
+    # Seven on 2026-12-07 (crossref-6; rel18 pack round 1): Troutdale
+    # 8.120.C.5.c.i and Fairview 19.30.040(F)(3)(a), the state model code's
+    # improved-alley sentence, coordinator calls 2026-12-07-troutdale-alley-access
+    # and -fairview-alley-access in flats/config/rulings.yaml.
+    tr = sp.driveway_for("troutdale")
+    assert tr is not None and tr.alley_access_required is True
+    assert "8.120.C.5.c.i" in tr.cite
+    fv = sp.driveway_for("fairview")
+    assert fv is not None and fv.alley_access_required is True
+    assert "19.30.040(F)(3)(a)" in fv.cite
     assert {j for j, dw in sp.driveway.items() if dw.alley_access_required} == {
         "portland", "gresham", "wilsonville", "west_linn",
-        "clackamas_unincorporated"}
+        "clackamas_unincorporated", "troutdale", "fairview"}
     assert sp.driveway_for("milwaukie").alley_access_required is not True
     assert "townhome_rear_court_alley" in sp.layout_methods
 

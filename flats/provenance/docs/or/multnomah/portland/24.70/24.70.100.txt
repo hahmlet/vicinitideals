@@ -1,0 +1,51 @@
+24.70.100 Drainage and Terracing.
+
+1 A. General.
+Unless otherwise indicated on the approved grading plan, drainage facilities and terracing must conform to the provisions of this Section.
+
+2 B. Terrace.
+Terraces at least 6 feet in width must be established at not more than 30-foot vertical intervals on all cut or fill slopes to control surface drainage and debris except that where only one terrace is required, it must be at mid-height.
+For cut or fill slopes greater than 60 feet and up to 120 feet in vertical height one terrace at approximately mid-height must be 12 feet in width.
+Terrace widths and spacing for cut and fill slopes greater than 120 feet in height must be designed by the civil engineer and approved by the City Administrator.
+Suitable access must be provided to permit proper cleaning and maintenance.
+
+3 A single run of swale or ditch may not collect runoff from a tributary area exceeding 13,500 square feet (projected) without discharging into a downdrain.
+
+4 C. Subsurface drainage.
+Cut and fill slopes must be provided with subdrainage as necessary for stability.
+Adequate culverts must be laid under all fills placed in natural watercourses and along the flow line of any tributary branches in such a manner that the hydraulic characteristics of the stream are not adversely altered.
+In addition, subdrainage must be installed if active or potential springs or seeps are covered by the fill.
+All culverts/subdrainage must be installed after the suitable subgrade preparation.
+Design details of culverts/subdrainage must be shown on each plan and be subject to the approval of the City Administrator and of other government/private agencies as may be required.
+
+5 A subdrain system must be provided for embedded foundation/ retaining walls and floor slabs where ground water or seepage has a potential to affect the performance of the structure.
+The plans must indicate
+
+1 1. subdrainage details with appropriate specifications,
+
+2 2. location of footing subdrain/discharge lines and,
+
+3 3. method of disposal.
+
+6 In lieu of above, walls/floors may be waterproofed and designed to resist hydrostatic pressure.
+
+7 D. Disposal.
+All drainage facilities must be designed to carry waters to the nearest practicable drainageway or approved stormwater management facility, as approved by the City Administrator and/or other appropriate jurisdiction as a safe place to deposit such waters.
+Erosion of ground in the area of discharge must be prevented by installation of non-erosive downdrains or other devices.
+
+8 Building pads must have a drainage gradient of 2 percent toward approved drainage facilities, unless waived by the City Administrator.
+
+9 Exception: The gradient from the building pad may be 1 percent if all of the following conditions exist throughout the permit area:
+
+1 1. No proposed fills are greater than 10 feet in maximum depth.
+
+2 2. No proposed finish cut or fill slope faces have a vertical line in excess of 10 feet.
+
+3 3. No existing slope faces that have a slope face steeper than 10 horizontal to 1 vertical have a vertical height in excess of 10 feet.
+
+10 E. Interceptor drains.
+Paved interceptor drains must be installed along the top of all cut slopes where the tributary drainage area above slopes towards the cut and has a drainage path greater than 40 feet measured horizontally.
+Interceptor drains must be paved with a minimum of 3 inches of concrete or gunite and reinforced.
+They must have a minimum depth of 12 inches and a minimum paved width of 30 inches measured horizontally across the drain.
+The slope of the drain must be approved by the City Administrator.
+

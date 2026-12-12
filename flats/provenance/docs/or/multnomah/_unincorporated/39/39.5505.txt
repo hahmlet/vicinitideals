@@ -1,0 +1,28 @@
+§ 39.5505 AREA AFFECTED.
+(A)  Except as otherwise provided in this section, the SEC Overlays shall apply to those lands with any of the following zoning overlay designations on the Multnomah County Zoning
+Map:
+Zoning Overlay Designation
+SEC: Significant Environmental Concern
+SEC-h: Significant Wildlife Habitats
+SEC-s: Significant Streams
+SEC-sw: Significant Scenic Waterways
+SEC-v: Significant Scenic Views
+SEC-w: Significant Wetlands
+SEC-wr: Significant Water Resources
+
+(B) The zoning maps used to designate the
+SEC-s zoning overlay were created digitally by interpreting various data sources including the hand drawn maps contained in the Goal 5 ESEE reports and Metro’s riparian and wildlife habitat inventories.
+Care was taken in the creation of the maps, but in some instances mapping inaccuracies have occurred during the process.
+In the event of a mapping inconsistency, the
+SEC-s zoning overlay shall be interpreted to be the Stream Conservation Area as defined in
+MCC 39.5520.
+
+(C) The zoning maps used to designate the
+SEC-wr zoning overlay were created digitally by interpreting various data sources and maps contained in the 2002 West of Sandy River Goal
+5 ESEE report.
+Care was taken in the creation of the maps, but in some instances mapping inaccuracies have occurred during the process.
+For those areas included in the 2002 West of
+Sandy River Plan, the SEC-wr zoning overlay shall be interpreted to be the Significant Water
+Resources as defined in MCC 39.5520.
+(Ord. 1330, Amended, 11/21/24; Ord. 1309, Amended,
+08/18/2022)

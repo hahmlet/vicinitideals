@@ -2,6 +2,18 @@
 {% block title %}{{ lot.address or lot.tlid }} — Lots — Viciniti Deals{% endblock %}
 
 {% block content %}
+{# What one reason rests on (Steph 2026-12-05): the code lines, the rulings, the measurement. #}
+{% macro cite_block(c) %}
+<div class="reason-cite muted" style="font-size:11px;margin:1px 0 3px 0">
+  Rests on:
+  {% for p in c.code %}{% if p.link %}<a class="cite-code" href="{{ p.link }}" target="_blank" rel="noopener" title="{{ p.ref }}">{{ p.section or p.ref }}</a>{% else %}<span class="cite-code" title="not held">{{ p.section or p.ref }}</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+  {% if c.code and c.ruling %}; {% endif %}
+  {% for r in c.ruling %}<span class="cite-ruling" title="{{ r.ruling }}">ruling {{ r.id }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
+  {% if c.measure %}{% if c.code or c.ruling %}; {% endif %}<span class="cite-measure">measured: {{ c.measure }}</span>{% endif %}
+  {% if c.design %}<span class="cite-design"> (design: {{ c.design }})</span>{% endif %}
+  {% if c.note %}<span class="cite-note" title="the run's citation key {{ c.key }}"> &mdash; {{ c.note }}</span>{% endif %}
+</div>
+{% endmacro %}
 <div class="topbar">
 </div>
 
@@ -145,6 +157,7 @@
                 — short by {{ "{:,.1f}".format(b.shortfall) }}{{ b.units }}{% if b.observed is not none and b.threshold is not none %} <span class="muted">({{ "{:,.1f}".format(b.observed) }} where {{ "{:,.1f}".format(b.threshold) }} is the line)</span>{% endif %}{% endif %}
                 {% if b.source %}<span class="muted">· {{ b.source }}</span>{% endif %}
                 {% if b.relief %}<div class="muted">The code offers a way round it ({{ b.relief }}{% if b.relief_tier %}, {{ b.relief_tier }}{% endif %}). Logged, not counted on: no variances for now.</div>{% endif %}
+                {% if b.cite %}{{ cite_block(b.cite) }}{% endif %}
               </li>
               {% endfor %}
             </ul>
@@ -158,6 +171,7 @@
               <li class="rule-flag" data-flag="{{ f.code }}" data-counts="{{ 'yes' if f.counts else 'no' }}">{{ f.what }}
                 <span class="muted">· {{ f.key }}{% if f.severity is not none %} · severity {{ f.severity }}{% endif %}</span>
                 {% if f.counts %}<span class="badge badge-yellow">holds it at yellow</span>{% elif f.severity == 0 %}<span class="muted">· clears whatever the answer: screened both ways, it never misses</span>{% else %}<span class="muted">· too small to change the colour</span>{% endif %}
+                {% if f.cite %}{{ cite_block(f.cite) }}{% endif %}
               </li>
               {% endfor %}
             </ul>

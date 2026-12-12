@@ -1,0 +1,95 @@
+1006.03 Water Supply
+
+1 Development which has a need for, or will be provided with, public or community water service shall install water service facilities and grant necessary easements pursuant to the requirements of the district or company serving the development.
+
+2 Approval of a development that requires public or community water service shall be granted only if the applicant provides a preliminary statement of feasibility from the water system service provider.
+
+1 The statement shall verify that water service, including fire flows, is available in levels appropriate for the development and that adequate water system capacity is available in source, supply, treatment, transmission, storage and distribution.
+Alternatively, the statement shall verify that such levels and capacity can be made available through improvements completed by the developer or the system owner.
+
+2 If the statement indicates that water service is adequate with the exception of fire flows, the applicant shall provide a statement from the fire district serving the subject property that states that an alternate method of fire protection, such as an on-site water source or a sprinkler system, is acceptable.
+
+3 The statement shall be dated no more than one year prior to the date a complete land use application is filed and need not reserve water system capacity for the development.
+
+3 Prior to final approval of a partition or subdivision, the applicant shall provide evidence that any wells in the tract subject to temporary or permanent abandonment under Oregon Revised Statutes (ORS) 537.665 have been properly abandoned.
+
+4 The following standards apply inside the Portland Metropolitan Urban Growth Boundary, Government Camp, Rhododendron, Wemme/Welches, Wildwood/Timberline, and Zigzag Village:
+
+1 Land divisions or other development requiring water service shall not be approved, except as provided in Subsection 1006.03(D)(4), unless they can be served by a public water system in compliance with drinking water standards as determined by the Oregon Health Authority.
+
+2 Development requiring water service within the boundaries of a water service system, created pursuant to ORS chapters 264, 450, or 451, shall receive service from this system.
+
+3 New public water systems shall not be created unless formed pursuant to ORS chapters 264, 450, or 451.
+
+4 A lot of record not located within the approved boundaries of a public water system may be served by an alternative water source.
+
+5 The following standards apply outside the Portland Metropolitan Urban Growth Boundary, Government Camp, Rhododendron, Wemme/Welches, Wildwood/Timberline, and Zigzag Village:
+
+1 Applicants shall specify a lawful water source for the proposed development, such as a public or community water system, certificated water right, or exempt-use well.
+
+2 If use of an exempt-use well is proposed, subdivisions—as well as the following types of development in a sensitive groundwater area: partitions, Type II replats, and industrial, commercial, or institutional development—must affirmatively demonstrate that:
+
+1 The subject aquifer is capable of sustaining the proposed development with sufficient potable water.
+
+2 The proposed development is not likely to unreasonably interfere with existing wells.
+"Unreasonably interfere" means that a proposed development will result in one or more senior groundwater appropriators being unable to obtain either the permitted or the customary quantity of groundwater, whichever is less, from a reasonably efficient well that fully penetrates the aquifer where the aquifer is relatively uniformly permeable.
+However, in aquifers where flow is predominantly through fractures, full penetration may not be required as a condition of finding substantial or undue interference.
+
+3 The proposed development is not likely to contribute to the overdraft of the affected aquifer.
+
+3
+Except for land divisions in which all proposed lots are already developed with the maximum number of dwelling units that would be allowable following the land division (excluding potential temporary dwellings for care), and except for industrial, commercial, and institutional development demonstrated to have no statistical increase in water usage, an applicant for any proposed development subject to Subsection 1006.03(E)(2) shall submit a hydrogeologic review with the subject application.
+The purposes of a hydrogeologic review are to provide information and professional analysis regarding the geology and hydrogeology of the area in the immediate vicinity of the proposed development for the County to determine compliance with Subsection 1006.03(E)(2).
+Study findings, maps, and conclusions shall be presented in a clear and understandable report.
+
+1 A hydrogeologic review report shall include sufficient evidence and analysis to demonstrate compliance with Subsection 1006.03(E)(2), and at a minimum, shall include the following information:
+
+1 A map showing all lots and parcels within at least one-quarter mile of the proposed development;
+
+2 The location, as determined by publicly available information, of all known wells on all lots or parcels within at least one-quarter mile of the proposed development, and the quantity of water permitted to be used;
+
+3 The estimated use of groundwater within at least one-quarter mile of the proposed development, including but not limited to, 400 gallons per day of household use for each lot and parcel, 2,000 gallons per day for lawn and landscape irrigation from June through September, and water use from permitted wells.
+The estimated use of groundwater shall include any development or tentative land division which has been approved by the county, and shall assume development of a single-family residence on each undeveloped lot or parcel;
+
+4 The quantity of water the proposed land use will utilize.
+If the proposal is for residential use, water use shall be calculated as 400 gallons per day per household and 2000 gallons per day for lawn and landscape irrigation from June through September.
+If the proposal is for a land division for residential purposes, all proposed lots or parcels shall be included in the calculation, and the calculation shall assume that the remainder of the tract will be developed at its allowed density;
+
+5 Identification of aquifers in the area of the subject property;
+
+6 Compilation and review of available geologic and hydrogeologic studies of the review area;
+
+7 Compilation and evaluation of available well deepening and replacement well information in the review area;
+
+8 Compilation and analysis of existing geologic information, including representative well logs, physical location of representative wells, and an evaluation of the local stratigraphy and geologic structure in the review area;
+
+9 Compilation and analysis of existing and available water level and pump test information including evaluation of long-term stability and sustainability of groundwater levels (heads); and
+
+10 Interpretation of the information gathered for Subsections 1006.03(E)(3)(a)(i) through (ix), including preparation of geologic and hydrogeologic maps and cross sections necessary to support and/or illustrate the interpretation.
+
+2 A hydrogeologic review shall conclude that there is sufficient information to demonstrate compliance with Subsection 1006.03(E)(2), and may need to be based on draw down tests or other physical measurements where necessary.
+
+3 The Planning Director may, at the Director's discretion, allow an applicant to modify the water use assumptions used in the hydrogeologic review where an applicant proposes enforceable water conservation and/or reuse measures, including but not limited to:
+
+1 Gray water use;
+
+2 Water conserving appliances and fixtures;
+
+3 Landscaping with drought resistant plants; or
+
+4 Rainwater harvest and/or the use of cisterns.
+
+To be deemed enforceable, any conservation or reuse measure must be approved by County Counsel.
+
+4 All reviews and plans required by Subsection 1006.03(E) shall be reviewed by a qualified professional of the County's choice during the development review process.
+Such review shall include examination to ensure required elements have been completed, study procedures and assumptions are generally accepted, and all conclusions and recommendations are supported and reasonable.
+
+5 Outside of sensitive groundwater areas, the Planning Director may, at the Director's discretion, waive some or all of the requirements for a hydrogeologic review where an applicant demonstrates through well logs or other evidence that the specified information is not necessary to determine compliance with Subsection 1006.03(E)(2).
+
+6 Water service for partitions and subdivisions shall be provided according to the provisions of ORS 92.090.
+When no water is to be provided by a public or community water system, there shall be a note on the final plat indicating that no public water service is being provided, in addition to the filing and disclosure requirements of ORS 92.090.
+
+7 Approved land divisions at densities requiring public water service shall include a note on the final plat indicating public water service is required for development.
+
+8 For a major subdivision, all lots shall be served by a single public or community water source.
+

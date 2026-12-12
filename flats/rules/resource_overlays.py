@@ -55,9 +55,10 @@ in CLEARED below with the sentence that says so.
 
 Touch-only: quadfit's ``ovl_<key>`` is True when any part of the lot is in
 the area. Several codes reach 25 to 100 ft past it (Wilsonville 4.139.05,
-Milwaukie 19.402.3.A, Happy Valley 16.34.060, Gladstone 17.25.020(A)); a lot
+Milwaukie 19.402.3.A, Gladstone 17.25.020(A)); a lot
 inside that reach but outside the polygon is not flagged. That is the
-under-reach overlays.yaml records for each of them.
+under-reach overlays.yaml records for each of them. Happy Valley's 100 ft
+(16.34.060.A.1) is held since 2026-12-05 by ``happy_valley_nroz_reach``.
 """
 
 from __future__ import annotations
@@ -134,15 +135,31 @@ PERMITS: tuple[Permit, ...] = (
     ),
     Permit(
         "wood_village_wqr",
-        "a Wood Village water quality resource area (stream or wetland corridor)",
+        "on or within 100 ft of a Wood Village water quality resource area (stream or "
+        "wetland corridor)",
         "WVDC 430.190 (a Construction Management Plan before any permit in a WQRA); "
+        "430.140.A-B (the section, and the plan, reach 100 ft beyond it); "
         "430.170.A forbids new structures inside it",
     ),
     Permit(
         "wood_village_hca",
-        "a Wood Village habitat conservation area",
-        "WVDC 430.140.A and 430.210.A(7) (the HCA marked and kept undisturbed through "
+        "on or within 100 ft of a Wood Village habitat conservation area",
+        "WVDC 430.140.A-B (the section, and a Construction Management Plan, reach 100 ft "
+        "beyond it) and 430.210.A(7) (the HCA marked and kept undisturbed through "
         "construction); 430.170.A forbids new structures inside it",
+    ),
+    # Wood Village's WQ Map is only "a general indicator" of its stream
+    # corridors (streams-207, 2026-12-07): the federal stream map is held at
+    # Table 1's widest corridor plus the section's 100 ft reach.
+    Permit(
+        "wood_village_wqr_nhd",
+        "within 300 ft of a stream on the federal stream map (Wood Village's stream corridor "
+        "reaches up to 200 ft on steep ground and its rules 100 ft beyond that, and its own "
+        "map is only a general indicator: the corridor is fixed in the field)",
+        "WVDC 430.140.D(1) ('The WQ Map is a general indicator of the location of vegetated "
+        "corridors'), 430.130 Table 1 (15 to 200 ft by the stream's class and the slope beside "
+        "it, neither measured here), 430.140.A and H (the section reaches 100 ft beyond the "
+        "corridor), 430.170.A (no new structures in it)",
     ),
     Permit(
         "dsl_lwi_wetlands",
@@ -235,6 +252,13 @@ PERMITS: tuple[Permit, ...] = (
         "happy_valley_nroz",
         "Happy Valley's Natural Resources Overlay Zone",
         "HV LDC 16.34.060 (further environmental review; map verification)",
+    ),
+    Permit(
+        "happy_valley_nroz_reach",
+        "within 100 ft of Happy Valley's Natural Resources Overlay Zone (map verification is "
+        "the Planning Official's call)",
+        "HV LDC 16.34.060.A.1 (development may skip map verification only where it is clearly "
+        "at least 100 ft from the NROZ with no impact)",
     ),
     Permit(
         "happy_valley_slope",
@@ -371,7 +395,7 @@ PERMITS: tuple[Permit, ...] = (
         "fema_sfha",
         "the FEMA 100-year flood area outside the floodway",
         "fringe building stays by right with elevation and fill standards (Gresham GDC 5.0120, "
-        "Troutdale TDC 4.500, MCC 39.5030, PCC 24.50; West Linn 27.070)",
+        "Troutdale Development Code 14.025.B.1 and 14.040.H.1, MCC 39.5030, PCC 24.50; West Linn 27.070)",
     ),
     # Portland's own flood map beside FEMA's (FOLLOWUPS 202, 2026-11-18): the
     # same conditions, so the same closer look, under its own key so a lot
@@ -382,6 +406,22 @@ PERMITS: tuple[Permit, ...] = (
         "PCC 24.50.040 E adopts the map; 24.50.050 J sets the flood protection elevation 2 ft "
         "above the 1996 flood (1 ft by the Columbia); 24.50.060 F.2.a lowest floor at or above it, "
         "G.2.c 1:1 compensating excavation for fill",
+    ),
+    # Portland's unmapped watercourses and its greenway letters (reread-gaps,
+    # 2026-12-08; quadfit overlays.yaml says which layer and why).
+    Permit(
+        "pdx_watercourse_nhd",
+        "within 50 ft of a stream on the federal stream map (Portland makes any watercourse "
+        "draining about an acre a flood hazard area with a floodway at least 15 ft wide, set "
+        "case by case; no city map shows it)",
+        "PCC 24.50.050 I (unidentified watercourse flood zones, floodway at least 15 ft); "
+        "24.50.060 D (no building in a floodway without an engineer's no-rise analysis)",
+    ),
+    Permit(
+        "pdx_greenway",
+        "Portland's Greenway overlay (n, r, g, i or q on the zoning map)",
+        "PCC 33.440.310.A (new development needs greenway review) and 33.440.350.A (the "
+        "Willamette Greenway design guidelines must be met)",
     ),
     # Unincorporated Multnomah's own Part 5 maps (FOLLOWUPS 232, read
     # 2026-11-29; quadfit overlays.yaml multco_* says which layer and why).
@@ -512,6 +552,43 @@ PERMITS: tuple[Permit, ...] = (
         "CDC 410-4.1 B (an engineering geology report before the development application on "
         "landslide-susceptible ground); ruling 2026-11-28-washington-landslide-yellow-note",
     ),
+    # Sandy and Estacada name DOGAMI's mapping in their own codes (SDC
+    # 17.56.10; EMC 16.68.030, with a 100 ft reach): the state's SLIDO layers
+    # flag the lot for the study each asks, never carved (overlay-maps-204,
+    # FOLLOWUPS 204; rulings 2026-12-08-sandy-landslide-yellow-note and
+    # 2026-12-08-estacada-landslide-yellow-note).
+    Permit(
+        "sandy_landslide",
+        "a landslide deposit on the state's landslide map (Sandy's hillside chapter applies to a "
+        "parcel with DOGAMI-mapped slope hazards and asks an engineering geology report for "
+        "building on them)",
+        "SDC 17.56.10 (the chapter applies to any parcel with slope hazards mapped by DOGAMI); "
+        "17.56.40 Table 1 rows A and C (nothing further only where development avoids DOGAMI hazard "
+        "areas and the analysis areas; an Engineering Geology Report for development on them)",
+    ),
+    Permit(
+        "sandy_landslide_scarp",
+        "a landslide scarp on the state's landslide map (Sandy's hillside chapter applies to a "
+        "parcel with DOGAMI-mapped slope hazards and asks an engineering geology report for "
+        "building on them)",
+        "SDC 17.56.10 (the chapter applies to any parcel with slope hazards mapped by DOGAMI); "
+        "17.56.40 Table 1 row C (an Engineering Geology Report for development on DOGAMI hazard areas)",
+    ),
+    Permit(
+        "estacada_landslide",
+        "a landslide deposit on the state's landslide map lies on or within 100 ft of this lot "
+        "(Estacada asks a geotechnical analysis of landslide areas and all property within 100 ft)",
+        "EMC 16.68.030 (hazards identified in DOGAMI Bulletin 99; 4.1, a site specific geotechnical "
+        "analysis for geologically recent landslide areas including all property within 100 ft); "
+        "16.16.040 and each zone (a geotechnical analysis for a natural hazard area listed in 16.68.030)",
+    ),
+    Permit(
+        "estacada_landslide_scarp",
+        "a landslide scarp on the state's landslide map lies on or within 100 ft of this lot "
+        "(Estacada asks a geotechnical analysis of landslide areas and all property within 100 ft)",
+        "EMC 16.68.030 4.1 (a site specific geotechnical analysis for geologically recent landslide "
+        "areas including all property within 100 ft)",
+    ),
     # Washington County's drainage hazard areas, the 25-year flood ground off
     # FEMA's map, admit no pod (CDC 106-63, 421-2.4, 421-5, 421-6) and are
     # mapped only on Army Corps sheets kept at the county (421-1.2). A lot
@@ -536,6 +613,20 @@ PERMITS: tuple[Permit, ...] = (
             ("washington_drainage_hazard_metro", "Metro's stream map"),
             ("washington_drainage_hazard_nhd", "the USGS stream map"),
         )
+    ),
+    # King City's identical chapter (KCMC 16.140, coverage wave 1, cov-wash
+    # 2026-12-05): no map of its 25-year flood ground, and a delineation for a
+    # permit within 250 ft of FEMA's boundary (16.140.040 B.2), so a lot that
+    # near FEMA's area is the same closer look, never carved.
+    Permit(
+        "king_city_drainage_hazard",
+        "within 250 ft of FEMA's flood area (King City's drainage hazard areas, the 25-year flood "
+        "ground where a fourplex is not allowed, are on no map: have an engineer delineate the "
+        "floodplain and the 25-year flood before applying)",
+        "KCMC 16.24 (a drainage hazard area floods in a twenty-five year storm); 16.140.040 B.2 "
+        "(a registered engineer's or surveyor's delineation within 250 ft of the map boundary); "
+        "16.140.020 (no quadplex or townhouse listed); rulings "
+        "2026-11-29-washington-drainage-hazard-yellow-note and 2026-12-05-king-city-flood-area-red",
     ),
     # The water areas five cities' codes say their own maps leave out
     # (offmap-hunt, 2026-11-30): Gladstone, Happy Valley, Milwaukie, West
@@ -563,6 +654,53 @@ PERMITS: tuple[Permit, ...] = (
             ("title3_offmap_nwi", "a wetland on the National Wetlands Inventory"),
             ("title3_offmap_lwi", "a wetland on the state's local wetland inventory"),
         )
+    ),
+    # Milwaukie and Troutdale protect an intermittent stream only where 50
+    # acres or more drain to it (lakes-drainage, 2026-12-07): the federal
+    # stream map less the intermittent and ephemeral lines draining under 50
+    # acres on NHDPlus HR.
+    Permit(
+        "title3_offmap_nhd_drained",
+        "within 200 ft of a stream on the federal stream map that runs year-round, is "
+        "unclassified, or drains 50 acres or more (the city's water quality area reaches up to "
+        "200 ft from such a stream on steep ground, and its own map does not show every one: a "
+        "boundary verification decides it)",
+        "Milwaukie 19.402.15 ('the NR Map is a general indicator'), Table 19.402.15, 19.201 "
+        "(protected streams: those carrying year-round flow, or downstream of the point where 50 "
+        "acres drain to them); Troutdale 4.311 ('Title 3 and Title 13 maps are used as reference "
+        "only'), 4.316, 1.040 (the same definitions): a corridor of 15 to 200 ft by the stream's "
+        "class and the slope beside it, the slope not measured here",
+    ),
+    # Natural lakes are primary protected water features in the same codes
+    # (lakes-drainage, 2026-12-07); none of them held a lake layer.
+    Permit(
+        "title3_offmap_nhd_lake",
+        "within 200 ft of a lake on the federal map (the city protects natural lakes, its water "
+        "quality area reaches up to 200 ft from one on steep ground, and its own map does not "
+        "show every one: a boundary verification decides it)",
+        "Gladstone 17.27 (natural lakes are primary protected water features; 'the map is "
+        "reference only'), Table 1; Happy Valley 16.34.020.A (the zone applies 'within 200 feet "
+        "of a Protected Water Feature', natural lakes included); Milwaukie 19.201 and 19.402.15 "
+        "('the NR Map is a general indicator'); Troutdale 1.040 and 4.311 ('used as reference "
+        "only'), 4.316: a corridor of 50 to 200 ft by the slope beside the lake, not measured "
+        "here",
+    ),
+    Permit(
+        "wood_village_wqr_nhd_lake",
+        "within 300 ft of a lake on the federal map (Wood Village protects natural lakes, its "
+        "corridor reaches up to 200 ft on steep ground and its rules 100 ft beyond that, and its "
+        "own map is only a general indicator)",
+        "WVDC 430.130 Table 1 note 1 (natural lakes are primary protected water features; up to "
+        "200 ft), 430.140.D(1) ('The WQ Map is a general indicator'), 430.140.A (the section "
+        "reaches 100 ft beyond the corridor)",
+    ),
+    Permit(
+        "fairview_lake_nhd",
+        "within 50 ft of Fairview Lake on the federal map (Fairview's lake buffer, which its "
+        "natural resource map shows only as a general indicator)",
+        "FMC 19.106.060 (a protected riparian buffer of 50 ft from the top of Fairview Lake's "
+        "bank; alteration in it needs a permit) and 19.106.080.A (the map 'is a general "
+        "indicator of protected resources')",
     ),
     Permit(
         "fairview_nrl_nhd",
@@ -595,6 +733,7 @@ PERMITS: tuple[Permit, ...] = (
             ("cws_offmap_nhd_area", "a river's area on the federal stream map"),
             ("cws_offmap_nwi", "a wetland on the National Wetlands Inventory"),
             ("cws_offmap_lwi", "a wetland on the state's local wetland inventory"),
+            ("cws_offmap_nhd_lake", "a lake, pond or reservoir on the federal map"),
         )
     ),
     # The federal stream map (USGS NHD, 1:24,000) where a city has no stream
@@ -632,10 +771,31 @@ PERMITS: tuple[Permit, ...] = (
         "SDC 17.60.30 A.1 (80 ft from the top of bank of a fish-bearing stream), inside the "
         "FSH overlay district (17.60.10 A)",
     ),
+    # OAR 660-046-0010(3)(a)(A)(iii): a city with no OAR 660-023-0090 riparian
+    # programme "must apply a 100-foot setback to Middle Housing developed
+    # along a riparian corridor" (lane state-gaps 2026-12-08). A closer look.
+    *(
+        Permit(
+            key,
+            f"within 100 ft of {what} on the federal stream map (the state's riparian "
+            "setback where no riparian corridor programme is held)",
+            "OAR 660-046-0010(3)(a)(A)(iii) (100 ft along a riparian corridor where the city "
+            "has adopted no OAR 660-023-0090 regulations); the bank is not measured",
+        )
+        for key, what in (
+            ("state_riparian_nhd", "a stream"),
+            ("state_riparian_nhd_area", "a river's area"),
+            ("state_riparian_clackamas", "a stream"),
+            ("state_riparian_clackamas_area", "a river's area"),
+            ("state_riparian_canby", "a stream"),
+            ("state_riparian_sandy", "a stream"),
+            ("state_riparian_medium_area", "a river's area"),
+        )
+    ),
     Permit(
         "estacada_currin_creek",
-        "within 70 ft of Currin Creek on the federal stream map (Estacada allows no structure "
-        "there)",
+        "within 95 ft of Currin Creek's line on the federal stream map, its 70 ft from the "
+        "high water line plus half the channel (Estacada allows no structure there)",
         "EMC 16.16.040 M.1 and 16.25.050: no structure within 70 ft of the mean high water "
         "line of Currin Creek",
     ),
@@ -898,6 +1058,33 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="wilsonville",
         file="or/clackamas/wilsonville/willamette-river-greenway.geojson",
     ),
+    # Gladstone's Greenway Conditional Use District (GMC 17.28, read whole
+    # 2026-12-05, lane cov-clack-b). 17.28.030: every development of the
+    # primary zone's uses in the GW district is "subject to GMC Section
+    # 17.28.040 (requirements to obtain a development permit) and Chapter
+    # 17.70 (conditional uses)" (17.28.greenway.txt#L35), on findings made
+    # "to the greatest possible degree" (#L55-L59, #L67-L75), and 17.28.050(6)
+    # sets the greenway setback line "on a case-by-case basis" (#L107). The
+    # district is "as designated on the Gladstone Plan and Zoning Map" (#L27),
+    # which the city publishes with base zones only; the state's 1976 line
+    # (ORS 390.310-390.368, the statute 17.28 implements) is held. Coordinator
+    # call 2026-12-05 (rulings.yaml 2026-12-05-gladstone-greenway-yellow-
+    # within-100ft), by analogy to Steph's county ruling: a Gladstone lot
+    # within 100 ft of the line, either side, is a closer look, never RED.
+    Traced(
+        "gladstone_greenway",
+        "this lot is within 100 ft of Oregon's 1976 Willamette River Greenway line, so it may "
+        "lie in Gladstone's greenway district, where any new building needs a greenway "
+        "development permit and a conditional use, with a setback from the river set case by "
+        "case; the city's own map settles it (coordinator call 2026-12-05)",
+        "GMC 17.28.020 (the GW district as designated on the Gladstone Plan and Zoning Map); "
+        "17.28.030 (development subject to a 17.28.040 development permit and Chapter 17.70 "
+        "conditional uses); 17.28.050(6) (a greenway setback line established case by case); "
+        "ruling 2026-12-05-gladstone-greenway-yellow-within-100ft (coordinator call, by "
+        "analogy to 2026-11-28-clackamas-greenway-yellow-within-100ft)",
+        jurisdiction="gladstone",
+        file="or/clackamas/gladstone/willamette-greenway-1976-100ft.geojson",
+    ),
     # Milwaukie's regulatory floodplain (FOLLOWUPS 202 and 222, Title 18 read
     # whole 2026-11-28). MMC 18.08.010 defines it as "floodplain mapped as either:
     # 1. The land area inundated by the base flood on the Flood Insurance Rate
@@ -1100,6 +1287,58 @@ TRACED: tuple[Traced, ...] = (
         jurisdiction="sandy",
         file="or/clackamas/sandy/fsh-overlay-17-60.geojson",
     ),
+    # Canby's significant wetlands (FOLLOWUPS 204 item 2, overlays-204
+    # 2026-12-05). CMC 16.140.030 (or/clackamas/canby/cmc.16.140.030.txt#L3)
+    # asks a wetland delineation "For any proposed development impacting
+    # significant wetlands or within 50 feet of identified significant
+    # wetlands", and 16.140.050(1) bars new development inside one. The map
+    # 16.37.020 and 16.39.020 adopt (the 1994 inventory) is kept on file, not
+    # published; the city's 2018 "Wetland and Riparian Map" sheet, which says
+    # it is for illustration and planning, is traced off its vector outlines,
+    # registered to the city limits (median 15 ft, 90th percentile 55 ft) and
+    # grown 50 ft. A closer look only, never red: the sheet is not the adopted
+    # map and its line is coarse. quadfit's canby_wetland_reach (the national
+    # inventory grown 50 ft) stays beside it.
+    Traced(
+        "canby_significant_wetland",
+        "a significant wetland on Canby's wetland and riparian map lies on or within 50 ft of this "
+        "lot, so development here needs a wetland delineation first, and none may be built inside "
+        "the wetland; the map is a planning sheet traced to about 55 ft, so a person must look",
+        "CMC 16.140.030 (the wetland rules apply to significant wetlands on the Canby Wetlands and "
+        "Riparian map; a delineation for development within 50 ft of one); 16.140.050(1) (no new "
+        "development within a locally significant wetland); 16.37.020, 16.39.020 (the inventory "
+        "map adopted by reference)",
+        jurisdiction="canby",
+        file="or/clackamas/canby/significant-wetlands-50ft.geojson",
+    ),
+    # Canby's Hazard Overlay Zone (FOLLOWUPS 204, overlay-maps-204
+    # 2026-12-08). CMC 16.40.010 puts H on the properties "identified as
+    # having steep slopes or potential for flooding" (cmc.16.40.txt#L17-L21);
+    # inside it the only home permitted outright is "One single-family
+    # dwelling per lot" (#L55), and every other use the base zone allows is a
+    # conditional use on which the Planning Commission requires proof of a
+    # floor a foot above base flood and "may impose special conditions"
+    # (16.40.030 A, #L75-L80), with grading and tree-cutting plans reviewed
+    # (16.40.040, #L84-L93). The floor height is a measured standard nobody
+    # has measured for the lot, and the hazard that put H there is not
+    # measured either, so the closer look, as Sandy's FSH overlay is: YELLOW,
+    # never GREEN, never RED. The city publishes no H layer; the county's
+    # zoning layer carries it for Canby (JUR 145, ZOVER 'H', four polygons),
+    # held as served and widened by how far each sits off the tax lots.
+    Traced(
+        "canby_hazard_overlay",
+        "Canby's Hazard Overlay (steep slopes or flood-prone ground) reaches this lot, so anything "
+        "beyond one house per lot is a conditional use: the Planning Commission must see the floor "
+        "a foot above flood level and may add conditions, and grading and tree-cutting plans are "
+        "reviewed; nobody has measured the hazard or the floor height for this lot",
+        "CMC 16.40.010 (H applies to properties identified as having steep slopes or potential for "
+        "flooding); 16.40.020 A (one single-family dwelling per lot permitted outright); 16.40.030 A "
+        "(all other uses of the base zone conditional; base floor at least one foot above base "
+        "flood; special conditions may be imposed); 16.40.040 (grading and tree-cutting plans "
+        "reviewed)",
+        jurisdiction="canby",
+        file="or/clackamas/canby/hazard-overlay-16-40.geojson",
+    ),
 )
 
 #: Every area a RESOURCE-PERMIT flag can name, measured or traced.
@@ -1152,6 +1391,116 @@ CLEARED: Mapping[str, str] = {
         "exterior alteration within the River Overlay zones is reviewed'"
     ),
 }
+
+@dataclass(frozen=True, slots=True)
+class Crossing:
+    """What the code asks of paving laid across a carve that carries no flag
+    of its own: the drive from the street to the parking, or a lane or court
+    the drawing puts on it (FOLLOWUPS 206).
+
+    A lot clear of these carves owes nothing for them (CLEARED; rulings.yaml
+    ``2026-11-18-river-e-clear-stays-green`` and
+    ``2026-11-18-multnomah-title3-clear-stays-green``), so nothing names them
+    on a lot page until the plan touches one. Where it does, the lot is held
+    YELLOW by :func:`flats.ingest.quadfit.plan_on_carve_checked`, whose flag
+    names each such carve on the lot with the sentence below. None of the
+    six lets a new private drive across by right: each asks a review, a
+    certification, or forbids it -- so the hold stands, and is YELLOW rather
+    than RED only because another placement may keep the drive off it."""
+
+    #: quadfit's overlay key; s5o's column is ``ovl_<key>``.
+    key: str
+    #: What the area is, said to somebody reading a lot page.
+    words: str
+    #: What the code asks of a new drive across it, with the stored text
+    #: (``path#Lnn``) that says so.
+    asks: str
+    #: Where the carve has no flag twin; empty = wherever quadfit lays it.
+    jurisdictions: tuple[str, ...] = ()
+
+    @property
+    def column(self) -> str:
+        return f"ovl_{self.key}"
+
+
+_DOCS = "flats/provenance/docs/or"
+
+#: The six carves with no flag twin (carve-overlap hand-off, 2026-11-18), each
+#: with what its code asks of a drive laid across it (read 2026-12-05).
+CROSSINGS: tuple[Crossing, ...] = (
+    Crossing(
+        "pdx_river_e",
+        "Portland River Environmental overlay zone",
+        "a new drive is disturbance inside 'e': by right only within PCC 33.475.440.O.1's cap "
+        "('The maximum disturbance area allowed within the River Environmental overlay zone on the "
+        "site ... Table 475-4', unmeasured here) and O.2's setbacks, else River Review; 33.475.405.D "
+        f"exempts only existing roads ({_DOCS}/multnomah/portland/33.475.txt#L1482-L1486, #L932-L934)",
+    ),
+    Crossing(
+        "gresham_hillside",
+        "Gresham Highly Sloped Subarea (HSS)",
+        "GDC 5.0210(A)(2): 'The disturbance area must be entirely outside the HSS except as provided "
+        "in Section 5.0212' (Alternate Review, Type II); 5.0211(A): 'Quadplex, Townhouses ... are "
+        f"prohibited in HSS' ({_DOCS}/multnomah/gresham/5.0200.hillside-geologic-risk.txt#L479, "
+        "#L556, #L162)",
+    ),
+    Crossing(
+        "oregon_city_nrod",
+        "Oregon City Natural Resource Overlay District",
+        "OCMC 17.49.090(G): roads 'subject to OCMC 17.49.150' 'pursuant to a Type II process'; "
+        "17.49.150 applies to 'private roads within the NROD, including ... driveways' "
+        f"({_DOCS}/clackamas/oregon-city/17.zoning.txt#L12368-L12371, #L12394-L12395, "
+        "#L12634-L12639)",
+    ),
+    Crossing(
+        "tualatin_wpd_nobuild",
+        "Tualatin Wetlands Protected Area",
+        "TDC 71.065: 'no permanent use of the Wetlands Protected Area (WPA) will be allowed other "
+        "than passive nature study, wildlife protection and enhancement' and named works; 71.067: "
+        "'All crossings of the Wetland Protection District have been completed and no additional "
+        f"crossings are contemplated' ({_DOCS}/clackamas/tualatin/71/71.065.txt#L2-L3, "
+        f"{_DOCS}/clackamas/tualatin/71/71.067.txt#L2)",
+    ),
+    Crossing(
+        "fema_floodway",
+        "FEMA regulatory floodway",
+        "GDC 5.0121: 'encroachments, including fill, new construction, substantial improvements, "
+        "retaining walls, and other development shall be prohibited', a private drive not among "
+        "5.0121(B)'s exceptions; FMC 19.105.070(B)(5)(a) only with an engineer's no-rise "
+        f"certification or a CLOMR ({_DOCS}/multnomah/gresham/5.0100.floodplain.txt#L206-L209, "
+        f"#L240-L242; {_DOCS}/multnomah/fairview/19.105.txt#L1012-L1016)",
+    ),
+    Crossing(
+        "metro_title3",
+        "Metro Title 3 water quality resource (unincorporated Multnomah, standing in for SEC-w)",
+        "MCC 39.5510(A)(1): an SEC permit 'is required for: (1) All development'; 39.5580(A)(1): "
+        "SEC-w applications 'shall be processed through the Type II review', on criteria that weigh "
+        "'no practicable alternative' and 'as few adverse impacts as is practical' "
+        f"({_DOCS}/multnomah/_unincorporated/39.sec.txt#L63-L66, #L1655-L1659, #L1745-L1750)",
+        jurisdictions=("multnomah_unincorporated",),
+    ),
+)
+CROSSING_BY_KEY: Mapping[str, Crossing] = {c.key: c for c in CROSSINGS}
+#: s5o's columns the bridge reads for them.
+CROSSING_COLUMNS: tuple[str, ...] = tuple(c.column for c in CROSSINGS)
+
+
+def crossings_on(row: Mapping[str, Any], jurisdiction: str) -> tuple[str, ...]:
+    """The keys of every no-twin carve (:data:`CROSSINGS`) this stage-file
+    row touches in ``jurisdiction``. A missing column or a null says
+    nothing, as in :func:`permits_on`."""
+    return tuple(
+        c.key
+        for c in CROSSINGS
+        if (not c.jurisdictions or jurisdiction in c.jurisdictions) and _truthy(row.get(c.column))
+    )
+
+
+def _truthy(value: Any) -> bool:
+    if value is None or isinstance(value, float) and math.isnan(value):
+        return False
+    return bool(value)
+
 
 #: s5o's columns the bridge reads for these.
 COLUMNS: tuple[str, ...] = tuple(p.column for p in PERMITS)
@@ -1209,5 +1558,6 @@ def _on(row: Mapping[str, Any], p: Permit) -> bool:
 
 
 __all__ = [
-    "AREAS", "BY_KEY", "CLEARED", "COLUMNS", "EXEMPT", "PERMITS", "Permit", "RED_COLUMNS", "TRACED", "Traced", "permits_on", "red_on",
+    "AREAS", "BY_KEY", "CLEARED", "COLUMNS", "CROSSINGS", "CROSSING_BY_KEY", "CROSSING_COLUMNS", "Crossing", "EXEMPT",
+    "PERMITS", "Permit", "RED_COLUMNS", "TRACED", "Traced", "crossings_on", "permits_on", "red_on",
 ]

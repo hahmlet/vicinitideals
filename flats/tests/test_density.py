@@ -91,11 +91,12 @@ def test_fairview_states_both_ends_of_the_same_axis(rules: RuleSet) -> None:
     assert "max_density_du_per_acre" in r10.exempted, "row 4.b prints None in R-10"
     assert rm.values["min_density_du_per_acre"].value == 14
 
-    # RM's 21.8 is written down and is what the split plat is held to. On one
-    # lot the state's exemption reaches it first: OAR 660-046-0220(2)(b) bars a
-    # Large City from applying a density maximum to a quadplex, and Fairview is
-    # inside Metro and over a thousand people.
-    assert "max_density_du_per_acre" in rm.exempted
+    # RM's 21.8 is written down and holds on both paths. The state's
+    # exemption (OAR 660-046-0220(2)(b)) does not reach it: RM lists no
+    # single-unit detached dwelling (19.30.020), so 660-046-0010(2)(b) lets
+    # the city off the division (lane state-gaps, 2026-12-08).
+    assert "max_density_du_per_acre" not in rm.exempted
+    assert rm.values["max_density_du_per_acre"].value == 21.8
     split = rules.resolve(FAIRVIEW, "RM", ("unit_lots",), lot={"lot_sqft": 10000})
     assert split.values["max_density_du_per_acre"].value == 21.8
 
@@ -133,6 +134,32 @@ def test_troutdale_exempts_the_pod_from_density_entirely(rules: RuleSet) -> None
 
         assert "max_density_du_per_acre" in held.exempted, zone
         assert "min_density_du_per_acre" not in held.values, zone
+
+
+def test_troutdale_mixed_use_caps_the_townhouse_project_at_25(rules: RuleSet) -> None:
+    """3.140.B.3.c caps a townhouse project at 25 units per net acre "in all
+    other zoning districts where townhouses are permitted", and Table 3.220
+    permits them in MU-2 and MU-3. The quadplex on one lot stays exempt
+    (3.140.B.4); the same building on four lots does not (FOLLOWUPS 201 hunt,
+    2026-12-05: MU-1 carried the 25, MU-2 and MU-3 did not)."""
+    for zone in ("MU-2", "MU-3"):
+        one = rules.resolve(TROUTDALE, zone)
+        split = rules.resolve(TROUTDALE, zone, ("unit_lots",))
+
+        assert "max_density_du_per_acre" in one.exempted, zone
+        assert split.values["max_density_du_per_acre"].value == 25, zone
+
+
+def test_happy_valley_mur_a_floor_is_not_exempted_by_a_note_it_does_not_carry(
+    rules: RuleSet,
+) -> None:
+    """Table 16.22.050-2 marks the SFA minimum and the MUR-A maximum with [2]
+    (the middle-housing exemption) but prints the MUR-A minimum bare: 10 du/net
+    acre (FOLLOWUPS 201 hunt, 2026-12-05). A missed floor is only a flag."""
+    mura = rules.resolve(HAPPY_VALLEY, "MURA")
+
+    assert mura.values["min_density_du_per_acre"].value == 10
+    assert "max_density_du_per_acre" in mura.exempted
 
 
 def test_the_townhouse_multiple_is_written_as_the_code_states_it(
@@ -290,10 +317,12 @@ def test_the_one_district_that_prints_a_figure_against_the_pod_s_own_row(
     whole = rules.resolve(GRESHAM, "MDR-24", lot={"lot_sqft": 12_000})
     split = rules.resolve(GRESHAM, "MDR-24", ("unit_lots",), lot={"lot_sqft": 12_000})
 
-    # Both rows print 24.2, and both are cancelled on the whole-building path
-    # by the state's quadplex exemption; the district's own figure is what the
-    # split plat is held to, and 24.2 rather than the 25 its neighbours carry.
-    assert "max_density_du_per_acre" in whole.exempted
+    # Both rows print 24.2. MDR-24 prints NP against a detached house
+    # (4.0120), so OAR 660-046-0010(2)(b) keeps the state's quadplex exemption
+    # out (lane state-gaps, 2026-12-08) and 24.2 holds on both paths, rather
+    # than the 25 its neighbours carry.
+    assert "max_density_du_per_acre" not in whole.exempted
+    assert whole.values["max_density_du_per_acre"].value == 24.2
     assert load_rules()[GRESHAM].zones["MDR-24"].values[
         "max_density_du_per_acre"
     ].value == 24.2

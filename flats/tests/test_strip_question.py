@@ -113,8 +113,29 @@ def test_the_waived_reading_drops_only_the_strip(corpus) -> None:
     assert got.get("setback_front_ft") is not None
 
 
+class Undecided:
+    """``rules`` as a place whose strip is still a question: Gladstone before
+    Steph designed its strip in (2026-12-05-planted-strip-designed-in-gladstone),
+    so the fixture lots keep the geometry they were sized on."""
+
+    DROP = ("parking_lot_line_buffer_binds", "parking_lot_line_buffer_lane")
+
+    def __init__(self, rules) -> None:
+        self._rules = rules
+
+    def resolve(self, *args, **kwargs):
+        import dataclasses
+
+        got = self._rules.resolve(*args, **kwargs)
+        values = {k: v for k, v in got.values.items() if k not in self.DROP}
+        return dataclasses.replace(got, values=values)
+
+    def __getattr__(self, name):
+        return getattr(self._rules, name)
+
+
 def test_a_lot_the_strip_alone_holds_is_yellow_with_the_flag(corpus, pod) -> None:
-    s = screened(corpus, pod, 70, 125)
+    s = screened(Undecided(corpus), pod, 70, 125)
     assert s.signed.binds == ()
     assert s.facts.strip_waived
     assert PARKING_STRIP_UNCONFIRMED in s.signed.reasons
@@ -123,7 +144,7 @@ def test_a_lot_the_strip_alone_holds_is_yellow_with_the_flag(corpus, pod) -> Non
 
 
 def test_a_lot_that_misses_without_the_strip_too_keeps_its_miss(corpus, pod) -> None:
-    s = screened(corpus, pod, 70, 120)
+    s = screened(Undecided(corpus), pod, 70, 120)
     assert s.signed.binds
     assert not s.facts.strip_waived
     assert CODE not in [f.code for f in s.signed.flags]
@@ -131,7 +152,7 @@ def test_a_lot_that_misses_without_the_strip_too_keeps_its_miss(corpus, pod) -> 
 
 
 def test_a_lot_with_room_for_the_strip_is_not_asked(corpus, pod) -> None:
-    s = screened(corpus, pod, 70, 135)
+    s = screened(Undecided(corpus), pod, 70, 135)
     assert not s.facts.strip_waived
     assert CODE not in [f.code for f in s.signed.flags]
     assert PARKING_STRIP_UNCONFIRMED not in s.signed.reasons

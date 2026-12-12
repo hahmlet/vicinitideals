@@ -45,7 +45,7 @@ import re
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from functools import lru_cache
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 from urllib.parse import quote
 
 from fastapi import APIRouter, Form, HTTPException, Query, Request
@@ -91,6 +91,7 @@ from flats.encode.attribution import (
     HEADING_OTHER_FILE,
     HEADING_SAME_FILE,
     UNLOCATED,
+    claimed_sections,
     resolved_sections,
     section_at,
 )
@@ -98,6 +99,7 @@ from flats.encode.find import passages
 from flats.encode.gaps import digest as gaps_digest
 from flats.encode.gaps import read_ledger
 from flats.encode.load import load_trusted
+from flats.score import cites as reason_cites
 from flats.encode.triage import Card, feed, fields_in, unscreened
 from flats.encode.worklist import KINDS, QUEUES
 from flats.encode.worklist import Card as ReadingCard
@@ -2891,6 +2893,7 @@ _CHECK_WORDS = {
     "parking_stalls": "fewer parking spaces than required",
     "parking_cap": "more parking spaces than allowed",
     "parking_court": "the plan parks in a shared parking court, which this plan district allows only as part of a planned unit development (PUD), not on an ordinary lot",
+    "parking_lot_street": "the plan's parking court is a parking lot under the county code, and building one here (on Local Street Connectivity lands, in a Pedestrian/Bicycle District, or where a street ends at the lot to be carried through it) owes a new street connection the lot cannot carry",
     "covered_parking": "covered parking required",
     "open_space_pct": "less open space than required",
     "open_space_sqft": "less open space than required",
@@ -2898,8 +2901,9 @@ _CHECK_WORDS = {
     "landscaped_pct": "less landscaping than required",
     "fire_access_ft": "the fire hose cannot reach the far wall within 150 ft",
     "townhouse_offset": "the district wants townhouses in a row of four or more to step their front wall back at least 2 ft every two homes, and this building's front is one straight wall",
-    "front_porch_sqft": "the Park Place plan wants a covered front porch of at least 80 sq ft on every home, and this building has none",
-    "front_porch_gap_ft": "the South End plan wants a front porch on any home within 20 ft of the sidewalk or the front lot line, and this building has none and cannot stand farther back",
+    "front_porch_sqft": "the code wants a covered front porch of a set size on every home (Oregon City's Park Place plan 80 sq ft, Tigard rowhouses 48 sq ft), and this building has none",
+    "front_porch_gap_ft": "the code wants a front porch on any home this near the street (Oregon City's South End plan: within 20 ft of the sidewalk or the front lot line; Milwaukie townhouses: within 50 ft of a front or side street lot line), and this building has none and cannot stand farther back",
+    "front_porch_depth_ft": "the code wants a covered porch at least 5 ft deep at every front door of homes beside a transit street (Sandy), and this building has none",
     "wall_opening_gap_ft": "a wall with the homes' doors, or one the city wants windows in, stands under 3 ft from a side or rear lot line, where the building code allows none",
     "steep_ground": "too steep: the building and its parking do not fit on the ground under 15% slope",
     "site_grade_pct": "too steep: the ground under the building and its parking falls more than 15%",
@@ -2913,6 +2917,8 @@ _CHECK_WORDS = {
     "building_frontage_other_share": "the building fills less of the side or far street frontage than the code asks",
     "institutional_share": "institutional land, never a pod site",
     "roll_red": "the county's tax roll marks it as public land, a tract or common parcel, or a parcel worth $0",
+    "outside_ugb": "outside the Portland-area urban growth boundary: state middle-housing and affordability rules do not apply, or (county land in a small town's growth area) do not require the county to allow fourplexes (Steph 2026-12-05)",
+    "jurisdiction_off": "the city is switched off and ruled red (Lake Oswego: the Mountain Park covenants; Steph 2026-12-05)",
     "pod_footprint_area": "the lot is smaller than the building's footprint",
     "pod_width": "the lot is too narrow: no 20 ft circle fits inside it, and the building is wider than that",
     "pdx_min_far": "too little building for the lot: Portland's main street overlay asks for more floor area than the four homes give",
@@ -2925,6 +2931,7 @@ _CHECK_WORDS = {
     "pdx_historic_review": "a new building here needs Portland's historic resource review, decided on whether it fits the district's character",
     "pdx_design_review": "a new building here needs Portland's design review, decided on the city's design guidelines",
     "pdx_active_use": "the lot is on a Portland transit street in the main street overlay: from 2029 a quarter of the ground floor near the street must be a shop, office or similar, and four homes have none",
+    "pdx_design_corner": "the lot is a corner lot in a Portland neighborhood or town center under the design overlay, where the corner building needs a lobby or shop entrance at the corner, and four homes have none; Steph ruled this a fail",
 }
 
 #: What the verdict the screen actually gave means. Today it is "unknown" on
@@ -2960,11 +2967,14 @@ _REASON_WORDS = {
     "CLOSER_LOOK_SINGLE_HOUSE_SETBACKS": "closer look: Troutdale may also hold a fourplex to the single-house front and rear yards, which are deeper than the fourplex table's; the plan fits at the fourplex yards but not at the single-house ones (in the Town Center's MDR, the single-house 20 ft of street frontage against the fourplex 16), so the lot stays yellow until that reading is settled (Steph 2026-11-30)",
     "FRONT_YARD_AVERAGING": "Wilsonville front-yard averaging: the front yard may have to be as deep as the average of the neighbours' existing front yards within 150 feet, which we do not measure — the lot keeps its colour (Steph 2026-11-30), but check the neighbours' front yards before relying on the plan",
     "CLOSER_LOOK_DRIVEWAY_LOT_LINE": "closer look: the driveway's curb cut cannot stand as far from a neighbour's lot line as the city's standards ask (5 ft beyond the cut's wings), with the building and parking where they fit; a driveway shared with the neighbour, or the city's approval, is the way through",
+    "PDX_PLAN_VEHICLE_AREA": "the Gateway, East Corridor or Hollywood plan district bars parking and driveways between the building and the street, and a drive past the building's side counts as between (East Corridor allows a straight one); with only one street, no alley and no private road, the pod's parking cannot be placed anywhere the rule allows",
+    "DRIVE_NO_STREET": "with the building placed where it fits, no driveway as wide as the lane can get from the street to the parking without crossing a neighbour's lot or the building, so the cars would have no way in; Steph ruled this a fail, not a closer look",
     "DRIVEWAY_LOT_LINE": "the driveway cannot stand far enough from a neighbour's lot line: the code asks at least 3 ft (6 ft on some sidewalk types), and the building and parking leave less",
     "CLOSER_LOOK_STREET_SETBACK_ACCESS": "closer look: the drive crosses a street setback that Portland keeps free of vehicle access where the street faces a residential zone, and this lot has another street the drive could use; the street's class and nearby transit streets, which could lift the bar, are not read",
     "CLOSER_LOOK_DRIVE_TOUCH": "closer look: the lot meets its street along less line than the narrowest driveway the code allows, so the drive to the parking would cross a neighbouring lot; a shared driveway with a recorded easement may answer it",
     "CLOSER_LOOK_L_COURT_UNDRAWN": "closer look: the parking court fits only as an L behind the building, set against the driveway's side, and the plan drawn for this lot does not show that court standing on it, so nothing measured it",
     "CLOSER_LOOK_COURT_END": "closer look: the parking court is reached straight off the side street (or a side alley) with no driveway from the front, but the court as drawn does not reach that street's lot line along a driveway's width, so the cars would have no way in",
+    "CLOSER_LOOK_DRIVE_NO_STREET": "closer look: as the plan is drawn, no driveway as wide as the lane can get from the street to the parking without crossing a neighbour's lot or the building, so the cars would have no way in; another placement of the building may leave room",
     "CLOSER_LOOK_DISTRICT_EDGE": "closer look: the lot was read as wholly inside (or wholly outside) a mapped district because nearly all of it is, but the building or its parking stands on the part across the district's line, where the other side's rules apply and were not checked",
     "CLOSER_LOOK_PLAN_OFF_LOT": "closer look: the drawn driveway or parking court stands more than a foot past the lot line, so the plan that passed is not one this lot holds; another placement may fit",
     "CLOSER_LOOK_CORNER_RADIUS": "closer look: the drawn building stands too near the rounded corner the city takes for the curb at a street intersection, or the driveway or parking court stands on that corner, or no plan clear of it was drawn; another placement may fit",
@@ -2972,8 +2982,9 @@ _REASON_WORDS = {
     "CLOSER_LOOK_POCKET_CITY_CODE": "closer look: the lot is inside a city but still carries the county's zoning from before it was annexed; it was measured under the county's zone, and which of the city's own development rules (parking, design) take the county's place there has not been read",
     "CLOSER_LOOK_PLAN_UNDRAWN": "closer look: the lot passed every rule that was read, but no full site plan (the building and its parking court) could be drawn on it, so the rules that are checked against the drawn plan, such as keeping the parking out of the front yard, were never checked",
     "CLOSER_LOOK_LEVEE_REVIEW": "closer look: the building stands within 100 ft of a Columbia River or Columbia Slough levee, where the drainage district must review new development before it is built; the district's rules were not read, so check with it, or place the building farther from the levee",
-    "CLOSER_LOOK_LOT_LINE_BUFFER": "closer look: the drawn building, driveway or parking court stands inside the planted buffer the city requires along a side or rear line next to apartments, shops, schools or other uses that are not houses, or next to land whose use was not read (Gresham: 10 ft); another placement may fit",
+    "CLOSER_LOOK_LOT_LINE_BUFFER": "closer look: the drawn building, driveway or parking court stands inside the planted buffer the city requires along a side or rear line next to apartments, shops, schools or other uses that are not houses, or next to land whose use was not read (Gresham: 10 ft), or the yard the county keeps between an apartment building and a low-density neighbourhood next door (Multnomah County MR-4: as deep as the building is tall); another placement may fit",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD": "closer look: the city takes a strip of the lot for the street when the building permit is issued, and this street has no class on the city's street map (where the city publishes none, it is not a plain local street) or belongs to the state, the county or a private owner, so the width it takes is not one the city's street plan sets; find the width the street's owner requires and keep the building behind the new line",
+    "CLOSER_LOOK_ROW_WIDTH_RANGE": "closer look: the code prints the street's right-of-way as a range of widths, and the building fits only if the city takes less than the widest; it fits at the narrowest, so whether it fits turns on the width the city engineer sets for this street",
     "CLOSER_LOOK_STREET_THROUGH_LOT": "closer look: a street's centre line runs through the lot near the drawn building, driveway or parking court, so the plan may stand on road land the lot does not own; check the deed and the county road records for the street's right-of-way",
     "EDGE_SAG_READ": "a record, not a question: the lot's own line bows inside the traced outline, so its yards were measured from the true line and the building was placed on that slightly smaller area",
     "DEDICATION_JOG_READ": "a record, not a question: a short step in the street line was read with the street across it, not as road drawn into the lot, when working out the land given up for the street",
@@ -2993,6 +3004,8 @@ _REASON_WORDS = {
     "FACT_UNOBSERVED": "a fact about the site nothing has measured decides which number applies",
     "FACT_ASSUMED": "a fact about the site was assumed rather than measured",
     "GEOMETRY_UNREADABLE": "the lot's outline could not be read",
+    "LINES_BY_RULE": "the lot's odd outline was read by the city's own definition of its back and side lot lines (or, where the code has none, one consistent rule), so it is screened, not held for a person to look at",
+    "AREA_ACCESS_STRIP_UNSEEN": "the lot passes a lot-area limit (minimum lot size, homes per acre, coverage or floor area) only by a thin margin, and West Linn leaves out of lot area any strip that carries a neighbour's access across the lot; no map shows such strips, so it is held until someone checks the title",
     "NO_FRONTAGE": "no street frontage was found",
     "STANDARD_NOT_ENCODED": "a standard the zone states is not encoded",
     "USE_NOT_ENCODED": "whether the zone allows a fourplex is not encoded",
@@ -3007,11 +3020,16 @@ _REASON_WORDS = {
     "STREET_RANK_UNKNOWN": "closer look: the lot's parking works off only one of its two streets, and a street has no class on file, so it is not known the street that works is the quieter one the code sends the driveway to",
     "THROUGH_ACCESS_BACK_STREET": "closer look: the lot has a street at each end, and the city sends the driveway to the quieter one, which is the street behind the building (or a street has no class on file); parking entered from the back street was not drawn",
     "STREET_UNCONFIRMED": "one of the lot's streets may only be a private drive, and the lot could not be checked without it",
+    "ROAD_RIGHT_ASSUMED": "note: the only street is a private road over a neighbour's land or across the lot; the right to use it is assumed (Steph 2026-12-05) for the title report to confirm, and its paving is not known",
     "DRIVEWAY_SPACING_BLOCKED": "every street the lot fronts is one where the city keeps a new driveway farther from corners or other driveways than the lot allows, so a new driveway needs the city's (or ODOT's) agreement; worth a call about access",
     "DRIVEWAY_SPACING_UNREAD": "the city keeps new driveways a set distance from corners by street type, and the street types or corners here could not be read to show the driveway clears",
     "PARKING_SETBACK_DOUBT": "fits the neighbour district's quadplex setback but the parking court may also owe the larger single-house setback, a question still open",
     "REAR_COURT_SHORT": "the parking court as drawn stands closer to the line opposite the front than the rear yard the city keeps parking out of",
     "COURT_FRONT_YARD": "the parking court as drawn stands in a front yard, between the building and the street, and no other spot tried keeps it out",
+    "VEHICLE_FAR_FROM_DOORS": "the city wants the driveway or parking brought within a set distance of the front doors (Canby: 50 ft), and as drawn some of the doors may be further than that",
+    "CLOSER_LOOK_ALLEY_DRIVEWAY": "closer look: the lot is on an alley the parking may use, and the city keeps a driveway on an alley a set distance from the street corner (Canby: 50 ft), which no map shows",
+    "CLOSER_LOOK_PLAN_DENSITY": "closer look: as four townhouses, the homes may sit in an existing planned development whose approved density caps how many townhouses the lot may hold (Wilsonville), and no map shows those plans",
+    "COURT_IN_DRIVE_THROAT": "the parking spaces as drawn open off the driveway within the first stretch from the street that the city wants kept clear of parking (Wilsonville: the first 50 feet of the driveway); a layout with the parking court at the driveway's end may still work",
     "ALLEY_COURT_OFF_STRETCH": "the cars would back out into an alley that runs along only part of the rear line, but the parking court as drawn does not stand behind that part",
     "SIGHT_CORNER_CURB": "the building clears the corner's clear-vision triangle only if the street's curb stands back from the lot line; check where the curb is",
     "SIGHT_CORNER_UNSETTLED": "the building stands where the city's corner clear-vision triangle might reach, and the city's rule for it is not yet read, so it was taken at its largest",
@@ -3022,6 +3040,8 @@ _REASON_WORDS = {
     "SIGHT_DRIVEWAY_NOTE": "Portland's driveway clear zone may reach the building; a note for the street permit, the colour is unchanged",
     "COURT_GROUND_UNREAD": "the lot's yards could not be read from the lot lines, so it is not known whether the parking court stays out of the front and side yards",
     "PARKING_STRIP_UNCONFIRMED": "fits only without the planted strip the city keeps between parking and the lot lines; whether a townhome project owes that strip is still open",
+    "PARKING_STALLS_ASSIGNED": "fits with each of the four parking spaces beside its own townhouse and assigned to it, which Hillsboro lets skip the planted strip and parking islands; a note, the colour is unchanged",
+    "PARKING_STRIP_DRAWN": "the parking court and drive as drawn stand clear of the planted strip the city keeps along the neighbours' lines; a note, the colour is unchanged",
     "FIRE_HOSE_START": "the fire hose reaches if measured from the curb, not from 10 ft out from it; where the street's width is not measured, from the curb of the narrowest street a fire truck may use",
     "FIRE_WIDE_ROAD": "the fire hose reaches with the fire engine standing on a wide main road or state highway beside the lot, its centre line more than 50 ft from the lot line; Steph ruled 2026-11-19 that this counts, and the fire chief makes the final call",
     "FIRE_HOSE_VALIDATE": "the fire hose route measures over the code's 150 ft; up to 155 ft is green because the hose is already measured from a cautious starting point (Steph 2026-11-21), but the length needs checking on the site plan",
@@ -3038,9 +3058,12 @@ _REASON_WORDS = {
     "FOUNDATION_CLASS_UNREAD": "foundation: the lot's soil class is not read; the shallow foundation clears the six-step cap but the raised one does not, and soft or swelling ground would leave only the raised one on piles, so it is yellow until the soil is read",
     "FOUNDATION_UNMEASURED": "foundation: the ground under the drawn building could not be read from the elevation models, so the six-step cap was not checked and it is yellow",
     "FOUNDATION_CAP_CLOSE": "foundation: the best method clears the six-step cap, but a door is within 2 in of it (a note; the colour does not move)",
+    "FOUNDATION_PILES": "foundation: soft or swelling ground, so the building needs screw piles, which stand the doors about 25 in higher; piles are a foundation cost, not a failure, so the steps and the six-step cap are judged as on ordinary ground (a note; the colour does not move)",
+    "FOUNDATION_PILES_UNREAD": "foundation: the lot's soil class is not read, so the ground may need screw piles, which stand the doors about 25 in higher; the steps and the six-step cap are judged as on ordinary ground (a note; the colour does not move)",
     "FOUNDATION_STAIR_ROOM": "foundation: no room for the steps -- the precast steps at a door land on the parking court's stalls, on the drive lane or past the lot line, even with the building stood again to leave them room, so it is red (the flag names the door, so the lot can come back if the parking, the steps or the front doors change)",
     "FOUNDATION_STAIR_MOVED": "foundation: the building was stood again to leave the steps room and reads a different colour there than where it was first placed: where it reads better it is held yellow rather than turned green, and where it reads worse the new colour stands, and where it reads the same yellow for a different reason that reason is the new placement's",
     "SEWER_UNMEASURED": "whether public sewer serves the lot is not mapped for this place, so it was not checked",
+    "HISTORIC_DEMOLITION_DELAY": "Fairview may delay a demolition up to 4 months: the lot is on the state's historic survey, and Fairview's board may only postpone (120 days at most), not refuse, so the building is not protected (a note; the colour does not move)",
     "HISTORIC_LISTING_UNSETTLED": "the lot appears on a city's, county's or the state's historic list, and whether that protects a building here is not settled: the state may only have surveyed it, the city's list or code is not all held, it may be an object rather than a building, or the address only nearly fixes the lot. It stays yellow until that is read",
     "PDX_HISTORIC_REVIEW": "the lot is in one of Portland's historic districts (or a conservation district inside the Central City), where any new building needs the city's historic resource review, decided on whether it fits the district -- a judgement nobody can count on, so it is red",
     "PDX_DESIGN_REVIEW": "the lot is in Portland's Central City in a zone (RX, EX or CX) where four homes must pass the city's design review, decided on its design guidelines rather than measured standards -- a judgement nobody can count on, so it is red",
@@ -3050,6 +3073,9 @@ _REASON_WORDS = {
     "PDX_MAIN_STREET_ACTIVE_USE": "Portland's main street overlay (the \"m\") will require part of the ground floor on a transit street to be a shop, office or similar use from January 1, 2029; homes are exempt until then, so a permit before that day is fine. From that day it is a closer look, and we do not hold the map of which streets are transit streets",
     "PDX_COMMUNITY_DESIGN_STANDARDS": "closer look: the lot is in one of Portland's conservation districts, where a new building can skip the historic review by meeting the city's written design standards -- but those also fix where the building sits (lined up with the neighbours' houses, no more than 25 ft back) and where the car comes in, which we have not measured",
     "PDX_DESIGN_STANDARDS": "Portland's design overlay (the \"d\") applies here, and four homes can meet its written design standards instead of a design review; the design details are for the architect",
+    "PDX_DESIGN_CORNER": "Portland's design overlay asks a corner building in a neighborhood or town center for a lobby or shop entrance at the corner, which four homes do not have; Steph ruled that a fail, and it may reach this lot (a center's edge, the overlay or the street setback is not settled), so it is held for a look",
+    "PDX_HOLLYWOOD_FOURPLEX": "Hollywood bans single-dwelling development here; the pod is treated as a fourplex under middle-housing rules -- confirm with the city",
+    "PDX_NW_ACTIVE_USE_2029": "in Northwest Portland the parking may sit behind the building only because homes are excused from the 12 ft ground-floor rule until January 1, 2029; a permit after that day loses the excuse",
     "CURVE_ON_THE_LINE": "the street's curve measured within a degree of the angle the city's corner rule turns on, closer than the map can be trusted, so it was read as one street that bends, not a corner",
     "THROUGH_FRONT_GUESSED": "the lot has a street on two opposite sides and the city leaves which one is the front to its planner, so it was screened with both streets as fronts -- the usual reading, but the planner could pick one",
     # The county copy's own reasons (flats.ingest.normalize gates and the
@@ -3371,7 +3397,104 @@ def _forms_words(forms: Mapping[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
-def _bind_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
+@lru_cache(maxsize=1)
+def _ruling_words() -> dict[str, str]:
+    """Each ruling id's one-line answer, for a reason's citation."""
+    from flats import rulings
+
+    try:
+        return {e.id: e.ruling for e in rulings.load()}
+    except Exception:  # noqa: BLE001 -- a bad register must not take the page down
+        return {}
+
+
+def _cite_view(cite: Any) -> dict[str, Any] | None:
+    """What one reason rests on, as the lot page and the lot report show it
+    (Steph 2026-12-05: "traceability to its reasoning"): each held code
+    passage with a link to its lines in the code library, each ruling id with
+    its answer, and the measurement or design note. None for a row written
+    before reasons carried citations, and for a stored key with no lot to
+    re-read it against (:func:`_cite_resolver` does that)."""
+    if not isinstance(cite, Mapping) or not cite:
+        return None
+    known = _known_documents()
+    words = _ruling_words()
+    code = []
+    for ref in cite.get("code") or ():
+        ref = str(ref)
+        document = ref.partition("#L")[0]
+        span = _span(ref)
+        held = document in known
+        code.append(
+            {
+                "ref": ref,
+                "section": next(iter(claimed_sections(ref)), "") or (
+                    section_at(_document_lines(document), span[0]) if held and span else ""
+                ),
+                "link": (f"/flats/code/{quote(document)}" + (f"#L{span[0]}" if span else "")) if held else None,
+            }
+        )
+    return {
+        "code": code,
+        "ruling": [{"id": str(r), "ruling": words.get(str(r), "")} for r in cite.get("ruling") or ()],
+        "measure": str(cite.get("measure") or ""),
+        "design": str(cite.get("design") or ""),
+    }
+
+
+#: A stored reason (a bind or flag dict) to what it rests on, as shown.
+CiteOf = Callable[[Mapping[str, Any]], "dict[str, Any] | None"]
+
+
+def _cite_resolver(lot: FlatsLot, run: FlatsRun | None) -> CiteOf:
+    """Each stored reason's citation, re-read from today's config for this
+    lot's zone (2026-12-05: a row stores only each cite's key,
+    :attr:`flats.score.cites.Cite.key`, to keep VM 114's pool small).
+
+    The key is the run's own citation: today's text whose key matches is
+    exactly what the run cited; one that does not is marked, naming the run
+    whose ``code_version``/``rules_version`` resolve the stored key."""
+    held: dict[str, Any] = {}
+
+    def rules() -> Any:
+        if "rules" not in held:
+            held["rules"] = None
+            if lot.zone:
+                layer_id = _pocket_of(lot.facts or {}) or lot.jurisdiction
+                area = float(lot.area_sqft) if lot.area_sqft is not None else None
+                try:
+                    held["rules"] = _ruleset().resolve(layer_id, lot.zone, lot={"lot_sqft": area} if area else None)
+                except Exception:  # noqa: BLE001 -- a zone today's rules lack still shows its reasons
+                    held["rules"] = None
+        return held["rules"]
+
+    def view(item: Mapping[str, Any]) -> dict[str, Any] | None:
+        stored = item.get("cite")
+        if not stored or not isinstance(stored, str):
+            return _cite_view(stored)
+        try:
+            # The screen's own name for the place (a per-place config is
+            # keyed by it); the lot row holds the layer id.
+            where = (lot.facts or {}).get("quadfit_jurisdiction") or lot.jurisdiction
+            today = reason_cites.resolve(item, rules(), jurisdiction=str(where))
+        except Exception:  # noqa: BLE001 -- an unreadable reason shows no citation, never breaks the page
+            return None
+        out = _cite_view(today.as_json()) or {"code": [], "ruling": [], "measure": "", "design": ""}
+        out["key"] = stored
+        out["same_as_run"] = today.key == stored
+        out["note"] = None
+        if not out["same_as_run"]:
+            which = f"run {run.id}" + (f" (code {run.code_version[:8]})" if run and run.code_version else "") if run else "the run"
+            out["note"] = (
+                f"shown as today's rules read it; {which} cited this reason differently "
+                f"(its citation key {stored})"
+            )
+        return out
+
+    return view
+
+
+def _bind_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list[dict[str, Any]]:
     """The standards this design misses, each with the way round it the code
     offers -- logged, never counted on (Steph 2026-10-02: no variances)."""
     out = []
@@ -3389,12 +3512,13 @@ def _bind_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "source": b.get("source") or "",
                 "relief": relief.replace("_", " ").replace("+", " and ") if relief else None,
                 "relief_tier": b.get("relief_tier"),
+                "cite": cite_of(b) if cite_of else _cite_view(b.get("cite")),
             }
         )
     return out
 
 
-def _flag_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
+def _flag_rows(checks: Mapping[str, Any], cite_of: CiteOf | None = None) -> list[dict[str, Any]]:
     """The open questions on this design, most severe first, each marked
     with whether it is big enough to hold the colour at yellow under the
     colour rule in force."""
@@ -3425,6 +3549,7 @@ def _flag_rows(checks: Mapping[str, Any]) -> list[dict[str, Any]]:
                 "counts": line is not None and severity is not None and severity >= line,
                 "bounds": f.get("bounds"),
                 "source": f.get("source") or "",
+                "cite": cite_of(f) if cite_of else _cite_view(f.get("cite")),
             }
         )
     out.sort(key=lambda r: (-(r["severity"] or 0), r["code"]))
@@ -3766,7 +3891,7 @@ async def _lot_counts(
     return {"verdict": verdicts, "if_signed": colours, "lots": sum(colours.values())}
 
 
-def _result_card(row: FlatsLotResult) -> dict[str, Any]:
+def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str, Any]:
     """One design's answer on one lot, flattened for the template. The verdict
     is the first key and the signed colour the second, on purpose."""
     checks = row.checks or {}
@@ -3780,7 +3905,7 @@ def _result_card(row: FlatsLotResult) -> dict[str, Any]:
     # missing; the older bridge rows predate the flag and were all screened.
     screened = checks.get("screened", True)
     fit = (checks.get("fit") or {}) if screened else {}
-    binds, flags = _bind_rows(checks), _flag_rows(checks)
+    binds, flags = _bind_rows(checks, cite_of), _flag_rows(checks, cite_of)
     return {
         "design": row.design_key,
         "screened": screened,
@@ -4893,7 +5018,8 @@ async def _lot_view(
             .where(FlatsLotResult.run_id == chosen.id, FlatsLotResult.lot_id == lot.id)
             .order_by(FlatsLotResult.design_key)
         )
-        results = [_result_card(r) for r in rows.scalars()]
+        cite_of = _cite_resolver(lot, chosen)
+        results = [_result_card(r, cite_of) for r in rows.scalars()]
         if plans:
             for r in results:
                 r["plan"] = _plan(geojson, r["drawing"])

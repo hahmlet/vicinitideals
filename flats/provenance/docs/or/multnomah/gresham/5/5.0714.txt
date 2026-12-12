@@ -1,0 +1,84 @@
+5.0714                              MAPPING PROTOCOLS
+
+Mapped Resource Area (RA), High Value Resource Area (HVRA), and Potential Resource Area (PRA) boundaries are based on a GIS-supported application of the following mapping protocols.
+RAs and HVRAs include water features and buffers and upland habitat.
+All areas within the boundaries of the water features itself                         are
+designated as HVRA.
+Areas within the boundaries of the buffer are designated as either RA or HVRA.
+All                      buffer measurements are based on horizontal distance rather than a slope distance.
+The buffers recognize the unique natural resource opportunities within the new communities of Pleasant Valley, Springwater and Kelley Creek.
+
+[5.07                    00]                                       -29
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26)
+The boundaries of these subareas are identified on Map 5.0714         -1.
+A.                        Resource Areas (RA) and High Value Resource Areas (HVRA).
+Resource Areas and High Value Resource
+Areas include areas with the following attributes:
+1.                             Regulated wetlands and associated RA and HVRA.
+a.                             Water feature.
+Regulated wetlands are designated as HVRAs.
+Regulated wetlands include wetlands shown on National Wetland Inventory (NWI) mapping, Local Wetland Inventory (LWI) mapping, and protected wetlands identified in DSL concurred site-specific studies as well as other wetlands associated with streams and other non-wetland waterways.
+See also Section 5.0715(B).
+b.                           Buffer. The RA and HVRA associated with the regulated wetlands includes a buffer measured 50 feet from the edge of the wetland or from the delineated edge of the wetland, where the edge                            of
+the wetland is delineated in accordance with methods required by the Department of State                            Lands
+and the Corps of Engineers. The inner 35 feet of the buffer closest to the edge of the                           wetland is designated as HVRA.
+2.                             Regulated streams and associated RA and HVRA.
+a.                             Water feature.
+Regulated streams are designated as HVRAs.
+Regulated streams include all streams shown on the City’s GIS stream layer.
+The GIS stream layer was developed by modeling LiDAR topography and ground-truthing streams identified in headwater situations.
+Streams are continued through other waters and wetlands where applicable.
+b.                           Buffer. The RA and HVRA associated with a regulated stream include a buffer on either side measured from the centerline of the stream.
+The width of the RA and HVRA varies depending on stream order as described in Table 5.0714         -1.
+For the purposes of this chapter, “stream order” is based on the "top down" Strahler system where rivers of the first order are the outermost tributaries.
+If two streams of the same order merge, the resulting stream is given a number that is one higher.
+If two streams with different           stream orders merge, the resulting stream is given the higher of the two numbers.
+3.                             Other regulated waters and associated RA and HVRA.
+a.                             Water feature.
+Other regulated (non -wetland) waters are designated as HVRAs.
+These include ponds and lakes created in-line with a stream channel.
+b.                           Buffer. The RA and HVRA associated with other regulated non -wetland waterbodies include a buffer measured landward from the b Ordinary High Water Mark of the waterbody.
+The width of the RA and HVRA associated with the waterbody corresponds to the RA and HVRA width associated with the stream order of the stream that flows out of the waterbody, as described in
+Table 5.0714-1.
+4.                             Upland Habitat Areas.
+a.                             Significant Upland Habitat Areas which were identified as discrete upland habitat of importance in either the Pleasant Valley Master Plan or the Springwater Master Plan are designated as RA.
+b.                           Publicly owned land acquired predominantly for protection of natural resources or open space uses are designated as RA.
+Table 5.0714-                            1: Resource Area Buffer Width
+
+[5.07                    00]                                       -30
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26)
+PLEASANT VALLEY PLAN                                                                  ALL OTHER
+REGULATED WATER FEATURE                                                                                          RESOURCE                                      DISTRICT, SPRINGWATER                                                                 LOCATIONS
+AREAS TYPE                                          PLAN DISTRICT, KELLY                                                       WITHIN THE CITY
+CREEK HEADWATERS                                                               OF GRESHAM
+Streams                                                                      1                          RA                                                                             50 feet                                                              50 feet
+HVRA                                                                           35 feet                                                              35 feet
+Streams Orders 1-5                                                           2                          RA                                                                           200 feet                                                             100 feet
+(Measured from                                                                                          HVRA                                                                           50 feet                                                              50 feet
+Centerline of Stream)                                                        3                          RA                                                                           200 feet                                                             100 feet
+HVRA                                                                           50 feet                                                              50 feet
+4                          RA                                                                           200 feet                                                             100 feet
+HVRA                                                                           50 feet                                                              50 feet
+5                          RA                                                                           200 feet                                                             125 feet
+HVRA                                                                           50 feet                                                              50 feet
+Wetlands                                                                                                RA                                                                             50 feet                                                              50 feet
+(Measured from Delineated Edge)                                                                         HVRA                                                                           35 feet                                                              35 feet
+Other Waters                                                                                            RA                                                                             50 feet                                                              50 feet
+(Measured from Ordinary high                                                                            HVRA                                                                           35 feet                                                              35 feet
+Water Mark
+
+Map 5.0714-                                                    1: Natural Resource Overlay Subarea Boundaries
+
+[5.07                    00]-                                       31
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26)
+B.                          Potential Resource Area include the following lands that were not designated as RA, but which have a high probability of including significant wetlands:
+1.                             Those portions of the East Buttes toe of slope (as represented by the breakline contour) that have hydric or partially hydric soils and have not been reviewed as part of a Local Wetland Inventory survey or are not subject to a wetland determination, submitted to the City for review within the last 5 years.
+These areas are indicated on Figure 5.0714-                                    2.
+2.                             Lots shown on a Local Wetland Inventory survey as “potential wetland.”
+
+3.                             General areas identified by Natural Resources staff and City Consultants as potential wetlands based
+
+[5.07                    00]                                       -32
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26) on existing knowledge and remote sensing data.
+Figure 5.0714-                            2: East Buttes Potential Resources Area
+

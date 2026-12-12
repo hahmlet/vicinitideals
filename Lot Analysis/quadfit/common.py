@@ -527,6 +527,12 @@ class JurisdictionRules(BaseModel):
     #: ONE front, which is why s4 takes both in a single call with the zone's
     #: standards to hand rather than the best of each separately.
     #:
+    #: `every` (holds-lotdims, 2026-12-05) is for a city whose corner lot has
+    #: no one front (Sherwood's "as many front lines as there are street
+    #: frontages", Tualatin's corner width taken to "a side lot line"): s4
+    #: measures facing each street into `every_width` / `every_depth` bounds,
+    #: and FLATS decides only where every reading agrees.
+    #:
     #: Left unset the measurement is taken only where the answer cannot matter,
     #: which is a lot with one street-facing direction. A city that does not
     #: say must not be given a rule.
@@ -1459,6 +1465,13 @@ class OverlayCoverage(BaseModel):
     note: str = ""
 
 
+class DropMatching(BaseModel):
+    """A second raw layer naming the features an overlay leaves out."""
+
+    layer: str  # raw layer key, without the overlay_ prefix
+    field: str  # the property both layers carry
+
+
 class OverlaySpec(BaseModel):
     key: str  # matches data/quadfit/raw/overlay_<key>.geojson
     name: str
@@ -1498,6 +1511,14 @@ class OverlaySpec(BaseModel):
     # for a stream corridor must not take them. Title 13 likewise publishes
     # "NO HCA" polygons beside HIGH, MODERATE and LOW.
     keep_where: dict[str, list[str | int | float]] = Field(default_factory=dict)
+    # Drop a feature whose `field` value is held by any feature of a second
+    # raw layer. Milwaukie, Troutdale and Wood Village protect an intermittent
+    # stream only where 50 acres or more drain to it (lakes-drainage,
+    # 2026-12-07); the federal stream map's lines carry no drainage area, so
+    # the small ones are fetched from NHDPlus HR, which does, and taken out by
+    # their shared permanent identifier. A line the second layer does not
+    # name stays, so a missing or stale second layer only ever flags more.
+    drop_matching: DropMatching | None = None
     # Keep only the part of each feature inside a second raw layer. West Linn
     # draws its streams and, separately, which of them are riparian corridors;
     # Table 32-2 gives a corridor stream 100 ft and any other stream 65, so the

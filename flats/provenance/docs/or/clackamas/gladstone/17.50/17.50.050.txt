@@ -1,0 +1,144 @@
+§ 17.50.050. Traffic impact analysis (TIA).
+
+(1)
+
+Purpose. The purpose of this section is to implement Sections 660-012-0045(2)(b) and 660-012-0045(2)(e) of the State Transportation Planning Rule (TPR), which require the city to adopt performance standards and a process to apply conditions to land use proposals in order to minimize impacts on and protect transportation facilities.
+This section establishes requirements for when a traffic impact analysis (TIA) must be prepared and submitted; the analysis methods and content involved in a TIA; criteria used to review the TIA; and authority to attach conditions of approval to minimize the impacts of the proposal on transportation facilities.
+
+This section refers to the TSP for performance standards for transportation facilities as well as for projects that may need to be constructed as mitigation measures for a proposal’s projected impacts.
+This section also relies on the Gladstone Public Works Design Standards and Gladstone Public Works Standard Construction Specifications to provide street design standards and construction specifications for improvements and projects that may be constructed as part of the proposal and mitigation measures approved for the proposal.
+
+(2)
+
+Applicability.
+
+(a)
+
+Traffic Impact Analysis (TIA). A TIA shall be submitted to the city with a land use application at the request of the city Public Works Supervisor or if the proposal is expected to involve one or more of the following:
+
+(A)
+
+An amendment to the Gladstone comprehensive plan or zoning map.
+
+(B)
+
+ODOT requires a TIA in conjunction with a requested approach road permit, as specified in OAR 734-051-3030(4).
+
+(C)
+
+The proposal generates 25 p.m. peak hour trips or more on the local transportation system.
+
+(D)
+
+The location of an existing or proposed access driveway does not meet minimum spacing or sight distance requirements.
+
+(E)
+
+A change in internal traffic patterns that may cause safety problems, such as back up onto the highway or traffic crashes in the approach area.
+
+(b)
+
+Traffic Assessment Letter (TAL). A TAL shall be submitted to the city with a land use application if the provisions of subsection (2)(a) of this section do not apply.
+The city Public Works Supervisor may waive this requirement.
+The applicant’s traffic engineer shall submit a TAL to the city demonstrating that the proposed land use action is exempt from the TIA requirements.
+The letter shall outline the trip-generating characteristics of the proposed land use and verify that the site-access driveways or roadways meet Gladstone standards and that adequate sight distance is provided.
+
+(3)
+
+Requirements. The following are typical requirements that may be modified in coordination with Public Works staff based on the specific application:
+
+(a)
+
+Pre-Application Conference. The applicant shall meet with the Public Works Supervisor prior to submitting an application that requires a TIA.
+This meeting will be coordinated with Clackamas County and ODOT when an approach road to a county road or Highway 99E serves the property, so that the TIA will meet the requirements of all relevant agencies.
+
+(b)
+
+Preparation. The TIA shall be prepared by an Oregon registered professional engineer qualified to perform traffic engineering analysis and will be paid for by the applicant.
+
+(c)
+
+Typical Average Daily Trips and Peak Hour Trips. The latest edition of the Trip Generation Manual, published by the Institute of Transportation Engineers (ITE), shall be used to gauge p.m. peak hour vehicle trips, unless a specific trip generation study that is approved by the city Public Works Supervisor indicates an alternative trip generation rate is appropriate.
+
+(d)
+
+Intersection-Level Analysis. Intersection-level analysis shall be determined based on the methodologies identified in the Highway Capacity Manual (HCM).
+
+(e)
+
+Transportation Planning Rule Compliance. The requirements of OAR 660-012-0060 shall apply to those land use actions that significantly affect the transportation system, as defined by the Transportation Planning Rule.
+
+(4)
+
+Study Area. The following facilities shall be included in the study area for all TIAs:
+
+(a)
+
+All site-access points and intersections (signalized and unsignalized) adjacent to the proposed development site.
+If the site fronts an arterial or collector street, the analysis shall address all intersections and driveways along the site frontage and within the access spacing distances extending out from the boundary of the site frontage.
+
+(b)
+
+Roads, streets, and accessways through and adjacent to the site.
+
+(c)
+
+All intersections where the analysis shows that 10 percent or more of an approach volume can be expected to result from the development.
+
+(d)
+
+In addition to these requirements, the city Public Works Supervisor may require analysis of any additional intersections or roadway links that are deemed necessary to address safety or operational concerns in proximity to the site.
+
+(5)
+
+Analysis Periods. To adequately assess the impacts of a proposed land use action, the following study periods, or horizon years, should be addressed in the transportation impact analysis where applicable:
+
+(a)
+
+Existing year.
+
+(b)
+
+Background Conditions in Project Completion Year. The conditions in the year in which the proposed land use action will be completed and occupied, but without the expected traffic from the proposed land use action.
+This analysis should account for all city-approved developments that are expected to be fully built out in the proposed land use action horizon year, as well as all planned transportation system improvements.
+
+(c)
+
+Full Build-Out Conditions in Project Completion Year. The background condition plus traffic from the proposed land use action assuming full build-out and occupancy.
+
+(d)
+
+Phased Years of Completion. If the project involves construction or occupancy in phases, the applicant shall assess the expected roadway and intersection conditions resulting from major development phases.
+Phased years of analysis will be determined in coordination with city staff.
+
+(e)
+
+Twenty-Year or TSP Horizon Year. For comprehensive plan amendments or zoning map amendments, the applicant shall assess the expected future roadway, intersection, and land use conditions as compared to approved comprehensive planning documents.
+
+(6)
+
+Approval Criteria. When a TIA is required, a proposal is subject to the following criteria, in addition to all criteria otherwise applicable to the underlying land use proposal:
+
+(a)
+
+The analysis complies with the requirements of GMC Section 17.50.020(4);
+
+(b)
+
+The analysis demonstrates that adequate transportation facilities exist to serve the proposed development or identifies mitigation measures in a manner that is satisfactory to the city Public Works Supervisor or the Planning Commission when applicable, and, when county or state highway facilities are affected, to Clackamas County and ODOT;
+
+(c)
+
+For affected nonhighway facilities, the TIA demonstrates that applicable performance standards established in the adopted transportation system plan have been met;
+
+(d)
+
+Proposed public improvements are designed and will be constructed to the street standards specified in transportation system plan and the Gladstone Public Works Design Standards and Gladstone Public Works Standard Construction Specifications.
+
+(7)
+
+Conditions of Approval. The city may deny, approve, or approve a development proposal with conditions needed to ensure transportation safety and operations standards and provide the necessary right-of-way and improvements to ensure consistency with the future planned transportation system.
+Improvements required as a condition of development approval, when not voluntarily provided by the applicant, shall be roughly proportional to the impact of the development on transportation facilities.
+Findings in the development approval shall indicate how the required improvements are directly related to and are roughly proportional to the impact of development.
+
+(Ord. 1483 § 2 (Exh. 5), 2017)

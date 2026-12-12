@@ -144,3 +144,108 @@ def test_a_red_lot_stays_red_with_the_flag(corpus, policies) -> None:  # noqa: F
     got = access_setback.checked(_on(s, _lot(corner=True)))
     assert got.signed.triage is Triage.red
     assert len(flags(got)) == 1
+
+
+# --- the screen's hold, lifted on the drawn lane (holds-pdx 2026-12-05) -----
+#
+# The screen holds a lot with two streets not all read clear across, because
+# it cannot say which street line the drive crosses
+# (MEASURE-DRIVE-SETBACK-STREET). The drawn lane is the drive the plan uses:
+# measured clear of every barred street line, the hold is lifted; within the
+# setback of one, it stays (and the drawn check flags it).
+
+
+def _held(corpus, policies, edges: LotEdges, *, lane=LANE, zone: str = "CM2"):  # noqa: F811
+    from flats.ingest.quadfit import _if_signed, screen
+    from flats.tests.test_driveway_share_and_walk import DESIGN, fit, rules
+
+    from flats.score.paper import court_across
+
+    _, s = _green(corpus, policies)
+    zone_rules = rules(driveway_street_setback_barred=True)
+    facts = dataclasses.replace(
+        s.facts, corner=True, street_lines_ft=(100.0, 100.0), streets_across_clear=False
+    )
+    shape = fit(court_across(DESIGN, zone_rules, corner=True).lane_ft)
+    policy, relief = policies
+    result = screen(zone_rules, facts, DESIGN, shape, policy=policy, relief=relief, config=s.config)
+    shadow = _if_signed(
+        zone_rules, facts, DESIGN, shape, result, policy=policy, relief=relief, config=s.config
+    )
+    s = dataclasses.replace(
+        s, rules=zone_rules, facts=facts, design=DESIGN, fit=shape, screening=result, signed=shadow
+    )
+    return _on(s, edges, zone=zone, lane=lane)
+
+
+def _drive_flags(s):
+    return [f for f in s.signed.flags if f.code == "MEASURE-DRIVE-SETBACK-STREET"]
+
+
+def test_a_drawn_lane_clear_of_every_barred_line_lifts_the_hold(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import drive_setback_checked
+    from flats.score.screen import DRIVE_SETBACK_CHECK
+
+    policy, relief = policies
+    # Off the south street, read clear across; 78 ft off the east line.
+    s = _held(corpus, policies, _lot(corner=True, south_clear=True))
+    assert _drive_flags(s) and DRIVE_SETBACK_CHECK in s.screening.unchecked
+    got = drive_setback_checked(s, policy=policy, relief=relief)
+    assert got.facts.drive_setback_lane_clear is True
+    assert DRIVE_SETBACK_CHECK not in got.screening.unchecked
+    assert not _drive_flags(got)
+    # And the drawn check agrees: nothing to flag.
+    assert not flags(access_setback.checked(got))
+
+
+def test_a_drawn_lane_in_a_barred_setback_keeps_the_hold(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import drive_setback_checked
+
+    policy, relief = policies
+    # Off the south street, not read clear across.
+    s = _held(corpus, policies, _lot(corner=True))
+    assert drive_setback_checked(s, policy=policy, relief=relief) is s
+    # Off the clear street, but running 3 ft off the east line.
+    s = _held(corpus, policies, _lot(corner=True, south_clear=True), lane=_box(85, 0, 97, 60))
+    assert drive_setback_checked(s, policy=policy, relief=relief) is s
+
+
+def test_no_lane_or_an_unlisted_zone_keeps_the_hold(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import drive_setback_checked
+
+    policy, relief = policies
+    s = _held(corpus, policies, _lot(corner=True, south_clear=True))
+    no_lane = dataclasses.replace(s, drawing={**s.drawing, "lane": None})
+    assert drive_setback_checked(no_lane, policy=policy, relief=relief) is no_lane
+    cm1 = _held(corpus, policies, _lot(corner=True, south_clear=True), zone="CM1")
+    assert drive_setback_checked(cm1, policy=policy, relief=relief) is cm1
+
+
+def test_a_court_on_a_barred_street_line_keeps_the_hold(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import drive_setback_checked
+
+    policy, relief = policies
+    # The lane is clear, but the court runs to within 2 ft of the east line,
+    # which is not read clear across: the hold stays.
+    s = _held(corpus, policies, _lot(corner=True, south_clear=True))
+    near = dataclasses.replace(s, drawing={**s.drawing, "court": _box(10, 60, 98, 90)})
+    assert drive_setback_checked(near, policy=policy, relief=relief) is near
+    # A court well inside the lot does not.
+    far = dataclasses.replace(s, drawing={**s.drawing, "court": _box(10, 60, 60, 90)})
+    assert drive_setback_checked(far, policy=policy, relief=relief).facts.drive_setback_lane_clear
+
+
+def test_a_lane_drawn_short_of_its_unread_street_keeps_the_hold(corpus, policies) -> None:  # noqa: F811
+    """rel17 second pack 2026-12-05: the drawn lane stops at the setback line,
+    so a lane 5 ft off an unread street measured "clear" of the 5 ft setback
+    the drive has to cross to reach it. The street the lane is fed from must
+    be read clear across (or be an alley) before the hold lifts."""
+    from flats.ingest.quadfit import drive_setback_checked
+
+    policy, relief = policies
+    short = _box(10, 5, 22, 60)
+    s = _held(corpus, policies, _lot(corner=True), lane=short)
+    assert drive_setback_checked(s, policy=policy, relief=relief) is s
+    # Fed from the street read clear across, the same lane lifts it.
+    s = _held(corpus, policies, _lot(corner=True, south_clear=True), lane=short)
+    assert drive_setback_checked(s, policy=policy, relief=relief).facts.drive_setback_lane_clear

@@ -113,8 +113,15 @@ def test_the_two_numbers_the_manual_holds_are_recorded_not_encoded(
     assert "minimum width of 12 feet for one-way traffic and 20" in body
     assert "minimum of 50 feet" in body
 
-    assert "driveway_min_width_one_way_ft" not in wilsonville.defaults
-    assert "driveway_min_width_two_way_ft" not in wilsonville.defaults
+    # 2026-12-06 (rel17 fourth pack): Steph overturned the route reading on
+    # 2026-12-05 (rulings.yaml 2026-12-05-wilsonville-driveway-rules-every-lot):
+    # 201.2.23(l)'s 12 / 20 ft widths now reach every lot and are encoded,
+    # cited to that ruling. The aisle width stays out (the manual prints none).
+    for name in ("driveway_min_width_one_way_ft", "driveway_min_width_two_way_ft"):
+        assert name in wilsonville.defaults
+        assert "2026-12-05-wilsonville-driveway-rules-every-lot" in (
+            wilsonville.defaults[name].prov.cite
+        )
     assert "parking_aisle_two_way_ft" not in wilsonville.defaults
 
     # The reading lives in a comment beside the refusal it belongs to, which

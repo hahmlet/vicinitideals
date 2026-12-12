@@ -25,7 +25,6 @@ import pytest
 
 from flats.encode.footnotes import TIGHT_STAMP, _near_frame, _page_frame, census
 from flats.encode.dispositions import notes as dispositions
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -142,10 +141,10 @@ def test_and_one_of_them_now_runs_on_into_a_caption(store: ProvenanceStore) -> N
     assert "Example Illustration" in text
 
 
-def test_every_note_the_frame_was_hiding_is_ruled_and_none_blocks() -> None:
+def test_every_note_the_frame_was_hiding_is_ruled_and_none_blocks(qualified_rows) -> None:
     ruled = {row.quote: row for row in dispositions(PORTLAND)}
     # Proof copy 33.120.txt L1951 and 33.266.txt L540 until Portland was cut
     # into sections (FOLLOWUPS 73, batch 6).
     assert ruled[f"{PORTLAND}/33.120/33.120.275.txt#L62"].state == "dismissed"
     assert ruled[f"{PORTLAND}/33.266/33.266.130.txt#L143"].state == "dismissed"
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

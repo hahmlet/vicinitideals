@@ -33,6 +33,7 @@ from flats.designs.model import Design
 from flats.encode.load import load_trusted
 from flats.geom.envelope import SIDE_MEET_FT, Setbacks, buildable, side_lines
 from flats.geom import EdgeClass, Tier
+from flats.geom import dedication
 from flats.ingest import quadfit as bridge
 from flats.ingest.quadfit import envelope_for, larger_side_choices, lot_from_row, screen_lot, setbacks_for
 from flats.provenance.store import ProvenanceStore
@@ -234,6 +235,15 @@ def _row(width: float, depth: float, classes: str = "FSRS", **over: object) -> d
     corners = [(X0, Y0), (X0 + width, Y0), (X0 + width, Y0 + depth), (X0, Y0 + depth)]
     edges = [[*a, *b, cls] for a, b, cls in zip(corners, corners[1:] + corners[:1], classes, strict=True)]
     box = shapely.box(X0, Y0, X0 + width, Y0 + depth)
+    # Off any Milwaukie county road (2026-12-05, rel17 coverage pack): since leftovers-194-229-201
+    # a street line unread on street_route_milwaukie_county takes the county's 61 ft half-width
+    # (19.708.1.D.1), which is not what these tests are about.
+    off_county = [
+        [*dedication.key(*e[:4]), None, True, None, {"street_route_milwaukie_county": ""}]
+        for e in edges
+        if e[4] == "F"
+    ]
+    over = {"road_widths_json": json.dumps(off_county), **over}
     return row(
         jurisdiction="milwaukie", zone="R-MD", area_sqft=width * depth, frontage_ft=width,
         lot_width_ft=width, lot_depth_ft=depth, edges_json=json.dumps(edges),

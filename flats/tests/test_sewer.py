@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOC = {
     "reach_ft_per_dwelling": 200,
     "dwellings": 4,
-    "reach_quote": "or/oar.340-071-0160.txt#L56",
+    "reach_quote": "or/oar.340-071-0160.txt#L61",
     "front_ft": 50,
     "mains": {
         "mains_pdx": {"serves": ["or/multnomah/portland"], "exclude": {"SERVSTAT": ["ABAN"]}},

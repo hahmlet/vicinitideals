@@ -55,6 +55,9 @@ FACTS = (GLENDOVEER, HOLD)
 #: The Gateway and East Corridor minimum-FAR map areas (pd2c, 2026-11-04),
 #: read off Maps 526-3 and 521-3; see test_portland_plan_districts_4.
 MIN_FAR = ("pdx_gateway_min_far", "pdx_east_corridor_min_far_half", "pdx_east_corridor_min_far_one")
+#: Northwest 33.562.220.B: the 1.5 figure is printed in the text (quoted), and
+#: only the area is drawn (pdx-plan-measures-2, 2026-12-05).
+NW_MIN_FAR = ("pdx_nw_min_far_cm2", "pdx_nw_min_far_cm3")
 FILES = {
     GLENDOVEER: "or/multnomah/portland/glendoveer-lr75.geojson",
     HOLD: "or/multnomah/portland/plan-district-unmeasured-lots.geojson",
@@ -108,12 +111,30 @@ def test_each_area_answers_the_zones_that_carry_its_rule(portland) -> None:
         "pdx_min_site_frontage_area",
         # Kenton Map 538-4 (FOLLOWUPS 185, 2026-11-13), test_portland_kenton_538.
         "pdx_kenton_building_line",
+        # pdx-plan-measures-2 (2026-12-05), test_pdx_plan_rules.
+        *NW_MIN_FAR,
+        "pdx_ni_building_line",
+        # pdx-plan-measures-3 (2026-12-05), test_pdx_plan_rules_3.
+        "pdx_wp_min_far",
+        "pdx_wp_subdistrict_c",
+        "pdx_wp_max_far_half",
+        "pdx_kenton_min_far",
+        "pdx_south_shore",
+        # rulings-1207 (2026-12-07), test_pdx_plan_rules_hollywood.
+        "pdx_hollywood_min_far",
+        # reread-gaps (2026-12-08), test_pdx_122nd_avenue.
+        "pdx_ec_122nd_avenue",
     }
     for fact in FACTS:
         assert by_fact[fact].file == FILES[fact]
     assert set(by_fact[GLENDOVEER].zones) == {"R7"}
     # CI1 because RICAP 11 builds a CI1 home to RM1's standards, holds included.
     assert set(by_fact[HOLD].zones) == HOLD_ZONES | {"CI1"}
+
+
+# Figures printed in chapter text, so quoted: Northwest 220.B and West Portland 33.595.210
+# (pdx-plan-measures-3, 2026-12-05).
+TEXT_MIN_FAR = (*NW_MIN_FAR, "pdx_wp_min_far", "pdx_hollywood_min_far")
 
 
 def test_the_numbers_and_the_hold_sit_where_the_code_puts_them(portland) -> None:
@@ -130,7 +151,11 @@ def test_the_numbers_and_the_hold_sit_where_the_code_puts_them(portland) -> None
         # is a drawn variant (pd2c, 2026-11-04).
         floor = zone.values.get("min_far")
         assert floor is None or (
-            floor.exempt and all(v.prov.drawn and not v.prov.quote for v in floor.variants)
+            floor.exempt
+            and all(
+                (v.prov.drawn and not v.prov.quote) or (v.when[0] in TEXT_MIN_FAR and v.prov.quote)
+                for v in floor.variants
+            )
         ), name
         held = [c for v in zone.values.values() for var in v.variants for c in var.when]
         if name != "R7":
@@ -225,6 +250,28 @@ def test_the_hold_says_east_corridors_minimum_far_areas_left_it() -> None:
     assert "until pd2c" in data["source"]["inputs"]["far"]
     assert "EC Map 521-3 .5:1 and 1:1 minimum-FAR polygons" in data["source"]["method"]
     assert "GL R7 lots of geometry tier C" in data["source"]["method"]
+
+
+@pytest.mark.parametrize(
+    "zone, x, y, why",
+    [
+        # 1N2E35CA  -13100, RM1 on the Banfield light rail alignment (33.521.290.C.2).
+        ("RM1", 7682288, 683182, "33.521.290.C.2"),
+        # 1N1E07BC  -01100, CE in Lombard Subdistrict B (33.545.100).
+        ("CE", 7628955, 708168, "33.545.100"),
+    ],
+)
+def test_the_hold_reaches_the_light_rail_and_lombard_b_lots(zone, x, y, why) -> None:
+    """pdx-gaps-1204 (2026-12-04): the hold's second feature takes the East
+    Corridor lots whose parking 33.521.290.C.2 measures from a light rail
+    alignment and the Lombard Subdistrict B lots 33.545.100 reaches; both
+    were GREEN on release 14 with nothing measuring either rule."""
+    from flats.rules import loader
+
+    data = json.loads((loader.AREAS_ROOT / FILES[HOLD]).read_text(encoding="utf-8"))
+    assert why in data["features"][-1]["properties"]["added"]
+    assert {"light_rail", "lombard_b"} <= set(data["source"]["inputs"])
+    assert _facts(zone, box(x - 3, y - 3, x + 3, y + 3))[HOLD] is True
 
 
 def _facts(zone: str, lot) -> dict:

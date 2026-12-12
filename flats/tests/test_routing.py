@@ -237,6 +237,21 @@ def rows() -> list[Routing]:
 #: multi-dwelling standards of 33.120.280. The pod is a primary structure;
 #: the pointer reaches a shed or a garage this screen never places.
 OPEN = {
+    # 2026-12-06 (county-cuts): cutting WashCo 408 makes its pointer countable. 408-9.7 sends
+    # trees in the right-of-way to 407-3. Read 12-06 (coordinator): 407-3 is procedure only --
+    # applicability/exemptions (407-3.1-3.2), submission and tagging (407-3.3-3.4), and removal
+    # standards that bar clear-cutting commercial timber (407-3.5 B). No dimension, setback or
+    # bar for the pod (407/407-3.txt#L1-L60); street trees are a permit step, not a fit.
+    "or/washington/_unincorporated 408-9 -> 407-3",
+    # 2026-12-05 (rel17 coverage pack): two pointers out of sources the pack's lanes now quote.
+    # Each was read:
+    # - 20.22.45.4.E -> 60.50.25.15 (20.22.45.txt#L44-L45; 60.50.25.txt#L81), Beaverton: the
+    #   construction of park components on Parks Overlay open space. cov-wash and wash-gaps-2 hold
+    #   every lot that includes or touches the overlay YELLOW already; nothing for the pod.
+    # - 16.20.040 -> 16.60.010 (16.20.040.txt#L62), Estacada R-2 (glad-sight-240): fences are
+    #   subject to the clear vision area, which the sight-line layer already carries.
+    "or/washington/beaverton 20.22.45 -> 60.50.25.15",
+    "or/clackamas/estacada 16.20.040 -> 16.60.010",
     # 2026-11-13 (FOLLOWUPS 105 item 4, the resolver gap): these targets used
     # to read as unfetched in the crossrefs ledger, because the store prints
     # them only as a local "14." / "D." under a held section or as a table
@@ -381,7 +396,6 @@ OPEN = {
     # clauses (19.309.2.G, 19.310.2.F), and the marijuana pointers sit in a
     # Standards column beside no quoted line.
     "or/clackamas/milwaukie 19.607.1 -> 19.505.4",
-    "or/clackamas/milwaukie 19.607.1 -> 19.505.5",
     # 2026-10-08, Milwaukie GMU (draft). Table 19.303.2 note 1 (L922): "The
     # limit of 4 consecutive townhouses established in 19.505.5 does not
     # apply in the GMU Zone." A relaxation of a limit of four, and the pod is
@@ -390,8 +404,8 @@ OPEN = {
     # placement and D's entry transition are the townhouse rules R-MD and
     # R-HD already carry. E.1 (two abutting lots meeting Tables 19.301.4 /
     # 19.302.4) is recorded unencoded on the DMU notes; no citation lands in
-    # the section for GMU, so the row stays open.
-    "or/clackamas/milwaukie 19.303.2 -> 19.505.5",
+    # the section for GMU, so the row stays open. (2026-12-06: followed now,
+    # by the townhouse porch quote; the row moved to FOLLOWED.)
     # 2026-10-08, Milwaukie GMU (draft). 19.303.4.B.3 (L1148): up to two
     # development-incentive bonuses "in Subsection 19.303.4.B.3.a. and Section
     # 19.510". 19.510 (L4521) only defines the green-building certifications
@@ -401,7 +415,6 @@ OPEN = {
     # sentence to a line, and the routing words on the old printed line
     # belong to the next sentence, not the one naming 19.510.
     "or/clackamas/lake-oswego 50.04.001.3 -> 50.04.003",
-    "or/clackamas/wilsonville 4.001 -> 4.140",
     "or/clackamas/wilsonville 4.136 -> 4.400",
     # 2026-10-28, surfaced or re-labelled when Beaverton, Hillsboro and
     # Wilsonville were cut into one file per section (batch 4): one sentence
@@ -477,7 +490,13 @@ OPEN = {
     # 2026-11-10 (FOLLOWUPS 165): 33.130.215 -> 33.120.280 closed. The 11/1/26
     # reprint deleted 215.B.4's pointer; detached accessory setbacks are now
     # "stated in 33.130.265" (33.130.txt L792-L793), a shed's rule, not the pod's.
-    "or/multnomah/portland 33.140.210 -> 33.140.215",
+    # 2026-12-05 (rel17 second pack): 33.140.210 -> 33.140.215 now reads followed --
+    # holds-pdx cites 33.140.215 for the drive setback and front max. Citing it
+    # surfaces 215's own pointer: B.5 sends detached accessory structures on sites
+    # entirely in residential use to 33.120.280 (33.140/33.140.215.txt#L42-L43).
+    # Somebody else's rule -- a detached accessory structure, not the attached
+    # pod (the same reading that closed 33.130.215 -> 33.120.280 on 2026-11-10).
+    "or/multnomah/portland 33.140.215 -> 33.120.280",
     # 2026-10-29 (FOLLOWUPS 73 batch 6): newly visible when Portland was cut into
     # sections, listed and not yet read -- RM max FAR's bonus options (33.120.210
     # L10 -> 33.120.211) and the garage walls sentence under the multi-dwelling
@@ -606,15 +625,16 @@ OPEN = {
     # heading finder misses that file's "§ 39.3140" first line and credits
     # its lines to the "39.3005" a sentence opens with at L7. Really followed;
     # a ledger artifact, not an unread section.
-    "or/multnomah/_unincorporated 39.4830 -> 39.3140",
-    "or/multnomah/_unincorporated 39.4862 -> 39.3140",
-    "or/multnomah/_unincorporated 39.4878 -> 39.3140",
-    "or/multnomah/_unincorporated 39.4990 -> 39.3140",
     # 2026-11-12 (rel7 release): Hillsboro 12.61.800 and 12.62.400 each say the
     # standard "does not apply to accessory dwelling units created pursuant to
     # 12.40.100.C.1". The pod is not an ADU, so the pointer is set aside, unread.
     "or/washington/hillsboro 12.61.800 -> 12.40.100",
     "or/washington/hillsboro 12.62.400 -> 12.40.100",
+    # 2026-12-06 (pdx-cut): cutting Portland 33.480 makes its pointer countable. 33.480.040
+    # says that when no development is proposed, tree removal is subject to Title 11, Trees.
+    # Read 12-06 (coordinator): the pointer reaches only removal with NO development proposed;
+    # the pod is development, so the pointer is set aside (Title 11 is not stored; nothing to read).
+    "or/multnomah/portland 33.480.040 -> 11",
 }
 
 #: The redirects the corpus can show somebody followed. Small, and worth
@@ -631,6 +651,18 @@ OPEN = {
 #: are, and encoding them is what closed it: a redirect closes by a citation
 #: landing inside the target, which is the only answer this ledger takes.
 FOLLOWED = {
+    # note-links 2026-12-08: Portland 33.595 (Gateway), cut into sections, prints "See 33.120.210.D.3 or
+    # 33.130.205.C.3" in 33.595.210 (FAR transfer limits for receiving sites); the router follows it to
+    # 33.120.210, which is read.
+    "or/multnomah/portland 33.595.210 -> 33.120.210",
+    # city-cuts 2026-12-06: Beaverton 30.15 (nonconforming lots), cut into sections,
+    # points at 20.05.15 and surfaces this row; the target is read.
+    "or/washington/beaverton 30.15 -> 20.05.15",
+    # 2026-12-06 (rel17 fourth pack, rulings-1205-b): Milwaukie's townhouse porch
+    # (19.505.5.C.5, front_porch_within_ft on unit_lots) quotes 19.505.5, so the
+    # 19.607.1 and 19.303.2 pointers to it now land inside a quoted section.
+    "or/clackamas/milwaukie 19.607.1 -> 19.505.5",
+    "or/clackamas/milwaukie 19.303.2 -> 19.505.5",
     # 2026-11-08 (FOLLOWUPS 153): 18.100.040 quoted for Cornelius's entrance
     # rules (B, Nonresidential Design Standards). Followed for the entrance
     # reading; 18.100.030 and .070 stay open above.
@@ -721,6 +753,9 @@ FOLLOWED = {
     # 2026-09-25: the alley back-out room, quoted from inside 130 (see the
     # note on OPEN).
     "or/multnomah/portland 33.266.120 -> 33.266.130",
+    # 2026-12-05 (rel17 second pack): holds-pdx reads 33.140.215 (drive setback,
+    # front max), so the footnote pointer from 33.140.210 is followed; see OPEN.
+    "or/multnomah/portland 33.140.210 -> 33.140.215",
     # 2026-11-09 (FOLLOWUPS 112(b)): the Multnomah pockets on Title 33 quote
     # 33.266.130.B (L385-L386) for the aisle and buffer 120 never prints.
     "or/multnomah/_unincorporated 33.266.120 -> 33.266.130",
@@ -800,6 +835,19 @@ FOLLOWED = {
     "or/washington/_unincorporated 390-11 -> 300-2",
     "or/washington/_unincorporated 390-8 -> 300-2",
     "or/washington/_unincorporated 390-9 -> 300-2",
+    # 2026-12-04 (rel17 round 3, clack-gaps-1204): the townhouse plan-density hold
+    # quotes 4.140 (L160), so the 4.001 pointer's target is now read from.
+    "or/clackamas/wilsonville 4.001 -> 4.140",
+    # 2026-12-05 (FOLLOWUPS 242 Canby cut): 16.16.010 is now section-cut and
+    # quoted as 16.16/16.16.010, and its pointer to Chapter 16.21 is followed
+    # by citations now landing inside 16.21's section files.
+    "or/clackamas/canby 16.16.010 -> 16.21",
+    # 2026-12-06 (county-cuts): 39.3140 is now a section file, and the Multnomah zone
+    # sections that point to it have citations landing inside it.
+    "or/multnomah/_unincorporated 39.4830 -> 39.3140",
+    "or/multnomah/_unincorporated 39.4862 -> 39.3140",
+    "or/multnomah/_unincorporated 39.4878 -> 39.3140",
+    "or/multnomah/_unincorporated 39.4990 -> 39.3140",
 }
 
 

@@ -1,0 +1,87 @@
+§ 18.24.040. GENERAL NO NET LOSS STANDARDS.
+
+A.
+
+Mitigation Standards
+
+1.
+
+Mitigation may be on site or off site but must occur within the regulatory floodplain.
+
+2.
+
+RBZ impacts must be offset in the RBZ, whether on site or off site.
+
+3.
+
+Mitigation can be provided in a combination of locations as long as the applicable multipliers provided in Table 18.24.040 are applied appropriately.
+
+4.
+
+No net loss mitigation must be provided within, in order of preference: (a) the lot or parcel that floodplain functions were removed from; (b) the same reach of the waterbody where the development is proposed; or (c) the regulatory floodplain within the same hydrologically connected area as the proposed development.
+Table 18.24.040 presents the no net loss ratios, which increase based on the preferences listed above.
+
+a.
+
+The basic mitigation ratios of Table 18.24.040 apply to mitigation that occurs on-site and within the regulatory floodplain.
+This is the preferred location for mitigation.
+
+b.
+
+Mitigation multipliers of 100% apply to mitigation that occurs off site but within the same waterbody reach (within the regulatory floodplain) and result in the required mitigation occurring at the same value described by the ratios above.
+This is the second preference for mitigation location.
+
+c.
+
+Mitigation multipliers of 200% apply to mitigation that occurs off-site and in a different waterbody reach but within the same watershed (5th field) (within the regulatory floodplain) and result in the required mitigation ratios being doubled.
+This is the third preference for mitigation location and represents the final option.
+
+For example, if a development would create 1,000 sq ft of new impervious surface, then 1,000 sq ft of new pervious surface would need to be created.
+However, if only 500 sq ft of the total 1,000 sq ft of required pervious surface mitigation can be conducted on site and in the same waterbody reach, the remaining 500 sq ft of required pervious surface mitigation occurring off site at a different reach would double because of the 200% multiplier.
+In other words, another 1,000 sq ft of pervious surface would need to be created at the location in the different reach, in addition to the 500 sq ft created within the same reach.
+
+5.
+
+Compliance with no net loss for undeveloped space or impervious surface is preferred to occur prior to the loss of floodplain function but, at a minimum, must occur concurrent with the loss.
+
+6.
+
+Additional standards may apply in the RBZ as per Subsection 18.24.040.C.
+
+B.
+
+Riparian Buffer Zone (RBZ)
+
+The riparian buffer zone (RBZ) is measured from the ordinary high-water mark (OHWM) of a fresh waterbody (lake; pond; ephemeral, intermittent, or perennial stream) or mean higher-high water (MHHW) of a marine shoreline or tidally influenced river reach to 170 ft horizontally on each side of the stream or inland of the MHHW.
+The RBZ includes the area between these outer boundaries on each side of the stream, including the stream channel.
+Where the RBZ is larger than the regulatory floodplain, the no net loss standards of this title only apply to the area within the regulatory floodplain.
+
+The RBZ-fringe is the area outside of the RBZ and floodway but still within the regulatory floodplain.
+
+1.
+
+Functionally dependent uses are only subject to the no net loss standards for development in the RBZ.
+Ancillary features that are associated with but do not directly impact the functionally dependent use in the RBZ (including manufacturing support facilities and restrooms) are subject to the beneficial gain standard described below in Subsection 18.24.040.B.3 in addition to no net loss standards.
+
+2.
+
+Any other use of the RBZ requires a greater offset to achieve no net loss of floodplain functions, in addition to complying with the no net loss standards described above, through the beneficial gain standard described below in Subsection 18.24.040.B.3.
+
+3.
+
+The beneficial gain standard requires that an area in the RBZ within the same reach as the project (on site or off site) and equivalent to five percent of the total project area within the RBZ must be planted with native herbaceous, shrub, and tree vegetation.
+
+4.
+
+Uses in the RBZ-fringe are not subject to the beneficial gain standard.
+
+Table 18.24.040 Mitigation Standards for No Net Loss                           Table 18.24.040 Mitigation Standards for No Net Loss  Table 18.24.040 Mitigation Standards for No Net Loss  Table 18.24.040 Mitigation Standards for No Net Loss  Table 18.24.040 Mitigation Standards for No Net Loss  Table 18.24.040 Mitigation Standards for No Net Loss
+Basic Mitigation Ratios                                                        Undeveloped Space (cu ft)                             Impervious Surface (sq ft)                            Trees (6-in< DBH<20-in)                               Trees (20-in< DBH<39-in)                              Trees (39-in< DBH)
+RBZ & Floodway                                                                 2:1                                                   1:1                                                   3:1                                                   5:1                                                   6:1
+RBZ-Fringe                                                                     1.5:1                                                 1:1                                                   2:1                                                   4:1                                                   5:1
+Mitigation Multipliers
+Off-site mitigation, same waterbody reach                                      100%                                                  100%                                                  100%                                                  100%                                                  100%
+Off-site mitigation, different waterbody reach but same watershed (5th field)  200%                                                  200%                                                  200%                                                  200%                                                  200%
+
+(Ord. 2248, 2/5/2025)
+

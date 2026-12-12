@@ -1,0 +1,143 @@
+§ 39.5030 DEVELOPMENT STANDARDS.
+The following development standards shall apply within all portions of unincorporated
+Multnomah County to all new construction, substantial improvement or other development in areas of special flood hazard, as defined in
+MCC 39.5005:
+(A) This section applies to all development within areas of special flood hazard in unincorporated Multnomah County as defined in
+MCC 39.5005.
+(1) Development, excavation and fill shall be performed in a manner that maintains or increases flood storage and conveyance capacity and does not increase the design flood elevation.
+(2) All fill placed at or below the design flood elevation in areas of special flood hazard shall be balanced with at least an equal amount of soil material removal.
+(3) Excavation shall not be counted as compensating for fill if such areas will be filled with water in non-storm winter conditions.
+(4) Temporary fills permitted during construction shall be removed and not be allowed in the floodway during the wet weather season.
+(5) Uncontained areas of hazardous materials as defined by the Oregon
+Department of Environmental Quality shall be prohibited in areas of special flood hazard.
+(B) This section applies to all structures within areas of special flood hazard in unincorporated Multnomah County as defined in
+MCC 39.5005.
+(1) All new construction and substantial improvement shall:
+(a) Comply with Oregon State
+Building Codes.
+(b) Have the electrical, heating, ventilation, duct systems, plumbing, and air conditioning equipment and other service facilities located a minimum of one foot above the base flood elevation to prevent water from entering or accumulating within the components during conditions of flooding.
+(c) Use materials and utility equipment resistant to flood damage.
+(d) Use methods and practices that minimize flood damage.
+5-8 CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE
+(S-1 2018)
+(e) For areas that are fully enclosed below the lowest floor and that are subject to flooding, shall be designed to automatically equalize hydrostatic flood forces on exterior walls by allowing for the entry and exit of floodwaters.
+(This requirement is not applicable for floodproofed nonresidential structures).
+1. Designs for meeting this requirement must be certified by a State of Oregon registered professional engineer or architect and must meet or exceed the following minimum criteria:
+a. A minimum of two openings having a total net area of not less than one square inch for every square foot of enclosed area subject to flooding shall be provided.
+b. The bottom of all openings shall be no higher than one foot above the lowest adjacent exterior grade.
+Openings may be equipped with screens, louvers, or other coverings or devices provided that they permit the automatic entry and exit of floodwaters and the covering device does not reduce the minimum required total net area of the opening.
+(2) Adequate drainage paths are required around structures on slopes to guide floodwaters around and away from proposed structures.
+Positive drainage away from a structure’s foundation shall also be provided to avoid ponding of water adjacent to the foundation after floodwaters recede.
+(3) Below-grade crawlspace construction (see figure 2 below).
+In addition to meeting the previous development standards for all structures, all below-grade crawlspaces shall meet the following standards.
+Below-grade crawlspace construction in accordance with the requirements listed below will not be considered a basement.
+Figures 1 and 2.
+
+(a) The interior grade of a crawlspace below the base flood elevation shall not be more than two-feet below the lowest adjacent exterior grade.
+(b) The height of the below-grade crawlspace, measured from the interior grade of the crawlspace to the top of the crawlspace foundation wall must not exceed four feet at any point.
+(c) There must be an adequate drainage system that removes floodwaters from the interior area of the crawlspace.
+Drainage examples include natural drainage through porous well drained soils, perforated pipes, drainage tiles, or
+
+CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE 5-9
+(S-1 2018) gravel/crushed stone drainage by gravity or mechanical means.
+(d) The velocity of floodwaters shall not exceed five-feet per second for any proposed below grade crawlspace location.
+The
+Multnomah County Flood Insurance
+Study contains Floodway Data
+Tables presenting information on mean floodway velocities at each cross section along the river or stream.
+Other types of foundations, such as open pile or column foundations, that allow floodwaters to flow freely beneath the building, are recommended for areas exceeding five-feet per second flood velocities.
+(e) The below-grade crawlspace area should be designed so that it is easily accessible for physical post-flood clean-up and ventilation.
+The land owner must record a notice acknowledging below-grade crawlspace construction is not recommended by the Federal
+Emergency Management Agency and that this type of construction can increase flood insurance premiums for homeowners.
+(4) When applicable, the horizontal line of the base flood elevation shall be surveyed and clearly marked and labeled, by a State of Oregon registered professional land surveyor, on an inside wall of any structure or inside foundation wall when a crawlspace is proposed to provide a visual reference for the building inspector.
+This reference line is not intended to be permanent and can be removed, covered or painted over at the conclusion of all building inspections.
+This marking is not applicable when the entire structure, including above grade foundation walls, will be elevated above the base flood elevation.
+
+(C) Residential Structures.
+New construction and substantial improvement of any residential structure, including manufactured dwellings not considered a critical facility, shall:
+(1) Have the lowest floor, including basement, elevated to at least one foot above the base flood elevation.
+All manufactured dwellings to be placed or substantially improved shall be elevated on a permanent foundation such that the finished floor of the manufactured dwelling is elevated to a minimum of 18 inches above the base flood elevation.
+The bottom of the lowest chassis frame beam for all manufactured dwellings subject to this provision shall be at least
+12 inches above the base flood elevation.
+Floating dwellings do not need to be elevated but must be able to rise with flood waters to the design flood elevation required by this subsection.
+This will require consideration of the piling heights.
+The lowest floor, including basement, shall be elevated to at least two feet above the highest adjacent grade where flood elevation data is not available either through the Flood Insurance Study,
+FIRM, or from another authoritative federal, state or other source.
+Where flood elevation data is not available, a
+State of Oregon registered professional engineer or architect shall also verify that the proposed construction will be reasonably safe from flooding.
+(2) A garage attached to a residential structure can be constructed with the garage floor slab below the base flood elevation but must be designed to allow for the automatic entry of flood waters.
+Openings must meet the requirements of
+MCC 39.5030(B) and are required in two different exterior walls of the garage (two different walls or one wall and one garage door).
+5-10 CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE
+(S-1 2018)
+(a) In addition to allowing the automatic entry of flood waters, the areas of the garage below the base flood elevation must be constructed with flood resistant materials.
+Garage doors without openings specifically designed to allow for the free flow of floodwaters do not meet these opening requirements.
+Gaps that may be present between the door segments and between the garage door and the garage door jam do not guarantee the automatic entry and exist of floodwaters.
+The human intervention necessary to open garage doors is not an acceptable means of meeting the opening requirements.
+(3) Be placed on a permanent foundation and shall be anchored to prevent flotation, collapse and lateral movement by providing tie downs
+(anchor bolts, seismic tie-downs) and anchoring as specified in OAR 814-23-
+005 through 080 and State of Oregon 1 and 2 Family Dwelling Specialty Code, as appropriate to the construction type.
+(4) Have structural components capable of withstanding hydrostatic and hydrodynamic loads, effects of buoyancy, flood depths, pressures, velocities and other factors associated with the base flood.
+(5) Conduct a finished construction elevation survey of the lowest floor.
+This survey shall be completed by a
+State of Oregon registered land surveyor and must certify that the structure's lowest floor was elevated to at least one foot above the base flood elevation.
+The lowest floor, including basement, shall be elevated to at least two feet above the highest adjacent grade where flood elevation data is not available either through the Flood Insurance Study,
+FIRM, or from another authoritative federal, state or other source.
+Where flood elevation data is not available, a
+State of Oregon registered professional engineer or architect shall also verify that the proposed construction will be reasonably safe from flooding.
+(a) The finished construction elevation certificate and stamped documentation certifying that the structure has been built in compliance with the applicable provisions of MCC 39.5030 shall be submitted to Multnomah County
+Land Use Planning prior to occupancy of the structure.
+(b) Prior to issuance of a building permit or start of development, a performance bond or cash deposit of
+$1000.00 shall be required to assure that the finished construction elevation certificate is submitted.
+The deposit/bond may be used to obtain the elevation certificate, without notice, if it is not completed and submitted prior to occupancy of the dwelling.
+The performance bond or cash deposit shall be released upon submittal of the finished construction elevation certificate, unless utilized to obtain compliance.
+(D) Nonresidential Structures.
+New construction and substantial improvement of any commercial, industrial or other non-residential structure, including a detached garage, shall meet (1) or (2) and (3):
+(1) Have the lowest floor including basement, elevated at least one foot above the base flood elevation and be anchored to prevent flotation, collapse, or lateral movement of the structure.
+Floating nonresidential structures do not need to be elevated but must be able to rise with flood waters to the design flood elevation required by this subsection.
+This will require consideration of the piling heights.
+The lowest floor, including basement, shall be elevated to at least two feet above the
+CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE 5-11
+(S-1 2018) highest adjacent grade where flood elevation data is not available either through the Flood Insurance Study,
+FIRM, or from another authoritative federal, state or other source.
+Where flood elevation data is not available, a
+State of Oregon registered professional engineer or architect shall also verify that the proposed construction will be reasonably safe from flooding;
+or, together with attendant utility and sanitary facilities, shall:
+(2) Be floodproofed such that the structure, including the attendant utility and sanitary facilities, shall be substantially impermeable to the passage of water to an elevation at least one foot above the base flood elevation;
+and
+(a) Have structural components capable of withstanding hydrostatic and hydrodynamic loads, effects of buoyancy, flood depths, pressures, velocities and other factors associated with the base flood; and
+(b) Be certified by a State of Oregon registered professional engineer or architect that the design and methods of construction are in accordance with accepted standards of practice for meeting provisions of this subsection based on their development and/or review of the structural design, specifications and plans.
+(3) The applicant shall provide either a finished construction elevation certificate prepared by a State of Oregon land surveyor for an elevated nonresidential structure or a floodproofing certificate prepared by a State of Oregon registered professional engineer or architect for a non-elevated, nonresidential structure.
+(a) The finished construction elevation certificate/floodproofing certificate and stamped documentation certifying the structure has been built in compliance with the applicable provisions of MCC 39.5030 shall be submitted to Multnomah County
+Land Use Planning prior to occupancy of the structure.
+(b) Prior to issuance of a building permit or start of development, a performance bond or cash deposit of
+$1000.00 shall be required to assure that the finished construction elevation certificate and stamped documentation is submitted.
+The bond/deposit may be used to obtain the elevation certificate or documentation, without notice, if it is not completed and submitted prior to occupancy or use of the structure or development.
+The performance bond or cash deposit shall be released upon submittal of the finished construction elevation certificate or stamped documentation, unless utilized to obtain compliance.
+(E) On Site Waste Disposal Systems, Wells,
+Water Systems and Sewer Systems.
+All new and replacement water and sewer systems, including wells and on-site waste disposal systems, shall be designed to:
+(1) Minimize infiltration of floodwaters into the system;
+(2) Minimize discharge from systems into floodwaters;
+(3) Avoid impairment or contamination during flooding.
+(F) Recreational Vehicles
+Recreational vehicles utilized on a site within Zones A1-A30, AH and AE on the community's FIRM shall either:
+(1) Be on the site for fewer than 180 consecutive days, and
+5-12 CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE
+(S-1 2018)
+(2) Be fully licensed and ready for highway uses, on its wheels or jacking system, is attached to the site only by quick disconnect type utilities and security devices, and has no permanently attached additions; or
+(3) Meet the requirements of MCC
+39.5030(B) and (C).
+(G) Critical Facilities
+Construction of new critical facilities shall be, to the extent possible, located outside the limits of the areas of special flood hazard.
+Construction of new critical facilities shall be permissible within the special flood hazard area if:
+(1) No feasible alternative is available,
+(2) The lowest floor is elevated three feet above the base flood elevation, or to the elevation of the 500-year flood, whichever is higher,
+(3) At least one access route to the critical facility shall be either located or elevated at or above the flood elevation referenced above to assure the route will remain passable during flood events.
+(4) Floodproofing and sealing measures must be taken to ensure that toxic substances will not be displaced or released into floodwaters,
+(5) The construction meets the requirements of MCC 39.5030(D) except the lowest floor elevation shall meet (G)(2) above.
+(H) Land Division Proposals
+County review of proposed land divisions is subject to separate criteria in the Multnomah
+County Land Division Ordinance which are designed to minimize flood damage.
+(Ord. 1268, Amended, 12/20/2018)
+

@@ -1,0 +1,84 @@
+709.03 Definitions
+
+Unless specifically defined in Subsection 709.03, words or phrases used in Section 709 shall be interpreted to give them the same meaning as they have in common usage and to give Section 709 its most reasonable application.
+
+1 Bankfull Stage: The stage or elevation at which water overflows the natural banks of streams or other waters of the state and begins to inundate the upland.
+The bankfull stage may be approximated using either the two-year recurrence interval flood elevation or one foot measured vertically above the ordinary mean high water line.
+
+2 Created Wetlands: Wetlands developed in an area previously identified as a non-wetland to replace, or mitigate, wetland destruction or displacement.
+A created wetland shall be regulated and managed the same as an existing wetland.
+
+3 Constructed Wetlands: Wetlands developed as a water quality or quantity facility, subject to change and maintenance as such.
+These areas must be clearly defined and separated from naturally occurring or created wetlands.
+
+4 Debris: Discarded manmade objects that would not occur in an undeveloped stream corridor or wetland.
+Debris includes, but is not limited to, tires, vehicles, litter, scrap metal, construction waste, lumber, plastic, or Styrofoam.
+Debris does not include objects necessary to a use allowed by Section 709, or ornamental and recreational structures.
+Debris does not include existing natural plant materials or natural plant materials that are left after flooding, downed or standing dead trees, or trees that have fallen into protected water resources.
+
+5 Development: Any manmade change defined as structures, roads, utilities, mining, dredging, paving, vegetation removal, filling, or grading in amounts greater than 10 cubic yards.
+In addition, "development" is any other activity that results in the removal of more than 10 percent of the Water Quality Resource Area vegetation on a lot of record.
+The calculation of the amount of vegetative cover removed shall be done separately for each lot of record and shall include all vegetative cover removed after January 5, 2009, regardless of whether the removal is done as one project or a series of projects.
+When individual trees are removed, the area contained within the tree's drip line shall be the basis for calculating the square footage of vegetation removed.
+
+6 Disturb: Manmade changes to the existing physical status of the land, which are made in connection with development.
+
+7 Drip Line: The outermost edge of a tree's canopy; when delineating the drip line on the ground, it will appear as an irregularly shaped circle defining the canopy's perimeter.
+
+8 Emergency: Any manmade or natural event or circumstance causing or threatening loss of life, injury to person or property, and includes, but is not limited to, fire, explosion, flood, severe weather, drought, earthquake, volcanic activity, spills or releases of oil or hazardous material, contamination, utility or transportation disruptions, and disease.
+
+9 Enhancement: The process of improving upon the natural functions and/or values of an area or resource that has been degraded by human activity.
+Enhancement activities may or may not return the site to a pre-disturbance condition, but create/recreate beneficial processes and resources that occur naturally.
+
+10 Erosion: The movement of soil particles resulting from actions of water or wind.
+
+11 Fill: Any material such as, but not limited to, sand, soil, rock, or gravel that is placed in a wetland or flood area for the purposes of development.
+
+12 Invasive Non-Native or Noxious Vegetation: Plant species that are listed in the Oregon Department of Agriculture's Noxious Weed Policy and Classification System.
+
+13 Mitigation: The reduction of adverse effects of a proposed project by considering, in the following order:
+
+1 Avoiding the impact altogether by not taking a certain action or parts of an action;
+
+2 Minimizing impacts by limiting the degree or magnitude of the action and its implementation;
+
+3 Rectifying the impact by repairing, rehabilitating, or restoring the affected environment;
+
+4 Reducing or eliminating the impact over time by preservation and maintenance operations during the life of the action by monitoring and taking appropriate measures; and
+
+5 Compensating for the impact by replacing or providing comparable substitute Water Quality Resource Areas.
+
+14 Native Vegetation: Vegetation native to the Portland metropolitan area provided that it is not invasive non-native or noxious vegetation.
+
+15 Ordinary Mean High Water Line: The line on the bank or shore to which water ordinarily rises in season.
+
+16 Practicable: Available and capable of being done after taking into consideration cost, existing technology, and logistics in light of overall project purpose.
+
+17 Restoration: The process of returning a disturbed or altered area or water resource to a previously existing natural condition.
+Restoration activities re-establish the structure, function, or diversity to that which existed prior to impacts caused by human activity.
+
+18 Riparian: Those areas associated with streams, lakes, and wetlands where vegetation communities are predominately influenced by their association with water.
+
+19 Stormwater: The surface water runoff that results from all natural forms of precipitation.
+
+20 Stormwater Pretreatment Facility: Any structure or drainage way that is designed, constructed, and maintained to collect and filter, retain, or detain surface water runoff during and after a storm event for the purpose of water quality improvement.
+
+21 UStream: A body of running water moving over the earth's surface in a channel or bed, such as a creek, rivulet, or river.
+A stream flows at least part of the year, including perennial and intermittent streams.
+Streams are dynamic in nature and their structure is maintained through build-up and loss of sediment.
+
+22 Stream, Intermittent: A stream that flows only part of the year, or seasonally, during years of normal precipitation.
+
+23 Stream, Perennial: A stream that flows year-round during years of normal precipitation.
+
+24 Structure: A building or other major improvement that is built, constructed, or installed, not including minor improvements—such as fences, utility poles, flagpoles, or irrigation system components—that are not customarily regulated through zoning codes.
+
+25 Utility Facilities: Buildings, structures, or any constructed portion of a system that provides for the production, transmission, conveyance, delivery, or furnishing of services including, but not limited to, heat, light, water, power, natural gas, sanitary sewer, stormwater, telephone, and cable television.
+Utility facilities do not include stormwater pretreatment facilities.
+
+26 Vegetated Corridor: The area between bankfull stage of a protected water resource and the delineated edge of the Water Quality Resource Area as defined in Table 709-1.
+
+27 Wetlands: Areas that are inundated or saturated by surface water or ground water at a frequency and duration sufficient to support and under normal circumstances do support a prevalence of vegetation typically adapted for life in saturated soil conditions.
+Wetlands generally include swamps, marshes, bogs, and similar areas.
+Wetlands are those areas identified and delineated by a qualified wetland specialist as set forth in the 1987 Corps of Engineers Wetland Delineation Manual.
+

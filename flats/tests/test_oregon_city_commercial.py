@@ -301,23 +301,20 @@ def test_parking_location_is_stated_here_and_the_residential_rule_is_not(layer) 
     assert defaults["parking_area_max_width_ft"].value == 40
 
 
-def test_the_state_parking_cap_reaches_commercial_land_it_may_not_reach(rules) -> None:
-    """The live exposure, pinned so it cannot be forgotten at signing.
+def test_the_state_parking_cap_no_longer_reaches_commercial_land(rules) -> None:
+    """The exposure this test used to pin is closed.
 
-    Oregon City states no parking minimum for these districts, so
-    ``parking_min_per_unit`` falls through to the state layer, which caps it
-    under OAR 660-046-0220. But OAR 660-046-0010(2)(a) excuses lots "not
-    zoned for residential use, including but not limited to Lots or Parcels
-    zoned primarily for commercial, industrial, agricultural, or public
-    uses" -- and these eleven districts are exactly that. The state layer
-    applies its defaults to every zone regardless, which was harmless while
-    the corpus held only residential districts and is not harmless now.
-
-    This test asserts what is true today, not what ought to be. If somebody
-    scopes the state layer, it goes red, and the red is the notification.
+    OAR 660-046-0010(2)(a) excuses lots "not zoned for residential use,
+    including but not limited to Lots or Parcels zoned primarily for
+    commercial, industrial, agricultural, or public uses". These districts
+    are marked ``residential_use: false`` (lane state-gaps, 2026-12-08), so
+    the state's quadplex parking cap and its one-approach-for-four rule no
+    longer fall through to them. Oregon City's own parking minimum is not
+    encoded here, which the screen now says out loud (STANDARD_NOT_ENCODED)
+    instead of borrowing the state's number.
     """
     for zone in ("MUC-1", "MUC-2", "MUD", "C", "WFDD"):
-        resolved = rules.resolve(OC, zone).values["parking_min_per_unit"]
-        assert resolved.layer == "or", zone
-        assert resolved.origin == "defaults", zone
-        assert "OAR 660-046-0220" in resolved.prov.cite, zone
+        got = rules.resolve(OC, zone)
+        assert "parking_min_per_unit" not in got.values, zone
+        assert "parking_min_per_unit" in got.missing_required, zone
+        assert got.values["driveway_units_per_approach"].value == 2, zone

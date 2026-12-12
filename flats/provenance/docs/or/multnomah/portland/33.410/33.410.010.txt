@@ -1,0 +1,4 @@
+33.410.010 Purpose
+The Buffer overlay zone requires additional buffering between nonresidential and residential zones.
+It is used when the base zone standards do not provide adequate separation between residential and nonresidential uses.
+The separation is achieved by restricting motor vehicle access, increasing setbacks, requiring additional landscaping, restricting signs, and in some cases by requiring additional information and proof of mitigation for uses that may cause off-site impacts and nuisances.

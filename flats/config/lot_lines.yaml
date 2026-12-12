@@ -1,0 +1,215 @@
+# Which lot lines are the rear and the sides, by each place's own definition,
+# for the odd-shaped lots the screen labels itself (Steph 2026-12-05, rulings.yaml
+# 2026-12-05-odd-shapes-screen-decides: "Screen decides"; lane rulings-1205-shapes).
+#
+# quadfit s4 (`screen_labels` in Lot Analysis/quadfit/s4_edges.py) reads this
+# file. It applies ONLY to a lot s4 would otherwise hold as tier C for its
+# shape -- an L, T or notched outline, a flag lot's pole, more lines than ten,
+# a line too close to call rear or side, a peaked back with no rear line. A
+# lot whose segments already class plainly (tier A/B) is never relabelled.
+# Street (F), alley (A) and street-neighbour stretches keep their class; only
+# the ordinary lines are labelled. Each labelled lot records which mode
+# labelled it (`lines_by`), and FLATS shows it on the GEOM-LINES-BY-RULE flag.
+#
+# The lot is first read as the lines a person sees (`_person_lines`, the
+# reading of holds-outlines 222b3c29a). Then, per mode:
+#
+#   every mode   a line facing a street (its chord within 35 deg of a street
+#                direction, or of the chord across a whole run of street line
+#                -- a curved front's ends: the 30 deg rear/side cut-off of s4
+#                plus the 5 deg margin that used to make a line "too close to
+#                call") is a
+#                REAR line; every other ordinary line is a SIDE line. Codes
+#                say the rear is the line(s) "opposite and most distant from"
+#                the front; a stepped back or notch line that faces the
+#                street but is not the most distant is a side line by the
+#                letter, and is labelled rear here, the larger yard (a zone
+#                whose side setback is larger than its rear is held instead,
+#                see `side_over_rear`).
+#   imaginary    the code draws the rear line of an irregular or triangular
+#                lot as a line 10 ft long within the lot, parallel to and at
+#                the greatest distance from the front lot line. s4 draws it
+#                (`imaginary_rear_lines`, at its full run across the lot at
+#                that depth, which only stands nearer the building than 10 ft
+#                of it would) and the envelope takes the rear setback from it
+#                too (`rear_lines_json`), on top of the rear lines above.
+#   nearly_opposite  "A triangular lot has two side lot lines but no rear lot
+#                line. For other irregularly shaped lots, the rear lot line is
+#                all lot lines that are most nearly opposite the front lot
+#                line." Where no line faces the street, every ordinary line
+#                that touches no street line is a rear line; a lot whose
+#                every ordinary line touches a street line is the triangle,
+#                with no rear line.
+#   opposite     the rear is the line opposite and most distant from the
+#                front, and the code says nothing of irregular lots. Where no
+#                line faces the street, the lines touching no street line are
+#                rear lines AND the 10 ft line is drawn (both readings held,
+#                the stricter of each); a triangle gets the 10 ft line.
+#   fallback     the code defines no rear or side lot line (coordinator call,
+#                rulings.yaml 2026-12-05-odd-shapes-geometric-rule): the
+#                `imaginary` reading, the strictest any held code writes.
+#   held         the code sets the lines of irregular or flag lots by a means
+#                not held as text; the lot stays tier C and held.
+#
+# A flag lot (s4 finds a pole, or the lot is wider somewhere behind its street
+# lines than at them: `wider_behind`) keeps the uniform envelope -- the largest yard
+# on every line -- because most codes here put a flag lot's FRONT lot line on
+# a line of the flag itself (Milwaukie 19.201, Beaverton 90, Multnomah 39.2000,
+# Oregon City 17.04, Gladstone 17.06.290) or let the owner choose it (Happy
+# Valley, Tualatin, Tigard, West Linn), and a front yard on an inner line is a
+# class the edge letters cannot carry. The largest yard all round holds every
+# such reading. Its lines are still labelled, and it is no longer held for
+# the outline; the flag-lot standards themselves stay where flag_lot.yaml
+# holds them (FACT-PDX-FLAG-LOT, flats/geom/flag_lot.py).
+#
+# Lot width and depth on these lots (Steph 2026-12-06, rulings.yaml
+# 2026-12-06-odd-lot-width-measured) are measured by each city's own width
+# and depth definition, the forms and cites in Lot Analysis/quadfit/lotdims.py
+# and config/rules.yaml (`lot_width_measure`, `lot_depth_measure`), read
+# strictly on the shape (lotdims "Odd-shaped lots"); a flag lot is not
+# measured (`s4_edges.measure_tier`).
+#
+# Keys are quadfit's jurisdiction names (rules.yaml). A place missing here is
+# `fallback`. Cites are path#line under flats/provenance/docs.
+
+default: fallback
+
+jurisdictions:
+  portland:
+    mode: nearly_opposite
+    rear: "or/multnomah/portland/33.910/33.910.030.txt#L548-L550"
+    side: "or/multnomah/portland/33.910/33.910.030.txt#L553"
+    flag: "or/multnomah/portland/33.110.txt#L1216,L1250"
+  wood_village:
+    mode: nearly_opposite
+    rear: "or/multnomah/wood-village/720.030.definitions.txt#L274"
+    side: "or/multnomah/wood-village/720.030.definitions.txt#L278"
+  happy_valley:
+    mode: nearly_opposite
+    rear: "or/clackamas/happy-valley/16.12.definitions.txt#L903"
+    side: "or/clackamas/happy-valley/16.12.definitions.txt#L906"
+    flag: "or/clackamas/happy-valley/16.12.definitions.txt#L900"
+  clackamas_unincorporated:
+    # "The whole length of any boundary line opposite and most distant from
+    # the front lot line and not intersecting a front lot line"; "A
+    # triangular-shaped lot has no rear lot line."
+    mode: nearly_opposite
+    rear: "or/clackamas/_unincorporated/zdo.202.definitions.txt#L303,L307"
+    side: "or/clackamas/_unincorporated/zdo.202.definitions.txt#L311"
+    flag: "or/clackamas/_unincorporated/zdo.202.definitions.txt#L287"
+
+  gladstone:
+    mode: imaginary
+    rear: "or/clackamas/gladstone/17.06/17.06.295.txt#L5-L6"
+    side: "or/clackamas/gladstone/17.06/17.06.300.txt#L5"
+    flag: "or/clackamas/gladstone/17.06/17.06.290.txt#L7-L8"
+  milwaukie:
+    mode: imaginary
+    rear: "or/clackamas/milwaukie/19/19.201.txt#L402"
+    side: "or/clackamas/milwaukie/19/19.201.txt#L405"
+    flag: "or/clackamas/milwaukie/19/19.201.txt#L398"
+  oregon_city:
+    # Side lot line is not defined; a line neither front nor rear is read
+    # as a side, as everywhere else.
+    mode: imaginary
+    rear: "or/clackamas/oregon-city/17.zoning.txt#L2819-L2826"
+    flag: "or/clackamas/oregon-city/17.zoning.txt#L1705-L1710"
+  sandy:
+    # "an interior triangular lot or lot with more than four sides": every
+    # concave lot has more than four sides.
+    mode: imaginary
+    rear: "or/clackamas/sandy/sdc.17.10.txt#L567"
+    side: "or/clackamas/sandy/sdc.17.10.txt#L565"
+  tualatin:
+    # The 10 ft line is the text's for triangular lots only ("irregular or
+    # other-shaped": the line or lines most distant). Drawn on every
+    # labelled lot here: the stricter reading.
+    mode: imaginary
+    rear: "or/clackamas/tualatin/31.lot-lines.txt#L7-L11"
+    side: "or/clackamas/tualatin/31.lot-lines.txt#L12"
+    flag: "or/clackamas/tualatin/31.definitions.txt#L6-L9"
+  west_linn:
+    mode: imaginary
+    rear: "or/clackamas/west-linn/02.definitions.txt#L632-L634"
+    side: "or/clackamas/west-linn/02.definitions.txt#L638"
+    flag: "or/clackamas/west-linn/02.definitions.txt#L1093"
+  multnomah_unincorporated:
+    mode: imaginary
+    rear: "or/multnomah/_unincorporated/39.2000.definitions.txt#L859-L864"
+    side: "or/multnomah/_unincorporated/39.2000.definitions.txt#L865-L866"
+    flag: "or/multnomah/_unincorporated/39.2000.definitions.txt#L850-L852"
+  gresham:
+    mode: imaginary
+    rear: "or/multnomah/gresham/3.0100.definitions.txt#L1345-L1347"
+    side: "or/multnomah/gresham/3.0100.definitions.txt#L1352"
+    flag: "or/multnomah/gresham/3.0100.definitions.txt#L1340-L1341"
+  washington_unincorporated:
+    mode: imaginary
+    rear: "or/washington/_unincorporated/cdc.106.definitions.txt#L630-L635"
+    side: "or/washington/_unincorporated/cdc.106.definitions.txt#L635-L637"
+  beaverton:
+    mode: imaginary
+    rear: "or/washington/beaverton/bdc.90.definitions.txt#L1427-L1430"
+    side: "or/washington/beaverton/bdc.90.definitions.txt#L1431"
+    flag: "or/washington/beaverton/bdc.90.definitions.txt#L1422-L1424"
+  sherwood:
+    mode: imaginary
+    rear: "or/washington/sherwood/sdc.16.10.definitions.txt#L507-L509"
+    side: "or/washington/sherwood/sdc.16.10.definitions.txt#L511"
+  tigard:
+    mode: imaginary
+    rear: "or/washington/tigard/tdc.18.30.definitions.txt#L1297"
+    side: "or/washington/tigard/tdc.18.30.definitions.txt#L1301"
+    flag: "or/washington/tigard/tdc.18.40.measurements.txt#L226"
+
+  estacada:
+    mode: opposite
+    rear: "or/clackamas/estacada/emc.16.08.txt#L252"
+    side: "or/clackamas/estacada/emc.16.08.txt#L254"
+  wilsonville:
+    mode: opposite
+    rear: "or/clackamas/wilsonville/4/4.001.txt#L293"
+    side: "or/clackamas/wilsonville/4/4.001.txt#L294"
+  king_city:
+    mode: opposite
+    rear: "or/washington/king-city/kcc.16.24.definitions.txt#L466-L467"
+    side: "or/washington/king-city/kcc.16.24.definitions.txt#L473-L474"
+  troutdale:
+    # The lot line definition is `opposite`; the rear yard of a lot with no
+    # rear lot line is measured from a 10 ft line (#L872-L873).
+    mode: opposite
+    rear: "or/multnomah/troutdale/1.020.definitions.txt#L559,L872-L873"
+    side: "or/multnomah/troutdale/1.020.definitions.txt#L564"
+
+  hillsboro:
+    # "Methods of establishing rear lot lines of irregular or flag lots for
+    # setback purposes are specified in Figure 12.50.130-C"; only the
+    # figure's captions are held as text (cdc.12.50.100-270.lot-and-site.txt
+    # #L317-L322). Unread: held.
+    mode: held
+    rear: "or/washington/hillsboro/cdc.12.01.general.txt#L1016-L1019"
+    why: "Hillsboro sets the rear lot line of an irregular or flag lot by Figure 12.50.130-C, which is not held as text"
+
+  # No rear or side lot line defined (whole-document grep, lane
+  # rulings-1205-shapes): fallback, the coordinator's geometric rule.
+  canby:
+    mode: fallback
+    note: "street and interior lot lines only (cmc.16.04.350, .360); no rear or side lot line"
+  fairview:
+    mode: fallback
+    note: "19.13 names front, rear, interior side and street side property lines but never places them (#L634-L635)"
+  durham:
+    mode: fallback
+    note: "ddc.12 defines no lot lines"
+  cornelius:
+    mode: fallback
+    note: "street side and interior lot lines only (cmc.18.195 #L377, #L709)"
+  rivergrove:
+    mode: fallback
+    note: "1.050 defines corner, reversed corner and through lots only"
+  johnson_city:
+    mode: fallback
+    note: "only ORS 197A.420 held"
+  lake_oswego:
+    mode: fallback
+    note: "LOC 50.10 definitions not held; every Lake Oswego lot is RED (2026-12-05-lake-oswego-red)"

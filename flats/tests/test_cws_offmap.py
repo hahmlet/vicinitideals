@@ -92,7 +92,8 @@ def test_each_fallback_is_a_200_ft_flag(specs, key) -> None:
     places = CITIES + (["washington_unincorporated"] if key in WETLANDS else [])
     assert spec["jurisdictions"] == places and set(spec["coverage"]) == set(places)
     assert f"{key}_core" not in specs  # never carved
-    assert spec["confidence"] == "needs_verification"
+    # Read against the held text 2026-12-05 (reason_cites.yaml areas).
+    assert spec["confidence"] == "verified"
     assert f"flats/provenance/docs/{CH3}#" in spec["citation"]
     assert f"flats/provenance/docs/{CH1}#L669-L689" in spec["citation"]
     assert "tualatin" not in spec["jurisdictions"]

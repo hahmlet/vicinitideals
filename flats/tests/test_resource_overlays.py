@@ -559,6 +559,21 @@ def test_portland_s_scenic_overlay_is_flagged_not_carved(quadfit_specs) -> None:
     assert held.url.endswith("/BPS_Zoning_Code_Layers/MapServer/137")
 
 
+def test_happy_valley_s_nroz_reach_is_a_100_ft_twin_never_subtracted(quadfit_specs) -> None:
+    """HV LDC 16.34.060.A.1 (FOLLOWUPS 204 item 2): only development clearly 100 ft
+    or more from the NROZ skips map verification, so a lot within 100 ft is a closer
+    look. A twin of the zone's layer, so the net-area rule still subtracts only the
+    zone itself."""
+    spec = quadfit_specs["happy_valley_nroz_reach"]
+    assert spec["action"] == "flag" and spec["jurisdictions"] == ["happy_valley"]
+    assert spec["source"] == "happy_valley_nroz" and spec["buffer_ft"] == 100
+    assert not quadfit_specs["happy_valley_nroz"].get("buffer_ft")
+    assert "happy_valley_nroz_reach" in BY_KEY
+    text = (Path(__file__).resolve().parents[2] / "flats/provenance/docs/or/clackamas/happy-valley/16.34/16.34.060.txt").read_text(encoding="utf-8").splitlines()
+    assert "at least 100 feet from the NROZ" in text[11]
+    assert "16.34.060.txt#L7,L12" in spec["citation"]
+
+
 # --- Unincorporated Clackamas: landslides, the floodplain district and the
 # --- open space of Map 4-06 (FOLLOWUPS 204) --------------------------------
 
@@ -589,7 +604,11 @@ def test_clackamas_s_mapped_landslides_carve_the_ground_and_flag_the_lot(quadfit
     assert permits_on({f"ovl_{key}_core": True}) == ()
     held = load_pipeline().datasets[f"overlay_{key}"]
     assert held.url.endswith(layer) and held.bbox_4326 is not None
-    assert list(held.serves) == ["or/clackamas/_unincorporated", "or/clackamas/gladstone", "or/washington/_unincorporated"]
+    # Sandy and Estacada name DOGAMI's map themselves (overlay-maps-204, 2026-12-08).
+    assert list(held.serves) == [
+        "or/clackamas/_unincorporated", "or/clackamas/gladstone", "or/clackamas/sandy",
+        "or/clackamas/estacada", "or/washington/_unincorporated",
+    ]
 
 
 @pytest.mark.parametrize("key", ["gladstone_landslide", "gladstone_landslide_scarp"])
@@ -670,8 +689,9 @@ def test_clackamas_s_floodplain_district_is_carved_and_the_fringe_flag_stays(qua
     assert "fema_sfha" in BY_KEY and "clackamas_fmd" not in BY_KEY and "clackamas_fmd" not in CLEARED
     assert permits_on({"ovl_clackamas_fmd": True}) == ()
     others = [k for k, o in quadfit_specs.items() if o.get("source") == "fema_sfha" and o["action"] == "carve"]
-    # rel13: Washington County, the same ban; rel14-b: Sandy (17.60.70 C).
-    assert others == ["clackamas_fmd", "washington_flood_area", "sandy_flood_area"]
+    # rel13: Washington County, the same ban; rel14-b: Sandy (17.60.70 C);
+    # 2026-12-05 (coverage wave 1, cov-wash): King City (KCMC 16.140.020).
+    assert others == ["clackamas_fmd", "washington_flood_area", "sandy_flood_area", "king_city_flood_area"]
     text = fmd["citation"]
     assert "845.01(3)" in text and "703.04" in text and "703.05(J)" in text
     store = ProvenanceStore()
@@ -928,11 +948,14 @@ def test_steph_s_rulings_of_2026_11_18_stand_behind_the_clackamas_carves(quadfit
     assert {t.key: t.red_ruling for t in TRACED} == {
         "clackamas_open_space": space, "pdx_flood_edge": "", "clackamas_greenway": "",
         "wilsonville_greenway": "",
+        "gladstone_greenway": "",
         "milwaukie_flood_metro": "",
         "west_linn_flood_metro": "",
         "west_linn_wra_wide": "",
         "west_linn_river_protection": "",
         "sandy_fsh_overlay": "",
+        "canby_significant_wetland": "",
+        "canby_hazard_overlay": "",
         "pdx_flood_edge_wide": "",
         "gresham_flood_edge": "",
         "beaverton_flood_edge": "",
@@ -1390,6 +1413,84 @@ def test_a_county_lot_within_100_ft_of_the_greenway_line_is_a_closer_look() -> N
     assert CLOSER_LOOK_RESOURCE in got.reasons
 
 
+GL_WRG_FILE = "or/clackamas/gladstone/willamette-greenway-1976-100ft.geojson"
+GL_WRG_RULING = "2026-12-05-gladstone-greenway-yellow-within-100ft"
+
+
+def test_gladstone_greenway_band_is_the_state_line_buffered_100_ft() -> None:
+    """GMC 17.28 (lane cov-clack-b, 2026-12-05): the GW district sits on a
+    city map nobody publishes as data; the coordinator extended Steph's
+    county "Yellow within 100 ft" to it. The file is the state's 1976 line
+    buffered 100 ft round the city, EDGE_FT 0, and the register says it is a
+    coordinator call, not Steph's."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "gladstone_greenway"]
+    assert area.jurisdiction == "gladstone" and area.file == GL_WRG_FILE
+    assert area.red_ruling == "" and GL_WRG_RULING in area.cite and CLACK_WRG_RULING in area.cite
+    doc = json.loads((AREAS_ROOT / GL_WRG_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    assert GL_WRG_RULING in src["ruling"] and "AD_Willamette_River_Greenway" in src["line"]
+    store = ProvenanceStore()
+    said = " ".join(store.quote(src["quote"]).split())
+    assert src["says"] in said and "Chapter 17.70 (conditional uses)" in said
+    assert "Gladstone Plan and Zoning Map" in store.quote("or/clackamas/gladstone/17.28.greenway.txt#L27")
+    assert "case-by-case basis" in store.quote("or/clackamas/gladstone/17.28.greenway.txt#L107")
+    feats = doc["features"]
+    assert len(feats) == 2
+    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
+    assert {f["properties"]["BUFFER_FT"] for f in feats} == {100.0}
+    for f in feats:
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+    register = yaml.safe_load(
+        (Path(__file__).resolve().parents[1] / "config" / "rulings.yaml").read_text(encoding="utf-8")
+    )
+    [entry] = [e for e in register if e["id"] == GL_WRG_RULING]
+    assert entry["ruling"].startswith("COORDINATOR CALL") and CLACK_WRG_RULING in entry["ruling"]
+    assert entry["scope"] == {"county": "clackamas", "city": "gladstone"}
+
+
+def test_a_gladstone_lot_within_100_ft_of_the_greenway_line_is_a_closer_look() -> None:
+    """Within the band: YELLOW, never RED. A county lot on the same ground is
+    the county's entry, not this one; a lot well clear: nothing."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, open_space_on, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / GL_WRG_FILE).read_text(encoding="utf-8"))
+    band = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+    key = ("gladstone_greenway",)
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "gladstone")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    p = band.representative_point()
+    inside = box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+    assert band.intersection(inside).area > 1
+    on = lot(inside)
+    assert traced_permits_on(on) == key and open_space_on(on) == ()
+    assert "gladstone_greenway" not in traced_permits_on(lot(inside, jurisdiction="milwaukie"))
+    far = box(*(v + 2000 for v in band.bounds[2:]), *(v + 2100 for v in band.bounds[2:]))
+    assert not band.intersects(far.buffer(0.5))
+    assert traced_permits_on(lot(far)) == ()
+    facts = lot_from_row(on).facts
+    assert facts.resource_permits == key and facts.open_space == ()
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
+
+
 WV_WRG_FILE = "or/clackamas/wilsonville/willamette-river-greenway.geojson"
 
 
@@ -1692,6 +1793,71 @@ def test_a_sandy_lot_the_fsh_overlay_reaches_is_a_closer_look_and_never_green() 
     assert CLOSER_LOOK_RESOURCE in got.reasons
 
 
+CANBY_WETLAND_FILE = "or/clackamas/canby/significant-wetlands-50ft.geojson"
+
+
+def test_canby_s_significant_wetlands_are_traced_off_the_city_s_sheet_and_grown_50_ft() -> None:
+    """CMC 16.140.030 (FOLLOWUPS 204 item 2): a delineation for development within
+    50 ft of a significant wetland. The adopted inventory is on file only; the city's
+    2018 sheet is traced, registered to the city limits and grown 50 ft. Never red."""
+    import json
+
+    from shapely.geometry import shape
+
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "canby_significant_wetland"]
+    assert area.jurisdiction == "canby" and area.file == CANBY_WETLAND_FILE and area.red_ruling == ""
+    assert "16.140.030" in area.cite and "16.140.050(1)" in area.cite
+    doc = json.loads((AREAS_ROOT / CANBY_WETLAND_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    store = ProvenanceStore()
+    assert src["says"] in " ".join(store.quote(src["quote"]).split())
+    assert "2018-wetland_riparian-map.pdf" in src["map"] and "illustrative purposes only" in src["map"]
+    assert "New development or expansion of existing development" in store.quote(
+        "or/clackamas/canby/cmc.16.140.050.txt#L5"
+    )
+    feats = doc["features"]
+    assert len(feats) == 8
+    for f in feats:
+        props = f["properties"]
+        assert props["BUFFER_FT"] == 50.0 and props["EDGE_FT"] == 55.0
+        g = shape(f["geometry"])
+        assert g.is_valid and not g.is_empty
+        # grown 50 ft: the reach is larger than the wetland it was drawn from
+        assert g.area > props["WETLAND_SQFT"]
+
+
+def test_a_canby_lot_near_a_significant_wetland_is_a_closer_look() -> None:
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    doc = json.loads((AREAS_ROOT / CANBY_WETLAND_FILE).read_text(encoding="utf-8"))
+    key = "canby_significant_wetland"
+    whole = shapely.union_all([shape(f["geometry"]) for f in doc["features"]])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "canby")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    p = whole.representative_point()
+    inside = box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+    assert key in traced_permits_on(lot(inside))
+    assert key not in traced_permits_on(lot(inside, jurisdiction="sandy"))
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert traced_permits_on(lot(far)) == ()
+    facts = lot_from_row(lot(inside)).facts
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
+
+
 @pytest.mark.parametrize("key", ["washington_landslide", "washington_landslide_scarp"])
 def test_washington_county_s_landslide_ground_is_flagged_like_gladstone(quadfit_specs, key) -> None:
     """CDC 410-4.1 B: an engineering geology report before the application on
@@ -1714,6 +1880,96 @@ def test_washington_county_s_landslide_ground_is_flagged_like_gladstone(quadfit_
         "or/washington/_unincorporated/cdc.410.grading-drainage.txt#L351-L356"
     ).split())
     assert "engineering geology report" in report
+
+
+
+@pytest.mark.parametrize(
+    ("key", "city", "buffer", "cite", "quote", "said"),
+    [
+        ("sandy_landslide", "sandy", None, "17.56.10",
+         "or/clackamas/sandy/17.56/17.56.10.txt#L4", "with slope hazards mapped by the Department of Geology"),
+        ("sandy_landslide_scarp", "sandy", None, "17.56.10",
+         "or/clackamas/sandy/17.56/17.56.40.txt#L15-L16", "Engineering Geology Report required"),
+        ("estacada_landslide", "estacada", 100, "16.68.030",
+         "or/clackamas/estacada/emc.16.68.txt#L31", "that is within one hundred (100) feet"),
+        ("estacada_landslide_scarp", "estacada", 100, "16.68.030",
+         "or/clackamas/estacada/emc.16.68.txt#L15", "Bulletin 99"),
+    ],
+)
+def test_sandy_and_estacada_flag_the_dogami_landslide_ground_their_codes_name(
+    quadfit_specs, key, city, buffer, cite, quote, said
+) -> None:
+    """SDC 17.56.10 applies Sandy's hillside chapter to a parcel with DOGAMI-mapped
+    slope hazards (a geology report for building on them); EMC 16.68.030 asks a
+    geotechnical analysis of DOGAMI's landslide areas and all property within
+    100 ft. Studies, no bar (overlay-maps-204, coordinator 2026-12-08): the state's
+    SLIDO layers flag the lot, YELLOW, never carved, never RED."""
+    site = quadfit_specs[key]
+    source = "clackamas_landslide_scarp" if key.endswith("_scarp") else "clackamas_landslide"
+    assert site["action"] == "flag" and site["source"] == source
+    assert site["jurisdictions"] == [city] and site.get("buffer_ft") == buffer
+    assert cite in site["citation"]
+    assert f"{key}_core" not in quadfit_specs
+    area = BY_KEY[key]
+    assert area.column in S5O_COLUMNS and not area.red_ruling
+    inside = lot_from_row(row(jurisdiction=city, **{area.column: True})).facts
+    assert inside.resource_permits == (key,)
+    got = run(lot=replace(LOT, resource_permits=(key,)))
+    assert got.triage is Triage.yellow and CLOSER_LOOK_RESOURCE in got.reasons
+    assert said in " ".join(ProvenanceStore().quote(quote).split())
+    # the state layers are fetched for the place (pipeline serves it)
+    served = load_pipeline().datasets["overlay_" + source]
+    assert f"or/clackamas/{city}" in served.serves
+
+
+CANBY_H_FILE = "or/clackamas/canby/hazard-overlay-16-40.geojson"
+
+
+def test_canby_s_hazard_overlay_is_held_off_the_county_zoning_layer() -> None:
+    """CMC 16.40 (overlay-maps-204, FOLLOWUPS 204): beyond one house per lot, H is a
+    conditional use with a floor a foot above base flood. The county's zoning layer
+    carries Canby's H; a lot it reaches is a closer look, never red."""
+    import json
+
+    import shapely
+    from shapely.geometry import box, shape
+
+    from flats.ingest.quadfit import lot_from_row, traced_permits_on
+    from flats.rules.loader import AREAS_ROOT
+
+    [area] = [t for t in TRACED if t.key == "canby_hazard_overlay"]
+    assert area.jurisdiction == "canby" and area.file == CANBY_H_FILE and area.red_ruling == ""
+    assert "16.40.030 A" in area.cite and "16.40.020 A" in area.cite
+    doc = json.loads((AREAS_ROOT / CANBY_H_FILE).read_text(encoding="utf-8"))
+    assert "EPSG::2913" in doc["crs"]["properties"]["name"]
+    src = doc["source"]
+    store = ProvenanceStore()
+    assert src["says"] in " ".join(store.quote(src["quote"]).split())
+    assert "ZOVER = 'H'" in src["where"] and "JUR = 145" in src["where"]
+    conditional = " ".join(store.quote("or/clackamas/canby/cmc.16.40.txt#L75-L80").split())
+    assert "base floor elevations at least one foot above base flood levels" in conditional
+    feats = doc["features"]
+    assert sorted(f["properties"]["ZONE"] for f in feats) == ["CM", "M1", "M1", "R1"]
+    for f in feats:
+        props = f["properties"]
+        assert props["ZOVER"] == "H" and props["EDGE_FT"] >= 10 and props["EDGE_FT"] >= props["FIT_P90_FT"]
+        assert shape(f["geometry"]).is_valid
+    whole = shapely.union_all([shape(f["geometry"]) for f in feats])
+
+    def lot(geom, **over: object) -> dict[str, object]:
+        over.setdefault("jurisdiction", "canby")
+        return row(lot_wkb=shapely.to_wkb(geom), **over)
+
+    p = whole.representative_point()
+    inside = box(p.x - 10, p.y - 10, p.x + 10, p.y + 10)
+    assert "canby_hazard_overlay" in traced_permits_on(lot(inside))
+    assert "canby_hazard_overlay" not in traced_permits_on(lot(inside, jurisdiction="sandy"))
+    far = box(*(v + 2000 for v in whole.bounds[2:]), *(v + 2100 for v in whole.bounds[2:]))
+    assert "canby_hazard_overlay" not in traced_permits_on(lot(far))
+    facts = lot_from_row(lot(inside)).facts
+    got = run(lot=replace(LOT, resource_permits=facts.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert CLOSER_LOOK_RESOURCE in got.reasons
 
 
 
@@ -1805,7 +2061,10 @@ def test_the_three_flood_greens_are_a_closer_look(tlid) -> None:
     on = row(lot_wkb=shapely.to_wkb(shapely.from_wkt(wkt)), jurisdiction=city)
     # 21E24BA00300 is also inside West Linn's wider WRA (west_linn_wra_wide)
     assert area.key in traced_permits_on(on) and open_space_on(on) == ()
-    other = "gladstone"
+    # 2026-12-05 (cov-clack-b): was "gladstone"; Gladstone's greenway band
+    # (gladstone_greenway) now reaches the ground under 21E24BA00300, so a
+    # city with no traced area stands in as the other jurisdiction
+    other = "canby"
     assert traced_permits_on({**on, "jurisdiction": other}) == ()
     assert traced_permits_on(row(jurisdiction=city)) == ()
     facts = lot_from_row(on).facts

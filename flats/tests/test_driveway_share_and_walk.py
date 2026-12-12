@@ -529,13 +529,14 @@ BARRED = "drive_street_setback"
 
 
 def barred(*, field: bool = True, corner: bool = True, lines: tuple[float, ...] = (100.0, 80.0),
-           clear: bool = False):
+           clear: bool = False, lane_clear: bool = False):
     zone = rules(driveway_street_setback_barred=True if field else None)
     lane = court_across(DESIGN, zone, corner=corner).lane_ft
     return screen(
         zone,
         LotFacts(lot_sqft=12000, frontage_ft=sum(lines), lot_width_ft=100.0, corner=corner,
-                 street_lines_ft=lines, streets_across_clear=clear),
+                 street_lines_ft=lines, streets_across_clear=clear,
+                 drive_setback_lane_clear=lane_clear),
         DESIGN, fit(lane), policy=POLICY,
     )
 
@@ -567,3 +568,9 @@ def test_a_through_lot_or_unmeasured_streets_are_held() -> None:
 
 def test_every_street_read_clear_across_lifts_the_bar() -> None:
     assert BARRED not in barred(clear=True).unchecked
+
+
+def test_a_drawn_lane_measured_clear_lifts_the_bar() -> None:
+    # The drawn drive is the one the plan uses (holds-pdx 2026-12-05).
+    assert BARRED not in barred(lane_clear=True).unchecked
+    assert BARRED not in barred(corner=False, lines=(100.0, 100.0), lane_clear=True).unchecked

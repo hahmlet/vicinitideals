@@ -55,6 +55,24 @@ jurisdictions:
         cite: PCC 33.150.200, residential uses in the CI1 zone take the RM1 development standards; Table 120-3
         quote: "or/multnomah/portland/33.120/33.120.205.txt#L22-L25"
         via: "or/multnomah/portland/33.150.txt#L402-L404"
+    areas:
+      # Glendoveer plan district (pdx-gaps-1204, 2026-12-04). 33.530.030.C
+      # makes the "Minimum lot width for all other lots in Table 610-2" 70 ft
+      # on the R7 land 33.530.020 reaches (formerly LR7.5; the stored map
+      # draws only the outline, so every R7 lot in it, as glendoveer_lr75 in
+      # portland.yaml reads it). The flag-lot definition's pole is narrower
+      # than "the minimum lot width for the zone" (33.910.030.txt#L507).
+      # 030 is written "for land divisions", so whether the definition takes
+      # 70 or Table 610-2's 40 there is a reading; the larger is held, so a
+      # Glendoveer lot with a 40 to 69 ft neck is not cleared and stays out of
+      # GREEN on pdx_flag_lot (33.530.050.B: 15 ft on every lot line of a
+      # flag lot, #L61-L62). Release 14: no green lot moves (2 yellow, 4 red
+      # lose the clearance).
+      - file: or/multnomah/portland/glendoveer-lr75.geojson
+        zones: {R7: 70}
+        cite: PCC 33.530.030.C, Glendoveer minimum lot width 70 ft; 33.530.020, R7 land formerly LR7.5
+        quote: "or/multnomah/portland/33.530.txt#L21-L30"
+        via: "or/multnomah/portland/33.530/33.530.050.txt#L1-L8"
   # The Portland-administered pockets of unincorporated Multnomah County: the
   # same Title 33, on the five single-dwelling zones the county layer holds
   # for them.
@@ -139,7 +157,34 @@ jurisdictions:
     reach_ft: 10
     notch_sqft: 250
     tolerance_ft: 0.5
-    zones: [C-2, CMU, R-3, NCR]
+    # R-2 added 2026-12-05 (FOLLOWUPS 240): 16.20.040 (1)(3), "Minimum lot
+    # frontage for a flag lot shall be twenty-five (25) feet" (16.20.040.txt#L17).
+    zones: [C-2, CMU, R-3, NCR, R-2]
+  # Gresham (oldcards-mult, 2026-12-04): 4.0136.A.2 sets the flag portion of
+  # a flag lot in LDR-5, LDR-7, LDR-PV, TLDR and TR to 10 ft front and side
+  # (4/4.0136.txt#L1,L4,L7-L8) "on existing or proposed lots", against the
+  # zones' 5 ft side. The definition: "the flag pole ... provides the only
+  # street frontage for the lot and is narrower than the street frontage
+  # required for that district" (3/3.0103.txt#L573-L574). The frontage is
+  # each zone's interior-lot "All other uses" figure, the larger of the
+  # table's two (the townhouse 16 ft would clear more lots).
+  or/multnomah/gresham:
+    fact: flag_lot_by_code
+    definition:
+      cite: Gresham Development Code 3.0103, Lot, Flag Lot
+      quote: "or/multnomah/gresham/3/3.0103.txt#L573-L574"
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    frontage_ft:
+      # LDR/GB takes LDR-5's site development requirements (4.1312), and with
+      # them the side yard the flag-lot variant rides on.
+      - zones: {LDR-5: 35, LDR-7: 40, TLDR: 35, TR: 35, LDR/GB: 35}
+        cite: Gresham Development Code Table 4.0130 G.1, minimum street frontage, interior lots, all other uses
+        quote: "or/multnomah/gresham/4/4.0130.txt#L77-L80"
+      - zones: {LDR-PV: 35}
+        cite: Gresham Development Code Table 4.1415 E, minimum street frontage
+        quote: "or/multnomah/gresham/4/4.1415.txt#L41"
   or/washington/cornelius:
     fact: flag_lot_by_code
     definition:
@@ -152,3 +197,187 @@ jurisdictions:
     notch_sqft: 250
     tolerance_ft: 0.5
     zones: [R-7, R-10, A-2, CR]
+  # West Linn (cov-clack-a, coverage wave 1, 2026-12-05; FOLLOWUPS 222
+  # west-linn finding 3). CDC 02.030 "Lot area" is the land "exclusive of
+  # public and private roads, and easements of access to other property or
+  # the private driveway area of a flag lot" (02/02.030.txt#L867), and the
+  # minimum lot size every residential zone holds a quadplex to is a lot area.
+  # A flag lot "does not meet the minimum street frontage requirement of 35
+  # feet" (#L368), so the frontage here is that 35 in every zone, the
+  # definition's own figure, not each zone's lot width. MU is left out: its
+  # 4,500 sq ft yields to an existing lot of record (lot_of_record_relief).
+  or/clackamas/west-linn:
+    fact: flag_lot_by_code
+    definition:
+      cite: West Linn CDC 02.030, Flag lot
+      quote: "or/clackamas/west-linn/02/02.030.txt#L368"
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    frontage_ft:
+      - zones: {R-40: 35, R-20: 35, R-15: 35, R-10: 35, R-7: 35, R-5: 35, R-4.5: 35, R-3: 35, R-2.1: 35}
+        cite: West Linn CDC 02.030, a flag lot does not meet the minimum street frontage requirement of 35 feet
+        quote: "or/clackamas/west-linn/02/02.030.txt#L368"
+  # ---------------------------------------------------------------------------
+  # FOLLOWUPS 247 (flag-shape lane, 2026-12-05): the registry's own
+  # `flag_lot`, assumed False wherever nobody looked (FACT-FLAG-LOT). The
+  # lot-coverage census found it the largest single assumption on live green
+  # and yellow lots (4,680 on run 142), in these three places (and Gresham,
+  # whose rules moved to `flag_lot_by_code` above on rel17). Each entry is
+  # read on EVERY zone of its layer (`all_zones`): the city writes its
+  # flag-lot standards for flag lots in every zone, and a True answer there
+  # is held open by name (`held`, flats.score.screen.held_open) until a field
+  # holds each standard listed. Answered both ways (`confirm`); a lot the
+  # shape does not settle keeps the registry's assumption and the bound's
+  # worst reading, as before.
+  #
+  # Project measures, not the code's figures: `widest_reaches_street` (the
+  # widest disc that fits in the lot also fits within `reach_ft` of a street,
+  # less `widest_tolerance_ft` for the digitised line and the measure's own
+  # step), `pole_min_ft` 40 (the shallowest lot depth any of these codes
+  # lets a lot in front have is 60 ft, WashCo 302-7 D(2); 40 is Table 610-2's
+  # Portland figure the file already uses), and `pole_share` 0.6 (a pole is
+  # a strip, at most three fifths of the lot's widest part across).
+  or/washington/hillsboro:
+    fact: flag_lot
+    definition:
+      # "A lot so shaped that the buildable area (the "flag") is not adjacent
+      # to the street or alley on which the lot fronts, and which includes a
+      # private access strip (the "pole") connecting the buildable area to
+      # the street or alley."
+      cite: Hillsboro CDC 12.01.500, Lot, Flag
+      quote: "or/washington/hillsboro/12.01/12.01.500.txt#L318"
+    all_zones: true
+    confirm: true
+    widest_reaches_street: true
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    min_lot_width_ft:
+      # A part of the lot as wide as a whole lot of the zone reaching the
+      # street is buildable area beside the street, not a pole. Only where
+      # the zone's width is wider than the widest access strip Table
+      # 12.40.160-1 prints (26 ft, #L42): a narrower zone width could clear
+      # a real pole.
+      - zones: {R-10: 70}
+        cite: Hillsboro CDC Table 12.21.150-1, width at front building plane
+        quote: "or/washington/hillsboro/12.21/12.21.150.txt#L4,L19,L26"
+      - zones: {R-8.5: 65}
+        cite: Hillsboro CDC Table 12.21.250-1, width at front building plane
+        quote: "or/washington/hillsboro/12.21/12.21.250.txt#L4,L16,L23"
+      - zones: {R-7: 60}
+        cite: Hillsboro CDC Table 12.21.350-1, width at front building plane
+        quote: "or/washington/hillsboro/12.21/12.21.350.txt#L4,L16,L23"
+      - zones: {R-6: 55}
+        cite: Hillsboro CDC Table 12.21.450-1, width at front building plane
+        quote: "or/washington/hillsboro/12.21/12.21.450.txt#L4,L21,L28"
+      - zones: {R-4.5: 50}
+        cite: Hillsboro CDC Table 12.21.550-1, width at front building plane
+        quote: "or/washington/hillsboro/12.21/12.21.550.txt#L4,L20,L27"
+      - zones: {SCR-LD: 30}
+        cite: Hillsboro CDC Table 12.21.650-1, width at front building plane
+        quote: "or/washington/hillsboro/12.21/12.21.650.txt#L24,L27,L33"
+      - zones: {SCR-OTC: 50}
+        cite: Hillsboro CDC Table 12.21.750-1, width at front building plane
+        quote: "or/washington/hillsboro/12.21/12.21.750.txt#L21,L29,L37"
+      - zones: {MR-1: 50}
+        cite: Hillsboro CDC Table 12.22.150-1, width at front building plane
+        quote: "or/washington/hillsboro/12.22/12.22.150.txt#L4,L21,L27"
+      - zones: {MR-2: 55}
+        cite: Hillsboro CDC Table 12.22.250-1, width at front building plane
+        quote: "or/washington/hillsboro/12.22/12.22.250.txt#L4,L16,L23"
+      - zones: {MR-3: 55}
+        cite: Hillsboro CDC Table 12.22.350-1, width at building frontage
+        quote: "or/washington/hillsboro/12.22/12.22.350.txt#L4,L16,L23"
+      - zones: {UC-RP: 30}
+        cite: Hillsboro CDC Table 12.24.1060-1, width at front building plane
+        quote: "or/washington/hillsboro/12.24/12.24.1060.txt#L3,L28-L29"
+    held:
+      # 12.40.160 C.10: setbacks on a flag lot are the zone's, "measured as
+      # described in Section 12.50.130", whose method for flag lots is a
+      # figure (12.50.130-C) the stored text holds only as a caption; the
+      # front lot line of the flag is not the street line the screen reads.
+      - cite: Hillsboro CDC 12.40.160 C.10 and Figure 12.50.130-C, setbacks on flag lots measured by a figure not held
+        quote: "or/washington/hillsboro/12.40/12.40.160.txt#L51-L52"
+        via: "or/washington/hillsboro/12.50/12.50.130.txt#L9,L15-L16"
+      # 12.40.160 C.9: no parking on a flag lot's driveway; the pod's court
+      # is drawn off the drive, but the drive down the pole is not read
+      # against it.
+      - cite: Hillsboro CDC 12.40.160 C.9, parking prohibited on flag lot driveways
+        quote: "or/washington/hillsboro/12.40/12.40.160.txt#L49"
+  or/clackamas/milwaukie:
+    fact: flag_lot
+    definition:
+      # "a lot that has a narrow frontage on a public street with access
+      # provided via a narrow accessway or "pole" to the main part of the lot
+      # used for building, which is located behind another lot that has
+      # street frontage."
+      cite: Milwaukie MMC 19.201, Flag lot
+      quote: "or/clackamas/milwaukie/19/19.201.txt#L368-L369"
+    all_zones: true
+    confirm: true
+    widest_reaches_street: true
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    min_lot_width_ft:
+      # The standard lot's width; R-HD's 20 ft is narrower than the 25 ft
+      # accessway 19.504.6.B.4.a asks and is not used.
+      - zones: {R-MD: 60}
+        cite: Milwaukie MMC Table 19.301.4, minimum lot width, standard lot
+        quote: "or/clackamas/milwaukie/19.301/19.301.4.txt#L60"
+    held:
+      # 19.504.6 applies to "flag lots in all zones": 20 ft front and rear
+      # yards for middle housing measured from the front lot line of the
+      # flag (the line closest to the street, not the pole's, 19.201), 10 ft
+      # side yards, and a 25 ft accessway. No field holds them.
+      - cite: Milwaukie MMC 19.504.6.B.2, flag lot front and rear 20 ft (middle housing) and side 10 ft
+        quote: "or/clackamas/milwaukie/19.504/19.504.6.txt#L7,L25,L29"
+        via: "or/clackamas/milwaukie/19/19.201.txt#L258"
+      - cite: Milwaukie MMC 19.504.6.B.4.a, accessway and street frontage at least 25 ft
+        quote: "or/clackamas/milwaukie/19.504/19.504.6.txt#L44"
+  or/washington/_unincorporated:
+    fact: flag_lot
+    definition:
+      # "A lot behind a frontage lot, plus a strip (pole) out to the street
+      # for an access drive." Each district's "lot width at the street" is
+      # the figure a lot may fall below only "as allowed through Section
+      # 430-46 (flag lots)": a lot that wide at the street does not use it.
+      cite: Washington County CDC 430-46, Flag Lot
+      quote: "or/washington/_unincorporated/430/430-46.txt#L1-L2"
+    all_zones: true
+    confirm: true
+    widest_reaches_street: true
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    min_lot_width_ft:
+      # The larger of each district's figures (detached units, or lots of
+      # 20,000 sq ft and more): a larger width clears fewer lots.
+      - zones: {R-5: 40}
+        cite: Washington County CDC 302-7 D(3), lot width at the street 40 feet except as allowed through 430-46
+        quote: "or/washington/_unincorporated/302/302-7.txt#L82"
+      - zones: {R-6: 35}
+        cite: Washington County CDC 303-7 D(4), lot width at the street for detached units 35 feet except through 430-46
+        quote: "or/washington/_unincorporated/303/303-7.txt#L83"
+      - zones: {R-9: 30}
+        cite: Washington County CDC 304-7 D(2)(c), lot width at the street 30 feet except through 430-46
+        quote: "or/washington/_unincorporated/304/304-7.txt#L105"
+      - zones: {R-15: 40}
+        cite: Washington County CDC 305-7 D(1)(c), lot width at the street 40 feet except through 430-46
+        quote: "or/washington/_unincorporated/305/305-7.txt#L126"
+      - zones: {R-24: 40}
+        cite: Washington County CDC 306-7 D(1)(c), lot width at the street 40 feet except through 430-46
+        quote: "or/washington/_unincorporated/306/306-7.txt#L140-L141"
+      - zones: {R-25+: 40}
+        cite: Washington County CDC 307-7 D(1)(c), lot width at the street 40 feet except through 430-46
+        quote: "or/washington/_unincorporated/307/307-7.txt#L137-L138"
+    held:
+      # 430-46.1: a lot "considered flag lot(s) for Middle Housing purposes"
+      # complies with 430-46.5 A and B (a 15 ft continuous access strip,
+      # part of the lot) and C (a paved driveway to the private street
+      # standards of 409-3, 409-4.4 and 409-4.5) "to the extent that access
+      # provisions apply to Middle Housing under Section 409". 409 is not
+      # read here and no field holds the strip.
+      - cite: Washington County CDC 430-46.1 and 430-46.5 A to C, middle housing on a flag lot keeps a 15 ft strip and a private-street driveway
+        quote: "or/washington/_unincorporated/430/430-46.txt#L4-L9,L19-L22"

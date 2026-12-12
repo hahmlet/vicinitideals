@@ -1,0 +1,207 @@
+32.060 APPROVAL CRITERIA (STANDARD PROCESS)
+
+No application for development on property containing a WRA shall be approved unless the approval authority finds that the proposed development is consistent with the following approval criteria, or can satisfy the criteria by conditions of approval:
+
+A. WRA protection/minimizing impacts.
+
+1. Development shall be conducted in a manner that will avoid or, if avoidance is not possible, minimize adverse impact on WRAs.
+
+2. Mitigation and re-vegetation of disturbed WRAs shall be completed per CDC 32.090 and 32.100, respectively.
+
+B. Storm water and storm water facilities.
+
+1. Proposed developments shall be designed to maintain the existing WRAs and utilize them as the primary method of storm water conveyance through the project site unless:
+
+a. The surface water management plan calls for alternate configurations (culverts, piping, etc.); or
+
+b. Under CDC 32.070, the applicant demonstrates that the relocation of the water resource will not adversely impact the function of the WRA including, but not limited to, circumstances where the WRA is poorly defined or not clearly channelized.
+
+Re-vegetation, enhancement and/or mitigation of the re-aligned water resource shall be required as applicable.
+
+2. Public and private storm water detention, storm water treatment facilities and storm water outfall or energy dissipaters (e.g., rip rap) may encroach into the WRA if:
+
+a. Accepted engineering practice requires it;
+
+b. Encroachment on significant trees shall be avoided when possible, and any tree loss shall be consistent with the City’s Tree Technical Manual and mitigated per CDC 32.090;
+
+c. There shall be no direct outfall into the water resource, and any resulting outfall shall not have an erosive effect on the WRA or diminish the stability of slopes; and
+
+d. There are no reasonable alternatives available.
+
+A geotechnical report may be required to make the determination regarding slope stability.
+
+3. Roadside storm water conveyance swales and ditches may be extended within rights-of-way located in a WRA.
+When possible, they shall be located along the side of the road furthest from the water resource.
+If the conveyance facility must be located along the side of the road closest to the water resource, it shall be located as close to the road/sidewalk as possible and include habitat friendly design features (treatment train, rain gardens, etc.).
+
+4. Storm water detention and/or treatment facilities in the WRA shall be designed without permanent perimeter fencing and shall be landscaped with native vegetation.
+
+5. Access to public storm water detention and/or treatment facilities shall be provided for maintenance purposes.
+Maintenance driveways shall be constructed to minimum width and use water permeable paving materials.
+Significant trees, including roots, shall not be disturbed to the degree possible.
+The encroachment and any tree loss shall be mitigated per CDC 32.090.
+There shall also be no adverse impacts upon the hydrologic conditions of the site.
+
+6. Storm detention and treatment and geologic hazards.
+Per the submittals required by CDC 32.050(F)(3) and 92.010(E), all proposed storm detention and treatment facilities must comply with the standards for the improvement of public and private drainage systems located in the West Linn Public Works Design Standards, there will be no adverse off-site impacts caused by the development (including impacts from increased intensity of runoff downstream or constrictions causing ponding upstream), and the applicant must provide sufficient factual data to support the conclusions of the submitted plan.
+
+C. Repealed by Ord. 1647.
+
+D. WRA width.
+Except for the exemptions in CDC 32.040, applications that are using the alternate review process of CDC 32.070, or as authorized by the approval authority consistent with the provisions of this chapter, all development is prohibited in the WRA as established in Table 32-2 below:
+
+Table 32-2. Required Width of WRA
+Protected WRA Resource (see Chapter 2 CDC, Definitions)                                        Slope Adjacent to Protected Water Resource1, 3                                                                           Starting Point for Measurements from Water Resource1, 3  Width of WRA on Each Side of the Water Resource
+A. Water Resource                                                                              0% - 25%                                                                                                                 OHW or delineated edge of wetland                        65 feet
+B. Water Resource (Ravine)                                                                     over 25% to a distinct top of slope2                                                                                     OHW or delineated edge of wetland                        From water resource to top of slope2 (30-foot minimum), plus an additional 50 feet4
+C. Water Resource                                                                              Over 25% for more than 30 feet, and no distinct top of slope for at least 150 feet                                       OHW or delineated edge of wetland                        200 feet
+D. Riparian Corridor                                                                           Any                                                                                                                      OHW                                                      100 feet
+E. Formerly Closed Drainage Channel Reopened                                                   Any                                                                                                                      OHW                                                      15 feet
+F. Ephemeral Stream                                                                            Any                                                                                                                      Stream thread or centerline                              15 feet with treatment or vegetation (see CDC 32.050(G)(1))
+G. Fish Bearing Streams per Oregon Department of Fish and Wildlife (ODFW) or 2003-2004 Survey  Applies to all that stream section where fish were inventoried and upstream to the first known barrier to fish passage.
+OHW or delineated edge of wetland                        100 feet when no greater than 25% slope.
+See B or C above for steeper slopes
+H. Re-aligned Water Resource                                                                   See A, B, C, D, F, or G, above                                                                                           OHW or delineated edge of wetland                        See A, B, C, D, F, or G, above
+
+1 The slope is the average slope in the first 50 feet as measured from bankfull stage or OHW.
+
+2 Where the protected water resource is confined by a ravine or gully, the top of slope is the location (30-foot minimum) where the slope breaks to less than 15 percent for at least 50 feet.
+
+3 At least three slope measurements along the water resource, at no more than 100-foot increments, shall be made for each property for which development is proposed.
+Depending upon topography, the width of the protected corridor may vary.
+
+4 The 50-foot distance may be reduced to 25 feet if a geotechnical study by a licensed engineer or similar accredited professional demonstrates that the slope is stable and not prone to erosion.
+
+Table 32-3
+
+Figure 32-2
+
+Figure 32-3
+
+Figure 32-4
+
+Figure 32-5
+
+Figure 32-6
+
+E. Per the submittals required by CDC 32.050(F)(4), the applicant must demonstrate that the proposed methods of rendering known or potential hazard sites safe for development, including proposed geotechnical remediation, are feasible and adequate to prevent landslides or other damage to property and safety.
+The review authority may impose conditions, including limits on type or intensity of land use, which it determines are necessary to mitigate known risks of landslides or property damage.
+
+F. Roads, driveways and utilities.
+
+1. New roads, driveways, or utilities shall avoid WRAs unless the applicant demonstrates that no other practical alternative exists.
+In that case, road design and construction techniques shall minimize impacts and disturbance to the WRA by the following methods:
+
+a. New roads and utilities crossing riparian habitat areas or streams shall be aligned as close to perpendicular to the channel as possible.
+
+b. Roads and driveways traversing WRAs shall be of the minimum width possible to comply with applicable road standards and protect public safety.
+The footprint of grading and site clearing to accommodate the road shall be minimized.
+
+c. Road and utility crossings shall avoid, where possible:
+
+1) Salmonid spawning or rearing areas;
+
+2) Stands of mature conifer trees in riparian areas;
+
+3) Highly erodible soils;
+
+4) Landslide prone areas;
+
+5) Damage to, and fragmentation of, habitat; and
+
+6) Wetlands identified on the WRA Map.
+
+2. Crossing of fish bearing streams and riparian corridors shall use bridges or arch-bottomless culverts or the equivalent that provides comparable fish protection, to allow passage of wildlife and fish and to retain the natural stream bed.
+
+3. New utilities spanning fish bearing stream sections, riparian corridors, and wetlands shall be located on existing roads/bridges, elevated walkways, conduit, or other existing structures or installed underground via tunneling or boring at a depth that avoids tree roots and does not alter the hydrology sustaining the water resource, unless the applicant demonstrates that it is not physically possible or it is cost prohibitive.
+Bore pits associated with the crossings shall be restored upon project completion.
+Dry, intermittent streams may be crossed with open cuts during a time period approved by the City and any agency with jurisdiction.
+
+4. No fill or excavation is allowed within the ordinary high water mark of a water resource, unless all necessary permits are obtained from the City, U.S. Army Corps of Engineers and Oregon Department of State Lands (DSL).
+
+5. Crossings of fish bearing streams shall be aligned, whenever possible, to serve multiple properties and be designed to accommodate conduit for utility lines.
+The applicant shall, to the extent legally permissible, work with the City to provide for a street layout and crossing location that will minimize the need for additional stream crossings in the future to serve surrounding properties.
+
+G. Passive recreation.
+Low impact or passive outdoor recreation facilities for public use including, but not limited to, multi-use paths and trails, not exempted per CDC 32.040(B)(2), viewing platforms, historical or natural interpretive markers, and benches in the WRA, are subject to the following standards:
+
+1. Trails shall be constructed using non-hazardous, water permeable materials with a maximum width of four feet or the recommended width under the applicable American Association of State Highway and Transportation Officials (AASHTO) standards for the expected type and use, whichever is greater.
+
+2. Paved trails are limited to the area within 20 feet of the outer boundary of the WRA, and such trails must comply with the storm water provisions of this chapter.
+
+3. All trails in the WRA shall be set back from the water resource at least 30 feet except at stream crossing points or at points where the topography forces the trail closer to the water resource.
+
+4. Trails shall be designed to minimize disturbance to existing vegetation, work with natural contours, avoid the fall line on slopes where possible, avoid areas with evidence of slope failure and ensure that trail runoff does not create channels in the WRA.
+
+5. Foot bridge crossings shall be kept to a minimum.
+When the stream bank adjacent to the foot bridge is accessible (e.g., due to limited vegetation or topography), where possible, fences or railings shall be installed from the foot bridge and extend 15 feet beyond the terminus of the foot bridge to discourage trail users and pets from accessing the stream bank, disturbing wildlife and habitat areas, and causing vegetation loss, stream bank erosion and stream turbidity.
+Bridges shall not be made of continuous impervious materials or be treated with toxic substances that could leach into the WRA.
+
+6. Interpretive facilities (including viewpoints) shall be at least 10 feet from the top of the water resource’s bankfull flow/OHW or delineated wetland edge and constructed with a fence between users and the resource.
+Interpretive signs may be installed on footbridges.
+
+H. Daylighting Piped Streams.
+
+1. As part of any application, covered or piped stream sections shown on the WRA Map are encouraged to be “daylighted” or opened.
+Once it is daylighted, the WRA will be limited to 15 feet on either side of the stream.
+Within that WRA, water quality measures are required which may include a storm water treatment system (e.g., vegetated bioswales), continuous vegetative ground cover (e.g., native grasses) at least 15 feet in width that provides year round efficacy, or a combination thereof.
+
+2. The re-opened stream does not have to align with the original piped route but may take a different route on the subject property so long as it makes the appropriate upstream and downstream connections and meet the standards of subsections (H)(3) and (4) of this section.
+
+3. A re-aligned stream must not create WRAs on adjacent properties not owned by the applicant unless the applicant provides a notarized letter signed by the adjacent property owner(s) stating that the encroachment of the WRA is permitted.
+
+4. The evaluation of proposed alignment and design of the reopened stream shall consider the following factors:
+
+a. The ability of the reopened stream to safely carry storm drainage through the area without causing significant erosion.
+
+b. Continuity with natural contours on adjacent properties, slope on site and drainage patterns.
+
+c. Continuity of adjacent vegetation and habitat values.
+
+d. The ability of the existing and proposed vegetation to filter sediment and pollutants and enhance water quality.
+
+e. Provision of water temperature conducive to fish habitat.
+
+5. Any upstream or downstream WRAs or riparian corridors shall not apply to, or overlap, the daylighted stream channel.
+
+6. When a stream is daylighted the applicant shall prepare and record a legal document describing the reduced WRA required by subsections (H)(1) and (5) of this section.
+The document will be signed by a representative of the City and recorded at the applicant’s expense to better ensure long term recognition of the reduced WRA and reduced restrictions for the daylighted stream section.
+
+I. The following habitat friendly development practices shall be incorporated into the design of any improvements or projects in the WRA to the degree possible:
+
+1. Restore disturbed soils to original or higher level of porosity to regain infiltration and storm water storage capacity.
+
+2. Apply a treatment train or series of storm water treatment measures to provide multiple opportunities for storm water treatment and reduce the possibility of system failure.
+
+3. Incorporate storm water management in road rights-of-way.
+
+4. Landscape with rain gardens to provide on-lot detention, filtering of rainwater, and groundwater recharge.
+
+5. Use multi-functional open drainage systems in lieu of conventional curb-and-gutter systems.
+
+6. Use green roofs for runoff reduction, energy savings, improved air quality, and enhanced aesthetics.
+
+7. Retain rooftop runoff in a rain barrel for later on-lot use in lawn and garden watering.
+
+8. Disconnect downspouts from roofs and direct the flow to vegetated infiltration/filtration areas such as rain gardens.
+
+9. Use pervious paving materials for driveways, parking lots, sidewalks, patios, and walkways.
+
+10. Reduce sidewalk width to a minimum four feet.
+Grade the sidewalk so it drains to the front yard of a residential lot or retention area instead of towards the street.
+
+11. Use shared driveways.
+
+12. Reduce width of residential streets and driveways, especially at WRA crossings.
+
+13. Reduce street length, primarily in residential areas, by encouraging clustering.
+
+14. Reduce cul-de-sac radii and use pervious and/or vegetated islands in center to minimize impervious surfaces.
+
+15. Use previously developed areas (PDAs) when given an option of developing PDA versus non-PDA land.
+
+16. Minimize the building, hardscape and disturbance footprint.
+
+17. Consider multi-story construction over a bigger footprint.
+(Ord. 1623 § 1, 2014; Ord. 1635 § 19, 2014; Ord. 1647 § 5, 2016; Ord. 1662 § 7, 2017)
+

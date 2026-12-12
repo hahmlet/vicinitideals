@@ -175,6 +175,15 @@ class ClassSpec:
     #: replaces the registry's places for this reading alone.
     traced: str = ""
     serves: tuple[str, ...] = ()
+    #: Values (verbatim, a blank as "") with which the map DRAWS a street but
+    #: gives it no type: West Linn's CITYCLASS 10 (no legend entry), Oregon
+    #: City's "Unclassified - In Area, but not a valid street", Milwaukie's
+    #: blank and Proposed values. Where only such lines run abreast of the lot
+    #: line, the street is read as one the map leaves out (:attr:`unlisted`,
+    #: Metro AND OpenStreetMap both residential): Steph 2026-12-07, "trust if
+    #: both agree" (rulings.yaml 2026-12-07-untyped-street-both-agree). A
+    #: typed line beside it, or a map with no :attr:`unlisted`, reads as before.
+    untyped: frozenset[str] = frozenset()
 
 
 #: The rank of a street a city's TSP map calls private (Tigard's PRIVATE):
@@ -212,6 +221,7 @@ CLASS_MAPS: dict[str, ClassSpec] = {
             "Multimodal Travel Priority Arterial": 3,
             "Through Movement Priority Arterial": 3,
         },
+        untyped=frozenset({"", "Proposed Local", "Proposed Neighborhood Routes"}),
     ),
     # Villebois Table V-1 note 6: "on Collector Avenues" the front yard is
     # 20 and the street side 15. The Collector Avenues are the Villebois
@@ -248,6 +258,7 @@ CLASS_MAPS: dict[str, ClassSpec] = {
             "Expressway": 4,
             "Freeway": 4,
         },
+        untyped=frozenset({"Unclassified - In Area, but not a valid street"}),
     ),
     # CDC 48.025(B)(5): "access shall be provided first from the street
     # with the lowest classification. For example, access shall be provided
@@ -261,6 +272,7 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         local=frozenset(),
         other=frozenset(),
         rank={"9": 0, "7": 1, "6": 2, "5": 3, "3": 4, "1": 5, "99": 5},
+        untyped=frozenset({"10"}),
     ),
     # FMC 19.162.020(5): "access shall be provided first from the street
     # with the lowest classification". Fairview's map calls many private
@@ -544,7 +556,10 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         through_access=True,
     ),
     # The same county inventory for a THROUGH lot's two ends in Canby and
-    # Sandy (lane through-drive-8), which publish no class map of their own.
+    # Sandy (lane through-drive-8). Sandy publishes no class map of its own;
+    # Canby's 2026 TSP Figure 18 is traced since FOLLOWUPS 247(c), but read
+    # only for driveway spacing (driveway_spacing.SPACING_MAPS) -- through
+    # lots still read the county inventory here.
     # Canby CMC 16.10.070(B)(9)(c): "Double frontage lots and corner lots may
     # be limited to access from a single street, usually the lower
     # classification street" (canby/cmc.16.10.070.txt#L219); Sandy SDC
@@ -694,6 +709,17 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     "street_route_milwaukie_bike": ClassSpec(
         field="Classification", local=frozenset(), other=frozenset(), access=False, every_line=0,
     ),
+    # MMC 19.708.1.D.1: "County facilities must be designed consistent with
+    # County standards" (FOLLOWUPS 229 leftover, 2026-12-05). The city's TSP
+    # roadway map read a third way: only the lines it marks JURISDIC COUNTY
+    # (Harmony, Johnson Creek, Lake in part, Linwood, Oatfield, River and
+    # Rusk roads), each a "route" the county's width rides
+    # (flats/geom/dedication.py COUNTY_FACILITY_MAPS). JOINT lines (local
+    # streets at the Portland line) and STATE lines are not the county's.
+    "street_route_milwaukie_county": ClassSpec(
+        field="JURISDIC", local=frozenset(), other=frozenset(), access=False, every_line=0,
+        dataset="street_class_milwaukie", keep={"JURISDIC": frozenset({"COUNTY"})},
+    ),
 }
 
 
@@ -728,6 +754,9 @@ class ClassMap:
     #: True where the TSP lines carry a street name (:attr:`ClassSpec.name_field`)
     #: and are matched to Metro's by it (:func:`_beside_named`).
     by_name: bool = False
+    #: Per line, whether the map draws it with no type (:attr:`ClassSpec.
+    #: untyped`); empty where none is.
+    untyped: tuple[bool, ...] = ()
 
     def covers(self, layer_id: str | None) -> bool:
         return bool(layer_id) and any(layer_id == s or layer_id.startswith(f"{s}/") for s in self.serves)
@@ -748,6 +777,12 @@ def class_rank(value: object, spec: ClassSpec) -> int | None:
     if spec.every_line is not None:
         return spec.every_line
     return spec.rank.get(str(value or "").strip())
+
+
+def class_untyped(value: object, spec: ClassSpec) -> bool:
+    """Whether a line's class value is one the map draws with no type
+    (:attr:`ClassSpec.untyped`)."""
+    return bool(spec.untyped) and str(value if value is not None else "").strip() in spec.untyped
 
 
 def _kept(props: Mapping[str, Any], spec: ClassSpec) -> bool:
@@ -819,6 +854,7 @@ def build(
     by_name: bool = False,
     unlisted_osm: bool = True,
     through_access: bool = False,
+    untyped: Sequence[bool] = (),
 ) -> ClassMap:
     """A class map from its parts (what :func:`load_class_maps` reads, and
     what a test draws). ``ranks`` defaults to none; ``osm`` is
@@ -844,6 +880,7 @@ def build(
         access=access,
         by_name=by_name,
         through_access=through_access,
+        untyped=tuple(bool(untyped[i]) for i in keep) if any(untyped) else (),
     )
 
 
@@ -936,6 +973,7 @@ def load_class_maps(
                 spec.name_field is not None,
                 spec.unlisted_osm,
                 through_access=spec.through_access,
+                untyped=[class_untyped(p.get(spec.field), spec) for p in props],
             )
         )
     return tuple(out)
@@ -1063,12 +1101,19 @@ def _rank_at(point: Any, own: float, cmap: ClassMap) -> int | None:
     2026-10-09: "yes, when both agree"); otherwise it stays unread. Where
     the code classes every street it does not draw (:attr:`ClassMap.
     unlisted_osm` False: Portland's TSP), Metro's local type is enough.
+    A street the map draws only with no type (:attr:`ClassSpec.untyped`)
+    reads as one it leaves out (Steph 2026-12-07).
 
     On a map matched by name (:attr:`ClassMap.by_name`) lines of two classes
     on one street (a class changing at a corner) give the busier one, the
     wider right-of-way; any unranked line there (a Freeway, an "Other")
     leaves the point unread."""
     s, lines = _beside(point, own, cmap)
+    # A street the map draws only with no type (every line abreast untyped)
+    # is read as one it leaves out (Steph 2026-12-07, "trust if both agree");
+    # a typed line beside it keeps the lines as drawn.
+    if lines and cmap.untyped and cmap.unlisted is not None and all(cmap.untyped[i] for i in lines):
+        lines = []
     if cmap.by_name:
         named = [cmap.ranks[i] for i in lines]
         if not named or None in named:

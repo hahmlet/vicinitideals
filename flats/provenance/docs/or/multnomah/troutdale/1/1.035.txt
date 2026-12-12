@@ -30,7 +30,7 @@ Buildings, structures, sites, objects, or districts, which are of historical, ar
 
 D.     Object. A construction which is primarily artistic or commemorative in nature and not normally movable or part of a building or structure, e.g., statue, fountain, milepost, monument, sign, etc.
 
-E.     Site. The location of a significant event, use, or occupation which may include associated standing, ruined, or underground features, e.g., battlefield, shipwreck, campsite, ceme-tery, landscape, natural feature, garden, food-gathering area, etc.
+E.     Site. The location of a significant event, use, or occupation which may include associated standing, ruined, or underground features, e.g., battlefield, shipwreck, campsite, cemetery, landscape, natural feature, garden, food-gathering area, etc.
 
 F.     Structure. A construction made for functions other than shelter or habitation, e.g., a bridge, windmill, dam, highway, boat, kiln, etc.
 

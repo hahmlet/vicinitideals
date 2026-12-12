@@ -122,7 +122,10 @@ class _TableOnly:
         self._res = res
 
     def get(self, field, *args):
-        if field in (dedication.EVERY_STREET_WIDTH_FIELD, dedication.EVERY_STREET_BY_CLASS_FIELD):
+        if field in (
+            dedication.EVERY_STREET_WIDTH_FIELD, dedication.EVERY_STREET_BY_CLASS_FIELD,
+            dedication.COUNTY_FACILITY_FIELD,
+        ):
             return None
         return self._res.get(field, *args)
 
@@ -134,8 +137,9 @@ def strip(
     rules, layer: str, zone: str, half: float | None, names=None, classes=None, public: bool = True,
     table_only: bool = False,
 ) -> float:
-    """The strip the lot's front line gives up under ``layer``'s ``zone``."""
-    lot = lot_from_row(row(half, None, public, names, classes or {}))
+    """The strip the lot's front line gives up under ``layer``'s ``zone``
+    (on no Milwaukie county road unless ``classes`` reads one)."""
+    lot = lot_from_row(row(half, None, public, names, {"street_route_milwaukie_county": "", **(classes or {})}))
     res = rules.resolve(layer, zone)
     out = dedicated(lot.edges, _TableOnly(res) if table_only else res)
     (front,) = [e for e in out.edges if e.cls is EdgeClass.front]
@@ -634,6 +638,8 @@ def test_the_every_street_floor_holds_under_a_deeper_named_row() -> None:
 
 def test_milwaukie_unread_street_takes_the_deepest(rules) -> None:
     assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None) == 44.5
+    # Unread on the county-roads map as well: the county's width.
+    assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None, classes={COUNTY: None}) == 61.0
     assert strip(rules, MILWAUKIE, "R-MD", None, names=["KING RD"]) == 44.5
     assert strip(rules, MILWAUKIE, "R-MD", 0.0, names=None, table_only=True) == 40
 
@@ -655,7 +661,8 @@ ROW = "street_row_milwaukie"
 TRUCK = "street_route_milwaukie_truck"
 TRANSIT = "street_route_milwaukie_transit"
 BIKE = "street_route_milwaukie_bike"
-OFF_ROUTES = {TRUCK: "", TRANSIT: "", BIKE: ""}
+COUNTY = "street_route_milwaukie_county"
+OFF_ROUTES = {TRUCK: "", TRANSIT: "", BIKE: "", COUNTY: ""}
 
 
 def _mil_rule(rules):
@@ -679,12 +686,12 @@ def test_milwaukie_takes_its_class_row(rules, cls, half) -> None:
 @pytest.mark.parametrize(
     "routes",
     [
-        {TRUCK: "route", TRANSIT: "", BIKE: ""},
-        {TRUCK: "", TRANSIT: "route", BIKE: ""},
-        {TRUCK: "", TRANSIT: "", BIKE: "route"},
-        {TRUCK: None, TRANSIT: "", BIKE: ""},  # unread on a route map
-        {TRANSIT: "", BIKE: ""},  # a route map not measured
-        {TRUCK: "", TRANSIT: "", BIKE: None},
+        {TRUCK: "route", TRANSIT: "", BIKE: "", COUNTY: ""},
+        {TRUCK: "", TRANSIT: "route", BIKE: "", COUNTY: ""},
+        {TRUCK: "", TRANSIT: "", BIKE: "route", COUNTY: ""},
+        {TRUCK: None, TRANSIT: "", BIKE: "", COUNTY: ""},  # unread on a route map
+        {TRANSIT: "", BIKE: "", COUNTY: ""},  # a route map not measured
+        {TRUCK: "", TRANSIT: "", BIKE: None, COUNTY: ""},
     ],
 )
 def test_milwaukie_a_route_or_an_unread_route_keeps_the_widest(rules, routes) -> None:
@@ -705,6 +712,68 @@ def test_milwaukie_every_zone_holds_the_class_rows(rules, layers) -> None:
         assert rule is not None and rule.class_by == "milwaukie", zone
         assert rule.floor == 44.5 and rule.deepest() == 44.5, zone
         assert sorted(rule.floor_rows.values()) == [34.0, 34.0, 37.0, 44.5, 44.5, 44.5], zone
+        assert rule.county == 61.0 and rule.county_low is None, zone
+
+
+# --- Milwaukie county facilities (19.708.1.D.1, FOLLOWUPS 229 leftover) ----
+
+
+def _mil_line(n: int) -> str:
+    path = pathlib.Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas" / "milwaukie"
+    text = path.joinpath("19.700.public-facility-improvements.txt").read_text(encoding="utf-8")
+    return " ".join(text.splitlines()[n - 1].split())
+
+
+def test_milwaukie_holds_the_county_width_it_is_sent_to(rules) -> None:
+    """ "County facilities must be designed consistent with County
+    standards": the county's widest class row, Figure 5-1b's 122 ft, the
+    value the unincorporated layer holds for its minor arterial."""
+    assert "County facilities must be designed consistent with County standards." in _mil_line(689)
+    res = rules.resolve(MILWAUKIE, "R-MD")
+    assert res.get(dedication.COUNTY_FACILITY_FIELD) == 122
+    assert rules.resolve(CLACKAMAS, "R10").get("row_to_centerline_minor_arterial_ft") == 122
+    assert dedication.COUNTY_FACILITY_MAPS["milwaukie"] == COUNTY
+    assert COUNTY in dedication.ROUTE_MAPS and COUNTY in dedication.SOME_POINT_MAPS
+    assert dedication.READS[COUNTY] == (MILWAUKIE, CLACKAMAS)
+    spec = CLASS_MAPS[COUNTY]
+    assert spec.dataset == "street_class_milwaukie" and dict(spec.keep) == {"JURISDIC": frozenset({"COUNTY"})}
+    assert spec.every_line == 0 and not spec.access
+
+
+@pytest.mark.parametrize(
+    ("cls", "county", "half"),
+    [
+        # On a county road: 61 whatever the city map reads (it draws the
+        # county's roads only as unread lines).
+        (None, "route", 61.0),
+        ("local", "route", 61.0),
+        # Unread on the county map: the county's width too.
+        (None, None, 61.0),
+        ("local", None, 61.0),
+        # Off it: the city's own row, as before.
+        ("local", "", 34.0),
+        (None, "", 44.5),
+    ],
+)
+def test_milwaukie_a_county_road_takes_the_county_width(rules, cls, county, half) -> None:
+    rule = _mil_rule(rules)
+    classes = {ROW: cls, TRUCK: "", TRANSIT: "", BIKE: "", COUNTY: county}
+    assert rule.floor_for(classes, "R-MD", ("R-MD",)) == half
+    assert rule.required(["WAVERLY CT"], classes, None, "R-MD", ("R-MD",)) == half
+    # An unread name takes the deepest the city states, and the county's
+    # width only where the county map puts the line on (or cannot read) it.
+    assert rule.required(None, classes, None, "R-MD", ("R-MD",)) == max(44.5, half)
+
+
+def test_milwaukie_a_county_road_narrows_to_the_city_row_inside_narrowed(rules) -> None:
+    with dedication.narrowed():
+        rule = _mil_rule(rules)
+    assert rule.county == 61.0 and rule.county_low == 35.0
+    on = {ROW: None, TRUCK: "", TRANSIT: "", BIKE: "", COUNTY: "route"}
+    # Figure 5-1b's 70 ft bottom is under the city's own 89: the city's stands.
+    assert rule.floor_for(on, "R-MD", ("R-MD",)) == 44.5
+    # Unread on the county map: the top.
+    assert rule.floor_for({**on, COUNTY: None}, "R-MD", ("R-MD",)) == 61.0
 
 
 def test_a_width_row_the_city_does_not_label_is_not_read() -> None:
@@ -785,13 +854,24 @@ def test_measure_reads_the_milwaukie_class_and_routes(rules) -> None:
     transit = _route([FIRST])
     truck = ClassMap(**{**_route([SECOND]).__dict__, "key": TRUCK})
     bike = ClassMap(**{**_route([]).__dict__, "key": BIKE})
-    (got,) = dedication.measure([LOT_LINE], MILWAUKIE, [streets, row_map, transit, truck, bike])
-    assert got[7] == {ROW: "local", TRANSIT: "route", TRUCK: "", BIKE: ""}
+    county = ClassMap(**{**_route([]).__dict__, "key": COUNTY})
+    (got,) = dedication.measure([LOT_LINE], MILWAUKIE, [streets, row_map, transit, truck, bike, county])
+    assert got[7] == {ROW: "local", TRANSIT: "route", TRUCK: "", BIKE: "", COUNTY: ""}
     rule = _mil_rule(rules)
     assert rule.required(got[6], got[7], got[8], "R-MD", ("R-MD",)) == 44.5
-    (quiet,) = dedication.measure([LOT_LINE], MILWAUKIE, [streets, row_map, ClassMap(**{**transit.__dict__, "lines": Lines.build([], [])}), truck, bike])
+    quiet_transit = ClassMap(**{**transit.__dict__, "lines": Lines.build([], [])})
+    (quiet,) = dedication.measure([LOT_LINE], MILWAUKIE, [streets, row_map, quiet_transit, truck, bike, county])
     assert quiet[7][TRANSIT] == ""
     assert rule.required(quiet[6], quiet[7], quiet[8], "R-MD", ("R-MD",)) == 34.0
+    # The first street a county road (19.708.1.D.1): the county's width.
+    on = ClassMap(**{**_route([FIRST]).__dict__, "key": COUNTY})
+    (got,) = dedication.measure([LOT_LINE], MILWAUKIE, [streets, row_map, quiet_transit, truck, bike, on])
+    assert got[7][COUNTY] == "route"
+    assert rule.required(got[6], got[7], got[8], "R-MD", ("R-MD",)) == 61.0
+    # The second street a county road, 400 ft off: not this line's.
+    off = ClassMap(**{**_route([SECOND]).__dict__, "key": COUNTY})
+    (got,) = dedication.measure([LOT_LINE], MILWAUKIE, [streets, row_map, quiet_transit, truck, bike, off])
+    assert got[7][COUNTY] == ""
 
 
 # --- Hillsboro (12.50.130 J.2, Table 12.50.130-1; FOLLOWUPS 205) ----------
@@ -1468,13 +1548,24 @@ def test_the_clackamas_widths_are_the_stored_ones() -> None:
     assert _clack_line("comp.10.crc9", 25) == "74'"
     assert "82 '" in _clack_line("comp.10.crc10", 26)
     assert "Battin Road" in _clack_line("comp.10.crc10", 35)
+    # McLoughlin Boulevard: every section of Figures 10-MC-1 and 10-MC-2.
+    assert "shall be required during development review" in _clack_line("comp.10.mc-streets", 9)
+    for doc, first in (("comp.10.mc1", (48, 99, 149)), ("comp.10.mc2", (25, 37, 54))):
+        for n in first:
+            assert [_clack_line(doc, n + k) for k in range(3)] in (
+                ["36.6 m", "(120')", "RIGHT OF WAY"],
+                ["36.6 m UTI LI TY EASEM ENT ( 1 ' )", "(120')", "RI GHT OF WAY"],
+                ["36.6 m", "(120')", "RI GHT OF WAY"],
+            ), (doc, n)
 
 
 def test_the_clackamas_rule_holds_half_of_each_printed_width(rules) -> None:
     rule = dedication.rule_of(rules.resolve(CLACKAMAS, "R10"))
     assert rule is not None and rule.class_by == "clackamas_county"
     assert dict(rule.classes) == {"local": 27.0, "collector": 52.5, "minor_arterial": 61.0, "major_arterial": 53.0}
-    assert dict(rule.named) == {"SUNNYSIDE RD": 79.0, "FULLER RD": 48.0, "CON BATTIN RD": 37.0, "BATTIN RD": 41.0}
+    assert dict(rule.named) == {
+        "SUNNYSIDE RD": 79.0, "FULLER RD": 48.0, "CON BATTIN RD": 37.0, "BATTIN RD": 41.0, "MCLOUGHLIN BLVD": 60.0,
+    }
     assert rule.unstated == ("132ND AVE",)
     # An unread name and 132nd Avenue take the deepest; an unread class on a
     # street whose name is read, the widest class row.
@@ -1522,6 +1613,10 @@ def _clack(cls: str | None) -> dict[str, str | None]:
         ("R10", "local", "SE FULLER RD", 25.0, 23.0),
         ("R10", "major_arterial", "SE SUNNYSIDE RD", 50.0, 29.0),
         ("R10", "collector", "SE 132ND AVE", 30.0, 49.0),
+        # McLoughlin Boulevard, a state highway the county map does not
+        # draw: Figures 10-MC-1/2's 120 ft, not the deepest 79 a side.
+        ("R7", None, "SE MCLOUGHLIN BLVD", 40.0, 20.0),
+        ("HDR", None, "SE MCLOUGHLIN BLVD", 60.0, 0.0),
         # Sunnyside Village: every village street to Figure 10-SV-1.
         ("VR57", "local", "SE VILLAGE DR", 25.0, 6.5),
         ("VR45", "local", "SE VILLAGE DR", 25.0, 6.5),
@@ -1773,7 +1868,10 @@ def test_every_bracketed_row_reads_as_a_stretch(rules) -> None:
     # 60 -> 61 on 2026-11-30 (cards-wash, coordinator call
     # 2026-11-30-north-bethany-springville-53ft): North Bethany's
     # NW Springville Road row, read for its compass word.
-    assert len(got) == 61
+    # 61 -> 64 on 2026-12-04 (cedar-mill-roads, coordinator call
+    # 2026-12-04-cedar-mill-asc12-98ft): Cedar Mill ASC 12's Murray, Barnes
+    # and Cornell 98 ft rows, read through the drawn-area lever.
+    assert len(got) == 64
     for zone, layer in (("R-MD", MILWAUKIE), ("KTTC", KING_CITY)):
         for label, _ in rules.resolve(layer, zone).get(dedication.NAMED_FIELD):
             if "(" in str(label):

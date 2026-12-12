@@ -32,7 +32,6 @@ from flats.encode.footnotes import (
     census,
 )
 from flats.encode.dispositions import notes as dispositions
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -310,7 +309,7 @@ def test_the_high_density_side_yard_quotes_both_paragraphs() -> None:
     assert f'"{MILWAUKIE}/19.302/19.302.5.txt#L12,L16-L18"' in text
 
 
-def test_every_new_note_is_ruled_and_none_blocks() -> None:
+def test_every_new_note_is_ruled_and_none_blocks(qualified_rows) -> None:
     # The section files the two use tables' notes were cut into (2026-10-24).
     ruled = {row.quote: row for row in dispositions(MILWAUKIE)}
     for path, lines in (
@@ -321,4 +320,4 @@ def test_every_new_note_is_ruled_and_none_blocks() -> None:
     ):
         for line in lines:
             assert ruled[f"{MILWAUKIE}/{path}#L{line}"].state == "dismissed"
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

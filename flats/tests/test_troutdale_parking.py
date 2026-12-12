@@ -361,7 +361,10 @@ def test_the_refused_ledger_carries_every_standard_this_model_cannot_hold(
         "banded on a differen",       # 8.120.B.3.a's zone-minimum measure
         "compact spaces",             # 9.115(A)(2)
         "not less than the full",     # 9.080(A)'s approach coupling
-        "8.120.C.5.b and .c",         # spacing, classification, alley
+        # 2026-12-07 (rel18 pack; crossref-6 rewrote the note): 8.120.C.5.c's
+        # classification and alley halves are now encoded, so the refusal
+        # that remains is 8.120.C.5.b's approach spacing, opening on this.
+        "the pod takes one approach",  # 8.120.C.5.b spacing
         "9.095(A)",                   # the neighbour's setback
         "CFEC waiver",                # 9.005 and 9.035
         "on-street credit",           # 9.040 and 8.120.B.3.b
@@ -391,3 +394,39 @@ def test_the_parking_setback_borrows_and_prints_no_figure_of_its_own(
     line = _lines(store, PARKING)[539]
     assert "the same distance as required" in line
     assert not any(char.isdigit() for char in line.split("D.")[1])
+
+
+@pytest.mark.parametrize("zone", ["LDR-1", "MU-1"])
+def test_more_than_one_frontage_takes_the_lowest_class_street(zone: str) -> None:
+    """TDC 8.120.C.5.c.i (8/8.120.txt#L71): a quadplex lot with more than one
+    frontage accesses the lowest-class street. Four townhouse lots keep the
+    corner-side rule of 8.130.C.4.b.ii, except on a through lot, where
+    7.050.C.1.d bars access to the abutting arterial (oldcards-mult,
+    2026-12-04)."""
+    from flats.rules.resolver import RuleSet
+
+    rules = RuleSet(load_rules())
+
+    def got(active: tuple[str, ...]):
+        return rules.resolve(TROUTDALE, zone, active, {"lot_sqft": 9000.0}).values["corner_access_street"]
+
+    one = got(())
+    assert one.value == "lowest_class"
+    assert one.prov.quote == "or/multnomah/troutdale/8/8.120.txt#L71"
+    assert got(("unit_lots",)).value == "side"
+    through = got(("unit_lots", "through_lot"))
+    assert through.value == "lowest_class"
+    assert "7/7.050.txt#L27-L28" in through.prov.quote
+
+
+def test_established_building_lines_raise_the_averaging_flag() -> None:
+    """TDC 5.020.A (5.020.yard-exceptions.txt#L2-L6): the front yard of an
+    interior lot is the neighbours' average. Unmeasured; flagged as
+    Wilsonville's twin is, no colour moved (oldcards-mult, 2026-12-04)."""
+    from flats.rules.resolver import RuleSet
+
+    rules = RuleSet(load_rules())
+    for zone in ("LDR-1", "MDR", "MU-1"):
+        got = rules.resolve(TROUTDALE, zone).values["front_yard_averaging"]
+        assert got.value is True, zone
+        assert got.prov.quote == "or/multnomah/troutdale/5/5.020.txt#L2-L5"

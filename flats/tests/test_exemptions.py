@@ -270,7 +270,34 @@ pytestmark = pytest.mark.unit
 # oregon_city_park_place).
 # rel12 (2026-11-28): both together, stated 487 and numeric 279 + 2 (clack-1009) + 2
 # (rulings-1128) = 283.
-EXPECTED = {"stated": 488, "numeric": 289, "marker": 0, "dash": 2, "silent": 8}
+# 289 -> 290 numeric on 2026-12-04 (flats/oldcards-hbt): Tigard MUC min_building_height_ft
+# exempt: true outside Bridgeport Village (Table 18.280.1 prints no MUC column; the 20 ft floor
+# sits in a variant under tigard_bridgeport_village, tdc.18.620.bridgeport.txt#L75).
+# 488 -> 487 stated on 2026-12-05 (flats/hunts-201-58, FOLLOWUPS 201 hunt): Happy Valley
+# MURA min_density_du_per_acre is no longer exempt: the MUR-A minimum cell prints a bare
+# "10 du/net acre" with no [2] marker (16.22/16.22.050.txt#L269), so note 2's exemption
+# does not reach it.
+# 290 -> 292 numeric on 2026-12-05 (flats/glad-sight-240, FOLLOWUPS 240): Estacada R-2 is
+# encoded; min_lot_width_ft and max_impervious_pct are exempt: true as in R-3 -- 16.20.040
+# states no lot width and no impervious cap (16.20/16.20.040.txt#L7-L12,L17 and #L77-L82).
+# 488 -> 492 stated on 2026-12-05 (coverage wave 1, cov-wash): Hillsboro MR-2, MR-3, SCR-HD and
+# MU-N open_space_min_pct exempt: true for a plex (their tables print no quadplex row, so 12.50.210
+# reaches them only for townhouses; the share sits in a variant under unit_lots,
+# 12.50/12.50.210.txt#L21-L25,L50-L51).
+# 2026-12-05 coverage pack (rel17): hunts' stated -1, cov-wash's stated +4 and glad-sight's
+# numeric +2 combined (487 + 4 = 491 stated; 290 + 2 = 292 numeric).
+# 8 -> 22 silent on 2026-12-05 (flats/holds-reading, coverage wave 2): Oregon City R-10, R-8,
+# R-6, R-5, R-3.5 and West Linn R-40, R-20, R-15, R-10, R-7, R-5, R-4.5, R-3, R-2.1
+# parking_lot_line_buffer_ft exempt: true. Each quotes OAR 660-046-0220(2)(e)(E) (a Large City
+# applies the house's parking landscaping standards to a quadplex, or/660/660-046-0220.txt#L79-L80)
+# and sends the reader through `via` to the city text that spares the house the strip. The state
+# sentence states no exemption in words, so the rows sit on the open list for review, which is
+# where a two-part reading belongs (coordinator call 2026-12-05-oar-strip-same-as-house).
+# 292 -> 293 numeric on 2026-12-07 (flats/rulings-1207, Steph 2026-12-07
+# 2026-12-07-canby-townhouse-density-cap-off): Canby R-1.5 max_density_du_per_acre exempt: true
+# on unit_lots; 16.18.030 (A)(3) prints the 13 an acre for two-, three- and four-family dwellings
+# only (16.18/16.18.030.txt#L16). The plex path was already exempt by the state layer.
+EXPECTED = {"stated": 491, "numeric": 293, "marker": 0, "dash": 2, "silent": 22}
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

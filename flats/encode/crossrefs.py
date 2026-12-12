@@ -96,7 +96,7 @@ from pathlib import Path
 from typing import Callable, Collection, Iterable, Iterator, Sequence
 
 from flats.provenance.sections import addresses, splits
-from flats.provenance.store import ProvenanceStore, parse_quote
+from flats.provenance.store import ProvenanceStore, frozen, parse_quote
 from flats.rules.fields import FIELDS
 from flats.rules.loader import load_rules
 from flats.designs.model import Plat
@@ -1399,6 +1399,9 @@ def opens(layer: Layer, store: ProvenanceStore | None = None) -> Callable[[str],
 #: manual makes resolves against both.
 _MANUALS: dict[str, re.Pattern[str]] = {
     "pws": re.compile(r"Public\s+Works|\bPWS\b", re.IGNORECASE),
+    # West Linn's Public Works Design Standards (rel17 coverage pack, 2026-12-05): read as
+    # code, the Section 5 PDF's table cell "60" answered CDC Chapter 60 (Conditional Uses).
+    "pwds": re.compile(r"Public\s+Works|\bPWDS\b", re.IGNORECASE),
 }
 
 
@@ -1797,6 +1800,11 @@ def render(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    with frozen():
+        return _main(argv)
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
     # Code documents carry ligatures and dashes a Windows console cannot
     # encode, and a ledger that crashes on a sample line is a ledger nobody
     # runs. The CSV keeps the characters; the terminal gets what it can print.

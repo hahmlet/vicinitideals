@@ -119,24 +119,26 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   streets or a street and a railroad, restricting sight obstructions in the right of way and on private
   property; 9.0202 requires the same on both sides of every driveway and service drive. Both then say
   the same thing: "The dimensions of the clear vision area and exceptions are described in the Public
-  Works Standards (6.04)."
+  Works Standards (6.04)." (or/multnomah/gresham/9/9.0201.txt#L3-L5; 9/9.0202.txt#L3-L4)
 
 
-  THE MANUAL WAS FETCHED 2026-09-01 and the numbers are now in the store, so this refusal is no longer
-  about a missing document. Public Works Standards 6.04 gives a table, and the row it gives is ours by
+  THE MANUAL WAS FETCHED 2026-09-01 and the numbers are in the store, so the section no longer
+  waits on a missing document (pws.6.03-6.04.txt#L67-L119, encoded in the `clear_vision:` block at the
+  foot of this file). Public Works Standards 6.04 gives a table, and the row it gives is ours by
   name: "Driveways for Detached and Middle Housing Sites 20", against 25 for multifamily and commercial
   driveways and 40 at a street intersection. It is a triangle, measured from the back of the street
   curb, and 6.04 excludes two different things from it. Sight obstructions between 3 and 10 feet of
   height -- which reaches a STRUCTURE, so on a corner lot a 40-foot triangle is subtracted from the
   building envelope. And, in its own sentence, "No driveway or off-street parking area shall be located
   in the Clear Vision Area", which on EVERY lot puts a pair of 20-foot triangles either side of the curb
-  cut where no stall may sit.
+  cut where no stall may sit. (Table 6.04 rows, pws.6.03-6.04.txt#L110-L118; back of curb, #L84-L86 and
+  #L97-L99; the 3 to 10 ft band and the driveway and parking bar, #L70-L74.)
 
 
   READ AND NOT ENCODED: 9.0901(B), Projections above the Maximum Building Height. Reached from one
   sentence in the rear roof height limit: "Solar energy collection equipment may project beyond
   maximum rear roof height no greater than 18 inches. See Section 9.0901(B)." Section 9.0900 was
-  fetched and read on 2026-11-27 for FOLLOWUPS 214 (9.0900.projections.txt#L34-L35). (B) is a list
+  fetched and read on 2026-11-27 for FOLLOWUPS 214 (9.0901.txt#L23-L25). (B) is a list
   of what may stand above a height limit, so it can only let a building be taller, never shorter;
   not encoding it screens the pod against the stricter number. 9.0901(A), the projections into
   required yards, is encoded for the pod''s precast steps in flats/config/step_projections.yaml
@@ -199,72 +201,6 @@ ingest:
   zone_field: ZONE
   strip_lowercase_suffix: false
 readings:
-  "4.0100.residential.txt#4.0140":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Solar energy systems. Every height in this section is the height of the equipment, not of
-      the building it sits on or beside: roof-mounted panels measured above the roof they are
-      installed on, ground-mounted arrays measured from grade. 4.0140(C)(1)(a) says the
-      roof-mounted case shall not exceed the district height limit, so the section defers to
-      max_height_ft rather than setting it. This screen places a four-unit attached pod and no
-      solar array, so nothing here is a number we hold or should hold.
-    fingerprint: 1c1e7e23af7027a9
-
-  "4.0100.residential.txt#4.0137":
-    queue: missed
-    outcome: not_here
-    note: >-
-      The Large Lot Subdivision Option for LDR-5 and LDR-7. Its 8,000 square feet is "the minimum
-      lot size in a large lot subdivision": the floor on the lots that optional subdivision type
-      creates, in two districts, when an applicant elects it -- not the minimum lot size of any
-      district, and not a standard an existing lot is measured against. This layer held the figure
-      once, on TLDR, until 2026-09-11, when the quadfit mirror's unfilled-cell ledger asked why
-      rules.yaml left TLDR blank; the answer was that L593 had been filed under the wrong district,
-      and every TLDR lot under 8,000 square feet had been read as too small. The min_lot_sqft cell
-      on TLDR records that history beside its corrected citation. The section's other figures --
-      an 8,000 to 14,000 average, 50 ft width at the building line, 100 ft depth, 7.5 ft interior
-      side -- are the same thing: dimensions of the lots the option makes. Not a number we hold or
-      should hold.
-    fingerprint: 3bce438649cce6d0
-
-  "4.1500.springwater.txt#4.1595":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Solar energy systems in the Springwater districts, and the same reading as 4.0140 in the
-      residential chapter: the figures are the height of the panels above the roof they are
-      installed on, or of a ground-mounted array above grade. The roof-mounted case is expressly
-      capped by the district height limit, so the section consumes max_height_ft and does not
-      state it. No array is part of the pod, so no number here reaches this building.
-    fingerprint: 46e2cc9c8cdb7abe
-  "4.0200.commercial.txt#4.0232":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Solar energy systems in the commercial districts. Ten feet above the roof for frame-mounted
-      panels and twenty feet for a ground-mounted array are equipment heights measured from the
-      roof or from grade, not building heights. The pod carries no solar array, and the
-      roof-mounted limit defers to the district height limit rather than setting one.
-    fingerprint: 02dbdc45b25c527a
-  "4.0400.corridor.txt#4.0442":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Solar energy systems in the corridor districts, word for word the standard read in the
-      commercial and residential chapters. The numbers measure panels above a roof and an array
-      above grade. They are not the maximum height of a dwelling, and this screen does not place
-      an array.
-    fingerprint: c431bc054f4d5b1d
-  "4.0300.industrial.txt#4.0332":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Solar energy systems in the industrial districts. A ground-mounted array capped at twenty
-      feet is the height of the array, not of a building, and this screen places no array. The
-      industrial districts are also not land this product is placed on, so the section is twice
-      removed from any number we hold.
-    fingerprint: 02d9fe1673dbde84
   "4.0333.txt#4.0333":
     queue: missed
     outcome: not_here
@@ -273,317 +209,6 @@ readings:
       hundred and ten feet ground-mounted are turbine heights, and a turbine is not part of this
       pod. Nothing here states or modifies the maximum height of a dwelling.
     fingerprint: ec366d5970f5ecfe
-  "4.0100.residential.txt#4.0141":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Wind energy systems in the residential districts. The forty-five feet in this section is the
-      height of a turbine, and the sentence that reads as a building standard -- roof height and
-      system height together shall not exceed 45 feet -- is a cap on the pair, reached only by a
-      building that carries a turbine. The pod carries none, so the section cannot bind it.
-    fingerprint: a9c87915930436eb
-  "4.1100.downtown.txt#4.1135":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Solar energy systems in the downtown districts: ten feet above the height of the roof on
-      which the system is installed. An equipment height measured from a roof is not the height
-      limit of the building under it, and this screen places no solar system.
-    fingerprint: aed136e428290a59
-  "4.1200.civic-neighborhood.txt#4.1200":
-    queue: missed
-    outcome: not_here
-    note: >-
-      A ground-mounted solar array capped at twenty feet. The line sits under the chapter heading
-      rather than under 4.1234 because nothing nearer above it is a section number, but its
-      subject is unambiguous from the sentence itself. An array height is not a building height
-      and no array is placed by this screen.
-    fingerprint: 12f62a67497625e2
-  "4.1200.civic-neighborhood.txt#4.1234":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Solar energy systems in the Civic Neighborhood districts. Ten feet above the roof on which
-      the system is installed is an equipment height measured from the roof, not a limit on the
-      building beneath it, and the pod carries no array.
-    fingerprint: 26b0dda948c855c7
-  "4.1200.civic-neighborhood.txt#4.1235":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Wind energy systems in the Civic Neighborhood districts, including the forty-five feet that
-      may be exceeded up to one hundred and ten with a Special Use Review. Every figure measures a
-      turbine, and a discretionary review to raise a turbine is not a building height standard.
-      The pod carries no turbine.
-    fingerprint: 84a071b81b151aae
-  "7.0400.middle-housing-design.txt#7.0431":
-    queue: missed
-    outcome: duplicate
-    note: >-
-      The two statements in this card that are dimensions rather than articulation are both
-      already held, and one of them is the reason this section matters. Line 500 to 501,
-      "off-street parking spaces for residential uses shall be at least 8.5 feet wide by 18 feet
-      deep, or 8 feet wide by 24 feet long for parallel parking spaces", is Gresham's townhouse
-      parking geometry, and this file holds 8.5 by 18.5 -- half a foot deeper than the code asks,
-      so strict in the safe direction. It is also the correct source for that number. The
-      default's citation currently points at Table 9.0825A reached through 9.0802(F), and
-      9.0802(F) says the parking-lot design standards do not apply to quadplexes or townhouses;
-      the re-pointing is already ordered and this card is the evidence for it. The fifteen percent
-      private open space on line 519 is held too, and its citation already names 7.0431(D)(1)
-      explicitly. Everything else here is unit articulation: a roof dormer four feet wide, a
-      two-foot bay window, a three-foot recessed entry, side walls broken every thirty-five feet,
-      upper floors set back four feet over sixty percent of the wall. A factory pod satisfies one
-      of those or it does not, and no lot is refused by the choice.
-    fingerprint: 857fbb365c7b9ac8
-  "4.1500.springwater.txt#4":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Chapter 4.1500's leftovers, and the two statements worth checking are the Table 4.1508
-      setback rows at lines 344 and 345. They are the Cottage Cluster block. The table prints
-      three row groups -- Townhouse at 340-342, Cottage Cluster at 344-346, All Other Uses at
-      348-358 -- and a single-lot quadplex is All Other Uses. Checked column by column against
-      what this file holds: VLDR-SW reads front facade 20, interior side 5, street side wall 20,
-      rear no alley 20, and we hold 20 / 5 / 20 / 20; LDR-SW reads 10 / 5 / 10 / 15, and we hold
-      10 / 5 / 10 / 15. The right row was taken in both zones. Note 5, "permitted only on side
-      frontage more than 70 ft. in length", hangs off THR-SW's rear cell and reaches neither of
-      our two Springwater zones. Everything else on the card is commercial: a 32 square foot wall
-      sign, live-work units within 300 feet of a VC-SW zone, gross floor area caps for eating
-      places, offices, personal services, retail and a grocery store, a 10,000 square foot clinic
-      footprint, a 20-foot parapet for large retail, and daylighting points for occupied floor
-      area.
-    fingerprint: 5f9f1a6579d5671b
-  "4.0100.residential.txt#4.0130":
-    queue: missed
-    outcome: not_here
-    note: >-
-      The three statements on this card are all rows for buildings we do not place: the
-      Manufactured Dwelling Park minimum density row at 248, the Duplex corner-lot width row at
-      281, and the Duplex interior lot depth row at 292. A duplex row is not a quadplex row and
-      the table gives them separate lines. But reading this card is what turned up the real defect
-      two lines below the last of them, so it belongs on this record: Table 4.0130 F.1, the
-      "Triplex, Quadplex, and Cottage Cluster" row at lines 298-300, states a minimum interior lot
-      depth of 70 feet in the LDR-5, LDR-7 and TR columns and 100 feet in OFR. This file held the
-      OFR figure and none of the other three. The line was therefore cited -- by OFR -- so no
-      ledger has ever asked about it, which is the column failure this project has named before in
-      its sharpest form: the miss is not a wrong column, it is six columns of a cited line that
-      were never carried across. LDR-5, LDR-7 and TR are Gresham's three principal low-density
-      residential districts, and a depth floor that is absent is a floor the screen never applies,
-      so a lot shallower than seventy feet in any of them could come back GREEN on a standard the
-      city states plainly. Encoded in this commit for all three, with the corner-lot row at
-      306-308 and the townhouse rows at 301 and 309 read as well; TR is the one column where the
-      townhouse rows differ, reading None interior and zero corner, and both are written as zero
-      so the quadplex figure is not applied to a path the city exempts.
-    fingerprint: 9cfd02f550bbde3a
-  "4.0100.residential.txt#4.0110":
-    queue: missed
-    outcome: duplicate
-    note: >-
-      LDR-5's district description. Three numbers: a maximum net density of 8.71 units per acre
-      for single detached units, 25 for townhouses, and a minimum of 6.22 required for
-      subdivisions and for partitions of parent parcels over 20,000 square feet. The 6.22 is
-      already held as this zone's min_density_du_per_acre. The other two are other housing types,
-      and the reason that matters is worth stating once for all nine of these purpose paragraphs:
-      Table 4.0130 D, the operative table, prints a separate "Duplex, Triplex, Quadplex, Cottage
-      Cluster" row, and in LDR-5, LDR-7, TR, TLDR, MDR-12 and OFR that row reads None. The 25 is
-      on the Townhouse row. So a reader who took the density out of the purpose paragraph would
-      cap a quadplex at 25 units per acre in a district where Gresham caps it at nothing -- on a
-      5,000 square foot lot four units is 34.8 units per acre, and the false refusal would land on
-      the smallest lots in the city. This file holds None, which is right. Same answer checked in
-      the Springwater and Pleasant Valley tables: quadplex maximum density is None in VLDR-SW,
-      LDR-SW, LDR-PV and MDR-PV, 40 in HDR-PV, 24.2 in MDR-24, and every one of those matches what
-      is encoded.
-    fingerprint: ff7d754e5c6410e4
-  "4.0100.residential.txt#4.0111":
-    queue: missed
-    outcome: duplicate
-    note: >-
-      LDR-7's district description, and the same three-number shape as LDR-5: 6.22 units per acre
-      maximum for single detached, 25 for townhouses, 4.35 minimum for subdivisions and larger
-      partitions. The 4.35 is held as this zone's minimum. The maximum for a quadplex is None on
-      the operative row of Table 4.0130 D, and None is what this file holds.
-    fingerprint: 2c2aa5dea0995afd
-  "4.0100.residential.txt#4.0113":
-    queue: missed
-    outcome: not_here
-    note: >-
-      TR's district description: "net density for single detached units is 6.22 to 14.52 or 18.15
-      units per acre, depending on site size, and 25 [for townhouses]". Every figure belongs to a
-      row this screen does not read. Table 4.0130 D gives TR's "All other uses" line the site-size
-      split -- 18.15 under an acre and a half, 14.52 at or above it -- and gives the Duplex,
-      Triplex, Quadplex and Cottage Cluster line None. The quadplex is not "all other uses" here;
-      it has its own row, and its own row is empty.
-    fingerprint: 64819164af8ce3bd
-  "4.0100.residential.txt#4.0114":
-    queue: missed
-    outcome: not_here
-    note: >-
-      MDR-12's district description: 12.1 units per acre maximum for single detached dwellings,
-      8.71 for manufactured dwelling parks, 25 for townhouses. Three housing types, none of them
-      this one. MDR-12's quadplex row in Table 4.0130 D reads None and this file holds None. Its
-      minimum of 8.71 is held separately.
-    fingerprint: aa1ac9c1934f31b4
-  "4.0100.residential.txt#4.0115":
-    queue: missed
-    outcome: duplicate
-    note: >-
-      MDR-24's district description, and the one purpose paragraph in the chapter whose numbers
-      are the operative ones: a maximum net density of 24.2 units per acre and a minimum of 12.1.
-      Both are held on this zone. MDR-24 is also the only district where Table 4.0130 D states a
-      quadplex maximum at all -- 24.2, the same figure it gives townhouses -- so here the
-      description and the table agree and there is nothing to choose between.
-    fingerprint: 86b82f44a6514cc8
-  "4.0100.residential.txt#4.0116":
-    queue: missed
-    outcome: duplicate
-    note: >-
-      OFR's district description: a minimum net density of 8.71 units per acre, which is held, and
-      a maximum of 12.1, which is the "All other uses" line of Table 4.0130 D. OFR's quadplex row
-      reads None and this file holds None, so the maximum in the description is not the maximum
-      for this building.
-    fingerprint: e1a4260c413696e6
-  "4.1500.springwater.txt#4.1504":
-    queue: missed
-    outcome: not_here
-    note: >-
-      VLDR-SW's district description: an average lot size of 12,000 square feet, a maximum net
-      density of 3.6 units per acre for single detached dwellings and 14.4 for townhouses, and no
-      minimum density. Table 4.1508 C is the operative table and its "Duplex, Triplex, Quadplex"
-      row reads None for this district, which is what is held; the 3.6 is the All Other Uses line
-      and the 14.4 is the Townhouses line. The 12,000 square foot average is a plan-level figure
-      and not the minimum buildable lot size, which the table puts at 10,000 and this file holds
-      at 10,000.
-    fingerprint: 582f2e572381bd61
-  "4.1500.springwater.txt#4.1505":
-    queue: missed
-    outcome: not_here
-    note: >-
-      LDR-SW's district description, phrased as ranges -- "an average net density for single
-      detached units of 5.8 to 7.3 dwelling units per acre and 5.8 to 25 units per acre" -- which
-      are the minimum and maximum lines of Table 4.1508 read together across two housing types.
-      The 5.8 minimum is held. The quadplex maximum on that table is None, the 7.3 is All Other
-      Uses and the 25 is Townhouses.
-    fingerprint: 1197efe10fd5e8c3
-  "4.1400.pleasant-valley.txt#4.1415":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Table 4.1415A's "All Other Uses" maximum density line -- 8, 25 and 40 units per acre across
-      LDR-PV, MDR-PV and HDR-PV -- and a stray "than 60 ft." from a wrapped sentence further down.
-      The table prints a separate "Duplex, Triplex, Quadplex" line directly above it reading None,
-      None and 40, and that is what this file holds for the three districts. Pleasant Valley is
-      the third of Gresham's three plan districts to be checked this way and the third to agree.
-    fingerprint: d59c5a2517e97492
-  "4.1400.pleasant-valley.txt#4.1424":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Table 4.1424, the development standards for Pleasant Valley's Town Center, Neighborhood
-      Commercial and Mixed Employment sub-districts: no minimum lot size, no residential density
-      either way, zero minimum building setbacks, maximum building setbacks of 5, 10 and 20 feet,
-      and 45 feet of height. Of the three districts, NC-PV is encoded here as refusing a quadplex;
-      TC-PV and ME-PV are not in this file at all. So no number on this card can reach a zone we
-      screen. Worth carrying to the zone-gap ledger rather than losing here: TC-PV states no
-      maximum residential density and a zero minimum setback, which would make it among the
-      loosest land in Gresham for this product if it turns out to permit the use, and it is
-      already on the list of Gresham districts this project has never encoded.
-    fingerprint: c86550ff37139d79
-  "4.0100.residential.txt#4.0133":
-    queue: missed
-    outcome: not_here
-    note: >-
-      A height bonus: forty feet unless the building has sprinklers, alarms and where required a
-      pressurised exit stairwell, in which case forty-five. A relaxation, reached by equipment a
-      two-storey factory-built pod does not carry, and ignoring a relaxation is the safe
-      direction. What the section points back at is worth recording. Table 4.0130 H prints two
-      height rows, Townhouse at line 332 and All other uses at 333-336, and they read the same 35
-      feet in every column but one: MDR-24, where the townhouse row says 35 and the all-other-uses
-      row says "3 stories or 40 ft. Also see Section 4.0133(A)." A single-lot quadplex is all
-      other uses. This file holds MDR-24 at 35 quoting line 332 alone -- the townhouse row --
-      while OFR two zones away quotes 331 and 333, the all-other-uses row, and LDR-5's own comment
-      says out loud that it took line 332 because both rows read the same there. So the row choice
-      was understood and MDR-24 is the single district where it mattered and the wrong one was
-      taken. Left at 35 rather than raised to 40: the standard is "3 stories or 40 ft", a pair
-      max_height_ft cannot hold, and writing 40 would drop the storey half of it. Thirty-five is
-      stricter than both halves, the pod stands at two storeys and well under either figure, so
-      nothing turns on it -- but it is wrong and it should be an ordered fix when the value model
-      can carry a storey count.
-    fingerprint: b955e3c291913626
-  "4.0400.corridor.txt#4":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Chapter 4.0400's leftovers, and they are commercial size caps almost throughout: fifty
-      percent of a ground-floor street facade in commercial or institutional use, a 100,000 square
-      foot building footprint in Community Commercial, 40,000 and 60,000 in Moderate Commercial,
-      20,000 for a building occupied entirely by commercial uses, a hundred feet between a waste
-      facility and residentially designated land, ten storeys outside the Triangle Area. None of
-      it measures a dwelling. The one statement that touches this product is note 14, which sends
-      single detached dwellings and middle housing in the CMF areas along the NE Glisan Street and
-      NE 162nd Avenue corridors to the TLDR district's tables, with middle housing density set at
-      12 minimum and 24 maximum. That is a sub-area rule keyed to a stretch of two named streets,
-      which nothing in this pipeline can locate, and it is a relaxation in the direction that
-      matters -- TLDR has no minimum lot size where CMF's is 10,000 square feet. Ignoring it
-      refuses land the city would allow rather than the other way round, and its density figures
-      are the 12 and 24 already held on CMF.
-    fingerprint: 2afce25cd56cafa6
-  "4.0400.corridor.txt#4.0434":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Corridor district setbacks, and both halves of the card fall away for different reasons. The
-      five-foot front facade, three-foot front porch and twenty-foot garage at 418-420 are stated
-      as "minimum setbacks for Townhouses", the split-plat path, and the garage figure is moot
-      anyway since this project ruled the pod has no garage. The thirty feet at 433 is a maximum
-      front or street-side setback, applying only where the lot abuts a Major Arterial, Minor
-      Arterial or Boulevard, and it is looser than what is already held: setback_front_max_ft is
-      20 in SC, SC-RJ, CMU and CMF and 5 in CC and MC. A relaxation on a frontage classification
-      nothing measures, over a number we already hold at the stricter value.
-    fingerprint: 8afdbd3daf3520e2
-  "4.0200.commercial.txt#4.0230":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Table 4.0230, and it is a complete dimensional regime -- four acres maximum site, 10,000
-      square foot minimum lot, sixty feet of width, seventy of depth, twenty feet front, zero
-      interior side, zero and fifteen on a corner, zero rear, fifty percent coverage -- for
-      exactly one district, Neighborhood Commercial. The table's own preamble says so: "applicable
-      to all development within the Neighborhood Commercial district". NC is encoded here as
-      refusing a quadplex, so none of it is reached. Table note 3, which lets the street-side
-      setback drop to five feet over half the length of a side yard abutting a street, is a
-      relaxation inside a district we cannot build in.
-    fingerprint: d49a13d984fdea0b
-  "7.0400.middle-housing-design.txt#7.0450":
-    queue: missed
-    outcome: not_here
-    note: >-
-      Housing Variety. Table 7.0450 caps the share of lots in a development area that may carry
-      any one building form -- eighty percent under an acre and a half, sixty percent above it --
-      and the 1,400 square feet at line 840 is the floor area that separates one building form
-      category from another. Both are standards for a subdivision, applied across a development
-      area at the land-division stage, and this screen places one building on one lot. A variety
-      requirement measured in percentages of lots cannot be tested against a site with a single
-      lot on it.
-    fingerprint: 0796abd7669d37b6
-  "3.0100.definitions.txt#3.0103":
-    queue: missed
-    outcome: not_here
-    note: >-
-      A definition, and the fifty percent it states is a share of units rather than a dimension:
-      "at least 50 percent of the multi-family units being affordable to households with incomes
-      at or below 60 percent" of median family income. It defines affordable housing development
-      for the bonus provisions in Section 10.1700. Nothing in it measures land or a building.
-    fingerprint: b8f09c1977e7032e
-  "9.0800.parking.txt#9.0861":
-    queue: missed
-    outcome: not_here
-    note: >-
-      A window sill height. The section requires ground-level openings in a parking structure
-      facade to have a sill no more than four feet above grade, raised to a maximum of six where
-      interior floor levels prevent it. It is a facade transparency standard for a structured
-      parking garage, matched to max_height_ft only because it states a height in feet. This
-      screen places surface parking and no garage structure.
-    fingerprint: 8e579bace32b74ba
   "pws.6.03-6.04.txt#6.04":
     queue: missed
     outcome: not_here
@@ -599,627 +224,6 @@ readings:
       no field in the registry can hold a sight triangle; it is a site geometry this pipeline does
       not compute, and it belongs with the unmeasured facts rather than in this queue.
     fingerprint: 307e5e428154c16d
-  "9.0800.parking.txt#9.0827":
-    queue: condition
-    outcome: never
-    note: >-
-      Electric vehicle charging capacity. The section requires a share of spaces in a parking area
-      to be built with conduit and panel capacity for future EV chargers, and the figure that put
-      it in this queue is a count of spaces rather than a number of them. It changes what a stall
-      must be wired for, not how many stalls are required, how big they are, or where they may
-      sit. Nothing in it can move a stall count, an aisle width or a dimension of the pod, so it
-      cannot move a verdict on whether four units and their parking fit on a lot. Recorded rather
-      than ignored because an electrical requirement is a cost item the underwriting side may want
-      later; it is not a fitment standard.
-    fingerprint: 77c3d3f193de8024
-  "4.1200.civic-neighborhood.txt#4.1230":
-    queue: condition
-    outcome: never
-    note: >-
-      The dimensional table of Gresham's Civic Neighborhood residential districts, whose columns
-      are conditioned on housing type and lot position. All three districts the section governs --
-      CNRM, CNTH and CNTM -- are encoded with quadplex_allowed false, read from the district use
-      tables rather than inferred, so the building this screen places may not be built in any of
-      them. A multi-column table with a street-side setback and a lot width row is exactly the
-      kind of card that deserves a real reading if the use gate were open; it is not. Recorded so
-      that if Gresham ever amends those use tables, the reopened card is read rather than assumed
-      closed.
-    fingerprint: 7e0926268f1313a8
-  "4.1400.pleasant-valley.txt#4.1432":
-    queue: condition
-    outcome: never
-    note: >-
-      The Pleasant Valley height steps, which raise the ceiling from 35 feet to 45 as a building
-      sets further back. Both figures sit above the pod, which is 26 feet, by nine feet at the
-      lower step and nineteen at the upper, so neither can bind it. The condition is also a
-      relaxation in shape -- more setback buys more height -- and a relaxation left unread refuses
-      land the city would allow rather than passing land it would not.
-    fingerprint: c03e6ecd24c08a5e
-  "3.0100.definitions.txt#3":
-    queue: condition
-    outcome: never
-    note: >-
-      Gresham's definitions chapter, and the eight statements on this card are worth answering one
-      at a time because two of them look like they could move a height. The one that matters is
-      Grade: the datum is the lowest finished surface within the area between the building and the
-      property line, or, where the property line is more than five feet out, within five feet of
-      the building. That band is at most five feet wide, so for the datum to cost the pod anything
-      the ground would have to fall further inside five horizontal feet than the slack the ceiling
-      leaves -- nine feet in Gresham's quadplex districts, a grade of nearly two to one. A lot
-      like that fails on slope long before it fails on a datum. This is the same shape as
-      Fairview's height definition and it lands the opposite way, because Fairview measures the
-      fall across the whole site and Gresham measures it in a five-foot ring. The floor-area
-      exclusions -- basements, attic space under six feet eight, roof area and rooftop parking,
-      rooftop mechanical, unenclosed roofed porches -- all subtract from counted floor area, so
-      they can only lower a floor area ratio, never raise it, and the pod's roughly 4,000 square
-      feet against a ratio of 3.0 is not near the limit in any case. The rest are not standards
-      for this building: two sign definitions, the basement threshold, and Substantial Improvement
-      at 30 percent of market value, which is a floodplain trigger. One line here is worth keeping
-      rather than dismissing: Gresham counts as a corner lot one that abuts the inside curve of a
-      street with a delta angle of 60 degrees or more, which is a rule a corner detector built
-      from parcel geometry has to implement and would otherwise miss.
-    fingerprint: 66f661cd494009e4
-  "4.0100.residential.txt#4":
-    queue: condition
-    outcome: never
-    note: >-
-      Thirteen statements out of Gresham's residential chapter, and every one of them sits in a
-      row or a path this building is not read against. The three setback lines are Table 4.0131's
-      Cottage Cluster row, its Multi-Family row for MDR-12, MDR-24 and OFR, and its All Other Uses
-      row. Our row is the one above them, "Single Detached Dwelling, Duplex, Triplex, and
-      Quadplex", which states 10 / 8 / 20 / 5 in the low-density districts and 10 / 10 / 20 / 10
-      in MDR-12, MDR-24 and OFR -- and those are the numbers this corpus already holds for those
-      zones, checked cell by cell. Gresham's Multi-Family is a separate use category from a
-      quadplex here, which is what keeps the two rows apart. Section 4.0137, the Large Lot
-      Subdivision Option, is a whole parallel dimensional set -- 50 feet of width, 100 of depth,
-      7.5 side, 25 rear -- and the section says in its own first sentence that it is offered "as
-      an option to property owners/applicants"; an option nobody has elected is not a standard a
-      lot must meet, and it relaxes the minimum density rather than tightening anything. The
-      150-foot maximum driveway length is a fire-access limit on a long private drive and cannot
-      bind a pod parked at the front of a small lot. Table 4.0130 note 5 is a relaxation for lots
-      of record under 11,000 square feet. Nothing here changes a number we hold.
-    fingerprint: c45c19cc229763ec
-  "4.0200.commercial.txt#4.0233":
-    queue: condition
-    outcome: never
-    note: >-
-      Wind energy system heights in the commercial districts: a roof-mounted system may match the
-      building's height up to 35 feet and no more, and a ground-mounted one may reach 45. Both
-      numbers measure a turbine, not a dwelling, and the section's own opening says so -- "the
-      following limitations on maximum height apply to all wind energy systems". The pod carries
-      no turbine. The reason the card exists is that a height in feet matched a height field,
-      which is the shape this project has now ruled on in five cities.
-    fingerprint: 13bcc606136fec76
-  "4.0400.corridor.txt#4.0443":
-    queue: condition
-    outcome: never
-    note: >-
-      The same wind energy provision written for the corridor districts, with the roof-mounted
-      allowance keyed to 45 feet of building height instead of 35 and a special-use path to 110
-      feet for a ground-mounted system. Turbine dimensions, not building dimensions, and this
-      project proposes none. Ruled separately from the commercial chapter because they are
-      separate documents with different numbers.
-    fingerprint: 75ec608fd7efa988
-  "4.1100.downtown.txt#4":
-    queue: condition
-    outcome: never
-    note: >-
-      Five statements from the Downtown chapter, and the first of them deserved a real look
-      because it is the shape that produces a false green: Table 4.1130 note 11 raises the minimum
-      side setback to 10 feet, and the rear to 10, where the yard abuts DRL-1, DRL-2, LDR-5,
-      LDR-7, TR or TLDR. Doubling a five-foot side setback on a neighbour's zoning would flip
-      narrow lots in DRL-1 and DRL-2, which are the two Downtown districts that permit a quadplex
-      outright. It does not reach us, and the reason is which cells carry the marker. Read against
-      the source, note 11's superscript sits on the Side: 0 and Rear: 5 cells of the
-      Commercial/Industrial/Institutional and Multi-Family rows earlier in the table. The row this
-      layer is read against is "Single-detached, duplex, triplex, and quadplex dwellings in any
-      district; and Townhouse and Cottage Cluster in DRL-1 and DRL-2", whose SIDE and REAR
-      headings carry no marker at all and which already states Interior 5 and No Alley 10 -- the
-      very numbers note 11 would raise the commercial rows to. The footnote register reached the
-      same conclusion independently and the two agree. The remaining four statements are elevation
-      standards, not fitment: the canopy specification, which applies to a canopy if one is built;
-      a figure caption describing a walking route; and the street-level transparency percentages,
-      which state how much clear glass a facade must carry by street type. Glass area cannot make
-      a lot too small.
-    fingerprint: f428a7d40a138e11
-  "4.0100.residential.txt#4.0112":
-    queue: condition
-    outcome: never
-    note: >-
-      The purpose paragraph of the Transit Low-Density Residential district. Every number in it is
-      either already held from the table that states it operatively, preempted, or written for a
-      different building. The minimum net density of 10 units per acre is exactly what this corpus
-      holds for TLDR, checked against the loaded value; the 25 units per acre for townhouses is
-      held as the unit_lots variant of the maximum; the 20 units per acre for single detached is a
-      maximum density, which OAR 660-046-0220(2)(b) forbids applying to a quadplex and which the
-      state layer already strikes out; and the 14 and 7 belong to manufactured dwelling parks. The
-      one thing worth noting is a direction: the minimum density is conditioned in the paragraph
-      on being a subdivision or a partition of a parent parcel over 13,000 square feet, and this
-      corpus holds it unconditionally, which is the stricter reading and refuses land the city
-      would allow rather than the reverse. Purpose paragraphs restating table numbers is now a
-      recognised shape in this queue.
-    fingerprint: 745f30ccee41e021
-  "4.1500.springwater.txt#4.1596":
-    queue: condition
-    outcome: never
-    note: >-
-      Wind energy system heights in the Springwater plan district, written out three times for
-      three groups of sub-districts: ten feet above the roof in one set, a roof-mounted system
-      matching building height up to 45 feet in another, 45 feet above the roof and 110 feet
-      ground-mounted in a third. Turbine dimensions. The pod carries no turbine, and the numbers
-      govern the equipment rather than the building it stands on. Third jurisdiction in this queue
-      to have its wind chapter matched to a height field.
-    fingerprint: e78e15d1566e4979
-  "4.1400.pleasant-valley.txt#4.14":
-    queue: condition
-    outcome: never
-    note: >-
-      Nine statements from the Pleasant Valley plan district, and the one worth reading is the
-      height transition: at the minimum building setback from a lot line abutting a lot in the
-      LDR-PV district the maximum height is 35 feet, rising one foot for each additional foot of
-      setback. That is a genuine neighbour-zone condition and it is the shape that has produced
-      real fixes elsewhere, so it was checked rather than waved: it cannot bind here because it
-      floors the allowance at 35 feet and this design is 26. A step-down whose floor is nine feet
-      above the building is not a constraint on the building. The rest are equipment, not the
-      dwelling: ground-mounted solar energy systems capped at 6 feet, roof-mounted frames at 10
-      feet above the roof they sit on, ground-mounted systems at 20 feet in another district. The
-      pod carries no array, and each of those numbers is a ceiling on a device rather than a limit
-      on where a wall may stand. This is the fifth city in which a height in feet has matched a
-      height field because a solar or wind provision states one.
-    fingerprint: b3532bb40e8f1f48
-  "3.0100.definitions.txt#3.0150":
-    queue: condition
-    outcome: never
-    note: >-
-      The tree half of Gresham's definitions chapter, ruled separately from the dimensional half
-      already closed in this queue. Clear cutting is defined as removal leaving fewer than an
-      average of one tree per 1,000 square feet of lot area; diameter breast height is measured
-      4.5 feet up the trunk; a codominant stem is one exceeding 15 percent of the trunk's diameter
-      at breast height. None of these is a standard the building must meet. They are the
-      vocabulary a tree-preservation permit is written in, and what they measure is a tree. The
-      reason the card exists is that a length in feet and a count per square foot both matched
-      fields that hold lengths and areas.
-    fingerprint: 50f1441cd92e5afa
-  "7.0400.middle-housing-design.txt#7":
-    queue: condition
-    outcome: never
-    note: >-
-      This card is the file's leftovers -- the statements whose nearest heading above them is the
-      bare chapter number -- and its 36 lines come from three sections, none of which is about a
-      four-unit attached building on one lot. Lines 131-150 are 7.0410, MANUFACTURED DWELLING PARK
-      DESIGN STANDARDS: a 4-foot sidewalk, a 12 percent interior street grade, a parking area of
-      10 by 40 or 20 by 20 feet, a 120 square foot patio at least 8 feet wide. Lines 686-790 are
-      7.0440, Cottage Cluster: courtyard fences 75 percent transparent and no taller than 4 feet,
-      one tree per 3,000 square feet of courtyard, internal walkways 4 feet wide, driveway
-      approaches capped at 34 percent of frontage or 28 feet. Lines 1030-1194 are 7.0451,
-      NEIGHBORHOOD AMENITIES, whose own applicability sentence at line 935 excludes us twice over:
-      it reaches "Residential subdivisions (not including multi-family/shared housing facility
-      uses or cottage clusters) on development sites of 2.5 gross acres in size or greater", and
-      this pod is one building on one lot of five to seven thousand square feet. The 1,200 square
-      foot common open space tract with a 30 by 30 area in it, the 50 percent impervious cap, the
-      tree groves of six trees 15 feet apart -- all of that is subdivision amenity arithmetic.
-      Worth naming the shapes rather than waving the card away, because two of the three would
-      have matched a field we hold: 7.0440's 34-percent-of-frontage driveway cap sits in the same
-      field as 7.0420's 30-foot cap that we do encode, and 7.0451's common open space would have
-      landed on open_space_min_pct beside the 15 percent we take from 7.0420(D)(1). A cottage
-      cluster's driveway rule wearing a quadplex's citation is exactly the mistake this queue
-      exists to catch.
-    fingerprint: 1d854b17909ca842
-  "7.0400.middle-housing-design.txt#7.0410":
-    queue: condition
-    outcome: never
-    note: >-
-      7.0410 is headed MANUFACTURED DWELLING PARK DESIGN STANDARDS and every one of its sixteen
-      statements is a park's. Dwelling spaces at least 50 feet long and 30 feet wide, dwellings
-      separated by 15 feet, accessory structures 6 feet from anything else, a perimeter screen of
-      at least 6 feet growing a foot for every foot the abutting grade rises to a maximum of 8,
-      that grade measured within 5 feet of the property line at 50-foot intervals, and 15 percent
-      of the park's gross area as interior open space. A manufactured dwelling park is a single
-      parcel holding rented spaces for individually owned dwellings, which is neither this
-      building nor this ownership form, and the separation numbers make the difference concrete: a
-      15-foot gap between dwellings is a rule for a field of detached units and this project's
-      four are attached to each other by design. The 15 percent interior open space figure is the
-      one that could have been mistaken for ours, and it is not: 7.0420(D)(1) states 15 percent of
-      the gross parent lot for the housing type we build, and that is the line already encoded.
-    fingerprint: 523cabbc4354cccf
-  "7.0400.middle-housing-design.txt#7.0420":
-    queue: condition
-    outcome: never
-    note: >-
-      The section reaches this pod -- 7.0420 is the design chapter for single detached, duplexes,
-      triplexes and quadplexes and it names 21 districts including every quadplex-allowed one we
-      hold -- and its binding standards are already encoded off it: the combined driveway approach
-      cap from (B)(2)(b)(ii), the 15 percent private open space from (D)(1), the rear roof height
-      plane from (G)(1) that the site-plan pipeline adds to the rear setback (nothing for the 20 ft pod, five feet for the 26 ft one this was written for), and the
-      front-yard parking allowance at (B)(5)(c). What is left on this card are the conditions, and
-      not one of them changes a number we hold in the binding direction. Lines 213-216 are inside
-      (B)(2)(c), the compacted-gravel-surface branch: a 9-foot minimum driveway width and a
-      50-foot distance from the paved street are the price of an alternative surface allowed only
-      inside the Hillside, Floodplain or Natural Resource overlays, so they are an exception's
-      terms and not a general minimum. Lines 221-225 are (B)(2)(d), shared driveways inside the
-      Hillside overlay, where 15 feet wide and 150 feet long govern a driveway serving up to four
-      separate residences rather than the four attached units of one building. Line 184 is the
-      entry-orientation menu, 45 degrees being one of three ways to face the street. Lines 269-275
-      are (D)(1)(b), which is a list of what may be counted toward the 15 percent -- a covered 64
-      square foot balcony, a 100 square foot yard at least 8 feet in each direction, a preserved
-      natural area, a private garden -- and that list can only ever relieve the requirement, never
-      enlarge it. Charging the full 15 percent as ground, which is what the screen does, is the
-      conservative side of it, so encoding the composition rule at (D)(1)(a) (no more than half in
-      hardscape) would loosen and not tighten. Lines 301-346 are (F), sustainable design: solar
-      orientation within 15 degrees, 17 percent south-facade transparency, sunshade geometry off a
-      67.78-degree solstice angle, canopy trees of a 25-foot mature spread. Lines 373-392 are (H),
-      side wall articulation, and it is the one that looked dangerous on the way in: a two-storey
-      facade within 5 feet of the minimum side setback line is exactly this pod at exactly its
-      tightest placement, and (a) would forbid a side wall running more than 35 feet without a
-      full-height 2-by-6-foot offset, which a factory pod cannot grow. It does not bind, because
-      (H)(1) says "a minimum of one of the following" and (d) is clear glass over 10 percent of
-      the side wall. A glazing percentage is satisfied in the factory and changes no dimension. An
-      applicant's-choice menu that contains one cheap option is not a constraint on the footprint,
-      and that is the fourth time this corpus has offered a menu whose worst branch would have
-      refused a lot.
-    fingerprint: c8488297dd3cdc87
-  "4.1100.downtown.txt#4.1152":
-    queue: condition
-    outcome: never
-    note: >-
-      A hundred and eighty-seven statements, and the chapter's own second page throws all of them
-      out. GDC 4.1102(C) lists what Section 4.1152 does not apply to and the first bullet is
-      "Single detached dwellings, duplexes, triplexes, and quadplexes (for these developments, see
-      Section 7.0420)". This building is a quadplex in Gresham's own words and by Gresham's own
-      definition -- GDC 3.0100 says a quadplex divided onto individual lots through a Middle
-      Housing Land Division is still "considered a quadplex" (3.0103.txt L310-L313),
-      which is the sentence the Downtown districts were already encoded against -- so the split
-      plat does not carry the pod out of the exception either. The second bullet closes the only
-      remaining door: "Townhouses in the DRL-1 and DRL-2 sub-districts (for these developments,
-      see Section 7.0431)", and DRL-1 and DRL-2 are the only Downtown sub-districts where a
-      quadplex is permitted at base. DMU, DEM and DCL read NP for the use; DCC and DTM read L1
-      with gates nothing measures, so both hold a base false. Read either way -- as a quadplex or
-      as townhouses -- 4.1152 does not reach a lot this screen can grade green. This is an
-      applicability ruling and not an absence claim, so the crossings were checked rather than
-      assumed. Nothing outside this document points into 4.1152 except a glossary line defining
-      "corner" (3.0103.txt L1244) and a stray table label in the sibling Civic
-      Neighborhood chapter (4.1200 L4495); neither carries a standard. The chapter that DOES reach
-      a plex in the Downtown design district is a different one and is already encoded:
-      7.0420(J)(1) applies its additional design standards to "single detached dwellings and
-      plexes in the Downtown, Rockwood, Civic, and Corridor Design Districts", and its 50-percent
-      frontage-occupation standard is carried on every one of those zones as
-      orientation_constraint: axis_required (7.0420.txt L165-L170). So the
-      standard from this family that binds us was taken, from the section that actually names us.
-      Design review does not reopen it: 4.1150(B) offers a Clear and Objective track and a
-      Discretionary track, both of them measured against "the standards in Section 4.1152", and a
-      section that does not apply has no standards to deviate from. What is being declined here is
-      a long list of real standards -- 50 to 90 percent of frontage occupied by building facade, a
-      front setback set within five feet of an abutting single detached dwelling, 15 percent open
-      space for townhouse style, four percent shared open space for multi-family, a
-      driveway-approach cap of 18 feet or 34 percent of frontage, parking no closer than eight
-      feet to the right-of-way -- and every one of them is declined on the same one sentence
-      rather than on six separate arguments. If Gresham ever deletes that bullet, this card is the
-      place the whole list comes back. Written for the one-lot plex. Since 2026-10-29 DCC, DTM,
-      DMU, DEM and DCL take the pod as townhouses on the Townhouse P of Table 4.1120, and
-      4.1102(C) exempts only DRL-1 and DRL-2 townhouses, so the Townhouse heading (L7) reaches
-      that form: S6's orientation is encoded on DCC and DTM (2026-11-09). Its garage, driveway and
-      parking standards were read against it the same day: S11 (alley), S12(b) (18-foot approach),
-      S13(a)(iv) (12-foot parking and maneuvering) and S14(a) (rear yard only, side approach on a
-      corner) restate 7.0431(B)(1)-(3) and now cite 4.1152 on all five zones at the same values;
-      S13's 15-foot frontage gate conditions a front-access path the rear court does not take, and
-      S9, S10 and S13(a)(v) govern garages the pod does not have.
-    fingerprint: c570624a4e9b345c
-  "4.1100.downtown.txt#4.1100":
-    queue: condition
-    outcome: never
-    note: >-
-      Seventeen statements spanning the notes under Table 4.1130 and the Downtown Street Type
-      standards at 4.1142, and none of them moves a number this screen holds. The three table
-      notes were taken one at a time. Note 1 sends any part of a site within 110 feet of the N
-      Main Avenue centre line to the DCC - N Main Avenue column, 45 feet and a floor area ratio of
-      1.5 with a 10-foot step-back above 35 feet; that column was already read when DCC was
-      encoded and both figures clear a 26 ft pod, so the strip was ruled in the footnote ledger
-      rather than encoded, and nothing here changes it. Note 2 lets height exceed the maximum by
-      up to 8 feet for parapets and pitched roofs in every Downtown sub-district EXCEPT DRL-1 and
-      DRL-2 -- a relaxation, which the conservative default declines, and excluded from the two
-      districts where the pod is allowed at base anyway. Note 3 is the one with the right shape to
-      hurt: a tightening on an adjacency condition, "for developments abutting a land-use district
-      where the maximum building height is 40 feet or less, the maximum building height within 50
-      feet of that low-height-limit district shall be 45 feet." It is inert by arithmetic rather
-      than by argument. The pod is 26 feet. A ceiling of 45 cannot bind it, and in DRL-1 the
-      district's own maximum is 35 and in DRL-2 it is 50, so the note is not even the strictest
-      number on the page. Solar and wind energy systems account for six more statements --
-      ground-mounted solar 6 feet in DRL-1/DRL-2 and 20 feet elsewhere, rooftop frames 10 feet
-      above the roof, rooftop wind capped at the building height, ground-mounted wind 45 feet --
-      and this project has no solar array and no turbine, the same class of answer as the
-      accessory-structure standards and the garage standards settled on 2026-09-08. The rest is
-      4.1142, and every measurement in it is a right-of-way cross-section rather than a standard
-      on the private lot: a 5-foot clear walking route in an 11-foot zone with a 4-foot amenity
-      zone on Downtown Local, 9 feet of route and a 10-foot walk with a 12-foot meandering amenity
-      zone on Beech, a 6-foot amenity zone elsewhere, 14- and 16-foot lighting poles, bulb-outs at
-      every intersection. Those live past the property line and defer to the Public Works
-      Standards; they do not take buildable area and the 96-foot right-of-way figure on E Powell
-      Boulevard is stated as a ceiling the Manager must not exceed, not as a dedication asked of a
-      development site. (Superseded 2026-11-29, lane pws-gw: Appendix 5.000, held since, has the
-      developer dedicate right-of-way per Table A5.501 wherever an abutting street does not meet city
-      standards (A5.401, A5.409), so Downtown lots now give up that strip; see the road-dedication
-      block under defaults.) Two sentences in 4.1142 are about access rather than streetscape and both
-      were checked rather than skimmed. 4.1142(A)(6) and (C)(9) prohibit direct access to
-      TOWNHOUSES from Urban Boulevard and from Beech; (A)(6) excepts DRL-1 and DRL-2 by name, and
-      the pod is a quadplex, so neither reaches it from either direction. 4.1142(B)(7) is the
-      sharper one -- on the Downtown Local street type, "no curb cuts are permitted without
-      permission of the City and shall be allowed only in instances that permit no other options"
-      -- and it is a discretionary gate over the one thing a curb cut is for. It does not bind
-      this building because there is nothing behind it to serve: Gresham requires no parking at
-      all, GDC 9.0802(A), "vehicle parking minimums are not required for any land use type",
-      carried as a layer default of zero stalls per unit. A pod that owes no stalls asks for no
-      driveway approach, so the permission is satisfied by having nothing to ask for -- the same
-      shape as the garage standards. It is worth writing down that this is the only limb on the
-      card that would reach if that zero ever moved, because the street type is a mapped fact
-      nobody holds and it would be an unmeasured condition on vehicle access rather than on a
-      number, which is the family the redirect ledger exists to catch.
-    fingerprint: 7db4b9ad03c50bbb
-  "4.1200.civic-neighborhood.txt#4.1252":
-    queue: condition
-    outcome: never
-    note: >-
-      Two hundred and twenty-seven statements, the largest card in this layer, and two independent
-      things close it. THE USE IS OUT. Table 4.1220(A), Permitted Residential Uses in the Civic
-      Neighborhood Plan District, prints three columns -- CNTH, CNTM, CNRM -- and the Quadplex row
-      reads NP in all three. That is already encoded: all three sub-districts hold
-      `quadplex_allowed: false`, and the table's own preamble removes the usual escape, "other
-      categories not listed also are not permitted". Townhouse reads P in all three, which leaves
-      the genuine townhouse-subdivision path this corpus has declined three times before on the
-      same reasoning, and it is declined here for the same reason: Gresham's own definition says a
-      quadplex divided onto individual lots through a Middle Housing Land Division is still
-      "considered a quadplex" (3.0103.txt L310-L313), so the split plat does not carry
-      the pod into the Townhouse row, and a plat-first subdivision is a legal reading rather than
-      a sentence in this code. THE SECTION DOES NOT REACH A PLEX EITHER, and the second argument
-      is worth writing down because it is shaped differently from the Downtown one. 4.1102(C)
-      closed 4.1152 with an exception list that names quadplexes. 4.1202 closes 4.1252 the other
-      way round: subsection B is an enumerated list of what the section APPLIES to -- Commercial
-      and Industrial uses, Multi-family/Shared Housing Facility uses, Mixed-use development,
-      Townhouses, and five named institutional uses -- and no plex of any size is on it. The
-      exception list at C is entirely non-residential (park-and-rides, cemeteries, transit
-      equipment storage, parks, public facilities, basic utilities, helicopter pads, wireless
-      facilities, temporary uses). Multi-Family does not catch the pod: GDC 3.0100 defines a
-      Multi-Family Dwelling as five or more units and adds in the same breath that multi-family
-      dwellings are not middle housing. So the pod is absent from an inclusive list, which is a
-      weaker form of exclusion than being named in an exception and is why the use table is stated
-      first here. The section's own span was checked rather than assumed: 4.1252 begins at line
-      917 and runs to the end of the document at 4,505, and every one of the card's statements
-      falls between 993 and 4,214, so nothing on this card belongs to a chapter that does apply.
-      What is being declined is the same long list of design standards the Downtown card declined
-      -- frontage occupancy percentages, transparency shares, open space ratios, walkway widths,
-      parking screening -- and, as there, it is declined on applicability rather than one argument
-      per standard.
-    fingerprint: 4aa14a31c323bc35
-  "7.0500.rockwood-design.txt#7.0512":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      The Rockwood Design District's guidelines and standards -- 225 measuring lines, the largest
-      card in this queue, and 28,873 lots behind it -- and it closes on the same sentence that
-      closed Downtown's 4.1152 this week, printed in the same words two chapters apart. GDC
-      7.0502(B): "Section 7.0501-7.0512 do not apply to: Single detached dwellings, duplexes,
-      triplexes, and quadplexes (for these developments, see Section 7.0420)." The applicability
-      list at (A) is the mirror image -- commercial uses, mixed-use development,
-      Multi-Family/Shared Housing Facility uses, Townhouses, and four institutional categories --
-      and no plex is on it. The townhouse door does not open the way it might: Rockwood's list
-      names Townhouses with no sub-district exception, unlike Downtown's, but GDC 3.0100 says a
-      quadplex divided onto individual lots through a Middle Housing Land Division is still
-      "considered a quadplex" (3.0103.txt L310-L313), so a split plat does not move
-      the pod into that row. BECAUSE THIS IS AN APPLICABILITY RULING, THE WAYS IN WERE CHECKED
-      RATHER THAN ASSUMED, and unlike the Downtown chapter this one is genuinely reached from
-      elsewhere -- three times, and all three miss. The Corridor chapter's own dimensional table
-      sends two cells here: Table 4.0430 rows G and H, minimum and maximum building setbacks, read
-      "Setbacks at Street: See Section 7.0512.A.2" in RTC, SC and SC-RJ. That redirect does not
-      leave the pod without a setback, because the same cells then state the numbers by use
-      category -- "Residential: 5 feet front and street-side, 0 feet interior side, 15 feet rear"
-      at the minimum, 20 feet front and street-side at the maximum -- and those are exactly what
-      SC and SC-RJ already hold in this layer, 5 and 20. It is worth recording that
-      7.0512(A)(2)(S1) states the same 5-foot minimum and 20-foot maximum for "Multi-Family and
-      Townhouse Style" outside the Triangle, so the two routes agree and nothing turns on which
-      one a reader takes. Inside the Rockwood Triangle they would not agree -- Stark Street and
-      181st Avenue are held to a maximum of 5 feet from the right-of-way, a build-to line rather
-      than a setback -- and that is a mapped street location nothing here measures, on a chapter
-      that does not reach us. The second way in is the Pleasant Valley chapter, twice
-      (4.1426(A)(2) and 4.1429), which borrows "the Rockwood Design District standards for
-      publicly accessible open space as provided in Section 7.0512(A)(5)". Both sentences begin
-      "In the TC-PV sub-district, proposed commercial and institutional development on sites
-      larger than 20,000 square feet", which is neither this use nor a zone this project has
-      encoded. The third is 9.0822.txt L13, where 7.0512.A.4.S1 and S3 appear inside the
-      conditions for a small parking lot serving a commercial use. So what is being declined is
-      the whole Rockwood design apparatus -- building frontage percentages, corner-location rules,
-      publicly accessible open space, primary internal drives with five-foot walking routes,
-      mid-block pedestrian connections, future street plans -- on one sentence rather than on
-      twenty arguments. If Gresham ever deletes that bullet from 7.0502(B), this card and the
-      Downtown one come back together.
-    fingerprint: 4ef2905c0914de17
-  "9.0600.height-transition.txt#9.0610":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      Gresham's height transition standards, and they are the shape that usually does bind -- a
-      ceiling that drops because of what the neighbour is zoned. On the portion of a site within
-      35 feet of a lot zoned LDR-5, LDR-7, TR or TLDR the maximum height is 30 feet, and between
-      35 and 50 feet it is 45. Two things close it and they are independent. THE CHAPTER EXCLUDES
-      US BY NAME: the applicability paragraph ends "These standards also do not apply to single
-      detached dwellings and middle housing", and GDC 3.0100 puts the quadplex inside middle
-      housing -- the same definition this layer already leans on everywhere else. AND THE
-      ARITHMETIC WOULD SPARE US ANYWAY: the tightest limb on the page is 30 feet and the pod is
-      26. That second reason is worth writing down beside the first, because the exclusion is a
-      sentence a city can delete and the four feet of clearance is not. Also read: the same
-      paragraph exempts the Springwater and Pleasant Valley Plan Districts, which have their own
-      transition rules, and it lets an affordable-housing height bonus be added on top -- a
-      relaxation the conservative default declines.
-    fingerprint: d3003ccfca2801b3
-  "10.1700.affordable.txt#10.1711":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      Gresham's affordable housing bonus table -- 200 percent of base density and 12 extra feet of
-      height at 16 units per acre or fewer, 150 percent and 24 feet from 16.1 to 45, 125 percent
-      and 36 feet above that. Every figure is a bonus earned by committing units at a regulated
-      rent, which is a relaxation and an ownership decision rather than a standard on the lot. The
-      conservative default declines earned relaxations, and this project's rule is that a bonus is
-      never the number a screen grades against: a lot that only fits the pod with the bonus
-      applied is a lot that needs a deal, not a lot that fits. Recorded rather than skipped
-      because this table is also the thing the height transition chapter points at when it lets a
-      bonus be added on top of a transition ceiling, and a reader who met it there should find the
-      same answer here.
-    fingerprint: 6dfba5f00c75d31e
-  "10.1100.shoreline-height.txt#10.1102":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      Gresham's shoreline height standards, and this chapter is already fully read and already
-      carried -- on 2026-09-02, and not as a chapter card but as a footnote. Table 4.0130's height
-      cell carries note 12, "Also see Section 10.1100 for shoreline height standards", and
-      following it turned up something the note's own wording hides: 10.1100 is not about water.
-      10.1102 applies "on land lying north of Marine Drive" and caps a NEW structure at "a height
-      equivalent to an elevation of three feet above the elevation of that portion of the Marine
-      Drive roadway which abuts the development site" -- three feet above a road, not thirty-five
-      above grade, which the pod (20 ft; 26 ft when this was written) clears only where the site
-      sits some seventeen feet below the roadway. That is registered as the site fact `north_of_marine_drive`, held
-      unmeasured, and the footnote reason records that Gresham has fourteen lots north of latitude
-      45.5555, all LDR-5, all addressed on NE Marine Dr, thirteen red and one in review. THE LINE
-      ON THIS CARD IS THE OTHER LIMB and it is the relieving one: 10.1102(B)'s 45 feet above grade
-      is for "enlargements to existing dwellings and construction of residential accessory
-      structures on the same lot as an existing dwelling", neither of which is a new four-unit
-      building. Also on the page: the standards do not apply to affordable housing under Section
-      10.1700, which is a relaxation and declined.
-    fingerprint: 71e395245d720440
-  "10.1700.affordable.txt#10.1733":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      Income thresholds, not dimensions: 60 percent or less of area median income on one limb,
-      above 80 percent on the other. These are the eligibility rungs of the affordable-housing
-      programme whose bonus table is ruled on the 10.1711 card -- 200, 150 and 125 percent of base
-      density with 12, 24 and 36 extra feet of height, all of it earned by committing units at a
-      regulated rent. A rent restriction is an ownership decision and a covenant, and no field in
-      this registry holds one because no verdict in this screen should turn on one. The programme
-      is worth having recorded twice, at the bonus and at the gate, because it is also the thing
-      the shoreline height chapter and the height transition chapter both point at when they let
-      their standards be set aside -- and the conservative default declines all three the same
-      way.
-    fingerprint: 53a531c3f4ea27f0
-  "9.0800.parking.txt#9.0822":
-    queue: nofield
-    outcome: need_a_field
-    note: >-
-      THE CARD IS ONE HARMLESS LINE AND READING ROUND IT FOUND A TIGHTENING THIS LAYER IS MISSING.
-      The line -- "Oregon Fire Code. If the lot depth exceeds 150 feet, the paved width shall
-      comply with" -- is the tail of 9.0822(A)(4)(b), a relaxation letting a driveway be 12 feet
-      instead of 20 for residential developments of six units or fewer in the Downtown Plan
-      District with access onto local streets and NE Beech Street between 3rd and 7th. A four-unit
-      pod is inside the unit count and the scope limb is a PLACE we cannot identify, so the
-      relaxation is declined and the base rule at (A)(4)(a) governs: 20 feet paved for two-way
-      circulation, 12 for one-way. That is looser than the 24-foot two-way aisle this layer
-      already encodes from Table 9.0825A, so nothing on the card moves a number. WHAT IS MISSING
-      IS 9.0822(A)(6), WHICH CARRIES NO NUMBER AND SO REACHED NO LEDGER: "Except in the RTC, SC,
-      CMF and CMU districts, vehicle parking areas, INCLUDING SPACES, AISLES, AND TURNAROUND AND
-      MANEUVERING AREAS, SHALL NOT OCCUPY THE REQUIRED SETBACKS for multi-dwelling structures
-      containing three or more units... Within the RTC, SC, CMF and CMU districts, parking areas
-      may encroach only into required rear and side setbacks." A four-unit pod is a multi-dwelling
-      structure containing three or more units. On the branch this layer has already chosen, that
-      sentence reaches us. THE BRANCH IS THE POINT AND IT IS ALREADY DECIDED IN THIS FILE.
-      9.0802(F) says the parking-lot design standards of 9.0822 through 9.0840 "by definition ...
-      do not apply to single detached dwellings, duplexes, triplexes, quadplexes, cottage
-      clusters, or townhouses on a unit-by-unit basis", but that "shared separate parking areas
-      ... must comply with the applicable standards of Sections 9.0822 to 9.0827". The comment
-      above parking_aisle_one_way_ft takes the shared branch, because the pod is drawn with a
-      shared rear court and because the other branch states no aisle at all. Take that branch and
-      9.0822(A)(6) comes with it -- the court, its aisle and its turnaround may not sit in any
-      required setback outside four named districts, and inside those four they may not sit in the
-      FRONT. THIS FILE CURRENTLY SAYS THE OPPOSITE. parking_front_prohibited is `exempt: true`
-      here, on the strength of 7.0420(B)(5)(c), "two parking spaces per unit may be located in a
-      driveway, in the front or street side yard setback" -- which is the UNIT-BY-UNIT branch's
-      rule. The aisle was taken from the shared branch and the front-parking exemption from the
-      unit-by-unit one, and that is the same error this layer warns about twenty lines earlier:
-      one rectangle assembled from two codes. WHAT IS OWED. Either a field that says parking may
-      not occupy required setbacks at all (the front field exists; side and rear have no partner),
-      or a consistent branch. This is left OPEN rather than closed because it is a tightening we
-      are not applying on 28,873 lots, and the direction is the dangerous one -- a lot reported
-      green whose court has nowhere legal to stand. It is not folded into this ruling batch
-      because flipping it re-runs the fit stage and deserves its own change and its own
-      verification.
-    fingerprint: a2412260992ee9de
-  "9.0800.parking.txt#9.0825":
-    queue: nofield
-    outcome: design
-    note: >-
-      Two lines out of the section this layer's stall and aisle already come from, and neither is
-      a number we are missing. The first is 9.0825(D), parallel parking spaces at a minimum 8 feet
-      by 24, reducible to 20 feet of length where 4 feet of adjacent manoeuvring is available. A
-      parallel stall is a different geometry from the one the pod's court lays out; Table
-      9.0825A's 90-degree standard column -- 8.5 wide by 18.5 deep -- is what is encoded, and this
-      layer's comment explains at length why 90 degrees is both what the site plan draws and the
-      conservative choice across the four angles. The second line is the tail of Table 9.0825A
-      note 1, the emergency-vehicle minimum of 20 feet for one-way traffic, and this file already
-      refuses it by name: "NOT the 20 feet in note 1. That note is about emergency vehicle access
-      ... a different standard reached for a different reason, and three feet narrower than the
-      aisle the table itself requires. Reading it as the parking aisle is what the site plan was
-      doing." So the card is two stall-and-aisle geometries the encoding has already considered
-      and set aside for stated reasons, which is the best outcome a card of this kind can have.
-    fingerprint: cf164548d850a1d0
-  "9.0800.parking.txt#9.0826":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Accessible parking: a minimum 9-foot stall with a 6-foot access aisle between each pair.
-      This project has a settled answer to the accessible-stall question and it is that a
-      four-unit, two-storey pod with no elevator owes none -- OSSC 1108.7.2 is the operative rule
-      and all fourteen cities in this corpus defer the count to it. A city restating the geometry
-      of a stall it does not require of us states nothing about our lot. Two ways the answer could
-      change are already on the record and neither is in play here: a single-storey flats layout,
-      and West Linn's guest-stall requirement, which is the one city whose own code creates the
-      trigger.
-    fingerprint: e994b8e4b531730f
-  "9.0800.parking.txt#9":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Four lines from the chapter shell. Two are accessible-parking shares for MEDICAL uses -- 20
-      percent of spaces at facilities serving people with mobility impairments, 10 percent for
-      outpatient facilities -- which is a clinic's problem and answered anyway by the standing
-      OSSC finding that this pod owes no accessible stall. One is a 10-foot vertical clearance
-      allowance granted by the Manager or Design Commission, which is discretion and a ceiling on
-      air rather than ground. The fourth is a table header, "USE CATEGORY OR SUBCATEGORY
-      AGGREGATED FLOOR AREA (SQUARE FEET) NUMBER OF", which names the columns of the
-      bicycle-parking matrix and states nothing at all.
-    fingerprint: 0d2101ec46e120a1
-  "9.0800.parking.txt#9.0821":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      Off-site parking: where spaces are not available on the site, the Manager may authorise them
-      on any lot within 1,000 feet walking distance. A discretionary permission, and ORS 197A.400
-      keeps discretion off housing, so this is not a standard the screen could apply even if it
-      wanted to. It is also the wrong direction twice over -- it RELIEVES a site that cannot hold
-      its own parking, which is the situation this screen exists to detect, and taking it would
-      report a lot as fitting a pod whose stalls are a block away.
-    fingerprint: a5f93481d5a73059
-  "9.0800.parking.txt#9.0823":
-    queue: nofield
-    outcome: design
-    note: >-
-      Parking area landscaping: ground cover in 4-inch pots at 2 feet on centre, high-canopy shade
-      trees at 20 to 30 feet on centre, and islands of at least 180 square feet, curbed, with
-      doors able to open without damage. These are planting specifications inside an area whose
-      SIZE is set elsewhere -- what grows in the island, not how much of the lot the island takes.
-      A pot size and a spacing on centre cannot be checked by a screen that measures rectangles,
-      and the same family of standards is ruled the same way in Tualatin's 73C, Milwaukie's 19.606
-      and Portland's 33.248.030 in this same pass.
-    fingerprint: a099142b688d3a17
-  "9.0800.parking.txt#9.0824":
-    queue: nofield
-    outcome: design
-    note: >-
-      Pedestrian circulation through a parking area: a 3-foot dimension and a 7-foot minimum
-      walkway width where a walkway abuts parking. A walkway is the one improvement that fits in
-      ground the building and its court already leave, and its width is a design choice inside the
-      site plan rather than a claim on the lot. Note the direction of the second number: 7 feet
-      where a walkway abuts parking is wider than a bare path, and it would matter to a layout
-      that ran a walk down the side of the court -- which is a fit-stage arrangement question, not
-      a value the zone holds.
-    fingerprint: 8b91a2a0c4bc2514
   "9.0831.txt#9.0831":
     queue: nofield
     outcome: other_building
@@ -1233,20 +237,6 @@ readings:
       lines read: L24,26 (not the pod): bicycle rack outlet. The earlier reading stands for the
       rest.
     fingerprint: 13be79eb87058d13
-  "9.0800.parking.txt#9.0851":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Twenty-six lines of Table 9.0851, Gresham's minimum and bicycle parking ratios by use, and
-      every row is somebody else's building: meeting rooms at 5 spaces per 1,000 square feet,
-      restaurants at 12.4, sports facilities at 5.4, tennis and racquet clubs, funeral homes by
-      the seat, truck and boat sales, open-air markets, equipment rental, mini-storage, commercial
-      clinics, service stations by the bay, car washes, colleges, warehousing and freight at 0.7
-      falling to 0.4 above 150,000 square feet, laboratories. Household Living is not in this
-      extract at all. What the pod owes is already held in this layer as parking_min_per_unit; a
-      catalogue of ratios for uses we do not build cannot change it, and every entry is keyed to a
-      floor area a four-unit residential building does not have.
-    fingerprint: 8742fb13bb4c4a0c
   "9.0852.txt#9.0852":
     queue: nofield
     outcome: other_building
@@ -1274,58 +264,6 @@ readings:
       reverses into a stall from, which is the distinction this project had to make in
       Wilsonville's engineering manual a week ago. Nothing here is a number the screen is missing.
     fingerprint: 9fc3eed88722b870
-  "4.0400.corridor.txt#4.0432":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Site area equal to 100 feet times the site width" where "the site width is less than 150
-      feet" -- part of 4.0432's threshold for when a corridor site must provide a public street
-      connection or a block break. It is a test on a SITE big enough to have a 150-foot width, and
-      what it triggers is a street rather than a setback. The corridor districts are Gresham's
-      mixed-use and transit-corridor land; CMF is encoded in this layer with its own dimensional
-      regime read off Table 4.0430, and this section is not part of it.
-    fingerprint: 20f94743b2743689
-  "4.0400.corridor.txt#4.0433":
-    queue: nofield
-    outcome: not_a_statement
-    note: >-
-      "0 feet front, side, 0 feet front, side, 0 feet front, side" -- three columns of one table
-      row collapsed into a single line by the extractor, with no row label and no district header
-      attached. This is the corridor chapter's setback table, whose CMF column this layer already
-      reads and quotes as a line RANGE precisely because "seven columns collapse into one run of
-      words per line, so no single line holds a whole cell". The line as captured names no
-      district and no standard; a reader cannot tell which of the three zeroes belongs to which
-      zone. It goes on the extractor list rather than being ruled on its merits, because ruling on
-      a line whose column is unknown is how a number ends up on the wrong zone.
-    fingerprint: cfa3d76b1eef6769
-  "4.0200.commercial.txt#4.0231":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Commercial district height: three storeys or 40 feet, rising to 65 where a built-in fire
-      suppression system is provided. A ceiling twice the pod's 26 feet in its tighter limb, so it
-      cannot bind; and the relief limb buys height with sprinklers, which is an earned relaxation
-      the conservative default declines everywhere in this corpus. The commercial districts are
-      also not where this building goes -- Gresham's residential and corridor zones carry the
-      quadplex, and their heights are encoded from their own tables.
-    fingerprint: 2afdd9f2ea39d7b3
-  "4.0200.commercial.txt#4":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Three floor-area caps out of the commercial chapter's use list -- eating and drinking
-      establishments at 3,500 square feet, a 5,000-square-foot limb, a grocery store at 35,000.
-      Ceilings on retail floorplates in districts that do not carry this building. Every number
-      rations somebody else's use.
-    fingerprint: 1bf31af36e78767b
-  "4.0300.industrial.txt#4.0320":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "50,000 square feet or more of gross floor area" -- a threshold in the industrial chapter's
-      use table, above which a use changes category or needs a different review. Industrial land,
-      an industrial floorplate, and a fourplex is neither.
-    fingerprint: 94d70900cb76ec03
   "4.0330.txt#4.0330":
     queue: nofield
     outcome: other_building
@@ -1338,125 +276,6 @@ readings:
       extractor because the zone answers it first and no amount of column-splitting would make an
       industrial setback reach a quadplex.
     fingerprint: 48be12a58fca306f
-  "4.0100.residential.txt#4.0132":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Zero-lot-line development: where a wall is built on or 6 inches off a line, the adjacent
-      lot's yard abutting the 6-inch side must be a minimum of 6 feet, and a structure must stand
-      at least 5 feet from the interior side yard boundary. This is the arrangement where two
-      houses share a line and one lot's yard pays for the other's wall -- a standard about a PAIR
-      of lots and about a building type (the zero-lot-line house) this project does not place. The
-      pod is one 56-foot attached structure on one lot, set back from both side lines by the
-      encoded side setback. Neither number here is one it must clear.
-    fingerprint: 98fcfa0dadf5a867
-  "4.0100.residential.txt#4.0136":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      CORRECTED 2026-11-10 (roof sweep, roof-ban): 4.0136 is FLAG LOT STANDARDS for LDR-5, LDR-7,
-      LDR-PV, TLDR and TR (#L1, #L4), not accessory structures, and its height ladder binds the
-      pod: "roofs with a pitch less than 1 foot for each 4 feet of horizontal distance: 22 feet"
-      (#L12). The pod is flat; at 26 ft it failed on a flag lot, and at today's 20 ft it clears the
-      22 (FOLLOWUPS 205 item 3, 2026-11-29). Encoded as a max_height_ft variant of 22 on flag_lot
-      in those five zones and tested against the design height. The original reading follows.
-      Accessory structures in the residential districts: front and side 10 feet, rear 10 with no
-      alley and 6 with one, a 22-foot ceiling on butterfly and mansard roofs and 30 feet where the
-      roof pitches more than 1 foot in 4. A shed, a detached garage, an accessory building -- none
-      of which the pod includes, and the standing ruling that this building has no garage closes
-      the largest of them by name. The roof-pitch height ladder is also a permission rather than a
-      limit on us: it lets a steeper roof stand taller, which loosens, and the pod's 26 feet is
-      measured against the base zone's height, which is encoded.
-    fingerprint: 205f7990989a0a3c
-  "4.1200.civic-neighborhood.txt#4.1232":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "The site with which the activity is associated or 1,000 square feet, whichever is less" --
-      a cap on an outdoor display or activity area in the civic and neighborhood districts. An
-      accessory activity, and a maximum on it. The pod displays nothing outdoors.
-    fingerprint: 6ae62609bb38850c
-  "4.1200.civic-neighborhood.txt#4.1242":
-    queue: nofield
-    outcome: design
-    note: >-
-      Sidewalk widths and what may protrude into them: 6 or 7 feet of sidewalk with appurtenances
-      allowed 1 foot, and a 5-foot minimum in a sidewalk of 5 or 6 feet. Public right-of-way
-      geometry -- the walk between the curb and the property line, which the city builds and the
-      developer improves. It is on the other side of the lot line from everything this screen
-      measures, and a screen that charged a lot for the width of its own sidewalk would
-      double-count land the parcel does not own.
-    fingerprint: 8bd47a834d3565e7
-  "4.1400.pleasant-valley.txt#4":
-    queue: nofield
-    outcome: not_a_statement
-    note: >-
-      TWELVE LINES AND ELEVEN OF THEM ARE ROWS OF A TABLE WITH NO HEADER ATTACHED. "LDR-PV 10 ft.
-      8 ft. 20 ft. 5 ft. N/A N/A 10 ft. 8 ft. 20 ft. 10 ft. 8 ft." is eleven cells on one line and
-      the header that would say which column is a front setback and which a garage setback is not
-      on the card. The same three zone labels then repeat under three further headers -- the table
-      is printed four times over, once per condition -- so the same zone shows 10 ft in one block
-      and 5 ft in another with nothing on the line to say which block it came from. This is the
-      ragged-table shape this project has now met four ways, and the standing rule from the ZDO
-      316 episode applies exactly: fix the CLAIM, never the lines, and never rule on a cell whose
-      column is unknown. The twelfth line, a 32-square-foot sign allowance per unit, is a sign
-      standard. Filed to the extractor list; the Pleasant Valley residential zones deserve to be
-      read off a table somebody can see the header of.
-    fingerprint: 9e7d49647e02a330
-  "4.1400.pleasant-valley.txt#4.1414":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Exceed 1,000 square feet" and "exceed 150 square feet per site" -- ceilings in the Pleasant
-      Valley plan district's accessory and temporary use standards. Maxima on things the pod does
-      not include, in a plan district whose residential dimensional table is on the sibling card
-      and is unreadable as extracted.
-    fingerprint: 7b49cf5d124122a1
-  "4.1400.pleasant-valley.txt#4.142":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "A minimum of 15 percent of the net acreage site area: NC-PV, ME-PV." A common open space
-      requirement, and the two districts it names are the ones this project already lists as
-      declared but unencoded -- NC-PV is neighborhood commercial and ME-PV is mixed employment.
-      Neither carries a quadplex. Worth one line on the denominator, because seven cities in this
-      corpus define a net acre seven different ways and Gresham's is one of the ones where the
-      floor is not the ceiling: a percentage of net acreage may not be borrowed sideways to a
-      residential district's open space, and this layer's own open_space_min_pct comes from
-      7.0420(D)(1) with a gross-lot denominator instead.
-    fingerprint: 543c87bb8a65042c
-  "4.1500.springwater.txt#4.1510":
-    queue: nofield
-    outcome: design
-    note: >-
-      "Porticos, or stoops, of at least 40 square feet" -- one item on the Springwater plan
-      district's list of entry features that satisfy its design standard. A porch of a stated area
-      is the same family as Portland's 25-square-foot porch, Troutdale's 60-square-foot private
-      outdoor area and Fairview's 48-square-foot patio, all ruled the same way in this pass: it
-      describes a feature attached to the building rather than ground the building needs, and it
-      sits on a MENU of alternatives, which is the design-menu false positive this project
-      catalogued on 2026-09-07.
-    fingerprint: 0fc88629fb42b4de
-  "4.1500.springwater.txt#4.1521":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Springwater plan district dimensional rows -- minimum setbacks of 0, 0 and 10 feet front and
-      street side with 5 feet for each 20 of something, maximum setbacks of 10 and 20 feet front
-      and street side, and a height row reading "45 ft.5 100 ft. 120 ft.". Springwater is
-      Gresham's industrial and employment plan district; RTI-SW and IND-SW are its zones, named on
-      the sibling 4.1526 card, and neither carries a quadplex. The rows are also columns run
-      together in the same way the Pleasant Valley table is, so even where a number looked useful
-      it could not be attributed to a district with confidence.
-    fingerprint: 336193d17ad191cf
-  "4.1500.springwater.txt#4.1524":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      "Buildings with less than 1,000 square feet of floor area" -- an exemption threshold in the
-      Springwater plan district's standards. An exemption, in an industrial plan district, for a
-      building a quarter the pod's floor area.
-    fingerprint: 1498e28655743a46
   "4.1526.txt#4.1526":
     queue: nofield
     outcome: other_building
@@ -1466,64 +285,6 @@ readings:
       two employment zones by initial. Regional Traded Industrial and Industrial. Neither allows a
       dwelling, and both figures are shares of an industrial site.
     fingerprint: cfdc0c471c51c32a
-  "4.1500.springwater.txt#4.156":
-    queue: nofield
-    outcome: design
-    note: >-
-      "Of tree diameter per 1,000 square feet of site area; or" -- one limb of a tree-density
-      option in the Springwater plan district, measuring caliper inches against site area. A tree
-      count is not a dimension this screen holds; Portland's Title 11 tree density was ruled the
-      same way on 2026-09-08, where the finding was that a required tree AREA is a formula input
-      rather than a reservation of ground. The "or" at the end of the line is also the tell that
-      this is one option on a menu.
-    fingerprint: 1dc30ac7905f7490
-  "4.1500.springwater.txt#4.1568":
-    queue: nofield
-    outcome: design
-    note: >-
-      "Install a green (vegetated) roof for at least 50 percent of the roof area. (2 points)" --
-      an item on a POINTS MENU in the Springwater plan district's sustainability standards. The
-      points give it away: a menu is a set of ways to earn a score, and a screen that read one
-      item as a requirement would charge every building for a green roof nobody has to build. This
-      is the design-menu shape, in its most literal form.
-    fingerprint: e2a815c5d0eccf35
-  "7.0400.middle-housing-design.txt#7.0440":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Cottage cluster standards: cottages within 50 feet of the common courtyard and connected to
-      it by a path, at least half of them meeting some further test, a courtyard at least 25 feet
-      wide at its narrowest and buildings covering no more than 75 percent of it. A cottage
-      cluster is DETACHED units around a shared courtyard, which the state, Gladstone, Fairview
-      and Gresham's own 3.0120 all define as separate from the attached structure this project
-      places. The one number that could have been borrowed sideways -- 25 feet at the narrowest
-      dimension -- is the courtyard's, and the pod's shared space is a rear parking court, which
-      this chapter's 7.0420(D)(1) open space standard already handles at 15 percent and which is
-      encoded.
-    fingerprint: 3dc365055edc240f
-  "7.0400.middle-housing-design.txt#7.0451":
-    queue: nofield
-    outcome: design
-    note: >-
-      "2 pts. per 0.125 mi. (660 ft.) of path" and "1 pt. per 0.125 mi. (660 ft.) of path" -- rows
-      of a POINTS TABLE awarding credit for on-site multi-use trails and recreation paths. A menu,
-      and the points say so on the line. Nothing here requires a path of any length; it says what
-      building one is worth.
-    fingerprint: 6b911c1933e66e4e
-  "3.0100.definitions.txt#3.0120":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Three definitions carrying numbers. "Cottage. A detached dwelling unit with a footprint of
-      less than 900 square feet that is part of a cottage cluster" -- the state's sentence again,
-      met now in OAR 660-046-0020, Gladstone 17.06.148, Fairview 19.13.030 and here, and each time
-      the answer is the same: detached, courtyarded, 900 square feet apiece, and this project
-      places one attached four-unit structure that these codes define separately. The other two
-      are accessory-structure tests -- 400 square feet or less at the largest horizontal
-      projection, and 6 feet high by 6 feet in any horizontal direction -- which classify a shed
-      and a mechanical cabinet. A definition of something we do not build cannot dimension what we
-      do.
-    fingerprint: 5ae2814980b2997e
   "pws.6.03-6.04.txt#6.03":
     queue: nofield
     outcome: other_stage
@@ -1537,28 +298,32 @@ readings:
     fingerprint: 1556a05d4b0cf386
   "4.1252.txt#4.1252":
     queue: condition
-    outcome: cant_tell
+    outcome: never
     note: >-
-      FOLLOWUPS 240 follow-on (2026-11-30, cards-mult): read whole, 212 unread lines. Headings
-      decide reach (4.1202(B) applies 4.1252 to townhouses): All Development excludes townhouses
-      unless noted (4/4.1252.txt#L3), and multi-family is five or more units on one lot
-      (3/3.0103.txt#L291-L296), Townhouse Style included (L1129-L1130). The CN zones take the pod
-      only as townhouses on unit lots (gresham.yaml L5619-L5636), so the All Development,
-      Commercial and Multi-Family lines of A.1-A.7 and B.1-B.7 do not bind. Townhouse lines: L794
-      and L2677 already held (gresham.yaml L2303-L2306, L5614); L842 held stricter (L2166-L2177);
-      L805/L807 front-access option; L540/L808 garages; L539, L1891-L1905, L2457-L2465, L2670,
-      L2987 design menus or details (ruling 2026-10-14-unchecked-design-details). Open: L1861 (S9)
-      requires a 2 ft full-height offset every two units (4/4.1252.txt#L1859-L1862); deviating
-      sends the application to the Discretionary Track (4/4.1250.txt#L16-L17). No field holds it.
-      The earlier ruling (old key, gresham.yaml L956-L990, use out) no longer stands since the
-      2026-10-28 CN townhouse opening; the triaged L1864 reason is also stale. Followed 4.1202,
-      4.1250, 3.0103, 9.0802. This is live: the scan screens the pod as four townhouses on unit
-      lots where only that form clears a lot (flats/ingest/quadfit.py townhouse, Steph
-      2026-10-15), and the CN zones open only that way, so S9 reaches lots that can read GREEN
-      today. Whether a 2 ft offset every two homes is a design detail the pod can be adapted to
-      (rulings.yaml 2026-10-14-unchecked-design-details) or a footprint it cannot take is a
-      question for Steph, listed and not decided.
-    fingerprint: 43b62d4d1b795acb
+      RE-RULED FOLLOWUPS 240 rest (2026-12-03, cards-240-rest): the open line, S9's 2 ft offset
+      every two units (L1859-L1862), was ruled RED by Steph (rulings.yaml
+      2026-11-30-gresham-townhouse-offset-red) and encoded as townhouse_offset_every_units, so it
+      left the card. Every line left was read by cards-mult and does not bind the pod, as the
+      earlier ruling sets out. Earlier ruling: FOLLOWUPS 240 follow-on (2026-11-30, cards-mult):
+      read whole, 212 unread lines. Headings decide reach (4.1202(B) applies 4.1252 to
+      townhouses): All Development excludes townhouses unless noted (4/4.1252.txt#L3), and
+      multi-family is five or more units on one lot (3/3.0103.txt#L291-L296), Townhouse Style
+      included (L1129-L1130). The CN zones take the pod only as townhouses on unit lots
+      (gresham.yaml L5619-L5636), so the All Development, Commercial and Multi-Family lines of
+      A.1-A.7 and B.1-B.7 do not bind. Townhouse lines: L794 and L2677 already held (gresham.yaml
+      L2303-L2306, L5614); L842 held stricter (L2166-L2177); L805/L807 front-access option;
+      L540/L808 garages; L539, L1891-L1905, L2457-L2465, L2670, L2987 design menus or details
+      (ruling 2026-10-14-unchecked-design-details). Open: L1861 (S9) requires a 2 ft full-height
+      offset every two units (4/4.1252.txt#L1859-L1862); deviating sends the application to the
+      Discretionary Track (4/4.1250.txt#L16-L17). No field holds it. The earlier ruling (old key,
+      gresham.yaml L956-L990, use out) no longer stands since the 2026-10-28 CN townhouse opening;
+      the triaged L1864 reason is also stale. Followed 4.1202, 4.1250, 3.0103, 9.0802. This is
+      live: the scan screens the pod as four townhouses on unit lots where only that form clears a
+      lot (flats/ingest/quadfit.py townhouse, Steph 2026-10-15), and the CN zones open only that
+      way, so S9 reaches lots that can read GREEN today. Whether a 2 ft offset every two homes is
+      a design detail the pod can be adapted to (rulings.yaml 2026-10-14-unchecked-design-details)
+      or a footprint it cannot take is a question for Steph, listed and not decided.
+    fingerprint: bd59c4686d9b48cd
   "7.0420.txt#7.0420":
     queue: condition
     outcome: never
@@ -1641,6 +406,919 @@ readings:
       TR (gresham.yaml L2724, L2979, L3249, L3487). Earlier ruling (4.0100...#4.0132, gresham.yaml
       L1340, other_building) still stands.
     fingerprint: 1a8b1a5ab94dbb04
+  "a5.000.public-facilities.txt#":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      new-cards (2026-12-04): Gresham Appendix 5.000 Public Facilities: permit release, street
+      classes, block lengths, dead ends, half streets, transit, light rail and paths. The
+      right-of-way strip is already held (row_to_centerline_every_street_width_by_class). Two
+      unheld limits could bind and the screen cannot measure their conditions: a trail easement on
+      a mapped path (A5.508, a5.000.public-facilities.txt#L931-L933,L947-L949) and ten units per
+      Minor Access Street (#L793). Whether the dead-end limit on land divisions (#L623-L625)
+      reaches the townhouse form is unsure because GDC 6.0500 is not stored.
+    fingerprint: 87532c4475b521af
+  "pws.txt#":
+    queue: condition
+    outcome: applies
+    note: >-
+      new-cards (2026-12-04): Gresham Public Works Standards (whole manual, pws.txt): pipe,
+      street, lighting, parks and construction-spec figures are not lot standards; the driveway,
+      clear-vision figures (6.03-6.04) are held; but the path/trail easement width
+      (pws.txt#L3926-L3929) is a dedication A5.508(A) imposes on a development the Paths and
+      Trails map crosses, reaching a quadplex via 4.0134(B), and nothing holds it, so the
+      condition applies.
+    fingerprint: 6c84e92b5b47bc5d
+  "10.1711.txt#10.1711":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Affordable-housing review standards and the affordable
+      density/height bonus table; affordable programs only loosen and the screen answers market
+      rate (ruling 2026-10-19-page-check-market-rate), or/multnomah/gresham/10/10.1711.txt#L53-L58
+    fingerprint: a167c272c7ee9911
+  "10.1721.txt#10.1721":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Affordable-housing procedure: covenant recorded before building
+      permit showing the income limits; a procedure for an affordable path the screen does not
+      take (2026-10-19-page-check-market-rate), or/multnomah/gresham/10/10.1721.txt#L8-L11
+    fingerprint: 2a41b9dccbfc2324
+  "10.1733.txt#10.1733":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Review criteria for a separate affordable-housing allowance
+      (income limits and 60-year covenant); it only opens land, and the screen is market rate
+      (2026-10-19-page-check-market-rate), or/multnomah/gresham/10/10.1733.txt#L3-L10
+    fingerprint: a40b15e50d6f3357
+  "3.0120.txt#3.0120":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-mult (2026-12-04): Overlay-district definitions (flood, hillside, natural
+      resource); the three lines define a crawl space, a recreational vehicle and woody-debris
+      stockpiling, none a standard, or/multnomah/gresham/3/3.0120.txt#L3
+    fingerprint: 29f6e906956c6c19
+  "3.0150.txt#3.0150":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Tree-related definitions (clear cutting, DBH, topping) for tree
+      permits; trees hold no lot anywhere (ruling 2026-11-01-trees-ignored-entered-per-lot),
+      or/multnomah/gresham/3/3.0150.txt#L3
+    fingerprint: 7922f151bea22fcf
+  "4.0110.txt#4.0110":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-mult (2026-12-04): LDR-5 purpose statement; townhouse 25 du/ac and the 6.22 minimum
+      are both held (min is a flag, 2026-10-02-minimum-density-a-flag); quadplex maximum None per
+      Table 4.0130 D, or/multnomah/gresham/4/4.0130.txt#L30
+    fingerprint: a7e3f3f4601181ff
+  "4.0111.txt#4.0111":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-mult (2026-12-04): LDR-7 purpose statement; townhouse 25 du/ac held as unit_lots
+      variant and the 4.35 minimum held (a flag); quadplex row in Table 4.0130 D reads None,
+      or/multnomah/gresham/4/4.0130.txt#L30
+    fingerprint: 7b07916a79dd6f75
+  "4.0112.txt#4.0112":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-mult (2026-12-04): TLDR purpose statement; townhouse 25 and the 10 du/ac minimum
+      are held, quadplex maximum None, manufactured dwelling park line is another use,
+      or/multnomah/gresham/4/4.0130.txt#L30-L32
+    fingerprint: 1f4fb29dcb0440c0
+  "4.0113.txt#4.0113":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-mult (2026-12-04): TR purpose statement; single-detached ranges are another row,
+      townhouse 25 is held as the unit_lots variant and the quadplex row reads None,
+      or/multnomah/gresham/4/4.0130.txt#L30-L32
+    fingerprint: d8cd93f99a6288c9
+  "4.0114.txt#4.0114":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-mult (2026-12-04): MDR-12 purpose statement; single detached and manufactured park
+      figures are other uses, townhouse 25 held as unit_lots variant, quadplex row None,
+      or/multnomah/gresham/4/4.0114.txt#L3-L4
+    fingerprint: 816580f0fa20e692
+  "4.0115.txt#4.0115":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-mult (2026-12-04): MDR-24 purpose statement; its 24.2 maximum and 12.1 minimum
+      match Table 4.0130 and are both held on MDR-24, or/multnomah/gresham/4/4.0115.txt#L3-L4
+    fingerprint: 370d7e898e5ea60d
+  "4.0116.txt#4.0116":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-mult (2026-12-04): OFR purpose statement; 8.71 minimum held, 12.1 is single
+      detached, townhouse 25 held as unit_lots variant, quadplex row None,
+      or/multnomah/gresham/4/4.0116.txt#L3
+    fingerprint: 81f3e9ecbe356e07
+  "4.0130.txt#4.0130":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.0130/4.0131 residential standards; every line here is a
+      row for another building (park, duplex, cottage, multi-family 5+, all other uses) or a
+      loosening note, or/multnomah/gresham/4/4.0130.txt#L154-L157
+    fingerprint: 6f10d16ac80d87d4
+  "4.0133.txt#4.0133":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): MDR-24 height (3 storeys/40 ft, 45 with sprinklers) and OFR
+      retail limits; the pod is 2 storeys/20 ft and a stricter 35 ft is held anyway,
+      or/multnomah/gresham/4/4.0133.txt#L4-L6
+    fingerprint: ca9ebd55d79f4eaa
+  "4.0136.txt#4.0136":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      RE-RULED (2026-12-04, oldcards-mult), after the encode: the 10 ft flag-portion side yard
+      (4/4.0136.txt#L7-L8) is now held as setback_side_ft 10 on flag_lot_by_code in LDR-5, LDR-7,
+      TLDR, TR, LDR/GB and LDR-PV (flats/config/flag_lot.yaml). Left: L15, the 30 ft cap for
+      pitched roofs (the pod is flat; its 22 ft row is held), and L32, the 150 ft maximum flag-lot
+      driveway, held by no field; it cannot make a false GREEN, because a lot the outline does not
+      clear as ordinary is held off GREEN by the fact and a real flag lot is never answered.
+      Earlier (nofield/need_a_field): oldcards-mult (2026-12-04): Flag-lot standards for
+      LDR-5/LDR-7/LDR-PV/TLDR/TR; the flat-roof 22 ft cap is held, but the 10 ft side setback on
+      the flag portion is not (held side is 5), or/multnomah/gresham/4/4.0136.txt#L7-L8 ENCODED
+      2026-12-04 (oldcards-mult): setback_side_ft 10 on flag_lot_by_code in LDR-5, LDR-7, TLDR,
+      TR, LDR/GB and LDR-PV, Gresham listed in flats/config/flag_lot.yaml (3.0103 #L573-L574).
+    fingerprint: 6d2270e49c42f085
+  "4.0137.txt#4.0137":
+    queue: condition
+    outcome: cant_tell
+    note: >-
+      oldcards-mult (2026-12-04): Large Lot Subdivision option in LDR-5/LDR-7; lot dimensions
+      govern lot creation, but its yard setbacks (7.5 side, 15 street side, 25 rear) may bind
+      existing lots within such subdivisions, or/multnomah/gresham/4/4.0137.txt#L12-L24
+    fingerprint: db62b262e584cf67
+  "4.0140.txt#4.0140":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Solar energy system limits in residential districts; heights of
+      panels and ground-mounted arrays, equipment the pod does not carry,
+      or/multnomah/gresham/4/4.0140.txt#L3
+    fingerprint: 6fdc8ef05fc9cc9c
+  "4.0141.txt#4.0141":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Wind energy system limits in residential districts; turbine
+      heights and siting, equipment the pod does not carry, or/multnomah/gresham/4/4.0141.txt#L3
+    fingerprint: fcf2fc0af9c7a54b
+  "4.0220.txt#4.0220":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.0220 note 4 gross floor area caps for commercial uses in
+      NC; commercial buildings, and the pod is NP in NC, or/multnomah/gresham/4/4.0220.txt#L14
+    fingerprint: 78478d9c76501f1c
+  "4.0230.txt#4.0230":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.0230 Neighborhood Commercial standards; quadplex and
+      townhouse are NP in NC, held as quadplex_allowed false (gresham.yaml#L5739-L5741),
+      or/multnomah/gresham/4/4.0220.txt#L14
+    fingerprint: bcfbbe1191b4940c
+  "4.0231.txt#4.0231":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Additional NC commercial standards (height 3 storeys/40 ft, 65
+      with sprinklers); the pod is NP in NC, or/multnomah/gresham/4/4.0220.txt#L14
+    fingerprint: ee0455811fac68ca
+  "4.0232.txt#4.0232":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Solar energy system limits in commercial districts; panel and
+      array heights, equipment the pod does not carry, or/multnomah/gresham/4/4.0232.txt#L3
+    fingerprint: 3e5ba7646ce78a45
+  "4.0233.txt#4.0233":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Wind energy system heights in commercial districts; the
+      condition is a turbine installed, which the pod never carries,
+      or/multnomah/gresham/4/4.0233.txt#L3-L6
+    fingerprint: 0b0b138f531d7b94
+  "4.0320.txt#4.0320":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Industrial district use notes; the line defines a development
+      project for retail/service floor-area caps in industrial zones,
+      or/multnomah/gresham/4/4.0320.txt#L77-L79
+    fingerprint: 5c0248442413a46d
+  "4.0332.txt#4.0332":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Solar energy system limits in industrial districts; equipment
+      heights, not a dwelling, and the pod is NP there, or/multnomah/gresham/4/4.0332.txt#L3
+    fingerprint: e42769ec22763d67
+  "4.0420.txt#4.0420":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Corridor permitted-use notes; the CC/MC ground-floor commercial
+      rule and footprint caps reach zones where quadplex and townhouse are NP, or commercial and
+      waste uses, or/multnomah/gresham/4/4.0420.txt#L15-L16
+    fingerprint: ea3407a61650f038
+  "4.0432.txt#4.0432":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Corridor minimum FAR calculation; minimum FAR applies to
+      non-residential and mixed-use development only, not a residential-only pod,
+      or/multnomah/gresham/4/4.0432.txt#L3
+    fingerprint: 98248dada26e8739
+  "4.0442.txt#4.0442":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Solar energy system limits in Corridor districts; equipment
+      heights the pod does not carry, or/multnomah/gresham/4/4.0442.txt#L3
+    fingerprint: 0a9639341f2a2432
+  "4.0443.txt#4.0443":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Wind energy system heights in Corridor districts; conditioned on
+      a turbine being installed, which the pod never has, or/multnomah/gresham/4/4.0443.txt#L3-L7
+    fingerprint: 2859eefd25531565
+  "4.1130.txt#4.1130":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Downtown Table 4.1130 notes; height notes sit far above the 20
+      ft pod, and note 11 marks only the commercial and multi-family side/rear cells,
+      or/multnomah/gresham/4/4.1130.txt#L57-L58,L94-L108
+    fingerprint: 79b241800205c0c0
+  "4.1131.txt#4.1131":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Downtown bonus elements earning extra FAR (LEED, art, canopies);
+      optional amenities, and the canopy height is a bonus spec, not a limit on the pod,
+      or/multnomah/gresham/4/4.1131.txt#L3-L5
+    fingerprint: 44b0923df039fa8d
+  "4.1134.txt#4.1134":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Solar energy system limits in Downtown districts; equipment
+      heights the pod does not carry, or/multnomah/gresham/4/4.1134.txt#L1
+    fingerprint: d95856f2567748b6
+  "4.1135.txt#4.1135":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Wind energy system limits in Downtown districts; conditioned on
+      a turbine being installed, which the pod never has, or/multnomah/gresham/4/4.1135.txt#L1
+    fingerprint: a67a3c25cb880385
+  "4.1142.txt#4.1142":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Downtown street-type cross sections (walk, amenity zone widths);
+      public-street design, with any dedication held via the right-of-way width table,
+      or/multnomah/gresham/4/4.1142.txt#L1; gresham.yaml#L2253-L2266
+    fingerprint: cffcb0be0e134fdd
+  "4.1152.txt#4.1152":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-mult (2026-12-04): Gresham Downtown Design Guidelines and Standards. 4.1102(C)
+      takes the one-lot quadplex and DRL-1/DRL-2 townhouses out (4.1102.txt#L14-L15), but the pod
+      as four townhouses in DCC, DTM, DMU, DEM, DCL takes the Townhouse heading
+      (4.1152.txt#L3,L7). There S10's 2 ft offset is held and RED on every such lot (rulings
+      2026-11-30-gresham-townhouse-offset-red). Two A.2 S1 building-frontage shares (50-90%) are
+      missed and three parking-near-street lines are unsure, all moot under that RED. Everything
+      else is All Development (which excludes townhouses), Multi-Family, Townhouse Style,
+      commercial, menus or plantings. (4.1152.txt =
+      flats/provenance/docs/or/multnomah/gresham/4/4.1152.txt)
+    fingerprint: 73453f2b96612fcd
+  "4.1231.txt#4.1231":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Civic Neighborhood FAR rules. L2 only loosens minimum FAR, and
+      Table 4.1230 sets FAR only for non-residential and mixed-use projects, so it never reaches
+      the townhouse pod (or/multnomah/gresham/4/4.1230.txt#L13-L14).
+    fingerprint: 5272b5ebb47bd50c
+  "4.1232.txt#4.1232":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Cap on outdoor commercial sales, display and storage area in
+      Civic Neighborhood. The pod has no commercial use, so it does not apply
+      (or/multnomah/gresham/4/4.1232.txt#L1).
+    fingerprint: 8e3347e1f5df2038
+  "4.1234.txt#4.1234":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Civic Neighborhood solar energy system limits. These are heights
+      for solar equipment, not the building, and the pod carries no required solar
+      (or/multnomah/gresham/4/4.1234.txt#L1,L6).
+    fingerprint: 217a2cbf75b2e229
+  "4.1235.txt#4.1235":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Civic Neighborhood wind energy system limits. These are heights
+      for wind turbines, another structure the pod does not include
+      (or/multnomah/gresham/4/4.1235.txt#L1,L6).
+    fingerprint: c147d5ed1c975083
+  "4.1242.txt#4.1242":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-mult (2026-12-04): Civic Neighborhood street-type cross sections (sidewalk and
+      amenity zone widths). These are right-of-way improvements, not where the pod sits on the
+      lot. The section gives no ROW width or dedication (grep right-of-way/dedicat: only L99 tree
+      note); ROW width is held by row_to_centerline_every_street_width_by_class.
+    fingerprint: 2c3739ad2aa39d68
+  "4.1413.txt#4.1413":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.1413 note 6 for live-work units in Pleasant Valley
+      residential. A wall-sign allowance for live-work, which the pod is not
+      (or/multnomah/gresham/4/4.1413.txt#L89-L91).
+    fingerprint: a052b506fbafe4f6
+  "4.1414.txt#4.1414":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Commercial uses in MDR-PV and HDR-PV: outdoor dining and outdoor
+      sales limits. The pod has no commercial use (or/multnomah/gresham/4/4.1414.txt#L2,L8-L13).
+    fingerprint: a7a02eeaa4590b9d
+  "4.1415.txt#4.1415":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Tables 4.1415A/B (Pleasant Valley residential). Every line is a
+      row for a building we do not place (live-work, single detached, cottage cluster, All Other
+      Uses) or garage alley access. The Quadplex and Townhouse rows are separate and held on
+      LDR-PV/MDR-PV/HDR-PV (gresham.yaml quotes 4.1415.txt#L19-L21,L131-L142).
+    fingerprint: f7f27e90b7dc4e0e
+  "4.1416.txt#4.1416":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Height transition for HDR-PV/TC-PV/NC-PV/ME-PV lots abutting
+      LDR-PV: 35 ft at the minimum setback, rising with distance. The pod stands 20 ft, so the 35
+      ft step can never fail it (or/multnomah/gresham/4/4.1416.txt#L2-L4).
+    fingerprint: ad6451dfaf6a42b2
+  "4.1423.txt#4.1423":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.1423 note 7 for live-work in Pleasant Valley mixed-use
+      districts. A wall-sign allowance per live-work unit; not the pod
+      (or/multnomah/gresham/4/4.1423.txt#L93-L95).
+    fingerprint: 1d32e2f7a8f0dcec
+  "4.1424.txt#4.1424":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.1424 for TC-PV/NC-PV/ME-PV. Quadplex is NP in all three
+      (4.1423.txt#L14). Zero minimum setbacks cannot fail; note 1 drops the maximum setback for
+      standalone residential (L49); 45 ft exceeds the pod. NC-PV is held RED; TC-PV/ME-PV are not
+      encoded.
+    fingerprint: 710d726f73eaccfb
+  "4.1426.txt#4.1426":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): TC-PV design criteria. L9 sends commercial and institutional
+      sites over 20,000 sq ft to the Rockwood open space standards; the pod is housing
+      (or/multnomah/gresham/4/4.1426.txt#L9).
+    fingerprint: ef62bf677bc4dcb8
+  "4.1427.txt#4.1427":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Pleasant Valley landscaping. L3 amends the 7.0310(A)
+      design-review landscaping for commercial and mixed-use development in NC-PV and ME-PV, where
+      a quadplex is NP (or/multnomah/gresham/4/4.1427.txt#L2-L3).
+    fingerprint: 3009e1e9aee55dc1
+  "4.1429.txt#4.1429":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): TC-PV open space for commercial and institutional development
+      over 20,000 sq ft. The pod is housing, and TC-PV refuses a quadplex
+      (or/multnomah/gresham/4/4.1429.txt#L2; 4.1423.txt#L14).
+    fingerprint: ecdfeddafd9258e7
+  "4.1432.txt#4.1432":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.1432 for the Public Land district PL-PV (layer PUB-PV).
+      Every residential use is NP there (held quadplex_allowed false, 4.1431.txt#L14), and its
+      35/45 ft heights exceed the 20 ft pod anyway (or/multnomah/gresham/4/4.1432.txt#L2,L10,L21).
+    fingerprint: ccde9f2fba3a9c6d
+  "4.1434.txt#4.1434":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Pleasant Valley solar energy system limits. Heights for solar
+      equipment, which the pod does not need to carry
+      (or/multnomah/gresham/4/4.1434.txt#L1-L2,L11).
+    fingerprint: bccd397d1f19babc
+  "4.1435.txt#4.1435":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Pleasant Valley wind energy system limits. Heights for wind
+      turbines, which the pod does not include (or/multnomah/gresham/4/4.1435.txt#L1-L2,L10).
+    fingerprint: 6c73678949bff02d
+  "4.1504.txt#4.1504":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): VLDR-SW purpose paragraph. The 3.6 is single detached; the 14.4
+      townhouse figure is held as VLDR-SW max_density_du_per_acre unit_lots variant (gresham.yaml
+      quoting 4.1508.txt#L16); the quadplex row is None (4.1508.txt#L13-L15).
+    fingerprint: ca62e31482acab88
+  "4.1505.txt#4.1505":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-mult (2026-12-04): LDR-SW purpose paragraph. The 5.8 minimum is held, the townhouse
+      25 is held as the unit_lots variant, 7.3 is single detached, and the quadplex maximum is
+      None (or/multnomah/gresham/4/4.1508.txt#L11,L13-L16).
+    fingerprint: 4ddd813596b4e0cf
+  "4.1507.txt#4.1507":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.1507 note 5 for live-work units in Springwater
+      residential. A location rule for live-work, which the pod is not
+      (or/multnomah/gresham/4/4.1507.txt#L86-L88).
+    fingerprint: d3d57ad07175826b
+  "4.1508.txt#4.1508":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.1508 (Springwater residential). The lines are Cottage
+      Cluster and All Other Uses density rows, Cottage Cluster setbacks and THR-SW All Other Uses
+      setbacks. Quadplex density is None (L13-L15); THR-SW takes the pod only as townhouses, whose
+      row L101 is held.
+    fingerprint: e2108c8e9aab0d62
+  "4.1510.txt#4.1510":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Springwater design standards. L5 asks THR-SW cottages for 40 sq
+      ft porches; the pod is not a cottage cluster (or/multnomah/gresham/4/4.1510.txt#L4-L5).
+    fingerprint: 8ec42fe818affeb0
+  "4.1520.txt#4.1520":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.1520 note 10, NC-SW commercial use floor-area caps.
+      Commercial uses only, and NC-SW refuses quadplex and townhouse
+      (or/multnomah/gresham/4/4.1520.txt#L14-L15,L99-L104).
+    fingerprint: 88de9c4bfdb4b7c5
+  "4.1521.txt#4.1521":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Table 4.1521 for VC-SW, RTI-SW and IND-SW. Table 4.1520 marks
+      Quadplex and Townhouse NP in all of them; RTI-SW and IND-SW are held false and VC-SW is not
+      encoded (or/multnomah/gresham/4/4.1520.txt#L9,L14-L15).
+    fingerprint: 0999388a0d09b41e
+  "4.1524.txt#4.1524":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Springwater building height. L5 lists exemptions from the VC-SW
+      minimum height and L7 is upper-facade windows for commercial or mixed-use buildings. VC-SW
+      refuses the pod (or/multnomah/gresham/4/4.1524.txt#L4-L7; 4.1520.txt#L14-L15).
+    fingerprint: c1d1ddbb4f0c953f
+  "4.1565.txt#4.1565":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Springwater tree planting. A quadplex or townhouse may preserve,
+      plant, or pay into the tree fund; L23 is the fund amount, an option any lot can meet
+      (or/multnomah/gresham/4/4.1565.txt#L9-L11,L19-L23).
+    fingerprint: 49de22ee5dd06a2c
+  "4.1568.txt#4.1568":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Springwater green building points. They apply to mixed-use,
+      industrial and office buildings only (or/multnomah/gresham/4/4.1568.txt#L6).
+    fingerprint: f81ada379fc8def2
+  "4.1595.txt#4.1595":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Springwater solar energy system limits. Heights for solar
+      equipment, which the pod does not need to carry
+      (or/multnomah/gresham/4/4.1595.txt#L1-L2,L14).
+    fingerprint: d3f6a24784b5a7d5
+  "4.1596.txt#4.1596":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Springwater wind energy system limits. Heights for wind
+      turbines, which the pod does not include (or/multnomah/gresham/4/4.1596.txt#L1-L2,L16).
+    fingerprint: a48c855a1408eaec
+  "5.0204.txt#5.0204":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): HGRO prohibitions. L102 bans stockpiling woody debris within 30
+      ft of a stream; that is a site activity, not the pod's placement
+      (or/multnomah/gresham/5/5.0204.txt#L6-L9).
+    fingerprint: fa0acab7963d7cc3
+  "5.0208.txt#5.0208":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): HGRO tree replacement Table 5.0208-1. L333 is the column header
+      saying where tree diameter is measured; it is mitigation counting, not placement
+      (or/multnomah/gresham/5/5.0208.txt#L38-L46).
+    fingerprint: 8c959560beeb674a
+  "7.0410.txt#7.0410":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Section 7.0410 is MANUFACTURED DWELLING PARK DESIGN STANDARDS
+      (or/multnomah/gresham/7/7.0410.txt#L1); every line governs a park of rented dwelling spaces,
+      not a 4-unit attached building on an existing lot. Earlier ruling on old key
+      7.0400...#7.0410 (never) agrees.
+    fingerprint: b985b7d3b3e53dc7
+  "7.0431.txt#7.0431":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-mult (2026-12-04): Gresham townhouse design standards (reach the pod's
+      four-townhouse form, or/multnomah/gresham/7/7.0431.txt#L3). Stall size and 15% open space
+      are held, but (H) side-wall articulation has no glazing escape here (unlike 7.0420) and is
+      unheld, #L102-L107.
+    fingerprint: 7826d058e60f7fcf
+  "7.0440.txt#7.0440":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Section 7.0440 is COTTAGE CLUSTER DESIGN STANDARDS, applying "to
+      cottage cluster developments" only (or/multnomah/gresham/7/7.0440.txt#L1-L3); the pod is one
+      attached 4-unit building, not detached cottages. Earlier ruling on old key 7.0400...#7.0440
+      (other_building) agrees.
+    fingerprint: aa18df3f096616fa
+  "7.0450.txt#7.0450":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Housing Variety (or/multnomah/gresham/7/7.0450.txt#L1): (A)
+      applies only to land divisions of 1.5+ acres (#L6-L8); (B) asks a structure to differ from
+      nearby ones in one of several ways, a menu the pod meets by form, roof or no garage
+      (#L56-L58).
+    fingerprint: 8d34646d2f5054f6
+  "7.0451.txt#7.0451":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Neighborhood Amenities apply only to "Residential subdivisions
+      ... on development sites of 2.5 gross acres" (or/multnomah/gresham/7/7.0451.txt#L6); the pod
+      sits on an existing lot and subdivides nothing (2026-10-02-existing-lot-dedicates-nothing).
+    fingerprint: e95d4c9663489d8b
+  "7.0512.txt#7.0512":
+    queue: condition
+    outcome: applies
+    note: >-
+      oldcards-mult (2026-12-04): Rockwood Design District standards
+      (flats/provenance/docs/or/multnomah/gresham/7/7.0512.txt). They reach the pod only in its
+      townhouse (unit-lot) form inside the traced district. 7.0502(B) takes quadplexes out
+      (7.0502.txt#L11-L12), and "All Development" means "except townhouses ... unless otherwise
+      stated" (7.0512.txt#L3). The headings that reach it are Townhouse, MF+Townhouse and All
+      Development incl. Townhouse. Their figures are held (20 ft max setback, 18 ft approach, 12
+      ft maneuvering, stall size, 2 ft offset) or are design menus. Three lines are open (L589,
+      L625, L1379). Also unheld and not on this card: L1360, parking landscaping "including shared
+      auto parking areas for townhouse development" at 15 percent of hardscape.
+    fingerprint: 91e0d0c5995128f3
+  "9.0610.txt#9.0610":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-mult (2026-12-04): Gresham height transition near LDR/TR zones (30 ft within 35 ft,
+      45 ft to 50 ft); 9.0602 excludes middle housing by name and the pod at 20 ft clears 30
+      anyway (9/9.0602.txt#L20, gresham.yaml L1034).
+    fingerprint: 64bf396552ccd3ab
+  "9.0821.txt#9.0821":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-mult (2026-12-04): Off-site parking within 1,000 ft by Manager authorisation; a
+      discretionary relief for a site that cannot hold its own parking, never a standard on the
+      pod (9/9.0821.txt#L3-L4).
+    fingerprint: 1c9103e79f680040
+  "9.0822.txt#9.0822":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      GDC 9.0822 sets the parking-lot design standards. The card line itself, the Downtown 12 ft
+      driveway (or/multnomah/gresham/9/9.0822.txt#L24-L25), only loosens. The work the old note
+      found is still owed. 9.0802(F) switches 9.0822 off only "on a unit-by-unit basis" and keeps
+      it for "shared separate parking areas" (9/9.0802.txt#L13,L15). In that case (A)(6) says
+      aisles and maneuvering "shall not occupy the required setbacks" for three or more units
+      (9.0822.txt#L29), and (A)(4)(a) sets a 20 ft two-way driveway (#L23). gresham.yaml takes the
+      aisle from that shared branch, yet lets the unit_lots court use the rear yard
+      (parking_required_yard_prohibited false). Its own comment calls the 9.0822(A)(6) card
+      "unchanged by this and still owed". [Re-read 2026-12-08 on the section file
+      or/multnomah/gresham/9/9.0822.txt, after the code-library cut detached the ruling made on
+      9.0800.parking.txt#9.0822 (nofield/need_a_field).]
+    fingerprint: 84fdcef92da008bb
+  "9.0824.txt#9.0824":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Walkways through parking lots: 3 ft to bike parking and 7 ft
+      where a walkway abuts parking; layout widths inside the site plan, unchecked measurable
+      design (ruling 2026-10-14-unchecked-design-details; 9/9.0824.txt#L8,L18).
+    fingerprint: 745791f3881411b2
+  "9.0825.txt#9.0825":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-mult (2026-12-04): Surface parking lot stall/aisle standards; parallel stalls are
+      not the court's geometry and the 20 ft emergency one-way aisle is narrower than the held
+      23/24 ft (gresham.yaml L2412-L2422; 9/9.0825.txt#L12,L42).
+    fingerprint: c0ac75658c73a2d5
+  "9.0826.txt#9.0826":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Accessible parking geometry and medical-use shares; a four-unit
+      two-storey pod owes no accessible stall (OSSC 1108.7.2 finding, gresham.yaml L1162-L1173),
+      and medical shares reach clinics (9/9.0826.txt#L7,L16).
+    fingerprint: 13c860fcf91f7c51
+  "9.0827.txt#9.0827":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): EV charging readiness for new multi-family buildings with five
+      or more units; the pod has four, and it is a wiring requirement, not a dimension
+      (9/9.0827.txt#L4).
+    fingerprint: ccb1176ba8561209
+  "9.0840.txt#9.0840":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Off-street loading: Table 9.0840(C) requires none for
+      Residential, so the design-district loading reduction and the table header reach nothing on
+      the pod (9/9.0840.txt#L38,L44).
+    fingerprint: f6fbb47b9f19395c
+  "9.0851.txt#9.0851":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-mult (2026-12-04): Table 9.0851 auto maximums and bicycle ratios; every card line
+      is a commercial, institutional or industrial row; the quadplex rows read None
+      (9/9.0851.txt#L17, #L42-L203).
+    fingerprint: 259b7eba33da5686
+  "9.0854.txt#9.0854":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-mult (2026-12-04): Carpool and vanpool designation for developments with 50 or more
+      employees on a shift; a residential four-plex has no employees, so the condition never
+      reaches the pod (9/9.0854.txt#L3).
+    fingerprint: 9ceed3f1718c5f61
+  "9.0861.txt#9.0861":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-mult (2026-12-04): Parking structure facade transparency: window sill height on a
+      multi-level parking garage; the pod has surface parking and no garage (ruling
+      2026-09-08-pod-has-no-garage; 9/9.0861.txt#L1,L12-L13).
+    fingerprint: e88dba4187526563
+  "5.0120.txt#5.0120":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      GDC 5.0120 sets construction standards inside the Floodplain Overlay: anchoring,
+      flood-resistant materials, lowest floor "elevated to or above base flood elevation plus one
+      foot" (or/multnomah/gresham/5/5.0120.txt#L26), flood vents (#L30), and an insurance notice
+      for non-residential floodproofing (#L44). These govern how the building is built, not where
+      it sits. The flood fringe is the fema_sfha flag, which cites this exact BFE+1 rule, and
+      ruling 2026-10-06-fema-fringe-stays-yellow keeps such lots YELLOW. The floodway is carved
+      (fema_floodway). Nothing is owed. [Re-read 2026-12-08 on the section file
+      or/multnomah/gresham/5/5.0120.txt, after the code-library cut detached the ruling made on
+      5.0100.floodplain.txt#5.0120 (chapter/nothing_here).]
+    fingerprint: 4fb050281b0468cc
+  "5.0209.txt#5.0209":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      GDC 5.0209 sets general standards for development within the HGRO. L16, "Perimeter
+      protection and protection of bare soils are required for ground disturbance exceeding 500
+      square feet" (or/multnomah/gresham/5/5.0209.txt#L16), is an erosion-control construction
+      practice and moves no lot dimension. HGRO ground is carved (gresham_hgro), and any lot
+      holding HGRO is flagged out of GREEN (gresham_hgro_site). Nothing is owed. [Re-read
+      2026-12-08 on the section file or/multnomah/gresham/5/5.0209.txt, after the code-library cut
+      detached the ruling made on 5.0200.hillside-geologic-risk.txt#5.0209
+      (chapter/nothing_here).]
+    fingerprint: eb25e9e29ead6975
+  "5.0211.txt#5.0211":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      GDC 5.0211 sets HSS standards. L24, "No more than 30 percent of the total HSS on the site
+      may be included within permanent disturbance" (or/multnomah/gresham/5/5.0211.txt#L22-L24),
+      applies only to Planned Developments, a land-division stage the pod never takes. The line
+      that does reach the pod, "Triplex, Quadplex, Townhouses, and Cottage Clusters are prohibited
+      in HSS" (#L8), is held as the exact gresham_hillside carve. Nothing is owed. [Re-read
+      2026-12-08 on the section file or/multnomah/gresham/5/5.0211.txt, after the code-library cut
+      detached the ruling made on 5.0200.hillside-geologic-risk.txt#5.0211
+      (chapter/nothing_here).]
+    fingerprint: b9d90a1248b82711
+  "5.0212.txt#5.0212":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      GDC 5.0212 is the HGRO Alternate Review. L21 lets the city adjust "minimum block spacing and
+      maximum block perimeter standards ... by up to 50 percent" for public facilities and
+      utilities (or/multnomah/gresham/5/5.0212.txt#L15-L21). It is a street-network relief inside
+      a discretionary review, which the screen never takes. Nothing in it tightens a lot number
+      for the pod. [Re-read 2026-12-08 on the section file or/multnomah/gresham/5/5.0212.txt,
+      after the code-library cut detached the ruling made on
+      5.0200.hillside-geologic-risk.txt#5.0212 (chapter/nothing_here).]
+    fingerprint: f7e7fc9e7c31f37b
+  "5.0214.txt#5.0214":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      GDC 5.0214 is the HGRO mapping protocol: "The boundaries of the Hillside and Geologic Risk
+      Overlay (HGRO) and Highly Sloped Subarea (HSS) are based on a GIS-supported application of
+      the following mapping protocols" (or/multnomah/gresham/5/5.0214.txt#L3). The 100 ft, 6,000
+      sq ft, 30 ft buffer, 700 ft and 5 ft figures (#L22-L30,L43) describe how the city drew the
+      map. The screen carves the city's own HGRO and HSS layers (gresham_hgro, gresham_hillside),
+      so those figures are already in the geometry. Nothing is owed. [Re-read 2026-12-08 on the
+      section file or/multnomah/gresham/5/5.0214.txt, after the code-library cut detached the
+      ruling made on 5.0200.hillside-geologic-risk.txt#5.0214 (chapter/nothing_here).]
+    fingerprint: 3d4bb48a4f4f1f4c
+  "5.0710.txt#5.0710":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      The old note cited 5.0711(D), but the card is GDC 5.0710, NRO standards by development type.
+      The card lines are (B) linear utility facilities, "maximum disturbance area in the RA shall
+      be 1,200 square feet" (or/multnomah/gresham/5/5.0710.txt#L29-L40), plus a land-division
+      guarantee (#L165) and the catch-all for other development activities (#L214). None of those
+      is the pod. The pod falls under (A), middle housing, which keeps all disturbance outside the
+      RA where 6,000 sq ft of land lies outside it (#L7-L9). The RA is carved (gresham_hcra) and
+      flagged (gresham_hcra_site). Nothing is owed. [Re-read 2026-12-08 on the section file
+      or/multnomah/gresham/5/5.0710.txt, after the code-library cut detached the ruling made on
+      5.0700.natural-resource-overlay.txt#5.0710 (chapter/nothing_here).]
+    fingerprint: d79b90a921414a7f
+  "5.0714.txt#5.0714":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      GDC 5.0714 sets the NRO mapping protocols. "RAs and HVRAs include water features and
+      buffers" (or/multnomah/gresham/5/5.0714.txt#L3-L4), and Table 5.0714-1 gives the 35 to 200
+      ft buffer widths (#L54-L67). The screen carves the city's mapped NRO Resource Area polygon,
+      whose citation records that the city mapping already includes these stream and wetland
+      buffers (Lot Analysis/quadfit/config/overlays.yaml, gresham_hcra and gresham_wetlands at 50
+      ft). So the figures are already in the carve. Nothing is owed. [Re-read 2026-12-08 on the
+      section file or/multnomah/gresham/5/5.0714.txt, after the code-library cut detached the
+      ruling made on 5.0700.natural-resource-overlay.txt#5.0714 (chapter/nothing_here).]
+    fingerprint: 2ea5a17366a30237
+  "9.0901.txt#9.0901":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      GDC 9.0901 lists what may project into required yards or above the height limit: "The
+      following objects and structures may project into the required yard"
+      (or/multnomah/gresham/9/9.0901.txt#L5), plus the projections above maximum height
+      (#L23-L25). Every figure is an allowance: 2 ft eaves and bays, 4.5 ft fire escapes, a 9 ft
+      or 13 ft rear yard for attached solar, 10 ft roof structures on flat roofs. None tightens a
+      setback or a height the pod is screened on. Nothing is owed. [Re-read 2026-12-08 on the
+      section file or/multnomah/gresham/9/9.0901.txt, after the code-library cut detached the
+      ruling made on 9.0900.projections.txt#9.0901 (chapter/nothing_here).]
+    fingerprint: 008abc552d216299
+  "5.0205.txt#5.0205":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      Gresham 5.0205 lists the HGRO permit exemptions. The card lines are the outside-HSS
+      exemptions: "One time installation of impervious surface not exceeding 1,000 square feet per
+      site" and "retaining walls not exceeding 4 feet in height"
+      (or/multnomah/gresham/5/5.0205.txt#L20-L24). These are small-work exemptions that loosen the
+      rules. HGRO ground is carved and any lot holding it is flagged out of GREEN, and the HSS is
+      carved too (Lot Analysis/quadfit/config/overlays.yaml#L270-L311). No test is added. [Re-read
+      2026-12-08 on the section file or/multnomah/gresham/5/5.0205.txt: the code-library cut
+      spread the lines of 5.0200.hillside-geologic-risk.txt#5 (chapter/nothing_here) over several
+      section files, and this is one.]
+    fingerprint: a75ad1aaa4be6ee5
+  "5.0207.txt#5.0207":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      Gresham 5.0207 lists what an HGRO application must include. The card line is a map item:
+      "All trees 6 inches DBH or greater (numbered) within 50 feet of trees to be removed"
+      (or/multnomah/gresham/5/5.0207.txt#L33-L36). It is something the applicant must submit, not
+      a placement standard. HGRO ground is carved and the lot flagged (Lot
+      Analysis/quadfit/config/overlays.yaml#L294-L311). [Re-read 2026-12-08 on the section file
+      or/multnomah/gresham/5/5.0207.txt: the code-library cut spread the lines of
+      5.0200.hillside-geologic-risk.txt#5 (chapter/nothing_here) over several section files, and
+      this is one.]
+    fingerprint: 1c2c4ce4a45afc12
+  "5.0511.txt#5.0511":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      Gresham 5.0511 sets the criteria the city uses before accepting land as dedicated public
+      open space: "Any proposal to accept an area ... as dedicated open space must meet criteria"
+      (or/multnomah/gresham/5/5.0511.txt#L3-L4). The card line "Hazardous slopes greater than 35
+      percent" (L20) is one feature such land may conserve. It is a test for the city accepting a
+      dedication, not a limit on placing a building. Lots touching mapped open space are RED under
+      ruling 2026-11-28-gresham-open-space-red. [Re-read 2026-12-08 on the section file
+      or/multnomah/gresham/5/5.0511.txt: the code-library cut spread the lines of
+      5.0500.open-space-overlay.txt#5 (chapter/nothing_here) over several section files, and this
+      is one.]
+    fingerprint: a9dabf20e535e8d3
+  "5.0705.txt#5.0705":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      Gresham 5.0705 lists the NRO exempt uses. The card lines are an exemption-form trigger for
+      removing trees "24-inch DBH or greater ... within 50 feet of an RA"
+      (or/multnomah/gresham/5/5.0705.txt#L21-L24), the 200 sq ft cap for hand removal of invasive
+      plants (L35), and the 4 ft trail width (L88-L89). These are terms for exemptions, mostly
+      about vegetation and trails. The RA is carved and the lot holding it is flagged (Lot
+      Analysis/quadfit/config/overlays.yaml#L222-L258), so no figure here adds a test for the pod.
+      [Re-read 2026-12-08 on the section file or/multnomah/gresham/5/5.0705.txt: the code-library
+      cut spread the lines of 5.0700.natural-resource-overlay.txt#5,
+      5.0700.natural-resource-overlay.txt#5.0703 (chapter/nothing_here) over several section
+      files, and this is one.]
+    fingerprint: bf2c72e8e80f42d0
+  "5.0707.txt#5.0707":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      Gresham 5.0707 lists what an NRO application must include. The card line is a tree-survey
+      item: "Any trees 24 inches or greater (DBH) located within 50 feet of the disturbance area"
+      (or/multnomah/gresham/5/5.0707.txt#L32-L36), owed only "If any disturbance ... is proposed
+      within the RA" (L32). It is a submittal, and the RA is carved and flagged (Lot
+      Analysis/quadfit/config/overlays.yaml#L222-L239). [Re-read 2026-12-08 on the section file
+      or/multnomah/gresham/5/5.0707.txt: the code-library cut spread the lines of
+      5.0700.natural-resource-overlay.txt#5 (chapter/nothing_here) over several section files, and
+      this is one.]
+    fingerprint: b284922e380f90f6
+  "5.0709.txt#5.0709":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      Gresham 5.0709 holds the NRO development standards. The card lines come from (B)(3), Density
+      Transfer, which is optional relief for RA land: lot or unit transfer caps of 125 and 25
+      percent (or/multnomah/gresham/5/5.0709.txt#L49, L58), FAR transfers (L60-L62), a parking
+      reduction (L63), and "lot dimensional standards, lot sizes, and minimum setbacks on the
+      non-RA portion of the site may be reduced by no more than 20 percent" (L67). Every one is an
+      allowance that loosens a rule or concerns another use, tied to a land-division or
+      development transfer. None tightens a figure the pod is screened on. The RA is carved (Lot
+      Analysis/quadfit/config/overlays.yaml#L222-L230). [Re-read 2026-12-08 on the section file
+      or/multnomah/gresham/5/5.0709.txt: the code-library cut spread the lines of
+      5.0700.natural-resource-overlay.txt#5 (chapter/nothing_here) over several section files, and
+      this is one.]
+    fingerprint: 4845e5f3831fb065
+  "5.0711.txt#5.0711":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      Gresham 5.0711 sets mitigation for development that "extends into an RA"
+      (or/multnomah/gresham/5/5.0711.txt#L3-L4). The card lines are planting density (L34), the
+      Fire Defensible Space zones used to rank where mitigation goes (L57-L58), success thresholds
+      (L84-L85), sample-plot size (L104), and the payment-in-lieu review trigger (L120). Middle
+      housing on an existing lot pays the city for off-site mitigation (L16-L20). None of these is
+      a placement limit, and the RA ground is carved (Lot
+      Analysis/quadfit/config/overlays.yaml#L222-L230). [Re-read 2026-12-08 on the section file
+      or/multnomah/gresham/5/5.0711.txt: the code-library cut spread the lines of
+      5.0700.natural-resource-overlay.txt#5 (chapter/nothing_here) over several section files, and
+      this is one.]
+    fingerprint: 47534b78955b9c26
 definitions:
   # "Corner Lot. A lot that has frontage on two or more streets. A corner lot
   # also includes a lot abutting the inside curve of a street with a delta
@@ -1667,6 +1345,23 @@ definitions:
     cite: "Gresham Development Code 3.0100, Lot, Corner Lot"
 
 crossrefs:
+  "7.0000":
+    outcome: procedure
+    note: >-
+      Article 7 Design Review as a whole, named as the review a development is "subject to"
+      (or/multnomah/gresham/7/7.0502.txt#L2; also 10/10.1711.txt#L14, 4/4.1102.txt#L2,
+      4/4.1202.txt#L2). As the 7.0001 ruling: a requirement to be reviewed states no dimension, and
+      the standards the review applies to this building are the held 7.04xx and 7.05xx sections.
+      Read 2026-12-07.
+  "7.0501-7.0512":
+    outcome: read
+    note: >-
+      Held whole. The range reads as unresolved only because Gresham numbers with gaps: the Rockwood
+      chapter's contents list only 7.0501, 7.0502, 7.0510, 7.0511 and 7.0512
+      (or/multnomah/gresham/7.0500.rockwood-design.txt#L6-L12), all five held and cut. 7.0502(B)
+      takes single detached dwellings, duplexes, triplexes and quadplexes out of the range
+      (7/7.0502.txt#L11-L12), so on one lot the pod is outside it; on unit lots 7.0512(B)(7) S10 is
+      encoded as townhouse_offset_every_units (7/7.0512.txt#L1816,L1831-L1835). Read 2026-12-07.
   # Lane pws-gw (2026-11-29): the row the road-dedication defaults made binding.
   "6.30":
     outcome: procedure
@@ -1847,7 +1542,7 @@ crossrefs:
       Clear Vision Areas, declared here as pws.6.03-6.04 and encoded. The rest are street design
       inside the right-of-way: lighting, crosswalk pavers, street cross-sections, green streets and
       intersection spacing (4/4.1242.txt#L15-L30, 4/4.1141.txt#L1-L7, 4/4.1102.txt#L40-L41,
-      9.0700.future-street-plans.txt#L66), and the definition (3/3.0103.txt#L814-L816). The
+      9.0710.txt#L5), and the definition (3/3.0103.txt#L814-L816). The
       street cross-sections are not left behind: lane pws-gw holds the whole manual (pws.txt) and
       encodes the right-of-way the lot gives up, A5.409 per Table A5.501, in the layer defaults
       (row_to_centerline_every_street_width_by_class; rulings.yaml 2026-10-14-road-dedication).
@@ -1947,7 +1642,7 @@ code:
   # Fetched to settle a doubt three zone notes were carrying rather than to
   # supply a number. 9.0602 excludes middle housing from the whole section,
   # and 9.0610(A) would cap a building at 30 ft near the trigger lot line
-  # anyway. Neither reaches a 26 ft quadplex; see the OFR note.
+  # anyway. Neither reaches the 20 ft quadplex (26 ft when written); see the OFR note.
   # Clear Vision Area, cited eleven times across the district chapters and
   # never fetched -- "Comply with Section 9.0200 - Clear Vision Area" sits in
   # the development standards of Downtown, Civic Neighborhood and Corridor.
@@ -2041,6 +1736,22 @@ code:
   # on these three chapters since 2026-07-27 citing text the store did not
   # hold; the readings sit with the overlay keys (Lot Analysis/quadfit/config/
   # overlays.yaml, gresham_*) and in flats/rules/resource_overlays.py.
+  # THE 1996 FLOOD (FOLLOWUPS 222 gresham A1, cov-mult 2026-12-05). 3.0120
+  # defines "Flood Areas" and "Flood Management Areas" to include "all lands
+  # that were inundated in the February 1996 flood" (3/3.0120.txt#L37-L40),
+  # but the Floodplain Overlay itself is the FEMA special flood hazard area
+  # alone: 5.0101 applies "to all areas within the Floodplain Overlay
+  # District" and adopts the 2009 and 2019 Flood Insurance Studies and Rate
+  # Maps (5.0101.txt#L3-L12). A whole-folder grep of the stored
+  # Gresham code for "Flood Area", "Flood Management Area" and "1996" finds
+  # the two terms only in the definitions, their index lines (3/3.0102.txt,
+  # 3/3.0103.txt#L411,L418) and one NRO wetland-function criterion
+  # (5.0715.txt#L19), which applies only where
+  # the NRO Resource Area is disturbed, and the carve prevents that. No
+  # standard reaches 1996-only land, so nothing is owed beyond the FEMA
+  # screen. A layer does exist if one is ever needed: Metro's Title 3 layer
+  # carries a FLOOD96 field (pipeline.yaml overlay_metro_title3), held
+  # already and not applied to Gresham.
   - id: "5.0100.floodplain"
     url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-5.0100.pdf
     title: "Section 5.0100 - Floodplain Overlay District"
@@ -2065,7 +1776,7 @@ code:
   # already rules it read-and-waiting-on-data against `protected_water_feature`,
   # a fact nothing in this system measures, so no shoreline lot can come back
   # green on a height. What that ruling could not say is what the chapter
-  # actually does to a 26 ft building, because the chapter was never in the
+  # actually does to the pod (26 ft then, 20 ft now), because the chapter was never in the
   # store: it was the loudest unfetched reference in Gresham standing beside a
   # distance, and a footnote ruling is a decision about a POINTER, not a
   # reading of what it points at.
@@ -2850,7 +2561,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     setback_front_ft:
@@ -2862,6 +2573,14 @@ zones:
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
+      variants:
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 15
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
@@ -3117,6 +2836,14 @@ zones:
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
+      variants:
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 15
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
@@ -3296,7 +3023,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     min_frontage_ft:
@@ -3387,6 +3114,14 @@ zones:
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
+      variants:
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 15
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
@@ -3503,7 +3238,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     # Table 4.0130 G.2: "40 ft. as measured from the corner radius end point to
@@ -3625,6 +3360,14 @@ zones:
     setback_side_ft:
       value: 5
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
+      variants:
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 15
       quote: "or/multnomah/gresham/4/4.0130.txt#L155"
@@ -3804,7 +3547,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     # Table 4.0130 G.2: "40 ft. as measured from the corner radius end point to
@@ -3907,6 +3650,17 @@ zones:
         - value: 0
           when: [attached_wall]
           quote: "or/multnomah/gresham/4/4.1415.txt#L131-L137"
+        # 4.0136.A.2.a (oldcards-mult, 2026-12-04): the flag portion of a flag
+        # lot keeps 10 ft from its side lines. The front is 10 here already; the
+        # flag rear (10, 6 on an alley) is looser than the zone's and not taken.
+        - value: 10
+          when: [flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: minimum setbacks for the flag portion, front and side 10 feet"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
+        - value: 10
+          when: [attached_wall, flag_lot_by_code]
+          cite: "Gresham Development Code 4.0136.A.2.a, front and side 10 feet on the flag portion (a common wall on a flag lot held to the 10 ft too, the sentence naming no exception)"
+          quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L7-L8"
     setback_rear_ft:
       value: 10
       quote: "or/multnomah/gresham/4/4.1415.txt#L132-L137"
@@ -4038,7 +3792,7 @@ zones:
         # (_state.yaml). The ledger card for 4.0136 had misread the section
         # as accessory structures.
         - value: 22
-          when: [flag_lot]
+          when: [flag_lot_by_code]
           cite: "Gresham Development Code 4.0136.A.3.a, flag lots in LDR-5, LDR-7, LDR-PV, TLDR and TR: roofs pitched less than 1 in 4, 22 feet"
           quote: "or/multnomah/gresham/4/4.0136.txt#L1,L4,L11-L12"
     max_far:
@@ -4282,7 +4036,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.1415.txt#L131,L138"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -4320,7 +4074,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.1415.txt#L131,L138"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -4356,7 +4110,7 @@ zones:
       height transition standards, which apply where an abutting lot is
       LDR-PV. Read, and they cannot bind: 4.1416(B) sets the maximum height
       at 35 feet AT the minimum building setback and lets it climb a foot
-      for every foot beyond, and a 26 ft pod is nine feet under the
+      for every foot beyond, and the 20 ft pod is fifteen feet (nine at the 26 ft written here) under the
       allowance before it moves at all. Pleasant Valley writes its own
       height transition rather than using Section 9.0600, which 9.0602
       excludes this plan district from by name. Row D's 0.5:1 lot width/depth ratio is stated for "All Other
@@ -5097,6 +4851,11 @@ zones:
           when: [unit_lots, corner_lot]
           quote: "or/multnomah/gresham/4/4.0130.txt#L47,L54"
   MDR-24:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Zoned residential but no new detached house (or/multnomah/gresham/4/4.0120.txt#L12,L14:
+    # "Single Detached Dwelling ... NP (the MDR-24 column)"),
+    # so OAR 660-046-0010(2)(b) lets the city off the division and its reliefs stop here.
+    residential_use: false
     section: ["4.01", "7.042"]
     cite_default:
       cite: Gresham Development Code Tables 4.0120/4.0130 n.5/4.0131; Sec 3.0103
@@ -5415,6 +5174,11 @@ zones:
           when: [unit_lots, corner_lot, abuts_alley]
           quote: "or/multnomah/gresham/4/4.0130.txt#L81-L82,L142"
   OFR:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0100.residential.txt#L110 "primarily intended for business offices, professional clinics, middle housing, and multi-family housing". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     section: ["4.01", "7.042"]
     cite_default:
       cite: Gresham Development Code Tables 4.0120/4.0130/4.0131; 7.0420
@@ -5689,8 +5453,8 @@ zones:
       -- the pod is a quadplex on one lot and townhouses on unit lots, and
       3.0100 says a quadplex divided through a Middle Housing Land Division
       is still a quadplex. And even where it applied, 9.0610(A)(1) caps a
-      building at 30 ft within 35 ft of the trigger lot line, which a 26 ft
-      pod clears. Recorded rather than encoded because there is nothing to
+      building at 30 ft within 35 ft of the trigger lot line, which the 20 ft
+      pod clears (26 ft when this was written). Recorded rather than encoded because there is nothing to
       encode: the rule exists and cannot bind.
   NC:
     section: ["4.02"]
@@ -5735,6 +5499,10 @@ zones:
       Division as still "considered a quadplex", so a P on the Townhouse row
       does not reach this building.
   CNTH:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1200.civic-neighborhood.txt#L170 "mix of uses - retail, service, office, and residential". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.12"]
     cite_default:
       cite: Gresham Development Code Tables 4.1220(A), 4.1230(A) and 4.1230(B) (Civic Neighborhood)
@@ -5894,6 +5662,10 @@ zones:
       (9.0600 L36-L37), and Gresham's middle housing includes townhouses.
       No parking minimum (defaults, 9.0802(A)). Transit High Density is the densest of the three; at 30 units per net acre the floor holds four units to 5,808 sq ft.
   CNTM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1200.civic-neighborhood.txt#L165 "a diverse mix of jobs, housing, and commercial opportunities". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.12"]
     cite_default:
       cite: Gresham Development Code Tables 4.1220(A), 4.1230(A) and 4.1230(B) (Civic Neighborhood)
@@ -6053,6 +5825,11 @@ zones:
       (9.0600 L36-L37), and Gresham's middle housing includes townhouses.
       No parking minimum (defaults, 9.0802(A)). At 24 units per net acre the floor holds four units to 7,260 sq ft.
   CNRM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1200.civic-neighborhood.txt#L157 "This predominantly residential sub-district (of the Civic Neighborhood plan district)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     section: ["4.12"]
     cite_default:
       cite: Gresham Development Code Tables 4.1220(A), 4.1230(A) and 4.1230(B) (Civic Neighborhood)
@@ -6759,6 +6536,10 @@ zones:
           via: "or/multnomah/gresham/4.1100.downtown.txt#L1,L9-L16,L19-L21"
     notes: 'Read against Table 4.1130 on 2026-08-15. The governing row is the one headed "Single-detached, duplex, triplex, and quadplex dwellings in any district; and Townhouse and Cottage Cluster in DRL-1 and DRL-2" (L492), which names this building twice over, and its numbers hold across every street type the row prints -- so nothing here depends on which street the lot fronts. Front is the facade line (10, L495); the garage face is a separate and much deeper standard (20, L497) and is now encoded rather than left to bind invisibly. Side interior is 5 (L499) with a common-wall 0 (L504) as an `attached_wall` variant; rear is 10 without an alley (L506) and 6 with one (L507). Street side is 10 (L500). Lot area 4,000 (L511), width 35 at the building line with 16 on a townhouse unit lot (L514/L517), frontage 35 (L518). The same row states a 70 ft minimum interior-lot DEPTH (L516) and FLATS has no depth field -- the second jurisdiction where that hole has now surfaced, after the sweep found it in Fairview 19.30. Not encodable until the field exists. quadfit confidence: verified | Same as DRL-1; height 50 ft.'
   DCC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L166 "unique local businesses, small-scale storefronts". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown); 7.0420(J)
@@ -7221,8 +7002,12 @@ zones:
           cite: Gresham GDC 4.1121(A), required first-floor uses on the named street stretches, a minimum of 75 percent of a building's ground-floor floor area within 40 feet of the right-of-way in Commercial or Civic uses
           quote: "or/multnomah/gresham/4/4.1121.txt#L1-L6"
           via: "or/multnomah/gresham/4.1100.downtown.txt#L1,L9-L16,L19-L21"
-    notes: 'OPENED 2026-10-29 (FOLLOWUPS 109 chunk 5) as four townhouses on four unit lots, on the Townhouse P of Table 4.1120 and the "Townhouse in DCC, DMU, DTM, DEM, and DCL" row of Table 4.1130, read as DMU reads them: front 10, street side 10, garage 15, side 5, rear 10 (3 on an alley), the row''s long face to the street (4.1152 S6; 7.0431 does not list DCC or DTM), the Downtown Local curb-cut permission as a judgement review, and Map 4.1140''s street-type bars (gresham_downtown_barred_street). The townhouse row''s maximum front setback (10 to 20 by street type) is not encoded here, as the plex row''s is not. The one-lot plex below is unchanged. Read against Tables 4.1120 and 4.1130 on 2026-08-19. The Downtown Commercial Core is the largest unencoded district in Gresham and it screens closed, which is worth stating precisely because the reason is narrow. A quadplex is not prohibited here; it is allowed on a small legacy lot -- 7,600 sq ft or less, 70 feet of frontage or less, north of NE 8th Street -- and two of those three gates are facts nobody has measured. The lot-area gate is measured and rides on the variant as a band, so the day frontage and that street line are computed the permission opens on the right lots rather than on all of them. Every dimensional standard comes from the Table 4.1130 row headed "Single-detached, duplex, triplex, and quadplex dwellings in any district" (L492): its numbers are identical across all six street-type columns, so nothing here turns on which street the lot fronts. Height 85 and floor area ratio 3.0 are the DCC column of a table whose second column is not a district but the N Main Avenue strip -- 45 feet and 1.5 -- and note 1 sends any part of a site within 110 feet of that centre line to it. Both of those numbers still clear a 26 ft pod, so the strip is ruled in the footnote ledger rather than encoded as a variant. The MAXIMUM front setback of this row (L508) is 20 feet on four street types and 15 on Beech; not encoded, for the same reason it is not encoded on DRL-1 and DRL-2, and the same blind spot.'
+    notes: 'OPENED 2026-10-29 (FOLLOWUPS 109 chunk 5) as four townhouses on four unit lots, on the Townhouse P of Table 4.1120 and the "Townhouse in DCC, DMU, DTM, DEM, and DCL" row of Table 4.1130, read as DMU reads them: front 10, street side 10, garage 15, side 5, rear 10 (3 on an alley), the row''s long face to the street (4.1152 S6; 7.0431 does not list DCC or DTM), the Downtown Local curb-cut permission as a judgement review, and Map 4.1140''s street-type bars (gresham_downtown_barred_street). The townhouse row''s maximum front setback (10 to 20 by street type) is not encoded here, as the plex row''s is not. The one-lot plex below is unchanged. Read against Tables 4.1120 and 4.1130 on 2026-08-19. The Downtown Commercial Core is the largest unencoded district in Gresham and it screens closed, which is worth stating precisely because the reason is narrow. A quadplex is not prohibited here; it is allowed on a small legacy lot -- 7,600 sq ft or less, 70 feet of frontage or less, north of NE 8th Street -- and two of those three gates are facts nobody has measured. The lot-area gate is measured and rides on the variant as a band, so the day frontage and that street line are computed the permission opens on the right lots rather than on all of them. Every dimensional standard comes from the Table 4.1130 row headed "Single-detached, duplex, triplex, and quadplex dwellings in any district" (L492): its numbers are identical across all six street-type columns, so nothing here turns on which street the lot fronts. Height 85 and floor area ratio 3.0 are the DCC column of a table whose second column is not a district but the N Main Avenue strip -- 45 feet and 1.5 -- and note 1 sends any part of a site within 110 feet of that centre line to it. Both of those numbers still clear the 20 ft pod (26 ft when this was written), so the strip is ruled in the footnote ledger rather than encoded as a variant. The MAXIMUM front setback of this row (L508) is 20 feet on four street types and 15 on Beech; not encoded, for the same reason it is not encoded on DRL-1 and DRL-2, and the same blind spot.'
   DTM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L180 "This mixed-use sub-district provides a mid-rise, mixed-use character". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown); 7.0420(J)
@@ -7683,6 +7468,10 @@ zones:
           via: "or/multnomah/gresham/4.1100.downtown.txt#L1,L9-L16,L19-L21"
     notes: 'OPENED 2026-10-29 (FOLLOWUPS 109 chunk 5) as four townhouses on four unit lots, on the Townhouse P of Table 4.1120 and the "Townhouse in DCC, DMU, DTM, DEM, and DCL" row of Table 4.1130, read as DMU reads them: front 10, street side 10, garage 15, side 5, rear 10 (3 on an alley), the row''s long face to the street (4.1152 S6; 7.0431 does not list DCC or DTM), the Downtown Local curb-cut permission as a judgement review, and Map 4.1140''s street-type bars (gresham_downtown_barred_street). The townhouse row''s maximum front setback (10 to 20 by street type) is not encoded here, as the plex row''s is not. The one-lot plex below is unchanged. Read against Tables 4.1120 and 4.1130 on 2026-08-19. Downtown Transit Mid-Rise, and the same L1 limitation as DCC without the geography: a quadplex is allowed on a lot of record 6,500 sq ft or smaller with 70 feet of street frontage or less. The lot-area half is measured and rides on the variant as a band; the frontage maximum is not, so the base false binds. Read together with the minimum lot size the same table states for this building -- 5,000 sq ft -- the permission is a window rather than a threshold: between 5,000 and 6,500 sq ft, and nothing outside it. That is the shape a screen gets wrong by taking either number alone. Height 85 and floor area ratio 3.0 from the DTM column; minimum net density 20 units per acre, which four units clear on any lot small enough to qualify. Dimensional standards from the L492 row, identical across every street type.'
   DMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L174 "a mixed-use sub-district with jobs, housing and commercial opportunities". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown)
@@ -8036,6 +7825,10 @@ zones:
       the townhouse plat's own. Height transition (9.0600) does not apply to
       middle housing. The floor of 20 units per net acre holds four units to 8,712 sq ft.
   DEM:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L187 "This mixed-use area is envisioned as one that could support significant employment". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown)
@@ -8393,6 +8186,10 @@ zones:
       the townhouse plat's own. Height transition (9.0600) does not apply to
       middle housing. The floor of 17 units per net acre holds four units to 10,249 sq ft.
   DCL:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.1100.downtown.txt#L210 "the types of businesses, services, stores, and offices". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.11"]
     cite_default:
       cite: Gresham Development Code 4.1100 Tables 4.1120/4.1130 (Downtown)
@@ -8751,6 +8548,11 @@ zones:
       the townhouse plat's own. Height transition (9.0600) does not apply to
       middle housing. DCL is the one Downtown column here with a ceiling, 60 units per net acre, which four units clear on any lot over 2,904 sq ft; the floor of 17 holds them to 10,249 sq ft.
   CMF:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L86 "applied to properties along segments of Transit Streets (a Corridor district)". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     section: ["4.04", "7.042"]
     facade_glass_other_pct:
       # RULED 2026-11-12 (Steph, rulings.yaml 2026-11-12-gresham-glass-each-
@@ -8867,7 +8669,7 @@ zones:
       # reports the corridor as unobserved and cannot be certified on the 45
       # either way.
       #
-      # Both numbers clear a 26 ft pod, so nothing about today's verdict turns
+      # Both numbers clear the 20 ft pod (26 ft when written), so nothing about today's verdict turns
       # on which one binds. That is the reason to write the pair down while it
       # is cheap rather than when it is not.
       value: 45
@@ -8890,7 +8692,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -8979,7 +8781,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9160,6 +8962,10 @@ zones:
       CMF numbers. MAPPED 2026-10-20 from the street network by name (flats/config/corridors.yaml); a
       CMF lot the map cannot answer stays out of GREEN.'
   SC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L75 "intended to accommodate uses which are directly supportive of light rail transit". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.04", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.0400 Tables 4.0420/4.0430 (Corridor); 4.0433 and 7.0512.A.2; 7.0420(J)
@@ -9306,7 +9112,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9344,7 +9150,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9422,6 +9228,10 @@ zones:
       via: "or/multnomah/gresham/7/7.0420.txt#L166"
     notes: 'Read against Tables 4.0420 and 4.0430 on 2026-08-19. A quadplex is a bare P here (L148), which makes this the loosest use permission left in Gresham -- and the lot standards are what bind: 10,000 sq ft and 100 feet of street frontage for anything residential, against a 5,000 sq ft Downtown and 4,000 in the DRL blocks. Splitting the plat escapes both, which is why note 6 and note 11 ride as unit_lots variants. The setbacks come from the Residential sub-cell of row G (L343-L347), which prints identical numbers in the RTC, SC and SC-RJ columns -- a reviewer has to read the range and count columns, and the range is what asks them to. Two readings of this table were left out on purpose. The minimum-density cell names Townhouses and multi-family and nothing else, and Gresham defines a Multi-Family Dwelling as five units or more that is expressly not middle housing (3.0103.txt L291-L296) -- so a quadplex on one lot is neither, and the floor is encoded as not applying rather than borrowed from the nearest cell that does. The lot width/depth ratio of row C, 0.5 to 1, is held since 2026-10-21 as max_lot_depth_ratio 2 (width_to_depth 0.5): a lot at most twice as deep as it is wide. The height ceiling is ten STOREYS and the chapter prints no figure in feet for this district anywhere; note 18 states 45 feet for townhouses and only for townhouses, so the storey count is what is encoded and max_height_stories exists because of this row. Row H''s maximum front setback is delegated to Section 7.0512.A.2 inside the Rockwood Design District, which the footnote ledger already holds as unmeasured.'
   SC-RJ:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L79 "(Station Center - Ruby Junction) here will also permit auto-dependent uses". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.04", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.0400 Tables 4.0420/4.0430 (Corridor); 4.0433 and 7.0512.A.2; 7.0420(J)
@@ -9574,7 +9384,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9612,7 +9422,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42,L53-L57"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9690,6 +9500,10 @@ zones:
       via: "or/multnomah/gresham/7/7.0420.txt#L166"
     notes: 'Read against Tables 4.0420 and 4.0430 on 2026-08-19. A quadplex is a bare P here (L148), which makes this the loosest use permission left in Gresham -- and the lot standards are what bind: 10,000 sq ft and 100 feet of street frontage for anything residential, against a 5,000 sq ft Downtown and 4,000 in the DRL blocks. Splitting the plat escapes both, which is why note 6 and note 11 ride as unit_lots variants. The setbacks come from the Residential sub-cell of row G (L343-L347), which prints identical numbers in the RTC, SC and SC-RJ columns -- a reviewer has to read the range and count columns, and the range is what asks them to. Two readings of this table were left out on purpose. The minimum-density cell names Townhouses and multi-family and nothing else, and Gresham defines a Multi-Family Dwelling as five units or more that is expressly not middle housing (3.0103.txt L291-L296) -- so a quadplex on one lot is neither, and the floor is encoded as not applying rather than borrowed from the nearest cell that does. The lot width/depth ratio of row C, 0.5 to 1, is held since 2026-10-21 as max_lot_depth_ratio 2 (width_to_depth 0.5): a lot at most twice as deep as it is wide. The height ceiling is ten STOREYS and the chapter prints no figure in feet for this district anywhere; note 18 states 45 feet for townhouses and only for townhouses, so the storey count is what is encoded and max_height_stories exists because of this row. Row H''s maximum front setback is delegated to Section 7.0512.A.2 inside the Rockwood Design District, which the footnote ledger already holds as unmeasured.'
   CMU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L95 "permits small-scale commercial uses and mixed-use". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.04", "7.042"]
     cite_default:
       cite: Gresham Development Code 4.0400 Tables 4.0420/4.0430 (Corridor); 4.0433 and 7.0512.A.2; 7.0420(J)
@@ -9826,7 +9640,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9864,7 +9678,7 @@ zones:
       quote: "or/multnomah/gresham/4/4.0430.txt#L42-L46"
       # 8-ft general utility easement (lane pws-gw, 2026-11-29): GDC 9.0301
       # has every residential land division dedicate one along all "long lines"
-      # (sic, lot lines) abutting a public street (9.0300.easements.txt#L16), and PWS 2.07
+      # (sic, lot lines) abutting a public street (9.0301.txt#L3), and PWS 2.07
       # forbids a building over it. This yard is 5 ft, inside that 8, and no
       # recorded-easement layer is held, so the printed figure cannot certify
       # a lot on its own. flats/config/easements.yaml answers the question
@@ -9964,6 +9778,10 @@ zones:
       via: "or/multnomah/gresham/7/7.0420.txt#L166"
     notes: 'Read against Tables 4.0420 and 4.0430 on 2026-08-19. Corridor Mixed-Use, and dimensionally the twin of CMF one column to its left: the same 10,000 sq ft, the same 100 feet of frontage, the same 5 front and street-side, 0 interior side, 15 rear, the same 20 ft maximum front setback and the same 45 ft ceiling. Where it differs from SC is the density cell, which here is a bare 12 units per acre rather than a list of housing types -- so the floor does reach a quadplex, and read against the 10,000 sq ft minimum it makes the district a window: four units need at least 10,000 sq ft to satisfy the lot-size row and at most about 14,520 to satisfy the density floor. Neither number says that on its own. The ceiling of 24 units per acre is not binding on any lot that clears the floor.'
   RTC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/multnomah/gresham/4.0400.corridor.txt#L59 "Primary uses permitted in RTC are retail, commercial, services, office uses and housing.". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["4.04"]
     cite_default:
       cite: Gresham Development Code 4.0400 Tables 4.0420/4.0430 (Corridor); 4.0433 and 7.0512.A.2; 7.0420(J)
@@ -10608,7 +10426,15 @@ drawn_areas:
       the line cuts.
   rockwood_design_district:
     condition: rockwood_design_district
-    zones: [CC, CMF, CMU, MC, MDR-12, MDR-24, OFR, RTC, SC, SC-RJ]
+    # Every zone block, because the townhouse offset (defaults,
+    # townhouse_offset_every_units, when rockwood_design_district) asks the
+    # fact of every zone that does not override it. Listing only the ten
+    # zones the 4.0430 setback hold reached left the rest UNOBSERVED and
+    # held YELLOW (rel16 Multnomah read, finding G; mult-fixfwd 2026-12-04).
+    zones: [CC, CMF, CMU, MC, MDR-12, MDR-24, OFR, RTC, SC, SC-RJ,
+            LDR-5, LDR-7, TLDR, TR, LDR-PV, MDR-PV, HDR-PV, NC-PV, PUB-PV,
+            LDR-SW, VLDR-SW, RTI-SW, IND-SW, THR-SW, NC, HI, GI, DRL-1, DRL-2,
+            LDR/GB]
     file: or/multnomah/gresham/rockwood-design-district.geojson
     source: >-
       City of Gresham GIS, Planning MapServer layer 11 (Design Districts),
@@ -10620,6 +10446,10 @@ drawn_areas:
       Section 7.0512.A.2 rather than from the zone's table, and those
       setbacks are not encoded, so a lot inside the district stays flagged.
       A lot outside it is settled by the table and the hold lifts.
+      The same answer settles the townhouse offset (7.0512(B)(7) S10), which
+      reaches only inside the district (7.0502(A)): a lot at most 10 percent
+      inside owes no offset, one at least 90 percent inside owes it, and one
+      the line cuts stays unanswered.
 
 # Whether a private drive the lot abuts is a street here (FOLLOWUPS 4,
 # 2026-09-29): s4 reads a line within 50 ft of a private road as a street line.

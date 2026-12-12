@@ -48,10 +48,14 @@ def test_the_quote_is_the_printed_strip_and_its_widening(corpus: RuleSet) -> Non
     value = corpus.layers[WL].defaults["parking_street_setback_ft"]
     path, spans = value.prov.quote.split("#")
     lines = (STORE / path).read_text(encoding="utf-8").splitlines()
-    said = {int(s.lstrip("L")): lines[int(s.lstrip("L")) - 1] for s in spans.split(",")}
-    assert "Parking area landscaping" in said[45] and "residential uses (non-single-family)" in said[45]
-    assert "landscaped strip at least 10 feet in width" in said[61]
-    assert "shall be increased to 15 feet in width" in said[69]
+    said: list[str] = []
+    for s in spans.split(","):
+        first, _, last = s.replace("L", "").partition("-")
+        said += lines[int(first) - 1 : int(last or first)]
+    text = chr(10).join(said)
+    assert "Parking area landscaping" in text and "residential uses (non-single-family)" in text
+    assert "landscaped strip at least 10 feet in width" in text
+    assert "shall be increased to 15 feet in width" in text
 
 
 def test_quadfit_carries_the_same_figure_to_the_site_plan() -> None:

@@ -78,10 +78,20 @@
 # street may sit at the top of a "T" with a `cross` street, inside the stem's
 # pavement prolonged, in place of that intersection's separation; taken
 # only where every condition is measured (driveway_spacing.t_top_half).
+# `county_roads` (Canby): a county road inside the city is read by the
+# county entry `rules_of` too (its map and rules), and a frontage on one
+# takes the stricter answer of the two (blocked over unread over clear).
 # `unlisted_default` (Portland): the code's own class for every street its
 # map does not draw; a street the map leaves out takes `rank` where Metro
 # types it a public local street (no OpenStreetMap agreement asked, as the
 # code states the class). Never with `unlisted_quiet`.
+# `street_end` (FOLLOWUPS 246, coordinator 2026-12-05): what the code
+# measures its spacing from (an intersection, its right-of-way lines or curb,
+# another access), quoted with `words` the quote prints. A frontage facing a
+# public street's dead end (a bulb, a stub) is then read by the street that
+# ends there and spaced from the junctions in reach (driveway_spacing
+# end_reading / end_answer). An entry without one leaves it unread (Canby:
+# its county roads would ask whether the dead-end street is the county's).
 
 jurisdictions:
   or/washington/tigard:
@@ -116,6 +126,10 @@ jurisdictions:
         basis: right_of_way_line
         cite: TDC 18.920.030.I.2, minimum driveway setback from a collector or arterial street intersection 150 feet, from the right-of-way line of the intersecting street to the throat of the driveway
         quote: or/washington/tigard/tdc.18.920.access.txt#L117
+    street_end:
+      cite: TDC 18.920, the driveway setback measured from the right-of-way line of the intersecting street
+      quote: or/washington/tigard/tdc.18.920.access.txt#L117
+      words: "measured from the right-of-way line of the intersecting street"
 
   or/washington/_unincorporated:
     map: street_class_washington
@@ -159,6 +173,10 @@ jurisdictions:
         cite: CDC 501-8.5 B(4)(b), access to a Principal Arterial is subject to approval by ODOT through the State's Access Management Policy
         quote: or/washington/_unincorporated/cdc.501.public-facilities.txt#L979-L982
     from_intersections: []
+    street_end:
+      cite: CDC 501-8.5 A, distances from the Point-of-Intersection of ultimate right-of-way lines
+      quote: or/washington/_unincorporated/cdc.501.public-facilities.txt#L880-L882
+      words: "Point-of-Intersection"
 
   or/clackamas/_unincorporated:
     map: street_class_clackamas
@@ -202,6 +220,12 @@ jurisdictions:
         cite: Roadway Standards 220.3 Table 2-1 note **, access placed a minimum of 100 feet from any intersection with an arterial roadway, measured centerline to centerline
         quote: or/clackamas/_unincorporated/roadway.220.txt#L52
         quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
+    street_end:
+      cite: Roadway Standards 220.3 Table 2-1, spacing measured from the proposed centerline to the centerline of an existing access or roadway; note **, access a minimum of 100 feet from any intersection with an arterial roadway
+      quote: or/clackamas/_unincorporated/roadway.220.txt#L52
+      words: "from any intersection with an arterial roadway"
+      quote_also: or/clackamas/_unincorporated/roadway.220.txt#L29
+      words_also: "centerline of an existing access"
 
   or/clackamas/tualatin:
     map: street_class_tualatin_tsp
@@ -241,17 +265,17 @@ jurisdictions:
       collector:
         figure_ft: 200
         cite: TDC 75.030 Table 75-1, Collector minimum access spacing 200 feet unrestricted; access points include private driveways
-        quote: or/clackamas/tualatin/75.access-management.txt#L134-L157
+        quote: or/clackamas/tualatin/75/75.030.txt#L6-L26
       arterial:
         figure_ft: 400
         cite: TDC 75.030 Table 75-1, Arterial minimum access spacing 400 feet unrestricted
-        quote: or/clackamas/tualatin/75.access-management.txt#L156
-        quote_also: or/clackamas/tualatin/75.access-management.txt#L134-L136
+        quote: or/clackamas/tualatin/75/75.030.txt#L25
+        quote_also: or/clackamas/tualatin/75/75.030.txt#L6-L7
       primary_arterial:
         figure_ft: 800
         cite: TDC 75.030 Table 75-1, Primary Arterial minimum access spacing 800 feet unrestricted
-        quote: or/clackamas/tualatin/75.access-management.txt#L155
-        quote_also: or/clackamas/tualatin/75.access-management.txt#L134-L136
+        quote: or/clackamas/tualatin/75/75.030.txt#L24
+        quote_also: or/clackamas/tualatin/75/75.030.txt#L6-L7
     from_intersections:
       # "an Arterial" is read to take in a Primary Arterial, the busier
       # class of the same name (the stricter side).
@@ -260,37 +284,40 @@ jurisdictions:
         figure_ft: 200
         basis: centreline
         cite: TDC 75.030 Table 75-1, Local, Connector and Neighborhood Route 200 feet from an intersection with an Arterial or Collector, centerline to centerline
-        quote: or/clackamas/tualatin/75.access-management.txt#L166-L175
-        quote_also: or/clackamas/tualatin/75.access-management.txt#L137-L138
+        quote: or/clackamas/tualatin/75/75.030.txt#L35-L42
+        quote_also: or/clackamas/tualatin/75/75.030.txt#L8
       - driveway_on: [connector, neighborhood_route]
         cross: [connector, neighborhood_route, local]
         figure_ft: 100
         basis: centreline
         cite: TDC 75.030 Table 75-1, Connector and Neighborhood Route 100 feet from other street intersections, centerline to centerline
-        quote: or/clackamas/tualatin/75.access-management.txt#L166-L172
+        quote: or/clackamas/tualatin/75/75.030.txt#L35-L39
+    street_end:
+      cite: TDC 75.040 (a), intersection and driveway spacing is measured from centerline of the first access to centerline of the second access
+      quote: or/clackamas/tualatin/75/75.030.txt#L8
+      words: "spacing is measured from centerline of the first access"
 
   or/washington/cornelius:
-    # No city TSP layer is published (scouted 2026-11-09). Washington
-    # County's map draws Cornelius roads and answers the busy-or-not
-    # question of this check there (Steph 2026-11-10, rulings.yaml
-    # 2026-11-10-cornelius-county-street-map: "Only for busy roads" -- used
-    # for this question only, never for corners, widening or anything else
-    # in Cornelius, so its pipeline entry does not serve the city). Read as
-    # for county lots: FClass2 4 Collector and 3 / 2 Arterial are the
-    # code's busy streets; 5 Neighborhood Route, and a street the map does
-    # not draw where Metro types it local and OpenStreetMap calls it
-    # residential, are local streets (the code's classes are arterial,
-    # collector, industrial and local). Anything else stays unread.
-    map: street_class_washington
-    map_ruling: 2026-11-10-cornelius-county-street-map
+    # The city's own TSP Figure 8-1, Functional Classification, as the 2020
+    # amendment prints it (Ord. 2020-02, "Revised March 15, 2019"; the 2018
+    # printing's figure draws other lines), traced onto Metro's centrelines
+    # (street_class_cornelius; FOLLOWUPS 247(c), replacing the county map
+    # that stood in under rulings.yaml 2026-11-10-cornelius-county-street-map).
+    # The TSP's classes are "arterial, collector, and local streets"
+    # (tsp.2020.functional-class L5-L6), the code's own (pws.2.streets
+    # L3-L9); the figure's Principal Arterial (Highway 47 / Baseline) is an
+    # arterial. The figure draws the local streets too: a centreline it
+    # does not draw, a private road and a Cornelius Industrial Street (a
+    # class no row below names) leave the frontage unread -- no `unlisted`.
+    map: street_class_cornelius
     classes:
-      '5': local
-      '4': collector
-      '3': arterial
-      '2': arterial
-    unlisted: local
+      Local: local
+      Collector: collector
+      Arterial: arterial
+      Principal Arterial: arterial
     # The code also spaces driveways from industrial streets (pws.2.streets
-    # L3-L4, L7-L9), a class the county map does not hold. Coordinator
+    # L3-L4, L7-L9). The figure bands its Cornelius Industrial Streets on a
+    # raster layer the trace reads only partly (two lines). Coordinator
     # 2026-11-10, never a false GREEN: a street read local (or Neighborhood
     # Route) is unread wherever it may be industrial -- any line of it, by
     # name, within 60 ft of a Cornelius industrial district (M-1 General
@@ -331,6 +358,35 @@ jurisdictions:
         basis: right_of_way_line
         cite: Cornelius Public Works Standards 2.c.1, and 25 feet back from the right-of-way of a local street
         quote: or/washington/cornelius/pws.2.streets.txt#L4-L5
+    # The zone's own code is STRICTER here, not a relief (FOLLOWUPS 201 hunt,
+    # hunts-201-58, 2026-12-05): the A-2, C-2, CR, GMU, LI and M-1 district
+    # sections each say, under Internal Access, "No entrance or exit shall be
+    # located closer than 100 feet to any intersection of a public street,
+    # unless there is no reasonable alternative" (A-2 L302) -- every
+    # intersection, local streets included, where the Public Works
+    # Standards hold 25 ft from a local one. Read from the cross street's
+    # right-of-way line (the stricter of the two places "the intersection"
+    # could be measured from). "Unless there is no reasonable alternative"
+    # is the city engineer's call (CR L304, GMU L603): a frontage short of
+    # 100 ft is BLOCKED, which this check makes YELLOW with a flag, never
+    # RED (rulings.yaml 2026-11-09-busy-road-driveway-spacing-yellow). Until
+    # now cornelius.yaml carried it as "A doubt" and nothing held it. The
+    # zone list carries Metro's spellings (A2, C2, M1) beside the code's.
+    zone_relief:
+      zones: [A-2, A2, C-2, C2, CR, GMU, LI, M-1, M1]
+      cite: Cornelius CMC 18.35 (A-2), 18.45 (C-2), 18.70 (CR), 18.75 (GMU), 18.54 (LI) and 18.55 (M-1), Internal Access, no entrance or exit closer than 100 feet to any intersection of a public street, unless there is no reasonable alternative
+      quote: or/washington/cornelius/cmc.18.35.a-2.txt#L302
+      from_intersections:
+        - driveway_on: [local]
+          cross: [local, collector, arterial]
+          figure_ft: 100
+          basis: right_of_way_line
+          cite: Cornelius CMC 18.35 (A-2) Internal Access, no entrance or exit closer than 100 feet to any intersection of a public street, unless there is no reasonable alternative (the same sentence in 18.45 C-2, 18.54 LI, 18.55 M-1, 18.70 CR and 18.75 GMU)
+          quote: or/washington/cornelius/cmc.18.35.a-2.txt#L302
+    street_end:
+      cite: PWS 2 driveways 1, driveways on local streets back from the right-of-way of an arterial, collector, or industrial street
+      quote: or/washington/cornelius/pws.2.streets.txt#L3-L4
+      words: "back from the right-of-"
 
   or/washington/beaverton:
     map: street_class_beaverton
@@ -425,9 +481,33 @@ jurisdictions:
           cite: BDC Table 60.05.60.2 S12, notwithstanding the corner clearance for driveway standards in the EDM, driveways may be located as close as 3 or 6 feet from property lines depending on sidewalk type classified by the EDM (Table 60.05.60.3 S12.a the same for townhouses)
           quote: or/washington/beaverton/60.05/60.05.60.txt#L397-L399
           quote_also: or/washington/beaverton/60.05/60.05.60.txt#L874-L876
+    # Coverage wave 1 (cov-wash, 2026-12-05). BDC 60.55.35.3.E: "In the
+    # Cooper Mountain Community Plan area, vehicular access to Neighborhood
+    # Routes west of SW 175th Avenue shall be limited": none between
+    # intersections 350 feet apart or less (E.1), one per 350 feet beyond
+    # (E.2), each side of the route counted on its own. No map holds the
+    # accesses already on a block face, so a Neighborhood Route frontage in
+    # the four CM zones (which implement the plan, bdc.20.22.cooper-mountain
+    # .txt#L9) can never be shown to clear: barred, YELLOW with the flag. The
+    # "west of SW 175th" limb is not measured, so a CM lot east of it is held
+    # the same way (the cautious side). E.3's design exception removing bike
+    # lanes is an engineer's approval, not taken.
+    zone_bar:
+      zones: [CM-RM, CM-MR, CM-HDR, CM-CS]
+      cite: BDC 60.55.35.3.E, in the Cooper Mountain Community Plan area vehicular access to Neighborhood Routes west of SW 175th Avenue is limited
+      quote: or/washington/beaverton/60.55/60.55.35.txt#L34-L36
+      frontage:
+        neighborhood_route:
+          figure_ft: 350
+          cite: BDC 60.55.35.3.E.1 and E.2, no vehicular access between intersections 350 feet or less apart, and one vehicular access per 350 feet between intersections beyond that
+          quote: or/washington/beaverton/60.55/60.55.35.txt#L38-L39
   # --- FOLLOWUPS 178 (2026-11-13): the cities whose stored code holds a
   # spacing rule the screen did not apply. Each map was already registered
   # for the corner-lot lowest-class rule and serves its own city.
+    street_end:
+      cite: EDM 210.21 Table, minimum distance between face of curb of intersecting street and nearside edge of driveway
+      quote: or/washington/beaverton/edm.210.21.driveways.txt#L13-L15
+      words: "face of curb of intersecting street"
 
   or/multnomah/gresham:
     map: street_class_gresham
@@ -507,6 +587,12 @@ jurisdictions:
         basis: curb_return
         cite: Gresham PWS Table 6.03, minimum distance from driveway centerline to curb return, residential, 45 feet (Minor Arterial, Collectors, Local, Minor Access Street)
         quote: or/multnomah/gresham/pws.6.03-6.04.txt#L36-L45
+    street_end:
+      cite: PWS 6.04 Table, minimum distance from driveway centerline to curb return; PWS curb return radii between intersecting streets
+      quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
+      words: "Driveway Centerline to Curb Return"
+      quote_also: or/multnomah/gresham/pws.txt#L3470
+      words_also: "curb return radii between intersecting streets"
 
   or/clackamas/oregon-city:
     map: street_class_oregon_city
@@ -528,6 +614,18 @@ jurisdictions:
       Collector: collector
       Minor Arterial: arterial
       Major Arterial: arterial
+    # A street the map leaves out entirely (FOLLOWUPS 194 leftover, 2026-12-05,
+    # the Gresham reading carried here: the map has no line for some streets, e.g. subdivisions built after it) reads Local only where Metro
+    # types it a minor residential street AND OpenStreetMap calls it
+    # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
+    # "yes, when both agree"); any disagreement leaves it unread. A line the
+    # map draws with no type (flats/geom/street_class.py ClassSpec.untyped)
+    # reads the same way, where only such lines run beside the lot (Steph
+    # 2026-12-07, "trust if both agree", 2026-12-07-untyped-street-both-agree);
+    # its other unnamed values stay unread.
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
     frontage: {}
     from_intersections:
       - driveway_on: [arterial]
@@ -551,6 +649,10 @@ jurisdictions:
         cite: OCMC Table 16.12.035.A, Local Streets, minimum distance from a street corner to a driveway 25 feet; 16.12.035.B
         quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L18
         quote_also: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
+    street_end:
+      cite: OCMC 16.12.035 A.3, the distance from a street corner to a driveway is measured along the right-of-way from the edge of the intersection right-of-way
+      quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
+      words: "distance from a street corner to a driveway is measured along the right-of-way"
 
   or/clackamas/west-linn:
     map: street_class_west_linn
@@ -581,6 +683,18 @@ jurisdictions:
       '6': collector
       '5': arterial
       '3': arterial
+    # A street the map leaves out entirely (FOLLOWUPS 194 leftover, 2026-12-05,
+    # the Gresham reading carried here: the map has no line for some streets) reads Local only where Metro
+    # types it a minor residential street AND OpenStreetMap calls it
+    # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
+    # "yes, when both agree"); any disagreement leaves it unread. A line the
+    # map draws with no type (flats/geom/street_class.py ClassSpec.untyped)
+    # reads the same way, where only such lines run beside the lot (Steph
+    # 2026-12-07, "trust if both agree", 2026-12-07-untyped-street-both-agree);
+    # its other unnamed values stay unread.
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
     frontage:
       neighborhood_route:
         figure_ft: 50
@@ -605,6 +719,10 @@ jurisdictions:
         cite: West Linn TSP (2016) Table 15, Local Commercial Street, between street intersections and driveways 50 feet (Local Residential Street 35 feet); CDC 48.060(C)(6), no curb cut on a local street closer to an intersecting street right-of-way line than 35 feet
         quote: or/clackamas/west-linn/tsp.access-spacing.txt#L59-L60
         quote_also: or/clackamas/west-linn/48/48.060.txt#L8,L20
+    street_end:
+      cite: CDC 48.060 C, no curb cuts closer to an intersecting street right-of-way line than the following
+      quote: or/clackamas/west-linn/48/48.060.txt#L8
+      words: "closer to an intersecting street right-of-way line"
 
   or/clackamas/milwaukie:
     map: street_class_milwaukie
@@ -632,6 +750,18 @@ jurisdictions:
       Local Access Arterial: arterial
       Multimodal Travel Priority Arterial: arterial
       Through Movement Priority Arterial: arterial
+    # A street the map leaves out entirely (FOLLOWUPS 194 leftover, 2026-12-05,
+    # the Gresham reading carried here: the map has no line for some streets) reads Local only where Metro
+    # types it a minor residential street AND OpenStreetMap calls it
+    # residential (ruling 2026-10-09-quiet-street-both-agree, scope global,
+    # "yes, when both agree"); any disagreement leaves it unread. A line the
+    # map draws with no type (flats/geom/street_class.py ClassSpec.untyped)
+    # reads the same way, where only such lines run beside the lot (Steph
+    # 2026-12-07, "trust if both agree", 2026-12-07-untyped-street-both-agree);
+    # its other unnamed values stay unread.
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
     frontage:
       collector:
         figure_ft: 300
@@ -644,6 +774,63 @@ jurisdictions:
         quote: or/clackamas/milwaukie/12.16/12.16.040.txt#L26
         quote_also: or/clackamas/milwaukie/12.16/12.16.040.txt#L64-L65
     from_intersections: []
+    street_end:
+      cite: MMC 12.16.040, spacing between accessways and street intersections is measured to the nearest face of curb of the intersecting street
+      quote: or/clackamas/milwaukie/12.16/12.16.040.txt#L21
+      words: "nearest face of curb of the intersecting street"
+
+  or/clackamas/happy-valley:
+    map: street_class_happy_valley
+    # 2026-12-04 (flats/new-cards: the TSP card rel16's wider ledger opened).
+    # HV LDC 16.44.120.B.4.b.v, among the standards for "Development with
+    # access directly from a public or private street" that 16.44.120.A
+    # applies to new quadplexes and townhomes: "Driveways shall comply with
+    # the City's access spacing standards." Those are the TSP's Table 8-2
+    # (March 2023): minimum access spacing, full access / limited
+    # (right-in/right-out) access, Major Arterial 1,000 / 500 ft, Minor
+    # Arterial 600 / 300 ft, Collector 400 / 200 ft, "measured ... from the
+    # nearest edge of pavement of the first access to the nearest edge of
+    # pavement of the second access" -- intersections and driveways both. No
+    # map holds driveways: those frontages are barred (YELLOW with the
+    # call-the-city flag, 2026-11-09-busy-road-driveway-spacing-yellow).
+    # Neighborhood and Local print only a 530 ft MAXIMUM spacing (a street
+    # grid figure) and no minimum: a frontage on either holds no spacing rule.
+    # Expressway (Highway 212/224) is not in the table: unread. The map is
+    # Figure 8-3 traced (street_class_happy_valley, FOLLOWUPS 100(b)): a line
+    # it does not draw ("Undrawn") or a private road ("Private") ranks
+    # nothing, so a frontage on one is unread -- the TSP prints no catch-all
+    # class. B.4's "This section is not applicable to middle housing child
+    # lots" would free the four-unit-lot form; holding it on every lot can
+    # only cost colour (as corner_access_street in happy-valley.yaml).
+    # `figure_ft` is the limited-access figure, the smallest the table
+    # prints for the class (a barred frontage is barred at either).
+    classes:
+      Local: local
+      Neighborhood: neighborhood
+      Collector: collector
+      Minor Arterial: minor_arterial
+      Major Arterial: major_arterial
+    frontage:
+      collector:
+        figure_ft: 200
+        cite: HV LDC 16.44.120.B.4.b.v, driveways shall comply with the City's access spacing standards; TSP Table 8-2, Collector minimum access spacing 400 feet with full access, 200 feet with limited access
+        quote: or/clackamas/happy-valley/tsp.functional-class.txt#L1-L14,L17-L18
+        quote_also: or/clackamas/happy-valley/16.44/16.44.120.txt#L178,L201
+      minor_arterial:
+        figure_ft: 300
+        cite: HV LDC 16.44.120.B.4.b.v; TSP Table 8-2, Minor Arterial minimum access spacing 600 feet with full access, 300 feet with limited access
+        quote: or/clackamas/happy-valley/tsp.functional-class.txt#L1-L13,L17-L18
+        quote_also: or/clackamas/happy-valley/16.44/16.44.120.txt#L178,L201
+      major_arterial:
+        figure_ft: 500
+        cite: HV LDC 16.44.120.B.4.b.v; TSP Table 8-2, Major Arterial minimum access spacing 1,000 feet with full access, 500 feet with limited access
+        quote: or/clackamas/happy-valley/tsp.functional-class.txt#L1-L12,L17-L18
+        quote_also: or/clackamas/happy-valley/16.44/16.44.120.txt#L178,L201
+    from_intersections: []
+    street_end:
+      cite: TSP Table 8-2 note, intersection and driveway spacing is measured from the nearest edge of pavement of the first access to that of the second
+      quote: or/clackamas/happy-valley/tsp.functional-class.txt#L17-L18
+      words: "Intersection and driveway spacing is measured"
 
   or/multnomah/fairview:
     map: street_class_fairview
@@ -692,6 +879,10 @@ jurisdictions:
       cite: FMC 19.162.020(G)(2), access spacing at controlled intersections (four-way stop sign or traffic signal) determined by the TSP (not held; stop signs are not mapped, so every corner lot is held)
       quote: or/multnomah/fairview/19.162/19.162.020.txt#L109
       ruling: 2026-11-14-fairview-hold-every-corner
+    street_end:
+      cite: FMC 19.162.020 G, driveway accesses separated from other driveways and street intersections
+      quote: or/multnomah/fairview/19.162/19.162.020.txt#L101
+      words: "separated from other driveways and street intersections"
 
   or/washington/sherwood:
     map: street_class_sherwood
@@ -745,34 +936,46 @@ jurisdictions:
         unread_cross: [neighborhood_route, collector, arterial]
         unread_cite: SZCDC 16.106.040.M.2.a, access points near an intersection with a Neighborhood Route, Collector or Arterial located beyond the influence of standing queues of the intersection (AASHTO; not measured)
         unread_quote: or/washington/sherwood/16.106/16.106.040.txt#L77-L78
+    street_end:
+      cite: SZCDC 16.106.040 1, measurement from the Point-of-Intersection of ultimate right-of-way lines
+      quote: or/washington/sherwood/16.106/16.106.040.txt#L63-L64
+      words: "Point-of-Intersection"
 
   or/clackamas/wilsonville:
     map: street_class_wilsonville
     # Functional_Class verbatim (the TSP's four classes). The map draws
     # local streets too; a street it leaves out is unread.
     #
-    # The Public Works Standards' driveway rules reach middle housing in one
-    # sentence only, Planning Code 4.113(.14)D.4.c.ii (triplexes and
-    # quadplexes; G.5.c.ii says the same of cluster housing): a lot with more
-    # than one frontage, every one a collector or arterial, meets the
-    # access standards of the Public Works Standards (the route the
-    # wilsonville.yaml refusal of pws.201.2.23 records). There PWS
-    # 201.2.23(g) Table 2.12 spaces access along a collector (100 ft
-    # minimum) and arterials (600 / 1,000 ft): barred, as no map holds
-    # driveways. A lot with any local frontage, or with one frontage, is
-    # not reached. 201.2.23(g)(2)'s deviation is the engineer's call the
-    # flag names.
+    # EVERY LOT (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-wilsonville-driveway-rules-every-lot: "Every lot"). Until
+    # then the Public Works Standards' driveway rules were read as reaching
+    # middle housing only through Planning Code 4.113(.14)D.4.c.ii (a lot
+    # with more than one frontage, every one a collector or arterial;
+    # 4/4.113.txt#L353-L357), an `applies: every_frontage_busy` gate here --
+    # the 2026-09-01 route reading, superseded (rulings.yaml
+    # 2026-09-01-wilsonville-pws-driveways-route-only). The route that reaches
+    # every lot: 4.177(.01), "Development ... shall comply with ... the
+    # Wilsonville Public Works Standards" (4.planning.txt#L15734-L15735), and
+    # PWS 201.1.04(b), "Access to city, county, and public roads shall conform
+    # to ... Section 201.2.23, 'Driveways'" (pws.txt#L2381-L2383).
+    #
+    # 201.2.23(g) Table 2.12 spaces access along a collector (100 ft minimum)
+    # and arterials (600 / 1,000 ft): barred, as no map holds driveways.
+    # 201.2.23(e): "For residential developments, driveway access from the
+    # nearest intersection shall be a minimum of 50 feet (as measured from
+    # near edge of driveway drop to near face of curb at intersection)". No
+    # map holds the curb; the pass bound measures from the cross street's
+    # right-of-way line plus the 35 ft return allowance (`curb_return`, the
+    # cautious reading of "near face of curb at intersection"), the fail
+    # bound centreline to centreline; between, unread. (e)'s "unless
+    # otherwise approved in writing" and (g)(2)'s deviation are the
+    # engineer's call the flag names. The driveway width (201.2.23(l), 12 ft
+    # one-way, 20 ft two-way) is in wilsonville.yaml.
     classes:
       Local Street: local
       Collector: collector
       Minor Arterial: arterial
       Major Arterial: arterial
-    applies:
-      cite: Wilsonville Planning Code 4.113(.14)D.4.c.ii, lots or parcels with more than one frontage and frontages only on collectors and/or arterial streets must meet the access standards in the Wilsonville Public Works Standards
-      quote: or/clackamas/wilsonville/4/4.113.txt#L353-L357
-      quote_also: or/clackamas/wilsonville/pws.201.2.23.txt#L24-L25
-      when: every_frontage_busy
-      busy: [collector, arterial]
     frontage:
       collector:
         figure_ft: 100
@@ -784,25 +987,50 @@ jurisdictions:
         cite: Wilsonville PWS 201.2.23(g) Table 2.12, Minor Arterial access spacing minimum 600 feet (Major Arterial 1000)
         quote: or/clackamas/wilsonville/pws.201.2.23.txt#L43
         quote_also: or/clackamas/wilsonville/pws.201.2.23.txt#L42
-    from_intersections: []
+    from_intersections:
+      - driveway_on: [local, collector, arterial]
+        cross: [local, collector, arterial]
+        figure_ft: 50
+        basis: curb_return
+        cite: Wilsonville PWS 201.2.23(e), for residential developments driveway access from the nearest intersection a minimum of 50 feet, measured from near edge of driveway drop to near face of curb at intersection (every lot, Steph 2026-12-05)
+        quote: or/clackamas/wilsonville/pws.201.2.23.txt#L18-L20
+        quote_also: or/clackamas/wilsonville/pws.txt#L2381-L2383
 
   # --- FOLLOWUPS 205: Canby, Gladstone, Hillsboro -------------------------
   #
-  # None of the three publishes a street-class map this corpus holds
-  # (Hillsboro publishes one, not acquired; see the hand-off). Each borrows
-  # the county map its county entry reads, for this check only, as Cornelius
-  # does by Steph's ruling of 2026-11-10. Steph RULED 2026-11-18 that the
-  # county street maps may stand in for these three, as built: `map_ruling`
-  # names it (rulings.yaml 2026-11-18-county-street-maps-stand-in-<city>). A street
+  # Gladstone publishes no street-class map this corpus holds. It borrows
+  # the county map its county entry reads, for this check only, as
+  # Cornelius did by Steph's ruling of 2026-11-10. Steph RULED 2026-11-18
+  # that the county street maps may stand in, as built: `map_ruling` names
+  # it (rulings.yaml 2026-11-18-county-street-maps-stand-in-<city>). A street
   # the map does not draw reads local under 2026-10-09-quiet-street-both-agree
   # (Metro types it a minor residential street AND OpenStreetMap calls it
-  # residential, "yes, when both agree"). Neither county map is
-  # registered to serve these cities, so no other reader takes it up there.
-  # A busy city street the county map does not draw is neither: unread.
+  # residential, "yes, when both agree"). The county map is not registered
+  # to serve Gladstone, so no other reader takes it up there. A busy city
+  # street the county map does not draw is neither: unread.
+  # Canby and Hillsboro read their own TSP figures since FOLLOWUPS 247(c)
+  # (2026-12-05): Canby's Figure 18 traced, Hillsboro's Figure 5-1 layer.
+    street_end:
+      cite: PWS 201.2.23 e, driveway access from the nearest intersection, measured to near face of curb at intersection; g, access spacing, including driveways, alleys and streets
+      quote: or/clackamas/wilsonville/pws.201.2.23.txt#L18
+      words: "driveway access from the nearest intersection"
+      quote_also: or/clackamas/wilsonville/pws.201.2.23.txt#L24
+      words_also: "Access spacing, including driveways"
 
   or/clackamas/canby:
-    # Clackamas County's road inventory (county roads only). CONNECTOR is
-    # left unnamed: Canby has no such class (unread).
+    # Canby's own 2026 TSP Figure 18, Street Functional Classifications
+    # (adopted 2026-05-20, replacing the 2010 TSP), traced onto Metro's
+    # centrelines (street_class_canby). It colours the Arterials,
+    # Collectors and Neighborhood Routes (tsp.functional-class L17-L23);
+    # "All streets not classified as Arterial, Collector, or Neighborhood
+    # Routes are classified as Local streets" (L64-L65). The code's row is
+    # "Neighborhood/Local" (Table 16.46.30), so a Neighborhood Route is a
+    # local street here. A street the figure does not colour reads local
+    # only where Metro and OpenStreetMap both say so (`unlisted`, the
+    # standing quiet-street rule, as on Tualatin's classified-only map);
+    # any other is unread. OR 99E (the figure's Highway: the TSP leaves its
+    # class to the state, L7-L9) and a line the trace could not settle
+    # (Undrawn) are unread.
     #
     # CMC Table 16.46.30 and the Minimum Driveway Spacing table of
     # 16.10.070(B)(9)(g) print the same figures. Arterial: 330 ft driveway
@@ -827,14 +1055,30 @@ jurisdictions:
     # read local is unread wherever it may be one -- any line of it, by
     # name, within 60 ft of an M-1, M-2 or C-M district on the city's zoning
     # map (C-M, Commercial-Manufacturing, counted: its streets may be).
-    map: street_class_clackamas
-    map_ruling: 2026-11-18-county-street-maps-stand-in-canby
+    map: street_class_canby
     classes:
-      LOCAL: local
-      COLLECTOR: collector
-      MINOR ARTERIAL: arterial
-      MAJOR ARTERIAL: arterial
+      Neighborhood Route: local
+      Collector: collector
+      Arterial: arterial
     unlisted: local
+    # COUNTY ROADS IN CANBY (coordinator 2026-12-05, FOLLOWUPS 247(c)). A
+    # county road inside the city is still a right-of-way "under the
+    # jurisdiction of Clackamas County", to which the Roadway Standards
+    # apply (110 c), roadway.110 L6-L8); a new driveway onto one needs the
+    # county's Entrance Permit (130.4.2 a), roadway.130 L3-L6), and an
+    # access subject to the Entrance Permit Matrix keeps Table 2-1's spacing
+    # (220.3, roadway.220 L25-L26). Where the county's inventory map (county
+    # roads only) draws a frontage's street, the frontage is also read by
+    # the county entry's rules off that map -- Collector 150 ft, Minor
+    # Arterial 250 ft (barred), 100 ft from an arterial for a local or
+    # connector -- and takes the stricter answer; drawn but unclassed is
+    # unread. Which county roads the city has taken over is not held: every
+    # road the inventory draws is read as the county's.
+    county_roads:
+      rules_of: or/clackamas/_unincorporated
+      cite: Clackamas County Roadway Standards 110 c), the Standards apply to all improvements in right-of-ways under the jurisdiction of Clackamas County; 130.4.2 a), an Entrance Permit for new driveways to a right-of-way under County jurisdiction; 220.3 and Table 2-1, minimum access spacing
+      quote: or/clackamas/_unincorporated/roadway.110.txt#L6-L8
+      quote_also: or/clackamas/_unincorporated/roadway.130.txt#L3-L6
     industrial_streets:
       zoning: zoning_canby
       city_field: CITY
@@ -939,6 +1183,10 @@ jurisdictions:
         cite: EMC 16.116.010 (C)(2), new property access shall not be permitted within fifty feet of an intersection unless no other reasonable access is available; (C)(1) and Table 16.116.030, local streets 10 feet
         quote: or/clackamas/estacada/16.116/16.116.010.txt#L32
         quote_also: or/clackamas/estacada/16.116/16.116.030.txt#L9,L14,L16
+    street_end:
+      cite: EMC 16.116.010 B.1, the distance from a street intersection to a driveway or other street access
+      quote: or/clackamas/estacada/16.116/16.116.010.txt#L30
+      words: "distance from a street intersection to a driveway"
 
   or/clackamas/gladstone:
     # Clackamas County's road inventory (county roads only), standing in for
@@ -1003,11 +1251,74 @@ jurisdictions:
         basis: right_of_way_line
         cite: Gladstone Public Works Design Standards 2017 5.0070(D)(2)(e)-(f), no curb cut closer to an intersecting street right-of-way line than 35 ft on a neighborhood route or a local street when intersecting any other street (printed pp.9-10)
         quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L471-L472
+    street_end:
+      cite: PWDS 5 streets 2, no curb cuts closer to an intersecting street right-of-way line than the following
+      quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464
+      words: "closer to an intersecting street right-of-way line"
+
+  or/clackamas/sandy:
+    # SDC 17.98.80 A (lane clack-gaps-1204, 2026-12-04): spacing "shown in
+    # the City of Sandy 2023 Transportation System Plan Tables 5 and 6 and in
+    # the following tables" (sandy/17.98/17.98.80.txt#L7). Table 17.98.80.A.1,
+    # minimum driveway spacing "(public street to driveway and driveway to
+    # driveway)": collector 300 ft (150 right-in/right-out), minor arterial
+    # 400 ft (200), major arterial Table A.2 (Highway 26), local street 20 ft,
+    # "measured from center to center of adjacent approaches" (#L11-L14).
+    # TSP Table 5 prints the same arterial and collector figures and, for a
+    # local street, "Covered by the Sandy Development Code"; Table 6 is
+    # ODOT's highway spacing (tsp.2023.access-spacing.txt#L13-L52, stored
+    # 2026-12-04). Every figure above a local street spaces a driveway from
+    # other driveways, which no map holds, so such a frontage could never
+    # clear here -- and none needs to be named: Sandy publishes no class map,
+    # and a street line no map reads local is already held out of GREEN by
+    # the right-of-way width hold (flats/geom/dedication.py WIDTHS_UNREAD,
+    # lane dedicate-sandy-glad), so every Sandy GREEN stands on streets Metro
+    # and OpenStreetMap both call local.
+    #
+    # THE MAP. The county inventory names no class here (`classes` empty):
+    # it is not standing in for a city map. A line it leaves out reads local
+    # only where Metro and OpenStreetMap both call it local (`unlisted`, the
+    # standing quiet-street rule, which `map_ruling` names); its own LOCAL
+    # roads take the same rank, as Sandy's dedication reads them
+    # (street_row_clackamas_city). Every other line -- a county collector
+    # or arterial, Highway 26, a street the sources disagree on -- is unread
+    # (YELLOW with the flag), the colour the width hold already gives it.
+    # So this entry only adds the local street's 20 ft, measured centre to
+    # centre from every intersecting street (any side, a cross street read
+    # or not); it can hold a lot, never open one.
+    #
+    # NOT HELD: the 20 ft between two driveways on a local street (see NOT
+    # HELD above); (B)'s engineer approval and (C)'s one access to an
+    # arterial or collector reach only frontages already held.
+    map: street_class_clackamas
+    map_ruling: 2026-10-09-quiet-street-both-agree
+    classes: {}
+    unlisted: local
+    from_intersections:
+      - driveway_on: [local]
+        cross: [local]
+        figure_ft: 20
+        basis: centreline
+        cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a local street 20 feet, measured from center to center of adjacent approaches; TSP 2023 Table 5 leaves the local street to the Development Code
+        quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
+        quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L19-L20,L26-L34,L48-L52
+    street_end:
+      cite: SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway)
+      quote: or/clackamas/sandy/17.98/17.98.80.txt#L13
+      words: "public street to driveway"
 
   or/washington/hillsboro:
-    # Washington County's map, read as the county and Cornelius read it:
-    # FClass2 4 Collector and 3 / 2 Arterial are busy; 5 Neighborhood Route
-    # is the standards' own Neighborhood Route; 1 Freeway is unnamed.
+    # The city's 2022 TSP Figure 5-1 as the layer TSP Roadway Functional
+    # Class Plan 2022 holds it (street_class_hillsboro; FOLLOWUPS 247(c),
+    # replacing the county map that stood in under rulings.yaml
+    # 2026-11-18-county-street-maps-stand-in-hillsboro). The layer sits on a
+    # Portland State University account, not the city's server, and could
+    # not be checked against the adopted figure (the city's site refuses
+    # automated fetches): each line is raised to Washington County's class
+    # where that is busier (the file's `source`). Its classes are the
+    # standards' own words (Figure 230.6: Arterial, Collector, Neighborhood
+    # Route, Local Road). The layer draws local streets: a street it has no
+    # line for is unread (no `unlisted`); so are Highway and Unclassified.
     #
     # CDC 12.50.715 C.2 sends a quadplex's driveway approach to "the
     # Hillsboro Design and Construction Standards" (b, c.ii), 12.50.510 B.1
@@ -1026,19 +1337,17 @@ jurisdictions:
     # with a Neighborhood Route: it takes the 100 ft, never the 25.
     #
     # Read for every lot, a judgement: c.ii names only lots "with more than
-    # 1 frontage" all on collectors or arterials, the sentence Wilsonville
-    # and Washington County are read by (`applies`), but here the standards
+    # 1 frontage" all on collectors or arterials, the sentence Washington
+    # County is read by (`applies`; Wilsonville too until 2026-12-05), but here the standards
     # reach a driveway on their own terms (12.50.510 B.1) and b sends even
     # a local street's approaches to them. The stored standards are a
     # second-hand copy (hillsboro.yaml `code:` dcs.230.6.driveways).
-    map: street_class_washington
-    map_ruling: 2026-11-18-county-street-maps-stand-in-hillsboro
+    map: street_class_hillsboro
     classes:
-      '5': neighborhood_route
-      '4': collector
-      '3': arterial
-      '2': arterial
-    unlisted: local
+      Local: local
+      Neighborhood Route: neighborhood_route
+      Collector: collector
+      Arterial: arterial
     frontage:
       arterial:
         figure_ft: 600
@@ -1069,6 +1378,10 @@ jurisdictions:
         basis: curb_return
         cite: Hillsboro Design and Construction Standards Figure 230.6 note 3, the edge of driveway no less than 10 feet from the point of curvature of the curb (Point B) adjacent to any intersection
         quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L35-L37
+    street_end:
+      cite: DCS 230.6, the edge of driveway no less than the figure from the point of intersection of right-of-way lines at an intersection, or from the point of curvature of the curb adjacent to any intersection
+      quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L37
+      words: "point of intersection (Point A) of right-of-way lines"
 
   or/multnomah/portland:
     # PCC 17.28.110 (FOLLOWUPS 222, 227): a driveway that does not conform to
@@ -1126,6 +1439,10 @@ jurisdictions:
     # crosswalks lie in the prolongation of the stem's sidewalks, outside its
     # curbs, so the apron must sit inside the stem's pavement prolonged, less
     # 3 ft for Metro's centreline straying off the pavement's middle.
+    # A lot ACROSS the street from a T's stem stays spaced from it (relieved
+    # only by this window): the exception relieves the top of the T, so the
+    # rule reaches it (rulings.yaml 2026-12-07-t-intersection-across-held,
+    # coordinator call).
     #
     # NOT TAKEN: D.8's narrow corner lot (#L126-L139), which D.1's second
     # bullet (#L48) keeps to "Narrow corner lots ... with a single house";
@@ -1214,3 +1531,29 @@ jurisdictions:
         quote: or/multnomah/portland/trn-10.40.txt#L60
         fail_quote: or/multnomah/portland/trn-10.40.txt#L59
         quote_also: or/multnomah/portland/trn-10.40.txt#L44,L52-L54
+    street_end:
+      cite: TRN-10.40 1, any portion of a driveway must be separated from the corner of a lot where two streets intersect
+      quote: or/multnomah/portland/trn-10.40.txt#L44
+      words: "corner of a lot where two streets intersect"
+    # PRIVATE ROADS (drive-unread-big3, 2026-12-07; rulings.yaml
+    # 2026-12-07-private-road-frontage-no-public-cut, coordinator call). PCC 17.28.110 B
+    # (#L7): "The City Administrator may issue a permit to construct a
+    # driveway in the public right-of-way subject to the conditions and
+    # requirements of this Chapter"; TRN-10.40 is adopted under that
+    # authority (C, trn-10.40.txt#L30), and D.1's separation and D.6's
+    # lowest-class rule are conditions of that permit. A lot line on a
+    # private road or drive (Metro RLIS 1700 / 1800 at every point, and no
+    # TSP line on it) takes its driveway off private land: no cut into a
+    # public street, so no rule here reaches it, and that frontage is clear.
+    # A private road is a way in for parking everywhere (2026-09-30-private-
+    # roads) and the right to use it is assumed (2026-12-05-private-road-
+    # right-assumed, its own note on the lot). A private road MEETING the
+    # public street beside a lot still counts as a corner there
+    # (2026-12-05-private-drive-is-a-corner, unchanged). D.6 chooses among
+    # the public frontages; a private road's frontage stays open beside them.
+    private_roads:
+      cite: PCC 17.28.110 B, the City Administrator may issue a permit to construct a driveway in the public right-of-way subject to the conditions and requirements of the chapter; TRN-10.40 is adopted under that authority (C)
+      quote: or/multnomah/portland/17.28.110.txt#L7
+      words: "a permit to construct a driveway in the public right-of-way"
+      quote_also: or/multnomah/portland/trn-10.40.txt#L30
+      words_also: "Code authority for this rule can be found in PCC Section 17.28.110"

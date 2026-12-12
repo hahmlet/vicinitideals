@@ -187,6 +187,10 @@ def test_troutdale_is_the_one_layer_that_reads_parks(corpus: dict) -> None:
     criteria, and the manufactured-dwelling "parks" of Gresham, Fairview and
     Portland are not setbacks this screen holds."""
     got = {(lid, name) for lid, layer in corpus.items() for name in layer.parks}
+    # 2026-12-05: Beaverton read parks for one day (cov-wash), for Table
+    # 20.22.15 G.6's 25 ft beside Cooper Mountain Nature Park; wash-gaps-2
+    # draws the Nature Park itself (drawn_areas cooper_mountain_nature_park,
+    # test_wash_gaps_2.py), so ORCA's other parks no longer hold CM yards.
     assert got == {(TROUTDALE, "abuts_park")}
 
 

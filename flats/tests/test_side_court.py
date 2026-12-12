@@ -383,6 +383,10 @@ def test_a_court_beside_the_building_has_to_reach_the_street(corpus, monkeypatch
     # is RED -- a second, independent reason this lot is not green.
     monkeypatch.setattr(quadfit, "beside_reaches_street", lambda *a, **k: True)
     monkeypatch.setattr(quadfit, "fire_checked", lambda s, *a, **k: s)
+    # 2026-12-06 (rel17 fourth pack, drive-to-side-line): a third independent
+    # reason now -- no drive reaches the street from the court at the back of
+    # the L (ACCESS-DRIVE-NO-STREET, YELLOW); held off for the counterfactual.
+    monkeypatch.setattr(quadfit, "drive_street_checked", lambda s, *a, **k: s)
     (loose,) = screen_lot(lot(), [pod()], **kw)
     assert loose.fit.beside is True and loose.signed.triage.value == "green"
 

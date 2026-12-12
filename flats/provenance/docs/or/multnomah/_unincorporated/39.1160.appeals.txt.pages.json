@@ -1,0 +1,21 @@
+{
+  "sha256": "d67c15c39db8eecf961d193a9026c56cdccb9f1433c14259c4b4fb608572ab94",
+  "extractor": "flats-html-text/9",
+  "source_sha256": "425416117c51f85f0b20459ee9fce9de4d4a158256164c27e14b57f19121b503",
+  "pages": [
+    {
+      "n": 27,
+      "line": 1,
+      "label": "1-13"
+    },
+    {
+      "n": 28,
+      "line": 9
+    },
+    {
+      "n": 29,
+      "line": 96,
+      "label": "1-15"
+    }
+  ]
+}

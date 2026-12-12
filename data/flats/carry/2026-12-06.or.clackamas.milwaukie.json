@@ -1,0 +1,12 @@
+[
+ {
+  "field": "row_to_centerline_class_by",
+  "layer": "or/clackamas/milwaukie",
+  "new_fingerprint": "add4accd321f3d6f5c31419bb8d2565126287e52002c7151aae4cdba379beb21",
+  "new_quote": "or/clackamas/milwaukie/19.708/19.708.1.txt#L17-L43",
+  "old_fingerprint": "6095115c2cf8bb650031c8582e3c7b64a69efc61a46ef04f54dc45258d8030aa",
+  "old_quote": "or/clackamas/milwaukie/19.700.public-facility-improvements.txt#L677-L697",
+  "when_key": "",
+  "zone": "defaults"
+ }
+]

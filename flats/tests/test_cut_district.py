@@ -127,7 +127,17 @@ def test_every_gated_district_is_traced_on_the_zones_it_gates() -> None:
                 areas = [a for a in (layer.drawn_areas or {}).values() if a.condition == name]
                 if not any(zone in a.zones for a in areas):
                     loose.append((lid, zone, name))
-    assert loose == []
+    # 2026-12-08 (rel18 round 3, lane washco-mixed-use): Washington County NMU and CCMU
+    # are gated on the Local Street Connectivity map, which is traced for the R
+    # districts only; the lane left both zones out of it on purpose, so the fact is
+    # unasked and holds every lot (never a pass). No GREEN is lost: both zones are
+    # capped at YELLOW by their Type II review. Remove when the map is traced there.
+    held_on_purpose = {
+        ("or/washington/_unincorporated", "NMU", "washington_local_street_connectivity"),
+        ("or/washington/_unincorporated", "CCMU", "washington_local_street_connectivity"),
+    }
+    assert sorted(set(loose) - held_on_purpose) == []
+    assert held_on_purpose <= set(loose), "traced now: drop it from held_on_purpose"
 
 
 def test_every_gate_is_a_fact_nobody_assumes() -> None:
@@ -142,8 +152,21 @@ def test_every_gate_is_a_fact_nobody_assumes() -> None:
         for name in rules.resolve(lid, zone).gate_levers
     }
     kinds = {name: (CONDITIONS[name].kind, CONDITIONS[name].assume) for name in gates}
+    # 2026-12-04 (rel17 round 3, clack-gaps-1204): Canby's alley driveway spacing
+    # (16.10.070 (B)(9)(g)) is stated `only_when: [abuts_alley]`. Looked at: s4
+    # answers abuts_alley on every lot it traces (edge class A); only an untraced
+    # tier-D lot, which has no edges and so no fit, falls back to the assumption.
+    measured_everywhere = {"abuts_alley"}
+    # 2026-12-06 (wash-408-5): Washington County's parking-lot street row is
+    # stated `only_when: [..., abuts_stub_street]` (CDC 408-5.3). Looked at: the
+    # bridge reads it off s1's street ends (flats.geom.stub_street) and nobody
+    # assumes it, so an unread lot is held both ways, never passed.
+    unassumed_bridge_facts = {"abuts_stub_street"}
     assert all(
-        kind != "site_fact" or (name in DRAWN_CONDITIONS and assume is None)
+        kind != "site_fact"
+        or (name in DRAWN_CONDITIONS and assume is None)
+        or name in measured_everywhere
+        or (name in unassumed_bridge_facts and assume is None)
         for name, (kind, assume) in kinds.items()
     ), kinds
 

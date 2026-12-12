@@ -60,7 +60,7 @@
 # GM, side by side.
 notes:
   # --- 210.320, Table 210-3: LR12 and LR7.5 -------------------------------
-  - quote: "or/multnomah/wood-village/210.320.txt#L82"
+  - quote: "or/multnomah/wood-village/210/210.320.txt#L30-L31"
     digest: "37d7c3a55545"
     state: dismissed
     reason: >-
@@ -71,7 +71,7 @@ notes:
       the facade-plane rule on top of it, which is a building test the lot
       screen does not run.
 
-  - quote: "or/multnomah/wood-village/210.320.txt#L84"
+  - quote: "or/multnomah/wood-village/210/210.320.txt#L33-L34"
     digest: "8fb313cdfbf2"
     state: encoded
     encoded_as: >-
@@ -80,7 +80,7 @@ notes:
       [attached_wall, unit_lots], max_coverage_pct 70. The whole townhouse
       standard for both zones, and none of it appears in Table 210-3 itself.
 
-  - quote: "or/multnomah/wood-village/210.320.txt#L86"
+  - quote: "or/multnomah/wood-village/210/210.320.txt#L36-L37"
     digest: "6a2f01a842eb"
     state: dismissed
     reason: >-
@@ -91,7 +91,7 @@ notes:
       it.
 
   # --- 220.320, Tables 220-3 and 220-4: MR2 and MR4 -----------------------
-  - quote: "or/multnomah/wood-village/220.320.txt#L87"
+  - quote: "or/multnomah/wood-village/220/220.320.txt#L39-L40"
     digest: "10fe4e8e49ea"
     state: dismissed
     reason: >-
@@ -101,7 +101,7 @@ notes:
       column headed "Duplex Triplex Quadplex", which carries no marker at all
       and states its own five-foot side setback.
 
-  - quote: "or/multnomah/wood-village/220.320.txt#L89"
+  - quote: "or/multnomah/wood-village/220/220.320.txt#L42-L43"
     digest: "b1587147cdf6"
     state: dismissed
     reason: >-
@@ -110,7 +110,7 @@ notes:
       (percent of site area) and hands the L1 and F2 codes to Section 330. It
       is also scoped to Table 220-4, which starts at five units.
 
-  - quote: "or/multnomah/wood-village/220.320.txt#L91"
+  - quote: "or/multnomah/wood-village/220/220.320.txt#L45"
     digest: "7730fc1c7571"
     state: dismissed
     reason: >-
@@ -120,7 +120,7 @@ notes:
       states the minimum for a quadplex separately and it is 8.7 per net acre.
 
   # --- 230.310, Table 230-2: NC ------------------------------------------
-  - quote: "or/multnomah/wood-village/230.310.txt#L84"
+  - quote: "or/multnomah/wood-village/230/230.310.txt#L32"
     digest: "1502084af0da"
     state: encoded
     encoded_as: >-
@@ -129,7 +129,7 @@ notes:
       three cells nobody has looked at: it repeats 230.310.A's prose for
       residential uses specifically.
 
-  - quote: "or/multnomah/wood-village/230.310.txt#L86"
+  - quote: "or/multnomah/wood-village/230/230.310.txt#L34-L36"
     digest: "1abcd8fe7e3c"
     state: dismissed
     reason: >-
@@ -141,12 +141,12 @@ notes:
       step-down the section states, so the unread figure cannot change this
       pod's verdict.
 
-  - quote: "or/multnomah/wood-village/230.310.txt#L88"
+  - quote: "or/multnomah/wood-village/230/230.310.txt#L38"
     digest: "8df73c340ae5"
     state: encoded
     encoded_as: "NC min_landscaped_pct = 5."
 
-  - quote: "or/multnomah/wood-village/230.310.txt#L90"
+  - quote: "or/multnomah/wood-village/230/230.310.txt#L40-L42"
     digest: "493eea22fd62"
     state: dismissed
     reason: >-
@@ -155,7 +155,7 @@ notes:
       street tree every thirty are real requirements and none of them is a
       dimension of the lot or the building.
 
-  - quote: "or/multnomah/wood-village/230.310.txt#L92"
+  - quote: "or/multnomah/wood-village/230/230.310.txt#L44"
     digest: "5e10266fc5d8"
     state: dismissed
     reason: >-
@@ -171,7 +171,7 @@ notes:
   # from failing, and a dismissal that rests only on which cell the codifier
   # glued the marker to is not the kind of dismissal this ledger is for. Both
   # turned on a fact nobody held until 2026-09-21; they are variants now.
-  - quote: "or/multnomah/wood-village/235.300.txt#L79"
+  - quote: "or/multnomah/wood-village/235/235.300.txt#L24"
     digest: "704dba24dc87"
     state: dismissed
     reason: >-
@@ -183,7 +183,7 @@ notes:
       or rear setback against 5 and 15 -- so reading it the other way would
       have been the unsafe direction.
 
-  - quote: "or/multnomah/wood-village/235.300.txt#L81"
+  - quote: "or/multnomah/wood-village/235/235.300.txt#L26-L28"
     digest: "26a5d3eb1a6f"
     state: encoded
     encoded_as: >-
@@ -205,7 +205,7 @@ notes:
       (the right-of-way counts toward the distance), and the zone file says
       why.
 
-  - quote: "or/multnomah/wood-village/235.300.txt#L83"
+  - quote: "or/multnomah/wood-village/235/235.300.txt#L30"
     digest: "81586d1cfd5e"
     state: encoded
     encoded_as: >-
@@ -222,7 +222,7 @@ notes:
       to `abuts_lower_density_zone` before that, which was the wrong fact --
       its words are "a residential zone", Light or Multi.
 
-  - quote: "or/multnomah/wood-village/235.300.txt#L85"
+  - quote: "or/multnomah/wood-village/235/235.300.txt#L32"
     digest: "126089798f44"
     state: dismissed
     reason: >-
@@ -230,7 +230,7 @@ notes:
       the depth of a setback that is already required to be landscaped, which
       changes no dimension of the lot or the building.
 
-  - quote: "or/multnomah/wood-village/235.300.txt#L87"
+  - quote: "or/multnomah/wood-village/235/235.300.txt#L34-L35"
     digest: "73ece6089ab6"
     state: dismissed
     reason: >-
@@ -242,7 +242,7 @@ notes:
 
   # --- the use tables, answered in prose ---
 
-  - quote: "or/multnomah/wood-village/240.200.txt#L84"
+  - quote: "or/multnomah/wood-village/240/240.200.txt#L42-L44"
     digest: "a4bb4978edcc"
     state: dismissed
     reason: >-
@@ -254,7 +254,7 @@ notes:
       any of the three zones -- it reads a bare N. They reach it only
       because a declared note's region is the whole table it names
 
-  - quote: "or/multnomah/wood-village/240.200.txt#L86"
+  - quote: "or/multnomah/wood-village/240/240.200.txt#L46-L48"
     digest: "8dbae1eade40"
     state: dismissed
     reason: >-
@@ -265,7 +265,7 @@ notes:
       zones -- it reads a bare N. They reach it only because a declared
       note's region is the whole table it names
 
-  - quote: "or/multnomah/wood-village/240.200.txt#L88"
+  - quote: "or/multnomah/wood-village/240/240.200.txt#L50-L52"
     digest: "243a3b9d791f"
     state: dismissed
     reason: >-
@@ -276,7 +276,7 @@ notes:
       N. They reach it only because a declared note's region is the
       whole table it names
 
-  - quote: "or/multnomah/wood-village/250.200.txt#L68"
+  - quote: "or/multnomah/wood-village/250/250.200.txt#L22-L24"
     digest: "ba3d6b8428c7"
     state: dismissed
     reason: >-
@@ -287,7 +287,7 @@ notes:
       bare N. They reach it only because a declared note's region is the
       whole table it names
 
-  - quote: "or/multnomah/wood-village/250.200.txt#L70"
+  - quote: "or/multnomah/wood-village/250/250.200.txt#L26"
     digest: "03bb88e5474a"
     state: dismissed
     reason: >-
@@ -310,7 +310,7 @@ notes:
   # lot, a setback or a building, so none of them can move a number the
   # screen tests on a lot; the right-of-way widths themselves are a
   # dedication question, which is the road-dedication lane's, not a note's.
-  - quote: "or/multnomah/wood-village/235.430.txt#L80"
+  - quote: "or/multnomah/wood-village/235/235.430.txt#L35"
     digest: "4cf2c48aa4b0"
     state: dismissed
     reason: >-
@@ -318,7 +318,7 @@ notes:
       design speed, by reference to a CNU/ITE manual. A street design term;
       it states no lot or building standard.
 
-  - quote: "or/multnomah/wood-village/235.430.txt#L82"
+  - quote: "or/multnomah/wood-village/235/235.430.txt#L37"
     digest: "385ebcf6780e"
     state: dismissed
     reason: >-
@@ -326,7 +326,7 @@ notes:
       diagonal or both. On-street parking is in the street, not on the lot;
       it states no lot or building standard.
 
-  - quote: "or/multnomah/wood-village/235.430.txt#L84"
+  - quote: "or/multnomah/wood-village/235/235.430.txt#L39"
     digest: "908e73ef185a"
     state: dismissed
     reason: >-
@@ -334,7 +334,7 @@ notes:
       diagonal or both. On-street parking is in the street, not on the lot;
       it states no lot or building standard.
 
-  - quote: "or/multnomah/wood-village/235.430.txt#L86"
+  - quote: "or/multnomah/wood-village/235/235.430.txt#L41"
     digest: "8999eccf548f"
     state: dismissed
     reason: >-
@@ -342,3 +342,68 @@ notes:
       Lane, the Universal Street standards may be substituted along it. A
       choice between two street cross-sections; it states no lot or building
       standard.
+
+  # Table 350-3's own note, printed inline ("Notes: [1] See Figure 350-1")
+  # and captured from the FOLLOWUPS 201 footnote-scope hunt (2026-12-07).
+  - quote: "or/multnomah/wood-village/350/350.065.txt#L72"
+    digest: "e3e3323de93b"
+    state: dismissed
+    reason: >-
+      "See Figure 350-1", and the figure is the drawing whose letters A to E
+      label the table's own columns (angle, width, curb length, aisle, stall
+      depth; 350.065.txt#L54). It names where each printed figure is
+      measured and adds no number of its own; the body runs on into the
+      figure's caption because the figure is an image
+
+  # --- 430.130, Table 1: Protected Water Features ---------------------------
+  #
+  # Stored 2026-12-07 by streams-207 (FOLLOWUPS 207) and ruled 2026-12-08 in
+  # the rel18 pack (round 2), where the merged census first listed them. No
+  # zone value quotes Table 1: the Water Quality Resource Area is screened as
+  # overlay flags only -- wood_village_wqr / _hca (Metro's map, 100 ft for
+  # 430.140.A-B), wood_village_wqr_nhd (every federal stream line, 300 ft =
+  # the table's widest corridor, 430.130.txt#L69, plus 430.140's 100 ft) and
+  # wood_village_wqr_nhd_lake (lakes-drainage, 300 ft) -- each a YELLOW
+  # closer look, never a pass. A note can therefore only narrow a flag the
+  # screen already lays at its widest, and none states a lot or building
+  # standard. Note 4 is printed on its own line (L80) but the census reads it
+  # inside note 3's body; ruled with it.
+  - quote: "or/multnomah/wood-village/430.130.txt#L74"
+    digest: "e2cebaa81f01"
+    state: dismissed
+    reason: >-
+      Defines Primary Protected Water Features: perennial streams, streams
+      draining more than 100 acres, Title 3 wetlands, natural lakes and
+      springs. A feature class, not a dimension; the screen flags every
+      federal stream line and lake at the widest corridor whatever its class,
+      so the class can only narrow a closer look.
+
+  - quote: "or/multnomah/wood-village/430.130.txt#L76"
+    digest: "b86ce4fafec9"
+    state: dismissed
+    reason: >-
+      Defines Secondary Protected Water Features as intermittent streams
+      draining 50-100 acres. A feature class, not a dimension; Wood Village is
+      deliberately left out of lakes-drainage's drainage-area drop (every
+      line kept, Lot Analysis/quadfit/config/overlays.yaml), so nothing the
+      note would release is released.
+
+  - quote: "or/multnomah/wood-village/430.130.txt#L78"
+    digest: "6b20eaacad19"
+    state: dismissed
+    reason: >-
+      Notes 3 and 4: how the corridor is measured on a ravine (top of ravine
+      at the break in the 25 percent slope) and a reduction of up to 25 ft
+      beyond the break on a geotechnical report. Both shape the corridor's
+      width on site; the screen holds no corridor width, only a 300 ft flag
+      that is never reduced, so neither can move a lot.
+
+  - quote: "or/multnomah/wood-village/430.130.txt#L82"
+    digest: "ab5f2c97f3fa"
+    state: dismissed
+    reason: >-
+      Corridors wider than 50 ft (primary) or 15 ft (secondary) apply on steep
+      slopes only uphill of the feature, with Metro's alternative slope
+      method in a parenthesis. A relief that narrows the corridor downhill;
+      the flag is laid round the feature at its widest on every side, so the
+      note can only narrow it.

@@ -1,0 +1,142 @@
+[
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "3fefcd1ab66be5f765bf3caa921d9f9d3cbc74fcd8ba0052e6ead36a411402ae",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
+  "old_fingerprint": "5ed108d44e62e3e498d85f7d3161686063cb4a50dbee0dde6201f3849c292089",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23",
+  "when_key": "",
+  "zone": "MR4"
+ },
+ {
+  "field": "lot_of_record_floor_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "a8baee050885a7f7213413a4f7cfb8332c40ccb90b53a288caec4380b2e55c89",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10",
+  "old_fingerprint": "6248dd0b486e22a9c705375b9d966e9be52b2d8d5eb43f828a79c68dac07ae40",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14",
+  "when_key": "",
+  "zone": "MR4"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "5c89249be6ea1ad9ef9aab6de95bd5a317182a1f51e07860dd4937b96690b20d",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9",
+  "old_fingerprint": "87960a7eca147d8ffcb438be898ade0db0158fdc3da6ee6bfc5843d2d1e09edf",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12",
+  "when_key": "",
+  "zone": "MR4"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "0326876eb3915abf424b983ba1af2ef229ca7742fb3605e15c4a9daf1c9dd131",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
+  "old_fingerprint": "c8b400d7b8c856300423b2831282754619e548fa6c3394eb57df41c5d815bf3f",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23",
+  "when_key": "",
+  "zone": "LR5"
+ },
+ {
+  "field": "lot_of_record_floor_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "18f68c6f7e2356dda9aeafc7177fb7c02f1f514087ef13e1b2b9c80553494e7f",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10",
+  "old_fingerprint": "dd432249de5faf1aec39b731783363a9e2a5f6437bd77fbaceb209098c5bcb05",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14",
+  "when_key": "",
+  "zone": "LR5"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "4000db649f12af84ae663b42acf7dae506fba855930ca4563ced1310d36756db",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9",
+  "old_fingerprint": "6f0889d3ee8ab458de64b74a25273fbcbb8dc6462bdff416d07df43dd83723ae",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12",
+  "when_key": "",
+  "zone": "LR5"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "9c2471db0f8598845efac70d0a6d4a5511d567ebecbd67f2eeaa1931d9445cae",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
+  "old_fingerprint": "6fb5d2676fa8a1cf83eed3a4cd0de1747197494d4843835e054a3df39e446c7d",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23",
+  "when_key": "",
+  "zone": "LR10"
+ },
+ {
+  "field": "lot_of_record_floor_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "fc5418292eda20ca771446e6c76c79098cc74e4e3a0fa26399e0fc497b2792f5",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10",
+  "old_fingerprint": "c6eec787b5ed4e7b44a2f9f687641900c638b434ecdb8ee3ef81c49559a9a50b",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14",
+  "when_key": "",
+  "zone": "LR10"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "2841d6f9c14422cbb3a58b018610c00b8293644e99567f4d6dceef6c1f099965",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9",
+  "old_fingerprint": "a22537dcefe0efe8b21383355e94ecf5a05b5b0fe6f332d3b54d338644244353",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12",
+  "when_key": "",
+  "zone": "LR10"
+ },
+ {
+  "field": "lot_of_record_relief",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "fb49172803a7a722b6104b2aae3b82d8c90e09f7bf53aef8c9a551bd3252469c",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
+  "old_fingerprint": "05888944c8bd9382b1b7c44e30b5638e65e26432578cfc9d75ca9fe85a56ee5c",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L23",
+  "when_key": "",
+  "zone": "LR7"
+ },
+ {
+  "field": "lot_of_record_floor_sqft",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "cb2d57ef6c217076256534d294d0a74f2b5c22ac94d15fd349cab31af58578a3",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10",
+  "old_fingerprint": "f7c70e6b4a95956d313301ee88088f40276c1374db8dca2a143225f9feb42e86",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L13-L14",
+  "when_key": "",
+  "zone": "LR7"
+ },
+ {
+  "field": "lot_of_record_condition",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "9188da4ac0535e0d0abb706f05c26d06dd82b249a0cbb612ebb446e821a105ff",
+  "new_quote": "or/multnomah/_unincorporated/39/39.3140.txt#L6-L9",
+  "old_fingerprint": "d271a908a67619e65995e050d7bc601e715598360702fe523dda490819b8a3be",
+  "old_quote": "or/multnomah/_unincorporated/39.3140.lot-of-record.txt#L6-L12",
+  "when_key": "",
+  "zone": "LR7"
+ },
+ {
+  "field": "review_discretion",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "9d72c88a0fea64971ede2ecdf8327737936e7b386119f201a0d53674f30ad65b",
+  "new_quote": "or/multnomah/_unincorporated/39/39.4960.txt#L1-L4",
+  "old_fingerprint": "a804808a54aaecf93bf13d3fbab2b1ba2dbf42a15b29d717cfd38e6573bcbe61",
+  "old_quote": "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L275-L281",
+  "when_key": "",
+  "zone": "MR4"
+ },
+ {
+  "field": "row_to_centerline_class_by",
+  "layer": "or/multnomah/_unincorporated",
+  "new_fingerprint": "8769bb9fb1c84f959034bf130514095c654ad9c394e3fbad41b82944ca036871",
+  "new_quote": "or/multnomah/_unincorporated/39/39.4910.txt#L17-L18",
+  "old_fingerprint": "a1a247fe09592eeec79657c99754fa1b4a426b60d35fc21d58f83a75745bd4e0",
+  "old_quote": "or/multnomah/_unincorporated/39.urban-mdr-general.txt#L81-L86",
+  "when_key": "",
+  "zone": "MR4"
+ }
+]

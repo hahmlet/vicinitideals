@@ -1,0 +1,147 @@
+703.05 DEFINITIONS
+
+The following definitions apply to Section 703:
+
+A. Area of Shallow Flooding: A designated AO, AH, AR/AO, AR/AH, or VO zone on a community's Flood Insurance Rate Map with a one percent or greater annual chance of flooding to an average depth of one to three feet where a clearly defined channel does not exist, where the path of flooding is unpredictable, and where velocity flow may be evident.
+Such flooding is characterized by ponding or sheet flow.
+
+B. Base Flood: The flood having a one percent chance of being equaled or exceeded in any given year.
+
+C. Base Flood Elevation: The computed elevation to which floodwater is anticipated to rise during the base flood.
+Base flood elevations are shown on Flood Insurance Rate Maps and on the flood profiles included in the Flood Insurance Study.
+
+D. Basement: Any area of the building having its floor subgrade (below ground level) on all sides.
+
+E. Below-Grade Crawl Space: An enclosed area below the base flood elevation — which is in nearly all cases considered by the National Flood Insurance Program to also be a basement — that generally serves as the foundation for a structure and exhibits the following characteristics:
+
+1. All sides of the crawl space are below the adjacent exterior grades outside the crawl space;
+
+2. The interior grade inside the crawl space is not more than two feet below the lowest adjacent exterior grade; and
+
+3. The height, measured from the interior grade of the crawl space to the top of the crawl space foundation, does not exceed four feet at any point.
+
+F. Community Rating System: A program of the National Flood Insurance Program (NFIP) that recognizes jurisdictions for implementing floodplain management practices and standards that exceed NFIP minimum requirements.
+Membership in the program results in increased public safety and property protection, along with reductions in flood insurance premiums.
+
+G. Conditional Letter of Map Revision (CLOMR): The Federal Emergency Management Agency's (FEMA's) comment on a proposed project that would, upon construction, affect the hydrologic or hydraulic characteristics of a flooding source and thus result in the modification of the existing regulatory floodway, the effective base flood elevations, or the special flood hazard area.
+
+H. Critical Facility: A facility for which even a slight chance of flooding might be too great.
+Critical facilities include schools, hospitals, nursing homes, orphanages, penal institutions, fire stations, police stations, communications centers, water and sewage pumping stations, other public or quasi-public buildings, emergency response installations, and installations that produce, use, or store hazardous materials or hazardous waste.
+
+I. Cross Section: A source of data that is developed during the hydraulic analyses of a stream in the course of producing the Flood Insurance Rate Maps (FIRMs) and the Flood Insurance Study (FIS).
+Cross sections provide an elevation view of the floodplain taken perpendicular to the flow at specific points and are typically determined using field survey information and topographic maps.
+Some of the locations of cross sections are shown on the FIRMs and are, in turn, cross-referenced in the FIS, where they provide precise information about a variety of data that relates to flood conditions.
+
+J. Development: Any manmade change to improved or unimproved real estate, including but not limited to buildings or other structures, mining, dredging, filling, grading, paving, excavation or drilling operations or storage of equipment or materials.
+
+K. Elevation Certificate: A form produced by the Federal Emergency Management Agency (FEMA) that is completed by a professional engineer, licensed architect, or licensed surveyor, usually through field survey work, that reports elevation information about grades, structures, and other facilities.
+An elevation certificate is used to determine the relationship of grades, structures, and other facilities to the base flood elevation.
+It is also used to certify building elevations to ensure compliance with community floodplain regulations; determine proper insurance rates; and support a Letter of Map Amendment or Letter of Map Revision Based on Fill.
+Communities that participate in the Community Rating System are required to use an elevation certificate for all official reporting and recordkeeping of elevations.
+
+L. Encroachments: Activities or construction within the floodway, including fill, new construction, substantial improvements, and other development.
+
+M. Federal Emergency Management Agency (FEMA): A federal agency, whose primary mission is to reduce the loss of life and property and protect the nation from all hazards, including natural disasters, acts of terrorism, and other manmade disasters, by leading and supporting the nation in a risk-based, comprehensive emergency management system of preparedness, protection, response, recovery, and mitigation.
+Among other things, FEMA manages and oversees the National Flood Insurance Program.
+
+N. Flood:
+
+1. A general and temporary condition of partial or complete inundation of normally dry land area from:
+
+a. The overflow of inland or tidal waters.
+
+b. The unusual and rapid accumulation of runoff of surface waters from any source.
+
+c. Mudslides (i.e., mudflows) which are proximately caused by flooding as defined in Subsection 703.05(N)(1)(b) and are akin to a river of liquid and flowing mud on the surfaces of normally dry land areas, as when earth is carried by a current of water and deposited along the path of the current.
+
+2. The collapse or subsidence of land along the shore of a lake or other body of water as a result of erosion or undermining caused by waves or currents of water exceeding anticipated cyclical levels or suddenly caused by an unusually high water level in a natural body of water, accompanied by a severe storm, or by an unanticipated force of nature, such as flash flood or an abnormal tidal surge, or by some similarly unusual and unforeseeable event which results in flooding as defined in Subsection 703.05(N)(1)(a).
+
+O. Flood Insurance Rate Map: An official map of a community, on which the Federal Insurance Administrator has delineated both the special flood hazard areas and the risk premium zones applicable to the community.
+
+P. Flood Insurance Study: An examination, evaluation, and determination of flood hazards and, if appropriate, corresponding water surface elevations, or an examination, evaluation, and determination of mudslide (i.e., mudflow) and/or flood-related erosion hazards.
+
+Q. Flood Profile: A graph, found in the Flood Insurance Study, of computed flood elevations at floodplain cross sections that is typically available for a stream that has base flood elevations shown on the Flood Insurance Rate Map (FIRM).
+Elevations provided by the flood profiles, used in combination with the cross section lines on the FIRM, are the most accurate means of determining the base flood elevation at a particular site.
+
+R. Floodplain: Land area susceptible to being inundated by water from any source.
+
+S. Floodproofing: Any combination of structural and non-structural additions, changes, or adjustments to properties and structures which reduce or eliminate flood damage to real estate or improved real property, water and sanitary facilities, structures and their contents.
+
+T. Floodway: The channel of a river or other watercourse and the adjacent land areas that must be reserved in order to discharge the base flood without cumulatively increasing the water surface elevation more than one foot.
+Often referred to as the "regulatory floodway."
+
+U. Letter of Map Amendment (LOMA): An official amendment, by letter, to an effective National Flood Insurance Program map.
+A LOMA establishes a property's location in relation to the special flood hazard area.
+
+V. Letter of Map Revision (LOMR): The Federal Emergency Management Agency's modification to an effective Flood Insurance Rate Map (FIRM).
+LOMRs are generally based on the implementation of physical measures that affect the hydrologic or hydraulic characteristics of a flooding source and thus result in the modification of the existing regulatory floodway, the effective base flood elevations, or the special flood hazard area.
+The LOMR officially revises the FIRM, and sometimes the Flood Insurance Study (FIS) report, and, when appropriate, includes a description of the modifications.
+The LOMR is generally accompanied by an annotated copy of the affected portions of the FIRM or FIS report.
+
+W. Letter of Map Revision Based on Fill (LOMR-F): The Federal Emergency Management Agency's modification of the special flood hazard area shown on the Flood Insurance Rate Map based on the placement of fill outside the existing regulatory floodway.
+
+X. Lowest Floor: The lowest floor of the lowest enclosed area (including basement).
+An unfinished or flood resistant enclosure, usable solely for parking of vehicles, building access or storage in an area other than a basement area is not considered a building's lowest floor; provided, that such enclosure is not built so as to render the structure in violation of the applicable non-elevation design requirements of Subsection 703.11(A)(1).
+
+Y. Manufactured Home: A structure, transportable in one or more sections, which is built on a permanent chassis and is designed for use with or without a permanent foundation when attached to the required utilities.
+The term manufactured home does not include a recreational vehicle.
+A manufactured home may also be referred to as a manufactured dwelling.
+
+Z. National Flood Insurance Program (NFIP): A federal program that is administered by the Federal Emergency Management Agency that is designed to reduce the loss of life, damage to property, and rising disaster relief costs, both within and beyond the special flood hazard area.
+The NFIP makes federally backed flood insurance available to communities that agree to adopt and enforce floodplain management ordinances that meet or exceed NFIP requirements.
+
+AA. New Construction: Structures for which the start of construction commenced on or after the effective date of a floodplain management regulation adopted by the County (Section 703) and includes any subsequent improvements to such structures.
+
+BB. "No-Rise" Certification: A certification that is provided by a professional engineer or licensed architect that demonstrates through accompanying hydrologic and hydraulic analyses, performed in accordance with standard engineering practice and National Flood Insurance Program rules and regulations, that an encroachment within the floodway will not result in any increase in the flood levels during the regulatory flood discharge.
+The supporting technical data should be based on the standard step-backwater computer model used to develop the 100-year floodway shown on the Flood Insurance Rate Map.
+
+CC. Obstruction: Any dam, wall, wharf, embankment, levee, dike, pile, abutment, projection, excavation, channel, rectification, bridge, conduit, culvert, building, wire, fence, rock, gravel, refuse, fill, structure, or matter in, along, across, or projected into any channel, watercourse, or regulatory flood hazard area that may impede, retard, or change the direction of the flow of water, either in itself or by catching or collecting debris carried by such water, or that is placed where it might be carried downstream by the flow of water resulting in damage to life or property.
+
+DD. Pre-FIRM Structure: A structure that was built before March 1, 1978, the effective date of the first Flood Insurance Rate Map (FIRM) for the County, and hence, prior to the date when detailed flood hazard data and flood elevations were provided to the County.
+
+EE. Recreational Vehicle: A vehicle which is:
+
+1. Built on a single chassis;
+
+2. 400 square feet or less when measured at the largest horizontal projection;
+
+3. Designed to be self-propelled or permanently towable by a light duty truck; and
+
+4. Designed primarily not for use as a permanent dwelling but as temporary living quarters for recreational, camping, travel, or seasonal use.
+
+FF. Regulatory Flood Protection Elevation: The elevation to which uses regulated by the FMD are required to be elevated or floodproofed.
+
+GG. Special Flood Hazard Area: (SFHA): An area having special flood, mudslide (i.e., mudflow), or flood-related erosion hazards, and shown on a FIRM as Zone A, AO, A1-30, AE, AR, AR/A1-30, AR/AR, AR/AO, AR/AH, AR/A, A99, AH, VO, V1-30, VE, V, M, or E.
+
+HH. Start of Construction: Includes substantial improvement, and means the date the building permit was issued, provided the actual start of construction, repair, reconstruction, rehabilitation, addition placement, or other improvement was within 180 days of the permit date.
+The actual start means either the first placement of permanent construction of a structure on a site, such as the pouring of slab or footings, the installation of piles, the construction of columns, or any work beyond the stage of excavation; or the placement of a manufactured home on a foundation.
+Permanent construction does not include land preparation, such as clearing, grading and filling; nor does it include the installation of streets and/or walkways; nor does it include excavation for a basement, footings, piers, or foundation or the erection of temporary forms; nor does it include the installation on the property of accessory buildings, such as garages or sheds not occupied as dwelling units or not part of the main structure.
+For a substantial improvement, the actual start of construction means the first alteration of any wall, ceiling, floor, or other structural part of the building, whether or not that alteration affects the external dimensions of the structure.
+
+II. Structure: For floodplain management purposes, a walled and roofed building, including a gas or liquid storage tank, that is principally above ground, as well as a manufactured home.
+
+JJ. Substantial Damage: Damage of any origin sustained by a structure whereby the cost of restoring the structure to its before damaged condition would equal or exceed 50 percent of the market value of the structure before the damage occurred.
+The market value of the structure before the damage occurred shall be the structure's real market value that is provided by the County Department of Assessment and Taxation.
+The cost of restoring a structure shall be determined by the County Building Codes Division.
+
+KK. Substantial Improvement: Any reconstruction, repair, rehabilitation, addition, or other improvement — or series of reconstructions, repairs, rehabilitations, additions or other improvements — of a structure, the cost of which — or cumulative costs of which at the time of the most recent reconstruction, repair, rehabilitation, addition, or other improvement — equals or exceeds 50 percent of the market value of the structure before the "start of construction" of the improvement.
+The market value of the structure shall be determined at the time of the most recent reconstruction, repair, rehabilitation, addition, or other improvement, either before the improvement is started, or if the structure has been damaged and is being restored, before the damage occurred.
+The market value of the structure shall be the structure's real market value that is provided by the County Department of Assessment and Taxation.
+The cost of reconstruction, repair, rehabilitation, addition, or other improvement of a structure, or series thereof, shall be determined by the County Building Codes Division.
+This term includes structures which have incurred "substantial damage", regardless of the actual repair work performed.
+The term does not, however, include either:
+
+1. Any project for improvement of a structure to correct existing violations of state or local health, sanitary, or safety code specifications which have been identified by the local code enforcement official and which are the minimum necessary to assure safe living conditions; or
+
+2. Any alteration of a "historic structure" listed on the National Register of Historic Places or a State or Local Inventory of Historic Places, provided that the alteration will not preclude the structure's continued designation as a "historic structure".
+
+LL. Variance: A grant of relief by the County from the terms of a floodplain management regulation.
+
+MM. Water-Dependent Use: A use that is dependent on close proximity to the water to perform its intended purpose and by reason of the intrinsic nature of its operations.
+The term "water dependent use" shall be recognized as having a broader meaning than the term "functionally dependent use" as defined in Volume 44 Code of Federal Regulations (CFR) Section 59.1.
+A "water dependent use" shall not meet the requirements to qualify for a variance under Volume 44 CFR Section 60.6(a)(7) unless the use also qualifies as a "functionally dependent use" as defined in Volume 44 CFR 59.1.
+
+NN. Wet Floodproofing: Permanent or contingent measures that are applied to a structure or its contents that prevent or provide resistance to damage from flooding, while allowing floodwaters to enter the structure or area.
+Generally, this includes properly anchoring the structure, using flood resistant materials below the base flood elevation and protecting mechanical and utility equipment.
+Application of wet floodproofing as a flood protection technique under the National Flood Insurance Program is limited to enclosures below elevated residential and non-residential structures and to nonresidential structures that have been issued variances by the County.
+

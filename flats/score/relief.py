@@ -130,6 +130,12 @@ NO_ZONING_RELIEF: frozenset[str] = frozenset(
         # Park Place's porch on every home (17.21.050.A): its way out is the
         # director's exemption (B), discretionary; RED as the South End's.
         "front_porch_sqft",
+        # Sandy's covered porch at every primary entrance beside a transit
+        # street (17.82.20 C): no way out but a variance, not credited; Steph
+        # 2026-12-05 "Yes, red" (2026-12-05-sandy-townhouse-porch-red).
+        # Milwaukie's townhouse porch (19.505.5.C.5) rides front_porch_gap_ft
+        # above: its way out is a Type III variance (19.505.5.C), not credited.
+        "front_porch_depth_ft",
         # Gresham's full-height townhouse offset (4.1252 S9, 4.1152 S10,
         # 7.0512 S10): the only way past it is the Discretionary Track, and
         # Steph ruled the miss RED (2026-11-30-gresham-townhouse-offset-red).
@@ -138,6 +144,12 @@ NO_ZONING_RELIEF: frozenset[str] = frozenset(
         # South districts admit only in a PUD (12.65.520.G, 12.68.520.E):
         # Steph 2026-11-28, "Red" (flats.score.court_ban).
         "parking_court",
+        # A court that is a parking lot, on Washington County's Local Street
+        # Connectivity Lands, owes the on-site street CDC 408-6.2 asks; its
+        # ways out (408-6.2 G, 408-6.4, the Type III alternate design of
+        # 408-7) are the Review Authority's or a Hearings Officer's findings,
+        # discretionary: Steph 2026-12-05, RED.
+        "parking_lot_street",
     }
 )
 

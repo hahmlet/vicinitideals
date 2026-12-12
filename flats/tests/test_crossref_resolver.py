@@ -84,13 +84,15 @@ def test_a_chapter_number_vouches_for_nothing_below_it(store) -> None:
 
     Multnomah's 39.c-3.txt holds one zone and its name claims "39"; read as all
     of Chapter 39 it answered for 59 sections the store does not have, 39.9300
-    (lot line adjustments) the loudest of them. And a printed "33.245, ..."
+    (lot line adjustments) the loudest of them. 39.9300 is held since
+    2026-12-03 (mult-ch39-xref), so 39.9800 (condominiums), still not held,
+    stands in for it. And a printed "33.245, ..."
     opening a line of Portland text is a wrapped reference to the
     Inclusionary Housing chapter, which is not held: it may not answer for
     33.245.040 either.
     """
     held = _held(store, MULTNOMAH)
-    assert not held("39.9300")
+    assert not held("39.9800")
     assert not held("33.245.040")
 
 
@@ -117,10 +119,10 @@ def test_washington_s_own_sections_resolve(store) -> None:
     held = _held(store, WASHINGTON)
     assert held("431-8")
     assert held("407-6")
-    # 430-46 (flag lots) is a hyphen number, not a range "430 down to 46", and
-    # no Section 430 is held beyond 430-84: still unfetched.
+    # 430-46 (flag lots) is a hyphen number, not a range "430 down to 46". Unfetched until
+    # 2026-12-05: flag-shape stored cdc.430-46.flag-lot, so it resolves now (rel17 coverage pack).
     assert _range("430-46") is None
-    assert not held("430-46")
+    assert held("430-46")
 
 
 # -- a lettered part --------------------------------------------------------

@@ -34,6 +34,7 @@ from lotdims import (  # noqa: E402
     bulb_circles,
     bulb_front,
     center_parallel_width_ft,
+    dimension_bounds,
     dimensions,
     front_groups,
     mid_width_depth_ft,
@@ -1678,6 +1679,82 @@ def test_the_front_line_and_the_setback_lines_mean_on_the_wedge():
     ) is None
 
 
+#: West Linn 21E24DD00307 (R-10), as the rel16 s4 drew it: a 50 ft front lot
+#: line on a street curve, surveyed as four 12.5 ft chords. Run 142 read its
+#: width at the front lot line as 13.14 ft (one gap between the curve and a
+#: side lot line) and the lot RED on the 35 ft row (reds-recheck).
+CURVED_FRONT_EDGES = [
+    [7656277.56, 630808.58, 7656243.25, 630708.37, "R"],
+    [7656243.25, 630708.37, 7656120.03, 630711.77, "S"],
+    [7656120.03, 630711.77, 7656085.14, 630810.13, "S"],
+    [7656085.14, 630810.13, 7656096.29, 630815.75, "F"],
+    [7656096.29, 630815.75, 7656105.7, 630823.94, "F"],
+    [7656105.7, 630823.94, 7656112.79, 630834.22, "F"],
+    [7656112.79, 630834.22, 7656117.11, 630845.93, "F"],
+    [7656117.11, 630845.93, 7656277.56, 630808.58, "S"],
+]
+
+
+def _bulb_lot(chords: int = 4):
+    """A lot wrapped round a 50 ft cul-de-sac bulb: its front lot line is the
+    arc from 60 to 120 degrees (a 50 ft chord), its side lot lines run out
+    radially to 200 ft from the centre, so the lot widens behind its front."""
+    arc = [
+        (50.0 * math.cos(math.radians(60 + 60 * k / chords)),
+         50.0 * math.sin(math.radians(60 + 60 * k / chords)))
+        for k in range(chords + 1)
+    ]
+    far = [(200.0 * math.cos(math.radians(a)), 200.0 * math.sin(math.radians(a))) for a in (120, 60)]
+    ring = arc + far
+    kinds = ["F"] * chords + ["S", "R", "S"]
+    edges = [
+        [*ring[i], *ring[(i + 1) % len(ring)], kinds[i]] for i in range(len(ring))
+    ]
+    return Polygon(ring), edges
+
+
+def test_the_front_line_on_a_curved_front_is_read_behind_the_curve():
+    """A curved front lot line stands above its own mean line, so the line
+    half a foot above the mean crosses the curve and reads a gap beside it.
+    The width at a curved front lot line is read behind the whole curve,
+    from side lot line to side lot line, and never wider than the front runs
+    across the lot (the distance between the side lot lines where they meet
+    it): the bulb lot reads its 50 ft chord, not the wider lot behind."""
+    geom, edges = _bulb_lot()
+    o = dimensions(geom, edges, [0.0], "A", width_measure="front_line", front_rule="narrowest")
+    assert o is not None
+    assert o.width_ft == pytest.approx(50.0, abs=0.05)
+
+    real = Polygon([(e[0], e[1]) for e in CURVED_FRONT_EDGES])
+    got = dimensions(
+        real, CURVED_FRONT_EDGES, [62.56, 33.88], "B", width_measure="side_midpoints",
+        front_rule="narrowest", extra_width_measures=("front_line",),
+    )
+    assert got is not None and got.front_ft == pytest.approx(49.93, abs=0.01)
+    front_line = dict(got.extra)["front_line"]
+    # The chord between the side lot lines' ends on the curve is 48.0 ft.
+    assert front_line == pytest.approx(48.0, abs=0.1)
+    assert front_line >= 35.0
+
+
+def test_the_front_line_on_a_straight_front_is_unchanged():
+    """A straight front stands on its mean line (no rise): read half a foot
+    in, as before -- the wedge's 30.2 and the narrow wedge's 25.3 hold."""
+    from lotdims import front_line_width_ft
+
+    at_front = dimensions(WEDGE, WEDGE_EDGES, [0.0], "A", width_measure="front_line")
+    assert at_front is not None and at_front.width_ft == 30.2
+    # Passing a rise of half a foot or less, or no span, keeps the old line.
+    from shapely.geometry import box
+
+    rect = box(0, 0, 40, 100)
+    assert front_line_width_ft(rect, 0.0) == 40.0
+    assert front_line_width_ft(rect, 0.0, rise=0.5, span=10.0) == 40.0
+    assert front_line_width_ft(rect, 0.0, rise=2.0) == 40.0
+    # Over the half foot, with a span, the span caps it.
+    assert front_line_width_ft(rect, 0.0, rise=2.0, span=30.0) == 30.0
+
+
 def test_a_second_width_is_taken_facing_the_same_front():
     """Wilsonville: the building line in the city's own column, the 4.001
     mean as the second width, both from the one front."""
@@ -1695,8 +1772,11 @@ def test_a_second_width_is_taken_facing_the_same_front():
 def test_the_cities_measured_from_followups_234():
     """Each measure read from the city's own definition or table heading;
     Cornelius ("ordinarily measured parallel to the front lot line", no
-    place along the depth) and King City (no plain definition) name no line
-    and stay unmeasured, so FLATS holds their lots."""
+    place along the depth) and King City (no plain definition) name no line.
+    King City stays unmeasured, so FLATS holds its lots; Cornelius, and
+    Washington County's undefined average, are bounded by the band
+    (holds-lotdims, 2026-12-05), and Sherwood's corner lots, which have as
+    many fronts as streets, are measured facing every one."""
     from common import load_rules
 
     juris = load_rules().jurisdictions
@@ -1711,7 +1791,7 @@ def test_the_cities_measured_from_followups_234():
         "beaverton": ("side_midpoints", "applicant_choice"),
         "canby": ("setback_lines_mean", "narrowest"),
         "hillsboro": ("building_line", None),
-        "sherwood": ("building_line", None),
+        "sherwood": ("building_line", "every"),
         "tigard": ("building_line", "narrowest"),
         "washington_unincorporated": ("building_line", "narrowest"),
         "cornelius": (None, "narrowest"),
@@ -1734,6 +1814,9 @@ def test_the_cities_measured_from_followups_234():
     }
     assert juris["west_linn"].extra_width_measures == ["front_line"]
     assert juris["wilsonville"].extra_width_measures == ["mean_width"]
+    assert juris["cornelius"].extra_width_measures == ["band_least", "band_most"]
+    assert juris["washington_unincorporated"].extra_width_measures == ["band_least", "band_most"]
+    assert juris["tualatin"].front_lot_line_rule == "every"
 
 
 #: 25 ft at the street, 85 ft across the back, 100 ft deep: narrower than
@@ -1784,3 +1867,486 @@ def test_fairview_and_multnomah_take_the_line_their_width_rows_name():
     assert m is not None and m.width_ft == 55.0
     assert dict(m.extra) == {"building_line": 37.0}
     assert dict(m.extra)["building_line"] < 45.0 <= m.width_ft
+
+
+# --- holds-lotdims (2026-12-05) ---------------------------------------------
+
+
+def test_a_side_jogged_by_the_simplifier_is_still_measured_and_never_widened():
+    """s4 simplifies each lot at 1.5 ft, so a side lot line can stand a foot
+    off its true line: a Portland 55 by 179 ft lot whose simplified side
+    jogged a foot out had its midpoints' join leave the half-foot buffer, and
+    went unmeasured. The simplify tolerance is tried only where no pair stands
+    within half a foot, and what is measured is the join's part on the lot,
+    so the jog can only shorten the width."""
+    jog = Polygon([(0, 0), (50, 0), (50, 60), (52, 61), (52, 100), (0, 100)])
+    edges = [
+        [0, 0, 50, 0, "F"],
+        [50, 0, 50, 60, "S"],
+        [50, 60, 52, 61, "S"],
+        [52, 61, 52, 100, "S"],
+        [52, 100, 0, 100, "R"],
+        [0, 100, 0, 0, "S"],
+    ]
+    # The simplified side runs straight from the front corner to the rear
+    # one, and its midpoint (51, 50) stands a foot off the ground the lot owns.
+    simple = [
+        [0, 0, 50, 0, "F"],
+        [50, 0, 52, 100, "S"],
+        [52, 100, 0, 100, "R"],
+        [0, 100, 0, 0, "S"],
+    ]
+    assert side_midpoints_width_ft(jog, simple) == 50.0
+    # A pair standing within half a foot keeps its old answer.
+    assert side_midpoints_width_ft(RECT, RECT_EDGES) == 50.0
+    assert side_midpoints_width_ft(jog, edges) is not None
+
+
+def test_a_zero_front_setback_reads_the_width_at_the_front_lot_line():
+    """A zone building to the front lot line has its building line ON the
+    lot's boundary, which cut the lot in a sliver (a 52 by 99 ft Hillsboro
+    SCR-V lot read 20 ft); read half a foot in, never wider than the front lot
+    line runs, since a corner chamfer already widens the lot there."""
+    o = dimensions(RECT, RECT_EDGES, [0.0], "A", width_measure="building_line", front_setback_ft=0.0)
+    assert o is not None and o.width_ft == 50.0
+    # 50 ft front, a 10 ft chamfer to a side street: half a foot in the lot
+    # is already wider than the front lot line.
+    chamfer = Polygon([(0, 0), (50, 0), (60, 10), (60, 100), (0, 100)])
+    chamfer_edges = [
+        [0, 0, 50, 0, "F"],
+        [50, 0, 60, 10, "F"],
+        [60, 10, 60, 100, "S"],
+        [60, 100, 0, 100, "R"],
+        [0, 100, 0, 0, "S"],
+    ]
+    o = dimensions(
+        chamfer, chamfer_edges, [0.0, 45.0], "A", width_measure="building_line",
+        front_setback_ft=0.0, front_rule="narrowest",
+    )
+    assert o is not None and o.width_ft <= 50.0
+
+
+def test_the_band_is_the_narrowest_and_widest_line_between_the_side_lot_lines():
+    """Cornelius: width parallel to the front, at no stated depth. On a
+    rectangle the band is one number; on the wedge it runs from the street's
+    30 ft to the back's 70."""
+    o = dimensions(RECT, RECT_EDGES, [0.0], "A", extra_width_measures=("band_least", "band_most"))
+    assert o is not None and dict(o.extra) == {"band_least": 50.0, "band_most": 50.0}
+    o = dimensions(WEDGE, WEDGE_EDGES, [0.0], "A", extra_width_measures=("band_least", "band_most"))
+    least, most = dict(o.extra)["band_least"], dict(o.extra)["band_most"]
+    assert 30.0 <= least < 31.0 and 69.0 < most <= 70.0
+
+
+def test_the_band_counts_only_lines_that_end_on_side_lot_lines():
+    """A Washington County CCMU lot: a 17.6 ft jog in the rear, classed R,
+    sits 50 ft short of the rear lot line, and above it the lot runs 97 ft
+    wide between its side lines. Stopping the band at the jog hid the wide
+    part, and the lot failed an 85 ft average it may meet."""
+    lot = Polygon([(0, 0), (79, 0), (79, 184), (96, 184), (96, 234), (0, 234)])
+    edges = [
+        [0, 0, 79, 0, "F"],
+        [79, 0, 79, 184, "S"],
+        [79, 184, 96, 184, "R"],
+        [96, 184, 96, 234, "S"],
+        [96, 234, 0, 234, "R"],
+        [0, 234, 0, 0, "S"],
+    ]
+    o = dimensions(lot, edges, [0.0], "A", extra_width_measures=("band_least", "band_most"))
+    got = dict(o.extra)
+    assert got["band_least"] == 79.0 and got["band_most"] == 96.0
+
+
+def test_a_triangle_has_no_band():
+    tri = Polygon([(0, 0), (60, 0), (30, 100)])
+    edges = [[0, 0, 60, 0, "F"], [60, 0, 30, 100, "S"], [30, 100, 0, 0, "S"]]
+    o = dimensions(tri, edges, [0.0], "A", extra_width_measures=("band_least", "band_most"))
+    assert o is None or dict(o.extra) == {"band_least": None, "band_most": None}
+
+
+#: 60 x 120 corner lot, streets on the bottom and the left.
+CORNER = Polygon([(0, 0), (60, 0), (60, 120), (0, 120)])
+CORNER_EDGES = [
+    [0, 0, 60, 0, "F"],
+    [60, 0, 60, 120, "X"],
+    [60, 120, 0, 120, "R"],
+    [0, 120, 0, 0, "F"],
+]
+
+
+def test_every_front_measures_a_corner_lot_facing_each_street():
+    """Sherwood: "as many front lines as there are street frontages". No one
+    front is picked; the least and the most across the fronts are kept."""
+    terms = dict(width_measure="building_line", depth_measure="average", front_setback_ft=10.0, front_rule="every")
+    assert dimensions(CORNER, CORNER_EDGES, [0.0, 90.0], "B", **terms) is None
+    got = dimension_bounds(CORNER, CORNER_EDGES, [0.0, 90.0], "B", **terms)
+    assert got == {"width": [60.0, 120.0], "depth": [60.0, 120.0]}
+
+
+def test_every_front_on_a_lot_with_one_street_is_measured_as_usual():
+    terms = dict(width_measure="building_line", front_setback_ft=10.0, front_rule="every")
+    o = dimensions(RECT, RECT_EDGES, [0.0], "A", **terms)
+    assert o is not None and o.width_ft == 50.0
+    assert dimension_bounds(RECT, RECT_EDGES, [0.0], "A", **terms) == {}
+
+
+def test_bounds_are_only_for_the_every_rule():
+    terms = dict(width_measure="building_line", front_setback_ft=10.0)
+    assert dimension_bounds(CORNER, CORNER_EDGES, [0.0, 90.0], "B", **terms) == {}
+    assert dimension_bounds(CORNER, CORNER_EDGES, [0.0, 90.0], "B", front_rule="narrowest", **terms) == {}
+    # A tier the screen does not trust measures nothing.
+    assert dimension_bounds(CORNER, CORNER_EDGES, [0.0, 90.0], "C", front_rule="every", **terms) == {}
+
+
+def test_s4_writes_the_bounds_where_the_bridge_reads_them():
+    """`every_width` / `every_depth` go into `lot_widths_json` beside the
+    second widths, as [least, most] (flats.ingest.quadfit.lot_dim_bounds)."""
+    import json
+    from types import SimpleNamespace
+
+    from s4_edges import _extra_json
+
+    got = json.loads(_extra_json(None, SimpleNamespace(extra_width_measures=[]),
+                                 {"width": [60.0, 120.0], "depth": [60.0, 120.0]}))
+    assert got == {"every_width": [60.0, 120.0], "every_depth": [60.0, 120.0]}
+    assert _extra_json(None, SimpleNamespace(extra_width_measures=[]), {}) is None
+    band = json.loads(_extra_json(None, SimpleNamespace(extra_width_measures=["band_least", "band_most"])))
+    assert band == {"band_least": None, "band_most": None}
+
+
+# --- odd-shaped lots (Steph 2026-12-06, 2026-12-06-odd-lot-width-measured) ----
+
+
+def _ring_edges(pts, fronts=(0,)):
+    n = len(pts)
+    out = []
+    for i in range(n):
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+        out.append([x1, y1, x2, y2, "F" if i in fronts else "S"])
+    return out
+
+
+L_PTS = [(0, 0), (100, 0), (100, 45), (35, 45), (35, 100), (0, 100)]
+
+
+def _odd(measure=None, depth=None, pts=L_PTS, fronts=(0,), setback=10.0, odd=True, rule=None):
+    from lotdims import dimensions
+
+    return dimensions(Polygon(pts), _ring_edges(pts, fronts), [0.0], "A",
+                      width_measure=measure, depth_measure=depth, front_rule=rule,
+                      front_setback_ft=setback, rear_setback_ft=10.0, odd=odd)
+
+
+def test_an_l_lot_is_measured_where_the_definition_names_one_line():
+    assert _odd("building_line").width_ft == pytest.approx(100.0, abs=0.01)
+    assert _odd("midway_front_rear").width_ft == pytest.approx(35.0, abs=0.01)
+    assert _odd("front_line").width_ft == pytest.approx(100.0, abs=0.01)
+    assert _odd(depth="midpoints").depth_ft == pytest.approx(math.hypot(50 - 17.5, 100), abs=0.01)
+
+
+def test_an_l_lot_is_not_measured_where_the_definition_would_be_a_guess():
+    # Three principal side lines: which two are "the two" is a guess.
+    assert _odd("side_midpoints") is None
+    assert _odd("side_midpoints", odd=False) is not None
+    # Columns over the notch end on its side, not on a line opposite the front.
+    assert _odd(depth="average") is None
+    # Every line across the L ends on side lines: the mean is of the L itself.
+    assert _odd("mean_width").width_ft == pytest.approx(64.25, abs=1.5)
+
+
+def test_a_line_crossing_the_lot_twice_measures_nothing():
+    u = [(0, 0), (100, 0), (100, 100), (70, 100), (70, 40), (30, 40), (30, 100), (0, 100)]
+    assert _odd("midway_front_rear", pts=u) is None
+    assert _odd("midway_front_rear", pts=u, odd=False).width_ft == pytest.approx(30.0, abs=0.01)
+    assert _odd("building_line", pts=u).width_ft == pytest.approx(100.0, abs=0.01)
+
+
+def test_a_stepped_back_has_no_one_rear_midpoint():
+    step = [(0, 0), (100, 0), (100, 80), (50, 80), (50, 100), (0, 100)]
+    assert _odd(depth="midpoints", pts=step) is None
+    assert _odd(depth="midpoints", pts=step, odd=False) is not None
+
+
+def test_a_broken_front_takes_the_narrowest_building_line():
+    # A front of two chords, 0 to 10 ft apart in depth; the lot narrows going back.
+    pts = [(0, 0), (50, 10), (100, 0), (90, 120), (10, 120)]
+    o = _odd("building_line", pts=pts, fronts=(0, 1), rule="narrowest")
+    assert o is not None
+    # The narrowest line between 10 and 20 ft back from the front's points.
+    assert o.width_ft == pytest.approx(100 - 2 * (20 + 0) / 12.0, abs=0.6)
+
+
+def test_a_front_bowed_deeper_than_the_setback_is_not_measured():
+    # The front bows 10 ft into the lot, deeper than a 5 ft setback: no
+    # straight line is at the setback line all along it.
+    pts = [(0, 0), (50, 10), (100, 0), (90, 120), (10, 120)]
+    assert _odd("building_line", pts=pts, fronts=(0, 1), rule="narrowest", setback=5.0) is None
+    assert _odd("building_line", pts=pts, fronts=(0, 1), rule="narrowest", setback=10.0) is not None
+
+
+def test_an_odd_lot_whose_named_front_is_not_measured_is_not_measured():
+    # A notched corner lot: the short east street front is the narrowest;
+    # read from it, the line midway to the rear crosses the lot twice, so it
+    # drops. The longer south front must not stand in for it.
+    from lotdims import orientations
+
+    pts = [(0, 0), (100, 0), (100, 30), (40, 30), (40, 70), (100, 70), (100, 100), (0, 100)]
+    kw = dict(width_measure="midway_front_rear", front_setback_ft=10.0, rear_setback_ft=10.0)
+    edges = _ring_edges(pts, fronts=(0, 1))
+    odd = orientations(Polygon(pts), edges, [0.0, 90.0], "B", odd=True, **kw)
+    assert len(odd) == 1 and odd[0].front_ft == 100.0
+    assert _odd("midway_front_rear", pts=pts, fronts=(0, 1), rule="narrowest") is None
+    assert _odd("midway_front_rear", pts=pts, fronts=(0, 1)) is None
+    got = _odd("midway_front_rear", pts=pts, fronts=(0, 1), rule="applicant_choice")
+    assert got is not None and got.front_ft == 100.0
+
+
+def test_on_an_odd_lot_the_screens_rear_lines_are_not_sides():
+    # A wedge: two short side lines off the front, two long lines the screen
+    # labelled rear. The midpoints are those of the side lines it labelled.
+    from lotdims import dimensions
+
+    pts = [(0, 0), (70, 0), (70, 30), (40, 300), (0, 30)]
+    edges = [[0, 0, 70, 0, "F"], [70, 0, 70, 30, "S"], [70, 30, 40, 300, "R"],
+             [40, 300, 0, 30, "R"], [0, 30, 0, 0, "S"]]
+
+    def w(odd):
+        return dimensions(Polygon(pts), edges, [0.0], "A", width_measure="side_midpoints", odd=odd).width_ft
+
+    assert w(True) == pytest.approx(70.0, abs=0.01)
+    assert w(False) == pytest.approx(35.0, abs=0.01)
+
+
+def test_on_an_odd_lot_side_midpoints_must_be_across_the_lot():
+    # Side midpoints 50 ft apart down a 60 ft lot: the join runs 40 degrees
+    # off the front, down the lot, and is no width; at 27 degrees it counts
+    # its run across the lot only.
+    from lotdims import dimensions
+
+    def w(pts, labels, odd):
+        n = len(pts)
+        edges = [[*pts[i], *pts[(i + 1) % n], labels[i]] for i in range(n)]
+        o = dimensions(Polygon(pts), edges, [0.0], "A", width_measure="side_midpoints", odd=odd)
+        return None if o is None else o.width_ft
+
+    steep = [(0, 0), (60, 0), (60, 200), (0, 100)]
+    assert w(steep, "FSRS", True) is None
+    assert w(steep, "FSRS", False) == pytest.approx(math.hypot(30, 50), abs=0.01)
+    mild = [(0, 0), (60, 0), (60, 40), (20, 200), (0, 200)]
+    assert w(mild, "FSSRS", True) == pytest.approx(40.0, abs=0.01)
+    assert w(mild, "FSSRS", False) == pytest.approx(math.hypot(40, 20), abs=0.01)
+
+
+def test_an_odd_lot_whose_narrowest_front_could_be_a_jog_is_not_measured():
+    # A 3 ft jog in the street line, classed a front, is the narrowest run:
+    # read from it the line "across" runs down the lot.
+    pts = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
+    assert _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest") is None
+    # A regular lot is no longer read off the jog either (regular-width-faults):
+    # it gave front 3 ft, width 200 ft. Since jog-front the step joins the two
+    # pieces into one 103 ft front; with no standard to judge, a stepped
+    # front's width is not taken.
+    o = _odd("midway_front_rear", pts=pts, fronts=(0, 1, 2), rule="narrowest", odd=False)
+    assert o is not None and o.front_ft == pytest.approx(103.0) and o.width_ft is None
+
+
+def test_an_applicant_cannot_choose_a_corner_chord_as_the_front_of_an_odd_lot():
+    # A 20 ft chord across the corner, classed a front: read from it the lot
+    # is 140 ft "wide" on the diagonal. The applicant's fronts are the streets.
+    pts = [(0, 0), (80, 0), (100, 20), (100, 100), (0, 100)]
+    kw = dict(pts=pts, fronts=(0, 1, 2), rule="applicant_choice")
+    got = _odd("midway_front_rear", **kw)
+    assert got is not None and got.front_ft > 45.0
+    assert _odd("midway_front_rear", pts=[(0, 0), (30, 0), (50, 20), (50, 400), (0, 400)],
+                fronts=(0, 1), rule="applicant_choice") is None
+
+
+# --- regular lots: the same three faults (regular-width-faults, 2026-12-06) ---
+
+
+def _reg(pts, fronts, measure="midway_front_rear", rule="narrowest", **kw):
+    from lotdims import dimensions
+
+    return dimensions(Polygon(pts), _ring_edges(pts, fronts), [0.0], "B",
+                      width_measure=measure, front_rule=rule,
+                      front_setback_ft=10.0, rear_setback_ft=10.0, **kw)
+
+
+JOG = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
+
+
+def test_a_regular_lot_whose_narrowest_run_is_a_jog_is_not_measured():
+    # Before: the 3 ft jog was the "narrowest front" and the lot 200 ft wide.
+    # With the step left a run of its own (as on an odd lot), it still is
+    # refused as a front.
+    from lotdims import front_groups, not_a_front
+
+    edges = _ring_edges(JOG, (0, 1, 2))
+    groups = front_groups(edges, jogs=False)
+    jog = min(groups, key=lambda g: sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in g[1]))
+    assert not_a_front(Polygon(JOG), edges, groups, *jog) == "short"
+
+
+# --- a front stepped in one street's line (jog-front, 2026-12-06) ---
+
+
+def test_a_step_in_one_street_line_joins_its_pieces_into_one_front():
+    # 60 ft and 40 ft of one street, 3 ft apart: one front, bearing the
+    # pieces', the step's length counted in it.
+    from lotdims import _front_runs
+
+    groups, steps = _front_runs(_ring_edges(JOG, (0, 1, 2)))
+    assert len(groups) == 1 and groups[0][0] == pytest.approx(0.0, abs=0.01)
+    assert sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in groups[0][1]) == pytest.approx(103.0)
+    assert steps == {(60, 0, 60, 3)}
+    # Measured, and kept, where every placement of the front clears it.
+    o = _reg(JOG, (0, 1, 2), min_width_ft=50.0)
+    assert o.front_ft == pytest.approx(103.0) and o.width_ft == pytest.approx(100.0, abs=0.01)
+    lo, hi = o.jog[0]
+    assert lo <= 100.0 <= hi and hi - lo == pytest.approx(6.0, abs=0.01), "widened by the 3 ft step"
+    # Every placement misses it: kept, so the lot fails on a true figure.
+    assert _reg(JOG, (0, 1, 2), min_width_ft=120.0).width_ft == pytest.approx(100.0, abs=0.01)
+    # A standard inside the step's reach: not taken, held for a person.
+    assert _reg(JOG, (0, 1, 2), min_width_ft=101.0).width_ft is None
+
+
+def test_a_notched_street_line_is_one_front_and_a_corner_lot_keeps_its_two():
+    # A Portland RM1 lot (1S2E21CC -04300): its one street line notched 5 ft
+    # in and out again. One front, 144 ft with the steps; 134 ft wide and
+    # 138 ft deep.
+    pts = [(0, 0), (34.9, 0), (34.9, 5), (66, 5), (66, 0), (134, 0), (134, 138), (0, 138)]
+    o = _reg(pts, (0, 1, 2, 3, 4), min_width_ft=33.0, depth_measure="midpoints", min_depth_ft=100.0)
+    assert o.front_ft == pytest.approx(144.0, abs=0.1)
+    assert o.width_ft == pytest.approx(134.0, abs=0.01)
+    # The depth from the mean line (136.75), kept: from either piece's line,
+    # less or more the step, it still clears 100.
+    assert o.depth_ft == pytest.approx(136.75, abs=0.01)
+    assert o.jog[1] == pytest.approx((128.0, 143.0), abs=0.01)
+    # 1N2E36CC -02500's shape on a corner: a stepped front and a real second
+    # street. Two fronts; the shorter, a whole street, is the front.
+    pts = [(0, 0), (70, 0), (70, 8), (210, 8), (210, 300), (0, 300)]
+    from lotdims import front_groups
+
+    edges = _ring_edges(pts, (0, 1, 2, 3))
+    assert sorted(round(sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in m)) for _, m in front_groups(edges)) == [218, 292]
+
+
+def test_a_step_longer_than_the_cap_or_than_its_pieces_is_not_joined():
+    from lotdims import _front_runs
+
+    # 12 ft: over the 10 ft cap, still two runs and a step.
+    pts = [(0, 0), (60, 0), (60, 12), (100, 12), (100, 200), (0, 200)]
+    groups, steps = _front_runs(_ring_edges(pts, (0, 1, 2)))
+    assert len(groups) == 3 and not steps
+    # A 6 ft piece past a 7 ft step: the step is not between two pieces of
+    # street (a stub, as test_a_stub_past_a_corner... reads it).
+    pts = [(0, 0), (96, 0), (96, 7), (102, 7), (102, 60), (0, 60)]
+    groups, steps = _front_runs(_ring_edges(pts, (0, 1, 2)))
+    assert not steps
+    # A strip end between two parallel streets travels back the other way:
+    # its front, never a step.
+    pts = [(0, 0), (8, 0), (8, 300), (0, 300)]
+    groups, steps = _front_runs(_ring_edges(pts, (1, 2, 3)))
+    assert not steps
+
+
+def test_a_staircase_is_not_a_stepped_street_line():
+    # 30 ft treads, 8 ft risers, three times: 24 ft off the first tread's
+    # line, a diagonal street, not a step. None of its rises joins.
+    pts = [(0, 0), (30, 0), (30, 8), (60, 8), (60, 16), (90, 16), (90, 24), (120, 24),
+           (120, 200), (0, 200)]
+    from lotdims import _front_runs
+
+    groups, steps = _front_runs(_ring_edges(pts, tuple(range(7))))
+    assert not steps and len(groups) == 7
+
+
+def test_an_odd_lot_keeps_its_step_as_a_run():
+    from lotdims import _front_runs
+
+    groups, steps = _front_runs(_ring_edges(JOG, (0, 1, 2)), jogs=False)
+    assert len(groups) == 3 and not steps
+
+
+def test_a_regular_lot_whose_narrowest_run_is_a_longer_jog_is_not_measured():
+    # A 30 ft step between two pieces of one street line: not a second street.
+    pts = [(0, 0), (60, 0), (60, 30), (100, 30), (100, 200), (0, 200)]
+    from lotdims import front_groups, not_a_front
+
+    edges = _ring_edges(pts, (0, 1, 2))
+    groups = front_groups(edges)
+    step = [g for g in groups if abs(sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in g[1]) - 30) < 0.01][0]
+    assert not_a_front(Polygon(pts), edges, groups, *step) in ("not the whole side", "jog")
+    assert _reg(pts, (0, 1, 2)) is None
+
+
+def test_a_narrow_corner_lots_real_front_is_still_the_front():
+    # 30 x 100 corner lot: the 30 ft street is the narrowest front, and the
+    # lot is 30 ft wide from it. A through lot's 37 ft ends likewise.
+    corner = [(0, 0), (30, 0), (30, 100), (0, 100)]
+    o = _reg(corner, (0, 1))
+    assert o is not None and o.front_ft == 30.0 and o.width_ft == pytest.approx(30.0, abs=0.01)
+    through = [(0, 0), (37, 0), (37, 100), (0, 100)]
+    o = _reg(through, (0, 2))
+    assert o is not None and o.width_ft == pytest.approx(37.0, abs=0.01)
+    # A surveyed 24.95 ft plat front is not refused for its rounding.
+    plat = [(0, 0), (24.95, 0), (24.95, 100), (0, 100)]
+    assert _reg(plat, (0, 1)).width_ft == pytest.approx(24.95, abs=0.01)
+
+
+def test_a_piece_of_a_street_line_is_not_the_whole_side():
+    # Only the first 30 ft of a 100 ft street line is classed a front; the
+    # lot behind it is 100 ft across, so it is no front on its own.
+    pts = [(0, 0), (30, 0), (100, 0), (100, 100), (0, 100)]
+    edges = _ring_edges(pts, (0, 2))
+    from lotdims import dimensions, front_groups, not_a_front
+
+    groups = front_groups(edges)
+    piece = [g for g in groups if abs(sum(math.hypot(e[2] - e[0], e[3] - e[1]) for e in g[1]) - 30) < 0.01][0]
+    assert not_a_front(Polygon(pts), edges, groups, *piece) == "not the whole side"
+    assert dimensions(Polygon(pts), edges, [0.0], "B", width_measure="midway_front_rear",
+                      front_rule="narrowest") is None
+
+
+def test_an_applicant_cannot_choose_a_stub_as_the_front_of_a_regular_lot():
+    # A 5 ft stub classed a front beside the real 100 ft front: set aside;
+    # the applicant's choice is the street.
+    pts = [(0, 0), (100, 0), (100, 5), (100, 120), (0, 120)]
+    o = _reg(pts, (0, 1), rule="applicant_choice", min_width_ft=50.0)
+    assert o is not None and o.front_ft == 100.0
+    # A real second street stays a choice.
+    pts = [(0, 0), (100, 0), (100, 120), (0, 120)]
+    o = _reg(pts, (0, 1), rule="applicant_choice", min_width_ft=110.0)
+    assert o is not None and o.front_ft == 120.0
+
+
+def test_a_regular_lot_whose_named_front_dropped_out_is_not_measured(monkeypatch):
+    # Two street runs, the shorter not measurable: the longer must not stand
+    # in for it under "narrowest", nor answer with no rule.
+    import lotdims
+    from lotdims import Orientation
+
+    pts = [(0, 0), (40, 0), (40, 100), (0, 100)]
+    monkeypatch.setattr(lotdims, "orientations",
+                        lambda *a, **k: (Orientation(bearing=90.0, front_ft=100.0, width_ft=40.0, depth_ft=None),))
+    assert _reg(pts, (0, 1)) is None
+    assert _reg(pts, (0, 1), rule=None) is None
+    assert _reg(pts, (0, 1), rule="applicant_choice") is not None
+
+
+def test_a_stepped_front_under_every_is_one_front_and_bounds_take_its_range():
+    from lotdims import dimension_bounds, dimensions
+
+    # Tualatin's centre line: s4 saw the step as a second bearing; the lot
+    # has one street, so it is measured parallel to it, not refused.
+    edges = _ring_edges(JOG, (0, 1, 2))
+    o = dimensions(Polygon(JOG), edges, [0.0, 90.0], "B", width_measure="center_parallel",
+                   front_rule="every", min_width_ft=50.0)
+    assert o is not None and o.width_ft == pytest.approx(100.0, abs=0.01)
+    # A corner lot whose one street line is stepped: the bounds across its
+    # fronts take the stepped front's whole range.
+    pts = [(0, 0), (60, 0), (60, 3), (100, 3), (100, 200), (0, 200)]
+    edges = _ring_edges(pts, (0, 1, 2, 3))
+    got = dimension_bounds(Polygon(pts), edges, [0.0, 90.0], "B",
+                           width_measure="midway_front_rear", front_rule="every",
+                           front_setback_ft=10.0, rear_setback_ft=10.0)
+    assert got["width"][0] <= 97.0 + 0.01 and got["width"][1] >= 197.0 - 0.01

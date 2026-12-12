@@ -18,7 +18,6 @@ import pytest
 
 from flats.encode.footnotes import MARK_COLUMN_MIN, MARK_COLUMN_SLACK, census
 from flats.encode.dispositions import notes as dispositions
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -129,11 +128,11 @@ def test_the_maximum_setback_note_is_readable_at_last(residential) -> None:
     assert ruled[f"{SECTION}#L185"].state == "dismissed"
 
 
-def test_no_ruling_is_left_pointing_at_a_body_that_is_gone() -> None:
+def test_no_ruling_is_left_pointing_at_a_body_that_is_gone(qualified_rows) -> None:
     """L431 had a ruling of its own that called it the continuation of note 6.
     It was right, and there is nothing left to rule."""
     ruled = {row.quote for row in dispositions(GRESHAM)}
     assert f"{DOC}#L431" not in ruled
     # Nor on the section file, where the continuation is line 182.
     assert f"{SECTION}#L182" not in ruled
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

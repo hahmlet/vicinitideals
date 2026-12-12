@@ -1,0 +1,13 @@
+§ 39.5215 PERFORMANCE STANDARD.
+(A) On land within the 65 Ldn noise contour, All new or replacement structures, additions (when the addition is a minimum of
+105 of the size of the original structure), and reconstructed structures (when the cost of reconstruction exceeds 75% of the value of the original structure) shall be constructed with sound insulation or other means to achieve a day/night average interior noise level of 45 dBA.
+(B) An Oregon registered engineer knowledgeable in acoustical engineering shall certify that the building plans comply with the standard set forth in Subsection (A) of this
+Section.
+(1) The engineer must take into account the construction materials, type of foundation, soil type and other physical factors of the site in their evaluation.
+(2) The engineer must use the ANSI,
+ISO, ASTM or other nationally accepted standard for the transmission coefficients of various materials.
+Assume all openings (doors and windows) are closed for calculation purposes.
+(3) Certification may also be accomplished by a study of existing structures located within the same Ldn
+Noise Contour and vicinity (block, subdivision, park or moorage) to determine the expected noise level of a proposed structure(s).
+CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE 5-25
+(S-1 2022)

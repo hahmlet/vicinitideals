@@ -1,0 +1,1352 @@
+[
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "2ba1d4adfcf2db48a6b38555702c4b6f420fff28279a12b96118964639934dfa",
+  "new_quote": "or/multnomah/wood-village/210/210.310.txt#L8-L9,L13,L19-L21",
+  "old_fingerprint": "2c1ab9b7bed3d96150133c31e16290abe902d32ffb2b24cfbbdd981df73c83ea",
+  "old_quote": "or/multnomah/wood-village/210.310.txt#L62-L63,L67,L73-L75",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "52909e1824cc4bbd1b9c86d3844f92109c9ee61ab879534a567b3cacb5198593",
+  "new_quote": "or/multnomah/wood-village/210/210.310.txt#L8-L9,L13,L19-L21",
+  "old_fingerprint": "ba77bc512d0fc9ea35d6c72c592fe142e04f29589510c7dd810ff2e96cb6a854",
+  "old_quote": "or/multnomah/wood-village/210.310.txt#L62-L63,L67,L73-L75",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "min_density_du_per_acre",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "de0f9ce0a6b272134dc7a129cf7f1debbd4ae8ef64db3acd890822e454cc03be",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L16",
+  "old_fingerprint": "b8a5ca9092aa82f2a3aa0b22ceda35a6bb9aaf1da41673bc619f4c309a7fbbb4",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L68",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "ce59103f67db1bbe05b5cc6f055707cec993f26179ef0ec7bee8adb62f969570",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L13",
+  "old_fingerprint": "2abd8bb120ea54b05b729d716a27ba27c4571725dac5e310aa787e3f4d6d897c",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L65",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "51ccf856ba2bf63eeb43edec9241e1d6450db97a5e3d954340924f7f12774d76",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "8f69f0d82a2879c4c6a572e981e31ba94c7866614c73d2c558cf71756eb931b3",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "unit_lots",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "9cf40ac162280f2f009b2af8d584d70194f0bd6756896114cb8bfa73470540fa",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L14",
+  "old_fingerprint": "7d34e695259bedcc20e17e3ef12287731169f8adab91f361f5f44a0ee71f3c61",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L66",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "a313a493364a89682f3910e1ba8ceb2590a17f1372754928b579536e137454db",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "621b83a39dd37bbc597ce0b3f9a3794373ce2d2ce7f4c80eced4f02151969801",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "unit_lots",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "1db049eb9def244e74f57be42871b9dc256103f207274365728f038afeb03f7e",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L15",
+  "old_fingerprint": "cd73e5c54ba82b8b7706ec2d90d545022f8c97728afad92869b4b97d234ceaa3",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L67",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "0a191706256cd7bf72e98ab14f63e4588cca189f997358912897e6bc971c980e",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "6b236be6693a7891b61fa80cb0a6704cb26587e9e114c36b67c528af81956da5",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "unit_lots",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "1ae6fab37f1da70501ac1d8de7a50fba538198452a97bd049d487adc11b4c1f1",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L19",
+  "old_fingerprint": "1fbfd309058705f2b77b7f6b6ba455ee3e188ad634f05e3d46df1672ed3cff5f",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L71",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "b3f89934e3f7c27a631ca6e0e75cb0f266aa13b532df7d61daf5e14e2ef50058",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L20,L30-L31",
+  "old_fingerprint": "082aedca4645fa90d502043679052f2a06fd96ab9f06045a740486680c8416b3",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L72,L82",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "161e6bd8c6af8c7e23eaa96394025ddcf231d5c11dafc5c3107c6af9a2548a8e",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L21",
+  "old_fingerprint": "d67e596dc2535423195e5077c43d0520fa5b4ea2eb799502a281e93eb7027312",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L73",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "bb8af17916b3d3a6e34e01096f64f2021b702e15259fb988a18d8a221aa4cf78",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L26",
+  "old_fingerprint": "3f8cb2733fa5a1f771280911234adc374293f7a513a6459d06d9e028b1a5b34a",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L78",
+  "when_key": "corner_lot",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "213f6c76f0a22f306c4876a742c0733bb424a3a8e0f12c9abb72353f2f72e5c1",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "f820dc17d9a8f60153bda7a353c13f68d64315ccf1e8082eda093966feeb2b60",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "attached_wall+unit_lots",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "a97b0ac490c5ee6d6cb1eb50c8fe5c1a2e32957b910b119616d76c44400b7c5e",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L22",
+  "old_fingerprint": "89f68b8a3468ce4903fbcfc21b18eb8643712cc1b24de2aae2cb1bf276f43a7a",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L74",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "70bb1ea5d969cc585f18b4c48df3356629791f22c418d5367a22403e4bc1e478",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L27",
+  "old_fingerprint": "adc9c795beadee1f263160610d51015150be6543666b97a9370423a93c5e3be2",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L79",
+  "when_key": "corner_lot",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "f5915ee9dc195ccc68e1bc65942177fe7256c67b8adaee35cb019834c121fd6f",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L25",
+  "old_fingerprint": "36cfe1ec2aa86c649118078a2c9caed59c73f4063bce16a55f5fe74406dd4183",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L77",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "3a4fcaeaf4879e7fe02939a2eec6381b8a68d7c1faeade08281cd5020ae903f1",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L28",
+  "old_fingerprint": "dbdf128a378a042445b7b2e43e1412caccc01e58a243292d92dbc37442e9a2c4",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L80",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "58da3931820fac1d7d49d9d2157effd9e7fab82dcdbfed5489d112c99ab29111",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "3168d8430dad4c551f7ff34daf2a851d9a258c61b41513335fa4169b2809c2aa",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "unit_lots",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "dec8d1cd5bc48cc2242478c7bf636108ef00367a543ef07a362bd15d2a05d44a",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L17",
+  "old_fingerprint": "d5474f96b8a6b69018a65c81af20a6357f5fce152c27c5355cb47afa022d2c7f",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L69",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "min_density_du_per_acre",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "b5dd23041c410ad675bcc59ec286e06147dfbe1a32d881d3f610032b43fb73dc",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L16",
+  "old_fingerprint": "ad518321fbbe4cf640e71bef34879042c3a77438bd0211a2aa6bd877778e0e05",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L68",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "5e7d2c97cbd67f96a7f305491db606eb81f12f8f65f842708ef33eacfc49e7b2",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L13",
+  "old_fingerprint": "2096226f786bc7022b016eb593d2bd09d45bb8df3c53ff565913f9473e7758af",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L65",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "dabb778bdced09f15ee05be27681823244e0e975b24b10c17ec93934a542d588",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "d3aedd32538e60fbd63c8952812addf4a95b4f9d35bbb2ee08fedcc29109223c",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "unit_lots",
+  "zone": "LR 12"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "63756ba96aca30d9dfda49bb494d443398e877c2ce66d36df7b8a939614f2267",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L14",
+  "old_fingerprint": "eabf9853bedced33f60f0429f753ff6df9e726d3e417427d319de1e86ace026f",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L66",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "85f3045ec41f4a5ab031cf387b9784eaeb5e2d49a60a281afa3a05f3733bfd4d",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "9947c80389e4fa6630173619dc0e4c38d5e9b525d830aa666a8774d0439d3d1f",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "unit_lots",
+  "zone": "LR 12"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "889fa55ed94cf3b601b8f380a40ec8f4b0283613cff6dcacfad82e442f5f2328",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L15",
+  "old_fingerprint": "e4c0b8f18e27f6852da96cdf80b651c6c08a9b82ceda0bd6934a9800d93609bf",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L67",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "3e4c6a56521c30b0d802f16e3db3c56dd15f1ae67378aac2e5cf7cb344c1515e",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "674d59223371f844aed0d367ab61575fd4840fb7b3873c043ccefc597efd963c",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "unit_lots",
+  "zone": "LR 12"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "1086b7bb84d81adecf7656bc0fcf5bb3e5a738b904b50149165b0bfa07320825",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L19",
+  "old_fingerprint": "654a0804111e271e7fa11f819889dcb19abd348c1ded4244d4482ecc546fffb1",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L71",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "5e08e625c1ae35781d34660599f2f9f086c36c44417a9627f2a8379ff15b54b4",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L20,L30-L31",
+  "old_fingerprint": "20195b132e7f305e8cdb98ff602febe089fbd49061002811af010f36a189d6f6",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L72,L82",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "a37365df03313972cdec7c8b9f08585dfe0e6522acd5a5e87a98a3232edc936c",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L21",
+  "old_fingerprint": "16621902f2d0fbd87548627d91ceb4ec0e93c858644ef34746041383e6814095",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L73",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "b45a83a1bbb58aa44f01b5323c4630103dcbf870cd92bb9bbdffe6f63e36959b",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L26",
+  "old_fingerprint": "5db5b910f2558aaec9a8102635d8deafa2832116f9883071752af26ea2487646",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L78",
+  "when_key": "corner_lot",
+  "zone": "LR 12"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "b9242778e95a8f3817b8d3674721f8d1077e163142b913762b25480a11cba81c",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "257d8fa1e6162f54d0d5b6017bdc4ead37d5a44a3a8217a97b7371749d783ba3",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "attached_wall+unit_lots",
+  "zone": "LR 12"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "546bfee7e66caffc444b11e7c990cf41c0e4440ad1fae53d51f4555f94a08e23",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L22",
+  "old_fingerprint": "f0f59f9dbbe683c5adca77442a2438009842798b04c4abedc4df7c449442c867",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L74",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "118bf634e7407ba8417ea19bccefd92c5f507ec036087cc64c987652f0c00f64",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L27",
+  "old_fingerprint": "d779e31e3e494f348595c9ea1ddc69da6632f3628f21ee76300e4d6a634d7eb8",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L79",
+  "when_key": "corner_lot",
+  "zone": "LR 12"
+ },
+ {
+  "field": "setback_street_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "99eef1ecad55910255d866e463a8adf90a118f950349c5234d1ec59c0dacf01c",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L23-L25",
+  "old_fingerprint": "e355ed78b87a6c05760eeba8c34acd425fc45c6af6e1498cb00d486c34c2291a",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L75-L77",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "8a6be3f062643fff5030ffac6af7bc8025594ddb27f9072f45965c5578559802",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L28",
+  "old_fingerprint": "af58762751f1a5cc7fa8dde23c1d46b953c1f9f639da1a666c75fa01dc8e25c5",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L80",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "fc8b9727f51434b49ef57f0dbe3b7c340d3d35a9f726e73df02b9fac18861267",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L33-L34",
+  "old_fingerprint": "f22d432ca05f81b9159fab4e327287dc564cd97f7213e2edf0555b3101bb36df",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L84",
+  "when_key": "unit_lots",
+  "zone": "LR 12"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "c63d0cc0e58512943ad07238465601c5d070cbd1361a679ac838ec2ca21b1649",
+  "new_quote": "or/multnomah/wood-village/210/210.320.txt#L10-L11,L17",
+  "old_fingerprint": "def81b8fecfd2eafe7f346654a5a761623a5b9a1bbb3234b2ed8ea8e96f1b6c2",
+  "old_quote": "or/multnomah/wood-village/210.320.txt#L62-L63,L69",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "parking_front_yard_max_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "92984cfb8f5169dc5d62f6845122a23a8e0a832ddac5ccb400c423bbf0812d85",
+  "new_quote": "or/multnomah/wood-village/210/210.350.txt#L1,L9-L11",
+  "old_fingerprint": "877c6bde6cb1976b7f87830e80df13a2956787562971bd9ca8a4990593511f05",
+  "old_quote": "or/multnomah/wood-village/210.350.txt#L56,L62",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "parking_rear_yard_max_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "81cb52e350931ac32270c5858abda0a9f742b9e6a8839b898647bd20c0c5ef9b",
+  "new_quote": "or/multnomah/wood-village/210/210.350.txt#L1,L9-L11",
+  "old_fingerprint": "2ef17a84ea5a5c2cbddf17e287708f32f030eb8531cb021e4936b3f29eae7e34",
+  "old_quote": "or/multnomah/wood-village/210.350.txt#L56,L62",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "parking_front_yard_max_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "3a26da3def920ddc93532340e649314a2d016dd35724b913d1f548d341688983",
+  "new_quote": "or/multnomah/wood-village/210/210.350.txt#L1,L9-L11",
+  "old_fingerprint": "46a7c967affeb7f995859fbb26fdeefd71e3c193c73173d202d09467f121ae42",
+  "old_quote": "or/multnomah/wood-village/210.350.txt#L56,L62",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "parking_rear_yard_max_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "44c51251df30cf4e7b6408d1d6661109a8d2c6c507ea72906152d772a5587497",
+  "new_quote": "or/multnomah/wood-village/210/210.350.txt#L1,L9-L11",
+  "old_fingerprint": "fb78f7e5a5aefe62c0b862144e3af2851db2b0a8136a25719cf1a2f5787c979c",
+  "old_quote": "or/multnomah/wood-village/210.350.txt#L56,L62",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "2b3e3abd022700b8f6e48514cafe72a95c479c8d0e01c4d0a596300c9d2717d7",
+  "new_quote": "or/multnomah/wood-village/210/210.375.txt#L5-L10,L37-L39",
+  "old_fingerprint": "a7a6fb4a38fbc668ac4e7f7acae849083fc6ddf7486c1f6e2c4c10beaf07e188",
+  "old_quote": "or/multnomah/wood-village/210.375.txt#L60-L64,L90-L92",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "entrance_angle_max_deg",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "fb2f3e2c0d33041fec520cd0bc3480da62628a59eb2826f2850c69779c12cebf",
+  "new_quote": "or/multnomah/wood-village/210/210.375.txt#L9-L10",
+  "old_fingerprint": "f6bfc4386226fe05422db59cc4f93ab8fdbfeff0d60bcd4b75d1b6a9be3e0fb5",
+  "old_quote": "or/multnomah/wood-village/210.375.txt#L64",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "min_roof_pitch_in_12",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "d052d3ba46b38357c23137f4edae9ff010dca677875cdf9e460a323f42ef90ea",
+  "new_quote": "or/multnomah/wood-village/210/210.375.txt#L5,L32-L33",
+  "old_fingerprint": "1821a49fa715146caf2fbdfec057ff2db5363e942c6906c635cc14667b1a1a79",
+  "old_quote": "or/multnomah/wood-village/210.375.txt#L60,L86",
+  "when_key": "",
+  "zone": "LR 7.5"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "5e4065061da14c253402ec2f57fbff391619ec1e5519bbc36dbf0a1927899b59",
+  "new_quote": "or/multnomah/wood-village/210/210.375.txt#L5-L10,L37-L39",
+  "old_fingerprint": "ec49e976959b1e3940eacf5d533c8034a90b9180a6598435ad7a8e4b0fdf156e",
+  "old_quote": "or/multnomah/wood-village/210.375.txt#L60-L64,L90-L92",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "entrance_angle_max_deg",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "894a3bd4cf82153a92cc5f646a02d04a006e99438d4b4ffa2b5ea28b9d39df93",
+  "new_quote": "or/multnomah/wood-village/210/210.375.txt#L9-L10",
+  "old_fingerprint": "d735433b95c7c71d4b1673b0646777f6a4d9ca0926f0acf88323e64abe45ac88",
+  "old_quote": "or/multnomah/wood-village/210.375.txt#L64",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "min_roof_pitch_in_12",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "966980e1b270db1fe3ac94d5f2742142362bc53bfcc282955b830df67929369e",
+  "new_quote": "or/multnomah/wood-village/210/210.375.txt#L5,L32-L33",
+  "old_fingerprint": "653642873f61b97789f1614e69d66069d3cf74228fe1fa214ebb25c22fb9f708",
+  "old_quote": "or/multnomah/wood-village/210.375.txt#L60,L86",
+  "when_key": "",
+  "zone": "LR 12"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "ec63a05c67af02b57d05338a2782fa360cdc14a36eeb5b048cf9b95d121fc094",
+  "new_quote": "or/multnomah/wood-village/220/220.310.txt#L8-L9,L13,L20-L22",
+  "old_fingerprint": "732bf22ba660a1dbfa828a13990d6c24f5a285c7255ab83036d144441e5a8285",
+  "old_quote": "or/multnomah/wood-village/220.310.txt#L62-L63,L67,L74-L76",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "96f20bad0af718ab475461082310a8f5dfac07df37b26fae8d5a859b0da47d89",
+  "new_quote": "or/multnomah/wood-village/220/220.310.txt#L8-L9,L13,L20-L22",
+  "old_fingerprint": "520065236d375da852a36a886a5cf5dfaffcd163dd3a320519c5f9c08d491957",
+  "old_quote": "or/multnomah/wood-village/220.310.txt#L62-L63,L67,L74-L76",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "min_density_du_per_acre",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "05cd7b070264c6ee1b081f7b738c52290283daa39b2e08dd4cc10be351276995",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L27",
+  "old_fingerprint": "2652dbe9edf4868629f1f0b824183ac0f92b9335dd3fb913510fd0901479add5",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L77",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "312217e1cbd1fd6c9516490dbb0abb1ed2e1e0cbe2ad762cc261a40449151295",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L17",
+  "old_fingerprint": "8c716fbed190ef8df43803198d01d708f635b101950681cc51e894170e620aa1",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L67",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "51107f6f520f42d721967fe2ba1cbfa94ea84e517f4f0f47d5a7ae4ac80d1143",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L17",
+  "old_fingerprint": "6e6217d456ade27504ad3a30feef094c26a3bc50548eb7691aaecd5189387389",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L67",
+  "when_key": "unit_lots",
+  "zone": "MR 2"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "7adb87b806ddaba188f55952e4637eea88855cd836c0a4359689be82442bf42d",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L18",
+  "old_fingerprint": "95e74ecc1cf5320074746fefa9556520a3ef8fb459ef31261ceb6cbc17799002",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L68",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "5db44fd874d708c2e187d044e40d6fd27f0135ef90888c00662beb2ad0cdde45",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L18",
+  "old_fingerprint": "c98e76b7951f508bc0bff632bb91fb958724333ced65737f0acd02739746a72b",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L68",
+  "when_key": "unit_lots",
+  "zone": "MR 2"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "ebbac68f889f17ae5ff4c8e838779f89a483a761c5d0dad0e49a7e3bfaebf327",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L19",
+  "old_fingerprint": "601055cef336654ecdff5a5b8cc62daa705c4c87166b258fc0a2827d08330c96",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L69",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "ee6431fb448bafc05185ab34754c225550340b1b09f85c7cd4c1e595a7955987",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L19",
+  "old_fingerprint": "d620fe117cc3728ebb4d786f7b9a44bd156825da581bc01a4a4bd3416c9205ba",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L69",
+  "when_key": "unit_lots",
+  "zone": "MR 2"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "f7e5aa941419395894d22e4ef1c9ad6c81424847f802e82d04ca9210e5d108c2",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L22",
+  "old_fingerprint": "4e0ece86b559a4a8589dd75c8fd6c141a163f18b7acf388910b8ceedea153abf",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L72",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "2067fe51d24ed39996a286c8815a3577daf16e2e08a675c8a8283324db0726a3",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L23",
+  "old_fingerprint": "63e616a7baf8d11260471f70a2698e3ff906c7e5952813aa0c7e7bc2b1f33466",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L73",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "77521dee1a287bede756e1f9d8fd58b4fd29704b1e77c7f7d8b9588d7ea11338",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24",
+  "old_fingerprint": "fcfb12f8d9020c628c329f9d4bdd3b97e457cb8ef558d31ee48a2a3164267f32",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L74",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "c626970c970aaecdb95a3afe2a1b686f29bacac5a234a3790ae8a87622b83a94",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24",
+  "old_fingerprint": "3fee2b6d1b89d4e2c84191a9477feea82896ad74bc86e78c872201b8f0e5906e",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L74",
+  "when_key": "unit_lots",
+  "zone": "MR 2"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "e2b8621af13d01225996d7c40bd8534fac52ace985f8429fe1484b7c691e475e",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24",
+  "old_fingerprint": "59e585d272c411aba18c86098d105d62884fe9ecbb10bfb93637791c1b71a643",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L74",
+  "when_key": "attached_wall+unit_lots",
+  "zone": "MR 2"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "3d19af1420218b458c8ad06b226fcd005dc2a7e7bb3f1f2c6b8de5dc10e4952c",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L25",
+  "old_fingerprint": "94e82ff3a6436641a5d3d7f085a49f533a2b0510e4ca3dda47499aef1020dd47",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L75",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "28f9ecd78572bcc2ca6d91736170136cb3f178d4491a986e4d789c93f06ad27e",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L26",
+  "old_fingerprint": "a6a85ec134e8fe3399422cf12247ba8606aa5b2fe82bd0438dc7abcaeafa8143",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L76",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "ab8cdd68cb0a02b58e910a274c645c42149210d7a5ac88bdbb97bba390833dd5",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L26",
+  "old_fingerprint": "a53d42f334637d237b0829255a233e7bceca18a262bfa28d4d1c7d4f735e59f0",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L76",
+  "when_key": "unit_lots",
+  "zone": "MR 2"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "42a3aa00e762b06570f8fd2946132fc4d51f3fb8d99afafe98e700b1151396fd",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L20",
+  "old_fingerprint": "2fc6c221d9198c73eed34832fd5c8fb3a69896d69cdaaa9f1bbd6ea9f219ed54",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L70",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "min_density_du_per_acre",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "4d84ca3be5dd9dfd59ac9a7685daa5a0c195c3ddc0e02b568588e30e9b9b5dcd",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L27",
+  "old_fingerprint": "6e892b6752babc2af817b7caff1159477d7bbe433d6d5393d869f655d3462296",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L77",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "24d9cd6e6b53fb915fc123270372e1cc75a3a25d0cf97aca6dc1a133afeb7ed8",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L17",
+  "old_fingerprint": "eb62b93b7c1c272b5906820aa7e225ce171e88a97d755fbb3c747136dad25647",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L67",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "7f6cfe68269545bbbd1a38f49a0d183ce9232b299b21f1c1df1bb1f3917ed722",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L17",
+  "old_fingerprint": "b84947be92dca3eb613e28d60e038d8fcf274a70b8c1f2c4d7485050e9ec10d1",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L67",
+  "when_key": "unit_lots",
+  "zone": "MR 4"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "bc9d986bbea8878cedf6d4573d5e6d912d78b62cfb3c1f9709f4029b1e53df81",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L18",
+  "old_fingerprint": "40dd3a90f11a43f9d46b992dd4e943fc928013c7aa944a9c96134b0d2e07c1c6",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L68",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "5838142dfef85c9c97a43c414f9445ac184165753689138602e83d485a8ee9bb",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L18",
+  "old_fingerprint": "cc8e7acc7f8494f7997f7c41e120ade87f72b515d3fc3be62cfbe5c1b67a682a",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L68",
+  "when_key": "unit_lots",
+  "zone": "MR 4"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "b9b5687df15a56bca8528dd5710fe2a0e285b5a8771aa4c03bf85c927ce35e6d",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L19",
+  "old_fingerprint": "0c109c543c7556a3e63cae786dbdbe75bc2da168a5534cca90ba9f3f7690c442",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L69",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "6cffa989851437e9b36bd562f8fb5dcf06c0fd147013ac2ac4cbdf6ebb9f7bea",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L19",
+  "old_fingerprint": "a4ff894813970a4ff3f97ab27bc916cd883d66a0c5eef690c9c90e5e38e1d9db",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L69",
+  "when_key": "unit_lots",
+  "zone": "MR 4"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "321453e5885d502568d57168e7b2222eef9ed8386dabf67cf4b216925d6b6af2",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L22",
+  "old_fingerprint": "ced63c3509c4775580da7e4345e3144b00b2aff8228aa525742907f6c913b6cf",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L72",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "cc6613bade99dec9bad05362797b7a5bb17be9ddbdd7118d257d194684f9c6ae",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L23",
+  "old_fingerprint": "3d71e50de0f6d1d8248a7e6be5c411885e7e9db5225c7911b3f897514dcfcd19",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L73",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "e39e37e44242f370a6b993270c9a75bc66c86cda205e034b568be243d5d2769a",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24",
+  "old_fingerprint": "0f5e61f670abc4f89a162f26195c07377c5a9b5687e08186e4f1489cfdce9c09",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L74",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "e5651669376c3645dbe71bd563602dd04b8450747a8048b2f8feab076f1814be",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24",
+  "old_fingerprint": "d60f8f0048621bcbad3662bceacf51adfaf1f64a98f38fb021e0ffc8cd39090e",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L74",
+  "when_key": "unit_lots",
+  "zone": "MR 4"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "06d54ea2e7597e2cb21022bcfe9e1dbfb34541b45bfacc9323eecbb17f1b23ea",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L24",
+  "old_fingerprint": "78ca02981ee1ff23d5b6a1354fa89bdf8ae7119f798093ecc813c511f1db5392",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L74",
+  "when_key": "attached_wall+unit_lots",
+  "zone": "MR 4"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "41b3625f41c5bcb52f580b4e5cfe91fccfcdfa81f57d7feb6237a6418822ecba",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L25",
+  "old_fingerprint": "158577169cbd69919ad6f99c764934b400ddba8e663639c41eef07af84e95662",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L75",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "1252cfe906a76f9e1d3b6e55323f93e9d7059fa11480121ea6003f20609f8ae9",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L26",
+  "old_fingerprint": "e8cc4eb6291c189e39add6a0399b76fd77137ffaf372a8a86d91b658416f748c",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L76",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "max_coverage_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "688635752b273f8e6995e82c6959e7a0d5aecb34ee4706db1a89147e885a6814",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L26",
+  "old_fingerprint": "ebe8c800bd927f0dce05bdce3de2e10f8938452b4623ea8d2d1ca02d9850a1e7",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L76",
+  "when_key": "unit_lots",
+  "zone": "MR 4"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "6f0e3d56204c76083d499d27b5cb599350f6cff6df664f0fec4e31744bf12ddb",
+  "new_quote": "or/multnomah/wood-village/220/220.320.txt#L14-L16,L20",
+  "old_fingerprint": "f0005867f68cf5f19593b5125807238edcdd4fe9452c6ca2d7c0be4ea992c8a6",
+  "old_quote": "or/multnomah/wood-village/220.320.txt#L64-L66,L70",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "c48fb240bfd060e94d5bbd15f13fbe96f9eb4baf25861f284826c929792c5271",
+  "new_quote": "or/multnomah/wood-village/220/220.355.txt#L5-L10",
+  "old_fingerprint": "4b0fa584ab5e78e03d637377fbbb8787a747bbd2f69e0e604a2f48f75d797fd8",
+  "old_quote": "or/multnomah/wood-village/220.355.txt#L60-L64",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "entrance_angle_max_deg",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "76940bed07ca2c5d767ec41ec6d7fc2e170775ef04bbad2103570b9164d98c88",
+  "new_quote": "or/multnomah/wood-village/220/220.355.txt#L9-L10",
+  "old_fingerprint": "0ec4fc6a9d35a579da616f92b4c673a5271b99833af2b259e4637837aa754ff1",
+  "old_quote": "or/multnomah/wood-village/220.355.txt#L64",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "min_roof_pitch_in_12",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "6ec328fea06b0184f914305e3617a7c67989e1d304bd4a441d88753887cfbc7c",
+  "new_quote": "or/multnomah/wood-village/220/220.355.txt#L5,L32-L33",
+  "old_fingerprint": "c38efcc4a57504767020ef83338aa1110aa1c6e6e8b599731d3c9e53a3b4bc27",
+  "old_quote": "or/multnomah/wood-village/220.355.txt#L60,L86",
+  "when_key": "",
+  "zone": "MR 2"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "273bb193d9fa45219cc4a67838f6c471b5ca5f803689359a137366bc7cccc20a",
+  "new_quote": "or/multnomah/wood-village/220/220.355.txt#L5-L10",
+  "old_fingerprint": "84feaed8f4e18b69747497ddbfc3d942a6ba661bb84182f16cbaaa6df1d421e2",
+  "old_quote": "or/multnomah/wood-village/220.355.txt#L60-L64",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "entrance_angle_max_deg",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "798066533d242e4e2aeff83ff38d2d997513fdf7a5b4a7fe5edca1e2212419c6",
+  "new_quote": "or/multnomah/wood-village/220/220.355.txt#L9-L10",
+  "old_fingerprint": "cf5eb79cd25fec6110307477f97ab018b70906917d2658b04f5f0bbd13a5a9dc",
+  "old_quote": "or/multnomah/wood-village/220.355.txt#L64",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "min_roof_pitch_in_12",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "1cc4e0c955e985cb417c80051b281e04bf68559291912507de0ace25f992c689",
+  "new_quote": "or/multnomah/wood-village/220/220.355.txt#L5,L32-L33",
+  "old_fingerprint": "0731a79e7ac16aef039b046c7f3f9c9df9bad0360cc26ed564082ebc36f1f2ca",
+  "old_quote": "or/multnomah/wood-village/220.355.txt#L60,L86",
+  "when_key": "",
+  "zone": "MR 4"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "b8e4af16461b0c6dd0046e7e98c631882fbb3d55a2dff61c00e2381e171bfa94",
+  "new_quote": "or/multnomah/wood-village/230/230.200.txt#L27-L30,L72-L73",
+  "old_fingerprint": "4f06596ef03bb1138bc828ea7a114bd0a54fcd7207cf2a3426caeaf0ef39545a",
+  "old_quote": "or/multnomah/wood-village/230.200.txt#L72-L75,L117-L118",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "min_lot_sqft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "0f71ab7c468ee3ac0c41e818a61ed6c9af0171ee32fd4115ef1b2a9e6a3ec6ee",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L5-L8,L12-L15,L32",
+  "old_fingerprint": "689eaef949dbfeeb35b295a02d6a17cfc33ea3625864c3aa305a6c6575cc4008",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L60,L64-L67,L84",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "min_lot_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "fd9e2eb9b20dbe4263872673b393c45ce8b97f6f2b505fdfffb47ef0ae2ace1c",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L5-L8,L12-L13,L16,L32",
+  "old_fingerprint": "5c97f360e1d25392539ab9a52c920211d6a9cfecd70271f9b7640cc99ec91fb2",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L60,L64-L65,L68,L84",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "min_lot_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "f0002fb02fcf2919e59cef5078b8676c04665a38415297f5e0a37fbaff0c93c4",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L5-L8,L12-L13,L17,L32",
+  "old_fingerprint": "1bae556015a88e72e4ff9bb4931b295780f6d5e4524cf78ced12005c69f67bba",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L60,L64-L65,L69,L84",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "4b4b4cf16448c48fff880aef31e8d5b9aee5f06e01a251cb5116b2fe4d8ab736",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L12-L13,L18,L34-L36",
+  "old_fingerprint": "b70ffa8e1c4cf6ab3c4f8eac9e061bd80ac21325f0c13ac1f41f704667c59630",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L64-L65,L70,L86",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "af146a7933abd411a1935a422254d055464ad011cfcb20d36c658e1435cc0373",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L12-L13,L21",
+  "old_fingerprint": "5ca94b6118c81082245dbcb4cdaed2c90ab55a44f3cb10db90c248fd10fffdc8",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L64-L65,L73",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "setback_front_max_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "f1d8d3d220cc1a6b88147aad4ccc84b7818689fe935e998fab30e0836af66d3c",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L12-L13,L21",
+  "old_fingerprint": "1a8c598d5831517bdf0f21f0abdcb734ea84e05aa7c3142d80adb17f89b128dd",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L64-L65,L73",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "f618f4dcdd95b0de2a32b17c2769aee39202464a59d4b1e43a9c58a8480bc0f6",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L12-L13,L22",
+  "old_fingerprint": "35df4c709621493720c0a4c4818fc50bf2ebf7512e3c441089681735e843a786",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L64-L65,L74",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "55b54e3b9fa8b93b3329aecc50e9898c575042811c18dc904f8dbf924112b862",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L12-L13,L23",
+  "old_fingerprint": "0500fc048ce741520588468922223ef68d0ea5cc9bfc001e899d6797ed8c810c",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L64-L65,L75",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "29131bccbf12248ad67ad25f5eddff50e103c4d060c863a70d66d36285b048c1",
+  "new_quote": "or/multnomah/wood-village/230/230.310.txt#L12-L13,L26,L38",
+  "old_fingerprint": "f84fd231d1d54c3d6145131a679274e70c9041ee92ebb787d8a6a69f26b78594",
+  "old_quote": "or/multnomah/wood-village/230.310.txt#L64-L65,L78,L88",
+  "when_key": "",
+  "zone": "NC"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "e97166e5bae39bf0a674f4df045f49715e183ad23a9b7f4a359f749b6845866b",
+  "new_quote": "or/multnomah/wood-village/235/235.200.txt#L5-L7,L16,L18",
+  "old_fingerprint": "3e8f9a76245aa1e78c114453f3fd88789e84a2ed8f5aa1d56e8fe2342aca08e6",
+  "old_quote": "or/multnomah/wood-village/235.200.txt#L60,L66,L68",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "min_density_du_per_acre",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "a7a41c71195e7f7580f27722412cca08fe78727ba4884330920196f00d0f8625",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L13-L22",
+  "old_fingerprint": "6b36050a5c002ba4191b4068d83a6bc50bb801384c3e44c16a1593dad997c332",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L68-L77",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "max_height_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "b9d0783fbf0d3b6498ce94ecd8653724d6a142169338dab6c3b9167b64628f6e",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L13-L14,L17",
+  "old_fingerprint": "171639ab48d4d16a640dd2a48e5d90b3cd251748dfa89c917b19fe88818fbae5",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L68-L69,L72",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "0a4c3053bc3929727600182eb26d73ad1fd1c9e646e8bf56ace8c5ce2d6f32da",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L13-L14,L18",
+  "old_fingerprint": "64dd969c1e12d5acedacb316d14a1c8b0044b53a8fe0039cd7a8e315586925e1",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L68-L69,L73",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "setback_garage_entrance_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "85e0d6b5118d3c5ad9a79e268fec03837061b4c02b45218bf27438a33a9413c6",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L13-L14,L19",
+  "old_fingerprint": "49911eff2d2e6e27caa474386d22938343542aaa3387c58da06f41676f63c0fe",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L68-L69,L74",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "690701a1bd483f87323383cb18dfe005db6e6cdc63af6b58f92bf765d21b98fc",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L13-L14,L20",
+  "old_fingerprint": "08e91893abdacf29f3678ab5525e97cd86336740f3a34cbbdd816a0104fed8c8",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L68-L69,L75",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "cc2f7abfc4026344672715203b5809a4975ad8a142a3e364c79edc2e23778781",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L30",
+  "old_fingerprint": "90e18ce8c58d41e7e1cd8a61ac0290556f327a9b953dfc9861f0d5b76f617162",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L83",
+  "when_key": "abuts_residential_zone",
+  "zone": "TC"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "e1c7ed27a34dcab4d4cb6ff1336b691b28e6095d4a5d2d57f00f3df9de0ddbdb",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L26-L28",
+  "old_fingerprint": "97b92c9542f218a6a8268f1fda59d7da59fa18a373eb6e84c5ed02344e130b0f",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L81",
+  "when_key": "abuts_lower_density_zone+abuts_residential_zone",
+  "zone": "TC"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "5f15f4af12dd68b61a79688b1688f0da75eb8539210f6fecacca6b2394ad5429",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L13-L14,L21",
+  "old_fingerprint": "355ed1ccb2074ac72c784d6b33af76e4f1e69dd6e38b276ba6170763d73027d4",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L68-L69,L76",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "7e0b684937d72e6d14f3ce73fc75e67238f42cb687bb4bd8df749f50ef6bd6c6",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L26-L28",
+  "old_fingerprint": "d3743ceb907c02e23f685de62b7f149a31afe724b2e934ef8f1979132192c288",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L81",
+  "when_key": "abuts_lower_density_zone+abuts_residential_zone",
+  "zone": "TC"
+ },
+ {
+  "field": "like",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "ddd695b704f5c59dec531f227242a1e41a5d8073dbfa08ffb11f1d1055aaa4a9",
+  "new_quote": "or/multnomah/wood-village/235/235.300.txt#L13-L16,L22",
+  "old_fingerprint": "703d013fc318bdd22482ebc87a0dda590a6549a81281864623528a95ab159cbb",
+  "old_quote": "or/multnomah/wood-village/235.300.txt#L68-L71,L77",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "min_roof_pitch_in_12",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "e12ab2adf7b66715f9efde7888ca9363f0c4e36c674899336246b508c643a372",
+  "new_quote": "or/multnomah/wood-village/235/235.440.txt#L8-L10,L25-L26",
+  "old_fingerprint": "1b15d30415d5cc4e826a908b11e5355c7ad98f90da550b638944d4deeca604aa",
+  "old_quote": "or/multnomah/wood-village/235.440.txt#L62,L72",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "min_ground_story_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "ec67c384adf14a421639a84b15088e744e1ce375cb0adb152854720d57682b0b",
+  "new_quote": "or/multnomah/wood-village/235/235.440.txt#L8-L10,L49-L54,L65-L69",
+  "old_fingerprint": "987d463659ecec496844f1b300bbc5dac306b72cebecf6ce5022d8841e0ce0c1",
+  "old_quote": "or/multnomah/wood-village/235.440.txt#L62,L94-L99,L110-L114",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "39241ecbc397797a4a832ac9fb45ff068004e8d976ec79ca3bc05819ab008af0",
+  "new_quote": "or/multnomah/wood-village/235/235.450.txt#L43-L45",
+  "old_fingerprint": "328463998c2d809bbbcd191646c7a94e83bfaa5b2253fbdd3b24c299453ecb26",
+  "old_quote": "or/multnomah/wood-village/235.450.txt#L86",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "open_space_min_pct",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "58462f3eae686ea2a797802c7a87cb3b555fe610e758fcedf7daadc1d2f44deb",
+  "new_quote": "or/multnomah/wood-village/235/235.465.txt#L1,L5-L11",
+  "old_fingerprint": "15b72059958372f76fc224c4d35bdc8b2ccd266f3ab39370f785a2d403b6ac55",
+  "old_quote": "or/multnomah/wood-village/235.465.txt#L56,L60",
+  "when_key": "",
+  "zone": "TC"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "8e9a4ec72ff5ccd61881c32cd304c555bda74df1abfbeb37151b8d019821afbb",
+  "new_quote": "or/multnomah/wood-village/240/240.200.txt#L54-L58,L97-L101",
+  "old_fingerprint": "0627aa5893a054a1d62547cace1758a1157143adb963063fe1b0c6c7101a26bd",
+  "old_quote": "or/multnomah/wood-village/240.200.txt#L90-L94,L132-L136",
+  "when_key": "",
+  "zone": "GM"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "a39a6ac2509e51c2a56d9e41f3ec1fa4266e82a96294676fed5ccac708b05e03",
+  "new_quote": "or/multnomah/wood-village/240/240.200.txt#L54-L58,L97-L101",
+  "old_fingerprint": "b42653919f1ae4e4ea1e706a5a0a33bb2d60a12baffc4eb4d8ce1023f6be6d04",
+  "old_quote": "or/multnomah/wood-village/240.200.txt#L90-L94,L132-L136",
+  "when_key": "",
+  "zone": "LM"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "d8f12764f21233ba98037e1b4dfdf415dda8b91d8d63e6c4113543e76573a71d",
+  "new_quote": "or/multnomah/wood-village/250/250.200.txt#L45-L48,L87-L91",
+  "old_fingerprint": "f34dd76d66ee270361da867dcefc22476044c2da523f425f1c2fc75f1373e8cb",
+  "old_quote": "or/multnomah/wood-village/250.200.txt#L86-L89,L128-L132",
+  "when_key": "",
+  "zone": "C/I"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "0408e2dc0fca141b6c1c3b153e44777d01a557ed15cb8830e9578f986242c52a",
+  "new_quote": "or/multnomah/wood-village/260/260.210.txt#L8,L10-L27",
+  "old_fingerprint": "82ae792c338a951babd831a653ff9ffe62624b73239568b5bed0771a81c8bf51",
+  "old_quote": "or/multnomah/wood-village/260.210.txt#L62,L64-L81",
+  "when_key": "",
+  "zone": "O"
+ },
+ {
+  "field": "parking_min_per_unit",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "af395604f32c170e158058f396df148de8290e4784996707cdc2cdbc4772a14f",
+  "new_quote": "or/multnomah/wood-village/350/350.045.txt#L47-L48,L50",
+  "old_fingerprint": "d8a301988df95ea6c0df05ab6792221496960df40ec5cbdad0a93c715f496bbb",
+  "old_quote": "or/multnomah/wood-village/350.045.required-spaces.txt#L94-L95,L97",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_max_per_unit",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "3aa2bed43b568974abed3048bcaae01a1ffdea308f4e8e7f776c90a6382b28e5",
+  "new_quote": "or/multnomah/wood-village/350/350.045.txt#L107,L109-L110",
+  "old_fingerprint": "dc75ed90b518e8ddcbf7addd13bd5c8c71e81cb1b238afd3cae269365085359a",
+  "old_quote": "or/multnomah/wood-village/350.045.required-spaces.txt#L146,L148-L149",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_yard_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "a44a8ff5e3e129bc2cf0254dd70033f83174a796d3230b0bb89d73f3f1c27c2a",
+  "new_quote": "or/multnomah/wood-village/350/350.055.txt#L5-L8,L10-L13",
+  "old_fingerprint": "6b6094d5d12e4341ffa11b25221b12523b3d71a0a5d9de6b4f99f8587a9872e2",
+  "old_quote": "or/multnomah/wood-village/350.055.one-and-two-unit.txt#L60,L62",
+  "when_key": "unit_lots",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_yard_stated",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "a89230af8ba78b8b647c28352beffc7163e0ae1f5bad02fc42bac91e58358d9a",
+  "new_quote": "or/multnomah/wood-village/350/350.055.txt#L5-L8,L10-L13",
+  "old_fingerprint": "9a92e4b1111807ca4edea0f5a92a611446f20be1a8d007e96fe2230c077381df",
+  "old_quote": "or/multnomah/wood-village/350.055.one-and-two-unit.txt#L60,L62",
+  "when_key": "unit_lots",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_stall_width_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "a09e8cc3a67cd8ccf8911873d56cc8059e74cfeba23e29092cf09d9e17ad327f",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L54-L55,L68",
+  "old_fingerprint": "3ac30458ded9eb75f838a5384ed5b6768f4715acc36d89e8ac84b2c1c8c4f533",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L97-L98,L111",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_stall_depth_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "936dcf468064edb9deacc5c10a56c2af4bb4d10f5d52cd8b81baca6ef5bd61b1",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L54-L55,L68",
+  "old_fingerprint": "49523c0a04733b8d720c61d24141e47473e3ae4d1ab9521c1ccd2ae352260462",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L97-L98,L111",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_aisle_one_way_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "376ef632a6d839e5af074b641cc683631717ca4db89f9b9803de945c7696db21",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L54-L55,L68",
+  "old_fingerprint": "60983e7e9ff216f47417bda973be72c5580f4ef5392fce8ec90749ee69ec4007",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L97-L98,L111",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_aisle_two_way_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "4052132eac2f59ba11ce8ecf03e5b51e2baa471d33f90ad2c21021896ce82436",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L54-L55,L68",
+  "old_fingerprint": "24a20086560a949413c46ba874d0a9ea396e9abbd553774f10c048cd754ff106",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L97-L98,L111",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_street_setback_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "4e44bc3d3938db52b83fb48f3906a035c3d383e5b226e0db0f36fb2979b9e29d",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L26",
+  "old_fingerprint": "188737d7c6ff0e594cf592268a6a2d21b9e0da17ff3fd109d2839aee379d0f48",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L75",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_prohibited",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "fae0dfa3500e184e36d08578900ce07eec2cc32a525c79e8c6b2855a977c3186",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L26",
+  "old_fingerprint": "8ea17e2f8d7d8a7a40af981d597b500758fcbf2fb5a2e7689fa8e5d49ed66ceb",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L75",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_yard_stated",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "5a372ae5eb7db68768490164c05c2c45df4fe1eb0f416d609a296a2a5b891461",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L28",
+  "old_fingerprint": "8df4c78bf6cc1a354184b517a260e33498ab2181e4287ef30c7940501f203f01",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L77",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "6fecbf5cad9aeb1ba499dfccf834effc644bd632dccbd1aeab4335c628ca467c",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L28",
+  "old_fingerprint": "e50cb2fca8284811c6e2546e6941139cba8379bf453590ed64ef4b42bc7ce2f6",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L77",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "corner_access_street",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "835e98a9ffb47d9829d5a590f5bdc83028ba7be117aac4b5eed386438ab1e971",
+  "new_quote": "or/multnomah/wood-village/350/350.065.txt#L5-L6,L19-L21,L23-L26",
+  "old_fingerprint": "be62fe6f98792fbaa24d9753f7f0c085aa75bfc0d2393a15d4d4fec5c8b5f316",
+  "old_quote": "or/multnomah/wood-village/350.065.all-other-uses.txt#L60,L70,L72-L75",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "alley_read_as_street",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "1f41d361e8d39bd0da016fefb4fc7933927647f51f6ae039a5267ae1df328239",
+  "new_quote": "or/multnomah/wood-village/720/720.030.txt#L571",
+  "old_fingerprint": "fe69cb1592068aa8354df29739ce177a2d7756bca1fc1e0d246fed42f25b1eb5",
+  "old_quote": "or/multnomah/wood-village/720.030.definitions.txt#L486",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "alley_read_as_street",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "66fdc75a8491350c26c129192c4ccbe5a633b7ee8a8b4b72719961b4851cf477",
+  "new_quote": "or/multnomah/wood-village/720/720.030.txt#L571,L573",
+  "old_fingerprint": "d8d88ffd4ef6a8c7f68509389bac021e7485c2420bed71b1cefdff2841fa2e45",
+  "old_quote": "or/multnomah/wood-village/720.030.definitions.txt#L486,L488",
+  "when_key": "abuts_alley",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_yard_allowed",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "0917087c5d0dc3b8e3fada5111ad5f3bf3c72f67575c4ca3fe9301af3aaea5d2",
+  "new_quote": "or/multnomah/wood-village/720/720.030.txt#L438-L439,L449-L453",
+  "old_fingerprint": "483b1cd56a69a48cedb781d812bc8047eefcdaf2e369b5e2414355e79e0564ad",
+  "old_quote": "or/multnomah/wood-village/720.030.definitions.txt#L370,L378",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "front_lot_line_corner",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "4139627224be0bef7cb263eba3fdf7971028830d3b3c9784b9e2f3bc4de8de48",
+  "new_quote": "or/multnomah/wood-village/720/720.030.txt#L288-L292",
+  "old_fingerprint": "7e47f834ec7ae113cdfc9278e8470f29c575ff8f2e71191eadc902e37dfb03d9",
+  "old_quote": "or/multnomah/wood-village/720.030.definitions.txt#L268",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "front_lot_line_through",
+  "layer": "or/multnomah/wood-village",
+  "new_fingerprint": "2d8daf7a7cd45a038975917478ccdc1b85dd1d906c2c774ecf0dea53c4b6a773",
+  "new_quote": "or/multnomah/wood-village/720/720.030.txt#L288-L292",
+  "old_fingerprint": "c40118171570b8938b978f28e561fc575075b89d18778a94082db3e401527bb5",
+  "old_quote": "or/multnomah/wood-village/720.030.definitions.txt#L268",
+  "when_key": "",
+  "zone": "defaults"
+ }
+]

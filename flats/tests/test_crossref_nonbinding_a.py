@@ -31,7 +31,7 @@ RULED = (
     ("or/multnomah/_unincorporated", "33.920", "read"),
     ("or/multnomah/_unincorporated", "33.930", "read"),
     ("or/multnomah/_unincorporated", "33.270", "other_path"),
-    ("or/multnomah/_unincorporated", "39.9300", "procedure"),
+    # 39.9300 (procedure) left 2026-12-03: held since mult-ch39-xref, ruling retired.
     ("or/multnomah/portland", "33.705.020", "procedure"),
     ("or/multnomah/portland", "32", "other_building"),
     ("or/multnomah/portland", "17.102.270", "later"),

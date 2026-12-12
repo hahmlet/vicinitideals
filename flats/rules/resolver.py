@@ -154,6 +154,12 @@ class Resolved:
     #: has to be able to tell a stand-in from a yard of its own.
     same_as: str | None = None
     floor_ft: float | None = None
+    #: The setback this distance is stated past, and the feet past it
+    #: (:attr:`flats.rules.model.Value.offset_from`), when the base standard
+    #: was selected. A reader that measures several street lines, each with
+    #: its own required setback, reads the line and the feet apart.
+    offset_from: str | None = None
+    plus_ft: float | None = None
     #: The figure the code prints, where a roof-plane step-back pushed the
     #: carried number past it (:attr:`flats.rules.model.Value.before_step_back`).
     #: The plane moves the building and makes no yard of its own: Gresham's
@@ -487,11 +493,26 @@ class RuleSet:
         # later layer did not replace) is gated on (ZoneResolution.gate_levers).
         gates: dict[str, frozenset[str]] = {}
 
+        # The requested zone's own answer to "zoned for residential use", else
+        # the nearest block it borrows from that gives one (OAR
+        # 660-046-0010(2)(a)). None is unclassified.
+        own = [b for o, b in blocks if o.layer == layer_id and b.zone == zone]
+        residential = next(
+            (
+                b.residential_use
+                for b in (*own, *(b for _, b in reversed(blocks)))
+                if b.residential_use is not None
+            ),
+            None,
+        )
+
         def apply(
             values: dict[str, Value], layer: str, origin: str, via: str | None = None
         ) -> None:
             for name, val in values.items():
                 if val.large_city_only and target.large_city is False:
+                    continue
+                if val.residential_use_only and residential is False:
                     continue
                 gate = frozenset((*val.unless, *val.only_when))
                 if val.unless and not set(val.unless).isdisjoint(held):
@@ -561,6 +582,8 @@ class RuleSet:
                             unencoded=_qualified(val),
                             same_as=None if eff.when else val.same_as,
                             floor_ft=None if eff.when else val.floor_ft,
+                            offset_from=None if eff.when else val.offset_from,
+                            plus_ft=None if eff.when else val.plus_ft,
                         )
                         continue
                     # Either the ancestor wins outright, or the local number is
@@ -594,6 +617,8 @@ class RuleSet:
                     unencoded=_qualified(val),
                     same_as=None if eff.when else val.same_as,
                     floor_ft=None if eff.when else val.floor_ft,
+                    offset_from=None if eff.when else val.offset_from,
+                    plus_ft=None if eff.when else val.plus_ft,
                     before_step_back=_printed(val, eff),
                 )
                 if val.preempts.binds:

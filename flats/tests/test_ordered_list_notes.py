@@ -43,7 +43,6 @@ import pytest
 
 from flats.encode.dispositions import notes as dispositions
 from flats.encode.footnotes import census
-from flats.encode.qualified import qualified
 from flats.provenance.fetch import html_to_text
 from flats.provenance.store import ProvenanceStore
 from flats.rules.conditions import condition
@@ -223,8 +222,8 @@ def test_each_table_answers_its_own_markers(store: ProvenanceStore) -> None:
 # --- the gate, awake --------------------------------------------------
 
 
-def test_the_gate_governs_this_layer_and_holds_nothing_back() -> None:
-    rows = [r for r in qualified() if r.layer == CLACKAMAS]
+def test_the_gate_governs_this_layer_and_holds_nothing_back(qualified_rows) -> None:
+    rows = [r for r in qualified_rows() if r.layer == CLACKAMAS]
     # Sixty-four until Table 1012-1's welded notes block was found, which put
     # the layer's nine maximum densities under a note for the first time.
     # Seventy-four since ZDO 1015 was read for parking, which brought a

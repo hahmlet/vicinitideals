@@ -1,0 +1,212 @@
+[
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "8ae647123ad5669cf8ff144877050e8cf1ca17bfebd2dc1f1c5416cefcb67287",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L24",
+  "old_fingerprint": "f0c7f5084c0d8ca6e0b3bb44bcc03ccc76c632e8bceda5daa9d798550e9e82ec",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "57ab47ee97cceaf26c697e83912e56bf58495baf5ac6e0bfdcdecf19f79949d1",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32",
+  "old_fingerprint": "75256dd4574b8bca6759d65a56d83dcca504b661512f4e45c9e42439acff2bef",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205",
+  "when_key": "abuts_lower_density_zone",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "ba75a4dd3f2613fb2dc3ef1f2d799ada677c7f624288a6f1fda8af7900436806",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35",
+  "old_fingerprint": "e5f7a2c3570b0ac0d6c4a8817fc54a46d47ca1169960a42b55e339b15c87c23b",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208",
+  "when_key": "abuts_commercial_zone",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "56b9df2109743cb7cc872d6b4ab574c3a94ae5ffcd4b99db4f8d571d81d9161d",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35",
+  "old_fingerprint": "6c2f86d3f1e752bee1cd5d3003492843cedc5c25c8455a9eb9a4733b353c6aa0",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208",
+  "when_key": "abuts_commercial_zone+abuts_lower_density_zone",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "4786630eaedc1901d7136b820be800043172981abb758474895d76c9f9ae76cd",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L35",
+  "old_fingerprint": "fc08d395d4e4aa052e15ecf85fd44634e81d2a69abb9eef57fe0b583e6943fdf",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L208",
+  "when_key": "",
+  "zone": "R-9"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "302c9a8f2da7b4eaf2fdc053032f00173c96c2996e5dc1cb364e1ad6f08a1b39",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L24",
+  "old_fingerprint": "4108aa976ee832a059d94f6c1471eeda4c67f9e1793c28bab8e3ca5641954e47",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198",
+  "when_key": "",
+  "zone": "KTTC"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "b6047eb886bbdede913595a5c11fb6e3f2b3ea01fdc8c31e47958b1bb06580ef",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32",
+  "old_fingerprint": "d9c1f83cf97e100f978929aa7b0ea3bad9c006973f42f850c970db50f68c772d",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205",
+  "when_key": "abuts_lower_density_zone",
+  "zone": "KTTC"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "b3b07aafef5b40b228c668c143793feb256f0adbee245db79fe7e110675c84c1",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35",
+  "old_fingerprint": "64ca5a507ba51c99cf80180e409c8c114b2b8e14dce841353ead4494ce45db78",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208",
+  "when_key": "abuts_commercial_zone",
+  "zone": "KTTC"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "e42170d4e2f015946b34f9e84927ea240cddcd45c1df9f8e967ca5e4042aa2eb",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28",
+  "old_fingerprint": "4b00682148832f6fd5463b114de0bbb154047e8de7278590aa66523fa67d829c",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201",
+  "when_key": "abuts_residential_zone",
+  "zone": "KTTC"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "0efd6bf2f032ca045bfb02ab0ef10a83e6f752c2f18d286c1f99a34feb197f47",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35",
+  "old_fingerprint": "b3cabd32eba137b5c335b1f1a818b9a1f9a8c8ea41bc496813331328f580a182",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208",
+  "when_key": "abuts_commercial_zone+abuts_lower_density_zone",
+  "zone": "KTTC"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "6e6b1f59b6acbf49c0677ab8a63d0ed8cc63cb64ea2791be9d92b3e012933b0c",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32",
+  "old_fingerprint": "2af993655ff8cfd4338316431038c609e4884bb61232f04385864c2cc4e8f175",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L205",
+  "when_key": "abuts_lower_density_zone+abuts_residential_zone",
+  "zone": "KTTC"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "89f10583c2e807885870812d1bac8bce5f86e9079190a82abc2593af710893cf",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35",
+  "old_fingerprint": "f85f6f6103fd63b1f04e3a6e6c15619e8f2c39023e31f53b51503a1ff79758cc",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201,L206-L208",
+  "when_key": "abuts_commercial_zone+abuts_residential_zone",
+  "zone": "KTTC"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "798fed33ba98c8473129d9a58aa1a3bceeed852f076db483b7a915a3a6d9b1a3",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35",
+  "old_fingerprint": "021094948bb112493ca9173ee92877d35fb17b5459cfda6365ffa0094f100cab",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208",
+  "when_key": "abuts_commercial_zone+abuts_lower_density_zone+abuts_residential_zone",
+  "zone": "KTTC"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "22f5f848602d1055c52a0f4cbb001d1fa2619301aee88057b799f7462972d3ad",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L24",
+  "old_fingerprint": "ccd10ecf19a8f34fec12b4f79e2f746798c61d6e9c7992d3d5101a72c868aa9e",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L193-L198",
+  "when_key": "",
+  "zone": "KTBB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "390689797b11ca427412c9a7e002ffb3565e815328352eb333ef9f250ac07822",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32",
+  "old_fingerprint": "6353b2b4ff7e9effe84a5df70127768d6578b04483ad7b3ba7a6a933ca421041",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L205",
+  "when_key": "abuts_lower_density_zone",
+  "zone": "KTBB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "0d2c8648f3b4632ec5481ab2187e3981655af225bfc5e19d7fd7b51061e75851",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35",
+  "old_fingerprint": "45382c438bb7354a09818be0b2e7284caec40e63fa2dcc416e9ffb3c2a710538",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L206-L208",
+  "when_key": "abuts_commercial_zone",
+  "zone": "KTBB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "9b18bf6a863f60c85d58e6527efa69543d7df0f8761a748f4fb873e06e3ce93b",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28",
+  "old_fingerprint": "f38c89292307d2cb379aab115a0c6c63339602eeb9f87dfc3be185f4ac1a8a26",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201",
+  "when_key": "abuts_residential_zone",
+  "zone": "KTBB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "157f03614332ef913d55de3f6a964bc05bd50dcfc2b15be4f94121179f882c37",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35",
+  "old_fingerprint": "d5ca0c3872d485ec7fa39a8c3c78530347e0f34fc6769a21cabdc0d38ed1b718",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L198,L203-L208",
+  "when_key": "abuts_commercial_zone+abuts_lower_density_zone",
+  "zone": "KTBB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "ad00470c27b96f667962ac23adc08c8209ecb4f88b227179900a78a2412adf87",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32",
+  "old_fingerprint": "4035a30ef84137c6cacd0e7668f276ac314d594dbb1b1b90191ab8b5b8fabd3a",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L205",
+  "when_key": "abuts_lower_density_zone+abuts_residential_zone",
+  "zone": "KTBB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "4872632293af7925d4ea356684adedb0f3a310b85b0f35e69b05b1c2b83f0cae",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35",
+  "old_fingerprint": "9818a45d255827e5ca786328f7424f3246e14ae570777e5a90a096eecca33948",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L201,L206-L208",
+  "when_key": "abuts_commercial_zone+abuts_residential_zone",
+  "zone": "KTBB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/king-city",
+  "new_fingerprint": "c44d77837c45d8e2c5f8197887e2e900bff04e23ecebc9a0f15f4a88f4b3cdd1",
+  "new_quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35",
+  "old_fingerprint": "2c4b80caead76c929e9bab79f9c9f4a2e3fea9bf8d665f72c7d4b6fed5b26400",
+  "old_quote": "or/washington/king-city/kcc.16.124.landscaping.txt#L180-L188,L193-L208",
+  "when_key": "abuts_commercial_zone+abuts_lower_density_zone+abuts_residential_zone",
+  "zone": "KTBB"
+ }
+]

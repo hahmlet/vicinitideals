@@ -315,6 +315,534 @@ readings:
       manufactured dwelling park, so it does not reach the pod. The pod's own front yard is held
       separately (sandy.yaml 20, or 10 on a local street).
     fingerprint: 69bf1c7c6152c14e
+  "17.40.30.txt#17.40.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): Sandy R-3 development standards table; the flagged row is the
+      average lot width for a detached zero-lot-line house, not the pod, whose row is "Other
+      permitted uses No minimum" (held) 17.40/17.40.30.txt#L6,L8
+    fingerprint: 92c4ff13fb33d060
+  "17.56.10.txt#17.56.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy Hillside Development applicability; the line is an exemption
+      (fill under three feet or 50 cubic yards), a loosening the screen does not take; the 25
+      percent slope bar is held by the slope screen 17.56/17.56.10.txt#L24,L40
+    fingerprint: 0a1cb60fc5cf9d67
+  "17.60.10.txt#17.60.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy FSH overlay mapping and the site survey the applicant must
+      submit; two-foot contours are a drawing interval for the submittal, not a standard on the
+      building 17.60/17.60.10.txt#L81
+    fingerprint: 70e4db574303cc12
+  "17.60.30.txt#17.60.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy FSH required setbacks (streams 80/50 ft, wetlands 25 ft, slope
+      breaks 25 ft); the chapter only reaches lots in the FSH district, and every such lot is held
+      YELLOW by sandy_fsh_overlay 17.60/17.60.30.txt#L20
+    fingerprint: b98f0c1d591671d6
+  "17.72.30.txt#17.72.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy Congregate Living (Chapter 17.72) density increase by
+      conditional use per zone; congregate living is another use, and a density increase is a
+      loosening 17.72/17.72.30.txt#L4-L10
+    fingerprint: 18230b26e4b3b19a
+  "17.72.40.txt#17.72.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy Congregate Living dimensional standards; the 20 percent
+      landscaping figure applies to a congregate living facility, another use, not the pod
+      17.72/17.72.40.txt#L8
+    fingerprint: 5e9fbbd1ec244c85
+  "17.86.40.txt#17.86.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy parkland fee in lieu of dedication; L32 is the payment split
+      for a residential subdivision at final plat. The pod divides nothing, and a non-subdivision
+      multi-family fee is paid at permit (a cost, not a fit) 17.86/17.86.40.txt#L28-L40
+    fingerprint: 6f1247fd2e191e2d
+  "17.92.20.txt#17.92.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy minimum landscaping by district; R-3 25 percent is held as
+      min_landscaped_pct, every other row is a zone or use where the pod is refused
+      17.92/17.92.20.txt#L7-L14
+    fingerprint: 811fe4bb8f009ad1
+  "17.94.20.txt#17.94.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Sandy drive-up use standards (stacking lanes, service windows);
+      "These regulations govern all drive-up uses", a commercial use the pod is not
+      17.94/17.94.10.txt#L4
+    fingerprint: 1d1d0fe864993aeb
+  "tsp.2023.cross-sections.txt#":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Sandy TSP Table 4 street cross-section standards; the footnote says
+      the planter dimension includes the curb, a design spec for building city streets the pod
+      never builds or dedicates tsp.2023.cross-sections.txt#L39-L51
+    fingerprint: 17ae12fe240cfe18
+  "17.100.170.txt#17.100.170":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Flag lots in the land-division chapter. Both figures govern
+      creating a flag lot by division, and the pod divides nothing on an existing lot of record
+      (or/clackamas/sandy/17.100/17.100.170.txt#L4).
+    fingerprint: 5eaf56d874d316d6
+  "17.100.30.txt#17.100.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Application map contents for a property line adjustment. The 25
+      percent slope figure only says what to draw on the map; it is not a standard
+      (or/clackamas/sandy/17.100/17.100.30.txt#L33,L65).
+    fingerprint: 034addf4ae9c5a8f
+  "17.100.40.txt#17.100.40":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Tentative plan contents for partitions and replats. The 25
+      percent slope figure is something to show on the plan, not a standard, and the pod
+      partitions nothing (or/clackamas/sandy/17.100/17.100.40.txt#L1).
+    fingerprint: 96f880dbcaa3c0ac
+  "17.100.60.txt#17.100.60":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Subdivision tentative plan contents. A slope analysis map for
+      subdivisions is a submittal item, not a standard, and the pod subdivides nothing
+      (or/clackamas/sandy/17.100/17.100.60.txt#L1).
+    fingerprint: d5587f00e0e915fa
+  "17.18.30.txt#17.18.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Land-use application materials: what contour intervals the site
+      plan must show. Drawing rules only, no limit on development
+      (or/clackamas/sandy/17.18/17.18.30.txt#L35,L60).
+    fingerprint: 917b3e84ad1c0ba5
+  "17.22.10.txt#17.22.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Type II notice: who gets mailed. The 300 ft and 200 ft figures
+      are notice radii, which are procedure, not site standards
+      (or/clackamas/sandy/17.22/17.22.10.txt#L4).
+    fingerprint: 01c5605316b3b612
+  "17.22.100.txt#17.22.100":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Notice of application for an expedited or middle housing land
+      division. The 100 ft radius is a mailing list
+      (or/clackamas/sandy/17.22/17.22.100.txt#L1,L6).
+    fingerprint: 00fa7ff05a73e85e
+  "17.22.110.txt#17.22.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Notice of decision for an expedited or middle housing land
+      division. The 100 ft radius is a mailing list
+      (or/clackamas/sandy/17.22/17.22.110.txt#L1,L6).
+    fingerprint: 00fa7ff05a73e85e
+  "17.22.20.txt#17.22.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Type III and IV notice: who gets mailed. The 200 ft SAM figure
+      is a notice radius, which is procedure (or/clackamas/sandy/17.22/17.22.20.txt#L4).
+    fingerprint: a7c3067715c69f29
+  "17.32.50.txt#17.32.50":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Parks and Open Space development standards. The pod is refused
+      in POS (parks only, no dwelling), so the 35 ft height never reaches it (sandy.yaml#L1619;
+      or/clackamas/sandy/17.32/17.32.50.txt#L4).
+    fingerprint: b3e92d2cb7d61ce2
+  "17.34.20.txt#17.34.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): SFR minor conditional uses. The 35 ft figure is about chimneys,
+      towers and masts not for occupancy exceeding 35 ft, not a dwelling
+      (or/clackamas/sandy/17.34/17.34.20.txt#L14).
+    fingerprint: e808ddb707be5a26
+  "17.34.30.txt#17.34.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): SFR development standards table. SFR allows single detached,
+      duplex and SRO and no row house or multi-family dwelling, so the pod is refused there
+      (sandy.yaml#L1607; or/clackamas/sandy/17.34/17.34.30.txt#L4).
+    fingerprint: f22108b1ebabe067
+  "17.36.20.txt#17.36.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-1 minor conditional uses. The 35 ft figure is for chimneys,
+      towers and masts not used for occupancy that exceed 35 ft
+      (or/clackamas/sandy/17.36/17.36.20.txt#L14).
+    fingerprint: e808ddb707be5a26
+  "17.36.30.txt#17.36.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): R-1 table rows for other building types. The pod in R-1 is row
+      houses ("Other permitted uses: No minimum", already encoded), not a single detached, duplex
+      or zero-lot-line home (or/clackamas/sandy/17.36/17.36.30.txt#L8-L11).
+    fingerprint: 50f4969c134e1b81
+  "17.38.20.txt#17.38.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-2 minor conditional uses. The 35 ft figure is for chimneys,
+      towers and masts not used for occupancy that exceed 35 ft
+      (or/clackamas/sandy/17.38/17.38.20.txt#L14).
+    fingerprint: e808ddb707be5a26
+  "17.38.30.txt#17.38.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): R-2 table rows for single detached/duplex and detached
+      zero-lot-line lots. The pod is multi-family or row houses ("Other permitted uses: No
+      minimum", already encoded) (or/clackamas/sandy/17.38/17.38.30.txt#L6-L9).
+    fingerprint: b264a6a148af6949
+  "17.40.20.txt#17.40.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-3 minor conditional uses. The 35 ft figure is for chimneys,
+      towers and masts not used for occupancy that exceed 35 ft
+      (or/clackamas/sandy/17.40/17.40.20.txt#L14).
+    fingerprint: e808ddb707be5a26
+  "17.42.30.txt#17.42.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): C-1 Central Business District standards. C-1 allows housing
+      only above a commercial business, so the pod is refused there and none of these rows reach
+      it (sandy.yaml#L1631; or/clackamas/sandy/17.42/17.42.30.txt#L6).
+    fingerprint: 4e8cbcbc9057f39f
+  "17.44.10.txt#17.44.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): C-2 permitted uses. The 20 percent figure caps outdoor
+      merchandise display as an accessory use, a commercial use
+      (or/clackamas/sandy/17.44/17.44.10.txt#L158).
+    fingerprint: dbb71d9ce6cca379
+  "17.44.20.txt#17.44.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): C-2 conditional uses. Outdoor merchandise display over 20
+      percent of the lot is a commercial minor conditional use
+      (or/clackamas/sandy/17.44/17.44.20.txt#L10).
+    fingerprint: af99b46dc23719de
+  "17.44.30.txt#17.44.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): C-2 General Commercial standards. C-2 allows multi-family only
+      above a commercial business, so the pod is refused and none of these rows reach it
+      (sandy.yaml#L1644; or/clackamas/sandy/17.44/17.44.30.txt#L6).
+    fingerprint: 47c8d86d1bcb2f20
+  "17.46.30.txt#17.46.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): C-3 Village Commercial standards. C-3 allows dwellings only
+      above a commercial business, so the pod is refused and none of these rows reach it
+      (sandy.yaml#L1655; or/clackamas/sandy/17.46/17.46.10.txt#L10).
+    fingerprint: c37ac5e17b57a2c1
+  "17.48.10.txt#17.48.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): I-1 permitted uses. The 15 percent figure caps outdoor
+      merchandise display as an accessory use in an industrial park
+      (or/clackamas/sandy/17.48/17.48.10.txt#L146).
+    fingerprint: 2711aff5658b161a
+  "17.48.20.txt#17.48.20":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): I-1 conditional uses. Outdoor merchandise display over 15
+      percent of the lot is a minor conditional use for business, not housing
+      (or/clackamas/sandy/17.48/17.48.20.txt#L10).
+    fingerprint: 4b39ae39ed1ab261
+  "17.48.30.txt#17.48.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): I-1 Industrial Park standards. I-1 lists no dwelling, so the
+      pod is refused and none of these rows reach it (sandy.yaml#L1666;
+      or/clackamas/sandy/17.48/17.48.30.txt#L4).
+    fingerprint: 52ea7354c7ccf6d7
+  "17.50.30.txt#17.50.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): I-2 Light Industrial standards, parking and screening. I-2
+      lists no dwelling, so the pod is refused and no row reaches it (sandy.yaml#L1677;
+      or/clackamas/sandy/17.50/17.50.30.txt#L4).
+    fingerprint: d32eedd1a7843fba
+  "17.52.30.txt#17.52.30":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): I-3 General Industrial standards. I-3 lists no dwelling, so the
+      pod is refused and no row reaches it (sandy.yaml#L1688;
+      or/clackamas/sandy/17.52/17.52.30.txt#L4).
+    fingerprint: ccaf0a435f893fd4
+  "17.54.100.txt#17.54.100":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Bornstedt Village Commercial, residential with a commercial
+      business. Village Commercial is C-3 (17.54.70 E), where housing needs 80% ground-floor
+      commerce; the pod is refused there (or/clackamas/sandy/17.54/17.54.70.txt#L28-L29).
+    fingerprint: bdc0330351e4b2e8
+  "17.54.110.txt#17.54.110":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Bornstedt Village design standards. One line is the
+      housing-variety rule for subdivisions over 40 lots, the other exempts side-facing garage
+      doors; the pod subdivides nothing and has no garage
+      (or/clackamas/sandy/17.54/17.54.110.txt#L15,L77).
+    fingerprint: 7b19d6f7a43ed3df
+  "17.54.80.txt#17.54.80":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-clack (2026-12-04): Bornstedt Village residential standards table (SFR/R1/R2/R3
+      columns). Frontage, R-zone yards and height match the figures held in R-1/R-2/R-3; garage
+      setback misses the pod; the SFR column zone refuses it
+      (or/clackamas/sandy/17.54/17.54.80.txt#L6).
+    fingerprint: 1f8d34289d40b55a
+  "17.54.90.txt#17.54.90":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Bornstedt Village Commercial standards. Village Commercial is
+      C-3 (17.54.70 E), which refuses the pod: housing only with 80% ground-floor commerce
+      (or/clackamas/sandy/17.54/17.54.70.txt#L28-L29; sandy.yaml#L1655).
+    fingerprint: 2bd8b11086910e52
+  "17.56.30.txt#17.56.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Hillside chapter's required topographic map: which slope bands
+      to show. Submittal content; the chapter's one bar on slopes over 25% is held by the slope
+      screen (or/clackamas/sandy/17.56/17.56.30.txt#L6-L16; sandy.yaml#L1017-L1022).
+    fingerprint: 1f36728cb6a4477e
+  "17.60.100.txt#17.60.100":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): FSH density transfer. The 150 percent cap limits an optional
+      transfer from restricted to buildable land, a loosening the pod never uses
+      (or/clackamas/sandy/17.60/17.60.100.txt#L4,L11).
+    fingerprint: 67c64b0e4695f35b
+  "17.60.20.txt#17.60.20":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): FSH overlay restricted areas: slopes of 25%+ (over 1,000 sq ft,
+      10 ft drop) allow only open space and similar. Held: FSH lots are YELLOW and ground over 15%
+      is RED (or/clackamas/sandy/17.60/17.60.20.txt#L8-L36).
+    fingerprint: 9e0cefb376a13f1e
+  "17.74.10.txt#17.74.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy residential accessory structures (sheds, detached
+      garages); every figure sizes or places an accessory building, and the pod is one primary
+      building with no garage or shed 17.74/17.74.10.txt#L4,L14
+    fingerprint: 534a0c086671baa4
+  "17.74.70.txt#17.74.70":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy accessory dwelling units; the 720 sq ft cap sizes an ADU,
+      another building type, and the pod is not an ADU 17.74/17.74.70.txt#L31,L40
+    fingerprint: 1bb47e282cced10b
+  "17.74.90.txt#17.74.90":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy food and beverage carts: a submission list and cart
+      siting standards for a commercial use, nothing reaches a four-home building
+      17.74/17.74.90.txt#L6,L10
+    fingerprint: 75bfa933aebe4213
+  "17.76.10.txt#17.76.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy major utility siting standards (conditional use); the
+      setback is measured from a utility structure, not from the pod 17.76/17.76.10.txt#L4-L8
+    fingerprint: 4afee842486a5784
+  "17.78.25.txt#17.78.25":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy annexation tree-retention bar (no annexation for ten
+      years after tree removal); an annexation stage, not a standard on placing a building
+      17.78/17.78.25.txt#L9-L13
+    fingerprint: 3754a6b5535fe2ff
+  "17.78.60.txt#17.78.60":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy annexation application submittal list; the 50 ft figure
+      is a drawing scale, a procedure only 17.78/17.78.60.txt#L4,L27
+    fingerprint: 0cfd0e0835630ade
+  "17.82.20.txt#17.82.20":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      SDC 17.82.20 governs transit-street building orientation. L10 is one limb of the section's
+      definition of "oriented toward": an entrance shall "Face the street/feature or be at an
+      angle of up to 45 degrees"
+      (flats/provenance/docs/or/clackamas/sandy/17.82/17.82.20.txt#L6,#L10). The rule that uses
+      the definition is B (#L18), and its figures are held in sandy.yaml. entrance_angle_max_deg
+      45 cites 17.82.20 A among others. setback_front_max_ft 25 is held on traced transit streets
+      (#L14). While entrance_faces_street reads unclear, a fit turned past 45 degrees is held out
+      of GREEN. The old read_it ordered work that has been built. The line itself states no
+      standard beyond what is held, so nothing is owed. [Re-read 2026-12-08: the card's words had
+      changed since the ruling (chapter/read_it).]
+    fingerprint: 10f1c6e6ee0e168d
+  "17.84.50.txt#17.84.50":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Sandy street requirements for development; the 1,500 ft is
+      spacing between traffic signals when new arterial streets are located, a street-network
+      stage the pod never builds 17.84/17.84.50.txt#L238-L246
+    fingerprint: b464c41fb5e3a12c
+  "17.86.10.txt#17.86.10":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      oldcards-clack (2026-12-04): Sandy parkland dedication formula; normally under a quarter
+      acre so a fee is paid, but C.1-C.2 demand land where the site holds a Map 14 trail or abuts
+      planned parkland 17.86/17.86.10.txt#L37,L63-L71
+    fingerprint: f9336889498aba0b
+  "17.88.10.txt#17.88.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy affordable housing allowed outright under ORS
+      197A.445/460; a separate affordable path the screen does not take (screened as market rate),
+      and its density bonuses only loosen 17.88/17.88.10.txt#L13,L137-L154
+    fingerprint: 878165725cef8292
+  "17.90.100.txt#17.90.100":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): Sandy Type II/III design review submission list; contour
+      intervals for the site analysis map are drawing instructions, not standards
+      17.90/17.90.100.txt#L1,L32-L44
+    fingerprint: 893aae21f21f0613
+  "17.90.150.txt#17.90.150":
+    queue: nofield
+    outcome: design
+    note: >-
+      oldcards-clack (2026-12-04): Sandy residential design standards for single family, SRO and
+      duplex facades: an entrance angle (held) and a design-element menu the pod can meet without
+      a garage or pitched roof 17.90/17.90.150.txt#L26,L104-L119
+    fingerprint: 0d68f618f764691f
+  "17.90.90.txt#17.90.90":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): Sandy Type I submission requirements; contour intervals on the
+      site plan are drawing instructions, not standards 17.90/17.90.90.txt#L1,L31-L43
+    fingerprint: a68969ca34630ec0
+  "17.92.30.txt#17.92.30":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy required tree plantings: street and parking-lot tree
+      spacing and where trees may not go; planting rules that place trees, not the building or its
+      parking (2026-11-01-trees-ignored-entered-per-lot) 17.92/17.92.30.txt#L4-L30
+    fingerprint: 61acf7cbb4fc479e
+  "17.96.10.txt#17.96.10":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy manufactured dwelling park area requirements; sizes a
+      park and its home spaces, another use the pod is not 17.96/17.96.10.txt#L6-L12
+    fingerprint: b3a3ceacb336bb36
+  "17.96.60.txt#17.96.60":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy manufactured dwelling park site standards; the 25 percent
+      perpendicular rule orients park units, another use 17.96/17.96.60.txt#L50-L56
+    fingerprint: 433268dc52b60052
+  "17.98.10.txt#17.98.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Sandy parking general provisions; unassigned and shared-bike
+      shares apply only to multi-family with more than ten required spaces, and the pod requires
+      eight (2 per unit, sandy.yaml#L827) 17.98/17.98.10.txt#L95,L101
+    fingerprint: e1ea0cafe0e95a07
+  "17.98.190.txt#17.98.190":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Sandy off-street loading; a loading berth is required only of
+      commercial and industrial uses, never of the pod 17.98/17.98.190.txt#L6-L10
+    fingerprint: 61304fbca95d5f1f
+  "17.98.200.txt#17.98.200":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): Sandy residential on-street parking for new subdivisions and
+      partitions; multi-family is exempt and the pod divides nothing
+      (2026-10-02-existing-lot-dedicates-nothing) 17.98/17.98.200.txt#L10-L12
+    fingerprint: f4da043ce6baddbd
+  "17.98.30.txt#17.98.30":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Sandy parking reductions in C-1, C-2, C-3 and I-1; loosenings
+      only, in zones where the pod is refused (sandy.yaml#L1630-L1666) 17.98/17.98.30.txt#L10,L23
+    fingerprint: 9c323d2d32a15c77
+  "17.98.60.txt#17.98.60":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Sandy parking space and aisle sizes; standard 9x18 and the 90
+      degree aisle are held, these lines are compact, accessible, parallel and angled layouts the
+      pod's court does not use 17.98/17.98.60.txt#L15,L43-L47
+    fingerprint: 76b55f99b8432db9
+  "17.98.80.txt#17.98.80":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      oldcards-clack (2026-12-04): Sandy access management; Table A.2 spaces driveways on Highway
+      26 (A.1 points Major Arterial driveway spacing there), and Sandy has no
+      driveway_spacing.yaml entry 17.98/17.98.80.txt#L13,L20-L39
+    fingerprint: f92d3f37024105ab
 code:
 # Sandy Development Code (Title 17 of the Sandy Municipal Code), the
 # city's adopted code as Municode publishes it (Supplement 5, through
@@ -548,6 +1076,38 @@ code:
   end: "shared-use paths"
   extraction: plain
   allow_thin: true
+# Stored 2026-12-04 for the driveway spacing (flats/config/driveway_spacing.yaml,
+# lane clack-gaps-1204): 17.98.80 A sends access spacing to "the City of Sandy
+# 2023 Transportation System Plan Tables 5 and 6" as well as its own tables
+# (17.98/17.98.80.txt#L7). Table 5 prints the code's arterial and collector
+# figures and, for a local street, "Covered by the Sandy Development Code".
+- id: "tsp.2023.access-spacing"
+  url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/planning/page/22911/sandy_tsp_final_2023.pdf
+  title: "Sandy Transportation System Plan (2023) - Roadway and Access Spacing Standards, Tables 5 and 6"
+  start: "roadway & access spacing standards"
+  end: "2. today & tomorrow 59"
+  extraction: plain
+  allow_thin: true
+# Stored 2026-12-04 for the transit streets (lane sandy-transit;
+# flats/config/areas/or/clackamas/sandy/transit-streets*.geojson): 17.82.10's
+# "designated as a collector or arterial" is the TSP's functional
+# classification (Figure 13, a picture; the text reads every other street
+# local), and its "2020 Sandy Transit Master Plan" definition is the plan's
+# "Redefining 'transit street'" passage, which prints none of its own.
+- id: "tsp.2023.functional-class"
+  url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/planning/page/22911/sandy_tsp_final_2023.pdf
+  title: "Sandy Transportation System Plan (2023) - Functional Classifications (Figures 12 and 13)"
+  start: "functional classifications"
+  end: "figure 13"
+  extraction: plain
+  allow_thin: true
+- id: "tmp.2020.transit-street"
+  url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/transit/page/2011/sandy_transit_master_plan_-_20200414_print_quality.pdf
+  title: "Sandy Transit Master Plan 2020 - Redefining 'transit street' (page 48)"
+  start: "Redefining"
+  end: "are permitted."
+  extraction: plain
+  allow_thin: true
 - id: "sdc.17.86"
   url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.86PAOPSP
   title: "SDC Chapter 17.86 Parkland And Open Space"
@@ -632,8 +1192,8 @@ crossrefs:
       ORS 197.360 to 197.380, the expedited land division: "Middle housing land divisions shall
       be processed pursuant to the expedited land division procedures" (17.10/17.10.30.txt#L315-
       L316; 17.100/17.100.50.txt#L10; 17.18/17.18.120.txt#L5). Renumbered 197A.140-197A.142 in
-      2025 and fetched (or/ors.197a.140-146.txt#L1-L53): a 63-day, no-hearing procedure for
-      dividing land. The pod is placed on the lot as it stands; the split plat is a path no pod
+      2025 and fetched (or/197A/197A.140.txt#L1,L8,L11,L23; or/197A/197A.142.txt#L1,L36): a
+      63-day, no-hearing procedure for dividing land. The pod is placed on the lot as it stands; the split plat is a path no pod
       declares. It stands beside the "Facing" definition only by alphabet.
   # FOLLOWUPS 105 round 3 (2026-11-08): every binding reference in this layer followed.
   "100":
@@ -719,7 +1279,7 @@ defaults:
     cite: "Sandy SDC 17.90 entrance orientation with a pedestrian-way alternative the screen does not measure; 17.82 transit-street rules (sdc.17.82.txt L18-L22, L36-L43) (FOLLOWUPS 153)"
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.90DEST
     retrieved: '2026-10-07'
-    quote: "or/clackamas/sandy/sdc.17.90.txt#L2222-L2252"
+    quote: "or/clackamas/sandy/17.90/17.90.160.txt#L2-L35"
   entrance_angle_max_deg:
     # FOLLOWUPS 159. Every path Sandy's entrance rules take prints 45
     # degrees: 17.10.30's definition, "Facing (building elevation): A
@@ -739,6 +1299,84 @@ defaults:
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.10DE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.10/17.10.30.txt#L323"
+  # TRANSIT STREETS (lane clack-gaps-1204, 2026-12-04). 17.82 "applies to
+  # all residential development located adjacent to a transit street":
+  # "any street designated as a collector or arterial, or other streets
+  # meeting the 'transit street' definition in the 2020 Sandy Transit Master
+  # Plan" (17.82/17.82.10.txt#L4-L5). Every residential building has a
+  # primary entrance oriented toward the transit street (17.82.20 B, L18),
+  # and an entrance "oriented toward" a street is "located within 25 feet of
+  # the street" (A.2, L14). The 25 ft is held as a maximum front setback
+  # (the pod's doors are on the wall that faces the street, so a wall within
+  # 25 ft puts every door within it), on the lot's transit streets only.
+  # THE MAP (lane sandy-transit, 2026-12-04; flats/geom/pdx_transit.py
+  # front_max_map): the 2023 TSP's Figure 13, a picture, traced onto Metro's
+  # centrelines (flats/config/areas/or/clackamas/sandy/transit-streets.geojson:
+  # principal arterial US 26, minor arterials, collectors, planned lines
+  # included); the TSP reads every other city street local
+  # (tsp.2023.functional-class.txt#L43-L45). The 2020 plan prints no
+  # definition of its own: it reports the 2009 plan's "any street down which
+  # existing or planned fixed route transit runs" and calls collectors and
+  # arterials "a reasonable interpretation" (tmp.2020.transit-street.txt
+  # #L1-L15). So a street with a bus on it today (both published GTFS feeds),
+  # a figure stroke no centreline matched, and a centreline the figure's
+  # colours only partly cover are MAYBE (transit-streets-unclassified.geojson):
+  # held. A lot whose every street the map reads clear owes no maximum and
+  # keeps its colour from the other checks; a lot off the map is held on every
+  # street as before. `transit_or_district` never fails: a building beyond the
+  # 25 ft on a reached street is YELLOW, never RED (Sandy has no Pedestrian
+  # District). On a corner the transit street is held, and where both are,
+  # both (17.82.20 D lets the entrance face either, or the corner; the screen
+  # does not choose). The first C's lighted route (no more than 20 ft longer
+  # or 120 percent of the straight line, L22-L25) is not held. The second
+  # C's covered porch at least five feet deep (L30) is held below
+  # (front_porch_min_depth_ft, since 2026-12-05).
+  setback_front_max_ft:
+    value: 25
+    cite: Sandy SDC 17.82.20 A.2 with B, a primary entrance oriented toward a transit street, located within 25 feet of the street; held on the streets the traced TSP Figure 13 and the bus routes may make transit streets (17.82.10)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/sandy/17.82/17.82.20.txt#L6,L14,L18"
+  setback_front_max_streets:
+    value: transit_or_district
+    cite: Sandy SDC 17.82.10, the chapter applies to residential development adjacent to a transit street, any street designated as a collector or arterial (TSP 2023 Figure 13, traced; other streets local) or meeting the 2020 Transit Master Plan's transit street definition (none printed; streets with fixed-route service held)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/sandy/17.82/17.82.10.txt#L4-L5"
+  # COVERED PORCH (Steph 2026-12-05, rulings.yaml
+  # 2026-12-05-sandy-townhouse-porch-red; found by clack-gaps-1204). 17.82.20,
+  # the second C: "Primary dwelling entrances shall be visible from the
+  # street, shall include a covered porch at least five feet in depth"
+  # (17.82/17.82.20.txt#L30). The pod has no porch
+  # (2026-11-08-no-porch-end-door), so the check fails, RED, as Oregon City
+  # (11-28) and Tigard (11-30). No distance and no building type limits it:
+  # the chapter "applies to all residential development located adjacent to
+  # a transit street" (17.82.10, L4), so it reaches the quadplex on one lot
+  # as well as the four townhouses -- the rule does not name townhouses (the
+  # ruling's question did), and E's flag-lot exception names single-family
+  # homes and duplexes only (L38). Reaching the one-lot plan is a
+  # coordinator call by the ruling's own reasoning (rulings.yaml
+  # 2026-12-05-sandy-porch-reaches-one-lot). WHERE: only beside a transit
+  # street, read off the same map as the 25 ft maximum above
+  # (front_porch_streets: transit; flats/geom/pdx_transit.py front_max_map):
+  # a street the traced TSP Figure 13 makes a collector or arterial
+  # (TRANSIT) and the lot is RED; every street CLEAR and the porch is not
+  # owed; a street read MAYBE (a bus route the 2020 plan's missing
+  # definition may make a transit street), a lot off the map, or nothing
+  # measured, and the lot is held YELLOW with MEASURE-FRONT-PORCH-STREET.
+  front_porch_min_depth_ft:
+    value: 5
+    cite: Sandy SDC 17.82.20 (the second C), primary dwelling entrances shall include a covered porch at least five feet in depth; on residential development adjacent to a transit street (17.82.10); the pod has none (Steph 2026-12-05, rulings.yaml 2026-12-05-sandy-townhouse-porch-red)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/sandy/17.82/17.82.20.txt#L30"
+    via: "or/clackamas/sandy/17.82/17.82.10.txt#L4"
+  front_porch_streets:
+    value: transit
+    cite: Sandy SDC 17.82.10, the chapter applies to all residential development located adjacent to a transit street, any street designated as a collector or arterial or meeting the 2020 Transit Master Plan's transit street definition
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.82SPSETRST
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/sandy/17.82/17.82.10.txt#L4-L5"
   # PARKING COUNT. 17.98.40 table: single family detached/attached 2 per
   # dwelling unit (L157); multi-family 1.5 per studio or one-bedroom unit and
   # 2.0 per two-bedroom unit or greater (L160). The catalog holds no bedroom
@@ -892,7 +1530,7 @@ defaults:
   # stricter one than the lot's own. R-1, R-2 and R-3 print a 15 ft rear and
   # 5 ft side (17.36.30 L15-L16, 17.38.30 L13-L14, 17.40.30 L12-L13); SFR,
   # the fourth residential district of 17.30.00 (L8-L12), prints 20 ft rear
-  # and 7.5 ft interior side (sdc.17.34.txt L151-L152). Which of an SFR
+  # and 7.5 ft interior side (17.34.30.txt L11-L12). Which of an SFR
   # neighbour's yards faces our line is not measured, so beside an SFR lot
   # the court is kept the larger figure, 20 ft, off every lot line that is
   # not a street (`parking_lot_line_buffer_ft` in R-1, R-2 and R-3, read on
@@ -940,7 +1578,14 @@ defaults:
 #   within areas with slopes greater than 25 percent" (17.56.50.C.1.a), the
 #   slope screen already meets (ground over 15 percent is off the building and
 #   court, flats/config/slope.yaml); the rest is the studies 17.56 asks for.
-#   The city's hillside map is not published as a layer. Cultural and
+#   The city's hillside map is not published as a layer. Its DOGAMI half
+#   IS held since overlay-maps-204 (FOLLOWUPS 204, 2026-12-08): 17.56.10
+#   applies the chapter to any parcel with slope hazards mapped by DOGAMI
+#   and 17.56.40 C asks an Engineering Geology Report of building on them,
+#   so quadfit overlays.yaml sandy_landslide / _scarp flag the lot holding a
+#   SLIDO deposit or scarp flank (YELLOW, ruling
+#   2026-12-08-sandy-landslide-yellow-note). The analysis areas 25 ft from
+#   the top or toe of a 25 percent slope (17.56.30.A) stay unmeasured. Cultural and
 #   Historic Resource (17.62): a designation is a zone change (17.62.20), the
 #   city publishes no list and its zoning layer carries no CHR code;
 #   flats/config/historic/protection.yaml reads Sandy protected and the
@@ -981,6 +1626,7 @@ defaults:
     url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/planning/page/22911/sandy_tsp_final_2023.pdf
     retrieved: '2026-11-30'
     quote: "or/clackamas/sandy/tsp.2023.cross-sections.txt#L39-L42"
+    via: "or/clackamas/sandy/17.84/17.84.50.txt#L366-L367"
   row_to_centerline_every_street_width_by_class:
     value:
       - ["MINOR ARTERIAL – STANDARD", 86]
@@ -989,10 +1635,11 @@ defaults:
       - ["COLLECTOR – MINIMUM", 58]
       - ["LOCAL", 54]
       - ["JUNKER STREET", 26.5]
-    cite: "Sandy TSP (2023) Table 4, Cross-Section Standards, Total ROW as printed (a class's Standard and Minimum read as one class, the wider taken; note B: minimum designs only per Section 17.66; JUNKER STREET is one named street, not read)"
+    cite: "Sandy TSP (2023) Table 4, Cross-Section Standards, Total ROW as printed (a class's Standard and Minimum read as one class, the wider taken; note B: minimum designs only per Section 17.66; JUNKER STREET is one named street, not read); SDC 17.84.50 F.7.f, widths 'as specified by the 2023 City of Sandy Transportation System Plan, Figures 18 through 24 and Table 4'"
     url: https://www.ci.sandy.or.us/sites/default/files/fileattachments/planning/page/22911/sandy_tsp_final_2023.pdf
     retrieved: '2026-11-30'
     quote: "or/clackamas/sandy/tsp.2023.cross-sections.txt#L39-L49"
+    via: "or/clackamas/sandy/17.84/17.84.50.txt#L366-L367"
   row_to_centerline_class_by:
     value: sandy
     cite: "SDC 17.84.50 F.7.f, right-of-way widths as specified by the 2023 TSP's figures and Table 4, by street class. The TSP's class map (Figure 13) is not held as data: a street the county inventory does not draw that Metro and OpenStreetMap both call local reads LOCAL (2026-10-09-quiet-street-both-agree); every other line is unread (street_row_clackamas_city)"
@@ -1165,7 +1812,7 @@ zones:
         - value: 20
           when: [abuts_lower_density_zone]
           cite: Sandy SDC 17.98.50 A with 17.34.30 E, SFR rear yard 20 ft minimum (the larger SFR yard, held off every non-street line)
-          quote: "or/clackamas/sandy/sdc.17.34.txt#L151-L152"
+          quote: "or/clackamas/sandy/17.34/17.34.30.txt#L11-L12"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the by-right-only ruling of 2026-10-08, which made this zone red): the use is permitted here after a Type II Director's design review (17.90.40 B; the zone chapter says design review "is required for all uses") on clear and objective standards, which the Director may elevate to a Type III hearing where the Planning Commission may attach conditions (17.12); so the lot is screened on the standards below and flagged REVIEW-CONDITIONS.
       DRAFT. Row houses on individual lots only (no multi-family dwelling
@@ -1338,7 +1985,7 @@ zones:
         - value: 20
           when: [abuts_lower_density_zone]
           cite: Sandy SDC 17.98.50 A with 17.34.30 E, SFR rear yard 20 ft minimum (the larger SFR yard, held off every non-street line)
-          quote: "or/clackamas/sandy/sdc.17.34.txt#L151-L152"
+          quote: "or/clackamas/sandy/17.34/17.34.30.txt#L11-L12"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the by-right-only ruling of 2026-10-08, which made this zone red): the use is permitted here after a Type II Director's design review (17.90.40 B; the zone chapter says design review "is required for all uses") on clear and objective standards, which the Director may elevate to a Type III hearing where the Planning Commission may attach conditions (17.12); so the lot is screened on the standards below and flagged REVIEW-CONDITIONS.
       DRAFT. Multi-family dwellings and row houses outright. No minimum
@@ -1510,7 +2157,7 @@ zones:
         - value: 20
           when: [abuts_lower_density_zone]
           cite: Sandy SDC 17.98.50 A with 17.34.30 E, SFR rear yard 20 ft minimum (the larger SFR yard, held off every non-street line)
-          quote: "or/clackamas/sandy/sdc.17.34.txt#L151-L152"
+          quote: "or/clackamas/sandy/17.34/17.34.30.txt#L11-L12"
     notes: >-
       YELLOW, RE-RULED 2026-10-14 (Steph's review rule, replacing the by-right-only ruling of 2026-10-08, which made this zone red): the use is permitted here after a Type II Director's design review (17.90.40 B; the zone chapter says design review "is required for all uses") on clear and objective standards, which the Director may elevate to a Type III hearing where the Planning Commission may attach conditions (17.12); so the lot is screened on the standards below and flagged REVIEW-CONDITIONS.
       DRAFT. Multi-family dwellings and row houses outright. No minimum

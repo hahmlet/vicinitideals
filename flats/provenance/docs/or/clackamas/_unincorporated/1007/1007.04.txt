@@ -1,0 +1,143 @@
+1007.04 Pedestrian and Bicycle Facilities
+
+1 General Standards: Pedestrian and bicycle facilities shall be developed according to the classifications and guidelines listed in Section 1007, Comprehensive Plan Figures 5-1 through 5-3, Typical Roadway Cross Sections, Chapters 5 and 10 of the Comprehensive Plan, and the Clackamas County Roadway Standards.
+
+2 Pedestrian and Bicycle Facility Design: Pedestrian and bicycle facilities shall be designed to:
+
+1 Minimize conflicts among automobiles, trucks, pedestrians, and bicyclists;
+
+2 Provide safe, convenient, and an appropriate level of access to various parts of the development and to locations such as schools, employment centers, shopping areas, adjacent developments, recreation areas and open space, and transit corridors;
+
+3 Allow for unobstructed movements and access for transportation of disadvantaged persons; and
+
+4 Be consistent with Chapters 5 and 10 of the Comprehensive Plan; Comprehensive Plan Maps 5-2a, Planned Bikeway Network, Urban, 5-2b, Planned Bikeway Network, Rural, and 5-3, Essential Pedestrian Network; North Clackamas Parks and Recreation District's (NCPRD) Park and Recreation Master Plan; and Metro's Regional Trails and Greenways Map.
+
+3 Requirements for Pedestrian and Bicycle Facility Construction: Within the Portland Metropolitan Urban Growth Boundary (UGB), except if the subject property is in the AG/F, EFU, FF-10, RA-1, RA-2, RC, RI, RRFF-5, or TBR District, sidewalks, pedestrian pathways, and accessways shall be constructed as required in Subsection 1007.04 for subdivisions, partitions, multifamily dwellings, triplexes, quadplexes, cottage clusters, townhouses where three or more dwelling units are attached to one another, and commercial, industrial, or institutional developments, except that for structural additions to existing commercial, industrial, or institutional buildings, development of such facilities shall be required only if the addition exceeds 10 percent of the assessed value of the existing structure, or 999 square feet.
+
+4 Requirement for Sidewalk Construction: Within the UGB, except if the subject property is in the AG/F, EFU, FF-10, RA-1, RA-2, RC, RI, RRFF-5, or TBR District, sidewalks shall be constructed, as required in Subsection 1007.04(F), for duplexes, detached single-family dwellings, townhouses where two dwelling units are attached to one another, and manufactured dwellings outside a manufactured dwelling park.
+
+5 Sidewalks or Pedestrian Pathways in Unincorporated Communities: In an unincorporated community, either a sidewalk or a pedestrian pathway shall be constructed on arterial or collector street frontage(s) of a lot upon which a subdivision, partition, multifamily dwelling, quadplex, triplex, townhouse where three or more dwelling units are attached to one another, or a commercial, industrial, or institutional development is proposed.
+
+6 Sidewalk Location: Sidewalks required by Subsection 1007.04(C) or (D) shall be constructed on:
+
+1 Both sides of a new or reconstructed road, except that sidewalks may be constructed on only one side of the road if:
+
+1 The road is not a through road;
+
+2 The road is 350 feet or less in length and cannot be extended; or
+
+3 In consideration of the factors listed in Subsection 1007.02(B)(3);
+
+2 The street frontage(s) of a lot upon which a subdivision, partition, multifamily dwelling, triplex, quadplex, cottage cluster, townhouse where three or more dwelling units are attached to one another, or a commercial, industrial, or institutional development is proposed; and
+
+3 Local, connector, or collector road street frontage(s) of a lot upon which a duplex, a detached single-family dwelling, a townhouse where two dwelling units are attached to one another, or a manufactured dwelling is proposed.
+This requirement shall be imposed as a condition on the issuance of a conditional use permit, building permit, or manufactured dwelling placement permit, but:
+
+1 The requirement shall be waived for the replacement of a lawfully established dwelling, provided the number of dwelling units is not increased; and
+
+2 The sidewalk requirement shall apply to no more than two street frontages for a single lot.
+
+7 Pedestrian Pathways: Within the UGB, a pedestrian pathway may be constructed as an alternative to a sidewalk on a local, connector, or collector road when it is recommended by the Department of Transportation and Development; the surface water management regulatory authority approves the design; and at least one of the following criteria is met:
+
+1 The site has topographic or natural feature constraints that make standard sidewalk construction unusually problematic;
+
+2 No sidewalk exists adjacent to the site;
+
+3 Redevelopment potential along the road is limited; or
+
+4 The road is identified for a pedestrian pathway by the River Forest Neighborhood Plan adopted by the City of Lake Oswego.
+
+8 Sidewalk and Pedestrian Pathway Width: Sidewalks and pedestrian pathways shall be constructed to the minimum widths shown in Table 1007-1, Minimum Sidewalk and Pedestrian Pathway Width, and be consistent with applicable requirements of Chapters 5 and 10 of the Comprehensive Plan.
+
+Table 1007-1: Minimum Sidewalk and Pedestrian Pathway Width
+
+Street Type  Residential Sidewalk  Commercial or Institutional Sidewalk  Industrial Sidewalk
+Local        5 feet                7 feet                                5 feet
+Connector    5 feet                7 feet                                5 feet
+Collector    5 feet                8 feet                                5 feet
+Arterial     6 feet                8 feet                                6 feet
+
+1 The entire required width of sidewalks and pedestrian pathways shall be unobstructed.
+
+2 Sidewalks and pedestrian pathways at transit stops shall be a minimum of eight feet wide for a distance of 20 feet centered on the transit shelter or transit stop sign.
+
+3 A sidewalk set back from the curb by at least five feet may be one foot narrower (but not less than five feet) than the standard listed above.
+This five-foot separation strip shall be landscaped and shall be maintained by the adjacent property owner.
+The landscape strip may contain fixed objects provided that sight distance and roadside clear zone standards are satisfied pursuant to the Clackamas County Roadway Standards.
+
+4 Uses located in the Light Industrial, General Industrial, or Business Park District and containing over 5,000 square feet of office space shall comply with the requirements for Commercial and Institutional uses.
+
+5 In Sunnyside Village, notwithstanding Table 1007-1 and Comprehensive Plan Figures X-SV-1, Sunnyside Village Plan Connector Street with Planting Strips and Bike Lanes and X-SV-2, Sunnyside Village Plan Connector Street with Planting Strips , a connector street requires nine-foot-wide sidewalks if commercial/retail is adjacent to the site.
+
+6 Accessways: Accessways shall comply with the following standards:
+
+1 Accessways shall be required where necessary to provide direct routes to destinations not otherwise provided by the road system and where topography permits.
+Developments shall not be required to provide right-of-way for accessways off-site to meet this requirement.
+If right-of-way is available off-site, the developer may be required to improve an accessway off-site up to 150 feet in length.
+
+2 Accessways shall provide safe, convenient access to facilities generating substantial pedestrian or bicycle trips, such as an existing or planned transit stop, school, park, place of worship, daycare center, library, commercial area, or community center.
+Facilities such as these shall be accessible from dead-end streets, loops, or mid-block locations.
+Where required, accessways shall be constructed at intervals of no more than 330 feet, unless they are prevented by barriers such as topography, railroads, freeways, pre-existing development, or environmental constraints such as streams and wetlands.
+
+3 An accessway shall include at least a 15-foot-wide right-of-way and an eight-foot-wide hard surface.
+For safety, accessways should be as straight as practicable and visible from an adjacent use if practicable.
+Removable bollards or other large objects may be used to bar motor vehicular access.
+
+4 So that they may be safely used at night, accessways shall be illuminated by street lights or luminaires on shorter poles.
+Separate lighting shall not be required if existing lighting adequately illuminates the accessway.
+
+5 Fences are not required, but the height of a fence along an accessway shall not exceed six feet.
+
+6 Ownership and maintenance responsibility for accessways shall be resolved during the development review and approval process.
+
+7 Accessways in Sunnyside Village: The following standards apply in Sunnyside Village.
+Where these standards conflict with Subsection 1007.04(I), Subsection 1007.04(J) shall take precedence.
+
+1 A system of interconnecting accessways shall be provided from subdivisions, quadplexes, and multifamily developments to commercial facilities and public amenities such as existing or planned transit stop or facility, school, park, place of worship, daycare facility, children's play area, outdoor activity areas, plazas, library, or similar facility and to a dead-end street, loop, or mid-block where the block is longer than 600 feet.
+
+1 An accessway shall include at least 15 feet of right-of-way and a 10-foot-wide paved surface.
+
+2 Accessways shall be illuminated so that they may be safely used at night.
+
+3 The maximum height of a fence along an accessway shall not exceed four feet.
+
+4 Bollards or other similar types of treatment may be required in order to prevent cars from entering the accessway.
+
+5 The designated east-west pedestrian accessway shall include a minimum 10-foot-wide concrete surface within a 10-foot-wide right-of-way, easement, or other legal form satisfactory to the County.
+Planting areas adjacent to the easement with street trees should be provided along at least one side of this accessway.
+However, alternatives to this standard may be considered through design review pursuant to Section 1102.
+If the accessway is within a parking area, it shall be lined by parking lot trees planted at a maximum of 30 feet on center along both sides.
+
+8 Bikeways: Bikeways shall be required as follows:
+
+1 Shoulder bikeways, bike lanes, bike paths, or cycle tracks shall be included in the reconstruction or new construction of any street if a bikeway is indicated in Chapters 5 and 10 of the Comprehensive Plan and on Comprehensive Plan Map 5-2a or 5-2b; NCPRD's Park and Recreation Master Plan; or Metro's Regional Trails and Greenways Map.
+
+2 Shoulder bikeways, bike lanes, bike paths, or cycle tracks shall be considered in the reconstruction or new construction of any other arterial or collector.
+
+3 Within urban growth boundaries, shoulder bikeways, bike lanes, bike paths, or cycle tracks shall be constructed from new public or private elementary, middle school, and high school facilities to off-site bikeways to provide continuous bicycle route connections within and between surrounding developments, unless precluded by existing development.
+
+9 Trails: Trail dedications or easements shall be provided and developed as shown on Comprehensive Plan Map IX-1, Open Space Network & Recreation Needs; the Facilities Plan (Figure 4.3) in NCPRD's Park and Recreation Master Plan; and Metro's Regional Trails and Greenways Map.
+
+10 Trails and Pedestrian Connections in Sunnyside Village: The following standards apply in Sunnyside Village.
+Where these standards conflict with other provisions in Section 1007, Subsection 1007.04(M) shall take precedence.
+
+1 An interconnecting system of trails and accessways throughout Sunnyside Village shall be provided.
+The general trail locations are shown on Comprehensive Plan Map X-SV-1.
+The location of the trails shall be set at the time a land use application is approved.
+The locations of the trails are based on achieving connections to streets and/or pedestrian ways and protection of the significant features of the resource protection areas.
+
+2 The trail system will generally occur along the creeks and resource protection areas.
+The accessways and/or trail system will provide connections to parks, the elementary school, and to adjacent commercial and residential developments.
+
+3 There also shall be an east-west accessway between 142nd Avenue and 152nd Drive, south of Sunnyside Road and north of Oregon Trail Drive.
+
+4 The trail system shall be designed to provide multiple access points for the public.
+The trails shall be constructed by the developer.
+
+5 All trails and accessways within the resource protection areas shall either be dedicated or an easement granted to NCPRD in conjunction with development.
+These connections shall be maintained by and constructed to the standards established by NCPRD.
+
+6 The maintenance of all pedestrian connections and trails located outside the resource protection areas as identified on Comprehensive Plan Map X-SV-1 shall be the responsibility of the property owner.
+
+11 Pedestrian and Bicycle Circulation: The pedestrian and bicycle circulation connections shown on Comprehensive Plan Maps X-CRC-3, Clackamas Regional Center Area Design Plan Urban Design Elements, X-CRC-7, Clackamas Regional Center Area Design Plan Pedestrian and Bicycle Circulation Network, and X-CRC-7a, Clackamas Regional Center Area Design Plan Walkway Network, shall be provided.
+

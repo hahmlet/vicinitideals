@@ -38,33 +38,29 @@ ingest:
   zone_field: ZONE
   strip_lowercase_suffix: false
 readings:
-  "cmc.16.08.110.txt#16.08.110":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
-      written in words). L7,9,11,15,19,25 (not the pod): names another use, structure or element
-      (accessory, fence, sign, landscaping, cottage, commercial and the like).
-    fingerprint: e1ae5866f81a382c
-
-  "cmc.16.08.030.txt#16.08.030":
+  "16.08.030.txt#16.08.030":
     queue: chapter
     outcome: nothing_here
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L3 (not the pod): zone boundary rule.
-    fingerprint: 7fb7be26f3c13356
-  "cmc.16.50.060.txt#16.50.060":
+    fingerprint: cb0b87cfe06f1be4
+  "16.50.060.txt#16.50.060":
     queue: chapter
     outcome: nothing_here
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L5 (not the pod): conditional height increase; loosens.
-    fingerprint: a728a4907e01b403
+    fingerprint: 9996658b92673847
   "cfd.conditions-of-construction.txt#":
     queue: chapter
     outcome: read_it
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): ALREADY BUILT: L85's 26 ft road is held as
+      fire_roads.yaml narrow_row clear_ft_by_layer or/clackamas/canby 26 (rulings.yaml
+      2026-11-30-canby-fire-road-26; cards-clack-2 453ba938c). Open only because the reading ledger
+      does not read fire_roads.yaml.
+
       cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: Canby Fire
       District guide. L117 (turnaround past 300 ft) is held: fire_roads.yaml dead_end_ft
       or/clackamas/canby 300, ruling 2026-11-10-canby-fire-dead-end-300. L169-L172 are gate widths
@@ -76,20 +72,7 @@ readings:
       fire_roads.yaml narrow_row clear_ft holds 20. That is stricter and not held. It is district
       practice, like the 300 ft that Steph accepted, so a ruling is needed (see misses).
     fingerprint: 7cabca31a34b715e
-  "cmc.16.20.030.txt#16.20.030":
-    queue: missed
-    outcome: not_here
-    note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: R-2
-      development standards. L23 (D)(5)(a) is the landscaping, fence and tree planting inside the
-      15-ft buffer next to R-1/R-1.5. That is landscaping detail. The buffer width itself is held:
-      canby.yaml R-2 setback_side_ft and setback_rear_ft variants 15 when
-      abuts_lower_density_zone, with the 1:1 step-back. L45 (E)(4) caps building length at 120 ft;
-      the pod is 80 ft, so it never binds (the yaml's NOT ENCODED block says the same). L61 (G)(4)
-      asks recreation space only of multi-family developments over ten units; the pod is four. No
-      line binds the pod.
-    fingerprint: 674e45353f8aed77
-  "cmc.16.76.010.txt#16.76.010":
+  "16.76.010.txt#16.76.010":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -100,34 +83,8 @@ readings:
       The pod is screened as one building on one existing lot in R-1.5, R-2, C-R or C-1 TC, not as
       a PUD, so none of this reaches it. The base density is held separately (R-1.5 max 13). No
       binding standard here.
-    fingerprint: 79ad6c1baa61749e
-  "cmc.16.16.030.txt#16.16.030":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 16.16.030 is
-      the R-1 development standards. The pod is not permitted in R-1: canby.yaml R-1
-      quadplex_allowed false (16.16.010 lists single-family, duplex and cottage cluster, and
-      townhouses only inside a PUD). L7 is the single-family lot area (7,000-10,000), L13 R-1
-      density 6/acre, L19 lot averaging in a land division, L41 the 7 ft interior yard, L49 the 35
-      ft height, and L79 townhouse groups of six in a PUD. All of them govern a zone where the pod
-      is refused at the use gate, so none binds it. The earlier lane triaged the rest of the card
-      the same way (R-1: quadplex not permitted).
-    fingerprint: ae405770ddd4cfb1
-  "cmc.16.18.030.txt#16.18.030":
-    queue: nofield
-    outcome: other_stage
-    note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: L23 is
-      16.18.030 (B)(1)(a), R-1.5 lot-area exceptions. The Planning Commission may allow lots
-      outside the 5,000-6,500 range in a subdivision or partition if the average of all lots and
-      open-space tracts created stays within 5,000-6,500 sq ft. That is a land-division averaging
-      rule about creating new lots. The pod goes on an existing GIS tax lot, which is a legal lot
-      of record. The lot area the pod is tested against is held separately: R-1.5 min_lot_sqft
-      5,000 (L7), 3,000 on unit lots (L11). So this line belongs to another stage (land division),
-      not to the pod's fit.
-    fingerprint: 32ca2ae2f7ea4c03
-  "cmc.16.28.030.txt#16.28.030":
+    fingerprint: 59c0aae897bf411a
+  "16.28.030.txt#16.28.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -137,8 +94,8 @@ readings:
       lines are the interior and rear yards (none, except ten feet abutting a residential zone,
       L13, L15) and the 45 ft height for all other structures (L21). None of these lines governs a
       zone where the pod can stand, so nothing binds it.
-    fingerprint: ece54b0f6f469bcc
-  "cmc.16.32.030.txt#16.32.030":
+    fingerprint: 2eced5e8ae5ce0bb
+  "16.32.030.txt#16.32.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -149,8 +106,8 @@ readings:
       freestanding sign height (L19) and the 45 ft height (L21). M-1 lists only a caretaker's
       dwelling (16.32.010 D). None of these lines governs a zone where the pod can stand, so
       nothing binds it.
-    fingerprint: 24aee3558ef9b654
-  "cmc.16.34.030.txt#16.34.030":
+    fingerprint: f5287cade278ca62
+  "16.34.030.txt#16.34.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -162,7 +119,7 @@ readings:
       no dwelling. None of these lines governs a zone where the pod can stand, so nothing binds
       it.
     fingerprint: 70fe65e22745be18
-  "cmc.16.16.020.txt#16.16.020":
+  "16.16.020.txt#16.16.020":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -173,8 +130,8 @@ readings:
       (16.16.010 has no three- or four-family dwelling, and townhouses only in a PUD). The 7 ft
       figure is also the side yard already held in every zone where the pod is permitted (R-1.5,
       R-2, C-R, C-1 TC setback_side_ft 7). Nothing binds the pod here.
-    fingerprint: c955099976a97b1f
-  "cmc.16.22.030.txt#16.22.030":
+    fingerprint: 99a2aa8d1d8b4e9c
+  "16.22.030.txt#16.22.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -184,12 +141,12 @@ readings:
       16.41.050 over them. L11 asks for a street yard of ten feet where the lot adjoins a
       residential zone. In TC, Table 1 prints a 0 ft minimum and a 15 ft maximum, with 60 percent
       of each frontage built at the minimum. 16.41.050 says the DCO standards supersede the base
-      zone where they conflict (cmc.16.41.050.txt#L3). The yaml holds C-1 setback_front_ft 0,
+      zone where they conflict (16.41.050.txt#L3-L5). The yaml holds C-1 setback_front_ft 0,
       setback_front_max_ft 15 and parking_street_setback_ft 15, so L11 is displaced there. L19 is
       sign height. L21's 45 ft is looser than the 35 ft held (R-2 by 16.41.030 A). Nothing unheld
       binds.
-    fingerprint: 78fee4ea26859581
-  "cmc.16.24.030.txt#16.24.030":
+    fingerprint: 49d5004afef1c7ca
+  "16.24.030.txt#16.24.030":
     queue: nofield
     outcome: other_building
     note: >-
@@ -201,8 +158,8 @@ readings:
       structure. L21's 45 ft for all other structures is looser than R-1.5's 35 ft, which C-R
       keeps. No line needs a field. The one line that is not held is a sign rule, hence
       other_building.
-    fingerprint: f92d4d7595df9b78
-  "cmc.16.30.030.txt#16.30.030":
+    fingerprint: bd13dbe7b886b079
+  "16.30.030.txt#16.30.030":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -213,7 +170,301 @@ readings:
       sign height (L19) and the 45 ft height (L21). C-M excludes dwelling units except a
       caretaker's (16.30.010 A, C). None of these lines governs a zone where the pod can stand, so
       nothing binds it.
-    fingerprint: 4ea32506424eacdc
+    fingerprint: adca75bcdde7a779
+  "16.64.010.txt#16.64.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Canby 16.64.010(K) alley rules for new subdivisions; a ten-foot
+      corner radius on alley intersections is street design the pod never builds
+      (or/clackamas/canby/16.64/16.64.010.txt#L65-L75).
+    fingerprint: b5e6c91bcae81223
+  "16.64.030.txt#16.64.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Canby 16.64.030(C) mid-block pedestrian ways required in subdivision
+      blocks over 600 ft; the 200 ft length guide is for the way, not a lot
+      (or/clackamas/canby/16.64/16.64.030.txt#L12-L19).
+    fingerprint: 226d90332f913129
+  "16.04.512.txt#16.04.512":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Definition of a covered porch (walls no higher than 42 in
+      around half its edge); it only says what counts as a porch for the porch yard relief, no
+      standard on the pod (or/clackamas/canby/16.04/16.04.512.txt#L3-L4).
+    fingerprint: 04665374ad1cf79b
+  "16.10.050.txt#16.10.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 16.10.050 parking rates; the flagged lines are libraries,
+      assembly, bowling, retail, shopping centres, clubs, day care and "all others", not the pod,
+      whose residential rate (2 a unit) is held (or/clackamas/canby/16.10/16.10.050.txt#L13-L26).
+    fingerprint: 037ad786f886a8a2
+  "16.10.100.txt#16.10.100":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Bicycle parking for multi-family: rack size and placement
+      within 50 ft of the entrance; a measurable design detail the pod adapts to, ruled the same
+      in West Linn and Happy Valley (or/clackamas/canby/16.10/16.10.100.txt#L5-L12).
+    fingerprint: d53a38ee027ad875
+  "16.13.010.txt#16.13.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): North Redwood Plan District criteria for new subdivisions or
+      PUDs (block length, lot-size averaging); a land-division stage the pod on an existing lot
+      never enters (or/clackamas/canby/16.13/16.13.010.txt#L17,L53-L59).
+    fingerprint: ba6664f32ba8b2c6
+  "16.16.010.txt#16.16.010":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-1 permitted uses; the lines are the manufactured-home
+      criteria (double-wide, 1,000 sq ft, pitched roof); the pod is not a HUD manufactured home
+      and R-1 refuses it anyway (or/clackamas/canby/16.16/16.16.010.txt#L40-L46).
+    fingerprint: 0424521a4ff26ca1
+  "16.20.020.txt#16.20.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): R-2 conditional uses; zero-lot-line development (a conditional,
+      not by-right, loosening) keeps 7 ft beside standard housing, the same 7 ft side yard R-2
+      already holds (or/clackamas/canby/16.20/16.20.020.txt#L10-L13).
+    fingerprint: 5fe1dabea38e8e93
+  "16.21.070.txt#16.21.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Multi-family design menu: 40 of 67 points needed, 7 from LID;
+      every flagged figure is a scoring band, and the pod can reach the total through site
+      choices, so a design menu only (or/clackamas/canby/16.21/16.21.070.txt#L8-L24,L275).
+    fingerprint: 7a215455737a6c60
+  "16.22.010.txt#16.22.010":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): C-1 uses. Outside the Transitional Commercial (TC) sub-area,
+      housing is allowed only in mixed use, and the yaml refuses it there (16.22.010.txt#L5-L6).
+      Inside TC, 16.41.030 A allows a multi-family dwelling "also" on R-2 standards
+      (16.41.030.txt#L5). It is unclear whether the 50% cap on residential street frontage
+      (L11) follows it into TC, and the cap is not held. Read again by clack-gaps-1204
+      (2026-12-04), a judgement: it does not. The cap is item 3 of A, "Residential uses shall be
+      permitted only when part of a mixed use development" (L5), a limit on that mixed-use
+      housing; TC's multi-family is a separate grant, "also permitted, provided they meet all R-2
+      development standards" (16.41.030 A, L5), and a wholly residential building would always
+      break a 50% cap, so reading the cap into TC would take back the grant it sits beside.
+    fingerprint: 1504bea36016fee4
+  "16.28.010.txt#16.28.010":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): C-2 uses permitted outright. L41 is a telecom monopole under
+      100 ft, a different structure, and C-2 refuses the pod anyway (canby.yaml C-2
+      quadplex_allowed false, 16.28.010.txt#L5). The condition never applies to the pod.
+    fingerprint: 9401535cee06cbec
+  "16.28.020.txt#16.28.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): C-2 conditional uses. L9 is a telecom monopole of 100 ft or
+      more, a different structure, in a zone where the pod is refused (canby.yaml C-2
+      quadplex_allowed false). Nothing here binds the pod (16.28.020.txt#L9-L10).
+    fingerprint: 78c9966aaae77e46
+  "16.30.010.txt#16.30.010":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): C-M uses permitted outright. C-M excludes dwelling units except
+      a caretaker's (16.30.010.txt#L5,L9), and the yaml refuses the pod there. L31 is a
+      telecom monopole height, a different structure, so the condition never applies.
+    fingerprint: 6d068624c7d08024
+  "16.30.020.txt#16.30.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): C-M conditional uses. Dwelling units are excluded
+      (16.30.020.txt#L7). L11 is a telecom monopole of 100 ft or more, a different structure,
+      in a zone that refuses the pod. Nothing here binds.
+    fingerprint: 7661fe4baabb3a47
+  "16.32.010.txt#16.32.010":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): M-1 uses permitted outright. The only dwelling allowed is a
+      caretaker's (canby.yaml M-1 quadplex_allowed false). L65-L69 are telecom tower heights and
+      distances from residential land, a different structure (16.32.010.txt#L67-L74).
+    fingerprint: 8ca9b6b3259b04aa
+  "16.32.020.txt#16.32.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): M-1 conditional uses (recreation, motels, industry, public
+      facilities). L13 and L15 are telecom tower heights, a different structure, in a zone that
+      refuses the pod (canby.yaml M-1 quadplex_allowed false; 16.32.020.txt#L13-L14,L16-L17).
+    fingerprint: 44e7560faffe1d93
+  "16.34.020.txt#16.34.020":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): M-2 conditional uses. L9 and L11 are telecom tower heights, a
+      different structure, in a zone that lists no dwelling (canby.yaml M-2 quadplex_allowed
+      false; 16.34.020.txt#L9-L10,L12-L13).
+    fingerprint: cb8625113a28fb9f
+  "16.35.050.txt#16.35.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): I-O overlay standards. They replace C-M, M-1 and M-2 standards
+      (16.35.050.txt#L3-L4), and I-O permits only those zones' uses (16.35.030.txt#L3-L4). The
+      yaml refuses the pod in all three, so no line reaches it.
+    fingerprint: 428fd812b0470c9b
+  "16.41.030.txt#16.41.030":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): DCO uses. In TC, R-2-standard housing is permitted
+      (16.41.030.txt#L5). L19 is the zero-lot-line option with a 7 ft side yard next to
+      standard housing. The pod is screened with ordinary side yards, and 7 ft is already held.
+    fingerprint: 77d93121e6ece1e0
+  "16.41.050.txt#16.41.050":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): DCO development standards. The TC height of 45 ft (Table 3) is
+      looser than the R-2 35 ft held, and the yaml cite names it. L66 and L70 are two of three
+      alternative ways to screen rooftop equipment, a design choice (16.41.050.txt#L71-L79).
+    fingerprint: b0fb76d069e3f50d
+  "16.49.030.txt#16.49.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Says when site and design review is required, a procedure. The
+      yaml already treats Canby's review as judgement_review (ruling 2026-10-15). L9 (remodel over
+      60%) and L25 (small commercial accessory exemption) are other projects.
+    fingerprint: f14405ef86eef915
+  "16.49.40.txt#16.49.40":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Site and design review points menu. A project passes at 60% of
+      71 points, with 10% from LID (16.49.40.txt#L16-L21). Each line scores points and none
+      bars the pod. By design choices alone it can earn well over 42.6 (pervious paving, drought
+      plants, rain gardens).
+    fingerprint: c0dd33a1a7fb2608
+  "16.64.040.txt#16.64.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Subdivision lot design. L7 sends lot sizes to Division III and
+      lets an alternative layout reduce the average. That is a land-division rule. The pod goes on
+      an existing lot of record (2026-10-21-existing-taxlots-are-lots-of-record) and creates no
+      lots.
+    fingerprint: 6bf17ebe52b83b71
+  "16.08.110.txt#16.08.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CMC 16.08.110 is Canby's fence code. Every card line sets fence heights by yard, zone,
+      corner or pathway: "Fences not more than six feet in height may be constructed in any
+      interior yard" (flats/provenance/docs/or/clackamas/canby/16.08/16.08.110.txt#L10). The pod
+      builds no fence. L7 only repeats the vision-clearance obstruction band "As defined in
+      Chapter 16.04" to bar fences from the triangle (#L5-L7). The triangle itself is held in
+      canby.yaml from 16.04.670, with ruling 2026-11-09-sight-triangle-corner-check. [Re-read
+      2026-12-08 on the section file or/clackamas/canby/16.08/16.08.110.txt, after the
+      code-library cut detached the ruling made on cmc.16.08.110.txt#16.08.110
+      (chapter/nothing_here).]
+    fingerprint: 557f94d427124301
+  "16.10.030.txt#16.10.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CMC 16.10.030 holds general parking rules. The card line lets other required parking sit on
+      a separate parcel "not greater than five hundred (500) feet from the entrance"
+      (flats/provenance/docs/or/clackamas/canby/16.10/16.10.030.txt#L12). Dwelling parking must be
+      on the same or an adjacent lot (#L10), and the pod parks on its own court. The line is an
+      off-site option, so it can only loosen. [Re-read 2026-12-08 on the section file
+      or/clackamas/canby/16.10/16.10.030.txt, after the code-library cut detached the ruling made
+      on cmc.16.10.030.txt#16.10.030 (chapter/nothing_here).]
+    fingerprint: 2aab50f407df0dfe
+  "16.10.070.txt#16.10.070":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      CMC 16.10.070 covers parking lot geometry and access. The old need_a_field was for the
+      public-alley 50 ft driveway spacing (L294). That is now held as
+      alley_driveway_intersection_min_ft 50 only_when abuts_alley, and the line is no longer on
+      the card. Nothing left here needs a field. L89-L110 are the parallel and angled stall rows.
+      The pod's 90-degree row (8'6" x 18', 24' aisle, #L112-L116) is held, and L117's 42 ft bay is
+      that stall plus that aisle. L168 and L176 are access widths for 20-49 and 50-499 dwelling
+      units, and L217 is industrial (#L161-L176,#L215-L217). L274 is "28' maximum width for 3-car
+      garage" (flats/provenance/docs/or/clackamas/canby/16.10/16.10.070.txt#L274). L282-L292 are
+      the street spacing rows held in flats/config/driveway_spacing.yaml (Canby 330/100/50). The
+      10 ft between driveways needs a second driveway, and (b) limits driveways to "one per
+      property" (#L235). [Re-read 2026-12-08 on the section file
+      or/clackamas/canby/16.10/16.10.070.txt, after the code-library cut detached the ruling made
+      on cmc.16.10.070.txt#16.10.070 (nofield/need_a_field).]
+    fingerprint: 8a720ea21667d7c8
+  "16.16.030.txt#16.16.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CMC 16.16.030 sets the development standards "of the R-l zone"
+      (flats/provenance/docs/or/clackamas/canby/16.16/16.16.030.txt#L3). R-1 does not permit the
+      pod. 16.16.010 lists single-family, duplex and cottage cluster only
+      (16.16/16.16.010.txt#L3-L7), and canby.yaml holds R-1 quadplex_allowed false. Ruling
+      2026-10-08-canby-no-state-fourplex-backstop means no state rule forces a fourplex here. The
+      R-1 density, lot averaging, frontage, yard, height, accessory and projection lines all
+      govern a zone where the use gate refuses the pod. [Re-read 2026-12-08 on the section file
+      or/clackamas/canby/16.16/16.16.030.txt, after the code-library cut detached the ruling made
+      on cmc.16.16.030.txt#16.16.030 (chapter/nothing_here).]
+    fingerprint: 7e9a70adc3d190a0
+  "16.18.030.txt#16.18.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      CMC 16.18.030 holds R-1.5 standards. L28, L31 and L38 are the lot-area exception, granted
+      only "as part of a subdivision or partition application"
+      (flats/provenance/docs/or/clackamas/canby/16.18/16.18.030.txt#L26). That is a land-division
+      stage, and the pod goes on an existing lot of record
+      (2026-10-21-existing-taxlots-are-lots-of-record). The R-1.5 lot minima and the 13/acre
+      density cap are held separately. L72-L80 are detached accessory structures and accessory
+      dwellings, which are other buildings. L100-L101 cap overhangs and chimneys, an eave-depth
+      detail under 2026-10-14-unchecked-design-details. Nothing here is owed. [Re-read 2026-12-08
+      on the section file or/clackamas/canby/16.18/16.18.030.txt, after the code-library cut
+      detached the ruling made on cmc.16.18.030.txt#16.18.030 (nofield/other_stage).]
+    fingerprint: b029ae45f978be8b
+  "16.20.030.txt#16.20.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      CMC 16.20.030 holds R-2 standards. L34 is the planting and fence inside the 15 ft buffer
+      next to R-1/R-1.5 (flats/provenance/docs/or/clackamas/canby/16.20/16.20.030.txt#L30-L34).
+      The buffer width is held as a side/rear variant, and the planting is landscaping detail.
+      L50-L55 are detached accessory structures. L59, "Maximum building length shall be 120 feet"
+      (#L59), cannot bind an 80 ft building. L79-L80 are overhang and chimney projections. L84
+      applies only to "Multi-family developments exceeding ten units" (#L84). L91 separates groups
+      of six townhouses, and the pod is one group of four. [Re-read 2026-12-08 on the section file
+      or/clackamas/canby/16.20/16.20.030.txt, after the code-library cut detached the ruling made
+      on cmc.16.20.030.txt#16.20.030 (missed/not_here).]
+    fingerprint: 443ca54bf28745af
+  "16.21.050.txt#16.21.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CMC 16.21.050 applies "to all new infill homes as defined by 16.04.255"
+      (flats/provenance/docs/or/clackamas/canby/16.21/16.21.050.txt#L5). Infill homes are "single
+      family dwellings, manufactured homes, two-family dwellings, duplexes and triplexes" in R-1
+      or R-1.5 (16.04/16.04.255.txt#L3). Canby's single-family dwelling is "a detached building
+      containing one dwelling unit" (16.04/16.04.190.txt#L3). A fourplex or townhouse row is not
+      on that list, so the 35% coverage, matching front yard, 28 ft height and step-up never reach
+      the pod. [Re-read 2026-12-08 on the section file or/clackamas/canby/16.21/16.21.050.txt,
+      after the code-library cut detached the ruling made on cmc.16.21.050.txt#16.21.050
+      (chapter/nothing_here).]
+    fingerprint: ad1d8d6a61064e40
 code:
 # American Legal Publishing, Canby Municipal Code (Title 16, Planning and
 # Zoning), the codifier's live current page, one document per section
@@ -2105,6 +2356,14 @@ code:
   end: "Disclaimer:"
   extraction: plain
   allow_thin: true
+# overlay-maps-204 (FOLLOWUPS 204, 2026-12-08): the Hazard Overlay chapter, from the city's
+# December 2010 chapter PDF (amlegal refuses this PC; not bypassed). Held as a traced area,
+# flats/rules/resource_overlays.py canby_hazard_overlay.
+- id: "cmc.16.40"
+  url: https://www.canbyoregon.gov/sites/default/files/fileattachments/development_services/page/22487/16.40_hazard_overlay_zone_h.pdf
+  title: "CMC Chapter 16.40 Hazard Overlay Zone (H)"
+  start: "Chapter 16.40"
+  extraction: layout
 - id: "cmc.16.130.020"
   url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-41942
   title: "CMC 16.130.020 Definitions"
@@ -2169,10 +2428,26 @@ code:
   end: "Disclaimer:"
   extraction: plain
   allow_thin: true
+# The 2026 Transportation System Plan, Volume 1 (adopted 2026-05-20; it replaces
+# the 2010 TSP): its street functional classifications, printed pp.31-33, and
+# Figure 18, p.34, the map they class streets on. CMC 16.10.070(B)(9)(g) and
+# Table 16.46.30 space driveways by those classes. Stored 2026-12-05 for the
+# driveway spacing check (lane street-class-maps, FOLLOWUPS 247(c); the figure
+# traced onto Metro's centrelines, flats/config/areas/or/clackamas/canby/
+# street-class.geojson).
+- id: "tsp.functional-class"
+  url: https://www.canbyoregon.gov/sites/default/files/fileattachments/development_services/page/29191/canby_tsp_volume_1_final_adopted_tsp_5_20_26.pdf
+  title: "Canby Transportation System Plan (May 2026), Volume 1 - Street Functional Classifications and Figure 18"
+  # The section's first sentence (its heading, letter-spaced in the PDF, does
+  # not extract as one string).
+  start: "All streets in the TSP planning area include classifications"
+  end: "The design of the streets in the City"
+  extraction: plain
+  allow_thin: true
 # READ AND NOT ENCODED (FOLLOWUPS 105, CMC 16.41.060 fetched 2026-11-08 with Steph's OK; was a
 # crossref ruling until it came into the store): 16.41.050 (A)(4)(a) keeps parking and maneuvering
 # from between a building and the street for "primary street facing facades and secondary street
-# facing facades, as defined in Sections 16.41.060.C" (cmc.16.41.050.txt#L78). 16.41.060.C.20 and .21
+# facing facades, as defined in Sections 16.41.060.C" (16.41.050.txt#L87-L88). 16.41.060.C.20 and .21
 # define them by street direction: an east-west street (99E, 1st to 4th Avenues) primary, a
 # north-south street (Birch to Locust) secondary. So on a TC corner lot both street faces carry the
 # ban. The screen already reads it so: on a corner lot it refuses a court beside the building
@@ -2199,13 +2474,40 @@ code:
 #   map, georeferenced with the lots placed on it, shows no RO, WO or H on any green; the Metro and
 #   state wetland layers show none within 200 ft (clackamas-overlay-check, 2026-11-18). An
 #   unmapped wetland that later meets DSL's criteria is the same removal-fill risk any city carries.
+# HAZARD OVERLAY H HELD (overlay-maps-204, FOLLOWUPS 204, 2026-12-08): 16.40 fetched (cmc.16.40.txt,
+#   the city's December 2010 chapter PDF). The county's zoning layer carries Canby's H (JUR 145,
+#   ZOVER H, four polygons), held as flats/config/areas/or/clackamas/canby/hazard-overlay-16-40.geojson;
+#   a lot it reaches is YELLOW (resource_overlays.py canby_hazard_overlay, ruling
+#   2026-12-08-canby-hazard-overlay-yellow): beyond one house per lot H is a conditional use with a
+#   floor a foot above base flood, unmeasured. No run-142 GREEN lies in it.
 # ENCODED AS FLAGS 2026-11-29 (FOLLOWUPS 207 item 2; the sections are now in the store, above):
-# the Molalla's 75 ft riparian corridor (cmc.16.130.030.txt#L5), in which 16.130.040 A bars
-# structures (cmc.16.130.040.txt#L3), is flagged 75 ft from the federal map's Molalla line and
+# the Molalla's 75 ft riparian corridor (16.130.030.txt#L6), in which 16.130.040 A bars
+# structures (16.130.040.txt#L3), is flagged 75 ft from the federal map's Molalla line and
 # river areas, YELLOW and not carved because the top of bank is not measured; minor streams have
-# no riparian setback (cmc.16.130.020.txt#L39), so they are no longer flagged where they touch a
-# lot; and the 16.140.030 delineation reach, 50 ft from a wetland (cmc.16.140.030.txt#L3), is
+# no riparian setback (16.130.020.txt#L43), so they are no longer flagged where they touch a
+# lot; and the 16.140.030 delineation reach, 50 ft from a wetland (16.140.030.txt#L3-L7), is
 # flagged around the National Wetlands Inventory, the city's own map not being public.
+# COVERAGE WAVE 1 (cov-clack-c, 2026-12-05):
+# - Historic "A" overlay (16.38) and Historic Landmarks (16.110): HELD AS A HISTORIC LIST.
+#   16.110.040 C applies the overlay to every designated landmark (16.110.040.txt#L8-L9), and
+#   16.110.075 C lets none be demolished without the City Council's approval
+#   (16.110.075.txt#L28-L32; amlegal refuses this PC, so both sections came from the export Steph
+#   saved). No published map draws the overlay (the adopted zoning maps and the county layer carry
+#   no A), so the city's "Canby's Historical Sites" page (historical-sites.city-page.txt) is the
+#   list: flats/config/historic/canby.csv, five lots placed by exact situs on Metro's taxlots and
+#   RED as historic_listed (2026-10-14 ruling); the Mack House (182 S Knott Street) has no lot
+#   carrying that situs and is placed nowhere. The page may not be the whole register: 16.110.040 B
+#   names three 1984 designations it does not list (16.110.040.txt#L6), so own_list is not
+#   claimed and the state lists still answer elsewhere in Canby.
+# - PUD overlay (16.36): A COVERAGE GAP, no hold. Uses permitted outright are allowed "provided
+#   they are developed in conformance with the city's regulations and procedures for planned unit
+#   developments" (16.36.020.txt#L3-L4; 16.36.040 sends to 16.70-16.76, 16.36.040.txt#L3-L4): on
+#   one tract that is a conditional use (16.70.010, 16.70.010.txt#L3-L4, the city's
+#   December 2010 chapter PDF; amlegal refuses this PC), and an approved PUD's site plan binds, its
+#   variations "subject to approval by the commission" (16.76.030.txt#L5). Both are judgement
+#   reviews, GREEN with CLEAR-OBJECTIVE inside the urban growth boundary (2026-10-15), so the
+#   missing map hides a flag, never a colour. No public layer marks PUD land: the county's zoning
+#   layer carries only ZOVER H for Canby, and the city publishes no PUD layer or list.
 crossrefs:
   # 2026-11-30 (mcc-linebreak): read once "OFC" at a line end counts as a wrap.
   "33":
@@ -2221,54 +2523,54 @@ crossrefs:
     note: >-
       Wireless telecommunications: collocations, microcells and monopoles "pursuant to the
       standards and requirements of Chapter 16.55" in every commercial and industrial use list
-      (cmc.16.22.010.txt#L103, cmc.16.32.010.txt#L61-L69, and nine more files). Not a dwelling.
+      (16.22.010.txt#L120-L121, 16.32.010.txt#L61-L74, and nine more files). Not a dwelling.
   "16.45":
     outcome: other_building
     note: >-
       "Food Cart Pods: Pursuant to the standards and requirements of Chapter 16.45"
-      (cmc.16.22.010.txt#L105, cmc.16.24.010.txt#L47, cmc.16.28.010.txt#L45). Not a dwelling.
+      (16.22.010.txt#L123-L124, 16.24.010.txt#L52-L53, 16.28.010.txt#L49-L50). Not a dwelling.
   "16.21.030":
     outcome: other_building
     note: >-
       Garage standards of the residential design chapter. "The standards in sections 16.21.030
       through 16.21.050 apply to single family dwellings, manufactured homes, and two family
-      dwellings (duplexes)" (cmc.16.21.020.txt#L3); the other mention is the infill-home rule
-      inside that set (cmc.16.21.050.txt#L11). A four-unit building is none of them.
+      dwellings (duplexes)" (16.21.020.txt#L3-L6); the other mention is the infill-home rule
+      inside that set (16.21.050.txt#L13-L14). A four-unit building is none of them.
   "16.08.120":
     outcome: other_building
     note: >-
       "Self-Storage/Mini-Storage Warehouse Units. As defined in 16.04.547. (See 16.08.120)"
-      (cmc.16.30.010.txt#L33). Storage units.
+      (16.30.010.txt#L35-L37). Storage units.
   "16.80":
     outcome: other_building
     note: >-
       "Mobile home subdivisions, subject to the standards and criteria of Division IV and
-      Chapter 16.80" (cmc.16.74.020.txt#L9). Mobile homes.
+      Chapter 16.80" (16.74.020.txt#L12). Mobile homes.
   "2.80.020":
     outcome: other_building
     note: >-
-      "Approved Public Art Murals as defined in CMC Chapter 2.80.020" (cmc.16.41.020.txt#L31,
-      cmc.16.49.030.txt#L37). A mural on a wall, takes no ground.
+      "Approved Public Art Murals as defined in CMC Chapter 2.80.020" (16.41.020.txt#L36-L37,
+      16.49.030.txt#L41). A mural on a wall, takes no ground.
   "10.3.15":
     outcome: misread
     note: >-
       Not a reference: the 1984 ordinance's numbering in history notes, "(Ord. 740 section
-      10.3.15 [part], 1984)" (cmc.16.12.010.txt#L39, cmc.16.12.020.txt#L3). Same as 10.3.05.
+      10.3.15 [part], 1984)" (16.12.010.txt#L39, 16.12.020.txt#L3-L4). Same as 10.3.05.
   "10.3.24":
     outcome: misread
     note: >-
       Not a reference: "(... Ord. 740 section 10.3.24(B), 1984 ...)" history notes in chapter
-      16.22 (cmc.16.22.020.txt#L9 and two more). Same as 10.3.05.
+      16.22 (16.22.020.txt#L9-L10 and two more). Same as 10.3.05.
   "10.3.28":
     outcome: misread
     note: >-
       Not a reference: "Ord. 740 section 10.3.28(A), 1984" / "10.3.28(B)" history notes in
-      chapter 16.28 (cmc.16.28.020.txt#L9 and two more). Same as 10.3.05.
+      chapter 16.28 (16.28.020.txt#L9-L10 and two more). Same as 10.3.05.
   "10.3.29":
     outcome: misread
     note: >-
       Not a reference: "Ord. 740 section 10.3.29(A), 1984" history notes in chapter 16.30
-      (cmc.16.30.010.txt#L33, cmc.16.30.020.txt#L11 and one more). Same as 10.3.05.
+      (16.30.010.txt#L35-L37, 16.30.020.txt#L11-L12 and one more). Same as 10.3.05.
   "10.3.31":
     outcome: misread
     note: >-
@@ -2278,7 +2580,7 @@ crossrefs:
     outcome: misread
     note: >-
       Not a reference: "(Ord. 740 section 10.3.35 (B), 1984)" and "(C)" history notes in the PUD
-      overlay chapter (cmc.16.36.020.txt#L3, cmc.16.36.030.txt#L3). Same as 10.3.05.
+      overlay chapter (16.36.020.txt#L3-L4, 16.36.030.txt#L3-L4). Same as 10.3.05.
   "10.4.40":
     outcome: misread
     note: >-
@@ -2338,7 +2640,7 @@ crossrefs:
     outcome: misread
     note: >-
       Not a reference: the 1984 ordinance's own numbering in the definitions' history notes,
-      "(Ord. 740 section 10.1.20(B) [part], 1984)" after each defined term (cmc.16.04.030.txt#L3
+      "(Ord. 740 section 10.1.20(B) [part], 1984)" after each defined term (16.04.030.txt#L3-L4
       and sixty-five more). Every mention is that note; the same shape as 10.3.05 below.
   # FOLLOWUPS 105 round 3 (2026-11-08): every binding reference in this layer followed.
   # Eight of them are the 1984 ordinance's own numbering printed in the history notes.
@@ -2346,81 +2648,82 @@ crossrefs:
     outcome: misread
     note: >-
       Not a reference: an ordinance history note, "(Ord. 740 section 10.3.05(B), 1984)"
-      (cmc.16.08.020.txt#L5), the 1984 code's numbering of this section.
+      (16.08.020.txt#L5-L6), the 1984 code's numbering of this section.
   "10.3.10":
     outcome: misread
     note: >-
       Not a reference: an ordinance history note, "(Ord. 740 section 10.3.10(D), 1984)"
-      (cmc.16.10.040.txt#L3).
+      (16.10.040.txt#L3-L4).
   "10.3.18":
     outcome: misread
     note: >-
-      Not a reference: an ordinance history note, "Ord. 740 section 10.3.18" (cmc.16.16.010.txt#L59).
+      Not a reference: an ordinance history note, "Ord. 740 section 10.3.18" (16.16.010.txt#L64-L67).
   "10.3.20":
     outcome: misread
     note: >-
       Not a reference: an ordinance history note, "(Ord. 740 sect. 10.3.20 (A), 1984)"
-      (cmc.16.18.010.txt#L7).
+      (16.18.010.txt#L7-L9).
   "10.3.21":
     outcome: misread
     note: >-
       Not a reference: an ordinance history note, "Ord. 740 section 10.3.21(A), 1984"
-      (cmc.16.20.010.txt#L19).
+      (16.20.010.txt#L20).
   "10.3.25":
     outcome: misread
     note: >-
       Not a reference: an ordinance history note, "Ord. 740 section 10.3.25(C), 1984"
-      (cmc.16.24.030.txt#L29).
+      (16.24.030.txt#L32-L34).
   "10.3.33":
     outcome: misread
     note: >-
       Not a reference: an ordinance history note, "(Ord. 740 section 10.3.33(A), 1984)"
-      (cmc.16.34.010.txt#L5).
+      (16.34.010.txt#L5-L6).
   "16.64.0400":
     outcome: read
     note: >-
       The flag-lot exception to the residential access widths of 16.10.070(B)(8)
-      (cmc.16.10.070.txt#L132) prints "16.64.0400" for 16.64.040, which is held. Its flag-lot
-      standards (cmc.16.64.040.txt#L35-L47) ask an access strip at least twenty feet wide, paved
+      (16.10.070.txt#L146) prints "16.64.0400" for 16.64.040, which is held. Its flag-lot
+      standards (16.64.040.txt#L51-L69) ask an access strip at least twenty feet wide, paved
       full width, the same 20 ft the encoded 3-to-19-unit access width already asks, and govern the
       commission's creation of a flag lot.
   "16.49.035":
     outcome: procedure
     note: >-
-      The Type II site and design review path (cmc.16.49.40.txt#L3). A process; see 16.49.040.
+      The Type II site and design review path (16.49.40.txt#L3). A process; see 16.49.040.
   "12.32":
     outcome: procedure
     note: >-
       The city tree ordinance, which decides an application to cut more trees than it allows
-      (cmc.16.49.40.txt#L29). Trees are ignored and entered per lot (Steph 2026-11-01).
+      (16.49.40.txt#L36-L39). Trees are ignored and entered per lot (Steph 2026-11-01).
   "16.21.080":
     outcome: other_building
     note: >-
-      Cottage cluster development and design standards (cmc.16.16.010.txt#L7).
+      Cottage cluster development and design standards (16.16.010.txt#L7).
   "16.44":
     outcome: other_building
     note: >-
-      Manufactured and mobile home parks (cmc.16.16.020.txt#L25).
+      Manufactured and mobile home parks (16.16.020.txt#L25).
   "16.81":
     outcome: other_building
     note: >-
-      Duplex standards (cmc.16.16.010.txt#L5).
+      Duplex standards, a separate two-unit building type that does not govern
+      the four-unit attached townhouse pod (16.16.010.txt#L5).
   "16.89.030":
     outcome: other_building
     note: >-
-      The Type 1 procedure for an accessory dwelling (cmc.16.16.010.txt#L13).
+      The Type 1 procedure for an accessory dwelling (16.16.010.txt#L15).
 definitions:
   # Read 2026-10-07 from CMC 16.04, on disk section by section.
   #
   # THE NOUN. "Multi-family dwelling means a building containing three or
   # more dwelling units located on the same lot or parcel" (16.04.180,
-  # cmc.16.04.180.txt L3). The pod, four units in one building, is a
+  # 16.04.180.txt L3-L4). The pod, four units in one building, is a
   # multi-family dwelling, and is also R-1.5's own "four-family dwelling,
-  # one fourplex on each lot" (cmc.16.18.010.txt L11). A townhouse is
+  # one fourplex on each lot" (16.18.010.txt L15-L16). A townhouse is
   # "single-family attached common wall dwellings with each dwelling unit
   # located on a separate lot ... no more than six attached townhouse
   # dwelling units in a row, and the combined single-family units shall not
-  # exceed 120 feet in length" (16.04.195, cmc.16.04.195.txt L3): the
+  # exceed 120 feet in length" (16.04.195, 16.04.195.txt L3-L5): the
   # unit-lot path.
   #
   # CORNER LOT. "a lot abutting two intersecting streets other than an
@@ -2431,7 +2734,7 @@ definitions:
   # line on a corner lot which the principal use or structure is facing. If
   # no such use or structure exists, it means the street side having the
   # shorter length. If the sides are of approximately equal length, the
-  # City Planner may designate the lot front" (cmc.16.04.320.txt#L3). The
+  # City Planner may designate the lot front" (16.04.320.txt#L3-L6). The
   # screen places a new fourplex on the lot, so Steph ruled 2026-11-29
   # (rulings.yaml 2026-11-29-canby-corner-front-shortest, "Shorter street"):
   # the lot is read as one where "no such use or structure exists", and the
@@ -2440,23 +2743,23 @@ definitions:
   # "approximately equal length" case). This replaces the `worse` reading
   # (FOLLOWUPS 232) and the door-tied `entrance` reading (FOLLOWUPS 233). The yards
   # speak of "twenty feet on side with driveway; fifteen feet for all other
-  # street sides" (cmc.16.18.030.txt L39); both street sides are held at the
+  # street sides" (16.18.030.txt L49); both street sides are held at the
   # larger figure in every zone, whichever is the front.
   corner_lot:
     test: intersecting_frontages
     max_intersection_angle_deg: 135.0
-    quote: "or/clackamas/canby/cmc.16.04.310.txt#L3"
+    quote: "or/clackamas/canby/16.04/16.04.310.txt#L3-L4"
     cite: "Canby CMC 16.04.310, Lot, corner"
 
 private_drives:
   street: false
-  quote: "or/clackamas/canby/cmc.16.10.070.txt#L118"
+  quote: "or/clackamas/canby/16.10/16.10.070.txt#L128"
   says: "All ingress and egress shall connect directly with public streets"
   cite: "Canby CMC 16.10.070 (B)(3) (access shall connect directly with public streets)"
   note: >-
     16.04.570 defines a street as "every way which provides for public use
     for the purpose of vehicular and pedestrian traffic"
-    (cmc.16.04.570.txt#L3), and the one access rule that names them says
+    (16.04.570.txt#L3), and the one access rule that names them says
     all ingress and egress "shall connect directly with public streets"
     (16.10.070 (B)(3), L118). A private drive the lot abuts is not held to
     be a street for the yards: the reading that does not shrink a yard.
@@ -2469,13 +2772,13 @@ defaults:
     cite: "Canby CMC 16.21.040 middle housing entry orientation: main entrance facing the street or meeting the Large Cities Model Code alternatives (an angle of up to 45 degrees, a common open space, or a porch with a street-facing entrance or a roof) (FOLLOWUPS 153; the pod's doors stay on its 80 ft face and it takes none of the alternatives, rulings.yaml 2026-11-08-no-porch-end-door)"
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38670
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.21.040.txt#L5-L11"
+    quote: "or/clackamas/canby/16.21/16.21.040.txt#L5-L12"
   entrance_angle_max_deg:
     value: 45
     cite: "Canby CMC 16.21.040 middle housing entry orientation: \"2. Be at an angle up to 45 degrees from the street, or\" -- the angle the main entrance may stand off the street (rel4 move-read finding 2)"
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38670
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.21.040.txt#L9"
+    quote: "or/clackamas/canby/16.21/16.21.040.txt#L9"
   # PARKING COUNT. 16.10.050 (A): single-family and two-family dwellings 2.00
   # spaces per dwelling unit (L14, L17); multi-family dwellings in complexes
   # with private internal driveways one space per studio or one-bedroom unit
@@ -2488,7 +2791,7 @@ defaults:
     cite: Canby CMC 16.10.050 (A), residential parking requirements (2.00 spaces per dwelling unit; multi-family 2.00 per two-bedroom or larger unit)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38258
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.050.txt#L14,L17,L20"
+    quote: "or/clackamas/canby/16.10/16.10.050.txt#L15-L16,L20,L23-L24"
   # THE STALL AND AISLE. 16.10.070 (A) table, the 90 degree row: stall width
   # 8'6", stall depth 18'0", aisle 24'0" (L105-L108).
   parking_stall_width_ft:
@@ -2496,25 +2799,56 @@ defaults:
     cite: Canby CMC 16.10.070 (A), parking space dimensions at 90 degrees (8 ft 6 in)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.070.txt#L105-L106"
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L112-L113"
   parking_stall_depth_ft:
     value: 18
     cite: Canby CMC 16.10.070 (A), parking space dimensions at 90 degrees (18 ft)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.070.txt#L105,L107"
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L112,L114"
   parking_aisle_two_way_ft:
     value: 24
     cite: Canby CMC 16.10.070 (A), aisle width at 90 degrees (24 ft)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.070.txt#L105,L108"
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L112,L115"
   parking_aisle_one_way_ft:
     value: 24
     cite: Canby CMC 16.10.070 (A), aisle width at 90 degrees (24 ft; the table prints one figure for the angle)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.070.txt#L105,L108"
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L112,L115"
+  # VEHICLE ACCESS TO THE DOORS. 16.10.070 (B)(4): "Vehicular access for
+  # residential uses shall be brought to within fifty (50) feet of the ground
+  # floor entrances" (L120). Every residential use, so both forms of the pod.
+  # Measured on the drawn plan: every point of the building's door faces
+  # within 50 ft, in a straight line, of the drawn lane or court
+  # (flats.ingest.quadfit.doors_far_from_vehicle). The street is not counted
+  # (no curb is mapped). Short of it, or nothing drawn: YELLOW with
+  # ACCESS-VEHICLE-TO-DOORS, never RED -- where the doors go is the design's.
+  # clack-gaps-1204, 2026-12-04, the possible false GREEN oldcards-clack left.
+  vehicle_access_to_entrance_max_ft:
+    value: 50
+    cite: Canby CMC 16.10.070 (B)(4), vehicular access for residential uses brought to within fifty (50) feet of the ground floor entrances
+    url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L130"
+  # DRIVEWAY ON AN ALLEY. 16.10.070 (B)(9)(g), Minimum Driveway Spacing:
+  # "Public Alley 50' (1)(3)" in the intersection column (L255, L273). Note
+  # (3)'s 30 ft is for "single-family residential houses" (L279), a detached
+  # dwelling in Canby (driveway_spacing.yaml), so the pod takes 50; note
+  # (1)'s 60% of frontage and the deviation are the city's call (L275). The
+  # plan may take its parking off an alley the lot abuts (the alley is the
+  # aisle), and no map holds where an alley meets a street, so a lot that
+  # abuts an alley is held YELLOW with ALLEY-DRIVEWAY-INTERSECTION, never RED.
+  # A lot on no alley owes nothing here. clack-gaps-1204, 2026-12-04.
+  alley_driveway_intersection_min_ft:
+    value: 50
+    only_when: [abuts_alley]
+    cite: Canby CMC 16.10.070 (B)(9)(g), Minimum Driveway Spacing, Public Alley 50 feet from an intersection
+    url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
+    retrieved: '2026-12-04'
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L276,L294"
   # DRIVEWAY. 16.10.070 (B)(8): minimum access width, one access, 12 feet
   # for one or two dwelling units and 20 feet for 3 to 19 (L140-L146).
   driveway_min_width_two_way_ft:
@@ -2522,24 +2856,24 @@ defaults:
     cite: Canby CMC 16.10.070 (B)(8), minimum access width for 3 to 19 dwelling units (20 feet)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.070.txt#L136-L138,L144-L146"
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L150-L152,L157-L159"
   driveway_min_width_one_way_ft:
     value: 20
     cite: Canby CMC 16.10.070 (B)(8), minimum access width for 3 to 19 dwelling units (20 feet; the table prints one figure)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.070.txt#L136-L138,L144-L146"
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L150-L152,L157-L159"
   front_lot_line_corner:
     value: shortest
     cite: Canby CMC 16.04.320, if no such use or structure exists the lot front is the street side having the shorter length; a new fourplex on the lot is read as none existing (Steph 2026-11-29, ruling 2026-11-29-canby-corner-front-shortest)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38523
     retrieved: '2026-11-29'
-    quote: "or/clackamas/canby/cmc.16.04.320.txt#L3"
+    quote: "or/clackamas/canby/16.04/16.04.320.txt#L3-L6"
   # THROUGH LOTS (lane through-drive-8, read 2026-11-30). 16.04.320 names a
-  # front for a corner lot alone (cmc.16.04.320.txt#L3), so
+  # front for a corner lot alone (16.04.320.txt#L3-L6), so
   # front_lot_line_through stays unread; 16.10.070(B)(9)(c): "Double frontage
   # lots and corner lots may be limited to access from a single street,
-  # usually the lower classification street" (cmc.16.10.070.txt#L219). The
+  # usually the lower classification street" (16.10.070.txt#L237-L238). The
   # city may send the drive to the quieter street, so a through lot whose
   # drawn drive takes the busier end, or an end the county inventory leaves
   # unread, is held (flats.geom.corner.through_drive_held).
@@ -2552,19 +2886,19 @@ defaults:
     cite: Canby CMC 16.18.030 (D)(1), the street yard is larger on the side with the driveway (no street is required for the drive; the lower-class street is used)
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38523
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.18.030.txt#L39"
+    quote: "or/clackamas/canby/16.18/16.18.030.txt#L49"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: Canby CMC 16.10.070 (B)(9)(h), driveway may be paved up to an adjacent property line subject to the stated entry separation
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.070.txt#L281"
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L302-L305"
   parking_side_yard_stated:
     value: lane
     cite: Canby CMC 16.10.070 (B)(9)(h) states the driveway location, while CMC 16.04.680 defines a yard without a parking rule
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
-    quote: "or/clackamas/canby/cmc.16.10.070.txt#L281"
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L302-L305"
 
 # NOT ENCODED, read 2026-10-07:
 # - 16.49.030, site and design review (a Type III process) for new
@@ -2585,11 +2919,11 @@ neighbours:
   abuts_residential_zone:
     true_for: [R-1, R-1.5, R-2, C-R]
     false_for: [C-1, C-2, C-M, M-1, M-2]
-    quote: "or/clackamas/canby/cmc.16.12.010.txt#L7-L23"
+    quote: "or/clackamas/canby/16.12/16.12.010.txt#L7-L23"
     cite: Canby CMC 16.12.010, base zones designated (Low, Medium and High Density Residential, Residential/Commercial, the commercial and industrial zones)
     note: >-
       Read by C-R's interior yard, "none, except ten feet where adjoining a
-      residential zone" (16.24.030 (C)(2), cmc.16.24.030.txt#L13). 16.12.010
+      residential zone" (16.24.030 (C)(2), 16.24.030.txt#L14-L15). 16.12.010
       names R-1, R-1.5 and R-2 residential. C-R is "Residential/Commercial"
       and is counted residential too -- the reading that widens the yard
       (FOLLOWUPS 232, 2026-11-29). A lot with any of them across any line
@@ -2597,7 +2931,7 @@ neighbours:
   abuts_lower_density_zone:
     true_for: [R-1, R-1.5]
     false_for: [R-2, C-R, C-1, C-2, C-M, M-1, M-2]
-    quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+    quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
     cite: Canby CMC 16.20.030 (D)(5) and (E)(3), multifamily development adjacent to an R-1 or R-1.5 zone
     note: >-
       Only R-2 turns on it. 16.20.030 (D)(5) asks multifamily development
@@ -2618,12 +2952,12 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.18.010 (D), four-family dwellings, one fourplex on each lot (and (C), townhouses in groups of up to six)
-      quote: "or/clackamas/canby/cmc.16.18.010.txt#L9,L11"
+      quote: "or/clackamas/canby/16.18/16.18.010.txt#L11-L13,L15-L16"
       variants:
         - value: true
           when: [judgement_review]
           cite: Canby CMC 16.49.030 (A)(1), site and design review for all new buildings, decided by the Board on 16.49.40 (B)(2), (B)(3) and (D), "compatible", "design character" and "the INTENT" -- judgement criteria ORS 197A.400 voids inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)
-          quote: "or/clackamas/canby/cmc.16.49.40.txt#L5,L9,L11,L23"
+          quote: "or/clackamas/canby/16.49/16.49.40.txt#L5,L9,L11,L25"
     # No lot area is printed for a four-family dwelling: 16.18.030 (A)(1)
     # prints 5,000 to 6,500 for single-family dwellings and (A)(2) 3,000 for
     # townhouse lots. The single-family minimum is held for the fourplex, the
@@ -2632,58 +2966,71 @@ zones:
     min_lot_sqft:
       value: 5000
       cite: Canby CMC 16.18.030 (A)(1), five thousand square feet minimum (single family; no figure is printed for a four-family dwelling)
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L7"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L8"
       qualified_by:
         fact: flag_lot_by_code
         cite: Canby CMC 16.04.300, lot area means the total horizontal area within the boundary lines of a lot, excluding the access strip servicing a flag lot (a definition, so it reaches an existing lot); the strip is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
-        quote: "or/clackamas/canby/cmc.16.04.300.txt#L3"
+        quote: "or/clackamas/canby/16.04/16.04.300.txt#L3-L4"
       variants:
         - value: 3000
           when: [unit_lots]
           cite: Canby CMC 16.18.030 (A)(2)(a), townhouse dwelling units, 3,000 square foot minimum lot size
-          quote: "or/clackamas/canby/cmc.16.18.030.txt#L9,L11"
+          quote: "or/clackamas/canby/16.18/16.18.030.txt#L10,L12"
     lot_of_record_relief:
       # 16.08.080 C: on the ordinance's effective date. A width deficiency is
       # lifted; an area deficiency holds only single-family, so the area stands.
       # The date is parcel history we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/clackamas/canby/cmc.16.08.080.txt#L7"
+      quote: "or/clackamas/canby/16.08/16.08.080.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/canby/cmc.16.08.080.txt#L7"
+      quote: "or/clackamas/canby/16.08/16.08.080.txt#L7-L8"
     min_lot_width_ft:
       value: 40
       cite: Canby CMC 16.18.030 (C), minimum width and frontage forty feet
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L35"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L44-L45"
       variants:
         - value: 20
           when: [unit_lots]
           cite: Canby CMC 16.18.030 (C), twenty feet is permitted for single family attached (common wall) housing
-          quote: "or/clackamas/canby/cmc.16.18.030.txt#L35"
+          quote: "or/clackamas/canby/16.18/16.18.030.txt#L44-L45"
     min_density_du_per_acre:
       value: 6
       cite: Canby CMC 16.18.030 (A)(3), minimum density 6 units per acre for two, three and four family dwellings
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L15"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L16-L20"
       measured_on:
         fact: net_developable_area
         cite: Canby CMC 16.18.030 (A)(3), the area in acres minus the area required for street right-of-way and public park/open space areas
-        quote: "or/clackamas/canby/cmc.16.18.030.txt#L15"
+        quote: "or/clackamas/canby/16.18/16.18.030.txt#L16-L20"
         less: []
         assumed_none:
           - "street right-of-way"
           - "public park and open space areas"
     max_density_du_per_acre:
       value: 13
-      cite: Canby CMC 16.18.030 (A)(3), maximum of 13 units per acre for two, three and four family dwellings (held on the townhouse path too, the stricter)
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L15"
+      cite: Canby CMC 16.18.030 (A)(3), maximum of 13 units per acre for two, three and four family dwellings
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L16-L20"
+      variants:
+        # Steph 2026-12-07 (rulings.yaml 2026-12-07-canby-townhouse-density-cap-off):
+        # the cap does not limit four townhomes on their own lots. (A)(3)
+        # prints it "for two, three, and four family dwellings" only; the
+        # townhouse lot carries the 3,000 sq ft floor of (A)(2)(a) instead.
+        # The held state rule (OAR 660-046-0220, Large Cities) does NOT bar a
+        # townhouse density maximum (#L105: four times the detached maximum
+        # or 25 units an acre, whichever is less), and Canby is not a Large
+        # City; this rests on the ruling and the code's wording.
+        - exempt: true
+          when: [unit_lots]
+          cite: Canby CMC 16.18.030 (A)(3), the maximum density is printed for two, three and four family dwellings only; (A)(2)(a), townhouse dwelling units take a 3,000 square foot minimum lot size
+          quote: "or/clackamas/canby/16.18/16.18.030.txt#L10,L12,L16"
     max_height_ft:
       value: 35
       cite: Canby CMC 16.18.030 (E)(1), principal building thirty-five feet
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L51"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L65"
     max_impervious_pct:
       value: 70
       cite: Canby CMC 16.18.030 (F), impervious surface 70 percent of the lot area
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L65"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L82"
     # YARDS, 16.18.030 (D). Street yard 20 on the side with the driveway, 15
     # on other street sides, 10 for covered porches only (L39). The pod's
     # drive may be on either street, so 20 is held for the front and the
@@ -2695,31 +3042,38 @@ zones:
     setback_front_ft:
       value: 20
       cite: Canby CMC 16.18.030 (D)(1), street yard twenty feet on the side with the driveway
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L39"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L49"
     parking_street_setback_ft:
       same_as: setback_front_ft
       cite: Canby CMC 16.18.030 (D)(1), street yard
       url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38523
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L39"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L49"
     setback_street_side_ft:
       value: 20
       cite: Canby CMC 16.18.030 (D)(1), street yard twenty feet on the side with the driveway (fifteen on other street sides; the larger is held)
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L39"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L49"
+    setback_street_side_no_drive_ft:
+      # Steph 2026-12-07 (rulings.yaml 2026-12-07-canby-street-side-15-drive-elsewhere):
+      # the corner's second street takes 15 where the drawn drive uses the
+      # other street; 20 only where the drive is on that side.
+      value: 15
+      cite: Canby CMC 16.18.030 (D)(1), street yard fifteen feet for all other street sides (the side without the driveway)
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L49"
     setback_rear_ft:
       value: 20
       cite: Canby CMC 16.18.030 (D)(2), rear yard twenty feet for two-story building components
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L41"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L51-L52"
       variants:
         - value: 15
           when: [corner_lot]
           cite: Canby CMC 16.18.030 (D)(2), corner lots fifteen feet for two-story building components
-          quote: "or/clackamas/canby/cmc.16.18.030.txt#L41"
+          quote: "or/clackamas/canby/16.18/16.18.030.txt#L51-L52"
     setback_side_ft:
       value: 7
       cite: Canby CMC 16.18.030 (D)(3), interior yard seven feet
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L43"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L54"
     notes: >-
-      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the use is permitted outright, and the only thing refusing it was the Type III review's judgement criteria, which state law voids for housing inside a UGB; the `judgement_review` variant carries the true, so the lot is judged on the standards below and flagged CLEAR-OBJECTIVE (green, below the yellow line). Before that: RED, RE-CHECKED 2026-10-14 under Steph's review rule: the Type III site and design review (16.49.030 A.1, "All new buildings"; the B.8 exemption is for "Single family or two-family dwellings", and 16.04.190 makes a single-family dwelling "a detached building", so a townhouse group is not exempt) is decided by the Board on "compatible with the design of other developments in the same general vicinity", "appropriate to the design character of other structures in the same vicinity" and "the INTENT of the design review standards" (16.49.40 B.2, B.3, D, or/clackamas/canby/cmc.16.49.40.txt#L9,L11,L23), a one-off judgement beside its points matrix; the Type II path (16.49.035 A.1) is not stored. The 2026-10-08 ruling read: the use is permitted here but only after a Type III site and design review (16.49.030: every new building but a single-family or two-family dwelling); a review is not by-right, so this zone is refused. The standards below are kept so the ruling can be reversed.
+      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the use is permitted outright, and the only thing refusing it was the Type III review's judgement criteria, which state law voids for housing inside a UGB; the `judgement_review` variant carries the true, so the lot is judged on the standards below and flagged CLEAR-OBJECTIVE (green, below the yellow line). Before that: RED, RE-CHECKED 2026-10-14 under Steph's review rule: the Type III site and design review (16.49.030 A.1, "All new buildings"; the B.8 exemption is for "Single family or two-family dwellings", and 16.04.190 makes a single-family dwelling "a detached building", so a townhouse group is not exempt) is decided by the Board on "compatible with the design of other developments in the same general vicinity", "appropriate to the design character of other structures in the same vicinity" and "the INTENT of the design review standards" (16.49.40 B.2, B.3, D, or/clackamas/canby/16.49/16.49.40.txt#L9,L11,L25), a one-off judgement beside its points matrix; the Type II path (16.49.035 A.1) is not stored. The 2026-10-08 ruling read: the use is permitted here but only after a Type III site and design review (16.49.030: every new building but a single-family or two-family dwelling); a review is not by-right, so this zone is refused. The standards below are kept so the ruling can be reversed.
       DRAFT. Fourplex permitted outright, one to a lot; townhouses up to six
       in a row. 5,000 sq ft lot (3,000 for a townhouse lot), 40 wide (20
       townhouse), 6 to 13 units an acre; front 20, street side 20, side 7,
@@ -2734,40 +3088,40 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.20.010 (D), multi-family dwelling (and (A), the R-1.5 uses; (B), townhouses)
-      quote: "or/clackamas/canby/cmc.16.20.010.txt#L5,L7,L11"
+      quote: "or/clackamas/canby/16.20/16.20.010.txt#L5,L7,L11"
       variants:
         - value: true
           when: [judgement_review]
           cite: Canby CMC 16.49.030 (A)(1), site and design review for all new buildings, decided by the Board on 16.49.40 (B)(2), (B)(3) and (D), "compatible", "design character" and "the INTENT" -- judgement criteria ORS 197A.400 voids inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)
-          quote: "or/clackamas/canby/cmc.16.49.40.txt#L5,L9,L11,L23"
+          quote: "or/clackamas/canby/16.49/16.49.40.txt#L5,L9,L11,L25"
     # No lot area is printed for R-2 (16.20.030 prints density, width, yards,
     # height and impervious surface); (B) puts a townhouse on a maximum
     # 3,000 sq ft lot to meet the density.
     min_lot_sqft:
       exempt: true
       cite: Canby CMC 16.20.030 (A)-(G), the R-2 development standards, print no minimum lot area (density, width, yards, height only)
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L5,L7,L9"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L5-L9,L11,L13"
     lot_of_record_relief:
       # 16.08.080 C: on the ordinance's effective date. A width deficiency is
       # lifted; an area deficiency holds only single-family, so the area stands.
       # The date is parcel history we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/clackamas/canby/cmc.16.08.080.txt#L7"
+      quote: "or/clackamas/canby/16.08/16.08.080.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/canby/cmc.16.08.080.txt#L7"
+      quote: "or/clackamas/canby/16.08/16.08.080.txt#L7-L8"
     min_lot_width_ft:
       value: 20
       cite: Canby CMC 16.20.030 (C), minimum width and frontage twenty feet
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L9"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L13"
     min_density_du_per_acre:
       value: 14
       cite: Canby CMC 16.20.030 (A), minimum density 14 units per acre
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L5"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L5-L9"
       measured_on:
         fact: net_developable_area
         cite: Canby CMC 16.20.030 (A), the area in acres minus the area required for street right-of-way and public park/open space areas
-        quote: "or/clackamas/canby/cmc.16.20.030.txt#L5"
+        quote: "or/clackamas/canby/16.20/16.20.030.txt#L5-L9"
         less: []
         assumed_none:
           - "street right-of-way"
@@ -2775,28 +3129,33 @@ zones:
     max_height_ft:
       value: 35
       cite: Canby CMC 16.20.030 (E)(1), principal building thirty-five feet
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L31"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L43"
     max_impervious_pct:
       value: 70
       cite: Canby CMC 16.20.030 (F), impervious surface 70 percent of the lot area
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L47"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L61"
       qualified_by:
         fact: flag_lot_by_code
         cite: Canby CMC 16.04.300, lot area means the total horizontal area within the boundary lines of a lot, excluding the access strip servicing a flag lot (a definition, so it reaches an existing lot); the strip is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
-        quote: "or/clackamas/canby/cmc.16.04.300.txt#L3"
+        quote: "or/clackamas/canby/16.04/16.04.300.txt#L3-L4"
     setback_front_ft:
       value: 20
       cite: Canby CMC 16.20.030 (D)(1), street yard twenty feet on the side with the driveway
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L13"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L17-L19"
     parking_street_setback_ft:
       same_as: setback_front_ft
       cite: Canby CMC 16.20.030 (D)(1), street yard
       url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38582
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L13"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L17-L19"
     setback_street_side_ft:
       value: 20
       cite: Canby CMC 16.20.030 (D)(1), street yard twenty feet on the side with the driveway (fifteen on other street sides; the larger is held)
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L13"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L17-L19"
+    setback_street_side_no_drive_ft:
+      # Steph 2026-12-07 (rulings.yaml 2026-12-07-canby-street-side-15-drive-elsewhere).
+      value: 15
+      cite: Canby CMC 16.20.030 (D)(1), street yard fifteen feet for all other street sides (the side without the driveway)
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L17"
     # Beside an R-1 or R-1.5 lot (D)(5): a 15-foot buffer; (E)(3): the
     # building's height may not exceed one foot for each foot of distance
     # from that property line, so the yard is the building's height, never
@@ -2804,46 +3163,46 @@ zones:
     setback_rear_ft:
       value: 20
       cite: Canby CMC 16.20.030 (D)(2), rear yard twenty feet for two-story building components
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L15"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L21-L22"
       variants:
         - value: 15
           when: [corner_lot]
           cite: Canby CMC 16.20.030 (D)(2), corner lots fifteen feet for two-story building components
-          quote: "or/clackamas/canby/cmc.16.20.030.txt#L15"
+          quote: "or/clackamas/canby/16.20/16.20.030.txt#L21-L22"
         - value: 15
           when: [abuts_lower_density_zone]
           cite: Canby CMC 16.20.030 (D)(5) and (E)(3), a 15-foot buffer beside an R-1 or R-1.5 lot, and the building no taller than one foot for each foot of distance from that lot line (a 26 ft building therefore stands 26 ft off)
-          quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+          quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
           step_back:
             height_ft: 15
             rise_per_ft: 1
             cite: Canby CMC 16.20.030 (E)(3), building height not greater than one foot for each foot of distance from the R-1 and/or R-1.5 property line (15 ft of height at the 15 ft buffer line)
-            quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+            quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
         - value: 15
           when: [corner_lot, abuts_lower_density_zone]
           cite: Canby CMC 16.20.030 (D)(5) and (E)(3), a 15-foot buffer beside an R-1 or R-1.5 lot, and the building no taller than one foot for each foot of distance from that lot line (a 26 ft building therefore stands 26 ft off)
-          quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+          quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
           step_back:
             height_ft: 15
             rise_per_ft: 1
             cite: Canby CMC 16.20.030 (E)(3), building height not greater than one foot for each foot of distance from the R-1 and/or R-1.5 property line (15 ft of height at the 15 ft buffer line)
-            quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+            quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
     setback_side_ft:
       value: 7
       cite: Canby CMC 16.20.030 (D)(3), interior yard seven feet
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L17"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L24"
       variants:
         - value: 15
           when: [abuts_lower_density_zone]
           cite: Canby CMC 16.20.030 (D)(5) and (E)(3), a 15-foot buffer beside an R-1 or R-1.5 lot, and the building no taller than one foot for each foot of distance from that lot line (a 26 ft building therefore stands 26 ft off)
-          quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+          quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
           step_back:
             height_ft: 15
             rise_per_ft: 1
             cite: Canby CMC 16.20.030 (E)(3), building height not greater than one foot for each foot of distance from the R-1 and/or R-1.5 property line (15 ft of height at the 15 ft buffer line)
-            quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+            quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
     notes: >-
-      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the use is permitted outright, and the only thing refusing it was the Type III review's judgement criteria, which state law voids for housing inside a UGB; the `judgement_review` variant carries the true, so the lot is judged on the standards below and flagged CLEAR-OBJECTIVE (green, below the yellow line). Before that: RED, RE-CHECKED 2026-10-14 under Steph's review rule: the Type III site and design review (16.49.030 A.1, "All new buildings"; the B.8 exemption is for "Single family or two-family dwellings", and 16.04.190 makes a single-family dwelling "a detached building", so a townhouse group is not exempt) is decided by the Board on "compatible with the design of other developments in the same general vicinity", "appropriate to the design character of other structures in the same vicinity" and "the INTENT of the design review standards" (16.49.40 B.2, B.3, D, or/clackamas/canby/cmc.16.49.40.txt#L9,L11,L23), a one-off judgement beside its points matrix; the Type II path (16.49.035 A.1) is not stored. The 2026-10-08 ruling read: the use is permitted here but only after a Type III site and design review (16.49.030: every new building but a single-family or two-family dwelling); a review is not by-right, so this zone is refused. The standards below are kept so the ruling can be reversed.
+      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the use is permitted outright, and the only thing refusing it was the Type III review's judgement criteria, which state law voids for housing inside a UGB; the `judgement_review` variant carries the true, so the lot is judged on the standards below and flagged CLEAR-OBJECTIVE (green, below the yellow line). Before that: RED, RE-CHECKED 2026-10-14 under Steph's review rule: the Type III site and design review (16.49.030 A.1, "All new buildings"; the B.8 exemption is for "Single family or two-family dwellings", and 16.04.190 makes a single-family dwelling "a detached building", so a townhouse group is not exempt) is decided by the Board on "compatible with the design of other developments in the same general vicinity", "appropriate to the design character of other structures in the same vicinity" and "the INTENT of the design review standards" (16.49.40 B.2, B.3, D, or/clackamas/canby/16.49/16.49.40.txt#L9,L11,L25), a one-off judgement beside its points matrix; the Type II path (16.49.035 A.1) is not stored. The 2026-10-08 ruling read: the use is permitted here but only after a Type III site and design review (16.49.030: every new building but a single-family or two-family dwelling); a review is not by-right, so this zone is refused. The standards below are kept so the ruling can be reversed.
       DRAFT. Multi-family dwelling permitted outright (a fourplex is
       multi-family, 16.04.180). No lot minimum printed; 20 wide; at least 14
       units an acre; front 20, street side 20, side 7, rear 20 (15 on a
@@ -2855,7 +3214,7 @@ zones:
     like:
       zone: R-1.5
       cite: Canby CMC 16.24.010 (A), uses permitted outright in the R-1.5 zone, conforming to the development standards of the R-1.5 zone
-      quote: "or/clackamas/canby/cmc.16.24.010.txt#L5"
+      quote: "or/clackamas/canby/16.24/16.24.010.txt#L5"
     cite_default:
       cite: Canby CMC Chapter 16.24 (C-R Residential/Commercial)
       url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38796
@@ -2863,43 +3222,43 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.24.010 (A), uses permitted outright in the R-1.5 zone, conforming to the development standards of the R-1.5 zone
-      quote: "or/clackamas/canby/cmc.16.24.010.txt#L5"
+      quote: "or/clackamas/canby/16.24/16.24.010.txt#L5"
       variants:
         - value: true
           when: [judgement_review]
           cite: Canby CMC 16.49.030 (A)(1), site and design review for all new buildings, decided by the Board on 16.49.40 (B)(2), (B)(3) and (D), "compatible", "design character" and "the INTENT" -- judgement criteria ORS 197A.400 voids inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)
-          quote: "or/clackamas/canby/cmc.16.49.40.txt#L5,L9,L11,L23"
+          quote: "or/clackamas/canby/16.49/16.49.40.txt#L5,L9,L11,L25"
     min_lot_width_ft:
       value: 60
       cite: Canby CMC 16.24.030 (B), minimum width and frontage sixty feet (stricter than R-1.5's forty)
-      quote: "or/clackamas/canby/cmc.16.24.030.txt#L7"
+      quote: "or/clackamas/canby/16.24/16.24.030.txt#L8"
     lot_of_record_relief:
       # 16.08.080 C: on the ordinance's effective date. A width deficiency is
       # lifted; an area deficiency holds only single-family, so the area stands.
       # The date is parcel history we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/clackamas/canby/cmc.16.08.080.txt#L7"
+      quote: "or/clackamas/canby/16.08/16.08.080.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/canby/cmc.16.08.080.txt#L7"
+      quote: "or/clackamas/canby/16.08/16.08.080.txt#L7-L8"
     max_coverage_pct:
       value: 60
       cite: Canby CMC 16.24.030 (E), maximum lot coverage sixty percent
-      quote: "or/clackamas/canby/cmc.16.24.030.txt#L23"
+      quote: "or/clackamas/canby/16.24/16.24.030.txt#L26"
     setback_side_ft:
       # R-1.5's seven feet, and C-R's own ten "where adjoining a residential
       # zone" laid over it (FOLLOWUPS 232). The rear (R-1.5 20, 15 on a
       # corner) and street yard (20) already meet C-R's.
       value: 7
       cite: Canby CMC 16.18.030 (D)(3), interior yard seven feet
-      quote: "or/clackamas/canby/cmc.16.18.030.txt#L43"
+      quote: "or/clackamas/canby/16.18/16.18.030.txt#L54"
       variants:
         - value: 10
           when: [abuts_residential_zone]
           cite: Canby CMC 16.24.030 (C)(2), interior yard none, except ten feet where adjoining a residential zone
-          quote: "or/clackamas/canby/cmc.16.24.030.txt#L13"
+          quote: "or/clackamas/canby/16.24/16.24.030.txt#L14-L15"
     notes: >-
-      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the use is permitted outright, and the only thing refusing it was the Type III review's judgement criteria, which state law voids for housing inside a UGB; the `judgement_review` variant carries the true, so the lot is judged on the standards below and flagged CLEAR-OBJECTIVE (green, below the yellow line). Before that: RED, RE-CHECKED 2026-10-14 under Steph's review rule: the Type III site and design review (16.49.030 A.1, "All new buildings"; the B.8 exemption is for "Single family or two-family dwellings", and 16.04.190 makes a single-family dwelling "a detached building", so a townhouse group is not exempt) is decided by the Board on "compatible with the design of other developments in the same general vicinity", "appropriate to the design character of other structures in the same vicinity" and "the INTENT of the design review standards" (16.49.40 B.2, B.3, D, or/clackamas/canby/cmc.16.49.40.txt#L9,L11,L23), a one-off judgement beside its points matrix; the Type II path (16.49.035 A.1) is not stored. The 2026-10-08 ruling read: the use is permitted here but only after a Type III site and design review (16.49.030: every new building but a single-family or two-family dwelling); a review is not by-right, so this zone is refused. The standards below are kept so the ruling can be reversed.
+      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): the use is permitted outright, and the only thing refusing it was the Type III review's judgement criteria, which state law voids for housing inside a UGB; the `judgement_review` variant carries the true, so the lot is judged on the standards below and flagged CLEAR-OBJECTIVE (green, below the yellow line). Before that: RED, RE-CHECKED 2026-10-14 under Steph's review rule: the Type III site and design review (16.49.030 A.1, "All new buildings"; the B.8 exemption is for "Single family or two-family dwellings", and 16.04.190 makes a single-family dwelling "a detached building", so a townhouse group is not exempt) is decided by the Board on "compatible with the design of other developments in the same general vicinity", "appropriate to the design character of other structures in the same vicinity" and "the INTENT of the design review standards" (16.49.40 B.2, B.3, D, or/clackamas/canby/16.49/16.49.40.txt#L9,L11,L25), a one-off judgement beside its points matrix; the Type II path (16.49.035 A.1) is not stored. The 2026-10-08 ruling read: the use is permitted here but only after a Type III site and design review (16.49.030: every new building but a single-family or two-family dwelling); a review is not by-right, so this zone is refused. The standards below are kept so the ruling can be reversed.
       DRAFT. The R-1.5 uses are permitted "conforming to the development
       standards of the R-1.5 zone", so R-1.5's figures hold and C-R's own
       stricter ones are laid over them: 60 wide, 60 percent lot coverage,
@@ -2917,7 +3276,7 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.16.010 (A)-(C) (single-family, duplex, cottage cluster) and (N)(1) (townhouses only as part of a planned unit development); no three- or four-family dwelling is listed
-      quote: "or/clackamas/canby/cmc.16.16.010.txt#L3,L5,L7,L57,L59"
+      quote: "or/clackamas/canby/16.16/16.16.010.txt#L3,L5,L7,L61-L62,L64-L67"
     notes: >-
       DRAFT. Refuses: a single-family dwelling, a duplex or a cottage cluster
       outright; townhouses of up to six only inside an approved planned unit
@@ -2937,7 +3296,7 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.22.010 (A), residential uses permitted only when part of a mixed use development
-      quote: "or/clackamas/canby/cmc.16.22.010.txt#L5"
+      quote: "or/clackamas/canby/16.22/16.22.010.txt#L5-L6"
       variants:
         # Inside the Transitional Commercial sub-area, as in R-2: permitted
         # outright, behind the Type III site and design review whose
@@ -2946,32 +3305,32 @@ zones:
         - value: true
           when: [inside_mapped_use_area, judgement_review]
           cite: Canby CMC 16.41.030 (A)(3), in the Transitional Commercial (TC) sub-area a multi-family dwelling is also permitted, meeting all R-2 development standards; 16.49.030 (A)(1) and 16.49.40 (B)(2), (B)(3), (D), the site and design review's judgement criteria
-          quote: "or/clackamas/canby/cmc.16.41.030.txt#L5,L11"
+          quote: "or/clackamas/canby/16.41/16.41.030.txt#L5,L11"
     min_lot_sqft:
       exempt: true
       cite: Canby CMC 16.41.030 (A) sends the TC sub-area's housing to the R-2 standards, and 16.20.030 (A)-(G) print no minimum lot area
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L5,L7,L9"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L5-L9,L11,L13"
     lot_of_record_relief:
       # 16.08.080 C: on the ordinance's effective date. A width deficiency is
       # lifted; an area deficiency holds only single-family, so the area stands.
       # The date is parcel history we do not hold. YELLOW, not GREEN.
       value: lot_width
-      quote: "or/clackamas/canby/cmc.16.08.080.txt#L7"
+      quote: "or/clackamas/canby/16.08/16.08.080.txt#L7-L8"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/canby/cmc.16.08.080.txt#L7"
+      quote: "or/clackamas/canby/16.08/16.08.080.txt#L7-L8"
     min_lot_width_ft:
       value: 20
       cite: Canby CMC 16.20.030 (C), minimum width and frontage twenty feet (R-2, by 16.41.030 (A))
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L9"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L13"
     min_density_du_per_acre:
       value: 14
       cite: Canby CMC 16.20.030 (A), minimum density 14 units per acre (R-2, by 16.41.030 (A))
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L5"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L5-L9"
       measured_on:
         fact: net_developable_area
         cite: Canby CMC 16.20.030 (A), the area in acres minus the area required for street right-of-way and public park/open space areas
-        quote: "or/clackamas/canby/cmc.16.20.030.txt#L5"
+        quote: "or/clackamas/canby/16.20/16.20.030.txt#L5-L9"
         less: []
         assumed_none:
           - "street right-of-way"
@@ -2983,11 +3342,11 @@ zones:
     min_far:
       value: 0.4
       cite: Canby CMC 16.41.050 (A)(2) and Table 3, TC subarea, minimum floor area ratio 0.4
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L34,L38-L39"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L37-L39,L43-L44"
       measured_on:
         fact: net_developable_area
         cite: Canby CMC 16.04.221, y is the lot area net of any publicly dedicated right-of-way or land
-        quote: "or/clackamas/canby/cmc.16.04.221.txt#L3"
+        quote: "or/clackamas/canby/16.04/16.04.221.txt#L3-L6"
         less: []
         assumed_none:
           - "publicly dedicated right-of-way or land"
@@ -2996,15 +3355,15 @@ zones:
     max_height_ft:
       value: 35
       cite: Canby CMC 16.20.030 (E)(1), principal building thirty-five feet (R-2, by 16.41.030 (A)); 16.41.050 Table 3's TC 45 feet is the looser of the two
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L31"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L43"
     max_impervious_pct:
       value: 70
       cite: Canby CMC 16.20.030 (F), impervious surface 70 percent of the lot area (R-2, by 16.41.030 (A))
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L47"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L61"
       qualified_by:
         fact: flag_lot_by_code
         cite: Canby CMC 16.04.300, lot area means the total horizontal area within the boundary lines of a lot, excluding the access strip servicing a flag lot (a definition, so it reaches an existing lot); the strip is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
-        quote: "or/clackamas/canby/cmc.16.04.300.txt#L3"
+        quote: "or/clackamas/canby/16.04/16.04.300.txt#L3-L4"
     # The street yards. R-2 asks twenty (fifteen on other street sides); the
     # overlay asks a 0 ft minimum, a 15 ft maximum "from street lot lines",
     # and 60 percent of "each lot frontage" built AT the minimum setback
@@ -3016,83 +3375,83 @@ zones:
     setback_front_ft:
       value: 0
       cite: Canby CMC 16.41.050 (A)(1) Table 1, TC subarea, minimum setback 0 feet (supersedes the base standards where they conflict, 16.41.050 preamble)
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L3,L7,L19-L22"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L3-L5,L9,L22-L25"
     setback_front_max_ft:
       value: 15
       cite: Canby CMC 16.41.050 (A)(1) Table 1, TC subarea, maximum setback from street lot lines 15 feet
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L7,L19-L21,L23"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L9,L22-L24,L26"
     setback_street_side_ft:
       value: 0
       cite: Canby CMC 16.41.050 (A)(1) Table 1, TC subarea, minimum setback 0 feet, and (A)(1)(b), each lot frontage
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L11,L19-L22"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L13-L14,L22-L25"
     building_frontage_min_pct:
       value: 60
       cite: Canby CMC 16.41.050 (A)(1)(b) and Table 2, TC subarea, at least 60 percent of the length of each lot frontage developed with a building built at the minimum setback
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L11,L25-L28"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L13-L14,L28-L31"
     building_frontage_other_pct:
       value: 60
       cite: Canby CMC 16.41.050 (A)(1)(b) and Table 2, "each lot frontage", 60 percent in the TC subarea
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L11,L25-L28"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L13-L14,L28-L31"
     # "built at the minimum setback": the share counts only where the
     # building stands at Table 1's 0 ft line, not anywhere out to the 15 ft
     # maximum, which governs the rest of the frontage.
     building_frontage_band_ft:
       value: 0
       cite: Canby CMC 16.41.050 (A)(1)(b), a building(s) built at the minimum setback from the street lot line; Table 1, TC minimum setback 0 feet
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L11,L19-L22"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L13-L14,L22-L25"
     parking_front_prohibited:
       value: true
       cite: Canby CMC 16.41.050 (A)(4)(a), in the CC and TC subareas parking and vehicle maneuvering areas shall not be located between a building and the street
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L78"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L87-L88"
     parking_street_setback_ft:
       value: 15
       cite: Canby CMC 16.41.050 (A)(4)(b)(1), parking and maneuvering areas set back a minimum of 15 feet from the front lot line
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L80,L82"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L90-L91,L93"
     parking_area_max_frontage_pct:
       value: 40
       cite: Canby CMC 16.41.050 (A)(4)(b)(3), parking and maneuvering areas, including accessways and driveways, must not exceed 40 percent of a lot frontage in the TC and CC subareas
-      quote: "or/clackamas/canby/cmc.16.41.050.txt#L80,L86"
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L90-L91,L97"
     setback_rear_ft:
       value: 20
       cite: Canby CMC 16.20.030 (D)(2), rear yard twenty feet for two-story building components (R-2, by 16.41.030 (A))
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L15"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L21-L22"
       variants:
         - value: 15
           when: [corner_lot]
           cite: Canby CMC 16.20.030 (D)(2), corner lots fifteen feet for two-story building components
-          quote: "or/clackamas/canby/cmc.16.20.030.txt#L15"
+          quote: "or/clackamas/canby/16.20/16.20.030.txt#L21-L22"
         - value: 15
           when: [abuts_lower_density_zone]
           cite: Canby CMC 16.20.030 (D)(5) and (E)(3), a 15-foot buffer beside an R-1 or R-1.5 lot, and the building no taller than one foot for each foot of distance from that lot line
-          quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+          quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
           step_back:
             height_ft: 15
             rise_per_ft: 1
             cite: Canby CMC 16.20.030 (E)(3), building height not greater than one foot for each foot of distance from the R-1 and/or R-1.5 property line (15 ft of height at the 15 ft buffer line)
-            quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+            quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
         - value: 15
           when: [corner_lot, abuts_lower_density_zone]
           cite: Canby CMC 16.20.030 (D)(5) and (E)(3), a 15-foot buffer beside an R-1 or R-1.5 lot, and the building no taller than one foot for each foot of distance from that lot line
-          quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+          quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
           step_back:
             height_ft: 15
             rise_per_ft: 1
             cite: Canby CMC 16.20.030 (E)(3), building height not greater than one foot for each foot of distance from the R-1 and/or R-1.5 property line (15 ft of height at the 15 ft buffer line)
-            quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+            quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
     setback_side_ft:
       value: 7
       cite: Canby CMC 16.20.030 (D)(3), interior yard seven feet (R-2, by 16.41.030 (A)); Table 1's 0 ft minimum is read as the street yards' and the larger interior yard is held
-      quote: "or/clackamas/canby/cmc.16.20.030.txt#L17"
+      quote: "or/clackamas/canby/16.20/16.20.030.txt#L24"
       variants:
         - value: 15
           when: [abuts_lower_density_zone]
           cite: Canby CMC 16.20.030 (D)(5) and (E)(3), a 15-foot buffer beside an R-1 or R-1.5 lot, and the building no taller than one foot for each foot of distance from that lot line
-          quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+          quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
           step_back:
             height_ft: 15
             rise_per_ft: 1
             cite: Canby CMC 16.20.030 (E)(3), building height not greater than one foot for each foot of distance from the R-1 and/or R-1.5 property line (15 ft of height at the 15 ft buffer line)
-            quote: "or/clackamas/canby/cmc.16.20.030.txt#L21,L43"
+            quote: "or/clackamas/canby/16.20/16.20.030.txt#L30-L31,L57"
     notes: >-
       OPENED 2026-10-29 (FOLLOWUPS 109 chunk 5) in the Transitional
       Commercial sub-area only. Outside it: housing only as part of a
@@ -3119,7 +3478,7 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.28.010 (A), a use permitted outright in a C-1 zone (C-1 allows housing only in a mixed use development, 16.22.010 (A)); no dwelling use of its own is listed
-      quote: "or/clackamas/canby/cmc.16.28.010.txt#L5"
+      quote: "or/clackamas/canby/16.28/16.28.010.txt#L5"
     notes: >-
       DRAFT. Refuses: housing only as the C-1 mixed-use development; no
       dwelling use of C-2's own.
@@ -3131,7 +3490,7 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.30.010 (A) (a C-2 use other than dwelling units) and (C) (dwelling for a watchman or caretaker)
-      quote: "or/clackamas/canby/cmc.16.30.010.txt#L5,L9"
+      quote: "or/clackamas/canby/16.30/16.30.010.txt#L5,L9"
     notes: >-
       DRAFT. Refuses: dwelling units excluded; a caretaker's dwelling only.
   M-1:
@@ -3142,7 +3501,7 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.32.010 (D), dwelling for a watchman or caretaker working on the property (the only dwelling listed)
-      quote: "or/clackamas/canby/cmc.16.32.010.txt#L17"
+      quote: "or/clackamas/canby/16.32/16.32.010.txt#L17"
     notes: >-
       DRAFT. Refuses: a caretaker's dwelling only.
   M-2:
@@ -3153,7 +3512,7 @@ zones:
     quadplex_allowed:
       value: false
       cite: Canby CMC 16.34.010, uses permitted outright in the M-2 zone (no dwelling is listed)
-      quote: "or/clackamas/canby/cmc.16.34.010.txt#L1"
+      quote: "or/clackamas/canby/16.34/16.34.010.txt#L1"
     notes: >-
       DRAFT. Refuses: no dwelling use is listed.
 
@@ -3168,7 +3527,7 @@ drawn_areas:
       and Douglas on the west side of Downtown, and 3rd and 4th and Holly and
       Knott on the east side" -- checked against Figure 11. Drawn provenance
       in the file's source block.
-    quote: "or/clackamas/canby/cmc.16.41.020.txt#L3,L11"
+    quote: "or/clackamas/canby/16.41/16.41.020.txt#L3-L4,L12-L13"
     cite: Canby CMC 16.41.020 (A)(2) and Figure 11
     note: >-
       Two block rows, about 5.7 and 8.1 acres, centreline to centreline: 51
@@ -3239,7 +3598,7 @@ clear_vision:
     zone_legs_ft:
       C-1: 15
     basis: curb
-    quote: or/clackamas/canby/cmc.16.16.030.txt#L71
+    quote: or/clackamas/canby/16.16/16.16.030.txt#L94
     says: thirty feet from a street to any other street
     cite: CMC 16.04.670; 16.16-16.34 .030; 16.22.030 (C-1)
     # Street to alley 10 ft (16.16.030, L71); 16.28-16.34 .030 say 15 ft 'from
@@ -3248,14 +3607,14 @@ clear_vision:
     alley_legs_ft:
     - 10
     - 15
-    alley_quote: or/clackamas/canby/cmc.16.16.030.txt#L71
+    alley_quote: or/clackamas/canby/16.16/16.16.030.txt#L94
     # Parked vehicles (FOLLOWUPS 161): 'No plantings, structures, or temporary or permanent obstructions' -- a parked car read as a temporary obstruction (judgement).
     vehicles: true
-    vehicles_quote: or/clackamas/canby/cmc.16.04.670.txt#L3
-    note: '16.04.670 (cmc.16.04.670.txt#L3): measured ''from the corner intersection of the existing or
+    vehicles_quote: or/clackamas/canby/16.04/16.04.670.txt#L3-L8
+    note: '16.04.670 (16.04.670.txt#L3-L8): measured ''from the corner intersection of the existing or
       proposed curb lines'', extended on a rounded corner; ''No plantings, structures, or temporary or
       permanent obstructions shall be located within a vision clearance area''. 30 ft in R-1/R-1.5/R-2
-      and the other zones (16.24-16.34 .030, 16.46.020); C-1 15 ft (cmc.16.22.030.txt#L27). Curb basis:
+      and the other zones (16.24-16.34 .030, 16.46.020); C-1 15 ft (16.22.030.txt#L27). Curb basis:
       the middle way.'
     ruling: 2026-11-09-curb-position-middle-way
   driveway:
@@ -3265,7 +3624,7 @@ clear_vision:
     - 10
     - 15
     basis: curb
-    quote: or/clackamas/canby/cmc.16.16.030.txt#L71
+    quote: or/clackamas/canby/16.16/16.16.030.txt#L94
     says: ten feet from a street to an alley or a street to a driveway
     cite: CMC 16.16.030; 16.28-16.34 .030
     note: Residential zones 10 ft from a street to a driveway; 16.28-16.34 .030 say 15 ft 'from any alley

@@ -1,0 +1,21 @@
+FAA National Airspace System Resources (NASR), 28-day subscription effective 2026-11-26,
+APT_CSV.zip, file APT_BASE.csv, the row for Valley View Airport, Estacada (ARPT_ID OR88).
+Fields copied verbatim (name = value) in the file's own order. Codes: OWNERSHIP_TYPE_CODE PR =
+privately owned (PU publicly owned); FACILITY_USE_CODE PR = private use (PU open to the public);
+ARPT_STATUS O = operational. AirNav's page for OR88 on the same cycle (FAA information effective
+26 November 2026) prints: Airport use: Private use. Permission required prior to landing.
+
+EFF_DATE = 2026/11/26
+SITE_NO = 19432.312
+STATE_CODE = OR
+ARPT_ID = OR88
+CITY = ESTACADA
+COUNTY_NAME = CLACKAMAS
+ARPT_NAME = VALLEY VIEW
+OWNERSHIP_TYPE_CODE = PR
+FACILITY_USE_CODE = PR
+ELEV = 719
+ACTIVATION_DATE = 1975/03
+ARPT_STATUS = O
+LAST_INSPECTION = 2024/08/14
+LAST_INFO_RESPONSE = 2025/10/13

@@ -1,0 +1,298 @@
+§ 39.5005 DEFINITIONS.
+For purposes of MCC 39.5000 through MCC
+39.5055, the following terms and their derivations shall have the meanings provided below:
+Alteration – To modify, change or make different.
+Areas of Special Flood Hazard –The land in the floodplain within a community subject to a 1 percent or greater chance of flooding in any given year, and the area of inundation for the
+February, 1996 flood when located outside of the flood areas identified on the Flood Insurance
+Rate Maps within the Metro Jurisdictional
+Boundary.  The area may be designated as Zone
+A on the Flood Hazard Boundary Map (FHBM).
+After detailed ratemaking has been completed in preparation for publication of the Flood
+Insurance Rate Map, Zone A usually is refined into Zones A, AO, AH, A1-30, AE, A99, AR,
+AR/A1-30, AR/AE, AR/AO, AR/AH, AR/A,
+VO, or V1-30, VE, or V.  For purposes of these regulations, the term “special flood hazard area” is synonymous in meaning with the phrase “area of special flood hazard.”
+The Areas of Special Flood Hazard identified by the Federal Insurance Administration in the scientific and engineering report entitled “Flood
+Insurance Study Multnomah County Oregon and
+Incorporated Areas”, dated February 1, 2019 with accompanying Flood Insurance Rate Maps
+(FIRM) identified in Table 1 below, are hereby adopted by reference for the unincorporated portions of Multnomah County.
+Maps produced by the Metro Data Regional Center that identify the area of inundation for the February 1996 flood are also adopted by reference.
+The Flood
+Insurance Study is on file at the Multnomah
+County Planning Office. The best available information for flood hazard area identification as outlined in MCC 39.5040 shall be the basis for regulation until a new FIRM is issued.
+These maps may be periodically revised or modified by FEMA in accordance with prescribed procedures pursuant to Section 206 of the Flood Disaster Protection Act of 1973 (P.L.
+92-234).  In order to employ the best available information and maintain compliance with
+Federal Flood Insurance Program regulations,
+Multnomah County shall adopt any such revisions or modifications.
+Watercourses and areas of Special Flood Hazard located within the
+Columbia River Gorge National Scenic Area are subject to the standards in this subpart.
+TABLE 1
+Flood Insurance Rate Maps
+Multnomah County, Oregon
+
+FIRM Map Panel
+
+Effective Date of
+Latest Map Revision
+
+41051C1ND0A
+(map index)
+
+December 18, 2009
+41051C0030H
+(panel 30 of 550)
+
+December 18, 2009
+41051C0035H
+(panel 35 of 550)
+
+December 18, 2009
+41051C0040H
+(panel 40 of 550)
+
+December 18, 2009
+41051C0045H
+(panel 45 of 550)
+
+December 18, 2009
+41051C0065H
+(panel 65 of 550)
+
+December 18, 2009
+5-2 CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE
+(S-1 2018)
+41051C0100H
+(panel 100 of 550)
+December 18, 2009
+41051C0130H
+(panel 130 of 550)
+
+December 18, 2009
+41051C0135H
+(panel 135 of 550)
+
+December 18, 2009
+41051C0155H
+(panel 155 of 550)
+
+December 18, 2009
+41051C0180H
+(panel 180 of 550)
+
+December 18, 2009
+41051C0185H
+(panel 185 of 550)
+
+December 18, 2009
+41051C0205H
+(panel 205 of 550)
+
+December 18, 2009
+41051C0210J
+(panel 210 of 550)
+
+February 1, 2019
+41051C0211H
+(panel 211 of 550)
+
+December 18, 2009
+41051C0212H
+(panel 212 of 550)
+
+December 18, 2009
+41051C0214J
+(panel 214 of 550)
+
+February 1, 2019
+41051C0216J
+(panel 216 of 550)
+
+February 1, 2019
+41051C0217J
+(panel 217 of 550)
+
+February 1, 2019
+41051C0218J
+(panel 218 of 550)
+
+February 1, 2019
+41051C0219J
+(panel 219 of 550)
+
+February 1, 2019
+41051C0228J
+(panel 228 of 550)
+
+February 1, 2019
+41051C0238J
+(panel 238 of 550)
+
+February 1, 2019
+41051C0240J
+(panel 240 of 550)
+February 1, 2019
+41051C0245J
+(panel 245 of 550)
+
+February 1, 2019
+41051C0275H
+(panel 275 of 550)
+
+December 18, 2009
+41051C0300H
+(panel 300 of 550)
+
+December 18, 2009
+41051C0325H
+(panel 325 of 550)
+
+December 18, 2009
+41051C0360H
+(panel 360 of 550)
+
+December 18, 2009
+41051C0367H
+(panel 367 of 550)
+
+December 18, 2009
+41051C0401J
+(panel 401 of 550)
+
+February 1, 2019
+41051C0402J
+(panel 402 of 550)
+
+February 1, 2019
+41051C0403J
+(panel 403 of 550)
+
+February 1, 2019
+41051C0404J
+(panel 404 of 550)
+
+February 1, 2019
+41051C0406J
+(panel 406 of 550)
+
+February 1, 2019
+41051C0407J
+(panel 407 of 550)
+
+February 1, 2019
+41051C0408J
+(panel 408 of 550)
+
+February 1, 2019
+41051C0409J
+(panel 409 of 550)
+
+February 1, 2019
+41051C0426J
+(panel 426 of 550)
+
+February 1, 2019
+CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE 5-3
+(S-1 2018)
+41051C0427J
+(panel 427 of 550)
+
+February 1, 2019
+41051C0428J
+(panel 428 of 550)
+February 1, 2019
+41051C0429H
+(panel 429 of 550)
+
+December 18, 2009
+41051C0435J
+(panel 435 of 550)
+
+February 1, 2019
+
+Base Flood – The flood having a one percent chance of being equaled or exceeded in any given year.
+Base Flood Elevation – The computed elevation to which floodwater is anticipated to rise during the base flood.
+Base Flood
+Elevations (BFEs) are shown on Flood
+Insurance Rate Maps (FIRMs) and on the flood profiles.
+The BFE is the regulatory requirement for the elevation or floodproofing of structures.
+The relationship between the BFE and a structure’s elevation determines the flood insurance premium.
+Basement – Any area of the building having its floor sub grade (below ground level) on all sides.
+Below-Grade Crawlspace – An enclosed area below the base flood elevation in which the interior grade is not more than two feet below the lowest adjacent exterior grade and the height, measured from the interior grade of the crawlspace to the top of the crawlspace foundation, does not exceed 4 feet at any point.
+Community – Any State or area or political subdivision thereof, or any Indian tribe or authorized tribal organization which has authority to adopt and enforce floodplain management regulations for the areas within its jurisdiction.
+Critical Facility – A facility for which even a slight chance of flooding is too great a threat.
+Critical facilities include, but are not limited to schools, nursing homes, hospitals police, fire and emergency response installations, and installations which produce, use or store hazardous materials or hazardous waste.
+Design Flood Elevation – The elevation of the base flood elevation, or in areas without maps, the elevation of the 25-year storm, or the edge of mapped flood prone soils or similar methodologies.
+Development – Any human-made change to improved or unimproved real estate, including but not limited to buildings or other structures, mining, dredging, filling, grading, paving, excavation or drilling operations or storage of equipment or materials.
+Digital Flood Insurance Rate Map (DFIRM)
+– See FIRM.
+Elevated Building – For insurance purposes, a non-basement building which has its lowest elevated floor raised above ground level by foundation walls, shear walls, post, piers, pilings, or columns.
+Elevation Certificate – The document used to certify the FIRM Zone and base flood elevation of the development area of a property, and to determine the required elevation or floodproofing requirements of new and substantially improved structures.
+Encroachment – To fill, construct, improve, or develop beyond the original bank line of the watercourse.
+Bank stabilization or restoration of a watercourse which does not protrude beyond the original banks line and does not protrude above the topography at the time the Flood
+Insurance Rate Map was developed is not considered an encroachment.
+Flood or Flooding –
+(A) A general and temporary condition of partial or complete inundation of normally dry land areas from:
+
+(1) The overflow of inland or tidal waters.
+5-4 CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE
+(S-1 2018)
+(2) The unusual and rapid accumulation or runoff of surface waters from any source.
+Mudslides (i.e., mudflows) which are proximately caused by flooding as defined in paragraph
+(a)(2) of this definition and are akin to a river of liquid and flowing mud on the surfaces of normally dry land areas, as when earth is carried by a current of water and deposited along the path of the current.
+
+(B) The collapse or subsidence of land along the shore of a lake or other body of water as a result of  erosion or undermining caused by waves or currents of water exceeding anticipated cyclical levels or suddenly caused by an unusually high water level in a natural body of water, accompanied by a severe storm, or by an unanticipated force of nature, such as flash flood or an abnormal tidal surge, or by some similarly unusual and unforeseeable event which results in flooding as defined in parag raph (a)(1) of this definition.
+
+Flood Hazard Boundary Map (FHBM)  – An official map of a community, issued by the
+Federal Insurance Administrator, where the boundaries of the flood, mudslide (i.e., mudflow) related erosion area having special hazards have been designated as Zones A, M and/or E.
+
+Flood Insurance Rate Map (FIRM)  – An official map  of a community,  on which the
+Federal Insurance Administrator  has delineated both the areas of the special flood hazards and the risk premium zones applicable to the community.
+A FIRM that has been made available digitally is called a Digital Flood Insurance Rate Map
+(DFIRM).
+
+Flood Insurance Study  – An examinati on, evaluation and determination of flood hazards and, if appropriate, corresponding water surface elevations, or an examination, evaluation and determination of mudslide (i.e., mudflow) and/or flood-related erosion hazards.
+
+Floodproofing Certificate – Documentation of certification by an Oregon registered professional engineer or architect that the design and methods of construction of a non-residential building are in accordance with accepted practices for meeting the floodproofing requirements of this subpart.
+Floodway – The channel of a river or other watercourse and the adjacent land areas that must be reserved in order to discharge the base flood without cumulatively increasing the water surface elevation more than one foot.
+Highest Adjacent Grade – The highest natural elevation of the ground surface prior to construction next to the proposed walls of a structure.
+
+Lowest Floor – The lowest floor of the lowest
+enclosed area (including basement).
+An unfinished or flood resistant enclosu re, usable solely for parking of vehicles, building access or storage in an area other than a basement area is not considered a building’s lowest floor;
+provided, that such enclosure is not built so as to render the structure in violation of the applicable non-elevation design requirements of the Flood
+Hazard provisions.
+
+Manufactured Home  – A structure, transportable in one or more sections, which is built on a permanent chassis and is designed for use with or without a permanent foundation when attached to the required utilities.
+The term
+“manufactured home” does not include a
+“recreational vehicle.”  A “manufactured home” may also be referred to as a “manufactured dwelling” per State of Oregon Manufactured
+Dwelling Installation Specialty Code.
+
+New Construction – Structures for which the
+“start of construction” commenced on or after the effective date of a floodplain management regulation adopted by a community and includes any subsequent improvements to such structures.
+Recreational Vehicle – A vehicle which is built on a single chassis, 400 square feet or less when measured at the largest horizontal projection, self-propelled or permanently towable by a light duty truck and designed primarily not for use as a permanent dwelling but as temporary living
+CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE 5-5
+(S-1 2018) quarters for recreational, camping, travel, or seasonal use.
+Special Flood Hazard Area – See Areas of
+Special Flood Hazard.
+Start of Construction – The date the building permit was issued, provided the actual start of construction, repair, reconstruction, placement or other improvement was within 180 days of the permit date.
+The actual start means either the first placement of permanent construction of a structure on a site, such as the pouring of slab or footings, the installation of piles, the construction of columns, or any work beyond the stage of excavation; or the placement of a manufactured dwelling on a foundation.
+Permanent construction does not include the land preparation, such as clearing, grading and filling; nor does it include the installation of streets and/or walkways; nor does it include excavation for a basement, footings, piers, or foundations or the erection of temporary forms;
+nor does it include the installation on the property of accessory buildings, such as garages or sheds not occupied as dwelling units or not part of the main structure.
+For a substantial improvement to an existing structure, the actual start of construction means the first alteration of any wall, ceiling, floor, or other structural part of a building, whether or not that alteration affects the external dimensions of the building.
+May also be referred to as a manufactured dwelling.
+State Building Code – The combined Oregon specialty codes.
+Structure – A walled and/or roofed building including a gas or liquid storage tank that is principally above ground, as well as a manufactured dwelling.
+A building with only one wall and no roof or a building with no walls and a roof, for example, is considered a structure.
+Substantial Damage – Damage of any origin sustained by a structure whereby the cost of restoring the structure to its before damaged condition would equal or exceed 50 percent of the market value of the structure before the damage occurred.
+Substantial Improvement – Any reconstruction, rehabilitation, addition or other improvement of a structure, the cost of which equals or exceeds 50 percent of the market value of the structure before the “start of construction” of the improvement.
+This term includes structures which have incurred “substantial damage,” regardless of the actual repair work performed.
+The term does not, however, include either:
+(1) Any project for improvement of a structure to correct existing violations of state or local health, sanitary, or safety code specifications which have been identified by the local code enforcement official and which are the minimum necessary to assure safe living conditions, or
+
+(2) Any alteration of a “historic structure,” provided that the alteration will not preclude the structure’s continued designation as a
+“historic structure.”
+Watercourse – A channel in which a flow of water occurs, either continuously or intermittently with some degree of regularity.
+Watercourses may be either natural or artificial.
+Watercourse includes a river, stream, creek, slough, ditch, canal, or drainageway.
+(Ord. 1268, Amended, 12/20/2018)
+

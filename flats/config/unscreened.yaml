@@ -1,0 +1,159 @@
+# What a lot the screen never measures reads, and why.
+# (flats/ingest/unscreened.py; applied by flats/ingest/assign.py to every lot a
+# gate closes, and by flats/ingest/normalize.py where the growth boundary
+# decides the gate.)
+#
+# Steph 2026-12-05 (chat), verbatim: "I believe lots outside the UGB should
+# just be red with a flag for outside UGB, period. A lot of the state
+# requirement and affordability and middle housing benefits we're relying on,
+# I believe, typically won't apply to properties outside the UGB. Lake Oswego
+# should just be red with a flag for the reason the 6 small cities we should
+# leave as yellow with a flag for why."
+#
+# Each entry names the flag type (flats/config/flags.yaml) the lot carries.
+# `colour: red` also writes a bind (`bind`), which is what makes the colour
+# rule (flats/config/colour.yaml) read RED; `yellow` writes the flag alone.
+# `words` is the reason in plain English, stored on the flag's source with
+# the ruling id and the citation. A citation is held-doc#line under
+# flats/provenance/docs.
+
+# --- outside the growth boundary ------------------------------------------
+# A lot whose representative point lies outside Metro's urban growth boundary
+# (the `ugb_metro` dataset, flats/config/pipeline.yaml) is RED, whatever its
+# city, zone or measurement -- "the UGB rule wins" over city limits -- except
+# in the cities below, which lie outside the Metro district and keep their own
+# growth boundaries, which the Metro layer does not draw. Their city lots are
+# inside their own boundary, and their gate is the one their city gives.
+outside_ugb:
+  colour: red
+  flag: OUTSIDE-UGB
+  bind: outside_ugb
+  ruling: 2026-12-05-outside-ugb-red
+  cite: "or/clackamas/johnson-city/ors.197a.420.txt#L84"
+  # Coordinator call 2026-12-05: county land outside Canby, Sandy, Molalla or
+  # Estacada's city limits but inside that town's own growth boundary is still
+  # RED -- ORS 197A.420(2) binds a county only within the Metro district
+  # (ors.197a.420.txt#L63) -- and is worded apart from land outside every
+  # boundary. No small-town boundary map is held, so the two cannot be told
+  # apart lot by lot; one generic sentence covers both, accurately.
+  words: >-
+    outside the Portland-area (Metro) urban growth boundary: beyond every
+    growth boundary state middle-housing and affordability rules do not apply
+    (ORS 197A.420(4)(a)(B), "Lands not within an urban growth boundary"), and
+    on county land in a small town's growth area state middle-housing rules
+    do not require the county to allow fourplexes (ORS 197A.420(2) binds a
+    county only within the Metro district,
+    or/clackamas/johnson-city/ors.197a.420.txt#L63), so the lot is red and
+    not screened
+
+# JURIS_CITY values (RLIS taxlots, upper case) of the cities in the three
+# counties that lie outside the Metro district. Metro's own cities, Forest
+# Grove included, are governed by the Metro boundary.
+own_ugb:
+  - BANKS
+  - BARLOW
+  - CANBY
+  - ESTACADA
+  - GASTON
+  - MOLALLA
+  - NORTH PLAINS
+  - SANDY
+
+# --- switched-off jurisdictions, by the layer the lot's zoning belongs to ---
+switched_off:
+  or/clackamas/lake-oswego:
+    colour: red
+    flag: LAKE-OSWEGO-SWITCHED-OFF
+    bind: jurisdiction_off
+    ruling: 2026-12-05-lake-oswego-red
+    cite: null
+    words: >-
+      Lake Oswego is switched off by owner decision (2026-07-24): the Mountain
+      Park planned development's 1968 covenants, HOA design review and
+      litigation risk make building by right there practically unbankable;
+      Steph ruled 2026-12-05 that every Lake Oswego lot reads red
+  or/clackamas/johnson-city:
+    colour: yellow
+    flag: JURISDICTION-OFF
+    ruling: null
+    cite: "or/clackamas/johnson-city/ors.197a.420.txt#L81"
+    words: >-
+      Johnson City is switched off: a manufactured-home park with no fourplex
+      land, and a city of 1,000 people or fewer, which the state
+      middle-housing law does not reach (ORS 197A.420(4)(a)(A)); no published
+      land use ordinance has been found
+  or/clackamas/rivergrove:
+    colour: yellow
+    flag: JURISDICTION-OFF
+    ruling: null
+    cite: "or/clackamas/johnson-city/ors.197a.420.txt#L81"
+    words: >-
+      Rivergrove is switched off: about 500 people and no multi-dwelling
+      zones, a city of 1,000 people or fewer, which the state middle-housing
+      law does not reach (ORS 197A.420(4)(a)(A))
+  or/multnomah/maywood-park:
+    colour: yellow
+    flag: JURISDICTION-OFF
+    ruling: null
+    cite: null
+    words: >-
+      Maywood Park is switched off: no multi-dwelling zoning of interest, and
+      no zoning map is held for it
+
+# --- cities with no rules file, by the taxlots' JURIS_CITY -----------------
+# Steph 2026-12-05: these stay YELLOW, each with a flag saying why.
+not_encoded:
+  FOREST GROVE:
+    colour: yellow
+    flag: CITY-CODE-NOT-HELD
+    ruling: 2026-12-05-small-cities-yellow
+    cite: null
+    words: >-
+      Forest Grove is not encoded yet: its code's chapters sit behind a
+      website check the agent will not get around, and wait on a person
+      saving them (HUMAN_TODO 28)
+  MOLALLA:
+    colour: yellow
+    flag: CITY-CODE-NOT-HELD
+    ruling: 2026-12-05-small-cities-yellow
+    cite: null
+    words: >-
+      Molalla is not encoded yet: five chapters of its code (special uses,
+      overlays, design, conditional uses, definitions) wait on a person
+      saving them (HUMAN_TODO 29)
+  NORTH PLAINS:
+    colour: yellow
+    flag: CITY-FOURPLEX-NOT-REQUIRED
+    ruling: 2026-12-05-small-cities-yellow
+    cite: "or/clackamas/johnson-city/ors.197a.420.txt#L72"
+    words: >-
+      North Plains is not encoded: a city outside Metro with fewer than
+      25,000 people owes duplexes only, not fourplexes (ORS 197A.420(3);
+      HUMAN_TODO 25D)
+  BANKS:
+    colour: yellow
+    flag: CITY-FOURPLEX-NOT-REQUIRED
+    ruling: 2026-12-05-small-cities-yellow
+    cite: "or/clackamas/johnson-city/ors.197a.420.txt#L72"
+    words: >-
+      Banks is not encoded: a city outside Metro under 2,500 people, which
+      the state middle-housing law does not require to allow a fourplex (ORS
+      197A.420(2)-(3); HUMAN_TODO 25D)
+  GASTON:
+    colour: yellow
+    flag: CITY-FOURPLEX-NOT-REQUIRED
+    ruling: 2026-12-05-small-cities-yellow
+    cite: "or/clackamas/johnson-city/ors.197a.420.txt#L81"
+    words: >-
+      Gaston is not encoded: a city outside Metro under 2,500 people, which
+      the state middle-housing law does not require to allow a fourplex (ORS
+      197A.420(2)-(4); HUMAN_TODO 25D)
+  BARLOW:
+    colour: yellow
+    flag: CITY-FOURPLEX-NOT-REQUIRED
+    ruling: 2026-12-05-small-cities-yellow
+    cite: "or/clackamas/johnson-city/ors.197a.420.txt#L81"
+    words: >-
+      Barlow is not encoded: a city outside Metro of 133 people (2020
+      census), 1,000 or fewer, which the state middle-housing law does not
+      reach at all (ORS 197A.420(4)(a)(A))

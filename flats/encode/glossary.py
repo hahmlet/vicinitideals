@@ -470,8 +470,10 @@ def _qualified(lines: Sequence[str], i: int) -> tuple[re.Match[str] | None, int]
 #: and only inside a declared ``definitions_at`` span, so a lettered sub-list
 #: inside a whole-code glossary is read as before. Added by the rel15 pack
 #: (2026-11-29) for docs-b1-232's Wood Village 410.030.
+#: The body may stand on the next line (the stacked form): library-242a's clean
+#: text of 410.030 sets each term alone (rel17 coverage pack, 2026-12-05).
 _LETTERED = re.compile(
-    r"^(?P<mark>[A-Z])\.\s+(?P<term>[A-Z][A-Za-z0-9'’/()\-]*(?:\s+[A-Za-z0-9'’/()\-]+){0,5})\.\s+(?P<body>\S.*)$"
+    r"^(?P<mark>[A-Z])\.\s+(?P<term>[A-Z][A-Za-z0-9'’/()\-]*(?:\s+[A-Za-z0-9'’/()\-]+){0,5})\.(?:\s+(?P<body>\S.*))?$"
 )
 
 
@@ -493,12 +495,34 @@ def _quote_lettered(lines: list[str]) -> list[str]:
         return lines
     out = list(lines)
     for i, m in best:
-        out[i] = f'{m.group("mark")}. "{m.group("term")}". {m.group("body")}'
+        body = m.group("body")
+        # A term alone on its line is set as the stacked form reads it, unlettered.
+        out[i] = f'{m.group("mark")}. "{m.group("term")}". {body}' if body else f'"{m.group("term")}".'
     return out
 
 
+#: The ORS pages are stored with every non-ASCII character as U+FFFD: the
+#: indent of non-breaking spaces, the curly quotes round a term and the section
+#: sign. Inside a glossary a leading run is the indent and any other one is
+#: taken as a quote, which is what stands round an ORS term ('(1) "County
+#: road" means'). Only the ORS documents hold the character, so no other
+#: reading moves. Added by the rel17 coverage pack (2026-12-05) when read-223-220
+#: stored ORS 368.001 and 801.305, the first ORS definitions held.
+_REPLACED_LEAD = re.compile("^\ufffd+")
+_ORS_HEADING = re.compile(r'^\d{1,3}[A-Z]?\.\d{3}\s+"[^"]+\."\s+(?=\(\d)')
+
+
+def _unreplace(line: str) -> str:
+    if "\ufffd" not in line:
+        return line
+    line = _REPLACED_LEAD.sub(lambda m: " " * len(m.group()), line).replace("\ufffd", '"')
+    # A one-definition section heads its text with the term: '801.305 "Highway."
+    # (1) "Highway" means ...'. The heading is blanked so the numbered entry reads.
+    return _ORS_HEADING.sub(lambda m: " " * len(m.group()), line)
+
+
 def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool = False) -> list[Entry]:
-    lines = [_PADDED_HYPHEN.sub("-", line) for line in text.splitlines()]
+    lines = [_PADDED_HYPHEN.sub("-", _unreplace(line)) for line in text.splitlines()]
     if lettered:
         lines = _quote_lettered(lines)
     out: list[Entry] = []
@@ -1031,7 +1055,7 @@ def read_all(layer: Layer) -> list[Chapter]:
                     pointers=tuple(p for part in parts for p in part.pointers),
                 )
             )
-    merged = _per_section(layer, stored)
+    merged = _per_section(layer, stored, cut)
     absorbed = {d for _, docs in merged for d in docs}
     return [c for c, _ in merged] + [c for c in out if c.doc not in absorbed]
 
@@ -1040,8 +1064,13 @@ def read_all(layer: Layer) -> list[Chapter]:
 _SECTION_ID = re.compile(r"^(?P<chapter>(?:[a-z]{2,7}\.)?\d+\.\d+)\.\d+[A-Z]?$")
 
 
+def _chapter_key(chapter: str) -> str:
+    """A chapter id without its publisher prefix, if any."""
+    return chapter.split(".", 1)[1] if re.match(r"^[a-z]{2,7}\.", chapter) else chapter
+
+
 def _per_section(
-    layer: Layer, stored: dict[str, Path]
+    layer: Layer, stored: dict[str, Path], cut: dict[str, object]
 ) -> list[tuple[Chapter, frozenset[str]]]:
     """A definitions chapter the store holds one section per document.
 
@@ -1053,24 +1082,41 @@ def _per_section(
     chapter of definitions (FOLLOWUPS 232). A declared section whose chapter
     is held this way stands for the chapter, and every sibling is read.
     """
+    def _section_path(doc_id: str) -> Path | None:
+        plain = stored.get(doc_id)
+        if plain is not None:
+            return plain
+        proof = cut.get(f"{layer.layer}/{doc_id}.txt")
+        if proof is None:
+            return None
+        # A prefixed id ("cmc.16.04.010") is cut as 16.04.010.
+        tail = doc_id.split(".", 1)[1] if re.match(r"^[a-z]{2,7}\.", doc_id) else doc_id
+        section = next((s for s in proof.sections if s.number == tail), None)
+        if section is None:
+            section = proof.sections[0] if len(proof.sections) == 1 else None
+        return DOCS / proof.path(section) if section is not None else None
+
     out: list[tuple[Chapter, frozenset[str]]] = []
     seen: set[str] = set()
     for doc in declared_all(layer):
         m = _SECTION_ID.match(doc.id)
-        if m is None or m.group("chapter") in seen:
+        if m is None:
             continue
-        chapter = m.group("chapter")
+        key = _chapter_key(m.group("chapter"))
+        if key in seen:
+            continue
         siblings = [
-            d
+            (d, _section_path(d.id))
             for d in layer.code
             if (s := _SECTION_ID.match(d.id)) is not None
-            and s.group("chapter") == chapter
-            and d.id in stored
+            and _chapter_key(s.group("chapter")) == key
         ]
+        siblings = [(d, path) for d, path in siblings if path is not None]
         if len(siblings) < 2:
             continue
-        seen.add(chapter)
-        parts = [_read_one(layer, d, stored[d.id]) for d in siblings]
+        seen.add(key)
+        chapter = _SECTION_ID.match(siblings[0][0].id).group("chapter")  # type: ignore[union-attr]
+        parts = [_read_one(layer, d, path) for d, path in siblings]
         entries = tuple(e for part in parts for e in part.entries)
         if not entries:
             continue
@@ -1092,7 +1138,9 @@ def _per_section(
             continue
         # The declared section was read on its own above; it is now part of
         # its chapter, and one chapter is reported, not two.
-        out.append((whole, frozenset(part.doc for part in parts)))
+        absorbed = {part.doc for part in parts}
+        absorbed.update(f"{layer.layer}/{d.id}.txt" for d, _ in siblings)
+        out.append((whole, frozenset(absorbed)))
     return out
 
 

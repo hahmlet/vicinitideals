@@ -1,0 +1,25 @@
+# Metro -- Metro Code footnotes (regional layer, or/metro).
+#
+# Metro Code 3.08 (Regional Transportation Functional Plan) prints two notes on
+# its chapter title, marks 1 and 2 on "CHAPTER 3.08" and "REGIONAL
+# TRANSPORTATION FUNCTIONAL PLAN" (the first three lines of the proof copy). Both are the
+# codifier's history of the chapter number, not regulation: note 1 says the
+# number used to hold a repealed advisory-committee chapter, note 2 gives the
+# ordinance that adopted the present chapter. Neither states a standard, a
+# dimension or a use, so neither can bind the pod. Read 2026-12-05
+# (library-242a-fix), which lets the chapter be cut into sections.
+notes:
+  - quote: "or/metro/metro-code.3.08.txt#L42"
+    digest: "06d4326dea6a"
+    state: dismissed
+    reason: >-
+      codification history of the chapter number: "formerly called Affordable Housing
+      Technical Advisory Committee (Repealed Ord. 00-860A § 2)"; states no standard
+
+  - quote: "or/metro/metro-code.3.08.txt#L45"
+    digest: "12e778a2b7d3"
+    state: dismissed
+    reason: >-
+      adopting-ordinance note for the chapter title: "now called The Regional Transportation
+      Functional Plan (Ordinance No. 10-1241B, § 5, adopted 06/10/10, effective 09/08/10)";
+      states no standard

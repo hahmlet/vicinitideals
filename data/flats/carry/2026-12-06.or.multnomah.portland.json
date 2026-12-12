@@ -1,0 +1,362 @@
+[
+ {
+  "field": "setback_scenic_corridor_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "831dcf657122f153648c6fee755e88ed7eaee7268d807faee6a6dc8bc4674575",
+  "new_quote": "or/multnomah/portland/33.480/33.480.040.txt#L50-L51,L53-L55,L60",
+  "old_fingerprint": "5398e20c7fd40b67576e73b422a913a5a14e9d7aafbb07b4130bc02aab8d75d0",
+  "old_quote": "or/multnomah/portland/33.480.txt#L107-L109,L112-L114,L119",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "setback_scenic_corridor_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "2d5ac8a7e3277d2d90e36ee87ad7c5e072392fd37ba6010847590148a93cb1f8",
+  "new_quote": "or/multnomah/portland/33.480/33.480.040.txt#L50-L51,L53-L55,L57",
+  "old_fingerprint": "ca1932f008c8423219da60660702a214e4998699392494174b05a3cccf24f5ec",
+  "old_quote": "or/multnomah/portland/33.480.txt#L107-L109,L112-L114,L116",
+  "when_key": "",
+  "zone": "RM2"
+ },
+ {
+  "field": "setback_front_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "fea18edfc9b4ecc9fd83c5a173291d4302127d9c4c574818f2efc2f59c3362f3",
+  "new_quote": "or/multnomah/portland/33.530/33.530.040.txt#L2-L3,L5",
+  "old_fingerprint": "1ea9bac826500834b8f55b04a8ceb4e2079c2e529c3cc2b9d0aff265eeece673",
+  "old_quote": "or/multnomah/portland/33.530.txt#L32,L34",
+  "when_key": "pdx_glendoveer_lr75",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_side_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "9d22ed5b2b5ef08c119429ccbf2ae406b338392da88fe6859884134bf6226b55",
+  "new_quote": "or/multnomah/portland/33.530/33.530.040.txt#L2-L3,L6,L8-L9",
+  "old_fingerprint": "7221c38900925674ff0a95eb211a3102864423b2d9c410ea76397866a701bd2a",
+  "old_quote": "or/multnomah/portland/33.530.txt#L32,L35,L37-L40",
+  "when_key": "pdx_glendoveer_lr75",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "1659e12263c45b8f0a3d3cb7dd4d9825cfbd0b9d3cf117b7ca1a677ad6faa3e7",
+  "new_quote": "or/multnomah/portland/33.530/33.530.040.txt#L2-L3,L7",
+  "old_fingerprint": "5dbdb087329c360cc4443c35bb04e77ba1fb016387b0a01d5c1e87300e11024e",
+  "old_quote": "or/multnomah/portland/33.530.txt#L32,L36",
+  "when_key": "pdx_glendoveer_lr75",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_rear_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "709d95045fb1e8ccb49c907ec283481059ad59e1f369811900d101e9dc0a2e66",
+  "new_quote": "or/multnomah/portland/33.530/33.530.040.txt#L2-L3,L7",
+  "old_fingerprint": "2fc2c8de8ca43f4dc0ec969e3c092c204853b6902f893b04eca61dc37046481e",
+  "old_quote": "or/multnomah/portland/33.530.txt#L32,L36",
+  "when_key": "alley_at_rear+pdx_glendoveer_lr75",
+  "zone": "R7"
+ },
+ {
+  "field": "setback_alley_side_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "306b534ed1b5c1cbad0d370a9ae4d1dea21720ee0154ef32cfdd358ea18f926a",
+  "new_quote": "or/multnomah/portland/33.530/33.530.040.txt#L2-L3,L6",
+  "old_fingerprint": "0ae9235633bf9d7bc200abd5ad8d3307636679469be395230fca7e4ba182dc18",
+  "old_quote": "or/multnomah/portland/33.530.txt#L32,L35",
+  "when_key": "pdx_glendoveer_lr75",
+  "zone": "R7"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "2c63343dcfdd3782d287e44708a5115827c3ff20a94ae57f080d651095c3b46d",
+  "new_quote": "or/multnomah/portland/33.532/33.532.250.txt#L3-L17",
+  "old_fingerprint": "3e61e40ee4b629075b3a3e979014964565dc4fff9117d5627f9c98809072cfe7",
+  "old_quote": "or/multnomah/portland/33.532.txt#L232-L248",
+  "when_key": "pdx_hayden_island",
+  "zone": "CR"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "1f381d90eb9989a55c831e0482f53faa450b5aa5547ce791ed50784aa7982162",
+  "new_quote": "or/multnomah/portland/33.532/33.532.250.txt#L3-L17",
+  "old_fingerprint": "d919e216150ee6fced67cab975f5d684e9edd636b4d81f783be16fc2b653c3a3",
+  "old_quote": "or/multnomah/portland/33.532.txt#L232-L248",
+  "when_key": "pdx_hayden_island",
+  "zone": "CM1"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "abf1f1b4aeafd692df608701ed6fbab9c4eaceda314dff5f3be39b081307942c",
+  "new_quote": "or/multnomah/portland/33.532/33.532.250.txt#L3-L17",
+  "old_fingerprint": "3369f33481cfe25c4c91395a19bba874a0f33a587cd129f13bcb446f863cd852",
+  "old_quote": "or/multnomah/portland/33.532.txt#L232-L248",
+  "when_key": "pdx_hayden_island",
+  "zone": "CM2"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "6042b62fa9a32889cf601a7471c3790978a9dd4c2635a5e87e2342c953724c29",
+  "new_quote": "or/multnomah/portland/33.532/33.532.250.txt#L3-L17",
+  "old_fingerprint": "9f277064f897be42b2fa96616f9c23ee6d4bea90de8c6beaea8154e79991a2f3",
+  "old_quote": "or/multnomah/portland/33.532.txt#L232-L248",
+  "when_key": "pdx_hayden_island",
+  "zone": "CM3"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "a8c0c23323bbc28c5b1b7baf374b68fcc212e3a3eb02a111d878715556eb46d6",
+  "new_quote": "or/multnomah/portland/33.532/33.532.250.txt#L3-L17",
+  "old_fingerprint": "c7aec664924dbb85b00696d61f5ebca95b097b2af96528b004805ac72e3e0964",
+  "old_quote": "or/multnomah/portland/33.532.txt#L232-L248",
+  "when_key": "pdx_hayden_island",
+  "zone": "CE"
+ },
+ {
+  "field": "setback_front_max_streets",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "365a661a11e0c00401f37c546eb6d2257824a95600f2ccface20f900b8604255",
+  "new_quote": "or/multnomah/portland/33.532/33.532.245.txt#L1-L2",
+  "old_fingerprint": "912ce5e88bf4dfff516a9cdde65a324ea3d253aa2f5b1d39d93817881495d132",
+  "old_quote": "or/multnomah/portland/33.532.txt#L225-L227",
+  "when_key": "pdx_hayden_island",
+  "zone": "CE"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "d07f2992f6c3225f70a45926a0dd91636987541a1045f653bb820eb0953f40ea",
+  "new_quote": "or/multnomah/portland/33.532/33.532.250.txt#L3-L17",
+  "old_fingerprint": "7d808b251fee991dbc90ac9e23afe3c36a59dcfb45604edd2c66492e21acce06",
+  "old_quote": "or/multnomah/portland/33.532.txt#L232-L248",
+  "when_key": "pdx_hayden_island",
+  "zone": "CX"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "e48e2c418034deaa31ae147abb24ab64a42599c075c5302956078fc101a16df5",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "37716b0002c73e068970b077569b1862b3f4b9e74302d65f3b38301876cf2f41",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "R20"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "f0a0ce6b11a041334db621f328ec49eaa0842f0c37f682349f0312a7af4d471d",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "f6d655d93e934f60110256882672ab005070d037f6fabc4527dc96c813020c36",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "R10"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "2a2272f3fb2cc34eb8c42c6bbe06b50ffa9313a34c0a9a34f624c34f752237c4",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "3b0b89589daba040e47c9b5166104b212c3f6a6347b26d16ce7cf92de8805e55",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "R7"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "9f1a63b40d8b5851d7f63ca8f5321ca8290dbb2350ea7d68e41503d3d6e72477",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "f1b3d73fbd013ebaf8948f5b97656f7ec3d883c132cb170568e84474e649bc52",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "R5"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "511c412e301a41ccecdd9fb779c472bfb6b5507da13458f1e76e52b168f52c55",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "905fecae77f356fcf39784efb5c13a2dc70e9f18a5a51c06966588075b637bf9",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "R2.5"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "a0c1b3feedb52ac0aab037e34faf0f37e875eb8b7d54ac417e3a084a0812fef5",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "a673b063ec3404443401c0803a23ca62b48b6364ca34955000ebf2e762db7bb0",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "RM1"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "bd585aaf04b73dca14ba70bf234a01c66e2abb7606c7b3d71923c5dc58dda16b",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "5a5ac2eb3ebc9838d0d2d83edea2f3ac5e64381d1bfa583c82d3f90e3daa95e2",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "RM2"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "20e848f2b7b52f67437dcf87afaffb667df5b9f1e0d8c3a25bcf7f9e724c78c4",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "111bdca00599b70ad15c441fabc5b9ba6ebf6d8e2b4dd9a054a46285cbf48850",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "CR"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "43df83e9578227b79da2a367f5dc43d129de56bae7daa3e9bef46d598c85524d",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "370ce614999339d6abdd1232978d6032a3eec76d1394a36ec09c79091a4452ee",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "CM1"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "f8555b90680f6efa486e9b1e7824831e258ab031b8986bb9c11593a927d3846f",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "898b3e346b55518fa70bf5dc5f344c32a956a394c7804b1ee3fad5988e998e82",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "CM2"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "c8e6480e109e3d1f58c77ca78bc132751c46f95b1d875d22abe7370936a05203",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "748c8bf224ee35054f860cdb4f2a4d07e48e6801700d39e73b66ba47ad589c6b",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "CM3"
+ },
+ {
+  "field": "max_impervious_pct",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "7e51a2ad540cc643919eb8fd1ef385d14acb72ad3937d8516025a685caf7b9fc",
+  "new_quote": "or/multnomah/portland/33.537/33.537.020.txt#L4-L13",
+  "old_fingerprint": "cb81cdd5d418bffffbffd574f8cc977d4a864b9bfa8179aec9da31c50a36978d",
+  "old_quote": "or/multnomah/portland/33.537.txt#L43-L45,L46-L54",
+  "when_key": "",
+  "zone": "CE"
+ },
+ {
+  "field": "min_building_height_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "d54bc4c9eedb924e4e44986fc66ded8cff5d3779ecd6719d1abce0ac86152130",
+  "new_quote": "or/multnomah/portland/33.538/33.538.230.txt#L4-L9",
+  "old_fingerprint": "016f253880fe624d4a097eb3a8549f92efea8eb88c369aa3f46a89e29be9eef1",
+  "old_quote": "or/multnomah/portland/33.538.txt#L110-L114",
+  "when_key": "",
+  "zone": "CM2"
+ },
+ {
+  "field": "min_building_height_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "cdf4f1970567eef5064716098dc48dfde9da490ec00fcf4e1615ed69df2a0e5b",
+  "new_quote": "or/multnomah/portland/33.538/33.538.230.txt#L4-L9",
+  "old_fingerprint": "5fb7034b81b61d494fadb16816a14c99050babc3feef6b93b8338def4ec415c4",
+  "old_quote": "or/multnomah/portland/33.538.txt#L110-L114",
+  "when_key": "",
+  "zone": "CM3"
+ },
+ {
+  "field": "min_building_height_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "eba12f8ac5cc21c509d4b276b33f24293682b177163771f153d58f974be4e02c",
+  "new_quote": "or/multnomah/portland/33.538/33.538.230.txt#L4-L9",
+  "old_fingerprint": "c5d5477395cdc507fe6daea573c35a8164db0033024f204046725cb2b8483124",
+  "old_quote": "or/multnomah/portland/33.538.txt#L110-L114",
+  "when_key": "",
+  "zone": "CE"
+ },
+ {
+  "field": "entrance_faces_street",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "3a837de7f201cf022d64f74395f3b690e58fea4a38d2781f26b444eb3cc32f91",
+  "new_quote": "or/multnomah/portland/33.545/33.545.120.txt#L6-L8,L18-L24",
+  "old_fingerprint": "594bbd82052e98c81463d6c4c558171040184b0a93c1e36ce55afc9c833406e6",
+  "old_quote": "or/multnomah/portland/33.545.txt#L64-L66,L80-L87",
+  "when_key": "pdx_lombard_subdistrict_a",
+  "zone": "RM2"
+ },
+ {
+  "field": "entrance_angle_max_deg",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "f5d789e9c2bea0224531a72d00e520a0d444913ff2bd52b78133bcd500c723b3",
+  "new_quote": "or/multnomah/portland/33.545/33.545.120.txt#L6-L8,L18-L24",
+  "old_fingerprint": "940b45fc698dd5fe3eea4fea786cdeba800a3a601cb87d93fb138b9c3a0d8730",
+  "old_quote": "or/multnomah/portland/33.545.txt#L64-L66,L80-L87",
+  "when_key": "pdx_lombard_subdistrict_a",
+  "zone": "RM2"
+ },
+ {
+  "field": "min_building_height_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "ecd64eae9d7c7f78a598ef8d2674c4eff2904907bf62b8bee7db4861ca523c2d",
+  "new_quote": "or/multnomah/portland/33.561/33.561.270.txt#L5-L17",
+  "old_fingerprint": "5115f81526dacc60e6efda57fe25236d060c6a6d73b1b6e17c0a4b9ae3b093c8",
+  "old_quote": "or/multnomah/portland/33.561.txt#L148-L165",
+  "when_key": "pdx_ni_building_line",
+  "zone": "CM2"
+ },
+ {
+  "field": "min_building_height_ft",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "c40f522cc45d3489f283eef879772f9b3b1b6f20538abde2b1da6a9e1cf5bb6b",
+  "new_quote": "or/multnomah/portland/33.561/33.561.270.txt#L5-L17",
+  "old_fingerprint": "05875930662b3bea8359aee2f440c7cdf813994d594fac35845fa49aea1d5aae",
+  "old_quote": "or/multnomah/portland/33.561.txt#L148-L165",
+  "when_key": "pdx_ni_building_line",
+  "zone": "CM3"
+ },
+ {
+  "field": "min_far",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "f088a17285d3210826453694d8d373455e9e153869dc4e6995f8a97739761b5f",
+  "new_quote": "or/multnomah/portland/33.562/33.562.220.txt#L3-L10",
+  "old_fingerprint": "1139c8bc4939a828a8fd65e30441fd05de56b5ec4e566251709e80bc702fc3e5",
+  "old_quote": "or/multnomah/portland/33.562.txt#L180-L186",
+  "when_key": "pdx_nw_min_far_cm2",
+  "zone": "CM2"
+ },
+ {
+  "field": "quadplex_allowed",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "fe21842c0c8b3372fb4fc78e0d318a556a02a49187f9ac6842128a43c9824507",
+  "new_quote": "or/multnomah/portland/33.562/33.562.100.txt#L5-L6",
+  "old_fingerprint": "9bd020cc630929154d528d1d3560e9ef9c3268e46024eaf15867d41dc981145b",
+  "old_quote": "or/multnomah/portland/33.562.txt#L62-L63",
+  "when_key": "pdx_nw_residential_limited",
+  "zone": "CM3"
+ },
+ {
+  "field": "min_far",
+  "layer": "or/multnomah/portland",
+  "new_fingerprint": "746935eaf7a7dca818f623134d5827e7a7ee6785b85f943a982eb4727c2580fd",
+  "new_quote": "or/multnomah/portland/33.562/33.562.220.txt#L3-L10",
+  "old_fingerprint": "faa664fb787434c938893ac36c5eb5c4940567c8e1f2714690bc7258f8fcca48",
+  "old_quote": "or/multnomah/portland/33.562.txt#L180-L186",
+  "when_key": "pdx_nw_min_far_cm3",
+  "zone": "CM3"
+ }
+]

@@ -61,7 +61,7 @@ from typing import Iterator, Sequence
 from flats.encode.crossrefs import _HEADING, LIKE, _cited_lines, _doc_ids
 from flats.encode.extract import _subject
 from flats.provenance.sections import printed
-from flats.provenance.store import ProvenanceStore
+from flats.provenance.store import ProvenanceStore, frozen
 from flats.rules.loader import load_rules
 from flats.rules.model import Layer
 
@@ -399,6 +399,11 @@ def render(rows: Sequence[Uncited], *, unfielded: bool = False) -> Iterator[str]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    with frozen():
+        return _main(argv)
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):  # pragma: no cover
         sys.stdout.reconfigure(errors="replace")
     args = list(sys.argv[1:] if argv is None else argv)

@@ -273,10 +273,15 @@ _C: tuple[ConditionDef, ...] = (
         "end, so a lot no public street ends near is answered False and the "
         "note does not reach it. Never answered True: a street ending near "
         "the lot does not say the lot is at that end, nor that the street is "
-        "a Minor Access Street. Unknown everywhere else, where the lot is "
+        "a Minor Access Street. In Gresham it is also answered False where "
+        "every street end within reach closes a dead-end run measured longer "
+        "than A5.501(F)'s 250 ft (cut at any touching line or name change, "
+        "less 54 ft of right-of-way): such a street is not a Minor Access "
+        "Street (coordinator call 2026-12-05-gresham-minor-access-by-measure). "
+        "Unknown everywhere else, where the lot is "
         "GREEN only if it clears at both answers. Hillsboro 12.50.110 D.4 "
         "reads the line-by-line fact street_end_frontage_unread instead.",
-        evidence="quadfit s1 public street centrelines (RLIS TYPE not alley, private road, unnamed drive or unimproved): no end point within flats.geom.street_end.REACH_FT of the taxlot",
+        evidence="quadfit s1 public street centrelines (RLIS TYPE not alley, private road, unnamed drive or unimproved): no end point within flats.geom.street_end.REACH_FT of the taxlot; in Gresham, or every such end closing a run longer than 250 ft (flats.geom.minor_access)",
         assume=None,
     ),
     ConditionDef(
@@ -315,6 +320,71 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "cooper_mountain_parks_overlay",
+        "site_fact",
+        "The lot includes Beaverton's Cooper Mountain Parks Overlay. BDC "
+        "20.22.45.4 puts a property's required open space inside the overlay "
+        "first, contiguous with the overlay open space mapped next door, and "
+        "\"set aside in a tract\" (20.22/20.22.45.txt#L28-L29,L36,L42) -- a "
+        "recorded non-buildable unit of land (bdc.90.definitions.txt"
+        "#L2645-L2646) a quadplex on one existing lot would have to create. "
+        "Answered by the city's own overlay layer (drawn_areas "
+        "cooper_mountain_parks_overlay, within 1 ft): a CM-MR, CM-HDR or "
+        "CM-CS lot that includes or touches it is held out of GREEN on its "
+        "open space, named; a lot clear of it is released (cov-wash "
+        "2026-12-05; mapped wash-gaps-2 2026-12-05).",
+        evidence="Beaverton pubCooperMtnPlanArea MapServer/29, Cooper Mountain Parks Overlay (flats/config/areas/or/washington/beaverton/cooper-mountain-parks-overlay.geojson)",
+        assume=None,
+    ),
+    ConditionDef(
+        "abuts_cooper_mountain_nature_park",
+        "site_fact",
+        "The lot shares a property line with Cooper Mountain Nature Park. "
+        "Beaverton Table 20.22.15 G.6 asks a 25 foot side or rear yard in "
+        "every CM zone, and note 25 limits it to \"property lines shared "
+        "with Cooper Mountain Nature Park\" (20.22/20.22.15.txt#L58-L61,"
+        "L195). Answered by the park as Metro ORCA and THPRD draw it "
+        "(drawn_areas cooper_mountain_nature_park, 21 ft reach with the "
+        "file's edge): True holds the CM yards out of GREEN without charging "
+        "the 25 feet; False releases them (wash-gaps-2 2026-12-05).",
+        evidence="Metro ORCA units 'Cooper Mountain Nature Park' (CMCP FeatureServer/3) and THPRD parks FeatureServer/0 OBJECTID_1 284 (flats/config/areas/or/washington/beaverton/cooper-mountain-nature-park.geojson)",
+        assume=None,
+    ),
+    ConditionDef(
+        "cooper_mountain_resource_overlay",
+        "site_fact",
+        "The lot lies within 25 feet of Beaverton's Cooper Mountain "
+        "Resource Overlay. BDC 60.37 binds properties containing the overlay "
+        "(Figure 60.37.10.1, its line on each property fixed by the 60.37.15 "
+        "mapping protocol), bars new structures in it unless exempt or "
+        "approved on a Resource Overlay application, and exempts only work "
+        "more than 25 feet from it (bdc.60.37.resource-overlay.txt#L30-L32,"
+        "L246-L247,L260-L261). Answered by the city's overlay layer "
+        "(drawn_areas cooper_mountain_resource_overlay): True holds the CM "
+        "lot out of GREEN on quadplex_allowed, False releases it "
+        "(wash-gaps-2 2026-12-05: cautious).",
+        evidence="Beaverton pubCooperMtnPlanArea MapServer/8, Cooper Mountain Resource Overlay (flats/config/areas/or/washington/beaverton/cooper-mountain-resource-overlay.geojson)",
+        assume=None,
+    ),
+    ConditionDef(
+        "king_city_regulating_plan_reserved",
+        "site_fact",
+        "The lot lies on ground King City's Kingston Terrace Regulating Plan "
+        "(Figure 16.114-9) reserves within the Town Center for the Municipal "
+        "Zone (a future City Hall, library and public facilities, or the "
+        "Clean Water Services pump station site) or for public parks and open "
+        "space (16.114/16.114.100.txt#L22-L26,L30-L31). The figure is a "
+        "picture in the code (16.114/16.114.070.txt#L10); since wash-gaps-2 "
+        "(2026-12-05) its two Municipal Zone sites and three Park Zone strips "
+        "are traced, placed by three registrations of the plan boundary and "
+        "grown 150 ft for their disagreement. A lot touching that area is "
+        "held YELLOW, named; a lot clear of it is answered False and released. "
+        "The figure only 'illustrates' the parks (B.4), so the trace holds and "
+        "never refuses.",
+        evidence="traced: King City Figure 16.114-9, the Kingston Terrace Regulating Plan (KCMC 16.114.070), drawn_areas king-city/kingston-terrace-reserved.geojson",
+        assume=None,
+    ),
+    ConditionDef(
         "near_named_street_200ft",
         "site_fact",
         "The taxlot lies within 200 feet of a street the code names. "
@@ -322,10 +392,11 @@ _C: tuple[ConditionDef, ...] = (
         "or commonwall row outright only \"within 200 feet of Eagle Creek "
         "Rd, Hinman Rd, or a street with a major collector classification "
         "or higher\". Measured to the centrelines of the two named streets "
-        "(flats.geom.named_street); the collector half is not held, so a "
-        "lot near an unlisted collector is answered False and screens RED. "
-        "The code tests the dwelling, so the placement area is also cut to the band.",
-        evidence="quadfit s1 street centrelines named Eagle Creek Rd or Hinman Rd: the taxlot's distance to the nearest, at most flats.geom.named_street.REACH_FT",
+        "and, on Estacada's lots, of every street the 2024 TSP Figure 12 "
+        "(traced) classes Major Collector or Arterial, planned lines left out "
+        "(flats.geom.named_street). A Minor Collector (Currin Creek Dr) is not "
+        "an origin. The code tests the dwelling, so the placement area is also cut to the band.",
+        evidence="quadfit s1 street centrelines named Eagle Creek Rd or Hinman Rd, plus the Major Collector and Arterial lines of flats/config/areas/or/clackamas/estacada/street-class.geojson (Estacada lots): the taxlot's distance to the nearest, at most flats.geom.named_street.REACH_FT",
         assume=None,
     ),
     ConditionDef(
@@ -1330,23 +1401,6 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
-        "estacada_airport_overlay",
-        "site_fact",
-        "The lot lies in or within 25 ft of Valley View Airport's Airport "
-        "Safety and Compatibility overlay as Estacada's code defines it (EMC "
-        "16.54; 16.08.010: the direct impact area within 5,000 ft of the "
-        "runway, the runway protection zone, the approach and transitional "
-        "surfaces). Housing there is barred (runway protection zone, "
-        "transitional surface), capped at 1 to 4 units an acre (approach), "
-        "or limited by a rule the code does not state (direct impact area), "
-        "and no published map draws the surfaces.",
-        evidence=(
-            "the surfaces built from 16.08.010's definitions on the FAA's "
-            "Valley View runway polygon -- held as Estacada's drawn_areas"
-        ),
-        assume=None,
-    ),
-    ConditionDef(
         "gladstone_parking_exception_area",
         "site_fact",
         "The lot lies inside the Gladstone Town Center or within a quarter "
@@ -1526,21 +1580,78 @@ _C: tuple[ConditionDef, ...] = (
         "The lot lies on the Local Street Connectivity Lands of a Washington "
         "County community plan (Raleigh Hills - Garden Home, Bull Mountain, "
         "Aloha - Reedville - Cooper Mountain, Cedar Hills - Cedar Mill, "
-        "Sunset West, Bethany or Metzger - Progress), where development must "
-        "provide on-site "
+        "Sunset West, Bethany with its North Bethany Subarea, or Metzger - "
+        "Progress), where development must provide on-site "
         "streets that connect to the street system (Bull Mountain: blocks no "
         "longer than 530 ft). The street's ground is not measured, so the lot "
         "cannot be GREEN (coordinator ruling 2026-10-30). Answered from each "
         "plan's Local Street Connectivity map, traced as Washington County's "
         "drawn_areas (FOLLOWUPS 109 chunk 7, FOLLOWUPS 135 chunk 6 "
-        "re-read); a lot the lands cut stays unknown.",
+        "re-read, FOLLOWUPS 246 North Bethany); a lot the lands cut stays "
+        "unknown.",
         evidence=(
             "The Local Street Connectivity maps of the Raleigh Hills - Garden "
             "Home, Bull Mountain, Aloha - Reedville - Cooper Mountain, Cedar "
             "Hills - Cedar Mill, Sunset West, Bethany and Metzger - Progress "
             "Community Plans (Washington County), traced 2026-10-30 and "
-            "2026-10-31"
+            "2026-10-31, and Map 19 of the North Bethany Subarea Plan, traced "
+            "2026-12-06"
         ),
+        assume=None,
+    ),
+    ConditionDef(
+        "abuts_stub_street",
+        "site_fact",
+        "A public street stops at the lot, end-on, so that carrying it on "
+        "would run it into or through the site. Washington County CDC 408-5.3 "
+        "has on-site streets connect to every existing or approved stub "
+        "street that abuts the development site (408-6.2 E on the mapped "
+        "lands), and 418-2.3 keeps structures off the stub's extension; the "
+        "pod's court is a parking lot that 408-2.1 C brings under 408 (Steph "
+        "2026-12-05), so the lot fails check parking_lot_street. True where "
+        "the street's line carried on enters the lot within 40 ft of a public "
+        "street's true end; False where no street ends within 200 ft or none "
+        "carried on meets the lot; unknown where a private road ends there, "
+        "the line meets the lot 40-80 ft past the end, or the ends were not "
+        "read (flats.geom.stub_street). An approved stub not yet built is in "
+        "no centreline file.",
+        evidence="quadfit s1 street centrelines' end points (RLIS TYPE; whole and public networks), each carried on in the direction its street ran, against the taxlot (flats.geom.stub_street, bridge column stub_streets_json)",
+        assume=None,
+    ),
+    ConditionDef(
+        "washington_pedestrian_bicycle_district",
+        "site_fact",
+        "The lot lies in a Pedestrian/Bicycle District of the Washington "
+        "County Transportation System Plan's Pedestrian System map. CDC 408-6 "
+        "applies its review standards to these lands exactly as to a "
+        "community plan's Local Street Connectivity Lands, and 408-6.2 says "
+        "on-site streets shall be provided; the pod's court is a parking lot "
+        "that 408-2.1 C brings under 408 (Steph 2026-12-05), so a lot inside "
+        "fails check parking_lot_street (coordinator call "
+        "2026-12-06-washco-ped-bike-district-same-as-connectivity-lands). "
+        "Answered from the county's TSP_Layers layer 13 (drawn_areas "
+        "washington_pedestrian_bicycle_district); a lot the line cuts stays "
+        "unknown.",
+        evidence="Washington County TSP_Layers MapServer layer 13 (Pedestrian polygons), the 13 features of Type 'Pedestrian/Bicycle District', fetched 2026-12-06",
+        assume=None,
+    ),
+    ConditionDef(
+        "washington_408_accessway",
+        "site_fact",
+        "Building the pod's court (a parking lot, 408-2.1 C) on land no "
+        "Local Street Connectivity map shows may owe a pedestrian and bicycle "
+        "way across the lot under Washington County CDC 408-5.4 where a map "
+        "puts one there: a trail the county's Transportation System Plan "
+        "draws across or beside the lot, or a Regional Trail Refinement Area "
+        "it touches (408-5.4 B(2), C, G; 408-5.3's stub trails); and "
+        "408-2.1 E may bring 408-6 to a lot of five acres or more. Nothing "
+        "places the trail's ground, so such a lot is held. An accessway to "
+        "an abutting parcel that no map shows (408-5.4 B) holds nothing: "
+        "Steph 2026-12-07, ignore unless mapped. Answered from the county's "
+        "taxlots and TSP trail layers (drawn_areas "
+        "washington_408_accessway): True on the lots the file holds, False "
+        "elsewhere.",
+        evidence="Washington County Open_Data_AGOL MapServer layers 1 (Tax Lots) and 2 (Land Use Districts) and TSP_Layers layers 11 (Trails) and 14 (Regional Trail Refinement Areas), fetched 2026-12-06 (drawn_areas washington_408_accessway)",
         assume=None,
     ),
     ConditionDef(
@@ -1668,6 +1779,27 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "cedar_mill_asc12_road",
+        "site_fact",
+        "The Washington County lot lies within 60 ft of the centreline of one "
+        "of the three arterial stretches where Area of Special Concern 12 of "
+        "the Cedar Hills - Cedar Mill Community Plan says 'ROW shall be 98 "
+        "feet' for land development actions: Murray between Sherry Street "
+        "and Cornell Road, Barnes Road between Saltzman Road and the Johnson "
+        "Creek wetland, and Cornell Road between Dale Avenue and 143rd "
+        "Avenue (CDC 300-1 makes the plan's ASCs bind development). Its "
+        "street line on that stretch then dedicates to 49 ft from the "
+        "centreline, not the county's arterial 45. Answered from the three "
+        "stretches traced on Metro's street centrelines, held as Washington "
+        "County's drawn_areas.",
+        evidence=(
+            "Metro RLIS street centrelines between the cross streets ASC 12 "
+            "names, and the Johnson Creek crossing of Barnes Road, traced "
+            "2026-12-04 (drawn_areas cedar_mill_asc12_road)"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "raleigh_hills_asc_u",
         "site_fact",
         "The parcel is Area of Special Concern U of the Raleigh Hills - "
@@ -1777,6 +1909,51 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "wilsonville_iamp_overlay",
+        "site_fact",
+        "The Wilsonville parcel lies wholly or partly in the Wilsonville Road "
+        "Interchange Area Management Plan (IAMP) Overlay Zone (WDC 4.133, "
+        "Figure I-1). Access to a public street there is a Class II decision "
+        "made after joint City and ODOT review against the IAMP Access "
+        "Management Plan (4.133.04(.04)), and a development needing a "
+        "Development Permit submits a Traffic Impact Analysis judged on "
+        "words such as 'the least negative impact', after which the City may "
+        "deny, approve, or approve with conditions (4.133.05(.01) C, E, F). "
+        "A review deciding on more than measured standards: GREEN with "
+        "CLEAR-OBJECTIVE inside an urban growth boundary (Steph 2026-10-15), "
+        "else YELLOW with REVIEW-CONDITIONS. Answered from the city's Figure "
+        "I-1, traced as Wilsonville's drawn_areas (cov-clack-c, 2026-12-05).",
+        evidence=(
+            "the city's IAMP Overlay map (Figure I-1, GeoPDF of 2023-06-16), "
+            "its boundary stroke read as a vector path and georeferenced from "
+            "the map's own coordinates"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "wilsonville_future_street",
+        "site_fact",
+        "Some of the Wilsonville parcel comes within the required setback of a "
+        "future street the city's adopted Transportation System Plan draws "
+        "(Roadway Extensions RE-04 to RE-17 and the RE-P cards), widened by "
+        "how far the drawing may sit from the ground. WDC 4.113(.02) A.4 and "
+        "B.4: no structure shall be erected within the required setback for "
+        "any future street shown within the adopted TSP. The plan draws the "
+        "streets only on NO SCALE figures, so where a planned street and its "
+        "setback fall on such a lot is not known to within the setback's own "
+        "width: True holds the lot open (YELLOW), never RED; False lifts it. "
+        "Answered from the figures traced as Wilsonville's drawn_areas "
+        "(wilsonville-future-streets, 2026-12-05).",
+        evidence=(
+            "the TSP's Figure 3-2 and its quadrant project figures 5-3 to 5-8, "
+            "georeferenced on street intersections and the city's centrelines "
+            "and traced line by line, plus the city's own 2012 'Future' "
+            "functional-class lines; each line carries its class's setback "
+            "reach and its figure's fit error"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "whvs_plan_district",
         "site_fact",
         "The Hillsboro lot lies inside the Witch Hazel Village South Plan "
@@ -1877,6 +2054,21 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "pdx_shared_court_front",
+        "site_fact",
+        "The lot has a front lot line on a shared court, a street paved as one "
+        "space for cars, people and bicycles (PCC 33.910.030). 33.110.263.C.1 "
+        "and 33.120.282.C.1 then limit the lot to a house, an attached house or "
+        "a duplex, with or without an ADU: no fourplex. No layer marks a shared "
+        "court. Assumed unknown; answered False only, where no street line of "
+        "the lot is one a private road or drive makes (pdx-gaps-1204).",
+        evidence=(
+            "s4's street_kind_json, RLIS TYPE 1700 / 1800 centrelines "
+            "(flats.ingest.quadfit.observed_shared_court_front)"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "flag_lot_by_code",
         "site_fact",
         "The lot is a flag lot as its own city's code defines one, in a city "
@@ -1946,6 +2138,19 @@ _C: tuple[ConditionDef, ...] = (
         evidence=(
             "the Map 521-3 1:1 area as Portland Maps publishes it (BPS Zoning Code Layers "
             "layer 50) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_ec_122nd_avenue",
+        "site_fact",
+        "The lot is in the East Corridor plan district's 122nd Avenue "
+        "subdistrict (PCC 33.521.300, Map 521-1). On a site whose floor area "
+        "is all in Residential uses the maximum setback from a street lot "
+        "line is 20 ft (33.521.300.C), on every street.",
+        evidence=(
+            "the 122nd Avenue subdistrict outline as Portland Maps publishes it "
+            "(BPS Zoning Code Layers layer 1) -- held as Portland's drawn_areas"
         ),
         assume=None,
     ),
@@ -2021,6 +2226,114 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "pdx_ni_building_line",
+        "site_fact",
+        "The lot has frontage on a street North Interstate plan district Map "
+        "561-4 draws, where buildings extend to the street lot line and their "
+        "exterior walls must be at least 25 feet high (PCC 33.561.270; "
+        "multi-dwelling zones are exempt). Assumed unknown: it decides the colour.",
+        evidence=(
+            "the Map 561-4 stretches as Portland Maps publishes them "
+            "(required-building-lines.geojson PLDIST NI) and the lots with 20 ft "
+            "or more of lot line along one -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_wp_min_far",
+        "site_fact",
+        "The lot is in West Portland Multicultural Subdistrict A or B, where the "
+        "minimum floor area ratio is 1.5 to 1 outside the single-dwelling and "
+        "RM1 zones (PCC 33.595.210.C).",
+        evidence=(
+            "the Subdistrict A and B outlines (Portland Maps BPS zoning layers, "
+            "plan-subdistricts) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_hollywood_min_far",
+        "site_fact",
+        "The lot is in Hollywood Subdistrict A, where the minimum floor area "
+        "ratio is 1 to 1, parking floor area not counted (PCC 33.536.240.C).",
+        evidence=(
+            "the Subdistrict A outline (Portland Maps BPS zoning layers, "
+            "plan-subdistricts) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_wp_subdistrict_c",
+        "site_fact",
+        "The lot is in West Portland Multicultural Subdistrict C, where RM1, RM2 "
+        "and RM3 sites take a rear setback of 25 percent of the site's depth, no "
+        "more than half of it vehicle area (PCC 33.595.270.B).",
+        evidence=(
+            "the Subdistrict C outline (Portland Maps BPS zoning layers, "
+            "plan-subdistricts) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_wp_max_far_half",
+        "site_fact",
+        "The lot is in a West Portland Multicultural Map 595-4 area whose "
+        "maximum floor area ratio is 0.5 to 1 (PCC 33.595.210.B).",
+        evidence=(
+            "the Map 595-4 0.5:1 features of Portland Maps BPS zoning layer 50 "
+            "-- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_kenton_min_far",
+        "site_fact",
+        "The lot is in a Kenton plan district Map 538-3 area whose minimum floor "
+        "area ratio is 1 to 1 (PCC 33.538.220.B).",
+        evidence=(
+            "the Map 538-3 MINFAR 1:1 features of Portland Maps BPS zoning layer "
+            "50 -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_south_shore",
+        "site_fact",
+        "The lot is in Portland's Columbia South Shore plan district, where every "
+        "development meets the EG2 zone's pedestrian standards, a 6 ft walk "
+        "(PCC 33.515.257, 33.140.240).",
+        evidence=(
+            "the Columbia South Shore plan district outline (Portland Maps BPS "
+            "zoning layer 0) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_nw_min_far_cm2",
+        "site_fact",
+        "The lot is in Portland's Northwest plan district, where new "
+        "development in the CM2 zone must reach a floor area ratio of at least "
+        "1.5 to 1 (PCC 33.562.220.B.1.a).",
+        evidence=(
+            "the Northwest plan district outline (Portland Maps BPS zoning layer "
+            "0) -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
+        "pdx_nw_min_far_cm3",
+        "site_fact",
+        "The lot is in Portland's Northwest plan district within 200 ft of a "
+        "Map 562-7 main street or the streetcar alignment, where new "
+        "development in the CM3 zone must reach a floor area ratio of at least "
+        "1.5 to 1 (PCC 33.562.220.B.1.b).",
+        evidence=(
+            "the Northwest outline cut to 240 ft of the Map 562-7 main street and "
+            "streetcar centrelines -- held as Portland's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "pdx_lombard_subdistrict_a",
         "site_fact",
         "The lot is in Subdistrict A of Portland's Lombard Street plan "
@@ -2085,7 +2398,19 @@ _C: tuple[ConditionDef, ...] = (
         "the Powell Boulevard sound wall, South Auditorium's landscaped "
         "street edge, or Hayden Island's commercial height step and floor "
         "area rules; or York's required non-residential floor area on EX "
-        "sites (33.597.135), held on its EX Subdistricts B, D, E and F. The lot stays in review. Assumed unknown: it "
+        "sites (33.597.135), held on its EX Subdistricts B, D, E and F. Gateway and "
+        "East Corridor lots are answered by measuring the drawn plan's vehicle "
+        "areas instead (MEASURE-PDX-PLAN-PARKING, 2026-12-05), and so are "
+        "Northwest, North Interstate, Hollywood (outside Subdistrict A), "
+        "Sandy, Hayden Island and Lombard lots whose every held rule is now "
+        "measured on the plan (MEASURE-PDX-PLAN-RULE) or read in the zone "
+        "file (pdx-plan-measures-2, 2026-12-05); and West Portland (outside "
+        "700 ft of I-5 in Subdistricts A and B and on CM2 and CM3 lots), Powell "
+        "Boulevard, Columbia South Shore (away from its mapped streetscapes, "
+        "trails, archaeology, low view-corridor heights and environmental "
+        "zones), Kenton (more than 10 ft from a Map 538-4 line) and Glendoveer "
+        "lots likewise (pdx-plan-measures-3, 2026-12-05). The lot stays in "
+        "review. Assumed unknown: it "
         "decides the colour.",
         evidence=(
             "the plan district lot tracing in "
@@ -2114,6 +2439,26 @@ _C: tuple[ConditionDef, ...] = (
             "every public street lot line's half-width off Metro's centrelines "
             "and its class on the county's Road Functional Classification "
             "(LandUsePlanning EPL_Layers 46, pipeline street_class_multco)"
+        ),
+        assume=None,
+    ),
+    # Lane cov-clack-b (2026-12-05, FOLLOWUPS 232 Estacada report item 5).
+    ConditionDef(
+        "estacada_street_widening_unread",
+        "site_fact",
+        "A street the Downtown (D) lot abuts is proposed for widening or "
+        "relocation, so Estacada's special street setback applies: the "
+        "zone's front or street-side setback 'plus one-half of the ultimate "
+        "planned street right-of-way width, as measured from the street "
+        "centerline' (EMC 16.26.040 (C)(4)). Which streets the city proposes "
+        "to widen is the 2024 Transportation System Plan's project list, "
+        "whose downtown entries upgrade streets to its cross sections "
+        "(e.g. A2 SW 3rd Ave, Figure 22) without saying whether the "
+        "right-of-way grows; no layer reads it per street line. Assumed "
+        "unknown: it decides the colour.",
+        evidence=(
+            "the 2024 TSP project list (Section Six) and cross sections, "
+            "street by street -- not held as data"
         ),
         assume=None,
     ),
@@ -2457,15 +2802,18 @@ PARK_CONDITIONS: tuple[str, ...] = ("abuts_park",)
 #: inside a zone -- on a map nobody publishes as data, in a layer the city
 #: publishes apart from its zoning, or along a line the code names in words.
 DRAWN_CONDITIONS: tuple[str, ...] = (
+    "abuts_cooper_mountain_nature_park",
     "beaverton_downtown_connections_unmeasured",
     "beaverton_downtown_corner_enhancement",
     "beaverton_significant_grove",
     "bethany_asc_1",
     "bethany_asc_1a",
     "bethany_asc_3",
+    "cedar_mill_asc12_road",
     "clackamas_historic_landmark",
+    "cooper_mountain_parks_overlay",
+    "cooper_mountain_resource_overlay",
     "east_hillsboro_city_standards",
-    "estacada_airport_overlay",
     "fairview_outside_storefront_district",
     "fuller_road_station_community",
     "gladstone_parking_exception_area",
@@ -2474,6 +2822,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "hillsboro_center_core",
     "hillsboro_downtown_plan_district",
     "inside_mapped_use_area",
+    "king_city_regulating_plan_reserved",
     "north_bethany_kaiser_main_street",
     "north_bethany_park_blocks",
     "north_bethany_special_setbacks",
@@ -2484,6 +2833,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "oregon_city_thimble_creek",
     "pdx_east_corridor_min_far_half",
     "pdx_east_corridor_min_far_one",
+    "pdx_ec_122nd_avenue",
     "pdx_eastern_pattern_area",
     "pdx_gateway_min_far",
     "pdx_glendoveer_lr75",
@@ -2492,11 +2842,20 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "pdx_johnson_creek_land_division",
     "pdx_johnson_creek_unmeasured",
     "pdx_kenton_building_line",
+    "pdx_kenton_min_far",
     "pdx_lombard_subdistrict_a",
+    "pdx_hollywood_min_far",
     "pdx_min_site_frontage_area",
+    "pdx_ni_building_line",
+    "pdx_nw_min_far_cm2",
+    "pdx_nw_min_far_cm3",
     "pdx_nw_residential_limited",
     "pdx_plan_district_unmeasured",
+    "pdx_south_shore",
     "pdx_special_building_setback",
+    "pdx_wp_max_far_half",
+    "pdx_wp_min_far",
+    "pdx_wp_subdistrict_c",
     "raleigh_hills_asc_u",
     "rockwood_design_district",
     "sandy_bornstedt_village",
@@ -2506,12 +2865,16 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "troutdale_airport_surface",
     "troutdale_cfec_parking_area",
     "troutdale_town_center",
+    "washington_408_accessway",
     "washington_local_street_connectivity",
+    "washington_pedestrian_bicycle_district",
     "washington_plan_review",
     "washington_plan_rule_unmeasured",
     "washington_special_area_street",
     "whvs_plan_district",
     "willamette_historic_district",
+    "wilsonville_iamp_overlay",
+    "wilsonville_future_street",
 )
 
 #: The site facts about what zone lies across the STREET from a street lot

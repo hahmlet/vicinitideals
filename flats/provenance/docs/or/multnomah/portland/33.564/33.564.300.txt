@@ -1,0 +1,2 @@
+33.564.300  Minimum Site Size for a  Land Division or Planned Development
+In the  R7  zone, land divisions or Planned Developments are allowed only on sites that are at least 20 acres in size.

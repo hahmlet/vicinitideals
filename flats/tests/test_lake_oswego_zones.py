@@ -244,3 +244,52 @@ def test_r3_gained_the_band_its_own_ruling_said_it_could_not_have(
     for zone in ("R-2", "R-0"):
         loose = rules.resolve(LAYER, zone, ("unit_lots",), lot={"lot_sqft": 1500})
         assert loose.values["quadplex_allowed"].value is True, zone
+
+
+# --- the floor-area formula (FOLLOWUPS 240, cards-240-work 2026-12-07) --------
+
+#: The zones whose dimensional tables print a MAX. FLOOR AREA as a formula of
+#: lot size: Table 50.04.001-1 for R-7.5, R-10 and R-15, "3,000 sq. ft. +
+#: [(actual lot size - 5,800 sq. ft.) x 0.19]" (L92-L98, applied to dwellings
+#: at L280), and Table 50.04.001-3 for R-DD, R-5 and R-6, "2,750 sq. ft. +
+#: [(actual lot size - 6,000 sq. ft.) x 0.19]" (L551-L568). The pod's 4,000
+#: sq ft of floor misses the first under about 11,063 sq ft of lot and the
+#: second under about 12,579.
+FLOOR_AREA_ZONES = ("R-15", "R-10", "R-7.5", "R-6", "R-5", "R-DD")
+DIMENSIONAL = "or/clackamas/lake-oswego/50.04.dimensional.txt"
+
+
+def test_the_floor_area_formula_is_printed_where_this_test_says() -> None:
+    text = ProvenanceStore().load(DIMENSIONAL).text.splitlines()
+    assert text[95].startswith("3,000 sq. ft. + [(actual lot size") and "5,800 sq. ft.) x 0.19]" in text[95]
+    assert "R-7.5, R-10, and R-15" in text[279]
+    assert text[552].startswith("2,750 sq. ft. + [(actual lot size") and "6,000 sq. ft.) x 0.19]" in text[552]
+
+
+def test_the_floor_area_formula_blocks_switching_lake_oswego_on() -> None:
+    """No field holds a cap written as a formula of lot size (``max_far`` is a
+    ratio) and LOC's definition of floor area is not stored, so the cap is
+    not encoded. That is safe only while the layer is switched off and RED
+    (rulings 2026-07-24-lake-oswego-excluded, 2026-12-05-lake-oswego-red). The
+    day somebody switches it on, every zone above must carry a floor-area
+    hold first, or a lot too small for the pod's floor area screens GREEN."""
+    layer = load_rules()[LAYER]
+    if not layer.eligible:
+        return
+    missing = [
+        zone
+        for zone in FLOOR_AREA_ZONES
+        if zone in layer.zones and layer.zones[zone].values.get("max_far") is None
+    ]
+    assert not missing, (
+        f"Lake Oswego is switched on, but {missing} hold no floor-area cap: encode LOC "
+        "50.04.001.1.d / 50.04.001.2.d (the formula of lot size) before screening"
+    )
+
+
+def test_and_the_card_that_owes_it_stays_open() -> None:
+    """The reading card is the other half of the record: while the cap is not
+    encoded it must stay an open ``encode``, never quietly closed."""
+    layer = load_rules()[LAYER]
+    card = layer.readings["50.04.dimensional.txt#50.04.001.1"]
+    assert card.outcome == "encode"

@@ -30,8 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Sequence
 
-from flats.provenance.store import ProvenanceError, ProvenanceStore
-
+from flats.provenance.store import ProvenanceError, ProvenanceStore, remembered
 #: How the four codifiers in this corpus print a page number, measured from
 #: their own footers rather than guessed:
 #:
@@ -318,6 +317,10 @@ def write(store: ProvenanceStore, page_index: PageIndex, *, extractor: str) -> N
 
 
 def read(store: ProvenanceStore, path: str) -> PageIndex | None:
+    return remembered(("pages", store.root, path), lambda: _read_pages(store, path))
+
+
+def _read_pages(store: ProvenanceStore, path: str) -> PageIndex | None:
     """A document's page map, or None where it has none or has moved on.
 
     A map is bound to the exact text it was built from. If the document has

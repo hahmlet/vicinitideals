@@ -39,7 +39,7 @@ from __future__ import annotations
 import enum
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -435,6 +435,10 @@ class Flag:
     #: This lot's own severity where it differs from the type's -- 0 when
     #: the lot clears even at the flag's worst reading (Steph 2026-10-02).
     severity: int | None = None
+    #: What the reason rests on -- a held code passage, a ruling id, or a
+    #: measurement/design note (:class:`flats.score.cites.Cite`), attached
+    #: where the row is written. Never read by the colour, never compared.
+    cite: Any = field(default=None, compare=False)
 
     def as_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"code": self.code, "key": self.key, "by": self.by}
@@ -444,6 +448,8 @@ class Flag:
             out["source"] = self.source
         if self.severity is not None:
             out["severity"] = self.severity
+        if self.cite:
+            out["cite"] = _cite_key(self.cite)
         return out
 
     @classmethod
@@ -456,6 +462,7 @@ class Flag:
             bounds=(float(b[0]), float(b[1])) if b is not None else None,
             source=d.get("source", ""),
             severity=d.get("severity"),
+            cite=_cite_from(d.get("cite")),
         )
 
 
@@ -481,6 +488,9 @@ class Bind:
     relief_tier: str | None = None
     #: Whether anybody has read the chapter granting that path.
     relief_confirmed: bool = False
+    #: What the miss rests on (:class:`flats.score.cites.Cite`), as on
+    #: :attr:`Flag.cite`. Never read by the colour, never compared.
+    cite: Any = field(default=None, compare=False)
 
     def as_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"check": self.check}
@@ -496,6 +506,8 @@ class Bind:
             out["relief_tier"] = self.relief_tier
         if self.relief_confirmed:
             out["relief_confirmed"] = True
+        if self.cite:
+            out["cite"] = _cite_key(self.cite)
         return out
 
     @classmethod
@@ -509,7 +521,30 @@ class Bind:
             relief=d.get("relief"),
             relief_tier=d.get("relief_tier"),
             relief_confirmed=bool(d.get("relief_confirmed", False)),
+            cite=_cite_from(d.get("cite")),
         )
+
+
+def _cite_key(cite: Any) -> Any:
+    """What a row stores for a cite: its short key
+    (:attr:`flats.score.cites.Cite.key`), never the full text, which is
+    re-read from config where the reason is shown (2026-12-05: a lot row's
+    cites cost ~3 KB in full)."""
+    key = getattr(cite, "key", None)
+    return key if isinstance(key, str) else cite
+
+
+def _cite_from(d: Any) -> Any:
+    """A stored ``cite`` back: its key as a string, or a full
+    :class:`flats.score.cites.Cite` from a row written with one; None when
+    there is none."""
+    if not d:
+        return None
+    if isinstance(d, str):
+        return d
+    from flats.score.cites import Cite
+
+    return Cite.from_json(d)
 
 
 def validate(flags: Iterable[Flag], reg: Registry | None = None) -> None:

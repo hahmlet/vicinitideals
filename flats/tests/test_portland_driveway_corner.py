@@ -326,11 +326,17 @@ def test_a_public_local_street_the_map_leaves_out_is_local_service() -> None:
     assert answer == ds.CLEAR, why
 
 
-def test_a_private_road_the_map_leaves_out_stays_unread() -> None:
-    # RLIS 1700 private road, 1800 private drive: not read as a TSP street.
+def test_a_private_road_the_map_leaves_out_is_not_a_tsp_street() -> None:
+    # RLIS 1700 private road, 1800 private drive: not read as a TSP street
+    # (never the map's unlisted class). Since 2026-12-07 (lane
+    # drive-unread-big3, rulings.yaml 2026-12-07-private-road-frontage-no-
+    # public-cut) such a Portland frontage is clear as a private road: PCC
+    # 17.28.110 B permits only a driveway in the public right-of-way. It was
+    # unread before.
     for private in (1700, 1800):
         answer, why = _undrawn_front(100.0, private)
-        assert answer == ds.UNREAD and "not read" in why, why
+        assert answer == ds.CLEAR and "private road or drive" in why, why
+        assert "local_service" not in why, why
 
 
 def test_elsewhere_an_undrawn_street_still_needs_openstreetmap() -> None:
@@ -550,3 +556,75 @@ def test_the_loader_reads_ownership_coverage_from_the_snapshot(tmp_path) -> None
     _write(tmp_path / "signals_odot.geojson", [])
     (tmp_path / "city_limits_portland.geojson").unlink()
     assert ds.load_signals(tmp_path, sig).settle(corner) is None
+
+
+# --- the rounded corner (rel16 Multnomah read, finding 4) -----------------
+
+
+def _rounded(w: float = 100.0, r: float = 14.0) -> str:
+    """A corner lot whose two streets meet in one 45-degree chord ``r`` ft
+    on each leg (19.8 ft long), drawn into the front street's frontage."""
+    return json.dumps(
+        [
+            [X0 + r, Y0, X0 + w, Y0, "F"],
+            [X0 + w, Y0, X0 + w, Y0 + 200, "S"],
+            [X0 + w, Y0 + 200, X0, Y0 + 200, "R"],
+            [X0, Y0 + 200, X0, Y0 + r, "F"],
+            [X0, Y0 + r, X0 + r, Y0, "F"],
+        ]
+    )
+
+
+def _streets() -> tuple[LineString, LineString, StreetNetwork]:
+    front = LineString(((X0 - 600, Y0 - 20), (X0 + 700, Y0 - 20)))
+    cross = LineString(((X0 - 20, Y0 - 300), (X0 - 20, Y0 + 300)))
+    return front, cross, StreetNetwork.build([front, cross], ["SE MAIN ST", "SE 30TH AVE"])
+
+
+def test_the_corner_chord_reads_no_street_and_the_frontage_takes_the_rest() -> None:
+    front, cross, _ = _streets()
+    cmap = _map(front, cross, "LS", "NC")
+    chains = ds.frontage_chains(_rounded(), [0.0, 90.0])
+    (main,) = [c for c in chains if len(c) == 2]
+    chord = min(main, key=lambda e: e.length_ft)
+    assert 19 < chord.length_ft <= ds.CORNER_PIECE_FT
+    assert ds.line_rank((chord.x1, chord.y1, chord.x2, chord.y2), cmap) is None
+    assert ds.corner_pieces(main) == frozenset({main.index(chord)})
+    assert ds.chain_class(main, cmap, _rules()) == LS
+
+
+def test_a_frontage_whose_only_unread_line_is_the_corner_takes_its_class() -> None:
+    # Before: "street class not read; lowest-classified frontage not read".
+    front, cross, network = _streets()
+    answer, why = ds.read_lot(_rounded(), [0.0, 90.0], network, _map(front, cross, "LS", "NC"), _rules())
+    assert answer == ds.CLEAR, why
+    assert "not read" not in why
+
+
+def _piece(x1: float, y1: float, x2: float, y2: float):
+    from flats.geom.edges import EdgeClass, bearing_deg
+
+    from flats.geom.durham_apron import Edge
+
+    length = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+    return Edge(x1, y1, x2, y2, length, bearing_deg(x1, y1, x2, y2), EdgeClass.front)
+
+
+def test_only_a_short_turned_line_at_an_end_is_a_corner() -> None:
+    run = _piece(14, 0, 100, 0)
+    chord = _piece(0, 14, 14, 0)  # 19.8 ft at 45 degrees
+    straight = _piece(100, 0, 115, 0)  # runs on straight: the street itself
+    long_turn = _piece(0, 30, 30, 0)  # 42 ft at 45 degrees: more than a corner
+    assert ds.corner_pieces((chord, run)) == frozenset({0})
+    assert ds.corner_pieces((run, straight)) == frozenset()
+    assert ds.corner_pieces((long_turn, run)) == frozenset()
+    # In the middle of a frontage it is no corner.
+    assert ds.corner_pieces((run, chord, _piece(0, 14, 0, 100))) == frozenset()
+
+
+def test_a_frontage_that_is_all_corner_stays_unread() -> None:
+    front, cross, _ = _streets()
+    cmap = _map(front, cross, "LS", "NC")
+    (main,) = [c for c in ds.frontage_chains(_rounded(), [0.0, 90.0]) if len(c) == 2]
+    chord = min(main, key=lambda e: e.length_ft)
+    assert ds.chain_class((chord,), cmap, _rules()) is None

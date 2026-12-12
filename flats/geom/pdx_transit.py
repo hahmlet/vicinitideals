@@ -59,7 +59,25 @@ street the map does not read CLEAR. A lot line the edges do not call a street
 line with a segment of either file abreast of it (``hidden``) may be a transit
 street nothing measured: the screen then holds the lot out of GREEN.
 
-**Only Portland.** The map is the city's plan; the unincorporated pockets the
+**Sandy** (:func:`front_max_map`, lane sandy-transit, 2026-12-04). SDC
+17.82.10: "A transit street is defined as any street designated as a
+collector or arterial, or other streets meeting the 'transit street'
+definition in the 2020 Sandy Transit Master Plan"
+(or/clackamas/sandy/17.82/17.82.10.txt#L5). Its 25 ft entrance (17.82.20 A.2
+with B) is the maximum front setback this map limits. The 2023 TSP's Figure
+13 is a picture, traced onto Metro's centrelines into :data:`SANDY_TRACED`
+(principal arterial, minor arterial, collector; planned lines included); the
+TSP reads every other city street local (tsp.2023.functional-class.txt
+#L43-L45). The 2020 plan prints no definition of its own -- it reports the
+2009 plan's "any street down which existing or planned fixed route transit
+runs" and calls collectors and arterials "a reasonable interpretation"
+(tmp.2020.transit-street.txt#L1-L15) -- so every bus route the two published
+GTFS feeds draw is held as MAYBE, in :data:`SANDY_UNCLASSIFIED`, with the
+figure's coloured strokes no centreline matched and the centrelines its
+colours only partly cover. Sandy has no Pedestrian District
+(:data:`NO_DISTRICTS`).
+
+**Otherwise only Portland.** The map is the city's plan; the unincorporated pockets the
 city's zoning answers (:data:`flats.geom.pdx_overlays.ANSWERS`) and a lot off
 the map's extent are not read (:func:`read` gives None), and every street
 there is still taken as a transit street.
@@ -88,6 +106,14 @@ SOURCE = "the city's Transportation System Plan transit classification map (Port
 
 #: The one jurisdiction the map reads (the bridge's ``jurisdiction``).
 SERVES = "portland"
+
+#: Sandy's transit streets (module docstring), under ``flats/config/areas``,
+#: and the bridge's spelling of the city.
+SANDY_TRACED = "or/clackamas/sandy/transit-streets.geojson"
+SANDY_UNCLASSIFIED = "or/clackamas/sandy/transit-streets-unclassified.geojson"
+SANDY = "sandy"
+#: Sandy's traced classes, as the TSP names them (Figure 13's legend).
+SANDY_CLASS_WORDS = {"PA": "Principal Arterial", "MA": "Minor Arterial", "C": "Collector"}
 
 TRANSIT = "transit"
 CLEAR = "clear"
@@ -125,9 +151,14 @@ class TransitMap:
 
     @classmethod
     def build(
-        cls, transit: Iterable[tuple[Any, str, str]], unclassified: Iterable[Any] = ()
+        cls,
+        transit: Iterable[tuple[Any, str, str]],
+        unclassified: Iterable[Any] = (),
+        words: dict[str, str] | None = None,
     ) -> TransitMap:
-        """``transit`` as (line, street name, Transit code)."""
+        """``transit`` as (line, street name, Transit code); ``words`` names
+        the codes (Portland's :data:`CLASS_WORDS` by default)."""
+        words = CLASS_WORDS if words is None else words
         rows = [(g, n, c) for g, n, c in _parts3(transit)]
         loose = [g for g in _parts(unclassified)]
         every = [g for g, _, _ in rows] + loose
@@ -136,7 +167,7 @@ class TransitMap:
         box = shapely.total_bounds(every) if every else (0.0, 0.0, 0.0, 0.0)
         return cls(
             Lines.build([g for g, _, _ in rows], [n for _, n, _ in rows]),
-            tuple(f"{n or 'an unnamed street'} ({CLASS_WORDS.get(c, c)})" for _, n, c in rows),
+            tuple(f"{n or 'an unnamed street'} ({words.get(c, c)})" for _, n, c in rows),
             Lines.build(loose),
             Lines.build(every),
             tuple(float(v) for v in box),  # type: ignore[arg-type]
@@ -244,6 +275,7 @@ def load(traced: str = TRACED, unclassified: str = UNCLASSIFIED) -> TransitMap:
             for f in feats(traced)
         ),
         (shape(f["geometry"]) for f in feats(unclassified)),
+        SANDY_CLASS_WORDS if traced == SANDY_TRACED else CLASS_WORDS,
     )
 
 
@@ -270,6 +302,29 @@ def load_districts(file: str = PEDESTRIAN) -> Districts:
         tuple(str(f["properties"].get("PedDistrictName") or "") for f in feats),
         tuple(shape(f["geometry"]) for f in feats),
     )
+
+
+#: No Pedestrian District: a city whose transit-street rule has none (Sandy).
+NO_DISTRICTS = Districts((), ())
+
+
+def front_max_map(jurisdiction: object) -> tuple[TransitMap, Districts] | None:
+    """The transit map and districts a maximum front setback held only on a
+    transit street (``setback_front_max_streets: transit_or_district`` or
+    ``transit_else_one``) is read off, for a lot of ``jurisdiction`` (the
+    bridge's spelling); None where no map is held, and every street is held.
+    Portland's TSP map and Pedestrian Districts; Sandy's traced TSP Figure 13
+    with its bus routes, and no district (module docstring)."""
+    if jurisdiction == SERVES:
+        # Through the overlay module's own accessor, which the main street
+        # rules read too (:func:`flats.geom.pdx_overlays.transit_map`).
+        from flats.geom import pdx_overlays
+
+        tm = pdx_overlays.transit_map(jurisdiction)
+        return None if tm is None else (tm, load_districts())
+    if jurisdiction == SANDY:
+        return load(SANDY_TRACED, SANDY_UNCLASSIFIED), NO_DISTRICTS
+    return None
 
 
 def front_max_reach(
@@ -302,6 +357,81 @@ def front_max_reach(
     if districts.touching(lot):
         return tuple(True for _ in chains), hidden
     return tuple(any(tm.line(e)[0] != CLEAR for e in chain) for chain in chains), hidden
+
+
+def front_max_classes(
+    tm: TransitMap | None, lot: Any, chains: Sequence[Sequence[Any]]
+) -> tuple[str, ...] | None:
+    """Each of the lot's streets (``chains``, in the order the maximum front
+    setback measures them) on the map: :data:`TRANSIT` where any of its lines
+    is, :data:`CLEAR` where every one is, :data:`MAYBE` otherwise (the module
+    docstring's street reading). None where the map does not reach the lot.
+
+    Read for the commercial maximum's choice of street on a through lot or a
+    site on three or more streets (PCC 33.130.215.C.2.c, "the streets with the
+    highest transit street classifications"): a TRANSIT street is classed
+    Major Transit Priority, Transit Access or a Regional Transitway, and a
+    CLEAR one is none of these (Local Service Transit, no class, or not
+    drawn), so a TRANSIT street outranks every CLEAR one."""
+    if tm is None or lot is None or lot.is_empty or not tm.covers(lot):
+        return None
+    read = [[tm.line(e) for e in chain] for chain in chains]
+    out = []
+    for got in read:
+        if any(r == TRANSIT for r, _ in got):
+            out.append(TRANSIT)
+        elif got and all(r == CLEAR for r, _ in got):
+            out.append(CLEAR)
+        else:
+            out.append(MAYBE)
+    # A street read MAYBE only because a transit street another of the lot's
+    # streets fronts runs within reach of it, with the lot itself between, is
+    # CLEAR: a through lot's far street does not front the near one's transit
+    # street (:func:`_behind_only`).
+    fronted = frozenset(i for got in read for r, hits in got if r == TRANSIT for i in hits)
+    if fronted:
+        out = [
+            CLEAR if c == MAYBE and all(_behind_only(tm, e, fronted, lot) for e in chain) else c
+            for c, chain in zip(out, chains, strict=True)
+        ]
+    return tuple(out)
+
+
+#: How far a sight line from a lot line to a street must run inside the lot
+#: before the lot is taken to stand between them (:func:`_behind_only`).
+BEHIND_FT = 10.0
+
+
+def _behind_only(tm: TransitMap, edge: Any, fronted: frozenset[int], lot: Any) -> bool:
+    """Whether every sample point of ``edge`` reads CLEAR once the transit
+    segments in ``fronted`` (fronted by another street line of the same lot)
+    are set aside where the lot stands between the point and them: a sight
+    line from the point to the segment's nearest point runs at least
+    :data:`BEHIND_FT` inside the lot. Any other segment abreast, an
+    unclassified one fronted, or a transit one fronted keeps the point's own
+    reading (:meth:`TransitMap.point`)."""
+    from shapely.geometry import LineString, Point
+    from shapely.ops import nearest_points
+
+    x1, y1, x2, y2 = float(edge.x1), float(edge.y1), float(edge.x2), float(edge.y2)
+    if x1 == x2 and y1 == y2:
+        return True
+    own = float(edge.bearing_deg)
+    inner = lot.buffer(-0.01)
+    for k in range(1, SAMPLES + 1):
+        p = Point(x1 + (x2 - x1) * k / (SAMPLES + 1), y1 + (y2 - y1) * k / (SAMPLES + 1))
+        if _fronted(p, own, tm.transit) is not None or _fronted(p, own, tm.unclassified) is not None:
+            return False
+        for i in tm.every.near(p, CLEAR_FT):
+            line = tm.every.lines[i]
+            if bearing_delta(own, _along(line, p)) >= CROSS_DEG:
+                continue
+            if i not in fronted:
+                return False
+            sight = LineString([(p.x, p.y), nearest_points(p, line)[1].coords[0]])
+            if sight.intersection(inner).length < BEHIND_FT:
+                return False
+    return True
 
 
 def read(tm: TransitMap | None, lot: Any, edges: Any, building: Any | None = None) -> Frontage | None:
@@ -348,12 +478,19 @@ __all__ = [
     "Districts",
     "Frontage",
     "MAYBE",
+    "NO_DISTRICTS",
     "PEDESTRIAN",
+    "SANDY",
+    "SANDY_CLASS_WORDS",
+    "SANDY_TRACED",
+    "SANDY_UNCLASSIFIED",
     "SERVES",
     "TRANSIT",
     "TRACED",
     "TransitMap",
     "UNCLASSIFIED",
+    "front_max_map",
+    "front_max_classes",
     "front_max_reach",
     "load",
     "load_districts",

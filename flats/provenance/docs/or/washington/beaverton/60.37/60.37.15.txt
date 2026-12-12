@@ -1,0 +1,114 @@
+60.37.15. Boundary Mapping and Correction.
+
+[ORD 4859; January 2025]
+1. The boundaries of the Resource Overlay are based on a GIS-supported application of the following mapping protocols.
+
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-206
+A. The location of the Resource Overlay is based on analyses that have been carried out within specific areas of the City.
+The attributes and values for the different types of resource sites that are regulated by the Resource
+Overlay are described in the inventory section of each of the following natural resource reports adopted as part of the city’s Comprehensive Plan:
+1. Cooper Mountain Community Plan Natural Resources Report
+2. Cooper Mountain Local Wetlands Inventory
+B. In the Cooper Mountain Community Plan area, the Resource Overlay shall include the following areas consistent with the descriptions below and Table 60.37.15.1:
+1. Riparian Habitat: Areas of Class I and Class II riparian habitat, associated with wetlands, rivers, streams, springs, or other regulated waters.
+Riparian Habitat areas include regulated wetlands shown on National
+Wetland Inventory mapping, Local Wetland Inventory mapping, and protected wetlands identified in
+DSL-concurred, site-specific studies.
+2. Riparian Upland Habitat: Areas of Class A and B upland habitat associated with wetlands, rivers, streams, springs, or other waters, defined based on the protected feature, consistent with Table 60.37.15.1.
+3. Upland Forest Habitat: Areas of Class A and B upland wildlife habitat, mapped by Metro as part of the
+Title 13 adoption process.
+If the area contained forest canopy on the effective date of the ordinance adopted by the Metro Council to bring the subject property within the Metro UGB, the area is included in the Resource Overlay.
+Upland Forest Habitat includes the entire Cooper Mountain Nature Park.
+
+Table 60.37.15.1: Resource Overlay Areas
+
+Protected Feature Riparian Habitat
+Areas
+Riparian Upland
+Habitat Areas Upland Forest Habitat Areas
+Wetlands (existing or created)
+Clean Water Services
+(CWS) Vegetated
+Corridor
+Forest canopy1 within 300 feet of water feature
+N/A
+Natural lakes, ponds, and in-stream impoundments
+CWS Vegetated Corridor Forest canopy1 within 300 feet of water feature
+N/A
+Perennial Stream – Priority2 CWS Vegetated Corridor 300 feet from centerline, regardless of vegetation
+N/A
+Perennial Stream – All
+Others
+CWS Vegetated Corridor Forest canopy1 within 300 feet of stream centerline
+N/A
+Intermittent Streams and
+Springs
+CWS Vegetated Corridor None N/A
+Forest Canopy1 None N/A Forest Canopy1 area, regardless of proximity to other protected features
+Cooper Mountain Nature
+Park
+CWS Vegetated
+Corridors
+N/A All area within the limits of the
+Cooper Mountain Nature Park
+Footnotes:
+1. For the purpose of this section, “Forest Canopy” means areas that are part of a contiguous grove of trees of one acre or larger in an area with 60 percent or greater tree canopy.
+Forest canopy is evaluated at the date of the
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-207 ordinance adopted by the Metro Council to bring the subject property within the Metro UGB.
+Forest canopy does not include planted timber or tree farms.
+2. Perennial Streams – Priority are identified in the applicable Natural Resources report, adopted as part of
+Volume III of the city’s Comprehensive Plan.
+The reports are also listed in 60.37.15.1.A.
+
+2.Basic Boundary Correction.
+An applicant seeking a Resource Overlay map adjustment to address issues in Table
+60.37.15.2 shall submit a Resource Overlay – Boundary Correction Type 1 application pursuant to Section 40.70.15.
+The applicant shall refer to the applicable natural resources report from 60.37.15.1.A to identify the types(s) of resources on the property and shall submit the applicable map correction materials described in Table 60.37.15.2 below.
+Table 60.37.15.2: Map Correction Issues And Methodologies
+
+Map Correction Issue Basic Map Correction Documentation
+(a) Resource Overlay map is inaccurate based on a clear misalignment of the GIS layers
+The applicant shall provide documentation demonstrating the misalignment between the GIS data depicting the
+Resource Overlay and the property’s surveyed lot lines.
+The applicant shall provide a map of the corrected boundary of the Resource Overlay, following the mapping protocols in Section 60.37.15.1.
+(b) Location of wetland, stream, spring, or other water feature has been incorrectly identified or stream classification is inaccurate
+The applicant shall provide an accurate delineation of the wetland or water feature boundary, which has concurrence from the Oregon Department of State Lands
+(DSL). Where applicable, the applicant shall provide documentation of the stream classification, with concurrence from DSL.
+The applicant shall provide documentation to correct the location of the Riparian Habitat and Riparian Upland
+Habitat areas associated with the corrected location of the wetland or water feature, in accordance with Table
+60.37.15.1. Corrections to the location or classification of wetlands, streams, springs, or other waters shall not change the mapping of the Upland Forest Habitat areas.
+The applicant shall provide a map of the corrected boundary of the Resource Overlay, following the mapping protocols in Section 60.37.15.1.
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-208
+Map Correction Issue Basic Map Correction Documentation
+(c) Forest Canopy mapping does not accurately reflect the site conditions that were present on the effective date of the ordinance adopted by the Metro Council to bring the subject property within the Metro UGB
+The applicant shall provide evidence demonstrating that some or all of the forest canopy on the property was no longer in existence on the effective date of the ordinance adopted by the Metro Council to bring the subject property within the Metro UGB, such as:
+●Approved building permits or other development plans and drawings;
+●For tree removal associated with forest practices, evidence that the Oregon Department of Forestry was notified of forest practices as required and trees were removed as proposed; and/or
+●Aerial photographs that clearly show that the site was developed and the extent of that development on or before the effective date of the ordinance adopted by the Metro Council to bring the subject property within the Metro UGB.
+The applicant shall provide documentation to correct the location of the Riparian Upland Habitat area and Upland
+Forest Habitat area, in accordance with Table 60.37.15.1.
+The applicant shall provide a map of the corrected boundary of the Resource Overlay, following the mapping protocols in Section 60.37.15.1.
+4.Detailed Boundary Correction.
+A. An applicant seeking a Resource Overlay map adjustment for a reason not listed in Table 60.37.15.2 shall submit a Resource Overlay – Boundary Amendment Type 3 application pursuant to Section 40.70.15 to request a detailed boundary correction.
+B. The applicant shall submit a report prepared and signed by either 1) a qualified professional, such as a professional wetland scientist, wildlife biologist, botanist, or hydrologist, or 2) a civil or environmental engineer registered in Oregon.
+The report shall include:
+1. The information described in Table 60.37.15.1, relevant to the verification of habitat location on the subject property;
+2. A map showing the topography of the property shown by 2-foot contours in areas of slopes less than 15 percent, and at 5-foot vertical contours of slopes 15 percent or greater; and
+3. Additional information necessary to demonstrate that the location and/or attributes of the inventoried natural resources on the site as described in the applicable Natural Resources Report is inaccurate and that natural resources meeting the criteria for inclusion in the Natural Resources Inventory were not present on the effective date of the ordinance adopted by the Metro Council to bring the subject property within the Metro UGB.
+If such information includes aerial photographs, the report shall include documentation of the date and process used to take the photographs and an expert’s interpretation of the additional information they provide.
+5.Map Administration.
+A. The City shall incorporate Resource Overlay map updates associated with approved Resource Overlay –
+Boundary Correction Type 1 and Type 3 applications after the land use decision is final.
+Beaverton Development Code
+Date Printed: September 28, 2026 Chapter 60, SR-209
+B. The City shall update the Resource Overlay map to add a newly identified wetland, stream, or water feature when the City receives a delineation that has concurrence from the Oregon Department of State Lands.
+The
+City shall correct the location of the Resource Overlay to reflect the Riparian Habitat and Riparian Upland
+Habitat areas associated with the newly identified wetland or water feature, in accordance with Table
+60.37.15.1.
+C. Corrections to the boundary of the Resource Overlay shall not be considered Comprehensive Plan map amendments.
+[ORD 4859, 01/02/2025]
+Effective on: 8/10/2026

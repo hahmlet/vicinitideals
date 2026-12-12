@@ -192,47 +192,60 @@ readings:
       rules them all the same way.
     fingerprint: 2e8b414fd0d10966
   "73A.030.txt#73A.030":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: design
     note: >-
-      CORRECTED 2026-11-11 (roof-rereads, FOLLOWUPS 181(b)): the three roof design elements are
-      not only facade. Half of 73A.040's menu needs a pitched roof, and the flat-roofed pod
-      (rulings.yaml 2026-10-21-pod-roof-flat) reaches three only with eaves, an overhang and
-      stepped roof planes its catalog does not show -- a flat roof allowed with a design add-on,
-      now encoded as roof_design_elements_min 3 in defaults (YELLOW with ROOF-ELEMENTS). The
-      window and wall-element counts stay unmodelled. The original reading follows.
-      "Windows that occupy at least 12 percent of the wall plane" -- the front-face transparency
-      standard from Tualatin's clear and objective residential design standards, landing on a card
-      headed 73A.010 because of where the section break falls. THESE STANDARDS DO REACH THIS
-      BUILDING: 73A.020(1)(b) lists "Duplex; Triplex, or Quadplex" by name, which is rarer than it
-      sounds and worth recording plainly rather than closing on a scope argument that is not
-      available here. They close on what they ask. Twelve percent of a wall in glass, three roof
-      design elements, five wall design elements, and reductions to ten or eight percent if extra
-      elements are provided -- all of it is what the facade looks like, none of it is where the
-      building sits or how much ground it takes. A design standard, not modelled, which is this
-      corpus's standing answer to every transparency percentage it meets and the reason the
-      reading queue's fourth lane has a button for exactly this. 73A.030, the Clear and Objective
-      (Type I) design standards proper, and the line here is the rear elevation's twin of the
-      front one: windows occupying at least 12 percent of the wall plane, with two roof design
-      elements and four wall design elements, reducible to ten percent if an extra wall element is
-      provided. Ruled with 73A.010 and for the same reason -- glass as a share of a wall changes
-      no dimension of the building or the lot. Worth naming the mechanism, because it is the
-      design-menu shape wearing a percentage: the percentage itself is negotiable downward by
-      adding elements from a list, so even the one number on the card is a starting point rather
-      than a standard.
-    fingerprint: 864bfcbfa1756e0f
+      RE-RULED (2026-12-04, new-cards): Tualatin's Type I design standards for front, rear and
+      street-side walls. The new lines are the window-percentage step-downs (12, ten, eight and
+      six percent), now caught because the ledger reads numbers written in words. Glass as a share
+      of a wall changes no building or lot dimension, and adding wall elements lowers the figure.
+      The earlier nothing_here stands for the windows; the roof-element correction
+      (roof_design_elements_min 3) is encoded separately. Ruling
+      2026-10-14-unchecked-design-details. or/clackamas/tualatin/73A/73A.030.txt#L4 Earlier
+      (chapter/nothing_here): CORRECTED 2026-11-11 (roof-rereads, FOLLOWUPS 181(b)): the three
+      roof design elements are not only facade. Half of 73A.040's menu needs a pitched roof, and
+      the flat-roofed pod (rulings.yaml 2026-10-21-pod-roof-flat) reaches three only with eaves,
+      an overhang and stepped roof planes its catalog does not show -- a flat roof allowed with a
+      design add-on, now encoded as roof_design_elements_min 3 in defaults (YELLOW with
+      ROOF-ELEMENTS). The window and wall-element counts stay unmodelled. The original reading
+      follows. "Windows that occupy at least 12 percent of the wall plane" -- the front-face
+      transparency standard from Tualatin's clear and objective residential design standards,
+      landing on a card headed 73A.010 because of where the section break falls. THESE STANDARDS
+      DO REACH THIS BUILDING: 73A.020(1)(b) lists "Duplex; Triplex, or Quadplex" by name, which is
+      rarer than it sounds and worth recording plainly rather than closing on a scope argument
+      that is not available here. They close on what they ask. Twelve percent of a wall in glass,
+      three roof design elements, five wall design elements, and reductions to ten or eight
+      percent if extra elements are provided -- all of it is what the facade looks like, none of
+      it is where the building sits or how much ground it takes. A design standard, not modelled,
+      which is this corpus's standing answer to every transparency percentage it meets and the
+      reason the reading queue's fourth lane has a button for exactly this. 73A.030, the Clear and
+      Objective (Type I) design standards proper, and the line here is the rear elevation's twin
+      of the front one: windows occupying at least 12 percent of the wall plane, with two roof
+      design elements and four wall design elements, reducible to ten percent if an extra wall
+      element is provided. Ruled with 73A.010 and for the same reason -- glass as a share of a
+      wall changes no dimension of the building or the lot. Worth naming the mechanism, because it
+      is the design-menu shape wearing a percentage: the percentage itself is negotiable downward
+      by adding elements from a list, so even the one number on the card is a starting point
+      rather than a standard.
+    fingerprint: 93dd5c1cd95ea2b2
   "73A.050.txt#73A.050":
-    queue: chapter
-    outcome: nothing_here
+    queue: nofield
+    outcome: design
     note: >-
-      "Covered porch at least 36 square feet in area and at least four feet deep" -- item three in
-      the list of Residential Wall Design Elements, of which 73A.030 requires five on the front
-      face and four on the rear. A menu entry, chosen or not chosen by the applicant, alongside
-      options that project nothing at all. The four feet of depth is the only number here that
-      would touch the ground, and it would sit in the front yard as an encroachment if selected --
-      which is a reason for a designer to pick a different element, not a constraint on the lot.
-      Design menu, ruled with the rest of Chapter 73A in the same pass.
-    fingerprint: 9dc3b0801db771d0
+      RE-RULED (2026-12-04, new-cards): The list of Type I wall design elements that 73A.030 asks
+      the applicant to choose from (five on the front, four on the rear). The new lines are the
+      porch (36 sq ft, four feet deep) and the vertical offsets (six inches, four feet long), now
+      caught because the ledger reads numbers written in words. Both are optional menu items, so
+      the earlier nothing_here stands. or/clackamas/tualatin/73A/73A.050.txt#L2 Earlier
+      (chapter/nothing_here): "Covered porch at least 36 square feet in area and at least four
+      feet deep" -- item three in the list of Residential Wall Design Elements, of which 73A.030
+      requires five on the front face and four on the rear. A menu entry, chosen or not chosen by
+      the applicant, alongside options that project nothing at all. The four feet of depth is the
+      only number here that would touch the ground, and it would sit in the front yard as an
+      encroachment if selected -- which is a reason for a designer to pick a different element,
+      not a constraint on the lot. Design menu, ruled with the rest of Chapter 73A in the same
+      pass.
+    fingerprint: 01175958226da215
   "73C.040.txt#73C.040":
     queue: nofield
     outcome: other_building
@@ -267,29 +280,35 @@ readings:
     queue: nofield
     outcome: other_building
     note: >-
-      Thirteen statements arriving under a bare chapter key -- another attribution slip, this one
-      gathering fragments from four different sections. A green-energy investment of 1.5 percent
-      of project cost that applies to PUBLIC PROJECTS ONLY; the 40 percent canopy over new parking
-      lots; use ratios for churches by seat and bench-foot, bowling alleys and health clubs per
-      thousand square feet, and park-and-ride lots; the commercial ingress table that starts at 32
-      feet for the first 50 feet from the right-of-way; a 40-foot maximum driveway width for
-      commercial, industrial and institutional uses; the five-foot rule for driveways near a
-      property line -- from which quadplexes and cottage clusters are expressly EXEMPTED, so it
-      loosens here; and a 40-foot separation between adjacent driveways on one property, which
-      needs two. Nothing on the card is addressed to a four-unit dwelling. PARKING LOT DRIVEWAY
-      WIDTHS, AND THE PARAGRAPH ABOVE THE TABLES IS THE ANSWER. 73C.090(1)(a) states the rule for
-      this building by name -- "ingress and egress for single-family residential uses and MIDDLE
-      HOUSING TYPES (duplexes, triplexes quadplexes, townhouses, and cottage clusters) must be
-      paved to a minimum width of ten feet", with a 24-foot maximum measured at the right-of-way
-      line -- and this layer already encodes both figures as the driveway approach minimum and
-      maximum. What reached the card is everything AFTER that sentence: 73C.090(1)(b)'s
-      multi-family table, which opens at FIVE dwelling units (24 feet at 5 to 19, then 24 or 16
-      one-way at 20 to 49, 32 or 24 at 50 to 499, and City Manager discretion over 500);
-      73C.090(2)'s commercial and institutional table, keyed to provided parking spaces at 32 feet
-      for the first 50 feet from the right-of-way and 24 feet thereafter; and 73C.090(3)'s
-      industrial one at 36 feet. Three tables for buildings the pod is not, and the fourth line --
-      the one that is about it -- is already held.
-    fingerprint: 27492d3bea54c114
+      RE-RULED (2026-12-04, new-cards): TDC 73C.090 sets driveway widths. Middle housing,
+      quadplexes and townhouses included, is named in (1)(a): 10 ft minimum and 24 ft maximum,
+      already held as driveway_approach_min/max_width_ft. The lines now on the card are only the
+      tables for multi-family housing (five or more units), commercial, industrial and
+      institutional uses; the earlier card mixed in fragments from other sections. The earlier
+      other_building ruling stands. or/clackamas/tualatin/73C/73C.090.txt#L4-L5 Earlier
+      (nofield/other_building): Thirteen statements arriving under a bare chapter key -- another
+      attribution slip, this one gathering fragments from four different sections. A green-energy
+      investment of 1.5 percent of project cost that applies to PUBLIC PROJECTS ONLY; the 40
+      percent canopy over new parking lots; use ratios for churches by seat and bench-foot,
+      bowling alleys and health clubs per thousand square feet, and park-and-ride lots; the
+      commercial ingress table that starts at 32 feet for the first 50 feet from the right-of-way;
+      a 40-foot maximum driveway width for commercial, industrial and institutional uses; the
+      five-foot rule for driveways near a property line -- from which quadplexes and cottage
+      clusters are expressly EXEMPTED, so it loosens here; and a 40-foot separation between
+      adjacent driveways on one property, which needs two. Nothing on the card is addressed to a
+      four-unit dwelling. PARKING LOT DRIVEWAY WIDTHS, AND THE PARAGRAPH ABOVE THE TABLES IS THE
+      ANSWER. 73C.090(1)(a) states the rule for this building by name -- "ingress and egress for
+      single-family residential uses and MIDDLE HOUSING TYPES (duplexes, triplexes quadplexes,
+      townhouses, and cottage clusters) must be paved to a minimum width of ten feet", with a
+      24-foot maximum measured at the right-of-way line -- and this layer already encodes both
+      figures as the driveway approach minimum and maximum. What reached the card is everything
+      AFTER that sentence: 73C.090(1)(b)'s multi-family table, which opens at FIVE dwelling units
+      (24 feet at 5 to 19, then 24 or 16 one-way at 20 to 49, 32 or 24 at 50 to 499, and City
+      Manager discretion over 500); 73C.090(2)'s commercial and institutional table, keyed to
+      provided parking spaces at 32 feet for the first 50 feet from the right-of-way and 24 feet
+      thereafter; and 73C.090(3)'s industrial one at 36 feet. Three tables for buildings the pod
+      is not, and the fourth line -- the one that is about it -- is already held.
+    fingerprint: 391e1b8bb2b68f8c
   "73C.220.txt#73C.220":
     queue: nofield
     outcome: other_building
@@ -309,47 +328,55 @@ readings:
     queue: chapter
     outcome: nothing_here
     note: >-
-      NOT A STATEMENT ABOUT LAND USE -- fifty lines of metes and bounds. "THENCE South 85 degrees
-      35 minutes 36 seconds West 141.04 feet to a half inch iron rod", repeated fifty times, is
-      the legal description of the Tualatin wetlands protected area boundary: a surveyor's
-      traverse recorded in the code so the map has words. Every number on this card is a bearing
-      or a distance along that traverse and none of them is a standard anybody complies with. This
-      chapter is also where one of this project's reader-blindness findings came from -- the
-      half-inch iron rod whose fraction character was stored as a NUL byte, which no grep could
-      find -- so these lines are worth keeping in view rather than filtering out of the corpus:
-      they are the shape that proves the extractor is reading what is actually on the page. The
-      chapter queue has no button for "this is not a sentence", which the reading-queue design
-      gives to the no-field lane instead; closing it here with the reason written out is the
-      nearest honest thing, and the boundary the traverse describes is held by the overlay layer,
-      not by any value in this file. The same traverse continued -- fifty-nine more bearings and
-      distances, including the "45 FOOT ROAD CORRIDOR THROUGH WETLANDS PROTECTED AREA" description
-      and the five-foot strip dedicated to the City under a Washington County fee number. Legal
-      descriptions of a boundary and of a road corridor through it, not standards. Ruled with the
-      71 card in the same pass and for the same reasons; the 45 feet in the heading is the width
-      of a road somebody already built through the protected area, not a width anything on our lot
-      must have.
-    fingerprint: 299f253aa8178658
+      RE-RULED (2026-12-04, new-cards): Moved card: the wider ledger now also catches every
+      bearing-and-distance line of Exhibits F (45 ft road corridor), G (pedestrian corridor), N
+      (amended Wetlands Protected Area boundary) and O (Sweek Pond management area), plus the 5.00
+      ft strip lines; all are surveyor metes-and-bounds legal descriptions, not standards
+      (or/clackamas/tualatin/71/71.900.txt#L4, #L21, #L54, #L204). The WPD overlay itself is held
+      as 71.wetlands-protection in tualatin.yaml. Earlier nothing_here ruling stands. Earlier
+      (chapter/nothing_here): NOT A STATEMENT ABOUT LAND USE -- fifty lines of metes and bounds.
+      "THENCE South 85 degrees 35 minutes 36 seconds West 141.04 feet to a half inch iron rod",
+      repeated fifty times, is the legal description of the Tualatin wetlands protected area
+      boundary: a surveyor's traverse recorded in the code so the map has words. Every number on
+      this card is a bearing or a distance along that traverse and none of them is a standard
+      anybody complies with. This chapter is also where one of this project's reader-blindness
+      findings came from -- the half-inch iron rod whose fraction character was stored as a NUL
+      byte, which no grep could find -- so these lines are worth keeping in view rather than
+      filtering out of the corpus: they are the shape that proves the extractor is reading what is
+      actually on the page. The chapter queue has no button for "this is not a sentence", which
+      the reading-queue design gives to the no-field lane instead; closing it here with the reason
+      written out is the nearest honest thing, and the boundary the traverse describes is held by
+      the overlay layer, not by any value in this file. The same traverse continued -- fifty-nine
+      more bearings and distances, including the "45 FOOT ROAD CORRIDOR THROUGH WETLANDS PROTECTED
+      AREA" description and the five-foot strip dedicated to the City under a Washington County
+      fee number. Legal descriptions of a boundary and of a road corridor through it, not
+      standards. Ruled with the 71 card in the same pass and for the same reasons; the 45 feet in
+      the heading is the width of a road somebody already built through the protected area, not a
+      width anything on our lot must have.
+    fingerprint: 5192bcce43fbda8f
   "73C.210.txt#73C.210":
     queue: nofield
     outcome: design
     note: >-
-      Parking-lot landscaping internals: a five-foot perimeter with deciduous trees at 30 feet on
-      centre, shrubs or ground cover reaching 90 percent coverage in three years, plantings 30
-      inches tall at maturity, and 25 square feet of landscape island per space. Both numbers that
-      could take ground are already recorded refusals in this layer with their reasoning -- the
-      five-foot perimeter and the island area -- and what the section decides is what grows in and
-      around a court whose size the stalls and aisle already fix. Its own exception also closes
-      the interesting case: none of it applies where parking areas on separate lots adjoin and
-      connect. FOLLOWUPS 240 (2026-11-30): the card moved because the reader now sees numbers
-      written in words; the new lines read: L26 (not the pod): driveway landscaping for lots with
-      12 or more spaces. The earlier reading stands for the rest.
-    fingerprint: 5a6c2cf74ebde95d
+      TDC 73C.210 is parking-lot landscaping, for "All development where new parking is provided"
+      (flats/provenance/docs/or/clackamas/tualatin/73C/73C.210.txt#L2). The parts that take ground
+      are held in tualatin.yaml. The 5 ft perimeter is held as parking_lot_line_buffer_ft 5,
+      designed in under 2026-12-05-planted-strip-designed-in-tualatin. The islands are held as
+      parking_island_sqft_per_space 25, charged along the row. For 4 stalls that is 100 sf, about
+      5.6 ft at 18 ft depth, which covers L21's 5 ft island width. L4's clear zone and L22's 90%
+      plant coverage are planting specifications. L26-L29 apply only "For lots with 12 or more
+      parking spaces" and to commercial or industrial development (#L25-L29). [Re-read 2026-12-08:
+      the card's words had changed since the ruling (nofield/design).]
+    fingerprint: d2346ca98eec11ec
   "40.300.txt#40.300":
     queue: missed
     outcome: not_here
     note: >-
-      Every line on this card was ruled closed on the whole-chapter copy before TDC was cut into
-      one file per section (2026-10-23), under 40-41.residential.txt#40,
+      RE-RULED (2026-12-04, new-cards): Moved: TDC Table 40-3 (RL) now on one file; new lines are
+      other types' density, lot size, width and coverage rows. Earlier ruling stands; quadplex
+      rows held, conditional-use cell and Basalt Creek as before 40/40.300.txt#L11-L97 Earlier
+      (missed/not_here): Every line on this card was ruled closed on the whole-chapter copy before
+      TDC was cut into one file per section (2026-10-23), under 40-41.residential.txt#40,
       40-41.residential.txt#40.220, 40-41.residential.txt#40.300; the rulings, joined: [40:
       other_building] THREE FRAGMENTS OUT OF TABLE 40-3 AND THE ROW LABEL IS EVERYTHING. "No
       minimum setback must be greater than 50 feet. Parking and vehicular circulation areas must
@@ -381,49 +408,52 @@ readings:
       row for duplexes reads None; the other is ten units per acre for retirement housing or a
       congregate care facility. A four-unit pod on a residential lot is far above one unit an acre
       in any case, so even if the row travelled it would not bind.
-    fingerprint: c7fe15225487bdbf
+    fingerprint: a7f8aa6328f4bae3
   "41.300.txt#41.300":
     queue: missed
     outcome: not_here
     note: >-
-      Every line on this card was ruled closed on the whole-chapter copy before TDC was cut into
-      one file per section (2026-10-23), under 40-41.residential.txt#41,
-      40-41.residential.txt#41.220, 40-41.residential.txt#41.300; the rulings, joined: [41:
-      other_building] A FRONT SETBACK THAT CLIMBS WITH BUILDING HEIGHT -- under 25 feet takes 10,
-      25 to under 30 takes 15, 30 and over takes 20 -- and at 26 feet this pod would land on the
-      middle rung and owe 15 feet where this layer encodes 10. It does not, and the reason is the
-      block heading three rows above: the ladder belongs to "Multi-family (5 OR MORE UNITS),
-      Conditional Uses, and Other Permitted Uses Not Listed". The block above it is "Single Family
-      Detached, Duplex, Townhouse, Triplex, or Quadplex" and states a flat 10-foot front, 20-foot
-      garage door, 5-foot side and 10-foot rear, which is exactly what this file holds for RML.
-      The five-foot side on this card is common to both blocks and agrees. The 50-foot yard along
-      Basalt Creek Parkway (L568-L570) is a row of its own and does reach this building on a lot
-      beside the parkway -- corrected 2026-10-09 (FOLLOWUPS 52): measured, the nearest Tualatin
-      lot is 2,234 ft from the built parkway and 343 ft from a straight course for its unbuilt
-      extension east, so it reaches no lot (RL and RML notes). This is the check that a
-      height-keyed setback deserves and it comes out clean. [41.220: not_here] What is left of
-      Table 41.220 after this commit took the row that mattered. The RML minimum average lot width
-      for a quadplex -- fifty feet, with fourteen on the townhouse row -- was stated here and held
-      nowhere, while RL carried the identical rows from Table 40.220 a page earlier; both are now
-      encoded, and of the two relaxations on the row one is held and one deliberately not: "may be
-      reduced to 30 feet if on a cul-de-sac" turned on a street geometry nothing measured until
-      2026-09-15 and is a fronts_cul_de_sac variant since, and the twenty-six foot figure belongs
-      to Flexible Lot Subdivisions. Everything still uncited on the card is another building's
-      row: 20,000 square feet and seventy-five or a hundred feet of width for multi-family
-      structures of five or more units and for condominium ownership, 10,000 and 20,000 for other
-      permitted and conditional uses, 3,000 square feet and twenty-five feet of width for single
-      family detached but only inside a Flexible Lot Subdivision, 4,500 square feet for duplexes
-      and cottage clusters, and a seventy-five foot height for water reservoirs. [41.300:
-      not_here] Other people's densities and one relaxation. The uncited density rows are ten
-      units per acre for a use whose name is split across the page break, twelve for manufactured
-      dwelling parks and only for single-wide parks, and fifteen each for retirement housing,
-      congregate care, nursing facilities and group living. The minimum lot size line is single
-      family dwelling at 3,000 square feet, available only inside a Flexible Lot Subdivision. The
-      last statement is the conditional-use height increase to fifty feet, which raises a ceiling
-      this pod is nowhere near. Re-read 2026-10-23 on the readable text: "Minimum lot width at
-      street is 40 feet" closes the Multi-Family Structure under Condominium Ownership row of
-      Table 41.230 (100 feet, limited to the primary condominium lot), another building's row.
-    fingerprint: ed11d1995a7e87cc
+      RE-RULED (2026-12-04, new-cards): Moved: TDC Table 41-3 (RML) now on one file; new lines are
+      other types' rows (MF 5+, condo, other/conditional uses, cottage, Basalt Creek). Earlier
+      ruling stands; pod rows held 41/41.300.txt#L12-L119 Earlier (missed/not_here): Every line on
+      this card was ruled closed on the whole-chapter copy before TDC was cut into one file per
+      section (2026-10-23), under 40-41.residential.txt#41, 40-41.residential.txt#41.220,
+      40-41.residential.txt#41.300; the rulings, joined: [41: other_building] A FRONT SETBACK THAT
+      CLIMBS WITH BUILDING HEIGHT -- under 25 feet takes 10, 25 to under 30 takes 15, 30 and over
+      takes 20 -- and at 26 feet this pod would land on the middle rung and owe 15 feet where this
+      layer encodes 10. It does not, and the reason is the block heading three rows above: the
+      ladder belongs to "Multi-family (5 OR MORE UNITS), Conditional Uses, and Other Permitted
+      Uses Not Listed". The block above it is "Single Family Detached, Duplex, Townhouse, Triplex,
+      or Quadplex" and states a flat 10-foot front, 20-foot garage door, 5-foot side and 10-foot
+      rear, which is exactly what this file holds for RML. The five-foot side on this card is
+      common to both blocks and agrees. The 50-foot yard along Basalt Creek Parkway (L568-L570) is
+      a row of its own and does reach this building on a lot beside the parkway -- corrected
+      2026-10-09 (FOLLOWUPS 52): measured, the nearest Tualatin lot is 2,234 ft from the built
+      parkway and 343 ft from a straight course for its unbuilt extension east, so it reaches no
+      lot (RL and RML notes). This is the check that a height-keyed setback deserves and it comes
+      out clean. [41.220: not_here] What is left of Table 41.220 after this commit took the row
+      that mattered. The RML minimum average lot width for a quadplex -- fifty feet, with fourteen
+      on the townhouse row -- was stated here and held nowhere, while RL carried the identical
+      rows from Table 40.220 a page earlier; both are now encoded, and of the two relaxations on
+      the row one is held and one deliberately not: "may be reduced to 30 feet if on a cul-de-sac"
+      turned on a street geometry nothing measured until 2026-09-15 and is a fronts_cul_de_sac
+      variant since, and the twenty-six foot figure belongs to Flexible Lot Subdivisions.
+      Everything still uncited on the card is another building's row: 20,000 square feet and
+      seventy-five or a hundred feet of width for multi-family structures of five or more units
+      and for condominium ownership, 10,000 and 20,000 for other permitted and conditional uses,
+      3,000 square feet and twenty-five feet of width for single family detached but only inside a
+      Flexible Lot Subdivision, 4,500 square feet for duplexes and cottage clusters, and a
+      seventy-five foot height for water reservoirs. [41.300: not_here] Other people's densities
+      and one relaxation. The uncited density rows are ten units per acre for a use whose name is
+      split across the page break, twelve for manufactured dwelling parks and only for single-wide
+      parks, and fifteen each for retirement housing, congregate care, nursing facilities and
+      group living. The minimum lot size line is single family dwelling at 3,000 square feet,
+      available only inside a Flexible Lot Subdivision. The last statement is the conditional-use
+      height increase to fifty feet, which raises a ceiling this pod is nowhere near. Re-read
+      2026-10-23 on the readable text: "Minimum lot width at street is 40 feet" closes the
+      Multi-Family Structure under Condominium Ownership row of Table 41.230 (100 feet, limited to
+      the primary condominium lot), another building's row.
+    fingerprint: 2706ba3047d86a21
   "73C.030.txt#73C.030":
     queue: chapter
     outcome: nothing_here
@@ -576,13 +606,6 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L2 (not the pod): projection allowance; loosens.
     fingerprint: 8e6fcecbda6a3731
-  "75.access-management.txt#75":
-    queue: chapter
-    outcome: nothing_here
-    note: >-
-      FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
-      written in words). L120 (not the pod): clear zone vertical band.
-    fingerprint: 2b6b49a90d4f2243
   "31.definitions-a.txt#31":
     queue: chapter
     outcome: nothing_here
@@ -630,7 +653,443 @@ readings:
       pod): outdoor storage area size, roof cover and screening for those stores. Commercial uses
       only. New word-number lines L26 as triaged in missed_reading_2026_11_30.
     fingerprint: 610d9c18a68861f4
+  "31.definitions-a.txt#31.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Tualatin definition of Customer Entry Area, "For the Mixed Use
+      Commercial Overlay District only", a commercial entry zone; a definition that sets no
+      standard on the pod 31.definitions-a.txt#L222-L224
+    fingerprint: 274d382b07c826e8
+  "42.320.txt#42.320":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 42.320 (RMH) discretionary setback reduction up to 35 percent
+      through Architectural Review for land dedicated beside a Greenway; a relief the screen does
+      not take, as ruled for 41.320 and 44.320 42/42.320.txt#L2-L5
+    fingerprint: 31e0e3ceaa726bbc
+  "43.315.txt#43.315":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): TDC 43.315 (RH) frontage share at the maximum setback; the line is
+      the optional plaza's 10 percent landscaping. Table 43-3 prints no maximum setback (grep
+      "maximum setback" 43/*.txt: only 43.315) 43/43.315.txt#L5,L10
+    fingerprint: a3cc7279bed0b305
+  "43.320.txt#43.320":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): TDC 43.320 (RH) discretionary setback reduction up to 35 percent
+      through Architectural Review for land dedicated beside a Greenway; a relief the screen does
+      not take, as ruled for 41.320 and 44.320 43/43.320.txt#L2-L5
+    fingerprint: 31e0e3ceaa726bbc
+  "44.315.txt#44.315":
+    queue: nofield
+    outcome: design
+    note: >-
+      new-cards (2026-12-04): TDC 44.315 (RH-HR) frontage share; the line is optional plaza
+      landscaping. Context: L3-L4 40/50 percent share at the 20 ft max is NOT held as
+      building_frontage_min_pct (only setback_front_max_ft) 44/44.315.txt#L3-L4,L10
+    fingerprint: a3cc7279bed0b305
+  "72.070.txt#72.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): TDC 72.070 is guidelines for developers of bike and pedestrian paths
+      in greenways; the five-inch-caliper, four-feet-above-grade line only advises an arborist for
+      path construction near trees, which the pod never builds
+      (or/clackamas/tualatin/72/72.070.txt#L1-2, #L7).
+    fingerprint: a9828d477ffc4095
+  "42.200.txt#42.200":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): RMH use table; the 75 ft figure is a height cap on conditional
+      water reservoirs only, a utility use, never the pod
+      (or/clackamas/tualatin/42/42.200.txt#L32-L33).
+    fingerprint: 6a53fb0fed372db8
+  "42.210.txt#42.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): RMH extra limits on agriculture and wireless facilities; the
+      300 ft is a wireless tower siting distance from I-5, not housing
+      (or/clackamas/tualatin/42/42.210.txt#L7-L10).
+    fingerprint: 7397955cc0e11dd3
+  "42.300.txt#42.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 42-3 RMH standards; the listed lines are
+      retirement/group-living density, multi-family (5+ units) and condominium lot rows, and
+      conditional-use setbacks, none reaching the pod
+      (or/clackamas/tualatin/42/42.300.txt#L13-L41,L71-L72).
+    fingerprint: 82e260cc53f884b6
+  "43.200.txt#43.200":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): RH use table; the 75 ft figure is a height cap on conditional
+      water reservoirs only, a utility use, never the pod
+      (or/clackamas/tualatin/43/43.200.txt#L33-L35).
+    fingerprint: 58b4dc4539576a54
+  "43.210.txt#43.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): RH extra limits on wireless facilities; the 300 ft is a
+      wireless siting distance from I-5 centerline, not housing
+      (or/clackamas/tualatin/43/43.210.txt#L10).
+    fingerprint: 7397955cc0e11dd3
+  "43.300.txt#43.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 43-3 RH standards; lines are retirement/nursing/group
+      density, multi-family (5+ units) and condominium rows, and conditional-use setbacks, none
+      reaching townhouse pod (or/clackamas/tualatin/43/43.300.txt#L16-L46,L81-L82).
+    fingerprint: 9def37d48360561f
+  "44.200.txt#44.200":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): RH-HR use table; the 75 ft figure is a height cap on
+      conditional water reservoirs only, a utility use, never the pod
+      (or/clackamas/tualatin/44/44.200.txt#L35-L37).
+    fingerprint: 3964cde405d88a05
+  "44.210.txt#44.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): RH-HR extra limits on wireless facilities; the 300 ft is a
+      wireless siting distance from I-5 centerline, not housing
+      (or/clackamas/tualatin/44/44.210.txt#L10).
+    fingerprint: 7397955cc0e11dd3
+  "44.300.txt#44.300":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): Table 44-3 RH-HR standards; most lines are other uses, but the
+      100 ft yard beside a Wetland Protected Area binds any building and is not held (yaml notes
+      it unencoded) (or/clackamas/tualatin/44/44.300.txt#L72-L73).
+    fingerprint: 3536417b0bea62d1
+  "49.300.txt#49.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 49-2 IN (Institutional) standards; the IN zone has no
+      residential use category at all, so quadplex_allowed is false and none of these reach the
+      pod (or/clackamas/tualatin/49/49.300.txt#L1-L27).
+    fingerprint: bb366de3ecb8db02
+  "50.200.txt#50.200":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CO use table wireless row; 300 ft is a wireless facility siting
+      distance from Interstate 5 centerline, not housing
+      (or/clackamas/tualatin/50/50.200.txt#L38-L42).
+    fingerprint: adb62c7d15852297
+  "50.210.txt#50.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CO extra limits on retail, restaurants and pharmacies
+      (floor-area caps for commercial uses); none is housing
+      (or/clackamas/tualatin/50/50.210.txt#L1-L9).
+    fingerprint: aed6c95968d85ecd
+  "51.110.txt#51.110":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      oldcards-clack (2026-12-04): CN district location rule; spacing between CN/CC/CG district
+      boundaries is a zoning-map (rezoning) standard, not a lot or building standard
+      (or/clackamas/tualatin/51/51.110.txt#L1-L2).
+    fingerprint: c2f63713ebe2a77e
+  "51.210.txt#51.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CN extra limits on commercial uses; food store size cap is a
+      retail standard, not housing (or/clackamas/tualatin/51/51.210.txt#L1-L2).
+    fingerprint: 9c07b711628dcc3e
+  "51.300.txt#51.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 51-2 CN standards; CN admits household living only as one
+      dwelling per business on the lot, so the four-home pod is refused and these never reach it
+      (or/clackamas/tualatin/51/51.200.txt#L12).
+    fingerprint: 21ebe01490f34c8f
+  "51.310.txt#51.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CN extra standards for commercial buildings (frontage
+      occupancy, plaza amenity) plus a greenway setback reduction; none reaches the pod, which CN
+      refuses anyway (or/clackamas/tualatin/51/51.310.txt#L7-L18).
+    fingerprint: 21bdd149949b0fe4
+  "52.210.txt#52.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): CR extra limits on automobile service stations, food stores and
+      retail size; none is housing, and CR refuses the pod (Multi-Family is 5+ units)
+      (or/clackamas/tualatin/52/52.210.txt#L1-L17).
+    fingerprint: b2d30102e09bd8ce
+  "52.300.txt#52.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 52-2 CR standards; CR admits housing only as conditional
+      Multi-Family Structures (5+ units) or dwelling parks, so the pod is not a listed use and
+      none reach it (or/clackamas/tualatin/52/52.200.txt#L12-L14).
+    fingerprint: 4f89a9e7130a6bb7
+  "53.200.txt#53.200":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CC use table wireless row; 300 ft is a wireless facility siting
+      distance from I-5 centerline, not housing (or/clackamas/tualatin/53/53.200.txt#L58-L63).
+    fingerprint: 003cd7ec23202797
+  "53.300.txt#53.300":
+    queue: missed
+    outcome: duplicate
+    note: >-
+      oldcards-clack (2026-12-04): Table 53-2 CC standards; the pod is allowed only in the Central
+      Tualatin Overlay sub-district, where Table 58-7's 40 ft widths replace the base row and are
+      held (or/clackamas/tualatin/58/58.800.txt#L3,L15-L21).
+    fingerprint: 04cfa63407630b67
+  "53.310.txt#53.310":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): CC height bonus to 125 ft (conditional use) with its side-yard
+      ladder, and commercial-building frontage rules; the pod uses neither
+      (or/clackamas/tualatin/53/53.310.txt#L2,L10).
+    fingerprint: 1f8021ec0cdc9411
+  "54.200.txt#54.200":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): CG use table wireless row; 300 ft is a wireless facility siting
+      distance from Interstate 5 centerline, not housing
+      (or/clackamas/tualatin/54/54.200.txt#L91-L95).
+    fingerprint: ca04a4084267c4d6
+  "54.210.txt#54.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): CG extra use limits (retail size, boat sales, auto service
+      station frontage/setbacks); CG permits no household living, so it never reaches the pod
+      (54/54.200.txt#L11-L12; tualatin.yaml#L1931).
+    fingerprint: c13b5abcf0ea2d2c
+  "54.300.txt#54.300":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 54-2, CG zone development standards; CG's use table has
+      no Household Living row, so the pod is refused before any of these apply
+      (54/54.200.txt#L11-L12; tualatin.yaml#L1931).
+    fingerprint: 0ae3d0f0a838cf71
+  "54.310.txt#54.310":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): TDC 54.310(1) Gateway Tower Elements in CG commercial centers
+      of 3+ acres; a tower feature, not a dwelling, and CG refuses the pod anyway
+      (54/54.310.txt#L2-L3).
+    fingerprint: a3ce4b25c6885b9c
+  "56.210.txt#56.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): MC zone extra limits on retail, eating areas and congregate
+      care; MC has only Group Living, no Household Living, so the pod is refused
+      (56/56.200.txt#L11-L17; tualatin.yaml#L1949).
+    fingerprint: 6500b73e2b53a671
+  "56.300.txt#56.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 56-2, MC zone standards (setbacks, parking setback,
+      height by distance from MC boundary); MC refuses the pod at the use table and Chapter 58
+      does not modify MC (tualatin.yaml#L1949; 56/56.200.txt#L11-L17).
+    fingerprint: ffb2fa797a34a2c4
+  "58.400.txt#58.400":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 58-4, CO Block 1 use modifications; the only line on the
+      card is a wireless facility location, not the pod (58/58.400.txt#L40-L43).
+    fingerprint: fe53215b99142c32
+  "58.800.txt#58.800":
+    queue: missed
+    outcome: encode
+    note: >-
+      oldcards-clack (2026-12-04): Table 58-7, Central Tualatin Overlay lot standards by zone and
+      block; the RH Block 25 and RH/HR Block 26/31/33 lot sizes are known-unheld
+      (yaml#L2337-L2347, FOLLOWUPS 52) and could bind townhouses there.
+    fingerprint: d9710a53948e5923
+  "60.200.txt#60.200":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): Table 60-1, ML use categories; Household Living is limited to a
+      caretaker residence accessory to industry, so the pod is refused (60/60.200.txt#L13;
+      tualatin.yaml#L1973).
+    fingerprint: 355938bf1c551502
+  "60.210.txt#60.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): TDC 60.210, ML additional limits on commercial, service station
+      and conditional uses; all address non-residential uses in a zone that refuses the pod
+      (tualatin.yaml#L1973; 60/60.210.txt#L1).
+    fingerprint: 2a3de44b7c339a59
+  "60.300.txt#60.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 60-2, ML zone development standards; ML refuses the pod
+      (caretaker residence only) and Chapter 58 adds no ML housing (tualatin.yaml#L1973;
+      60/60.200.txt#L13).
+    fingerprint: 2f6fc1c8865617eb
+  "60.310.txt#60.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): TDC 60.310, ML extra standards: sound barriers for industrial
+      doors and a greenway setback reduction; industrial-site rules in a zone that refuses the pod
+      (tualatin.yaml#L1973; 60/60.310.txt#L3-L4).
+    fingerprint: 3a4c6f63a9b05785
+  "61.210.txt#61.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): MG zone extra limits on retail, office, commercial and
+      service-station uses; MG allows only one caretaker home, and tualatin.yaml#L1997 has MG
+      quadplex_allowed false (or/clackamas/tualatin/61/61.200.txt#L13).
+    fingerprint: 09863a4f1ef29c26
+  "61.300.txt#61.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 61-2, MG (General Manufacturing) development standards;
+      the pod is refused in MG at the use table (caretaker only, 61.200.txt#L13;
+      tualatin.yaml#L1997), so none reaches it.
+    fingerprint: 1721fd7a5f3fcf5f
+  "61.310.txt#61.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): MG additional standards: sound barriers for industrial overhead
+      doors and mechanical gear, and an optional greenway setback reduction; industrial buildings
+      in a zone refusing the pod (tualatin.yaml#L1997), or/clackamas/tualatin/61/61.310.txt#L3.
+    fingerprint: 01063fb7b44ff2b8
+  "62.210.txt#62.210":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): MP (Manufacturing Park) extra limits on retail, office,
+      commercial and outdoor uses; MP allows only a security caretaker home, and
+      tualatin.yaml#L2099 has MP quadplex_allowed false (or/clackamas/tualatin/62/62.200.txt#L12).
+    fingerprint: d69704c9ab2a6a3e
+  "62.300.txt#62.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 62-2, MP (Manufacturing Park) development standards; the
+      pod is refused in MP at the use table (security caretaker only, 62.200.txt#L12;
+      tualatin.yaml#L2099), so none reaches it.
+    fingerprint: fbf02a9463d952a5
+  "64.210.txt#64.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): MBP (Manufacturing Business Park) limits on commercial overlay,
+      office and Tonquin overlay uses; MBP admits only a caretaker home, tualatin.yaml#L2122
+      quadplex_allowed false (or/clackamas/tualatin/64/64.200.txt#L12).
+    fingerprint: 676b33bc88f70a42
+  "64.300.txt#64.300":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Table 64-2, MBP (Manufacturing Business Park) development
+      standards; the pod is refused in MBP at the use table (caretaker only, 64.200.txt#L12;
+      tualatin.yaml#L2122), so none reaches it.
+    fingerprint: 8a687c0b2803e39b
+  "64.310.txt#64.310":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): MBP additional standards (RSIA lot sizes, sound barriers,
+      conditional-use setback cap, greenway reduction); all for MBP lots, a zone that refuses the
+      pod (tualatin.yaml#L2122; or/clackamas/tualatin/64/64.200.txt#L12).
+    fingerprint: 7a8dcae1567a26a5
+  "65.210.txt#65.210":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): BCE (Basalt Creek Employment) limits on commercial, food-cart,
+      office, warehouse uses; BCE admits only a security caretaker home, tualatin.yaml#L2143
+      quadplex_allowed false (or/clackamas/tualatin/65/65.200.txt#L10).
+    fingerprint: 1dcb873ac3455db6
+  "65.300.txt#65.300":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 65-2 is the Basalt Creek Employment (BCE) zone's
+      standards; BCE allows Household Living only as a conditional caretaker residence
+      (65/65.200.txt#L10), held quadplex_allowed false (tualatin.yaml BCE block), so no line
+      reaches the pod.
+    fingerprint: aa1215d628332219
+  "65.310.txt#65.310":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): TDC 65.310 BCE additional standards; lines are sound-barrier
+      rules for overhead doors over 64 sq ft and mechanical equipment (65/65.310.txt#L7-L18); pod
+      has no garage and BCE refuses it (65/65.200.txt#L10).
+    fingerprint: 874defd614c54d7f
+  "75.020.txt#75.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      TDC 75.020 covers driveway approaches. The 200/100 ft intersection distances at L27-L28 sit
+      under "Except for single-family dwellings, duplexes, townhouses, triplexes, quadplexes, and
+      cottage clusters" (flats/provenance/docs/or/clackamas/tualatin/75/75.020.txt#L25), so they
+      govern other uses. The pod's spacing comes from Table 75-1 in driveway_spacing.yaml. L7
+      needs "two adjacent driveways on a single property" (#L7), and the pod has one. L41 is a
+      commercial cross-access service drive. L61-L66 are the vision-clearance legs and obstruction
+      band, held in tualatin.yaml clear_vision (10/25 ft, vehicles true). [Re-read 2026-12-08 on
+      the section file or/clackamas/tualatin/75/75.020.txt, after the code-library cut detached
+      the ruling made on 75.access-management.txt#75.020 (nofield/other_building).]
+    fingerprint: cd123a4f2a037ff5
+  "75.030.txt#75.030":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      TDC 75.030 Table 75-1 holds every "New access points ... include public streets, private
+      streets, and private driveways" to its spacing
+      (flats/provenance/docs/or/clackamas/tualatin/75/75.030.txt#L6-L7). So it reaches the pod.
+      All rows on the card are already held in flats/config/driveway_spacing.yaml
+      (or/clackamas/tualatin), quoted to this file. These are Primary Arterial 800, Arterial 400,
+      Collector 200, and the 200/100 ft from-intersection rows for Connector, Neighborhood Route
+      and Local (#L24-L42). Nothing is owed. The lines only look uncited because the reading
+      ledger does not read that file. The label is a loose fit, but the substance matches the old
+      note. [Re-read 2026-12-08 on the section file or/clackamas/tualatin/75/75.030.txt, after the
+      code-library cut detached the ruling made on 75.access-management.txt#75.030
+      (nofield/other_stage).]
+    fingerprint: 3fc4e76c8c8e0f5e
 crossrefs:
+  "75.140":
+    outcome: misread
+    note: >-
+      An editor's note on the repealed former chapter: "Ord. No. 1451-25 ... repealed ch. 75, §§
+      75.010-75.140 and enacted a new ch. 75 as set out herein"
+      (or/clackamas/tualatin/75/75.020.txt#L10-L11). The new chapter 75 is held. Read 2026-12-07.
   # --- FOLLOWUPS 105 round 3 (2026-11-08): the binding rows left in this layer ---
   "57.400":
     outcome: read
@@ -1247,7 +1706,7 @@ defaults:
     cite: TDC 75.020(1), lots that front on more than one street must locate motor vehicle access on the street with the lower functional classification; 36.400(1)(b), vehicular access on double frontage lots oriented towards the lowest classification street
     url: https://api.municode.com/PublicationPdfDownload/1818
     retrieved: '2026-11-09'
-    quote: "or/clackamas/tualatin/75.access-management.txt#L12-L15"
+    quote: "or/clackamas/tualatin/75/75.020.txt#L3-L5"
   # WHICH STREET IS THE FRONT on a corner lot. `front_lot_line_corner` is what
   # lets the site plan know whether it may try each street as the front: only
   # `shortest` takes the choice away; `owner`, `entrance` and `both` leave it
@@ -1324,6 +1783,28 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1818
     retrieved: '2026-08-30'
     quote: "or/clackamas/tualatin/73C/73C.210.txt#L1-L2,L6"
+  parking_lot_line_buffer_binds:
+    # DESIGNED IN (Steph 2026-12-05, rulings.yaml
+    # 2026-12-05-planted-strip-designed-in-tualatin): "Can we not
+    # design in the strip so that in those areas, we have a stripped parking
+    # lot?" The state's same-as-a-house rule (OAR 660-046-0220(2)(e)(E)) is not
+    # read to strike the strip, and the lot is no longer a closer look
+    # (PARKING-STRIP-UNCONFIRMED, 2026-10-04): the fit keeps the strip's
+    # width between the court and lane and every lot line that is not a
+    # street, so a plan that fits with it passes this rule and one that
+    # misses only by it misses (`flats.ingest.quadfit.strip_waived`).
+    # The strip as printed (lane rulings-1205-strip): 73C.210(3) "Perimeter.
+    # Minimum five feet in width in all off-street parking and vehicular
+    # circulation areas" (#L6), for "All development where new parking is
+    # provided" (#L2), planted with trees, shrubs and 30 in headlight screening
+    # (#L7-L9). No wall alternative is printed. Its one exception, parking
+    # areas on separate lots that adjoin and connect (#L11), is a neighbour
+    # nothing measures, so it is not taken.
+    value: true
+    cite: TDC 73C.210(3), perimeter landscaping at least five feet wide around off-street parking and vehicular circulation areas, held as designed in (Steph 2026-12-05)
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    retrieved: '2026-12-05'
+    quote: "or/clackamas/tualatin/73C/73C.210.txt#L2,L6-L9,L11"
   # THE LANDSCAPE ISLANDS, encoded 2026-10-02. 73C.210(4) asks a "Minimum 25
   # square feet per parking space" of landscape island -- a hundred square
   # feet for the pod's four -- and (c) puts them "at aisle ends", inside the
@@ -1430,10 +1911,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       # Table 40.220, MINIMUM LOT WIDTH, the quadplex row. The relief printed
       # under it -- "May be reduced to 30 feet if on a cul-de-sac" -- is
@@ -1606,10 +2087,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       # Table 41.220, MINIMUM AVERAGE LOT WIDTH, "Duplex, Triplex, Quadplex,
       # and Cottage Clusters". RL holds the same row from Table 40.220 and this
@@ -1759,10 +2240,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     # Table 58-7 sends only the townhouse LOT SIZE to RH. The width stays
     # Table 50-2's, which no townhouse lot meets: the townhouse form fails
     # here on width, measured.
@@ -2109,10 +2590,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       # 58.800(1): "Where no standard is listed, the standards of the base
       # zone apply" -- and Table 58-7 lists one: a 40 ft Minimum Lot Width
@@ -2294,10 +2775,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       # An AVERAGE width, held as the width the way RML holds its own.
       value: 75
@@ -2439,10 +2920,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       value: 75
       cite: TDC 43.300 Table 43-3, Minimum Average Lot Width, All Other Permitted Uses
@@ -2574,10 +3055,10 @@ zones:
       # created, may be occupied by a permitted use. When it was created and what
       # applied then are parcel history we do not hold. YELLOW, not GREEN.
       value: lot_standards
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     lot_of_record_condition:
       value: creation_date
-      quote: "or/clackamas/tualatin/tdc.35.040.nonconforming-lots.txt#L2-L4,L7-L8"
+      quote: "or/clackamas/tualatin/35/35.040.txt#L2,L4"
     min_lot_width_ft:
       value: 75
       cite: TDC 44.300 Table 44-3, Minimum Average Lot Width, All Other Permitted Uses
@@ -2682,6 +3163,10 @@ zones:
       above about 6,700 sq ft falls under the 26-unit floor and screens
       yellow, never red.
   MUC:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/tualatin/57.muc.txt#L7 "suitable for a mix of office, retail commercial, and high-density housing". 660-046-0010(2)(a): state relief stops here.
+    residential_use: false
     section: ["57."]
     cite_default:
       cite: TDC 57.220 Table 57-2 (Housing Types) and 57.300 Table 57-3 (Development Standards in the MUC District)

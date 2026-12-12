@@ -339,7 +339,10 @@ def test_milwaukie_chapter_19_700_is_listed_as_unfetched(
     claimed = _doc_ids(store.documents_of(MILWAUKIE))
     refs = {d.ref for d in dangling(layers[MILWAUKIE], store)}
 
-    assert ("19.700" in refs) == ("19.700" not in claimed)
+    # Chapter 19.700 was cut into section files 2026-12-06: its documents are named for
+    # their sections, so no document is named "19.700" and the chapter no longer dangles.
+    del claimed
+    assert "19.700" not in refs
 
 
 def test_a_whole_title_answers_for_every_section_inside_it(
@@ -839,11 +842,8 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # Appendix A title, not a codified chapter.
         "or/clackamas/gladstone/amended/ord1539.txt",
         "or/washington/beaverton/wc.beaverton-upaa.txt",
-        # ORS 197A.400, the state's clear-and-objective statute (FOLLOWUPS 85).
-        "or/ors.197a.400.txt",
-        # ORS 197A.140-146, expedited land division (formerly 197.360-197.380), which
-        # Sandy's middle housing land division cites (FOLLOWUPS 105 round 5, 2026-11-13).
-        "or/ors.197a.140-146.txt",
+        # ORS 197A.400 and 197A.140-146 left this set 2026-12-05 (rel17 coverage pack):
+        # library-242a cut them into or/197A/ section files, each claiming its number.
         # West Linn's 2016 TSP access tables (Ord. 1646), which CDC
         # 48.025(B)(6)(a) applies to curb cuts: a plan, numbered by table,
         # not a codified chapter (drive-spacing, FOLLOWUPS 178, 2026-11-13).
@@ -856,6 +856,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # street classes EMC 16.116.010 spaces driveways by: a plan, numbered
         # by figure, not a codified chapter (estacada-tsp, 2026-11-29).
         "or/clackamas/estacada/tsp.functional-class.txt",
+        # The FAA NASR airport record for Estacada's Valley View field (OR88): a
+        # federal data listing, numbered by field, not a codified chapter; it is the
+        # evidence that the airport is private-use (reread-gaps, rel18 round 4, 2026-12-08).
+        "or/clackamas/estacada/faa.nasr.apt.or88.txt",
         # PBOT administrative rule TRN-10.40, the driveway rule PCC 17.28.110.G
         # names: a bureau's rule, numbered by its own letters, not a codified
         # chapter (pdx-drive-corner-227, FOLLOWUPS 227, 2026-11-29).
@@ -921,7 +925,8 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         "or/multnomah/troutdale/faa/14cfr.77.19.txt",
         "or/multnomah/troutdale/faa/dtpp.TTD.2612.txt",
         "or/multnomah/troutdale/port/ttd-pac-report.txt",
-        "or/metro/metro-code.3.08.txt",
+        # Metro Code 3.08 left this set 2026-12-05 (rel17 coverage pack): library-242a-fix
+        # cut it into 18 section files under or/metro/3.08/.
         # A design book WDC 4.123(.06)A and 4.138(.04)B name by title. It is
         # organised by architectural style and numbers no section of the
         # code (design-districts chunk 3, 2026-10-22).
@@ -962,6 +967,26 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # for the residential driveway approach width EDM 210.21.H.1 sends to
         # it: a drawing sheet, as P100 and P200, answering for no section.
         "or/washington/beaverton/edm.sd.211.residential-driveway.txt",
+        # Added 2026-12-05 in the rel17 coverage pack, one entry per lane that stored it:
+        # Canby's Historical Sites web page (cov-clack-c, FOLLOWUPS 222), kept for its
+        # landmark list: a city page, no section numbers, as West Linn's above.
+        "or/clackamas/canby/historical-sites.city-page.txt",
+        # Canby's TSP functional classification chapter (street-class-maps, FOLLOWUPS
+        # 247(c)), kept for its street-class figure: a plan, not a codified chapter.
+        "or/clackamas/canby/tsp.functional-class.txt",
+        # West Linn's Public Works Design Standards Section 5 (cov-clack-a, FOLLOWUPS 222),
+        # kept for the 5.0070(F)(7) curb cut: a design manual numbered by its own scheme
+        # (crossrefs._MANUALS "pwds"), answering for no CDC section.
+        "or/clackamas/west-linn/pwds.5-street-requirements.txt",
+        # Oregon City's historic preservation, historic resources and landmarks
+        # outside districts web pages (holds-hist, 2026-12-05), kept for where the
+        # city sends owners and its list of landmarks: city pages, no section numbers.
+        "or/clackamas/oregon-city/historic-preservation.city-page.txt",
+        "or/clackamas/oregon-city/historic-resources.city-page.txt",
+        "or/clackamas/oregon-city/landmarks-outside-districts.city-page.txt",
+        # Washington County's Goal 5 Historic/Cultural layer description (holds-hist,
+        # 2026-12-05), kept for what the layer holds: a GIS description, no sections.
+        "or/washington/_unincorporated/goal5-cultural-resources.layer-description.txt",
     }
     assert _doc_ids(["or/clackamas/_unincorporated/roadway.320.txt"]) == {"320"}
 

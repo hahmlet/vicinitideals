@@ -397,7 +397,12 @@ notes:
       which lot line is "the end of" the street is not drawn anywhere. A lot
       near an end turns GREEN only where it clears at both answers; one that
       misses the 25 ft at the True answer keeps FACT-AT-STREET-END and stays
-      out of GREEN, never RED on that alone
+      out of GREEN, never RED on that alone. Since 2026-12-05 the fact is
+      also answered False where every street end within reach closes a
+      dead-end run measured longer than 250 ft: A5.501(F)1 caps a Minor
+      Access Street at 250 ft (a5.000.public-facilities.txt#L793), so such a
+      street is not one (flats.geom.minor_access; coordinator call
+      2026-12-05-gresham-minor-access-by-measure)
 
   - quote: "or/multnomah/gresham/4/4.0130.txt#L145"
     digest: "69581d2a6fa6"
@@ -689,6 +694,23 @@ notes:
       included (Steph 2026-10-21: "only lots actually touching the street
       count as 'along'. If it touches, it's along."). The note stays
       unmeasured so a lot the data cannot answer keeps its hold.
+
+      It also holds a lot the map answers TRUE (screen.held_open), on
+      purpose. Checked 2026-12-05 (FOLLOWUPS 58 hunts lane) against every
+      TLDR row of Tables 4.0130 and 4.0131: setbacks and height are
+      encoded as civic_corridor variants; lot size, frontage and the
+      maximum front stay at CMF's stricter numbers; TLDR's lot depth
+      (None), FAR (NA) and attached-townhouse cap (8) cannot bind the pod;
+      its lot width (16 ft, 20 on a corner, 4.0130.txt#L42-L54) and garage
+      setback (20 ft, L155) are not carried on CMF but cannot bind either
+      (a CMF lot needs 100 ft of frontage; the pod has no garage). What is
+      left is Table 4.0131's own notes, which note 14 brings with the
+      table: 1 (sidewalk easement, L173), 2 (double frontage, L174) and 5
+      (end of a Minor Access Street, L179-L180) -- each resting on a fact
+      (sidewalk_easement, through_lot, at_street_end; the 4.0130.txt entries
+      above) that the residential zones carry and CMF does not. So a
+      corridor lot stays YELLOW on this note until those three are carried
+      onto CMF as civic_corridor rules.
 
   - quote: "or/multnomah/gresham/4/4.0430.txt#L163-L164"
     digest: "344b30e7d6e4"
@@ -1608,7 +1630,7 @@ notes:
 
   # --- 4.1200, Civic Neighborhood ---
   - quote: "or/multnomah/gresham/4/4.1252.txt#L1663"
-    digest: "8ebc619be08d"
+    digest: "2e6170b5c83e"
     state: dismissed
     reason: >-
       the only footnote the census finds in Section 4.1200, and it is a
@@ -1616,6 +1638,9 @@ notes:
       standard; Table 4.1220(A) reads NP for a quadplex in all three Civic
       Neighborhood columns, so no design standard of that chapter is
       reached
+      -- the digest moved when the census learned where a notes block ends at the
+      next lettered subsection (FOLLOWUPS 201 footnote-scope hunt, 2026-12-07);
+      the same note, now ending four lines sooner
 
   # --- 4.1300, Gresham Butte ------------------------------------------
   - quote: "or/multnomah/gresham/4/4.1311.txt#L10"

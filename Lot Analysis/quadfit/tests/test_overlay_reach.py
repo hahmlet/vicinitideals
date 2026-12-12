@@ -48,7 +48,8 @@ FLOOD_EVERYWHERE = frozenset({"fema_floodway", "fema_sfha", "dsl_lwi_wetlands", 
 UNSCREENED: dict[str, str] = {
     # Canby and Estacada came off 2026-11-29 (FOLLOWUPS 207 item 2): the
     # federal stream map is flagged over both (overlays.yaml nhd_flowline_*,
-    # nhd_river_area, estacada_currin_creek), with Estacada's Currin Creek at its stated 70 ft.
+    # nhd_river_area, estacada_currin_creek), with Estacada's Currin Creek at its stated 70 ft
+    # (95 ft from the centreline since 2026-12-05: a 25 ft half-channel margin, cov-clack-c).
 }
 #: Emptied 2026-09-03. Gladstone and Tualatin were the last two names on it and
 #: both were wired the same day. Keep the dict rather than deleting it: it is

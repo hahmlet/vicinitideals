@@ -40,6 +40,8 @@ from flats.encode.load import load_trusted  # noqa: E402
 from flats.fit.rectangle import Fit  # noqa: E402
 from flats.fit.slope import ONE_M, TEN_M, Grade, SlopeRules, Terrain, load_rules  # noqa: E402
 from flats.ingest.quadfit import envelope_for, lot_from_row, screen_lot, with_steep  # noqa: E402
+from flats.ingest import quadfit  # noqa: E402
+from flats.rules import step_projections  # noqa: E402
 from flats.score import flags as flag_plan, relief, slack  # noqa: E402
 from flats.score.relief import NO_ZONING_RELIEF  # noqa: E402
 from flats.score.screen import (  # noqa: E402
@@ -386,6 +388,24 @@ def policies():
 ROW_LOT = box(X0, Y0, X0 + 80, Y0 + 120)
 
 
+def _clear_lru_caches(module) -> None:
+    for value in vars(module).values():
+        clear = getattr(value, "cache_clear", None)
+        if callable(clear):
+            clear()
+
+
+@pytest.fixture(autouse=True)
+def clear_shared_caches() -> None:
+    _clear_lru_caches(quadfit)
+    _clear_lru_caches(step_projections)
+    load_rules.cache_clear()
+    yield
+    _clear_lru_caches(quadfit)
+    _clear_lru_caches(step_projections)
+    load_rules.cache_clear()
+
+
 def bridge_terrain(tmp_path: Path, z) -> Terrain:
     where = write_dem(tmp_path / "dem" / "tile.tif", ROW_LOT.bounds, z)
     return Terrain(where.parent, None)
@@ -683,3 +703,12 @@ def test_the_bridge_hands_the_slopes_to_the_net_acre_on_lidar_only(
     where = write_dem(tmp_path / "c" / "dem10" / "t.tif", ROW_LOT.bounds, bank, res_m=10.0)
     coarse = with_steep(_with_net(row_lot, {}), Terrain(None, where.parent))
     assert coarse.facts.steep_source == TEN_M and not coarse.facts.net_deductions
+
+
+def test_the_ground_under_the_drawn_drive_is_graded(tmp_path, corpus, policies) -> None:
+    """oldcards-hbt 2026-12-04: a drawn lane is graded the way the pad is,
+    for a city that caps the driveway's grade (screen._drive_grade)."""
+    _, s = screened(corpus, policies, bridge_terrain(tmp_path, plane(8.0)))
+    assert (s.drawing or {}).get("lane"), "the row lot draws its drive"
+    assert s.facts.drive_grade_tried
+    assert s.facts.drive_grade_pct == pytest.approx(8.0, abs=0.4)

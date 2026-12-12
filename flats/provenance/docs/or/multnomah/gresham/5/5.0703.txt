@@ -1,0 +1,66 @@
+5.0703                             APPLICABILITY
+
+A.                        All Areas
+1.                             Unless otherwise exempt, the Natural Resource Overlay and the regulations of this chapter apply to properties containing mapped Resource Areas or Potential Resources Areas when any of the following sues or activities are proposed:
+a.                               Development or redevelopment.
+b.                           All land divisions or property line adjustments.
+c.                                 Removing, cutting, mowing, clearing, burning, or applying herbicides to vegetation.
+d.                           Changing topography, grading, excavating, stockpiling or filling.
+e.                              Resource enhancement.
+f.                                        Construction or expansions of right-of-way improvements.
+g.                              Placement or stockpiling of wood debris.
+2.                             Mapped Resource Area (RA), High Value Resource Area (HVRA), and Potential Resource Area (PRA) boundaries are based on a GIS-supported application of the mapping protocols in Section           5.0714.
+The boundaries may be verified or amended in accordance with Section 5.0715.
+In general, these areas include the following:
+a.                             Resource Areas (RA) include regulated wetlands and their buffers, regulated streams and their buffers, other regulated waters including lakes and ponds and their buffers, and designated upland habitat.
+Within the RA are subareas of particularly high value.
+These subareas are designated as
+High Value Resource Areas (HVRA). All references in this chapter to Resource Areas shall be understood to include High Value Resource Areas.
+b.                           Potential Resource Areas (PRA) include areas that were identified as “potential wetlands” in a
+Local Wetland Inventory Survey and areas that have been identified as having a high probability of potential regulated wetlands but            have not been reviewed as part of a Local Wetland Inventory
+Survey.
+3.                             Development within an RA in accordance with the provisions of the NRO shall not result in a change of the RA status of such developed areas on a property.
+4.                             Properties containing Potential Resource Areas are subject to Section 5.0703(B).
+If no Resource Areas are identified in the PRA review, then the requirements of NRO do not apply.
+5.                             All development permit applications within the NRO which propose non-exempt activities within 50 feet of, but not within, a Resource Area, shall comply with Section 5.0706(A).
+6.                             Jurisdictional wetlands and waters are those subject to local, state, and/or federal authority.
+A jurisdictional wetland or stream identified during the course of a development permit review that meets the mapping protocols in Section 5.0714          shall be subject to the NRO standards.
+Such wetlands or streams shall be added to the NRO map by the Manager, after DSL and City concurrence.
+If a wetland or stream is identified that does not meet Title 3 criteria, it is not subject   to the standards of this section but may still require a federal or state permit.
+B.                           Potential Resource Area (PRA) Determination.
+These regulations are required to protect water quality resources pursuant to Goal 6 and Metro Functional Plan Title 3.
+
+[5.07                    00]                                       -3
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26)
+1.                             Review. All applications for non-exempt uses and activities within areas designated as Potential
+Resource Areas on the map are subject to a review to determine whether Resource Areas    (specifically wetlands) are present.
+a.                             The review shall cover all proposed disturbance area(s) and all on-site land within 100 feet of the disturbance area(s).
+b.                           The review may be processed separately as a Type I review or concurrently with another development permit.
+c.                                 All wetland determinations must be conducted in accordance with the 1987 U.S. Army Corps of
+Engineers Wetlands Delineation Manual, including regional supplements and applicable guidance and any supporting technical guidance documents, rules, and regulations issued by the State of
+Oregon and the Oregon Department of State Lands.
+2.                             Submittal Requirements. In order to determine if the standards of this chapter apply the applicant shall submit a site assessment for review that includes a map of the proposed review area and identifies any proposed disturbance area(s) and on-site land within 100 feet of the disturbance area(s) as well as one of the following:
+a.                             Documentation from Oregon Department of State Lands (DSL) that there is no wetland within the review area.
+Such documentation may be:
+i.                                         A determination that a wetland is not present provided by DSL.
+ii.                             A determination that a wetland is not present conducted by a private wetland professional with DSL concurrence.
+b.                           Documentation from the City’s Natural Resources Program that there is no wetland within the review area.
+Such documentation may be:
+i.                                         A determination that a wetland is not present conducted by the City.
+ii.                             Review and agreement with a determination that a wetland is not present that has been conducted by a private wetland professional.
+c.                                 A wetland delineation with DSL concurrence or documentation from the City’s Natural Resources
+Program that there is a wetland, and a determination regarding Title 3 Wetland status performed by the City in accordance with the Department of Land Conservation and Development’s OAR 660-
+023, including the application of the Oregon Freshwater Wetland Assessment Methodology
+(OFWAM) to the wetland.
+3.                              Determination of Resource Status.
+a.                             If no wetland is found the Resource Area standards of this Overlay shall not apply and the PRA shall be corrected according to 5.0715(C).
+b.                           If a wetland is found but is determined not to meet the City and Metro’s criteria for a regulated
+Title 3 wetland, it is not subject to the standards of this Overlay, but it may still require a federal                                                  or state permit.
+The PRA shall be corrected according to Section 5.0715(C).
+c.                                 If a wetland is found and is determined to meet the City and Metro’s criteria for a regulated Title 3 wetland, a buffer shall be applied, and the area shall be identified as Resource Area.
+Such Resource
+Areas shall be added to the NRO map in accordance with Section 5.0715(B)           and the PRA shall be
+corrected according to Section           5.0715(C).
+
+[5.07                    00]                                       -4
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (07/26)

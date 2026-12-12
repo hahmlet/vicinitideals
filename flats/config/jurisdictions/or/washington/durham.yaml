@@ -29,15 +29,214 @@ readings:
       missed_reading_2026_11_30.
     fingerprint: fa5b3ab1597039ae
 
+  "2.6.txt#2.6":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      new-cards (2026-12-04): Durham 2.6 describes the Planned Residential Development path, a
+      density-transfer incentive (up to 10 percent extra density) for a planned development; a
+      loosening on another approval path, not a by-right limit on the pod;
+      or/washington/durham/2/2.6.txt#L1-L3
+    fingerprint: 470640f2516682f1
+  "5.3.txt#5.3":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Chapter 5 tree-protection definitions; 4.5 ft is where tree trunk
+      diameter (DBH) is measured, not a building height (ledger guessed max_height_ft wrongly);
+      trees are ignored by ruling 2026-11-01-trees-ignored-entered-per-lot;
+      or/washington/durham/5/5.3.txt#L25
+    fingerprint: 422df96fadb287e4
+  "5.5.txt#5.5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Durham 5.5 tree-removal application, preservation of 20 percent of
+      trees and 40 percent of canopy; the screen holds no tree limit anywhere (ruling
+      2026-11-01-trees-ignored-entered-per-lot; durham.yaml#L382-L389 Chapter 5 NOT ENCODED);
+      or/washington/durham/5/5.5.txt#L27-L35
+    fingerprint: 4f6277a5586be40a
+  "5.7.txt#5.7":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Durham 5.7 mitigation planting for removed trees (distribution over
+      50 percent of area, 100 percent canopy credit); tree rules are ignored by ruling
+      2026-11-01-trees-ignored-entered-per-lot and durham.yaml#L382-L389;
+      or/washington/durham/5/5.7.txt#L18-L37
+    fingerprint: 2fa0822c83f6f81f
+  "7.9.txt#7.9":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      new-cards (2026-12-04): Durham 7.9 governs installing solar panels on a structure and when
+      the fast review applies; the 11 percent reflectivity limit is for solar material in a scenic
+      resource area, not a standard on the pod's placement; or/washington/durham/7/7.9.txt#L1-L19
+    fingerprint: dda36246b25471f0
+  "3.5.txt#3.5":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Durham 3.5 is Standard Site Design in the IP (Industrial Park)
+      district; every flagged figure is IP's, and IP lists industrial uses only and refuses the
+      pod, so none reaches it; or/washington/durham/3/3.5.txt#L1-L23; durham.yaml#L681-L691
+    fingerprint: f3bb084679cf15cb
+  "3.2.txt#3.2":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Durham 3.2 is Site Design in Planned Residential Developments, which
+      need at least 3 acres; the lot sizes, reduced setback and 30 percent common open space
+      govern a PRD, another approval path the pod on its existing lot never takes (as read for
+      2.6); or/washington/durham/3/3.2.txt#L1-L12; durham.yaml#L32-L40,L537-L542
+    fingerprint: 249120ab80c8d092
+  "3.7.txt#3.7":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Durham 3.7 access and parking; the multi-unit drive (30 ft two-way
+      or 20 ft one-way, 5 ft walk) is already held and is the stricter reading of the SDR table
+      row; the other flagged lines govern single detached homes, 50+ units, MDR, IP/OP/BPO and
+      commercial uses, or are lighting and bicycle details with no field (bicycle parking recorded
+      not encoded); or/washington/durham/3/3.7.txt#L11-L39,L60,L77-L93;
+      durham.yaml#L223-L268,L417-L420
+    fingerprint: c11ba2d7191aeff9
+  "7.11.txt#7.11":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Durham 7.11 is the Cottage Cluster section; every flagged figure
+      (lot size, 25 ft height, 900 sq ft footprint, courtyard, parking placement, garages) is a
+      condition of a cluster of five to eight detached cottages, a different building from the
+      pod; or/washington/durham/7/7.11.txt#L1-L9,L15-L17,L28-L30,L54-L74
+    fingerprint: ec892726365dce71
+  "3.4.txt#3.4":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Durham 3.4 is Standard Site Design in the OP (Office Park) district;
+      OP permits offices and studios only and refuses the pod, so its lot, setback, height, FAR
+      and landscaping figures never reach it; or/washington/durham/3/3.4.txt#L1-L14;
+      durham.yaml#L692-L702
+    fingerprint: 2e2821a3b2b61fcd
+  "10.5.txt#10.5":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Durham 10.5 lists when a major modification of an approved use is
+      required, and its opening sentence exempts middle housing outright; the 10 percent
+      open-space trigger is procedure on a prior approval, not a standard on the pod;
+      or/washington/durham/10/10.5.txt#L1-L2,L14
+    fingerprint: 0ebcc05d8bbfefc4
+  "3.3.txt#3.3":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Durham 3.3 is MDDO site design: definitions of the design features
+      that earn density and height bonuses for multi-dwelling developments (structured parking,
+      private open space); MDDO refuses the pod, and the bonus definitions set no standard;
+      or/washington/durham/3/3.3.txt#L1-L2,L10-L13,L38-L40; durham.yaml#L656-L668
+    fingerprint: e4d812f7520a4993
+  "10.2.txt#10.2":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Durham 10.2 lets the City grant an adjustment of up to 10 percent to
+      numerical standards on findings; a discretionary relief the screen never takes (rulings.yaml
+      2026-10-02-no-variances); or/washington/durham/10/10.2.txt#L1-L8
+    fingerprint: c0ecb6d59bafe914
+  "12.2.txt#12.2":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Durham 12.2 definitions; the flagged lines define base flood,
+      cottage cluster, floodway and substantial damage, which set no standard (flood handled by
+      ruling 2026-10-06-fema-fringe-stays-yellow, as read for 7.2);
+      or/washington/durham/12/12.2.txt#L7,L11,L26,L78; durham.yaml#L20-L30
+    fingerprint: be0710218f65482f
+  "7.3.txt#7.3":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      old-cards (2026-12-04): Durham 7.3 home occupation; the 1000 sq ft cap limits a resident's
+      business inside a dwelling after it is occupied, not the pod's placement;
+      or/washington/durham/7/7.3.txt#L1-L6
+    fingerprint: 8eae384fa9790543
+  "3.9.txt#3.9":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      old-cards (2026-12-04): Durham 3.9 street design: right-of-way widths, intersection offsets,
+      cul-de-sac lengths and curve radii for streets constructed to serve a land division; the pod
+      builds no street on an existing lot; or/washington/durham/3/3.9.txt#L1-L33;
+      durham.yaml#L422-L424
+    fingerprint: fccf7a38a4b94d7a
+  "4.2.txt#4.2":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Durham 4.2 application submittals (vicinity map, CWS sensitive areas
+      within 200 ft, 20 days' notice of a community conference to owners within 300 ft); procedure
+      and plan content, not a siting standard; CWS corridors are screened by their own overlay;
+      or/washington/durham/4/4.2.txt#L1-L2,L8,L24,L42; _state.yaml#L143-L152
+    fingerprint: 94d6223d1c7206d0
+  "7.1.txt#7.1":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Durham 7.1 accessory dwelling units; the 33 percent or 600 sq ft cap
+      sizes an ADU beside a primary residence, a building the pod is not;
+      or/washington/durham/7/7.1.txt#L1-L8
+    fingerprint: 07a47e31e3174eb0
+  "7.10.txt#7.10":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Durham 7.10 wireless communication facilities; the 5 ft davit-arm
+      limit is an antenna design rule, never the pod; or/washington/durham/7/7.10.txt#L1,L14-L16
+    fingerprint: ef141dd631ae1d84
+  "7.12.txt#7.12":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Durham 7.12.5 spacing of 20 ft between adjacent sets of townhouses
+      governs a project with two or more sets; the pod is one set of four (7.12.4 caps a set at
+      4), so there is no second set to space from; or/washington/durham/7/7.12.txt#L9-L11;
+      durham.yaml#L526
+    fingerprint: 038223d90fe57c37
+  "7.5.txt#7.5":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Durham 7.5 mobile and manufactured homes; floor area and porch-post
+      figures apply to a chassis-built home, and the pod is a factory-built quadplex on a
+      foundation, not a manufactured dwelling; or/washington/durham/7/7.5.txt#L1-L4,L16-L24;
+      durham.yaml#L443-L451
+    fingerprint: 75e8460620256ff5
+  "8.2.txt#8.2":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Durham 8.2 tentative plan submittals for a partition or subdivision;
+      sheet size and scale are plan format for a land division, which the pod never makes;
+      or/washington/durham/8/8.2.txt#L1-L2,L33
+    fingerprint: ce0bd32f421107f1
 crossrefs: {}
 code:
 # The whole Development Code is one PDF, revised 11/13/2025. Each chapter
 # heading prints twice -- once in the table of contents with dot leaders,
 # once over the chapter -- so each slice starts at the second occurrence of
 # its chapter title and ends at the next chapter's title, which is printed
-# once after the contents. Chapter 1 (purpose and administration), 6 (signs)
-# and 11 (time limits and enforcement) are not stored: nothing in them
-# places a building. Printed page number = PDF page number.
+# once after the contents. Printed page number = PDF page number.
+# Chapters 1 (purpose and administration), 6 (signs) and 11 (time limits and
+# enforcement) were first left out as placing no building; they are stored
+# since wash-gaps-2 (2026-12-05) so the rule-outs below cite held words.
+- id: "ddc.1.purpose"
+  url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
+  title: "Durham Development Code Chapter 1 - Purpose, Scope and Administration"
+  start: "PURPOSE, SCOPE AND ADMINISTRATION"
+  nth: 2
+  end: "ZONING DISTRICTS"
 - id: "ddc.2.zoning-districts"
   url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
   title: "Durham Development Code Chapter 2 - Zoning Districts (SDR 2.8, MDR 2.9, overlays, Table 2.18)"
@@ -62,6 +261,12 @@ code:
   start: "TREE PROTECTION"
   nth: 2
   end: "SIGN REGULATION"
+- id: "ddc.6.signs"
+  url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
+  title: "Durham Development Code Chapter 6 - Sign Regulation"
+  start: "SIGN REGULATION"
+  nth: 2
+  end: "SUPPLEMENTAL LAND USE REGULATIONS"
 - id: "ddc.7.supplemental"
   url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
   title: "Durham Development Code Chapter 7 - Supplemental Land Use Regulations (flood 7.2, cottage cluster 7.11, townhouse 7.12)"
@@ -86,6 +291,12 @@ code:
   start: "ADJUSTMENT, VARIANCE, NON-CONFORMING USE, MAJOR"
   nth: 2
   end: "TIME LIMITATIONS; ENFORCEMENT"
+- id: "ddc.11.enforcement"
+  url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
+  title: "Durham Development Code Chapter 11 - Time Limitations; Enforcement"
+  start: "TIME LIMITATIONS; ENFORCEMENT"
+  nth: 2
+  end: "DEFINITIONS"
 - id: "ddc.12.definitions"
   url: https://durham-oregon.us/wp-content/uploads/2025/11/Development-Code-Revised-11.13.2025.pdf
   title: "Durham Development Code Chapter 12 - Definitions"
@@ -388,9 +599,29 @@ defaults:
 # percent canopy target (L167-L176, L245-L249). Needs a tree survey: local
 # work.
 #
-# NOT ENCODED: 7.2, Flood Management Area (ddc.7.supplemental.txt
-# L46-L416). Overlay data along Fanno Creek and the Tualatin River; the
-# flood layers are local work.
+# 7.2, Flood Management Area (ddc.7.supplemental.txt L46-L416), read again
+# 2026-12-05 (wash-gaps-2). The FLOODWAY limb, 7.2.11: "no encroachments,
+# including fill, new construction ... shall be allowed unless a registered
+# professional civil engineer certifies" no rise (7/7.2.txt#L145-L147). Already
+# encoded: quadfit overlays.yaml fema_floodway, a carve on the FEMA regulatory
+# floodway for every jurisdiction (Durham included; coverage row added). The
+# FRINGE limbs (7.2.1.2(4) no-rise where no floodway is mapped, L43-L45;
+# lowest floor, openings, L103-L126) are building-permit flood detail: the
+# lot stays YELLOW on fema_sfha, ruling 2026-10-06-fema-fringe-stays-yellow.
+# No field here.
+#
+# RULED OUT, chapters 1, 6 and 11 (stored 2026-12-05, read whole):
+# - Chapter 1: purpose and administration. 1.2 "No person shall use or
+#   develop property ... except as allowed by this Code" (ddc.1.purpose.txt
+#   L18-L20) adds no standard of its own; 1.2.1 keeps earlier uses as
+#   non-conforming (L22); 1.5 leaves private easements and covenants to title
+#   (L76-L79), which no public layer holds. Nothing places a building.
+# - Chapter 6: signs. A sign is "not a permitted principal use" (ddc.6.signs.txt
+#   L12-L13); the setback and height limits in 6.2 (L19-L37) bind a sign, and
+#   6.5.1 (L87) allows, never requires, a monument sign. The pod needs none.
+# - Chapter 11: time limits, vesting, bonds and violations. 11.4's security
+#   for streets and landscaping (11.4.txt L1-L10) is a cost of
+#   an approval, not ground or a dimension. Nothing places a building.
 #
 # NOT ENCODED: 2.17.1, no accessory use in a front or side setback
 # (2.17.txt#L4), and 2.17.2, a shed within 5 feet

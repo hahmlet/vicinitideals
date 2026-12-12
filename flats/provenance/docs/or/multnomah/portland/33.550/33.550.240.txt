@@ -1,0 +1,6 @@
+33.550.240 Building Length
+A. Length. The maximum length of any building facade is 200 feet.
+B. Uninterrupted wall.
+An exterior wall of a building adjacent to a street may not continue a long an uninterrupted plane for more than 100 feet.
+An uninterrupted plane is a wall which has no variation in exterior surface along its length.
+An offset of less than 3 feet in the plane of a building wall is considered an uninterrupted plane.

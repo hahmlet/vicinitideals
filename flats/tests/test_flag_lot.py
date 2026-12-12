@@ -147,6 +147,31 @@ def test_the_pole_widths_are_the_code_s_minimum_lot_widths() -> None:
     assert load_rules()[PORTLAND].widths["R5"] == 36.0
 
 
+def test_glendoveer_reads_the_pole_at_seventy_feet() -> None:
+    """33.530.030.C makes the minimum lot width 70 ft on Glendoveer's R7 land,
+    and 33.530.050.B gives a flag lot there 15 ft on every lot line: a 50 ft
+    neck clears an R7 lot at Table 610-2's 40 ft, but not inside the plan
+    district (pdx-gaps-1204)."""
+    import yaml
+
+    raw = yaml.safe_load(flag_lot.CONFIG_PATH.read_text(encoding="utf-8"))["jurisdictions"]
+    (area,) = raw[PORTLAND]["areas"]
+    assert area["zones"] == {"R7": 70}
+    assert "Minimum lot width for all other lots in Table 610-2 is 70 feet" in _lines(area["quote"])
+    assert "required setbacks are 15 feet" in _lines(area["via"])
+    shape = flag_shape(50, 60, 100, 110)
+    # A point inside glendoveer-lr75.geojson (EPSG:2913 feet).
+    x, y = 7683923, 689440
+    inside = ring([(px + x, py + y) for px, py in shape], {0})
+    assert observed_flag_lot(ring(shape, {0}), PORTLAND, "R7") == {FACT: False}
+    assert observed_flag_lot(inside, PORTLAND, "R7") == {}
+    # The area reaches R7 only: an R5 lot there keeps its 36 ft.
+    assert observed_flag_lot(inside, PORTLAND, "R5") == {FACT: False}
+    # A lot 70 ft wide at the street is still plainly ordinary there.
+    wide = [(px + x, py + y) for px, py in [(0, 0), (70, 0), (70, 110), (0, 110)]]
+    assert observed_flag_lot(ring(wide, {0}), PORTLAND, "R7") == {FACT: False}
+
+
 @pytest.fixture(scope="module")
 def trusted():
     return load_trusted(strict=False)
@@ -177,6 +202,14 @@ def test_every_zone_with_flag_lot_standards_is_held_on_the_fact(trusted, layer, 
         assert FACT in got.levers, zone
 
 
+#: Zones leaning on the registry's `flag_lot` whose shape is deliberately not
+#: read (FOLLOWUPS 247, 2026-12-05): Multnomah County's LR-5/LR-7 also relax
+#: on a flag lot (a conditional use opens the quadplex), so a measured True
+#: would open as well as close; the assumption and the bound's worst reading
+#: stand there.
+UNREAD_REGISTRY = {("or/multnomah/_unincorporated", "flag_lot"): {"LR5", "LR7"}}
+
+
 def test_the_shape_is_read_in_every_zone_the_hold_reaches_and_no_other(trusted) -> None:
     """A zone held on the fact with no reading of the shape would hold every
     lot in it. CI1 is held through RM1, whose standards its housing takes
@@ -188,7 +221,16 @@ def test_the_shape_is_read_in_every_zone_the_hold_reaches_and_no_other(trusted) 
         for fact in flag_lot.FACTS:
             leaning = {z for z in layer.zones if fact in trusted.rules.resolve(layer_id, z).levers}
             mine = rules.get(layer_id)
+            if mine is not None and mine.fact == fact and mine.all_zones:
+                # The registry's `flag_lot` (FOLLOWUPS 247) is read in every
+                # zone of the place, so any lever it reaches is read.
+                read = set(layer.zones)
+                assert leaning <= read, (layer_id, fact)
+                continue
             read = set(mine.zones) if mine is not None and mine.fact == fact else set()
+            if (layer_id, fact) in UNREAD_REGISTRY:
+                assert leaning == UNREAD_REGISTRY[(layer_id, fact)], (layer_id, fact)
+                continue
             assert leaning == read, (layer_id, fact)
     assert set(load_rules()[PORTLAND].widths) == set(SINGLE + MULTI) | {"CI1"}
     assert set(load_rules()[COUNTY].widths) == set(POCKETS)
@@ -214,6 +256,10 @@ def _row(jurisdiction: str, zone: str, points: list[tuple[float, float]], builda
         lot_depth_ft=max(ys) - min(ys),
         frontage_ft=moved[1][0] - moved[0][0],
         lot_width_ft=max(xs) - min(xs),
+        # 2026-12-04 (rel17 round 2, oldcards-mult): the county's R5 now states Table
+        # 110-3's 36 ft width, read at the building line too (WIDTH_LINES), so the
+        # rectangle carries that second line; unmeasured it would hold the lot.
+        lot_widths_json=json.dumps({"building_line": max(xs) - min(xs)}),
         edges_json=json.dumps(ring(moved, {0})),
         wkb=shapely.to_wkb(shapely.affinity.translate(buildable, X0, Y0)),
         lot_wkb=shapely.to_wkb(lot),

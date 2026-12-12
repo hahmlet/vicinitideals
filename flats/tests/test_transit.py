@@ -299,11 +299,24 @@ def _at(ft: float | None, **more: float) -> dict[str, float]:
     return lot
 
 
+def _land(ft: float | None, **more: float) -> dict[str, float]:
+    """Hillsboro reads the station as its land, both ways (holds-misc
+    2026-12-05, flats.geom.station_land): ``ft`` to the platform, the
+    widest land 100 ft nearer."""
+    lot = {"lot_sqft": 10_000.0, **more}
+    if ft is not None:
+        lot["lrt_station_land_ft"] = ft
+        lot["lrt_station_land_ft:near"] = max(0.0, ft - 100.0)
+    return lot
+
+
 def test_hillsboro_scc_sc_height_minimum_holds_only_near_a_station(rules: RuleSet) -> None:
-    near = rules.resolve(HILLSBORO, "SCC-SC", lot=_at(300))
-    far = rules.resolve(HILLSBORO, "SCC-SC", lot=_at(2_000))
-    edge = rules.resolve(HILLSBORO, "SCC-SC", lot=_at(850))
-    unmeasured = rules.resolve(HILLSBORO, "SCC-SC", lot=_at(None))
+    near = rules.resolve(HILLSBORO, "SCC-SC", lot=_land(300))
+    far = rules.resolve(HILLSBORO, "SCC-SC", lot=_land(2_000))
+    edge = rules.resolve(HILLSBORO, "SCC-SC", lot=_land(850))
+    unmeasured = rules.resolve(HILLSBORO, "SCC-SC", lot=_land(None))
+    # The point distance alone no longer places a Hillsboro lot.
+    assert "min_building_height_ft" in rules.resolve(HILLSBORO, "SCC-SC", lot=_at(300)).ambiguous
 
     assert near.values["min_building_height_ft"].value == 30
     assert "min_building_height_ft" in far.exempted
@@ -312,19 +325,20 @@ def test_hillsboro_scc_sc_height_minimum_holds_only_near_a_station(rules: RuleSe
 
 
 def test_hillsboro_station_densities_follow_the_distance(rules: RuleSet) -> None:
-    near = rules.resolve(HILLSBORO, "SCC-SC", lot=_at(300))
-    far = rules.resolve(HILLSBORO, "SCC-SC", lot=_at(2_000))
+    near = rules.resolve(HILLSBORO, "SCC-SC", lot=_land(300))
+    far = rules.resolve(HILLSBORO, "SCC-SC", lot=_land(2_000))
     assert near.values["min_density_du_per_acre"].value == 30
     assert far.values["min_density_du_per_acre"].value == 24
-    # The ceiling is the state's to remove for a quadplex (OAR
-    # 660-046-0220(2)(b)), near a station or not.
-    assert "max_density_du_per_acre" in near.exempted
-    assert "max_density_du_per_acre" in far.exempted
+    # The ceiling was the state's to remove for a quadplex (OAR 660-046-0220(2)(b)).
+    # rel18 round 4 (2026-12-08, lane state-gaps): SCC-SC allows no new detached house,
+    # so it is marked not residential (660-046-0010(2)(b)) and the state's removal stops.
+    assert "max_density_du_per_acre" not in near.exempted
+    assert "max_density_du_per_acre" not in far.exempted
 
-    assert rules.resolve(HILLSBORO, "SCR-DNC", lot=_at(300)).values["min_density_du_per_acre"].value == 15
-    assert rules.resolve(HILLSBORO, "SCR-DNC", lot=_at(2_000)).values["min_density_du_per_acre"].value == 9
+    assert rules.resolve(HILLSBORO, "SCR-DNC", lot=_land(300)).values["min_density_du_per_acre"].value == 15
+    assert rules.resolve(HILLSBORO, "SCR-DNC", lot=_land(2_000)).values["min_density_du_per_acre"].value == 9
 
-    village = {ft: rules.resolve(HILLSBORO, "SCR-V", lot=_at(ft)).values["min_density_du_per_acre"].value
+    village = {ft: rules.resolve(HILLSBORO, "SCR-V", lot=_land(ft)).values["min_density_du_per_acre"].value
                for ft in (500, 2_000, 4_000)}
     assert village == {500: 24, 2_000: 15, 4_000: 7}
 

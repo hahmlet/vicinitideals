@@ -101,7 +101,8 @@ def test_each_federal_layer_is_a_flag_at_the_widest_corridor(specs, key) -> None
     assert f"{key}_core" not in specs  # never carved
     assert "Table 709-1" in spec["citation"] and "not shown on the WQRA Map" in spec["citation"]
     assert f"flats/provenance/docs/{ZDO}#" in spec["citation"]
-    assert spec["confidence"] == "needs_verification"
+    # Read against the held text 2026-12-05 (reason_cites.yaml areas).
+    assert spec["confidence"] == "verified"
     # Metro's Title 3 stays the first source, untouched.
     assert specs["clackamas_wqra"]["source"] == "metro_title3"
 
@@ -115,7 +116,13 @@ def test_each_layer_is_the_federal_map_over_the_urban_county(key, layer, geometr
     ds = load_pipeline().datasets[f"overlay_{key}"]
     assert ds.url.endswith(layer) and ds.geometry.value == geometry
     assert ds.bbox_4326 == BOX
-    assert list(ds.serves) == ["or/clackamas/_unincorporated"]
+    # 2026-12-08 (lane state-gaps): also read for the state riparian setback
+    # in Oregon City, Wilsonville and Tualatin (overlays.yaml state_riparian_clackamas*).
+    shared = key in ("clackamas_wqra_nhd", "clackamas_wqra_nhd_area")
+    assert list(ds.serves) == ["or/clackamas/_unincorporated"] + (
+        ["or/clackamas/oregon-city", "or/clackamas/wilsonville", "or/clackamas/tualatin"]
+        if shared else []
+    )
 
 
 def test_the_box_holds_the_county_s_whole_ugb_not_today_s_greens() -> None:
@@ -192,7 +199,8 @@ def test_each_wetland_map_is_a_200_ft_flag_in_the_county(specs, key, source) -> 
     assert spec["buffer_ft"] == 200 and spec["jurisdictions"] == [COUNTY]
     assert f"{key}_core" not in specs  # never carved
     assert "709.02(2)" in spec["citation"] and f"flats/provenance/docs/{ZDO}#L9-L19" in spec["citation"]
-    assert spec["confidence"] == "needs_verification"
+    # Read against the held text 2026-12-05 (reason_cites.yaml areas).
+    assert spec["confidence"] == "verified"
     # The wetland map itself stays the state's touch flag everywhere.
     assert specs[source]["jurisdictions"] == "all" and specs[source].get("buffer_ft", 0) == 0
 
@@ -213,3 +221,19 @@ def test_the_federal_flag_is_not_released_with_the_hca() -> None:
     """No measurement releases it: the county's own map is no boundary."""
     held = held_permits_on({"ovl_clackamas_wqra_nhd": True, "ovl_clackamas_wqra_nhd_area": False})
     assert held == ("clackamas_wqra_nhd",)
+
+
+def test_currin_creek_carries_the_same_half_channel_margin(specs) -> None:
+    """Estacada's 70 ft runs from Currin Creek's mean high water line; the
+    federal line is the channel's centre. The FOLLOWUPS 236 margin extends by
+    analogy (coordinator call 2026-12-05, cov-clack-c): 95 ft, still a flag."""
+    spec = specs["estacada_currin_creek"]
+    assert spec["buffer_ft"] == 70 + 25
+    assert spec["action"] == "flag"
+    store = ProvenanceStore()
+    for ref in ("or/clackamas/estacada/16.16/16.16.040.txt#L118", "or/clackamas/estacada/16.25/16.25.050.txt#L75"):
+        assert "within seventy (70) feet of the mean high water line of Currin Creek" in store.quote(ref)
+    assert "95 ft" in BY_KEY["estacada_currin_creek"].words
+    register = yaml.safe_load((ROOT / "flats" / "config" / "rulings.yaml").read_text(encoding="utf-8"))
+    (entry,) = [r for r in register if r["id"] == "2026-12-05-estacada-currin-creek-half-channel"]
+    assert entry["source"].startswith("coordinator call") and "COORDINATOR CALL" in entry["ruling"]

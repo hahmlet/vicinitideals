@@ -380,7 +380,9 @@ ROUND_3 = [
     # SILENT: allowed, nothing stated -- yellow at best.
     ("or/clackamas/happy-valley", "R15", (), "lane_and_court", "none", None,
      "lane_and_court", "none"),
-    ("or/clackamas/oregon-city", "R-10", (), "lane_and_court", "none", 5,
+    # 2026-12-05 (rel17 second pack, holds-reading): the strip is exempt for the
+    # quadplex in the R zones (OAR 660-046 (E), the city spares the house).
+    ("or/clackamas/oregon-city", "R-10", (), "lane_and_court", "none", None,
      "lane_and_court", "none"),
     ("or/clackamas/wilsonville", "R", (), "lane_and_court", "none", None,
      "lane_and_court", "none"),
@@ -441,7 +443,9 @@ def test_round_3_city_values_resolve_per_tier(
 # All silent: a landscape strip along a side line is a limit, not an allowance.
 ROUND_4 = [
     # West Linn CDC 54.020(B)(3)(h): the strip reaches non-single-family parking.
-    ("or/clackamas/west-linn", "R-10", (), "lane_and_court", "none", 5,
+    # 2026-12-05 (rel17 second pack, holds-reading): the strip is exempt for the
+    # quadplex in the R zones (OAR 660-046 (E), the city spares the house).
+    ("or/clackamas/west-linn", "R-10", (), "lane_and_court", "none", None,
      "lane_and_court", "none"),
     ("or/clackamas/west-linn", "R-10", ("unit_lots",), "lane_and_court", "none", None,
      "lane_and_court", "none"),

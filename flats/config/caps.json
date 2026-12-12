@@ -494,6 +494,9 @@
       "parking_front_prohibited": [
         "protected_water_feature"
       ],
+      "parking_lot_line_buffer_binds": [
+        "protected_water_feature"
+      ],
       "parking_side_prohibited": [
         "protected_water_feature"
       ],
@@ -565,6 +568,9 @@
       "parking_front_prohibited": [
         "protected_water_feature"
       ],
+      "parking_lot_line_buffer_binds": [
+        "protected_water_feature"
+      ],
       "parking_side_prohibited": [
         "protected_water_feature"
       ],
@@ -609,6 +615,9 @@
         "utility_easement"
       ],
       "parking_front_prohibited": [
+        "protected_water_feature"
+      ],
+      "parking_lot_line_buffer_binds": [
         "protected_water_feature"
       ],
       "parking_side_prohibited": [
@@ -662,6 +671,9 @@
         "utility_easement"
       ],
       "parking_front_prohibited": [
+        "protected_water_feature"
+      ],
+      "parking_lot_line_buffer_binds": [
         "protected_water_feature"
       ],
       "parking_side_prohibited": [
@@ -1471,6 +1483,9 @@
         "site_specific_limitation"
       ],
       "min_lot_sqft": [
+        "site_specific_limitation"
+      ],
+      "parking_lot_line_buffer_ft": [
         "site_specific_limitation"
       ],
       "quadplex_allowed": [

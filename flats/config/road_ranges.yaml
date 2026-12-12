@@ -1,0 +1,145 @@
+# Right-of-way widths the code prints as a RANGE (flats/geom/dedication.py
+# RANGES, flats/ingest/quadfit.py road_range_checked).
+#
+# Coordinator call 2026-12-04 (rulings.yaml 2026-12-04-road-width-range;
+# not a Steph ruling, Steph may overrule). Where a code prints a street
+# class's right-of-way as a range ("ROW 56' - 105'") the jurisdiction file
+# holds the TOP of it, the widest strip the lot could give up, and a lot
+# that misses there was RED. Now:
+#   * fits at the widest (the held value)         -> as today (GREEN possible)
+#   * misses at the widest, fits at the narrowest -> YELLOW, MEASURE-ROW-WIDTH-RANGE
+#   * misses at the narrowest too                 -> RED, as today
+# Green still needs the widest, so this never makes a false GREEN; it only
+# turns a RED into a YELLOW.
+#
+# Each entry is one printed range: the field (and, for a by-class table,
+# the row as the code prints it), the held top (`high`, which must equal the
+# value the zone resolves to, or the entry is not read) and the printed
+# bottom (`low`), with the place it is printed. Widths are whole
+# right-of-way widths where the layer states widths
+# (`row_to_centerline_stated_as_width` or a `_width_` field), as printed.
+#
+# Only a line whose class the screen READS takes the bottom. A line whose
+# class is unread keeps the deepest distance the zone states (rulings.yaml
+# 2026-10-14-road-dedication), and a line no centreline reaches gives up the
+# whole distance. Gladstone is not here: its read classes already take the
+# bottom of each range by Steph's ruling (2026-11-30-gladstone-narrowest-width).
+#
+# Not here, and why (each a maximum over DIFFERENT rows, not a printed
+# range): Oregon City's widest designation row (Steph 2026-10-14 stand-in),
+# Gresham's widest local street type, Sandy's Standard over its Minimum
+# (a 17.66 variance), Wilsonville's Minor Arterial and Local Street rows
+# (named-street drawings above a generic range), Tigard's downtown street
+# character row, every layer's every-street width for an unread line, and
+# unincorporated Multnomah's Min./Max. boxes (Design and Construction
+# Manual Tables 2.2.1-2.2.4, pictures with no stored text: the Min. column
+# is not read yet).
+
+road_range:
+  or/clackamas/_unincorporated:
+    - field: row_to_centerline_collector_ft
+      high: 105
+      low: 56
+      cite: Clackamas County Comprehensive Plan Figure 5-1c, Collector, "ROW 56' - 105'" (policy 5.R.2)
+      url: https://www.clackamas.us/sites/default/files/planning/5c.jpg
+      drawn: true
+    - field: row_to_centerline_minor_arterial_ft
+      high: 122
+      low: 70
+      cite: Clackamas County Comprehensive Plan Figure 5-1b, Minor Arterial, "ROW 70' - 122'" (policy 5.R.2)
+      url: https://www.clackamas.us/sites/default/files/planning/5b.jpg
+      drawn: true
+    - field: row_to_centerline_major_arterial_ft
+      high: 106
+      low: 92
+      cite: Clackamas County Comprehensive Plan Figure 5-1a, Major Arterial, "ROW 92' - 106'" (policy 5.R.2)
+      url: https://www.clackamas.us/sites/default/files/planning/5a.jpg
+      drawn: true
+    # Sunnyside Village (VR57, VR45, VA): a village street the county map
+    # reads local or connector.
+    - field: row_to_centerline_local_ft
+      high: 63
+      low: 61
+      cite: Clackamas County Comprehensive Plan 10.M.5 and Figure 10-SV-1, Sunnyside Village connector street, right of way 61'-63'
+      quote: "or/clackamas/_unincorporated/comp.10.sv1.txt#L25-L27"
+  or/washington/tigard:
+    - field: row_to_centerline_arterial_ft
+      high: 128
+      low: 64
+      cite: Tigard CDC Table 18.910.1, Arterial, right-of-way width 64'-128'
+      quote: "or/washington/tigard/18.910/18.910.030.txt#L214-L215,L224-L225"
+    - field: row_to_centerline_collector_ft
+      high: 96
+      low: 58
+      cite: Tigard CDC Table 18.910.1, Collector, right-of-way width 58'-96'
+      quote: "or/washington/tigard/18.910/18.910.030.txt#L214-L215,L234-L235"
+    - field: row_to_centerline_neighborhood_route_ft
+      high: 58
+      low: 50
+      cite: Tigard CDC Table 18.910.1, Neighborhood Route, right-of-way width 50'-58'
+      quote: "or/washington/tigard/18.910/18.910.030.txt#L214-L215,L244-L245"
+  or/clackamas/milwaukie:
+    - field: row_to_centerline_every_street_width_by_class
+      row: Arterial (all subclassifications)
+      high: 89
+      low: 54
+      cite: Milwaukie PWS 5.0030, Full-Width Right-of-Way Dimension, Arterial (all subclassifications) 54'-89'
+      quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L122"
+    - field: row_to_centerline_every_street_width_by_class
+      row: Collector
+      high: 74
+      low: 40
+      cite: Milwaukie PWS 5.0030, Full-Width Right-of-Way Dimension, Collector 40'-74'
+      quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L124"
+    - field: row_to_centerline_every_street_width_by_class
+      row: Neighborhood
+      high: 68
+      low: 20
+      cite: Milwaukie PWS 5.0030, Full-Width Right-of-Way Dimension, Neighborhood 20'-68'
+      quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L125"
+    - field: row_to_centerline_every_street_width_by_class
+      row: Local
+      high: 68
+      low: 20
+      cite: Milwaukie PWS 5.0030, Full-Width Right-of-Way Dimension, Local 20'-68'
+      quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L126"
+    - field: row_to_centerline_every_street_width_by_class
+      row: Truck Route
+      high: 89
+      low: 34
+      cite: Milwaukie PWS 5.0030, Full-Width Right-of-Way Dimension, Truck Route 34'-89'
+      quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L127"
+    - field: row_to_centerline_every_street_width_by_class
+      row: Transit Route
+      high: 89
+      low: 30
+      cite: Milwaukie PWS 5.0030, Full-Width Right-of-Way Dimension, Transit Route 30'-89'
+      quote: "or/clackamas/milwaukie/pws.5-transportation.txt#L129"
+    # A county facility (19.708.1.D.1, County standards): the county's minor
+    # arterial range, as the unincorporated layer holds it (FOLLOWUPS 229
+    # leftover, 2026-12-05).
+    - field: row_to_centerline_county_facility_width_ft
+      high: 122
+      low: 70
+      cite: Clackamas County Comprehensive Plan Figure 5-1b, Minor Arterial, "ROW 70' - 122'" (policy 5.R.2), by Milwaukie MMC 19.708.1.D.1
+      url: https://www.clackamas.us/sites/default/files/planning/5b.jpg
+      drawn: true
+  or/clackamas/wilsonville:
+    - field: row_to_centerline_every_street_width_by_class
+      row: Major Arterial
+      high: 107
+      low: 95
+      cite: "Wilsonville TSP (2013, amended through Ord. 877), Figure 3-6 Major Arterial cross-section, PDF page 53 (printed 3-13), '95'-107' R/W'; 4.177(.02)B takes widths from 'the ranges provided in Chapter 3'"
+      url: http://web.archive.org/web/20251028171252id_/https://www.wilsonvilleoregon.gov/sites/default/files/fileattachments/community_development/page/30371/03._ord.no_.877_exhibit_a_tsp_amendments.pdf
+      drawn: true
+      via: "or/clackamas/wilsonville/4.planning.txt#L15746-L15748"
+    - field: row_to_centerline_every_street_width_by_class
+      row: Collector
+      high: 93
+      low: 59
+      # The drawing prints 69'-93'; its note 1 prints 59 to 89 feet. The
+      # narrowest printed anywhere is the bottom; the held top is the
+      # drawing's 93.
+      cite: "Wilsonville TSP (2013, amended through Ord. 877), Figure 3-8 Collector cross-section note 1, 'Collector right-of-way varies between 59 to 89 feet' (the drawing, PDF page 55, prints '69'-93' R/W'); 4.177(.02)B takes widths from 'the ranges provided in Chapter 3'"
+      quote: "or/clackamas/wilsonville/tsp.txt#L2804"
+      via: "or/clackamas/wilsonville/4.planning.txt#L15746-L15748"

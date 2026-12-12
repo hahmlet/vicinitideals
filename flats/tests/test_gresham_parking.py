@@ -233,20 +233,20 @@ def test_every_declared_document_carries_its_own_title(gresham: Layer) -> None:
     assert len(set(titles.values())) == len(titles)
 
 
-def test_the_one_footnote_in_the_document_is_ruled(store: ProvenanceStore) -> None:
+def test_the_one_footnote_in_the_document_is_ruled(
+    store: ProvenanceStore, qualified_rows
+) -> None:
     """The gate governs by document, so the layer default picked up the only
     note 9.0800 carries: Table 9.0825A note 1, minimum aisle widths inside a
     parking lot. Dismissed twice over -- an aisle width qualifies how wide an
     aisle is in a lot somebody builds, not whether a lot must be built, and
     9.0802(F) puts Sections 9.0822 to 9.0840 out of reach of a quadplex
     anyway. The gate is right to have asked; the answer is on file."""
-    from flats.encode.qualified import qualified
-
     from flats.encode.dispositions import notes
 
     rows = [
         r
-        for r in qualified()
+        for r in qualified_rows()
         if r.layer == GRESHAM and r.zone == "(defaults)" and r.field == "parking_min_per_unit"
     ]
     # Since Gresham was cut into sections (FOLLOWUPS 73, batch 5) the gate

@@ -210,6 +210,10 @@ readings:
     queue: chapter
     outcome: read_it
     note: >-
+      cards-240-work (2026-12-07, FOLLOWUPS 240): The codified text is superseded; its L5 50
+      percent frontage is now HELD from the ordinance (GMU building_frontage_min_pct 50, 0 floor).
+      L159's 10 ft screening buffer stays open with the ordinance card.
+
       FOLLOWUPS 240 wash (2026-11-30), whole card read. L76, L219, L223 (not the pod):
       enhanced-setback planting option, trail-buffer exception, 20+ unit vertical mixed-use open
       space. L5 (missed): 50% building frontage, 0 ft max front setback on Baseline/Davis/N
@@ -241,14 +245,295 @@ readings:
     queue: condition
     outcome: applies
     note: >-
-      FOLLOWUPS 240 wash (2026-11-30), whole card read. L74, L178-L182 (not the pod): conditional
-      and affordable height/density bonuses. L125, L146-L148, L198, L247, L272, L276, L350, L352
-      (not the pod): redevelopment, map legend, exceptions, commercial windows and seating, 20+
-      unit open space. L452, L497-L517, L579 (not the pod): struck old 18.75.065. L184 (held): GMU
-      min_landscaped_pct 10. L303 (missed): 10-ft screening buffer against outdoor storage,
-      utility yards and industrial zoning, GMU. New word-number lines L192,304,308,519,570,589,604
-      as triaged in missed_reading_2026_11_30.
-    fingerprint: 50722b6e797e050d
+      Ordinance 2026-06's GMU text still has unheld conditions that reach the townhouse path. One
+      is the screening buffer: "Screen shall consist of a 10-foot landscaped buffer" against
+      outdoor storage, utility yards and "abutting properties zoned for industrial use"
+      (or/washington/cornelius/ord.2026-06.18.75.txt#L300-L303). No field names a neighbour's use.
+      The zero maximum front setback is also unheld (cornelius.yaml L2426-L2429). The rest is
+      bonuses, struck text, commercial design or 20+ unit open space. GMU stays off GREEN behind
+      inside_mapped_use_area (cornelius.yaml L2256-L2257), so there is no false GREEN today, but
+      the conditions apply and remain owed. [Re-read 2026-12-08: the card's words had changed
+      since the ruling (condition/applies).]
+    fingerprint: 01fc72830d51a74a
+  "18.60.060.txt#18.60.060":
+    queue: nofield
+    outcome: design
+    note: >-
+      The card now holds only design lines from CMC 18.60.060. Weather protection "along at least
+      50 percent of the building frontage" (or/washington/cornelius/18.60/18.60.060.txt#L70).
+      Enhanced-setback shrubs "less than five feet" (#L110). Outdoor seating "up to 25 percent of
+      the gross site area" (#L173). Screening of trash, storage or parking "a minimum six feet in
+      height" (#L205). These are design standards (ruling 2026-10-14-unchecked-design-details).
+      The (A) full-width frontage is held (cornelius.yaml L2218-L2234). Its zero maximum front
+      setback (#L5) is not on this card; it is carried by card 18.60.050, and CMU lots read
+      UNKNOWN until then. [Re-read 2026-12-08: the card's words had changed since the ruling
+      (missed/encode).]
+    fingerprint: 3f45e969fe1dfc17
+  "18.90.070.txt#18.90.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Floodplain no-net-loss mitigation table (ratios and on/off-site
+      multipliers) for work in the special flood hazard area; flood construction is not customised
+      (ruling 2026-10-06-fema-fringe-stays-yellow) and the yaml leaves Chapter 18.90 NOT ENCODED
+      (cornelius.yaml#L1143-L1145); or/washington/cornelius/18.90/18.90.070.txt#L201-L208
+    fingerprint: 07754cf95c4dadc0
+  "18.90.080.txt#18.90.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): Chapter 18.90 floodplain definitions; the 400 sq ft figure is part
+      of the definition of a recreational vehicle, which the pod is not; nothing binds a 4-plex;
+      or/washington/cornelius/18.90/18.90.080.txt#L223-L239
+    fingerprint: 27d8c2c3c840eecc
+  "18.65.050.txt#18.65.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): CC development standards; the CC zone refuses the pod outright, so
+      its setbacks, height, affordable bonus and landscaping never reach it;
+      or/washington/cornelius/18.65/18.65.050.txt#L11-L41; cornelius.yaml#L1888-L1906;
+      rulings.yaml 2026-10-01-cornelius-cc-refused
+    fingerprint: 5953ad9518705b8f
+  "18.95.060.txt#18.95.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): NRO lot-size reductions for developments that lose area to natural
+      resource setbacks; land-division/PUD relief the pod never takes, and the NRO itself is held
+      as a mapped area; or/washington/cornelius/18.95/18.95.060.txt#L29-L40;
+      cornelius.yaml#L1224-L1227
+    fingerprint: 6d97653c9c81f54a
+  "18.60.050.txt#18.60.050":
+    queue: condition
+    outcome: applies
+    note: >-
+      old-cards (2026-12-04): CMU dimensional standards bind the pod on the conditional_use (ORS
+      197A.400) path but CMU holds no dimensions; encode in CMU setback_front_max_ft 10 (and
+      street side 10), max_height_ft 40 / max_height_stories 3 (60 ft / 4 on Adair-Baseline),
+      min_building_height_ft 16, as with 18.60.060; not a false GREEN today since CMU lots read
+      UNKNOWN; or/washington/cornelius/18.60/18.60.050.txt#L8-L41; cornelius.yaml#L252-L265,
+      #L1910-L1928
+    fingerprint: aec319e296d6c899
+  "18.75.050.txt#18.75.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): GMU codified standards are superseded by Ordinance 2026-06, already
+      encoded: front maximum, height and landscaping held; affordable bonus and conditional-use
+      height not taken; or/washington/cornelius/18.75/18.75.050.txt#L14-L48;
+      or/washington/cornelius/ord.2026-06.18.75.txt#L155-L185; cornelius.yaml#L2046-L2087
+    fingerprint: f3b106bc2c27bb40
+  "18.20.050.txt#18.20.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): R-7 affordable bonus and Commission in-fill lot width reductions are
+      relief the pod never takes; the stricter base widths are held;
+      or/washington/cornelius/18.20/18.20.050.txt#L37-L85; cornelius.yaml#L1157-L1158,
+      #L1209-L1211
+    fingerprint: 907f33bbbe59dfb5
+  "18.30.060.txt#18.30.060":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Manufactured home park standards; MHP refuses the pod, so height,
+      spacing and coverage here never reach it;
+      or/washington/cornelius/18.30/18.30.060.txt#L16-L52; cornelius.yaml#L1863-L1871
+    fingerprint: 151b21a4f1bf4677
+  "18.100.030.txt#18.100.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): Review-type thresholds for modifying approved site plans; procedure,
+      not a standard; a middle housing site plan is Type I;
+      or/washington/cornelius/18.100/18.100.030.txt#L14, #L75-L135
+    fingerprint: e3ab0b0bbf394459
+  "18.143.060.txt#18.143.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Transit amenity parking reduction is optional relief; the pod's 4
+      stalls meet the 1.0 per unit minimum without it;
+      or/washington/cornelius/18.143/18.143.060.txt#L38; cornelius.yaml#L909-L914
+    fingerprint: 6b67e02bd7520f63
+  "18.150.010.txt#18.150.010":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Accessory structure height; the pod is a primary building, not an
+      accessory structure; or/washington/cornelius/18.150/18.150.010.txt#L21
+    fingerprint: 3ac3eb172dea51ad
+  "18.150.070.txt#18.150.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Clear vision area obstructions are already held as the 15 ft
+      clear_vision corner; or/washington/cornelius/18.150/18.150.070.txt#L8;
+      cornelius.yaml#L2325-L2349
+    fingerprint: dff55f2f53a885da
+  "18.65.030.txt#18.65.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): Conditional use list in CC (height over 40 ft); CC refuses the pod
+      and the pod is 30 ft; or/washington/cornelius/18.65/18.65.030.txt#L32;
+      cornelius.yaml#L1888-L1906; rulings.yaml 2026-10-01-cornelius-cc-refused
+    fingerprint: f456954d4d95cb89
+  "18.195.190.txt#18.195.190":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): Solar access definitions (shade point, north-south lot, south); they
+      define terms used by the solar warning, held by ruling;
+      or/washington/cornelius/18.195/18.195.190.txt#L12-L52; rulings.yaml
+      2026-10-01-cornelius-solar-shade-warning
+    fingerprint: 3b1e11902310ac8c
+  "18.20.060.txt#18.20.060":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): Open space for developments of 20 or more lots or units; the pod is
+      4 units; or/washington/cornelius/18.20/18.20.060.txt#L106-L108; cornelius.yaml#L1149-L1151
+    fingerprint: 0f5762f035b78dd8
+  "18.35.050.txt#18.35.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): A-2 affordable bonus not taken; the 75 ft average width governs
+      multi-unit dwellings (five or more units), which the fourplex is not;
+      or/washington/cornelius/18.35/18.35.050.txt#L41, #L93;
+      or/washington/cornelius/18.195/18.195.040.txt#L48; rulings.yaml
+      2026-10-01-cornelius-fourplex-not-multi-family
+    fingerprint: 43a599b89a5add00
+  "17.05.070.txt#17.05.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Expedited land division criterion; the pod divides no land;
+      or/washington/cornelius/17.05/17.05.070.txt#L106
+    fingerprint: 1ce73259c5845953
+  "18.10.070.txt#18.10.070":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Administrative relief is a variance-type adjustment the screen never
+      takes; or/washington/cornelius/18.10/18.10.070.txt#L33
+    fingerprint: 85b57d9a60da448b
+  "18.145.020.txt#18.145.020":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Combined parking for several uses on one parcel; the pod is a single
+      residential use held at 1.0 per unit; or/washington/cornelius/18.145/18.145.020.txt#L21;
+      cornelius.yaml#L909-L914
+    fingerprint: ea8bedd3ba11aad1
+  "18.145.090.txt#18.145.090":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      old-cards (2026-12-04): Time extension for parking completion with security; a permit-stage
+      procedure; or/washington/cornelius/18.145/18.145.090.txt#L6
+    fingerprint: 10ea9cbe95188046
+  "18.195.040.txt#18.195.040":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): Definition of cottage cluster; the pod is attached townhouses, not
+      detached cottages; or/washington/cornelius/18.195/18.195.040.txt#L25
+    fingerprint: e890a265d614450e
+  "18.195.160.txt#18.195.160":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): Parking space definition 20 x 8.5 ft; the stricter 9 x 20 stall is
+      already held by ruling; or/washington/cornelius/18.195/18.195.160.txt#L9;
+      cornelius.yaml#L942-L953; rulings.yaml 2026-10-01-cornelius-stall-9ft
+    fingerprint: b59e4a3d95fc4bee
+  "18.25.050.txt#18.25.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Affordable housing density and height bonus; the market-rate pod
+      never takes it; or/washington/cornelius/18.25/18.25.050.txt#L30; cornelius.yaml#L1157-L1158
+    fingerprint: 4eaea7bcd1b231e0
+  "18.70.050.txt#18.70.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): Affordable housing density and height bonus; the market-rate pod
+      never takes it; or/washington/cornelius/18.70/18.70.050.txt#L43; cornelius.yaml#L1157-L1158
+    fingerprint: 7b09e63e55d619d9
+  "17.05.040.txt#17.05.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): Subdivision approval criterion that each new lot abut a public
+      street 20 ft; the pod creates no lots, and ORS 92.031(4)(c) bars added frontage criteria on
+      middle housing divisions; or/washington/cornelius/17.05/17.05.040.txt#L236; _state.yaml
+      land_division_parent_standards
+    fingerprint: 857c7e534a086613
+  "18.100.070.txt#18.100.070":
+    queue: nofield
+    outcome: design
+    note: >-
+      old-cards (2026-12-04): Residential design feature menu (dormers, porches, materials,
+      glazing); design details are not screened;
+      or/washington/cornelius/18.100/18.100.070.txt#L13-L69; cornelius.yaml#L1130-L1132;
+      rulings.yaml 2026-10-14-unchecked-design-details
+    fingerprint: 230e3c0017323f7a
+  "18.145.030.txt#18.145.030":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Parking ratios for assembly, warehouse and drive-in uses; the pod is
+      middle housing held at 1.0 per unit;
+      or/washington/cornelius/18.145/18.145.030.txt#L129-L265; cornelius.yaml#L909-L914
+    fingerprint: 7808b90dd7d44c3c
+  "18.145.040.txt#18.145.040":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      old-cards (2026-12-04): Off-street loading berths for commercial and industrial floor area;
+      the pod needs no loading berth; or/washington/cornelius/18.145/18.145.040.txt#L11-L17
+    fingerprint: 9e0d06878920fe11
+  "18.195.010.txt#18.195.010":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      old-cards (2026-12-04): Definition of a gross acre; a unit conversion, not a standard;
+      or/washington/cornelius/18.195/18.195.010.txt#L13
+    fingerprint: 081d4a6f47318538
+  "18.54.050.txt#18.54.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): LI industrial zone yards and height; LI refuses the pod, so none of
+      these reach it; or/washington/cornelius/18.54/18.54.050.txt#L14-L38;
+      cornelius.yaml#L2116-L2124
+    fingerprint: c71b41f7a2dcdd15
+  "18.55.050.txt#18.55.050":
+    queue: condition
+    outcome: never
+    note: >-
+      old-cards (2026-12-04): M-1 industrial zone yards and height; M-1 refuses the pod, so none
+      of these reach it; or/washington/cornelius/18.55/18.55.050.txt#L14-L38;
+      cornelius.yaml#L2128-L2136
+    fingerprint: 3c628dd716a3fc67
+  "18.60.030.txt#18.60.030":
+    queue: missed
+    outcome: not_here
+    note: >-
+      old-cards (2026-12-04): CMU conditional-use list, height over 60/45 ft; the pod is 30 ft and
+      takes no height conditional use; or/washington/cornelius/18.60/18.60.030.txt#L27
+    fingerprint: 46d3604f70f43d1f
+  "18.75.030.txt#18.75.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      old-cards (2026-12-04): GMU conditional-use list, height over 45 ft; the pod is 30 ft;
+      or/washington/cornelius/18.75/18.75.030.txt#L35
+    fingerprint: 15b69a5c89a274b0
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "Table A":
@@ -400,7 +685,7 @@ crossrefs:
   #     as cmc.18.110.pud (2026-11-29) for the one place it decides a lot:
   #     inside the Natural Resources Overlay new development is only a PUD
   #     conditional use (18.95.040 (F)), and a PUD "shall not be less than one
-  #     acre in area" (18.110.020 (B), cmc.18.110.pud.txt L31) -- read into
+  #     acre in area" (18.110.020 (B), 18.110.020.txt L8) -- read into
   #     drawn_areas natural_resources_overlay.
   "18.135.020":
     outcome: other_path
@@ -773,6 +1058,22 @@ code:
 - id: "cmc.17.subdivisions"
   url: https://ecode360.com/print/CO4396?guid=47336829
   title: "CMC Title 17 Subdivisions (Chapter 17.05 Land Divisions)"
+# The 2018 Transportation System Plan, Volume 1, as amended 2020-06-01 (Ord.
+# 2020-02; the city files it as Comprehensive Plan Appendix M, 2020 V1):
+# Chapter 8's functional classification and Figure 8-1, "Revised March 15,
+# 2019" -- the 2018 printing's Figure 8-1 is "Revised February 22, 2018" and
+# draws other lines, so the amendment did change it. The Public Works
+# Standards space driveways by arterial, collector, industrial and local
+# street (pws.2.streets). Stored 2026-12-05 for the driveway spacing check
+# (lane street-class-maps, FOLLOWUPS 247(c); the figure traced onto Metro's
+# centrelines, flats/config/areas/or/washington/cornelius/street-class.geojson).
+- id: "tsp.2020.functional-class"
+  url: https://www.corneliusor.gov/DocumentCenter/View/2080/Appendix-M--Cornelius-Transportation-System-Plan-2020-V1
+  title: "Cornelius Transportation System Plan (2018, amended June 2020) - Chapter 8 Functional Classification and Figure 8-1"
+  start: "Traditionally, roadways are classified"
+  end: "8-2 Truck Routes"
+  extraction: plain
+  allow_thin: true
 definitions:
   # Read 2026-09-30 from CMC 18.195, which is on disk whole
   # (cmc.18.195.definitions.txt).
@@ -1075,9 +1376,11 @@ defaults:
 # 2026-11-29 this read "NOT ENCODED"; FOLLOWUPS 232); and
 # in A-2 and CR, "No entrance or exit shall be located closer than 100 feet
 # to any intersection of a public street, unless there is no reasonable
-# alternative" (A-2 L302, CR L304). A curb-return distance nothing measures;
-# on a corner lot short of 100 feet along a street it leaves that street no
-# drive except by the city's finding. A doubt.
+# alternative" (A-2 L302, CR L304). ENCODED 2026-12-05 (FOLLOWUPS 201 hunt):
+# driveway_spacing.yaml's Cornelius zone_relief holds the drive 100 ft from
+# every intersection in A-2, C-2, CR, GMU, LI and M-1; a frontage short of
+# it is YELLOW with a flag (the "no reasonable alternative" finding is the
+# city engineer's), never RED.
 #
 # NOT ENCODED, A REAL RULE WITH NOTHING TO BITE ON YET (FOLLOWUPS 24 sweep,
 # 2026-10-10): R-7 18.20.060 (C)(2), R-10 18.25.060 (C)(2), A-2 18.35.060
@@ -1192,7 +1495,7 @@ zones:
       quote: "or/washington/cornelius/18.20/18.20.020.txt#L3,L11"
       qualified_by:
         fact: inside_mapped_use_area
-        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
@@ -1316,7 +1619,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.20.060 (F)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/oar.660-046-0220.txt#L28,L64,L96-L97"
+      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
       variants:
         - value: true
           when: [unit_lots]
@@ -1363,7 +1666,7 @@ zones:
       quote: "or/washington/cornelius/18.25/18.25.020.txt#L3,L11"
       qualified_by:
         fact: inside_mapped_use_area
-        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 10000
@@ -1477,7 +1780,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.25.060 (F)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/oar.660-046-0220.txt#L28,L64,L96-L97"
+      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
       variants:
         - value: true
           when: [unit_lots]
@@ -1548,7 +1851,7 @@ zones:
       quote: "or/washington/cornelius/18.35/18.35.020.txt#L3,L11"
       qualified_by:
         fact: inside_mapped_use_area
-        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
@@ -1656,7 +1959,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.35.060 (J)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/oar.660-046-0220.txt#L28,L64,L96-L97"
+      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
       variants:
         - value: true
           when: [unit_lots]
@@ -1707,7 +2010,7 @@ zones:
       quote: "or/washington/cornelius/cmc.18.70.cr.txt#L23,L31,L264"
       qualified_by:
         fact: inside_mapped_use_area
-        cite: Cornelius CMC 18.95.010 (A) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
+        cite: Cornelius CMC 18.95.010 (B) and (F) (the Natural Resources Overlay lies on the mapped resource sites and abutting properties, and on the whole of an annexed parcel holding Goal 5 resources), 18.95.010 (E) (protection setbacks "determined from Table A in the natural resource protection plan", a 2003 plan not found published and not read), 18.95.040 (F) and 18.95.050 (A) (new development inside it only as a planned unit development conditional use), and 18.110.020 (B) (a PUD "not less than one acre in area"); held on the lots drawn_areas natural_resources_overlay traces
         quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
     min_lot_sqft:
       value: 7000
@@ -1813,7 +2116,7 @@ zones:
       cite: OAR 660-046-0220(2)(e)(D), a Large City may not require a quadplex's off-street parking as a garage or carport (Cornelius CMC 18.70.060 (G)(1)(a)'s covered space preempted)
       url: https://oregon.public.law/rules/oar_660-046-0220
       retrieved: '2026-08-27'
-      quote: "or/oar.660-046-0220.txt#L28,L64,L96-L97"
+      quote: "or/660/660-046-0220.txt#L8,L44,L76-L77"
       variants:
         - value: true
           when: [unit_lots]
@@ -1890,6 +2193,35 @@ zones:
           when: [conditional_use]
           cite: "Cornelius CMC 18.60.030 (B), ground-floor residential dwelling units a conditional use (Chapter 18.105); ORS 197A.400 reduces the hearing to the clear and objective standards inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)"
           quote: "or/washington/cornelius/18.60/18.60.030.txt#L1,L3,L11"
+    # The street side yard, read as GMU's (FOLLOWUPS 223 open part,
+    # 2026-12-05): 18.60.050 (B)(1)-(2) bar vehicular parking "within the
+    # front yard setback" and "within the street side yard setback", and
+    # 18.195 runs the street side yard to the building's nearest point on
+    # every street line. Held the stricter way; the zone reads UNKNOWN until
+    # its dimensions are encoded.
+    parking_behind_building_lines:
+      value: true
+      cite: Cornelius CMC 18.60.050 (B)(1)-(2), no vehicular parking within the front yard or street side yard setback; 18.195 Street side yard, to the nearest point of the building, on every street side lot line
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L15,L21"
+      via: "or/washington/cornelius/18.195/18.195.190.txt#L67,L70"
+    # BUILDING FRONTAGE ON ADAIR AND BASELINE (FOLLOWUPS 240, cards-240-work
+    # 2026-12-07; card 18.60.060.txt#18.60.060). 18.60.060 (A): "For lots with
+    # frontage on Adair or Baseline Street, buildings shall occupy the full
+    # width of the parcel's frontage ... with a maximum front setback of zero
+    # feet" (L5), less one driveway, a 12 ft accessway, 40 percent set back up
+    # to 20 ft and a 20 ft corner chamfer (L9-L21, not taken). Neither street
+    # is traced on a Cornelius lot, so 100 is held for GREEN on every street
+    # and the floor is 0 (any other CMU street owes no share): a lot short of
+    # full width is held out of GREEN, never failed. The zero maximum front
+    # setback waits for CMU's dimensions; until then the zone reads UNKNOWN.
+    building_frontage_min_pct:
+      value: 100
+      cite: Cornelius CMC 18.60.060 (A), buildings occupy the full width of the parcel's frontage on Adair or Baseline Street; the two streets are not traced, so held on every street
+      quote: "or/washington/cornelius/18.60/18.60.060.txt#L1,L5"
+    building_frontage_min_pct_least:
+      value: 0
+      cite: Cornelius CMC 18.60.060 (A) names Adair and Baseline only; a CMU frontage on any other street owes no building share
+      quote: "or/washington/cornelius/18.60/18.60.060.txt#L1,L5"
     notes: >-
       OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): ground-floor dwellings are a conditional use (18.60.030(B), Chapter 18.105) state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true; no dimensional standard is encoded for this zone yet, so its lots read UNKNOWN, not green. Before that:
       DRAFT. Refuses: dwellings above the ground floor; ground-floor
@@ -1960,7 +2292,9 @@ zones:
   #   or primary access road" (L611-L613), for all uses now.
   #
   # OWED, with the reason:
-  # - BUILDING FRONTAGE ON MAJOR STREETS. 065 (A), "for all use types": on
+  # - BUILDING FRONTAGE ON MAJOR STREETS (the 50 percent share is HELD since
+  #   2026-12-07, building_frontage_min_pct 50 with a 0 floor; the zero
+  #   maximum front setback below is still owed). 065 (A), "for all use types": on
   #   Baseline Street, Davis Street, N 19th/20th Avenue or N 26th Avenue,
   #   "buildings shall occupy 50 percent of the width of the parcel's
   #   frontage on these major streets with a maximum front setback of zero
@@ -2070,6 +2404,45 @@ zones:
       value: true
       cite: Cornelius CMC 18.75.070 (A), no parking areas between the front of a building and a public street or primary access road (Ord. 2026-06)
       quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L599,L611-L613"
+    # BUILDING FRONTAGE ON MAJOR STREETS (FOLLOWUPS 240, cards-240-work
+    # 2026-12-07; the "OWED" item above). 065 (A), "for all use types": on
+    # Baseline Street, Davis Street, N 19th/20th Avenue or N 26th Avenue,
+    # "buildings shall occupy 50 percent of the width of the parcel's
+    # frontage on these major streets" (L190-L192). No layer names those four
+    # streets on a Cornelius lot, so 50 is held for GREEN on every street and
+    # the floor is 0 -- the share every other GMU street owes: a lot short of
+    # 50 is held out of GREEN, never failed on it. That over-holds a GMU lot
+    # on none of the four streets; the townhouse path is never GREEN here
+    # anyway (inside_mapped_use_area). The zero maximum front setback in the
+    # same sentence still conflicts with the residential 5 ft minimum
+    # (L159-L160) and is not encoded; the 40 percent / 20 ft enhanced-setback
+    # relief (L194-L196) is not taken.
+    building_frontage_min_pct:
+      value: 50
+      cite: Cornelius CMC 18.75.065 (A), buildings occupy 50 percent of the parcel's frontage on Baseline, Davis, N 19th/20th or N 26th (Ord. 2026-06); the four streets are not traced, so held on every street
+      quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L188,L190-L192"
+    building_frontage_min_pct_least:
+      value: 0
+      cite: Cornelius CMC 18.75.065 (A) names four major streets only; a GMU frontage on any other street owes no building share (Ord. 2026-06)
+      quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L188,L190-L191"
+    # THE STREET SIDE YARD (FOLLOWUPS 223 open part, 2026-12-05; the "STREET
+    # SIDE YARD" owed above, read as ground rather than a depth). 055 (B)(1)
+    # and (2): no vehicular parking, storage or access "within the front yard
+    # setback" or "within the street side yard setback", except one driveway
+    # (ord L155-L158, L162-L164). 18.195 makes every lot line on a street a
+    # "Street side lot line" (18.195.190.txt#L67) and a "Street side yard" the
+    # yard "between the street side lot line and the nearest point of the
+    # building, and between the interior or other streetside lot line or
+    # lines" (#L70) -- the building line along the whole street line. Its
+    # "Setback" is the MINIMUM distance (#L5), so the other reading is the
+    # required strip alone, which the court already keeps out of (it is drawn
+    # inside the envelope). Held the stricter way; moves no lot today, since
+    # the townhouse path is never GREEN here (inside_mapped_use_area).
+    parking_behind_building_lines:
+      value: true
+      cite: Cornelius CMC 18.75.055 (B)(1)-(2), no vehicular parking within the front yard or street side yard setback (Ord. 2026-06); 18.195 Street side yard, to the nearest point of the building, on every street side lot line
+      quote: "or/washington/cornelius/ord.2026-06.18.75.txt#L155-L158,L162-L164"
+      via: "or/washington/cornelius/18.195/18.195.190.txt#L67,L70"
     notes: >-
       DRAFT. Re-read 2026-11-09 from Ordinance 2026-06 (in force
       2026-09-08, not yet codified). Four homes on one lot: no (the fourplex
@@ -2176,19 +2549,20 @@ drawn_areas:
       corneliusor.gov/.../zoning_cornelius_11x17_20220802.pdf), whose
       'Natural Resource Overlay' layer is 22 vector outlines, registered to
       Metro RLIS's city limits (median residual 0.3 ft); plus the ground
-      annexed since that map which touches a mapped resource. Drawn
+      annexed since that map which touches a mapped resource, and the tax
+      lots the 2002 inventory names that the map leaves outside. Drawn
       provenance in the file's source block.
     quote: "or/washington/cornelius/cmc.18.95.nro.txt#L23,L35,L39,L141,L153"
-    cite: Cornelius CMC 18.95.010 (A), (E) and (F), 18.95.040 (F), 18.95.050 (A); 18.110.020 (B)
+    cite: Cornelius CMC 18.95.010 (B), (E) and (F), 18.95.040 (F), 18.95.050 (A); 18.110.020 (B)
     note: >-
       The overlay "is applicable to the resource sites and abutting
       properties identified in the natural resources inventory and map"
-      and to annexed land holding Goal 5 resources (18.95.010 (A)); inside
+      and to annexed land holding Goal 5 resources (18.95.010 (B)); inside
       it, "New development on significant natural resource sites and
       property" is prohibited except as 18.95.040 allows (18.95.050 (A)),
       and 18.95.040 (F) allows it only as a planned unit development
       conditional use, which takes one acre (18.110.020 (B),
-      cmc.18.110.pud.txt L31); its setbacks come from Table A of the 2003
+      18.110.020.txt L8); its setbacks come from Table A of the 2003
       natural resource protection plan (18.95.010 (E)), which is not in the
       2002 inventory (Appendix L, read in full and its image pages read by
       OCR) and was not found published, so it is unread. This area answers
@@ -2205,6 +2579,21 @@ drawn_areas:
       touching wetland and Title 3 ground), held under 18.95.010 (F)
       because whether those parcels held Goal 5 resources at annexation is
       the city's finding, not read.
+      The third feature is not on the map either (smallcity-reads,
+      2026-12-07): the overlay applies to the "abutting properties
+      identified in the natural resources inventory" (18.95.010 (B)), and
+      the 2002 inventory (Appendix L, Ord. 836) names its properties by
+      map and tax lot on each wetland cover sheet and riparian form.
+      Read from the page images, every named lot in R-7, R-10, A-2 or CR
+      still carrying its number lies 94% or more inside the 2022 map but
+      seven: tax lots 900, 1200, 1300, 1400 and 2200 of map 1S3-04DA
+      (riparian reach LTR-1, PDF p. 180-183, the S Ivy St lots on the
+      Tualatin floodplain) and 4900 and 5400 of map 1S3-04AD (the
+      fish-bearing stream passage, PDF p. 26). They are held as the lots
+      themselves: text and map disagree, and a lot the code names is
+      not read as outside. The inventory states no setback, density or
+      other standard (whole-document grep, recorded in the trace's
+      source block), so it is cited by page and not stored.
 lot_zones:
   1N335CD01200:
     zone: R-10

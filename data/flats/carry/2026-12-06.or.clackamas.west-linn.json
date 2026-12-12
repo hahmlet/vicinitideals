@@ -1,0 +1,52 @@
+[
+ {
+  "field": "row_to_centerline_other_ft",
+  "layer": "or/clackamas/west-linn",
+  "new_fingerprint": "d6b7da5f272b37411be25e8a212f85a99ad10ff2f8f8056e9ebbf752080ea306",
+  "new_quote": "or/clackamas/west-linn/38/38.030.txt#L9-L11",
+  "old_fingerprint": "61cd793b84960b7bae2e7d6c23a45e918adf4a66ccef3cebe2f4eec1efbc10d0",
+  "old_quote": "or/clackamas/west-linn/38.yards.txt#L27",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_side_yard_stated",
+  "layer": "or/clackamas/west-linn",
+  "new_fingerprint": "585037b7d166b645b1c1c96e299c7bd2c64d96c65ae12d7059df3ad0828aa2c1",
+  "new_quote": "or/clackamas/west-linn/38/38.050.txt#L1-L4",
+  "old_fingerprint": "1d85b35e0c2471df22d490acf7d9e19b2307dbf3abdb850ce80ce8998cf01154",
+  "old_quote": "or/clackamas/west-linn/38.yards.txt#L41-L43",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/clackamas/west-linn",
+  "new_fingerprint": "ddd38b75dab5d160eadddcff6eb1ed84d8044ed9820f4cc0dc1a27781a465d9d",
+  "new_quote": "or/clackamas/west-linn/54/54.020.txt#L26-L28",
+  "old_fingerprint": "a652e66534e314a5190e2d37559a9dcbd81ce85582e836bcea0404c56f2377be",
+  "old_quote": "or/clackamas/west-linn/54.landscaping.txt#L41",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/clackamas/west-linn",
+  "new_fingerprint": "404f1da84d10a11b6f055b9e9514e91d3ea2154dd9491419af21b216aa6f70ba",
+  "new_quote": "or/clackamas/west-linn/54/54.020.txt#L34,L55-L57",
+  "old_fingerprint": "3b38db983d1ee0943b6ef0d48248c1168dcf30856a58ac6df32fcc10242c5d2f",
+  "old_quote": "or/clackamas/west-linn/54.landscaping.txt#L45,L61",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_street_setback_ft",
+  "layer": "or/clackamas/west-linn",
+  "new_fingerprint": "ff39065b49dab02edef19df6f64f2e00c8e954e896498b1c8a95ee600815b62d",
+  "new_quote": "or/clackamas/west-linn/54/54.020.txt#L34,L55-L57,L66-L67",
+  "old_fingerprint": "9236489881765f14aef1fa006b11f1e6b0fd82a9e8065a92c4a869ea0c9126b0",
+  "old_quote": "or/clackamas/west-linn/54.landscaping.txt#L45,L61,L69",
+  "when_key": "",
+  "zone": "defaults"
+ }
+]

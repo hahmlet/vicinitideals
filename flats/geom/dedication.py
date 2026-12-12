@@ -33,8 +33,11 @@ Eight codes in the screen's reach write the same idea two ways:
   18.910.1 for the street's class (27 / 29 / 48 / 64 ft); West Linn CDC
   38.030 C: "The minimum distance from the wall of any structure to the
   centerline of an abutting street shall not be less than 25 feet plus the
-  yard required by the zone" (one distance for every street; 38.030 B's
-  wider TSP cross-sections are not held).
+  yard required by the zone" (one distance for every street: 38.030 B's
+  "constrained" TSP cross-sections, read 2026-12-03, are never wider than
+  50 ft, so half of each is within the 25; Highway 43 and the freeways,
+  which Exhibits 6 to 9 do not draw, and private streets, which the code
+  counts as streets, are held instead -- :data:`WIDTHS_UNREAD`).
 
 Both come to the same line on the ground: the building stands the zone's
 yard back from a line the stated distance off the centre line, or the yard
@@ -116,9 +119,14 @@ from __future__ import annotations
 import dataclasses
 import math
 import re
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
+from functools import lru_cache
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Iterable, Iterator, Mapping, Sequence
+
+import yaml
 
 from flats.geom.corridor import (
     COINCIDE_FT,
@@ -202,6 +210,14 @@ CLASS_FIELDS: dict[str, str] = {
 #: The distances listed by street name (King City, Milwaukie, Hillsboro).
 NAMED_FIELD = "row_to_centerline_named_ft"
 
+#: Named rows the code prints as a WHOLE right-of-way width, not a distance
+#: to the centre line, where the zone's other distances are distances
+#: (Washington County's Cedar Hills - Cedar Mill ASC 12: "ROW shall be 98
+#: feet" on three arterial stretches, where CDC 302-2.14 C(1) prints 45 feet
+#: to the centre line). Held as printed, ``[street (stretch), width]``; half of
+#: each joins :data:`NAMED_FIELD`'s rows, stretch reading and all.
+NAMED_WIDTH_FIELD = "row_to_centerline_named_width_ft"
+
 #: The distance for a street the named list leaves out, where the code states
 #: one (King City's "All other city streets").
 OTHER_FIELD = "row_to_centerline_other_ft"
@@ -228,6 +244,20 @@ EVERY_STREET_BY_CLASS_FIELD = "row_to_centerline_every_street_width_by_class"
 
 #: Whose TSP map ranks the classes the code reads.
 CLASS_BY_FIELD = "row_to_centerline_class_by"
+
+#: The WHOLE right-of-way width a street another government owns inside the
+#: city is dedicated to, where the code sends such streets to that
+#: government's standards (Milwaukie 19.708.1.D.1: "County facilities must
+#: be designed consistent with County standards"; the county's widest class,
+#: held as printed). A line :data:`COUNTY_FACILITY_MAPS`' map reads on such
+#: a street, or reads nothing on, reaches half of it at the least
+#: (:meth:`Rule.floor_for`); a line it reads off keeps the city's own rows.
+COUNTY_FACILITY_FIELD = "row_to_centerline_county_facility_width_ft"
+
+#: ``row_to_centerline_class_by`` -> the route map (:data:`ROUTE_MAPS`)
+#: drawing only the county's streets: Milwaukie's TSP roadway lines marked
+#: JURISDIC COUNTY (FOLLOWUPS 229 leftover, 2026-12-05).
+COUNTY_FACILITY_MAPS: dict[str, str] = {"milwaukie": "street_route_milwaukie_county"}
 
 #: True where the class and named values are the printed WHOLE right-of-way
 #: width (Oregon City Table 16.12.016, Tigard Table 18.910.1 and River
@@ -260,6 +290,7 @@ ARTERIAL_ROW_FIELD = "arterial_setback_from_row_ft"
 FIELDS: tuple[str, ...] = (
     *CLASS_FIELDS.values(), NAMED_FIELD, OTHER_FIELD, CLASS_BY_FIELD, WIDTH_FIELD, DESIGNATION_FIELD,
     EVERY_STREET_WIDTH_FIELD, EVERY_STREET_BY_CLASS_FIELD, ARTERIAL_CENTRE_FIELD, ARTERIAL_ROW_FIELD,
+    COUNTY_FACILITY_FIELD,
 )
 
 #: ``row_to_centerline_class_by`` -> each zone the city maps, spelled as its
@@ -382,7 +413,15 @@ ROUTE_MAPS: frozenset[str] = frozenset({
     "street_route_milwaukie_truck",
     "street_route_milwaukie_transit",
     "street_route_milwaukie_bike",
+    "street_route_milwaukie_county",
 })
+
+#: Route maps whose lines are streets, not routes along them: a line is off
+#: one where SOME point abuts a street and none abuts a line the map draws
+#: (a county road beside the lot is found wherever the lot line runs along
+#: it), rather than only where every point abuts a street (:func:`on_route`).
+#: A line where no point abuts a street is still unread.
+SOME_POINT_MAPS: frozenset[str] = frozenset({"street_route_milwaukie_county"})
 
 #: ``row_to_centerline_class_by`` -> route maps no row prints a width for
 #: but on which the code widens the street past its class row, so a line on
@@ -476,6 +515,12 @@ BUCKETS: dict[str, dict[int, str]] = {
         4: "major_arterial",
         5: "principal_arterial",
     },
+    # TSP Exhibits 6 to 9 (2016, Ord. 1646; Exhibit 9 as Ord. 1714 left it):
+    # Local, Neighborhood Route, Collector, Minor Arterial. The map's Major
+    # Arterial (Highway 43, whose cross-sections the TSP leaves to the OR 43
+    # Conceptual Design Plan, not held) and Freeway (I-205) have no exhibit,
+    # so a line on one is unread (FOLLOWUPS 222, CDC 38.030 B).
+    "street_class_west_linn": {0: "local", 1: "neighborhood_route", 2: "collector", 3: "minor_arterial"},
     "street_class_tigard": {
         PRIVATE_RANK: "local",
         0: "local",
@@ -499,6 +544,10 @@ READS: dict[str, tuple[str, ...]] = {
     "street_row_gresham": ("or/multnomah/gresham",),
     "street_row_wilsonville": ("or/clackamas/wilsonville",),
     "street_row_clackamas_city": ("or/clackamas/gladstone", "or/clackamas/sandy"),
+    # Read for the class alone (FOLLOWUPS 222): West Linn's distance is one
+    # figure for every street, but a line on Highway 43 or a freeway, or one
+    # the map does not class, is held (:data:`WIDTHS_UNREAD`).
+    "street_class_west_linn": ("or/clackamas/west-linn",),
     # The Milwaukie R-MD lots the county roll still calls unincorporated
     # (:data:`STREETS_FROM`) read the city's maps too.
     **dict.fromkeys(
@@ -572,6 +621,31 @@ WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
         "plain local street, or on a county, state or private road, has a class the screen cannot "
         "read",
     ),
+    # West Linn CDC 38.030 (FOLLOWUPS 222, read 2026-12-03). C keeps every
+    # wall 25 ft plus the zone's yard off an abutting street's centre line
+    # (38.yards.txt#L27), held on every public street (``row_to_centerline_
+    # other_ft``). B widens the yard where the right-of-way is narrower than
+    # its class asks, to the zone's yard plus half the "constrained"
+    # cross-section of TSP Exhibits 6 to 9 (#L25). The exhibits' drawings
+    # print those right-of-ways as 50 ft (Minor Arterial), 46 (Collector),
+    # 40 (Neighborhood Route) and 36 (Local) -- TSP pp. 101-104, R/W labels
+    # in the drawings, which the stored text (tsp.cross-sections.txt#L65-L71,
+    # L90-L96, L117-L122, L141-L149) carries only as captions; Ord. 1714
+    # Exhibit A keeps Local Constrained at 36 -- so half of each is within
+    # the 25 already held. Three kinds of line are not: Highway 43 (Major
+    # Arterial), whose cross-sections the TSP leaves to the OR 43
+    # Conceptual Design Plan (#L7-L8), not held; a freeway, with no exhibit;
+    # and a private street, which CDC 02.030 counts as a street ("A public or
+    # private right-of-way", 02/02.030.txt#L1390) so C reaches it, while the
+    # strip measures no private road. A line the city's map does not class
+    # may be any of them (the unranked-street ruling, 2026-10-14).
+    "or/clackamas/west-linn": (
+        "street_class_west_linn",
+        "West Linn CDC 38.030 B and C: the building stays the zone's yard plus 25 ft, or half the "
+        "TSP's constrained cross-section, off the centre line of every street, private ones "
+        "included; a line on Highway 43, a freeway, a private street or a street the city's map "
+        "does not class has a distance no held text measures",
+    ),
 }
 
 
@@ -580,6 +654,92 @@ def widths_unread(layer_id: str | None) -> tuple[str, str] | None:
     for place, held in WIDTHS_UNREAD.items():
         if layer_id and (layer_id == place or layer_id.startswith(f"{place}/")):
             return held
+    return None
+
+
+#: Right-of-way widths the code prints as a RANGE, whose top the
+#: jurisdiction file holds (``flats/config/road_ranges.yaml``; coordinator
+#: call 2026-12-04, rulings.yaml 2026-12-04-road-width-range). Read only
+#: inside :func:`narrowed`: the screen cuts every lot at the top, and a plan
+#: RED there is screened once more at the bottom of each range a READ class
+#: takes (:func:`flats.ingest.quadfit.road_range_checked`) -- YELLOW where it
+#: fits there, RED as before where it does not.
+RANGES_PATH = Path(__file__).resolve().parents[1] / "config" / "road_ranges.yaml"
+
+
+@dataclass(frozen=True, slots=True)
+class Range:
+    """One printed range: ``field`` (and its ``row`` as printed, for a
+    by-class table) held at ``high``, printed down to ``low``."""
+
+    field: str
+    high: float
+    low: float
+    row: str | None = None
+    cite: str = ""
+
+    def __post_init__(self) -> None:
+        if not 0 < self.low < self.high:
+            raise ValueError(f"{self.field} {self.row or ''}: need 0 < low < high, got {self.low}, {self.high}")
+
+
+def _row_key(label: object) -> str:
+    return " ".join(str(label).lower().split())
+
+
+@lru_cache(maxsize=1)
+def ranges(path: Path = RANGES_PATH) -> dict[str, tuple[Range, ...]]:
+    """``road_ranges.yaml``'s ``road_range`` block, by layer id."""
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    out: dict[str, tuple[Range, ...]] = {}
+    for layer, rows in (raw.get("road_range") or {}).items():
+        out[layer] = tuple(
+            Range(
+                field=str(r["field"]), high=float(r["high"]), low=float(r["low"]),
+                row=None if r.get("row") is None else str(r["row"]), cite=str(r.get("cite", "")),
+            )
+            for r in rows
+        )
+    return out
+
+
+def ranges_for(layer_id: str | None) -> tuple[Range, ...]:
+    """The printed ranges held for ``layer_id``'s place (none where none)."""
+    for place, held in ranges().items():
+        if layer_id and (layer_id == place or layer_id.startswith(f"{place}/")):
+            return held
+    return ()
+
+
+#: True while :func:`narrowed` is open: :func:`rule_of` then hands a READ
+#: class the bottom of its printed range.
+_NARROW: ContextVar[bool] = ContextVar("dedication_narrow", default=False)
+
+
+@contextmanager
+def narrowed() -> Iterator[None]:
+    """Every :func:`rule_of` inside reads each printed range at its bottom
+    for a line whose class is read (:class:`Rule` ``narrow``,
+    ``narrow_rows``); an unread line keeps the deepest the zone states."""
+    token = _NARROW.set(True)
+    try:
+        yield
+    finally:
+        _NARROW.reset(token)
+
+
+def _low_of(held: tuple[Range, ...], field: str, value: object, row: object = None) -> float | None:
+    """The printed bottom for ``field`` (``row``) where the zone holds the
+    range's top, else None: a zone that states its own number is not read
+    as the range."""
+    n = _number(value)
+    if n is None:
+        return None
+    key = None if row is None else _row_key(row)
+    for r in held:
+        if r.field == field and (r.row is None if key is None else r.row is not None and _row_key(r.row) == key):
+            if abs(r.high - n) < 1e-9:
+                return r.low
     return None
 
 
@@ -1052,7 +1212,7 @@ def _nearest(
     return min(widths), public, tuple(sorted(names))
 
 
-def on_route(edge: Sequence[Any], streets: ClassMap, route: ClassMap) -> bool | None:
+def on_route(edge: Sequence[Any], streets: ClassMap, route: ClassMap, *, some: bool = False) -> bool | None:
     """Whether one street lot line lies on a route ``route`` draws (a
     :data:`ROUTE_MAPS` map): True where at any sample point a route line runs
     along the street the line abuts there (abreast of the point, within
@@ -1063,23 +1223,27 @@ def on_route(edge: Sequence[Any], streets: ClassMap, route: ClassMap) -> bool | 
     wider -- where some point abuts no street.
 
     A route only ever widens the street, so being on one at a single point
-    is enough, and being off one needs every point read."""
+    is enough, and being off one needs every point read -- or, with
+    ``some`` (:data:`SOME_POINT_MAPS`), one point read and none on the map."""
     got = _samples(edge)
     if got is None:
         return None
     points, own = got
     off = True
+    seen = False
     for p in points:
         s = _fronted(p, own, streets.streets)
         if s is None:
-            off = False
+            if not some:
+                off = False
             continue
+        seen = True
         street = streets.streets.lines[s]
         foot = street.interpolate(street.project(p))
         for i in route.lines.near(p, CORRIDOR_REACH_FT):
             if _coincides(route.lines.lines[i], p, foot, own):
                 return True
-    return False if off else None
+    return False if off and seen else None
 
 
 def _reads(cmap: ClassMap, layer_id: str | None) -> bool:
@@ -1143,7 +1307,7 @@ def measure(
         classes: dict[str, str | None] = {}
         for m in ranked:
             if m.key in ROUTE_MAPS:
-                on = on_route(e, cmap, m)  # type: ignore[arg-type]
+                on = on_route(e, cmap, m, some=m.key in SOME_POINT_MAPS)  # type: ignore[arg-type]
                 classes[m.key] = None if on is None else (ON_ROUTE if on else "")
                 continue
             rank = ranks[m.key][i]
@@ -1355,6 +1519,16 @@ class Rule:
     #: :data:`ARTERIAL_CENTRE_FIELD` and :data:`ARTERIAL_ROW_FIELD`, as printed.
     arterial_centre: float | None = None
     arterial_row: float | None = None
+    #: Inside :func:`narrowed` only: class -> the distance at the bottom of
+    #: the range whose top :attr:`classes` holds (``road_ranges.yaml``), and
+    #: the same for :attr:`floor_rows`. Read for a line whose class is read;
+    #: :meth:`deepest`, and so an unread line, keeps the tops.
+    narrow: Mapping[str, float] = dataclasses.field(default_factory=dict)
+    narrow_rows: Mapping[tuple[str, str], float] = dataclasses.field(default_factory=dict)
+    #: Half of :data:`COUNTY_FACILITY_FIELD`, and inside :func:`narrowed` the
+    #: half of its printed bottom (read for a line the county map reads on).
+    county: float | None = None
+    county_low: float | None = None
 
     def yard_floor(self, classes: Mapping[str, str | None], from_centre: float) -> float:
         """The least yard one street line takes behind its new lot line for
@@ -1388,7 +1562,26 @@ class Rule:
         widens the street with no row (:data:`WIDENED_BY`), where a route
         map with a row is unread or not measured, and where the lot's
         ``zone`` or a zone ``across`` the street is one the rows do not
-        reach (:data:`FULL_WIDTH_ZONES`) or the zones across are unread."""
+        reach (:data:`FULL_WIDTH_ZONES`) or the zones across are unread.
+        A line on a county street (:data:`COUNTY_FACILITY_MAPS`), or unread
+        on that map, reaches :attr:`county` at the least."""
+        got = self._city_floor(classes, zone, across)
+        key = COUNTY_FACILITY_MAPS.get(self.class_by or "")
+        if self.county is None or key is None:
+            return got
+        on = classes.get(key)
+        if on == "":
+            return got
+        if on == ON_ROUTE and self.county_low is not None:
+            return max(got, self.county_low)
+        return max(got, self.county)
+
+    def _city_floor(
+        self,
+        classes: Mapping[str, str | None],
+        zone: str | None = None,
+        across: Sequence[str] | None = None,
+    ) -> float:
         if not self.floor_rows:
             return self.floor or 0.0
         widest = self.floor if self.floor is not None else max(self.floor_rows.values())
@@ -1397,14 +1590,18 @@ class Rule:
         if full and (zone in full or not across or any(z in full for z in across)):
             return widest
         base = CLASS_BY_MAP.get(by, "")
-        got = self.floor_rows.get((base, classes.get(base) or ""))
+        read = (base, classes.get(base) or "")
+        got = self.floor_rows.get(read)
         if got is None:
             return widest
+        got = self.narrow_rows.get(read, got)
         for (key, value), ft in self.floor_rows.items():
             if key == base:
                 continue
             on = classes.get(key)
-            if on is None or on == value:
+            if on == value:
+                got = max(got, self.narrow_rows.get((key, value), ft))
+            elif on is None:
                 got = max(got, ft)
         for key in WIDENED_BY.get(by, ()):
             if classes.get(key) != "":
@@ -1412,7 +1609,9 @@ class Rule:
         return got
 
     def deepest(self) -> float:
-        """The deepest distance the zone states: what an unread line takes."""
+        """The deepest distance the zone states: what an unread line takes.
+        Not :attr:`county`, which a line takes by the county map's own
+        reading (:meth:`floor_for`), read or not."""
         return max([
             *self.classes.values(),
             *(ft for _, ft in self.named),
@@ -1425,7 +1624,7 @@ class Rule:
         bucket = classes.get(CLASS_BY_MAP.get(self.class_by or "", ""))
         if bucket is None or bucket not in self.classes:
             return max(self.classes.values())
-        return self.classes[bucket]
+        return self.narrow.get(bucket, self.classes[bucket])
 
     def required(
         self,
@@ -1449,7 +1648,7 @@ class Rule:
         lot's ``zone`` and the zones ``across`` the street).
         """
         if self.named and names is None:
-            return self.deepest()
+            return max(self.deepest(), self.floor_for(classes, zone, across))
         return max(self._required(names, classes, on_stretch), self.floor_for(classes, zone, across))
 
     def _required(
@@ -1525,8 +1724,14 @@ class Rule:
 def rule_of(rules: "ZoneResolution") -> Rule | None:
     """The zone's :class:`Rule`, or None where it states no distance."""
     classes = {c: n for c, f in CLASS_FIELDS.items() if (n := _number(rules.get(f))) is not None}
+    held = ranges_for(rules.jurisdiction) if _NARROW.get() else ()
+    narrow = {
+        c: low for c, f in CLASS_FIELDS.items()
+        if c in classes and (low := _low_of(held, f, rules.get(f))) is not None
+    }
     if rules.get(WIDTH_FIELD) is True:
         classes = {c: n / 2.0 for c, n in classes.items()}
+        narrow = {c: n / 2.0 for c, n in narrow.items()}
     named: list[tuple[str, float]] = []
     labels: list[str] = []
     unstated: list[str] = []
@@ -1543,14 +1748,38 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
                 unstated.append(street_key(entry[0]))
     if rules.get(WIDTH_FIELD) is True:
         named = [(n, ft / 2.0) for n, ft in named]
+    widths = rules.get(NAMED_WIDTH_FIELD)
+    if isinstance(widths, (list, tuple)):
+        for entry in widths:
+            if not isinstance(entry, (list, tuple)) or len(entry) != 2:
+                continue
+            ft = _number(entry[1])
+            if ft is not None:
+                named.append((street_key(entry[0]), ft / 2.0))
+                labels.append(str(entry[0]))
     other = _number(rules.get(OTHER_FIELD))
     every = _number(rules.get(EVERY_STREET_WIDTH_FIELD))
     floor = every / 2.0 if every is not None else None
     by = rules.get(CLASS_BY_FIELD)
     floor_rows = _width_rows(rules.get(EVERY_STREET_BY_CLASS_FIELD), by if isinstance(by, str) else None)
+    narrow_rows: dict[tuple[str, str], float] = {}
+    table = rules.get(EVERY_STREET_BY_CLASS_FIELD)
+    if held and isinstance(table, (list, tuple)):
+        lows = [
+            [entry[0], low if (low := _low_of(held, EVERY_STREET_BY_CLASS_FIELD, entry[1], entry[0])) is not None else entry[1]]
+            for entry in table
+            if isinstance(entry, (list, tuple)) and len(entry) == 2
+        ]
+        narrow_rows = {
+            k: ft for k, ft in _width_rows(lows, by if isinstance(by, str) else None).items()
+            if ft < floor_rows.get(k, ft)
+        }
     centre = _number(rules.get(ARTERIAL_CENTRE_FIELD))
     behind = _number(rules.get(ARTERIAL_ROW_FIELD))
-    if not classes and not named and other is None and floor is None and not floor_rows:
+    county_width = _number(rules.get(COUNTY_FACILITY_FIELD))
+    county = county_width / 2.0 if county_width is not None else None
+    county_low = _low_of(held, COUNTY_FACILITY_FIELD, county_width) if county_width is not None else None
+    if not classes and not named and other is None and floor is None and not floor_rows and county is None:
         return None
     rows = _designation_rows(rules.get(DESIGNATION_FIELD))
     if rules.get(WIDTH_FIELD) is True:
@@ -1567,6 +1796,10 @@ def rule_of(rules: "ZoneResolution") -> Rule | None:
         floor_rows=floor_rows,
         arterial_centre=centre,
         arterial_row=behind,
+        narrow=narrow,
+        narrow_rows=narrow_rows,
+        county=county,
+        county_low=None if county_low is None else county_low / 2.0,
     )
 
 
@@ -1647,6 +1880,8 @@ def strip_sqft(edges: Iterable[Any], lot_geom: Any) -> float:
 __all__ = [
     "BUCKETS",
     "CLASS_BY_FIELD",
+    "COUNTY_FACILITY_FIELD",
+    "COUNTY_FACILITY_MAPS",
     "CLASS_BY_MAP",
     "CLASS_FIELDS",
     "DESIGNATIONS",
@@ -1664,6 +1899,7 @@ __all__ = [
     "PRIVATE_TYPES",
     "READS",
     "ROUTE_MAPS",
+    "SOME_POINT_MAPS",
     "STREETS_FROM",
     "STRETCH_MARGIN_FT",
     "STRETCH_REACH_FT",

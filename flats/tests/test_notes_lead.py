@@ -32,7 +32,6 @@ from flats.encode.footnotes import (
     census,
 )
 from flats.encode.dispositions import notes as dispositions
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -224,11 +223,11 @@ def test_the_note_that_lets_a_plex_onto_a_downtown_lot(downtown) -> None:
     assert ruled[f"{USES}#L80"].state == "encoded"
 
 
-def test_every_new_note_is_ruled_and_none_blocks() -> None:
+def test_every_new_note_is_ruled_and_none_blocks(qualified_rows) -> None:
     assert [row for row in dispositions(GRESHAM) if row.quote.startswith(f"{USES}#L")]
     assert not [
         row
         for row in dispositions(GRESHAM)
         if row.state == "unread" and row.quote.startswith(f"{USES}#L")
     ]
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

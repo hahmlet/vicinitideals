@@ -48,7 +48,12 @@ or/clackamas/tualatin:
   # The rest of Chapter 31 and Chapter 68 (FOLLOWUPS 232, docs-b1-232) are
   # stored as slices of their own and left whole rather than recut, so no
   # section file collides with the 31/ cut of 31.definitions.
-  uncut: [31.lot-lines, 31.definitions-a, 31.definitions-lla, 68.historic-preservation]
+  # 68.historic-preservation was cut 2026-12-06 (city-cuts), with its title block above the
+  # first section left out under front; 75.access-management and tdc.35.040 were stored
+  # later and cut with it. The three Chapter 31 slices stay whole: 31.definitions-a holds
+  # 31.010-31.060, and 31.060 already has a section file from 31.definitions.
+  front: [68.historic-preservation]
+  uncut: [31.lot-lines, 31.definitions-a, 31.definitions-lla]
   # The Municode footer "TDC40:4Supp. No. 12" (chapter:page, then the
   # supplement), the running header "TDC 40.220 TUALATIN DEVELOPMENT CODE",
   # and the chapter-title header the extraction glues to its number, "TDC
@@ -74,10 +79,13 @@ or/washington/durham:
   # third number; a reference wrapped to the margin ("3.1 in the form of",
   # "5.2 of this Chapter", "105.245 (Sale") has one space and no capital.
   heading: '^(?P<n>\d{1,2}\.\d{1,2})\s{2,}[A-Z]'
+  # Chapter 1 prints its headings indented with a stop ("    1.1.   Purpose."), not at the
+  # margin like the others, so it is not cut: it stays whole.
+  uncut: [ddc.1.purpose]
   # Every chapter opens with its title in capitals ("ZONING DISTRICTS").
   front: [ddc.2.zoning-districts, ddc.3.site-design, ddc.4.applications, ddc.5.trees,
           ddc.7.supplemental, ddc.8.land-divisions, ddc.9.procedures, ddc.10.adjustments,
-          ddc.12.definitions]
+          ddc.12.definitions, ddc.6.signs, ddc.11.enforcement]
   # The footer "12 | P a g e" and the header "DURHAM DEVELOPMENT CODE Rev.
   # 11.13.2025", measured 2026-10-24 on every page start of the 9 chapters.
   page_furniture: '^\s*(?:\d+ \| P a g e|DURHAM DEVELOPMENT CODE Rev\. \d+\.\d+\.\d+)\s*$'
@@ -111,11 +119,15 @@ or/washington/king-city:
   front: [kcc.16.102.nmu, kcc.16.104-16.112.commercial-civic, kcc.16.114.kingston-terrace,
           kcc.16.132.parking, kcc.16.136.circulation, kcc.16.144.vision-clearance,
           kcc.16.146.density, kcc.16.80.general, kcc.16.82.unlisted,
-          kcc.16.84.single-use-residential, kcc.16.88-16.100.residential-zones]
+          kcc.16.84.single-use-residential, kcc.16.88-16.100.residential-zones,
+          kcc.16.120.manufactured-homes, kcc.16.124.landscaping, kcc.16.128.tree-removal,
+          kcc.16.140.floodplain-drainage]
+  # kcc.16.212 prints its two columns out of order (16.212.020 before 16.212.010);
+  # which text belongs to which section there is a reading, so it stays whole.
   # 16.24.040 "Solar access figures" is in the contents list but its heading
   # is never printed over its text -- only scanned figure pages under a bare
   # running number follow 16.24.030 -- so where it starts is a reading.
-  uncut: [kcc.16.24.definitions]
+  uncut: [kcc.16.24.definitions, kcc.16.212.neighborhood-circulation]
   # The bare running header ("16.114.010") and the Municode footer
   # ("174.78(King City Supp. No. 14, 12-23)", "174-19 (King City Supp.
   # No.2, 3-04)", "174-20").
@@ -159,7 +171,11 @@ or/multnomah/troutdale:
   heading: '^(?P<n>\d{1,2}\.\d{3})\s{2,}(?:[A-Z]|\d+(?:st|nd|rd|th)\s)'
   furniture: '^\d{1,2}\.\d{3}\s+TROUTDALE DEVELOPMENT CODE'
   # Every chapter opens with its title in capitals ("ZONING DISTRICTS").
-  front: [1.020.definitions, 3.zoning-districts, 8.development-standards, 9.parking]
+  front: [1.020.definitions, 3.zoning-districts, 8.development-standards, 9.parking,
+          14.flood-management, 7.land-divisions, 4.200-4.230.historic-landmark-protection]
+  # 4.zoning-district-overlays stays whole: cutting it shows five footnotes the whole
+  # print hides (4.316 slope/VECO notes), which is a decision for the coordinator.
+  uncut: [4.zoning-district-overlays]
   # The footer "Supp. No. 13      TDC3-1" (or a bare "TDC3-6.1"), measured
   # 2026-10-24 on every page start of the 4 chapters.
   page_furniture: '^\s*(?:Supp\. No\. \d+\s+)?TDC\d+-\d+(?:\.\d+)?\s*$'
@@ -196,12 +212,15 @@ or/washington/sherwood:
   front: [sdc.16.04.districts, sdc.16.106.transportation, sdc.16.162.old-town,
           sdc.16.22.commercial, sdc.16.31.industrial, sdc.16.36.institutional-public,
           sdc.16.40.pud, sdc.16.50.accessory-structures, sdc.16.58.vision-clearance,
-          sdc.16.68.infill, sdc.16.94.parking, sdc.16.96.circulation]
+          sdc.16.68.infill, sdc.16.94.parking, sdc.16.96.circulation,
+          sdc.16.142.wetland-habitat, sdc.16.164.landmarks]
   # 16.12.030's heading is never printed over its text (its page opens on the
   # standards table), and the 16.14 extract ends before 16.14.040, which its
   # contents list names: where a section starts is a reading in one, and a
   # listed section is missing in the other.
-  uncut: [sdc.16.12.residential, sdc.16.14.residential-design]
+  # sdc.16.60.yards: the furniture rule above (16.60.nnn lines of the next chapter's contents list)
+  # also matches its own headings, so no section can be cut; it stays whole.
+  uncut: [sdc.16.12.residential, sdc.16.14.residential-design, sdc.16.60.yards]
   # The bare running header ("16.12.010") and the Municode footer in its
   # print and scan forms: "294Supp. No. 22", "Supp No 20 274", "267
   # (Sherwood Supp. No. 6, 4-07)", "(Sheiwood Supp. No 6, 4-07) 470-88",
@@ -235,7 +254,11 @@ or/clackamas/west-linn:
   # or density title).
   front: [02.definitions, 05.density, 08.r-40, 09.r-20, 10.r-15, 11.r-10, 12.r-7, 13.r-5,
           14.r-4.5, 15.r-3, 16.r-2.1, 18.nc, 19.gc, 21.obc, 22.ci, 23.gi,
-          25.willamette-historic, 41.steep-lots, 43.sidewall, 46.parking, 48.access, 59.mu]
+          25.willamette-historic, 41.steep-lots, 43.sidewall, 46.parking, 48.access, 59.mu,
+          27.flood-management, 28.river-protection, 32.water-resource-areas, 38.yards,
+          42.clear-vision, 54.landscaping]
+  # The last six were stored after the last cut and cut 2026-12-06 (city-cuts). The city's
+  # historic-landmarks page, the PWDS and the TSP extracts have no section headings.
 
 or/clackamas/gladstone:
   # eCode360 print (since 2026-11, FOLLOWUPS 218; codepublishing now serves a
@@ -243,12 +266,13 @@ or/clackamas/gladstone:
   # own line, printed once (no contents list). A repealed section is listed
   # under the chapter title as "Prior history:" / "17.06.025" / its history
   # note, with no section sign, so it is not a heading.
-  heading: '^§ (?P<n>17\.\d+\.\d+)\.\s+["A-Z]'
+  heading: '^§ (?P<n>(?:17\.\d+|2\.48)\.\d+)\.\s+["A-Z]'
   # Each print opens with the viewer's buttons and the title, division and
   # chapter lines ("Close / Print / Resize: / City of Gladstone, OR / ...").
   front: [17.06.definitions, 17.10.r-7.2, 17.12.r-5, 17.14.mr, 17.16.c-1, 17.18.c-2,
           17.20.c-3, 17.22.op, 17.24.li, 17.25.hcad, 17.26.os, 17.27.wq, 17.28.greenway,
-          17.29.flood, 17.48.parking]
+          17.29.flood, 17.42.general-provisions, 17.48.parking, 17.50.circulation,
+          17.76.exceptions, 17.80.design-review, 2.48.historic-preservation]
   # The water quality chapter prints its Table 1 notes one to a line and four
   # times over ("1 Vegetated corridors ... feature." / "2 Where the protected
   # ..."). Readable text joins a whole line that ran to the margin onto the
@@ -259,19 +283,22 @@ or/clackamas/gladstone:
   # line, so the reason may be gone; cutting it is left for its own change.)
   # 17.21.dco and 17.76.exceptions were stored after the last cut and never
   # cut; they stay whole, as they were (FOLLOWUPS 218).
-  uncut: [17.27.wq, 17.21.dco, 17.76.exceptions]
+  uncut: [17.27.wq, 17.21.dco]
+  # 17.76.exceptions, 17.50, 17.80 and 2.48 were cut 2026-12-06 (city-cuts); 17.21.dco stays whole.
 
 or/multnomah/fairview:
   # ecode360 print: "§ 19.70.040. Dimensional standards." on its own line,
   # printed once (no contents list); a definitions section opens with a
   # quote ("§ 19.13.010. "A" definitions.").
-  heading: '^§ (?P<n>19\.\d+\.\d+)\.\s+["A-Z]'
+  heading: '^§ (?P<n>(?:18|19)\.\d+\.\d+)\.\s+["A-Z]'
   # Each print opens with the viewer's buttons and the title, article and
   # chapter lines ("Close / Print / Resize: / City of Fairview, OR / ...").
   front: ['19.105', '19.106', '19.108', '19.110', '19.115', '19.120', '19.125',
           19.13.definitions, '19.130', '19.135', '19.140', '19.145', '19.150', '19.155',
           '19.162', '19.163', '19.164', '19.165', 19.25.ah, '19.30', '19.65', '19.70',
-          '19.80', '19.85']
+          '19.80', '19.85', 18.historic-preservation]
+  # Title 18 (Historic Preservation) was stored after the last cut and cut 2026-12-06
+  # (city-cuts); the heading now also takes its 18.xx.xxx sections.
 
 or/washington/tigard:
   # ecode360 print, as Fairview: "§ 18.110.020. Use Categories." on its own
@@ -287,13 +314,14 @@ or/washington/tigard:
           tdc.18.60.use-categories, tdc.18.620.bridgeport, tdc.18.640.river-terrace,
           tdc.18.650.downtown, tdc.18.660.triangle, tdc.18.670.wsrc, tdc.18.720.annexations,
           tdc.18.805.lot-standards, tdc.18.840.sublot-plats,
-          tdc.18.910.improvement-standards, tdc.18.920.access, tdc.18.930.vision-clearance]
+          tdc.18.910.improvement-standards, tdc.18.920.access, tdc.18.930.vision-clearance,
+          tdc.18.420.landscaping, tdc.18.510.sensitive-lands, tdc.18.755.historic-resources]
 
 or/washington/cornelius:
   # ecode360 print: "§ 18.20.030. Permitted uses." on its own line, printed
   # once. The repealed chapters (18.40, 18.50, 18.80, 18.85) print no section
   # heading and stay whole.
-  heading: '^§ (?P<n>1[678]\.\d+\.\d+)\.\s+["A-Z(]'
+  heading: '^(?:§ |(?=18\.110\.\d{3} ))(?P<n>1[678]\.\d+\.\d+)(?:\.|(?<=^18\.110\.\d{3}))\s+["A-Z(]'
   # Each print opens with the viewer's buttons and the title, division and
   # chapter lines; the flood chapter opens on its prior-legislation note.
   front: [cmc.16.annexation, cmc.17.subdivisions, cmc.18.05.general, cmc.18.10.procedure,
@@ -302,7 +330,10 @@ or/washington/cornelius:
           cmc.18.160.solar-balance-point, cmc.18.165.solar-access-permit,
           cmc.18.195.definitions, cmc.18.20.r-7, cmc.18.25.r-10, cmc.18.30.mhp,
           cmc.18.35.a-2, cmc.18.45.c-2, cmc.18.54.li, cmc.18.55.m-1, cmc.18.60.cmu,
-          cmc.18.65.cc, cmc.18.70.cr, cmc.18.75.gmu, cmc.18.90.fp, cmc.18.95.nro]
+          cmc.18.65.cc, cmc.18.70.cr, cmc.18.75.gmu, cmc.18.90.fp, cmc.18.95.nro, cmc.18.110.pud]
+  # ord.2026-06.18.75 (amending ordinance) prints its section numbers garbled ("18.75.045 65",
+  # "18.75.0550"), pws.2 and tsp.2020 are not coded text: they stay whole.
+  uncut: [ord.2026-06.18.75, pws.2.streets, tsp.2020.functional-class]
   # "Chapter 16.20. SHELTER SITING" at the foot of 16.10's last section, and
   # each print's own chapter line above its first. Measured 2026-10-24: one
   # past a print's first section.
@@ -320,7 +351,14 @@ or/clackamas/milwaukie:
   # lines; 12.16 opens on its prior-ordinance note.
   front: [12.16.access-management, 12.24.clear-vision, 19.100.introductory-provisions,
           19.200.definitions, 19.300.base-zones, 19.400.overlays, 19.500.supplementary,
-          19.600.parking]
+          19.600.parking, 16.32.tree-code, 18.flood-hazard]
+  # 16.32, 18, 19.700 and 19.905 were stored after the last cut; cut 2026-12-06 (city-cuts).
+  # The two PWS Chapter 5 extracts print no section numbers and stay whole.
+  lead:
+    # 19.700 opens on the chapter's own text (scope, the PWS, Title 12 and
+    # Chapters 13.28, 13.30 and 15.36, the most-restrictive rule) above
+    # "§ 19.701"; it is a section of its own, not a cover.
+    19.700.public-facility-improvements: "19.700"
 
 or/clackamas/happy-valley:
   # ecode360 print: "§ 16.22.010. Future urbanization zone." on its own line,
@@ -331,7 +369,12 @@ or/clackamas/happy-valley:
   front: [16.12.definitions, 16.22.residential, 16.23.commercial, 16.24.institutional,
           16.25.industrial, 16.31.rock-creek-pmu, 16.32.steep-slopes,
           16.34.natural-resources, 16.41.access, 16.42.landscaping, 16.43.parking,
-          16.44.special-standards, 16.63.land-divisions, 16.67.plan-amendments]
+          16.44.special-standards, 16.63.land-divisions, 16.67.plan-amendments,
+          16.21.district-administration, 16.33.historic-properties, 16.35.flood-management,
+          16.36.pleasant-valley-center, 16.37.carver-riverfront, 16.65.master-plans,
+          16.72.nonconforming]
+  # 16.21, 16.33, 16.35, 16.36, 16.37, 16.65 and 16.72 were stored after the last cut;
+  # cut 2026-12-06 (city-cuts). The TSP functional-class extract has no sections and stays whole.
 
 or/clackamas/sandy:
   # Municode web print: "Sec. 17.12.10. - Type I—Administrative review." on
@@ -349,6 +392,18 @@ or/clackamas/sandy:
           sdc.17.70, sdc.17.72, sdc.17.74, sdc.17.76, sdc.17.78, sdc.17.80, sdc.17.82,
           sdc.17.84, sdc.17.86, sdc.17.88, sdc.17.90, sdc.17.92, sdc.17.94, sdc.17.96,
           sdc.17.98]
+
+or/clackamas/canby:
+  # Canby's code-library text prints one section per stored page:
+  # "16.64.010 Streets." on its own line. The chapter exports (16.70 and
+  # 16.72) print several sections in one file under the same heading form.
+  heading: '^\s*(?P<n>16\.\d{2,3}\.\d{2,3}(?:\.\d+)?)\s+[A-Z]'
+  # Three stored files are not chapter-section code text.
+  uncut: [cfd.conditions-of-construction, historical-sites.city-page, tsp.functional-class]
+  # Two chapter exports open with chapter furniture above the first section.
+  front: [cmc.16.70.city-pdf, cmc.16.72.city-pdf]
+  # The chapter exports print this footer at page breaks.
+  page_furniture: '^\s*(?:CITY OF CANBY|December 2010|Chapter 16\.\d{2}\s+[–-]\s+Page \d+)\s*$'
 
 # or/clackamas/lake-oswego: NOT CUT (2026-10-24). Its headings take one clean
 # rule ('^§ (?P<n>50\.\d+\.\d+)\.\s+[A-Z]', front: both documents), but its
@@ -376,6 +431,8 @@ or/washington/beaverton:
   # except for the ..." (Chapter 70, a third printing).
   furniture: '^(?:40\.97\.|60\.20\.20\.\s+In Cooper|70\.20\.10\.\s+Building Design guidelines)'
   front: [bdc.10.general-provisions, bdc.70.downtown]
+  # The two EDM driveway extracts print no numbered section headings; they stay whole.
+  uncut: [edm.210.21.driveways, edm.sd.211.residential-driveway]
   # 20.10, 20.20, 60.30 and 70 were left whole until FOLLOWUPS 123: each holds
   # a value whose one citation names two of its sections, which stays on the
   # proof copy, and a proof-copy citation was joined to no footnote. The join
@@ -404,7 +461,10 @@ or/washington/hillsboro:
           cdc.12.50.100-270.lot-and-site, cdc.12.60-61.downtown, cdc.12.62.orenco,
           cdc.12.63.hawthorn-farm, cdc.12.64.amberglen, cdc.12.65.south-hillsboro,
           cdc.12.66.north-hillsboro-industrial, cdc.12.67.witch-hazel-village,
-          cdc.12.68.witch-hazel-village-south, cdc.12.80.applications]
+          cdc.12.68.witch-hazel-village-south, cdc.12.80.applications,
+          cdc.12.70.procedures]
+  # dcs.230.6.driveways prints no numbered section headings; it stays whole.
+  uncut: [dcs.230.6.driveways]
   # The Municode footer "CDC12.21:5", "CDC12.01:22.1Supp. No. 1", and the
   # running header -- the section on the page, then the code's name or the
   # subchapter's title, glued or spaced ("12.21.030 HILLSBORO COMMUNITY
@@ -494,7 +554,15 @@ or/multnomah/gresham:
           4.0400.corridor, 4.1100.downtown, 4.1200.civic-neighborhood, 4.1300.gresham-butte,
           4.1400.pleasant-valley, 4.1500.springwater, 7.0400.middle-housing-design,
           7.0500.rockwood-design, 9.0200.clear-vision, 9.0600.height-transition,
-          9.0800.parking, 10.1100.shoreline-height, 10.1700.affordable]
+          9.0800.parking, 10.1100.shoreline-height, 10.1700.affordable,
+          5.0100.floodplain, 5.0200.hillside-geologic-risk, 5.0300.historic-cultural-landmarks,
+          5.0500.open-space-overlay, 5.0600.gresham-butte-scenic-view,
+          5.0700.natural-resource-overlay, 9.0300.easements, 9.0500.grading-drainage,
+          9.0700.future-street-plans, 9.0900.projections]
+  # Left whole (no heading the rule takes): pws (the Public Works Standards print
+  # their sections as "6.03 DRIVEWAYS") and a5.000 (an appendix of tables). Added
+  # 2026-12-06 (county-cuts): ten Article 5 and Article 9 chapters, each opening
+  # "SECTION 5.0100 / TITLE" over its contents list like the 18 above.
   # 4.0100 was left whole until FOLLOWUPS 123: note 6 of Table 4.0131 wraps
   # onto a line that starts "10 feet in between major structures", which the
   # cut section text read as a note 10 of its own. The census now reads a
@@ -525,12 +593,25 @@ or/multnomah/portland:
   # Purpose." at the margin, printed once. Measured 2026-10-29 on all 21
   # documents: every contents entry has exactly one heading over the text,
   # in number order, and none other cuts.
-  heading: '^\s{0,18}(?P<n>(?:33\s*\.\s*\d(?:\s*\d){2}|11\.50)\s*\.\s*\d(?:\s*\d){2})\s+[A-Z]'
+  heading: '^\s{0,18}(?P<n>(?:33\s*\.\s*\d(?:\s*\d){2}|11\.50|17\.28|24\.50|24\.70|31\.30)\s*\.\s*\d(?:\s*\d){2})\s+[A-Z]'
+  # Two heading-shaped lines that are not headings: a reference wrapped to the margin
+  # in 33.595 ("33.130.242 Transit Street Main Entrance.", printed with its full
+  # stop; the real heading in 33.130 has none), and 33.597's contents list, which
+  # misprints 33.597.245 as "33.297.245" (no heading below it, no 33.297 stored).
+  furniture: '^\s*(?:33\.130\.242 Transit Street Main Entrance\.|33\.297\.245 Residential-Employment Buffer Standards)\s*$'
+  # The closing block of a portland.gov code print (Title 24's "Upcoming and recent
+  # changes / Ordinance 191478 (Exhibit B) / Effective date / View all changes"): site
+  # chrome after the last section, not code. The PDF chapters never print it.
+  back: '^Upcoming and recent changes\s*$'
   # Each chapter opens with its running header and its title ("Title 33,
   # Planning and Zoning / 10/1/24 / 33.110 Single-Dwelling Zones") over its
   # contents list.
   front: ['33.100', '33.110', '33.120', '33.130', '33.140', '33.150', '33.266', '33.610',
-          33.910.definitions, '33.920', '33.930']
+          33.910.definitions, '33.920', '33.930',
+          '33.400', '33.405', '33.410', '33.440', '33.465', '33.475', '33.480', '33.500',
+          '33.508', '33.510', '33.515', '33.521', '33.530', '33.532', '33.536', '33.537',
+          '33.538', '33.540', '33.545', '33.550', '33.555', '33.561', '33.562', '33.563',
+          '33.564', '33.567', '33.575', '33.580', '33.595', '33.597']
   # Left whole: these nine PDF chapters have no page map (fetched for one
   # rule each, never declared), so the readable text could not take their
   # running headers out and a moved citation could not be checked to name
@@ -542,8 +623,17 @@ or/multnomah/portland:
   # sections are one document -- cut, those two caps fall off. 33.130 and
   # 33.140 were held for FOLLOWUPS 123 too and are cut now that a citation
   # left on the proof copy is followed into its sections' notes.
+  # Also left whole (pdx-cut 2026-12-06): 33.405 prints no section heading (its stored
+  # pages are the introduction only). 33.475, 33.521 and 33.595 were left whole for their
+  # footnotes and are cut now (note-links 2026-12-08): the cut joins "four- inch" and the
+  # ruling on 33.475 note 4 follows its new digest, and a value's note links are followed
+  # across the sections of one chapter.
   uncut: ['33.218', '33.415', '33.418', '33.420', '33.445', '33.526', '33.700', '33.825', '33.846',
-          '33.150']
+          '33.150', '33.405']
+  # Chapters whose footnotes keep their whole-document reach (see Rule.note_reach): the
+  # notes that close 33.521 and 33.595 sit over the values cited in their earlier sections,
+  # and 33.475's Table 475-8 notes over its planting sections.
+  note_reach: ['33.475', '33.521', '33.595']
   # The footer "110-12" in its spacings ("110-      2", "120-"), in the
   # lines just above a page start. Measured 2026-10-29 on every page start of
   # the 11 page-mapped chapters; a figure caption there ("Figure 110-8") is
@@ -567,7 +657,7 @@ or/clackamas/_unincorporated:
   # web page's menu above it); the three Roadway Standards sheets (320 parking
   # and maneuvering, drawings P100 and P200) are PDF text printed with
   # letter-spaced words, numbered "320.1" not "320.01", and have no page map.
-  uncut: ['202.definitions', 'roadway.320', 'roadway.p100', 'roadway.p200']
+  uncut: ['202.definitions', 'roadway.320', 'roadway.p100', 'roadway.p200', 'roadway.295']
 
 or/multnomah/_unincorporated:
   # Multnomah County Code chapters 38 and 39 (county print, 4-29 style page
@@ -595,6 +685,12 @@ or/multnomah/_unincorporated:
   # read as terms, which tips the chapter into the glossary's skimmed class (9 out
   # of order in 177). Left whole it reads as before (measured 2026-10-30).
   uncut: ['33.100', '33.110', '33.140', '33.266', '33.418', '39.2000.definitions']
+  # Eight Subpart 5 overlay prints open with the subpart's title ("5.D - AIRPORT
+  # LANDING FIELD", "5.C - HERITAGE AND HISTORIC / PRESERVATION") above the first
+  # section: a title, not code (county-cuts 2026-12-06).
+  front: [39.airport-landing-field, 39.flood-hazard, 39.geologic-hazards,
+          39.historic-preservation, 39.noise-impact, 39.protected-aggregate, 39.sec,
+          39.willamette-greenway]
 
 or/washington/_unincorporated:
   # Washington County Community Development Code, one Municode PDF extract per
@@ -613,7 +709,7 @@ or/washington/_unincorporated:
   # table), which is not the start of 430-97.
   furniture: '^\d{3}-\d{1,2}\s+I or II'
   front: [cdc.302.r-5, cdc.303.r-6, cdc.304.r-9, cdc.305.r-15, cdc.306.r-24, cdc.307.r-25plus,
-          cdc.377.sid]
+          cdc.377.sid, cdc.405.open-space]
   # Left whole: 106 is the definitions chapter, one numbered entry per term
   # ("106-5 Accessory Building or Structure ."), so every term would be a
   # section of a line or two; 430-84 prints one heading over its subsections
@@ -623,10 +719,66 @@ or/washington/_unincorporated:
   # same printed page. The eleven community plans (community-plan.*) print no
   # section numbers at all -- unnumbered capitals, a "Design Element 1" under
   # each subarea -- so no heading rule cuts them; they have no page map either.
-  uncut: [cdc.106.definitions, cdc.430-84.middle-housing, cdc.431.transit-design]
+  # And 421, 422: each opens with applicability text above its first section
+  # ("This Section applies to identified Significant Natural Resource Areas as
+  # follows"), code that belongs to no section; left whole (county-cuts 2026-12-06).
+  uncut: [cdc.106.definitions, cdc.430-84.middle-housing, cdc.431.transit-design,
+          cdc.421.floodplain-drainage-hazard, cdc.422.significant-natural-resources]
   # The running footer and header of the Municode print: "III:8Supp. No. 1",
   # the bare "III:9" and "IV:12" page tags, "302 WASHINGTON COUNTY COMMUNITY
   # DEVELOPMENT CODE", and the chapter's title with its number glued on
   # ("302LAND USE DISTRICTS"). Measured 2026-10-31 on every page start of the
   # page-mapped chapters.
   page_furniture: '^\s*(?:(?:I|II|III|IV|V|VI|VII):\d+(?:\.\d+)?(?:Supp\. No\. \d+)?|\d{3}\s*WASHINGTON COUNTY COMMUNITY DEVELOPMENT CODE|\d{3}[A-Z][A-Z ,&/-]+)\s*$'
+
+or/multnomah/wood-village:
+  # ICC Code Solutions web print (woodvillage.municipal.codes), one page per
+  # section: the site's menu and breadcrumbs, then "210.310 Housing Types
+  # Allowed." on its own line, printed once (the breadcrumb uses a comma,
+  # "210.310, Housing Types Allowed", so it does not cut). Every heading ends
+  # in a full stop. Pages 400, 410 and 420 are a Section's contents list of
+  # titles with no text under them; they stay whole.
+  heading: '^(?P<n>\d{3}\.\d{3})\s+[A-Z].*\.\s*$'
+  uncut: ['400', '410', '420']
+  # Below the section's last history note ("(Ord. 2-2022 § 1 (Att. A))") the
+  # page prints the site's closing menu: "Your Selections", "What's Nearby",
+  # the breadcrumbs, the publisher's currency note and disclaimer, the footer
+  # and the contents drawer -- 54 to 58 lines on every page, none of it code.
+  # It stays in the proof copy and in no section (2026-12-05).
+  back: '^Your Selections\s*$'
+  # Five tables print their column header indented over the value columns
+  # ("      LR12  LR7.5"); keep that margin so the header stands over them.
+  indent: true
+  # The menu and breadcrumbs above the heading are page furniture, not code.
+  front: ['210.310', '210.320', '210.330', '210.340', '210.350', '210.375', '220.310', '220.320', '220.330', '220.340', '220.350', '220.355', '230.200', '230.310', '230.315', '230.330', '230.335', '230.390', '235.200', '235.300', '235.310', '235.320', '235.330', '235.340', '235.390', '235.410', '235.420', '235.430', '235.440', '235.450', '235.455', '235.465', '235.470', '240.200', '250.200', '260.200', '260.210', '350.030.general-regulations', '350.045.required-spaces', '350.050', '350.055.one-and-two-unit', '350.065.all-other-uses', '390.020.applicability', '410.010', '410.020', '410.030', '410.040', '410.050', '410.060', '410.070', '410.080', '410.090', '410.095', '420.010', '420.020', '420.030', '420.040', '420.050', '710.100', '720.030.definitions', '730.010', '730.020', '730.030', '730.040', '730.050', '730.060', '730.070', '730.080', '730.090', '730.100', '730.110', '730.120', '730.130']
+
+or/metro:
+  # Metro Code 3.08 (Regional Transportation Functional Plan), PDF print:
+  # "3.08.110   Street System Design" at the margin, wide spaces, a capital.
+  # Printed twice -- in the chapter's contents list and over the text. A
+  # reference wrapped to the start of a line ("3.08.210   and performance
+  # targets") has a lower-case word after the spaces and does not cut.
+  # The two chapter-title notes (marks 1 and 2) were read and dismissed
+  # 2026-12-05 (flats/config/footnotes/or/metro.yaml), so the cut no longer
+  # drops an unread note.
+  heading: '^(?P<n>3\.08\.\d{3})\s{2,}[A-Z]'
+  # The cover and the contents list above the first heading ("CHAPTER 3.08",
+  # the title, "SECTIONS", "TITLE 1:").
+  front: [metro-code.3.08]
+
+or:
+  # State law. The statutes' later sections open after five U+FFFD marks (a
+  # non-breaking space the extraction lost). Statutes (oregonlegislature.gov, one section to a document):
+  # "197.772 Historic property; ..." or "197A.140 Expedited land division;"
+  # opening the line, the heading's own text running on in the same line, and
+  # the section's paragraphs after it. An administrative rule
+  # (oregon.public.law): "OAR 660-023-0200" on a line of its own, printed
+  # once after the site's menu. The other state documents are guides, a
+  # model code, a bill and rule drafts with no section numbers of their own:
+  # they stay whole (flats/config/uncut_documents.yaml).
+  heading: '^[\s�]*(?:OAR\s+)?(?P<n>\d{3}-\d{3}-\d{4}(?=\s*$)|\d{2,3}[A-Z]?\.\d{3}(?=\s+[A-Z]))'
+  # The documents of this layer that are cut: the five rules and four statutes
+  # of FOLLOWUPS 242 batch a; every other file in this folder is named below.
+  uncut: [ors.801.305, cws.dc-standards.ch1, cws.dc-standards.ch3, hb.2138.2025, oar.660-046.adopted-2026-08, oar.660-046.exhibit-b-large-cities-model-code.2020-12-09, oar.660-047.draft-v5, ofc.2022.applications-guide, ofc.2025.applications-guide, orsc.2021.significant-changes, orsc.2023.summary-of-amendments, tvfr.2025.residential-guide]
+  # The public.law page opens with the site's menu and breadcrumbs.
+  front: [oar.340-071-0160, oar.660-023-0080, oar.660-023-0090, oar.660-023-0200, oar.660-046-0010, oar.660-046-0020, oar.660-046-0220]

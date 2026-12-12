@@ -43,6 +43,9 @@ SUB_DISTRICT_BLOCKS = {2, 3, 15, 16, 17, 18, 19, 20, 22, 23}
 
 def test_every_drawn_condition_is_a_registered_condition() -> None:
     assert DRAWN_CONDITIONS == (
+        # Beaverton's Cooper Mountain Nature Park (Metro ORCA + THPRD) for the
+        # 25 ft yard of Table 20.22.15 G.6 (wash-gaps-2, 2026-12-05).
+        "abuts_cooper_mountain_nature_park",
         # Beaverton Downtown's Future Connections blocks and S4 corners,
         # Figures 70.20.05.3.1 and 70.20.05.4.2 (cards-wash, 2026-11-30).
         "beaverton_downtown_connections_unmeasured",
@@ -54,14 +57,18 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "bethany_asc_1a",
         # Bethany ASC 3, Dogwood Park and Wildwood, the same Map 5 (FOLLOWUPS 134).
         "bethany_asc_3",
+        # Cedar Hills - Cedar Mill ASC 12's 98 ft right-of-way stretches of Murray,
+        # Barnes and Cornell, traced on Metro's centrelines (cedar-mill-roads, 2026-12-04).
+        "cedar_mill_asc12_road",
         # Clackamas County ZDO 707 Historic Landmarks and Districts, the HL/HD overlay
         # of the County zoning layer (FOLLOWUPS 222, 2026-11-28).
         "clackamas_historic_landmark",
+        # Beaverton's Cooper Mountain Parks Overlay and Resource Overlay, the
+        # city's own layers (wash-gaps-2, 2026-12-05).
+        "cooper_mountain_parks_overlay",
+        "cooper_mountain_resource_overlay",
         # East Hillsboro's Reedville and TV Highway R-5 lots, Hillsboro's standards laid over (FOLLOWUPS 138).
         "east_hillsboro_city_standards",
-        # Valley View Airport's safety and compatibility overlay, EMC 16.54,
-        # built from 16.08.010's definitions (FOLLOWUPS 204, 2026-11-30).
-        "estacada_airport_overlay",
         # Fairview TCC outside the Halsey storefront district, Figure 19.65.030(B),
         # the complement of its shading (FOLLOWUPS 52, 2026-11-08).
         "fairview_outside_storefront_district",
@@ -80,6 +87,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # flats/roof-rereads; added at rel8 assembly 2026-11-12).
         "hillsboro_downtown_plan_district",
         "inside_mapped_use_area",
+        # King City's Kingston Terrace Regulating Plan reserves, Figure 16.114-9
+        # traced (wash-gaps-2, 2026-12-05).
+        "king_city_regulating_plan_reserved",
         "north_bethany_kaiser_main_street",
         "north_bethany_park_blocks",
         "north_bethany_special_setbacks",
@@ -96,6 +106,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # Portland Zoning Code Maps 120-3 and 120-2 (FOLLOWUPS 68, 2026-11-01).
         "pdx_east_corridor_min_far_half",
         "pdx_east_corridor_min_far_one",
+        # East Corridor 122nd Avenue subdistrict, 33.521.300.C's 20 ft maximum on
+        # every street (reread-gaps, 2026-12-08).
+        "pdx_ec_122nd_avenue",
         "pdx_eastern_pattern_area",
         "pdx_gateway_min_far",
         "pdx_glendoveer_lr75",
@@ -106,12 +119,24 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "pdx_johnson_creek_unmeasured",
         # Kenton Map 538-4 frontages (FOLLOWUPS 185, 2026-11-13).
         "pdx_kenton_building_line",
+        # pdx-plan-measures-3 (2026-12-05), test_pdx_plan_rules_3.
+        "pdx_kenton_min_far",
         "pdx_lombard_subdistrict_a",
+        # Hollywood Subdistrict A's 1:1 minimum FAR (rulings-1207, 2026-12-07).
+        "pdx_hollywood_min_far",
         "pdx_min_site_frontage_area",
+        # pdx-plan-measures-2 (2026-12-05), test_pdx_plan_rules.
+        "pdx_ni_building_line",
+        "pdx_nw_min_far_cm2",
+        "pdx_nw_min_far_cm3",
         # Batch B: Northwest Map 562-2 (FOLLOWUPS 109, 2026-11-04).
         "pdx_nw_residential_limited",
         "pdx_plan_district_unmeasured",
+        "pdx_south_shore",
         "pdx_special_building_setback",
+        "pdx_wp_max_far_half",
+        "pdx_wp_min_far",
+        "pdx_wp_subdistrict_c",
         # Raleigh Hills - Garden Home ASC U's one lot (FOLLOWUPS 136).
         "raleigh_hills_asc_u",
         "rockwood_design_district",
@@ -129,9 +154,15 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         "troutdale_airport_surface",
         "troutdale_cfec_parking_area",
         "troutdale_town_center",
+        # CDC 408-5.4 accessways, trails and 408-2.1 E five-acre lands, computed
+        # from the county's taxlots and TSP layers (wash-408-5, 2026-12-06).
+        "washington_408_accessway",
         # Raleigh Hills - Garden Home and Bull Mountain, Maps 5.1 and 8.1
         # (FOLLOWUPS 109 chunk 7, 2026-10-30).
         "washington_local_street_connectivity",
+        # CDC 408-6's Pedestrian/Bicycle Districts, the county's TSP layer 13
+        # (wash-408-5, 2026-12-06).
+        "washington_pedestrian_bicycle_district",
         "washington_plan_review",
         "washington_plan_rule_unmeasured",
         # The TSP Special Area Street Overlay, 501-8.1 E outside TO districts
@@ -141,6 +172,12 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # PUD-only parking court (FOLLOWUPS 222, 2026-11-28).
         "whvs_plan_district",
         "willamette_historic_district",
+        # Wilsonville's Road Interchange Area Management Plan overlay, WDC 4.133
+        # Figure I-1 (cov-clack-c, 2026-12-05).
+        "wilsonville_iamp_overlay",
+        # Wilsonville's planned streets, WDC 4.113(.02) A.4/B.4 setback from any
+        # future street the adopted TSP draws (wilsonville-future-streets, 2026-12-05).
+        "wilsonville_future_street",
     )
     assert set(DRAWN_CONDITIONS) <= set(CONDITIONS)
 

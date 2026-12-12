@@ -366,6 +366,8 @@ def test_gresham_flag_lot_caps_a_flat_roof_at_22_feet(corpus, zone) -> None:
     1 in 4 stands no taller than 22 ft; the flat 26 ft pod fails it."""
     rs = RuleSet(corpus)
     assert rs.resolve("or/multnomah/gresham", zone).get("max_height_ft") == 35
-    for conditions in (["flag_lot"], ["flag_lot", "unit_lots"]):
+    # 2026-12-04 (rel17 round 2, oldcards-mult 032cc1564): Gresham is now listed in
+    # flats/config/flag_lot.yaml, so its flag-lot rows key on `flag_lot_by_code`.
+    for conditions in (["flag_lot_by_code"], ["flag_lot_by_code", "unit_lots"]):
         assert rs.resolve("or/multnomah/gresham", zone, conditions).get("max_height_ft") == 22
     assert run(facts(), rules(max_height_ft=22)).colour is Colour.red

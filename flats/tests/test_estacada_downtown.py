@@ -19,6 +19,7 @@ street.
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
 import json
 
@@ -31,7 +32,7 @@ from flats.ingest.quadfit import lot_from_row, screen_lot
 from flats.rules.loader import AREAS_ROOT, load_rules
 from flats.rules.resolver import RuleSet
 from flats.score import relief, slack
-from flats.score.flags import Colour
+from flats.score.flags import Colour, fact_code
 from flats.tests.test_fire import bridge_row, pod
 from flats.tests.test_townhouse_lots import NO_OVERLAYS
 
@@ -62,15 +63,10 @@ def test_the_area_answers_ds_lever_only(corpus) -> None:
         (a.condition, a.file): set(a.zones)
         for a in corpus[ESTACADA].drawn_areas.values()
     }
-    # FOLLOWUPS 204 (overlays-204, 2026-11-30): the airport safety overlay is
-    # Estacada's second traced area, a hold on another fact (its own test
-    # file, test_estacada_airport_overlay.py); D's lever is still this one.
-    assert got == {
-        (MAPPED, AREA): {"D"},
-        ("estacada_airport_overlay", "or/clackamas/estacada/asc-airport-overlay-hold.geojson"): {
-            "C-2", "CMU", "R-3", "R-2", "NCR", "D", "C-1",
-        },
-    }
+    # The airport safety overlay hold (overlays-204) was released 2026-12-08
+    # (rulings.yaml 2026-12-08-estacada-airport-private-use-released;
+    # test_estacada_airport_released.py): D's lever is the only area.
+    assert got == {(MAPPED, AREA): {"D"}}
 
 
 def test_the_area_was_built_with_no_lot_on_a_named_street() -> None:
@@ -176,8 +172,19 @@ def _built():
     return pod().model_copy(update={"structure_height_ft": 24.0})
 
 
-def _screen(rules, policies, x0: float, y0: float, width: float, depth: float, spacing: str | None = "clear"):
+WIDENING = "estacada_street_widening_unread"
+
+
+def _screen(
+    rules, policies, x0: float, y0: float, width: float, depth: float, spacing: str | None = "clear",
+    widening: bool | None = False,
+):
+    """``widening`` answers the special street setback's fact (16.26.040
+    (C)(4)) as a person reading the TSP would; ``None`` leaves it as the
+    bridge does today, unread (lane cov-clack-b)."""
     lot = lot_from_row(_row(x0, y0, width, depth, spacing), rules.layers)
+    if widening is not None:
+        lot = dataclasses.replace(lot, observed={**lot.observed, WIDENING: widening})
     (got,) = screen_lot(
         lot, [_built()], rules=rules, policy=policies[0], relief=policies[1], step_deg=30.0
     )
@@ -202,6 +209,37 @@ def test_a_back_street_lot_that_fits_is_green_with_the_review_flag(
     assert got.signed.colour is Colour.green
     assert got.signed.triage.value == "green"
     assert "CLEAR-OBJECTIVE" in {f.code for f in got.signed.flags}
+
+
+def test_the_d_street_yards_carry_the_special_street_setback(corpus) -> None:
+    """16.26.040 (C)(4): where the abutting street is proposed for widening
+    or relocation, the minimum plus half the ultimate planned right-of-way,
+    from the centerline. Nothing reads the TSP's project list per street
+    line, so both street yards are qualified by a fact nobody answers."""
+    from flats.provenance.store import ProvenanceStore
+    from flats.rules.conditions import CONDITIONS
+    from flats.score import flags as flag_plan
+
+    for field in ("setback_front_ft", "setback_street_side_ft"):
+        held = corpus[ESTACADA].zones["D"].values[field]
+        assert held.qualified_by == WIDENING, field
+    fact = CONDITIONS[WIDENING]
+    assert fact.kind == "site_fact" and fact.assume is None
+    code = flag_plan.fact_code(WIDENING)
+    assert flag_plan.registry().types[code].severity >= flag_plan.colour_rules().yellow_at_severity
+    said = " ".join(ProvenanceStore().quote(f"{ESTACADA}/16.26/16.26.040.txt#L33-L34").split())
+    assert "proposed for widening or relocation" in said
+    assert "plus one-half of the ultimate planned street right-of-way width" in said
+    res = RuleSet(corpus).resolve(ESTACADA, "D", ("multi_story", "attached_wall"))
+    assert WIDENING in res.unencoded
+
+
+def test_the_same_lot_with_its_street_widening_unread_is_yellow(rules, policies) -> None:
+    """As the bridge leaves it today: no D lot is GREEN until a person has
+    read the lot's streets against the TSP project list."""
+    got = _screen(rules, policies, *_inside(100, 105), 100, 105, widening=None)
+    assert got.signed.colour is Colour.yellow
+    assert fact_code(WIDENING) in {f.code for f in got.signed.flags}
 
 
 def test_the_same_lot_with_its_access_spacing_unread_is_yellow(rules, policies) -> None:
@@ -261,3 +299,15 @@ def test_the_use_condition_is_encoded_in_d_only(corpus) -> None:
     for zone in ("C-2", "CMU", "NCR"):
         other = ruled.resolve("or/clackamas/estacada", zone)
         assert other.get("min_density_conditions_use") is None, zone
+
+
+def test_the_lakeshore_trail_standards_never_reach_the_opened_area() -> None:
+    """16.26.040's Lakeshore Trail easement and 10 percent open space bind
+    "parcels adjacent to or containing the Lakeshore Trail"; the trail runs on
+    the river side of OR 224, where 16.26.020 refuses the fourplex (re-read
+    2026-12-05, cov-clack-c, from cant_tell)."""
+    layer = load_rules()["or/clackamas/estacada"]
+    card = layer.readings["16.26.040.txt#16.26.040"]
+    assert card.outcome == "never"
+    for words in ("Lakeshore Trail", "407 ft", "crosses OR 224", "estacada_street_widening_unread"):
+        assert words in card.note

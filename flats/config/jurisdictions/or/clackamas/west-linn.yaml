@@ -108,42 +108,6 @@ ingest:
   zone_field: DESIGNATION
   strip_lowercase_suffix: false
 readings:
-  "10.r-15.txt#10.070":
-    queue: missed
-    outcome: not_here
-    note: >-
-      RE-RULED 2026-09-10, and the card asks a different question than it did. The average lot
-      width is encoded, so what is left of 10.070 is two lines and neither moves a number. The
-      first is the cottage-cluster setback sentence -- ten feet all round for a cottage cluster
-      project -- and a cottage cluster is detached cottages around a common courtyard, not four
-      attached units. The second is the Type I and II lands carve-out from the floor area ratio,
-      which this file already holds: max_far carries a measured_on naming developable net area,
-      cited to CDC 02.030 and CDC 05.025, so the standard is encoded and only this chapter's
-      restatement of it is unquoted. The queue is still `missed` and the fingerprint moved, which
-      is the mechanism working -- the ruling below was written about text that is no longer what
-      the card holds, so it came back to be re-ruled rather than quietly staying closed. WHAT THE
-      CARD ASKED BEFORE, AND HOW IT WAS DISCHARGED. R-15 states lot width twice: "Minimum lot
-      width at front lot line 45 ft" and, three rows under it, "Average minimum lot width 80 ft".
-      This file held the smaller, and the layer note above called the second a subdivision average
-      and therefore not encodable. IT IS NOT A SUBDIVISION AVERAGE, AND THE CITY'S OWN GLOSSARY IS
-      WHAT SAYS SO. CDC 02.030, at 02.030.txt#L911-L912: "Lot width. The horizontal distance
-      between side lot lines, measured at right angles to the lot depth. Average lot width is
-      measured at the midpoints of opposite lot lines." One lot, one line, and the same
-      measurement Oregon City states in OCMC 17.04.700 -- which the screen already takes, as
-      `side_midpoints` in Lot Analysis/quadfit/lotdims.py. So the two rows are two standards on
-      one axis and they wanted two fields rather than one raised number: writing 80 into
-      min_lot_width_ft would refuse a lot forty-five feet wide at the street and ninety feet wide
-      across the middle, which meets both standards the city wrote, and leaving it at 45 never
-      asks the second question at all. min_average_lot_width_ft is registered and optional, and
-      all eight West Linn chapters that print the row now carry it -- R-40 150, R-20 100, R-15 80,
-      R-10 50, and R-7, R-5, R-4.5 and R-2.1 at 35. R-3 prints only the front-line row and holds
-      nothing, which is the corpus's own proof that silence here is ordinary and the field must
-      not be required. Both width rows in every chapter carry "Does not apply to townhouses or
-      cottage clusters", and CDC 02.030 defines a townhouse as a unit "located on an individual
-      lot or parcel", so both rows bind the single-lot quadplex and neither binds the split plat;
-      neither is encoded with a unit_lots variant, which is the treatment min_lot_width_ft has
-      carried since the port and is the stricter reading on that path.
-    fingerprint: e130db1ba22edd38
   "11.070.txt#11.070":
     queue: missed
     outcome: not_here
@@ -216,15 +180,6 @@ readings:
       setbacks between structures on individual lots within one. R-4.5 states 35 ft for both lot
       width rows, so this zone has no front-line-versus-average gap.
     fingerprint: 47a6d0c72a6e5c8c
-  "15.r-3.txt#15.070":
-    queue: missed
-    outcome: not_here
-    note: >-
-      The cottage-cluster setback sentence, which governs a housing type this screen does not
-      place. R-3 is also the one West Linn residential zone that prints no "Average minimum lot
-      width" row at all -- only the 35 ft at the front lot line -- so the second width standard
-      found in R-15 and R-10 has nothing to hide in here.
-    fingerprint: 72b872c4c0aec2e2
   "16.070.txt#16.070":
     queue: missed
     outcome: not_here
@@ -309,21 +264,6 @@ readings:
       because the height line is still unquoted and that is a decision worth being able to find
       again.
     fingerprint: c58f75d6cf49ccd1
-  "02.definitions.txt#02.030":
-    queue: condition
-    outcome: never
-    note: >-
-      West Linn's definitions chapter, and eight statements that define words rather than state
-      standards. The cottage cluster definition (at least four detached units per acre, each under
-      a stated footprint) describes a housing type this screen does not place. The flag lot
-      definition names a lot that does not meet the minimum street frontage, which is a shape the
-      parcel data can hold but not a rule the pod must meet -- whatever standard applies to a flag
-      lot lives in the development code, not in the glossary entry. The FAR definition explains
-      the arithmetic of a ratio this layer already encodes and does not change its value, and the
-      sentence beside it -- basements exempt from FAR where less than 50 percent is exposed above
-      grade -- subtracts from counted floor area, so it can only lower a ratio and never raise it.
-      A definition that makes a standard looser is still a definition.
-    fingerprint: c74f285bb0e1a663
   "41.020.txt#41.020":
     queue: chapter
     outcome: nothing_here
@@ -354,70 +294,6 @@ readings:
       exceptions whose main section was ruled today on the same reasoning: an exception is a
       permission, and this one is a permission granted to somebody else.
     fingerprint: c1bf676f8560495b
-  "46.parking.txt#46.150":
-    queue: nofield
-    outcome: design
-    note: >-
-      West Linn's parking-lot construction standards, six statements and all of them about how the
-      surface is finished rather than how much of it there is. Paving for single-family attached
-      and detached spaces; a full cut-off IESNA light fixture at no more than 90 degrees; a five
-      percent maximum grade with no drainage across a walkway; parking broken into groups of
-      twelve or fewer by defined landscaped areas; a bicycle space no more than 50 feet from the
-      entrance and visible from it; and 40 percent tree canopy over any new surface parking
-      exceeding HALF AN ACRE, which a four-stall court is two orders of magnitude short of. Two
-      lines want naming rather than a shrug. The 50-percent-of-frontage cap on parking lots is
-      written for "commercial, office, industrial, and public" lots and says so in its first
-      clause, so it is not the residential frontage cap this city states elsewhere. And the
-      accessible-space table -- 501 to 999 spaces at two percent, over 1,000 at twenty plus one
-      per hundred -- is the top of a ladder whose bottom this project has already settled: a
-      four-unit two-storey pod with no elevator owes no accessible stall under OSSC 1108.7.2, and
-      all fourteen cities in this corpus defer the count to the building code.
-    fingerprint: 8cf073a87d58ac9f
-  "14.r-4.5.txt#14.050":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      Senior citizen and handicapped housing facilities in R-4.5, and it is a conditional use with
-      its own bundle: residents 60 and older, congregate dining, 10 square feet of storage per
-      unit, at least 25 percent of the property in landscaping, no more than 25 percent of units
-      for nursing care, and -- the reason the card looks alarming -- "a maximum number of units 50
-      percent above the allowed density for the property." That is a density BONUS for a use this
-      pod is not, granted in exchange for age restriction and congregate services. The last line
-      of the same subsection also disposes of the setback question outright: "minimum front, rear
-      and side yard setbacks shall be the same as the underlying district", so nothing here
-      tightens what R-4.5 already asks. Identical text runs in R-3 and R-2.1 and is ruled the same
-      way on both cards.
-    fingerprint: 0d53f062062b20c0
-  "15.r-3.txt#15.050":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      The R-3 copy of the senior citizen and handicapped housing facility conditional use -- same
-      50 percent density bonus, same 60-year age restriction, same congregate dining, same 10
-      square feet of in-unit storage, same 25 percent landscaping and 25 percent nursing-care cap,
-      and the same sentence holding setbacks to the underlying district. A different building, and
-      a bonus rather than a limit.
-    fingerprint: 8c992e893f108924
-  "16.r-2.1.txt#16.050":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      The R-2.1 copy of the same senior and handicapped housing conditional use. Third of three
-      identical sections, ruled identically. The one thing worth carrying away from all three is
-      what they do NOT do: none of them touches the yard dimensions of the base district.
-    fingerprint: 74b81117c105117a
-  "15.r-3.txt#15":
-    queue: nofield
-    outcome: other_building
-    note: >-
-      One cell -- "20 ft" -- and the row label two lines above it is "Garage". A garage setback in
-      R-3's dimensional table, and the standing ruling on this project is that the pod has no
-      garage, which is also why the orphan check found garage setbacks to be the only rows on the
-      neighbours' side of the ledger with nothing behind them. The line below it, "Except for
-      steeply sloped lots where the provisions of CDC 41.010 shall apply", is the slope exception
-      that runs down the whole column and is held by the hillside chapter rather than by a yard
-      field.
-    fingerprint: 14244271cc0bd6c9
   "46.110.txt#46.110":
     queue: nofield
     outcome: other_building
@@ -467,35 +343,35 @@ readings:
       written in words). L6,8,20 (not the pod): how height is measured on sloped lots; a method,
       not a limit (the pod's height dial covers it).
     fingerprint: ce73a2eb63b91cc8
-  "38.yards.txt#38.060":
+  "38.060.txt#38.060":
     queue: nofield
     outcome: other_building
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L51,53,55,65 (not the pod): projection allowance or zero-setback zones;
       loosens.
-    fingerprint: 546bed2839c8d795
-  "27.flood-management.txt#27.045":
+    fingerprint: b9822d52d690153e
+  "27.045.txt#27.045":
     queue: chapter
     outcome: nothing_here
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L97 (not the pod): flood; overlay.
-    fingerprint: 06718a30e1c7a7b0
-  "27.flood-management.txt#27.070":
+    fingerprint: 21a7e8ad5b5006f9
+  "27.070.txt#27.070":
     queue: chapter
     outcome: nothing_here
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L309 (not the pod): flood; overlay.
-    fingerprint: 9995663ad14abb7a
-  "38.yards.txt#38.020":
+    fingerprint: cb5eb707f8a161c5
+  "38.020.txt#38.020":
     queue: nofield
     outcome: other_building
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L19 (not the pod): projection allowance or zero-setback zones; loosens.
-    fingerprint: cc42f774a6132eea
+    fingerprint: ace6c56f4d982e0d
   "41.010.txt#41.010":
     queue: chapter
     outcome: nothing_here
@@ -503,14 +379,14 @@ readings:
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L5 (not the pod): permissive slope exception (garage at 3 ft).
     fingerprint: c0ea37a4479b1660
-  "42.clear-vision.txt#42.020":
+  "42.020.txt#42.020":
     queue: chapter
     outcome: nothing_here
     note: >-
       FOLLOWUPS 240 (2026-11-30), the word-number lines (blindspots-3 taught the reader numbers
       written in words). L19 (not the pod): names another use, structure or element (accessory,
       fence, sign, landscaping, cottage, commercial and the like).
-    fingerprint: 957807a0f9f4af1d
+    fingerprint: c967577eed5d5608
   "48.080.txt#48.080":
     queue: nofield
     outcome: other_building
@@ -532,7 +408,7 @@ readings:
       measured_on may_less slope_25. None of these can change the answer for the pod beyond what
       the yaml holds.
     fingerprint: 693c39241421ff48
-  "28.river-protection.txt#28.110":
+  "28.110.txt#28.110":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -544,26 +420,7 @@ readings:
       mixed-use projects (a bonus, never a limit). L373 and L379 govern docks and private
       boathouses; L397 and L399 cap utility corridor widths at 10 and 15 ft. None sets a figure
       that binds the pod beyond the held overlay.
-    fingerprint: 3635230d4fab5daa
-  "54.landscaping.txt#54.020":
-    queue: condition
-    outcome: applies
-    note: >-
-      cards-clack (2026-11-30), the older lines left by FOLLOWUPS 240, read in full: 54.020(B)
-      sets landscaping by use. L41, (B)(1): residential uses (non-single-family) must landscape at
-      least 25 percent of gross site area including parking. The yaml reads the one-lot pod as
-      non-single-family (it already applies the 5 ft lot-line strip of (B)(3)(h) unless unit_lots)
-      and its own comment says the 25 percent of (B)(1) is NOT ENCODED; with a 2,000 sq ft
-      footprint plus court and drive, a small lot can fall below 25 percent unpaved, so it can
-      bind: possible miss. L47 (one shade tree per 8 spaces) is planting detail. L69, (i), widens
-      the street strip to 15 ft where parking covers over half an arterial frontage; with the 10
-      ft street strip of (h) at L61 it is not held either: second possible miss. Ruling
-      2026-11-09-west-linn-pod-single-family covers clear vision only, so the coordinator should
-      confirm scope. Encoded on this branch: L41's 25 percent as min_landscaped_pct in defaults
-      (unless unit_lots). Left open for L61/L69, the 10 ft (15 ft arterial) strip between a
-      parking area and the street, which reaches the site plan only through quadfit's
-      footprints.yaml.
-    fingerprint: cd6ecdcc957fb573
+    fingerprint: b99e12dced0943e4
   "46.150.txt#46.150":
     queue: condition
     outcome: never
@@ -579,7 +436,7 @@ readings:
       new parking lots; L213 to L215 are EV-ready shares for commercial and 5+ unit buildings.
       None can change the answer for the pod beyond what the yaml holds.
     fingerprint: a3e44817a5f98bff
-  "27.flood-management.txt#27.080":
+  "27.080.txt#27.080":
     queue: chapter
     outcome: nothing_here
     note: >-
@@ -590,7 +447,234 @@ readings:
       an overlay (FAR measured_on less floodplain and may_less west_linn_flood, plus the chapter
       overlay notes). It sets no setback, height, coverage or parking figure that would move the
       pod on its lot.
-    fingerprint: 19e5267aac0c831e
+    fingerprint: cfb54a824abe8fec
+  "59.070.txt#59.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      new-cards (2026-12-04): West Linn 59.070's dimensional table for the mixed-use transitional
+      zone. The only line on the card is the cottage-cluster setback sentence, 10 ft all round for
+      a cottage cluster project. A cottage cluster is detached units under 900 sq ft around a
+      courtyard, not the attached four-unit pod. The pod's own yards are the 12 ft front, 7.5 ft
+      interior side, 12 ft street side and 20 ft rear rows.
+      or/clackamas/west-linn/59/59.070.txt#L37
+    fingerprint: 61671ed6eb415e3f
+  "pwds.technical-notes.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      new-cards (2026-12-04): West Linn's Technical Notes for work in the public right-of-way,
+      covering concrete approaches, sewer taps, trench backfill and street cuts. The only figure
+      that could reach the pod is the 16 ft minimum and 36 ft maximum approach width, already held
+      as driveway_approach_min_width_ft 16 and max 36 (from CDC 48.060). The rest are construction
+      specifications. or/clackamas/west-linn/pwds.technical-notes.txt#L35
+    fingerprint: ddaba2a8fce10622
+  "10.070.txt#10.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): R-15 dimensional table; the only unquoted line is the
+      cottage-cluster 10 ft setback sentence, a housing type the pod is not
+      (or/clackamas/west-linn/10/10.070.txt#L26; same reading as the 10.r-15.txt#10.070 and 09.070
+      rulings in west-linn.yaml).
+    fingerprint: 0e3581096f0a5568
+  "14.050.txt#14.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-4.5 senior citizen/handicapped housing conditional use: a
+      density bonus with age, dining and nursing-care conditions; a different building, setbacks
+      stay the base zone's (or/clackamas/west-linn/14/14.050.txt#L17,L44).
+    fingerprint: 651eaf1aae58539a
+  "15.050.txt#15.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-3 copy of the senior citizen/handicapped housing conditional
+      use; bonus and operating conditions for another building, base setbacks unchanged
+      (or/clackamas/west-linn/15/15.050.txt#L15,L42).
+    fingerprint: 6ba20c40456f1d3a
+  "15.070.txt#15.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): R-3 dimensional table; the two unquoted lines are the
+      cottage-cluster 10 ft setback sentence and the Garage 20 ft row, neither reaching the
+      garage-less attached pod (or/clackamas/west-linn/15/15.070.txt#L25,L29-L30).
+    fingerprint: a845b841ba7ce8b1
+  "16.050.txt#16.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): R-2.1 copy of the senior citizen/handicapped housing
+      conditional use; a density bonus with operating conditions for another building, setbacks
+      stay the base zone's (or/clackamas/west-linn/16/16.050.txt#L25,L52).
+    fingerprint: 5f04b72962da5467
+  "18.070.txt#18.070":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): Neighborhood Commercial (NC) dimensions; NC permits housing
+      only as "Residential units above a permitted use", so the pod is barred and these figures
+      never reach it (or/clackamas/west-linn/18.nc.txt#L69; west-linn.yaml NC quadplex_allowed
+      false).
+    fingerprint: eea15016ab7beff0
+  "19.070.txt#19.070":
+    queue: condition
+    outcome: never
+    note: >-
+      oldcards-clack (2026-12-04): General Commercial (GC) dimensions; GC allows dwellings only
+      "above the first floor" of commercial development, so a standalone pod never reaches these
+      figures (or/clackamas/west-linn/19.gc.txt#L125; west-linn.yaml GC quadplex_allowed false).
+    fingerprint: b99600f239bed630
+  "21.070.txt#21.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Office Business Center (OBC) dimensions; OBC allows
+      multiple-family units only above a fully commercial first floor, so the pod is barred and
+      nothing here reaches it (or/clackamas/west-linn/21.obc.txt#L99; west-linn.yaml OBC
+      quadplex_allowed false).
+    fingerprint: 4f4252a91a7b82dc
+  "22.070.txt#22.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): Campus Industrial (CI) site, floor-area and dimensional rules;
+      whole-chapter grep finds no dwelling use in CI, so the pod is barred and none of these reach
+      it (or/clackamas/west-linn/22.ci.txt#L195,L245,L275,L309; west-linn.yaml CI quadplex_allowed
+      false).
+    fingerprint: 421fd9a18a0dec68
+  "23.070.txt#23.070":
+    queue: missed
+    outcome: not_here
+    note: >-
+      oldcards-clack (2026-12-04): General Industrial (GI) dimensions; whole-chapter grep finds no
+      dwelling use in GI, so the pod is barred and these figures never reach it
+      (or/clackamas/west-linn/23.gi.txt#L147,L151,L163,L183; west-linn.yaml GI quadplex_allowed
+      false).
+    fingerprint: 9be6004603a3812d
+  "28.040.txt#28.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): 28.040 lists activities exempt from the river-protection
+      permit; both figures are limits on exemptions (minor modifications, small recreation
+      facilities), not standards on a new pod
+      (or/clackamas/west-linn/28/28.040.txt#L1-L4,L30-L32,L70-L72).
+    fingerprint: 4886d1036adafe69
+  "32.030.txt#32.030":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 32-1 of what may occur in a WRA; the card line is the row
+      for small accessory structures, which the pod is not; new houses are "No" and the WRA is
+      carved (or/clackamas/west-linn/32/32.030.txt#L9-L12,L27-L29).
+    fingerprint: e0040b7b0becdfd8
+  "32.060.txt#32.060":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 32-2 WRA widths, in which development is prohibited; the
+      screen carves the mapped WRA layers at these widths in quadfit overlays.yaml
+      (or/clackamas/west-linn/32/32.060.txt#L50-L64; Lot
+      Analysis/quadfit/config/overlays.yaml#L1299-L1411).
+    fingerprint: 01ac4ba884e653a4
+  "32.080.txt#32.080":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): Table 32-4 lists ecological functions a consultant weighs in
+      the optional alternate review that narrows a WRA; descriptive, not a pod standard
+      (or/clackamas/west-linn/32.water-resource-areas.txt#L502,L528-L538).
+    fingerprint: 7361fc7e12c8aa2c
+  "32.110.txt#32.110":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): 32.110 hardship relief lets a pre-2006 lot disturb part of a
+      WRA; a relief the screen does not take, since it carves the full WRA width
+      (or/clackamas/west-linn/32/32.110.txt#L3-L25).
+    fingerprint: 19d51135f2b4929f
+  "54.070.txt#54.070":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      oldcards-clack (2026-12-04): 54.070 is a specification summary restating 54.020 figures;
+      each card line points at its 54.020 source, and all three are already held in west-linn.yaml
+      (or/clackamas/west-linn/54.landscaping.txt#L41,L61,L153-L159).
+    fingerprint: e00f135aa66a90de
+  "59.050.txt#59.050":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      oldcards-clack (2026-12-04): MU uses under prescribed conditions; the line is the
+      ground-mounted sign limit (size, height, setback), a sign and not a building
+      (or/clackamas/west-linn/59/59.050.txt#L14-L15).
+    fingerprint: 367163f90012a9a5
+  "tsp.access-spacing.txt#":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      oldcards-clack (2026-12-04): TSP Tables 14 and 15 access spacing; the driveway figures are
+      held in flats/config/driveway_spacing.yaml, and street-to-street spacing is for new streets
+      (or/clackamas/west-linn/tsp.access-spacing.txt#L13-L14,L55-L60).
+    fingerprint: 29ff3c4e4e93e0e1
+  "tsp.cross-sections.txt#":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      oldcards-clack (2026-12-04): West Linn TSP roadway cross-section tables (street element
+      widths). These are new-street design specs, but CDC 38.030 B adds a yard of half the
+      "constrained" cross-section width in TSP Exhibits 6-9 wherever a street is narrower than its
+      class needs (38.030.txt#L6-L7). The yaml says those exhibits are not held and B is not
+      encoded; only the 25 ft centreline rule (C) is held (west-linn.yaml#L1106-L1123). The
+      constrained totals are in the exhibit drawings and not in the stored text: L143-L149 print
+      only labels; a grep of the doc for feet/foot/right-of-way finds no constrained right-of-way
+      width. CDC 85.200(A), named in 38.030 A, is not stored. This is FOLLOWUPS 222's open West
+      Linn 38.030 gap.
+    fingerprint: e74a70426c0f0a3b
+  "42.040.txt#42.040":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CDC 42.040 sets the 30 ft clear-vision triangle at street intersections and at "street and
+      accessway intersections (accessways having 24 feet or more in width)"
+      (flats/provenance/docs/or/clackamas/west-linn/42/42.040.txt#L3). The card lines are the
+      heading and figure caption (#L1,#L5). Both limbs are now held in west-linn.yaml
+      clear_vision: corner legs_ft 30 and driveway wide_from_ft 24 with wide_legs_ft 30, applied
+      to the pod's 24 ft two-way drive (clack-gaps-1204). The old read_it ordered that work, and
+      it is done. [Re-read 2026-12-08 on the section file or/clackamas/west-linn/42/42.040.txt,
+      after the code-library cut detached the ruling made on 42.clear-vision.txt#42.040
+      (chapter/read_it).]
+    fingerprint: 19882a9447e728ed
+  "42.050.txt#42.050":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      CDC 42.050 sets the clear-vision triangle for accessways under 24 ft: a base "30 feet along
+      the street right-of-way line ... at the front setback line of a single-family and two-family
+      residence" (flats/provenance/docs/or/clackamas/west-linn/42/42.050.txt#L3). It is held in
+      west-linn.yaml clear_vision.driveway (base 30 ft, apex at front setback) under ruling
+      2026-11-09-west-linn-pod-single-family. That apex is kept beside 42.040's wider triangle for
+      the pod's 24 ft drive. The heading and caption (#L1,#L5) state nothing more. [Re-read
+      2026-12-08 on the section file or/clackamas/west-linn/42/42.050.txt, after the code-library
+      cut detached the ruling made on 42.clear-vision.txt#42.050 (chapter/nothing_here).]
+    fingerprint: dcec14c414bf0d17
+  "54.020.txt#54.020":
+    queue: nofield
+    outcome: design
+    note: >-
+      West Linn 54.020 Approval Criteria, landscaping by type and amount. The one card line,
+      "Shrubs, not to reach a height greater than three feet, six inches"
+      (west-linn/54/54.020.txt#L61), sets planting inside the parking perimeter strip of
+      (B)(3)(h). The binding parts of that subsection, the 10 ft street strip and 5 ft lot-line
+      strip (#L55-L56), the 15 ft arterial strip (#L66) and the 25 percent landscaping (#L27), are
+      not on the card. A shrub height cap is a planting design detail that never decides whether
+      the pod fits. Nothing owed, as before (old condition/never becomes nofield/design). [Re-read
+      2026-12-08 on the section file or/clackamas/west-linn/54/54.020.txt, after the code-library
+      cut detached the ruling made on 54.landscaping.txt#54.020 (condition/never).]
+    fingerprint: bea93de9958426b7
 definitions:
   # "Corner lot. A lot or parcel abutting on two intersecting streets other
   # than an alley, excluding lots or parcels with boundary line angles greater
@@ -613,19 +697,19 @@ definitions:
 
 # READ AND NOT ENCODED (FOLLOWUPS 105 round 4, Chapters 42 and 28 fetched 2026-11-09 under Steph's
 # standing download OK; both were `fetch` crossref rulings until they came into the store).
-# - Chapter 42, Clear Vision Areas (42.clear-vision.txt). 42.020 keeps every structure over 3 ft out
-#   of the triangle (#L17-L19). 42.040: at a street corner, and where a street meets an accessway 24
-#   ft or wider, legs of 30 ft along the right-of-way or property lines from their intersection
-#   (#L27). 42.050: where a street meets an accessway under 24 ft wide, a base of 30 ft along the
-#   right-of-way each way from the accessway centreline and an apex "30 feet back from the property
-#   line on all other types of uses" -- every use but a single- or two-family house, so the pod
-#   (#L33). That second triangle sits beside the pod's own driveway: the building must stand where
-#   its depth behind the street line plus its offset from the drive centreline is at least 30 ft.
+# - Chapter 42, Clear Vision Areas (section files 42/42.020.txt to 42/42.050.txt). 42.020 keeps every
+#   structure over 3 ft out of the triangle (42/42.020.txt#L3-L5). 42.040: at a street corner, and
+#   where a street meets an accessway 24 ft or wider, legs of 30 ft along the right-of-way or property
+#   lines from their intersection (42/42.040.txt#L3). 42.050: where a street meets an accessway under
+#   24 ft wide, a base of 30 ft along the right-of-way each way from the accessway centreline and an
+#   apex "at the front setback line of a single-family and two-family residence, and 30 feet back from
+#   the property line on all other types of uses" (42/42.050.txt#L3).
 #   SINCE ENCODED (FOLLOWUPS 161, flats/geom/sight_triangle.py): the `clear_vision:` block at the
-#   foot of this file holds both triangles -- the 42.040 corner (legs 30 ft from the lot lines) and
-#   the 42.050 drive (base 30 ft each way, apex at the front setback line). The drive's apex takes
-#   the single-family reading, not the "30 feet back" one above, under ruling
-#   2026-11-09-west-linn-pod-single-family; see that block's notes.
+#   foot of this file holds them -- the 42.040 corner (legs 30 ft from the lot lines); the 42.050
+#   drive (base 30 ft each way, apex at the front setback line, the single-family reading under
+#   ruling 2026-11-09-west-linn-pod-single-family, not the "30 feet back" one); and, since
+#   2026-12-04, the 42.040 legs of 30 ft each side of a drive 24 ft or wider, which the pod's
+#   two-way drive is (48.030(E)(1)), kept beside the apex. See that block's notes.
 # - Chapter 28, Willamette and Tualatin River Protection (28.river-protection.txt). An overlay on
 #   the city's zoning map: the Willamette Greenway, 200 ft from the Tualatin's low water mark and its
 #   100-year floodplain (28.030.A, #L67-L75), none of it held. Where a lot is inside it and holds a
@@ -646,6 +730,15 @@ definitions:
 #   habitat exceptions (HCA/MapServer/0).
 #   The 28.040 crossref ruling (an exemption list inside Chapter 2's definition of Development,
 #   which can only narrow what counts as development) went with it: the chapter now resolves it.
+# READ AND NOT ENCODED (rel17 coverage pack 2026-12-05): "Public Works Standards" was a `read`
+# crossref ruling until cov-clack-a fetched the Section 5 street requirements PDF
+# (pwds.5-street-requirements.txt, the code block id pwds.5-street-requirements). The city's
+# Technical Notes for work in the right-of-way (pwds.technical-notes.txt#L35-L36) give a driveway
+# approach of 16 ft minimum and 36 ft maximum, the same pair CDC 48.060 states and this file encodes.
+# The other mentions are drainage and permeable parking construction (46/46.150.txt#L43, L103), storm
+# facilities (32.060.txt#L45-L46), a street for five or more homes (48/48.030.txt#L48;
+# the pod is four) and the approval criteria for relief from access spacing
+# (tsp.access-spacing.txt#L81-L82, 48/48.025.txt#L17), which only loosen.
 crossrefs:
   # FOLLOWUPS 105 item 6 (2026-11-28): non-binding rows, ruled from the citing sentence
   # (the target chapter is not held; each note says what the sentence settles).
@@ -691,7 +784,7 @@ crossrefs:
     note: >-
       Chapter 99 CDC, Procedures for Decision-Making: a protection area permit "shall be
       processed pursuant to the provisions of Chapter 99 CDC ... Quasi-Judicial"
-      (28.river-protection.txt#L175), notice and appeals (L185, L189), and the definition of a
+      (28.060.txt#L3-L4), notice and appeals (28.070.txt#L14, 28.070.txt#L20), and the definition of a
       review (02/02.030.txt#L1169). Process only; the Chapter 28 area itself is the open item in
       FOLLOWUPS 105 (needs a quadfit overlay).
   "24":
@@ -700,7 +793,7 @@ crossrefs:
       Planned unit development: zone standards "may be modified for developments under the
       planned unit development provisions of Chapter 24 CDC" (18/18.070.txt#L22,
       19/19.070.txt#L21), an applicant's election the screen does not make. The one place a PUD
-      "may be required" is HCA-dominated land under Chapter 28 (28.river-protection.txt#L349),
+      "may be required" is HCA-dominated land under Chapter 28 (28.110.txt#L141-L142),
       which is the open Chapter 28 item, not this row.
   "85.200":
     outcome: other_path
@@ -727,7 +820,7 @@ crossrefs:
     outcome: procedure
     note: >-
       "The Planning Director may modify the submittal requirements per CDC 99.035"
-      (32.water-resource-areas.txt#L303; the same in 28.river-protection.txt). What a WRA application
+      (32.050.txt#L73; the same in 28.river-protection.txt). What a WRA application
       files.
   "3.07":
     outcome: narrows_only
@@ -735,19 +828,19 @@ crossrefs:
       "Metro Code Chapter 3.07 Urban Growth Management Functional Plan -- Exempt uses and conditioned
       activities. Where construction of a residence was completed before January 1, 2006, the owners or
       residents shall not be restricted from engaging in any development that was allowed prior to ..."
-      (32.water-resource-areas.txt#L239; the 02/02.040.txt#L43 row is the acronym list). An exemption
+      (32.040.txt#L105-L107; the 02/02.040.txt#L43 row is the acronym list). An exemption
       for an existing house: it can only lift a WRA limit, which the screen keeps.
   "92.010":
     outcome: procedure
     note: >-
       "A storm detention and treatment plan and narrative statement pursuant to CDC 92.010(E)", and
-      facilities complying with the Public Works drainage standards (32.water-resource-areas.txt#L259,
-      #L357; the same in 28.river-protection.txt). A WRA permit's submittal; no width on the lot.
+      facilities complying with the Public Works drainage standards (32.050.txt#L21,
+      32.060.txt#L45-L46; the same in 28.river-protection.txt). A WRA permit's submittal; no width on the lot.
   "98":
     outcome: procedure
     note: >-
       "Amendments to the WRA Map may be made in accordance with the provisions of Chapters 98 and 99 CDC"
-      (32.water-resource-areas.txt#L712; the same for the zoning map, 05/05.030.txt#L8). A map
+      (32.120.txt#L8-L9; the same for the zoning map, 05/05.030.txt#L8). A map
       amendment process.
   "34": >-
     Accessory Structures, Accessory Dwelling Units, and Accessory Uses, and the twenty-two mentions
@@ -806,7 +899,7 @@ crossrefs:
     outcome: other_path
     note: >-
       Class II design review standards. Reached from Chapter 54 for "Residential uses (non-single-
-      family)" (54.landscaping.txt#L41) and from tree protection "if applicable" (L35); the pod is
+      family)" (54.020.txt#L26-L28) and from tree protection "if applicable" (54.020.txt#L15); the pod is
       a single-family form in this code's words (see 55), and in MU it takes the Class I
       residential standards (55.020(A)(10), MU zone note).
   "55.105":
@@ -868,23 +961,12 @@ crossrefs:
       taken.
   # FOLLOWUPS 105 round 6 (2026-11-29): rows the 11-29 reader newly finds, and the
   # rows left beside a field the screen uses.
-  "Public Works Standards":
-    outcome: read
-    note: >-
-      The city's Technical Notes for work in the right-of-way, fetched 2026-11-29
-      (pwds.technical-notes.txt#L35-L36), give a driveway approach of 16 ft minimum and 36 ft
-      maximum, the same pair CDC 48.060 states and this file encodes. The Section 5 street
-      requirements PDF the city lists returned 404 (not held). The other mentions are drainage and
-      permeable parking construction (46/46.150.txt#L43, L103), storm facilities
-      (32.water-resource-areas.txt#L357), a street for five or more homes (48/48.030.txt#L48; the
-      pod is four) and the approval criteria for relief from access spacing
-      (tsp.access-spacing.txt#L81-L82, 48/48.025.txt#L17), which only loosen.
   "58.090":
     outcome: other_path
     note: >-
       Willamette Falls Drive Commercial Design District relief cited in the General Commercial zone
       (19/19.070.txt#L11, L13) and in 38.030's three-foot rule for zones with no side or rear yard
-      (38.yards.txt#L19). GC permits no dwelling but one above a commercial use (quadplex_allowed
+      (38.020.txt#L3-L4). GC permits no dwelling but one above a commercial use (quadplex_allowed
       false in GC), and the residential zones state their own yards.
 code:
   # The CDC gives every residential zone its own chapter, and Code
@@ -920,6 +1002,21 @@ code:
   - id: "pwds.technical-notes"
     url: https://westlinnoregon.gov/sites/default/files/fileattachments/public_works/page/5931/technical_notes.pdf
     title: "West Linn Public Works Design Standards - Technical Notes"
+    extraction: plain
+    allow_thin: true
+  # Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn): the
+  # current PWDS Section Five, linked from westlinnoregon.gov/publicworks/
+  # design-standards (the 11.12.2021 copy is gone, 404). CDC 48.025(B)(1)
+  # applies the PWDS to street accesses (48/48.025.txt#L17). 5.0070(F)(7),
+  # curb cuts 5 ft from the property line (L401), is encoded in
+  # flats/config/driveway_lot_line.yaml; (F)(1)-(4) repeat CDC 48.060's
+  # widths and spacing (driveway_spacing.yaml); (F)(6) line of sight
+  # "should be afforded" with no figure (L400), ruled out below
+  # (driveway_line_of_sight note); 5.0010-5.0060 are street design and
+  # traffic study, not the pod's lot.
+  - id: "pwds.5-street-requirements"
+    url: https://westlinnoregon.gov/sites/default/files/fileattachments/public_works/page/5535/section_5_-_street_requirements_redline_to_public_10-21-25.pdf
+    title: "West Linn Public Works Design Standards - Section Five, Street Requirements"
     extraction: plain
     allow_thin: true
   - id: "28.river-protection"
@@ -960,6 +1057,19 @@ code:
   # underlying zone, and 41.020 lets a building on a slope exceed the zone's
   # height. Relief in all three directions and no new ceiling, so no value
   # cites it — it is held so the reference is read rather than open.
+  # STEEP SLOPE LAYER (FOLLOWUPS 204.2; coverage wave 1, wash-gaps-2
+  # 2026-12-05): RULED OUT, already measured. The city's SteepSlope2014
+  # layer (MapServer/0, 28 features, SLOPE_CODE 3 = over 25 percent) is not
+  # the source the code names: Type I land is slope "of 35 percent or more"
+  # and Type II "over 25 percent, as shown on the RLIS topography GIS
+  # layer" (02/02.030.txt#L1465,L1476). A whole-document grep finds Type I
+  # and II lands used in two places only: left out of the lot area for FAR
+  # (each zone's .070, 02/02.030.txt#L638-L643) and subtracted for density
+  # (05/05.025.txt#L7). Both are held: the max_far and maximum density values are
+  # measured_on net_developable_area with slope_25 on may_less, measured
+  # per lot from lidar (flats/rules/net_area.py), so a lot with ground over
+  # 25 percent is held as a question rather than passed on the gross area.
+  # Chapter 41 (above) only loosens. The layer would add nothing binding.
   # "A. The sidewall provisions of Chapter 43 CDC shall apply", printed under
   # every dimensional table in all nine chapters. Fetched and read 2026-08-20;
   # see the reading recorded in this layer's notes.
@@ -1069,7 +1179,7 @@ defaults:
   # minimum distance from the wall of any structure to the centerline of an
   # abutting street shall not be less than 25 feet plus the yard required by
   # the zone. This provision shall not apply to existing rights-of-way whose
-  # required width is 50 feet or greater." (38.yards.txt#L27). Every zone
+  # required width is 50 feet or greater." (38.030.txt#L9-L11). Every zone
   # chapter's dimensional section opens "Except as may be otherwise provided
   # by the provisions of this code" (11/11.070.txt#L3) and lists Chapter 38
   # among the standards that apply to all development (11/11.090.txt#L9, and
@@ -1084,12 +1194,20 @@ defaults:
   # nothing; one not yet that wide falls under 38.030 B instead (#L25: the
   # zone's setback "plus one-half of the right-of-way width standard
   # established in the 'constrained' version of the applicable cross-section
-  # in TSP Exhibits 6 through 9"). Those exhibits are NOT held, so B is not
-  # encoded: on a classified street whose constrained width exceeds 50 ft
-  # and whose existing right-of-way is narrower, the code asks more than the
-  # 25 ft held here. A private street takes nothing (the module's rule for
-  # every code), though 02.030 calls a private right-of-way a street
-  # (private_drives below) -- an open question, not decided here. The strip
+  # in TSP Exhibits 6 through 9"). Read 2026-12-03 (fg-222-rest): the
+  # exhibits (stored as tsp.cross-sections, captions at #L65-L71, L90-L96,
+  # L117-L122, L141-L149; the widths are printed only in the drawings, TSP
+  # pp. 101-104) draw the constrained right-of-ways 50 ft (Minor Arterial),
+  # 46 (Collector), 40 (Neighborhood Route) and 36 (Local; Ord. 1714
+  # Exhibit A left it at 36), so half of each is within the 25 held here
+  # and B asks no more on those streets. Highway 43 (Major Arterial) has no
+  # exhibit -- the TSP leaves its cross-sections to the OR 43 Conceptual
+  # Design Plan (tsp.cross-sections.txt#L7-L8), not held -- nor has a
+  # freeway. A private street is a street here (02.030, private_drives
+  # below), so C reaches it, but the strip measures no private road. A lot
+  # with a street line on any of these, or on a street the city's map does
+  # not class, is held out of GREEN (MEASURE-ROW-WIDTH-UNREAD,
+  # flats/geom/dedication.py WIDTHS_UNREAD; FOLLOWUPS 222). The strip
   # comes off the lot area its minimum and coverage are read on: 38.030 is a
   # yard, but the street-improvement chapter (85) that would say otherwise
   # is not held (ruling 2026-10-14-road-dedication).
@@ -1098,7 +1216,32 @@ defaults:
     cite: West Linn CDC 38.030 C, minimum distance from the wall of any structure to the centerline of an abutting street 25 feet plus the yard required by the zone
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC38.html
     retrieved: '2026-11-06'
-    quote: "or/clackamas/west-linn/38.yards.txt#L27"
+    quote: "or/clackamas/west-linn/38/38.030.txt#L9-L11"
+  # THE ALLEY IS A STREET FOR 38.030 (FOLLOWUPS 222, fg-222-rest). CDC
+  # 02.030: "For purposes of this code, facilities with other names meeting
+  # this definition (such as ... 'alley' ...) are also considered streets"
+  # (02/02.030.txt#L1390-L1391). The lot-line and corner definitions keep
+  # alleys out ("other than an alley", private_drives below), but 38.030 C
+  # does not: the wall stays 25 ft plus the zone's yard off "the centerline
+  # of an abutting street", and the TSP draws an alley's right-of-way at 20
+  # ft (Exhibit 9, tsp.cross-sections.txt#L151), under C's 50 ft exception.
+  # The strip above is measured on street lines only, never an alley's, so
+  # an alley lot's distance is unmeasured: held YELLOW with ALLEY-AS-STREET,
+  # never RED on this alone, as Milwaukie, Happy Valley, Wood Village and
+  # King City are (conservative default for an unmeasured standard, not a
+  # Steph ruling for West Linn).
+  alley_read_as_street:
+    value: false
+    cite: West Linn CDC 02.030, Street; a lot with no alley has no line the alley reading reaches
+    url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC02.html
+    retrieved: '2026-09-20'
+    quote: "or/clackamas/west-linn/02/02.030.txt#L1390-L1391"
+    variants:
+      - value: true
+        when: [abuts_alley]
+        cite: "West Linn CDC 02.030, Street, facilities named \"alley\" are also considered streets; CDC 38.030 C, 25 feet plus the zone's yard from the centerline of an abutting street"
+        quote: "or/clackamas/west-linn/02/02.030.txt#L1390-L1391"
+        via: "or/clackamas/west-linn/38/38.030.txt#L9-L11"
   # PARKING AND VEHICLE ACCESS, read 2026-08-27 out of Chapters 46 and 48,
   # which every one of the nine zone chapters lists under "OTHER APPLICABLE
   # DEVELOPMENT STANDARDS -- The following standards apply to all development
@@ -1348,7 +1491,7 @@ defaults:
     cite: West Linn CDC 54.020(B)(1), residential uses (non-single-family), a minimum of 25 percent of the gross site area including parking, loading and service areas shall be landscaped
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC54.html
     retrieved: '2026-11-05'
-    quote: "or/clackamas/west-linn/54.landscaping.txt#L41"
+    quote: "or/clackamas/west-linn/54/54.020.txt#L26-L28"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: West Linn CDC 02.030, a yard is clear only of structures 30 inches or more above the ground; no chapter bars parking from a side yard
@@ -1360,14 +1503,14 @@ defaults:
     cite: West Linn CDC 38.050, the only yard-storage rule, reaches recreation and commercial vehicles in a front yard; no section places parking in a side yard
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC38.html
     retrieved: '2026-11-06'
-    quote: "or/clackamas/west-linn/38.yards.txt#L41-L43"
+    quote: "or/clackamas/west-linn/38/38.050.txt#L1-L4"
   parking_lot_line_buffer_ft:
     value: 5
     unless: [unit_lots]
     cite: West Linn CDC 54.020(B)(3)(h), intervening five-foot-wide landscape strip where a parking area or driveway is contiguous to an adjoining lot; (B)(3) reaches residential uses (non-single-family)
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC54.html
     retrieved: '2026-11-05'
-    quote: "or/clackamas/west-linn/54.landscaping.txt#L45,L61"
+    quote: "or/clackamas/west-linn/54/54.020.txt#L34,L55-L57"
   # 54.020(B)(3)(h): "A parking, loading, or service area which abuts a
   # street shall be set back from the right-of-way line by perimeter
   # landscaping in the form of a landscaped strip at least 10 feet in width"
@@ -1387,7 +1530,7 @@ defaults:
     cite: West Linn CDC 54.020(B)(3)(h) and (i), parking set back from the right-of-way by a landscaped strip at least 10 ft wide, 15 ft where parking lot exceeds half the main street or arterial frontage (the 15 charged everywhere, conservative); (B)(3) reaches residential uses (non-single-family)
     url: https://www.codepublishing.com/OR/WestLinn/html/WestLinnCDC/WestLinnCDC54.html
     retrieved: '2026-11-05'
-    quote: "or/clackamas/west-linn/54.landscaping.txt#L45,L61,L69"
+    quote: "or/clackamas/west-linn/54/54.020.txt#L34,L55-L57,L66-L67"
   # WHICH STREET THE DRIVEWAY USES on a lot with more than one.
   # `corner_access_street` is read only on such a lot: `side` sends the curb
   # cut to the street the building does not face, `lowest_class` to the street
@@ -1439,15 +1582,25 @@ defaults:
     retrieved: '2026-08-27'
     quote: "or/clackamas/west-linn/02/02.030.txt#L880,L891"
   #
-  # NOT ENCODED: curb cut spacing, 48.060(C) and (D). Eleven numbers between
-  # them and every one is selected by a street classification -- 150 feet from
-  # an intersecting arterial, 100 from a collector, 35 on a local street, 30
-  # between two cuts on the same lot. This corpus holds no street
-  # classification for any parcel, and the local-street figures are the small
-  # ones, so guessing "local" would be the permissive guess on exactly the
-  # lots where it is wrong. The same shape as Oregon City's refused driveway
-  # spacing, in a city that states it in more detail.
-  # (or/clackamas/west-linn/48/48.060.txt#L8,L22)
+  # SINCE ENCODED: curb cut spacing, 48.060(C) and (D). This note once refused
+  # it for want of a street classification; the street-class layer now reads
+  # it, and the spacing is flats/config/driveway_spacing.yaml's
+  # or/clackamas/west-linn entry (corrected coverage wave 1, cov-clack-a,
+  # 2026-12-05). (or/clackamas/west-linn/48/48.060.txt#L8,L22)
+  #
+  # PWDS 5.0070(F)(7), curb cuts 5 ft from the property line plus the RD736
+  # wing: flats/config/driveway_lot_line.yaml (coverage wave 1, 2026-12-05).
+  #
+  # RULED OUT (driveway_line_of_sight): CDC 48.060(G) asks "required line of
+  # sight ... at each driveway or accessway, pursuant to the West Linn Public
+  # Works Design Standards" (48/48.060.txt#L36), and PWDS 5.0070(F)(6) says
+  # only that "Adequate line of sight pursuant to engineering standards
+  # should be afforded at each driveway" (pwds.5-street-requirements.txt#L400):
+  # no distance, no triangle, an engineer's sizing. The fixed corner clear
+  # vision area of Chapter 42 binds and is encoded. COORDINATOR CALL
+  # (rulings.yaml 2026-12-05-west-linn-driveway-line-of-sight-green), by
+  # analogy with 2026-11-14 Oregon City / Hillsboro engineer-set sight area
+  # GREEN and 2026-10-15 ORS 197A.400: nothing to hold on.
   #
   # The alley-first rule, 48.025(B)(3)(a), was refused here from 2026-08-27
   # to 2026-09-13 as "the same missing fact" as Gresham's: nothing knew
@@ -1490,6 +1643,23 @@ defaults:
   # screen cannot see through and which can only be opened by an application.
 zones:
   R-40:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (08.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 08.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/08.r-40.txt#L55,L69"
     section: ["08."]
     cite_default:
       cite: West Linn CDC 08.030 (uses permitted outright) and CDC 08.070 (dimensional
@@ -1539,6 +1709,16 @@ zones:
       value: 30
       quote: "or/clackamas/west-linn/08/08.070.txt#L35"
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       value: 40000
       quote: "or/clackamas/west-linn/08/08.070.txt#L13"
     max_density_du_per_acre:
@@ -1630,6 +1810,23 @@ zones:
       value: 40
       quote: "or/clackamas/west-linn/08/08.070.txt#L41"
   R-20:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (09.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 09.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/09.r-20.txt#L55,L67"
     section: ["09."]
     cite_default:
       cite: West Linn CDC 09.030 (uses permitted outright) and CDC 09.070 (dimensional
@@ -1679,6 +1876,16 @@ zones:
       value: 15
       quote: "or/clackamas/west-linn/09/09.070.txt#L34"
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       value: 20000
       quote: "or/clackamas/west-linn/09/09.070.txt#L13"
     max_density_du_per_acre:
@@ -1769,6 +1976,23 @@ zones:
       value: 40
       quote: "or/clackamas/west-linn/09/09.070.txt#L39"
   R-15:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (10.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 10.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/10.r-15.txt#L53,L65"
     section: ["10."]
     cite_default:
       cite: West Linn CDC 10.030 (uses permitted outright) and CDC 10.070 (dimensional
@@ -1818,6 +2042,16 @@ zones:
       value: 15
       quote: "or/clackamas/west-linn/10/10.070.txt#L34"
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       value: 15000
       quote: "or/clackamas/west-linn/10/10.070.txt#L13"
     max_density_du_per_acre:
@@ -1886,6 +2120,23 @@ zones:
       value: 40
       quote: "or/clackamas/west-linn/10/10.070.txt#L39"
   R-10:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (11.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 11.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/11.r-10.txt#L53,L57"
     section: ["11."]
     cite_default:
       cite: West Linn CDC 11.030 (uses permitted outright) and CDC 11.070 (dimensional
@@ -1933,6 +2184,16 @@ zones:
       value: 15
       quote: "or/clackamas/west-linn/11/11.070.txt#L29"
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       value: 10000
       quote: "or/clackamas/west-linn/11/11.070.txt#L10"
     max_density_du_per_acre:
@@ -2058,6 +2319,23 @@ zones:
           retrieved: '2026-08-20'
           quote: "or/clackamas/west-linn/25/25.070.txt#L90-L92"
   R-7:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (12.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 12.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/12.r-7.txt#L53,L57"
     section: ["12."]
     cite_default:
       cite: West Linn CDC 12.030 (uses permitted outright) and CDC 12.070 (dimensional
@@ -2107,6 +2385,16 @@ zones:
       quote: "or/clackamas/west-linn/12/12.070.txt#L33"
       value: 15
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       # Two rows, and CDC 02 decides which one a four-unit pod stands in.
       # "Single-family attached residential units" are units "attached side by
       # side with some structural parts in common at a common property line ON
@@ -2211,6 +2499,23 @@ zones:
       value: 35
       quote: "or/clackamas/west-linn/12/12.070.txt#L37"
   R-5:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (13.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 13.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/13.r-5.txt#L55,L59"
     section: ["13."]
     cite_default:
       cite: West Linn CDC 13.030 (uses permitted outright) and CDC 13.070 (dimensional
@@ -2258,6 +2563,16 @@ zones:
       value: 15
       quote: "or/clackamas/west-linn/13/13.070.txt#L39"
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       # Two rows, and CDC 02 decides which one a four-unit pod stands in.
       # "Single-family attached residential units" are units "attached side by
       # side with some structural parts in common at a common property line ON
@@ -2376,6 +2691,23 @@ zones:
           retrieved: '2026-08-20'
           quote: "or/clackamas/west-linn/25/25.070.txt#L90-L92"
   R-4.5:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (14.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 14.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/14.r-4.5.txt#L53,L57"
     section: ["14."]
     cite_default:
       cite: West Linn CDC 14.030 (uses permitted outright) and CDC 14.070 (dimensional
@@ -2425,6 +2757,16 @@ zones:
       quote: "or/clackamas/west-linn/14/14.070.txt#L38"
       value: 15
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       # Two rows, and CDC 02 decides which one a four-unit pod stands in.
       # "Single-family attached residential units" are units "attached side by
       # side with some structural parts in common at a common property line ON
@@ -2516,6 +2858,23 @@ zones:
       value: 35
       quote: "or/clackamas/west-linn/14/14.070.txt#L43"
   R-3:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (15.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 15.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/15.r-3.txt#L55,L59"
     section: ["15."]
     cite_default:
       cite: West Linn CDC 15.030 (uses permitted outright) and CDC 15.070 (dimensional
@@ -2576,6 +2935,16 @@ zones:
       quote: "or/clackamas/west-linn/15/15.070.txt#L36"
       value: 15
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       # The one residential zone where the attached and detached rows print
       # the same number -- 3,000 sq ft either way (L166 detached, L168
       # attached) -- so the plat does not move it and there is no variant to
@@ -2654,6 +3023,23 @@ zones:
       value: 35
       quote: "or/clackamas/west-linn/15/15.070.txt#L42"
   R-2.1:
+    parking_lot_line_buffer_ft:
+      # OAR 660-046-0220(2)(e)(E), read 2026-12-05 (lane holds-reading): a Large
+      # City "must apply the same off-street parking surfacing, dimensional,
+      # landscaping, access, and circulation standards that apply to
+      # single-family detached dwellings in the same zone". This zone permits
+      # the detached house (16.030), and CDC 54.020(B)(3), which carries the
+      # (h) five-foot strip, reaches only "residential uses (non-single-family)
+      # and non-residential uses". The state rule holds the quadplex to the
+      # house's standards, so the strip does not reach it here. The city rule
+      # stays in `defaults` with this override on top (as 2026-10-10 did in
+      # Oregon City). Coordinator call 2026-12-05-oar-strip-same-as-house.
+      exempt: true
+      cite: OAR 660-046-0220(2)(e)(E), a Large City applies to a quadplex the parking landscaping standards of a detached house in the same zone; West Linn CDC 54.020(B)(3) parking area landscaping reaches non-single-family residential uses only; CDC 16.030, single-family detached a permitted use
+      url: https://oregon.public.law/rules/oar_660-046-0220
+      retrieved: '2026-12-05'
+      quote: "or/660/660-046-0220.txt#L8,L44,L79-L80"
+      via: "or/clackamas/west-linn/16.r-2.1.txt#L53,L101"
     section: ["16."]
     cite_default:
       cite: West Linn CDC 16.030 (uses permitted outright) and CDC 16.070 (dimensional
@@ -2699,6 +3085,16 @@ zones:
       quote: "or/clackamas/west-linn/16/16.070.txt#L39"
       value: 15
     min_lot_sqft:
+      # CDC 02.030 "Lot area" is the land "exclusive of ... the private
+      # driveway area of a flag lot" (02/02.030.txt#L867), and a flag lot is one
+      # short of the 35 ft street frontage reached by an access strip (#L368).
+      # No pole is measured, so a lot the outline cannot show to be ordinary
+      # is held on the fact (flats/config/flag_lot.yaml), as Estacada's staff
+      # is. Coverage wave 1 (cov-clack-a, 2026-12-05; FOLLOWUPS 222 west-linn #3).
+      qualified_by:
+        fact: flag_lot_by_code
+        cite: West Linn CDC 02.030, Lot area, exclusive of the private driveway area of a flag lot; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
+        quote: "or/clackamas/west-linn/02/02.030.txt#L867"
       # Two rows, and CDC 02 decides which one a four-unit pod stands in.
       # "Single-family attached residential units" are units "attached side by
       # side with some structural parts in common at a common property line ON
@@ -2933,6 +3329,11 @@ zones:
       and the shortest reading.
 
   MU:
+    # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
+    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # or/clackamas/west-linn/59.mu.txt#L29 "transitional area between commercial and residential zones ... with limited commercial". Unsure by the text, so the conservative answer:
+    # 660-046-0010(2)(a) relief stops here.
+    residential_use: false
     entrance_faces_street:
       value: unclear
       cite: "West Linn CDC 59 MU sends all uses to Chapter 55 design review, which is not stored (FOLLOWUPS 153)"
@@ -3143,8 +3544,19 @@ clear_vision:
     depth_from: front_setback
     basis: lot_line
     source: data/flats/books/sight-manuals/west-linn/42.txt#L18
-    cite: CDC 42.050
+    # CDC 42.040 (clack-gaps-1204, 2026-12-04): an accessway 24 ft or wider
+    # takes the corner's triangle instead, legs of 30 ft along the
+    # right-of-way line and the accessway's line from where they meet
+    # (42.040.txt#L3,L5). The pod's drive is two-way, which
+    # 48.030(E)(1) holds to 24 ft (driveway_min_width_two_way_ft above), so
+    # the drawn drive is 24 ft and takes it; the 42.050 apex is kept beside
+    # it (it lies inside the drive and the two edge triangles anyway).
+    wide_from_ft: 24
+    wide_legs_ft: 30
+    cite: CDC 42.050; 42.040 for an accessway 24 ft or wider
     ruling: 2026-11-09-west-linn-pod-single-family
     note: 'Accessway under 24 ft: base 30 ft each way along the right-of-way line from the drive''s centre,
       apex ''at the front setback line of a single-family and two-family residence''; the pod takes that
-      reading (rulings.yaml 2026-11-09-west-linn-pod-single-family).'
+      reading (rulings.yaml 2026-11-09-west-linn-pod-single-family). Accessway 24 ft or wider (42.040, the
+      pod''s two-way drive): a triangle each side of the drive, legs 30 ft along the right-of-way line and
+      the drive''s edge, added to the apex.'

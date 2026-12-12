@@ -749,15 +749,28 @@ def side_yard_stated_mode(rules: "ZoneResolution") -> str:
     return min((allowed, stated), key=("none", "lane", "lane_and_court").index)
 
 
-def _side_yard_clearance_ft(rules: "ZoneResolution") -> float:
-    """The side setback available to parking after the lot-line strip."""
+def _side_yard_clearance_ft(rules: "ZoneResolution", *, lane: bool = False) -> float:
+    """The side setback available to parking after the lot-line strip; for
+    the drive ``lane``, the whole setback where the strip names the parking
+    spaces only (:func:`strip_reaches_lane`)."""
     side = _number(rules, "setback_side_ft")
     total = _number(rules, "setback_side_total_ft")
     if total is not None:
         side = max(side or 0.0, total / 2)
     if side is None:
         return 0.0
+    if lane and not strip_reaches_lane(rules):
+        return side
     return max(0.0, side - lot_line_buffer_ft(rules))
+
+
+def strip_reaches_lane(rules: "ZoneResolution") -> bool:
+    """Whether the planted strip (:func:`lot_line_buffer_ft`) keeps the drive
+    lane off the lot line as well as the court: True unless the code names
+    the parking spaces only (``parking_lot_line_buffer_lane`` False,
+    Gladstone 17.48.040(2)(e); rulings.yaml
+    2026-12-05-planted-strip-designed-in-gladstone)."""
+    return rules.get("parking_lot_line_buffer_lane") is not False
 
 
 def side_yard_lane_overlap_ft(
@@ -766,7 +779,7 @@ def side_yard_lane_overlap_ft(
     """How much of the lane may overlap one side setback."""
     if corner or side_yard_mode(rules) == "none":
         return 0.0
-    return min(max(0.0, lane_ft), _side_yard_clearance_ft(rules))
+    return min(max(0.0, lane_ft), _side_yard_clearance_ft(rules, lane=True))
 
 
 def side_yard_court_overlap_ft(
@@ -2023,6 +2036,10 @@ def paper_fit(design: Design, rules: "ZoneResolution") -> PaperFit:
                 # The paper fit has no lines to read across; it keeps 5 on the
                 # front, the conservative direction.
                 "setback_street_across_nonresidential_ft (street lines facing no residential zone; the paper fit has no edges)",
+                # Canby's smaller street side yard where the drive uses the
+                # other street: read off the drawn plan's drive, which the
+                # paper fit has none of; it keeps the larger, conservative.
+                "setback_street_side_no_drive_ft (the drawn drive's street; the paper fit has no plan)",
                 # Clackamas ZDO 1005.02(L): separations owed by the way each
                 # lot line faces -- north, east and west -- and the street
                 # credit toward the north one. The paper fit has no lines to
@@ -2094,9 +2111,11 @@ def paper_fit(design: Design, rules: "ZoneResolution") -> PaperFit:
                 "row_to_centerline_major_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_principal_arterial_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_named_ft (right-of-way to centre line; the paper fit has no street lines)",
+                "row_to_centerline_named_width_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_other_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_every_street_width_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_every_street_width_by_class (right-of-way to centre line; the paper fit has no street lines)",
+                "row_to_centerline_county_facility_width_ft (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_class_by (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_stated_as_width (right-of-way to centre line; the paper fit has no street lines)",
                 "row_to_centerline_by_designation (right-of-way to centre line; the paper fit has no street lines)",

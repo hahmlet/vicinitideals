@@ -22,7 +22,6 @@ import pytest
 
 from flats.encode.dispositions import notes as dispositions
 from flats.encode.footnotes import _glued_run, census
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 
 pytestmark = pytest.mark.unit
@@ -126,7 +125,7 @@ def test_but_two_of_them_are_marked_in_capitals_and_stay_unmarked(
     assert [(b.line, b.mark) for b in got.unmarked] == [(190, "5")]
 
 
-def test_every_bonus_note_is_ruled_and_nine_densities_come_unblocked() -> None:
+def test_every_bonus_note_is_ruled_and_nine_densities_come_unblocked(qualified_rows) -> None:
     """The block's region is everything above it, which is the whole of the
     general density provisions -- so all nine of this layer's maximum densities
     quote a line the block governs. Each note qualifies Table 1012-1, Bonus
@@ -138,4 +137,4 @@ def test_every_bonus_note_is_ruled_and_nine_densities_come_unblocked() -> None:
         row = ruled[f"{CLACKAMAS}/1012/1012.05.txt#L{line}"]
         assert row.state == "dismissed"
         assert "Bonus Density" in row.reason
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]

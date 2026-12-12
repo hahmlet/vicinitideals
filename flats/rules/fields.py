@@ -101,8 +101,13 @@ _LABELS: dict[str, str] = {
     "roof_style_book_unread": "roof form set by a style book not yet read",
     "front_porch_within_ft": "front porch required on a home this near the street",
     "front_porch_min_sqft": "front porch on every home, at least (sq ft)",
+    "front_porch_min_depth_ft": "covered porch at every entrance, at least this deep",
+    "front_porch_streets": "streets beside which the porch is owed",
     "townhouse_offset_every_units": "townhouses offset at least every so many homes",
     "alley_read_as_street": "the code's \"street\" includes an alley",
+    "vehicle_access_to_entrance_max_ft": "vehicle access within this far of the entrances",
+    "alley_driveway_intersection_min_ft": "alley driveway at least this far from an intersection",
+    "townhouse_density_plan_unread": "townhouse density capped by an approved plan not held",
     "setback_front_doubt_ft": "possible stricter front setback (single-house figure)",
     "setback_rear_doubt_ft": "possible stricter rear setback (single-house figure)",
     "min_frontage_doubt_ft": "possible wider minimum frontage (single-house figure)",
@@ -156,10 +161,14 @@ _LABELS: dict[str, str] = {
     "parking_building_buffer_ft": "min. parking-to-building buffer",
     "parking_lot_line_buffer_ft": "min. parking setback from other lot lines",
     "parking_lot_line_buffer_doubt_ft": "possible stricter parking setback from other lot lines",
+    "parking_lot_line_buffer_binds": "parking strip from other lot lines stands for middle housing",
+    "parking_lot_line_buffer_lane": "parking strip from other lot lines keeps the drive lane off too",
+    "parking_assigned_stalls_exempt": "stalls beside and assigned to their own units skip the parking-area strip and islands",
     "parking_side_yard_allowed": "parking allowed in one side yard",
     "parking_side_yard_stated": "parking side-yard reach stated by the code",
     "parking_island_sqft_per_space": "min. landscape island per parking space",
     "parking_row_end_island_ft": "min. width of the landscape island at each end of a parking row",
+    "driveway_max_grade_pct": "max. driveway grade",
     "fire_access_max_ft": "max. fire hose route to the farthest wall",
     "facade_glass_other_pct": "min. glass on a facade other than the street facade",
     "window_spacing_ft": "one window at least every so many feet of each floor of each elevation",
@@ -172,6 +181,7 @@ _LABELS: dict[str, str] = {
     "parking_side_prohibited": "parking banned beside the building",
     "parking_required_yard_prohibited": "parking banned in required yards",
     "parking_court_prohibited": "parking court allowed only through a PUD",
+    "parking_lot_street_required": "a new parking lot owes an on-site street connection",
     "parking_covered_required": "covered parking required",
     "solar_shade_limit": "height capped by shade on the lot to the north",
     "alley_improved_required": "alley access only from an improved alley",
@@ -210,6 +220,7 @@ _LABELS: dict[str, str] = {
     "setback_alley_side_ft": "alley-side setback",
     "setback_street_off_corridor_ft": "street setback off a mapped corridor",
     "setback_street_across_nonresidential_ft": "street setback facing no residential zone",
+    "setback_street_side_no_drive_ft": "corner side yard (street side) setback where the drive uses another street",
     "setback_scenic_corridor_ft": "scenic corridor setback",
     "row_to_centerline_local_ft": "right-of-way to centerline, local street",
     "row_to_centerline_neighborhood_route_ft": "right-of-way to centerline, neighborhood route",
@@ -221,9 +232,11 @@ _LABELS: dict[str, str] = {
     "row_to_centerline_major_arterial_ft": "right-of-way to centerline, major arterial",
     "row_to_centerline_principal_arterial_ft": "right-of-way to centerline, principal arterial",
     "row_to_centerline_named_ft": "right-of-way to centerline, by street",
+    "row_to_centerline_named_width_ft": "right-of-way width, by street",
     "row_to_centerline_other_ft": "right-of-way to centerline, other streets",
     "row_to_centerline_every_street_width_ft": "right-of-way width every street takes",
     "row_to_centerline_every_street_width_by_class": "right-of-way width every street takes, by class",
+    "row_to_centerline_county_facility_width_ft": "right-of-way width of a county road in the city",
     "row_to_centerline_class_by": "street classes for right-of-way, whose plan",
     "row_to_centerline_stated_as_width": "right-of-way stated as whole width",
     "row_to_centerline_by_designation": "right-of-way by class and plan designation",
@@ -370,6 +383,21 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "setback_street_side_no_drive_ft",
+        "length_ft",
+        "Minimum street-side yard on a corner lot where the driveway uses "
+        "another street (Canby 16.18.030.D.1: \"twenty feet on side with "
+        "driveway; fifteen feet for all other street sides\"). Held apart "
+        "from setback_street_side_ft, which keeps the driveway side's larger "
+        "number because which street the drive uses is a fact of the drawn "
+        "plan, not the lot. The screen tries a lot that is not GREEN once "
+        "more with this number on the street side and keeps that answer only "
+        "where the drawn drive reaches its parking from another street "
+        "(flats.ingest.quadfit.street_side_drive_checked; Steph 2026-12-07); "
+        "absent, the street side keeps setback_street_side_ft.",
+        False,
+    ),
+    FieldDef(
         "row_to_centerline_local_ft",
         "length_ft",
         "How far from the centre line of a local street a lot's building line must sit before "
@@ -455,6 +483,19 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "row_to_centerline_named_width_ft",
+        "street_table",
+        "The WHOLE right-of-way width, both sides of the centre line together, "
+        "listed by STREET NAME where the zone's other distances are distances to "
+        "the centre line: Washington County's Cedar Hills - Cedar Mill Area of "
+        "Special Concern 12, \"ROW shall be 98 feet\" on Murray, Barnes and "
+        "Cornell Roads between named cross streets. Held as printed, a list of "
+        "[street with its stretch in brackets, width]; half of each row is read "
+        "as a row_to_centerline_named_ft row, stretch and all. "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
         "row_to_centerline_other_ft",
         "length_ft",
         "The distance from the centre line for every street a "
@@ -489,6 +530,21 @@ _F: tuple[FieldDef, ...] = (
         "the city's modal maps (flats/geom/dedication.py WIDTH_ROWS). A line "
         "whose class is unread, or that the code sends elsewhere (a downtown "
         "zone), keeps row_to_centerline_every_street_width_ft. "
+        + _ROW_TO_CENTERLINE,
+        False,
+    ),
+    FieldDef(
+        "row_to_centerline_county_facility_width_ft",
+        "length_ft",
+        "The WHOLE right-of-way width a county road inside the city is "
+        "dedicated to, where the code sends the county's streets to the "
+        "county's standards: Milwaukie MMC 19.708.1.D.1, \"County facilities "
+        "must be designed consistent with County standards\" -- the county's "
+        "widest class row, Comprehensive Plan Figure 5-1b's minor arterial "
+        "122 ft. Held as printed; half of it is a distance a street line the "
+        "city's county-roads map puts on a county road (or cannot read) "
+        "reaches at the least (flats/geom/dedication.py "
+        "COUNTY_FACILITY_MAPS). "
         + _ROW_TO_CENTERLINE,
         False,
     ),
@@ -670,6 +726,8 @@ _F: tuple[FieldDef, ...] = (
         "every street the map reads clear, outside every district, owes no "
         "maximum. A building beyond it on a street it reaches is held out of "
         "GREEN, never failed, and a lot off the maps is read as `conditional`. "
+        "Sandy reads it off its traced TSP Figure 13 and its bus routes, with "
+        "no district (SDC 17.82.10; flats/geom/pdx_transit.py front_max_map). "
         "`transit_else_one`: the lot's transit streets on the same map, or "
         "where it fronts none, one street of the applicant's choosing "
         "(Portland CE outside a Pedestrian District, 33.130.215.C.2.d): a "
@@ -939,9 +997,15 @@ _F: tuple[FieldDef, ...] = (
         "2026-11-08-no-porch-end-door), so the drawn building must stand "
         "farther from every street line than this (flats.ingest.porch); "
         "within it is RED (Steph 2026-11-28, rulings.yaml "
-        "2026-11-28-oregon-city-south-end-porch-red). Stored as printed; the "
-        "screen asks the building to stand past it. Optional: absent means "
-        "no such rule was read.",
+        "2026-11-28-oregon-city-south-end-porch-red). Milwaukie MMC "
+        "19.505.5.C with C.5, townhouses only (on their own lots, the "
+        "`unit_lots` plan): the design standards apply \"when the closest "
+        "wall of the street-facing facade is within 50 ft of a front or "
+        "street side lot line\", and a townhouse must have a covered porch "
+        "at least 5 ft deep or front steps rising 3 to 8 ft; the same RED "
+        "(Steph 2026-12-05, 2026-12-05-milwaukie-townhouse-porch-red). "
+        "Stored as printed; the screen asks the building to stand past it. "
+        "Optional: absent means no such rule was read.",
         False,
     ),
     FieldDef(
@@ -961,6 +1025,32 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "front_porch_min_depth_ft",
+        "length_ft",
+        "The least depth of the covered porch every primary entrance must "
+        "have: Sandy SDC 17.82.20, the second C, \"Primary dwelling entrances "
+        "... shall include a covered porch at least five feet in depth\", on "
+        "all residential development adjacent to a transit street (17.82.10; "
+        "`front_porch_streets: transit`). The pod has no porch (rulings.yaml "
+        "2026-11-08-no-porch-end-door), so wherever it reaches the check "
+        "fails, RED (Steph 2026-12-05, rulings.yaml "
+        "2026-12-05-sandy-townhouse-porch-red). Stored as printed. Optional: "
+        "absent means no such rule was read.",
+        False,
+    ),
+    FieldDef(
+        "front_porch_streets",
+        "enum",
+        "Which lots `front_porch_min_depth_ft` reaches. `transit`: only a lot "
+        "adjacent to a transit street, read off the map the maximum front "
+        "setback reads (`setback_front_max_streets: transit_or_district`; "
+        "Sandy SDC 17.82.10): a street the map reads transit and the porch is "
+        "owed; every street clear and it is not; anything else (a street "
+        "read maybe, off the map, unmeasured) is held out of GREEN, never "
+        "passed. Absent, every lot the field reaches.",
+        choices=("transit",),
+    ),
+    FieldDef(
         "townhouse_offset_every_units",
         "count",
         "The most townhouses that may stand in one unbroken front before the "
@@ -975,6 +1065,51 @@ _F: tuple[FieldDef, ...] = (
         True,
     ),
     FieldDef(
+        "vehicle_access_to_entrance_max_ft",
+        "length_ft",
+        "How near the ground-floor entrances the code wants vehicle access "
+        "brought: Canby CMC 16.10.070(B)(4), \"Vehicular access for "
+        "residential uses shall be brought to within fifty (50) feet of the "
+        "ground floor entrances\". Measured on the drawn plan "
+        "(:func:`flats.ingest.quadfit.doors_far_from_vehicle`): every point "
+        "of the building's door faces within this distance, in a straight "
+        "line, of the drawn lane or court. The street is not counted, since "
+        "no curb is mapped. Short of that, or with nothing drawn, the lot is "
+        "held YELLOW (VEHICLE_FAR_FROM_DOORS), never RED: where the doors go "
+        "is the design's. Optional: absent means no such rule was read.",
+        True,
+    ),
+    FieldDef(
+        "alley_driveway_intersection_min_ft",
+        "length_ft",
+        "How far a driveway on a public alley must stand from an "
+        "intersection: Canby CMC 16.10.070(B)(9)(g), Minimum Driveway "
+        "Spacing, \"Public Alley 50' (1)(3)\". Stated only on a lot that "
+        "abuts an alley (`only_when: [abuts_alley]`), where the plan may take "
+        "its parking off the alley (the alley is the aisle). No map holds "
+        "where an alley meets a street, so the lot is held YELLOW "
+        "(CLOSER_LOOK_ALLEY_DRIVEWAY), never RED. Optional: absent means no "
+        "such rule was read.",
+        False,
+    ),
+    FieldDef(
+        "townhouse_density_plan_unread",
+        "bool",
+        "True where the code caps new townhouses by the density an approved "
+        "planned development set for the lot, which this corpus does not "
+        "hold: Wilsonville WC 4.140(.10)E, \"For new townhouses in existing "
+        "residential planned developments in residential zones, the allowed "
+        "density shall be the lesser of: (1) Four times the maximum net "
+        "density for the lot(s) or parcel(s) established in the approved "
+        "plan, or (2) 25 units per acre.\" Stated only on the townhouse plan "
+        "(`only_when: [unit_lots]`; a quadplex on one lot is exempt, "
+        "(.10)D.4). No map holds which lots lie in an approved planned "
+        "development, nor any plan's density, so the plan is held YELLOW "
+        "(CLOSER_LOOK_PLAN_DENSITY), never RED. Optional: absent means no "
+        "such rule was read.",
+        True,
+    ),
+    FieldDef(
         "alley_read_as_street",
         "bool",
         "True where the code's own word \"street\" includes an alley, so the "
@@ -986,6 +1121,8 @@ _F: tuple[FieldDef, ...] = (
         "Happy Valley, Wood Village and King City, whose definitions may "
         "count an alley as a street (Steph 2026-11-30, rulings.yaml "
         "2026-11-30-alley-as-street-yellow-happy-valley, -wood-village and -king-city). "
+        "West Linn CDC 02.030 counts an alley as a street, so 38.030 C's 25 ft from "
+        "the centre line reaches it (FOLLOWUPS 222, a conservative hold). "
         "The screen reads an alley as an alley, so a lot on one is held "
         "YELLOW with ALLEY-AS-STREET, never GREEN and never RED on this "
         "alone. Optional: absent means the code's streets are streets.",
@@ -1727,6 +1864,34 @@ _F: tuple[FieldDef, ...] = (
         None,
     ),
     FieldDef(
+        "parking_behind_building_lines_street",
+        "enum",
+        "Which street lines `parking_behind_building_lines` holds the court "
+        "behind, where the code names one street. `every` (and absent): every "
+        "front and street-side line. A street name (as "
+        ":func:`flats.geom.street_class.street_key` spells it): only the "
+        "street lines read as lying on that street "
+        "(:attr:`flats.geom.edges.Edge.street_name`), and every line whose "
+        "name is unread, so an unread line is held as if it were the named "
+        "street. Estacada NCR 16.25.050 (6)(2) names Eagle Creek Rd only "
+        "(Steph 2026-12-08: the Eagle Creek side only; a building between the "
+        "road and the parking is enough; the other streets are unrestricted).",
+        choices=("every", "EAGLE CREEK RD"),
+    ),
+    FieldDef(
+        "parking_drive_clear_ft",
+        "length_ft",
+        "How far from the street line the drive to the parking court must "
+        "run with no parking space opening off it: Wilsonville PWS "
+        "201.2.23(m)1, a clear drive aisle \"containing no parking spaces\" "
+        "within 50 feet of the back of sidewalk or right-of-way boundary "
+        "for an access driveway under 100 trips a day. Read as Steph ruled "
+        "2026-12-08: no stall along the driveway for its first 50 ft; a "
+        "court at the driveway's end is clear however near the street "
+        "(flats.ingest.quadfit.court_in_drive_throat). Absent: no such rule.",
+        False,
+    ),
+    FieldDef(
         "parking_front_share_allowed",
         "bool",
         "True where the code PERMITS a parking court between the building "
@@ -1831,6 +1996,27 @@ _F: tuple[FieldDef, ...] = (
         "(`flats.score.relief.NO_ZONING_RELIEF`). A design that parks "
         "nothing on the lot, or parks under the building, is untouched. "
         "Absent means a court is allowed on the code's other terms.",
+        None,
+    ),
+    FieldDef(
+        "parking_lot_street_required",
+        "bool",
+        "True where building the pod's court, a \"parking lot\" in the "
+        "code's own words, brings review standards that require on-site "
+        "streets the lot cannot carry. Washington County CDC 408-2.1 C "
+        "applies 408-4 to 408-9 \"To construction of new parking lots\" "
+        "excepting only the uses of 408-2.1 B(4) and (5), not Middle "
+        "Housing, and on a community plan's Local Street Connectivity "
+        "Lands 408-6.2 says \"on-site streets shall be provided\". The "
+        "CDC defines no \"parking lot\" (106), and uses the words for "
+        "every off-street parking area of stalls and aisles (413-3), "
+        "including one serving four or fewer homes (390, 431). Steph "
+        "2026-12-05: \"If we have to build a street connection, the lots "
+        "won't work anyways\" (rulings.yaml "
+        "`2026-12-05-washco-parking-lot-definition`). The check is "
+        "`parking_lot_street` and no adjustment or variance carries it. A "
+        "design that parks nothing on the lot is untouched. Absent means "
+        "no such standard reaches the court.",
         None,
     ),
     FieldDef(
@@ -2004,6 +2190,49 @@ _F: tuple[FieldDef, ...] = (
         False,
     ),
     FieldDef(
+        "parking_lot_line_buffer_binds",
+        "bool",
+        "True where `parking_lot_line_buffer_ft` is read to stand for this "
+        "building, so a plan that misses only by the strip is a miss and not "
+        "a question. The question is OAR 660-046-0220(2)(e)(E) (and (3)(f)(C) "
+        "for townhouses): a Large City must hold middle housing to the "
+        "parking landscaping standards a detached house meets in the same "
+        "zone. Stated True only where that rule cannot reach the zone -- the "
+        "zone allows no new detached house or is zoned primarily commercial, "
+        "so it is not land 'zoned for residential use' (ORS 197A.420(1)(j), "
+        "the post-2027 world, Steph 2026-09-29) -- or where Steph ruled the "
+        "strip designed into the plan (2026-12-05: Washington County "
+        "unincorporated, Hillsboro, Tualatin, Gladstone). Optional: absent means the "
+        "strip's reach is unconfirmed and `flats.ingest.quadfit.strip_waived` "
+        "re-screens without it (PARKING-STRIP-UNCONFIRMED, Steph 2026-10-04).",
+        None,
+    ),
+    FieldDef(
+        "parking_lot_line_buffer_lane",
+        "bool",
+        "False where the code's `parking_lot_line_buffer_ft` sentence names "
+        "the parking spaces only, so the drive lane leading to the court may "
+        "use the side setback up to the lot line (Gladstone 17.48.040(2)(e): "
+        "\"Parking spaces along the outer boundaries of a parking lot\"); the "
+        "court stays the strip off. Optional: absent means the strip keeps "
+        "the lane off the line too (Washington County 407-6.4 \"including "
+        "access roads\", Tualatin 73C.210(3) \"vehicular circulation "
+        "areas\") -- the conservative reading.",
+        None,
+    ),
+    FieldDef(
+        "parking_assigned_stalls_exempt",
+        "bool",
+        "True where the code exempts parking in spaces adjacent to and "
+        "assigned to individual units from its parking-area design standards "
+        "but the space dimensions (Hillsboro 12.50.360.A.2), so a plan whose "
+        "stalls each stand beside their own unit owes no planted strip and "
+        "no planting islands (`flats.ingest.quadfit.stalls_assigned`, Steph "
+        "2026-12-06). Optional: absent means every court owes them -- the "
+        "conservative reading.",
+        None,
+    ),
+    FieldDef(
         "parking_side_yard_allowed",
         "enum",
         "Where parking and vehicle access areas may use one required side "
@@ -2052,6 +2281,21 @@ _F: tuple[FieldDef, ...] = (
         "end\"), at this width; standing one stall deep, an island of 6 ft "
         "already passes 70 square feet. Optional: absent means no island is "
         "asked.",
+        False,
+    ),
+    FieldDef(
+        "driveway_max_grade_pct",
+        "percent",
+        "Steepest longitudinal grade a code allows the private driveway, as a "
+        "percent. Beaverton EDM 210.21.G.1 sends driveway grades to the "
+        "Standard Drawings, and Drawing 211 prints the private driveway at "
+        "\"MAX 15%\" rising and \"MAX 12%\" falling from the right of way: "
+        "held at the stricter 12 whichever way the lot falls. The screen reads "
+        "the fall of the ground under the drawn drive (the plan's ``lane``, "
+        "``LotFacts.drive_grade_pct``); ground over this is held out of GREEN "
+        "(MEASURE-DRIVE-GRADE), never failed -- a finished grade can be cut "
+        "or filled, and ground over 15% is already off the plan "
+        "(flats/config/slope.yaml). Optional: absent means no grade is asked.",
         False,
     ),
     FieldDef(
@@ -2325,9 +2569,16 @@ _F: tuple[FieldDef, ...] = (
         "class nobody read leaves the primary unheld and the lot out of "
         "GREEN unless every street is filled. `street_type`: the code ranks "
         "its own street types on a map FLATS does not hold (Gresham Downtown, "
-        "Map 4.1140), so the primary is unheld. Absent is the same: every "
+        "Map 4.1140), so the primary is unheld. `transit_then_class`: the "
+        "code orders the primary by transit, then class (Beaverton "
+        "60.05.15.6.A.1: a street with Frequent Transit Service, then one with "
+        "other transit, then the highest class but a freeway or principal "
+        "arterial), read off `LotFacts.street_line_transit` and "
+        "`street_line_ranks` on any lot with two or more streets; held only "
+        "where the order picks one street on what was read. Absent is the "
+        "same as unheld: every "
         "street for GREEN, the best street alone for RED.",
-        choices=("highest_class", "street_type"),
+        choices=("highest_class", "street_type", "transit_then_class"),
     ),
     # --- orientation ----------------------------------------------------
     FieldDef(
@@ -2743,6 +2994,10 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # CX, 33.130.215.B.1.b), and a zone silent about it keeps the
         # across-the-street number on every street line.
         "setback_street_across_nonresidential_ft",
+        # The street side yard where the drive uses another street: one code
+        # states it (Canby 16.16-16.20 D.1), and a zone silent about it keeps
+        # its one street-side number whichever street the drive uses.
+        "setback_street_side_no_drive_ft",
         # The setback on a street line that abuts a mapped scenic corridor:
         # one code in the corpus states it (Portland 33.480.040.B.2.a), and a
         # code silent about it has no scenic corridor setback.
@@ -2760,9 +3015,11 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "row_to_centerline_major_arterial_ft",
         "row_to_centerline_principal_arterial_ft",
         "row_to_centerline_named_ft",
+        "row_to_centerline_named_width_ft",
         "row_to_centerline_other_ft",
         "row_to_centerline_every_street_width_ft",
         "row_to_centerline_every_street_width_by_class",
+        "row_to_centerline_county_facility_width_ft",
         "row_to_centerline_class_by",
         "row_to_centerline_stated_as_width",
         "row_to_centerline_by_designation",
@@ -2830,12 +3087,20 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "front_porch_within_ft",
         # Park Place's porch on every home (Oregon City 17.21.050.A) alone.
         "front_porch_min_sqft",
+        # Sandy's covered porch beside a transit street (17.82.20 C) alone.
+        "front_porch_min_depth_ft",
+        "front_porch_streets",
         # Gresham's full-height townhouse offset (4.1252 S9, 4.1152 S10,
         # 7.0512 S10), stated in three design districts and nowhere else.
         "townhouse_offset_every_units",
         # A code whose "street" takes in an alley (Milwaukie 19.201; Happy
         # Valley, Wood Village, King City, Steph 2026-11-30) alone.
         "alley_read_as_street",
+        # Canby's access rules (16.10.070(B)(4) and (B)(9)(g)), clack-gaps-1204.
+        "vehicle_access_to_entrance_max_ft",
+        "alley_driveway_intersection_min_ft",
+        # Wilsonville's approved-plan townhouse density (4.140(.10)E), clack-gaps-1204.
+        "townhouse_density_plan_unread",
         # Troutdale's single-house setbacks, a second screen only (8.120.B.1.a.ii).
         "setback_front_doubt_ft",
         "setback_rear_doubt_ft",
@@ -2923,6 +3188,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "driveway_street_setback_barred",
         "parking_front_prohibited",
         "parking_behind_building_lines",
+        "parking_behind_building_lines_street",
+        "parking_drive_clear_ft",
         "parking_front_share_allowed",
         "parking_alley_access_required",
         "parking_alley_backout_ft",
@@ -2932,6 +3199,8 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # district's PUD-only court is a sentence a code prints, not a row
         # every zone owes (flats/score/court_ban.py).
         "parking_court_prohibited",
+        # Washington County's 408-2.1 C on a parking lot (Steph 2026-12-05).
+        "parking_lot_street_required",
         "parking_rear_yard_max_pct",
         "min_frontage_one_street",
         "min_frontage_line",
@@ -2951,10 +3220,14 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_building_buffer_ft",
         "parking_lot_line_buffer_ft",
         "parking_lot_line_buffer_doubt_ft",
+        "parking_lot_line_buffer_binds",
+        "parking_lot_line_buffer_lane",
+        "parking_assigned_stalls_exempt",
         "parking_side_yard_allowed",
         "parking_side_yard_stated",
         "parking_island_sqft_per_space",
         "parking_row_end_island_ft",
+        "driveway_max_grade_pct",
         "open_space_min_pct",
         "open_space_min_sqft",
         # Stated only where a code stacks the share on the area (Beaverton

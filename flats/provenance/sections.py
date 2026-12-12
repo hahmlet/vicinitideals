@@ -76,6 +76,7 @@ from flats.provenance.store import (
     ProvenanceError,
     ProvenanceStore,
     parse_quote,
+    remembered,
     sha256,
 )
 
@@ -121,6 +122,28 @@ class Rule:
     #: list between, is the start of its page (Sherwood prints the next
     #: chapter's "Sections:" list above its "Chapter 16.108" line).
     lead_in: re.Pattern[str] | None = None
+    #: The first line of a web print's closing menu (Wood Village's "Your
+    #: Selections" / "What's Nearby" block, the site footer and the contents
+    #: drawer). The last section ends on the line above the first match below
+    #: its heading; the menu stays in the proof copy and in no section, like a
+    #: cover under ``front``.
+    back: re.Pattern[str] | None = None
+    #: Keep the leading spaces of a one-sentence line (a table's column
+    #: header set over its value columns: "      LR12  LR7.5"), which the
+    #: readable text otherwise trims, so the header still stands over its
+    #: columns. Letters are untouched; only the margin is kept.
+    indent: bool = False
+    #: Chapters whose footnotes keep the reach they had whole. A notes block's
+    #: region runs from the end of the block before it, so in a chapter printed
+    #: as one document a value cited in section 220 is under the notes that
+    #: close the chapter at section 300 (Portland's 33.521 and 33.595: the
+    #: region of "relaxes landscaping of exterior display areas" takes in the
+    #: minimum FAR). Cut into sections the region stops at the section's own
+    #: file, and the value loses the note -- the under-scoped direction. A
+    #: chapter listed here is read on its proof copy as well, and a section's
+    #: value takes every note its proof lines were under there
+    #: (:func:`flats.encode.qualified.over`).
+    note_reach: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +173,10 @@ def _openings(body: object, layer: str) -> tuple[Opening, ...]:
 
 
 def rules(path: Path = RULES) -> dict[str, Rule]:
+    return dict(remembered(("rules", path), lambda: _read_rules(path)))
+
+
+def _read_rules(path: Path) -> dict[str, Rule]:
     raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     out: dict[str, Rule] = {}
     for layer, body in raw.items():
@@ -171,6 +198,9 @@ def rules(path: Path = RULES) -> dict[str, Rule]:
             any_order=frozenset(body.get("any_order") or ()),
             opens=_openings(body.get("opens"), layer),
             lead_in=re.compile(body["lead_in"]) if body.get("lead_in") else None,
+            back=re.compile(body["back"]) if body.get("back") else None,
+            indent=bool(body.get("indent", False)),
+            note_reach=frozenset(body.get("note_reach") or ()),
         )
     return out
 
@@ -257,6 +287,13 @@ def split(lines: Sequence[str], rule: Rule, doc_id: str) -> list[Section]:
     out: list[Section] = []
     for k, (first, number) in enumerate(starts):
         last = starts[k + 1][0] - 1 if k + 1 < len(starts) else len(lines)
+        if k + 1 == len(starts) and rule.back is not None:
+            # The closing menu of a web print is not the last section's text.
+            menu = next(
+                (n for n in range(first + 1, last + 1) if rule.back.match(lines[n - 1])), None
+            )
+            if menu is not None:
+                last = menu - 1
         out.append(Section(number, first, last))
 
     opening = starts[0][0] - 1
@@ -473,6 +510,10 @@ def _index_file(store: ProvenanceStore, directory: str) -> Path:
 def splits(store: ProvenanceStore | None = None) -> dict[str, Split]:
     """Every split proof copy in the store, keyed by its path."""
     store = store or ProvenanceStore()
+    return dict(remembered(("splits", store.root), lambda: _read_splits(store)))
+
+
+def _read_splits(store: ProvenanceStore) -> dict[str, Split]:
     out: dict[str, Split] = {}
     for file in sorted(store.root.rglob(INDEX)):
         directory = str(file.parent.relative_to(store.root)).replace("\\", "/")
@@ -575,6 +616,7 @@ def _cut(
             # A print with a page map is a PDF, wrapped at its margin; one
             # without is a web print, a paragraph or a cell to a line.
             margin=pages is not None,
+            indent=rule.indent,
         )
         problems = readable.prove(
             raw, text, breaks=local, furniture=rule.page_furniture, head=rule.page_head
@@ -649,6 +691,14 @@ def addresses(
 
     Page furniture and a contents list are in no section and map nowhere.
     """
+    if known is None:
+        return dict(remembered(("addresses", store.root, proof), lambda: _addresses(store, proof, None)))
+    return _addresses(store, proof, known)
+
+
+def _addresses(
+    store: ProvenanceStore, proof: str, known: Mapping[str, Rule] | None
+) -> dict[int, tuple[str, tuple[int, ...]]]:
     out: dict[int, tuple[str, tuple[int, ...]]] = {}
     for cut in cuts(store, proof, known):
         for k, src in enumerate(cut.text.sources, start=1):

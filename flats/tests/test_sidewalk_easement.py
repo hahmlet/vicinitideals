@@ -161,3 +161,100 @@ def test_a_screened_gresham_lot_is_cut_from_the_easement_line() -> None:
 
     assert row_for(after)["sidewalk_easement_ft"] == 7.0
     assert row_for(before)["sidewalk_easement_ft"] is None
+
+
+# --- the road strip and the easement are not stacked (behind-ground-392) -----
+#
+# Gresham dedicates every street line to its Table A5.501 right-of-way (64 ft
+# on a local line, 32 ft to the centre line) and assumes the 7 ft sidewalk
+# easement on top. Both are measured in from the same lot line and the yard
+# runs from whichever is nearer the house, so the building stands
+# yard + max(strip, easement) off the old line. Run 142 stacked them: 392
+# fit-only reds where quadfit seats the pod; 127 of the Gresham ones had a
+# front yard 20 ft deeper than quadfit's.
+
+X0, Y0 = 7_700_000.0, 670_000.0
+FRONT = [X0, Y0, X0 + 120.0, Y0, "F"]
+
+
+def _gresham_lot(half_ft: float, depth_ft: float | None):
+    from shapely import box, to_wkb
+
+    from flats.geom import dedication
+    from flats.ingest.quadfit import lot_from_row
+
+    edges = [
+        FRONT,
+        [X0 + 120.0, Y0, X0 + 120.0, Y0 + 110.0, "S"],
+        [X0 + 120.0, Y0 + 110.0, X0, Y0 + 110.0, "R"],
+        [X0, Y0 + 110.0, X0, Y0, "S"],
+    ]
+    return lot_from_row(
+        {
+            "TLID": "1S3E09AC  -00100",
+            "jurisdiction": "gresham",
+            "zone": "LDR-7",
+            "tier": "A",
+            "area_sqft": 13_200.0,
+            "frontage_ft": 120.0,
+            "lot_width_ft": 120.0,
+            "lot_depth_ft": 110.0,
+            "edges_json": json.dumps(edges),
+            "front_bearings_json": "[0.0]",
+            "fronts_cul_de_sac": False,
+            "split_zone": False,
+            "wkb": to_wkb(box(X0 + 5, Y0 + 10, X0 + 115, Y0 + 95)),
+            "lot_wkb": to_wkb(box(X0, Y0, X0 + 120.0, Y0 + 110.0)),
+            "road_widths_json": json.dumps(
+                [[*dedication.key(*FRONT[:4]), half_ft, True, None, {"street_row_gresham": "local"}]]
+            ),
+            "sidewalk_easement_ft": depth_ft,
+        }
+    )
+
+
+def _front_offset(corpus, half_ft: float, depth_ft: float | None) -> float:
+    from flats.ingest.quadfit import envelope_for
+
+    lot = _gresham_lot(half_ft, depth_ft)
+    got = corpus.resolve(GRESHAM, "LDR-7", (SIDEWALK_EASEMENT,), lot={"lot_sqft": 13_200.0})
+    env = envelope_for(lot, easement_shifted(got, depth_ft))
+    assert env.source == "flats"
+    return env.geom.distance(LineString([FRONT[:2], FRONT[2:4]]))
+
+
+@pytest.mark.parametrize(
+    ("half_ft", "want_ft"),
+    [
+        (20.0, 10.0 + 12.0),  # strip 12 holds the 7 ft easement: yard from the new line
+        (29.0, 10.0 + 7.0),  # strip 3: the easement reaches 4 ft past the new line
+        (40.0, 10.0 + 7.0),  # street already 64 ft: no strip, the easement alone
+    ],
+)
+def test_the_road_strip_and_the_sidewalk_easement_do_not_stack(corpus, half_ft, want_ft) -> None:
+    assert _front_offset(corpus, half_ft, 7.0) == pytest.approx(want_ft, abs=0.05)
+
+
+def test_without_an_easement_the_strip_is_whole(corpus) -> None:
+    assert _front_offset(corpus, 20.0, None) == pytest.approx(10.0 + 12.0, abs=0.05)
+    assert _front_offset(corpus, 29.0, None) == pytest.approx(10.0 + 3.0, abs=0.05)
+
+
+def test_the_lot_still_gives_up_the_whole_strip(corpus) -> None:
+    from flats.ingest.quadfit import dedicated_sqft
+
+    lot = _gresham_lot(20.0, 7.0)
+    got = corpus.resolve(GRESHAM, "LDR-7", (SIDEWALK_EASEMENT,), lot={"lot_sqft": 13_200.0})
+    assert dedicated_sqft(lot, easement_shifted(got, 7.0)) == pytest.approx(12.0 * 120.0, rel=0.01)
+
+
+def test_a_yard_not_shifted_by_the_easement_keeps_the_whole_strip(corpus) -> None:
+    from flats.ingest.quadfit import dedicated, envelope_for, sidewalk_in_strip
+
+    lot = _gresham_lot(20.0, 7.0)
+    got = corpus.resolve(GRESHAM, "LDR-7", (SIDEWALK_EASEMENT,), lot={"lot_sqft": 13_200.0})
+    setbacks = envelope_for(lot, easement_shifted(got, 7.0)).setbacks
+    edges = dedicated(lot.edges, got)
+    # The plain resolution was never moved for the easement: nothing to credit.
+    assert sidewalk_in_strip(edges, setbacks, got, 7.0) == edges
+    assert sidewalk_in_strip(edges, setbacks, easement_shifted(got, 7.0), None) == edges

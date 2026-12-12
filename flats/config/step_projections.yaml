@@ -264,7 +264,7 @@ jurisdictions:
         street_side: {into: entire}
         side: {into: entire}
         rear: {into: entire}
-      cite: "or/multnomah/_unincorporated/39.urban-future-general.txt#L27-L29"
+      cite: "or/multnomah/_unincorporated/39/39.4743.txt#L1-L3"
       quote:
         - "EXCEPTIONS TO DIMENSIONAL REQUIREMENTS."
   or/washington/_unincorporated:
@@ -471,7 +471,7 @@ jurisdictions:
         street_side: {into: entire}
         side: {into: entire}
         rear: {into: entire}
-      cite: "or/multnomah/gresham/9.0900.projections.txt#L12-L13"
+      cite: "or/multnomah/gresham/9/9.0901.txt#L4-L6"
       quote:
         - "Projections into Required Yards. The following objects and structures may project into the required yard:"
         - "Paved terraces, decks, and stairs may project into required front, side or rear yards"
@@ -483,7 +483,7 @@ jurisdictions:
       yards:
         front: {into: "five (5) feet"}
         rear: {into: "five (5) feet"}
-      cite: "or/multnomah/troutdale/5.020.yard-exceptions.txt#L7-L8,L18-L19"
+      cite: "or/multnomah/troutdale/5/5.020.txt#L6-L7,L13"
       quote:
         - "Except for accessory structures, the following may project into required yards, as listed below:"
         - "Unroofed landings and stairs may project into required front and rear yard setbacks no more than five (5) feet."
@@ -732,7 +732,7 @@ jurisdictions:
         front: {from_line: "five feet"}
         rear: {from_line: "five feet"}
         side: {from_line: "three feet"}
-      cite: "or/clackamas/west-linn/38.yards.txt#L55,L63"
+      cite: "or/clackamas/west-linn/38/38.060.txt#L13-L16,L24"
       quote:
         - "Uncovered open porches, decks, or balconies, not more than 30 inches in height above grade and not covered by a roof or canopy, may extend or project into a required front or rear yard until the projection reaches a utility easement or comes within five feet of the property line, whichever provides a greater distance from the property line."
         - "The uncovered deck, porch or balcony may go into side yard setback leaving at least three feet to the property line."
@@ -744,7 +744,7 @@ jurisdictions:
       yards:
         front: {into: "five feet"}
         rear: {into: "five feet"}
-      cite: "or/clackamas/west-linn/38.yards.txt#L65"
+      cite: "or/clackamas/west-linn/38/38.060.txt#L26-L32"
       quote:
         - "Front and rear porches, covered porches, unroofed landings and stairs (over 30 inches in height) may encroach into the front or rear yard setback up to five feet."
         - "These provisions do not apply in the Willamette Historic District."

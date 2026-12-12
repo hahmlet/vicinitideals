@@ -51,12 +51,16 @@ RULED = (
     ("or/multnomah/gresham", "9.08515", "misread"),
     # Wilsonville "Public Works Standards" / read dropped 2026-11-30 (rel16 pack): the
     # ruling went stale when pws-gw stored the standards (rel15 collision 12).
-    ("or/clackamas/west-linn", "Public Works Standards", "read"),
+    # West Linn "Public Works Standards" / read dropped 2026-12-05 (rel17 coverage pack): the
+    # ruling went stale when cov-clack-a stored pwds.5-street-requirements; it is a READ AND
+    # NOT ENCODED comment now.
     ("or/clackamas/west-linn", "58.090", "other_path"),
     ("or/multnomah/fairview", "Standard Specifications for Public Works Construction", "fetch"),
     ("or/washington/_unincorporated", "Table A", "misread"),
     ("or/washington/_unincorporated", "Table B", "misread"),
-    ("or/washington/_unincorporated", "408-8.2", "other_path"),
+    # Washington County 408-8.2 / other_path dropped 2026-12-05 (rel17 third pack): holds-misc
+    # fetched and read CDC 408 (c36e6608d), so the ruling went stale and is a READ AND NOT
+    # ENCODED comment now.
     ("or/washington/king-city", "16.178", "other_building"),
     ("or/multnomah/_unincorporated", "Part 7", "procedure"),
     ("or/multnomah/_unincorporated", "39.7525", "other_building"),
@@ -107,7 +111,9 @@ RULED = (
     # now reads.
     ("or/clackamas/tualatin", "34.100", "other_building"),
     ("or/clackamas/tualatin", "34.190", "other_building"),
-    ("or/multnomah/_unincorporated", "39.9400", "procedure"),
+    # 39.9400 (procedure) left this list 2026-12-03: mult-ch39-xref fetched and
+    # cut Part 9, so the target is held and the ruling is retired in the layer
+    # (test_crossref_mult_ch39.py).
 )
 
 #: Round 7 left these open because the target was not held. Round 8 fetched
@@ -167,16 +173,18 @@ def test_round7_rulings_rest_on_the_quoted_lines() -> None:
 
 def test_wood_village_light_residential_caps_yard_hard_surface_at_40_percent(layers) -> None:
     store = ProvenanceStore()
-    said = " ".join(store.quote(f"{WOOD_VILLAGE}/210.350.txt#L62").split())
+    # Re-pointed 2026-12-05 (rel17 coverage pack): library-242a stripped the publisher's
+    # furniture from the Wood Village section files, so L62 and L56,L62 are now L10 and L1,L9-L11.
+    said = " ".join(store.quote(f"{WOOD_VILLAGE}/210/210.350.txt#L10").split())
     assert "The maximum front or rear yard area which may be in hard surface is 40%" in said
     # the multi-residential rule is for one- and two-family dwellings only
-    mr = " ".join(store.quote(f"{WOOD_VILLAGE}/220.350.txt#L62").split())
+    mr = " ".join(store.quote(f"{WOOD_VILLAGE}/220/220.350.txt#L8").split())
     assert "one and two family dwellings" in mr
     rules = RuleSet(layers)
     for zone in ("LR 7.5", "LR 12"):
         for field in ("parking_front_yard_max_pct", "parking_rear_yard_max_pct"):
             assert rules.resolve(WOOD_VILLAGE, zone, ()).get(field) == 40, (zone, field)
-            assert layers[WOOD_VILLAGE].zones[zone].values[field].prov.quote == f"{WOOD_VILLAGE}/210.350.txt#L56,L62"
+            assert layers[WOOD_VILLAGE].zones[zone].values[field].prov.quote == f"{WOOD_VILLAGE}/210/210.350.txt#L1,L9-L11"
 
 
 @pytest.mark.parametrize(("layer", "doc_id", "refs"), FETCHED_ROUND8)

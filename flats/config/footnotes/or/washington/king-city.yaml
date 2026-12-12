@@ -93,11 +93,14 @@ notes:
       dwellings grouped around a shared open space or path. Where a design
       standard applies; the layer holds none.
   - quote: "or/washington/king-city/16.114/16.114.060.txt#L48"
-    digest: "14ad596eba47"
+    digest: "0b4e5ceaa4d9"
     state: dismissed
     reason: >-
       Note 6 of Table 16.114-5: the transitional-space standard for a
       ground-floor entrance within ten feet of the street or a shared open
       space, or inside the front yard. Where a design standard applies;
       the layer holds none. The front yard it names is the one the layer
-      holds as setback_front_ft.
+      holds as setback_front_ft. The digest had moved on the base already
+      (the note's last line now reads "common tractor easement"); the
+      reading is unchanged. Re-ruled in the FOLLOWUPS 201 footnote-scope
+      hunt, 2026-12-07.

@@ -25,7 +25,6 @@ import pytest
 
 from flats.encode.dispositions import notes as dispositions
 from flats.encode.footnotes import census
-from flats.encode.qualified import qualified
 from flats.provenance.store import ProvenanceStore
 from flats.rules.loader import load_rules
 from flats.rules.resolver import RuleSet
@@ -200,11 +199,11 @@ def test_the_two_notes_the_glossary_keeps_off_the_pod(store: ProvenanceStore) ->
     assert "individual lot" in ruled[(USES, 159)].reason
 
 
-def test_and_nothing_the_chapter_encodes_is_left_blocked() -> None:
+def test_and_nothing_the_chapter_encodes_is_left_blocked(qualified_rows) -> None:
     """Six notes captured is six notes that hold their table's values back
     until somebody rules them. Quadplex_allowed in four zones was blocked the
     moment the block became readable, which is the gate working."""
-    assert not [row for row in qualified() if row.blocking]
+    assert not [row for row in qualified_rows() if row.blocking]
     assert not [row for row in dispositions(FAIRVIEW) if row.state == "unread"]
 
 

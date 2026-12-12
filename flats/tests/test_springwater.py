@@ -9,8 +9,13 @@ contracts:
 * a lot that plainly abuts the corridor's land, in a zone the section names,
   gets a 20 ft strip along its abutting lines, the fact answered and the
   strip taken off like a carve;
-* a lot that overlaps the corridor, stands apart from it, or sits in a zone
-  the section does not name is not measured and keeps the fact;
+* a lot within 25 ft of the corridor's land without touching it ("not shown
+  to be apart"), or one whose overlap is a sliver along the shared line, is
+  read as abutting along the lines that face it (2026-12-05): the strip can
+  only cost colour where the lot does not truly abut;
+* a lot that overlaps the corridor deeper, stands farther than 25 ft from
+  it, or sits in a zone the section does not name is not measured and keeps
+  the fact;
 * a drawn plan -- building, lane, court, or the drive out to the street --
   standing in the strip, or no fitting plan drawn, is held YELLOW with
   MEASURE-SPRINGWATER-STRIP, never RED and never moved toward GREEN.
@@ -79,11 +84,32 @@ def test_a_c_zone_lot_keeps_the_stricter_twenty_feet() -> None:
     assert got.bounds[1] == pytest.approx(100.0 - springwater.ABUT_FT - springwater.STRIP_FT)
 
 
+def test_a_lot_within_25_ft_is_read_as_abutting_on_the_line_that_faces_it() -> None:
+    # 10 ft apart: not shown to be apart, so the facing line (y = 90) takes
+    # the strip as if it abutted.
+    got = springwater.strip(box(0, 0, 60, 90), [], "R5", land=LAND)
+    assert got is not None
+    minx, miny, maxx, maxy = got.bounds
+    assert (minx, maxx, maxy) == pytest.approx((0.0, 60.0, 90.0))
+    assert got.contains(box(0.5, 90 - springwater.STRIP_FT + 0.5, 59.5, 89.5))
+    assert miny == pytest.approx(90.0 - springwater.ABUT_FT - springwater.STRIP_FT)
+
+
+def test_a_sliver_overlap_is_measured_with_the_sliver_in_the_strip() -> None:
+    # The lot's rear line runs 2 ft inside the corridor's land: the parcel
+    # fabric's misfit, not a lot the corridor crosses.
+    lot = box(0, 0, 60, 102)
+    got = springwater.strip(lot, [], "R5", land=LAND)
+    assert got is not None
+    assert got.contains(box(0.5, 100.0, 59.5, 101.5))
+    assert got.contains(box(0.5, 102 - springwater.STRIP_FT + 0.5, 59.5, 101.5))
+
+
 @pytest.mark.parametrize(
     "lot, zone",
     [
-        (box(0, 90, 60, 200), "R5"),  # overlaps the corridor's land
-        (box(0, 0, 60, 90), "R5"),  # 10 ft apart: within 25 ft, not shown to abut
+        (box(0, 90, 60, 200), "R5"),  # overlaps the corridor's land deep
+        (box(0, 0, 60, 70), "R5"),  # 30 ft apart: farther than 25 ft
         (LOT, "OS"),  # a zone the section does not name
         (LOT, "CI2"),
         (LOT, None),

@@ -1,0 +1,142 @@
+[
+ {
+  "field": "parking_lot_line_buffer_binds",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "259a0f1c0e02ee786059b0a12afeae5518c1d8c3823f604c0246b001afa690be",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7,L11",
+  "old_fingerprint": "9c27a7288371ea580bf285d5b7965e241fa12f5f413955c317309e3e6e756608",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306,L311-L312",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "9ff5a8b1c69dbc08ace3b792c8db4325de5db235b34032116b2ab17a1300b048",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "8e18bbad1eeeab21008cbd27b12b104246d1ebf48ffce064e799152415dabed8",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "R-5"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "14cfe2198cdddab923eed20e80343f2871416a670dbea6fc41d7486697f4df7a",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "840f083b6e42e70bc4c03e1ee5ec64dee521922c612b75ece977677c13939c7b",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "R-6"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "f94afb640bacb77040554c3b314e1e9cfe295544866b75e856268e0c964f1ac2",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "55e93120dd08ba586a6334a97c9484405682d5cf3ae8ca7af0bd91a3f870b4de",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "R-9"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "78bdb85bcf7075bbd5e4d45d4890097b301536715943530b2967e954c10dd301",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "8052fde5d6647364c058c53fd291e2acfeda89024c2cef37df5c83924348c8bf",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "R-15"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "5f996a4d5b2add96004200ff96a742892e4a716e89ec0e1444c0866792b93f47",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "2acf230f2c66401c3bfebfce9c79731d4968394af2d8c90192f66156a3eab66f",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "R-24"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "bd8e0b22e294c6fa93eeeef243f99bcaa06947cefd6dc393f8aa36bc7b30305e",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "a8bf95bbb5d7636e75331ce08bb08049a50f8efb6c2b7e5917b526a5a2780d19",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "R-25+"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "d2594adf38c0bbe2cdbd4d3e85da9a130c5f73c5aa0406261f3bc9fbbae2938c",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "c6bc7911beb1ee30d7ac7201874a38add465b8318b48e9f106431d126258087b",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "R-9 NB"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "3832484c4655802adc3f39984f6ad697170881ae9494bfd5367311b6e505f0ab",
+  "new_quote": "or/washington/_unincorporated/407/407-1.txt#L7-L9,L14-L16,L21-L24",
+  "old_fingerprint": "8457185cf30b1782606a24c9719b4aa6512bd7ef2486bc1578bcc0d4caeac1fd",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L13-L17,L22-L24,L29-L33",
+  "when_key": "",
+  "zone": "R-9 NB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "102f0491d17a8fb9101106edc8b787fb356e703503b7a842330bf510ef2ac33f",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "b1f3ca016edbff1a743250df59a14abe54b5bb9ebb1c36b9dedb4212ede916c8",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "R-24 NB"
+ },
+ {
+  "field": "min_landscaped_pct",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "e5f9d19b88ea62b985c13ef681782418ffbac38eea8ca222be16d8dfbf420333",
+  "new_quote": "or/washington/_unincorporated/407/407-1.txt#L7-L9,L14-L16,L21-L24",
+  "old_fingerprint": "5280ff02c350baa8cf31f30bbbb8522ab2f52db87df949dc10702588633ecbe9",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L13-L17,L22-L24,L29-L33",
+  "when_key": "",
+  "zone": "R-24 NB"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "4f18dc25324d398102683d98b1807d69c081c66d79b75b3cd9bbcaa45ec18323",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "50d45897b697995a80ae57dca068abfd99b33c61ad5c4f227e3e2e2561154328",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "TO:R9-12"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "d245b32183efb3a725c9b6950afb4a79504e377c92c64176389084a3a3888234",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "042de002b4ab1f1f9dc4c70efc2b7d7b3dc2c17b3581a0700ea2e7fa12d2c22c",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "NMU"
+ },
+ {
+  "field": "parking_lot_line_buffer_ft",
+  "layer": "or/washington/_unincorporated",
+  "new_fingerprint": "143610943a375b2dfe6bb873369b528e9b4b3bed8adb60fdd26dbe9cbbcd9265",
+  "new_quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+  "old_fingerprint": "1ce5ef93eaa6ec5ca659e9f3896329c9c893b17a9e722567b9fe07d096101698",
+  "old_quote": "or/washington/_unincorporated/cdc.407.landscape-design.txt#L304-L306",
+  "when_key": "",
+  "zone": "CCMU"
+ }
+]

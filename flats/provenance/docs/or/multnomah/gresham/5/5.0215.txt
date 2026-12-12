@@ -1,0 +1,48 @@
+5.0215                             HGRO MAP ADMINISTRATION AND CORRECTION
+
+A.                        Map Administration.
+The City shall incorporate all map updates associated with development permit applications and corrections to the location of the HSS and HGRO,          as necessary.
+This shall be processed under a Type I procedure and is not considered a comprehensive plan map amendment.
+B.                          Map Corrections.
+All Applicants who believe that the HGRO and/or HSS was mapped based upon incorrect data may file a verification request consistent with this Subsection, and as described in the Gresham
+Environmental Technical Guidance Manual. Verification requests will be processed under the Type I development permit procedure.
+1.                             HGRO Boundary. Applicants may request a site-specific correction of the HGRO boundary and the City shall incorporate such corrections to the HGRO using the protocols in Section          5.0214                                                  with
+modifications to the input data allowed under the following scenarios:
+a.                             DEM Data Issues: Data issues with the Oregon LiDAR Consortium Metro 2014 Project Bare-                          Earth
+DEM used in the creation of DOGAMI IMS-57 Shallow Landslide Susceptibility Hazard raster may be addressed where provided for here.
+Such issues must be delineated to within 3 feet of the data
+
+[5.0200]                                       -18
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (06/26) issue(s) and submitted as an ESRI Shapefile (polygon) accompanied by two maps and a narrative.
+The narrative must describe the data errors in detail and methods for   mapping them.
+The two maps must delineate the data issues at a scale of no less than 1-inch to 100 feet.
+One map must show the data issue(s), current HGRO boundary, and the Oregon LiDAR Consortium Metro 2014
+Project Bare-Earth DEM. A second map must show the data issue(s), current HGRO boundary, and the DOGAMI IMS-57 Shallow Landslide Susceptibility High hazard data.
+The following DEM Data
+Issues may be addressed:
+i.                                         Temporary Slope Features.
+Lands with prioritized hazard areas that represent temporary slope features that are no longer present, such as stockpiles that have been removed, may be extracted from the Shallow Landslide Hazard dataset.
+ii.                             DEM Data Quality Issues: Areas of hazard inaccurately identified due to underlying LiDAR-derived Bare-Earth Digital Elevation Model (DEM) data quality issues related to structures may be extracted from the Shallow Landslide Hazard Dataset.
+Acceptable data quality issues are those defined in the “Oregon LiDAR Consortium Metro 2014 Lidar Project Quality Control
+Report – November 30, 2016” and which are related to structures.
+The data issue narrative must identify the specific data quality issue(s) for each polygon submitted.
+b.                           Mapped Stream Changes: Mapped stream changes incorporated through Section 5.0715(C) (NRO
+Map Corrections).
+c.                                 Newly mapped landslide(s): Newly mapped landslide deposit(s) and scarp flank(s) which have been mapped by a Registered Geologist or Certified Engineering Geologist.
+2.                             HSS Boundary. Applicants may request a site-specific correction of the HSS boundary by providing on-site slope survey data, new HSS boundary, and an HSS analysis map prepared in accordance with the following:
+a.                             On-site survey data: A survey shall be submitted of the natural/existing topography for the site of the proposed area of correction and a 50-foot buffer around it, stamped by a registered Civil
+Engineer or licensed Land Surveyor.
+If access in the 50-foot buffer cannot be acquired, data from the Oregon LiDAR Consortium Metro 2014 Project Bare-                         Earth DEM may be substituted.
+Survey data must be provided as bare-earth DEM raster as well as a percent slope raster calculated using the bare-earth DEM.
+Survey data must meet or exceed standards set in “Oregon LiDAR Consortium
+Metro 2014 Lidar Project Quality Control Report – November 30, 2016” including an absolute vertical error of less than 0.20 meters.
+b.                           New HSS boundary data: The new slope raster must be processed according to the mapping protocol in Section 5.0214(B)             and provided as a raster dataset.
+c.                                 HSS analysis map: A map shall be provided having a scale of not less than 1-inch to 100 feet and a contour interval of not more than 10 feet with two -foot intermediates.
+The map shall also indicate the datum, source, and scale of topographic data used in the slope analysis and shall attest to the fact that the slope analysis has been accurately calculated.
+The map shall clearly delineate/identify the slopes of 35 percent or greater and new HSS boundary.
+The map shall be prepared using CAD-based, GIS-based, or other type of software specifically designed for such purpose.
+d.                           Raster data requirements: Raster datasets must be provided as outlined in the Gresham
+Environmental Technical Guidance Manual.
+
+[5.0200]                                       -19
+City of Gresham Development Code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (06/26)

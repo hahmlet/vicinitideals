@@ -11,7 +11,24 @@ Edge classes:
      only along the stretch the street really abuts: with the taxlot
      fabric given, a street line is cut where a neighbour's private lot
      stands across it instead, and that stretch is a side line
-     (`_street_touch`, FOLLOWUPS 172)
+     (`_street_touch`, FOLLOWUPS 172). Also F: the stretch of a line a
+     public street ENDS on (FOLLOWUPS 247, lane dead-end-frontage). A dead
+     end that meets a long line off its middle, or stops a few feet short
+     of it, is past the midpoint test, and the open-way rays run beside a
+     street that ends on the line instead of crossing it. So each public
+     dead end within the threshold (`public_dead_ends`: no drive, private
+     road, unimproved or unknown-type line) is taken to the lot line
+     nearest it, unless that line runs beside the street's last 20 ft
+     (`PARALLEL_TOL_DEG`); the straight path to its foot must cross no
+     neighbour, no river or rail; and the line is F only along the street
+     land that reaches it there (`_street_end_span`: the fabric gap or
+     right-of-way polygon around the foot, at least `STREET_ACROSS_MIN_FT`
+     wide and no more than `STREET_END_HALF_ROW_FT` either side of the
+     foot), the rest of it a side line. A line only a private drive made
+     F takes the public street the same way, and a line on a road too
+     wide for the midpoint test takes it by the open-way rays; both come
+     back marked ``public_way`` and `street_kinds` writes them to
+     ``street_kind_json`` as ``street``, not a drive. The cul-de-sac reading below is unchanged.
   A  alley -- within the threshold of an alley and of no street, AND with
      the alley actually across it (`_alley_width`: the gap between this
      lot and the first private lot beyond, with the alley's centreline
@@ -76,7 +93,12 @@ number.
 Tiers:
   A  clean, near-convex, one street frontage direction
   B  corner (2+ distinct frontage directions) — both bearings kept for fit
-  C  irregular / flag / concave — s5 uses the conservative uniform envelope
+  C  irregular / flag / concave — s5 uses the conservative uniform envelope.
+     `tier_why` says which: a concave outline, a flag lot's pole, or more
+     boundary segments than `MAX_EDGES_REGULAR` that do not read as that
+     many lot lines (`read_as_lines`: a curve digitised as many chords, or a
+     small jog, is one line; the lot keeps A or B only where its lines and
+     its segments are classed alike). Empty on every other tier.
   D  landlocked (no street within threshold) — excluded from headline stats
 
 RLIS taxlots hold MOST of the right-of-way as polygons of their own
@@ -125,13 +147,55 @@ TOOL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOL_DIR))
 
 from common import DATA_DIR, NOT_A_TAXLOT_RE, load_geojson_features, load_rules, read_stage, write_stage
-from lotdims import bulb_circles, dimensions
+from lotdims import bulb_circles, dimension_bounds, dimensions
 
 PARALLEL_TOL_DEG = 30.0
 BEARING_CLUSTER_TOL_DEG = 20.0
 CONVEXITY_IRREGULAR = 0.80
 MAX_EDGES_REGULAR = 10
 POLE_TEST_BUFFER_FT = -7.5  # flag-lot pole thinner than 15 ft collapses
+
+# The outline read as a person reads it (`read_as_lines`, holds-outlines
+# 2026-12-05). `MAX_EDGES_REGULAR` counts boundary SEGMENTS, and a curve the
+# county digitised as twenty chords, or a fence-line jog of two feet, is
+# twenty segments, or three, where a person sees one lot line. A lot tier C
+# only for that count -- near-convex, no pole -- is read again as lot lines,
+# and keeps tier A or B only where that reading and the segment-by-segment
+# one say the same thing about every line (see `read_as_lines`).
+#: Douglas-Peucker tolerance for the lines a person sees: a jog or a wobble
+#: this small is part of the line it sits on (twice the 1.5 ft simplify).
+READ_TOL_FT = 3.0
+#: Two lines meeting at less than this turn are one line with a bend.
+READ_STRAIGHT_DEG = 12.0
+#: A run shorter than this between two turns the same way, each under
+#: `ROUND_CORNER_MAX_TURN_DEG`, is a rounded or cut-off corner, not a line.
+ROUND_CORNER_FT = 30.0
+ROUND_CORNER_MAX_TURN_DEG = 75.0
+#: A line within this of the `PARALLEL_TOL_DEG` cut-off is too close to
+#: call rear or side, and the lot stays tier C.
+READ_MARGIN_DEG = 5.0
+#: The street directions the lines give must match the segments' to this.
+FRONT_AGREE_DEG = 10.0
+
+# The screen labels an odd-shaped lot's rear and side lines itself (Steph
+# 2026-12-05, rulings.yaml 2026-12-05-odd-shapes-screen-decides: "Screen
+# decides"; lane rulings-1205-shapes). Each place's own definition of the
+# rear and side lot lines, and which reading it takes, is in
+# flats/config/lot_lines.yaml (`screen_labels`).
+LOT_LINES_PATH = TOOL_DIR.parents[1] / "flats" / "config" / "lot_lines.yaml"
+#: A line whose chord is within this of a street direction faces the street
+#: and is labelled a rear line: the `PARALLEL_TOL_DEG` cut-off plus the
+#: `READ_MARGIN_DEG` band that used to leave a line "too close to call".
+#: The rear is the larger yard everywhere `screen_labels` labels (a zone
+#: whose side setback exceeds its rear is held instead).
+LABEL_REAR_DEG = PARALLEL_TOL_DEG + READ_MARGIN_DEG
+#: The codes' imaginary rear lot line of an irregular or triangular lot: "a
+#: line 10 feet in length within the lot parallel to and at a maximum
+#: distance from the front lot line" (e.g. Gladstone 17.06.295, Milwaukie
+#: 19.201, Beaverton 90; flats/config/lot_lines.yaml ``imaginary``).
+IMAGINARY_REAR_FT = 10.0
+#: The readings `screen_labels` knows (flats/config/lot_lines.yaml).
+LABEL_MODES = frozenset({"imaginary", "nearly_opposite", "opposite", "fallback", "held"})
 
 # The alley's width, measured across the gap in the taxlot fabric (see
 # `_alley_width`).
@@ -204,6 +268,11 @@ DRIVE_TYPES = frozenset({1700, 1800})
 #: 2026-11-19: I5 393 segments, I205 327, I84 226, SUNSET 178, I405 112,
 #: HWY 217 107, HWY 30 15, FREMONT 10, MARQUAM 4).
 FREEWAY_TYPE = 1110
+#: RLIS STREETS TYPE codes a street end is not read from (`public_dead_ends`):
+#: 2000 unimproved, unmaintained local access, and 8224 "unknown type" -- the
+#: line is no confirmed public street. FLATS' ``street_end.NOT_PUBLIC`` holds
+#: the same two beside the alley and drive codes.
+UNCONFIRMED_TYPES = frozenset({2000, 8224})
 #: The 1110 names Portland's Title 33 means by "the interstate freeways and
 #: the Sunset Highway" (33.910.030 Street): the interstates, the Sunset, and
 #: the two bridges that carry I-405 and I-5. HWY 217 and the US 30 stub are
@@ -316,6 +385,571 @@ def cluster_bearings(bearings_lengths: list[tuple[float, float]]) -> list[float]
             clusters.append([b, ln])
     clusters.sort(key=lambda c: -c[1])
     return [c[0] for c in clusters]
+
+
+def _turn_deg(a: float) -> float:
+    """A direction change folded into [-180, 180)."""
+    return (a + 180.0) % 360.0 - 180.0
+
+
+def _direction_deg(p, q) -> float:
+    return math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))
+
+
+def _dp_keep(pts: list, tol: float) -> list[int]:
+    """The indices of an open polyline Douglas-Peucker keeps at ``tol``."""
+    keep = {0, len(pts) - 1}
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b <= a + 1:
+            continue
+        (x1, y1), (x2, y2) = pts[a], pts[b]
+        span = math.hypot(x2 - x1, y2 - y1)
+        best, at = -1.0, None
+        for i in range(a + 1, b):
+            x, y = pts[i]
+            d = (abs((x2 - x1) * (y1 - y) - (x1 - x) * (y2 - y1)) / span
+                 if span > 0 else math.hypot(x - x1, y - y1))
+            if d > best:
+                best, at = d, i
+        if best > tol:
+            keep.add(at)
+            stack += [(a, at), (at, b)]
+    return sorted(keep)
+
+
+def _beside_street(classed: list) -> list[bool]:
+    """Which ``S`` edges are the neighbour stretch `_street_touch` cut off a
+    street line: collinear with, and touching, an ``F`` edge next to it."""
+    n = len(classed)
+    out = []
+    for i, e in enumerate(classed):
+        hit = False
+        if e[4] == "S":
+            b = bearing_deg(*e[:4])
+            for j in ((i - 1) % n, (i + 1) % n):
+                o = classed[j]
+                if o[4] != "F" or bearing_delta(b, bearing_deg(*o[:4])) > 0.01:
+                    continue
+                if (math.hypot(o[2] - e[0], o[3] - e[1]) < 0.05
+                        or math.hypot(o[0] - e[2], o[1] - e[3]) < 0.05):
+                    hit = True
+        out.append(hit)
+    return out
+
+
+def _person_lines(classed: list) -> tuple[list[int], list[bool], list[int]] | str:
+    """The ring of ``classed`` read as the lot lines a person sees
+    (`read_as_lines`), or why it cannot be: ``(kept, rounded, lines)`` --
+    the vertex indices the reading keeps (run ``j`` goes from ``kept[j]`` to
+    ``kept[j + 1]``), which runs are a rounded or cut-off corner, and the
+    runs that are lines. Simplified at `READ_TOL_FT`, bends under
+    `READ_STRAIGHT_DEG` straightened, a run under `ROUND_CORNER_FT` between
+    two turns the same way a corner."""
+    n = len(classed)
+    if n < 3:
+        return "fewer than three lot lines"
+    pts = [(float(e[0]), float(e[1])) for e in classed]
+    # Douglas-Peucker holds its two ends fixed; start the ring at the vertex
+    # farthest from the vertices' mean, which is a corner of any outline.
+    cx = sum(p[0] for p in pts) / n
+    cy = sum(p[1] for p in pts) / n
+    s0 = max(range(n), key=lambda i: (pts[i][0] - cx) ** 2 + (pts[i][1] - cy) ** 2)
+    order = [(s0 + k) % n for k in range(n)] + [s0]
+    kept = [order[i] for i in _dp_keep([pts[i] for i in order], READ_TOL_FT)][:-1]
+    straightened = True
+    while straightened and len(kept) > 3:
+        straightened = False
+        for j in range(len(kept)):
+            a, b, c = pts[kept[j - 1]], pts[kept[j]], pts[kept[(j + 1) % len(kept)]]
+            if abs(_turn_deg(_direction_deg(b, c) - _direction_deg(a, b))) < READ_STRAIGHT_DEG:
+                kept.pop(j)
+                straightened = True
+                break
+    k = len(kept)
+    if k < 3:
+        return "fewer than three lot lines"
+    turns = [
+        _turn_deg(_direction_deg(pts[kept[j]], pts[kept[(j + 1) % k]])
+                  - _direction_deg(pts[kept[j - 1]], pts[kept[j]]))
+        for j in range(k)
+    ]
+    run_len = [math.dist(pts[kept[j]], pts[kept[(j + 1) % k]]) for j in range(k)]
+    rounded = [
+        run_len[j] < ROUND_CORNER_FT
+        and turns[j] * turns[(j + 1) % k] > 0
+        and abs(turns[j]) < ROUND_CORNER_MAX_TURN_DEG
+        and abs(turns[(j + 1) % k]) < ROUND_CORNER_MAX_TURN_DEG
+        for j in range(k)
+    ]
+    lines = [j for j in range(k) if not rounded[j]]
+    if len(lines) < 3:
+        return "fewer than three lot lines once its corners are read"
+    return kept, rounded, lines
+
+
+def _under(kept: list[int], j: int, n: int) -> list[int]:
+    """The segments of a ring of ``n`` that run ``j`` of `_person_lines` covers."""
+    out, q = [], kept[j]
+    stop = kept[(j + 1) % len(kept)]
+    while q != stop:
+        out.append(q)
+        q = (q + 1) % n
+    return out
+
+
+def read_as_lines(classed: list, beside: list | None = None,
+                  fronts: list | None = None) -> tuple[bool, str, int | None]:
+    """Read one lot's classed edges as the lot lines a person sees, and say
+    whether the segment-by-segment classes stand on that reading.
+
+    ``classed`` is `classify_lot`'s ``edges`` (``[x1, y1, x2, y2, cls]`` in
+    ring order), ``beside`` which ``S`` edges are a street line's neighbour
+    stretch (None: found by `_beside_street`), ``fronts`` the street
+    bearings the segments gave (None: clustered here from the ``F`` edges).
+    Returns ``(reads, why, lines)``.
+
+    The person's outline: the ring simplified at `READ_TOL_FT` (a jog or a
+    wobble that small is part of its line), bends under `READ_STRAIGHT_DEG`
+    straightened, and a run under `ROUND_CORNER_FT` between two turns the
+    same way taken as a rounded or cut-off corner -- the curb return of a
+    corner lot is a corner, not two more lot lines. The lot reads when:
+
+    - it has three to `MAX_EDGES_REGULAR` lines -- the count tier A and B
+      already allow, now of lines rather than segments;
+    - the street directions from the lines' chords (weighted by the street
+      frontage on each line) are the segments' own: the same count of one
+      or more than one, and each of the first two within `FRONT_AGREE_DEG`
+      of one the segments give, both ways;
+    - every line with an ordinary (not street, alley or street-neighbour)
+      segment is plainly rear or plainly side -- its chord more than
+      `READ_MARGIN_DEG` from the `PARALLEL_TOL_DEG` cut-off -- and every
+      such segment on it already carries that class;
+    - a lot with side lines has a rear line or an alley too (else the
+      strips would set no rear setback anywhere).
+
+    Nothing is reclassed: a lot reads only where the classes the segments
+    were given are the classes its lines take. Edges on a rounded corner
+    keep theirs. A lot that does not read stays tier C, and ``why`` says
+    which test it failed.
+    """
+    n = len(classed)
+    if n < 3:
+        return False, "fewer than three lot lines", None
+    if beside is None:
+        beside = _beside_street(classed)
+    status = [
+        e[4] if e[4] in ("F", "A") else ("B" if b else "O")
+        for e, b in zip(classed, beside)
+    ]
+    seg_len = [math.hypot(e[2] - e[0], e[3] - e[1]) for e in classed]
+    if fronts is None:
+        fronts = cluster_bearings(
+            [(bearing_deg(*e[:4]), ln) for e, ln in zip(classed, seg_len) if e[4] == "F"]
+        )
+    if not fronts:
+        return False, "no street line", None
+    got = _person_lines(classed)
+    if isinstance(got, str):
+        return False, got, None
+    kept, rounded, lines = got
+    k = len(kept)
+    pts = [(float(e[0]), float(e[1])) for e in classed]
+    if len(lines) > MAX_EDGES_REGULAR:
+        return False, f"{len(lines)} lot lines, more than {MAX_EDGES_REGULAR}", len(lines)
+
+    def under(j: int) -> list[int]:
+        return _under(kept, j, n)
+
+    chord = {j: bearing_deg(*pts[kept[j]], *pts[kept[(j + 1) % k]]) for j in lines}
+    weighted = []
+    for j in lines:
+        street = sum(seg_len[q] for q in under(j) if status[q] == "F")
+        if street > 0:
+            weighted.append((chord[j], street))
+    if not weighted:
+        return False, "its street lines are all on rounded corners", len(lines)
+    mine = cluster_bearings(weighted)
+    if (len(mine) >= 2) != (len(fronts) >= 2) or any(
+        not any(bearing_delta(a, b) <= FRONT_AGREE_DEG for b in other)
+        for these, other in ((mine[:2], fronts), (fronts[:2], mine))
+        for a in these
+    ):
+        return False, "its lines face the streets differently from its segments", len(lines)
+    wants = set()
+    for j in lines:
+        ordinary = [q for q in under(j) if status[q] == "O"]
+        if not ordinary:
+            continue
+        off = min(bearing_delta(chord[j], fb) for fb in mine)
+        if abs(off - PARALLEL_TOL_DEG) < READ_MARGIN_DEG:
+            return False, "a lot line too close to call rear or side", len(lines)
+        want = "R" if off <= PARALLEL_TOL_DEG else "S"
+        if any(classed[q][4] != want for q in ordinary):
+            return False, "its segments class a lot line differently from the line", len(lines)
+        wants.add(want)
+    # A person reads a rear on a lot that has side lines: the line facing
+    # away from the street. When every non-street line reads as a side (a
+    # skewed back, a through lot) and no alley closes the back, the strips
+    # would carry no rear setback at all -- keep it whole-lot (tier C).
+    if "S" in wants and "R" not in wants and "A" not in status:
+        return False, "no rear lot line", len(lines)
+    return True, f"read as {len(lines)} lot lines", len(lines)
+
+
+def load_lot_lines(path: Path | None = None) -> dict:
+    """flats/config/lot_lines.yaml as ``{"default": mode, "jurisdictions":
+    {name: {"mode": ..., "why": ...}}}``; an unknown mode is an error."""
+    import yaml
+
+    raw = yaml.safe_load((path or LOT_LINES_PATH).read_text(encoding="utf-8")) or {}
+    default = raw.get("default", "fallback")
+    places = {}
+    for name, entry in (raw.get("jurisdictions") or {}).items():
+        mode = (entry or {}).get("mode", default)
+        if mode not in LABEL_MODES:
+            raise ValueError(f"lot_lines.yaml: {name}: unknown mode {mode!r}")
+        places[name] = {"mode": mode, "why": (entry or {}).get("why", "")}
+    if default not in LABEL_MODES:
+        raise ValueError(f"lot_lines.yaml: unknown default mode {default!r}")
+    return {"default": default, "jurisdictions": places}
+
+
+def lot_lines_for(table: dict, jurisdiction: str) -> dict:
+    """One place's entry of `load_lot_lines`, the default where it has none."""
+    return table["jurisdictions"].get(jurisdiction) or {"mode": table["default"], "why": ""}
+
+
+def side_over_rear(rule) -> bool:
+    """Whether a zone's side setback is larger than its rear one: there the
+    rear is not the stricter label, and `screen_labels` holds the lot."""
+    if rule is None:
+        return False
+    side = getattr(rule, "setback_side_ft", None)
+    rear = getattr(rule, "setback_rear_ft", None)
+    return side is not None and rear is not None and float(side) > float(rear)
+
+
+def imaginary_rear_lines(geom, classed: list, fronts: list) -> list:
+    """The codes' imaginary rear lot line, one per street direction: a line
+    parallel to the front and at the greatest distance from it at which the
+    lot is at least `IMAGINARY_REAR_FT` across. Returned at its full run
+    across the lot at that depth (``[x1, y1, x2, y2]``), which only stands
+    nearer the building than ten feet of it would. Empty where one cannot be
+    drawn. The same construction as FLATS's Gresham court test
+    (``flats.ingest.quadfit._imaginary_rear_line``)."""
+    import shapely
+    from shapely.geometry import LineString
+
+    if geom is None or geom.is_empty:
+        return []
+    front = [e for e in classed if e[4] == "F"]
+    if not front or not fronts:
+        return []
+    ring = shapely.get_coordinates(geom)
+    lo, hi = ring.min(axis=0), ring.max(axis=0)
+    reach = math.hypot(float(hi[0] - lo[0]), float(hi[1] - lo[1])) + 1.0
+    centre = geom.centroid
+    out = []
+    for fb in fronts[:2]:
+        t = math.radians(float(fb))
+        ux, uy = math.cos(t), math.sin(t)
+        nx, ny = -uy, ux
+        mine = [e for e in front
+                if bearing_delta(bearing_deg(*e[:4]), fb) <= BEARING_CLUSTER_TOL_DEG] or front
+        lens = [math.hypot(e[2] - e[0], e[3] - e[1]) for e in mine]
+        total = sum(lens) or 1.0
+        across = sum(ln * ((e[0] + e[2]) / 2 * nx + (e[1] + e[3]) / 2 * ny)
+                     for e, ln in zip(mine, lens)) / total
+        if centre.x * nx + centre.y * ny < across:
+            nx, ny, across = -nx, -ny, -across
+        deepest = float((ring[:, 0] * nx + ring[:, 1] * ny).max())
+        along = centre.x * ux + centre.y * uy
+
+        def chord(at: float, ux=ux, uy=uy, nx=nx, ny=ny, along=along):
+            bx, by = at * nx + along * ux, at * ny + along * uy
+            ruler = LineString(((bx - reach * ux, by - reach * uy), (bx + reach * ux, by + reach * uy)))
+            cut = ruler.intersection(geom)
+            pieces = [q for q in getattr(cut, "geoms", (cut,))
+                      if q.geom_type == "LineString" and q.length >= IMAGINARY_REAR_FT]
+            return max(pieces, key=lambda q: q.length) if pieces else None
+
+        at = deepest - 0.5
+        while at > across and chord(at) is None:
+            at -= 0.5
+        found = chord(at)
+        if found is None:
+            return []
+        high = at + 0.5
+        for _ in range(8):
+            middle = (at + high) / 2
+            got = chord(middle)
+            if got is None:
+                high = middle
+            else:
+                at, found = middle, got
+        (x1, y1), (x2, y2) = list(found.coords)[0], list(found.coords)[-1]
+        out.append([round(x1, 2), round(y1, 2), round(x2, 2), round(y2, 2)])
+    return out
+
+
+#: How near a street line, in feet, a part of the lot counts as "at the
+#: street", and how much wider than that part the lot may be elsewhere before
+#: it reads as a flag lot (FLATS's own flag-shape reading, flats/geom/flag_lot.py
+#: `widest_at_street`, reach 10 ft).
+FLAG_REACH_FT = 10.0
+FLAG_WIDER_FT = 1.0
+
+
+def wider_behind(geom, classed: list) -> bool:
+    """Whether the lot is wider somewhere behind its street lines than it is
+    at them -- a flag lot, or any lot whose access narrows to the street. The
+    widest disc that fits in the lot against the widest that fits with its
+    edge within `FLAG_REACH_FT` of a street line. `screen_labels` keeps such a
+    lot on the largest yard all round, since codes put a flag lot's front lot
+    line on a line of the flag itself (lot_lines.yaml)."""
+    import shapely
+    from shapely.geometry import LineString
+
+    if geom is None or geom.is_empty:
+        return False
+    street = [LineString([(e[0], e[1]), (e[2], e[3])]) for e in classed if e[4] == "F"]
+    if not street:
+        return False
+    widest = 2.0 * float(shapely.maximum_inscribed_circle(geom, 0.25).length)
+    front = shapely.union_all(street)
+
+    def reaches(width: float) -> bool:
+        core = geom.buffer(-width / 2.0)
+        return not core.is_empty and core.distance(front) - width / 2.0 <= FLAG_REACH_FT
+
+    target = widest - FLAG_WIDER_FT
+    return target > 0 and not reaches(target)
+
+
+def _front_run_bearings(classed: list, least_ft: float = 10.0) -> list[float]:
+    """The bearing of the chord across each unbroken run of street (F)
+    segments, from its first point to its last, where that chord is at least
+    ``least_ft`` long: the direction a curved or broken front runs as a whole,
+    which its segments' own bearings do not give."""
+    n = len(classed)
+    street = [e[4] == "F" for e in classed]
+    if not any(street) or all(street):
+        return []
+    start = next(i for i in range(n) if street[i] and not street[i - 1])
+    out: list[float] = []
+    i = start
+    for _ in range(n):
+        if street[i] and not street[i - 1]:
+            j = i
+            while street[(j + 1) % n]:
+                j = (j + 1) % n
+            x1, y1 = classed[i][0], classed[i][1]
+            x2, y2 = classed[j][2], classed[j][3]
+            if math.hypot(x2 - x1, y2 - y1) >= least_ft:
+                out.append(bearing_deg(x1, y1, x2, y2))
+        i = (i + 1) % n
+    return out
+
+
+#: A lot whose street part is narrower than this (and than the zone's minimum
+#: lot width) while it widens behind is read as a flag lot and not measured:
+#: FLATS's flag-shape reading takes a pole to be no wider than 30 ft
+#: (flats/geom/flag_lot.py ``pole_max_ft``), and Portland's flag lot is one
+#: whose pole "at any point is less than the minimum lot width for the zone"
+#: (33.910.030.txt#L503-L507).
+FLAG_POLE_MAX_FT = 30.0
+
+
+def street_width_ft(geom, classed: list, most: float) -> float:
+    """The widest disc (at most ``most`` across) that fits in the lot with
+    its edge within `FLAG_REACH_FT` of a street line, to 0.1 ft; 0 where none."""
+    import shapely
+    from shapely.geometry import LineString
+
+    street = [LineString([(e[0], e[1]), (e[2], e[3])]) for e in classed if e[4] == "F"]
+    if geom is None or geom.is_empty or not street:
+        return 0.0
+    front = shapely.union_all(street)
+
+    def reaches(width: float) -> bool:
+        core = geom.buffer(-width / 2.0)
+        return not core.is_empty and core.distance(front) - width / 2.0 <= FLAG_REACH_FT
+
+    if reaches(most):
+        return most
+    lo, hi = 0.0, most
+    if not reaches(min(1.0, most)):
+        return 0.0
+    while hi - lo > 0.1:
+        mid = (lo + hi) / 2.0
+        lo, hi = (mid, hi) if reaches(mid) else (lo, mid)
+    return lo
+
+
+def measure_tier(r: dict, geom, min_width_ft: float | None) -> tuple[str, bool]:
+    """The tier `lotdims.dimensions` measures this lot at, and whether it is
+    an odd-shaped lot the screen labelled (``odd``: Steph 2026-12-06,
+    rulings.yaml 2026-12-06-odd-lot-width-measured).
+
+    A lot s4 classed plainly keeps its tier. A labelled lot on per-line
+    yards (A/B) is measured as odd. A labelled lot kept on the largest yard
+    all round (tier C, `wider_behind`) is measured as odd only where its
+    street part is at least `FLAG_POLE_MAX_FT` and the zone's minimum lot
+    width across -- no flag lot by either reading; a pole (s4's, or a narrower
+    street part) is not measured, since the codes measure a flag lot on its
+    flag portion. Anything else: tier C, unmeasured."""
+    if not r.get("lines_by"):
+        return r["tier"], False
+    if r["tier"] in ("A", "B"):
+        return r["tier"], True
+    if r.get("pole"):
+        return "C", False
+    need = max(FLAG_POLE_MAX_FT, float(min_width_ft or 0.0))
+    if street_width_ft(geom, r["edges"], need) < need:
+        return "C", False
+    return ("B" if len(r.get("front_bearings") or []) >= 2 else "A"), True
+
+
+def screen_labels(r: dict, mode: str, *, geom=None, side_over: bool = False,
+                  held_why: str = "") -> dict:
+    """`classify_lot`'s record for a lot it left tier C for its shape, its
+    rear and side lines labelled by the screen (Steph 2026-12-05, rulings.yaml
+    2026-12-05-odd-shapes-screen-decides) in the reading ``mode`` of the
+    lot's place (flats/config/lot_lines.yaml). Any other record comes back
+    as it went in.
+
+    The lot is read as the lines a person sees (`_person_lines`). Street,
+    alley and street-neighbour segments keep their class; every ordinary
+    segment takes its line's label: rear where the line's chord is within
+    `LABEL_REAR_DEG` of a street direction, else side. Where no line faces
+    a street and no alley closes the back, ``nearly_opposite`` and
+    ``opposite`` make every line touching no street line a rear line (none:
+    the triangle), and ``opposite`` draws the imaginary rear line too, as
+    ``imaginary`` and ``fallback`` always do (`imaginary_rear_lines`,
+    returned as ``rear_lines``). A flag lot (s4's pole or `wider_behind`) keeps tier C -- the largest yard
+    on every line, which holds every code's reading of a flag lot's front
+    line -- and every other labelled lot takes A or B by its street
+    directions. ``lines_by`` says which reading labelled it and why the lot
+    was irregular; ``lines_mode`` and ``irregular_why`` let
+    `without_streets` label its second readings the same way.
+
+    A lot stays tier C, held, with the reason added to ``tier_why``: in a
+    ``held`` place (``held_why``), in a zone whose side setback is larger
+    than its rear (``side_over``), and where the lines or the imaginary rear
+    line cannot be read.
+    """
+    if r.get("tier") != "C" or not r.get("edges"):
+        return r
+    base = r.get("tier_why", "")
+
+    def hold(why: str) -> dict:
+        return {**r, "tier_why": f"{base}; {why}" if base else why}
+
+    if mode == "held":
+        return hold(held_why or "the code sets these lot lines by a means not held as text")
+    if side_over:
+        return hold("the zone's side setback is larger than its rear, so a line in doubt "
+                    "has no stricter label")
+    classed = r["edges"]
+    beside = r.get("beside")
+    if beside is None or len(beside) != len(classed):
+        beside = _beside_street(classed)
+    status = [
+        e[4] if e[4] in ("F", "A") else ("B" if b else "O")
+        for e, b in zip(classed, beside)
+    ]
+    fronts = list(r.get("front_bearings") or [])
+    if not fronts:
+        seg = [(bearing_deg(*e[:4]), math.hypot(e[2] - e[0], e[3] - e[1]))
+               for e in classed if e[4] == "F"]
+        fronts = cluster_bearings(seg)
+    if not fronts:
+        return hold("no street line to label the others from")
+    # A line faces a street where it runs with a street direction, or with
+    # the chord of a whole run of street line (a curved front's ends): only
+    # ever more rear lines, never fewer.
+    facing = fronts + _front_run_bearings(classed)
+    got = _person_lines(classed)
+    if isinstance(got, str):
+        return hold(got)
+    kept, rounded, lines = got
+    n, k = len(classed), len(kept)
+    pts = [(float(e[0]), float(e[1])) for e in classed]
+    under = {j: _under(kept, j, n) for j in range(k)}
+    on_street = {j: any(status[q] == "F" for q in under[j]) for j in range(k)}
+    label: dict[int, str] = {}
+    for j in lines:
+        if not any(status[q] == "O" for q in under[j]):
+            continue
+        chord = bearing_deg(*pts[kept[j]], *pts[kept[(j + 1) % k]])
+        off = min(bearing_delta(chord, fb) for fb in facing)
+        label[j] = "R" if off <= LABEL_REAR_DEG else "S"
+
+    def touches_street(j: int) -> bool:
+        for step in (-1, 1):
+            q = (j + step) % k
+            while q != j:
+                if on_street[q]:
+                    return True
+                if not rounded[q]:
+                    break
+                q = (q + step) % k
+        return False
+
+    imaginary = mode in ("imaginary", "fallback")
+    if "R" not in label.values() and "A" not in status and mode in ("nearly_opposite", "opposite"):
+        for j in [j for j in label if not touches_street(j)]:
+            label[j] = "R"
+        if mode == "opposite":
+            imaginary = True
+
+    def beside_label(j: int, step: int) -> str | None:
+        q = (j + step) % k
+        while q != j and rounded[q]:
+            q = (q + step) % k
+        return label.get(q)
+
+    edges = [list(e) for e in classed]
+    for j in range(k):
+        if rounded[j]:
+            near = {beside_label(j, -1), beside_label(j, 1)}
+            cls = "R" if "R" in near else "S"
+        elif j in label:
+            cls = label[j]
+        else:
+            continue
+        for q in under[j]:
+            if status[q] == "O":
+                edges[q][4] = cls
+    from shapely.geometry import Polygon
+
+    shape = geom
+    if shape is None:
+        shape = Polygon(pts)
+        if not shape.is_valid:
+            shape = shape.buffer(0)
+    rear_lines: list = []
+    if imaginary:
+        rear_lines = imaginary_rear_lines(shape, edges, fronts)
+        if not rear_lines:
+            return hold("its imaginary rear lot line cannot be drawn")
+    pole = bool(r.get("pole")) or wider_behind(shape, classed)
+    tier = "C" if pole else ("B" if len(fronts) >= 2 else "A")
+    out = {
+        **r,
+        "tier": tier,
+        "tier_why": base if tier == "C" else "",
+        "edges": edges,
+        "lines_by": f"{mode}: {base}" if base else mode,
+        "lines_mode": mode,
+        "irregular_why": base,
+        "rear_lines": rear_lines,
+    }
+    if pole:
+        out["lines_by"] += " (flag lot: the largest yard on every line)"
+    return out
 
 
 def _alley_width(x1: float, y1: float, x2: float, y2: float, outward: float,
@@ -713,6 +1347,150 @@ def _open_way_kind(x1: float, y1: float, x2: float, y2: float, outward: float,
     return None
 
 
+#: Two lot lines lie equally near a street's dead end when their distances to
+#: it differ by less than this: the corner vertex they share
+#: (`street_end_spans`).
+STREET_END_TIE_FT = 0.5
+
+
+#: How far back along a street from its dead end its last bearing is read
+#: (`public_dead_ends`): far enough that a short last vertex pair, a jog at
+#: the bulb, does not turn it.
+STREET_END_BEARING_FT = 20.0
+#: How far along a lot line either side of a dead end's foot the street's
+#: end is taken to reach (`_street_end_span`): half a 60 ft right-of-way,
+#: the widest local street the cities print. The fabric gap around the foot
+#: can run on far past the street (an unmapped strip, a widening), and a
+#: frontage read off that gap would be longer than the street that ends
+#: there; capped, a frontage minimum is never met by land the street does
+#: not reach.
+STREET_END_HALF_ROW_FT = 30.0
+
+
+def public_dead_ends(way_geoms, way_limited=None) -> tuple[list, list]:
+    """Where the public streets a lot can front end, and the bearing of each
+    one's last `STREET_END_BEARING_FT` (`street_end_spans`): `dead_ends`'
+    test -- an endpoint exactly one segment touches -- on the public
+    centrelines (no alley, private road, drive, unimproved or unknown-type
+    line: the caller passes only those, `UNCONFIRMED_TYPES`), less any end a
+    freeway's or a ramp's centreline touches (a street running onto a ramp
+    has not ended). A public street that runs on as a private road, a drive
+    or an unconfirmed line has ended: its right-of-way stops where that line
+    begins."""
+    from collections import Counter
+
+    import shapely
+    from shapely.geometry import Point
+    from shapely.strtree import STRtree
+
+    seen: Counter = Counter()
+    bearing: dict = {}
+    for g in way_geoms:
+        if g is None or g.is_empty:
+            continue
+        for part in (shapely.get_parts(g) if g.geom_type != "LineString" else [g]):
+            c = part.coords
+            back = min(STREET_END_BEARING_FT, part.length)
+            for key, far in (
+                ((round(c[0][0]), round(c[0][1])), part.interpolate(back)),
+                ((round(c[-1][0]), round(c[-1][1])), part.interpolate(part.length - back)),
+            ):
+                seen[key] += 1
+                bearing[key] = bearing_deg(far.x, far.y, key[0], key[1])
+    keys = [k for k, v in seen.items() if v == 1]
+    if way_limited is not None:
+        limited = [g for g, k in zip(way_geoms, way_limited) if k is not None]
+        if limited:
+            tree = STRtree(limited)
+            keys = [k for k in keys
+                    if not len(tree.query(Point(k), predicate="dwithin", distance=1.0))]
+    return [Point(k) for k in keys], [bearing[k] for k in keys]
+
+
+class _Closed:
+    """``lot_private`` with the river, rail and water polygons closed too:
+    `_street_touch` reads a public polygon as the street, and a street's
+    end does not open onto a river (`street_end_spans`)."""
+
+    def __init__(self, private, barrier) -> None:
+        self.private, self.barrier = private, barrier
+
+    def __getitem__(self, j: int) -> bool:
+        return bool(self.private[j]) or (self.barrier is not None and bool(self.barrier[j]))
+
+
+def _street_end_span(x1: float, y1: float, x2: float, y2: float, outward: float, end,
+                     lot_tree, lot_geoms, lot_private, lot_barrier, ways) -> tuple[float, float] | None:
+    """The stretch of one lot line a public street's dead end ``end`` opens
+    onto, as ``(start_ft, end_ft)`` from the line's first point, or None.
+
+    The foot of the end on the line must be reached over open ground (the
+    straight run from the end to it enters no private taxlot for more than
+    `WIDE_ROAD_CROSS_MIN_FT`, and no river, rail or water polygon -- the
+    `_open_way` test, drawn from the street's end instead of from the line),
+    and the stretch is the run of the line around that foot with the street
+    across it (`_street_touch`: no neighbour's private land, no river two
+    feet out; ``ways`` the public centrelines alone, so a private road's
+    tract is the neighbour it is and not the public street's land), no more
+    than `STREET_END_HALF_ROW_FT` either side of the foot. A run narrower
+    than `STREET_ACROSS_MIN_FT` -- no right-of-way
+    that narrow carries traffic -- is a lot corner the street's land brushes,
+    or a gap between two neighbours, and is no street's end.
+    """
+    from shapely.geometry import LineString, Point
+
+    ln = math.hypot(x2 - x1, y2 - y1)
+    line = LineString([(x1, y1), (x2, y2)])
+    t = line.project(end)
+    foot = line.interpolate(t)
+    ex, ey = (x2 - x1) / ln, (y2 - y1) / ln
+    nx, ny = outward * ey, -outward * ex
+    inside = Point(foot.x - NEIGHBOUR_OFFSET_FT * nx, foot.y - NEIGHBOUR_OFFSET_FT * ny)
+    if end.distance(foot) > 0:
+        path = LineString([(end.x, end.y), (foot.x, foot.y)])
+        for j in lot_tree.query(path):
+            g = lot_geoms[j]
+            if g.contains(inside):
+                continue
+            x = path.intersection(g)
+            if x.is_empty:
+                continue
+            if lot_barrier is not None and lot_barrier[j]:
+                return None
+            if lot_private[j] and x.length > WIDE_ROAD_CROSS_MIN_FT:
+                return None
+    runs = _street_touch(x1, y1, x2, y2, outward, lot_tree, lot_geoms,
+                         _Closed(lot_private, lot_barrier), ways)
+    for a, b, on_street in runs:
+        if a - STREET_TOUCH_STEP_FT <= t <= b + STREET_TOUCH_STEP_FT and on_street:
+            a, b = max(a, t - STREET_END_HALF_ROW_FT), min(b, t + STREET_END_HALF_ROW_FT)
+            return (a, b) if b - a >= STREET_ACROSS_MIN_FT else None
+    return None
+
+
+def _split_at(parts: list, span: tuple[float, float], keep_outside: bool) -> list:
+    """`_street_touch` runs ``parts`` cut again at ``span``'s ends, as
+    ``(start_ft, end_ft, on_street, public)``: a run inside the span is the
+    public street's (``public`` where it is on the street at all); outside
+    it a run keeps what it was where ``keep_outside`` (the line was already
+    a street line by its midpoint), else it is the side line beside the
+    street's end. Pieces under half a foot join the piece before."""
+    a, b = span
+    out: list[list] = []
+    for t0, t1, s in parts:
+        for c0, c1, inside in ((t0, min(t1, a), False), (max(t0, a), min(t1, b), True),
+                               (max(t0, b), t1, False)):
+            if c1 - c0 <= 0:
+                continue
+            on = s if (inside or keep_outside) else False
+            piece = [c0, c1, on, inside and on]
+            if out and (c1 - c0 < STREET_TOUCH_STEP_FT / 2 or out[-1][2:] == piece[2:]):
+                out[-1][1] = c1
+            else:
+                out.append(piece)
+    return [tuple(p) for p in out]
+
+
 def load_rail(path: Path):
     """The railroads of the OpenStreetMap extract (`RAIL_KEY`) as an array
     of lines in the working CRS, or None when the raw file is absent.
@@ -805,7 +1583,8 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                  lot_tree=None, lot_geoms=None, lot_private=None,
                  way_tree=None, way_geoms=None, lot_barrier=None,
                  street_limited=None, street_plain=None, way_limited=None,
-                 rail_tree=None, rail_geoms=None) -> dict:
+                 rail_tree=None, rail_geoms=None, end_tree=None, end_points=None,
+                 end_bearings=None) -> dict:
     """Classify one lot polygon. Returns dict of edge/tier attributes.
 
     ``alley_tree``/``alley_geoms`` hold the alley centerlines separately from
@@ -828,9 +1607,11 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     river, rail or water. Given with the fabric, an edge the midpoint test
     misses and no alley claims is a street edge when the right-of-way is open
     across it to one of those centrelines (`_open_way`): a lot line on a road
-    too wide for the 50 ft test -- on a lot the midpoint test already put on
-    a street or alley only; a lot it found landlocked stays tier D. Not
-    given, the midpoint test alone decides, as it did until 2026-11-18.
+    too wide for the 50 ft test. On a lot the midpoint test found
+    landlocked only a plain public street counts (``street``): a freeway's,
+    a ramp's or a railroad's way leaves it tier D (FOLLOWUPS 201 open 2,
+    2026-12-05). Not given, the midpoint test alone decides, as it did until
+    2026-11-18.
 
     ``street_limited``/``street_plain`` (parallel to ``street_geoms``) and
     ``way_limited`` (parallel to ``way_geoms``) say which centrelines are a
@@ -845,6 +1626,22 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     is a street lot line is the code's question, and FLATS reads the lot
     without it as well (`limited_readings`). Not given, ``way_kinds`` is
     None on every edge.
+
+    ``end_tree``/``end_points`` hold where the public streets end
+    (`public_dead_ends`) and ``end_bearings`` (parallel) the bearing of each
+    street's last stretch. Given with the fabric, a public street whose end
+    lies within the threshold of the lot and meets it over open ground makes
+    the stretch of line it opens onto a street line (`_street_end_span`,
+    dead-end-frontage 2026-12-05): the midpoint test misses a street end
+    that meets a long line off its middle, and the open-way rays, cast
+    square out of the line, run alongside a street that ends on it and never
+    cross it. The same end meeting a line only a private road or drive made
+    a street line makes that stretch the public street's. And such a line
+    with the right-of-way open across it to a public street too wide for the
+    midpoint test (`_open_way_kind`) is the public street's along its
+    length. Those stretches come back marked ``public_way`` (parallel to
+    ``edges``), and `street_kinds` reads them as a public street whatever
+    drive runs nearer.
     """
     import shapely
     from shapely.geometry import LineString, Point
@@ -860,7 +1657,7 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
         if ln < 1.0:
             continue
         edges.append((x1, y1, x2, y2, ln, bearing_deg(x1, y1, x2, y2)))
-    none = {"tier": "D", "edges": [], "front_bearings": [], "frontage_ft": 0.0,
+    none = {"tier": "D", "tier_why": "", "edges": [], "front_bearings": [], "frontage_ft": 0.0,
             "alley_width_ft": None, "alley_edges_demoted": 0,
             "neighbour_samples": [], "street_rays": [], "alley_cover": []}
     if not edges:
@@ -910,18 +1707,22 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
 
     # A road too wide for the midpoint test (FOLLOWUPS 201 item 5): an edge
     # no street or alley claimed is a street edge where the right-of-way is
-    # open across it to a public street. Only on a lot the midpoint test
-    # already put on a public way: it adds the corner's second street, the
-    # through lot's other one. A lot it found landlocked stays tier D and
-    # RED -- giving it a frontage moves it toward GREEN, which is a separate
-    # change with its own read (audit_landlocked.py), not this one.
-    if way_tree is not None and lot_tree is not None and (any(front_flags) or any(alley_flags)):
+    # open across it to a public street. On a lot the midpoint test already
+    # put on a public way it adds the corner's second street, the through
+    # lot's other one. On a lot it found landlocked (FOLLOWUPS 201 open 2,
+    # 2026-12-05) only a plain public street counts: a freeway's, a ramp's
+    # or a drive's way across the open ground leaves the lot tier D, so a
+    # lot with no street but a limited way is never given one.
+    if way_tree is not None and lot_tree is not None:
+        on_way = any(front_flags) or any(alley_flags)
         for k, ((x1, y1, x2, y2, ln, _b), dist) in enumerate(zip(edges, dists)):
             if front_flags[k] or alley_flags[k] or dist > WIDE_ROAD_RAY_FT + ln / 2:
                 continue
             got = _open_way_kind(x1, y1, x2, y2, outward, lot_tree, lot_geoms,
                                  lot_private, lot_barrier, way_tree, way_geoms,
                                  way_limited, rail_tree, rail_geoms)
+            if not on_way and got != "street":
+                continue
             front_flags[k] = got is not None
             way_kinds[k] = None if got == "street" else got
     # A midpoint street edge only a freeway or ramp made (above) is a
@@ -935,6 +1736,68 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                                  lot_private, lot_barrier, way_tree, way_geoms,
                                  way_limited, rail_tree, rail_geoms)
             way_kinds[k] = None if got == "street" else _stricter(way_kinds[k], got)
+
+    # A public street's end that meets the lot (dead-end-frontage,
+    # 2026-12-05). The midpoint test misses an end that meets a long line
+    # off its middle (1S2E08DB -01100: SE 77th Ave ends on the north line's
+    # east 25 ft, 62 ft from its midpoint), and the open-way rays run
+    # alongside such a street and never cross it. Each public dead end
+    # within the threshold of the lot is followed to its foot on the lot's
+    # nearest line (both lines at a shared corner); a nearest line the
+    # midpoint test already gave a public street is left to `_street_touch`,
+    # which cuts it where the street is, and an alley line to the alley. Where the end reaches the foot over open ground,
+    # the run of the line around the foot with the street across it is a
+    # street line (`_street_end_span`). A line only a private road or drive
+    # made a street line takes the public street's span the same way, and
+    # takes the whole open way when a public street too wide for the
+    # midpoint test lies open across it (`_open_way_kind`): the drive nearer
+    # the line does not hide the street.
+    public: dict[int, tuple[float, float]] = {}
+    if lot_tree is not None and (end_tree is not None or way_tree is not None):
+        drive_only = [False] * len(edges)
+        if street_plain is not None:
+            for k, (x1, y1, x2, y2, _ln, _b) in enumerate(edges):
+                if not front_flags[k] or way_kinds[k] is not None or dists[k] > threshold_ft:
+                    continue
+                mid = Point((x1 + x2) / 2, (y1 + y2) / 2)
+                near = street_tree.query(mid, predicate="dwithin", distance=threshold_ft)
+                drive_only[k] = not any(street_plain[int(j)] for j in near)
+        if way_tree is not None:
+            for k, (x1, y1, x2, y2, ln, _b) in enumerate(edges):
+                if not drive_only[k]:
+                    continue
+                got = _open_way_kind(x1, y1, x2, y2, outward, lot_tree, lot_geoms,
+                                     lot_private, lot_barrier, way_tree, way_geoms,
+                                     way_limited, rail_tree, rail_geoms)
+                if got == "street":
+                    public[k] = (0.0, ln)
+        if end_tree is not None and end_points:
+            lines = [LineString([(e[0], e[1]), (e[2], e[3])]) for e in edges]
+            deep = geom.buffer(-NEIGHBOUR_OFFSET_FT)
+            for i in end_tree.query(geom, predicate="dwithin", distance=threshold_ft):
+                end = end_points[int(i)]
+                if deep.contains(end):
+                    continue  # a centreline drawn into the lot is no street the lot abuts
+                ds = [line.distance(end) for line in lines]
+                least = min(ds)
+                nearest = [k for k, d in enumerate(ds) if d <= least + STREET_END_TIE_FT]
+                along = end_bearings[int(i)] if end_bearings is not None else None
+                for k in nearest:
+                    if (front_flags[k] and not drive_only[k]) or alley_flags[k]:
+                        continue  # the street's already (`_street_touch` cuts it), or the alley's
+                    if along is not None and bearing_delta(edges[k][5], along) <= PARALLEL_TOL_DEG:
+                        continue  # a line running beside the street's end, not one it meets
+                    x1, y1, x2, y2, ln, _b = edges[k]
+                    span = _street_end_span(x1, y1, x2, y2, outward, end, lot_tree, lot_geoms,
+                                            lot_private, lot_barrier, (way_tree,))
+                    if span is None:
+                        continue
+                    a, b = public.get(k, span)
+                    public[k] = (min(a, span[0]), max(b, span[1]))
+    first_front = list(front_flags)
+    for k in public:
+        front_flags[k] = True
+        way_kinds[k] = None
 
     # A lot with an alley and no street: the alley is its frontage, as it
     # was before alleys were told apart. Demoting it would make the lot
@@ -953,16 +1816,22 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     # neighbour samples below are all read off the cut edges. A line the
     # street runs the whole of is left exactly as it was.
     beside = [False] * len(edges)
+    public_way = [False] * len(edges)
     if lot_tree is not None and any(front_flags):
         ways = (street_tree, alley_tree)
         cut, cut_front, cut_alley, cut_width, cut_beside, cut_kind = [], [], [], [], [], []
-        for e, is_front, is_alley, width, kind in zip(
+        cut_public = []
+        for k, (e, is_front, is_alley, width, kind) in enumerate(zip(
             edges, front_flags, alley_flags, alley_widths, way_kinds
-        ):
+        )):
             x1, y1, x2, y2, ln, b = e
             parts = (
                 _street_touch(x1, y1, x2, y2, outward, lot_tree, lot_geoms, lot_private, ways)
                 if is_front else [(0.0, ln, True)]
+            )
+            parts = (
+                _split_at(parts, public[k], keep_outside=first_front[k]) if k in public
+                else [(t0, t1, s, False) for t0, t1, s in parts]
             )
             if len(parts) == 1:
                 cut.append(e)
@@ -970,9 +1839,10 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                 cut_alley.append(is_alley)
                 cut_width.append(width)
                 cut_beside.append(is_front and not parts[0][2])
-                cut_kind.append(kind)
+                cut_kind.append(None if parts[0][3] else kind)
+                cut_public.append(parts[0][3])
                 continue
-            for t0, t1, on_street in parts:
+            for t0, t1, on_street, pub in parts:
                 px1, py1 = x1 + (x2 - x1) * t0 / ln, y1 + (y2 - y1) * t0 / ln
                 px2, py2 = x1 + (x2 - x1) * t1 / ln, y1 + (y2 - y1) * t1 / ln
                 cut.append((px1, py1, px2, py2, t1 - t0, b))
@@ -980,11 +1850,13 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
                 cut_alley.append(False)
                 cut_width.append(None)
                 cut_beside.append(not on_street)
-                cut_kind.append(kind)
+                cut_kind.append(None if pub else kind)
+                cut_public.append(pub)
         edges, front_flags, alley_flags, alley_widths, beside = (
             cut, cut_front, cut_alley, cut_width, cut_beside
         )
         way_kinds = cut_kind
+        public_way = cut_public
 
     if not any(front_flags):
         return {**none, "alley_edges_demoted": demoted}
@@ -1070,11 +1942,22 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
     pole_like = len(parts) > 1 and max((p.area for p in parts), default=0) < 0.8 * sum(
         p.area for p in parts
     )
-    irregular = (
-        convexity < CONVEXITY_IRREGULAR
-        or len(edges) > MAX_EDGES_REGULAR
-        or pole_like
-    )
+    # Why a lot is tier C, in words a reviewer reads off the GEOM-UNREADABLE
+    # flag. A lot C only for its segment count is read again as lot lines
+    # (`read_as_lines`) and keeps A or B where that reading stands.
+    why = []
+    if convexity < CONVEXITY_IRREGULAR:
+        why.append(f"concave outline (area {convexity:.2f} of its convex hull)")
+    if pole_like:
+        why.append("a flag lot's pole")
+    if len(edges) > MAX_EDGES_REGULAR:
+        if why:
+            why.append(f"{len(edges)} boundary segments")
+        else:
+            reads, line_why, _lines = read_as_lines(classed, beside, front_bearings)
+            if not reads:
+                why.append(f"{len(edges)} boundary segments: {line_why}")
+    irregular = bool(why)
     if irregular:
         tier = "C"
     elif len(front_bearings) >= 2:
@@ -1084,6 +1967,7 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
 
     return {
         "tier": tier,
+        "tier_why": "; ".join(why),
         "edges": classed,
         "front_bearings": [round(b, 2) for b in front_bearings[:2]],
         "frontage_ft": round(frontage_ft, 1),
@@ -1093,6 +1977,11 @@ def classify_lot(geom, street_tree, street_geoms, threshold_ft: float,
         "street_rays": street_rays,
         "alley_cover": cover,
         "way_kinds": [k if c[4] == "F" else None for k, c in zip(way_kinds, classed)],
+        "public_way": [True if p and c[4] == "F" else None for p, c in zip(public_way, classed)],
+        # For `screen_labels`: whether the lot is a flag lot, and which S
+        # edges are a street line's neighbour stretch.
+        "pole": bool(pole_like),
+        "beside": list(beside),
     }
 
 
@@ -1371,7 +2260,8 @@ def park_across(results: list, orca_geoms, orca_kinds) -> list:
 
 def _drive_kind(x1: float, y1: float, x2: float, y2: float, lot_geom, lot_tlid: str,
                 street_tree, street_geoms, street_types, threshold_ft: float,
-                lot_tree, lot_geoms, lot_private, lot_built, fabric_tlid) -> str:
+                lot_tree, lot_geoms, lot_private, lot_built, fabric_tlid,
+                lot_tract=None) -> str:
     """What makes one street (``F``) edge a street edge. See `street_kinds`."""
     from shapely.geometry import Point
 
@@ -1407,15 +2297,90 @@ def _drive_kind(x1: float, y1: float, x2: float, y2: float, lot_geom, lot_tlid: 
         return "drive_off_lot"  # another lot stands between the line and the drive
     if all(
         lot_built[j] <= DRIVE_TRACT_MAX_BLDGVAL
-        and lot_geoms[j].buffer(-DRIVE_TRACT_MAX_WIDTH_FT / 2).is_empty
+        and (
+            lot_geoms[j].buffer(-DRIVE_TRACT_MAX_WIDTH_FT / 2).is_empty
+            # Wider somewhere (a turnaround bulb, a common area the road
+            # runs through) but a tract by the county roll (`RollTracts`).
+            or (lot_tract is not None and lot_tract[j])
+        )
         for j in holding
     ):
-        return "drive"  # an unbuilt strip the line abuts carries it: its tract
+        return "drive"  # an unbuilt strip or roll tract the line abuts carries it: its tract
     return "drive_off_lot"  # the drive of a built parcel next door
 
 
+class RollTracts:
+    """Which fabric polygons the county roll calls a tract or common parcel,
+    by FLATS's own roll test (:mod:`flats.geom.roll`, rulings 2026-10-09
+    tracts-and-zero-value-red and its two spares): land, building, total and
+    assessed value all exactly $0 AND either a tract parcel number (8xxxx,
+    9xxxx, TR, NONTL: ``tract``) or no real street address (``no_address``)
+    -- the latter spared, as the roll spares it, where at least
+    ``built_lots`` other lots on the same tax map page within
+    ``built_within_ft`` were built since ``built_since`` (a lot platted
+    this year looks exactly like this). A $0 parcel WITH an address is not
+    a tract (2026-10-09-zero-value-with-address-screened). Indexed like the
+    fabric; each answer is worked out on first use."""
+
+    def __init__(self, fabric, lot_geoms) -> None:
+        import numpy as np
+        import pandas as pd
+        from shapely.strtree import STRtree
+
+        from flats.geom import roll
+
+        self._roll = roll
+        tier = roll.load_rules().tier("no_address")
+        self._since = tier.built_since
+        self._lots = tier.built_lots
+        self._within = tier.built_within_ft
+        self._cols = {
+            c: fabric[c].to_numpy(dtype=object)
+            for c in ("TLID", "COUNTY", "SITEADDR", *roll.VALUE_FIELDS)
+        }
+        self._geoms = lot_geoms
+        years = pd.to_numeric(fabric["YEARBUILT"], errors="coerce").to_numpy(dtype=float)
+        self._built = (
+            np.flatnonzero((years >= self._since) & (years <= 2100))
+            if self._since is not None else np.array([], dtype=int)
+        )
+        self._built_tree = STRtree(lot_geoms[self._built]) if len(self._built) else None
+        self._memo: dict[int, bool] = {}
+
+    def _row(self, i: int) -> dict:
+        return {c: v[i] for c, v in self._cols.items()}
+
+    def _block(self, i: int) -> tuple[str, str]:
+        return self._roll.block({"county": self._cols["COUNTY"][i], "TLID": self._cols["TLID"][i]})
+
+    def __getitem__(self, j: int) -> bool:
+        j = int(j)
+        if j not in self._memo:
+            self._memo[j] = self._tract(j)
+        return self._memo[j]
+
+    def _tract(self, j: int) -> bool:
+        roll, r = self._roll, self._row(j)
+        if not roll.zero_value(r):
+            return False
+        if roll.tract_number(str(r.get("TLID") or "").rstrip()):
+            return True
+        if roll.real_address({"site_address": r.get("SITEADDR")}):
+            return False
+        if self._built_tree is None:
+            return True
+        page = self._block(j)
+        near = 0
+        for k in self._built_tree.query(self._geoms[j], predicate="dwithin", distance=self._within):
+            i = int(self._built[k])
+            if i != j and self._block(i) == page:
+                near += 1
+        return near < self._lots
+
+
 def street_kinds(results: list, lot_geoms_s3, lot_tlids, ways, threshold_ft: float,
-                 lot_tree, lot_geoms, lot_private, lot_built, fabric_tlid) -> list:
+                 lot_tree, lot_geoms, lot_private, lot_built, fabric_tlid,
+                 lot_tract=None) -> list:
     """What kind of way makes each street edge a street edge.
 
     `classify_lot` classes an edge ``F`` when its midpoint is within
@@ -1437,7 +2402,10 @@ def street_kinds(results: list, lot_geoms_s3, lot_tlids, ways, threshold_ft: flo
     Returns, per lot, a list parallel to its ``edges``: ``None`` on every
     edge that is not ``F``, else
 
-    * ``street`` -- a public way (any TYPE but 1700/1800) is within reach;
+    * ``street`` -- a public way (any TYPE but 1700/1800) is within reach,
+      or `classify_lot` found the public street's end opening onto the
+      stretch, or its right-of-way open across it (``public_way``,
+      dead-end-frontage 2026-12-05);
     * ``drive`` -- only a drive, and it runs in a gap in the fabric, on a
       right-of-way polygon, along the line itself, or on an unbuilt private
       polygon the line abuts (an HOA tract: building value at most
@@ -1445,6 +2413,15 @@ def street_kinds(results: list, lot_geoms_s3, lot_tlids, ways, threshold_ft: flo
     * ``drive_on_lot`` -- only a drive, and it runs inside this lot;
     * ``drive_off_lot`` -- only a drive, and it runs on a built parcel next
       door or behind another lot.
+
+    A polygon wider than `DRIVE_TRACT_MAX_WIDTH_FT` is still the drive's
+    tract where the county roll calls it a tract or common parcel
+    (``lot_tract``, `RollTracts`: the same test FLATS's roll reading rules
+    such a parcel out by, Steph 2026-10-09): a private road tract with a
+    turnaround bulb, or an HOA common area the road runs through
+    (access-street-400, 2026-12-05: 174 lots held only because their road's
+    tract is wide somewhere). ``None``: the roll was not read, the width
+    alone decides, as before.
 
     The last two are street edges by the file and by no code: the line
     abuts a neighbour (or nothing), and s4's front, corner and access all
@@ -1463,12 +2440,14 @@ def street_kinds(results: list, lot_geoms_s3, lot_tlids, ways, threshold_ft: flo
             out.append(None)
             continue
         street_tree, street_geoms, street_types = way
+        public = r.get("public_way") or [None] * len(r["edges"])
         out.append([
-            _drive_kind(e[0], e[1], e[2], e[3], geom, tlid, street_tree, street_geoms,
-                        street_types, threshold_ft, lot_tree, lot_geoms, lot_private,
-                        lot_built, fabric_tlid)
-            if e[4] == "F" else None
-            for e in r["edges"]
+            None if e[4] != "F"
+            else "street" if p
+            else _drive_kind(e[0], e[1], e[2], e[3], geom, tlid, street_tree, street_geoms,
+                             street_types, threshold_ft, lot_tree, lot_geoms, lot_private,
+                             lot_built, fabric_tlid, lot_tract)
+            for e, p in zip(r["edges"], public)
         ])
     return out
 
@@ -1508,7 +2487,7 @@ def without_streets(r: dict, drop: set[int]) -> dict:
     if not any(front) and any(alley):
         front, alley = alley, [False] * len(edges)
     if not any(front):
-        return {"tier": "D", "edges": [], "front_bearings": [], "frontage_ft": 0.0,
+        return {"tier": "D", "tier_why": "", "edges": [], "front_bearings": [], "frontage_ft": 0.0,
                 "alley_width_ft": None, "alley_edges_demoted": r.get("alley_edges_demoted", 0),
                 "neighbour_samples": [], "alley_cover": []}
     lengths = [math.hypot(e[2] - e[0], e[3] - e[1]) for e in edges]
@@ -1545,9 +2524,18 @@ def without_streets(r: dict, drop: set[int]) -> dict:
             ])
     cover = [c if cls[4] == "A" else None
              for c, cls in zip(r.get("alley_cover") or [None] * len(edges), classed)]
-    tier = "C" if r["tier"] == "C" else ("B" if len(fronts) >= 2 else "A")
-    return {
+    labelled = r.get("lines_mode")
+    tier = "C" if r["tier"] == "C" or labelled else ("B" if len(fronts) >= 2 else "A")
+    why = (r.get("irregular_why", "") if labelled else r.get("tier_why", "")) if tier == "C" else ""
+    if tier != "C" and len(classed) > MAX_EDGES_REGULAR:
+        # A lot `read_as_lines` let out of tier C is read again on the
+        # classes the streets that are left give it.
+        reads, line_why, _lines = read_as_lines(classed, None, fronts)
+        if not reads:
+            tier, why = "C", f"{len(classed)} boundary segments: {line_why}"
+    out = {
         "tier": tier,
+        "tier_why": why,
         "edges": classed,
         "front_bearings": [round(b, 2) for b in fronts[:2]],
         "frontage_ft": round(sum(ln for ln, f in zip(lengths, front) if f), 1),
@@ -1556,6 +2544,11 @@ def without_streets(r: dict, drop: set[int]) -> dict:
         "neighbour_samples": samples,
         "alley_cover": cover,
     }
+    if labelled:
+        # A lot the screen labelled (`screen_labels`) is labelled again on
+        # the streets that are left, by the same reading.
+        out = screen_labels({**out, "pole": r.get("pole", False)}, labelled)
+    return out
 
 
 def with_way_kinds(kinds: list, results: list) -> list:
@@ -1635,12 +2628,22 @@ def _dimension_terms(j, rule, area_sqft) -> dict:
     )
 
 
-def _extra_json(o, j) -> str | None:
-    """The second widths, as `lot_widths_json`; None where the city takes none."""
-    if not j.extra_width_measures:
-        return None
-    got = {} if o is None else {m: v for m, v in o.extra}
-    return json.dumps({m: got.get(m) for m in j.extra_width_measures})
+def _extra_json(o, j, every: dict | None = None) -> str | None:
+    """The second widths, as `lot_widths_json`; None where the city takes none.
+
+    ``every`` is :func:`lotdims.dimension_bounds` for a city whose front rule
+    is ``every``: on a corner lot no one front is measured, and the least and
+    the most of the width and the depth across its fronts go in as
+    ``every_width`` and ``every_depth`` ([least, most]) for FLATS to judge
+    (holds-lotdims, 2026-12-05).
+    """
+    out: dict = {}
+    if j.extra_width_measures:
+        got = {} if o is None else {m: v for m, v in o.extra}
+        out = {m: got.get(m) for m in j.extra_width_measures}
+    for key, pair in (every or {}).items():
+        out[f"every_{key}"] = pair
+    return json.dumps(out) if out else None
 
 
 def main() -> None:
@@ -1682,8 +2685,13 @@ def main() -> None:
     # jurisdiction and zone s2 gave each one) so an alley edge can be asked
     # whether the alley actually lies across it, and how wide it is, and
     # every non-street edge what zone lies across it.
-    s2 = read_stage("s2_lots", columns=["TLID", "wkb", "jurisdiction", "zone_raw", "split_zone", "BLDGVAL"])
+    s2 = read_stage("s2_lots", columns=[
+        "TLID", "wkb", "jurisdiction", "zone_raw", "split_zone", "BLDGVAL",
+        # The roll's own tract test (`RollTracts`, for `street_kinds`).
+        "COUNTY", "SITEADDR", "LANDVAL", "TOTALVAL", "ASSESSVAL", "YEARBUILT",
+    ])
     lot_geoms = np.array(list(s2["geom"]), dtype=object)
+    lot_tract = RollTracts(s2, lot_geoms)
     lot_private = ~s2["TLID"].astype(str).str.contains(NOT_A_TAXLOT_RE, regex=True).to_numpy()
     fabric_tlid = s2["TLID"].astype(str).to_numpy(dtype=object)
     lot_built = s2["BLDGVAL"].fillna(0.0).astype(float).to_numpy()
@@ -1713,6 +2721,13 @@ def main() -> None:
             [k is None and int(t) not in DRIVE_TYPES for k, t in zip(all_limited, all_types)]
         )
         way_limited = all_limited[is_way]
+        # Where the public streets end, for a street end that meets a lot
+        # line off its middle (`public_dead_ends`, `_street_end_span`).
+        is_public = is_way & ~np.isin(all_types, list(UNCONFIRMED_TYPES))
+        end_points, end_bearings = public_dead_ends(all_geoms[is_public],
+                                                    all_limited[is_public])
+        tree_end = STRtree(end_points) if end_points else None
+        print(f"s4: {len(end_points):,} public street ends")
         rail_geoms = load_rail(DATA_DIR / "raw" / f"{RAIL_KEY}.geojson")
         if rail_geoms is None:
             print(f"s4: raw/{RAIL_KEY}.geojson absent -- a railroad between a lot line and "
@@ -1723,6 +2738,7 @@ def main() -> None:
     else:
         way_geoms, tree_ways = None, None
         all_limited = all_plain = way_limited = rail_geoms = tree_rail = None
+        end_points, end_bearings, tree_end = [], None, None
     thr = rules.defaults.street_threshold_ft
     tol = rules.defaults.simplify_tolerance_ft
     alley_is_street = {
@@ -1746,6 +2762,7 @@ def main() -> None:
                 way_tree=tree_ways, way_geoms=way_geoms, lot_barrier=lot_barrier,
                 street_limited=all_limited, street_plain=all_plain, way_limited=way_limited,
                 rail_tree=tree_rail, rail_geoms=rail_geoms,
+                end_tree=tree_end, end_points=end_points, end_bearings=end_bearings,
             ))
         else:
             results.append(classify_lot(
@@ -1756,11 +2773,42 @@ def main() -> None:
                 street_limited=None if all_limited is None else all_limited[~is_alley],
                 street_plain=None if all_plain is None else all_plain[~is_alley],
                 way_limited=way_limited, rail_tree=tree_rail, rail_geoms=rail_geoms,
+                end_tree=tree_end, end_points=end_points, end_bearings=end_bearings,
             ))
         if n and n % 20000 == 0:
             print(f"  {n:,}/{len(lots):,}")
 
+    # The odd-shaped lots the screen labels itself (Steph 2026-12-05,
+    # rulings.yaml 2026-12-05-odd-shapes-screen-decides): each place's own
+    # reading of its rear and side lot lines (flats/config/lot_lines.yaml).
+    lot_lines = load_lot_lines()
+    for n, (geom, juris, zraw) in enumerate(zip(lots["geom"], lots["jurisdiction"], lots["zone_raw"])):
+        r = results[n]
+        if r["tier"] != "C":
+            continue
+        place = lot_lines_for(lot_lines, juris)
+        j = rules.jurisdictions.get(juris)
+        rule = j.rule_for(zraw) if j is not None else None
+        results[n] = screen_labels(r, place["mode"], geom=geom, side_over=side_over_rear(rule),
+                                   held_why=place["why"])
+    from collections import Counter as _LCounter
+
+    _labelled = _LCounter(r["lines_mode"] for r in results if r.get("lines_mode"))
+    print("s4 odd-shaped lots labelled by the screen: "
+          + (", ".join(f"{m} {v:,}" for m, v in sorted(_labelled.items())) or "none")
+          + f"; still tier C: {sum(1 for r in results if r['tier'] == 'C' and not r.get('lines_mode')):,}")
+
     lots["tier"] = [r["tier"] for r in results]
+    # Which reading labelled an odd-shaped lot's lines (`screen_labels`),
+    # carried onto FLATS's GEOM-LINES-BY-RULE flag; empty where s4's own
+    # classes stand. And the imaginary rear lot lines the envelope also
+    # takes the rear setback from, where that reading draws them.
+    lots["lines_by"] = [r.get("lines_by", "") for r in results]
+    lots["rear_lines_json"] = [json.dumps(r["rear_lines"]) if r.get("rear_lines") else None
+                               for r in results]
+    # Why a tier-C lot is C (`classify_lot`), carried onto FLATS's
+    # GEOM-UNREADABLE flag; empty on every other tier.
+    lots["tier_why"] = [r.get("tier_why", "") for r in results]
     lots["edges_json"] = [json.dumps(r["edges"]) for r in results]
     lots["front_bearings_json"] = [json.dumps(r["front_bearings"]) for r in results]
     lots["frontage_ft"] = [r["frontage_ft"] for r in results]
@@ -1779,7 +2827,8 @@ def main() -> None:
         by_all = (tree_all, all_geoms, all_types)
         ways = [by_all if alley_is_street.get(j, False) else by_street for j in lots["jurisdiction"]]
     kinds = street_kinds(results, lots["geom"], lots["TLID"].astype(str), ways, thr,
-                         tree_lots, lot_geoms, lot_private, lot_built, fabric_tlid)
+                         tree_lots, lot_geoms, lot_private, lot_built, fabric_tlid,
+                         lot_tract)
     kinds = with_way_kinds(kinds, results)
     lots["street_kind_json"] = [None if k is None else json.dumps(k) for k in kinds]
     if all_types is not None:
@@ -1916,9 +2965,14 @@ def main() -> None:
             continue
         rule = j.rule_for(zraw)
         a = None if area is None else float(area)
-        o = dimensions(
-            geom, r["edges"], r["front_bearings"], r["tier"],
-            **_dimension_terms(j, rule, a),
+        terms = _dimension_terms(j, rule, a)
+        # A lot the screen labelled is measured by the same definition, as
+        # an odd shape (Steph 2026-12-06, `measure_tier`, lotdims "Odd-shaped
+        # lots"): each form only where it names one line; a flag lot not.
+        tier, odd = measure_tier(r, geom, terms["min_width_ft"])
+        o = dimensions(geom, r["edges"], r["front_bearings"], tier, odd=odd, **terms)
+        every = None if o is not None else dimension_bounds(
+            geom, r["edges"], r["front_bearings"], tier, odd=odd, **terms
         )
         widths.append(
             float("nan") if o is None or o.width_ft is None else o.width_ft
@@ -1926,7 +2980,7 @@ def main() -> None:
         depths.append(
             float("nan") if o is None or o.depth_ft is None else o.depth_ft
         )
-        more.append(_extra_json(o, j))
+        more.append(_extra_json(o, j, every))
     lots["lot_width_ft"] = widths
     lots["lot_depth_ft"] = depths
     lots["lot_widths_json"] = more
@@ -1962,17 +3016,23 @@ def main() -> None:
             ):
                 rule = j.rule_for(zone_l[li])
                 a = None if area_l[li] is None else float(area_l[li])
-                o = dimensions(
-                    geoms[li], alt["edges"], alt["front_bearings"], alt["tier"],
-                    **_dimension_terms(j, rule, a),
-                )
+                terms = _dimension_terms(j, rule, a)
+                tier, odd = measure_tier(alt, geoms[li], terms["min_width_ft"])
+                o = dimensions(geoms[li], alt["edges"], alt["front_bearings"], tier,
+                               odd=odd, **terms)
                 if o is not None:
                     w, d = o.width_ft, o.depth_ft
-                widths_more = _extra_json(o, j)
+                every = None if o is not None else dimension_bounds(
+                    geoms[li], alt["edges"], alt["front_bearings"], tier, odd=odd, **terms
+                )
+                widths_more = _extra_json(o, j, every)
             if sans[li] is None:
                 sans[li] = {}
             sans[li][key] = {
                 "tier": alt["tier"],
+                "tier_why": alt.get("tier_why", ""),
+                "lines_by": alt.get("lines_by", ""),
+                "rear_lines": alt.get("rear_lines") or None,
                 "edges": alt["edges"],
                 "front_bearings": alt["front_bearings"],
                 "frontage_ft": alt["frontage_ft"],

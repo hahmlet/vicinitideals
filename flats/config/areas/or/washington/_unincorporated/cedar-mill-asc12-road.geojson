@@ -1,0 +1,346 @@
+{
+ "type": "FeatureCollection",
+ "name": "cedar_mill_asc12_road",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::2913"
+  }
+ },
+ "source": {
+  "map": "Cedar Hills - Cedar Mill Community Plan, Area of Special Concern No. 12, subsections b, c and h, which set 'ROW shall be 98 feet' for land development actions on three arterial stretches named by their cross streets in the text (no map of the stretches is printed). Placed on Metro's RLIS street centrelines as Metro publishes them (OregonMetro.RLIS 'Streets' FeatureServer layer 0, https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services/Streets/FeatureServer/0, queried 2026-12-04 inside -122.83,45.51,-122.78,45.535 with outSR 4326, fields PREFIX, STREETNAME, FTYPE, TYPE; raw response sha256 75a6d16bf0f7bfd0fd382a96b6b0749a2c06ccdb1afcb78d2de634322e4d1bba), the same centrelines the screen measures half-widths on, projected to EPSG:2913 and rounded to 0.01 ft.",
+  "quote": "or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L845-L849,L881,L887-L888,L891-L893,L898-L899,L966,L978-L979",
+  "inputs": {
+   "b": "Murray between Sherry Street and Cornell Road (L881, L887-L888). The plan prints 'Murray Road'; Metro names the arterial between Sherry and Cornell NW MURRAY BLVD, and NW MURRAY RD is the local street that runs north FROM Cornell, which never reaches Sherry. Cut at the centreline crossings of NW SHERRY ST and NW CORNELL RD.",
+   "c": "Barnes Road between Saltzman and 'where it intersects the Johnson Creek wetland (approximately 2,000 feet southeast of the Barnes/Saltzman intersection)' (L891-L893, L898-L899). Cut at the NW SALTZMAN RD crossing and where OpenStreetMap's Johnson Creek stream line (Overpass, 2026-12-04) crosses Barnes, 2574 ft along the centreline; Metro's Goal 5 wetland polygon (OregonMetro.RLIS 'Wetlands', FID 4461) comes nearest Barnes 88 ft off the centreline about 2,538 ft along. The longer reading is kept. Barnes changes from NW to SW at the NW 118th Avenue / W Stark Street crossing 1,669 ft along; every lot fronting the stretch past that crossing is in the City of Beaverton, whose code the county's plan does not govern.",
+   "h": "Cornell Road between Dale and 143rd (L966, L978-L979). Cut at the NW DALE AVE and NW 143RD AVE crossings. Subsections a and e (Cornell east of Dale, 90 ft, L851, L873, L921, L936) and d (Barnes between Saltzman and Cornell, 86 ft, L902, L919) are not here: the county's arterial 45 ft to centreline already meets their half-widths of 45 and 43 (CDC 302-2.14 C(1)(d), 302/302-2.txt#L47-L52)."
+  },
+  "traced_by": "Claude (cedar-mill-roads worker)",
+  "traced_on": "2026-12-04",
+  "drawn": false,
+  "how": "Not hand-traced: Metro's own centreline work between the crossings the plan's text names, computed (each end the centroid of the cross street's intersection with the named street, 3 ft tolerance). The lines are centrelines, so the drawn area's within_ft (60) reaches every lot whose street line could stand closer than the 49 ft half-width to them; a lot inside reads the plan's rows only on a street line Metro names as that street, and only within the bracketed stretch (flats/geom/dedication.py stretch reading), so a lot behind the frontage or across an end street gives up nothing more. EDGE_FT 0: the screen measures on the same centrelines.",
+  "counts": {
+   "length_ft": {
+    "b": 944,
+    "c": 2574,
+    "h": 3663
+   },
+   "note": "Taxlots within 60 ft (Metro 'Taxlots (Public)' and 'Zoning' services, 2026-12-04), Washington County zoning only, pod-capable zones: Cornell h, TO:BUS 11 and TO:R18-24 4 (one common tract, condominium unit lots); Barnes c, TO:R24-40 3 and TO:R18-24 1; Murray b, TO:R24-40 1. The rest is TO:RC, INST or IND (the pod refused) or the City of Beaverton."
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Cedar Hills - Cedar Mill ASC 12 subsection b: Murray Boulevard between Sherry Street and Cornell Road",
+    "SUBSECTION": "b",
+    "ROW_FT": 98,
+    "LENGTH_FT": 944,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7608765.5,
+      685644.15
+     ],
+     [
+      7608765.5,
+      685644.17
+     ],
+     [
+      7608767.57,
+      685659.18
+     ],
+     [
+      7608872.03,
+      685950.13
+     ],
+     [
+      7609130.96,
+      686513.65
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Cedar Hills - Cedar Mill ASC 12 subsection c: Barnes Road between Saltzman Road and the Johnson Creek wetland",
+    "SUBSECTION": "c",
+    "ROW_FT": 98,
+    "LENGTH_FT": 2574,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7612938.36,
+      683429.37
+     ],
+     [
+      7612895.81,
+      683482.1
+     ],
+     [
+      7612828.12,
+      683565.4
+     ],
+     [
+      7612737.55,
+      683705.44
+     ],
+     [
+      7612672.78,
+      683789.55
+     ],
+     [
+      7612576.05,
+      683880.4
+     ],
+     [
+      7612550.67,
+      683905.4
+     ],
+     [
+      7612450.97,
+      683970.59
+     ],
+     [
+      7612295.66,
+      684040.52
+     ],
+     [
+      7612106.67,
+      684142.75
+     ],
+     [
+      7611957.35,
+      684237.24
+     ],
+     [
+      7611890.54,
+      684293.07
+     ],
+     [
+      7611740.22,
+      684461.62
+     ],
+     [
+      7611725.04,
+      684479.87
+     ],
+     [
+      7611553.16,
+      684690.83
+     ],
+     [
+      7611448.89,
+      684817.23
+     ],
+     [
+      7611414.44,
+      684859.01
+     ],
+     [
+      7611400.92,
+      684878.36
+     ],
+     [
+      7611387.4,
+      684897.97
+     ],
+     [
+      7611374.38,
+      684917.76
+     ],
+     [
+      7611373.77,
+      684918.7
+     ],
+     [
+      7611361.36,
+      684937.81
+     ],
+     [
+      7611348.84,
+      684958.1
+     ],
+     [
+      7611336.82,
+      684978.58
+     ],
+     [
+      7611325.3,
+      684999.25
+     ],
+     [
+      7611313.78,
+      685020.1
+     ],
+     [
+      7611302.76,
+      685041.21
+     ],
+     [
+      7611292.24,
+      685062.5
+     ],
+     [
+      7611273.1,
+      685105.55
+     ],
+     [
+      7611245.14,
+      685171.4
+     ],
+     [
+      7611236.62,
+      685193.64
+     ],
+     [
+      7611228.6,
+      685216.05
+     ],
+     [
+      7611221.08,
+      685238.59
+     ],
+     [
+      7611214.56,
+      685259.33
+     ],
+     [
+      7611213.77,
+      685258.88
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Cedar Hills - Cedar Mill ASC 12 subsection h: Cornell Road between Dale Avenue and 143rd Avenue",
+    "SUBSECTION": "h",
+    "ROW_FT": 98,
+    "LENGTH_FT": 3663,
+    "EDGE_FT": 0.0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      7609593.98,
+      686165.86
+     ],
+     [
+      7609593.98,
+      686165.86
+     ],
+     [
+      7609342.27,
+      686355.91
+     ],
+     [
+      7609131.6,
+      686515.04
+     ],
+     [
+      7609097.07,
+      686541.33
+     ],
+     [
+      7608566.84,
+      686957.02
+     ],
+     [
+      7608385.46,
+      687099.22
+     ],
+     [
+      7608322.94,
+      687140.27
+     ],
+     [
+      7608157.8,
+      687248.67
+     ],
+     [
+      7607622.61,
+      687600.23
+     ],
+     [
+      7607219.59,
+      687864.97
+     ],
+     [
+      7607189.57,
+      687886.07
+     ],
+     [
+      7607172.56,
+      687897.37
+     ],
+     [
+      7607155.55,
+      687908.3
+     ],
+     [
+      7607138.53,
+      687918.97
+     ],
+     [
+      7607125.16,
+      687926.94
+     ],
+     [
+      7607078.38,
+      687953.2
+     ],
+     [
+      7607022.21,
+      687980.87
+     ],
+     [
+      7606957.42,
+      688008.67
+     ],
+     [
+      7606890.39,
+      688032.39
+     ],
+     [
+      7606829.74,
+      688050.09
+     ],
+     [
+      7606782.85,
+      688061.4
+     ],
+     [
+      7606762.84,
+      688065.58
+     ],
+     [
+      7606743.33,
+      688069.39
+     ],
+     [
+      7606723.32,
+      688072.82
+     ],
+     [
+      7606528.75,
+      688110.94
+     ],
+     [
+      7606528.75,
+      688110.94
+     ]
+    ]
+   }
+  }
+ ]
+}

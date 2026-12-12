@@ -165,6 +165,8 @@ def test_a_plain_interior_lot_on_a_main() -> None:
         "public_sewer": True,
         # FOLLOWUPS 205: a rectangle on a street is plainly not a flag lot.
         "pdx_flag_lot": False,
+        # pdx-gaps-1204: no street line is a private road or drive.
+        "pdx_shared_court_front": False,
     }
     # Every answer is one of the facts the module says it can observe.
     assert set(got) <= set(OBSERVABLE)
@@ -682,7 +684,11 @@ def test_the_flat_row_carries_the_verdict_the_signed_colour_and_what_leaned(
     written = json.loads(r["flags"]) if r["flags"] else []
     assert "RULE-UNSIGNED" not in {f["code"] for f in written}
     assert all("@" not in f["key"].split("|") for f in written)
-    assert r["binds"] == (json.dumps([b.as_json() for b in s.signed.binds], separators=(",", ":")) if s.signed.binds else "")
+    # Each bind as the screen signed it, with what it rests on attached
+    # (flats.score.cites, 2026-12-05); nothing else about it changes.
+    written_binds = json.loads(r["binds"]) if r["binds"] else []
+    assert [{k: v for k, v in b.items() if k != "cite"} for b in written_binds] == [b.as_json() for b in s.signed.binds]
+    assert all(b["cite"] for b in written_binds)
     # The room each passing standard had to spare (FOLLOWUPS 37(ii)), from
     # the signed answer like the binds, and only the passes: a miss is a
     # bind, never a margin.
