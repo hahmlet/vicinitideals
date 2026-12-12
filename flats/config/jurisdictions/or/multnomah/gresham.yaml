@@ -1325,6 +1325,1067 @@ readings:
       5.0700.natural-resource-overlay.txt#5 (chapter/nothing_here) over several section files, and
       this is one.]
     fingerprint: 47534b78955b9c26
+  "10.1711.txt#10.1711~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Affordability income limits for the affordable-housing bonus program and
+      manufactured-dwelling parks. The program only loosens standards, and the screen answers
+      market rate (ruling 2026-10-19). (or/multnomah/gresham/10/10.1711.txt#L5 "Each unit on the
+      property shall be made available to own or rent to families with incomes of 80 percent")
+    fingerprint: 2ff0300a6a8f16ad
+  "10.1743.txt#10.1743~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Affordability condition (60% MFI, 60-year covenant) of an affordable-housing
+      allowance. It is an optional program the screen does not take, and the screen answers market
+      rate. (or/multnomah/gresham/10/10.1743.txt#L8 "Each unit on the property shall be made
+      available to own or rent to families with incomes of 60 percent")
+    fingerprint: 91ee10a6cc4713a0
+  "3.0103.txt#3.0103~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Glossary entries: flood terms, bedroom, grocery, parking-lot landscaping scope,
+      remodel, signs, story/basement tests (the pod has no basement), substantial damage, trees
+      (ignored), visibility. None sets a standard that reaches the pod.
+      (or/multnomah/gresham/3/3.0103.txt#L552 "Landscaped areas that are located within ten (10)
+      feet of parking modules, internal drive aisles or parking stalls.")
+    fingerprint: c16136abd213eb1e
+  "3.0120.txt#3.0120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Overlay definitions: hillside footprint counting decks more than 6 ft above grade
+      (the pod has none), the High Slope Subarea definition (a map label, not a standard), and
+      floodplain substantial improvement of existing structures.
+      (or/multnomah/gresham/3/3.0120.txt#L9 "Building footprint also includes uncovered horizontal
+      structures such as decks, stairways and entry bridges")
+    fingerprint: 23aa7ac29a438bd9
+  "3.0150.txt#3.0150~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree definitions (root zone, DBH, dripline, pruning, protection zone). Trees are
+      ignored entirely (ruling 2026-11-01). (or/multnomah/gresham/3/3.0150.txt#L26 "Tree
+      Protection Zone. The area of protection located in a radius from the tree")
+    fingerprint: 7bcf1591955db20a
+  "3.0160.txt#3.0160~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions for temporary, intermittent and interim uses (agricultural sales,
+      commercial stands). These are commercial uses, not the pod.
+      (or/multnomah/gresham/3/3.0160.txt#L4 "The following definitions apply to Section 10.1400,
+      Temporary, Intermittent, and Interim Uses.")
+    fingerprint: 0968a6a664201ea0
+  "4.0130.txt#4.0130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 10 ft side-to-side spacing between several townhouse-style multi-family
+      structures on one lot. It is a loosening of the 20 ft separation, and the pod is one
+      structure. (or/multnomah/gresham/4/4.0130.txt#L181-L182 "except for townhouse style
+      multi-family dwellings on the same lot where a minimum of 10 feet")
+    fingerprint: 7cc4dd4128c697e5
+  "4.0133.txt#4.0133~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floor-area cap on limited retail inside OFR office complexes. It governs commercial
+      uses, not the pod. (or/multnomah/gresham/4/4.0133.txt#L10 "The uses do not exceed 20 percent
+      of the total office floor area")
+    fingerprint: 9e7f410fcfb0ee07
+  "4.0136.txt#4.0136~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flag-lot driveway travel lane of 12 to 20 ft. The pod's one driveway can be sized
+      inside that range, and the earlier ruling holds real flag lots off GREEN, so this cannot
+      make a false GREEN. (or/multnomah/gresham/4/4.0136.txt#L30 "shall have a minimum travel lane
+      width of 12 feet and a maximum width of 20 feet")
+    fingerprint: 68d099d287621681
+  "4.0137.txt#4.0137~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Large-lot subdivision option: purpose statement and the 8,000 to 14,000 sq ft
+      average lot size. This governs creating a subdivision (land division), and an existing lot
+      creates nothing. (or/multnomah/gresham/4/4.0137.txt#L9 "A large lot subdivision must have an
+      average lot size of at least 8,000 square feet")
+    fingerprint: 5dbc4f0d429d2670
+  "4.0150.txt#4.0150~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Distances for keeping poultry and livestock from residences. It governs animal
+      keeping, not placing the pod. (or/multnomah/gresham/4/4.0150.txt#L3 "provided the poultry is
+      kept 25 feet or more from any residence")
+    fingerprint: 3b9dba79254c9db7
+  "4.0220.txt#4.0220~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floor-area caps for commercial uses in NC. These are commercial buildings, and the
+      pod is NP in NC. (or/multnomah/gresham/4/4.0220.txt#L73 "Limited to gas stations and similar
+      retail uses with a maximum gross floor area of 10,000 square feet.")
+    fingerprint: b74c810542177e79
+  "4.0230.txt#4.0230~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Enclosure and outdoor-area limits for business activities in NC. These are
+      commercial uses, and the pod is NP in NC. (or/multnomah/gresham/4/4.0230.txt#L33 "At least
+      ninety-five percent (95%) of the business activities must be conducted within a completely
+      enclosed structure.")
+    fingerprint: 65206267339b91f0
+  "4.0320.txt#4.0320~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Industrial-district limits: retail floor area, office share, and industrial or
+      waste uses kept 100 ft from residential land. These locate industrial uses, not the pod.
+      (or/multnomah/gresham/4/4.0320.txt#L87 "waste management uses adjacent to residentially
+      designated land shall be located at least 100 feet")
+    fingerprint: f555e33b5c3edfa1
+  "4.0330.txt#4.0330~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Industrial table row on outdoor uses and storage. It governs industrial sites,
+      where the pod is not allowed. (or/multnomah/gresham/4/4.0330.txt#L19 "L. Outdoor Uses and
+      Outdoor Storage Uses Yes; 100% of the site area")
+    fingerprint: c1a613c773680e2a
+  "4.0331.txt#4.0331~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Industrial land
+      division, screening and setback of outdoor storage, and GI siding materials. These are
+      industrial standards and do not reach the pod. (or/multnomah/gresham/4/4.0331.txt#L18 "All
+      outdoor use and storage areas shall be set back a minimum of 25 feet from abutting public
+      rights-of-way.")
+    fingerprint: 97a44650f308149a
+  "4.0410.txt#4.0410~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): RTC purpose statement (buildings of at least two stories, parking behind). It is an
+      intent, not a measured standard, and the pod is two storeys with rear parking anyway.
+      (or/multnomah/gresham/4/4.0410.txt#L7 "with buildings of at least two stories, oriented to
+      streets and pedestrians, and with parking lots behind")
+    fingerprint: f85c49264e6e7991
+  "4.0420.txt#4.0420~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the SC multi-family mixed-use trigger (note 5) was read and dismissed as
+      neither our use nor our district. The other lines cover CC/MC commercial frontage,
+      commercial footprints, and industrial or school siting.
+      (flats/config/footnotes/or/multnomah/gresham.yaml#L452-L456 "applies to new multi-family in
+      the SC district; neither the use nor the district is ours")
+    fingerprint: c3698dcadff83ac8
+  "4.0430.txt#4.0430~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the townhouse lot widths (16 ft, 25 ft corner) and the shared-access
+      condition are carried as corridor min_frontage variants. The min-lot exemption is encoded.
+      L127 is the commercial max setback, which is another building.
+      (flats/config/footnotes/or/multnomah/gresham.yaml#L755-L758 "corridor min_frontage_ft
+      variants, when [unit_lots] 16 ft, corner 25 ft (the plat's shared access)")
+    fingerprint: 398c8989798fab6d
+  "4.0436.txt#4.0436~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Enclosure and outdoor-display limits for commercial uses in the corridor districts.
+      These are commercial, not the pod. (or/multnomah/gresham/4/4.0436.txt#L3 "At least 85
+      percent of the square footage devoted to on-site commercial uses shall be conducted within
+      an enclosed structure")
+    fingerprint: 8a924714bbaa4d51
+  "4.0437.txt#4.0437~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Building-coverage ratio for outdoor commercial uses. This is a commercial use, not
+      the pod. (or/multnomah/gresham/4/4.0437.txt#L5 "site area covered by buildings shall amount
+      to no less than 25 percent of the amount of site area used for outdoor storage")
+    fingerprint: 8e060a24c83bb3fb
+  "4.1120.txt#4.1120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Downtown floor-area caps for clinics and retail, outdoor commercial coverage, and
+      manufacturing floor-area caps. These are nonresidential uses only.
+      (or/multnomah/gresham/4/4.1120.txt#L89 "Clinics and Business and Retail Service and Trade:
+      The total floor area of all these uses combined is limited to 5,000")
+    fingerprint: 63d023b0fe4afee1
+  "4.1130.txt#4.1130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An FAR worked example; an optional credit toward the minimum-FAR calculation (a
+      loosening); and a 10 ft Main Ave step-back above 35 ft. The pod is about 20 ft tall, so the
+      step-back never reaches it. (or/multnomah/gresham/4/4.1130.txt#L128-L129 "A minimum 10-foot
+      building step-back on N Main Avenue is required on all stories above 35 feet.")
+    fingerprint: 2bc62a241b5ec207
+  "4.1131.txt#4.1131~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Specifications for optional Downtown FAR bonus elements (art, plazas, canopies,
+      roof gardens, structured parking). A bonus only loosens, and the screen does not take it.
+      (or/multnomah/gresham/4/4.1131.txt#L3-L5 Downtown bonus elements; L45 "It shall be
+      equivalent to at least 2 percent of the interior floor area")
+    fingerprint: afd763f758fd0263
+  "4.1132.txt#4.1132~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Downtown limit on outdoor retail display area. It governs commercial uses, not the
+      pod. (or/multnomah/gresham/4/4.1132.txt#L1 "the amount of site area for outdoor display of
+      materials for retail sales shall not exceed 15 percent")
+    fingerprint: 18924310fb79ff56
+  "4.1142.txt#4.1142~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Downtown street cross-section detail: appurtenances may protrude 1 ft into the
+      walk. This is public-sidewalk design, not a lot standard; dedication is held via the
+      right-of-way table. (or/multnomah/gresham/4/4.1142.txt#L28 "Appurtenances can protrude one
+      foot into the walk width.")
+    fingerprint: c45dcae5fe4aad64
+  "4.1152.txt#4.1152~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flagged lines are Multi-Family/Townhouse Style (5+ units), All Development
+      (excludes townhouses), commercial, open-space/planting/lighting design; the townhouse pod
+      here is already RED on every lot via held S10 offset, so parking lines are moot
+      (flats/config/jurisdictions/or/multnomah/gresham.yaml#L709 "There S10's 2 ft offset is held
+      and RED on every such lot")
+    fingerprint: 6c9caef9dbfec48c
+  "4.1220.txt#4.1220~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floor-area cap on a manufacturing component in Civic Neighborhood; the pod is
+      residential only (flats/provenance/docs/or/multnomah/gresham/4/4.1220.txt#L67 "The
+      manufacturing component shall occupy no more than 10,000 square feet of floor area per
+      site.")
+    fingerprint: cd20f5f2fe5bd8de
+  "4.1230.txt#4.1230~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Worked example of note 4: once frontage is met, OTHER buildings behind may exceed
+      the max setback. Loosens only; the pod is one building and the example sets no standard
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1230.txt#L82 "other buildings can be
+      constructed behind that building beyond the maximum setback")
+    fingerprint: 1bb1d2dfc6f55775
+  "4.1242.txt#4.1242~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Sidewalk clear-route
+      widths in Civic Neighborhood street-type cross sections are right-of-way improvements, not
+      where the pod sits on the lot (same as the earlier ruling)
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1242.txt#L17 "clear, accessible walking
+      route of a minimum 5 feet in width provided in a sidewalk of 6 feet")
+    fingerprint: b23a1e34f49850c3
+  "4.1252.txt#4.1252~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lines are multi-family, All Development, commercial, streets/dedication or design.
+      CN takes the pod only as townhouses, already RED via held S9 offset
+      (townhouse_offset_every_units), so the townhouse walkway/massing lines are moot
+      (flats/config/jurisdictions/or/multnomah/gresham.yaml#L317 "offset every two units
+      (4/4.1252.txt#L1859-L1862)")
+    fingerprint: e511c47efec7741b
+  "4.1312.txt#4.1312~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fire-suppression systems for Gresham Butte remodels over 50% are a Building Code
+      construction matter; no siting dimension
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1312.txt#L10 "shall be built with a fire
+      suppression system installed as above")
+    fingerprint: c299e8f7ee5a10ef
+  "4.1414.txt#4.1414~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Commercial floor-area cap in MDR-PV/HDR-PV; the pod has no commercial use
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1414.txt#L7 "The floor area occupied by a
+      commercial use or uses on a site shall not exceed 4,000 square feet.")
+    fingerprint: a0e3ff9021ca07fb
+  "4.1415.txt#4.1415~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L161 is a garage-setback relief (the pod has no garage). L163's 30 ft arterial
+      maximum front setback was read and dismissed in footnotes: the pod sits at the front with
+      the court behind, so a maximum cannot stop the fit
+      (flats/config/footnotes/or/multnomah/gresham.yaml#L1338 "this layer encodes no maximum
+      setback in Pleasant Valley, and a maximum cannot stop a pod fitting")
+    fingerprint: 7a0700bbeb49bd33
+  "4.1423.txt#4.1423~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Ground-floor commercial frontage, commercial footprint and retail caps, and retail
+      share of mixed-use buildings in PV mixed-use districts. These govern commercial/mixed-use
+      buildings, not the residential pod
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1423.txt#L88 "maximum building footprint for
+      any building occupied entirely by a commercial use")
+    fingerprint: a627d9402fa52a4c
+  "4.1424.txt#4.1424~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Optional max-setback extension to 20 ft for commercial/mixed-use buildings; it
+      applies to commercial and mixed-use buildings and lifts the maximum for standalone
+      residential (flats/provenance/docs/or/multnomah/gresham/4/4.1424.txt#L48 "This requirement
+      applies to commercial and mixed -use buildings.")
+    fingerprint: 9ea60cbd3bf933d9
+  "4.1428.txt#4.1428~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Share of commercial activity that must be enclosed, and outdoor display/storage
+      limits, for commercial uses in PV; the pod is residential
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1428.txt#L2 "business activities in
+      connection with commercial uses permitted in Table 4.1424")
+    fingerprint: 246e45494e947aaa
+  "4.1433.txt#4.1433~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Setbacks in the PL-PV Public Land sub-district, reserved for government-owned
+      public facilities (parks, schools); the pod is not placed there
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1430.txt#L4 "PL-PV is reserved for
+      designated public facilities and shall only apply to land owned by governmental agencies")
+    fingerprint: e2ace41b86541534
+  "4.1505.txt#4.1505~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Purpose sentence ('intended to provide') naming typical lot sizes; it sets no
+      standard. LDR-SW lot and density standards come from Table 4.1508, held per the earlier
+      ruling (flats/provenance/docs/or/multnomah/gresham/4/4.1505.txt#L3 "It is intended to
+      provide for standard lot (6,000-7,500 sq. ft.) housing developments.")
+    fingerprint: 8b12ceee6dce1061
+  "4.1507.txt#4.1507~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Wall-sign allowance per live-work unit; signs and live-work are not the pod
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1507.txt#L87 "A fascia, awning, or painted
+      wall sign limited to 32 square feet is permitted per each unit.")
+    fingerprint: 02677e8b29a254dc
+  "4.1520.txt#4.1520~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Commercial/retail/clinic/office floor-area caps and an ancillary-use share in
+      Springwater commercial and employment districts. The 35,000 sq ft footprint cap can never
+      bind a 2,000 sq ft pod (flats/provenance/docs/or/multnomah/gresham/4/4.1520.txt#L92 "maximum
+      building ground floor footprint size permitted for any building shall be 35,000 square
+      feet")
+    fingerprint: 008e429db37f50dd
+  "4.1521.txt#4.1521~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Optional max-setback extension in VC-SW/RTI-SW/IND-SW; Quadplex and Townhouse are
+      NP in all of them (earlier ruling), and the line only loosens a maximum
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1521.txt#L63 "maximum front or street side
+      setback of up to 20 feet may be permitted when enhanced pedestrian spaces")
+    fingerprint: 3c900d3c19423f8e
+  "4.1527.txt#4.1527~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Share of business activity that must be enclosed, and outdoor display/storage
+      limits, for VC-SW/RTI-SW commercial and industrial uses; the pod is residential
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1527.txt#L2 "business activities in
+      connection with permitted uses in the VC-SW or the RTI-SW zone")
+    fingerprint: 4bd5504cae9b7ea3
+  "4.1528.txt#4.1528~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: L11 exempts small
+      accessory structures and conversions. L12 lists permit application drawings (a later stage).
+      L37 is a storefront element encouraged for retail, service or office buildings. None of
+      these reaches the pod. (flats/provenance/docs/or/multnomah/gresham/4/4.1528.txt#L36 "For
+      buildings designed to house most types of retail, service, or office businesses, traditional
+      storefront elements are encouraged")
+    fingerprint: 2e37ff242961eaa6
+  "4.1565.txt#4.1565~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Springwater tree preservation and planting inches per 1,000 sq ft, with a tree-fund
+      option any lot can meet. Trees are ignored by standing decision. This matches the earlier
+      design ruling on the same section.
+      (flats/config/jurisdictions/or/multnomah/gresham.yaml#L917 "4.1565.txt#4.1565";
+      4.1565.txt#L11 "The applicant may choose to meet one or more of these options.")
+    fingerprint: f1ddc4b00c2b65c5
+  "4.1566.txt#4.1566~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A cap on lawn area as a share of undeveloped site (landscape material) and a
+      tree-protection fence during construction. These are landscape design and construction
+      stage, not placement. (flats/provenance/docs/or/multnomah/gresham/4/4.1566.txt#L8 "The
+      maximum amount of lawn/sod area shall not exceed 10 percent of the undeveloped area of the
+      site.")
+    fingerprint: a119b1a508fdc1ae
+  "4.1568.txt#4.1568~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The Springwater green-building points apply only to mixed-use, industrial and
+      office buildings, not to residential middle housing.
+      (flats/provenance/docs/or/multnomah/gresham/4/4.1568.txt#L6 "For mixed-use, industrial and
+      office buildings, a total of 3 points shall be earned")
+    fingerprint: 6301114858daa8fb
+  "5.0120.txt#5.0120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The floodproofing alternative for non-residential construction does not reach the
+      residential pod. The residential BFE+1 rule is held by the fema_sfha flag.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0120.txt#L39 "any commercial, industrial,
+      institutional or other non-residential structure shall either have the lowest floor")
+    fingerprint: a1c2ecc043e5b4ed
+  "5.0126.txt#5.0126~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): AO-zone lowest-floor elevation is a construction standard (how the building is
+      built), not placement. AO zones are FIRM SFHA areas, and the fema_sfha flag keeps those lots
+      out of GREEN. (flats/provenance/docs/or/multnomah/gresham/5/5.0126.txt#L8 "shall have the
+      lowest floor (including basement) elevated above the highest grade adjacent to the
+      building"; flats/config/reason_cites.yaml#L286 "fema_sfha")
+    fingerprint: 98c085d3b51ee6d2
+  "5.0204.txt#5.0204~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A ban on stockpiling woody debris near landslide deposits is a site activity, not
+      the pod's placement. HGRO ground is carved and flagged anyway.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0204.txt#L6 "Stockpiling of woody debris is
+      prohibited as follows:")
+    fingerprint: b1023be0e9a517f8
+  "5.0205.txt#5.0205~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The HGRO permit exemptions outside the HSS, with their conditions, only loosen the
+      rules. HGRO is carved and flagged.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0205.txt#L21 "the following uses and
+      activities are exempt from the permit requirements of the HGRO standards")
+    fingerprint: ca22f1f66953e295
+  "5.0207.txt#5.0207~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The critical root zones of trees within 50 ft of the disturbance area are an item
+      for the construction management plan the application must submit. This is application
+      contents, not a standard. (flats/provenance/docs/or/multnomah/gresham/5/5.0207.txt#L45
+      "Critical Root Zone of all trees to be preserved within the Disturbance Area and within 50
+      feet")
+    fingerprint: 22387224c547ac56
+  "5.0208.txt#5.0208~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The limit on exposed ground in the wet season is an erosion-control rule for the
+      construction period and programmatic permits. It is not placement.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0208.txt#L24 "No more than 500 square feet
+      of ground shall be left exposed between October 1 and May 1")
+    fingerprint: 002e4fbb0d42c117
+  "5.0210.txt#5.0210~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the HGRO disturbance limits for middle housing (6,000/4,000 sq ft, 40 ft) are
+      encoded by the gresham_hgro carve, which takes all HGRO ground (stricter than 55% for
+      multi-family), and the lot is flagged. Land-division lines are another stage. (Lot
+      Analysis/quadfit/config/overlays.yaml#L284-L286 "no more than 4,000 sq ft of the 6,000 may
+      be permanent. The carve takes all of it")
+    fingerprint: f005cad85dcaa804
+  "5.0211.txt#5.0211~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The HSS disturbance limits apply to single detached dwellings and duplexes, not the
+      pod. The pod is prohibited in the HSS, and that is held as the exact gresham_hillside carve.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0211.txt#L10 "apply to proposed single
+      detached dwellings, duplexes"; overlays.yaml#L275 "Quadplex, Townhouses ... prohibited in
+      HSS")
+    fingerprint: 96f62d818516de76
+  "5.0212.txt#5.0212~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): HGRO Alternative Review is discretionary relief: application contents and a
+      land-division exemption for flat land with a slope analysis. The screen never takes it.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0212.txt#L3 "Applicants who cannot or choose
+      not to comply ... may apply for Alternative Review")
+    fingerprint: 4de210c269e0dc86
+  "5.0214.txt#5.0214~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: these are the mapping protocols the city used to draw the HGRO and HSS. The
+      screen carves the city's own layers, so the slope and distance figures are already in the
+      geometry. (Lot Analysis/quadfit/config/overlays.yaml#L278 "mapped per 5.0214 within 5 ft of
+      35 percent slope concentrations")
+    fingerprint: f895ac7763514cb8
+  "5.0215.txt#5.0215~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The procedure for correcting the HGRO or HSS map (data accuracy, map scale,
+      submittal contents) is an application stage, not a placement standard.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0215.txt#L40 "A map shall be provided having
+      a scale of not less than 1-inch to 100 feet")
+    fingerprint: 83198285305f1fb4
+  "5.0216.txt#5.0216~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A list of enforcement
+      violations, including bare earth over 500 sq ft in the wet season. This is enforcement
+      during construction, not placement.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0216.txt#L9 "Bare earth over 500 square feet
+      during the wet weather period of October 1 to May 1")
+    fingerprint: f79a54b1932e8e30
+  "5.0605.txt#5.0605~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Glass reflectivity is only encouraged and is a material design detail. It is not
+      binding and not placement. (flats/provenance/docs/or/multnomah/gresham/5/5.0605.txt#L32 "The
+      maximum reflectivity of glass is encouraged to be no more than 20 percent.")
+    fingerprint: e4e702c60408524d
+  "5.0703.txt#5.0703~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: work within 50 ft of an RA owes the 5.0706(A) plan, and a PRA owes a 100 ft
+      review and submittal. Both are paperwork already flagged by gresham_hcra_site and
+      gresham_wetlands_site, and the PRA flag notes 5.0703(B). (Lot
+      Analysis/quadfit/config/overlays.yaml#L236 "5.0706(A): uses 'within 50 feet of an RA ...
+      required to submit a scale map, site plan'")
+    fingerprint: c3275628ebace61d
+  "5.0705.txt#5.0705~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): NRO exemptions (beyond 50 ft of an RA, minor encroachments, site investigations,
+      trails, utility poles) only loosen the rules. The exemption form is flagged and the RA is
+      carved. (flats/provenance/docs/or/multnomah/gresham/5/5.0705.txt#L19 "New site improvements
+      ... more than 50 feet from an RA."; overlays.yaml#L236)
+    fingerprint: 6c615bb10902498e
+  "5.0706.txt#5.0706~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: work within 50 ft of an RA owes a map, site plan and construction management
+      plan (Type I). The gresham_hcra_site flag already cites this exact sentence. It is a permit
+      step, not placement. (Lot Analysis/quadfit/config/overlays.yaml#L236 "5.0706(A): uses
+      'within 50 feet of an RA, but are not within an RA, are required to submit")
+    fingerprint: 8b7d4f1fa7e0358e
+  "5.0707.txt#5.0707~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: These are NRO
+      application contents: tree root zones within 50 ft and the extent of the tree survey. They
+      are submittal items, and trees are ignored.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0707.txt#L26 "Critical Root Zone of all
+      trees to be preserved within 50 feet of the disturbance")
+    fingerprint: ac6568dd8c0363d3
+  "5.0708.txt#5.0708~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An erosion review factor for a programmatic vegetation-work permit in the RA. It is
+      not the pod and not placement. (flats/provenance/docs/or/multnomah/gresham/5/5.0708.txt#L26
+      "Activities will be planned to prevent exposed soil areas of greater than 500 square feet")
+    fingerprint: da86b108ee1c9835
+  "5.0709.txt#5.0709~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L41 reduces setbacks and L50/L54 transfer density, both optional relief the screen
+      does not take. L10 shields lighting near the RA, a design detail.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0709.txt#L41 "the minimum building setback
+      of the base district may be reduced to any distance between the base district minimum and
+      three feet")
+    fingerprint: cdc6d8aa6930ee81
+  "5.0710.txt#5.0710~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 5.0710(A) middle-housing RA disturbance limits (6,000/4,000 sq ft, 40 ft)
+      are covered by the gresham_hcra carve, which takes all RA ground, plus the site flag. The
+      other lines cover utilities, stormwater, rights-of-way, trails, land division, PLA and other
+      uses, none of them the pod. (Lot Analysis/quadfit/config/overlays.yaml#L227 "citation: \"GDC
+      5.0710(A), Table 5.0714-1")
+    fingerprint: 9733dac0c56a6e7a
+  "5.0711.txt#5.0711~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mitigation planting rules (credit zones, survival monitoring, a 110% financial
+      guarantee) are bonding and post-approval obligations, not placement.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0711.txt#L113 "It shall be in an amount
+      adequate to cover 110 percent of the cost of performing the mitigation.")
+    fingerprint: fc97160ff8234a6c
+  "5.0712.txt#5.0712~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): NRO Alternative Review is discretionary relief. Its application contents and
+      financial guarantee are not taken by the screen.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0712.txt#L102 "It shall be in an amount
+      adequate to cover 110 percent of the cost of performing the mitigation.")
+    fingerprint: 0fff28fc10017d15
+  "5.0714.txt#5.0714~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 50 ft wetland buffer is carved by gresham_wetlands (buffer_ft 50) and
+      inside the city RA polygon. The inner 35 ft HVRA lies within that carve. (Lot
+      Analysis/quadfit/config/overlays.yaml#L243-L245 "buffer_ft: 50 ... GDC Table 5.0714-1 (50 ft
+      from delineated edge)")
+    fingerprint: a68e12d055994e2d
+  "5.0715.txt#5.0715~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Criteria for the city to amend the NRO map to add a wetland. This is a
+      map-maintenance procedure, not a lot standard.
+      (flats/provenance/docs/or/multnomah/gresham/5/5.0715.txt#L15 "the City will amend the NRO
+      map to add a wetland when the City or County receives significant evidence")
+    fingerprint: 344ff7f91ed21d49
+  "7.0410.txt#7.0410~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Manufactured dwelling park design standards (space size, park perimeter buffer,
+      park streets, storage sheds). They govern parks of rented dwelling spaces, not a 4-unit
+      building on an existing lot. (flats/provenance/docs/or/multnomah/gresham/7/7.0410.txt#L12
+      "Minimum length for any dwelling space shall be 50 feet")
+    fingerprint: cfb220e085d17449
+  "7.0420.txt#7.0420~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Gravel-driveway concession terms (relief), Hillside shared driveway (serves several
+      lots), single-detached driveway width, sustainable-option menu, solar-ready zone, side-wall
+      menu with a 10% glass option (ruled), entry door angle for transparency. All design, relief
+      or another building. (flats/provenance/docs/or/multnomah/gresham/7/7.0420.txt#L151 "Side
+      walls shall utilize clear glass for at least 10 percent of the total area")
+    fingerprint: 2c11f186ade4bf05
+  "7.0431.txt#7.0431~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Townhouse garage,
+      open-space menu, unit articulation and transparency are design details; the (H) side-wall
+      menu is met by option (a), the pod's 25 ft end wall being under 35 ft
+      (7.0431.txt#L102-L103). The plain card's encode order on (H) stays open separately.
+    fingerprint: 4208b277b6289cad
+  "7.0440.txt#7.0440~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cottage cluster design standards (courtyard, cottage orientation, cluster parking
+      location). They apply only to cottage cluster developments, not to the attached 4-unit pod.
+      (flats/provenance/docs/or/multnomah/gresham/7/7.0440.txt#L17 "Cottages shall be clustered
+      around a common courtyard")
+    fingerprint: 12565e82fed36c03
+  "7.0450.txt#7.0450~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The deeper front yard and wider side yard are options in the Housing Variety menu.
+      The pod meets the menu another way, for example by roof style (flat is listed), so these
+      lines bind nothing. (flats/provenance/docs/or/multnomah/gresham/7/7.0450.txt#L67 "Roof style
+      options include ... shed, or flat or combination thereof")
+    fingerprint: f24c962e49fdc650
+  "7.0451.txt#7.0451~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Amenity specs (pool, common green, plaza, garden, dog area, play area) for
+      residential subdivisions on sites of 2.5+ acres. The pod is on an existing lot and
+      subdivides nothing. (flats/provenance/docs/or/multnomah/gresham/7/7.0451.txt#L107 "Common
+      greens shall be a minimum of 1,200 square feet in size")
+    fingerprint: 5bd01e7293fe944c
+  "7.0510.txt#7.0510~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A design-review
+      reading note pairing each guideline with its standard (7.0510.txt#L56); Oregon wrote it, so
+      it is not an extraction fault, and it sets no measure: the ordinal 'fifth' tripped the prose
+      test. Guidance for the review stage.
+    fingerprint: e15ed93882963d79
+  "7.0512.txt#7.0512~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Most lines are design
+      menus, multi-family-only (plexes are out under 7.0502(B)) or trees. But L1360 makes
+      parking-area landscaping, including shared townhouse parking, 15% of the parking hardscape
+      including driveways. The earlier ruling found it unheld.
+      (flats/provenance/docs/or/multnomah/gresham/7/7.0512.txt#L1359-L1361 "including shared auto
+      parking areas for townhouse development, shall be 15 percent of the total hardscape parking
+      area") Work: Rockwood S5: landscaping >=15% of the parking hardscape incl. driveways/aisles,
+      for townhouse shared parking | the court and drive of the unit-lot form need extra
+      landscaped area | toward RED/REVIEW on tight Rockwood lots; also L629 8 ft parking setback
+      from ROW on secondary frontages (ALREADY ORDERED under L625) Checked: ALREADY ORDERED in
+      part by the condition card 7.0512 (applies, open lines); 15% parking landscaping in the
+      unit-lot form inside the traced Rockwood district.
+    fingerprint: 36eef52bd9e2cbc2
+  "9.0504.txt#9.0504~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The Manager may require a geotechnical report. This is application content at the
+      permit stage, not a siting standard.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0504.txt#L3-L4 "the Manager may require a
+      geotechnical report")
+    fingerprint: bf66fd52200726ad
+  "9.0520.txt#9.0520~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Applicability pointer to the Stormwater Management Manual (1,000 sq ft trigger).
+      The section holds no siting standard; the stormwater design itself is a later stage.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0520.txt#L3 "described in the Stormwater
+      Management Manual and apply to all development")
+    fingerprint: 85720c8fa06c3527
+  "9.0701.txt#9.0701~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Future Street Plan
+      purpose: a conceptual street plan for parcels within 600 ft. This is street and
+      land-division planning; an existing lot dedicates nothing.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0701.txt#L6 "is a conceptual plan in that
+      its adoption does not establish a precise alignment")
+    fingerprint: d230285704f7ebad
+  "9.0702.txt#9.0702~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): When a Future Street Plan must be submitted (application contents) and the
+      exemption for streets that need not continue. Procedure; no siting measure for the pod.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0702.txt#L12 "An applicant is required to
+      submit a Future Street Plan as part of an application")
+    fingerprint: 8ec9de2bd8e049af
+  "9.0710.txt#9.0710~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Future Street Plan
+      connectivity (a conceptual layout if no street is within 600 ft). This is street-system
+      design, not the pod on an existing lot.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0710.txt#L9 "the Future Street Plan shall
+      provide for a conceptual street layout")
+    fingerprint: d7e5e55080c96c4b
+  "9.0712.txt#9.0712~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Proposed street alignments must fall within 100 ft of the plan, or the plan is
+      revised. This is street layout and procedure; the pod builds no street.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0712.txt#L4 "all proposed alignments must be
+      within 100 feet of the location indicated")
+    fingerprint: 26701e82dabdbeea
+  "9.0822.txt#9.0822~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A 20 ft two-way / 12
+      ft one-way minimum paved driveway width reaches the court's drive where 9.0822 applies
+      (shared parking areas). The 12 ft vertical clearance (L36) is met by a surface court.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0822.txt#L23 "Driveways shall have a minimum
+      paved width of 20 feet for two-way circulation") Work: ALREADY ORDERED: 9.0822(A)(4)(a) 20
+      ft two-way driveway, together with the (A)(6) setback branch | sets the drive width to the
+      rear court in the shared-parking (unit_lots) form | toward RED on narrow lots Checked:
+      ALREADY ORDERED by the plain card 9.0822 (need_a_field).
+    fingerprint: fe169aec38b8984b
+  "9.0823.txt#9.0823~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking-lot landscaping (entry strip, interior 10%, islands, hedge breaks) lands
+      only on parking lots. Middle housing parking areas are not parking lots (3.0103 L711); the
+      unit-lot branch question stays with the open 9.0822 card.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0823.txt#L35 "surface parking lots shall
+      include landscaping to cover not less than ten percent")
+    fingerprint: ba1116fd71667d2a
+  "9.0824.txt#9.0824~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The raised 5 ft walkway is required only through parking lots of 50 or more spaces.
+      The pod's court has 4-8 stalls.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0824.txt#L4-L5 "through any parking lot of
+      50 or more spaces")
+    fingerprint: c823de12ab07332c
+  "9.0825.txt#9.0825~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the earlier ruling says the yaml holds the 24 ft two-way aisle (23/24 ft at
+      L2412-L2422; I did not re-check those lines, which have shifted). The compact-stall share is
+      a stall-mix design choice. (flats/config/jurisdictions/or/multnomah/gresham.yaml#L1067
+      "23/24 ft (gresham.yaml L2412-L2422; 9/9.0825.txt#L12,L42)")
+    fingerprint: 7a00b1fdb07e3f23
+  "9.0826.txt#9.0826~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Van-accessible stall geometry: the earlier ruling (gresham.yaml L1069-L1075, OSSC
+      1108.7.2) found the pod owes no accessible stall. The drop-off zone applies only 'where
+      provided', and the pod provides none.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0826.txt#L18 "Passenger Drop-off and Loading
+      Zones. Where provided, passenger drop-off and loading zones shall be located")
+    fingerprint: 1612a5521d5bf5e6
+  "9.0831.txt#9.0831~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle parking security gate height and short-term rack distance from the
+      entrance. Bicycle parking was read and deliberately not encoded because it takes no
+      placeable site area (gresham.yaml L103-L109). Racks are design.
+      (flats/config/jurisdictions/or/multnomah/gresham.yaml#L103 "The bicycle rows are read and
+      not encoded.")
+    fingerprint: 2492ae10db8c333f
+  "9.0832.txt#9.0832~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rack design, wall clearance and the 5 ft bicycle maneuvering aisle. These are
+      bicycle-rack details (design under the standing decision), and bicycle parking was
+      deliberately not encoded (gresham.yaml L103-L109).
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0832.txt#L15 "There must be an aisle at
+      least five feet wide behind all bicycle parking")
+    fingerprint: b56a173c0245aa34
+  "9.0840.txt#9.0840~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are off-street loading space sizes. Table 9.0840(C) requires no loading space
+      for Residential (earlier ruling, gresham.yaml L1085-L1091), so the pod has no required
+      loading space to size. (flats/provenance/docs/or/multnomah/gresham/9/9.0840.txt#L23 "Each
+      required off-street loading space, shall have a minimum length of 30 feet")
+    fingerprint: 7950c67811fa1e8f
+  "9.0850.txt#9.0850~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The surface-parking limit applies only to buildings larger than 65,000 sq ft. The
+      pod is about 4,000 sq ft. (flats/provenance/docs/or/multnomah/gresham/9/9.0850.txt#L12 "A
+      building larger than 65,000 square feet of floor area, shall not have surface parking")
+    fingerprint: 24a35080029da06f
+  "9.0851.txt#9.0851~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Every flagged line is a commercial, institutional or industrial row of Table 9.0851
+      (auto maximums and bicycle ratios). The residential rows are held or read as None
+      (gresham.yaml L1093-L1099). (flats/provenance/docs/or/multnomah/gresham/9/9.0851.txt#L44
+      "(a) Grocery Stores and 3.7 Spaces per 1,000 sq. ft.")
+    fingerprint: a2b03a1c2f8610a0
+  "9.0852.txt#9.0852~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L41 caps parking for commercial/industrial uses over 65,000 sq ft, not the pod. L47
+      is a 40,000 sq ft ceiling on Downtown surface lots, and the pod's 4-8 stall court is a few
+      thousand sq ft, so it cannot bind.
+      (flats/provenance/docs/or/multnomah/gresham/9/9.0852.txt#L47 "New surface parking lots in
+      the Downtown Plan District are limited to 40,000 square feet")
+    fingerprint: 761ec10195d04a7b
+  "9.0861.txt#9.0861~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are ground-floor use and transparency rules for parking structures. The pod
+      has a surface court and no garage (ruling 2026-09-08-pod-has-no-garage, gresham.yaml
+      L1109-L1115). (flats/provenance/docs/or/multnomah/gresham/9/9.0861.txt#L4 "For all new
+      multi- level parking structures, a minimum of 50 percent")
+    fingerprint: ecc302ce9a71c461
+  "a5.000.public-facilities.txt#~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Most lines are
+      other-stage: guarantees, model homes, permit release, wells/septic for two units or fewer,
+      block and alley length, intersections, light-rail lighting. L947 is the path/trail easement
+      width, which nothing holds.
+      (flats/provenance/docs/or/multnomah/gresham/a5.000.public-facilities.txt#L947 "Public
+      multi-use path easement width shall be a minimum of 20 feet") Work: ALREADY ORDERED: A5.508
+      path/trail easement width (20 ft, 15 ft for connector paths, 10 ft for trails; gresham.yaml
+      L409-L417, cant_tell) | a mapped path crossing the lot takes a strip off the pod's placeable
+      area | toward RED/REVIEW on lots crossed by a mapped path Checked: ALREADY ORDERED:
+      gresham.yaml#L409-L417 holds A5.508 path easement widths as cant_tell.
+    fingerprint: 191fd83d2942765b
+  "pws.6.03-6.04.txt#6.03~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L7 is ADA compliance. L11's 18%/13% grade breaks only define an undrivable approach
+      for the replacement exception. L54 caps a multifamily approach at 36 ft, and the pod's one
+      driveway fits under it. The spacing figures are held (driveway_spacing.yaml L578-L589).
+      (flats/provenance/docs/or/multnomah/gresham/pws.6.03-6.04.txt#L54 "Commercial, industrial
+      and multifamily driveway approaches shall be a maximum of 36 feet wide.")
+    fingerprint: 6e15034a29ed85fd
+  "pws.6.03-6.04.txt#6.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the clear vision area (the 3-10 ft obstruction band, the triangle
+      measurement, its exceptions) is encoded in the clear_vision: block of gresham.yaml from pws
+      6.04. The tree-trim exception is a tree rule and is ignored.
+      (flats/config/jurisdictions/or/multnomah/gresham.yaml#L126 "(pws.6.03-6.04.txt#L67-L119,
+      encoded in the `clear_vision:` block at the")
+    fingerprint: b7845969930aa3f9
+  "pws.txt#~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lines are pipe, stormwater, water, street-design, lighting, striping and
+      street-tree engineering specs (construction stage). The driveway and clear-vision lines
+      (L3720-L3819) duplicate pws 6.03-6.04: spacing is held in driveway_spacing.yaml, clear
+      vision in gresham.yaml. (flats/provenance/docs/or/multnomah/gresham/pws.txt#L3056 "of the
+      minor access street, including the turnaround, shall be 150 feet.")
+    fingerprint: d84c3b3d06424c94
+words:
+  "lot @ 7.0450.txt#l53":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Scoped to the housing-variety rule, which makes neighbouring structures differ in
+      form or design features. That is design, and no held number rests on this word.
+      (or/multnomah/gresham/7/7.0450.txt#L56 "Each residential structure shall differ from nearby
+      residential structures in at least on")
+    fingerprint: cc12ed619be023a7
+
+  "public works standards @ pws.txt#l1376":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: An extraction
+      misread: L1376 ends the Standard Details definition and L1377 defines Subdivision. Both are
+      land-division and public-works terms that move no held number.
+      (or/multnomah/gresham/pws.txt#L1377 "Subdivision To divide an area or tract of land into 4
+      or more lots")
+    fingerprint: 47aa0c956d13a684
 definitions:
   # "Corner Lot. A lot that has frontage on two or more streets. A corner lot
   # also includes a lot abutting the inside curve of a street with a delta

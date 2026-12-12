@@ -596,6 +596,227 @@ readings:
       the code-library cut detached the ruling made on sdc.16.164.landmarks.txt#16.170.020
       (chapter/nothing_here).]
     fingerprint: 8198403bc695f47e
+  "16.10.020.txt#16.10.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions only (abut, flood terms, net buildable acre, street-facing facade,
+      floor-area exclusion, story/first story, substantial improvement). None sets a standard; the
+      earlier ruling read net buildable acre the same way.
+      (flats/provenance/docs/or/washington/sherwood/16.10/16.10.020.txt#L2 "The following terms
+      shall have specific meaning when used in this Code:")
+    fingerprint: d677ea53b9b2e661
+  "16.106.020.txt#16.106.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Pavement-width caps (40 ft) and the half-street minimum (22 ft) apply to building
+      streets. That is street construction, and an existing lot dedicates nothing.
+      (flats/provenance/docs/or/washington/sherwood/16.106/16.106.020.txt#L10 "When a half street
+      is created, a minimum of 22 feet of driving surface shall be provided")
+    fingerprint: ca407501fbb088a2
+  "16.106.040.txt#16.106.040~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Intersection angle is
+      a street-design rule for new streets. The pod builds no street.
+      (flats/provenance/docs/or/washington/sherwood/16.106/16.106.040.txt#L18 "Streets shall
+      intersect as near to ninety (90) degree angles as practical")
+    fingerprint: 92603e68bae4e8b1
+  "16.106.060.txt#16.106.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 330 ft spacing between bike and pedestrian connections is street-network and
+      land-division design on public easements. An existing lot dedicates nothing.
+      (flats/provenance/docs/or/washington/sherwood/16.106/16.106.060.txt#L15 "with spacing
+      between connections of no more than 330 feet")
+    fingerprint: 32f85b003a57d8b0
+  "16.142.020.txt#16.142.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Habitat-mapping distances (50 ft, 200/150/100 ft) say what the applicant's plans
+      must show. They are application contents, not setbacks. The real setback comes from the CWS
+      layers, which are already carved.
+      (flats/provenance/docs/or/washington/sherwood/16.142/16.142.020.txt#L26 "the applicant shall
+      provide plans that show the location of resources on the property")
+    fingerprint: 8143cc9e69a828d6
+  "16.162.060.txt#16.162.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Old Town limit on how much floor area a home occupation may use. A home occupation
+      is a use, not the pod, and the Old Town overlay is ruled unencodable.
+      (flats/provenance/docs/or/washington/sherwood/16.162/16.162.060.txt#L13 "Home occupations
+      permitted as per Chapter 16.42 ... may occupy up to fifty percent")
+    fingerprint: bbe8f5675d77f8c2
+  "16.162.070.txt#16.162.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Old Cannery Area parking set at no more than 65% of the normal requirement. It only
+      lowers the required parking (not taken), and the Old Town overlay is ruled unencodable.
+      (flats/provenance/docs/or/washington/sherwood/16.162/16.162.070.txt#L14 "shall be no more
+      than sixty-five percent ( 65'1/c,) of that normally required")
+    fingerprint: 0101029712a36503
+  "16.162.080.txt#16.162.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Old Cannery Area design for commercial, institutional and mixed-use structures
+      (corner options, recessed entrances, building base). The pod is residential and the overlay
+      is ruled unencodable.
+      (flats/provenance/docs/or/washington/sherwood/16.162/16.162.080.txt#L41 "The primary
+      structures on comer lots at the property lines must be at or within 6 feet")
+    fingerprint: 5486d97ade72a8f4
+  "16.162.090.txt#16.162.090~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Old Town exemption for rear additions to existing buildings, and a door-glazing
+      percentage. Both are design or addition rules inside an overlay ruled unencodable.
+      (flats/provenance/docs/or/washington/sherwood/16.162/16.162.090.txt#L310 "no less than 25%
+      of the surface being glazed")
+    fingerprint: d93cde1e4dae5c1b
+  "16.166.030.txt#16.166.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How a historic district is started (a petition signed by 25% of owners). This is
+      plan-amendment procedure, not a standard on a lot.
+      (flats/provenance/docs/or/washington/sherwood/16.166/16.166.030.txt#L7 "signed by at least
+      twenty-five percent (25%) of the property owners within the proposed district")
+    fingerprint: 04ff0be863b01688
+  "16.22.020.txt#16.22.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size thresholds for retail and health clubs in the commercial use table. These are
+      commercial uses, and the layer already refuses the pod in OC, NC, RC and GC.
+      (flats/provenance/docs/or/washington/sherwood/16.22/16.22.020.txt#L116 "General retail
+      trade, not exceeding 10,000 square feet of gross square footage.")
+    fingerprint: 0db65a90266e07c0
+  "16.22.030.txt#16.22.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lot-area and height cells from the commercial-zone dimensional table. Already
+      settled (held): all four commercial zones refuse the pod, so no figure here reaches it.
+      (flats/provenance/docs/or/washington/sherwood/16.22/16.22.030.txt#L39 "10,11 2 stories or")
+    fingerprint: f089e882f33b4d21
+  "16.31.020.txt#16.31.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Industrial use-table footnote banning telecom towers within 1,000 ft of Old Town.
+      Towers are not the pod, and the industrial zones refuse it.
+      (flats/provenance/docs/or/washington/sherwood/16.31/16.31.020.txt#L154 "Except for towers
+      located within one thousand (1,000) feet of the Old Town District")
+    fingerprint: b6395ec0bebaaba0
+  "16.31.040.txt#16.31.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Points threshold on a design matrix for hotels and motels in Light Industrial. A
+      hotel is not the pod. (flats/provenance/docs/or/washington/sherwood/16.31/16.31.040.txt#L6
+      "A development must propose a minimum of sixty (60) percent of the total possible points")
+    fingerprint: 4a84c5fd2f442774
+  "16.36.020.txt#16.36.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Footnotes for wireless towers and antennas (banned within 1,000 ft of Old Town).
+      Telecom facilities are not the pod.
+      (flats/provenance/docs/or/washington/sherwood/16.36/16.36.020.txt#L34 "Except for towers
+      located within 1,000 feet of the Old Town District which are prohibited.")
+    fingerprint: 947c704e0d290cc3
+  "16.50.060.txt#16.50.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How far uncovered decks may project into the rear yard (5 ft, or 10 ft next to open
+      space). The pod has no deck; a deck is an accessory feature.
+      (flats/provenance/docs/or/washington/sherwood/16.50/16.50.060.txt#L2 "Uncovered decks which
+      are no more than 30 inches above grade may project into the required rear yard")
+    fingerprint: 383973ff2ac56720
+  "16.58.020.txt#16.58.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Where there is no
+      sidewalk, a line 26 ft from the street centreline stands in for the property line, but only
+      for the fence-height table. Fences are not the pod.
+      (flats/provenance/docs/or/washington/sherwood/16.58/16.58.020.txt#L51 "shall be treated as
+      the property line for purposes of the above table")
+    fingerprint: 13e7108d77ba8c7a
+  "16.68.050.txt#16.68.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 5 ft floor on infill yard reductions is part of an optional, discretionary
+      reduction. It is not sought; the printed zone yards are charged.
+      (flats/provenance/docs/or/washington/sherwood/16.68/16.68.050.txt#L6 "In no case shall a
+      yard of less than five (5) feet be permitted")
+    fingerprint: cdde930e8be9fe09
+  "16.94.010.txt#16.94.010~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking discount for secondary uses in mixed-use projects (90%). The pod is one
+      residential use, and the discount only loosens.
+      (flats/provenance/docs/or/washington/sherwood/16.94/16.94.010.txt#L25 "at ninety (90)
+      percent of the vehicle parking required for that use")
+    fingerprint: bb752490e7244d89
+  "16.94.030.txt#16.94.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Extra loading space for buildings over 20,000 sq ft. The pod is about 4,000 sq ft
+      of residential. (flats/provenance/docs/or/washington/sherwood/16.94/16.94.030.txt#L8
+      "required for buildings in excess of twenty thousand (20,000) square feet of gross floor
+      area")
+    fingerprint: 10e3697638cba594
+  "ord.2022-004.16.14.030.txt#2022-004~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: a garbled figure callout repeating the 16.14.030 A rule that a shared
+      driveway is at most 20 ft wide. The layer holds that 20 ft cap (earlier ruling; the
+      16.14.030 text is quoted at sherwood.yaml#L1206).
+      (flats/config/jurisdictions/or/washington/sherwood.yaml#L1206 "quote:
+      \"or/washington/sherwood/ord.2022-004.16.14.030.txt#L1-L11\"")
+    fingerprint: ec5f7e3f68d10c56
+  "sdc.16.14.residential-design.txt#16.14.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Alley-loaded garages must be set back 5 ft. This governs garages; the pod has no
+      garage, only a surface parking court.
+      (flats/provenance/docs/or/washington/sherwood/sdc.16.14.residential-design.txt#L433 "Alley
+      loaded garages shall be set back a minimum five feet")
+    fingerprint: 401dca25ab939525
 crossrefs:
   # --- FOLLOWUPS 105 round 7 (2026-11-30) ---
   "16.60.050":

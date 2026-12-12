@@ -2120,6 +2120,397 @@ readings:
       districts, and on NMU/CCMU's min_lot_sqft. Nothing here changes a number the screen holds
       for the pod.
     fingerprint: b5627eda1da01707
+  "302-2.txt#302-2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 16,500 sq ft buildable-area gate in this row is for a Manufactured Home under
+      Type I. The pod is not a manufactured home. The Middle Housing gate is held as R-5
+      type_i_max_buildable_sqft. (or/washington/_unincorporated/302/302-2.txt#L39 "Manufactured
+      Home on an existing lot or parcel that does not exceed 16,500 square feet")
+    fingerprint: 66d8e9f6510e60d8
+  "303-2.txt#303-2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 13,100 sq ft gate in this row is for a Manufactured Home. The pod's Middle
+      Housing gate is held as R-6 type_i_max_buildable_sqft.
+      (or/washington/_unincorporated/303/303-2.txt#L39 "Manufactured Home on an existing lot or
+      parcel that does not exceed 13,100 square feet")
+    fingerprint: 9c2e043c53da3666
+  "303-7.txt#303-7~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the 4,500 sq ft average lot area for Single Detached Dwellings under
+      303-7.2, which covers housing that is not Middle Housing. The pod reads 303-7.1.
+      (or/washington/_unincorporated/303/303-7.txt#L54-L55 "For Single Detached Dwelling Units:
+      (a) The average lot area ... no less than 4,500 square feet")
+    fingerprint: 807c9bf460c97ab5
+  "304-2.txt#304-2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 10,000 sq ft cap in this row is for a Manufactured Home on a subdivision lot.
+      The pod's Middle Housing gate is held separately.
+      (or/washington/_unincorporated/304/304-2.txt#L36-L37 "Manufactured Home on an existing lot
+      ... does not exceed 10,000 square feet in area")
+    fingerprint: ad4f02a83c358d3b
+  "304-7.txt#304-7~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 6 ft combined side-yard condition is only a condition for cutting the 5 ft side
+      yard down to zero through a land division. That is optional relief and is not taken. The 5
+      ft yard stands. (or/washington/_unincorporated/304/304-7.txt#L68 "reduction to as little as
+      zero feet is approved ... through a land division")
+    fingerprint: 8d1b744b06149576
+  "311-3.txt#311-3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is a 3,500 sq ft floor-area cap on eating and drinking establishments in NC.
+      It is a commercial use, and NC refuses the pod.
+      (or/washington/_unincorporated/311/311-3.txt#L22 "Eating and Drinking Establishments with a
+      maximum gross floor area of 3,500 square feet")
+    fingerprint: 4ee771552f0eb696
+  "311-6.txt#311-6~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the NC 20 ft street-side yard on corner lots. The yaml refuses the pod in
+      NC, where dwellings are allowed only over a commercial ground floor.
+      (or/washington/_unincorporated/311/311-6.txt#L10 "On a corner lot, the side or rear yard
+      abutting the street shall be 20 feet")
+    fingerprint: 59ba0cc2cf83f5dd
+  "312-3.txt#312-3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is a 10,000 sq ft cap on retail businesses in OC. It is a commercial use, and
+      OC refuses the pod. (or/washington/_unincorporated/312/312-3.txt#L12 "Retail Business ...
+      limited to a maximum gross floor area of 10,000 square feet per use")
+    fingerprint: ec552914717cf4b7
+  "313-3.txt#313-3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is a 50,000 sq ft cap on retail establishments in CBD, not a dwelling
+      standard. CBD admits the pod only through a Planned Development.
+      (or/washington/_unincorporated/313/313-3.txt#L30 "Retail Business Establishment with a
+      maximum gross floor area of 50,000 square feet")
+    fingerprint: 3c47b96e17e4b13f
+  "313-6.txt#313-6~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the CBD 20 ft street-side yard on corner lots. CBD admits the pod only
+      through a Type II Planned Development, not by right. The yaml records the CBD dimensions as
+      owed if that path ever opens. (or/washington/_unincorporated/313/313-6.txt#L12 "On a corner
+      lot the side or rear yard abutting the street shall be 20 feet")
+    fingerprint: eb0c105ae05db352
+  "314-3.txt#314-3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is a 5,000 sq ft minimum floor area for furniture retail in GC. GC prohibits
+      new dwelling units. (or/washington/_unincorporated/314/314-3.txt#L33 "Retail Businesses
+      whose principal activity is the sale of furniture ... minimum floor area of 5,000 square
+      feet")
+    fingerprint: f95297514d624959
+  "314-6.txt#314-6~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the GC 20 ft street-side yard on corner lots. The yaml refuses the pod in
+      GC, where new dwelling units are prohibited.
+      (or/washington/_unincorporated/314/314-6.txt#L10 "On a corner lot, the side or rear yard
+      abutting the street shall be 20 feet")
+    fingerprint: 03f7590fad0e6c2d
+  "320-4.txt#320-4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 600 ft separation places heavy industrial uses away from residential districts.
+      It binds the industrial use, not a dwelling, and IND refuses the pod.
+      (or/washington/_unincorporated/320/320-4.txt#L9 "located no less than 600 feet from any
+      residential district")
+    fingerprint: 9ab96cfc3b99634d
+  "352-6.txt#352-6~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the R-COM 20 ft corner street-side yard. The yaml refuses the pod in R-COM,
+      which allows one residence with a commercial use.
+      (or/washington/_unincorporated/352/352-6.txt#L9 "On corner lots, the side or rear yard
+      adjacent to the street shall be 20 feet")
+    fingerprint: ace0d13cba8d6ac5
+  "354-7.txt#354-7~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the R-IND 20 ft corner street-side yard. The yaml refuses the pod in R-IND,
+      which allows a caretaker residence only. (or/washington/_unincorporated/354/354-7.txt#L9 "On
+      a corner lot, the side or rear yard abutting the street shall be 20 feet")
+    fingerprint: 3bc8884bbd018223
+  "356-7.txt#356-7~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the MA-E 40 ft corner street-side yard for land-extensive industry. The
+      yaml refuses the pod in MA-E. (or/washington/_unincorporated/356/356-7.txt#L15 "On a corner
+      lot, the side or rear yard adjacent to the street shall be 40 feet")
+    fingerprint: 36be0fd1c1735532
+  "375-7.txt#375-7~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are Transit Oriented use limits on food markets (Type III review band),
+      commercial schools and theater coverage. All are non-residential. The pod's own Middle
+      Housing limitation is held. (or/washington/_unincorporated/375/375-7.txt#L29 "Commercial
+      schools in the TO:RC District shall not exceed 10,000 square feet")
+    fingerprint: 7144c44744ddb53b
+  "390-13.txt#390-13~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are 3,500 sq ft caps on a convenience grocery and on offices in Neighborhood
+      Corner Commercial NB. That district allows dwellings only on upper floors, so the yaml
+      refuses the pod. (or/washington/_unincorporated/390/390-13.txt#L45 "Convenience Grocery -
+      with a maximum gross floor area of 3,500 square feet")
+    fingerprint: c41b897573831c28
+  "390-16.txt#390-16~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L154 is the business-entrance overhang for a live/work unit. L171 is a corner yard
+      inside the special-use standards for non-residential uses (the range L166-L268 was ruled not
+      the pod). Neither is the pod. (or/washington/_unincorporated/390/390-16.txt#L154 "Business
+      entrances shall be sheltered by an overhang ... at least 4 feet in width")
+    fingerprint: a1dc60603a430ebd
+  "390-17.txt#390-17~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This defines 'affordable' (30% of income) for the Planned Development bonus
+      options. A Planned Development is discretionary relief that is not taken, and the line sets
+      no lot standard. (or/washington/_unincorporated/390/390-17.txt#L42 "In Section 390-17.2 B
+      (1), the word \"affordable\" has the following meaning")
+    fingerprint: e4b000301e10f482
+  "390-19.txt#390-19~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This sets tree species and 8-10 ft spacing inside the urban/rural edge vegetation
+      buffer. Trees and planting are ignored. The buffer's location is already recorded as map
+      overlay work. (or/washington/_unincorporated/390/390-19.txt#L170 "Western Red Cedar and/or
+      Western Hemlock trees, spaced 8 to 10 feet apart")
+    fingerprint: 7a1a1c0351d28c63
+  "392-9.txt#392-9~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A balcony at least 6 ft wide is one item on a façade-articulation menu. That is a
+      design detail the pod adapts to, and the yaml records the design details as not encoded.
+      (or/washington/_unincorporated/392/392-9.txt#L74 "Upper level balconies (projecting or
+      recessed) at least 6 feet wide")
+    fingerprint: 03ed2e47b623a819
+  "407-7.txt#407-7~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These set where street trees go (within 5 ft of the right-of-way) and their 1.5 in
+      minimum diameter. Trees are ignored, and frontage planting sets no lot or building number.
+      (or/washington/_unincorporated/407/407-7.txt#L12 "Street trees shall be installed ... no
+      more than five feet from the designated right-of-way")
+    fingerprint: db933fcbee9d3cf0
+  "409-3.txt#409-3~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This row of the private-street pavement table is for streets serving 1-2 units,
+      under 150 ft long. The pod has 4 units and builds no street. The alley row that does reach
+      it is held as alley_improved_required. (or/washington/_unincorporated/409/409-3.txt#L28-L30
+      "1-2 units (Less than 150 feet in length) 10 ft.")
+    fingerprint: b2918520e662ddeb
+  "413-6.txt#413-6~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are parking minimums for recreational facilities and passenger terminals. The
+      pod's residential minimum (0 inside the UGB) is held.
+      (or/washington/_unincorporated/413/413-6.txt#L39 "Passenger Terminal (bus, air or rail) One
+      space for each 1,000 square feet")
+    fingerprint: 0bdeecca5b9afb2d
+  "501-5.txt#501-5~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sewer within 300 ft counts as 'available' when an applicant claims exemption from
+      the public facility standards. That is permit-stage service review. The yaml treats
+      sufficient infrastructure as something the applicant may provide and lists it as a doubt.
+      (flats/config/jurisdictions/or/washington/_unincorporated.yaml#L3439-L3443 "The applicant
+      may provide it, so it is not a use-gate condition here")
+    fingerprint: e29ccbe66c9176ce
+  "501-8.txt#501-8~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Under 501-8.5 B(2), a
+      use needs 70 ft of frontage for permanent direct access to a Neighborhood Route; below that
+      only discretionary interim access is offered. The yaml reads this gate only for corner lots,
+      in corner_access_street. (or/washington/_unincorporated/501/501-8.txt#L260-L261 "Uses with
+      less than 70 feet of frontage shall not be permitted a permanent single or separate direct
+      access") Work: Neighborhood-route access needs 70 ft of frontage (501-8.5 B(2)); held only
+      in the corner_access_street note (_unincorporated.yaml#L3716) | a narrow lot fronting only a
+      neighbourhood route, with no alley, gets no driveway for its parking court | toward RED on
+      lots fronting only a neighbourhood route with under 70 ft of frontage. Unclear whether
+      501-8.5's opening keeps this use gate for middle housing outside 430-84.3 B(4), and whether
+      any field already applies it Checked: Low reach: only lots fronting just a Neighborhood
+      Route with under 70 ft of frontage that still hold the 80 ft pod (pie or widening lots);
+      held today only for corners (corner_access_street, _unincorporated.yaml#L3716).
+    fingerprint: c6ecb087d5c52ed1
+  "cdc.106.definitions.txt#106~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: the 10 ft
+      imaginary rear line of 106-113.2 is lot_lines.yaml#L146-L149 (washington_unincorporated,
+      mode imaginary, quoting cdc.106.definitions.txt#L630-L635); the definitions chapter's other
+      lines set no standard on the pod.
+    fingerprint: 86941ece9ba0c55b
+  "community-plan.aloha-reedville-cooper-mountain.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are plan narrative: 1983 acreage and a groundwater-decline history. Neither
+      is a standard. The chapter's open items (GDE 17, Cooper Mountain) are already ordered by the
+      earlier ruling and are not these lines.
+      (or/washington/_unincorporated/community-plan.aloha-reedville-cooper-mountain.txt#L407-L408
+      "the total land area ... of the planning area was approximately 7,314 acres")
+    fingerprint: ca1d91c9ad131d82
+  "community-plan.bull-mountain.txt#~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Bull Mountain
+      community plan narrative: landform elevation, water-table history and a planned density
+      designation (community-plan.bull-mountain.txt#L422-L423). Oregon's own prose, so not an
+      extraction fault, and it sets no standard on a lot; plan designations are applied through
+      the zoning the yaml holds.
+    fingerprint: b3d22c835133bcf7
+  "community-plan.cedar-hills-cedar-mill.txt#~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Corner-height, build-to and master-plan rules govern ASCs 13/13a/14/15/3, which are
+      commercial, TO or mixed areas (earlier ruling: refused zones). The pod's two storeys would
+      pass the corner rule anyway. Cornell's 4 ft setback is held; L1418/L2090/L2237 are slope
+      narrative.
+      (or/washington/_unincorporated/community-plan.cedar-hills-cedar-mill.txt#L1193-L1194
+      "Encompasses land designated for commercial or mixed (commercial, office and residential)
+      development")
+    fingerprint: b227665346b8733b
+  "community-plan.east-hillsboro.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are plan narrative: 1983 land-inventory shares and the location of the Witch
+      Hazel Village South subarea. Neither is a standard; that land is Future Development 20-Acre
+      holding land. (or/washington/_unincorporated/community-plan.east-hillsboro.txt#L546 "In
+      1983, approximately 26% of the planning area was classed as \"developed\"")
+    fingerprint: 7472f96734852bdd
+  "community-plan.north-bethany-subarea.txt#~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Most lines are street
+      building specs, trail/sidewalk, façade design or the tree table. L1188, however, fixes Road
+      A's right-of-way at 37-39 ft from centerline, and the yaml names only NW Springville; other
+      streets keep their class distance.
+      (or/washington/_unincorporated/community-plan.north-bethany-subarea.txt#L1188 "Right-of-way
+      shall be 37 to 39 feet from centerline with a total width of 74 to 78 feet") Work: Road A
+      (ASC Road Corridor 1B) right-of-way 37-39 ft from centerline; yaml
+      row_to_centerline_named_ft holds only Springville (_unincorporated.yaml#L6046-L6047) | if
+      the held collector distance is 37, the plan's upper 39 is 2 ft deeper on lots fronting Road
+      A | toward RED on shallow lots on Road A. Also check: L2216 shows R-24 NB Main Street
+      setbacks of min 5 / max 10 ft in an illustrative cross-section, confirm the district holds
+      them Checked: Same shape as the coordinator's 2026-11-30 Springville call (rulings.yaml
+      2026-11-30-north-bethany-springville-53ft): a named-road row for Road A at 39 ft from
+      centreline; only binds where the class distance held is less.
+    fingerprint: 84e68fb876274d07
+  "community-plan.raleigh-hills-garden-home.txt#~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L741 tapers height in the north 80 ft of ASC D, which is land designated GC and
+      CBD, where the pod is refused or comes only through a Planned Development. L378 is slope
+      narrative.
+      (or/washington/_unincorporated/community-plan.raleigh-hills-garden-home.txt#L733-L735 "land
+      designated General Commercial and land designated Community Business District")
+    fingerprint: 20823d59795a97fa
+  "community-plan.sunset-west.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines are the ASC 8 master-plan consent in TO:RC and the ASC 11 Nike campus
+      street trees and 160 ft wayfinding elements. Both are zones that refuse the pod, and trees
+      are ignored. (or/washington/_unincorporated/community-plan.sunset-west.txt#L973-L975 "up to
+      five signature campus wayfinding elements having a maximum height of 160 feet")
+    fingerprint: 34abedcf6c803aaa
+  "community-plan.west-tigard.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are descriptive narrative on existing lot sizes and where slopes exceed 20%.
+      Neither is a standard, and slope is held by the slope screen.
+      (or/washington/_unincorporated/community-plan.west-tigard.txt#L288-L289 "developed as
+      single-family subdivisions with most lots ranging between 10,000 and 20,000 square feet")
+    fingerprint: 7eb1a30eda199ac3
+words:
+  "lot @ 375-10.txt#l264":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Table B(1) measures Middle Housing dimensions on the parent lot. For the pod that
+      is the one existing lot the screen already measures, and the rule file already reads B(1)
+      for the pod. (flats/config/jurisdictions/or/washington/_unincorporated.yaml#L1462 "the pod
+      in TO:R9-12/R12-18 is Middle Housing under Table B(1)")
+    fingerprint: a23837fce15ff553
+
 crossrefs:
   # FOLLOWUPS 105 round 4 (2026-11-09): binding since entrance_faces_street was encoded.
   # Read in CDC publication 3090 (data/flats/books/3a6be7e1266dc607.pdf, PDF pages 627-628).

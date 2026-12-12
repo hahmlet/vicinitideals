@@ -4272,6 +4272,1505 @@ readings:
       code-library cut spread the lines of 33.597.txt#33.597, 33.597.txt#33.130.230
       (chapter/nothing_here) over several section files, and this is one.]
     fingerprint: e351bb925c94e816
+  "11.50.040.txt#11.50.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L11 says when the Title 11 tree rules apply to development (trees are ignored by
+      standing ruling). L92 is where the tree-removal notice is posted, which is procedure.
+      Neither limits where the pod can go.
+      (flats/provenance/docs/or/multnomah/portland/11.50/11.50.040.txt#L92 "Be posted within 10
+      feet of the street lot line nearest the tree or trees to be removed")
+    fingerprint: 4ff38ba040b85cf5
+  "11.50.050.txt#11.50.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L44 caps tree spending for exterior alterations, not new development. L96 lets
+      street-strip trees count as a credit on small sites, which only loosens. Tree density can be
+      paid off (L92-L94) and trees are ignored.
+      (flats/config/jurisdictions/or/multnomah/portland.yaml#L157 "(11.50/11.50.050.txt#L92-L94),
+      and ruling 2026-11-01-trees-ignored-entered-per-lot agrees.")
+    fingerprint: fbd0838bbf16662f
+  "11.50.060.txt#11.50.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street trees in the right-of-way: a cost cap (L12) and an exemption when the
+      planting strip is narrow (L31). They are planted in the street, not on the lot, and trees
+      are ignored. (flats/provenance/docs/or/multnomah/portland/11.50/11.50.060.txt#L12 "the cost
+      of required street tree improvements is limited to 10 percent of the value")
+    fingerprint: cfcafb07a3b603bb
+  "11.50.070.txt#11.50.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): What the tree plan must show (which trees to identify within 25 ft or 15 ft of the
+      work area). This is application content, not a limit on the lot.
+      (flats/provenance/docs/or/multnomah/portland/11.50/11.50.070.txt#L32 "need only identify the
+      trees on the site inside and 25 feet beyond the edge")
+    fingerprint: 63c2896fc4712ca0
+  "24.50.030.txt#24.50.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood-chapter definitions. They only reach land inside flood hazard areas, which
+      the screen holds YELLOW. The 15 ft minimum floodway width for unidentified watercourses
+      (L63) is held. (flats/config/jurisdictions/or/multnomah/portland.yaml#L1468 "under 15 ft
+      wide (24.50.030.txt#L59-L63)")
+    fingerprint: 5c4f4e7d7b918df1
+  "24.50.050.txt#24.50.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood protection elevations and freeboard for each FIRM zone, and the 15 ft
+      floodway floor (L51). All are inside flood hazard areas, which are held YELLOW, and the
+      unidentified-watercourse width is held.
+      (flats/config/jurisdictions/or/multnomah/portland.yaml#L1469 "(draining about an acre or
+      more) flood hazard areas (24.50.050.txt#L48-L55)")
+    fingerprint: f6eed7aa46362406
+  "24.50.060.txt#24.50.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Construction rules that apply only in flood hazard areas: survey contours, no-rise
+      tests, the 25 ft fill-slope distance (L118), open walls, the PICM planting share. Flood
+      areas are held YELLOW, not built around; the floodway minimum is held.
+      (flats/config/jurisdictions/or/multnomah/portland.yaml#L1567 "24.50.060 applies only in
+      flood hazard areas (24.50.060.txt#L5).")
+    fingerprint: 1ad1a04b2c150b37
+  "24.70.020.txt#24.70.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): When a clearing or grading permit is needed and its exemptions (5,000 sq ft
+      clearing, small fills), plus a geotech report when trees are felled on slopes. This is
+      permit stage; slope is handled by the slope bands.
+      (flats/provenance/docs/or/multnomah/portland/24.70/24.70.020.txt#L15 "Except that no permit
+      is required for clearing an area less than 5,000 square feet.")
+    fingerprint: a41e1ba2c01d0bb9
+  "24.70.050.txt#24.70.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): What a grading plan must show, including buildings within 15 ft of the property.
+      This is application content.
+      (flats/provenance/docs/or/multnomah/portland/24.70/24.70.050.txt#L20 "Location of any
+      buildings or structures on the property where the work is to be performed")
+    fingerprint: e2dffe95b2996827
+  "24.70.080.txt#24.70.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How fill is placed: benching, rock depth, compaction. This is a construction
+      method, not a dimension the pod must fit.
+      (flats/provenance/docs/or/multnomah/portland/24.70/24.70.080.txt#L28 "All fills must be
+      compacted to a minimum relative dry density of 90 percent")
+    fingerprint: 7547c195df57d729
+  "24.70.100.txt#24.70.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Grading drainage: swale tributary area, 2% pad gradient, interceptor drains on cut
+      slopes. These are engineering details at the construction stage.
+      (flats/provenance/docs/or/multnomah/portland/24.70/24.70.100.txt#L36 "Building pads must
+      have a drainage gradient of 2 percent toward approved drainage facilities")
+    fingerprint: 9a2b30bc17703407
+  "31.30.010.txt#31.30.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fire turnaround is required on dead-end access roads over 300 ft. Held as Portland
+      dead_end_ft 300 in fire_roads.yaml. (flats/config/fire_roads.yaml#L36-L39 "value: 300 ...
+      quote: \"or/multnomah/portland/31.30/31.30.010.txt#L11\"")
+    fingerprint: 1840576c69c69efe
+  "31.30.020.txt#31.30.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The Fire Chief may post No Parking on streets under 32 ft wide. This is street
+      operations at the Chief's discretion and sets no standard for the lot or the pod.
+      (flats/provenance/docs/or/multnomah/portland/31.30/31.30.020.txt#L3 "The Fire Chief may
+      designate any street ... as “No Parking” where the street width is less than 32 feet")
+    fingerprint: 8bc72871e980cff4
+  "31.30.040.txt#31.30.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A fee reduction for fire protection systems installed voluntarily. A fee.
+      (flats/provenance/docs/or/multnomah/portland/31.30/31.30.040.txt#L59 "the fees specified in
+      the Fee Schedule may be reduced by 50 percent")
+    fingerprint: 00ff20a5bc439c69
+  "33.100.205.txt#33.100.205~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fence height and location in the Open Space zone. OS prohibits Household Living and
+      the pod builds no fence.
+      (flats/provenance/docs/or/multnomah/portland/33.100/33.100.205.txt#L8 "Location. Fences may
+      be 8 feet tall at the property line.")
+    fingerprint: 288f639567905cde
+  "33.110.202.txt#33.110.202~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R5 minimums for lots adjusted through a property line adjustment (36 ft, 1,600 sq
+      ft). This is a relaxation tied to a lot's adjustment history; already dismissed in footnotes
+      as relief. (flats/config/footnotes/or/multnomah/portland.yaml#L73-L78 "state: dismissed ...
+      property line adjustment -- 36 ft wide and 1,600 sq ft. A relaxation")
+    fingerprint: e7d8635addac4518
+  "33.110.235.txt#33.110.235~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): At least 15% of each street-facing facade must be windows or main entrance doors. A
+      glazing detail the pod can adapt to (ruling 2026-10-14-unchecked-design-details).
+      (flats/provenance/docs/or/multnomah/portland/33.110/33.110.235.txt#L14 "At least 15 percent
+      of the area of each facade that faces a street lot line must be windows")
+    fingerprint: 12cb7282c23a5625
+  "33.110.245.txt#33.110.245~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Combined length of detached accessory structures allowed in setbacks. These are
+      accessory structures only; the pod is the primary building and places none.
+      (flats/provenance/docs/or/multnomah/portland/33.110/33.110.245.txt#L33 "If more than one
+      structure is within the setback, the combined length ... is no more than 24 feet")
+    fingerprint: 8d55c78836957a35
+  "33.110.255.txt#33.110.255~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Eave projection on small flag lots. A design detail, and the pod cannot fit on such
+      a lot anyway (earlier ruling).
+      (flats/provenance/docs/or/multnomah/portland/33.110/33.110.255.txt#L57 "project from the
+      building walls at least 1 foot on all elevations")
+    fingerprint: 0156f25cfd299651
+  "33.110.280.txt#33.110.280~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Says where the street-facing retaining-wall rules apply (the first 10 ft from the
+      line). This governs retaining walls; the screen builds none.
+      (flats/provenance/docs/or/multnomah/portland/33.110/33.110.280.txt#L7 "the regulations apply
+      to the first 10 feet from the line")
+    fingerprint: a3861127c09416fa
+  "33.120.100.txt#33.120.100~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps on retail, office and community service floor area in multi-dwelling zones.
+      The pod is Household Living only, which is allowed in all six zones.
+      (flats/provenance/docs/or/multnomah/portland/33.120/33.120.100.txt#L29 "More than .1 to 1
+      total on the site and more than 1,000 square feet per use is prohibited.")
+    fingerprint: 0e3ce5451eeba3c1
+  "33.120.230.txt#33.120.230~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Maximum length 100 ft within 30 ft of a street: the one 80 ft pod never reaches it,
+      and the 10 ft separation applies only to multiple portions. Facade articulation (L26)
+      applies only to buildings over 35/45 ft.
+      (flats/provenance/docs/or/multnomah/portland/33.120/33.120.230.txt#L5 "the maximum building
+      length for the portion of buildings located within 30 feet of a street lot line is 100
+      feet")
+    fingerprint: 39bea6308107f226
+  "33.120.231.txt#33.120.231~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the main entrance of fourplexes and attached houses must be within 4 ft of
+      grade. entrance_grade.yaml holds it for Portland. (flats/config/entrance_grade.yaml#L45
+      "quote: \"or/multnomah/portland/33.120/33.120.231.txt#L44-L45\"")
+    fingerprint: 55d63d6646f2430b
+  "33.120.232.txt#33.120.232~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 15% street-facing window share is a design detail. The ground-floor window band
+      (L25) applies only to ground-floor commercial uses, which the pod does not have.
+      (flats/provenance/docs/or/multnomah/portland/33.120/33.120.232.txt#L17 "At least 15 percent
+      of the area of each facade that faces a street lot line must be windows")
+    fingerprint: e1684f5485b09a2c
+  "33.120.255.txt#33.120.255~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 5 ft circulation width for sites with an institutional use. The pod is
+      residential; its 3 ft path is covered by the earlier ruling.
+      (flats/provenance/docs/or/multnomah/portland/33.120/33.120.255.txt#L36 "On sites with an
+      institutional use, the circulation system must be at least 5 feet wide.")
+    fingerprint: 81709af25dcf9be7
+  "33.130.030.txt#33.130.030~prose":
+    queue: nofield
+    outcome: not_a_statement
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Zone-character
+      purpose text ("generally up to four stories"). It requires nothing, and L38 is a wrapped
+      fragment. Height is held from the development standards. This matches the earlier
+      not_a_statement ruling on the same section.
+      (flats/provenance/docs/or/multnomah/portland/33.130/33.130.030.txt#L37 "Buildings in this
+      zone will generally be up to four stories tall.") Checked: Purpose text plus a wrapped
+      heading fragment (L38 'This zone is intended to allow'); same outcome as the plain card.
+    fingerprint: 5cb942c5c61b8644
+  "33.130.100.txt#33.130.100~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Floor-area caps on
+      Industrial uses in commercial zones. The pod is Household Living only.
+      (flats/provenance/docs/or/multnomah/portland/33.130/33.130.100.txt#L29 "In the CM2 and CX
+      zones, each individual Industrial use is limited to 15,000 square feet")
+    fingerprint: be76bff5507ac8ed
+  "33.130.215.txt#33.130.215~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L46 lets pedestrian or bike paving into the 10 ft setback next to residential
+      zones, but not within 5 ft of the line. The 10 ft setback and its L3 strip are held, and the
+      yaml cites L44-L46, so this permission only loosens.
+      (flats/config/jurisdictions/or/multnomah/portland.yaml#L9223 "via:
+      \"or/multnomah/portland/33.130/33.130.215.txt#L44-L46,L48-L49\"")
+    fingerprint: c9e377eebb47ef0a
+  "33.130.222.txt#33.130.222~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 200 ft maximum building length in commercial zones: the 80 ft pod never reaches
+      it. Articulation applies only to buildings over 35/45 ft, and the pod is about 19 ft.
+      (flats/provenance/docs/or/multnomah/portland/33.130/33.130.222.txt#L5 "the maximum building
+      length for the portion of a building located within 20 feet of a street lot line is 200
+      feet")
+    fingerprint: d2512357abd079f4
+  "33.130.240.txt#33.130.240~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An optional substitution: entrances within 10 ft of a public sidewalk may connect
+      to it instead of an internal path. This only loosens; the walkway takes no land the screen
+      does not already leave.
+      (flats/provenance/docs/or/multnomah/portland/33.130/33.130.240.txt#L29 "Pedestrian
+      connections to public sidewalks may substitute for internal connections")
+    fingerprint: eecb9133f4c835a2
+  "33.130.242.txt#33.130.242~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines the ground floor for the transit-street entrance rule. Fourplexes follow
+      33.130.250.B instead (L9), which is held as entrance_faces_street.
+      (flats/provenance/docs/or/multnomah/portland/33.130/33.130.242.txt#L9 "fourplexes must meet
+      the standards of 33.130.250.B, Residential Main Entrance, instead")
+    fingerprint: 882ccfc352923fca
+  "33.140.100.txt#33.140.100~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floor-area caps on Retail Sales and Service and Office uses on historic-landmark
+      sites in IG1/IG2/IH. They limit commercial uses, not dwellings, and those zones bar
+      Household Living anyway.
+      (flats/provenance/docs/or/multnomah/portland/33.140/33.140.100.txt#L48 "the net building
+      area of all the Retail Sales And Service and Office uses on a site")
+    fingerprint: 1e6080cfe4897db6
+  "33.140.210.txt#33.140.210~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rooftop solar panels may rise 5 ft above a flat roof. This only loosens the height
+      limit, and the pod has no rooftop solar, so it orders nothing.
+      (flats/provenance/docs/or/multnomah/portland/33.140/33.140.210.txt#L20 "For flat roofs ...
+      they may extend up to 5 feet above the top of the highest point")
+    fingerprint: da43539eb59ea001
+  "33.140.245.txt#33.140.245~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps exterior storage at 20% of site area in EG1. The pod has no exterior storage,
+      and EG1 allows dwellings only in narrow cases.
+      (flats/provenance/docs/or/multnomah/portland/33.140/33.140.245.txt#L22 "Exterior storage is
+      allowed in the EG1 zones but is limited to 20 percent of the site area")
+    fingerprint: 793db9805c0d7607
+  "33.140.265.txt#33.140.265~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 15% of each street-facing facade must be windows or main entrance doors. Glazing
+      share is an unchecked design detail (2026-10-14-unchecked-design-details).
+      (flats/provenance/docs/or/multnomah/portland/33.140/33.140.265.txt#L51 "At least 15 percent
+      of the area of each facade that faces a street lot line must be windows")
+    fingerprint: b20efc8e90a5e144
+  "33.150.txt#33.150~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L505 is a rooftop-item height exception, which only loosens. L806-L807 facade
+      articulation applies only to buildings over 35 ft tall; the pod is about 20 ft, so it is
+      never reached. (flats/provenance/docs/or/multnomah/portland/33.150.txt#L804 "The standard
+      applies to buildings more than 35 feet high")
+    fingerprint: 2576171af6cffe05
+  "33.150.txt#33.150.100~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Up to 10,000 sq ft of retail per site as a conditional use in CI1. This limits a
+      retail use, not dwellings. (flats/provenance/docs/or/multnomah/portland/33.150.txt#L180 "Up
+      to 10,000 square feet of Retail Sales And Service use per site")
+    fingerprint: 094ecbe046567c7c
+  "33.150.txt#33.150.110~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Decides whether retail or industrial uses on a College or Medical Center site count
+      as primary or accessory (the 150 ft access test). It does not touch Household Living.
+      (flats/provenance/docs/or/multnomah/portland/33.150.txt#L336 "Center in a CI1 or CI2 zone
+      that have exterior access within 150 feet of a public right-of-way")
+    fingerprint: d7c912f2279ea090
+  "33.150.txt#33.150.235~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CI1 maximum building length of 200 ft within 30 ft of a street. The pod is one 80
+      ft building, and CI1 homes take RM1 standards instead.
+      (flats/provenance/docs/or/multnomah/portland/33.150.txt#L664 "buildings located within 30
+      feet of a street lot line is 200 feet")
+    fingerprint: cb734c4a5b844d2e
+  "33.150.txt#33.150.250~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Ground-floor window coverage in CI2/IR, and the bicycle-area window credit. Glazing
+      is an unchecked design detail, and dwelling-unit walls go to subsection D.
+      (flats/provenance/docs/or/multnomah/portland/33.150.txt#L702-L703 "Windows must cover at
+      least 40 percent of the ground floor wall area")
+    fingerprint: 105498c49c88677e
+  "33.150.txt#33.150.255~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CI2 maximum building length of 200 ft within 20 ft of a street. The pod is 80 ft
+      long, so this can never bind it.
+      (flats/provenance/docs/or/multnomah/portland/33.150.txt#L790-L791 "maximum building length
+      for the portion of a building located within 20 feet of a street lot line is 200 feet")
+    fingerprint: 16c22c503ad6712a
+  "33.150.txt#33.150.265~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines the ground floor for the transit-street main-entrance rule. Entrance
+      placement is design, and fourplexes and attached houses meet 33.130.250.B instead (earlier
+      ruling). (flats/provenance/docs/or/multnomah/portland/33.150.txt#L853-L854 "The ground floor
+      is the lowest floor of the building that is within four feet")
+    fingerprint: d27e735a2cd3a579
+  "33.150.txt#33.150.270~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Setback and landscaping for exterior storage areas in the campus zones. The pod has
+      no exterior storage. (flats/provenance/docs/or/multnomah/portland/33.150.txt#L915 "Exterior
+      storage areas must be set back 10 feet from lot lines")
+    fingerprint: 3045287b29875a90
+  "33.150.txt#33.150.285~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fence height limits within 10 ft of street lot lines. These rules govern fences
+      only, not the pod's placement. (flats/provenance/docs/or/multnomah/portland/33.150.txt#L980
+      "height limits apply to fences located within 10 feet of a street lot line")
+    fingerprint: 5e540d3842232440
+  "33.218.txt#33.218~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This chapter is an elective alternative already held YELLOW. L377 and L1328 split
+      the facade into planes and L519 is a window share (design). L703 is a setback for large
+      accessory structures (another building).
+      (flats/provenance/docs/or/multnomah/portland/33.218.txt#L703 "Large accessory structures
+      must be set back at least 60 feet from the front lot")
+    fingerprint: ab0cb1077b86848b
+  "33.218.txt#33.218.015~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Drawing scale for the vicinity plan in a permit application. This is an application
+      requirement, not a limit on the lot.
+      (flats/provenance/docs/or/multnomah/portland/33.218.txt#L67 "a vicinity plan, drawn at a
+      scale of 1 inch = 30 feet")
+    fingerprint: 5e397eddc367ecb4
+  "33.218.txt#33.218.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Front elevation must be split into planes of 500 sq ft or less (porch, dormer, bay,
+      recess). This is facade articulation, a design detail, in an elective chapter held YELLOW.
+      (flats/provenance/docs/or/multnomah/portland/33.218.txt#L103 "the elevation must be divided
+      into distinct planes of 500 square feet or less")
+    fingerprint: b8d66898f44b07ec
+  "33.218.txt#33.218.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Roof pitch for detached accessory structures over 15 ft tall. The pod builds no
+      accessory structure. (flats/provenance/docs/or/multnomah/portland/33.218.txt#L671 "Where the
+      accessory structure is more than 15 feet high, the roof pitch must be")
+    fingerprint: d32374412c0592ec
+  "33.218.txt#33.218.150~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 15% landscape coverage under 33.218.150, the Community Design Standards for I
+      zones. I zones bar Household Living, and the chapter is elective and held YELLOW as a whole.
+      (flats/provenance/docs/or/multnomah/portland/33.218.txt#L1238 "at least 15 percent of the
+      total site area must be landscaped")
+    fingerprint: 5505b97c3aaaf490
+  "33.218.txt#33.248~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held: the corner rule
+      (structure within 10 ft of both street lines) sits in an elective chapter held by the
+      PDX-COMMUNITY-DESIGN-STANDARDS flag, and an all-residential site may use 33.218.110 instead.
+      (flats/config/jurisdictions/or/multnomah/portland.yaml#L2008 "33.218.110 instead of this
+      section (33.218.txt#L873-L874), so the corner rules at L959-L964")
+    fingerprint: 1a4da68f2d6440dc
+  "33.266.115.txt#33.266.115~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The Retail Sales and Service row of the maximum-parking table. Not the Household
+      Living row, which is held separately.
+      (flats/provenance/docs/or/multnomah/portland/33.266/33.266.115.txt#L48 "Retail Sales And
+      Service Retail, personal service,")
+    fingerprint: 36c98257df0c4575
+  "33.266.130.txt#33.266.130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 33.266.130 excludes residential vehicle areas covered by 33.266.120, which governs
+      the pod's court, so its frontage cap, location table, setbacks and interior landscaping do
+      not reach the pod. The coordinator should confirm 120 holds its own frontage limit.
+      (flats/config/jurisdictions/or/multnomah/portland.yaml#L1357 "the standards of 33.266.120'
+      (33.266.130.txt#L25), and 120 covers fourplexes and all their")
+    fingerprint: ede86adbccfa2d32
+  "33.266.140.txt#33.266.140~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Setback and trees for stacked (valet or attendant) parking areas. The pod's four
+      ordinary stalls fall under 33.266.120.
+      (flats/provenance/docs/or/multnomah/portland/33.266/33.266.140.txt#L2 "Stacked parking areas
+      must comply with all of the development standards of Section 33.266.130")
+    fingerprint: 0fc57af296c5a307
+  "33.266.200.txt#33.266.200~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle parking purpose statement and a note on reading the table. Household Living
+      owes bicycle parking only from 5 units up, so the 4-unit pod owes none.
+      (flats/config/jurisdictions/or/multnomah/portland.yaml#L1382 "Living row starts at '5 or
+      more units on site' (33.266.200.txt#L25)")
+    fingerprint: f5a14c7e40b448d1
+  "33.266.420.txt#33.266.420~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Transportation Impact review triggers on CI-zoned sites with a College or Medical
+      Center use. The pod is not a campus use.
+      (flats/provenance/docs/or/multnomah/portland/33.266/33.266.420.txt#L2 "Development on a site
+      zoned CI with a College or Medical Center use")
+    fingerprint: ea6d8d53bdf9b700
+  "33.415.txt#33.415~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): One entrance per 100 ft of building length on transit streets. The pod's 80 ft face
+      has four street-facing doors, so it always meets this; entrance design is a design detail.
+      (flats/provenance/docs/or/multnomah/portland/33.415.txt#L116 "at least one entrance is
+      required for every 100 feet of building length")
+    fingerprint: 0d708f0b365f8d34
+  "33.415.txt#33.415.200~prose":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: 25% of ground floor
+      within 100 ft of a transit street must be active non-residential use. Residential
+      development is exempt only until 2029-01-01; after that an all-residential pod fails. Not
+      seen held in the 33.415 notes.
+      (flats/provenance/docs/or/multnomah/portland/33.415.txt#L48-L49 "Development that includes a
+      residential use is exempt from this standard until January 1, 2029") Work: Required 25%
+      ground-floor active use within 100 ft of a transit street in the m overlay | the pod is all
+      Household Living, which is not on the list (L51-L63) | toward RED on m-overlay
+      transit-street lots from 2029-01-01; nothing today Checked: Nothing today: residential
+      development is exempt until 2029-01-01 (33.415.txt#L48-L49). Steph question: screen as if
+      the exemption has lapsed (the post-2027 stance) or as of today?
+    fingerprint: 2b6260ee99090635
+  "33.415.txt#33.415.320~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: The m overlay's 70%
+      share of the street facade at the base maximum setback adds nothing for a straight 80 ft pod
+      set parallel to the street: CM1, CM2, CM3, CE and CX all hold setback_front_max_ft 10, so
+      the whole facade is in or out (33.415.txt#L76-L77).
+    fingerprint: a91d405bb88ce279
+  "33.415.txt#33.415.340~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Ground-floor window share raised to 60% in the overlay, deferred for residential
+      until 2029. Glazing is an unchecked design detail.
+      (flats/provenance/docs/or/multnomah/portland/33.415.txt#L103 "increased to 60 percent. See
+      Figure 415-1.")
+    fingerprint: 1156d2398f1f67d3
+  "33.420.txt#33.420.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size limits on exterior alterations to existing street-facing facades for using the
+      design standards. The pod is new construction, not an alteration.
+      (flats/provenance/docs/or/multnomah/portland/33.420.txt#L246-L248 "Maximum Limit—Exterior
+      Alterations ... alterations affecting less than 1,500 square feet")
+    fingerprint: 97a720a9b79088c2
+  "33.440.210.txt#33.440.210~prose":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Footnote [2]:
+      vegetated corridors wider than 50 ft apply on steep slopes only uphill from the water
+      feature. Part of how the unheld greenway setback width is measured.
+      (flats/provenance/docs/or/multnomah/portland/33.440/33.440.210.txt#L34 "Vegetated corridors
+      in excess of 50 feet apply on steep slopes only in the uphill direction") Work: ALREADY
+      ORDERED: greenway setback / vegetated corridor width (25/50/200 ft) and the greenway review
+      gate | it bars the pod's footprint near the river | toward RED on lots within the greenway
+      setback Checked: ALREADY ORDERED: 33.440.210 plain card read_it (greenway setback).
+    fingerprint: 26d382f1b50add49
+  "33.440.320.txt#33.440.320~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemption from greenway review for small alterations to existing development. An
+      exemption only loosens, and a new pod is not an alteration.
+      (flats/provenance/docs/or/multnomah/portland/33.440/33.440.320.txt#L11 "Alterations to
+      development landward of the greenway setback ... valued at less than $25,000")
+    fingerprint: 88bd40c2c0ed739f
+  "33.465.150.txt#33.465.150~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Pleasant Valley overlay: nuisance-plant removal area and 25 ft spacing of exterior
+      lights. Planting and lighting are design details, and the overlay is carved whole (per the
+      33.465.155 ruling). (flats/provenance/docs/or/multnomah/portland/33.465/33.465.150.txt#L80
+      "Exterior lights must be spaced at least 25 feet apart.")
+    fingerprint: df1c8f723d9dfd07
+  "33.465.155.txt#33.465.155~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Disturbance width for private utility connections in the Pleasant Valley overlay.
+      It governs utility work, not the building, and the overlay is carved whole.
+      (flats/provenance/docs/or/multnomah/portland/33.465/33.465.155.txt#L4 "The disturbance area
+      for private connections to utility lines is no greater than 10 feet wide")
+    fingerprint: 3ee014e1b608da18
+  "33.465.175.txt#33.465.175~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Trail setback from streams and wetlands in the Pleasant Valley overlay. The pod
+      builds no trail. (flats/provenance/docs/or/multnomah/portland/33.465/33.465.175.txt#L4 "All
+      trails must be set back at least 50 feet from the tops-of-bank")
+    fingerprint: b6d44ae82b43e5e8
+  "33.465.240.txt#33.465.240~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Plan scale required in a resource review application. This is a submittal format.
+      (flats/provenance/docs/or/multnomah/portland/33.465/33.465.240.txt#L4 "One copy of each plan
+      must be at a scale of at last one inch to 100 feet.")
+    fingerprint: 830ce08e5fdea605
+  "33.475.210.txt#33.475.210~prose":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: 50 ft river setback
+      landward of top of bank in the g*/r* overlays. The earlier note calls it read but its cite
+      (portland.yaml#L5396-L5400) now points at the scenic setback, and the pdx_river_e carve
+      covers only the e overlay. Holding not verified.
+      (flats/provenance/docs/or/multnomah/portland/33.475/33.475.210.txt#L10 "The river setback
+      extends from the top of the bank to a point 50 feet landward") Work: 50 ft river setback
+      from top of bank (L19: at least 5 ft landward of a new bank line) | a placement setback that
+      can bar the pod's footprint on river lots | toward RED/YELLOW on g*/r* lots within 50 ft of
+      top of bank; coordinator to confirm whether it is held Checked: The 33.475 g*/r* 50 ft river
+      setback has no overlay key (overlays.yaml#L2663 says the g*/r* letters are not the 33.440
+      ones), and the plain card's 'touches YELLOW lots only' rests on a cite that now points at
+      the scenic setback (portland.yaml#L5390-L5400).
+    fingerprint: bf4569d799f5f53b
+  "33.475.220.txt#33.475.220~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Planting densities and species mix for river-setback landscaping subareas. Planting
+      is design and trees are ignored; it takes no ground beyond the setback.
+      (flats/provenance/docs/or/multnomah/portland/33.475/33.475.220.txt#L72 "At least one tree,
+      three shrubs, and four other ground cover plants must be planted for every 100 square feet")
+    fingerprint: 17145252ad4e461a
+  "33.475.230.txt#33.475.230~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Setback of exterior light-fixture supports from the top of bank. Lighting is an
+      unchecked design detail, and the pod needs no light near the river.
+      (flats/provenance/docs/or/multnomah/portland/33.475/33.475.230.txt#L25 "Structures that
+      support exterior light fixtures must be set back at least 5 feet from the top of bank")
+    fingerprint: 5477959250248805
+  "33.475.235.txt#33.475.235~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bird-safe glazing treatment for facades with 30% or more glazing in the South
+      Reach. Choosing a glass treatment is a design detail.
+      (flats/provenance/docs/or/multnomah/portland/33.475/33.475.235.txt#L13 "must choose
+      treatment patterns and application techniques from the Portland Bird Safe Windows List")
+    fingerprint: db1a912bbea62711
+  "33.475.245.txt#33.475.245~prose":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Archaeological
+      resource rules apply to development disturbing more than 200 sq ft in the Map 475-4
+      high-sensitivity areas. The pod always exceeds that, and Map 475-4 is not held.
+      (flats/provenance/docs/or/multnomah/portland/33.475/33.475.245.txt#L39 "when the development
+      causes more than 200 square feet of disturbance within the high sensitivity area") Work:
+      ALREADY ORDERED: Map 475-4 archaeological high-sensitivity areas, with prohibited
+      disturbance in the resource and its 50/100 ft transition area | can bar the pod's ground |
+      toward RED/YELLOW on lots in the mapped areas Checked: ALREADY ORDERED: 33.475.245 plain
+      card (Map 475-4 not held).
+    fingerprint: 9f2d48cc28cd7097
+  "33.475.405.txt#33.475.405~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These River e exemption items cover a single utility pole and signage upkeep,
+      limited by tree size. The pod does neither, and an exemption only loosens.
+      (flats/provenance/docs/or/multnomah/portland/33.475/33.475.405.txt#L55 "Utility service
+      using a single utility pole or where no more than 100 square feet of ground surface is
+      disturbed")
+    fingerprint: c7ef76948108903f
+  "33.475.440.txt#33.475.440~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines cover replanting in scenic view corridors, the mix of replacement trees
+      and cutting back existing docks. None is a placement standard for the pod, and trees are
+      ignored. (flats/provenance/docs/or/multnomah/portland/33.475/33.475.440.txt#L304 "If the
+      floating boat dock structure has a total square footage greater than 200 square feet")
+    fingerprint: 77ab12fe8a70f7c7
+  "33.475.500.txt#33.475.500~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the tree-species mix for replanting after hazardous-substance cleanup. It
+      is cleanup work, not the pod, and trees are ignored.
+      (flats/provenance/docs/or/multnomah/portland/33.475/33.475.500.txt#L70 "No more than ten
+      percent of the trees may be oak or madrone.")
+    fingerprint: 426a22a215c4331c
+  "33.480.040.txt#33.480.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 16 sq ft viewpoint built with new development and a ban on mirrored glass are
+      details the pod can adapt to. Scenic-overlay lots are already held out of GREEN
+      (overlays.yaml pdx_scenic).
+      (flats/provenance/docs/or/multnomah/portland/33.480/33.480.040.txt#L25 "Construction of a
+      viewpoint that is at least 16 feet in total area is required")
+    fingerprint: 079de58842567228
+  "33.508.120.txt#33.508.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are floor-area exceptions for single retail uses in Cascade Station. Retail
+      is another use, and Household Living is prohibited in this plan district.
+      (flats/provenance/docs/or/multnomah/portland/33.508/33.508.120.txt#L10 "One building may
+      contain a single retail use that occupies up to 90,000 square feet")
+    fingerprint: 2b5c0ee5420f6262
+  "33.508.210.txt#33.508.210~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This bans drive-through facilities near light rail. The pod has none, and Household
+      Living is prohibited in the Cascade Station plan district.
+      (flats/provenance/docs/or/multnomah/portland/33.508/33.508.210.txt#L6 "Drive-through
+      facilities are prohibited within 200 feet of a light rail station platform.")
+    fingerprint: 43a52e9a89dd5f06
+  "33.508.215.txt#33.508.215~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This caps small structures in the Park Blocks at 500 sq ft. Household Living is
+      prohibited in this plan district (33.508.130.txt#L4), so the pod never stands here.
+      (flats/provenance/docs/or/multnomah/portland/33.508/33.508.215.txt#L2 "not more than 500
+      square feet of total floor area may be built within the Park Blocks")
+    fingerprint: 618a73bc89de4cbf
+  "33.508.220.txt#33.508.220~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: These are table notes
+      on office, hotel, retail and fuelling allocations and trade ratios. They are commercial uses
+      only, and Household Living is prohibited here.
+      (flats/provenance/docs/or/multnomah/portland/33.508/33.508.220.txt#L139 "Subdistrict A
+      Office at a ratio of 900 sq. ft. of retail to 700 sq. ft. of office.")
+    fingerprint: 7bb195a0b67c8554
+  "33.508.230.txt#33.508.230~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: The 25 ft minimum
+      height for a single-use building would bind a dwelling. But Household Living is prohibited
+      in the plan district, and the EG2/IG2 base zones refuse the pod anyway.
+      (flats/provenance/docs/or/multnomah/portland/33.508/33.508.230.txt#L22 "Service or Retail
+      Sales And Service uses, the building must be at least 25 feet high")
+    fingerprint: b95fc888ec3c6775
+  "33.508.240.txt#33.508.240~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How far the entrance awning projects is a design detail, and Household Living is
+      prohibited in the plan district.
+      (flats/provenance/docs/or/multnomah/portland/33.508/33.508.240.txt#L9 "Project at least 6
+      feet out from the building face.")
+    fingerprint: 30ba066a1c3d60c2
+  "33.508.280.txt#33.508.280~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are private-street design specs (sidewalk width, paving at street entries),
+      which belong to street construction. Household Living is prohibited in the plan district.
+      (flats/provenance/docs/or/multnomah/portland/33.508/33.508.280.txt#L111 "On street entries
+      within 200 feet of a light rail station, the paving material used at the entry must
+      continue")
+    fingerprint: 81f3de06b895ee95
+  "33.508.350.txt#33.508.350~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is revegetation after installing wildlife-exclusion fencing in an
+      environmental zone. It is not the pod, and Household Living is prohibited here.
+      (flats/provenance/docs/or/multnomah/portland/33.508/33.508.350.txt#L48 "Temporary
+      disturbance areas must be replanted so that the area achieves a 90 percent vegetation
+      cover")
+    fingerprint: 1cd9a596a508b789
+  "33.510.119.txt#33.510.119~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines cap retail, office and industrial-office floor area on IG1 sites. They
+      are other uses, and Central City lots are held anyway.
+      (flats/provenance/docs/or/multnomah/portland/33.510/33.510.119.txt#L89 "up to 5,000 square
+      feet of floor area added to the roof ... can be in Industrial Office use")
+    fingerprint: 1892890f78a964b4
+  "33.510.120.txt#33.510.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This allows office space over 12,000 sq ft in the IH zone by conditional use.
+      Office is another use, and the line is a discretionary allowance.
+      (flats/provenance/docs/or/multnomah/portland/33.510/33.510.120.txt#L13 "More than 12,000
+      square feet on a site may be in Office uses if approved through a conditional use.")
+    fingerprint: 53941003a2e3e562
+  "33.510.223.txt#33.510.223~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bird-safe glazing treatment is a measurable design detail the pod can adapt to.
+      Central City lots are held anyway.
+      (flats/provenance/docs/or/multnomah/portland/33.510/33.510.223.txt#L12 "At least 90 percent
+      of the windows and glazing ... must choose treatment patterns")
+    fingerprint: 1b3504d5108d0faf
+  "33.510.225.txt#33.510.225~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This bars parking inside the parts of a building that meet the active-use standard.
+      The pod has no structured parking, and Central City lots are held
+      (portland.yaml#L13032-L13034).
+      (flats/provenance/docs/or/multnomah/portland/33.510/33.510.225.txt#L29 "parking is not
+      allowed in the portions of a building that meet the ground floor active use standard")
+    fingerprint: a9bf8cfa1a059754
+  "33.510.251.txt#33.510.251~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These width limits apply only to building parts at least 75 ft tall. The pod is
+      about 20 ft. (flats/provenance/docs/or/multnomah/portland/33.510/33.510.251.txt#L23 "between
+      the portions of the buildings that are at least 75 feet in height")
+    fingerprint: 0ae70bf9d2f1e0ab
+  "33.510.253.txt#33.510.253~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These cover greenway trail widths, plant lists and the shielding and spacing of
+      exterior light poles. None places the pod, and the greenway setback rides the Central City
+      hold. (flats/provenance/docs/or/multnomah/portland/33.510/33.510.253.txt#L375 "Structures
+      that support exterior light fixtures must be spaced at least 25 feet apart")
+    fingerprint: 3d0d1c20c768c994
+  "33.510.255.txt#33.510.255~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is an approval criterion for a Central City master plan, a review procedure.
+      Lots of 40,000 sq ft or less are exempt, and Central City lots are held.
+      (flats/provenance/docs/or/multnomah/portland/33.510/33.510.255.txt#L77 "The proposed uses
+      will not have significant adverse effects on industrial firms")
+    fingerprint: e6c2af79686bb605
+  "33.510.261.txt#33.510.261~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These parking-table notes define the per-1,000 sq ft basis of the nonresidential
+      maximums and the anchor-retail term. Neither changes the pod's residential parking.
+      (flats/provenance/docs/or/multnomah/portland/33.510/33.510.261.txt#L123 "Anchor retail is a
+      single structure with more than 50,000 square feet of net building area")
+    fingerprint: f60c0aa4bb190cee
+  "33.515.120.txt#33.515.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are retail and office limits in the EG2 and IG2 zones of Columbia South
+      Shore. They are other uses, and every South Shore lot is held.
+      (flats/provenance/docs/or/multnomah/portland/33.515/33.515.120.txt#L4 "Office uses in the
+      EG2 zone are limited to a net building area not to exceed 45 percent")
+    fingerprint: 99af178219df4365
+  "33.515.130.txt#33.515.130~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is a page-wrapped fragment of the IG2 retail floor-area limit, which governs
+      another use. Every South Shore lot is held.
+      (flats/provenance/docs/or/multnomah/portland/33.515/33.515.130.txt#L49 "515-5 feet is
+      prohibited unless allowed by Paragraph 2 below.")
+    fingerprint: bd81a5802bb4e451
+  "33.515.215.txt#33.515.215~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: L10 is only the reach of the Marine Drive streetscape (its tree-row setback
+      is held by the South Shore every-lot plan-district hold), and L84 is planting species.
+      (flats/provenance/docs/or/multnomah/portland/33.515/33.515.215.txt#L10 "This section applies
+      to the portions of sites within 200 feet south of the Marine Drive right-of-way.")
+    fingerprint: 96423e0446129f6a
+  "33.515.274.txt#33.515.274~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This exempts removing trees near existing buildings, which only loosens. Trees are
+      ignored. (flats/provenance/docs/or/multnomah/portland/33.515/33.515.274.txt#L19 "Removing
+      trees that are within 10 feet of an existing building")
+    fingerprint: fa3b8b06773a940f
+  "33.515.278.txt#33.515.278~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This sizes staging areas and access roads for slough and drainageway maintenance in
+      an environmental zone. It is not the pod.
+      (flats/provenance/docs/or/multnomah/portland/33.515/33.515.278.txt#L99 "Staging areas for
+      slough and drainageway maintenance may have up to 5,000 square feet of gravel")
+    fingerprint: 115714a2992ab711
+  "33.521.250.txt#33.521.250~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This defines the ground floor for entrance rules that reach only nonresidential
+      tenant spaces and lobbies. Each pod home has its own door and there is no lobby.
+      (flats/provenance/docs/or/multnomah/portland/33.521/33.521.250.txt#L12 "The ground floor is
+      the lowest floor of the building that is within four feet of the adjacent street grade.")
+    fingerprint: 2f3fcf10d573366c
+  "33.521.280.txt#33.521.280~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This bans drive-through facilities, which the pod does not have.
+      (flats/provenance/docs/or/multnomah/portland/33.521/33.521.280.txt#L2 "Drive-through
+      facilities are prohibited in Pedestrian Districts")
+    fingerprint: 19524d1cb3ab6fdb
+  "33.521.300.txt#33.521.300~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This setback applies to fuel pumps and canopies at fuel sales, another use. The pod
+      has none. (flats/provenance/docs/or/multnomah/portland/33.521/33.521.300.txt#L127 "The fuel
+      pumps and any associated awning, canopy, or cover must be at least 20 feet from street lot
+      lines.")
+    fingerprint: 131c8363495e73f8
+  "33.526.txt#33.526~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the Gateway ban on vehicle areas within 100 ft of a light-rail street reaches
+      the pod's court. MEASURE-PDX-PLAN-PARKING already measures it, citing 33.526.txt#L714-L726.
+      (flats/config/flags.yaml#L871 "Gateway bars vehicle areas between a primary structure and
+      any street and within 100 ft of a light rail alignment")
+    fingerprint: c1d1ede9161a70b0
+  "33.526.txt#33.526.110~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This limits vehicle sales and leasing near light rail, another use.
+      (flats/provenance/docs/or/multnomah/portland/33.526.txt#L94 "of a site within 200 feet of a
+      light rail alignment. Offices for sale or lease of vehicles")
+    fingerprint: 4fdf0a41b68dbaf4
+  "33.526.txt#33.526.120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are Gateway size caps on retail and office in the EX, EG1 and IR zones. They
+      are other uses, not Household Living.
+      (flats/provenance/docs/or/multnomah/portland/33.526.txt#L97 "On sites in the EX zone, Retail
+      Sales And Services uses are allowed up to 5,000 square feet")
+    fingerprint: ebbb6d7c462dff66
+  "33.526.txt#33.526.240~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Gateway open area is owed only when a site of 5 acres or more adds at least 10,000
+      sq ft. The pod adds about 4,000 sq ft.
+      (flats/provenance/docs/or/multnomah/portland/33.526.txt#L341 "where the proposal will result
+      in an increase of at least 10,000 square feet of floor area")
+    fingerprint: ed52852acf69fa3a
+  "33.526.txt#33.526.270~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These entrance standards reach nonresidential tenant spaces and lobbies only. The
+      pod's homes have their own doors.
+      (flats/provenance/docs/or/multnomah/portland/33.526.txt#L489 "Entrances that open into
+      lobbies, reception areas, or common interior circulation space")
+    fingerprint: 473307760ab5dfd0
+  "33.526.txt#33.526.280~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Enhanced Pedestrian Street building lines apply only to development adding 40,000
+      sq ft or more, and RM1-RM3 are exempt. The pod adds about 4,000 sq ft.
+      (flats/provenance/docs/or/multnomah/portland/33.526.txt#L529 "the requirements of this
+      subsection must be at least 15 feet high")
+    fingerprint: d0eb47d8f4aaf8f7
+  "33.532.255.txt#33.532.255~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This applies only to Jantzen Beach buildings where one use occupies over 60,000 sq
+      ft on a single story. (flats/provenance/docs/or/multnomah/portland/33.532/33.532.255.txt#L7
+      "where a single use occupies over 60,000 square feet of floor area in a single story")
+    fingerprint: b34b4bd52c1afbe6
+  "33.536.290.txt#33.536.290~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the Hollywood parking maximum for retail, another use. The residential cap
+      of 1.35 per unit is above the pod's ratio.
+      (flats/provenance/docs/or/multnomah/portland/33.536/33.536.290.txt#L25 "The maximum ratio is
+      1 space per 250 square feet of net building area.")
+    fingerprint: 683507c438ca1175
+  "33.538.110.txt#33.538.110~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This caps retail vehicle sales and leasing in Kenton, another use.
+      (flats/provenance/docs/or/multnomah/portland/33.538/33.538.110.txt#L3 "Retail vehicle sales
+      or leasing is limited to 3,000 square feet of net building area per site.")
+    fingerprint: b4069f2ffea6f24b
+  "33.550.240.txt#33.550.240~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This defines an uninterrupted wall plane for the 100 ft limit. The pod's 80 ft
+      facade is under the limit, so it cannot bind, and wall articulation is design. Macadam lots
+      are held. (flats/provenance/docs/or/multnomah/portland/33.550/33.550.240.txt#L6 "An offset
+      of less than 3 feet in the plane of a building wall is considered an uninterrupted plane.")
+    fingerprint: 9ab2795a26404bdc
+  "33.550.250.txt#33.550.250~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the Macadam ground-level view corridors (30 ft each side of the street
+      centreline) could bar building on lots along those streets toward the river. Every Macadam
+      lot is in the plan-district hold ("MA every lot"); nothing in config cites this section.
+      (flats/provenance/docs/or/multnomah/portland/33.550/33.550.250.txt#L5 "are measured 30 feet
+      from each side of the center line of these streets")
+    fingerprint: 63b1d7e073d121f2
+  "33.555.260.txt#33.555.260~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Marquam Hill formal open area is owed only when more than 10,000 sq ft of floor
+      area is proposed. The pod is about 4,000 sq ft, and every Marquam Hill lot is held.
+      (flats/provenance/docs/or/multnomah/portland/33.555/33.555.260.txt#L9 "when more than 10,000
+      square feet of gross floor area is proposed in a subdistrict")
+    fingerprint: 465cf4570093d299
+  "33.562.110.txt#33.562.110~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps each Retail Sales And Service use at 3,000 sq ft on Map 562-2 sites. This
+      limits retail floor area, and the pod is four homes.
+      (or/multnomah/portland/33.562/33.562.110.txt#L7 "Retail Sales And Service uses are allowed
+      up to 3,000 square feet of net building area")
+    fingerprint: 98b097aaa34faf1a
+  "33.562.230.txt#33.562.230~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is who qualifies for the small-site residential FAR bonus (site of 20,000 sq
+      ft or less). The bonus only raises FAR and is elective, so it is not taken.
+      (or/multnomah/portland/33.562/33.562.230.txt#L15 "To qualify for this bonus, the site must
+      be 20,000 square feet or less")
+    fingerprint: faa886d360bb6f3f
+  "33.562.240.txt#33.562.240~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exempts sites of 10,000 sq ft or less from the parking-location rule. It only
+      loosens a rule that is already held: 33.562.240.E is on the plan-district hold (earlier
+      ruling, portland.yaml pdx_plan_district_unmeasured).
+      (or/multnomah/portland/33.562/33.562.240.txt#L25 "Sites of 10,000 square feet or less in
+      area are exempt from this subsection.")
+    fingerprint: 71f402160e53848b
+  "33.562.300.txt#33.562.300~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 1,500 sq ft figures trigger a Northwest Master Plan or an amendment to one.
+      That is procedure, and all-residential development is allowed without a master plan (#L33).
+      (or/multnomah/portland/33.562/33.562.300.txt#L26 "Expansions of floor area or exterior
+      improvements area greater than 1,500 square feet")
+    fingerprint: 85ffdd050557ead5
+  "33.563.110.txt#33.563.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Requires forest cover on 90% of the part of a site inside an environmental zone.
+      Trees are ignored by standing decision, and environmental-zone lots are already handled
+      (held) per the earlier ruling (resource_overlays.py).
+      (or/multnomah/portland/33.563/33.563.110.txt#L17 "Ninety percent of the portion of the site
+      in the environmental zones must be retained")
+    fingerprint: 571e6ce26dadccb5
+  "33.564.070.txt#33.564.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Says which sites may send development rights in an optional transfer, which must go
+      through a Planned Development. The pod uses no transfer.
+      (or/multnomah/portland/33.564/33.564.070.txt#L9-L10 "at least 50 percent of the site is
+      within the Pleasant Valley Natural Resources overlay zone may transfer")
+    fingerprint: df1da7d4daf53521
+  "33.567.040.txt#33.567.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 5 ft L3 landscaped strip goes with the Powell 8 ft sound wall. It is held:
+      Powell Boulevard lots are on the plan-district hold, every lot (earlier ruling,
+      portland.yaml pdx_plan_district_unmeasured). (or/multnomah/portland/33.567/33.567.040.txt#L9
+      "a 5 foot area landscaped to the L3 standard must be provided on the street side")
+    fingerprint: 02387882d378d6ec
+  "33.580.110.txt#33.580.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held:
+      portland.yaml#L4855-L4860 holds every South Auditorium (33.580) rule that reaches the pod on
+      drawn_areas plan_district_unmeasured, so no lot in the district is GREEN on it; the 15 ft
+      street landscaped area (33.580.110.txt#L11) is one of those rules.
+    fingerprint: 8b71036192b866b1
+  "33.580.120.txt#33.580.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held:
+      portland.yaml#L4855-L4860 holds every South Auditorium (33.580) rule that reaches the pod on
+      drawn_areas plan_district_unmeasured; the 5 ft parking-lot perimeter strip
+      (33.580.120.txt#L2) is one of them, and the tree line is ignored by ruling.
+    fingerprint: 1c28ad5347a653ed
+  "33.595.110.txt#33.595.110~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps Retail Sales And Service uses at 3,000 sq ft per use in Subdistrict B. This
+      limits retail, not homes. (or/multnomah/portland/33.595/33.595.110.txt#L4 "Retail Sales And
+      Service uses are limited to a maximum of 3,000 square feet")
+    fingerprint: 0bea92d4f350b91b
+  "33.595.130.txt#33.595.130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Requires a 25% ground-floor active use along corridors in commercial/mixed-use
+      zones. Development that includes a residential use is exempt until 1/1/2029, so the
+      all-residential pod is outside it today. Note the sunset.
+      (or/multnomah/portland/33.595/33.595.130.txt#L7-L8 "Development that includes a residential
+      use is exempt from the standard until January 1, 2029.")
+    fingerprint: 989b7262b91c8c74
+  "33.595.220.txt#33.595.220~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An optional FAR bonus for providing Daycare or Community Service space. It only
+      raises FAR and needs a use the pod does not have, so it is not taken.
+      (or/multnomah/portland/33.595/33.595.220.txt#L20 "Floor area may be increased by 2 square
+      feet for each square foot of net building floor area")
+    fingerprint: 39581012d5a235f1
+  "33.595.240.txt#33.595.240~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Affordable commercial space is triggered only when more than 10,000 sq ft is added
+      and at least 10,000 sq ft of it is commercial. The pod adds about 4,000 sq ft, all homes.
+      (or/multnomah/portland/33.595/33.595.240.txt#L11 "will add more than 10,000 square feet of
+      net building area to the site")
+    fingerprint: 1dc56abc0ef3bd59
+  "33.595.250.txt#33.595.250~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A row of trees on Barbur (trees are ignored), a 60% ground-floor window share
+      (exempt for residential until 2029) and one entrance per 100 ft (the 80 ft pod has four
+      doors). All are design details the pod adapts to.
+      (or/multnomah/portland/33.595/33.595.250.txt#L24 "At least one entrance is required for
+      every 100 feet of building length")
+    fingerprint: bde67d0f8aa68311
+  "33.595.260.txt#33.595.260~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Allows only one driveway from the residential corridor. The pod always uses exactly
+      one driveway, so this cap never binds it. L8 (attached-house parking from an alley or shared
+      court) has no measure, and the pod's shared rear court fits it.
+      (or/multnomah/portland/33.595/33.595.260.txt#L6 "only one driveway is allowed providing
+      access from the residential corridor")
+    fingerprint: 8b03fd5830c5772b
+  "33.595.275.txt#33.595.275~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 90% Energy Star reflective roof is a material detail. The 6 ft entrance setback
+      is less than the RM1/RM2 10 ft front setback already held (earlier ruling), so it never
+      binds. (or/multnomah/portland/33.595/33.595.275.txt#L28 "At least 90 percent of the roof
+      area ... must meet the Energy Star requirements")
+    fingerprint: 92249ee1b20667c5
+  "33.595.280.txt#33.595.280~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 60% ecoroof is one option under Urban Green Features, which applies only when
+      more than 10,000 sq ft of floor area is added (#L4). The pod adds about 4,000 sq ft.
+      (or/multnomah/portland/33.595/33.595.280.txt#L17 "An ecoroof must be provided that is
+      equivalent in total area to at least 60 percent")
+    fingerprint: c3a724cafcc48ea3
+  "33.597.120.txt#33.597.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps Retail Sales And Service uses at 20,000 sq ft in York EX/EG. This limits
+      retail, not homes. (or/multnomah/portland/33.597/33.597.120.txt#L2 "Retail Sales And Service
+      uses are limited to 20,000 square feet of net building area")
+    fingerprint: 272164d642536267
+  "33.597.130.txt#33.597.130~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 25% ground-floor active use on York main streets. Residential development is
+      exempt until 1/1/2029, and B/D/E/F lots are on the York hold anyway. Note the sunset.
+      (or/multnomah/portland/33.597/33.597.130.txt#L3 "Development that includes a residential use
+      is exempt from this standard until January 1, 2029.")
+    fingerprint: 86ff1407cbef5fc4
+  "33.597.245.txt#33.597.245~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 10 ft L1 setback in Subdistrict E along lot lines abutting EG1/EG2 when
+      residential use is proposed. It binds, but every such lot is EX in E and held on the York
+      hold (earlier ruling; plan-district-unmeasured-lots.geojson).
+      (or/multnomah/portland/33.597/33.597.245.txt#L13 "In Subdistrict E, a 10 foot setback
+      landscaped to at least the L1 standard is required")
+    fingerprint: 8532123fec540f73
+  "33.597.250.txt#33.597.250~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Window coverage details: bicycle-parking windows count toward up to 25%, and
+      windows and doors must cover 25% of the active-use façade. These are design details,
+      residential is exempt until 2029, and the lots are on the York hold.
+      (or/multnomah/portland/33.597/33.597.250.txt#L38 "At least 25 percent of the area of the
+      street-facing façade ... must be windows and doors")
+    fingerprint: bcb3da08e0a95a9a
+  "33.597.255.txt#33.597.255~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bans surface parking in EX within 200 ft of the streetcar. That binds the pod's
+      court, but every EX lot is held on the York hold (earlier ruling).
+      (or/multnomah/portland/33.597/33.597.255.txt#L4 "apply in the EX zone within 200 feet of the
+      streetcar alignment")
+    fingerprint: 022103f3386fbe5e
+  "33.597.260.txt#33.597.260~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Urban Green Features, including the 60% ecoroof, is triggered only when more than
+      10,000 sq ft of floor area is added. The pod adds about 4,000 sq ft.
+      (or/multnomah/portland/33.597/33.597.260.txt#L6 "when more than 10,000 square feet of floor
+      area will be added to a site")
+    fingerprint: 283fecfe0af2191b
+  "33.597.270.txt#33.597.270~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 400 ft distance only sets where noise insulation applies. Insulating to 45 dBA
+      is a construction requirement that takes no ground and cannot change a colour.
+      (or/multnomah/portland/33.597/33.597.270.txt#L19 "400 feet of a lot line that abuts or is
+      across the street from an IH, IG, or EG zone")
+    fingerprint: 1078ae14e7574d4f
+  "33.597.290.txt#33.597.290~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exempts sites of 20,000 sq ft or less from the 25% surface-parking cap. It only
+      loosens, and the cap's lots (B/D/E/F, EX) are held on the York hold; C is EG1, which the
+      screen refuses. (or/multnomah/portland/33.597/33.597.290.txt#L14 "sites 20,000 square feet
+      or less in total site area are exempt from this requirement")
+    fingerprint: c4cc727e43fd476b
+  "33.610.100.txt#33.610.100~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Table 610-1 maximum
+      density for new lots in a 33.610 land division (33.610.100.txt#L88); the four-townhouse form
+      is a middle housing land division, which the state layer exempts from such density, and the
+      land division itself is a later stage.
+    fingerprint: 660f510d396f9c80
+  "33.610.200.txt#33.610.200~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are minimum/maximum area cells of Table 610-2 for new lots in a land
+      division. The area row that existing lots borrow is held (earlier ruling,
+      portland.yaml#L3292-L3305). (or/multnomah/portland/33.610/33.610.200.txt#L34 "12,000 sq.
+      ft.")
+    fingerprint: 864d48cda762212a
+  "33.825.txt#33.825~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An affordable-housing procedure option (the pod is market rate) and the 30% façade
+      limit on changes to an approved design review. Both are review procedure, not a standard on
+      the pod. (or/multnomah/portland/33.825.txt#L137 "The change alters no more than 30 percent
+      of any façade")
+    fingerprint: 4f055c2fe08ae0bf
+  "33.846.txt#33.445.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Historic review procedure: affordable-housing Type II/Ix options (the pod is market
+      rate) and the limit on changes to an approved review. Landmark lots are already RED.
+      (or/multnomah/portland/33.846.txt#L319 "The change alters no more than 30 percent of any
+      façade and does not increase")
+    fingerprint: eed44fc52f82c357
+  "33.846.txt#33.846~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An affordable-housing Type Ix procedure option for historic review. The pod is
+      market rate, and Historic District lots are held RED. (or/multnomah/portland/33.846.txt#L364
+      "Affordable housing projects may choose a Type Ix review procedure if at least 90 percent")
+    fingerprint: a64d843f639f5432
+  "33.910.030.txt#33.910.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions that bind only through the standards that use them. The ones that touch
+      the pod (building coverage over 6 ft; attached-house shared wall of 25%) change nothing for
+      a flat-roof row with full shared walls. The rest are other uses or river and flood terms
+      ruled elsewhere. (or/multnomah/portland/33.910/33.910.030.txt#L782 "The common or abutting
+      wall must be shared for at least 25 percent of the length")
+    fingerprint: 3e4f0ebb5af3350c
+  "33.930.040.txt#33.930.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Says how to read a zone boundary that crosses a lot by scaling the official map.
+      The screen takes zone lines from the mapped zoning (split_zone.yaml), so this sets no
+      standard on the pod. (or/multnomah/portland/33.930/33.930.040.txt#L3 "exact distances are to
+      be determined by scaling the distances from the Official Zoning Maps")
+    fingerprint: ace2227ddde0e434
+  "33.930.140.txt#33.930.140~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Measures a tree's root protection zone. Tree rules are ignored entirely by standing
+      decision. (or/multnomah/portland/33.930/33.930.140.txt#L3 "Each 1 inch diameter of tree
+      equals 1 foot radius for the root protection zone.")
+    fingerprint: 8f3057f062421552
+  "trn-10.40.txt#~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: TRN-10.40 L208: 5 ft
+      of straight curb must separate any two approaches, the neighbour's included;
+      driveway_spacing.yaml holds Portland's corner distances (L1487-L1530) but not this, and
+      neighbour approaches are not measured. The other lines are other uses' widths or held. Work:
+      5 ft straight curb between the pod's approach and any neighbouring approach | turns on
+      neighbour driveway locations, a site fact nothing measures | toward YELLOW at most on narrow
+      frontages beside an existing approach
+    fingerprint: 6d8ff5ce38d313f1
+words:
+  "driveway @ trn-10.40.txt#l19":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The transportation rule's driveway is the part in the right-of-way, roadway to
+      property line. The spacing values driveway_spacing.yaml takes from this rule are already
+      read in this rule's own meaning; nothing moves. (or/multnomah/portland/trn-10.40.txt#L19
+      "extending from the roadway to the adjacent property line(s) for the purpose of providing
+      access")
+    fingerprint: 8bb0a4ec8ae8c68a
+
+  "recreational vehicle @ 24.50.065.txt#l12":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines an RV for an RV rule in Title 24. A vehicle, not the pod.
+      (or/multnomah/portland/24.50/24.50.065.txt#L12 "For the purpose of this Section,
+      recreational vehicle means any vehicle that is")
+    fingerprint: 73893162dd56fa4e
 definitions:
   # "Corner Lot. A lot, adjusted lot, lot remnant, or lot of record that has
   # frontage on more than one intersecting street, and where the lot frontages

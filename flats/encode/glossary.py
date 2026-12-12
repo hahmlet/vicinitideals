@@ -479,6 +479,17 @@ _LETTERED = re.compile(
 
 def _quote_lettered(lines: list[str]) -> list[str]:
     """``lines`` with an unbroken A, B, C ... run of lettered terms quoted."""
+    return _lettered(lines)[0]
+
+
+def _lettered(lines: list[str]) -> tuple[list[str], frozenset[int]]:
+    """:func:`_quote_lettered`, and the lines of a two-term span it quoted.
+
+    Those lines are entries on the reader's declaration alone, so the
+    opening-word guard (:data:`NOT_A_DEFINITION`) is not asked of them:
+    Canby's two parking terms open "Except where otherwise specified" and
+    "Where employees are specified" (16.10.020, FOLLOWUPS 232-32b).
+    """
     best: list[tuple[int, re.Match[str]]] = []
     run: list[tuple[int, re.Match[str]]] = []
     for i, line in enumerate(lines):
@@ -491,14 +502,21 @@ def _quote_lettered(lines: list[str]) -> list[str]:
             run = [(i, m)]
         if len(run) > len(best):
             best = list(run)
-    if len(best) < 3:
-        return lines
+    # Two deep is enough where the run is every lettered line the span holds:
+    # Canby 16.10.020 declares two terms, "A. Floor Area." and "B. Employees."
+    # (FOLLOWUPS 232-32b), and the declared span is a reader's word that the
+    # lines are a glossary. A longer span with a stray A., B. sub-list inside
+    # an entry still needs three.
+    marked = sum(1 for line in lines if _LETTERED.match(line.strip()))
+    pair = len(best) == 2 and marked == 2
+    if len(best) < 3 and not pair:
+        return lines, frozenset()
     out = list(lines)
     for i, m in best:
         body = m.group("body")
         # A term alone on its line is set as the stacked form reads it, unlettered.
         out[i] = f'{m.group("mark")}. "{m.group("term")}". {body}' if body else f'"{m.group("term")}".'
-    return out
+    return out, frozenset(i for i, _ in best) if pair else frozenset()
 
 
 #: The ORS pages are stored with every non-ASCII character as U+FFFD: the
@@ -523,8 +541,9 @@ def _unreplace(line: str) -> str:
 
 def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool = False) -> list[Entry]:
     lines = [_PADDED_HYPHEN.sub("-", _unreplace(line)) for line in text.splitlines()]
+    declared: frozenset[int] = frozenset()
     if lettered:
-        lines = _quote_lettered(lines)
+        lines, declared = _lettered(lines)
     out: list[Entry] = []
     spoken_for: set[int] = set()
     for i, raw in enumerate(lines):
@@ -563,6 +582,7 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool
                 and (
                     SAYS_IT_IS_A_DEFINITION.search(inline.group("sep"))
                     or not NOT_A_DEFINITION.match(body)
+                    or i in declared
                 )
                 and not APPARATUS.match(inline.group("term"))
                 and not APPARATUS.match(body)

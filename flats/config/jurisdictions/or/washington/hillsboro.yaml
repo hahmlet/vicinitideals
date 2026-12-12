@@ -1989,6 +1989,781 @@ readings:
       cdc.12.70.procedures.txt#12.70, cdc.12.70.procedures.txt#12.70.210 (chapter/nothing_here)
       over several section files, and this is one.]
     fingerprint: 55f2db455a0a1101
+  "12.01.500.txt#12.01.500~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions only (transit-stop distances, flood terms, tree dbh, corner lot, major
+      retail, site alterations, story/basement, substantial construction, water impoundment). None
+      sets a standard for the pod; the pod has no basement.
+      (flats/provenance/docs/or/washington/hillsboro/12.01/12.01.500.txt#L313 "Lot, Corner. A lot
+      abutting 2 streets intersecting at an angle not greater than 135 degrees.")
+    fingerprint: 87c2848253fc29a1
+  "12.22.450.txt#12.22.450~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Footprint limits for commercial and mixed-use commercial buildings. The pod is
+      residential only. (flats/provenance/docs/or/washington/hillsboro/12.22/12.22.450.txt#L3
+      "Single story commercial buildings, with a footprint less than 10,000 square feet are
+      permitted")
+    fingerprint: 19c0107a0da66560
+  "12.23.410.txt#12.23.410~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Purpose statement for the SCC-SC zone about commercial uses near light rail. It
+      sets no standard for a residential building.
+      (flats/provenance/docs/or/washington/hillsboro/12.23/12.23.410.txt#L3 "providing opportunity
+      to locate high intensity commercial and community service Uses")
+    fingerprint: d2cb62f542815ed6
+  "12.23.510.txt#12.23.510~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Purpose statement for the SCC-MM zone, placing commercial uses about 2,600 ft from
+      a light-rail platform. It sets no standard for the pod.
+      (flats/provenance/docs/or/washington/hillsboro/12.23/12.23.510.txt#L3 "providing opportunity
+      to locate a mixture of commercial and community service uses")
+    fingerprint: aa2b51f78c0ab19c
+  "12.23.550.txt#12.23.550~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Location limit on
+      durable-goods sales. This is a commercial use, not housing.
+      (flats/provenance/docs/or/washington/hillsboro/12.23/12.23.550.txt#L13 "Durable goods sales
+      are permitted only on sites farther than 2,600 feet from a light rail station.")
+    fingerprint: 98a770f9a800ab7a
+  "12.24.150.txt#12.24.150~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps the size of a non-residential occupancy in a mixed-use building. The pod has
+      no non-residential space.
+      (flats/provenance/docs/or/washington/hillsboro/12.24/12.24.150.txt#L3 "maximum area for a
+      single non-residential occupancy on the first floor of a mixed-use building")
+    fingerprint: 4110d875475804f3
+  "12.24.250.txt#12.24.250~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Footprint caps on non-residential occupancies in mixed-use buildings, raised where
+      parking is structured. The pod has no commercial space and no structured parking.
+      (flats/provenance/docs/or/washington/hillsboro/12.24/12.24.250.txt#L3 "maximum first floor
+      footprint for a single non-residential occupancy in a mixed-use building")
+    fingerprint: 8a68e081252ca14e
+  "12.24.350.txt#12.24.350~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Application content for an optional FAR reduction granted through a PUD in the Town
+      Center Core. It is a relief the screen does not take.
+      (flats/provenance/docs/or/washington/hillsboro/12.24/12.24.350.txt#L21 "Applications
+      requesting reductions under this provision shall include a conceptual redevelopment plan")
+    fingerprint: f951f34c1d491761
+  "12.24.450.txt#12.24.450~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Location limit for self-service storage. This is another use.
+      (flats/provenance/docs/or/washington/hillsboro/12.24/12.24.450.txt#L13 "Self-service storage
+      facilities are permitted farther than 1,300 feet from an LRT station.")
+    fingerprint: ba84aa52c382f53f
+  "12.24.630.txt#12.24.630~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size cap for major assembly facilities, an institutional use. The pod is household
+      living. (flats/provenance/docs/or/washington/hillsboro/12.24/12.24.630.txt#L50 "Major
+      Assembly Facilities L Maximum facility size 50,000 sq. ft. GFA")
+    fingerprint: 5ecf893fbdb9790f
+  "12.24.830.txt#12.24.830~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size cap for major assembly facilities, an institutional use. It does not govern
+      housing. (flats/provenance/docs/or/washington/hillsboro/12.24/12.24.830.txt#L45 "Major
+      Assembly Facilities L Maximum facility size 25,000 sq. ft. GFA")
+    fingerprint: ea1c265157ae1aba
+  "12.25.450.txt#12.25.450~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Per-use size cap on eating/drinking and retail uses in SCBP. This is commercial,
+      and the pod is not permitted in SCBP.
+      (flats/provenance/docs/or/washington/hillsboro/12.25/12.25.450.txt#L4 "shall not exceed
+      6,000 square feet per use")
+    fingerprint: 569126fc64d40b25
+  "12.25.550.txt#12.25.550~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Per-use size cap on eating/drinking and retail uses in SCI. This is commercial, and
+      the pod is not permitted in SCI.
+      (flats/provenance/docs/or/washington/hillsboro/12.25/12.25.550.txt#L4 "shall not exceed
+      6,000 square feet per use")
+    fingerprint: 569126fc64d40b25
+  "12.25.750.txt#12.25.750~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Industrial-permit threshold that must be met before an ESID support-commercial
+      cluster is approved. Not housing; ESID bars the pod.
+      (flats/provenance/docs/or/washington/hillsboro/12.25/12.25.750.txt#L13 "building permits for
+      at least 500,000 square feet GFA of permitted industrial development")
+    fingerprint: aafc93ce5457b048
+  "12.27.130.txt#12.27.130~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain no-rise test in unmapped-floodway AE zones. Flood is not customised: per
+      ruling 2026-10-06-fema-fringe-stays-yellow the fringe stays YELLOW and the floodway is
+      carved. (flats/provenance/docs/or/washington/hillsboro/12.27/12.27.130.txt#L11 "will not
+      increase the water surface elevation of the base flood more than one foot")
+    fingerprint: c279b358f7e04c8b
+  "12.27.135.txt#12.27.135~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodproofing option for non-residential construction in the floodplain overlay.
+      The pod is residential, and the flood ruling already governs.
+      (flats/provenance/docs/or/washington/hillsboro/12.27/12.27.135.txt#L76 "Non-Residential
+      construction is permitted within the RFO outside of the floodway")
+    fingerprint: 5828062d480a7fc8
+  "12.27.220.txt#12.27.220~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemption for removing noxious weeds in the SNRO, with a replanting condition. It
+      only loosens; SNRO lots are already YELLOW.
+      (flats/provenance/docs/or/washington/hillsboro/12.27/12.27.220.txt#L12 "Removal of plant
+      species identified as a noxious weed")
+    fingerprint: 44f45f56ca7c638d
+  "12.27.230.txt#12.27.230~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Two lines: a lighting limit inside SNR sites and the trigger for an Environmental
+      Report. Both are design or procedure; SNRO lots are already flagged.
+      (flats/provenance/docs/or/washington/hillsboro/12.27/12.27.230.txt#L8 "in excess of a
+      measurement of 0.5 foot candles of light")
+    fingerprint: 28ff4794daae5080
+  "12.27.235.txt#12.27.235~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mapping-extent note for utility projects built by utility providers. It does not
+      govern the pod. (flats/provenance/docs/or/washington/hillsboro/12.27/12.27.235.txt#L34 "For
+      utility projects undertaken by utility providers across property that is not owned by the
+      provider")
+    fingerprint: f29a0e7f01a54c05
+  "12.27.240.txt#12.27.240~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Worked example of the SNR mitigation ratio, owed under the SNR permit. SNRO lots
+      are already YELLOW. (flats/provenance/docs/or/washington/hillsboro/12.27/12.27.240.txt#L23
+      "Example 2: mitigation of 1,200 sq. ft. development in an Impact Area")
+    fingerprint: ffda2b3fe45d2821
+  "12.40.120.txt#12.40.120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Screening wall required of a service station beside residential land. The service
+      station carries the duty; the pod is never one.
+      (flats/provenance/docs/or/washington/hillsboro/12.40/12.40.120.txt#L15 "between the service
+      station site and abutting property in a residential zone")
+    fingerprint: 785118240a67b8ad
+  "12.40.194.txt#12.40.194~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Proximity buffers for marijuana facilities. They restrict the facility's location,
+      not housing. (flats/provenance/docs/or/washington/hillsboro/12.40/12.40.194.txt#L61 "shall
+      not be located within 100 feet of any residential, mixed use, urban center or institutional
+      zone")
+    fingerprint: 5561a5418599e6fc
+  "12.40.215.txt#12.40.215~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floor-area cap on psilocybin service centers. This is another use.
+      (flats/provenance/docs/or/washington/hillsboro/12.40/12.40.215.txt#L11 "The maximum floor
+      area of a psilocybin service center shall be 2,000 square feet.")
+    fingerprint: 8faf35e2b038b5af
+  "12.40.240.txt#12.40.240~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definition of a substantial change to a telecom tower (appurtenance protrusion).
+      Applies only to towers.
+      (flats/provenance/docs/or/washington/hillsboro/12.40/12.40.240.txt#L19 "protrude from the
+      edge of the tower more than 20 feet")
+    fingerprint: c2f30c453492af8c
+  "12.50.130.txt#12.50.130~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: L79 is an optional
+      projection allowance (relief, not taken). L115 sets a minimum 10 ft setback from the
+      centerline of an alley under 20 ft wide. That reaches the pod on alley lots, but the yaml
+      records it as read and not encoded because alley width is unmeasured.
+      (flats/config/jurisdictions/or/washington/hillsboro.yaml#L2732-L2734 "NOT ENCODED: J.1,
+      beside an alley under 20 feet wide the setback is at least 10 feet") Work: Read and not
+      encoded for a stated reason (alley width unmeasured), so by the brief's rule not a GAP;
+      flagged for the coordinator because it binds the pod | 10 ft from the centerline of an alley
+      under 20 ft wide | on a shallow alley lot it pushes the building or court back, toward
+      RED/REVIEW Checked: hillsboro.yaml#L2729-L2734 records 12.50.130 J.1 NOT ENCODED because
+      alley width is unmeasured: a site-fact gap. It pushes the building or court back on shallow
+      lots beside alleys under 20 ft.
+    fingerprint: 277540296666d6bd
+  "12.50.240.txt#12.50.240~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lighting levels for bike parking and a light-trespass limit at the property line.
+      These are lighting design details the pod can adapt to.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.240.txt#L22 "not increase
+      lighting level more than 1.75 foot-candles 10 feet beyond the property line")
+    fingerprint: 6c246c58c9d5a359
+  "12.50.320.txt#12.50.320~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Distance limits for off-site accessible parking and off-site shared parking. These
+      are options; the pod parks on its own lot.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.320.txt#L13 "Uses may share
+      off-site parking if the shared parking is located within 800 feet of the uses.")
+    fingerprint: 76b8646df74ac7ed
+  "12.50.330.txt#12.50.330~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Customer vehicle-servicing spaces left out of maximum-parking counts. This is a
+      commercial service use, not the pod's court.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.330.txt#L11 "Parking spaces
+      reserved for customer vehicles before or after servicing")
+    fingerprint: db7bdcb35acc580b
+  "12.50.410.txt#12.50.410~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bike parking rules for expansions of commercial/industrial/institutional uses, plus
+      bike rack space size. Middle housing is exempt, and rack size is design.
+      (flats/config/jurisdictions/or/washington/hillsboro.yaml#L1255 "townhouses,
+      12.01/12.01.500.txt#L390) is exempt, so neither form of the pod owes bike")
+    fingerprint: d901db9b844b11c9
+  "12.50.430.txt#12.50.430~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Transit-stop at/near distances, exemptions, and a facade-relief rule for retail
+      buildings. The section applies to multiple-dwelling (5+ unit) and non-residential
+      development only. (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.430.txt#L47
+      "New retail, commercial or office buildings located within 30 feet of a transit street")
+    fingerprint: 0ec781de875955a5
+  "12.50.520.txt#12.50.520~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Maximum block perimeter of the street pattern. This is street layout for land
+      division and new streets; an existing lot builds neither.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.520.txt#L40 "Maximum block
+      perimeter lengths created by the street and alley pattern shall be 1,600 feet.")
+    fingerprint: 1a9e5c4eb169ac45
+  "12.50.530.txt#12.50.530~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street lighting and furniture specs in the public right-of-way near HCT stations.
+      This is street construction, not pod placement.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.530.txt#L114 "street lighting and
+      furniture installed in the public right-of-way within 1,300 feet of an HCT station")
+    fingerprint: 8a2c569f4473ae25
+  "12.50.550.txt#12.50.550~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Optional reduction of the sidewalk dedication for an existing facade within 13 ft
+      of the curb. It only loosens and concerns existing buildings.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.550.txt#L26 "may be reduced upon
+      approval by the City Engineer and the Building Official")
+    fingerprint: 9c074d48d1b124ed
+  "12.50.620.txt#12.50.620~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Above-ground utility equipment must sit 10 ft from paved surfaces in named urban
+      zones. This places equipment, not the building or the court, and can be adapted.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.620.txt#L27 "allow a minimum of
+      10 feet of clearance between the paved surface and the utility equipment")
+    fingerprint: 5c144bddc020ba2a
+  "12.50.630.txt#12.50.630~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Grade differentials for grading within 25 ft of single-dwelling property lines.
+      These limit finished contours, not placement, and D.2 lets existing differentials stand (per
+      the earlier ruling). (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.630.txt#L15
+      "on-site grading shall be finished to the surface contours shown in Table 12.50.630-1")
+    fingerprint: ffa6ad4592055c08
+  "12.50.715.txt#12.50.715~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Window coverage for cottages and a size cap on accessory buildings. Both are
+      cottage-cluster standards (subsection E), not plex or townhouse rules.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.715.txt#L122 "All street-facing
+      façades of cottages within 20 feet of a street property line")
+    fingerprint: f8ee2b5babf8feb0
+  "12.50.820.txt#12.50.820~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Entry orientation for tenant spaces, and multiple entries on facades over 300/400
+      ft in light-rail commercial/industrial zones. Every pod door already faces the street, and
+      its facade is 80 ft. (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.820.txt#L13
+      "building façades over 300 feet in length shall provide at least 2 main building entries")
+    fingerprint: c6cc216afe2b0456
+  "12.50.830.txt#12.50.830~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Window sill height and tint rules, plus an MU-C exception for large leased
+      buildings. These are glazing design details.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.830.txt#L41 "Lower sills on
+      required windows shall be 3 feet or less above exterior grade.")
+    fingerprint: 8510a7f19f0e6db8
+  "12.50.875.txt#12.50.875~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Landscape screening for drive-through facilities. The pod has no drive-through.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.875.txt#L14 "Drive-through
+      facilities within 50 feet of a major pedestrian route shall have landscaping")
+    fingerprint: b589878ca60d1332
+  "12.50.920.txt#12.50.920~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Public-benefit design elements written as should/encouraged. They are offered only
+      to offset an adjustment or variance, and the pod takes none.
+      (flats/provenance/docs/or/washington/hillsboro/12.50/12.50.920.txt#L13 "Traditional
+      storefront elements are encouraged on any commercial building elevation")
+    fingerprint: 283c80f1cc8730ba
+  "12.61.500.txt#12.61.500~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: SCR-HD: new
+      structures must sit at least 10 ft from any shared lot line with SCC-DT parcels. This
+      interior setback reaches the pod, and nothing in config quotes 12.61.500.
+      (flats/provenance/docs/or/washington/hillsboro/12.61/12.61.500.txt#L2 "New structures shall
+      have a minimum setback of 10 feet from any shared property line with parcels zoned SCC-DT.")
+      Work: 10 ft interior setback from lot lines shared with SCC-DT parcels | can push the pod
+      off a shallow or narrow SCR-HD lot | toward RED on SCR-HD lots next to SCC-DT (may be hidden
+      by 2026-11-14-hillsboro-downtown-roof-every-lot RED; coordinator to confirm that ruling
+      covers SCR-HD) Checked: Live, not masked: SCR-HD admits the pod and holds no roof-pitch
+      minimum. Needs the neighbour-zone-per-line test (abuts SCC-DT).
+    fingerprint: 3c6069f7ed219b2b
+  "12.61.600.txt#12.61.600~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: SCR-MD interior
+      setback: at least 10 ft from lot lines shared with SCC-DT. It reaches the pod. The earlier
+      ruling covered only the residential-business lines (L4-L8), so this line is not held.
+      (flats/provenance/docs/or/washington/hillsboro/12.61/12.61.600.txt#L3 "New structures shall
+      have a minimum setback of 10 feet from any shared property line with parcels zoned SCC-DT.")
+      Work: 10 ft interior setback from lot lines shared with SCC-DT | narrows the buildable area
+      on SCR-MD lots next to SCC-DT | toward RED (masked if the downtown flat-roof RED covers
+      every SCR-MD lot, hillsboro.yaml#L1445-L1446) Checked: Live, not masked: SCR-MD admits the
+      pod and holds no roof-pitch minimum. Same neighbour-zone test as SCR-HD.
+    fingerprint: 4b873d553bfebb13
+  "12.61.700.txt#12.61.700~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: SCR-DNC interior
+      setback (C): at least 10 ft from lot lines shared with SCC-DT. It reaches the pod. The
+      earlier ruling flagged D (average setback), not C, and no config line quotes L8.
+      (flats/provenance/docs/or/washington/hillsboro/12.61/12.61.700.txt#L8 "New structures shall
+      have a minimum setback of 10 feet from any shared property line with parcels zoned SCC-DT.")
+      Work: 10 ft interior setback from SCC-DT lot lines | narrows the pod envelope on SCR-DNC
+      lots next to SCC-DT | toward RED (currently masked: every SCR-DNC lot is RED for the flat
+      roof, hillsboro.yaml#L4222-L4232) Checked: Masked today: SCR-DNC holds min_roof_pitch_in_12
+      4, so every lot is RED on the flat roof.
+    fingerprint: 6deee519d5565bb5
+  "12.62.500.txt#12.62.500~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lets SCR-V blocks run to 2,000 ft perimeter. This is a street and block layout
+      allowance (a loosening), set when the land is divided. An existing lot builds no block.
+      (flats/provenance/docs/or/washington/hillsboro/12.62/12.62.500.txt#L23 "increased block
+      perimeters up to 2,000 feet shall be permitted for blocks meeting the following criteria")
+    fingerprint: 012a90dc57f379dc
+  "12.63.300.txt#12.63.300~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps medical and dental office use in the SCBP zone at 15,000 sq ft per tax lot.
+      The pod is housing, not a medical office.
+      (flats/provenance/docs/or/washington/hillsboro/12.63/12.63.300.txt#L3-L4 "Medical and dental
+      offices... However, this Use shall be limited in size to not more than 15,000 square feet
+      per tax lot.")
+    fingerprint: 63576f65d6580521
+  "12.64.120.txt#12.64.120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 800 ft LRT/HCT distance is a condition of a FAR exception for lots under-built
+      with non-residential uses. It is a loosening for non-residential redevelopment and does not
+      reach the pod. (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.120.txt#L3-L5 "The
+      subject lot is developed with non-residential Uses at less than 50% of the minimum FAR")
+    fingerprint: 99b6d2204a9bdc3c
+  "12.64.130.txt#12.64.130~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lets the front property line coverage requirement drop by up to 25% under a
+      recorded phased development agreement. This is an optional loosening and is not taken; the
+      screen charges the printed coverage.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.130.txt#L2 "may be reduced by not
+      more than 25% if the applicant enters into a Development Agreement")
+    fingerprint: eb2b7f7bd9ee456f
+  "12.64.220.txt#12.64.220~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: At least 75% of plant
+      materials must come from the CWS plant list. This is a planting-material detail the pod
+      adapts to, not a placement measure.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.220.txt#L24 "At least 75% of the
+      plant materials shall be selected from plant lists in Appendix A")
+    fingerprint: 7248d609783f8c67
+  "12.64.240.txt#12.64.240~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sets a minimum lighting level (2 foot-candles) for walkways. Lighting is a design
+      detail, not a placement measure.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.240.txt#L19 "On-site walkways
+      shall be illuminated to a minimum of level 2 foot-candles.")
+    fingerprint: 79c5002399324375
+  "12.64.270.txt#12.64.270~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 5 ft sidewalk clearance governs restaurant seating and vendor stands on the
+      public sidewalk. It does not reach residential development of the lot.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.270.txt#L2,L5 "sidewalk seating
+      for restaurants and display stands... maintains at least 5 feet unimpeded sidewalk
+      clearance")
+    fingerprint: 5e158df198c3a885
+  "12.64.340.txt#12.64.340~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Optional off-site parking within 600 ft, available if the applicant shows on-site
+      parking is impractical. This is a loosening that is not taken; the pod parks on site.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.340.txt#L2 "If an applicant
+      chooses to demonstrate that vehicle parking cannot be practicably located on-site, it may be
+      located")
+    fingerprint: bc768b90cc5debdf
+  "12.64.350.txt#12.64.350~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Loading spaces are required only for structures of at least 25,000 sq ft GFA that
+      receive heavy-truck deliveries. The pod is about 4,000 sq ft of housing.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.350.txt#L2 "shall be provided for
+      primary structures containing at least 25,000 square feet of gross floor area")
+    fingerprint: 280729b456284853
+  "12.64.520.txt#12.64.520~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Gives the compliance choice for expansions of existing structures under 20% of GFA.
+      The pod is new construction, which A covers.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.520.txt#L4 "Expansions of GFA
+      smaller than 20% shall comply with either the provisions of this section or")
+    fingerprint: 8b0ee829b95fa52b
+  "12.64.550.txt#12.64.550~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Maximum block length (300 or 400 ft) is set when streets and blocks are laid out.
+      An existing lot dedicates nothing.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.550.txt#L7 "Block length shall
+      not exceed 300 feet except as specified in paragraphs 2 and 3, below")
+    fingerprint: ea79fa028338d3b2
+  "12.64.650.txt#12.64.650~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sidewalk widths for private streets are a street-construction spec. The pod builds
+      no street. (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.650.txt#L10 "Sidewalk
+      dimensions may be reduced to 10 feet for Private streets")
+    fingerprint: c4d270977519e3f0
+  "12.64.820.txt#12.64.820~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Gives the compliance choice for expansions of existing structures under 20% of GFA.
+      The pod is new development.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.820.txt#L5 "expansions of gross
+      floor area by less than 20% shall comply with either of the following standards")
+    fingerprint: 7283782780a80835
+  "12.64.840.txt#12.64.840~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Requires a street-facing entrance for ground-floor tenant spaces with 25+ ft of
+      frontage. Each pod home is 20 ft wide and every door is on the street face, so it adapts;
+      the earlier ruling treated these as design. Unclear: a corner end unit's 25 ft side.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.840.txt#L3 "All ground floor
+      tenant spaces with at least 25 feet of frontage shall have at least 1 building entrance")
+    fingerprint: a944988f22ca98cd
+  "12.64.870.txt#12.64.870~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Requires recycling of construction debris. This is a construction-stage
+      requirement, not lot fit.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.870.txt#L2 "at least 75% of
+      construction debris shall be recycled in a facility")
+    fingerprint: 3bc909fc4fcb6242
+  "12.64.920.txt#12.64.920~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Limits where the optional public-benefit adjustments may be used (none within 800
+      ft of a transit stop). The adjustments are loosenings that are not taken.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.920.txt#L5 "shall not be applied
+      on any property or portion thereof within 800 feet of an LRT or HCT stop")
+    fingerprint: 498c9f9caa402c54
+  "12.64.930.txt#12.64.930~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sets the thresholds to earn a 10% or 20% public-benefit adjustment for vertical
+      mixed use. These are optional loosenings, and the pod is not mixed use.
+      (flats/provenance/docs/or/washington/hillsboro/12.64/12.64.930.txt#L2 "To meet the threshold
+      for a 10% Adjustment, the vertical Mixed-Use provided must include")
+    fingerprint: 7c8fa4f3795cdfa5
+  "12.65.240.txt#12.65.240~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sets lighting levels for bicycle parking and building entries. Lighting is a design
+      detail, not a placement measure.
+      (flats/provenance/docs/or/washington/hillsboro/12.65/12.65.240.txt#L13 "Required bicycle
+      parking lighting level shall be 3 foot-candles")
+    fingerprint: d0e2550f791b3bde
+  "12.65.350.txt#12.65.350~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 1,000 ft off-site parking allowance is for non-residential uses only.
+      Residential parking must be on the same lot, per L6.
+      (flats/provenance/docs/or/washington/hillsboro/12.65/12.65.350.txt#L7 "Parking for
+      non-residential uses may be located off site, not farther than 1,000 feet")
+    fingerprint: 76b5ac38d88d9c51
+  "12.65.360.txt#12.65.360~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 6 ft perimeter planter strip applies only to parking lots with more than 40
+      spaces (L3). The pod's court has 4 to 8 stalls.
+      (flats/provenance/docs/or/washington/hillsboro/12.65/12.65.360.txt#L3 "parking lots which
+      include more than 40 parking spaces shall also comply with the following additional
+      standards")
+    fingerprint: 7ca17acb077fcecc
+  "12.65.560.txt#12.65.560~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Planting area and root barriers for street trees in the public right-of-way. This
+      is a right-of-way planting spec, and trees are ignored.
+      (flats/provenance/docs/or/washington/hillsboro/12.65/12.65.560.txt#L2 "street trees and
+      landscaping within the public right-of-way shall also be subject to the following
+      standards")
+    fingerprint: cf8009ca160e0150
+  "12.65.720.txt#12.65.720~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Requires street-facing walls over 750 sq ft to be split into planes of 500 sq ft or
+      less. This is façade articulation the pod adapts to. The section also applies only to
+      multi-dwelling, and the pod is middle housing (earlier ruling).
+      (flats/provenance/docs/or/washington/hillsboro/12.65/12.65.720.txt#L28 "Street-facing
+      elevations with areas larger than 750 square feet shall be divided into distinct planes")
+    fingerprint: f38afe03c0ef066a
+  "12.65.850.txt#12.65.850~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Introduces the corner-gateway treatments for buildings within 30 ft of an Active
+      Use Street intersection: strong edges, repeated façade elements, a corner element. These are
+      design items. South Hillsboro lots are RED anyway.
+      (flats/provenance/docs/or/washington/hillsboro/12.65/12.65.850.txt#L35-L36 "buildings with
+      30 feet of the intersection shall meet the following standards: a. Buildings shall be
+      designed to preserve")
+    fingerprint: 8996e2b9653698ab
+  "12.66.130.txt#12.66.130~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 50 ft Waible Creek setback is in the North Hillsboro Industrial plan district.
+      Its zones are industrial only, and quadplex_allowed is false in each, so it never reaches a
+      pod lot. (flats/config/jurisdictions/or/washington/hillsboro.yaml#L1760
+      "12.66.130.txt#12.66.130" (prior note: industrial zones, quadplex_allowed false
+      #L5642-L5643))
+    fingerprint: bc7ef148532b4ac6
+  "12.66.220.txt#12.66.220~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Planting-list share for setbacks in the North Hillsboro Industrial plan district.
+      This is design, in industrial-only zones where quadplex is not allowed.
+      (flats/provenance/docs/or/washington/hillsboro/12.66/12.66.220.txt#L57 "At least 75% of
+      plants and seeds within the setback shall be selected from")
+    fingerprint: 98119427148547f1
+  "12.66.840.txt#12.66.840~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Accent-material shares in the North Hillsboro Industrial plan district. This is a
+      materials design rule in a district where quadplex is not allowed.
+      (flats/provenance/docs/or/washington/hillsboro/12.66/12.66.840.txt#L46 "Any one accent
+      material shall not cover more than 40% of the building's façade.")
+    fingerprint: c9c6d909d3212922
+  "12.66.860.txt#12.66.860~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Allows a smaller waste enclosure for industrial developments over 50,000 sq ft GFA.
+      This is an industrial-only loosening in an industrial district.
+      (flats/provenance/docs/or/washington/hillsboro/12.66/12.66.860.txt#L2 "for industrial
+      developments over 50,000 square feet GFA in size")
+    fingerprint: 8676575c855d013d
+  "12.68.270.txt#12.68.270~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An off-site shade exemption from the solar-orientation standard for proposed lots.
+      That is a land-division layout rule, and an existing lot's orientation is fixed.
+      (flats/provenance/docs/or/washington/hillsboro/12.68/12.68.270.txt#L13 "A proposed lot shall
+      be counted as a lot that satisfies Subsection C. of this section")
+    fingerprint: 8eed46d461063a58
+  "12.68.830.txt#12.68.830~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Ground-floor window shares under the WHVS commercial design standards (12.68.810).
+      These do not reach the residential pod, and glazing is design in any case.
+      (flats/provenance/docs/or/washington/hillsboro/12.68/12.68.830.txt#L4 "Such windows shall
+      occupy 50% of the length and 25% of the area of the ground level exterior wall area.")
+    fingerprint: 1832e9e7b22c00a3
+  "12.80.040.txt#12.80.040~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exempts small façade alterations of existing buildings from Development Review.
+      This is procedure, and the pod is new construction.
+      (flats/provenance/docs/or/washington/hillsboro/12.80/12.80.040.txt#L29 "Alteration of up to
+      and including 10% or 500 square feet, whichever is less, of the façade")
+    fingerprint: d46253c84d680c6d
+  "dcs.230.6.driveways.txt#230.6~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A residential
+      driveway 9 to 30 ft wide (dcs.230.6.driveways.txt#L4-L5) is a range the pod's one drive is
+      built inside; it cannot fail the pod, and the chapter's spacing is held
+      (driveway_spacing.yaml#L1355-L1383).
+    fingerprint: bcf170560979334a
+words:
+  "adjacent @ 12.70.200.txt#l18":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Scopes which street facilities a transportation study must analyse. That belongs to
+      the application/study stage; no held number moves.
+      (or/washington/hillsboro/12.70/12.70.200.txt#L18 "any such facility which borders on or
+      abuts any portion of the site and may be impacted")
+    fingerprint: da812f61dc8219b1
+
 crossrefs:
   "Public Works Standards":
     outcome: read

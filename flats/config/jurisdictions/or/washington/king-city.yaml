@@ -456,6 +456,244 @@ readings:
       the code-library cut spread the lines of kcc.16.124.landscaping.txt#16.124.110
       (nofield/other_building) over several section files, and this is one.]
     fingerprint: 71691df968ffba7b
+  "16.102.060.txt#16.102.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): NMU zone rules: frontage share, outdoor display, outdoor activity setback and NMU
+      surface-parking location. NMU does not allow the pod (king-city.yaml NMU quadplex_allowed
+      false), so none of these reach it.
+      (flats/provenance/docs/or/washington/king-city/16.102/16.102.060.txt#L37 "Exterior work
+      activities, including product storage or assembly are prohibited in the NMU Zone.")
+    fingerprint: 45462baa6ce234db
+  "16.104.040.txt#16.104.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): LC zone height of 30 ft (up to 50 under Figure 1). LC allows multi-family of five
+      or more units and no fourplex, so this table never applies to the pod (earlier ruling,
+      king-city.yaml#L378-L384).
+      (flats/provenance/docs/or/washington/king-city/16.104/16.104.040.txt#L50 "All buildings
+      except accessory structures 30 feet with a provision to reach a maximum of 50 feet")
+    fingerprint: 7b2684ea0845be8f
+  "16.108.040.txt#16.108.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CF district: 80 ft minimum lot depth and 75% coverage. CF does not allow a quadplex
+      (earlier ruling), so these do not reach the pod.
+      (flats/provenance/docs/or/washington/king-city/16.108/16.108.040.txt#L2 "The dimensional
+      requirements in the CF district are as follows")
+    fingerprint: 9b9f8e09b09e05fc
+  "16.112.040.txt#16.112.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): ROS district: 80 ft minimum lot depth and 75% coverage. ROS does not allow a
+      quadplex (earlier ruling), so these do not reach the pod.
+      (flats/provenance/docs/or/washington/king-city/16.112/16.112.040.txt#L2 "The dimensional
+      requirements in the ROS district areas that are within the UGB are as follows")
+    fingerprint: 8d145e00046cd8a6
+  "16.114.060.txt#16.114.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Façade articulation counts, porch roof height and coverage, and a detailed-design
+      menu (roof pitch, materials). These are design details the pod can adapt to. L107
+      transparency applies to mixed-use and commercial buildings only.
+      (flats/provenance/docs/or/washington/king-city/16.114/16.114.060.txt#L147 "Buildings shall
+      include at least five of the following features.")
+    fingerprint: f12a9a88b70c2505
+  "16.114.090.txt#16.114.090~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): HCA exemption thresholds (native replanting, trail impervious area) and mitigation
+      planting rates. These are exemptions and mitigation at the permit stage; the HCA allowance
+      is declined (ruling 2026-10-06) and trees are ignored.
+      (flats/provenance/docs/or/washington/king-city/16.114/16.114.090.txt#L231 "Native trees and
+      shrubs are required to be planted at a rate of five trees and twenty-five shrubs")
+    fingerprint: 58085304740631c1
+  "16.114.120.txt#16.114.120~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street cross-section footnotes (furnishings zone, median width) for the public
+      right-of-way. This is street design, not a lot standard.
+      (flats/provenance/docs/or/washington/king-city/16.114/16.114.120.txt#L259 "median may be 20
+      to 40 feet wide")
+    fingerprint: be768e2defc8ae1b
+  "16.124.040.txt#16.124.040~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Landscape material
+      rules: tree spacing by stature, irrigation outlet distance, tree distance from intersections
+      and driveways. These are planting specs; trees are ignored and the pod adapts.
+      (flats/provenance/docs/or/washington/king-city/16.124/16.124.040.txt#L64 "average spacing of
+      no greater than forty feet apart")
+    fingerprint: d870f3aedebd9c3d
+  "16.124.050.txt#16.124.050~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street-tree planting duty and root barriers within 5 ft of paving. These are
+      right-of-way planting specs (trees ignored; earlier ruling design).
+      (flats/provenance/docs/or/washington/king-city/16.124/16.124.050.txt#L15 "Root barriers must
+      be installed according")
+    fingerprint: bfa12aa152d30198
+  "16.124.060.txt#16.124.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree pruning clearance over sidewalks and streets (8, 13, 15, 18 ft). This is tree
+      maintenance, not a lot dimension.
+      (flats/provenance/docs/or/washington/king-city/16.124/16.124.060.txt#L22 "Trees, as they
+      grow, shall be pruned to")
+    fingerprint: 58a63189c6bb76b1
+  "16.124.080.txt#16.124.080~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Screening tree spacing and hedge, berm and fence heights are planting specs. The
+      L61 Kingston Terrace 10 ft buffer is for parking that serves dwelling, multi, commercial and
+      similar uses; a fourplex is the protected class. Held: the buffer width is
+      parking_lot_line_buffer_ft.
+      (flats/config/jurisdictions/or/washington/king-city.yaml#L940-L941 "parking serving
+      \"dwelling, multi\", mixed-use, commercial or institutional development) does not reach a
+      fourplex's stalls")
+    fingerprint: c3860232eb42f707
+  "16.124.130.txt#16.124.130~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree canopy coverage over parking areas (30/40%), which bleeds in from 16.124.140.
+      This is canopy planting; trees are ignored and it takes no stall or lot dimension.
+      (flats/provenance/docs/or/washington/king-city/16.124/16.124.130.txt#L41 "fective tree
+      canopy coverage of forty (40) percent")
+    fingerprint: 1ee0516fdf0a9d53
+  "16.132.040.txt#16.132.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking maximums for retail and service uses. The townhome row (1.5 per unit) is
+      held already (king-city.yaml#L1134-L1139).
+      (flats/provenance/docs/or/washington/king-city/16.132/16.132.040.txt#L16 "Retail, Personal
+      Service, Repair 3.7 spaces per 1,000 sq. ft. of floor area")
+    fingerprint: ae26f408706abd00
+  "16.132.070.txt#16.132.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle parking minimums for retail uses, plus a starred covered/lockable note on
+      non-residential rows. Bicycle parking is design anyway.
+      (flats/provenance/docs/or/washington/king-city/16.132/16.132.070.txt#L16 "Retail, Personal
+      Service, Repair 1 space per 4,000 sq. ft. or 2 minimum")
+    fingerprint: bb30fedca96dd1f3
+  "16.132.080.txt#16.132.080~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Covered bicycle spaces where commercial development needs ten or more. The pod is
+      not commercial. (flats/provenance/docs/or/washington/king-city/16.132/16.132.080.txt#L11 "If
+      ten or more bicycle spaces are required for commercial development")
+    fingerprint: 738b453152c1946e
+  "16.132.100.txt#16.132.100~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Extra off-street loading spaces per 20,000 sq ft. This is for commercial uses
+      receiving goods by truck, not the residential pod.
+      (flats/provenance/docs/or/washington/king-city/16.132/16.132.100.txt#L11 "Every commercial
+      use having floor area of ten thousand square feet or more")
+    fingerprint: c16c8fa1ffe6cdce
+  "16.140.040.txt#16.140.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain permit application must include a delineation when the site is within
+      250 ft of a mapped floodplain. This is application contents, a different stage.
+      (flats/provenance/docs/or/washington/king-city/16.140/16.140.040.txt#L13 "shall submit with
+      the development permit application")
+    fingerprint: b7e03f61f5360964
+  "16.140.050.txt#16.140.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Site plan drawing scale and sheet size for a flood-area application. This is
+      application contents.
+      (flats/provenance/docs/or/washington/king-city/16.140/16.140.050.txt#L5 "The scale for the
+      site plan shall be an engineering scale of not less than one inch equals fifty feet")
+    fingerprint: 619deee08eb995ee
+  "16.140.070.txt#16.140.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood construction method: dwellings may sit on fill if the building site plus 10
+      ft around it is above flood elevation; pilings are the alternative. This is
+      construction-stage elevation, not a siting dimension.
+      (flats/provenance/docs/or/washington/king-city/16.140/16.140.070.txt#L15 "New dwellings and
+      substantial improvements to existing dwellings may be placed on approved fill")
+    fingerprint: 26e7a23bb063f7ec
+  "16.140.080.txt#16.140.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood rules for manufactured dwelling parks and subdivisions. The pod is not a
+      manufactured dwelling.
+      (flats/provenance/docs/or/washington/king-city/16.140/16.140.080.txt#L19 "In new
+      manufactured dwelling parks and subdivisions")
+    fingerprint: e6828f6e608f0853
+  "16.144.030.txt#16.144.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Visual clearance of 20 ft (Kingston Terrace) and 15 ft (other intersections). The
+      yaml note records A.2 as read and handed off; the earlier ruling says clear_vision already
+      charges 35 ft for corners and drives, which is stricter.
+      (flats/config/jurisdictions/or/washington/king-city.yaml#L1048-L1050 "NOT ENCODED:
+      16.144.030 A.2, \"all intersections within the Kingston Terrace District shall have a visual
+      clearance area")
+    fingerprint: d1f476836a43e33d
+  "16.80.060.txt#16.80.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lets eaves, cornices and similar features project up to 36 in into a required yard.
+      This only loosens the setback, is optional, and is not taken.
+      (flats/provenance/docs/or/washington/king-city/16.80/16.80.060.txt#L14 "may extend or
+      project a maximum of thirty-six inches into a required yard")
+    fingerprint: 327600c2d2de0757
+  "16.84.060.txt#16.84.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cottage cluster garage footprint exemption. 16.84.060 governs cottage clusters
+      only. (flats/provenance/docs/or/washington/king-city/16.84/16.84.060.txt#L67 "shall be
+      exempted from the calculation of maximum building footprint for cottages")
+    fingerprint: 5a7e7a5454dfd481
 crossrefs:
   "16.124.110":
     outcome: read

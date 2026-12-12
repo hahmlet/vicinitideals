@@ -190,6 +190,392 @@ readings:
       code-library cut spread the lines of ors.197a.140-146.txt# (chapter/nothing_here) over
       several section files, and this is one.]
     fingerprint: f4aeb0dd663b3f3f
+  "197A.142.txt#197A.142~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Income test for using the expedited land division route. The pod goes on the
+      existing lot with no division, so this procedural eligibility test never reaches it.
+      (flats/provenance/docs/or/197A/197A.142.txt#L25 "(B) Will be sold or rented to households
+      with incomes below 120 percent of the median family income")
+    fingerprint: a3be9952c6c9e0ca
+  "197A.146.txt#197A.146~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rule on giving notice to owners within 100 ft of an expedited land division
+      application. It is procedure, not a siting standard.
+      (flats/provenance/docs/or/197A/197A.146.txt#L33 "The local government shall provide written
+      notice of an application under this section to owners of property within 100 feet")
+    fingerprint: fba9c294a9529c69
+  "340-071-0160.txt#340-071-0160~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: sewer.yaml carries the (iii) sewer-availability reach of 200 ft per dwelling
+      x 4 = 800 ft for the pod. The single-family (i)/(ii) reaches of 300/200 ft are for one
+      dwelling or under 899 gpd, which is a different building. (flats/config/sewer.yaml#L32-L40
+      "group of two to five single-family dwellings ... reach_ft_per_dwelling: 200 dwellings: 4")
+    fingerprint: 283c5b293c594c75
+  "660-023-0090.txt#660-023-0090~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the Goal 5 safe-harbor riparian widths (75/50 ft) and the 50% alteration
+      limit sit under the state riparian hold. A coordinator ruling keeps the seven
+      state_riparian_* rows unchanged after reading 0090 itself. (flats/config/rulings.yaml#L8433
+      "No change to the seven state_riparian_* rows.")
+    fingerprint: 4b8fc73f2cc147c4
+  "660-046-0220.txt#660-046-0220~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Townhouse (L96-97),
+      triplex (L17, L20, L53) and cottage (L142-158) lines are other buildings or are covered by
+      the parent-lot rule. The quadplex minimum-lot-size cap (L26, L29: no more than 7,000 sf or
+      the detached-house minimum) is mandatory preemption, and I found no field for it.
+      (flats/provenance/docs/or/660/660-046-0220.txt#L26 "the minimum Lot or Parcel size for a
+      Quadplex may be no greater than 7,000 square feet") Work: Large City cap on quadplex minimum
+      lot size (7,000 sf, or the detached-house minimum if larger) | lifts a city minimum lot area
+      above that cap for the one-lot quadplex | toward GREEN only (a missing cap gives false RED
+      on lots below a city's larger quadplex minimum); not found in _state.yaml L380-L810, rest of
+      file unread Checked: Toward GREEN only: a Large City may not set a quadplex minimum lot
+      above 7,000 sq ft (or the detached-house minimum); _state.yaml carries the parking cap
+      (preempts: cap) but no minimum-lot cap, so a city minimum above it could make a false RED,
+      never a false GREEN. Lowest priority; the amended Division 46 cut-over (FOLLOWUPS 21/218) is
+      the natural place.
+    fingerprint: 091716db848b4ca5
+  "hb.2138.2025.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Income bands, utility placement near survey monuments (a construction detail), fee
+      refunds, the expedited-division income test, owner notice radii and airport hearing notice.
+      All are procedure, finance or construction; none is a standard on the pod's lot.
+      (flats/provenance/docs/or/hb.2138.2025.txt#L792 "application fees or deposits previously
+      paid or 50 percent of the total amount")
+    fingerprint: 31d8c06088937803
+  "oar.660-046.adopted-2026-08.txt#660-046~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the quadplex 3-space band at 5,000-7,000 sf is encoded. The triplex tiers are
+      another building. Townhouse lot-size and frontage caps only loosen, and the split path is
+      measured on the parent lot. L964/L970 are infrastructure-planning assumptions.
+      (flats/config/jurisdictions/or/_state.yaml#L717-L720 "spaces_total: 3 band: {measure:
+      lot_sqft, at_least: 5000, less_than: 7000}")
+    fingerprint: efc63d7e9ce42254
+  "oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#660-046~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cottage-cluster definition, separation, unit size, entries, windows, screening and
+      accessory-structure lines are another building. The floor-area and basement-story
+      definitions move nothing for a flat-roof pod with no basement. Townhouse windows/dormer
+      lines are design.
+      (flats/provenance/docs/or/oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#L781
+      "Cottages shall be separated by a minimum distance of six (6) feet.")
+    fingerprint: 85b7eab15b149d30
+  "oar.660-047.draft-v5.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Division 47 Oregon
+      Homes is a draft, opt-in path. Its unit-size, entry, setback and outdoor-space lines bind
+      only an application filed under that program, which the pod's ordinary path never invokes.
+      (flats/provenance/docs/or/oar.660-047.draft-v5.txt#L246-L247 "Oregon Homes Developments must
+      provide a minimum setback of five feet on all sides")
+    fingerprint: 477fc10097db9c35
+  "ofc.2022.applications-guide.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Superseded 2022 guide. The one siting rule, 150 ft fire access, is held from the
+      2025 edition. The rest covers how a site fire road is built, buildings over 30 ft, or
+      hydrants and fire flow (water infrastructure), handled through fire_roads.yaml or
+      other_path. (flats/config/jurisdictions/or/_state.yaml#L636-L643 "fire_access_max_ft: value:
+      150 preempts: always")
+    fingerprint: fdeecd0a2d420464
+  "ofc.2025.applications-guide.txt#~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 150 ft route and dead-end turnaround are in fire_access_max_ft and
+      fire_roads.yaml. The 12 ft narrow-road note is held there too. The rest is fire-road
+      construction, gates, signs, the over-30 ft aerial road, and hydrant/fire-flow water
+      infrastructure. (flats/config/fire_roads.yaml#L35 "quote:
+      \"or/ofc.2025.applications-guide.txt#L140-L142\"")
+    fingerprint: 8925a60cde503a76
+  "orsc.2023.summary-of-amendments.txt#~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Eave limit for detached garages within 2 ft of a lot line. The pod has no garage,
+      so this is a different structure.
+      (flats/provenance/docs/or/orsc.2023.summary-of-amendments.txt#L12 "Detached garages
+      accessory to a dwelling located within 2 feet (610 mm) of a lot line")
+    fingerprint: 1c6598d47e151448
+  "tvfr.2025.residential-guide.txt#2025~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 150 ft rule and dead-end turnaround are in fire_access_max_ft and
+      fire_roads.yaml. The 200 ft single-family driveway exception, forest dwellings, road build
+      specs, aerial roads over 30 ft, hydrants, key boxes and curb details do not reach the pod.
+      (flats/provenance/docs/or/tvfr.2025.residential-guide.txt#L157 "This exception applies ONLY
+      to a driveway serving (1) single-family dwelling.")
+    fingerprint: a71120c3ca904d57
+words:
+  "cottage cluster @ 0e192f36aa#l71":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines cottage clusters, which are detached units under 900 sf around a courtyard.
+      That is a different building type from the pod's attached row, and the 2020 model code is
+      stored only to quote, so no number we hold uses this word.
+      (flats/provenance/docs/or/oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#L71
+      "a grouping of no fewer than four detached dwelling units per acre, each with a footprint of
+      less than 900")
+    fingerprint: c7d9c8ab1b2d7813
+
+  "cottage cluster @ hb.2138.2025.txt#l39":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): HB 2138's cottage cluster needs a common courtyard and small units. The pod is
+      screened only as a quadplex or as townhouses, never as a cottage cluster, so this changes no
+      number for it. (flats/provenance/docs/or/hb.2138.2025.txt#L39-L43 "(B) That have a common
+      courtyard; and (C) That each have a small footprint or floor area.")
+    fingerprint: 0b7a9f19009519a7
+  "cottage cluster @ oar.660-046.adopted-2026-08.txt#l219":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The adopted rule's cottage cluster (common courtyard, average floor area up to
+      1,400 sf) is a building type the pod is not screened as. The earlier ruling already calls
+      the L222 definition a different building. (flats/config/jurisdictions/or/_state.yaml#L36-L37
+      "L222 is the Cottage Cluster definition (average floor area up to 1,400 sf)... a different
+      building")
+    fingerprint: a795b1a9840275d5
+  "cottage clusters @ hb.2138.2025.txt#l31":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the bracketed (deleted) old definition of cottage clusters. It is repealed
+      text about a building type that is not the pod.
+      (flats/provenance/docs/or/hb.2138.2025.txt#L31 "[(b) “Cottage clusters” means groupings of
+      no fewer than four detached housing units per acre with")
+    fingerprint: 986acf08de0cdd2f
+  "duplex @ 0e192f36aa#l89":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines a duplex (two units). The pod has four units, so no pod number depends on
+      this word.
+      (flats/provenance/docs/or/oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#L89
+      "“Duplex” means two dwelling units on a lot or parcel in any configuration.")
+    fingerprint: b584e6dca5f73e74
+  "duplex @ hb.2138.2025.txt#l44":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A duplex is two dwellings. The pod has four units, so this does not apply to it.
+      (flats/provenance/docs/or/hb.2138.2025.txt#L44 "“Duplex” means two attached or detached
+      dwellings in any configuration on a lot or")
+    fingerprint: 02f491526e78f334
+  "large city @ oar.660-046.adopted-2026-08.txt#l249":
+    queue: local
+    outcome: local_differs
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: The adopted
+      (post-2027) Large City covers urban unincorporated lands of any county (ORS 197A.015(12));
+      the old wording covered only serviced areas inside Metro. The large_city_only state
+      standards would then reach urban unincorporated Clackamas outside Metro.
+      (flats/provenance/docs/or/oar.660-046.adopted-2026-08.txt#L255 "(b) Urban unincorporated
+      lands as defined in ORS 197A.015(12) of a county.") Work: Large City scope for
+      large_city_only fields (land_division_parent_standards, parking cap) |
+      clackamas/_unincorporated.yaml#L2233-L2236 argues Large City from the old Metro-only
+      wording; the post-2027 standing ruling points to the new one; ORS 197A.015(12) not read |
+      could put state preemptions onto unincorporated UGB lands outside Metro, or show they reach
+      Metro lots on a different basis Checked: Belongs to the amended Division 46 cut-over reading
+      (FOLLOWUPS 21/218): the adopted Large City reaches urban unincorporated county land (ORS
+      197A.015(12)); clackamas/_unincorporated.yaml#L2233-L2236 argues Large City from the old
+      Metro-only words.
+    fingerprint: eac5c3399fbaec12
+  "medium city @ oar.660-046.adopted-2026-08.txt#l269":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lowering the Medium City floor from 10,000 to 2,500 changes which cities must allow
+      a duplex only. The state layer asks a Medium City for a duplex and nothing more, so no
+      quadplex or townhouse number for the pod moves.
+      (flats/config/jurisdictions/or/_state.yaml#L481 "asks a Medium City for a duplex and nothing
+      more")
+    fingerprint: 662d3c1fa78eed22
+  "middle housing @ hb.2138.2025.txt#l33":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the deleted bracketed list (duplexes, triplexes, quadplexes, cottage
+      clusters, townhouses). It is the same list as the main glossary and as the new (e)(A), so
+      quadplexes and townhouses stay middle housing.
+      (flats/provenance/docs/or/hb.2138.2025.txt#L48-L49 "“Middle housing” means housing that
+      consists of duplexes, triplexes, quadplexes, cottage clusters or townhouses.")
+    fingerprint: cd684a7ca29d402e
+  "mitigation @ 196.800.txt#l24":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines mitigation for the removal-fill statute (ORS 196.600-921). It is a permit
+      procedure, and no config file quotes 196.800, so no measured number moves.
+      (flats/provenance/docs/or/196/196.800.txt#L24 "“Mitigation” means the reduction of adverse
+      effects of a proposed project by considering, in the following order:")
+    fingerprint: e4fe84de48408165
+  "model code @ oar.660-046.adopted-2026-08.txt#l272":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The wording matches the main definition: the Department's model code in the
+      exhibits to OAR 660-046-0010(4).
+      (flats/provenance/docs/or/oar.660-046.adopted-2026-08.txt#L272 "“Model Code” means the
+      applicable Model Code developed by the Department and contained in")
+    fingerprint: f8964062f3bfebe2
+  "owner @ 660-023-0200.txt#l32":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Owner, as used in the Goal 5 historic-resources rule (owner consent and procedure).
+      No config file quotes this document, and it measures nothing for the pod.
+      (flats/provenance/docs/or/660/660-023-0200.txt#L35 "Means the owner of fee title to the
+      property as shown in the deed records of the county")
+    fingerprint: d658f1332d96bd6d
+  "person @ 196.800.txt#l36":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Person, as used in the removal-fill statute: who is regulated, not any measure of
+      the lot. (flats/provenance/docs/or/196/196.800.txt#L36 "“Person” means a person, a public
+      body as defined in ORS 174.109, the federal government")
+    fingerprint: 6fc4a8d068a22db9
+  "person @ hb.2138.2025.txt#l1233":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Person, for appeal standing under ORS 195/197/197A. That is procedure, and it moves
+      no number. (flats/provenance/docs/or/hb.2138.2025.txt#L1235-L1236 "is considered a person
+      for purposes of appeal under ORS chapters 195, 197 and 197A.")
+    fingerprint: de39fd958dfcc76b
+  "quadplex @ 0e192f36aa#l146":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): "Four units in any configuration" is the option the main definition lets a Large
+      City adopt. The pod is four attached units on one lot, so it is a quadplex under both.
+      (flats/provenance/docs/or/oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#L146
+      "“Quadplex” means four dwelling units on a lot or parcel in any configuration")
+    fingerprint: e4320df1afeb1a95
+  "quadplex @ hb.2138.2025.txt#l55":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Four attached or detached dwellings on a lot. The pod (four attached units on the
+      one existing lot) is a quadplex under both definitions.
+      (flats/provenance/docs/or/hb.2138.2025.txt#L55 "“Quadplex” means four attached or detached
+      dwellings in any configuration on a lot")
+    fingerprint: 1c3f4379349f7d9c
+  "siting standards @ oar.660-047.draft-v5.txt#l123":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Division 47 is a draft opt-in Oregon Homes path, and _state.yaml encodes nothing
+      from it. The pod's ordinary path never invokes it, so the narrower wording moves no number.
+      (flats/config/jurisdictions/or/_state.yaml#L27-L29 "Every line governs only an application
+      filed under the Oregon Homes program... encodes nothing from it.")
+    fingerprint: 0727e638f33c1222
+  "townhouse @ 0e192f36aa#l175":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The same as the main definition: a row of two or more attached units, each on its
+      own lot, sharing a common wall. It matches form (b) of the pod.
+      (flats/provenance/docs/or/oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#L175-L177
+      "each dwelling unit is located on an individual lot or parcel and shares at least one common
+      wall")
+    fingerprint: 2ddd902023c8bd45
+  "triplex @ 0e192f36aa#l185":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A triplex is three units. The pod has four.
+      (flats/provenance/docs/or/oar.660-046.exhibit-b-large-cities-model-code.2020-12-09.txt#L185
+      "“Triplex” means three dwelling units on a lot or parcel in any configuration.")
+    fingerprint: d0009409bcfad33b
+  "triplex @ hb.2138.2025.txt#l60":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A triplex is three dwellings. The pod has four.
+      (flats/provenance/docs/or/hb.2138.2025.txt#L60 "“Triplex” means three attached or detached
+      dwellings in any configuration on a lot")
+    fingerprint: c543c46b244d7971
+  "wetlands @ 196.800.txt#l56":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The wording is the same as the main glossary's wetlands definition (inundated or
+      saturated, supporting hydric vegetation). (flats/provenance/docs/or/196/196.800.txt#L56
+      "inundated or saturated by surface or ground water at a frequency and duration sufficient to
+      support")
+    fingerprint: b4b1f434da74f627
+  "zoned for residential use @ hb.2138.2025.txt#l62":
+    queue: local
+    outcome: local_differs
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: HB 2138 (post-2027)
+      limits the mandate to zones that allow a detached single-unit dwelling and are not primarily
+      commercial. The main definition asks only that residential be the primary use. This can
+      change which zones the residential_use_only state preemptions reach.
+      (flats/provenance/docs/or/hb.2138.2025.txt#L65-L66 "(C) Allows the development of a detached
+      single-unit dwelling; (D) Is not zoned primarily for commercial") Work: scope of
+      residential_use_only state standards (_state.yaml#L492, e.g. the quadplex parking cap) | a
+      multi-dwelling zone that bans detached houses falls outside HB 2138's test, so the city's
+      own higher parking and lot standards would bind there | toward RED or REVIEW on lots in such
+      zones if the state cap is now applied there; not verified how residential_use_only is
+      decided Checked: Belongs to the HB 2138 / Division 46 cut-over reading (FOLLOWUPS 21/218):
+      'zoned for residential use' narrows to zones that allow a detached house and are not
+      primarily commercial, which changes where residential_use_only state caps reach.
+    fingerprint: 58c79012e7cedc97
 code:
 # oregon.public.law serves each OAR rule as one page. 660-046-0220 is the
 # Large City siting standard: its (2)(e)(B) parking tier caps what any Large

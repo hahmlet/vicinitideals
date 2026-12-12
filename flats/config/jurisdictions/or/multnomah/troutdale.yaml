@@ -580,6 +580,358 @@ readings:
       the code-library cut detached the ruling made on 7.land-divisions.txt#7.150
       (nofield/other_stage).]
     fingerprint: eb6d3a43997908dd
+  "1.020.txt#1.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions. The footprint garage clause cannot apply because the pod has no
+      garage. Food stand and food truck sizes govern other uses. The corner-lot definition is
+      already held (troutdale.yaml#L655 quotes L348).
+      (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L655 "quote:
+      \"or/multnomah/troutdale/1/1.020.txt#L348\"")
+    fingerprint: f8805d53382476d6
+  "1.030.txt#1.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Airport imaginary-surface definitions. The binding rule, 4.114.A, is held as the
+      drawn_areas airport_surface cap on max_height_ft, per the earlier ruling.
+      (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L242 "L3650-L3692, ruling
+      2026-11-30-troutdale-ttd-visual-runway; 1/1.030.txt#L18,L32")
+    fingerprint: 0ae92bd45693abe2
+  "1.040.txt#1.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood, slope-district and corridor definitions. Held: FEMA SFHA lots stay YELLOW
+      (fema_sfha); the slope district is covered by the 15% steep cut in slope.yaml; VECO is
+      carved and flagged. (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L98-L99 "defines
+      the slope district (25%+ slopes over 50 ft horizontal)... kept off ground steeper than 15%")
+    fingerprint: bc824fc389972a98
+  "14.010.txt#14.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Chapter 14 applies only inside the 100-year floodplain/SFHA. Held: every such lot
+      is YELLOW under ruling 2026-10-06-fema-fringe-stays-yellow, and the floodway is prohibited.
+      (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L478-L479 "Every such lot is held
+      YELLOW by ruling 2026-10-06-fema-fringe-stays-yellow")
+    fingerprint: d2d5b582a9d49bd1
+  "14.020.txt#14.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is an insurance advisory inside the permit-review data-source rule, not a
+      standard. Flood-area lots are already held YELLOW (troutdale.yaml#L478-L479).
+      (flats/provenance/docs/or/multnomah/troutdale/14/14.020.txt#L69 "Failure to elevate at least
+      two (2) feet above grade in these zones may result in higher insurance rates.")
+    fingerprint: 1193414102d8a47c
+  "14.050.txt#14.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 1 ft no-rise test in AE/A1-30 without a designated floodway applies only inside
+      the SFHA. Those lots are held YELLOW by fema_sfha (ruling
+      2026-10-06-fema-fringe-stays-yellow), and the test needs an engineering study.
+      (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L478-L479 "Every such lot is held
+      YELLOW by ruling 2026-10-06-fema-fringe-stays-yellow")
+    fingerprint: e36aeaa0f045c963
+  "14.055.txt#14.055~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An optional Type II variance of up to 50% of dimensional standards. It only loosens
+      and is not taken. (flats/provenance/docs/or/multnomah/troutdale/14/14.055.txt#L41 "may grant
+      a Type II variance of up to fifty percent (50%) of any dimensional standard")
+    fingerprint: 95834a8c869ad3dc
+  "3.111.txt#3.111~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): LDR-1 purpose statement (lots over 20,000 sf 'generally appropriate'). This states
+      intent, not a standard; the minimum lot size is held in the district table.
+      (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L258 "(3/3.111.txt#L3).")
+    fingerprint: 47abf0a0c7c23161
+  "3.113.txt#3.113~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MDR purpose statement (4,000-7,000 sf lots for single-family). This states intent;
+      the dimensional standards are held in the MDR rows via 3.113.
+      (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L2944 "via:
+      \"or/multnomah/troutdale/3/3.113.txt#L9\"")
+    fingerprint: 9e6fea350fbd6d17
+  "3.325.txt#3.325~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 1,000 ft buffer for marijuana facilities from schools and parks. It governs a
+      commercial use, not dwellings. (flats/provenance/docs/or/multnomah/troutdale/3/3.325.txt#L3
+      "Marijuana Facilities licensed and authorized under state law, when not located within one
+      thousand (1,000) feet")
+    fingerprint: 374b4e4f764bb948
+  "3.440.txt#3.440~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Industrial-district buffers for marijuana facilities and processors, plus a
+      storage-facility location radius. All govern non-residential uses.
+      (flats/provenance/docs/or/multnomah/troutdale/3/3.440.txt#L23 "Marijuana Processors licensed
+      and authorized under state law, when not located within one thousand (1,000) feet")
+    fingerprint: c834dfee4a5be324
+  "4.zoning-district-overlays.txt#4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): VECO table footnotes 4-5: top-of-ravine slope break and an optional 25 ft reduction
+      (relief). This is the corridor-measuring method for the corridor already carved and flagged,
+      with off-map water flagged at 200 ft.
+      (flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L1051 "A
+      maximum reduction of twenty-five (25) feet may be permitted in the width of vegetation")
+    fingerprint: 8d706fa14b346829
+  "4.zoning-district-overlays.txt#4.316~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Table 4.316 footnote 3 (corridors over 50/15 ft apply uphill on steep slopes).
+      Held: the mapped corridor is carved and flagged troutdale_veco_site, and off-map water is
+      flagged at the widest 200 ft.
+      (flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L1041
+      "Vegetation corridors in excess of fifty (50) feet for primary protected water features")
+    fingerprint: ef3c15aaa4b2df4e
+  "4.zoning-district-overlays.txt#4.317~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 4.317 figures on measuring the corridor next to primary water (50 ft base, 25%
+      slope increments, 200 ft). This is the method for the same corridor the carve, the 200 ft
+      off-map flag and the 15% steep cut hold.
+      (flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L1068 "If the
+      slope in this fifty (50) foot area is less than twenty-five percent (25%), the corridor")
+    fingerprint: 994ba8672d0c805a
+  "4.zoning-district-overlays.txt#4.419~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sheet size and scale for a tentative-plan submittal. Application contents are a
+      different stage.
+      (flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L1282 "drawn on
+      a sheet 18\"x24\" in size, and at a scale of 1\"=100'")
+    fingerprint: ad23a9440a2b1fb8
+  "4.zoning-district-overlays.txt#4.680~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Town Center design for new streets and alleys: a 1,200 ft street-termination limit
+      and a 20 ft minimum width for new alleys. This is street design; an existing lot builds no
+      street. (flats/provenance/docs/or/multnomah/troutdale/4.zoning-district-overlays.txt#L1503
+      "Alleys shall be a minimum of 20 feet in width and shall be encouraged")
+    fingerprint: 932d7e3c6ca708bc
+  "7.040.txt#7.040~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Contents of a
+      land-division pre-application sketch and plat: street names within 150 ft and 2 ft contours.
+      Application contents only. (flats/provenance/docs/or/multnomah/troutdale/7/7.040.txt#L55
+      "Ground elevations shown by contour lines at two-foot vertical intervals.")
+    fingerprint: dcc8a00385bb492e
+  "7.050.txt#7.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 330 ft spacing for public accessways where full street connections are impossible
+      in a land division. This is connectivity and street design, not a standard on the pod's lot.
+      (flats/provenance/docs/or/multnomah/troutdale/7/7.050.txt#L111 "Accessways shall be provided
+      for pedestrians, bicycles, or emergency vehicles on a public easement")
+    fingerprint: 009d92f181a38367
+  "8.040.txt#8.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Transit standards for
+      commercial, community-service and 50+ employee industrial development within 600 ft of
+      transit. They do not reach a residential quadplex or townhouses.
+      (flats/provenance/docs/or/multnomah/troutdale/8/8.040.txt#L10 "All commercial and community
+      service development, and any industrial development designed to accommodate fifty (50)")
+    fingerprint: 9e60c0f2caff2bbe
+  "8.060.txt#8.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Planting composition (75% of required landscaping in plants) is a design detail.
+      The minimum landscape area is also voided for quadplexes and townhouses.
+      (flats/provenance/docs/or/multnomah/troutdale/8/8.060.txt#L27 "At least seventy-five percent
+      (75%) of the required landscaped area shall be planted")
+    fingerprint: 8255c808bdbd3b72
+  "8.130.txt#8.130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 8.130.a.iii is one condition of the optional front-parking branch (a). Projects not
+      meeting (a) fall under branch (b): rear-yard or back-facade parking, which is held as
+      unit_lots variants. (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L1143 "quote:
+      \"or/multnomah/troutdale/8/8.130.txt#L84-L85\"")
+    fingerprint: 8018fb99cbec44ae
+  "8.140.txt#8.140~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Courtyard, window and accessory-structure standards for cottage clusters. Cottage
+      clusters are a separate use, never the pod.
+      (flats/provenance/docs/or/multnomah/troutdale/8/8.140.txt#L57 "The common courtyard must
+      contain a minimum of one hundred fifty (150) square feet per cottage")
+    fingerprint: d497e0488905773e
+  "8.160.txt#8.160~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Minimum floor area
+      for homes in manufactured home parks. Not the pod.
+      (flats/provenance/docs/or/multnomah/troutdale/8/8.160.txt#L45 "All manufactured homes shall
+      have a gross floor area of at least six hundred (600) square feet.")
+    fingerprint: 12d1cf3846a470f0
+  "8.165.txt#8.165~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size rule for manufactured (HUD-code, chassis) homes. The panelized pod is not a
+      manufactured home. (flats/provenance/docs/or/multnomah/troutdale/8/8.165.txt#L8 "Be
+      multi-sectional and enclose a space of not less than one thousand (1,000) square feet.")
+    fingerprint: 9f410e2c6a784b3c
+  "8.180.txt#8.180~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Social-space requirement for shared housing facilities. Not the pod.
+      (flats/provenance/docs/or/multnomah/troutdale/8/8.180.txt#L8 "Social and recreational space
+      shall be provided at a minimum of fifteen (15) square feet per occupant")
+    fingerprint: 32d6bacebeb8d229
+  "8.230.txt#8.230~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Type III review thresholds for retail, office and personal-service uses over 15,000
+      sf in MU-3. These are commercial uses, not the pod.
+      (flats/provenance/docs/or/multnomah/troutdale/8/8.230.txt#L7 "General retail uses above
+      fifteen thousand (15,000) square feet of gross floor area shall be subject to a Type III")
+    fingerprint: d56eb4a8b28f5737
+  "8.510.txt#8.510~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 5 ft setback for fences along 257th Drive. Fence-only rules do not reach the
+      building. The 5 ft landscape strip on L15 is the earlier, separately ordered gap.
+      (flats/provenance/docs/or/multnomah/troutdale/8/8.510.txt#L16 "Fences along 257th Drive must
+      be set back a minimum of five (5) feet from the back of the sidewalk.")
+    fingerprint: aa4e8922944d93f5
+  "9.010.txt#9.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking ratios for commercial uses (retail, restaurant, office, auto sales). The
+      residential rows are held (troutdale.yaml#L845-L864).
+      (flats/provenance/docs/or/multnomah/troutdale/9/9.010.txt#L44 "General retail or personal
+      service, 4.1 spaces per 1,000 sq. ft. of")
+    fingerprint: 378247d949cb92fd
+  "9.040.txt#9.040~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A counting rule for the optional on-street parking credit. The credit only reduces
+      required parking and is declined.
+      (flats/provenance/docs/or/multnomah/troutdale/9/9.040.txt#L14 "the number of on-street
+      spaces for that continuous section shall be rounded down")
+    fingerprint: b798191dd4d615ed
+  "9.055.txt#9.055~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Interior landscaping and bay planters apply only to lots with 20+ spaces; the pod
+      has 4-8. The 80% opaque screen where parking adjoins a residential zone has no width, so it
+      is a screen detail the pod adapts to.
+      (flats/provenance/docs/or/multnomah/troutdale/9/9.055.txt#L19 "there shall be a
+      sight-obscuring screen which is at least eighty percent (80%) opaque")
+    fingerprint: f6f521d73c94bbb3
+  "9.060.txt#9.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Trees or canopy only for development adding more than half an acre of new surface
+      parking. The pod's 4-8 stall court is far below that, and trees are ignored.
+      (flats/provenance/docs/or/multnomah/troutdale/9/9.060.txt#L23 "New development that includes
+      more than one-half (½) acre of new surface parking")
+    fingerprint: 2e55eedb0835cf79
+  "9.080.txt#9.080~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 10 ft minimum driveway applies to single- and two-family dwellings only; the
+      pod's 20/12 ft rule is held (L1014). The 12 ft vertical clearance only matters with
+      something overhead; the pod's surface court and drive have open sky.
+      (flats/provenance/docs/or/multnomah/troutdale/9/9.080.txt#L8 "Driveways, aisles, turnaround
+      areas, and ramps shall have a minimum vertical clearance of twelve (12) feet")
+    fingerprint: ba3e6909b8ef32a8
+  "9.095.txt#9.095~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking-lot setbacks in industrial districts only. Those districts do not allow the
+      pod; 9.095.A and B are held (troutdale.yaml#L1209, L1463).
+      (flats/provenance/docs/or/multnomah/troutdale/9/9.095.txt#L7 "In industrial districts, when
+      greater setbacks are required for structures, parking lots may be within twenty (20) feet")
+    fingerprint: 6321a3c01ddafe13
+  "9.120.txt#9.120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Loading area for buildings over 50,000 sf. The pod is about 4,000 sf of housing.
+      (flats/provenance/docs/or/multnomah/troutdale/9/9.120.txt#L9 "Seven hundred fifty (750)
+      square feet for buildings in excess of fifty thousand (50,000) square feet")
+    fingerprint: 10dae96f4bb86082
+words:
+  "utility runway @ 14cfr.77.3.txt#l29":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The FAA definition matches the code's own (propeller aircraft of 12,500 lb or
+      less). The rule file already reads the runway on the 14 CFR 77.3 meaning.
+      (flats/config/jurisdictions/or/multnomah/troutdale.yaml#L3647 "runway on 14 CFR 77.3's
+      meaning")
+    fingerprint: 0c6e4152dfc1d928
+
 crossrefs:
   "the jurisdiction's standards (unnamed)":
     outcome: narrows_only

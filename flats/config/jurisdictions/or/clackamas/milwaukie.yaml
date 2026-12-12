@@ -932,6 +932,1299 @@ readings:
       the section file or/clackamas/milwaukie/18.08/18.08.010.txt, after the code-library cut
       detached the ruling made on 18.flood-hazard.txt#18.08.010 (chapter/nothing_here).]
     fingerprint: 7fc2d43d79a172bd
+  "12.16.040.txt#12.16.040~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Most lines are held,
+      other uses or relief: the 300/600 ft collector/arterial spacing is in driveway_spacing.yaml
+      (milwaukie.yaml#L745), and L197/L201 are commercial/industrial. L50 is a gap: apron 5 ft
+      from the side line in residential districts.
+      (flats/provenance/docs/or/clackamas/milwaukie/12.16/12.16.040.txt#L50 "nearest edge of the
+      driveway apron must be at least five (5) feet from the side property line in residential
+      districts") Work: driveway apron at least 5 ft from side property line (residential
+      districts; shared accessways exempt) | the pod's one driveway must stand 5 ft off a side
+      line; Milwaukie is not in driveway_lot_line.yaml (L25-L193), and milwaukie.yaml#L185-L200
+      calls this clearance unheld | toward YELLOW/RED on narrow frontages or drives hugging a side
+      line Checked: ALREADY ORDERED by the condition card 12.16.040 (applies): no field for the 5
+      ft apron side clearance.
+    fingerprint: 1259645e2828a563
+  "12.16.050.txt#12.16.050~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An access study lets an applicant modify the access spacing standards. The 600 ft
+      is only the study's reach. It is optional relief and a procedure, not a standard.
+      (flats/provenance/docs/or/clackamas/milwaukie/12.16/12.16.050.txt#L3 "Access management
+      standards may be modified with submission of an access study")
+    fingerprint: 15a5ebb84aca6358
+  "16.32.010.txt#16.32.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree Code definitions (DBH, pruning, tree removal). The trees ruling (2026-11-01)
+      ignores tree rules entirely.
+      (flats/provenance/docs/or/clackamas/milwaukie/16.32/16.32.010.txt#L112 "\"Tree removal\"
+      means the cutting or removal of 50% or more of the crown")
+    fingerprint: 9509e7b27a7349f8
+  "16.32.030.txt#16.32.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Permit exemption for street-tree maintenance and minor pruning. Trees are ignored
+      under ruling 2026-11-01.
+      (flats/provenance/docs/or/clackamas/milwaukie/16.32/16.32.030.txt#L13 "A permit for a street
+      tree or public tree is not required for regular maintenance")
+    fingerprint: d251ed78bf764f1a
+  "16.32.042.txt#16.32.042~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 40% canopy rule, planting sizes, credits, protection fencing and soil volume.
+      All are tree rules, ignored by ruling; fee in lieu is offered. Earlier ruling at
+      milwaukie.yaml#L605-L615 stands.
+      (flats/provenance/docs/or/clackamas/milwaukie/16.32/16.32.042.txt#L24 "Preservation of at
+      least 40% on-site healthy private tree canopy coverage is required unless mitigation is
+      provided")
+    fingerprint: 0b61c9d6d70a6078
+  "16.32.044.txt#16.32.044~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree-removal criteria (stand thinning) and replacement tree sizes. Trees are
+      ignored by ruling; earlier ruling at milwaukie.yaml#L749-L755 stands.
+      (flats/provenance/docs/or/clackamas/milwaukie/16.32/16.32.044.txt#L169 "The minimum size of
+      replacement trees is 1.5-inch caliper for broadleaf trees")
+    fingerprint: b09e6aaf783b2822
+  "18.08.010.txt#18.08.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood-hazard definitions (special flood hazard area, base flood, RBZ 170 ft,
+      substantial improvement). They set no siting standard. The flood fringe is handled by the
+      FEMA layer (2026-10-06 fringe stays YELLOW).
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L19 "\"Base flood\" means
+      the flood having a one percent chance of being equaled or exceeded")
+    fingerprint: 927a3d437312b61e
+  "18.16.020.txt#18.16.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The floodplain administrator's duty to make substantial-damage determinations on
+      damaged structures. This is administration, not a standard for a new building.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.16/18.16.020.txt#L164 "Make SD
+      determinations whenever structures within the regulatory floodplain")
+    fingerprint: 05ddec7d504ca6fe
+  "18.20.100.txt#18.20.100~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood standards for garages. The pod has no garage (2026-09-08).
+      (flats/provenance/docs/or/clackamas/milwaukie/18.20/18.20.100.txt#L33 "The garage is
+      constructed with electrical, and other service facilities located at or above the design
+      flood elevation")
+    fingerprint: 4cfe75c2200b4eeb
+  "18.20.110.txt#18.20.110~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A construction detail for floodplain buildings (no enclosed areas below flood
+      protection elevation in high-velocity floodway sections). Flood ground is held by the FEMA
+      layer under ruling 2026-10-06.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.20/18.20.110.txt#L17 "No enclosed areas
+      below flood protection elevation are permitted at locations sharing a cross section")
+    fingerprint: a550dbf14a2bee67
+  "18.20.120.txt#18.20.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): An insurance notice for floodproofed nonresidential buildings. The pod is
+      residential. (flats/provenance/docs/or/clackamas/milwaukie/18.20/18.20.120.txt#L26
+      "Applicants floodproofing nonresidential buildings must be notified that flood insurance
+      premiums")
+    fingerprint: c95524cfbb379c31
+  "18.20.150.txt#18.20.150~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size and placement limits for accessory structures in the floodplain. The pod is a
+      primary building with no accessory structure.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.20/18.20.150.txt#L15 "accessory structures
+      on properties that are zoned residential are limited to one-story structures less than 200
+      sq ft")
+    fingerprint: c7ec4585fa6b197f
+  "18.24.020.txt#18.24.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Stormwater discharge-rate and treatment performance for floodplain development.
+      This is engineering at the permit stage, not a lot dimension.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.24/18.24.020.txt#L29 "at least 80% of the
+      suspended solids are removed from the stormwater prior to discharging")
+    fingerprint: ee870eb4fe380277
+  "18.24.040.txt#18.24.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain no-net-loss mitigation multipliers, a worked example and the RBZ
+      beneficial gain. These are mitigation owed after approval; earlier ruling at
+      milwaukie.yaml#L642-L650 stands.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.24/18.24.040.txt#L36 "Mitigation
+      multipliers of 200% apply to mitigation that occurs off-site")
+    fingerprint: 8d56f7c5f396d0d6
+  "19.107.5.txt#19.107.5~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the split-zone rule (greater-area zone within 20 ft, otherwise as mapped) is
+      encoded as majority_within 20 ft inclusive. (flats/config/split_zone.yaml#L59-L65 "rule:
+      majority_within ... ft: 20 ... MMC 19.107.5 Zoning of Lots with Multiple Zones")
+    fingerprint: 529175715523adb3
+  "19.202.2.txt#19.202.2~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Base points for measuring height. Base point 1 or 2 always sits at or above lowest
+      grade, so the measured height of the 20 ft flat-roof pod is no more than its height above
+      grade. This is a measuring method, not a new limit.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.202/19.202.2.txt#L28 "Base point 2 is 10 ft
+      above lowest grade")
+    fingerprint: 04b48613d84fe537
+  "19.202.3.txt#19.202.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How tree diameter is measured. It is not a building standard, and trees are ignored
+      by ruling; earlier ruling at milwaukie.yaml#L87-L94 stands.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.202/19.202.3.txt#L9 "the diameter is
+      measured at its most narrow point below the split")
+    fingerprint: e7e2fa82e46c427d
+  "19.202.4.txt#19.202.4~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Net-area deductions (floodplain, man-made slopes) used in density arithmetic.
+      Quadplexes are exempt from max density and slope_25 is already deducted; earlier ruling at
+      milwaukie.yaml#L389-L408 stands.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.202/19.202.4.txt#L96 "Man-made slopes ...
+      in excess of 25% with both a horizontal measure over 40 ft")
+    fingerprint: 4fffe591cdf4dafb
+  "19.301.3.txt#19.301.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Limits on keeping livestock and poultry, an agricultural use. They do not reach a
+      four-unit dwelling. (flats/provenance/docs/or/clackamas/milwaukie/19.301/19.301.3.txt#L13
+      "Livestock, other than usual household pets, are not housed or kept within 100 ft of any
+      dwelling")
+    fingerprint: b79ea59b5d1e9ec8
+  "19.301.5.txt#19.301.5~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 40% of the front yard must be vegetated. Doors must face the street, so the front
+      yard is at least 80 ft wide; one 12-20 ft drive plus walks covers well under 60% of it. This
+      is a landscaping share, not a siting limit.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.301/19.301.5.txt#L48 "At least 40% of the
+      front yard shall be vegetated.")
+    fingerprint: 2fca065bd2a85934
+  "19.302.3.txt#19.302.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Limits on keeping livestock and poultry, an agricultural use. They do not reach a
+      four-unit dwelling. (flats/provenance/docs/or/clackamas/milwaukie/19.302/19.302.3.txt#L13
+      "Livestock, other than usual household pets, are not housed or kept within 100 ft of any
+      dwelling")
+    fingerprint: b79ea59b5d1e9ec8
+  "19.302.4.txt#19.302.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 7,000 sq ft band adds cottage clusters and multi-unit housing. The
+      quadplex's governing band is 3,000-4,999, held at 3,000 (townhouse 1,500); see
+      milwaukie.yaml#L41-L54.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.302/19.302.4.txt#L14 "Between 3,000 to
+      4,999 sq ft: Duplex, Triplex, and Quadplex.")
+    fingerprint: ddd077fcdf502d1b
+  "19.302.5.txt#19.302.5~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Same 40% front-yard vegetation rule for these zones. With doors on the street face
+      the front yard is at least 80 ft wide, so one drive plus walks stays well under 60%. This is
+      landscaping, not siting.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.302/19.302.5.txt#L65 "At least 40% of the
+      front yard shall be vegetated.")
+    fingerprint: 812db58698b29508
+  "19.303.4.txt#19.303.4~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: On block faces in
+      Figure 19.303.4.D, 50% of site frontage must be building. This reaches the pod in
+      GMU/NMU/SMU; milwaukie.yaml#L782-L797 records it unheld (figure not traced).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.303/19.303.4.txt#L165 "For block faces
+      identified in Figure 19.303.4.D, 50% of the site frontage must be occupied by a building")
+      Work: 50% of site frontage occupied by building on mapped block faces (Fig 19.303.4.D) | the
+      80 ft pod fails it on mapped faces wider than 160 ft; field building_frontage_min_pct exists
+      but the figure is not traced | toward RED/YELLOW on wide-frontage lots on mapped faces
+      Checked: ALREADY ORDERED by 19.303.3 need_a_field: Figure 19.303.4.D block faces not traced.
+    fingerprint: d9e096e3a9a84eee
+  "19.303.5.txt#19.303.5~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 15 ft step back for any part of a building above 35 ft near 37th Ave/Monroe. The
+      pod is about 20 ft tall, so the line never reaches it.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.303/19.303.5.txt#L11 "step back of at least
+      15 ft for any portion of the building above 35 ft")
+    fingerprint: aeb283625ecf76a0
+  "19.304.3.txt#19.304.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Ground-floor area caps for retail, office and manufacturing uses in DMU and OS.
+      These are nonresidential uses; earlier ruling at milwaukie.yaml#L410-L417 stands.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.304/19.304.3.txt#L68 "In the OS Zone,
+      retail-oriented sales are limited to 20,000 sq ft in floor area")
+    fingerprint: 53d9dbbdf2ca5f53
+  "19.304.5.txt#19.304.5~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: DMU bars surface
+      parking lots and curb cuts within 50 ft of the Main Street ROW. This reaches the pod's court
+      on the DMU townhouse path; milwaukie.yaml#L278-L281 says no field holds it. No false GREEN
+      today (inside_mapped_use_area).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.304/19.304.5.txt#L186 "Off-street surface
+      parking lots (including curb cuts) must not be located within 50 ft of the Main Street
+      right-of-way.") Work: surface parking and curb cuts at least 50 ft from Main Street ROW
+      (DMU) | the pod's court and driveway on Main Street lots | toward RED on DMU lots within ~50
+      ft of Main Street; currently masked by inside_mapped_use_area Checked: Inert today: DMU
+      townhouse variant needs inside_mapped_use_area.
+    fingerprint: e00633b2d4559568
+  "19.307.2.txt#19.307.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Agricultural use permitted in C-G with livestock limits. This is an agricultural
+      use, and C-G is refused for dwellings (milwaukie.yaml#L798-L805).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.307/19.307.2.txt#L23 "Agricultural or
+      horticultural use, provided that poultry or livestock ... are not housed or kept within 100
+      ft")
+    fingerprint: e1f7652056362e38
+  "19.307.3.txt#19.307.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are C-G General Commercial standards (frontage, open use, vegetation,
+      entrances). The earlier ruling says C-G permits no dwelling and is refused in milwaukie.yaml
+      (held: quadplex_allowed false), so none of this reaches the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.307/19.307.3.txt#L28 "Every lot shall abut
+      a public street other than an alley for at least 35 ft.")
+    fingerprint: 6f0bdf8b7d320311
+  "19.308.1.txt#19.308.1~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A floor-space cap on offices, clinics and trade schools inside a shopping center
+      (C-CS). The use is not residential and the zone is refused.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.308/19.308.1.txt#L51 "no more than 15% of
+      the total floor space of the center is devoted to such uses")
+    fingerprint: 2fa4849a6a90ce62
+  "19.308.5.txt#19.308.5~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Shopping-center standards for C-CS: landscaping, trees, enclosed mall and
+      entrances. The earlier ruling says C-CS permits no dwelling and is refused (held:
+      quadplex_allowed false).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.308/19.308.5.txt#L120 "A minimum of 80% of
+      the floor space shall be designed as an enclosed mall")
+    fingerprint: a3c00090e2313abd
+  "19.309.2.txt#19.309.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A footnote to the Manufacturing zone M use table capping retail/eating uses at
+      4,000 sq ft. It is a commercial-use limit in an industrial zone that lists no dwelling and
+      is refused. (flats/provenance/docs/or/clackamas/milwaukie/19.309/19.309.2.txt#L167 "1. Use
+      is limited to 4,000 sq ft maximum.")
+    fingerprint: a0356c3ac5493cfb
+  "19.309.3.txt#19.309.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A heading row of the M zone yards table with cross-references. M lists no dwelling
+      and is refused in milwaukie.yaml (held: quadplex_allowed false, per the earlier ruling), so
+      it governs no pod. (flats/provenance/docs/or/clackamas/milwaukie/19.309/19.309.3.txt#L15
+      "Minimum yard requirements (ft)")
+    fingerprint: 51c203e46c0fdad8
+  "19.309.4.txt#19.309.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Industrial development within 120 ft of residential zones gets Type II review. It
+      binds the industrial builder, not a residential pod, and it is a review procedure.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.309/19.309.4.txt#L18 "Industrial
+      development within 120 ft of areas zoned for residential uses is subject to Type II review")
+    fingerprint: e280480c1684d20a
+  "19.310.3.txt#19.310.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps limited uses at 25% of a building in the Business Industrial zone BI. A
+      non-residential zone and use, refused for the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.310/19.310.3.txt#L7 "Limited uses may
+      occupy up to a maximum of 25% of the square footage of a building.")
+    fingerprint: 7b6b36cf656f03f4
+  "19.310.6.txt#19.310.6~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): BI zone site and building design standards (alterations, entrances, service areas,
+      facades, materials). The earlier ruling says BI lists no dwelling and is refused (held:
+      quadplex_allowed false).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.310/19.310.6.txt#L61 "The site design
+      standards contained in this subsection apply to all properties in the BI Zone.")
+    fingerprint: 1aa8de1806599983
+  "19.311.3.txt#19.311.3~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A planned-development density increase the Council MAY grant, capped at +20%. An
+      optional discretionary bonus that only loosens density; not taken.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.311/19.311.3.txt#L24 "In no case shall such
+      density increase be more than 20% greater than the density range")
+    fingerprint: 070a222a8347a7b0
+  "19.312.2.txt#19.312.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 500 ft separation that binds the location of an adult entertainment business, not
+      a dwelling. (flats/provenance/docs/or/clackamas/milwaukie/19.312/19.312.2.txt#L383 "The
+      proposed location of an adult entertainment business shall not be within 500 ft")
+    fingerprint: 8ff58e61e123acf8
+  "19.312.4.txt#19.312.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): NME floor-area caps on retail, offices, food carts and marijuana retail. Commercial
+      uses in an industrial-employment zone that is refused for the fourplex.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.312/19.312.4.txt#L14 "In the NME, the total
+      gross leasable square footage of an individual retail")
+    fingerprint: aabb3a2e84f2bf98
+  "19.312.6.txt#19.312.6~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): NMIA detailed standards (outdoor storage setback, signs, 15% landscaping) for the
+      NME/MUTSA zones. The earlier ruling says these zones are refused in milwaukie.yaml (held).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.312/19.312.6.txt#L28 "All screened or
+      walled outdoor use and storage areas which abut a public street")
+    fingerprint: d621656f95094ff6
+  "19.312.7.txt#19.312.7~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Design standards for MUTSA/NME key streets. They apply to commercial,
+      institutional, manufacturing and mixed-use buildings, and both zones refuse a fourplex
+      (held, per the earlier ruling).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.312/19.312.7.txt#L13 "apply to the
+      street-facing façades of new, and major alterations to, commercial, institutional,
+      manufacturing, and mixed-use buildings")
+    fingerprint: 10dcc3e9380aabc5
+  "19.401.4.txt#19.401.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Willamette Greenway definitions: tree measurement (trees are ignored), FEMA
+      floodway meaning, and public low-impact trails. Definitions only; no standard on the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.401/19.401.4.txt#L25 "\"Low-impact
+      pathways\" means public recreational trails or public walkways")
+    fingerprint: 13359f8a230753a4
+  "19.401.5.txt#19.401.5~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A Greenway allowance for accessory structures up to 200 sq ft and for lawns and
+      gardens. It governs accessory structures and uses, not the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.401/19.401.5.txt#L39 "Establishment of
+      accessory structures up to 200 sq ft or accessory uses")
+    fingerprint: b45f6c35e8bccf84
+  "19.401.8.txt#19.401.8~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A native-vegetation
+      buffer of 25 ft upland from the Willamette OHW that must be preserved: effectively a
+      riverside no-build strip. L47 (view window) is tree removal, which is ignored. I could not
+      confirm that an overlay carves the Greenway buffer.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.401/19.401.8.txt#L5 "a location 25 ft
+      upland from the ordinary high water line") Work: Willamette Greenway 25 ft vegetation buffer
+      from OHW (19.401.8.A) | removes buildable ground on riverfront lots unless an overlay
+      already carves it; I did not find milwaukie.yaml or overlay coverage (only the first 150
+      yaml lines were read) | toward RED/REVIEW on shallow Willamette-fronting lots Checked:
+      Masked today: lots in the WG zone carry FACT-WILLAMETTE-GREENWAY-ZONE (flags.yaml#L3434,
+      severity 5); the 25 ft buffer is unencoded and binds once that fact is measured.
+    fingerprint: 686c3990f84b58f3
+  "19.401.9.txt#19.401.9~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size cap for private docks, a different structure from the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.401/19.401.9.txt#L16 "Private,
+      noncommercial docks shall not exceed 400 sq ft")
+    fingerprint: 9e13531e2c1866e6
+  "19.402.11.txt#19.402.11~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): WQR/HCA mitigation planting, survival, monitoring and utility, stormwater and
+      walkway limits inside the resource. These are later-stage mitigation duties; the WQR ground
+      is carved by the milwaukie_wqr overlay (earlier ruling).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.11.txt#L331 "Native trees and
+      shrubs are required to be planted at a rate of 5 trees and 25 shrubs")
+    fingerprint: a06abad9b855e07e
+  "19.402.13.txt#19.402.13~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): HCA/WQR rules for land division (construction plan, HCA split between parcels,
+      separate tracts). The pod sits on an existing lot, so this is a different stage.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.13.txt#L19 "a construction
+      management plan is required for applications for land division")
+    fingerprint: 995f5bb68f04450b
+  "19.402.14.txt#19.402.14~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Natural-resource adjustments: setbacks may be cut by 10% and the rear yard to 10 ft
+      beside a protected tract. Optional loosenings, not taken.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.14.txt#L21 "Yard setback
+      standards may be adjusted by up to 10%.")
+    fingerprint: eaf6ea0d2185fa37
+  "19.402.15.txt#19.402.15~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held by the overlay layer: the corridor widths, slope bands, HCA table rows and
+      map-verification steps only draw the resource boundary, and the natural-resource overlay
+      holds that boundary (earlier ruling). The rest is application contents.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.15.txt#L9 "Primary Protected
+      Water Features[2] < 25% ... Bankful stage (top of bank) ... 50′")
+    fingerprint: fa134fff9748bab5
+  "19.402.3.txt#19.402.3~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These lines decide when 19.402 applies and when a construction management plan must
+      be filed (within 100 ft of a resource, more than 150 sq ft disturbed). That is review
+      procedure, not a dimension of the building or the lot.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.3.txt#L9 "a construction
+      management plan is required in accordance with Subsection 19.402.9")
+    fingerprint: af35ceb3c35d2973
+  "19.402.4.txt#19.402.4~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemptions from the resource overlay: downed trees, pruning, benches, trails, minor
+      encroachments of up to 500 sq ft into an HCA. Each one loosens the overlay, and the screen
+      does not take it. Tree and trail lines do not reach the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.4.txt#L162 "Minor encroachments,
+      not to exceed 500 sq ft for residential zones")
+    fingerprint: f2e9c3485fd8c5b6
+  "19.402.6.txt#19.402.6~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Formulas for how much WQR/HCA ground may be disturbed by right (including for
+      middle housing) and the planting ratios for mitigation. These permit building inside ground
+      the overlay layer carves, which is an allowance not taken. Per the earlier ruling, the
+      overlay holds the area. Coordinator: confirm the overlay carves all HCA.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.6.txt#L154 "the amount of
+      nondiscretionary disturbance allowed within an HCA is determined by subtracting")
+    fingerprint: 5767e1f83060c216
+  "19.402.7.txt#19.402.7~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A list of activities that get Type I review: maintenance or replacement of existing
+      landscaping, buildings and driveways adding 150 sq ft or less inside a WQR. This sorts
+      applications by review type; it is not a siting standard.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.7.txt#L58 "increases the
+      existing disturbance area by no more than 150 sq ft within the WQR")
+    fingerprint: 7701bd30163c131c
+  "19.402.8.txt#19.402.8~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A list of activities that get Type II review because they disturb more than 150 sq
+      ft. This is a review-type threshold for work on existing improvements, not a dimension.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.402/19.402.8.txt#L48 "increases the
+      existing disturbance area by more than 150 sq ft within the WQR")
+    fingerprint: 7e984510500249ae
+  "19.403.3.txt#19.403.3~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Score thresholds on the evaluation worksheet for designating a historic resource
+      contributing or significant. That is the designation process, not a standard for the
+      building. (flats/provenance/docs/or/clackamas/milwaukie/19.403/19.403.3.txt#L26 "must
+      receive a rating score level of 60% or greater on the evaluation worksheet")
+    fingerprint: ee2f5b003afd503f
+  "19.404.4.txt#19.404.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Caps an accessory warehouse at 40% of an industrial building's floor area. That is
+      an industrial use, not residential.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.404/19.404.4.txt#L32 "shall occupy up to a
+      maximum of 40% of the floor area of the associated manufacturing")
+    fingerprint: 9943e7adf65dd455
+  "19.501.2.txt#19.501.2~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L47 and L52 let a covered porch on middle housing extend 6 ft into a yard, which is
+      an optional loosening not taken. L43 governs features on an accessory structure, which the
+      pod does not have. (flats/provenance/docs/or/clackamas/milwaukie/19.501/19.501.2.txt#L47
+      "may extend 6 ft into a required front or rear yard if all of the following")
+    fingerprint: 92ae5b84044273b2
+  "19.502.1.txt#19.502.1~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Side and rear yards for accessory structures. The pod is one primary structure and
+      has no accessory structure.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.502/19.502.1.txt#L21 "the required side and
+      rear yards for an accessory structure are reduced to 5 ft")
+    fingerprint: 1472a84c0affbf58
+  "19.502.2.txt#19.502.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Covers accessory-structure size, location and siding, plus patios, flagpoles, and
+      fence heights in plex developments. None of these is the pod or its parking. The 6 ft fence
+      cap is a fence-only standard and also a design detail.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.502/19.502.2.txt#L171 "All fences on the
+      interior of a development must be no more than 6 ft high.")
+    fingerprint: 71c08d59867b6e51
+  "19.502.3.txt#19.502.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Standards for solar panels, small wind turbines and rainwater cisterns as accessory
+      equipment. The pod includes none of them, and they do not change its height, coverage or
+      setbacks. (flats/provenance/docs/or/clackamas/milwaukie/19.502/19.502.3.txt#L152 "A
+      freestanding wind energy system is not allowed in a required front yard")
+    fingerprint: 786e474c6a872cc4
+  "19.503.1.txt#19.503.1~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Setbacks for radio
+      and TV towers. A tower is a different structure from the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.503/19.503.1.txt#L27 "Such structures and
+      towers are not permitted within any required front yard")
+    fingerprint: 36becf63dcf267aa
+  "19.504.5.txt#19.504.5~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Limits mulch or bark dust to 20% of the required vegetation area. That is landscape
+      material, a design detail the pod can adapt to.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.504/19.504.5.txt#L3 "No more than 20% of
+      the required vegetation area shall be covered in mulch or bark dust.")
+    fingerprint: 0280af9f949b2bb1
+  "19.504.6.txt#19.504.6~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Flag-lot yards are
+      already held open in flag_lot.yaml (20 ft front and rear for middle housing, 10 ft side).
+      The back-lot standards are not held anywhere I could see: 20 ft front/rear and 10 ft side
+      yards, a driveway 14 to 20 ft wide, and an access easement 6 ft wider than the driveway.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.504/19.504.6.txt#L88 "This requirement is
+      reduced to 20 ft for the development of middle housing.") Work: ALREADY ORDERED for flag
+      lots (flats/config/flag_lot.yaml#L329-L338 holds them open). Back lots are new: 20 ft
+      front/rear and 10 ft side yards, a 14 to 20 ft driveway and an easement 6 ft wider | a pod
+      on an existing back lot reached by easement takes larger yards than the zone's and needs an
+      access easement | toward RED/REVIEW on back lots. Not grepped across all of flats/config (no
+      grep tool); only flag_lot.yaml read. Checked: Back lots (easement access, no street
+      frontage): flag_lot.yaml holds Milwaukie flag lots only (flag_lot.yaml#L308-L338);
+      19.504.6.C back-lot yards and drive/easement widths are unheld.
+    fingerprint: a4a322aedc86d934
+  "19.504.7.txt#19.504.7~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Pedestrian walkways: reasonably direct routing (no more than 120% of the
+      straight-line distance), at least 5 ft wide (7 ft where cars overhang), a hard surface, and
+      lighting. These shape the walkway, which fits in ground the court and building leave, so the
+      pod can adapt. Coordinator may weigh the 7 ft beside the court.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.504/19.504.7.txt#L38 "must be no less than
+      5 ft in width")
+    fingerprint: 5e98879631ed3fda
+  "19.504.8.txt#19.504.8~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sets a maximum setback from a transit street, but only for new commercial,
+      industrial and institutional development. The pod is residential.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.504/19.504.8.txt#L3 "applies to all new
+      commercial, industrial, and institutional development within 500 ft")
+    fingerprint: bd7643dbe0dbe909
+  "19.504.9.txt#19.504.9~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): One of the triggers for a preliminary circulation plan. The plan is required only
+      for nonresidential development on sites of 3 acres or more, and it is an application
+      document as well. (flats/provenance/docs/or/clackamas/milwaukie/19.504/19.504.9.txt#L10 "A
+      preliminary circulation plan is required for nonresidential development on sites 3 acres and
+      larger")
+    fingerprint: 8b48f0df019f1c4f
+  "19.505.1.txt#19.505.1~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Design menu for 1-4 unit buildings: façade articulation options, 15% windows/doors,
+      doors facing the street, porch/recess/roof/material options and fence heights. The pod can
+      adapt to all of them. The expansion lines (L70-79) cover additions, not a new building.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.1.txt#L196 "At least 15% of the
+      area of each street-facing façade must be windows or entrance doors.")
+    fingerprint: 571d4e1851314509
+  "19.505.2.txt#19.505.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Standards for attached garages and carports. The pod has no garage or carport
+      (ruling 2026-09-08-pod-has-no-garage).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.2.txt#L13 "apply to all new
+      attached garages and carports on properties with a single-family detached dwelling")
+    fingerprint: c2b458d77a0cc0db
+  "19.505.3.txt#19.505.3~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Multi-unit design details: walkway width, glazing, base/top, wall offsets,
+      materials, screening planting, utility placement, solar/roof options, window offsets. All
+      adaptable. Trees are ignored. The >20-unit items and the applicability lines do not bind the
+      pod. (flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.3.txt#L152 "Walkways shall
+      be constructed with a hard surface material, shall be permeable for stormwater, and shall be
+      no less than 5 ft wide.")
+    fingerprint: fcc7154c6e31b75d
+  "19.505.4.txt#19.505.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are cottage cluster standards (courtyard, cottage orientation, cluster
+      parking setbacks, detached garages, fences). The pod is four attached units, not a cottage
+      cluster. (flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.4.txt#L375 "A cottage
+      cluster parking area must be set back from the street.")
+    fingerprint: 292ff021de3cc5a3
+  "19.505.5.txt#19.505.5~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Townhouse design menu: articulation options, doors facing the street, porch/recess,
+      roof offsets, materials and roof pitch options. The pod can meet these. Its street-facing
+      doors are already held as entrance_faces_street (milwaukie.yaml#L1372).
+      (flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.5.txt#L116 "Face the street, be
+      at an angle of up to 45 degrees from the street, or open onto a porch.")
+    fingerprint: 63651f395a68d817
+  "19.505.7.txt#19.505.7~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Section 19.505.7 is Nonresidential Development (weather protection, commercial
+      materials, storefront glazing, signs). The pod is residential only.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.7.txt#L153 "For nonresidential
+      and mixed-use buildings, 30% of the ground-floor street wall area must consist of openings")
+    fingerprint: b3d538231e121b21
+  "19.505.8.txt#19.505.8~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Building orientation to transit applies only to commercial, office, mixed-use and
+      institutional development. It does not reach a residential 4-unit building.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.505/19.505.8.txt#L3 "applies to all new
+      commercial, office, mixed-use, and institutional development within 500 ft")
+    fingerprint: f97b818149bca02a
+  "19.508.2.txt#19.508.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Applicability lines for additions and façade-material replacement on existing
+      buildings. The pod is a new building on its lot, so these thresholds do not reach it.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.508/19.508.2.txt#L49 "Expansions or
+      additions that add 250 sq ft or less")
+    fingerprint: 5ebe9e9672fa40f0
+  "19.508.4.txt#19.508.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Held, tighter: the
+      DMU block already charges 20 ft yards abutting a residential zone under 19.504.4.A
+      (milwaukie.yaml#L3027, L3070, L3079), wider than L905's 6 ft transition; the DMU variant is
+      also gated by inside_mapped_use_area.
+    fingerprint: c283ba232b21ec14
+  "19.509.1.txt#19.509.1~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Siting distances for a marijuana retailer from schools and other retailers. A
+      commercial use, not the residential pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.509/19.509.1.txt#L5 "A marijuana retailer
+      shall not be located within 1,000 ft of the real property")
+    fingerprint: 025bcc0c9a8f6009
+  "19.509.3.txt#19.509.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Marijuana production canopy limit and spacing between production buildings. An
+      industrial use, not the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.509/19.509.3.txt#L11 "A marijuana producer
+      shall not be located in a building that is within 1,500 ft")
+    fingerprint: 1dd1069ce173cb4a
+  "19.509.4.txt#19.509.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Psilocybin grower canopy limit and spacing between grow buildings. Not residential.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.509/19.509.4.txt#L11 "A psilocybin grower
+      shall not be located in a building that is within 1,500 ft")
+    fingerprint: 02b89bb0c85a1913
+  "19.602.3.txt#19.602.3~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Thresholds for when expanding an existing site's floor area triggers Chapter
+      19.600. The pod is new development; vacant-site development conforms anyway (L7). This is
+      about how far parking rules apply, not a dimension.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.602/19.602.3.txt#L8 "increase of 100% or
+      more of the existing floor area and/or structure footprint")
+    fingerprint: b4c3ce65d5d5ce43
+  "19.602.4.txt#19.602.4~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Re-excavating an existing parking lot of a quarter acre or more. The pod builds a
+      new court far smaller than a quarter acre.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.602/19.602.4.txt#L7 "Any parking area that
+      is 1/4-acre or larger ... must comply with Subsection 19.606.4")
+    fingerprint: b98642a3d9e3b446
+  "19.602.5.txt#19.602.5~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cost cap on required improvements, tied to permit value. A cost and permit matter,
+      not a placement standard.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.602/19.602.5.txt#L14 "shall not exceed 10%
+      of the development permit value")
+    fingerprint: d669f455d4e9778b
+  "19.605.1.txt#19.605.1~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking ratios for day care, clubs, retail, offices, car washes and warehouses. The
+      pod's ratio is held as parking_min_per_unit 0.5 and parking_max_per_unit 1.
+      (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L1595-L1610 "parking_min_per_unit:
+      value: 0.5")
+    fingerprint: c0ddc09259314289
+  "19.606.2.txt#19.606.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking-lot perimeter strip, screening and interior landscaping. All of 19.606
+      except 19.606.4 excludes middle housing (quadplex and townhouses), so the pod's court is
+      governed by 19.607 only. (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L1639-L1647
+      "EXCEPT FOR MIDDLE HOUSING, single detached dwellings")
+    fingerprint: 6e1730b84d4f5788
+  "19.606.3.txt#19.606.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Aisle alignment within 10 ft of the right-of-way, drive-through siting and
+      luminaire cutoff. 19.606 excludes middle housing; drive-throughs are commercial; lighting is
+      design. (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L1639-L1647 "EXCEPT FOR
+      MIDDLE HOUSING, single detached dwellings")
+    fingerprint: a68e05fd280a6e9d
+  "19.606.4.txt#19.606.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree canopy for surface lots over a quarter acre, and how canopy is measured. The
+      pod's court is far below the threshold, and trees are ignored by ruling.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.606/19.606.4.txt#L7 "surface parking areas
+      that are greater than 1/4-acre in size must comply")
+    fingerprint: 89efb3244d755ecb
+  "19.607.1.txt#19.607.1~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The driveway may not be wider than the approved apron within 5 ft of the
+      right-of-way (or it widens 1:1). The yaml read this as a shape rule for a drive whose width
+      is fixed elsewhere; the apron width is held at 12/16-20.
+      (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L1998-L2001 "It is a rule about the
+      SHAPE of a driveway whose width is fixed somewhere else.")
+    fingerprint: 2399cd1afe80689e
+  "19.607.2.txt#19.607.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Storage of recreational vehicles and boats on residential lots, with a canoe
+      exemption. An occupancy rule, not placement of the pod or its court.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.607/19.607.2.txt#L18 "Canoes and other
+      crafts less than 12 ft long shall be exempt")
+    fingerprint: 4813040c478fcf5c
+  "19.609.2.txt#19.609.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle parking ratios for commercial, industrial and institutional uses. 19.609.1
+      also exempts plex developments and townhouses from all of 19.609.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.609/19.609.2.txt#L28 "Retail Sales and
+      Services 0.20 per 1,000 sq ft of floor area")
+    fingerprint: cb711a83a2ebac38
+  "19.609.4.txt#19.609.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle locker, rack and siting standards. 19.609.1 exempts plex developments and
+      townhouses, so neither form of the pod is reached.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.609/19.609.4.txt#L78 "Locker spaces must
+      have a minimum depth of 6 ft")
+    fingerprint: c11811b7c01ed3d8
+  "19.611.3.txt#19.611.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Ground-floor openings on parking structures. The pod has no structured parking.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.611/19.611.3.txt#L5 "any façade of a
+      parking structure that faces a street")
+    fingerprint: b62bae324aaba936
+  "19.702.2.txt#19.702.2~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floor-area thresholds for when Chapter 19.700 (public facility improvements)
+      applies to expansions and conversions. This is about applicability and right-of-way work,
+      not lot placement. The dedication the pod owes is held as row_to_centerline.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.702/19.702.2.txt#L8 "For expansions or
+      conversions that increase the combined gross floor area")
+    fingerprint: a774d9211cc26dd5
+  "19.702.3.txt#19.702.3~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Frontage-improvement exemption for expansions of 1,500 sq ft or less, and how later
+      development is counted. Right-of-way improvements are a cost, not ground.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.702/19.702.3.txt#L15 "frontage improvements
+      are exempt")
+    fingerprint: b5424f947e5c734c
+  "19.703.3.txt#19.703.3~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Right-of-way clearance width along the frontage, a frontage improvement. The yaml
+      records it as read and not encoded: work inside the right-of-way, a cost not ground.
+      (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L1524-L1528 "the frontage
+      improvements themselves (19.703.3.C.5 paved and right-of-way widths")
+    fingerprint: 722c4b33204bfb4d
+  "19.703.4.txt#19.703.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Transportation-impact trigger for expanding or converting a single detached
+      residence over 800 sq ft. A different building, and a study trigger.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.703/19.703.4.txt#L16 "the proposed single
+      detached residential expansion/conversion is greater than 800 sq ft")
+    fingerprint: 8fce38ade0204447
+  "19.707.1.txt#19.707.1~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Which agencies (ODOT, Rail, Metro, County, TriMet) are notified or review by
+      distance. Procedure only.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.707/19.707.1.txt#L7 "Oregon Department of
+      Transportation (ODOT): If the proposed development generates more than 100 vehicle trips")
+    fingerprint: 8b0232f54dedfaf2
+  "19.708.1.txt#19.708.1~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Turnarounds, dead-end street length in land divisions, and intersection angles for
+      new streets. Street design for land division; an existing lot builds no street.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.708/19.708.1.txt#L125 "For proposed land
+      division sites that are 3 acres or larger, a street ending in a turnaround")
+    fingerprint: 53f0f9d8e54843d1
+  "19.708.5.txt#19.708.5~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): When pedestrian/bicycle paths are required, and their width. The yaml records these
+      as read and not encoded: the City Engineer asks for them where a plan names one, and no map
+      holds them. (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L1535-L1538 "paths and
+      accessways (19.708.5, 15 ft right-of-way, #L926) ... asked of a lot by the City Engineer")
+    fingerprint: a0f0760ecff500d2
+  "19.708.6.txt#19.708.6~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Whether to add a new bus stop or upgrade one within 500 ft. Off-site transit work
+      at the City Engineer's request; read and not encoded in the yaml.
+      (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L1535-L1538 "transit stop dedication
+      or easement (19.708.6, #L954, #L968): asked of a lot by the City Engineer")
+    fingerprint: f53915c1ba8b189b
+  "19.905.9.txt#19.905.9~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Conditional-use standards for gravel pits, rock crushers, junk yards and operator
+      notices. L15's access and opening limit is a discretionary 'may' for conditional uses, with
+      no measurable figure the pod owes.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.905/19.905.9.txt#L15 "The City may limit or
+      prohibit vehicle access from a conditional use to a residential street")
+    fingerprint: a341c3d230f2810b
+  "19.201.txt#19.201~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions: sight-obscuring fence, floor area, ground-level grade, townhouse
+      shared wall, story, street-facing façade, structured parking. They set no placement
+      standard: the pod meets the 25% shared wall by design, is two storeys, and has no structured
+      parking. (flats/provenance/docs/or/clackamas/milwaukie/19/19.201.txt#L646 "The common or
+      abutting wall must be shared for at least 25% of the length")
+    fingerprint: fed17487dc8fb909
+  "19.511.txt#19.511~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Affordable-housing incentive that raises the allowed run of consecutive townhouses.
+      An optional loosening for income-restricted projects; not taken.
+      (flats/provenance/docs/or/clackamas/milwaukie/19/19.511.txt#L119 "the allowed number of
+      consecutive townhouses that share a common wall is increased")
+    fingerprint: 60453b4e6c172e7d
+  "pws.5-transportation-curb-access.txt#~prose":
+    queue: chapter
+    outcome: read_it
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Most lines are
+      sidewalk, bikeway and street-tree specs (right-of-way cost, or trees). L348-349 hold the
+      apron 5 ft from a side line in residential districts, 10 ft elsewhere (=MMC 12.16.040.B.4).
+      The yaml says this needs a field; driveway_lot_line.yaml has no Milwaukie entry.
+      (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L2058-L2065 "NOT ENCODED:
+      12.16.040.B.4 ... Recorded here rather than encoded, and it needs a field") Work: Driveway
+      apron edge at least 5 ft from the side property line in residential districts, 10 ft in
+      other districts; not for shared accessways (PWS 5.0082 L348-L350; MMC
+      12.16/12.16.040.txt#L50-L51) | the pod's one drive often runs up a side line to the rear
+      court; driveway_lot_line.yaml (read L1-L193) now has the field family but no Milwaukie entry
+      | toward YELLOW/RED on lots where the lane must hug a side line (narrow lots) Checked:
+      ALREADY ORDERED: same 5 ft apron side clearance as MMC 12.16.040.B.4 (condition card
+      applies); milwaukie.yaml#L2058-L2065 records it NOT ENCODED.
+    fingerprint: ecc0a30d5f77f9ff
+  "pws.5-transportation.txt#~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Public street design: grades, travel-lane and bike-lane widths, sidewalk
+      reductions, street-tree spacing, multiuse paths. Street engineering inside the right-of-way;
+      the dedication width is held as row_to_centerline_every_street_width_by_class.
+      (flats/config/jurisdictions/or/clackamas/milwaukie.yaml#L1469-L1477
+      "row_to_centerline_every_street_width_by_class")
+    fingerprint: 518e0c320dd11cb4
+words:
+  "basement @ 18.08.010.txt#l23":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain (NFIP) meaning of basement, used for lowest-floor rules. The pod is
+      slab-on-foundation with no basement, and no held number rests on it.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L23 "\"Basement\" means
+      any area of the building having its floor subgrade (below ground level) on all sides")
+    fingerprint: 3e497d96243f3afc
+
+  "building @ 18.08.010.txt#l25":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain meaning of building. The pod qualifies under both meanings, and no
+      number we hold changes.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L25 "\"Building\" means a
+      structure with two or more outside rigid walls and a fully secured roof")
+    fingerprint: b2700e4ce3d8e0a3
+  "development @ 18.08.010.txt#l40":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain meaning of development (any man-made change). The pod and its parking
+      court are development under both meanings, and no held number changes.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L40 "\"Development\" means
+      any man-made change to improved or unimproved real estate including, but not limited to,
+      buildings")
+    fingerprint: e3aa8997b03f2287
+  "development @ 19.401.4.txt#l9":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Willamette Greenway meaning that only points back to 'develop' (L7), which covers
+      building a structure. The pod is development either way, and nothing held rests on it.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.401/19.401.4.txt#L9 "\"Development\" means
+      the act, process, or result of developing.")
+    fingerprint: 18544982f55ca153
+  "driveway @ 12.16.010.txt#l8":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Practically word-for-word the main definition: the private-side part of the
+      accessway, outside the right-of-way.
+      (flats/provenance/docs/or/clackamas/milwaukie/12.16/12.16.010.txt#L8 "\"Driveway\" means the
+      portion of the accessway on private property or public lands outside of the public
+      right-of-way.")
+    fingerprint: e08be2db32f641b9
+  "fence @ 12.24.020.txt#l9":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Clear-vision-chapter meaning of fence, which adds hedges. It covers fences and
+      plantings, not the pod, and no held number rests on it.
+      (flats/provenance/docs/or/clackamas/milwaukie/12.24/12.24.020.txt#L9 "\"Fence\" means a
+      barrier intended to prevent escape or intrusion or to mark a boundary.")
+    fingerprint: c864b86ff69f4150
+  "floodway @ 19.401.4.txt#l15":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Greenway-chapter FEMA floodway meaning. It maps a hazard area and moves no number
+      we hold for the pod. (flats/provenance/docs/or/clackamas/milwaukie/19.401/19.401.4.txt#L15
+      "\"Floodway\" means the channel of the river and the adjacent land areas that must be
+      reserved to discharge the base flood")
+    fingerprint: da60600756695a26
+  "footprint @ 18.08.010.txt#l97":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain footprint (storage volume or impervious area) for no-net-loss rules. It
+      does not change how coverage or footprint is measured in the zoning standards we hold.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L97 "\"Footprint\" means
+      the existing measurements of a structure related to key floodplain functions and their
+      proxies.")
+    fingerprint: 3ba998ead6f60efb
+  "hazardous material @ 18.08.010.txt#l116":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Hazardous-materials definition. A residential pod has nothing to do with it.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L116 "\"Hazardous
+      material\" means hazardous materials as defined by the Oregon Department of Environmental
+      Quality")
+    fingerprint: d9f71c3e6e245110
+  "manufactured dwelling @ 18.08.010.txt#l198":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Manufactured dwelling built on a permanent chassis. The panelized pod on a
+      site-built foundation is not one, and manufactured homes are out of scope.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L198 "intended for use as
+      a dwelling, built on a permanent chassis")
+    fingerprint: 0dbf60c958d2f110
+  "manufactured home @ 19.506.3.txt#l5":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): HUD-labelled manufactured home. The pod is not one, and manufactured-home standards
+      do not reach it. (flats/provenance/docs/or/clackamas/milwaukie/19.506/19.506.3.txt#L5
+      "\"Manufactured home\" means a single-family residential structure as defined in ORS
+      446.003(21)(a) which includes a ... HUD label")
+    fingerprint: a689ff4d6a1c60ef
+  "new construction @ 18.08.010.txt#l207":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain meaning of new construction. The pod is new under both meanings, and no
+      held number rests on it.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L207 "\"New construction\"
+      means, for floodplain management purposes, structures for which the start of construction
+      commenced on or after")
+    fingerprint: f89d5056d415e683
+  "new construction @ 19.310.6.txt#l11":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Narrower meaning (vacant or cleared sites only) that only decides when the 19.310.6
+      design-review provisions apply. Those are design or procedure, so no held number moves.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.310/19.310.6.txt#L11 "For the purposes of
+      this subsection, new construction means new structures or development on a site that was
+      previously undeveloped")
+    fingerprint: a5f8a14c033c701a
+  "person @ 12.24.020.txt#l12":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines who is subject to the chapter. It measures nothing.
+      (flats/provenance/docs/or/clackamas/milwaukie/12.24/12.24.020.txt#L12 "\"Person\" means and
+      includes a natural person, joint venture, joint stock company, partnership")
+    fingerprint: 39bb8b290e82ca76
+  "recreational vehicle @ 18.08.010.txt#l226":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Recreational-vehicle definition for floodplain rules. It does not reach the pod.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L226 "\"Recreational
+      vehicle\" means a vehicle that is:")
+    fingerprint: 092e51fca5105b26
+  "riparian @ 18.08.010.txt#l254":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Descriptive floodplain adjective. The riparian buffer zone is defined separately at
+      L256-L257 by its own measure, and this word moves no held number.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L254 "\"Riparian\" means
+      of, adjacent to, or living on the bank of a river, lake, pond, or other water body.")
+    fingerprint: d4ef55257f42e078
+  "riparian @ 19.401.4.txt#l42":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Descriptive Willamette Greenway adjective. It moves no number we hold.
+      (flats/provenance/docs/or/clackamas/milwaukie/19.401/19.401.4.txt#L42 "\"Riparian\" means
+      related to, living, or located on the bank of a waterway.")
+    fingerprint: 24465b2ca696b723
+  "street @ 12.24.020.txt#l14":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Same measure as the main definition (full right-of-way width, alleys included). It
+      only leaves out the word 'bicycle', so frontage and setbacks are unchanged.
+      (flats/provenance/docs/or/clackamas/milwaukie/12.24/12.24.020.txt#L14 "\"Street\" means the
+      entire width between right-of-way lines of every way for vehicular and pedestrian traffic")
+    fingerprint: fe5f84a1dbcdda1e
+  "structure @ 18.08.010.txt#l273":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain meaning of structure. The pod is a structure under both meanings, and no
+      held number rests on it.
+      (flats/provenance/docs/or/clackamas/milwaukie/18.08/18.08.010.txt#L273 "\"Structure\" means,
+      for floodplain management purposes, a walled and roofed building")
+    fingerprint: 74d7978a3c0cd66e
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "19.904":

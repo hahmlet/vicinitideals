@@ -534,6 +534,828 @@ readings:
       old-cards (2026-12-04): GMU conditional-use list, height over 45 ft; the pod is 30 ft;
       or/washington/cornelius/18.75/18.75.030.txt#L35
     fingerprint: 15b69a5c89a274b0
+  "17.05.030.txt#17.05.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Partition rules: street-improvement guarantees, utility/PUE easements dedicated at
+      partition, each new lot's 20 ft street frontage, bonding at 150%. These apply when land is
+      divided. An existing lot dedicates nothing.
+      (flats/provenance/docs/or/washington/cornelius/17.05/17.05.030.txt#L93 "Easements for
+      sewers, drainage, water mains, electric lines, or other utilities shall be dedicated.")
+    fingerprint: a1d36c91e2577b24
+  "17.05.040.txt#17.05.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Subdivision design: half streets, cul-de-sac redevelopment test, street grades,
+      block-spacing variances, easement dedication, bonding. All are land-division or
+      street-building stage; the pod divides no land.
+      (flats/provenance/docs/or/washington/cornelius/17.05/17.05.040.txt#L148 "Grades shall not
+      exceed six percent on major or secondary arterials, 10 percent on collector streets")
+    fingerprint: 65c53afee59e32dd
+  "17.05.060.txt#17.05.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Notice radius (100
+      ft) for a land-division application is procedure.
+      (flats/provenance/docs/or/washington/cornelius/17.05/17.05.060.txt#L186 "written notice
+      shall be provided to owners of property within 100 feet")
+    fingerprint: 6ab1910996fe902a
+  "17.05.070.txt#17.05.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Income-limit eligibility for an expedited land division is a land-division
+      criterion. No placement measure.
+      (flats/provenance/docs/or/washington/cornelius/17.05/17.05.070.txt#L110 "All dwellings will
+      be sold or rented to households with incomes below 120 percent")
+    fingerprint: a9c0ad16567a3cba
+  "18.05.030.txt#18.05.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the split-zone majority rule (boundary moved less than 20 ft) is encoded for
+      Cornelius in split_zone.yaml as majority_within, 20 ft, not inclusive.
+      (flats/config/split_zone.yaml#L38-L44 "rule: majority_within ... ft: 20 ... inclusive:
+      false")
+    fingerprint: 25f5f81b87551971
+  "18.10.030.txt#18.10.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Neighborhood-review meeting notice (250 ft, 20 days) is procedure.
+      (flats/provenance/docs/or/washington/cornelius/18.10/18.10.030.txt#L14 "property owners
+      within 250 feet of the subject property")
+    fingerprint: 90299a7684ea7fda
+  "18.10.040.txt#18.10.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Required application contents (a copy of the notice) are procedure.
+      (flats/provenance/docs/or/washington/cornelius/18.10/18.10.040.txt#L43 "A copy of the notice
+      sent to surrounding property owners within 250 feet")
+    fingerprint: 715177cce50343d9
+  "18.100.020.txt#18.100.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Design-review
+      jurisdiction and thresholds for changing review type (25%, 10%, 50%) are procedure.
+      (flats/provenance/docs/or/washington/cornelius/18.100/18.100.020.txt#L32 "shall be processed
+      as a design review Type II request")
+    fingerprint: 4fd4fce10bb32616
+  "18.100.030.txt#18.100.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Review-type thresholds for remodels and changes to approved plans are procedure for
+      existing approvals. The pod is new construction.
+      (flats/provenance/docs/or/washington/cornelius/18.100/18.100.030.txt#L71 "Increases in
+      building area of between 10 and 50 percent")
+    fingerprint: 641cca07dcefc977
+  "18.100.070.txt#18.100.070~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Balcony size and facade material variety are items on the residential design menu.
+      These are design details the pod adapts to (ruling 2026-10-14-unchecked-design-details).
+      (flats/provenance/docs/or/washington/cornelius/18.100/18.100.070.txt#L45 "A variation of
+      three different building materials, the least of which shall be five percent")
+    fingerprint: b8aaedcd6f68019d
+  "18.143.050.txt#18.143.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The duty to investigate shared access when frontage is under 150 ft is an applicant
+      procedure. 'As far from the intersection as possible' sets no number. Driveway spacing
+      itself is encoded in driveway_spacing.yaml.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L1373-L1375 "18.143.050 (C)(1),
+      driveway spacing ... is now encoded in flats/config/driveway_spacing.yaml")
+    fingerprint: ae1f92b37cce7561
+  "18.143.060.txt#18.143.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Transit-stop improvements are for new commercial, industrial and institutional
+      buildings. The 20 ft placement is one of several improvements the code says 'may' be
+      required, not a residential standard.
+      (flats/provenance/docs/or/washington/cornelius/18.143/18.143.060.txt#L5 "New commercial,
+      industrial and institutional buildings developed on sites adjacent to major transit stops")
+    fingerprint: d97cc478011d01c5
+  "18.145.050.txt#18.145.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Where bicycle parking must sit. The 18.145.030 table requires no bicycle parking
+      for middle housing, and bike racks are design in any case.
+      (flats/provenance/docs/or/washington/cornelius/18.145/18.145.050.txt#L101 "Long-term bicycle
+      parking facilities shall be located not more than 75 feet from a building entrance.")
+    fingerprint: 3ff2528225b861d1
+  "18.145.070.txt#18.145.070~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Plant placement: keep landscaping clear in vision areas and 3 ft back from
+      accessway pavement. This is design. The clear-vision zone itself is held in clear_vision
+      (cornelius.yaml#L1363).
+      (flats/provenance/docs/or/washington/cornelius/18.145/18.145.070.txt#L23 "Landscaping except
+      required grass or ground cover shall not be located closer than three feet")
+    fingerprint: d3292fae8a31aad2
+  "18.15.030.txt#18.15.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Notice radius for decisions and hearings (250 ft, 20 days) is procedure.
+      (flats/provenance/docs/or/washington/cornelius/18.15/18.15.030.txt#L39 "located within 250
+      feet of the property that is the subject of the notice")
+    fingerprint: 2191b94ae1496c95
+  "18.150.010.txt#18.150.010~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L17-L33 govern accessory structures, which the pod is not. Held: the L62 three-foot
+      side and rear setback for steps and projections is already encoded in step_projections.yaml.
+      (flats/config/step_projections.yaml#L368 "cite:
+      or/washington/cornelius/18.150/18.150.010.txt#L50,L54,L58,L62-L63")
+    fingerprint: af6a2d14bcbae668
+  "18.150.030.txt#18.150.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Satellite-dish standards; a dish is not the pod.
+      (flats/provenance/docs/or/washington/cornelius/18.150/18.150.030.txt#L5 "apply to satellite
+      dishes over four feet in diameter")
+    fingerprint: 67f7817bddbf5cd9
+  "18.150.060.txt#18.150.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Kennel setbacks and day-care play-area size apply to other uses, not the pod.
+      (flats/provenance/docs/or/washington/cornelius/18.150/18.150.060.txt#L9 "Kennels, riding
+      academies and stables shall be located not less than 200 feet from any lot line.")
+    fingerprint: 812e84b74fc366c8
+  "18.150.070.txt#18.150.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 15 ft clear-vision triangle is encoded in clear_vision.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L1363-L1365 "18.150.070 is now
+      encoded in `clear_vision` below ... a triangle of 15 feet")
+    fingerprint: 5ad15a5f7780ea7e
+  "18.155.030.txt#18.155.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Solar orientation of lots in new single- and two-family residential developments is
+      a lot-layout (land-division) rule. The yaml records it as development layout.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L1331-L1333 "18.155 governs the
+      layout of a development (18.155.030.txt L3, 65 percent")
+    fingerprint: feead0d591193ac3
+  "18.160.020.txt#18.160.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The solar performance option is an alternative way to comply, and the slope
+      exemption is an exemption; both only loosen the standard. The shade limit itself is flagged
+      by ruling 2026-10-01-cornelius-solar-shade-warning.
+      (flats/provenance/docs/or/washington/cornelius/18.160/18.160.020.txt#L267 "Performance
+      Option. The proposed structure ... will shade not more than 20 percent")
+    fingerprint: da0b6d1092af4732
+  "18.165.020.txt#18.165.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Solar access permit application contents and vegetation height-limit contours.
+      These are a permit procedure that limits vegetation, not the pod.
+      (flats/provenance/docs/or/washington/cornelius/18.165/18.165.020.txt#L84 "maximum permitted
+      height for nonexempt vegetation on lots affected by a solar access permit")
+    fingerprint: ec80aa052385c49e
+  "18.195.020.txt#18.195.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The definition of 'base flood' (1% annual chance) sets no measure for the pod
+      itself. Any floodplain standard lives in its own chapter.
+      (flats/provenance/docs/or/washington/cornelius/18.195/18.195.020.txt#L5 "\"Base flood\"
+      means the flood having a one percent chance of being equaled or exceeded")
+    fingerprint: 0afc421cccbfadcb
+  "18.195.060.txt#18.195.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The definition of 'floodway' (the one-foot rise test) is a hydraulic mapping term,
+      not a placement measure for the pod.
+      (flats/provenance/docs/or/washington/cornelius/18.195/18.195.060.txt#L28 "without
+      cumulatively increasing the water surface elevation more than one foot")
+    fingerprint: 34cd45aaa60b1f0f
+  "18.195.070.txt#18.195.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Height-grade rule: a
+      wall within 5 ft of a sidewalk is measured from the sidewalk. Not checked against every zone
+      cap. On R-7 the cap is 35 ft (cornelius.yaml#L1549-L1552) against a ~20 ft pod, so the rule
+      moves nothing there.
+      (flats/provenance/docs/or/washington/cornelius/18.195/18.195.070.txt#L12 "In case a wall is
+      parallel to and within five feet of a sidewalk, the ground level shall be measured at the
+      sidewalk.") Checked: Height measured from the sidewalk within 5 ft; caps of 35 ft and up
+      leave the 19 ft pod clear.
+    fingerprint: 23b7b37c7464c067
+  "18.195.120.txt#18.195.120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the corner-lot definition (streets meeting at no more than 135 degrees) is
+      already quoted in cornelius.yaml.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L1140 "quote:
+      or/washington/cornelius/18.195/18.195.120.txt#L19")
+    fingerprint: d73159df723b21d3
+  "18.195.130.txt#18.195.130~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The definition of 'mobile home park' covers mobile homes, not the pod.
+      (flats/provenance/docs/or/washington/cornelius/18.195/18.195.130.txt#L21 "four or more
+      mobile homes are located within 500 feet of one another")
+    fingerprint: 2ffba466a36c33f5
+  "18.195.140.txt#18.195.140~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The northern-lot-line definition serves the solar shade standard. Held: that
+      standard is flagged by ruling 2026-10-01-cornelius-solar-shade-warning, and the yaml notes
+      nothing knows which line faces north.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L1555-L1557 "off the northern lot
+      line (L33-L46); nothing here knows which line faces north")
+    fingerprint: 5c137c46c50350f8
+  "18.195.160.txt#18.195.160~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A protected solar building line is a solar-access term recorded on a plat. Held:
+      the solar shade standard is handled by the solar-shade warning ruling.
+      (flats/config/reason_cites.yaml#L114 "SOLAR-SHADE: {ruling:
+      [\"2026-10-01-cornelius-solar-shade-warning\"]")
+    fingerprint: 0d36c75a0ea923fe
+  "18.195.190.txt#18.195.190~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the solar terms (shade, shade point, shadow pattern, solar feature,
+      north-south lot) serve the solar-shade warning ruling. L63 (a basement counts as a story)
+      does not touch the ~20 ft slab-built pod, which has no basement.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L389
+      "or/washington/cornelius/18.195/18.195.190.txt#L12-L52; rulings.yaml")
+    fingerprint: 564b79f02c8247fa
+  "18.195.210.txt#18.195.210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 'Undevelopable area' is used to place the solar northern lot line (18.195.140 L13).
+      It sets no measure of its own. The solar standard is handled by the shade-warning ruling.
+      (flats/provenance/docs/or/washington/cornelius/18.195/18.195.140.txt#L13 "If the north line
+      adjoins an undevelopable area other than a required yard area")
+    fingerprint: dafd4cadd649396d
+  "18.195.220.txt#18.195.220~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the vision-clearance height band (10 ft above curb) belongs to the
+      clear-vision zone encoded in clear_vision.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L1363 "18.150.070 is now encoded in
+      `clear_vision` below")
+    fingerprint: ccf3eafac95202f0
+  "18.20.010.txt#18.20.010~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): R-7 purpose statement. Held: the binding 7,000 sq ft minimum lot size is held from
+      18.20.050. (flats/config/jurisdictions/or/washington/cornelius.yaml#L1500-L1503
+      "min_lot_sqft: value: 7000")
+    fingerprint: 3b6929a7a201717e
+  "18.20.050.txt#18.20.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Any building at least 3 ft from side and rear lines. Held: R-7 holds a stricter 5
+      ft side and 10 ft rear for the pod. On unit lots the code's own townhouse zero on the common
+      wall governs. (flats/config/jurisdictions/or/washington/cornelius.yaml#L1578-L1585
+      "setback_rear_ft: value: 10 ... setback_side_ft: value: 5")
+    fingerprint: 4e6f9e5b2d8af853
+  "18.20.060.txt#18.20.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Discretionary perimeter strips apply to subdivisions. Guest parking applies to
+      detached single-unit sites. The wetland open-space credit applies to developments of 20+
+      units. None reaches a 4-unit pod on an existing lot.
+      (flats/provenance/docs/or/washington/cornelius/18.20/18.20.060.txt#L9 "Where the subdivision
+      abuts an arterial or collector street ... the reviewing body may require")
+    fingerprint: a7fa97988f8f7cb7
+  "18.20.090.txt#18.20.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): ADU size cap; the pod is not an accessory dwelling.
+      (flats/provenance/docs/or/washington/cornelius/18.20/18.20.090.txt#L7 "The unit shall not
+      exceed 800 square feet, or 60 percent of the total floor area")
+    fingerprint: 6a5a75e39f39266e
+  "18.25.050.txt#18.25.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 3 ft side/rear minimum for any building is looser than the R-7 side 10 ft
+      / rear 25 ft the yaml already charges. L61 is the cottage-cluster perimeter setback, which
+      is another building type.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L1743-L1744 "setback_side_ft:
+      value: 10")
+    fingerprint: e4f7d1d717403c3f
+  "18.25.060.txt#18.25.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L9/L14: a perimeter strip the reviewing body may require on a subdivision, so this
+      is land-division design. L90: guest parking for detached single-unit dwelling sites, which
+      is not the pod. (or/washington/cornelius/18.25/18.25.060.txt#L9 "Where the subdivision abuts
+      an arterial or collector street ... the reviewing body may require")
+    fingerprint: 5c378ff4bfa9cc34
+  "18.25.090.txt#18.25.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A size cap on an accessory unit relative to a primary dwelling. ADUs are not the
+      pod. (or/washington/cornelius/18.25/18.25.090.txt#L7 "The unit shall not exceed 800 square
+      feet, or 30 percent of the total floor area of the primary dwelling.")
+    fingerprint: bc83b26d0510d27e
+  "18.30.050.txt#18.30.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Notice radius and application contents for changes to a manufactured home park.
+      This is MHP procedure, and MHP refuses the pod.
+      (or/washington/cornelius/18.30/18.30.050.txt#L13 "manufactured home owners within 250 feet
+      of the area being modified")
+    fingerprint: b55b24ef4075ad62
+  "18.30.060.txt#18.30.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tract dimensions, yards, spacing and space sizes for a manufactured home park. MHP
+      refuses the pod (earlier ruling, cornelius.yaml#L336-L342).
+      (or/washington/cornelius/18.30/18.30.060.txt#L56 "No manufactured home or prefabricated
+      dwelling space shall be less than 30 feet in width")
+    fingerprint: 7be6b152307a7a80
+  "18.30.070.txt#18.30.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Open space, buffers, patio, entrances, cul-de-sacs and RV storage for a
+      manufactured home park. MHP refuses the pod (cornelius.yaml#L131-L138).
+      (or/washington/cornelius/18.30/18.30.070.txt#L69 "No manufactured home park entrance or exit
+      shall be closer than 100 feet")
+    fingerprint: b05920ad0f6b1563
+  "18.35.050.txt#18.35.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L69 is the separation between buildings within a complex. The pod is one building,
+      and its townhouse form is attached. L73's 3 ft side/rear minimum is looser than the A-2
+      yards held from 18.35.050 (D). (or/washington/cornelius/18.35/18.35.050.txt#L69 "Buildings
+      within a complex shall be separated by at least 10 feet")
+    fingerprint: 4a88ce0825fd2d2f
+  "18.35.060.txt#18.35.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: L10: wetland credit
+      (relief). L46: plant cover (design). L55: deferral bond (another stage). L21/L27: a
+      discretionary perimeter strip of up to 25/50 ft the reviewing body MAY require for a
+      development; no fixed figure is printed. (or/washington/cornelius/18.35/18.35.060.txt#L21
+      "the reviewing body may require that a perimeter landscaped strip, no more than 25 feet
+      wide") Checked: A strip the reviewing body may require is a review condition, not a printed
+      standard; covered by the review tiers ruling.
+    fingerprint: 8f642d9b1c8d2b8b
+  "18.35.090.txt#18.35.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A size cap on an accessory unit relative to a primary dwelling. ADUs are not the
+      pod. (or/washington/cornelius/18.35/18.35.090.txt#L9 "The unit shall not exceed 800 square
+      feet, or 60 percent of the total floor area")
+    fingerprint: dae52bb6292d58c6
+  "18.45.040.txt#18.45.040~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Side and rear yards in C-2 Highway Commercial. C-2 refuses the pod (earlier ruling,
+      cornelius.yaml#L158). (or/washington/cornelius/18.45/18.45.040.txt#L25 "No side yard shall
+      be required, except five feet when abutting a residential use or zone")
+    fingerprint: 7b061a355ddc6b7a
+  "18.45.060.txt#18.45.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Landscaping, entrance spacing, driveway width and cul-de-sacs in C-2. C-2 refuses
+      the pod (quadplex_allowed false, cornelius.yaml#L167).
+      (or/washington/cornelius/18.45/18.45.060.txt#L74 "All driveways for new construction shall
+      have minimum pavement width of 12 feet")
+    fingerprint: d8cf82df334abdca
+  "18.54.020.txt#18.54.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A retail-area cap for an industrial use type in LI. This is a commercial/industrial
+      use, not the pod. (or/washington/cornelius/18.54/18.54.020.txt#L24 "The total retail sales
+      area shall be less than 25 percent of the total building area")
+    fingerprint: df366e42538dedd7
+  "18.54.050.txt#18.54.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): LI yard and parking setback where the zone abuts residential. LI refuses the pod
+      (cornelius.yaml#L507-L512). (or/washington/cornelius/18.54/18.54.050.txt#L34 "Twenty-five
+      feet when abutting any residential zone")
+    fingerprint: 4c9255d9b4c1abc1
+  "18.54.070.txt#18.54.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): LI landscaping, entrance spacing, driveway widths and cul-de-sacs. LI refuses the
+      pod (cornelius.yaml#L175). (or/washington/cornelius/18.54/18.54.070.txt#L74 "minimum
+      pavement width of 24 feet and shall not be more than 45 feet")
+    fingerprint: 830c20ae0474c198
+  "18.55.020.txt#18.55.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A retail-area cap for an industrial use type in M-1. This is a
+      commercial/industrial use, not the pod. (or/washington/cornelius/18.55/18.55.020.txt#L36
+      "The total retail sales area shall be less than 25 percent of the total building area")
+    fingerprint: 66dda00c63b1be7e
+  "18.55.050.txt#18.55.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): M-1 yard and parking setback where the zone abuts residential. M-1 refuses the pod
+      (cornelius.yaml#L515-L520). (or/washington/cornelius/18.55/18.55.050.txt#L34 "Twenty-five
+      feet when abutting any residential zone")
+    fingerprint: 4c9255d9b4c1abc1
+  "18.55.070.txt#18.55.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): M-1 landscaping, entrance spacing, driveway widths, gate setback and cul-de-sacs.
+      M-1 refuses the pod (cornelius.yaml#L183). (or/washington/cornelius/18.55/18.55.070.txt#L76
+      "Gates at the main access driveway shall be set back at least 20 feet")
+    fingerprint: 069e34c1611d9876
+  "18.60.020.txt#18.60.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines a permitted artisan-manufacturing use by its retail floor share. This is a
+      commercial use, not the pod. (or/washington/cornelius/18.60/18.60.020.txt#L15 "Artisan
+      manufacturing where a minimum of 25 percent of the floor area is devoted to retail")
+    fingerprint: fec4c49198cd0963
+  "18.60.045.txt#18.60.045~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Compliance thresholds for redeveloping or expanding an existing building. The pod
+      is new construction on the lot. (or/washington/cornelius/18.60/18.60.045.txt#L9
+      "Redevelopment valued at 50 percent of the building's assessed value or more")
+    fingerprint: 82e90992fac29828
+  "18.60.060.txt#18.60.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Frontage exceptions L13/L17/L21 only loosen (relief). Weather protection, glazing,
+      sills, outdoor seating and storage are design. L156 is a base treatment for 3+ storey
+      buildings; the pod has two. Frontage (A) is held at #L2218-L2234.
+      (or/washington/cornelius/18.60/18.60.060.txt#L122 "shall incorporate a minimum 25 percent of
+      the ground-floor wall area in transparent windows")
+    fingerprint: 0c4fed7d59af4d58
+  "18.60.070.txt#18.60.070~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 25% cut to the 18.145.030 parking minimum only loosens it. Middle housing needs
+      1.0/DU, which is 4 stalls (cornelius.yaml#L116), and the pod's court always gives 4-8, so it
+      moves nothing. (or/washington/cornelius/18.60/18.60.070.txt#L14 "shall be reduced by 25
+      percent for all sites")
+    fingerprint: b6aa551b497ffbb5
+  "18.65.020.txt#18.65.020~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines a permitted artisan-manufacturing use in CC by its retail floor share. This
+      is a commercial use, not the pod. (or/washington/cornelius/18.65/18.65.020.txt#L15 "Artisan
+      manufacturing where a minimum of 25 percent of the floor area is devoted to retail")
+    fingerprint: 4cccacc27dae7b32
+  "18.65.045.txt#18.65.045~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Compliance thresholds for redeveloping an existing building in CC. These do not
+      reach new construction of the pod, and CC is refused anyway (ruling
+      2026-10-01-cornelius-cc-refused). (or/washington/cornelius/18.65/18.65.045.txt#L13
+      "Redevelopment valued at less than 50 percent of the building's assessed value")
+    fingerprint: 82e90992fac29828
+  "18.65.060.txt#18.65.060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CC frontage, blank-wall, outdoor seating and storage standards. CC is refused
+      (ruling 2026-10-01-cornelius-cc-refused; cornelius.yaml#L191).
+      (or/washington/cornelius/18.65/18.65.060.txt#L6 "For through lots with frontage on Adair and
+      Baseline Streets with a lot depth greater than 225 feet")
+    fingerprint: 0d633d0136a6b521
+  "18.65.070.txt#18.65.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 15% CC parking reduction. It only loosens, and CC refuses the pod
+      (cornelius.yaml#L200). (or/washington/cornelius/18.65/18.65.070.txt#L14 "shall be reduced by
+      15 percent for all sites")
+    fingerprint: 89f015617c557ccc
+  "18.70.050.txt#18.70.050~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L76 is the separation between buildings on one lot; the pod is one building. Held:
+      L80's 3 ft side/rear minimum is looser than the side 5 ft / rear 10 ft the yaml charges.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L2075-L2076 "setback_side_ft:
+      value: 5")
+    fingerprint: 3de430a77c355a74
+  "18.70.060.txt#18.70.060~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L17 asks for 80% plant cover at maturity, which is a planting detail the pod can
+      meet. L26 lets landscaping be deferred against a bond, which is a permit-stage matter.
+      Neither line sets a measure of where the building or the court can go.
+      (flats/provenance/docs/or/washington/cornelius/18.70/18.70.060.txt#L17 "at least 80 percent
+      of the landscape area shall be covered by plant material")
+    fingerprint: e06151bae8fbc5c4
+  "18.70.080.txt#18.70.080~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This limits sign area. Signs are outside the screen.
+      (flats/provenance/docs/or/washington/cornelius/18.70/18.70.080.txt#L21 "One sign is
+      permitted limited to 10 square feet of sign area")
+    fingerprint: e6990d18a6a9385b
+  "18.70.090.txt#18.70.090~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This caps the size of an accessory dwelling. The pod is not an ADU.
+      (flats/provenance/docs/or/washington/cornelius/18.70/18.70.090.txt#L11 "Each accessory
+      dwelling shall not exceed 800 square feet")
+    fingerprint: 37b140e2d8ecbbde
+  "18.75.045.txt#18.75.045~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are thresholds for redeveloping or expanding an existing building. The pod is
+      a new building on the lot, and the screen does not take on existing buildings.
+      (flats/provenance/docs/or/washington/cornelius/18.75/18.75.045.txt#L9 "Redevelopment valued
+      at 50 percent of the building's assessed value or more")
+    fingerprint: 82e90992fac29828
+  "18.75.060.txt#18.75.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This codified text is superseded by Ord. 2026-06. Held: the 10% landscaping minimum
+      (L178) is min_landscaped_pct 10, cited to the ordinance. L10/L14 are frontage relief not
+      taken. L105 is for 3+ storeys. L122/127/150 are commercial. L182 is design.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L2387-L2390 "min_landscaped_pct:
+      value: 10")
+    fingerprint: f111d636ae0359b5
+  "18.75.065.txt#18.75.065~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Old 18.75.065 was struck whole by Ord. 2026-06. Its live equivalents are held from
+      the ordinance: front 5, rear 10, side 5/0 attached, landscaping 10, curb width 25. The live
+      100 ft intersection rule is raised on card 13.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L2254-L2257 "Old 065 stood \"in
+      lieu of\" 050, 060 and 070 ... it is struck whole")
+    fingerprint: 61795ad971f63c6a
+  "18.75.070.txt#18.75.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is an optional cut of up to 25% in required parking for shared parking. Relief
+      the code offers is not taken.
+      (flats/provenance/docs/or/washington/cornelius/18.75/18.75.070.txt#L15 "applicants may
+      propose to reduce the minimum required off-street vehicle parking requirements")
+    fingerprint: 7aaebe498b2da7d9
+  "18.90.030.txt#18.90.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are the floodplain administrator's duties: a CLOMR before the floodplain
+      permit, and substantial-damage determinations. Both are permit-stage procedure.
+      (flats/provenance/docs/or/washington/cornelius/18.90/18.90.030.txt#L132 "shall require a
+      conditional letter of map revision prior to the issuance of a floodplain development
+      permit")
+    fingerprint: a8b6be5fcf2af39a
+  "18.90.060.txt#18.90.060~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are flood construction rules (elevation and floodproofing). Under ruling
+      2026-10-06-fema-fringe-stays-yellow they are not customised, and the yaml leaves Ch. 18.90
+      not encoded. L167/L251-L284 cover accessory, nonresidential and manufactured buildings.
+      (flats/provenance/docs/or/washington/cornelius/18.90/18.90.060.txt#L230 "shall have the
+      lowest floor, including basement, at a minimum of two feet above base flood elevation")
+    fingerprint: 05c27141ad5270ed
+  "18.90.070.txt#18.90.070~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are floodplain stormwater-treatment, riparian-buffer and no-net-loss
+      mitigation rules for work in the flood hazard area. Flood work is not customised, and the
+      yaml leaves Ch. 18.90 not encoded.
+      (flats/config/jurisdictions/or/washington/cornelius.yaml#L279 "(cornelius.yaml#L1143-L1145);
+      or/washington/cornelius/18.90/18.90.070.txt#L201-L208")
+    fingerprint: acbada31fe196b85
+  "18.90.080.txt#18.90.080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are floodplain definitions (shallow flooding, base flood, floodway,
+      substantial damage/improvement). They set no standard for the pod, and the flood chapter is
+      not encoded by ruling.
+      (flats/provenance/docs/or/washington/cornelius/18.90/18.90.080.txt#L16 "\"Area of special
+      flood hazard\" means the land in the floodplain subject to a one percent")
+    fingerprint: dfcc47dbb062e651
+  "18.95.060.txt#18.95.060~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lot-size reductions through a PUD/CUP, offered when natural-resource setbacks take
+      land. The examples are worked figures, and the industrial example covers a different use.
+      Relief is not taken. (flats/provenance/docs/or/washington/cornelius/18.95/18.95.060.txt#L21
+      "then the developer may apply for a conditional use permit/planned unit development (PUD)")
+    fingerprint: 9f2d7c6838a55305
+  "ord.2026-06.18.75.txt#~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Most flagged lines
+      are bonuses, redevelopment, design, commercial text, or struck old 065 text whose live
+      figures are held. But the 100 ft entrance-to-intersection rule is live in 065(O)(7) (ord
+      L390) and no GMU field holds it. Not checked: driveway_spacing.yaml.
+      (flats/provenance/docs/or/washington/cornelius/ord.2026-06.18.75.txt#L390-L391 "No entrance
+      or exit shall be located closer than 100 feet to any intersection of a public street") Work:
+      GMU drive entrance at least 100 ft from any public-street intersection (live 065(O)(7),
+      L390; the card's L535 is the struck copy) | the pod's one driveway on a corner or
+      short-frontage lot | toward RED on GMU lots with under ~100 ft of frontage from the corner;
+      no false GREEN today (townhouse path held off GREEN by inside_mapped_use_area). Check
+      driveway_spacing.yaml before encoding; the live two-lots-per-shared-driveway limit (L381) is
+      also unheld Checked: Masked today: the GMU townhouse path needs inside_mapped_use_area;
+      driveway_spacing.yaml#L300-L345 holds Cornelius's 100 ft only for
+      arterial/collector/industrial streets, not GMU's 065(O)(7) entrance rule.
+    fingerprint: 19214dac2751794c
+words:
+  "base flood @ 18.90.080.txt#l20":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Both mean the
+      1%-annual-chance flood. Only the list of map-zone letters differs, and that moves no held
+      number. (or/washington/cornelius/18.90/18.90.080.txt#L20 "flood having a one percent chance
+      of being equaled or exceeded in any given year")
+    fingerprint: e0912fdce52d92b6
+
+  "basement @ 18.90.080.txt#l26":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A floodplain-chapter definition for flood-proofing rules. The pod has no basement,
+      and no held number rests on it. (or/washington/cornelius/18.90/18.90.080.txt#L26 "any area
+      of a building having its floor subgrade (below ground level) on all sides")
+    fingerprint: 9575f6f2cdc3c2fc
+  "development @ 18.90.080.txt#l36":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Development inside a
+      special flood hazard area; it triggers the flood rules. Nothing held rests on it (0 values).
+      (or/washington/cornelius/18.90/18.90.080.txt#L36 "storage of equipment or materials located
+      within a special flood hazard area")
+    fingerprint: 2f44604ef5c209db
+  "fill @ 18.90.080.txt#l42":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Placing material, which counts as development, in both. The local one is limited to
+      the floodplain; no held number moves. (or/washington/cornelius/18.90/18.90.080.txt#L43 "The
+      placement of fill is considered \"development.\"")
+    fingerprint: cb848154f4f2471d
+  "flood insurance rate map firm @ 18.90.080.txt#l73":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The same official FEMA map; only the name of the agency differs.
+      (or/washington/cornelius/18.90/18.90.080.txt#L73 "the official map on which the Federal
+      Emergency Management Agency has delineated")
+    fingerprint: dfc59fac149aaec1
+  "floodplain @ 18.90.080.txt#l78":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Land subject to flooding in both. No held number rests on it.
+      (or/washington/cornelius/18.90/18.90.080.txt#L78 "any land area susceptible to being
+      inundated by water")
+    fingerprint: 4d73536c4d3a9edf
+  "structure @ 18.90.080.txt#l266":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A flood-chapter meaning that includes the pod's kind of modular building. It only
+      scopes the flood rules; no held number moves.
+      (or/washington/cornelius/18.90/18.90.080.txt#L266 "for the purposes of this section, a
+      walled and roofed building, a modular or temporary building")
+    fingerprint: 54c69b9cb1f9051d
 crossrefs:
   # FOLLOWUPS 105 round 7 (2026-11-30).
   "Table A":

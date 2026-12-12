@@ -1048,6 +1048,993 @@ readings:
       [Re-read 2026-12-08 on the section file or/clackamas/_unincorporated/706/706.04.txt, after
       the code-library cut detached the ruling made on zdo.706.txt#706.04 (chapter/nothing_here).]
     fingerprint: 68cbfc36ffb7b993
+  "1002.01.txt#1002.01~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L3 and L35 only say which review type (Type I or Type II) applies to development on
+      20-35% and >35% slopes. That is procedure. The slope standards are already met by the slope
+      rule (yaml#L911-L918).
+      (flats/provenance/docs/or/clackamas/_unincorporated/1002/1002.01.txt#L3 "shall require
+      review of a Type I application pursuant to Section 1307, Procedures")
+    fingerprint: 8239fd45de6c86f7
+  "1002.04.txt#1002.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: ZDO 1002.04 applies
+      only to land outside both the Metro boundary and the urban growth boundary (1002.04.txt#L3);
+      every such lot is RED under ruling 2026-12-05-outside-ugb-red, so the stream setback never
+      reaches a lot the pod can stand on.
+    fingerprint: 18f542db36712e9d
+  "1002.05.txt#1002.05~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Deer and elk winter range below 3,000 ft: development is to be "designed to
+      minimize" wildlife impacts. There is no measurable setback or limit. The 3,000 ft figure
+      only says where the rule applies.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1002/1002.05.txt#L3 "shall be designed
+      to minimize adverse wildlife impacts")
+    fingerprint: e25bf21cd0506ac9
+  "1003.02.txt#1003.02~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Requires an engineering geologic study on slopes of 20% or more. That is
+      application content, not a siting standard. The hazard approval line of 1003.02 is already
+      quoted in the yaml (yaml#L203-L211).
+      (flats/provenance/docs/or/clackamas/_unincorporated/1003/1003.02.txt#L8 "An engineering
+      geologic study shall be required for development proposed on slopes of twenty (20) percent
+      or greater.")
+    fingerprint: e531cbd3edbe5b17
+  "1005.02.txt#1005.02~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: L24: the (D) walkways
+      must be at least 5 ft wide. These are the open entrance-walk item. L32 adds a raised walk
+      with a 4 ft strip where the entrance is 75+ ft from the street. L7, L9, L34, L54, L64, L72,
+      L84 and L122 are orientation, relief or non-pod lines. Only the 7 ft walk bordering stalls
+      is held (yaml#L3997).
+      (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.02.txt#L24 "shall be at least
+      five feet in unobstructed width") Work: ALREADY ORDERED: 1005.02(D)(1)-(2) walkways from
+      entrances to street and parking, 5 ft min width (L24), and a raised walk with a 4 ft
+      landscape strip when the entrance is 75+ ft from the street (L32) | takes ground between
+      pod, court and street | toward RED on tight lots in zones Table 1001-1 sends to 1005
+      Checked: ALREADY ORDERED: the open 1005.02 entrance-walkway item.
+    fingerprint: 08fb7bf0aae9e233
+  "1005.03.txt#1005.03~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are design details: the 4 ft entry overhang, glazing shares for commercial
+      facades, large retail, south window concentration, and mechanical equipment screening. The
+      pod adapts to them, and the commercial lines do not reach it anyway.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.03.txt#L20 "sheltered with an
+      overhang or other architectural feature, with a depth of at least four feet")
+    fingerprint: 673595d782d23f0c
+  "1005.05.txt#1005.05~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is a menu: comply with at least one technique per 20,000 sf. The extra 10%
+      landscaping and extra swale area are items the applicant may choose; another item, such as a
+      roof or solar option, meets the section. No single item binds the pod.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.05.txt#L3 "shall comply with a
+      minimum of one of the following techniques per 20,000 square feet")
+    fingerprint: fd7c89b7ac226d7b
+  "1005.07.txt#1005.07~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Orientation of ground-level retail entrances in parking structures. The pod has no
+      parking structure and no retail.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.07.txt#L15 "Entrances for
+      ground-level retail uses in parking structures located within 20 feet of a street")
+    fingerprint: b2fe5dbd2360f536
+  "1005.08.txt#1005.08~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Facades of freestanding parking structures, plus amenity counts for pedestrian
+      areas (plazas and similar) in the Regional Center. The pod has no parking structure, and the
+      amenity counts are design.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.08.txt#L6 "Freestanding
+      parking structures located within 20 feet of pedestrian facilities")
+    fingerprint: a9180c151567c9fa
+  "1005.09.txt#1005.09~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: SCMU holds only front
+      min/max, side/rear and min height (yaml#L6380-L6409). Not held: surface parking 5 ft back
+      from the screening wall/fence (L382, L403), the 10 ft landscaped screening strip (L415), the
+      24 ft max curb cut (L40), and full building frontage within 60 ft of an intersection
+      (L127-L129). Today masked by min height 20.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.09.txt#L403 "Surface parking
+      and loading areas shall be set back a minimum of five feet from the Urban Fence or Wall.")
+      Work: SCMU parking-court setback 5 ft from street screening plus 10 ft landscaped screening
+      strip; 24 ft max driveway; building-frontage-required within 60 ft of intersections | moves
+      the court and the frontage fill | toward RED on shallow or corner SCMU lots (masked today by
+      min_building_height 20; street type unmeasured per earlier cant_tell) Checked: Masked today:
+      SCMU min_building_height 20 holds the zone; becomes live if that changes.
+    fingerprint: e4ff8e75a3bbbda5
+  "1005.10.txt#1005.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Pedestrian treatment of the facades of parking structures. The pod has no parking
+      structure. (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.10.txt#L31 "Parking
+      structures located within 20 feet of pedestrian facilities")
+    fingerprint: 608013232ed3cf63
+  "1005.11.txt#1005.11~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Village design details: porch size, window spacing and sill height, awning
+      clearance. These are design. The garage lines (L28-L33) govern garages, which the pod does
+      not have. (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.11.txt#L11 "Porches
+      shall cover a minimum of 50 percent of the primary facade (not including the garage)")
+    fingerprint: 68b9c8204b571eb1
+  "1005.12.txt#1005.12~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A covered walkway in Government Camp is optional ("may be provided"). If built, it
+      must be 8 ft wide. Optional and design; not taken.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1005/1005.12.txt#L26 "When a covered
+      walkway is constructed, it shall be a permanent structure at a minimum of 8 feet in width")
+    fingerprint: 567948e12b796219
+  "1007.01.txt#1007.01~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: SCMU's 35 ft spacing
+      between curb cuts is self-relieving: it gives way where it would preclude access
+      (1007.01.txt#L25), so it can place but never fail the pod's one drive; SCMU is also held by
+      min_building_height today.
+    fingerprint: 54d9a5c860b69c12
+  "1007.03.txt#1007.03~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Easements or
+      flag-pole strips that give vehicle access to lots must be at least 20 ft wide. That is
+      mainly a land-division standard, but it may reach an existing Clackamas flag lot with a
+      narrower pole. flag_lot.yaml#L32-L40 shows Portland only in the part read.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1007/1007.03.txt#L5 "\"flag-pole\"
+      strips are used to provide vehicular access to lots or parcels, the minimum width shall be
+      20 feet") Work: flag-pole or easement access width min 20 ft | an existing flag lot with a
+      pole under 20 ft may not serve the pod's driveway | toward RED/REVIEW on narrow-pole flag
+      lots; may instead be land-division stage Checked: flag_lot.yaml has no Clackamas County
+      block (flag_lot.yaml#L33-L339); a 20 ft minimum flag-pole or access-easement width is unheld
+      for existing county flag lots.
+    fingerprint: 7633a19769b07143
+  "1007.04.txt#1007.04~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Sidewalk widths at
+      transit stops and in Sunnyside, and accessway right-of-way, spacing, surface and fences.
+      These are street and accessway construction or dedication. An existing lot dedicates
+      nothing, and the earlier ruling says frontage sidewalk never changes the fit.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1007/1007.04.txt#L82 "An accessway shall
+      include at least a 15-foot-wide right-of-way and an eight-foot-wide hard surface.")
+    fingerprint: 8e44c0e288df9693
+  "1007.06.txt#1007.06~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street tree spacing and how many trees per lot. Trees are ignored by standing
+      ruling, and they are planted on the street frontage, not on the pod's ground.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1007/1007.06.txt#L37 "Street trees shall
+      be spaced from 25 to 40 feet on center")
+    fingerprint: 3e47d8b49b347189
+  "1007.08.txt#1007.08~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Conditions for paying a fee instead of building street improvements (for example,
+      no sidewalk within 200 ft). Fees and street construction belong to another stage.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1007/1007.08.txt#L13 "where a sidewalk
+      or pathway does not exist within 200 feet of the required improvements")
+    fingerprint: 2d88f2e91ddee288
+  "1007.09.txt#1007.09~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sunnyside Village street design: cul-de-sac radius, sidewalks, intersection spacing
+      and angles, alley right-of-way, traffic circle, curb radii. This is street construction.
+      Coordinator: the unflagged L16 bans new driveways on arterials and collectors; check it is
+      held. (flats/provenance/docs/or/clackamas/_unincorporated/1007/1007.09.txt#L14 "New street
+      connections to collector roadways shall be a minimum of 150 feet apart")
+    fingerprint: 2d27ab665f32bb76
+  "1009.02.txt#1009.02~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rules on how the required landscaped area is made up (native plants, caps on turf,
+      garden and green roof, balcony credit) are planting details the pod can follow. The
+      additions rule covers commercial/industrial/institutional sites; the plaza rule covers
+      Government Camp commercial sites.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1009/1009.02.txt#L24 "A minimum of 75
+      percent of the minimum landscaped area ... shall be landscaped with native or
+      drought-tolerant plants.")
+    fingerprint: e4450ef99d378227
+  "1009.03.txt#1009.03~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Interior landscaping counts only for lots over 15 spaces (earlier ruling). The 15
+      ft strip is BP/LI only. The 3 ft shrub screen is planting inside the 5 ft strip, which is
+      held. Tree canopy is ignored under the trees ruling.
+      (flats/config/jurisdictions/or/clackamas/_unincorporated.yaml#L2483-L2488
+      "parking_lot_line_buffer_ft: value: 5 ... 1009.03(B)(1)")
+    fingerprint: dc611f938c89515a
+  "1009.04.txt#1009.04~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Planting spacing and berm details within one of four buffering methods, owed only
+      between dissimilar uses, and one method is open-ended. This is a screening treatment, not a
+      fitment dimension (same as the earlier ruling).
+      (flats/provenance/docs/or/clackamas/_unincorporated/1009/1009.04.txt#L34 "A berm with a
+      minimum width of ten feet, a maximum slope of 40 percent")
+    fingerprint: 7958ef1fe74a9d91
+  "1009.06.txt#1009.06~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: The 5 ft landscaping
+      strip abutting front lot lines (1009.06(C), all districts but SCMU) is inside the 10-15 ft
+      front setback in every residential zone, but RTL, CC, C3, OC, RCC and RCO admit the pod with
+      no front minimum held, so there the fit can use ground the strip claims. Work: 5 ft
+      landscaped strip on front lot lines | binds only in RTL, CC, C3, OC, RCC, RCO (no front
+      minimum held) | toward RED/YELLOW on shallow commercial-zone lots
+    fingerprint: 471855fd4b0ed390
+  "1009.08.txt#1009.08~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L11 offers a cut to the recreation area (a relief, not taken). L35/L37 are items on
+      a menu of indoor-facility options, not requirements. The recreation-area requirement itself
+      is already quoted in the yaml.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1009/1009.08.txt#L11 "The amount of
+      required outdoor recreational area may be reduced, to the minimum extent necessary")
+    fingerprint: e6c89fb713446403
+  "1009.10.txt#1009.10~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Pruning clearances, plant spacing for ground coverage and irrigation methods are
+      planting and maintenance details. They do not block the building.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1009/1009.10.txt#L46 "less than eight
+      feet in width in any direction shall be irrigated with subsurface or low volume
+      irrigation.")
+    fingerprint: 8b9c4dbd09090d63
+  "1011.01.txt#1011.01~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 100 ft/50 ft stream band only says which land counts as open space inside
+      areas mapped Open Space on the Mt. Hood Community Plan Map. A lot touching mapped open space
+      is RED by ruling 2026-11-18-clackamas-open-space-red.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1011/1011.01.txt#L21 "Section 1011 also
+      applies to areas generally indicated as Open Space on the Mt. Hood Community Plan Map")
+    fingerprint: 311b933667242a5d
+  "1011.02.txt#1011.02~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 35 percent hillside exception applies only inside high-priority mapped
+      open space. A lot touching that is already RED by ruling 2026-11-18-clackamas-open-space-red
+      (yaml L216). (flats/config/jurisdictions/or/clackamas/_unincorporated.yaml#L216
+      "High-priority open space shall be preserved outright" (1011.02.txt#L6))
+    fingerprint: 5050cbde0c148d43
+  "1012.03.txt#1012.03~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A maximum lot size for a lot created around an existing dwelling in a VR
+      subdivision, partition or replat. This is land division; the pod's lot already exists.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1012/1012.03.txt#L7 "the maximum size of
+      a lot or parcel created for a dwelling lawfully established prior to being zoned VR-5/7")
+    fingerprint: a364204336356db4
+  "1012.05.txt#1012.05~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L83-L102 are density bonuses (affordable housing, habitat conservation): optional
+      and not taken. L32/L43 are net-area subtractions already ruled to feed no held number.
+      HR/MRR are districts this layer does not reach.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1012/1012.05.txt#L102 "Habitat
+      Conservation Area: At least 75 percent of the HCA on the subject property will be
+      protected")
+    fingerprint: 06297c341faab9f3
+  "1012.08.txt#1012.08~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 80 percent minimum-density multipliers are in the yaml as percent_of_it
+      under min_density_du_per_acre, and minimum density is a flag by ruling
+      2026-10-02-minimum-density-a-flag.
+      (flats/config/jurisdictions/or/clackamas/_unincorporated.yaml#L4042 quote:
+      "or/clackamas/_unincorporated/1012/1012.08.txt#L6-L7,L9,...")
+    fingerprint: e7d84bb9e33028a9
+  "1015.02.txt#1015.02~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Places of worship,
+      theaters and the commercial unit note are other uses. The duplex/triplex row is another
+      housing type; the quadplex row is held at 0 inside the UGB. Motorcycle substitution only
+      loosens. (flats/config/jurisdictions/or/clackamas/_unincorporated.yaml#L2605-L2607
+      "parking_min_per_unit: value: 0 ... Quadplex row")
+    fingerprint: 738273cdf2bff340
+  "1015.03.txt#1015.03~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Bicycle parking: Table 1015-3 leaves out quadplexes approved under Section 845, so
+      the pod owes no spaces (earlier ruling). The lines are rack and lock details plus a
+      warehouse row. (flats/provenance/docs/or/clackamas/_unincorporated/1015/1015.03.txt#L61
+      "Warehouses and industrial buildings without attached offices")
+    fingerprint: f7cf7917bb075a94
+  "1015.04.txt#1015.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Loading berths: multifamily owes none below 50 units. These lines are the
+      shared-use cut and the institutional and industrial rows.
+      (flats/provenance/docs/or/clackamas/_unincorporated/1015/1015.04.txt#L67 "Industrial,
+      Manufacturing, Warehousing, Storage, Processing, and Terminals")
+    fingerprint: 1b74f367426d0a77
+  "1102.02.txt#1102.02~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): What a design review application must contain (map scales, contour intervals, slope
+      analysis bands). This is paperwork, not a standard.
+      (flats/config/jurisdictions/or/clackamas/_unincorporated.yaml#L1124 "design review submittal
+      list (1102/1102.02.txt#L7). A study to file")
+    fingerprint: 8748bc45d40031e9
+  "315.04.txt#315.04~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: VR-5/7 and VR-4/5 cap
+      a driveway at 16 ft at the front lot line (315.04.txt#L1338); a maximum the pod's one drive
+      can be built to, and no Clackamas minimum drive width above 16 ft is held to conflict with
+      it.
+    fingerprint: 4d0597f501730a16
+  "316.04.txt#316.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Rural and
+      future-urban districts (Table 316-1/316-2) permit no quadplex. The 200 ft and 45 ft
+      separations, the 4,000 sf commercial cap and the snow-slide separation govern other uses or
+      districts the pod cannot enter.
+      (flats/provenance/docs/or/clackamas/_unincorporated/316/316.04.txt#L639 "Any principal
+      building or swimming pool shall be located a minimum of 45 feet from any other lot")
+    fingerprint: 277946c0ab8c5a10
+  "401.05.txt#401.05~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): EFU rules for farm processing, farm stands, nonfarm dwellings and model-aircraft
+      sites. EFU refuses the quadplex.
+      (flats/provenance/docs/or/clackamas/_unincorporated/401/401.05.txt#L391 "A farm stand is
+      allowed if")
+    fingerprint: 9a8922832aa25c16
+  "401.08.txt#401.08~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Soil criteria for creating a nonfarm lot by EFU land division. This is a division,
+      in a district that refuses the pod.
+      (flats/provenance/docs/or/clackamas/_unincorporated/401/401.08.txt#L38 "Is composed of at
+      least 95 percent soils not capable of producing 50 cubic feet per acre")
+    fingerprint: 7ec21d3613024650
+  "406.04.txt#406.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): TBR (Timber) use-table rows for transmission and distribution lines and their
+      right-of-way widths. These are utility uses in a district where the yaml refuses the
+      quadplex. (flats/provenance/docs/or/clackamas/_unincorporated/406/406.04.txt#L124 "New
+      electric transmission lines with right-of-way widths of up to 100 feet")
+    fingerprint: 21354fcddcd6e20f
+  "406.05.txt#406.05~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): TBR criteria for a replacement dwelling (within 100 ft) and a forest template
+      dwelling (road within 1,500 ft). They apply to single dwellings in Timber, where the
+      quadplex is refused (TBR quadplex_allowed false).
+      (flats/provenance/docs/or/clackamas/_unincorporated/406/406.05.txt#L121 "The property is
+      located within 1,500 feet of a public road")
+    fingerprint: a74861564b3402eb
+  "406.08.txt#406.08~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): TBR fire fuel-break vegetation and tree-spacing standards. They apply only in the
+      Timber District, which refuses the pod, and the tree rules are ignored by ruling anyway.
+      (flats/provenance/docs/or/clackamas/_unincorporated/406/406.08.txt#L11 "Trees shall be
+      spaced with greater than 15 feet between the crowns")
+    fingerprint: 9371f920f9de4249
+  "510.05.txt#510.05~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Table 510-x note 4/5
+      on the SCMU column: a townhouse lot at least 2,000 sq ft (L1517) and a 20 ft townhouse
+      lot-of-record frontage (L1521). SCMU holds min_lot_sqft 7000 only, no unit-lot figure; the
+      other lines are commercial floor-area caps and setbacks already ruled. Work: SCMU townhouse
+      unit lot 2,000 sq ft and 20 ft frontage | sets the four-townhouse form's unit lots in SCMU |
+      masked today (SCMU min_building_height 20; an unread unit-lot standard is never green under
+      2026-10-15-townhomes-separate-lots)
+    fingerprint: 40db09077b3adf0e
+  "513.04.txt#513.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): RTC/RC rural commercial floor-space caps, setbacks next to residential land, and
+      Government Camp snow-slide separation. The pod is not permitted there: the only dwelling row
+      is detached single-family, and RC is quadplex_allowed false.
+      (flats/provenance/docs/or/clackamas/_unincorporated/513/513.04.txt#L309 "Maximum Building
+      Floor Space per Commercial Use in an Unincorporated Community")
+    fingerprint: 3687c8ae533eda70
+  "602.05.txt#602.05~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): BP/LI/GI industrial outdoor-storage setbacks, use floor-area caps and industrial
+      rear/side setbacks. The pod is not permitted in these districts (yaml holds them
+      quadplex_allowed false).
+      (flats/provenance/docs/or/clackamas/_unincorporated/602/602.05.txt#L61 "Outdoor storage and
+      processing areas shall be located a minimum of 20 feet from the front lot line")
+    fingerprint: 01a8767f122864fc
+  "604.04.txt#604.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rural Industrial definition of a small power facility, marijuana floor cap and
+      commercial/industrial floor-space caps. RI refuses the quadplex (RI quadplex_allowed false).
+      (flats/provenance/docs/or/clackamas/_unincorporated/604/604.04.txt#L174 "Maximum Building
+      Floor Space per Industrial Use in an Unincorporated Community")
+    fingerprint: c20cfc80b2d95bc3
+  "702.04.txt#702.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Section 702 (open space/park district) caps pro-shop and concession sales at 500 sq
+      ft as incidental to a primary use. That is a commercial use, not the pod.
+      (flats/provenance/docs/or/clackamas/_unincorporated/702/702.04.txt#L17 "Pro shops and other
+      concession sales uses incidental to a primary use")
+    fingerprint: 30be8eea0a3aaff7
+  "702.06.txt#702.06~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Section 702 park/open-space criteria put buildings 10 ft from residential lots.
+      They govern park and public uses in that district, not a residential quadplex. I did not
+      confirm the district's quadplex flag in the yaml.
+      (flats/provenance/docs/or/clackamas/_unincorporated/702/702.06.txt#L16 "Locate principal and
+      accessory buildings a minimum of 10 feet from any lot in a residential zoning district.")
+    fingerprint: 439429baba32e568
+  "703.05.txt#703.05~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain definitions (shallow flooding, base flood, floodway, substantial
+      damage/improvement). The FMD is held by the Clackamas flood-ban-red ruling and overlay,
+      since 845.01 bans middle housing there.
+      (flats/provenance/docs/or/clackamas/_unincorporated/703/703.05.txt#L8 "Base Flood: The flood
+      having a one percent chance of being equaled or exceeded")
+    fingerprint: 5c48ba0582e87ea8
+  "703.08.txt#703.08~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: The Planning
+      Director's floodplain permit review (no base-flood rise over 1 ft) is a permit-stage test
+      inside the FMD, where the pod is already red by ruling.
+      (flats/provenance/docs/or/clackamas/_unincorporated/703/703.08.txt#L8 "will not increase the
+      water surface elevation of the base flood more than one foot")
+    fingerprint: dd8140be92c9133a
+  "703.10.txt#703.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain construction details (crawl-space vents, fill elevation, utility
+      elevation, hazmat). Building-construction standards inside the FMD, where middle housing is
+      banned (flood-ban-red ruling).
+      (flats/provenance/docs/or/clackamas/_unincorporated/703/703.10.txt#L92 "lowest adjacent
+      finished grade of the fill to the foundation of the structure is at least two feet above the
+      BFE")
+    fingerprint: 9025116b4280e641
+  "703.11.txt#703.11~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood elevation and floodproofing rules for dwellings and nonresidential buildings
+      in AE and shallow-flood zones. A construction stage inside the FMD; the pod is red there by
+      ruling 2026-11-18-clackamas-flood-ban-red.
+      (flats/provenance/docs/or/clackamas/_unincorporated/703/703.11.txt#L5 "lowest floor,
+      including basement, elevated at least two feet above the base flood elevation")
+    fingerprint: bcd808766f8efd1d
+  "703.12.txt#703.12~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A floodplain elevation exception for small non-residential and accessory
+      structures. The pod is a dwelling and takes no exception.
+      (flats/provenance/docs/or/clackamas/_unincorporated/703/703.12.txt#L3 "Certain
+      non-residential structures ... may be granted an exception from the elevation and
+      floodproofing standards")
+    fingerprint: 00422ff20f995518
+  "705.04.txt#705.04~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the Greenway is screened yellow within 100 ft by ruling 2026-11-28. The
+      100-150 ft river setback is set by discretionary evaluation in the WRG permit, and
+      residential lots of record unable to meet it are exempt.
+      (flats/provenance/docs/or/clackamas/_unincorporated/705/705.04.txt#L28 "Residential lots of
+      record and water-dependent uses unable to meet this requirement shall be exempt")
+    fingerprint: 7a83b5f7e8700cd8
+  "706.02.txt#706.02~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the HCAD's 100 ft reach beyond an HCA boundary is quoted and applied in the
+      yaml (lots 100 ft or more from every HCA are released; clackamas_hca_released).
+      (flats/config/jurisdictions/or/clackamas/_unincorporated.yaml#L1818 "any area that is less
+      than 100 feet outside the boundary of an HCA")
+    fingerprint: 62ad0ad42a1e86c1
+  "706.03.txt#706.03~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): HCA definitions (bankfull, footprint, development, canopy and vegetation classes)
+      used in HCA permit review. The district's reach is held via 706.02, and tree and vegetation
+      rules are ignored by ruling.
+      (flats/provenance/docs/or/clackamas/_unincorporated/706/706.03.txt#L9 "A roofed structure
+      includes any structure more than six feet above grade at any point")
+    fingerprint: 529eef9379853034
+  "706.04.txt#706.04~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemptions from the HCA rules (expansions, 120 sf disturbance, site investigations,
+      trails). They only loosen, and ruling 2026-10-06-hca-allowance-declined credits no HCA
+      allowance. (flats/provenance/docs/or/clackamas/_unincorporated/706/706.04.txt#L29
+      "Development that will have a disturbance area that does not exceed 120 square feet.")
+    fingerprint: f13127ddbf1b5d26
+  "706.06.txt#706.06~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rules on when a construction management plan and HCA Map Verification are required
+      within 100 ft of an HCA. Procedure; the 100 ft reach is held via 706.02 in the yaml.
+      (flats/provenance/docs/or/clackamas/_unincorporated/706/706.06.txt#L17 "Development that is
+      proposed to be either in an HCA or less than 100 feet outside")
+    fingerprint: d643860b045b0fea
+  "706.07.txt#706.07~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 706.07 lists what an HCA application must contain: aerial photo scales, map
+      contents, contour intervals, grading plan contours and the utility mapping limit. These are
+      application contents and bind nothing on the lot.
+      (or/clackamas/_unincorporated/706/706.07.txt#L33 "A summer 2002 aerial photograph of the
+      subject property, with lot lines shown, at a scale")
+    fingerprint: 756d514e92aa6fc0
+  "706.09.txt#706.09~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are the applicant's HCA Map Verification steps: search distances, how slope
+      is measured and how the riparian class is found. They correct the map. The screen holds the
+      HCA itself through the overlay flag, so the procedure adds nothing.
+      (or/clackamas/_unincorporated/706/706.09.txt#L35 "Slope shall be measured in 25-foot
+      increments away from the water resource")
+    fingerprint: 195cdfd49e1e5d6d
+  "706.10.txt#706.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the HCA disturbance caps are held through the clackamas_hca overlay (permit
+      flag plus the carved habitat cap), as the earlier ruling records. The other lines cover
+      utility corridors, partition/subdivision tracts and mitigation planting: other stages, or
+      trees (ignored). (or/clackamas/_unincorporated/706/706.10.txt#L16 "Moderate/Low[2] 65
+      percent of the area of the subject property, up to a maximum of 6,000 square feet")
+    fingerprint: cf28e7c2373f57af
+  "707.03.txt#707.03~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held/read: the yaml notes the Barlow Road corridor was measured on 2026-11-28 and
+      crosses only TBR, RRFF-5 and FU-10, none of which permits the pod. The 20 ft Government Camp
+      width is in the rural Mt Hood area.
+      (flats/config/jurisdictions/or/clackamas/_unincorporated.yaml#L1801 "crosses only TBR,
+      RRFF-5 and FU-10 -- no district that permits the pod")
+    fingerprint: 6f8f7283c3e350b4
+  "707.06.txt#707.06~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Maximum floor space per commercial use in historic areas and unincorporated
+      communities. This governs commercial uses, not a residential quadplex.
+      (or/clackamas/_unincorporated/707/707.06.txt#L107 "the maximum building floor space per
+      commercial use shall be 4,000 square feet")
+    fingerprint: 1029ad8248504a07
+  "709.02.txt#709.02~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the WQRA vegetated corridor widths (50/200 ft, slope-break rule) fall inside
+      the widest 200 ft corridor the screen already flags YELLOW. The wetland criteria are
+      classification, and note [4] is an optional reduction, not taken.
+      (or/clackamas/_unincorporated/709/709.02.txt#L31 "Primary Protected Water Resource ≥ 25
+      percent for 150 feet or more ... 200 feet[3]")
+    fingerprint: 38e94863ff13d1f9
+  "709.03.txt#709.03~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are the 709 definitions of bankfull stage and 'development'. They decide
+      whether WQRA review applies. The pod's construction is development anyway, and the WQRA is
+      held as a flagged permit overlay. (or/clackamas/_unincorporated/709/709.03.txt#L20 "removal
+      of more than 10 percent of the Water Quality Resource Area vegetation on a lot of record")
+    fingerprint: 7c28c96765ce19df
+  "709.04.txt#709.04~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Activities exempt from WQRA review: invasive-plant removal with replanting, and
+      limited vegetation removal. These exemptions only loosen the rule and are not the pod's
+      construction. (or/clackamas/_unincorporated/709/709.04.txt#L27 "Removal of vegetation,
+      except trees of 1.5 inches or greater caliper")
+    fingerprint: c98f190043f49d71
+  "709.07.txt#709.07~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A submittal
+      requirement: the topographic map's contour interval in an engineer's report. These are
+      application contents. (or/clackamas/_unincorporated/709/709.07.txt#L51 "A topographic map of
+      the site at contour intervals of five feet or less")
+    fingerprint: a50cdb54447ceaf0
+  "709.10.txt#709.10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Standards for walkways, bike paths and stormwater facilities that encroach into a
+      WQRA, plus mitigation by corridor condition. They act only inside the WQRA, which is held as
+      a flagged permit overlay. Planting and mitigation belong to the permit stage.
+      (or/clackamas/_unincorporated/709/709.10.txt#L30 "A stormwater pretreatment facility may
+      encroach a maximum of 25 feet into the outside boundary of the WQRA")
+    fingerprint: 48cb5865eb1f95be
+  "845.01.txt#845.01~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 5,000 sf minimum is for a triplex. The pod is a quadplex, and its 7,000 sf
+      minimum (L7) is already held across the zones.
+      (or/clackamas/_unincorporated/845/845.01.txt#L5 "5,000 square feet for a triplex, except in
+      the VR-4/5 and VR-5/7 Districts")
+    fingerprint: 25b187d1be69a218
+  "845.02.txt#845.02~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Glazing on street-facing facades (15% windows or doors) is a measurable design
+      detail the pod can adapt to. (or/clackamas/_unincorporated/845/845.02.txt#L5 "A minimum of
+      15 percent of the area of all street-facing facades shall include windows or entrance
+      doors")
+    fingerprint: 6755ce72b71e1f3f
+  "845.03.txt#845.03~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Townhouse entry-angle option, unit-definition menu items (balcony, 2 ft facade
+      offset) and 15% window coverage. These are facade choices from design menus that take no
+      ground the footprint lacks. (or/clackamas/_unincorporated/845/845.03.txt#L43 "A minimum of
+      15 percent of the area of all street-facing facades on each townhouse shall include
+      windows")
+    fingerprint: 23334ebd20e87542
+  "845.04.txt#845.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Every line is in 845.04, Cottage Clusters: ground-floor area, average floor area,
+      courtyard size, walkways and garage separation. The pod is not a cottage cluster.
+      (or/clackamas/_unincorporated/845/845.04.txt#L15 "The average floor area of all dwellings in
+      a cottage cluster development shall not exceed 1,400 square feet")
+    fingerprint: fc8f22a86164e774
+  "903.06.txt#903.06~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Setbacks for uncovered decks, patios, porches, terraces and underground structures.
+      These are accessory elements the pod does not need. Any stoop or patio can be placed to fit,
+      so this is design, not a gap. (or/clackamas/_unincorporated/903/903.06.txt#L3 "the minimum
+      setbacks for a deck, patio, porch, terrace, or underground structure are 10 feet from front
+      and rear")
+    fingerprint: 0b3dfe7546cdaf60
+  "comp.10.mc-streets.txt#10~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lets McLoughlin Blvd's landscaped buffer be narrowed where topography would need a
+      retaining wall over 3 ft. It is an optional reduction within street-improvement design, so
+      it orders nothing. (or/clackamas/_unincorporated/comp.10.mc-streets.txt#L11 "the landscaped
+      buffer may be reduced in width")
+    fingerprint: 0ac24c094980ca18
+  "roadway.160.txt#160.4~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the 8 ft PUE along all front lot lines is in easements.yaml (coordinator call
+      2026-12-04, never red on its own). (flats/config/easements.yaml#L65 "Standards 160.4(a):
+      \"an eight (8) foot wide easement along the entire")
+    fingerprint: d8d8d6bb1991fc0a
+  "roadway.220.txt#220.4~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the rule that access sits at least 100 ft from an arterial intersection is
+      held in driveway_spacing.yaml, which quotes this line.
+      (flats/config/driveway_spacing.yaml#L221 "quote:
+      or/clackamas/_unincorporated/roadway.220.txt#L52")
+    fingerprint: e74e1f550c3517dc
+  "roadway.225.txt#225.5~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A frontage-improvement plan must show existing curb elevations within 300 ft. These
+      are construction-plan contents, not a siting standard.
+      (or/clackamas/_unincorporated/roadway.225.txt#L22 "Elevation of existing curbs within 300'
+      of the property lines, including opposite the development.")
+    fingerprint: 0d65a0fcf16b54a2
+  "roadway.295.txt#295.12~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A traffic-study growth-rate assumption (2% a year). It is a method for traffic
+      analysis, not a lot standard. (or/clackamas/_unincorporated/roadway.295.txt#L130 "linear
+      growth rates shall not be less than 2% per year")
+    fingerprint: 25b31702d149f206
+  "roadway.320.txt#320.1~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 0.5% design tolerance from the ADA maximum slopes is a construction-design
+      detail. The parking-area 5% slope is already held (slope.yaml, per the earlier ruling).
+      (or/clackamas/_unincorporated/roadway.320.txt#L5 "The ADA facilities should be designed with
+      a 0.5% tolerance from maximum slopes and grades.")
+    fingerprint: 4fb75aad7b6a9728
+  "roadway.c130.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Collector right-turn-lane width (12 ft min) is required only when Section 295
+      traffic analysis warrants it. It is street construction design, and turn lanes are addressed
+      in footnotes yaml note 10 (L2667). (or/clackamas/_unincorporated/roadway.c130.txt#L69 "RIGHT
+      TURN LANE WIDlHS SHALL BE MINIMUM OF 12 FEET WIDE")
+    fingerprint: a60c76ec15b6f54f
+  "roadway.c140.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Arterial right-turn-lane width (12 ft min) is required only when Section 295
+      warrants it. It is street construction design, and turn lanes are addressed in footnotes
+      yaml note 10 (L2744). (or/clackamas/_unincorporated/roadway.c140.txt#L70 "RIGHT 1\JRN LANE
+      WIDlHS SHALL BE MINIMUM OF 12 FEET WIDE")
+    fingerprint: 5fc4e5091583e43f
+  "roadway.p100.txt#~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 7 ft sidewalk beside parking applies only where car overhang would narrow it, so
+      it is a walkway detail. The 20 ft clear zone applies only to aisles under 20 ft that take
+      non-passenger traffic. The pod's court serves passenger cars.
+      (or/clackamas/_unincorporated/roadway.p100.txt#L46 "DRIVE AISLES LESS THAN 20 FEET WIDE
+      SHALL HAVE A MINIMUM 20 FOOT CLEAR ZONE")
+    fingerprint: 1add042d39d51a2c
+  "roadway.p200.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Same notes as P100, on the compact-stall drawing the screen does not use: the 7 ft
+      sidewalk applies only where car overhang would narrow it, and the clear zone applies only to
+      narrow aisles with non-passenger traffic. (or/clackamas/_unincorporated/roadway.p200.txt#L50
+      "DRIVE AISLES LESS THAN 20 FEET WIDE SHALL HAVE A MINIMUM 20 FOOT CLEAR ZONE")
+    fingerprint: 79d6489c7a206a73
+  "zdo.202.definitions.txt#202~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions of other things: cogeneration, kitchen features, manufactured parks,
+      mill sites, RVs, reserve strip, signs, underground structure. Direct route and flag lot are
+      definitions that set no standard by themselves.
+      (or/clackamas/_unincorporated/zdo.202.definitions.txt#L283 "LOT, FLAG: A lot that has access
+      to a road by means of a strip of lot or easement no greater than 25 feet in width.")
+    fingerprint: 7d16395f376f6a15
+words:
+  "basement @ 703.05.txt#l13":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The floodplain chapter's basement (floor below grade on all sides) is used for
+      lowest-floor elevation. The pod sits on a site-built foundation with no basement, and no
+      encoded value rests on this word.
+      (flats/provenance/docs/or/clackamas/_unincorporated/703/703.05.txt#L13 "Basement: Any area
+      of the building having its floor subgrade (below ground level) on all sides.")
+    fingerprint: a84081488699b710
+
+  "dwelling @ 406.03.txt#l16":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Section 406 (forest/timber district) treats a dwelling as a detached single-family
+      or manufactured dwelling. Those are rural uses that are not the pod. The urban-zone fields
+      resting on the main definition do not draw on 406, and no config file quotes 406.03.
+      (flats/provenance/docs/or/clackamas/_unincorporated/406/406.03.txt#L16 "Unless otherwise
+      provided in Section 406, a dwelling is a detached single-family dwelling")
+    fingerprint: 64f40ede28d0af31
+  "manufactured home @ 703.05.txt#l86":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A manufactured home is built on a permanent chassis. The pod is panelized on a
+      site-built foundation, so this flood-chapter term does not reach it.
+      (flats/provenance/docs/or/clackamas/_unincorporated/703/703.05.txt#L86 "which is built on a
+      permanent chassis")
+    fingerprint: 54927431e04315e7
+  "open space @ 706.03.txt#l71":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The Habitat Conservation Area chapter's open space (undeveloped land such as parks,
+      forests, farmland) is scoped to 706. open_space_min_sqft rests on the zone's own definition,
+      and no config file quotes 706.03, so this does not change how that number is measured.
+      (flats/provenance/docs/or/clackamas/_unincorporated/706/706.03.txt#L71-L72 "Open Space: Land
+      that is undeveloped and that is planned to remain so indefinitely. The term encompasses
+      parks")
+    fingerprint: f08863ab486c61cf
+  "relative @ 406.05.txt#l202":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Relative, for a hardship temporary dwelling in the forest district. Neither the use
+      nor the building is the pod.
+      (flats/provenance/docs/or/clackamas/_unincorporated/406/406.05.txt#L201-L202 "may be used
+      for care in conjunction with an existing dwelling for the term of a health hardship")
+    fingerprint: f6af08699b1a2274
+  "stream @ 706.03.txt#l93":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 706's stream includes intermittent streams and is scoped to the Habitat
+      Conservation Area chapter. No config file quotes 706.03 and no encoded value rests on it.
+      HCA reach comes from mapped overlays, not from a stream-buffer figure held here.
+      (flats/provenance/docs/or/clackamas/_unincorporated/706/706.03.txt#L94 "A stream flows at
+      least part of the year, including perennial and intermittent streams.")
+    fingerprint: 17d7ca7fac2650b0
+  "structure @ 706.03.txt#l97":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 706 leaves minor improvements (fences, poles) out of "structure". The pod is a
+      building under both definitions, and nothing encoded rests on this word.
+      (flats/provenance/docs/or/clackamas/_unincorporated/706/706.03.txt#L97 "A building or other
+      major improvement that is built, constructed, or installed, not including minor
+      improvements")
+    fingerprint: 135c3b13d4e04da0
+  "tract @ 406.03.txt#l30":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tract, for dwelling eligibility in the forest district (contiguous lots across
+      roads). The pod is screened on one existing urban lot of record.
+      (flats/provenance/docs/or/clackamas/_unincorporated/406/406.03.txt#L30 "Tract: One or more
+      contiguous lots of record under the same ownership, including lots of record divided by a
+      County")
+    fingerprint: b02a9b53a0bb83e1
+  "wetlands @ 706.03.txt#l110":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Measures the same thing as the main definition (inundated or saturated, hydric
+      vegetation). It only adds examples and the 1987 delineation manual method.
+      (flats/provenance/docs/or/clackamas/_unincorporated/706/706.03.txt#L110 "inundated or
+      saturated by surface water or ground water at a frequency and duration sufficient to
+      support")
+    fingerprint: 80147730ec18c86e
 crossrefs:
   # --- FOLLOWUPS 105 (2026-11-30): Metro Code 3.08.110(E), fetched and read ----
   "3.08.110":

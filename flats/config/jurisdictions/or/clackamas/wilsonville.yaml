@@ -904,6 +904,621 @@ readings:
       and stake cordons are set out. A construction practice, not a standard on what may stand.
       or/clackamas/wilsonville/4.620/4.620.10.txt#L8-L15
     fingerprint: f5f3f505bcdcf642
+  "4.135.5.txt#4.135.5~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are PDI-RSIA industrial-zone caps on office share and retail size. The yaml
+      already holds PDI-RSIA quadplex_allowed: false, so the pod cannot be built there.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.135/4.135.5.txt#L15 "Office Use (as
+      defined in Section 4.001) shall not exceed 20 percent of total floor area")
+    fingerprint: b79b311ae9258dce
+  "4.137.2.txt#4.137.2~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A slope exemption from the solar balance-point standard. It only loosens a rule
+      that applies in the S overlay, and no Wilsonville zone label carries S (earlier ruling).
+      (flats/provenance/docs/or/clackamas/wilsonville/4.137/4.137.2.txt#L62 "C. Slope. The site
+      has an average slope that exceeds 20 percent")
+    fingerprint: 36a53f91e0cd6d2e
+  "4.137.3.txt#4.137.3~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Approval criteria and application contents for a solar access permit, which limits
+      vegetation height. This is a permit procedure; it sets no standard on the pod.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.137/4.137.3.txt#L23 "A legal description
+      of the applicant's lot and legal description, owners' names")
+    fingerprint: 13330ba1fc2cb2fa
+  "4.137.5.txt#4.137.5~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A landscaped strip of 20 ft (L-3) or 10 ft (L-4) on land zoned PDI under the SB
+      overlay. This binds industrial property, not a residential quadplex lot.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.137/4.137.5.txt#L19 "For land zoned PDI, a
+      20 foot deep area landscaped to at least the L-3 standard")
+    fingerprint: 3f533e6b7dcac5f4
+  "4.139.00.txt#4.139.00~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): SROZ definitions: the 25 ft impact area, measurement start points and Table NR-1
+      slope notes. Held: the overlay layer carves and flags the mapped SROZ (wilsonville_sroz),
+      and the impact-area text is cited there. (flats/config/reason_cites.yaml#L262
+      "wilsonville_sroz: {quote: [... \"or/clackamas/wilsonville/4.139/4.139.03.txt#L12-L21\"]")
+    fingerprint: 3799c7e5c3e2200d
+  "4.139.03.txt#4.139.03~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 25 ft SROZ impact area. Held: the wilsonville_sroz reason quotes this exact
+      range (L12-L21) as verified. (flats/config/reason_cites.yaml#L262
+      "or/clackamas/wilsonville/4.139/4.139.03.txt#L12-L21\"], status: verified")
+    fingerprint: 91aa1f8c6bbca035
+  "4.139.04.txt#4.139.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A 600 sq ft SROZ exemption for expanding an existing single-family dwelling or
+      duplex. It governs another building and only loosens a rule.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.139/4.139.04.txt#L26 "The expansion of an
+      existing single family dwelling or duplex not exceeding 600 square feet")
+    fingerprint: dde2e413e55a8a72
+  "4.139.07.txt#4.139.07~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The planting rate for SROZ mitigation (trees and shrubs per 500 sq ft disturbed).
+      This is a planting detail, and trees are ignored by ruling.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.139/4.139.07.txt#L29 "Native trees and
+      shrubs shall be planted at a rate of five trees and 25 shrubs")
+    fingerprint: e6744a4f24372eac
+  "4.139.08.txt#4.139.08~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A condition on the optional Class I adjustment of the SROZ boundary. The adjustment
+      can only give ground back, and it is not taken.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.139/4.139.08.txt#L7 "The adjustment shall
+      be located in the outermost ten percent of the significant resource area")
+    fingerprint: fd7bd162c214b1b0
+  "4.139.09.txt#4.139.09~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): SROZ relief for a single-family dwelling or duplex, and expansion limits for
+      existing ones. Another building, and a loosening.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.139/4.139.09.txt#L6 "Single family
+      dwelling or duplex or the expansion of a single family dwelling on lots with limited
+      buildable land")
+    fingerprint: 440b05d62b4ff8bf
+  "4.139.11.txt#4.139.11~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Transfer of density out of the SROZ inside a Stage I Master Plan. It is an optional
+      density bonus at the master-plan stage, and an existing lot files none.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.139/4.139.11.txt#L10 "Reduce the EMD
+      obtained in Step 1 by 50 percent and then round down")
+    fingerprint: 2a7e0cc3ab6d445d
+  "4.156.03.txt#4.156.03~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A worked example of how sign area is measured. Signs are not the pod.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.156/4.156.03.txt#L21 "the sign area of a
+      two-sided sign having 32 square feet per sign face")
+    fingerprint: 9675ae63a6708fb7
+  "4.156.04.txt#4.156.04~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): When a damaged non-conforming sign may be rebuilt. Signs only.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.156/4.156.04.txt#L4 "a non-conforming sign
+      that is damaged beyond 50 percent of its value")
+    fingerprint: 2b5656e9eacff96d
+  "4.156.06.txt#4.156.06~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Prohibits portable signs over 6 sq ft. Signs only.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.156/4.156.06.txt#L21 "Portable signs,
+      exceeding six square feet of sign area per side")
+    fingerprint: a979e49b11a02bfc
+  "4.156.08.txt#4.156.08~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sign counts and areas in the PDC, TC, PDI and PF zones. These are signs, in zones
+      that hold quadplex_allowed: false.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.156/4.156.08.txt#L1 "Sign Regulations in
+      the PDC, TC, PDI, and PF Zones.")
+    fingerprint: 7130e8844956ce1e
+  "4.199.40.txt#4.199.40~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A curfew on outdoor lighting, and special permits for sports or very intense
+      lighting. These measure lamps (a design detail), not the building's placement.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.199/4.199.40.txt#L30 "Reduce lighting
+      intensity one hour after close or at the curfew time to not more than 50 percent")
+    fingerprint: bfe3a36ded730764
+  "4.199.60.txt#4.199.60~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A retrofit trigger for existing lighting systems. It concerns lighting on existing
+      sites, not where the pod goes.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.199/4.199.60.txt#L6 "Modification or
+      replacement of 50 percent or more of the outdoor lighting luminaries'")
+    fingerprint: 5df0fbf00e3c2f48
+  "4.610.00.txt#4.610.00~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The notice radius for a tree-removal permit. This is permit procedure, and trees
+      are ignored by ruling.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.610/4.610.00.txt#L16 "notice of the
+      application shall be sent by regular mail to all owners within 100 feet")
+    fingerprint: 283287e62d012e9f
+  "4.001.txt#4.001~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions only: flood terms, landscape lighting, and solar-access terms (northern
+      lot line, sunchart, undevelopable area). No standard here; the solar terms serve the S
+      overlay, which no zone carries.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.001.txt#L668 "As used in the solar
+      access provisions of this Code, an area that cannot be used practicably")
+    fingerprint: 65daa2f2c40a7ea4
+  "4.012.txt#4.012~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The mailed-notice radius for development applications. Notice procedure.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.012.txt#L10 "Notices shall be mailed to
+      the owners of real property located within 100 feet")
+    fingerprint: c731ba10d145a237
+  "4.017.txt#4.017~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fee refund when an application is withdrawn. Fees and procedure.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.017.txt#L4 "the application fee, less a
+      15 percent administrative cost, shall be refunded")
+    fingerprint: ee4f1a01a77b6ef9
+  "4.030.txt#4.030~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Director approval of small Greenway accessory buildings (another structure), and
+      administrative relief of up to 20% on yard, area or lot dimension. That relief is optional
+      and not taken. (flats/provenance/docs/or/clackamas/wilsonville/4/4.030.txt#L106 "expansion
+      or reduction by not more than 20 percent of one or more quantifiable provisions of yard")
+    fingerprint: 48b13f9dc7acd755
+  "4.035.txt#4.035~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The Class II mailed-notice radius. Notice procedure.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.035.txt#L20 "mail notice of the proposed
+      development, pursuant to Section 4.012, to all property owners within 100 feet")
+    fingerprint: af371bc3aef29d7e
+  "4.113.txt#4.113~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A fence gate for narrow side yards and a 15% window minimum on multi-family facades
+      (design). Cottage-cluster separation, courtyard and accessory rules (L436, L461, L502)
+      govern another building type.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.113.txt#L600 "A minimum of 15 percent of
+      the area of all public-facing façades must consist of windows")
+    fingerprint: 5e5a21f7731cf14c
+  "4.116.txt#4.116~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Commercial
+      developments: office share and a 20 ft loading-facility setback. The pod is residential.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.116.txt#L33 "In any Commercial
+      Development directly across the street from any Residential District, the loading
+      facilities")
+    fingerprint: 78bf4a6a266a4f73
+  "4.120.txt#4.120~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): FDA-H garage setback and block-spacing standards. Held: the yaml holds
+      quadplex_allowed: false on every FDA-H map code, and the zone permits one single-family
+      dwelling per lot. (flats/provenance/docs/or/clackamas/wilsonville/4/4.120.txt#L32 "Minimum
+      setback for residential garage or carport: At least five feet behind the front")
+    fingerprint: 7804fed5b9999a17
+  "4.124.txt#4.124~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 45 ft rule binds park buildings and pools (another use). The minimum unit count
+      is a Stage I Master Plan measure. Street and pedestrian-crossing spacing is block and
+      street-network design, a land-division stage.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.124.txt#L77 "Minimum unit count at build
+      out of Stage I Master Plan area: 80 percent")
+    fingerprint: 8ac989b26157809a
+  "4.125.txt#4.125~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size caps on commercial uses and grocery stores in the Village zone. Commercial
+      uses, not the pod. (flats/provenance/docs/or/clackamas/wilsonville/4/4.125.txt#L482
+      "Specialty Grocery Stores within the Village zone shall not be more 19,999 square feet")
+    fingerprint: 3407ebf5752a7f1d
+  "4.127.txt#4.127~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Retail caps, subdistrict boundaries, garage setback (the pod has no garage), design
+      menus and eave projections. The 100 ft block-face limit cannot bind an 80 ft pod; coverage
+      80 is held at a stricter 40 (earlier ruling).
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.127.txt#L575 "125 except that buildings
+      over 100 feet cannot occupy entire block face.")
+    fingerprint: b04b0cd8915dbb1a
+  "4.132.txt#4.132~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Town Center standards for retail, alleys, blocks, setbacks, walkways and plazas.
+      Held: TC holds quadplex_allowed: false, because its only housing use is multiple-family,
+      which excludes middle housing.
+      (flats/config/jurisdictions/or/clackamas/wilsonville.yaml#L3855 "Units\" (4/4.132.txt#L28),
+      the term 4.001(97) defines")
+    fingerprint: 2dd57e48f622e7be
+  "4.134.txt#4.134~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Coffee Creek Industrial overlay sits inside PDI-RSIA, which the yaml closes to the
+      pod. Street connection spacing, industrial driveway widths, 100 ft facade and waysides never
+      reach a quadplex lot. (flats/config/jurisdictions/or/clackamas/wilsonville.yaml#L712 "The
+      overlay is \"an overlay district within the PDI-RSIA Zone\"")
+    fingerprint: 60b9c125abb8be3d
+  "4.135.txt#4.135~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 30 ft front setback is in the PDI industrial zone, and the yaml holds PDI
+      quadplex_allowed false, so it never reaches the pod.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.135.txt#L81-L82 "C. Front Yard Setback.
+      Thirty (30) feet.")
+    fingerprint: b691c6ebe55ede9f
+  "4.137.txt#4.137~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Solar lot design options and tree-shade exemptions apply only to developments that
+      create lots in an S overlay. That is land division, and no Wilsonville map label carries S
+      (yaml L41-L48). Trees are ignored anyway.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.137.txt#L9 "shall apply to applications
+      for a development to create lots or building sites")
+    fingerprint: 4f00dbd9fddef4e1
+  "4.138.txt#4.138~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are (.05) site-design-review standards (commercial, multi-family, mixed use).
+      Middle housing goes to (.04) and the Design Book. The 15% landscaping equals the held
+      min_landscaped_pct 15, and Boones Ferry frontage is commercial.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.138.txt#L51 "B. Landscaping. Not less
+      than 15 percent of the development site shall be landscaped.")
+    fingerprint: 037808d09aada4f5
+  "4.155.txt#4.155~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Compact stalls are optional (relief). Lot landscaping counts toward the held 15%.
+      Tree well size, bike space size and aisle are plant/bike design. Schools and commercial
+      loading are other uses. Nothing sizes the pod's court beyond what is held.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.155.txt#L56 "This landscaping shall
+      count towards the 15 percent total landscaping required in")
+    fingerprint: 40d8f96baefa7cbb
+  "4.162.txt#4.162~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Distances bind where
+      animal runs, pens and swine pens are placed relative to residences. They are duties on the
+      animal keeper, not a standard on a new dwelling. The pod keeps no animals.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.162.txt#L11 "Animal runs or barns,
+      chicken or fowl pens shall be located no closer than 100 feet")
+    fingerprint: 6627aed827984308
+  "4.171.txt#4.171~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Development on slopes >25% must carry a geologic study, stabilization plans and an
+      erosion permit (L16-L23), which are procedure. Plot-plan submittal for historic sites is
+      application content. No numeric limit on the building.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.171.txt#L16 "An engineering geologic
+      study approved by the City, establishes that the site is stable")
+    fingerprint: 0c10bf3c491c39f6
+  "4.172.txt#4.172~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Advisory note on flood insurance rates during building permit review. A
+      permit-stage and insurance remark, not a lot or envelope standard. Flood areas are held by
+      the FEMA overlay. (flats/provenance/docs/or/clackamas/wilsonville/4/4.172.txt#L175 "Failure
+      to elevate at least two feet above grade in these zones may result in higher insurance
+      rates.")
+    fingerprint: 101de3bb02c90580
+  "4.176.txt#4.176~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fence height and material, DRB review of fences over 6 ft, a bond for temporary
+      occupancy, ground-cover percentage and turf share in non-residential sites: design/material,
+      fence-only and bonding. The 15% lot landscaping is already held.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.176.txt#L90 "Fully sight-obscuring
+      fences are to be at least six feet high and 100 percent sight-obscuring.")
+    fingerprint: 5922ba642e9ef8f4
+  "4.177.txt#4.177~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemption from the vision-clearance obstruction rule for an existing trimmed tree.
+      It only loosens clear vision (held under clear_vision), and trees are ignored.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.177.txt#L32 "an existing tree, trimmed
+      to the trunk, ten feet above the curb.")
+    fingerprint: a6324fc62cfa1bcd
+  "4.179.txt#4.179~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mixed-use floor-area rules for sizing waste storage apply only to multi-family (not
+      middle housing per 4.001) and non-residential buildings. The pod is neither.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.179.txt#L2 "All site plans for
+      multi-family residential and non-residential buildings")
+    fingerprint: e1d0d57ea399e881
+  "4.184.txt#4.184~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Gas station separation from schools and churches, and service-station screening
+      walls, are conditional-use rules for service stations, a use the pod is not.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.184.txt#L35 "No gasoline station shall
+      be located closer than 200 feet from any school")
+    fingerprint: ece41eb2416eef16
+  "4.189.txt#4.189~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Damage/rebuild and enlargement limits for existing non-conforming uses. They govern
+      existing buildings, which the screen leaves as they are, not a new conforming quadplex.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.189.txt#L23 "A non-conforming use, may
+      be permitted to enlarge up to 20 percent in floor area")
+    fingerprint: 1111ec0a338277f6
+  "4.190.txt#4.190~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Rebuild deadline for damaged non-conforming structures. It governs existing
+      structures, not the new pod. (flats/provenance/docs/or/clackamas/wilsonville/4/4.190.txt#L5
+      "When a non-conforming structure is damaged by any cause exceeding 75 percent of its
+      replacement cost")
+    fingerprint: bebc57a86623dfdd
+  "4.191.txt#4.191~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Example of proportional cure when expanding a structure with non-conforming site
+      conditions. It governs existing developed sites, not the new pod.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.191.txt#L8 "an application to expand the
+      floor area of a building by 10%")
+    fingerprint: 0e3c20df9a25c27b
+  "4.210.txt#4.210~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tentative plat application contents (owner mailing list within 100 ft).
+      Application/notice procedure for land division.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.210.txt#L42 "A list of the names and
+      addresses of the owners of all properties within 100 feet")
+    fingerprint: 27f6f955eb4fee85
+  "4.237.txt#4.237~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Land-division lot design: curved-street frontage, depth of screened through lots,
+      corner radius on new lots. These bind the division of land, not a building on an existing
+      lot of record. (flats/provenance/docs/or/clackamas/wilsonville/4/4.237.txt#L31 "The division
+      of land shall be such that each lot shall have a minimum frontage")
+    fingerprint: 213e5f9a7cbdde32
+  "4.262.txt#4.262~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Development improvement requirement to install sewers when within 200 ft of a main,
+      with an alternative system allowed beyond that. Construction and improvement stage, not a
+      placement limit on the pod. (flats/provenance/docs/or/clackamas/wilsonville/4/4.262.txt#L7
+      "sanitary sewers shall be installed to serve each lot or parcel in accordance with
+      standards")
+    fingerprint: dc819213108a5f9e
+  "4.430.txt#4.430~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 3 ft setback for exterior waste storage applies only to the 4.179 enclosures of
+      multi-family (5+) and non-residential buildings. The pod needs none.
+      (flats/provenance/docs/or/clackamas/wilsonville/4/4.430.txt#L8 "Minimum setback shall be
+      three feet.")
+    fingerprint: 50e1e764c8a578ac
+  "4.450.txt#4.450~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Landscaping installation timing and a 110% security bond before occupancy. Bonding
+      and permit timing. (flats/provenance/docs/or/clackamas/wilsonville/4/4.450.txt#L2 "unless
+      security equal to 110 percent of the cost of the landscaping")
+    fingerprint: 78dec95ead5390cc
+  "4.504.txt#4.504~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: the Willamette Greenway boundary (typically 150 ft from low water, defined by
+      the map) is quoted by the wilsonville_greenway reason cite.
+      (flats/config/reason_cites.yaml#L343 "wilsonville_greenway: {quote:
+      [\"or/clackamas/wilsonville/4/4.504.txt#L2\"")
+    fingerprint: c70b974fc8e0caea
+  "old-town-residential-design-standards.txt#~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: On OTR lots over 75
+      ft wide, a single street-facing facade may not exceed 60% of lot width. Binding on the pod's
+      80 ft face. The accessory-height and alley-garage lines do not reach it.
+      (flats/provenance/docs/or/clackamas/wilsonville/old-town-residential-design-standards.txt#L518-L519
+      "the width of a single street-facing building facade shall not exceed or 60 percent of the
+      lot width") Work: ALREADY ORDERED: OTR facade width max 60% of lot width on lots >75 ft |
+      the pod's 80 ft street face needs a ~133 ft wide lot | toward RED on OTR lots under ~133 ft
+      wide (moot today: OTR is RED on roof pitch/porch) Checked: ALREADY ORDERED; moot today, OTR
+      lots are RED on roof pitch and porch.
+    fingerprint: 2ce3bcc73c94c8a5
+  "pws.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flagged lines are a table-of-contents entry, street intersection angles, water
+      valve placement, pipe laying, hydrant clear zone and main chlorination: public works
+      construction specs. Driveway rules from this manual are already held.
+      (flats/provenance/docs/or/clackamas/wilsonville/pws.txt#L6578 "Valves shall be installed a
+      minimum of 3 feet off face of curb")
+    fingerprint: 01e8b74b2768443f
+  "tsp.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Held: collector/local right-of-way widths and sidewalk/planter widths are street
+      cross-sections whose full ROW width is held as
+      row_to_centerline_every_street_width_by_class. The shared-use path is trail design.
+      (flats/config/jurisdictions/or/clackamas/wilsonville.yaml#L1525
+      "row_to_centerline_every_street_width_by_class")
+    fingerprint: b4a30ddb6f4bfd2d
+words:
+  "alley @ pws.txt#l601":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Construction-standards glossary entry (Public Works Standards). The frontage and
+      rear-setback values we hold come from the planning code's alley definition, which this does
+      not replace. (flats/provenance/docs/or/clackamas/wilsonville/pws.txt#L601 "Alley: Street or
+      road primarily intended to provide secondary access to road or side of lots")
+    fingerprint: df2370c2da302428
+
+  "board @ pws.txt#l706":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parks & Recreation Advisory Board. A body of people, not a measure.
+      (flats/provenance/docs/or/clackamas/wilsonville/pws.txt#L706-L707 "Board: Aids in planning
+      and developing present and future parks and recreation in City")
+    fingerprint: 55d5f1aa8f18d8de
+  "development @ pws.txt#l770":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Construction-standards scope word that covers new development and redevelopment.
+      The pod is development either way, and no held number moves.
+      (flats/provenance/docs/or/clackamas/wilsonville/pws.txt#L770 "Development: Development
+      includes new development, redevelopment,")
+    fingerprint: 7fdd3da9c9e2f12f
+  "dwelling unit @ pws.txt#l791":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): In substance the same as the main definition: one household's unit with kitchen,
+      sleeping and sanitary facilities. Each pod home is one unit under both, so the
+      parking-per-unit and density counts are unchanged.
+      (flats/provenance/docs/or/clackamas/wilsonville/pws.txt#L791-L793 "A facility designed for
+      permanent or semi-permanent occupancy and provided with minimum kitchen, sleeping, and
+      sanitary facilities for one family")
+    fingerprint: 23a4e9515c6503e6
+  "lot @ 4.139.10.txt#l18":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Scoped to the 4.139.10 resource-overlay (SROZ) exception, where up to 10% of the
+      overlay area may be excepted for development. That is relief, which the screen does not
+      take, so no held number moves.
+      (flats/provenance/docs/or/clackamas/wilsonville/4.139/4.139.10.txt#L18 "For purposes of this
+      subsection, \"lot\" refers to an existing legally created lot of record as of the date of
+      the adoption of the SROZ.")
+    fingerprint: 5e01adb85ed1b9f5
+  "plans @ pws.txt#l974":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Means construction drawings, which belong to the permit stage. The main-glossary
+      hit is itself an extraction artifact (an area boundary description).
+      (flats/provenance/docs/or/clackamas/wilsonville/pws.txt#L974 "Plans: Plans, profiles, and
+      detailed drawings showing locations, character, dimensions, and details of work to be done")
+    fingerprint: 0f942475ac72cf52
 definitions:
   # "157. Lot, Corner: A lot either (1) where two intersecting lot lines each
   # abut a street or private drive or (2) where the shortest lot line abuts a

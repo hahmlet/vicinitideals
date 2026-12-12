@@ -43,6 +43,15 @@ that hand it to another chapter on top -- and the reviewer answers with a
 chapter number in one click instead of twenty minutes. Those lines are context
 and are deliberately outside the fingerprint: they are how the word gets
 *used*, not what the city says it *means*.
+
+**A word defined twice is a fourth standing, ``local``.** Codes also define
+words where they use them -- "As used in this section, driveway means ..." --
+and :mod:`flats.encode.local_definitions` finds each one whose wording differs
+from the main glossary's entry for the same word (FOLLOWUPS 222-28). Each such
+row is a card of its own, keyed ``<word> @ <document>#l<line>``, carrying the
+two quotes side by side. Every row is asked, governed word or not: the
+question is whether the local meaning moves a number we hold, and "it does
+not" is an answer a reader gives, not one the queue assumes.
 """
 
 from __future__ import annotations
@@ -491,6 +500,8 @@ _OPENS: dict[tuple[str, str], Callable[[str], bool]] = {}
 
 def refresh(layer_id: str | None = None) -> None:
     """Drop the scan cache — call after fetching a document into the store."""
+    global _LOCAL
+    _LOCAL = None
     if layer_id is None:
         _SCANNED.clear()
         _OPENS.clear()
@@ -917,6 +928,7 @@ def _says(
             *(_bag(n) for n in _alternatives(head, inner)),
             *(_bag(n) for n in _either(head)),
             *(_bag(n) for n in _aka(found.text)),
+            *(_bag(n) for n in _yard_setback(head)),
         ]
         if inner and _bag(head) in bags and any(_contains(_seq(s), our_seq) for s in inner):
             seen.add(found.cite)
@@ -1104,7 +1116,32 @@ def _alternatives(head: str, inner: Sequence[str]) -> list[str]:
     a second name, and telling those apart is a rule about English.
     """
     alts = [_OR.sub("", s) for s in inner if _OR.match(s)]
+    # Or where the head and the parenthetical are both words this queue asks
+    # about: Washington County's 106-262 "Yard (Setback)" names one thing by
+    # two of our words, so it is the entry for both (FOLLOWUPS 232-32c). A
+    # qualifier is not one of our words -- "(building)", "(common/private)".
+    alts += [
+        s.strip()
+        for s in inner
+        if not _OR.match(s) and head.strip().lower() in GOVERNS and s.strip().lower() in GOVERNS
+    ]
     return [head, *alts] if alts else []
+
+
+#: "Front Yard Setback": a yard named with the word "Setback" after it.
+#: Tualatin's 31.060 files its yards that way throughout -- "Yard Setback",
+#: "Front Yard Setback", "Rear Yard Setback", "Side Yard Setback" (L228-L231)
+#: -- and each is the entry for the yard it names (FOLLOWUPS 232-32c).
+_YARD_SETBACK = re.compile(r"^\s*(?P<yard>(?:[a-z]+\s+)*yard)\s+setback\s*$", re.I)
+
+
+def _yard_setback(head: str) -> list[str]:
+    """The yard a "<yard> Setback" heading names, where it is one of our words."""
+    m = _YARD_SETBACK.match(head)
+    if m is None:
+        return []
+    yard = " ".join(m.group("yard").lower().split())
+    return [yard] if yard in GOVERNS else []
 
 
 def _seq(text: str) -> tuple[str, ...]:
@@ -1215,6 +1252,106 @@ def undefined_here(
     }
 
 
+#: Local definitions that differ from the main glossary, by jurisdiction,
+#: regenerated once per process like the scan above -- never read from
+#: ``data/flats/local_definitions.csv``, which is a snapshot of the day
+#: somebody last ran the command.
+_LOCAL: dict[str, list] | None = None
+
+#: The longest key the review inbox stores (``FlatsWordRuling.term``).
+KEY_MAX = 60
+
+
+def _locals() -> dict[str, list]:
+    global _LOCAL
+    if _LOCAL is None:
+        from flats.encode import local_definitions
+
+        out: dict[str, list] = {}
+        for row in local_definitions.corpus():
+            if row.main == "differs":
+                out.setdefault(row.jurisdiction, []).append(row)
+        _LOCAL = out
+    return _LOCAL
+
+
+def local_key(term: str, doc: str, line: int) -> str:
+    """How a ``local`` card is named: ``<word> @ <document>#l<line>``.
+
+    Lower case because the loader lowers every ``words:`` key, and no longer
+    than the inbox column; a long document name gives way to a short digest of
+    it rather than being cut into something that might name another file.
+    """
+    word = _SPACE.sub(" ", _NOT_WORD.sub(" ", term.lower())).strip()
+    name = doc.rsplit("/", 1)[-1].lower()
+    key = f"{word} @ {name}#l{line}"
+    if len(key) <= KEY_MAX:
+        return key
+    digest = hashlib.sha256(doc.encode("utf-8")).hexdigest()[:10]
+    return f"{word[:KEY_MAX - 24].strip()} @ {digest}#l{line}"
+
+
+def _cite_line(ref: str) -> tuple[str, int]:
+    doc, _, at = ref.partition("#L")
+    first = re.match(r"\d+", at)
+    return doc, int(first.group()) if first else 0
+
+
+def local_cards(
+    layer: Layer,
+    *,
+    lots: int = 0,
+    overrides: Mapping[str, Reading] | None = None,
+) -> list[Card]:
+    """One card per word this code defines again, differently, outside its glossary."""
+    rows = _locals().get(layer.layer, [])
+    if not rows:
+        return []
+    governed = _governed(layer)
+    rulings = dict(layer.words or {})
+    rulings.update(overrides or {})
+    out: list[Card] = []
+    for row in rows:
+        mine: tuple[str, ...] = ()
+        bag = _bag(row.term)
+        for word, fields in governed.items():
+            if bag in forms(word):
+                mine = fields
+                break
+        key = local_key(row.term, row.doc, row.line)
+        main_doc, main_line = _cite_line(row.main_ref)
+        out.append(
+            Card(
+                layer=layer.layer,
+                label=layer.label,
+                term=key,
+                standing="local",
+                says=(
+                    Definition(
+                        term=f"{row.term} (defined here, {row.kind})",
+                        text=row.text,
+                        cite=row.ref,
+                        doc=row.doc,
+                        line=row.line,
+                    ),
+                    Definition(
+                        term=f"{row.term} (main definitions chapter)",
+                        text=row.main_text,
+                        cite=row.main_ref,
+                        doc=main_doc,
+                        line=main_line,
+                    ),
+                ),
+                exact=True,
+                fields=mine,
+                values=_weight(layer, mine),
+                lots=lots,
+                ruling=rulings.get(key),
+            )
+        )
+    return out
+
+
 def _NOTHING_OPENS(ref: str) -> bool:
     """No reference resolves — the answer where nothing was handed off."""
     return False
@@ -1306,7 +1443,7 @@ def cards(
 #: deliberate: it is the only one that can be answered without reading a word
 #: of code -- somebody has to go and get the glossary -- and leaving it mixed
 #: in among real reading makes a fetch look like a judgement.
-STANDINGS: tuple[str, ...] = ("unread", "silent", "defined")
+STANDINGS: tuple[str, ...] = ("unread", "silent", "defined", "local")
 
 #: What each standing is called in front of a person, and the question it asks.
 #: Three different jobs, and the split is the whole reason this is a queue and
@@ -1329,6 +1466,12 @@ QUEUES: dict[str, tuple[str, str]] = {
         "Defined here",
         "The city says what it means. Does it mean what our numbers assume, "
         "or does this city measure it differently?",
+    ),
+    "local": (
+        "Defined again locally",
+        "A section defines this word its own way, and the main definitions "
+        "chapter says something else. Does the local meaning move a number "
+        "we hold?",
     ),
 }
 
@@ -1361,6 +1504,11 @@ def feed(
         if layer and layer_id != layer:
             continue
         out += cards(
+            this,
+            lots=lots.get(layer_id, 0),
+            overrides=(overrides or {}).get(layer_id),
+        )
+        out += local_cards(
             this,
             lots=lots.get(layer_id, 0),
             overrides=(overrides or {}).get(layer_id),
@@ -1473,7 +1621,7 @@ def audit(layers: Mapping[str, Layer] | None = None) -> Audit:
         # open would report a morning that does not exist.
         if not this.eligible:
             continue
-        made = cards(this)
+        made = cards(this) + local_cards(this)
         here = {c.term: c for c in made}
         for term in this.words or {}:
             if term not in here:
@@ -1578,7 +1726,7 @@ def rule(
             f"{outcome!r} is not an answer the {standing} queue asks for; one of "
             f"{', '.join(sorted(WORD_OUTCOMES[standing]))}"
         )
-    if term not in GOVERNS:
+    if term not in GOVERNS and " @ " not in term:
         raise ValueError(f"{term!r} is not a word this queue asks about")
     note = " ".join(note.split())
     if len(note) < MIN_RULING:
