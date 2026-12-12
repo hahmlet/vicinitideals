@@ -1,5 +1,5 @@
 {
-  "digest": "12fad2015d3b161e61f61a14155e152d9e309c7cee59ca7c469397bf1a44a7c7",
+  "digest": "d440c2e0228fbbc8cc8d2fce79e57cf25e0f37c852ab6c8a24e0e24443aa2a9f",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -485,6 +485,13 @@
         }
       ],
       "label": "Milwaukie",
+      "counts": {},
+      "gaps": []
+    },
+    "or/clackamas/molalla": {
+      "section_unread": 0,
+      "misattributed": [],
+      "label": "Molalla",
       "counts": {},
       "gaps": []
     },
@@ -2266,6 +2273,30 @@
           "kind": "heading_other_file"
         },
         {
+          "zone": "TO:BUS",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "TO:R24-40",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "TO:R40-80",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "4.10",
+          "found": "407-6",
+          "quote": "or/washington/_unincorporated/407/407-6.txt#L7",
+          "kind": "heading_other_file"
+        },
+        {
           "zone": "TO:R9-12",
           "field": "parking_lot_line_buffer_ft",
           "claimed": "4.10",
@@ -2279,7 +2310,7 @@
       "gaps": []
     },
     "or/washington/beaverton": {
-      "section_unread": 30,
+      "section_unread": 36,
       "misattributed": [
         {
           "zone": "CC",
@@ -2539,6 +2570,78 @@
         }
       ],
       "label": "Durham",
+      "counts": {},
+      "gaps": []
+    },
+    "or/washington/forest-grove": {
+      "section_unread": 0,
+      "misattributed": [
+        {
+          "zone": "CC",
+          "field": "max_density_du_per_acre",
+          "claimed": "30.00 50.00",
+          "found": "17.3.320",
+          "quote": "or/washington/forest-grove/17.3/17.3.320.txt#L101,L104-L105",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "CC",
+          "field": "min_density_du_per_acre",
+          "claimed": "16.22",
+          "found": "17.3.320",
+          "quote": "or/washington/forest-grove/17.3/17.3.320.txt#L101-L102",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "R-5",
+          "field": "quadplex_allowed",
+          "claimed": "17.12.210",
+          "found": "17.3.120",
+          "quote": "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "R-7",
+          "field": "quadplex_allowed",
+          "claimed": "17.12.210",
+          "found": "17.3.120",
+          "quote": "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "RH",
+          "field": "quadplex_allowed",
+          "claimed": "17.12.210",
+          "found": "17.3.120",
+          "quote": "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "RM",
+          "field": "quadplex_allowed",
+          "claimed": "17.12.210",
+          "found": "17.3.120",
+          "quote": "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "SR",
+          "field": "quadplex_allowed",
+          "claimed": "17.12.210",
+          "found": "17.3.120",
+          "quote": "or/washington/forest-grove/17.3/17.3.120.txt#L23,L41",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "TCT",
+          "field": "quadplex_allowed",
+          "claimed": "17.12.210 17.12.210",
+          "found": "17.3.420",
+          "quote": "or/washington/forest-grove/17.3/17.3.420.txt#L36-L42",
+          "kind": "heading_other_file"
+        }
+      ],
+      "label": "Forest Grove",
       "counts": {},
       "gaps": []
     },
