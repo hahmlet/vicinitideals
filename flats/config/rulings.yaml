@@ -1142,12 +1142,17 @@
   effect: >-
     Milwaukie greens carrying the greenway warning drop to YELLOW: a lot in
     the WG Zone carries RESOURCE-PERMIT milwaukie_greenway
-    (CLOSER_LOOK_RESOURCE) beside the CLEAR-OBJECTIVE flag. The use rule is
-    unchanged (R-MD/R-HD conditional use, the GMU/DMU unit-lot path closed),
-    and quadfit's overlay is a flag, no longer a kill.
+    (CLOSER_LOOK_RESOURCE) beside the CLEAR-OBJECTIVE flag. A lot RED only
+    because the greenway closes it (the DMU/GMU unit-lot path) goes to YELLOW
+    with the same flag, as in Oregon City (coordinator reading of Steph's
+    "both yellow", 2026-12-12): those two variants are gone. Lots red on
+    anything else stay red. R-MD/R-HD keep their conditional-use pair, which
+    ORS 197A.400 already clears inside the UGB. quadfit's overlay is a flag,
+    no longer a kill.
   source: Steph 2026-12-12 (Duet question batch 1, Q1.2; question-triage.md batch 1)
   encoded_in:
     - flats/rules/resource_overlays.py
+    - flats/config/jurisdictions/or/clackamas/milwaukie.yaml
     - flats/config/reason_cites.yaml
     - Lot Analysis/quadfit/config/overlays.yaml
 

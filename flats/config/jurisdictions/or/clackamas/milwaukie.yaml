@@ -4275,14 +4275,14 @@ zones:
           cite: MMC Table 19.304.2, Townhouse P in the DMU column, and 19.304.3.A.1.a and .c (no townhouses on Main Street; no ground-floor dwellings on Main Street south of Scott Street; Figure 19.304-2 not traced)
           quote: "or/clackamas/milwaukie/19.300.base-zones.txt#L1433-L1438,L1587-L1599"
         # 19.401.3: inside the Willamette Greenway Zone all development is a
-        # conditional use. By-right only: no hearing variant (R-MD lifts it
-        # with a `conditional_use` relief; this ruling does not).
-        - value: false
-          when: [unit_lots, inside_mapped_use_area, willamette_greenway_zone]
-          cite: MMC 19.401.3 and 19.401.5.D
-          url: https://ecode360.com/print/MI4969?guid=43861241
-          retrieved: '2026-10-08'
-          quote: "or/clackamas/milwaukie/19.400.overlays.txt#L27,L180"
+        # conditional use (19.400.overlays.txt#L27,L180). Until 2026-12-12 a
+        # `value: false when [unit_lots, inside_mapped_use_area,
+        # willamette_greenway_zone]` variant closed this path there. Steph
+        # 2026-12-12 (rulings.yaml 2026-12-12-greenway-permit-yellow-milwaukie,
+        # "both yellow for a closer look", read by the coordinator to reach a
+        # lot red only on the greenway): the greenway is a permit flag
+        # (RESOURCE-PERMIT milwaukie_greenway, flats/rules/resource_overlays.py),
+        # YELLOW, not a closed use.
     min_lot_sqft:
       value: 750
       quote: "or/clackamas/milwaukie/19.304/19.304.4.txt#L29-L30"
@@ -4588,12 +4588,13 @@ zones:
           when: [unit_lots]
           cite: MMC Table 19.303.2, Townhouses P in the GMU column, footnote 1 (the four-in-a-row limit of 19.505.5 does not apply in the GMU Zone)
           quote: "or/clackamas/milwaukie/19.303/19.303.2.txt#L64-L68,L263-L265"
-        - value: false
-          when: [unit_lots, willamette_greenway_zone]
-          cite: MMC 19.401.3 and 19.401.5.D (all development in the Willamette Greenway Zone is a conditional use; by-right only, so no hearing variant)
-          url: https://ecode360.com/print/MI4969?guid=43861241
-          retrieved: '2026-10-08'
-          quote: "or/clackamas/milwaukie/19.400.overlays.txt#L27,L180"
+        # MMC 19.401.3 and 19.401.5.D: all development in the Willamette
+        # Greenway Zone is a conditional use. Until 2026-12-12 a `value: false
+        # when [unit_lots, willamette_greenway_zone]` variant closed this path
+        # there; since Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-milwaukie, coordinator reading of
+        # "both yellow") the greenway is the RESOURCE-PERMIT milwaukie_greenway
+        # flag, YELLOW, not a closed use.
     min_lot_sqft:
       value: 1500
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L28-L29"

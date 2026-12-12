@@ -79,13 +79,40 @@ def _permits_of(result) -> set[str]:
     return {f.key.split(flag_plan.SEP)[-1] for f in result.flags if f.code == "RESOURCE-PERMIT"}
 
 
-def test_a_milwaukie_lot_in_the_greenway_keeps_its_use_rule(corpus) -> None:
-    """The flag adds to Milwaukie's use rule and replaces nothing: a GMU unit-lot
-    path the greenway closes by right stays closed (the ruling moves greens)."""
+def test_milwaukie_s_greenway_closes_no_unit_lot_path(corpus) -> None:
+    """R-MD/R-HD keep their conditional-use pair (ORS 197A.400 clears it
+    inside the UGB). The DMU and GMU unit-lot paths the greenway closed by
+    right until 2026-12-12 stay open on it: a lot red only on the greenway
+    is the flag's YELLOW, as in Oregon City (coordinator reading of Steph's
+    "both yellow")."""
     for zone in ("R-MD", "R-HD"):
         got = corpus.resolve("or/clackamas/milwaukie", zone, conditions=["willamette_greenway_zone"])
         assert got.get("quadplex_allowed") is False
     gmu = corpus.resolve(
         "or/clackamas/milwaukie", "GMU", conditions=["unit_lots", "willamette_greenway_zone"]
     )
-    assert gmu.get("quadplex_allowed") is False
+    assert gmu.get("quadplex_allowed") is True
+    dmu = corpus.resolve(
+        "or/clackamas/milwaukie",
+        "DMU",
+        conditions=["unit_lots", "inside_mapped_use_area", "willamette_greenway_zone"],
+    )
+    assert dmu.get("quadplex_allowed") is True
+
+
+def test_a_milwaukie_lot_red_only_on_the_greenway_is_yellow_and_red_on_fit_stays_red() -> None:
+    from flats.score.screen import USE_PROHIBITED
+    from flats.tests.test_clear_objective import facts, run, rules
+
+    on_greenway = facts(resource_permits=("milwaukie_greenway",))
+    # Before 2026-12-12 the variant closed the use: RED on that alone.
+    before = run(on_greenway, rules(quadplex_allowed=False))
+    assert before.colour is flag_plan.Colour.red
+    assert USE_PROHIBITED in before.reasons
+    # Now the use is open and the greenway permit holds the lot YELLOW.
+    got = run(on_greenway, rules(quadplex_allowed=True))
+    assert got.colour is flag_plan.Colour.yellow
+    assert _permits_of(got) == {"milwaukie_greenway"}
+    # A lot that misses a measured standard stays RED, greenway or not.
+    short = run(facts(lot_sqft=2000, resource_permits=("milwaukie_greenway",)), rules(min_lot_sqft=7000))
+    assert short.colour is flag_plan.Colour.red
