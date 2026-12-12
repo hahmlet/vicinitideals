@@ -1,0 +1,171 @@
+"""Bring the monthly credit run home from the runner on VM 104 (FOLLOWUPS 231). PC side.
+
+One direction only: this PC reads from the runner over ssh; the runner has no way
+to write to this PC, GitHub or VM 114. It fetches, for one run date:
+
+- ``runs/<date>/`` (summary.md, summary.json, reports/, briefs/, logs) into
+  ``../vicinitideals-worktrees/monthly-<date>/``;
+- the security branch the run made (``monthly/security-<YYYY-MM>``), if it has
+  commits past main, as a local branch with a worktree at
+  ``../vicinitideals-worktrees/monthly-<date>/security-branch/`` for review;
+
+and then records the run's cost as one ``spend`` row in this PC's credit ledger (so
+the $190 stop line here counts what the runner spent) and marks the month's jobs
+done for ``credit_due.py``::
+
+    python scripts/monthly_fetch.py                 # the newest run
+    python scripts/monthly_fetch.py --date 2027-01-08
+    python scripts/monthly_fetch.py --notice        # one line if a run is waiting (SessionStart)
+
+The runner is reached by the ssh name in ``$MONTHLY_RUNNER_SSH`` (default
+``104-docker-ai``, an alias in ~/.ssh/config); its data is the docker volume
+``$MONTHLY_RUNNER_VOLUME`` (default ``monthly-runner-data``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import time
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKTREES = ROOT.parent / "vicinitideals-worktrees"
+CREDIT = ROOT / "data" / "flats" / "credit"
+FETCHED = CREDIT / "monthly"  # fetched-<date> markers live beside credit_due's <YYYY-MM>.done
+HOST = os.environ.get("MONTHLY_RUNNER_SSH", "104-docker-ai")
+VOLUME = os.environ.get("MONTHLY_RUNNER_VOLUME", "monthly-runner-data")
+SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=6"]
+
+
+def ssh(command: str, *, binary: bool = False, timeout: float = 120) -> bytes | str:
+    proc = subprocess.run(["ssh", *SSH_OPTS, HOST, command], capture_output=True,
+                          text=not binary, timeout=timeout)
+    if proc.returncode:
+        err = proc.stderr if isinstance(proc.stderr, str) else proc.stderr.decode(errors="replace")
+        raise RuntimeError(f"ssh {HOST}: {err.strip()[:300]}")
+    return proc.stdout
+
+
+def mountpoint() -> str:
+    path = str(ssh(f"docker volume inspect -f '{{{{.Mountpoint}}}}' {VOLUME}")).strip()
+    if not path.startswith("/"):
+        raise RuntimeError(f"no volume {VOLUME} on {HOST}")
+    return path
+
+
+def latest(mp: str | None = None) -> dict:
+    """The newest real run's one-line state; ``{}`` before the first one. One ssh call."""
+    where = mp or f"$(docker volume inspect -f '{{{{.Mountpoint}}}}' {VOLUME})"
+    return json.loads(str(ssh(f"cat \"{where}/runs/latest.json\" 2>/dev/null || echo '{{}}'",
+                              timeout=15)))
+
+
+def safe_extract(blob: bytes, dest: Path) -> None:
+    with tarfile.open(fileobj=io.BytesIO(blob)) as tar:
+        tar.extractall(dest, filter="data")  # no absolute paths, links out or devices
+
+
+def already_spent(run_id: str, ledger: Path) -> bool:
+    if not ledger.exists():
+        return False
+    return any(json.loads(line).get("id") == run_id
+               for line in ledger.read_text(encoding="utf-8").splitlines() if line.strip())
+
+
+def ledger_row(summary: dict) -> dict:
+    return {"event": "spend", "id": f"monthly-{summary['date']}", "name": f"monthly-{summary['date']}",
+            "tier": 0, "cost_usd": round(float(summary.get("spent_usd", 0.0)), 4),
+            "at": f"{summary['date']}T00:00:00", "where": "vm104-runner"}
+
+
+def notice_line(info: dict | None, fetched: set[str], today: date) -> str:
+    """The SessionStart line: silent once fetched, loud if the runner cannot be reached on run day."""
+    if info is None:
+        return ("Monthly runner (VM 104) not reachable -- check it: python scripts/monthly_fetch.py"
+                if today.day >= 8 else "")
+    if not info or info["date"] in fetched:  # no real run yet, or already home
+        return ""
+    state = "running" if not info.get("finished") else info.get("status", "done")
+    return (f"Monthly run {info['date']}: {state}, ${float(info.get('spent_usd', 0)):.2f}, "
+            f"{info.get('needs', 0)} to look at -- fetch: python scripts/monthly_fetch.py")
+
+
+def fetch(day: str | None) -> int:
+    mp = mountpoint()
+    info = latest(mp)
+    day = day or info.get("date")
+    if not day:
+        print("no real run on the runner yet (dry runs are fetched with --date <date>-dry)")
+        return 2
+    summary = json.loads(str(ssh(f"cat {mp}/runs/{day}/summary.json")))
+    if not summary.get("finished"):
+        print(f"run {day} is still going ({len(summary.get('steps', []))} step(s) so far); fetch later")
+        return 2
+    dest = WORKTREES / f"monthly-{day}"
+    dest.mkdir(parents=True, exist_ok=True)
+    safe_extract(ssh(f"tar -C {mp}/runs/{day} -cf - .", binary=True, timeout=600), dest)
+    print(f"run files -> {dest}")
+
+    branch = f"monthly/security-{summary['month']}"
+    has = subprocess.run(["ssh", *SSH_OPTS, HOST,
+                          f"git -c safe.directory='*' -C {mp}/repo rev-parse -q --verify refs/heads/{branch}"],
+                         capture_output=True, text=True)
+    if has.returncode == 0:
+        subprocess.run(["git", "fetch", "--upload-pack", "git -c safe.directory=* upload-pack",
+                        f"{HOST}:{mp}/repo", f"+refs/heads/{branch}:refs/heads/{branch}"],
+                       cwd=ROOT, check=True)
+        ahead = subprocess.run(["git", "rev-list", "--count", f"origin/main..{branch}"], cwd=ROOT,
+                               capture_output=True, text=True).stdout.strip()
+        tree = dest / "security-branch"
+        if ahead not in ("", "0") and not tree.exists():
+            subprocess.run(["git", "worktree", "add", str(tree), branch], cwd=ROOT, check=True)
+        print(f"{branch}: {ahead or '?'} commit(s) past origin/main" + (f" -> {tree}" if tree.exists() else ""))
+    else:
+        print(f"no {branch} on the runner (no security changes this month)")
+
+    ledger = CREDIT / "ledger.jsonl"
+    row = ledger_row(summary)
+    if not already_spent(row["id"], ledger):
+        CREDIT.mkdir(parents=True, exist_ok=True)
+        with ledger.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+        print(f"ledger: +${row['cost_usd']:.2f} spend row {row['id']}")
+    FETCHED.mkdir(parents=True, exist_ok=True)
+    (FETCHED / f"fetched-{day}").write_text(time.strftime("%Y-%m-%dT%H:%M:%S\n"), encoding="utf-8")
+    if not summary.get("dry_run"):
+        (FETCHED / f"{summary['month']}.done").write_text(f"{day} (runner)\n", encoding="utf-8")
+    print(f"summary: {dest / 'summary.md'} -- {len(summary.get('needs_steph', []))} item(s) for Steph")
+    return 0
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--date", help="run date (default: the newest run)")
+    p.add_argument("--notice", action="store_true", help="print one line if a run is waiting")
+    a = p.parse_args()
+    if a.notice:
+        try:
+            info = latest()
+        except Exception:
+            info = None
+        fetched = {p.name.removeprefix("fetched-") for p in FETCHED.glob("fetched-*")}
+        line = notice_line(info, fetched, date.today())
+        if line:
+            print(line)
+        return 0
+    try:
+        return fetch(a.date)
+    except (RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"fetch failed: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

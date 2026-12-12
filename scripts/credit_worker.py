@@ -109,14 +109,33 @@ def _append(row: dict) -> None:
         f.write(json.dumps(row) + "\n")
 
 
+def key_file() -> Path:
+    """Where the key lives: ``$CREDIT_KEY_FILE`` (the VM 104 runner), else ~/.anthropic-credit-key."""
+    env = os.environ.get("CREDIT_KEY_FILE", "").strip()
+    return Path(env) if env else Path.home() / ".anthropic-credit-key"
+
+
 def _key() -> str:
     key = os.environ.get("ANTHROPIC_CREDIT_KEY", "").strip()
     if not key:
-        path = Path.home() / ".anthropic-credit-key"
+        path = key_file()
         key = path.read_text(encoding="utf-8").strip() if path.exists() else ""
     if not key:
-        sys.exit("no credit key: set ANTHROPIC_CREDIT_KEY or write ~/.anthropic-credit-key")
+        sys.exit("no credit key: set ANTHROPIC_CREDIT_KEY, CREDIT_KEY_FILE or write ~/.anthropic-credit-key")
     return key
+
+
+def deny_rules() -> list[str]:
+    """DENY_ALWAYS, plus the key's own folder when it is not under the (swapped) home.
+
+    The worker's home is an empty temp folder, so ``~/...`` in a rule no longer names the
+    real key; an absolute key path (``CREDIT_KEY_FILE``) is denied by its own path.
+    """
+    rules = list(DENY_ALWAYS)
+    env = os.environ.get("CREDIT_KEY_FILE", "").strip()
+    if env and env.startswith("/"):
+        rules.append(f"Read(/{Path(env).parent.as_posix()}/**)")
+    return rules
 
 
 def sealed_env(base: dict, home: Path) -> dict:
@@ -192,7 +211,7 @@ def run(name: str, tier: int, budget: float, brief: Path, cwd: Path, read_only: 
            "--output-format", "json", "--permission-mode", "default",
            "--append-system-prompt-file", str(system),
            "--allowedTools", *(READ_ONLY if read_only else ALLOWED),
-           "--disallowedTools", *DENY_ALWAYS]
+           "--disallowedTools", *deny_rules()]
     if read_only:  # refuse, not merely leave unlisted, everything that writes or runs
         cmd += ["Edit", "Write", "Bash", "NotebookEdit", "WebFetch", "WebSearch"]
     started = time.time()

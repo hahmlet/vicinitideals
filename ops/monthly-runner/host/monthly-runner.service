@@ -1,0 +1,11 @@
+[Unit]
+Description=Monthly API-credit runner (FOLLOWUPS 231)
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/monthly-runner/host/run-monthly.sh
+TimeoutStartSec=infinity
+StandardOutput=append:/var/log/monthly-runner.log
+StandardError=append:/var/log/monthly-runner.log

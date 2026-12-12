@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import time
 import uuid
@@ -52,6 +53,10 @@ def run(name: str, requests: list[dict], out: Path, *, tier: int = 1,
 
     if not state.get("batch_id"):
         reserve = estimate_usd(requests)
+        ceiling = float(os.environ.get("CREDIT_BATCH_MAX_USD", "0") or 0)
+        if ceiling and reserve > ceiling:  # the monthly runner's per-step budget
+            print(f"REFUSED {name}: ceiling ${reserve:.2f} > this step's budget ${ceiling:.2f}")
+            return None
         spent = credit_worker.committed()
         if spent + reserve > credit_worker.STOP_LINE_USD:
             print(f"REFUSED {name}: committed ${spent:.2f} + ceiling ${reserve:.2f} "

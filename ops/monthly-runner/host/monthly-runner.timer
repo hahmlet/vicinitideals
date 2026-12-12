@@ -1,0 +1,10 @@
+[Unit]
+Description=Fire the monthly API-credit runner on the 8th (the credit refreshes on the 7th)
+
+[Timer]
+# 17:00 UTC = 9 AM Pacific standard time (10 AM in summer).
+OnCalendar=*-*-08 17:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

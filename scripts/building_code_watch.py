@@ -51,10 +51,14 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--read", action="store_true", help="read what changed, in one cited batch")
     p.add_argument("--no-rulings", action="store_true", help="skip the state list and ruling PDFs")
+    p.add_argument("--watch-dir", type=Path, default=None,
+                   help="keep copies and the run here instead of the real watch folder "
+                        "(a dry run must not move the baseline)")
     a = p.parse_args()
     day = date.today().isoformat()
+    where = {"watch_dir": a.watch_dir} if a.watch_dir else {}
 
-    report = Report(check_documents(WATCHED, _get))
+    report = Report(check_documents(WATCHED, _get, **where))
     if not a.no_rulings:
         try:
             listed = read_state_list()
@@ -62,7 +66,7 @@ def main() -> int:
             print(f"state list not read: {exc}", file=sys.stderr)
             listed = None  # unread: compare the held PDFs, claim nothing about rows
         report.changes += check_rulings(listed or None, load_inventory(), _get)
-    run = write_run(report, day)
+    run = write_run(report, day, **where)
     print(report.markdown(day))
     print(f"report: {run / 'report.md'}")
 
