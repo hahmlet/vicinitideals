@@ -9443,3 +9443,69 @@
   source: coordinator call 2026-12-09 (lane gresham-pdx-cards, coverage wave 2 L1)
   encoded_in:
     - flats/config/jurisdictions/or/multnomah/gresham.yaml
+
+- id: 2026-12-10-driveway-grade-held-yellow
+  kind: ruling
+  date: 2026-12-10
+  scope: {}
+  question: >-
+    West Linn, Oregon City, Sandy and Happy Valley cap a driveway's grade
+    (15%; West Linn also 10% on average and 12% over the last 18 ft; Happy
+    Valley 12% without the fire district's approval). Oregon City lets the
+    city engineer approve a steeper drive, West Linn a Class II variance,
+    Happy Valley the fire district or a design exception. Where the ground
+    along the drawn drive is steeper than the cap: RED or YELLOW, and is the
+    approval counted on?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The approval
+    is not counted on (2026-10-02-no-variances: the way round is logged, not
+    taken), so the printed cap stands. The colour is YELLOW, never RED, as
+    Beaverton's cap has been since oldcards-hbt (2026-12-04): what is
+    measured is the ground's fall, not the finished drive's, which may be
+    cut or filled to grade, so a measured standard the pod fails
+    (2026-10-14-review-tiers) has not been shown. West Linn's "last 18 feet
+    in front of the garage" is read as the last 18 ft before the court (the
+    pod has no garage); its single-family (48.030 B) and multifamily
+    (48.030 E) drive grades are both held, as the file already holds the
+    multifamily widths.
+  effect: >-
+    MEASURE-DRIVE-GRADE (YELLOW) on a lot in those cities whose drive,
+    street line to court, has a run steeper than the cap, an average or
+    last stretch over West Linn's, is too short to read, or is not covered
+    by an elevation model. G -> Y only, except Beaverton, where the grade
+    is now read along the drive instead of as a plane over the lane (a
+    lane on a side bank is no longer held on its cross-fall).
+  source: coordinator call 2026-12-10 (lane drive-grade; card-readings Driveway grade work order)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/west-linn.yaml
+    - flats/config/jurisdictions/or/clackamas/oregon-city.yaml
+    - flats/config/jurisdictions/or/clackamas/sandy.yaml
+    - flats/config/jurisdictions/or/clackamas/happy-valley.yaml
+    - flats/score/screen.py
+
+- id: 2026-12-10-drive-cross-slope-green-with-flag
+  kind: ruling
+  date: 2026-12-10
+  scope: {}
+  question: >-
+    Reading the drive's grade along its length (2026-12-10-driveway-grade-
+    held-yellow) lets go a few Beaverton lots held only because the ground
+    falls steeply ACROSS the drive -- the drive on a side bank. The codes cap
+    the fall along the drive. Green, or held?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Green stays,
+    with a note naming the cross-slope: a retaining wall or a cut beside the
+    drive is a cost, not a bar, by analogy with Steph's
+    2026-12-04-pile-ground-green-with-flag (piles are cost, not a fail: green
+    with a flag) and Steph 2026-11-18 on basements ("a DD item that reveals
+    extra cost, not a deal breaker"; memory feedback_open_space_and_basements).
+  effect: >-
+    DRIVE-CROSS-SLOPE (severity 1, below the yellow line) where a drive grade
+    is stated and the ground's fall across the drawn drive (the plane under
+    it less its fall along it, 1 m model) is over the strictest stated cap.
+    No colour moves.
+  source: coordinator call 2026-12-10 (lane drive-grade, answering its hand-off question)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/ingest/quadfit.py
+    - flats/config/flags.yaml

@@ -13211,6 +13211,48 @@ def _fit_missed(s: Screened) -> bool:
     )
 
 
+def _drive_ground(lane: Any, court: Any, lot: QuadfitLot, terrain: Any) -> dict[str, Any]:
+    """What the ground along the drawn drive says (screen._drive_grade; lane
+    drive-grade 2026-12-10, after oldcards-hbt 2026-12-04, which graded the
+    lane alone): the drive's centreline from the lot's street line to the
+    court (:func:`flats.fit.drive_grade.drive_line` -- the lane runs on
+    straight across the front yard to the street), its profile off the 1 m
+    model, and its steepest run as ``drive_grade_pct``. Where the 1 m model
+    misses the drive, the plane under it off the 10 m model alone
+    (rulings.yaml 2026-09-03-coarse-elevation-may-grade-green); a plane the
+    1 m model answered while its profile could not be read, or a drive whose
+    line cannot be drawn, is tried and unread (held)."""
+    from shapely.geometry import Polygon
+
+    from flats.fit import drive_grade as dg
+    from flats.fit.slope import FT_PER_M, TEN_M
+    from flats.fit.slope import load_rules as slope_rules
+
+    out: dict[str, Any] = {
+        "drive_grade_pct": None, "drive_grade_tried": True, "drive_profile": None, "drive_cross_pct": None,
+    }
+    lane_poly = Polygon(lane)
+    court_poly = Polygon(court) if court and len(court) >= 4 else None
+    got = dg.drive_line(lane_poly, court_poly, lot.lot_geom)
+    if got is None:
+        return out
+    line, width = got
+    prof = terrain.profile(line, width)
+    plane = terrain.grade([line.buffer(width / 2.0, cap_style="flat")])
+    if prof is not None:
+        out["drive_profile"] = prof
+        out["drive_grade_pct"] = dg.steepest(prof, slope_rules().run_m * FT_PER_M)
+        along = dg.average(prof)
+        if plane is not None and along is not None:
+            # The plane's fall less its fall along the drive: the fall across
+            # it (a note, DRIVE-CROSS-SLOPE; coordinator call 2026-12-10).
+            out["drive_cross_pct"] = math.sqrt(max(plane.pct**2 - along**2, 0.0))
+        return out
+    if plane is not None and plane.source == TEN_M:
+        out["drive_grade_pct"] = float(plane.pct)
+    return out
+
+
 def slope_checked(
     s: Screened,
     lot: QuadfitLot,
@@ -13284,14 +13326,7 @@ def slope_checked(
         )
         lane = drawing.get("lane")
         if lane and len(lane) >= 4:
-            # The ground under the drive (oldcards-hbt 2026-12-04): read only
-            # against a stated maximum driveway grade (screen._drive_grade).
-            drive = terrain.grade([Polygon(lane)])
-            facts = dataclasses.replace(
-                facts,
-                drive_grade_pct=None if drive is None else float(drive.pct),
-                drive_grade_tried=True,
-            )
+            facts = dataclasses.replace(facts, **_drive_ground(lane, court, lot, terrain))
     if facts is s.facts:
         return s
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)

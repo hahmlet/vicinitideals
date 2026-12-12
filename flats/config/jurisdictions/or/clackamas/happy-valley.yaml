@@ -2009,6 +2009,23 @@ defaults:
     url: https://ecode360.com/print/HA4934?guid=43529957
     retrieved: '2026-08-27'
     quote: "or/clackamas/happy-valley/16.41/16.41.030.txt#L1,L32-L38"
+  # DRIVEWAY GRADE, 16.41.030.B.6 (lane drive-grade, 2026-12-10; the note
+  # below once listed it among "site facts nothing measures"): "No driveway
+  # shall traverse a slope of 12 percent or greater without approval from
+  # Clackamas Fire District #1. In no case shall the driveway slope be greater
+  # than 15 percent without a design exception approved by the city engineer"
+  # (16.41/16.41.030.txt#L60-L61). The fire district's approval is not
+  # counted on (rulings.yaml 2026-10-02-no-variances: the way round is
+  # logged, not taken), so 12 is held. Read on the ground along the drawn
+  # drive, street line to court -- the slope the drive traverses -- steepest
+  # run (flats/fit/drive_grade.py): over is MEASURE-DRIVE-GRADE, YELLOW,
+  # never RED.
+  driveway_max_grade_pct:
+    value: 12
+    cite: HV LDC 16.41.030.B.6, no driveway shall traverse a slope of 12 percent or greater without approval from Clackamas Fire District #1 (15 percent with a city engineer's design exception)
+    url: https://ecode360.com/print/HA4934?guid=43529957
+    retrieved: '2026-11-09'
+    quote: "or/clackamas/happy-valley/16.41/16.41.030.txt#L60-L61"
   # DRIVEWAY APPROACH, read 2026-10-15 out of Chapter 16.44 (Ord. 603,
   # 8/18/2026). 16.44.120.B.4.b.iii: "Residential driveway approach widths
   # shall be limited to half the parcel frontage width, with a minimum
@@ -2168,9 +2185,10 @@ defaults:
   # vehicular maneuvering areas must be constructed in accordance with
   # applicable City standards"). So this is a document read and a rule the
   # city keeps elsewhere, not a gap in the reading. The rest of 16.41.030.B is
-  # site facts nothing measures: 12 feet of vertical clearance, a 12 percent
-  # slope ceiling for a driveway (15 with a design exception), vision
+  # site facts nothing measures: 12 feet of vertical clearance, vision
   # clearance, and shared driveways where the City Engineer requires them.
+  # (The 12 percent slope ceiling for a driveway, 15 with a design exception,
+  # is measured since lane drive-grade, 2026-12-10: driveway_max_grade_pct.)
   # (or/clackamas/happy-valley/16.41/16.41.030.txt#L40-L89)
   #
   # ENCODED PER ZONE, not here: LDC 16.43.030.D.2 since Ord. 603 (8/18/2026;

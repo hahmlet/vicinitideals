@@ -2746,6 +2746,21 @@ defaults:
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.98/17.98.100.txt#L6"
+  # DRIVEWAY GRADE, 17.98.100 D (lane drive-grade, 2026-12-10): "No driveway
+  # shall exceed a grade of 15 percent at any point along the driveway length,
+  # measured from the right-of-way line to the face of garage or furthest
+  # extent of the driveway" (17.98/17.98.100.txt#L22). Read on the ground
+  # along the drawn drive from the street line to the court, steepest run
+  # (flats/fit/drive_grade.py): over is MEASURE-DRIVE-GRADE, YELLOW, never RED
+  # (the drive may be cut or filled). The next sentence's stair or ramp to the
+  # sidewalk over 8.3 percent (L23) is a cost the pod's entry design carries,
+  # not a bar.
+  driveway_max_grade_pct:
+    value: 15
+    cite: Sandy SDC 17.98.100 (D), no driveway shall exceed a grade of 15 percent at any point along the driveway length
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
+    retrieved: '2026-10-07'
+    quote: "or/clackamas/sandy/17.98/17.98.100.txt#L22"
   front_lot_line_corner:
     value: owner
     cite: Sandy SDC 17.10, Lot line, front, on a corner lot the applicant or property owner can choose which lot line is the front (the transit-street exception is not mapped)
