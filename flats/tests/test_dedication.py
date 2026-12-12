@@ -2701,6 +2701,12 @@ def test_estacada_shared_drive_may_be_an_easement(rules) -> None:
     one = rules.resolve("or/clackamas/estacada", "R-1")
     four = rules.resolve("or/clackamas/estacada", "R-1", ("unit_lots",))
     added = {k for k in four.values if four.get(k) != one.get(k)}
-    assert added == {"review_discretion", "parking_min_per_unit"}
-    for form in (one, four):
-        assert form.values["driveway_min_width_two_way_ft"].value == 24
+    # 2026-12-11 (rel19 pack): rulings-1211 (2026-12-11-estacada-driveway-12ft-row) set the
+    # drive to 12.12's 12 ft row on one lot and kept the private road's 20 ft on the unit
+    # lots, so the widths differ between the forms again.
+    assert added == {
+        "review_discretion", "parking_min_per_unit",
+        "driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft",
+    }
+    assert one.values["driveway_min_width_two_way_ft"].value == 12
+    assert four.values["driveway_min_width_two_way_ft"].value == 20

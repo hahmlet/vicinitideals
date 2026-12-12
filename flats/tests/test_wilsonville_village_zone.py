@@ -204,7 +204,11 @@ def test_the_twenty_five_percent_open_space_is_refused_with_its_reason(
     assert "NOT ENCODED: 4.125(.08)(A)" in note
     assert "Specific Area Plan" in note
     assert "Required yard areas shall not be counted" in note
-    assert "open_space_min_pct" not in village.values
+    # 2026-12-11 (rel19 pack, FOLLOWUPS 260): the city's 4.113 25 percent now sits in
+    # `defaults` on the split plat, and V carries the state override on top of it as
+    # an exemption -- still no number in the Village.
+    held = village.values.get("open_space_min_pct")
+    assert held is None or held.exempt
 
     body = store.load(CODE).text
     assert "individual phases are not required to meet the 25 percent standard" in body

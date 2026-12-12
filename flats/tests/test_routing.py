@@ -237,6 +237,10 @@ def rows() -> list[Routing]:
 #: multi-dwelling standards of 33.120.280. The pod is a primary structure;
 #: the pointer reaches a shed or a garage this screen never places.
 OPEN = {
+    # 2026-12-11 (rel19 pack; clackamas-small-cards encoded C-1 off 16.28.040): 16.28.040(5)(3)
+    # puts fences under "clear vision regulations of EMC 16.60.010" (16.28/16.28.040.txt#L27).
+    # The pod builds no fence, and 16.60.010 itself is held in clear_vision (estacada.yaml).
+    "or/clackamas/estacada 16.28.040 -> 16.60.010",
     # molalla-encode 2026-12-09: three pointers in sections Molalla's values are read from.
     # 17-2.2.040's preamble ("Except as provided under Section 17-4.3.050") points at lot
     # size averaging (A: a 20 percent modification granted in a land division, so no relief
