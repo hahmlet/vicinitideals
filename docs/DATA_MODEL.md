@@ -997,7 +997,7 @@ Partial revert is not supported. `Scenario.version` is not decremented on revert
 
 ## 15. Email-to-Deal Pipeline (inbound_emails, email_deal_suggestions)
 
-Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `app/tasks/email_ingest.py`, routes in `app/api/routers/email_ingest.py`). A webhook creates an `InboundEmail` row per email received at `deals@viciniti.deals`; a Celery task extracts fields (local Ollama LLM) into `EmailDealSuggestion` rows and parks at `pending_review` — the task creates **nothing** deal-side (post-migration 0084). Deal/Scenario/Project creation happens only when a user submits the review page. Proforma attachments are staged in **Redis** (`proforma:{task_id}:*` keys, 7-day TTL), not in these tables.
+Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `app/tasks/email_ingest.py`, routes in `app/api/routers/email_ingest.py`). A webhook creates an `InboundEmail` row per email received at `deals@viciniti.deals`; a Celery task extracts fields into `EmailDealSuggestion` rows and parks at `pending_review`. With `ANTHROPIC_API_KEY` set, Claude reads the attached OM PDF(s) and the email text with page citations (`app/services/om_reader.py`), and each value is checked on its cited page with PDFium (`app/services/om_pages.py`); without it the old local-Ollama email-text extraction runs. The address the email was sent to picks the deal type (`app/services/om_presets.py`: `valueadd@`, `acquisition@`, `conversion@`, `newbuild@`; `deals@` = pick on the review page) (FOLLOWUPS 258) — the task creates **nothing** deal-side (post-migration 0084). Deal/Scenario/Project creation happens only when a user submits the review page. Proforma attachments are staged in **Redis** (`proforma:{task_id}:*` keys, 7-day TTL), not in these tables.
 
 ### 15.1 inbound_emails
 
@@ -1017,6 +1017,9 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 | error_message | Text or None | No | |
 | debug_log | Text or None | No | Extraction trace; download gated to `EMAIL_INGEST_DEBUG_EMAIL` operator |
 | attachments_meta | JSONB (list) | Yes | Attachment metadata (bytes stripped — payload lives in Redis) |
+| to_address | Text or None | No | Address(es) the email was forwarded to (0156) |
+| preset | str (30) or None | No | `ProjectType` value the address names; NULL = pick on the review page (0156) |
+| reader_notes | JSONB (list) | Yes | Notes from the OM reader (conflicting figures, failure) shown on the review page (0156) |
 
 ### 15.2 email_deal_suggestions
 
@@ -1030,8 +1033,14 @@ One row per extracted field awaiting accept/reject on the review page. Accepted 
 | field_path | Text | Yes | Target field (e.g. `address`, `asking_price`, `unit_count`, `property_type`, `broker_name`, `broker_email`) |
 | suggested_value | Text or None | No | |
 | confidence | float or None | No | LLM extraction confidence |
-| source_type | str (40) | Yes | `SuggestionSourceType`: `email_body`, `proforma_xlsx`, `llm_extraction` |
-| accepted | bool or None | No | NULL = undecided, true/false = user decision |
+| source_type | str (40) | Yes | `SuggestionSourceType`: `email_body`, `proforma_xlsx`, `llm_extraction`, `om_reader` |
+| accepted | bool or None | No | NULL = undecided, true/false = user decision (om_reader: true = ticked as checked) |
+| printed_value | Text or None | No | om_reader: the value as printed in the OM (0156) |
+| source_state | str (20) or None | No | om_reader: `boxed` (found on the cited page), `email` (quoted from the email), `quoted` (cited, not found on the page), `unsourced`. Only `boxed`/`email` set `suggested_value` (0156) |
+| source_task_id | Text or None | No | om_reader: Redis task id of the staged PDF the page belongs to (0156) |
+| source_page | int or None | No | om_reader: 1-based page (0156) |
+| source_quote | Text or None | No | om_reader: the cited passage (0156) |
+| source_boxes | JSONB or None | No | om_reader: boxes on the page as fractions `{x0,y0,x1,y1}` (0156) |
 
 ---
 

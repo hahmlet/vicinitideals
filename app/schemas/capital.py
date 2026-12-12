@@ -95,6 +95,18 @@ class CapitalSourceSchema(BaseModel):
     # "draw_down"   — principal draws evenly across the carry period (construction loan).
     # None — falls back to carry-type convention: IR→draw_down, CI→fully_drawn.
     draw_type: str | None = None
+    # Price investors pay per $100 of face value (bonds sold at a discount,
+    # e.g. 94). ``amount`` stays the face (par) amount — what is owed and what
+    # interest is charged on. The discount ``par × (100 − price)/100`` becomes
+    # an "Original Issue Discount" Use funded out of par, so cash received is
+    # ``par × price/100``. Blank / 100 = sold at par. Premiums (> 100) are
+    # not modelled yet.
+    issue_price_pct: Decimal | None = Field(default=None, gt=0, le=100)
+    # Paid from leftover cash instead of on a schedule (FOLLOWUPS 250 D,
+    # e.g. a seller note): {"share_pct": 100, "compounds": false,
+    # "rate_pct": <default interest_rate_pct>}. Absent = scheduled payments.
+    # The engine ignores the loan's carry; app/engines/equity_flows.py.
+    leftover_cash: dict | None = None
 
     # ── Float-earnings (Day-1-draw deposit interest) fields ──────────────
     # On a *parent* source (vehicle_type debt/forgivable_loan/grant with
@@ -114,6 +126,31 @@ class CapitalSourceSchema(BaseModel):
     # Where/when the paydown event hits.
     paydown_debt_module_id: uuid.UUID | None = None
     paydown_milestone_id: uuid.UUID | None = None
+
+
+class LoanPaymentsSchema(BaseModel):
+    """``carry.payments`` — payment calendar and amortization shape.
+
+    Every field is optional; all defaults = monthly mortgage-style P&I, the
+    engine's long-standing behaviour. Full semantics:
+    ``app/engines/loan_schedule.py``.
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    # How often interest is paid / how often principal is paid (months).
+    interest_every_months: Literal[1, 3, 6, 12] = 1
+    principal_every_months: Literal[1, 3, 6, 12] = 1
+    # level           — same total payment each principal interval (annuity)
+    # equal_principal — same principal each interval (straight-line)
+    # custom          — ``principal_schedule_pct`` per principal payment
+    amortization: Literal["level", "equal_principal", "custom"] = "level"
+    # custom: % of the balance at amortization start, one entry per principal
+    # payment. What the list leaves unpaid is due with the last interval.
+    principal_schedule_pct: list[Decimal] = []
+    # Round each principal payment to this increment (e.g. 5000 for bonds);
+    # the final payment clears the remaining balance.
+    principal_round_to: Decimal | None = Field(default=None, ge=0)
 
 
 class CapitalCarrySchema(BaseModel):
@@ -187,6 +224,10 @@ class CapitalCarrySchema(BaseModel):
     #    {"label": "PI", "carry_type": "pi",
     #     "duration": {"type": "remainder"}, "rate_pct": 6.5, "amort_term_years": 30}]
     schedule: list[dict] | None = None
+
+    # Payment calendar + amortization shape (bonds, annual-pay notes,
+    # straight-line bank loans). Applies to the loan's IO / PI phases.
+    payments: LoanPaymentsSchema | None = None
 
 
 class CapitalExitSchema(BaseModel):

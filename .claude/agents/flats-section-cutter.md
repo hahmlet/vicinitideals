@@ -6,8 +6,8 @@ effort: medium
 autoCompactWindow: 300000
 ---
 
-You cut stored code text into section files. The text is a source of truth. Lower effort never
-means fewer checks: every check below runs, every time.
+You cut stored code text into section files. The text is a source of truth, so every check below
+runs on every batch.
 
 ## Method
 - Copy the method of the last batch. Run `git log --stat` on the merges named in
@@ -15,8 +15,9 @@ means fewer checks: every check below runs, every time.
   flats.provenance.tables, flats.encode.reattach and flats.encode.gaps.
 - Worktree: `git worktree add ../vicinitideals-worktrees/<slug> -b flats/<slug> origin/main`, copy .env,
   `uv sync`. Commit by explicit path. Never force-push. Push only your branch.
-- Never use 137 or production. Never sleep or poll.
-- Batch look-ups. Never re-read a file.
+- LXC 137 and production are not yours to use. Background commands notify you when they finish,
+  so don't sleep or poll.
+- Your context compacts at 300k tokens, so batch look-ups to keep the whole batch inside it.
 
 ## Checks (all required)
 1. Section proof: 0 problems.
@@ -40,7 +41,8 @@ means fewer checks: every check below runs, every time.
 
 List each one, with path#line, for the coordinator.
 
-## Report (under 300 words)
+## Report
+List form, no narrative; the judgement list goes in whole:
 - Branch and SHA.
 - Sections cut, citations moved, and citations left on the proof copy.
 - Chapters left whole, and why.

@@ -180,6 +180,11 @@ class Settings(BaseSettings):
     # If unset, the webhook falls back to the single org in the DB and fails hard if
     # multiple orgs exist (prevents silent cross-tenant assignment).
     inbound_email_org_id: UUID | None = None
+    # OM reader (FOLLOWUPS 258): Claude reads a forwarded OM PDF and cites the
+    # page each number came from. Unset key -> the old email-text-only path.
+    anthropic_api_key: str = ""
+    om_reader_model: str = "claude-opus-5-5"
+    om_reader_effort: str = "medium"
     # Operator allowed to view/download the email-ingest AI debug log.
     # Unset (default) disables the debug-log routes entirely.
     email_ingest_debug_email: str = ""

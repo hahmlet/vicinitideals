@@ -24,7 +24,9 @@ def test_readthrough_keyboard_draft_and_submission(logged_in_page: Page) -> None
     # the test skipped). Walk far enough down to reach a zone chapter. The first
     # page may build the sheet caches cold, hence the long first wait.
     for href in hrefs[:40]:
-        page.goto(href)
+        # The cold sheet build can outlast the 30 s default navigation wait
+        # (daily CI 2026-12-06 timed out here; the re-run passed).
+        page.goto(href, timeout=90_000)
         page.locator("[data-read-page]").first.wait_for(timeout=90_000)
         try:
             page.wait_for_function(

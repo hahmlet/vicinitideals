@@ -28,6 +28,7 @@ from tests.e2e.helpers import (
     read_sources_total,
     read_stat_currency,
     read_stat_pct,
+    read_stat_raw,
     read_table_col_amounts,
     wait_for_htmx,
 )
@@ -264,6 +265,12 @@ def test_irr_is_positive(
     model_id, _ = lifecycle_deal
     _goto_module(logged_in_page, base_url, model_id, "owners_profit")
 
+    # The seeded deal is gap-filled: if the loan covers the whole cost there
+    # is no equity cash, and the card says so instead of a rate (since the
+    # 2026-12-10 returns fix the levered IRR is priced on equity's cash).
+    if read_stat_raw(logged_in_page, "Project IRR (Levered)") == "No equity in":
+        assert read_stat_raw(logged_in_page, "Equity Required") in ("—", "$0", "$1")
+        return
     irr = read_stat_pct(logged_in_page, "Project IRR (Levered)")
     assert irr is not None, (
         "IRR stat card shows '—' — compute may not have run or waterfall failed. "

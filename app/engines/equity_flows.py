@@ -1,0 +1,248 @@
+"""Equity (levered) and unlevered cash flow series for the return metrics.
+
+The cash flow engine's ``net_cash_flow`` is a hybrid: it charges every
+Use as a cost when it fires and subtracts debt service, but loan proceeds
+never arrive in it and loans are never repaid at sale (the sale shows up
+gross). An IRR on that series is neither levered nor unlevered.
+
+This module turns the series into the two the metrics name:
+
+* **Unlevered** = NCF + debt service, with refinance cash and exit prepay
+  penalties taken back out — the property's own cash flow, no loans.
+* **Levered (equity)** = NCF + the part of each month's shortfall that
+  outside capital (loans, grants) funds − loan payoffs at sale. Equity goes
+  in first, up to the deal's Equity Required (Uses − loans, the lender's
+  usual order); after that shortfalls are funded by each loan or grant up
+  to its amount (in stack order), and equity takes everything left — equity
+  is always the last funder, whatever its stack position. ``waterfall._allocate_capital_calls`` funds capital calls the same way.
+
+A loan paid **from leftover cash** (``source.leftover_cash``, FOLLOWUPS 250
+D — e.g. a seller note) has no scheduled payments: its interest builds up
+every month (on the unpaid interest too when it compounds), it takes its
+share of each month's leftover cash (interest first) ahead of equity, in
+stack (lien) order, and whatever it is still owed is due at sale. The
+waterfall's debt tier pays it the same way.
+
+Pure functions, no ORM: ``cashflow.py`` builds the inputs.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
+
+ZERO = Decimal("0")
+_CENT = Decimal("0.01")
+_TWELVE = Decimal("12")
+_HUNDRED = Decimal("100")
+PAYOFF_LABEL_PREFIX = "Loan Payoff Balance — "
+# Sources that fund shortfalls up to their amount ahead of equity; the
+# waterfall's capital calls fund the same ones (deferred developer fee and
+# float earnings are not cash at close, so equity carries those dollars).
+CAPPED_FUNDER_TYPES = {"debt", "grant", "forgivable_loan"}
+# Exit types under which a leftover-cash loan is repaid at sale.
+LEFTOVER_REPAID_EXIT_TYPES = {"full_payoff", "tranche_payoff"}
+
+
+@dataclass(frozen=True)
+class LeftoverCashTerms:
+    """How a loan paid from leftover cash accrues and pays.
+
+    ``annual_rate`` and ``share`` are fractions (0.05 = 5%)."""
+
+    annual_rate: Decimal
+    share: Decimal = Decimal("1")
+    compounds: bool = False
+
+
+def _cents(value: Decimal) -> Decimal:
+    return value.quantize(_CENT, rounding=ROUND_HALF_UP)
+
+
+def leftover_cash_terms(source: dict | None) -> LeftoverCashTerms | None:
+    """The loan's leftover-cash terms, or None when it pays on a schedule.
+
+    ``source.leftover_cash`` = ``{"share_pct" (default 100), "compounds",
+    "rate_pct" (default: the loan's ``interest_rate_pct``)}``. A bridge is
+    retired at its refinance, so it never pays this way."""
+    src = source or {}
+    lc = src.get("leftover_cash")
+    if not isinstance(lc, dict) or src.get("is_bridge"):
+        return None
+    try:
+        rate_pct = lc.get("rate_pct")
+        if rate_pct in (None, ""):
+            rate_pct = src.get("interest_rate_pct")
+        rate = Decimal(str(rate_pct or 0)) / _HUNDRED
+        raw_share = lc.get("share_pct")
+        share = Decimal(str(100 if raw_share in (None, "") else raw_share)) / _HUNDRED
+    except ArithmeticError:
+        return None
+    return LeftoverCashTerms(
+        annual_rate=max(rate, ZERO),
+        share=min(max(share, ZERO), Decimal("1")),
+        compounds=bool(lc.get("compounds")),
+    )
+
+
+def leftover_cash_accrue(
+    principal: Decimal, interest: Decimal, terms: LeftoverCashTerms,
+) -> Decimal:
+    """Unpaid interest after one more month."""
+    base = principal + (interest if terms.compounds else ZERO)
+    if base <= ZERO or terms.annual_rate <= ZERO:
+        return interest
+    return _cents(interest + base * terms.annual_rate / _TWELVE)
+
+
+def leftover_cash_payment(
+    principal: Decimal, interest: Decimal, cash: Decimal, terms: LeftoverCashTerms,
+) -> tuple[Decimal, Decimal]:
+    """(interest paid, principal paid) out of ``cash`` this month: the
+    loan's share of the leftover cash, interest first."""
+    if cash <= ZERO:
+        return ZERO, ZERO
+    budget = _cents(cash * terms.share)
+    to_interest = min(budget, interest)
+    to_principal = min(budget - to_interest, principal)
+    return to_interest, to_principal
+
+
+@dataclass
+class Funder:
+    """One source in funding order.
+
+    ``kind`` "capped" = a loan or grant that funds shortfalls up to ``cap``;
+    "equity" = absorbs whatever is left (stops the walk). ``payoff_fraction``
+    = payoff balance at sale ÷ principal (0 for grants, forgiven loans and
+    bridges retired before the sale). A capped funder with ``leftover`` set
+    is paid from leftover cash; its ``payoff_fraction`` is 1 when what it is
+    owed is repaid at sale, 0 when forgiven.
+    """
+
+    kind: str
+    cap: Decimal = ZERO
+    payoff_fraction: Decimal = ZERO
+    funded: Decimal = field(default=ZERO)
+    # Leftover-cash loans only: terms, principal still owed, unpaid interest.
+    leftover: LeftoverCashTerms | None = None
+    principal_owed: Decimal = field(default=ZERO)
+    interest_owed: Decimal = field(default=ZERO)
+
+
+def equity_series(
+    ncf: list[Decimal], funders: list[Funder], exit_index: int | None,
+    equity_first: Decimal = ZERO,
+) -> list[Decimal]:
+    """Equity's cash flow by period (negative = equity puts money in).
+
+    ``equity_first`` = equity's share that goes in before any loan draws
+    (the deal's Equity Required)."""
+    out: list[Decimal] = []
+    quota = max(ZERO, equity_first)
+    for idx, amount in enumerate(ncf):
+        eq = amount
+        if amount < ZERO:
+            need = -amount
+            own = min(need, quota)
+            quota -= own
+            need -= own
+            for f in funders:
+                if need <= ZERO:
+                    break
+                if f.kind == "equity":
+                    break
+                room = f.cap - f.funded
+                if room <= ZERO:
+                    continue
+                take = min(need, room)
+                f.funded += take
+                if f.leftover is not None:
+                    f.principal_owed += take
+                need -= take
+                eq += take
+        is_exit = exit_index is not None and idx == exit_index
+        for f in funders:
+            if f.leftover is not None:
+                f.interest_owed = leftover_cash_accrue(
+                    f.principal_owed, f.interest_owed, f.leftover)
+        if not is_exit and eq > ZERO:
+            for f in funders:
+                if f.leftover is None or eq <= ZERO:
+                    continue
+                paid_i, paid_p = leftover_cash_payment(
+                    f.principal_owed, f.interest_owed, eq, f.leftover)
+                f.interest_owed -= paid_i
+                f.principal_owed -= paid_p
+                eq -= paid_i + paid_p
+        if is_exit:
+            for f in funders:
+                if f.kind == "equity":
+                    continue
+                if f.leftover is not None:
+                    eq -= (f.principal_owed + f.interest_owed) * f.payoff_fraction
+                    f.principal_owed = ZERO
+                    f.interest_owed = ZERO
+                elif f.funded > ZERO:
+                    eq -= f.funded * f.payoff_fraction
+        out.append(eq)
+    return out
+
+
+def unlevered_series(
+    ncf: list[Decimal], debt_service: list[Decimal], financing: list[Decimal],
+) -> list[Decimal]:
+    """NCF + debt service − loan-driven cash already in NCF (``financing``:
+    refinance net proceeds positive, exit prepay penalties negative)."""
+    return [
+        n + d - f
+        for n, d, f in zip(ncf, debt_service, financing, strict=True)
+    ]
+
+
+def _vt(module) -> str:
+    return str(getattr(module, "vehicle_type", None) or "").replace("VehicleType.", "")
+
+
+def funders_in_stack_order(
+    capital_modules: list, payoff_fractions: dict, caps: dict | None = None,
+) -> list[Funder]:
+    """Funding order — mirrors the waterfall's capital calls: loans/grants
+    in stack order up to their amount (``caps`` overrides ``source.amount``,
+    e.g. a project's share of a shared loan), then equity takes the rest
+    (equity last even when its stack position is lower). A takeout loan is left out: its proceeds
+    arrive through the refinance event already in the cash flow."""
+    funders: list[Funder] = []
+    for m in sorted(capital_modules, key=lambda m: (
+        _vt(m) == "equity",
+        getattr(m, "stack_position", 0) or 0, str(getattr(m, "label", "")).lower()
+    )):
+        vt = _vt(m)
+        src = getattr(m, "source", None) or {}
+        if vt == "equity":
+            funders.append(Funder(kind="equity"))
+            continue
+        if vt not in CAPPED_FUNDER_TYPES or src.get("construction_retirement"):
+            continue
+        cap = (caps or {}).get(m.id)
+        if cap is None:
+            try:
+                cap = Decimal(str(src.get("amount") or 0))
+            except ArithmeticError:
+                cap = ZERO
+        if cap <= ZERO:
+            continue
+        terms = leftover_cash_terms(src) if vt == "debt" else None
+        if terms is not None:
+            exit_type = str(((getattr(m, "exit_terms", None) or {}).get("exit_type"))
+                            or "full_payoff")
+            funders.append(Funder(
+                kind="capped", cap=cap, leftover=terms,
+                payoff_fraction=Decimal("1") if exit_type in LEFTOVER_REPAID_EXIT_TYPES else ZERO,
+            ))
+            continue
+        funders.append(Funder(
+            kind="capped", cap=cap,
+            payoff_fraction=payoff_fractions.get(m.id, ZERO),
+        ))
+    return funders

@@ -1,0 +1,376 @@
+"""OM reader: Claude reads a forwarded OM PDF and cites where each number is.
+
+FOLLOWUPS 258. Steph forwards a broker email with an OM attached; this reads
+the PDF(s) and the email text together and returns each deal field as
+
+    value as printed + the quoted passage + the page it is on
+
+then checks every one against the PDF itself: the value must be printed on the
+cited page (found with PDFium, which also gives the box drawn on the review
+page). A number whose source cannot be found on the page is kept, so Steph can
+see what Claude said, but it is NOT pre-filled into the deal -- no silent
+numbers (the FLATS cautious rule: a wrong number costs more than a blank).
+
+Why a line-per-field prompt and not structured outputs: citations cannot be
+combined with structured outputs (HTTP 400), so the documented way to get
+cited fields is to ask for one line per field and parse it in code.
+
+The reader is a plain function of (documents in) -> (fields out); a home
+reader can replace ``read_om`` later without touching the review page.
+"""
+
+from __future__ import annotations
+
+import base64
+import logging
+import re
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
+from typing import Any
+
+from app.services.om_pages import Box, locate, read_page, squash
+
+logger = logging.getLogger(__name__)
+
+# --- what is read ---------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class FieldSpec:
+    key: str
+    label: str
+    #: money | int | pct | area | lot | year | text | pages
+    kind: str
+    hint: str
+
+
+FIELDS: tuple[FieldSpec, ...] = (
+    FieldSpec("property_name", "Property name", "text", "the property's marketing name"),
+    FieldSpec("address", "Address", "text", "street address, city, state, ZIP of the property"),
+    FieldSpec("asking_price", "Asking price", "money", "list / asking / offering price"),
+    FieldSpec("unit_count", "Units", "int", "number of residential units (or suites)"),
+    FieldSpec("property_type", "Property type", "text", "e.g. multifamily, mixed-use, retail, land"),
+    FieldSpec("building_sf", "Building SF", "area", "gross or rentable building square feet"),
+    FieldSpec("lot_size", "Lot size", "lot", "lot / land area, in SF or acres as printed"),
+    FieldSpec("year_built", "Year built", "year", "year built"),
+    FieldSpec("noi", "NOI (in place)", "money", "current / in-place annual net operating income, not pro forma"),
+    FieldSpec("cap_rate", "Cap rate", "pct", "current / in-place cap rate at the asking price"),
+    FieldSpec("occupancy", "Occupancy", "pct", "current physical occupancy"),
+    FieldSpec("gross_rent", "Gross scheduled rent", "money", "current annual gross scheduled / potential rent"),
+    FieldSpec("operating_expenses", "Operating expenses", "money", "current annual total operating expenses"),
+    FieldSpec("zoning", "Zoning", "text", "zoning designation"),
+    FieldSpec("apn", "APN / tax lot", "text", "assessor parcel number(s) / tax lot ID"),
+    FieldSpec("broker_name", "Broker", "text", "listing broker's name"),
+    FieldSpec("broker_email", "Broker email", "text", "listing broker's email address"),
+    FieldSpec("broker_phone", "Broker phone", "text", "listing broker's phone number"),
+    FieldSpec("rent_roll_pages", "Rent roll pages", "pages",
+              "the rent roll table: value = its heading as printed, then (pages X-Y) for the pages it spans"),
+    FieldSpec("operating_statement_pages", "Operating statement pages", "pages",
+              "the income/expense (operating) statement: value = its heading as printed, then (pages X-Y)"),
+)
+FIELD_BY_KEY = {f.key: f for f in FIELDS}
+
+SYSTEM = (
+    "You read commercial real estate offering memorandums (OMs) and the broker "
+    "emails they arrive with, for an underwriting team that checks every number "
+    "against the page it came from."
+)
+
+
+def instructions() -> str:
+    lines = "\n".join(f"- {f.key}: {f.hint}" for f in FIELDS)
+    return (
+        "Read the documents above and write one line per field below that they "
+        "state, in exactly this form:\n\n"
+        "key | value exactly as printed\n\n"
+        "Rules:\n"
+        "- Cite the passage each value comes from.\n"
+        "- Copy the value exactly as printed (keep $, commas, %, units). Do not "
+        "round, convert, compute or estimate. Skip any field the documents do not "
+        "state outright.\n"
+        "- Where a figure appears as both current/in-place and pro forma, give the "
+        "current/in-place one.\n"
+        "- One line per field, keys spelled exactly as listed, nothing else on "
+        "the line. After the fields you may add lines starting `note |` for "
+        "anything the underwriter should know (conflicting figures, scanned "
+        "pages you could not cite).\n\n"
+        f"Fields:\n{lines}"
+    )
+
+
+# --- what comes back ------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Source:
+    """One cited passage: which document, which page(s), the quoted text."""
+
+    doc: int
+    quote: str
+    start_page: int | None = None  # PDFs only, 1-based
+    end_page: int | None = None  # PDFs only, exclusive
+
+
+@dataclass
+class OmField:
+    key: str
+    printed: str
+    sources: list[Source] = field(default_factory=list)
+    #: boxed (on the PDF page) | email (quoted from the email text) |
+    #: quoted (cited, but the value is not printed on the cited page) |
+    #: unsourced (no citation that holds the value)
+    state: str = "unsourced"
+    doc: int | None = None
+    page: int | None = None
+    quote: str = ""
+    boxes: list[Box] = field(default_factory=list)
+    normalized: str | None = None
+    #: The staged file (Redis task id) the source page belongs to.
+    task_id: str | None = None
+
+    @property
+    def prefill(self) -> bool:
+        """Only numbers whose source was found go into the deal unasked."""
+        return self.state in ("boxed", "email") and self.normalized is not None
+
+
+@dataclass
+class OmReading:
+    fields: list[OmField]
+    notes: list[str]
+    usage: dict[str, int]
+    model: str
+    raw_text: str
+
+
+@dataclass(frozen=True, slots=True)
+class OmDocument:
+    """One document sent to the reader: a PDF (bytes) or the email text."""
+
+    title: str
+    pdf: bytes | None = None
+    text: str | None = None
+    task_id: str | None = None
+
+
+_LINE = re.compile(r"^\s*[-*]?\s*`?([a-z_]+)`?\s*\|\s*(.+?)\s*$")
+
+
+def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[str], str]:
+    """Turn the reply's text blocks into fields with the citations on each line.
+
+    Cited spans come back as their own text blocks, so a line can be split
+    across blocks; every citation on any block that overlaps a line belongs to
+    that line.
+    """
+    text = ""
+    spans: list[tuple[int, int, list[Any]]] = []
+    for block in blocks:
+        if getattr(block, "type", None) != "text":
+            continue
+        start = len(text)
+        text += block.text
+        cits = list(getattr(block, "citations", None) or [])
+        if cits:
+            spans.append((start, len(text), cits))
+
+    fields: dict[str, OmField] = {}
+    notes: list[str] = []
+    pos = 0
+    for raw in text.split("\n"):
+        line_start, line_end = pos, pos + len(raw)
+        pos = line_end + 1
+        m = _LINE.match(raw)
+        if not m:
+            continue
+        key, value = m.group(1), m.group(2).strip()
+        if key == "note":
+            notes.append(value)
+            continue
+        if key not in FIELD_BY_KEY or key in fields or not value:
+            continue
+        sources: list[Source] = []
+        for s0, s1, cits in spans:
+            if s1 <= line_start or s0 >= line_end:
+                continue
+            for c in cits:
+                ctype = getattr(c, "type", "")
+                if ctype == "page_location":
+                    sources.append(Source(c.document_index, c.cited_text or "",
+                                          c.start_page_number, c.end_page_number))
+                elif ctype == "char_location":
+                    sources.append(Source(c.document_index, c.cited_text or ""))
+        fields[key] = OmField(key=key, printed=value, sources=sources)
+    return list(fields.values()), notes, text
+
+
+# --- checking each field against the PDF ----------------------------------
+
+_PAGES = re.compile(r"\(?\s*pages?\s*(\d{1,4})(?:\s*[-–to]+\s*(\d{1,4}))?\s*\)?", re.I)
+
+
+def _printed_part(f: OmField) -> str:
+    """What should literally be on the page: a pages field's heading only."""
+    if FIELD_BY_KEY[f.key].kind == "pages":
+        return _PAGES.sub("", f.printed).strip(" -,;")
+    return f.printed
+
+
+def verify(
+    fields: list[OmField],
+    docs: Sequence[OmDocument],
+    page_reader: Callable[[bytes, int], Any] = read_page,
+) -> None:
+    """Set each field's state, page, quote and boxes from its citations."""
+    for f in fields:
+        want = _printed_part(f)
+        quoted_doc: Source | None = None
+        for src in f.sources:
+            if not 0 <= src.doc < len(docs):
+                continue
+            doc = docs[src.doc]
+            if doc.pdf is None:
+                if squash(want) and squash(want) in squash(src.quote):
+                    f.state, f.doc, f.quote = "email", src.doc, src.quote
+                    break
+                continue
+            first = src.start_page or 1
+            last = max((src.end_page or first + 1) - 1, first)
+            for n in range(first, last + 1):
+                page = page_reader(doc.pdf, n)
+                if page is None:
+                    continue
+                boxes = locate(page, want, src.quote)
+                if boxes:
+                    f.state, f.doc, f.page, f.quote, f.boxes = "boxed", src.doc, n, src.quote, boxes
+                    break
+            if f.state == "boxed":
+                break
+            if quoted_doc is None and squash(want) in squash(src.quote):
+                quoted_doc = src
+        if f.state == "unsourced" and quoted_doc is not None:
+            f.state, f.doc, f.page, f.quote = "quoted", quoted_doc.doc, quoted_doc.start_page, quoted_doc.quote
+        if f.doc is not None:
+            f.task_id = docs[f.doc].task_id
+        f.normalized = normalize(f)
+
+
+# --- turning printed values into stored ones -------------------------------
+
+_NUM = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+
+
+def _number(text: str) -> Decimal | None:
+    m = _NUM.search(text.replace("$", ""))
+    if not m:
+        return None
+    try:
+        return Decimal(m.group(0).replace(",", ""))
+    except InvalidOperation:
+        return None
+
+
+def _money(text: str) -> Decimal | None:
+    """"$2,450,000" -> 2450000; "$2.45M" / "$2.45 million" -> 2450000."""
+    m = _NUM.search(text)
+    if not m:
+        return None
+    try:
+        n = Decimal(m.group(0).replace(",", ""))
+    except InvalidOperation:
+        return None
+    after = text[m.end():].lower()
+    if re.match(r"\s*(mm\b|m\b|million)", after):
+        n *= Decimal(1_000_000)
+    elif re.match(r"\s*(k\b|thousand)", after):
+        n *= Decimal(1_000)
+    return n
+
+
+def normalize(f: OmField) -> str | None:
+    """The value as the deal stores it, or None when it cannot be read."""
+    kind = FIELD_BY_KEY[f.key].kind
+    text = f.printed
+    if kind == "text":
+        return text.strip() or None
+    if kind == "pages":
+        m = _PAGES.search(text)
+        if m:
+            a, b = m.group(1), m.group(2)
+            return f"{a}-{b}" if b and b != a else a
+        return str(f.page) if f.page else None
+    if kind == "money":
+        n = _money(text)
+        return str(n.quantize(Decimal("1"))) if n is not None else None
+    if kind == "pct":
+        n = _number(text)
+        return str(n) if n is not None else None
+    if kind == "int":
+        n = _number(text)
+        return str(int(n)) if n is not None else None
+    if kind == "year":
+        m = re.search(r"\b(1[7-9]\d\d|20\d\d)\b", text)
+        return m.group(1) if m else None
+    if kind in ("area", "lot"):
+        n = _number(text)
+        if n is None:
+            return None
+        if kind == "lot" and re.search(r"\bac(re)?s?\b|\bac\.", text.lower()):
+            n = n * Decimal(43560)
+        return str(n.quantize(Decimal("1")))
+    return None
+
+
+# --- the call ---------------------------------------------------------------
+
+
+def build_content(docs: Sequence[OmDocument]) -> list[dict[str, Any]]:
+    content: list[dict[str, Any]] = []
+    for doc in docs:
+        if doc.pdf is not None:
+            source = {"type": "base64", "media_type": "application/pdf",
+                      "data": base64.standard_b64encode(doc.pdf).decode()}
+        else:
+            source = {"type": "text", "media_type": "text/plain", "data": doc.text or ""}
+        content.append({"type": "document", "source": source, "title": doc.title[:200],
+                        "citations": {"enabled": True}})
+    content.append({"type": "text", "text": instructions()})
+    return content
+
+
+def read_om(
+    docs: Sequence[OmDocument],
+    *,
+    api_key: str,
+    model: str,
+    effort: str = "medium",
+    client: Any = None,
+    page_reader: Callable[[bytes, int], Any] = read_page,
+) -> OmReading:
+    """Send the documents to Claude, parse the cited lines, check each one."""
+    if client is None:
+        import anthropic
+
+        client = anthropic.Anthropic(api_key=api_key, timeout=600.0)
+    with client.beta.messages.stream(
+        model=model,
+        max_tokens=16000,
+        system=SYSTEM,
+        messages=[{"role": "user", "content": build_content(docs)}],
+        output_config={"effort": effort},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+    ) as stream:
+        message = stream.get_final_message()
+    if getattr(message, "stop_reason", None) == "refusal":
+        raise RuntimeError("Claude declined to read this document")
+    fields, notes, raw = parse_response(message.content)
+    verify(fields, docs, page_reader)
+    usage = getattr(message, "usage", None)
+    use = {
+        "input_tokens": int(getattr(usage, "input_tokens", 0) or 0),
+        "output_tokens": int(getattr(usage, "output_tokens", 0) or 0),
+    }
+    return OmReading(fields=fields, notes=notes, usage=use,
+                     model=str(getattr(message, "model", model)), raw_text=raw)

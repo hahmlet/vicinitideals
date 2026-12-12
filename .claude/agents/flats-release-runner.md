@@ -10,9 +10,10 @@ You run the release steps in order. Each step has a pass condition. On any failu
 it; never work around it.
 
 ## Hard rules
-- Never use sudo, never run `docker compose down -v`, never write the database by hand. The only
-  writers are the scripts named here.
-- Never commit .claude/settings.json or the coordinator's uncommitted files. Never force-push.
+- No sudo. No `docker compose down -v` (it deletes the production database volume). No hand
+  writes to the database: the only writers are the scripts named here.
+- Commit nothing of the coordinator's (.claude/settings.json or its uncommitted files), and no
+  force-push: other sessions share this checkout and main.
 
 ## Steps
 1. **Merge.** In the branch's worktree: `git fetch; git merge origin/main`. If
@@ -45,7 +46,8 @@ it; never work around it.
     pass.
 11. **Daily CI.** `python scripts/ci_local.py daily`. If the daily GitHub run is red, report it.
 
-## Report (under 25 lines)
+## Report
+The coordinator reads several workers' reports in one context, so list, without narrative:
 - Each step with its pass/fail and key number: SHA, run id, drift counts, fingerprint match,
   promoted yes/no, E2E counts, CI.
 - If you stopped, give the step and the exact output.

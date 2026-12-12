@@ -28,6 +28,7 @@ def _diag(msg: str) -> None:
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from sqlalchemy.orm.attributes import set_committed_value as _set_committed_value
 
 from app.models.cashflow import (
     CashFlow,
@@ -51,6 +52,21 @@ from app.engines.bank_account_extractor import (
     extract_operating_proof_window,
 )
 from app.engines.newton_solve import solve_principal_for_dscr
+from app.engines.equity_flows import (
+    PAYOFF_LABEL_PREFIX,
+    equity_series as _equity_series,
+    funders_in_stack_order as _funders_in_stack_order,
+    leftover_cash_terms as _leftover_cash_terms,
+    unlevered_series as _unlevered_series,
+)
+from app.engines.loan_schedule import (
+    PaymentTerms as _PaymentTerms,
+    build_loan_schedule as _build_loan_schedule,
+    has_custom_payments as _has_custom_payments,
+    monthly_equivalent_ds_per_dollar as _monthly_equivalent_ds_per_dollar,
+    payment_terms_from_carry as _payment_terms_from_carry,
+    schedule_from_legacy_carry as _schedule_from_legacy_carry,
+)
 from types import SimpleNamespace as _SN
 from app.engines.source_routing import route_use_to_sources as _route_use_to_sources
 
@@ -99,6 +115,7 @@ MONEY_PLACES = Decimal("0.000001")
 ZERO = Decimal("0")
 ONE = Decimal("1")
 HUNDRED = Decimal("100")
+_XIRR_MAX_PCT = Decimal("1000000")  # 1,000,000% a year; beyond is noise
 PLACEHOLDER_DSCR = Decimal("1.250000")
 # Max annual rent increase for LTL catchup — prevents unrealistic 20%+ jumps
 LTL_CATCHUP_CAP_PCT = Decimal("10")
@@ -130,6 +147,7 @@ def _run_bank_account_proof(
     milestone_dates: dict | None,
     construction_monthly: list | None = None,
     dev_fee_paydowns_by_period: dict[int, Decimal] | None = None,
+    payment_interval_months: int = 1,
 ) -> dict | None:
     """Run the bank-account solvency proof.
 
@@ -247,6 +265,7 @@ def _run_bank_account_proof(
         cash_flow_rows=cash_flow_rows,
         co_period=co_period,
         stabilized_period=stab_period,
+        payment_interval_months=payment_interval_months,
     )
 
     return {
@@ -273,6 +292,7 @@ def _validate_stabilization_anchor(
     cash_flow_rows: list,
     co_period: int,
     stabilized_period: int | None,
+    payment_interval_months: int = 1,
 ) -> dict | None:
     """Compare the user-anchored Stabilization to the curve-derived one.
 
@@ -305,19 +325,34 @@ def _validate_stabilization_anchor(
     if not rows_by_period:
         return None
 
-    # First operating-window month where NOI >= DS.
+    # First operating-window month where NOI >= DS. Loans paid less often
+    # than monthly (``payment_interval_months`` > 1: quarterly / semi-annual
+    # / annual) are compared on the NOI of the months the payment covers, so
+    # a coupon month is not judged against one month of rent. Default
+    # interval 1 → one month of NOI, exactly as before.
     curve_period: int | None = None
-    for p in sorted(rows_by_period):
-        if p < co_period:
-            continue
+    _interval = max(1, int(payment_interval_months or 1))
+    _sorted_periods = sorted(rows_by_period)
+    _last_payment_idx: int | None = None
+    for _idx, p in enumerate(_sorted_periods):
         row = rows_by_period[p]
-        noi = Decimal(str(getattr(row, "noi", 0) or 0))
         ds = Decimal(str(getattr(row, "debt_service", 0) or 0))
-        if ds <= ZERO:
-            # No DS this month (post-payoff or fully IR-funded with the
-            # sweep already covering it) — not a meaningful comparison.
+        if p < co_period or ds <= ZERO:
+            # Before CO, or no DS this month (between payments, post-payoff,
+            # or fully IR-funded) — not a comparison month.
+            if ds > ZERO:
+                _last_payment_idx = _idx
             continue
-        if noi >= ds:
+        _span = _interval
+        if _last_payment_idx is not None:
+            _span = min(_span, _idx - _last_payment_idx)
+        _last_payment_idx = _idx
+        _window_noi = sum(
+            (Decimal(str(getattr(rows_by_period[_sorted_periods[j]], "noi", 0) or 0))
+             for j in range(max(0, _idx - _span + 1), _idx + 1)),
+            ZERO,
+        )
+        if _window_noi >= ds:
             curve_period = p
             break
 
@@ -419,15 +454,18 @@ async def compute_cash_flows(
         raise ValueError(f"Deal {deal_uuid} has no Project with OperationalInputs")
 
     last_summary: dict[str, Any] = {}
-    for project in projects:
-        last_summary = await _compute_project_cashflow(
-            deal_model=deal_model,
-            deal_uuid=deal_uuid,
-            project=project,
-            session=session,
-            project_start_override=start_overrides.get(project.id),
-            construction_monthly=construction_monthly,
-        )
+    try:
+        for project in projects:
+            last_summary = await _compute_project_cashflow(
+                deal_model=deal_model,
+                deal_uuid=deal_uuid,
+                project=project,
+                session=session,
+                project_start_override=start_overrides.get(project.id),
+                construction_monthly=construction_monthly,
+            )
+    finally:
+        _restore_leftover_cash_carry(session)
 
     # Phase D: reconcile module.source["amount"] = Σ(junction.amount) across all projects.
     # For single-project scenarios this is a no-op. For shared sources spanning multiple
@@ -469,6 +507,7 @@ async def _compute_project_cashflow(
     capital_modules = await _per_project_capital_modules(
         session, deal_uuid, project.id
     )
+    _leftover_cash_carry_overlay(session, capital_modules)
 
     # Build milestone_dates from ORM Milestone records, overlaying any stored in inputs
     orm_milestones = list((await session.execute(
@@ -602,12 +641,26 @@ async def _compute_project_cashflow(
     from app.engines.grant_caps import resolve_grant_caps
     await resolve_grant_caps(capital_modules, use_lines, session)
 
+    # Coverage tested over the projection (FOLLOWUPS 250 C): when any loan
+    # tests every loan year, project NOI month by month first. NOI does not
+    # depend on debt, so a debt-free pass of the same period function gives
+    # the exact NOI the cash flow will show.
+    _noi_by_period: list[Decimal] | None = None
+    if any(_dscr_test_every_year(m) for m in capital_modules if _is_debt_cm(m)):
+        _noi_by_period = _project_noi_by_period(
+            deal_uuid=deal_uuid, project_id=project.id, phases=phases, inputs=inputs,
+            streams=streams, expense_lines=expense_lines, income_mode=income_mode,
+        )
+
     # Pre-size any auto_size=True debt modules before computing debt service
     await _auto_size_debt_modules(
         capital_modules, inputs, streams, expense_lines, use_lines, phases, session,
         prev_noi_stabilized=prev_noi_stabilized,
         income_mode=income_mode,
+        noi_by_period=_noi_by_period,
     )
+    if _noi_by_period is not None:
+        _write_coverage_by_year(capital_modules, _noi_by_period, phases)
 
     # After debt sizing, auto-size any DDF module with auto_size=True.
     # DDF is always last-resort: fills residual gap after all other sources.
@@ -635,7 +688,7 @@ async def _compute_project_cashflow(
     # two-phase DS constants and handled per-period instead.
     _schedule_module_ids: set = set()
     for _scm in capital_modules:
-        if _is_debt_cm(_scm) and (_scm.carry or {}).get("schedule"):
+        if _is_debt_cm(_scm) and _effective_carry_schedule(_scm):
             _schedule_module_ids.add(_scm.id)
 
     construction_debt_monthly = _sum_debt_service(
@@ -650,6 +703,14 @@ async def _compute_project_cashflow(
     _schedule_period_ds: dict[int, Decimal] = {}
     for _scm in capital_modules:
         if _scm.id not in _schedule_module_ids:
+            continue
+        if _has_custom_payments(_scm.carry or {}):
+            # Custom payment calendar / amortization shape: lay the loan out
+            # month by month (lumpy payments, rounded principal, payoff).
+            for _abs_m, _ds in _custom_payment_schedule_ds(
+                _scm, phases, _milestone_month_map, _total_months
+            ).items():
+                _schedule_period_ds[_abs_m] = _schedule_period_ds.get(_abs_m, ZERO) + _ds
             continue
         _scm_carry = _scm.carry or {}
         _scm_schedule = _scm_carry.get("schedule", [])
@@ -708,7 +769,7 @@ async def _compute_project_cashflow(
                 prepay_penalty = _q(bridge_balloon * ppct / HUNDRED)
         # Total Finance Costs for the perm loan — per-module rate (source.finance_cost_pct)
         # with fallback to DEFAULT_FINANCE_COST_PCT. ``cm`` here is the perm module.
-        perm_financing_costs = _q(perm_amount * _resolve_fc_rate(cm))
+        perm_financing_costs = _q(perm_amount * (_resolve_fc_rate(cm) + _resolve_oid_rate(cm)))
         net_refi = _q(perm_amount - bridge_balloon - prepay_penalty - perm_financing_costs)
         _refi_event = {
             "perm_amount": perm_amount,
@@ -761,6 +822,12 @@ async def _compute_project_cashflow(
     cash_flow_rows: list[CashFlow] = []
     line_item_rows: list[CashFlowLineItem] = []
     net_cash_flow_series: list[Decimal] = []
+    # Loan-driven cash already inside NCF (refi net proceeds +, exit prepay
+    # penalties −), per period — taken back out of the unlevered series.
+    _financing_series: list[Decimal] = []
+    _period_financing = ZERO
+    _exit_series_idx: int | None = None
+    _payoff_fractions: dict = {}
     draw_event_rows: list[CapitalDrawEvent] = []
 
     # Phase E: start at zero. Capital draws flow in period-by-period as uses fire.
@@ -774,6 +841,7 @@ async def _compute_project_cashflow(
     # Resolve operating reserve amount once — used to reset capital balance at
     # start of first operational phase so the invariant holds:
     #   Capital Balance[first stab month] = reserve + min(0, NCF)
+    _or_earn_rate = _to_decimal(getattr(inputs, "operation_reserve_earnings_rate_pct", None) or 0)
     _op_reserve_amount = next(
         (_to_decimal(ul.amount) for ul in use_lines
          if getattr(ul, "label", "") == "Operating Reserve"),
@@ -910,6 +978,7 @@ async def _compute_project_cashflow(
                     period_result["net_cash_flow"] = _q(
                         period_result["net_cash_flow"] + _net
                     )
+                    _period_financing += _net
                     _refi_injected = True
 
 
@@ -955,7 +1024,11 @@ async def _compute_project_cashflow(
                     _pp_io = int((_pp_carry.get("io_period_months") or 0))
                     # months active = total hold period
                     _pp_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
-                    _pp_bal = _balloon_balance(_pp_amt, _pp_rate, _pp_amort, _pp_months, io_months=_pp_io)
+                    _pp_bal = _custom_payment_balance(
+                        _pp_cm, phases, _pp_months - _loan_start_abs_month(_pp_cm, phases)
+                    )
+                    if _pp_bal is None:
+                        _pp_bal = _balloon_balance(_pp_amt, _pp_rate, _pp_amort, _pp_months, io_months=_pp_io)
                     _pp_cost = _q(_pp_bal * _pp_pct / HUNDRED)
                     if _pp_cost > ZERO:
                         period_result["line_items"].append(_expense_line_item(
@@ -970,6 +1043,27 @@ async def _compute_project_cashflow(
                         period_result["net_cash_flow"] = _q(
                             period_result["net_cash_flow"] - _pp_cost
                         )
+                        _period_financing -= _pp_cost
+                # Loan payoff balances at sale (informational: NCF keeps the
+                # gross sale; the levered series and the waterfall's debt
+                # tiers repay these).
+                _exit_series_idx = len(net_cash_flow_series)
+                for _po_cm in capital_modules:
+                    _po_frac = _exit_payoff_fraction(_po_cm, phases)
+                    if _po_frac is None:
+                        continue
+                    _payoff_fractions[_po_cm.id] = _po_frac
+                    _po_amt = _to_decimal((_po_cm.source or {}).get("amount"))
+                    period_result["line_items"].append(_expense_line_item(
+                        deal_uuid, period,
+                        LineItemCategory.capital_event,
+                        f"{PAYOFF_LABEL_PREFIX}{getattr(_po_cm, 'label', 'Debt')}",
+                        _q(_po_amt * _po_frac),
+                        {"phase": "exit", "direction": "informational",
+                         "detail": "loan_payoff_balance",
+                         "capital_module_id": str(_po_cm.id),
+                         "payoff_fraction": float(_po_frac)},
+                    ))
 
             # Phase E: per-period draw inflow — capital arrives as uses fire.
             # BALANCE_ONLY reserves injected as lump at phase start (month_index==0).
@@ -1033,6 +1127,25 @@ async def _compute_project_cashflow(
             #   Post-seed (stabilized): positive NCF is distributable profit — do NOT
             #     add to balance.  Negative NCF drains the reserve — DO subtract.
             _is_stabilized = phase.period_type == PeriodType.stabilized
+            # Reserve earnings (FOLLOWUPS 250 B): once the Operating Reserve
+            # is seeded, its balance earns the input rate, paid into the
+            # month's cash flow (a bond DSRF's earnings credited against debt
+            # service). Not NOI and not debt service, so DSCR is untouched.
+            if (
+                _or_earn_rate > ZERO and _operating_reserve_seeded
+                and phase.period_type != PeriodType.exit
+            ):
+                _res_bal = min(max(cumulative_cash_flow, ZERO), _op_reserve_amount)
+                _res_earn = _q(_res_bal * _or_earn_rate / HUNDRED / Decimal("12"))
+                if _res_earn > ZERO:
+                    period_result["line_items"].append(_expense_line_item(
+                        deal_uuid, period, LineItemCategory.capital_event,
+                        "Reserve Interest Earnings", _res_earn,
+                        {"phase": phase.period_type.value, "direction": "inflow",
+                         "detail": "reserve_earnings",
+                         "earnings_rate_pct": float(_or_earn_rate)},
+                    ))
+                    period_result["net_cash_flow"] = _q(period_result["net_cash_flow"] + _res_earn)
             _ncf = period_result["net_cash_flow"]
             cumulative_cash_flow += _draw
             if _is_stabilized and not _operating_reserve_seeded:
@@ -1064,6 +1177,8 @@ async def _compute_project_cashflow(
             )
             line_item_rows.extend(period_result["line_items"])
             net_cash_flow_series.append(_q(period_result["net_cash_flow"]))
+            _financing_series.append(_period_financing)
+            _period_financing = ZERO
             period += 1
 
     # Phase E: bulk-insert draw events for this project (prior rows purged above
@@ -1172,8 +1287,20 @@ async def _compute_project_cashflow(
         else ZERO
     )
 
-    project_irr_unlevered = _compute_xirr(net_cash_flow_series)
-    project_irr_levered = project_irr_unlevered
+    # Unlevered = the property's own cash; levered = equity's cash after
+    # loans fund shortfalls and are repaid at sale (app/engines/equity_flows).
+    _ds_series = [_to_decimal(r.debt_service) for r in cash_flow_rows]
+    project_irr_unlevered = _compute_xirr(
+        _unlevered_series(net_cash_flow_series, _ds_series, _financing_series)
+    )
+    project_irr_levered = _compute_xirr(
+        _equity_series(
+            net_cash_flow_series,
+            _funders_in_stack_order(capital_modules, _payoff_fractions),
+            _exit_series_idx,
+            equity_first=_q(equity_required),
+        )
+    )
 
     outputs = OperationalOutputs(
         scenario_id=deal_uuid,
@@ -1219,6 +1346,13 @@ async def _compute_project_cashflow(
         milestone_dates=milestone_dates,
         construction_monthly=construction_monthly,
         dev_fee_paydowns_by_period=prev_dev_fee_paydowns,
+        payment_interval_months=max(
+            [
+                _payment_terms_from_carry(_m.carry or {}).interest_every_months
+                for _m in capital_modules
+                if _is_debt_cm(_m) and _has_custom_payments(_m.carry or {})
+            ] or [1]
+        ),
     )
     if bank_account_proof is not None:
         summary["bank_account_proof"] = bank_account_proof
@@ -1560,6 +1694,33 @@ async def _reconcile_module_amounts_from_junctions(
             continue
         src["amount"] = str(total_dec)
         module.source = src
+
+
+_LC_RESTORE_KEY = "leftover_cash_carry_restore"
+
+
+def _leftover_cash_carry_overlay(session: AsyncSession, capital_modules: list) -> None:
+    """A loan paid from leftover cash (FOLLOWUPS 250 D) has no scheduled
+    payments, no interest reserve and no capitalized interest: for this run
+    its carry reads as "none" everywhere in the engine. Its interest and
+    payments live in the levered series and the waterfall
+    (``app/engines/equity_flows.py``). The stored carry is untouched (the
+    in-memory value is set without marking the row dirty, and restored when
+    the run ends), so switching the loan back to scheduled payments brings
+    its old settings back."""
+    restore = session.info.setdefault(_LC_RESTORE_KEY, {})
+    for m in capital_modules:
+        if not _is_debt_cm(m) or _leftover_cash_terms(getattr(m, "source", None)) is None:
+            continue
+        if m.id in restore:
+            continue  # shared loan already overlaid by an earlier project
+        restore[m.id] = (m, m.carry)
+        _set_committed_value(m, "carry", {"carry_type": "none"})
+
+
+def _restore_leftover_cash_carry(session: AsyncSession) -> None:
+    for m, carry in (session.info.pop(_LC_RESTORE_KEY, None) or {}).values():
+        _set_committed_value(m, "carry", carry)
 
 
 async def _per_project_capital_modules(
@@ -2126,6 +2287,46 @@ def _resolve_fc_rate(module) -> Decimal:
     except (TypeError, ValueError, InvalidOperation):
         return DEFAULT_FINANCE_COST_PCT / HUNDRED
 
+OID_LABEL_SUFFIX = " — Original Issue Discount"
+
+
+def _resolve_oid_rate(module) -> Decimal:
+    """Original issue discount as a fraction of face value.
+
+    ``module.source.issue_price_pct`` is the price investors pay per $100 of
+    face value (e.g. 94 for a bond sold at 94). The Source carries the face
+    (par) amount — what is owed and what interest is charged on — and the
+    shortfall ``par × (100 − price)/100`` is a Use funded out of par, so the
+    cash the deal actually receives is ``par × price/100``. It behaves like
+    the %-of-principal finance cost: folded into the gap-fill divisor so
+    Sources = Uses in one pass. Blank / 100 / out-of-range → 0 (no discount).
+    Prices above par (premium) are not modelled yet and read as 100.
+    """
+    src = getattr(module, "source", None) or {}
+    raw = src.get("issue_price_pct")
+    if raw is None or raw == "":
+        return ZERO
+    try:
+        price = Decimal(str(raw))
+    except (TypeError, ValueError, InvalidOperation):
+        return ZERO
+    if price <= ZERO or price >= HUNDRED:
+        return ZERO
+    return (HUNDRED - price) / HUNDRED
+
+
+def _oid_label(module) -> str:
+    lbl = getattr(module, "label", "") or _loan_subtype_from_module(module).replace("_", " ").title()
+    return f"{lbl}{OID_LABEL_SUFFIX}"
+
+
+def _is_oid_row(ul, module_id) -> bool:
+    return (
+        getattr(ul, "source_capital_module_id", None) == module_id
+        and (getattr(ul, "label", "") or "").endswith(OID_LABEL_SUFFIX)
+    )
+
+
 # Maps CapitalModule.active_phase_start → UseLinePhase string for closing cost Use lines.
 # Covers both short-form values ("lease_up") and milestone-key variants ("operation_lease_up")
 # that the wizard stores verbatim from form data.  Unmapped values fall back to
@@ -2417,6 +2618,148 @@ def _compute_preop_carry_cost(
     return total
 
 
+def _effective_carry_schedule(module) -> list[dict]:
+    """The N-phase carry schedule the engine lays this loan out on.
+
+    ``carry.schedule`` when present. A loan set up in the simple form that
+    carries custom payment terms (``carry.payments``) gets a schedule
+    translated from its flat / two-phase carry so it can be paid month by
+    month. Everything else returns [] (paid by the two-phase constants).
+    """
+    carry = getattr(module, "carry", None) or {}
+    if carry.get("schedule"):
+        return list(carry["schedule"])
+    if _has_custom_payments(carry):
+        return _schedule_from_legacy_carry(carry, getattr(module, "source", None) or {})
+    return []
+
+
+def _custom_ds_factor(module) -> Decimal | None:
+    """Monthly-equivalent debt service per $1 for a loan with custom payment
+    terms, or None when the loan uses the default monthly P&I.
+
+    Sizer and cashflow must agree on debt service (see §2.4 "Rate + amort
+    precedence"); for custom terms both read this one factor. It is the
+    largest 12-month debt service of the amortizing phase ÷ 12 — for level
+    annual bond payments, the annual payment ÷ 12. A loan whose operating
+    carry is interest-only pays ``rate / 12``.
+    """
+    carry = getattr(module, "carry", None) or {}
+    if not _has_custom_payments(carry):
+        return None
+    src = getattr(module, "source", None) or {}
+    schedule = _effective_carry_schedule(module)
+    pi_phase = next(
+        (p for p in reversed(schedule)
+         if str(p.get("carry_type") or "").replace("accruing", "capitalized_interest") == "pi"),
+        None,
+    )
+    if pi_phase is not None:
+        rate = pi_phase.get("rate_pct") or src.get("interest_rate_pct") or carry.get("io_rate_pct")
+        amort = pi_phase.get("amort_term_years") or src.get("amort_term_years") or 30
+        return _monthly_equivalent_ds_per_dollar(
+            rate_pct=rate, amort_years=amort, terms=_payment_terms_from_carry(carry),
+        )
+    io_phase = next((p for p in schedule if p.get("carry_type") == "io_only"), None)
+    if io_phase is not None:
+        rate = io_phase.get("rate_pct") or src.get("interest_rate_pct") or carry.get("io_rate_pct")
+        if rate:
+            return Decimal(str(rate)) / HUNDRED / Decimal("12")
+    return ZERO
+
+
+def _custom_payment_schedule_ds(
+    module, phases: list, milestone_month_map: dict[str, int], total_months: int,
+) -> dict[int, Decimal]:
+    """Absolute-month debt service for a loan with custom payment terms."""
+    src = getattr(module, "source", None) or {}
+    principal = Decimal(str(src.get("amount") or 0))
+    if principal <= ZERO:
+        return {}
+    start_abs = _loan_start_abs_month(module, phases)
+    resolved = _resolve_carry_schedule(
+        _effective_carry_schedule(module), milestone_month_map, start_abs
+    )
+    sched = _build_loan_schedule(
+        principal=principal,
+        phases=resolved,
+        n_months=max(0, total_months - start_abs),
+        base_rate_pct=src.get("interest_rate_pct") or (getattr(module, "carry", None) or {}).get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(getattr(module, "carry", None) or {}),
+    )
+    # The cash flow books the monthly set-aside toward each payment (bond-fund
+    # deposits), not the lumpy payment on its due date: the engine treats a
+    # month's positive cash flow as distributable, so a coupon month must not
+    # land as a one-month hole. Payment dates still drive interest, principal
+    # and the payoff balance.
+    return {start_abs + m: ds for m, ds in sched.set_aside_by_month().items()}
+
+
+def _custom_payment_balance(
+    module, phases: list, months_elapsed: int, principal: Decimal | None = None,
+) -> Decimal | None:
+    """Payoff balance after ``months_elapsed`` loan months, for a loan with
+    custom payment terms (None for default loans → caller keeps
+    ``_balloon_balance``)."""
+    carry = getattr(module, "carry", None) or {}
+    if not _has_custom_payments(carry):
+        return None
+    src = getattr(module, "source", None) or {}
+    if principal is None:
+        principal = Decimal(str(src.get("amount") or 0))
+    if principal <= ZERO:
+        return ZERO
+    mm = _build_milestone_month_map(phases)
+    resolved = _resolve_carry_schedule(
+        _effective_carry_schedule(module), mm, _loan_start_abs_month(module, phases)
+    )
+    sched = _build_loan_schedule(
+        principal=principal,
+        phases=resolved,
+        n_months=max(0, months_elapsed),
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry),
+    )
+    return sched.balance_after(months_elapsed - 1, principal)
+
+
+_PAYOFF_EXIT_TYPES = {"full_payoff", "tranche_payoff"}
+def _exit_payoff_fraction(module, phases: list) -> Decimal | None:
+    """Payoff balance at sale ÷ principal for a loan repaid at sale; None
+    when the module is not repaid there (not debt, bridge retired at refi,
+    forgiven / converted, no principal)."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if src.get("is_bridge") or _leftover_cash_terms(src) is not None:
+        return None  # leftover-cash loans: owed amount comes from equity_flows
+    exit_type = str(((getattr(module, "exit_terms", None) or {}).get("exit_type")) or "full_payoff")
+    if exit_type not in _PAYOFF_EXIT_TYPES:
+        return None
+    principal = _to_decimal(src.get("amount"))
+    if principal <= ZERO:
+        return None
+    carry = getattr(module, "carry", None) or {}
+    hold_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+    start_abs = _loan_start_abs_month(module, phases)
+    months = max(0, hold_months - start_abs)
+    if months == 0:
+        return Decimal("1")
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    resolved = _resolve_carry_schedule(schedule, _build_milestone_month_map(phases), start_abs)
+    terms = _payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms()
+    sched = _build_loan_schedule(
+        principal=principal, phases=resolved, n_months=months,
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=terms,
+    )
+    bal = sched.balance_after(months - 1, principal)
+    return max(ZERO, bal / principal)
+
+
 def _scheduled_operation_ds(
     capital_modules: list, schedule_module_ids: set
 ) -> Decimal:
@@ -2433,6 +2776,11 @@ def _scheduled_operation_ds(
         carry = module.carry or {}
         principal = Decimal(str((module.source or {}).get("amount") or 0))
         if principal <= ZERO:
+            continue
+        _factor = _custom_ds_factor(module)
+        if _factor is not None:
+            # Custom payment terms: monthly equivalent of the largest year.
+            total += _q(principal * _factor)
             continue
         base_rate = (module.source or {}).get("interest_rate_pct")
         base_amort = (module.source or {}).get("amort_term_years")
@@ -2688,6 +3036,303 @@ def _sum_ir_lease_up_interest(modules: list, phases: list) -> Decimal:
     return total
 
 
+def _round_par(principal: Decimal, src: dict) -> Decimal:
+    """Round a sized loan DOWN to ``source.par_round_to`` (e.g. $5,000 bond
+    denominations). Down, so a DSCR / LTV cap is never exceeded; the few
+    dollars short surface as Sources gap / equity like any other shortfall."""
+    step = _to_decimal(src.get("par_round_to") or 0)
+    if step <= ZERO or principal <= ZERO:
+        return principal
+    return (principal / step).to_integral_value(rounding="ROUND_FLOOR") * step
+
+
+def _dscr_test_every_year(module) -> bool:
+    return str((getattr(module, "source", None) or {}).get("dscr_test") or "") == "every_year"
+
+
+def _loan_year_ds_per_dollar(module, phases: list) -> list[Decimal]:
+    """Debt service per $1 in each loan year (year 1 = the loan's first 12
+    months), on the loan's own payment terms — the same schedule the cash
+    flow pays (custom terms) or its default monthly P&I."""
+    from app.engines.loan_schedule import PaymentTerms as _PT, build_loan_schedule as _bls
+
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    mm = _build_milestone_month_map(phases)
+    start_abs = _loan_start_abs_month(module, phases)
+    resolved = _resolve_carry_schedule(schedule, mm, start_abs)
+    n_months = max(0, mm.get("_total", 0) - start_abs)
+    unit = Decimal("1000000")
+    sched = _bls(
+        principal=unit, phases=resolved, n_months=n_months,
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PT(),
+        apply_rounding=False,
+    )
+    by_month = sched.set_aside_by_month()
+    years = []
+    for y in range(n_months // 12):
+        years.append(sum((by_month.get(m, ZERO) for m in range(y * 12, y * 12 + 12)), ZERO) / unit)
+    return years
+
+
+def _loan_year_noi(module, noi_by_period: list[Decimal], phases: list) -> list[Decimal]:
+    """NOI in each full loan year inside the projection."""
+    start_abs = _loan_start_abs_month(module, phases)
+    out = []
+    y = 0
+    while start_abs + (y + 1) * 12 <= len(noi_by_period):
+        out.append(sum(noi_by_period[start_abs + y * 12:start_abs + (y + 1) * 12], ZERO))
+        y += 1
+    return out
+
+
+def _tested_years(module, n_years: int) -> range:
+    src = getattr(module, "source", None) or {}
+    first = max(1, int(src.get("dscr_test_from_year") or 1))
+    last = int(src.get("dscr_test_to_year") or n_years)
+    return range(first, min(last, n_years) + 1)
+
+
+def _principal_for_every_year_dscr(
+    module, noi_by_period: list[Decimal], phases: list, dscr_min: Decimal,
+    fixed_ds_annual: Decimal,
+) -> tuple[Decimal | None, int | None]:
+    """Largest principal whose debt service clears ``dscr_min`` in every
+    tested loan year (FOLLOWUPS 250 C).
+
+    DS is linear in principal, so year y allows
+    ``P ≤ (NOI_y / DSCR − fixed DS) / ds_per_dollar_y``; the answer is the
+    smallest over the tested years, and that year is the binding one. Years
+    with no debt service (pre-funded interest) do not constrain. None when no
+    full tested year falls inside the projection — the caller keeps the
+    stabilized-year cap.
+    """
+    per_dollar = _loan_year_ds_per_dollar(module, phases)
+    noi_years = _loan_year_noi(module, noi_by_period, phases)
+    n = min(len(per_dollar), len(noi_years))
+    best: Decimal | None = None
+    best_year: int | None = None
+    for y in _tested_years(module, n):
+        d = per_dollar[y - 1]
+        if d <= ZERO:
+            continue
+        room = noi_years[y - 1] / dscr_min - fixed_ds_annual
+        cap = max(ZERO, room) / d
+        if best is None or cap < best:
+            best, best_year = _q(cap), y
+    return best, best_year
+
+
+def _write_coverage_by_year(capital_modules: list, noi_by_period: list[Decimal], phases: list) -> None:
+    """Persist the year-by-year coverage table on each every-year-tested loan
+    (``source.coverage_by_year``): loan year, NOI, the loan's debt service,
+    coverage, and whether the year was tested."""
+    for m in capital_modules:
+        if not (_is_debt_cm(m) and _dscr_test_every_year(m)):
+            continue
+        src = dict(m.source or {})
+        par = _to_decimal(src.get("amount") or 0)
+        per_dollar = _loan_year_ds_per_dollar(m, phases)
+        noi_years = _loan_year_noi(m, noi_by_period, phases)
+        n = min(len(per_dollar), len(noi_years))
+        tested = set(_tested_years(m, n))
+        rows = []
+        for y in range(1, n + 1):
+            ds = _q(par * per_dollar[y - 1])
+            noi = _q(noi_years[y - 1])
+            rows.append({
+                "year": y, "noi": str(_whole_dollar(noi)), "debt_service": str(_whole_dollar(ds)),
+                "dscr": str((noi / ds).quantize(Decimal("0.0001"))) if ds > ZERO else None,
+                "tested": y in tested,
+            })
+        src["coverage_by_year"] = rows
+        m.source = src
+
+
+def _project_noi_by_period(
+    *, deal_uuid, project_id, phases: list, inputs, streams: list, expense_lines: list,
+    income_mode: str,
+) -> list[Decimal]:
+    """NOI for every period of the projection, from a debt-free pass of
+    ``_compute_period`` (NOI does not depend on debt)."""
+    first_stab = 0
+    acc = 0
+    for p in phases:
+        if p.period_type == PeriodType.stabilized:
+            first_stab = acc
+            break
+        acc += p.months
+    out: list[Decimal] = []
+    period = 0
+    stab_noi: Decimal | None = None
+    for phase in phases:
+        for month_index in range(phase.months):
+            res = _compute_period(
+                deal_model_id=deal_uuid, project_id=project_id, period=period, phase=phase,
+                month_index=month_index, inputs=inputs, streams=streams,
+                expense_lines=expense_lines, use_lines=[], stabilized_noi_monthly=stab_noi,
+                income_mode=income_mode, first_stab_period=first_stab,
+            )
+            if phase.period_type == PeriodType.stabilized and stab_noi is None:
+                stab_noi = res["noi"]
+            out.append(_to_decimal(res["noi"]))
+            period += 1
+    return out
+
+
+_OR_SIZING_RULES = ("months", "max_annual_ds", "tax_exempt_lesser_of", "fixed")
+#: Federal DSRF limit (tax-exempt bonds): the least of 10% of the issue, the
+#: largest year's debt service, and 125% of the average year's debt service.
+_TE_DSRF_PCT_OF_LOAN = Decimal("0.10")
+_TE_DSRF_AVG_MULT = Decimal("1.25")
+
+
+def _avg_annual_ds_per_dollar(module, milestone_month_map: dict[str, int], phases: list) -> Decimal:
+    """Average year's debt service per $1 over the loan's paying life.
+
+    Lays the loan out on its own payment terms (default monthly P&I when it
+    has none) across its interest-only phases plus the amortization term, and
+    divides total debt service by the years it is paid over. Pre-funded
+    (IR / CI) months are not paying years and are left out.
+    """
+    from app.engines.loan_schedule import (
+        PaymentTerms as _PT,
+        build_loan_schedule as _bls,
+    )
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    start_abs = _loan_start_abs_month(module, phases)
+    resolved = _resolve_carry_schedule(schedule, milestone_month_map, start_abs)
+    amort = int(next(
+        (p.get("amort_term_years") for p in reversed(resolved) if p.get("carry_type") == "pi"
+         and p.get("amort_term_years")), None) or src.get("amort_term_years") or 30)
+    pi_start = next((p["start_loan_month"] for p in resolved if p.get("carry_type") == "pi"), None)
+    n_months = (pi_start or 0) + amort * 12 if pi_start is not None else amort * 12
+    unit = Decimal("1000000")
+    terms = _payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PT()
+    sched = _bls(
+        principal=unit, phases=resolved, n_months=n_months,
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=amort, terms=terms, apply_rounding=False,
+    )
+    paying = [
+        r for r, ph_m in zip(sched.rows, range(n_months))
+        if str(_carry_for_loan_month(resolved, ph_m).get("carry_type")) in ("io_only", "pi")
+    ]
+    if not paying:
+        return ZERO
+    total = sum((r.debt_service for r in sched.rows), ZERO)
+    return total / unit / (Decimal(len(paying)) / Decimal("12"))
+
+
+def _or_coef_per_dollar(rule: str, pmt_factor: Decimal, avg_annual_per_dollar: Decimal) -> Decimal:
+    """Operating Reserve per $1 of principal for a debt-service sizing rule.
+
+    ``pmt_factor`` is the sizer's monthly-equivalent DS per $ (for custom
+    payment terms, the largest year ÷ 12), so ``pmt_factor × 12`` is the
+    largest year's debt service per $.
+    """
+    max_annual = pmt_factor * Decimal("12")
+    if rule == "max_annual_ds":
+        return max_annual
+    if rule == "tax_exempt_lesser_of":
+        cands = [_TE_DSRF_PCT_OF_LOAN, max_annual]
+        if avg_annual_per_dollar > ZERO:
+            cands.append(_TE_DSRF_AVG_MULT * avg_annual_per_dollar)
+        return min(cands)
+    return ZERO  # "fixed": not principal-dependent
+
+
+def _or_amount_for_rule(
+    rule: str, modules: list, ds_monthly: Decimal, fixed_amount: Decimal,
+    milestone_month_map: dict[str, int], phases: list,
+) -> tuple[Decimal, str]:
+    """Operating Reserve amount + Use-line note for a non-"months" rule.
+
+    Mirrors ``_or_coef_per_dollar`` on the final principals so the booked
+    reserve equals what the gap-fill funded (Sources = Uses).
+    """
+    if rule == "fixed":
+        return _q(fixed_amount), f"Fixed amount: ${fixed_amount:,.0f}"
+    max_annual = _q(ds_monthly * Decimal("12"))
+    if rule == "max_annual_ds":
+        return max_annual, (
+            f"Debt service reserve: largest year's debt service ${max_annual:,.0f}"
+        )
+    principal_total = ZERO
+    avg_total = ZERO
+    for m in modules:
+        amt = _to_decimal((m.source or {}).get("amount") or 0)
+        if amt <= ZERO:
+            continue
+        principal_total += amt
+        avg_total += amt * _avg_annual_ds_per_dollar(m, milestone_month_map, phases)
+    cands = {
+        "10% of the loan": _q(principal_total * _TE_DSRF_PCT_OF_LOAN),
+        "largest year's debt service": max_annual,
+    }
+    if avg_total > ZERO:
+        cands["125% of the average year's debt service"] = _q(avg_total * _TE_DSRF_AVG_MULT)
+    which = min(cands, key=lambda k: cands[k])
+    return cands[which], (
+        "Debt service reserve (tax-exempt limit, least of three): "
+        + "; ".join(f"{k} ${v:,.0f}" for k, v in cands.items())
+        + f" -> {which}"
+    )
+
+
+async def _write_oid_use_line(
+    session: AsyncSession,
+    use_lines: list,
+    project_id,
+    module,
+    par: Decimal,
+    oid_rate: Decimal,
+    phase: str,
+    from_milestone_id,
+) -> None:
+    """Create / update the "{label} — Original Issue Discount" Use line."""
+    if oid_rate <= ZERO or par <= ZERO or not project_id:
+        return
+    module_id = getattr(module, "id", None)
+    amount = _q(par * oid_rate)
+    price = (HUNDRED - oid_rate * HUNDRED).normalize()
+    notes = (
+        f"Auto-computed: issue price {price} per 100 of face value — "
+        "change the Source's issue price to change it."
+    )
+    existing = next((ul for ul in use_lines if _is_oid_row(ul, module_id)), None)
+    if existing is not None:
+        existing.label = _oid_label(module)
+        existing.amount = amount
+        existing.phase = phase
+        existing.active_from_milestone_id = from_milestone_id
+        existing.cost_category = "soft"
+        existing.dev_fee_basis_bucket = "total_finance_costs"
+        existing.notes = notes
+        session.add(existing)
+        return
+    row = UseLine(
+        project_id=project_id,
+        source_capital_module_id=module_id,
+        label=_oid_label(module),
+        phase=phase,
+        active_from_milestone_id=from_milestone_id,
+        amount=amount,
+        timing_type="first_day",
+        cost_category="soft",
+        is_auto_finance_cost=False,
+        dev_fee_basis_bucket="total_finance_costs",
+        notes=notes,
+    )
+    session.add(row)
+    use_lines.append(row)
+
+
 async def _auto_size_debt_modules(
     capital_modules: list,
     inputs: "OperationalInputs",
@@ -2698,6 +3343,7 @@ async def _auto_size_debt_modules(
     session: "AsyncSession",
     prev_noi_stabilized: Decimal | None = None,
     income_mode: str = "revenue_opex",
+    noi_by_period: list[Decimal] | None = None,
 ) -> None:
     """Pre-size CapitalModules that have source.auto_size=True.
 
@@ -2737,6 +3383,12 @@ async def _auto_size_debt_modules(
     operating_reserve_basis = (
         getattr(inputs, "operation_reserve_basis", None) or "ds"
     )
+    # Operating Reserve sizing rule (FOLLOWUPS 250 B). "months" is today's
+    # behaviour; the others size a debt service reserve fund the bond way.
+    or_sizing = str(getattr(inputs, "operation_reserve_sizing", None) or "months")
+    if or_sizing not in _OR_SIZING_RULES:
+        or_sizing = "months"
+    or_fixed_amount = _to_decimal(getattr(inputs, "operation_reserve_fixed_amount", None) or 0)
 
     # ── Per-loan active-window phase months ─────────────────────────────────
     # Each loan's IR/CI interest accrues only during the phases within its
@@ -2886,6 +3538,7 @@ async def _auto_size_debt_modules(
                 or _loan_subtype_from_module(_pre_cm).replace("_", " ").title()
             )
             _cc_labels.add(f"{_pre_cm_lbl} — Total Finance Costs")
+            _cc_labels.add(f"{_pre_cm_lbl}{OID_LABEL_SUFFIX}")
 
         def _phase_cost_sum(phase_set: set) -> Decimal:
             return sum(
@@ -3117,16 +3770,37 @@ async def _auto_size_debt_modules(
                 ),
                 None,
             )
-            if _cc_exist is not None and not getattr(_cc_exist, "is_auto_finance_cost", False):
+            # Original issue discount (issue price below par) rides the same
+            # %-of-principal machinery as finance costs, but on its own Use
+            # line. A prior pass's OID row is already in total_uses — take it
+            # back out (auto and fixed alike) and re-derive it below.
+            _ccm_oid = _resolve_oid_rate(_ccm)
+            for _oid_ul in use_lines:
+                if _is_oid_row(_oid_ul, _ccm_id):
+                    total_uses -= _q(Decimal(str(getattr(_oid_ul, "amount", 0) or 0)))
+            _fc_overridden = (
+                _cc_exist is not None and not getattr(_cc_exist, "is_auto_finance_cost", False)
+            )
+            if _fc_overridden:
+                if _ccm_oid > ZERO:
+                    _cc_data[id(_ccm)] = {
+                        "flat": ZERO, "pct": _ccm_oid, "oid": _ccm_oid,
+                        "fc_overridden": True, "module": _ccm,
+                    }
                 continue
             # On 2nd+ compute, the engine-managed FC row from the prior pass
-            # is already in total_uses via the initial use_lines sum.  For
-            # auto-sized modules subtract it back out so divisor fold-in can
-            # re-derive FC from the freshly-solved principal (no double-count).
-            # Fixed modules re-add the correct amount below from known principal.
+            # is already in total_uses via the initial use_lines sum.  Subtract
+            # it back out for EVERY module (auto and pre-sized): auto modules
+            # re-derive FC via the divisor fold-in from the freshly-solved
+            # principal; pre-sized modules re-add P × pct below from their known
+            # principal. Either way it counts once (guarded by
+            # tests/engines/test_fixed_debt_finance_cost_recompute.py).
             if _cc_exist is not None and getattr(_cc_exist, "is_auto_finance_cost", False):
                 total_uses -= _q(Decimal(str(getattr(_cc_exist, "amount", 0) or 0)))
-            _cc_data[id(_ccm)] = {"flat": ZERO, "pct": _resolve_fc_rate(_ccm), "module": _ccm}
+            _cc_data[id(_ccm)] = {
+                "flat": ZERO, "pct": _resolve_fc_rate(_ccm) + _ccm_oid,
+                "oid": _ccm_oid, "module": _ccm,
+            }
 
         for _cc_obj in _cc_data.values():
             _cc_ref = _cc_obj["module"]
@@ -3302,10 +3976,15 @@ async def _auto_size_debt_modules(
             lease_up_income_offset = _q(noi_monthly_est * _LEASE_UP_INCOME_FACTOR * Decimal(lease_up_months))
         effective_uses = total_uses - fixed - lease_up_income_offset
 
+        # Custom payment terms (carry.payments): one factor shared with
+        # cashflow so sized DS == paid DS. None → default monthly P&I.
+        _cust_factor = _custom_ds_factor(module)
         if rate_pct:
             monthly_rate = Decimal(str(rate_pct)) / HUNDRED / Decimal("12")
             n = amort_years * 12
-            if monthly_rate > ZERO:
+            if _cust_factor is not None:
+                pmt_factor = _cust_factor
+            elif monthly_rate > ZERO:
                 factor = (ONE + monthly_rate) ** n
                 pmt_factor = monthly_rate * factor / (factor - ONE)
             else:
@@ -3326,11 +4005,21 @@ async def _auto_size_debt_modules(
                 if _or_uses_opex
                 else ZERO
             )
+            # Non-"months" sizing rules: the reserve is a debt-service fund
+            # sized per $ of principal (or a fixed amount), not OpEx months.
+            _or_coef = pmt_factor * _r_in_divisor
+            if or_sizing != "months":
+                _or_opex_fixed = or_fixed_amount if or_sizing == "fixed" else ZERO
+                _or_coef = _or_coef_per_dollar(
+                    or_sizing, pmt_factor,
+                    _avg_annual_ds_per_dollar(module, _milestone_month_map, phases)
+                    if or_sizing == "tax_exempt_lesser_of" else ZERO,
+                )
 
             # Try closed-form simultaneous solve. `pmt_factor · lease_up_months`
             # still represents PI-loan DS during lease-up (Slice 5 cleans this
             # up when _lease_up_carry is deleted under the IO-only assumption).
-            ds_divisor = divisor - pmt_factor * (_r_in_divisor + Decimal(lease_up_months))
+            ds_divisor = divisor - _or_coef - pmt_factor * Decimal(lease_up_months)
             if ds_divisor > ZERO:
                 principal = _q((effective_uses + _or_opex_fixed) / ds_divisor)
                 # Capture lease-up carry = net debt service shortfall during lease-up.
@@ -3357,7 +4046,7 @@ async def _auto_size_debt_modules(
                 if _reserve_source_module is None:
                     _reserve_source_module = module
                 ds_check = _q(principal * pmt_factor)
-                if ds_check < opex_monthly_pre:
+                if ds_check < opex_monthly_pre and or_sizing == "months":
                     # OpEx is actually larger — fall back to opex-based reserve
                     reserve = _q(opex_monthly_pre * Decimal(reserve_months))
                     principal = _q((total_uses - fixed + reserve) / divisor) if divisor > ZERO else total_uses - fixed + reserve
@@ -3390,8 +4079,12 @@ async def _auto_size_debt_modules(
             # The resulting Sources gap = (TPC + flat_costs + P_capped·perm_pct
             # + reserve) − P_capped − fixed is a real funding gap the user
             # must resolve via equity/scope.
+            p_gapfill_dc = principal
             if rate_pct and principal > ZERO and dscr_min > ZERO:
-                gf_ds_monthly = _monthly_pmt(principal, rate_pct, amort_years)
+                gf_ds_monthly = (
+                    _q(principal * _cust_factor) if _cust_factor is not None
+                    else _monthly_pmt(principal, rate_pct, amort_years)
+                )
                 # Combined-stack DSCR: NOI / (fixed_DS + auto_DS) ≥ dscr_min
                 _combined_ds_annual = _fixed_debt_ds_annual + gf_ds_monthly * Decimal("12")
                 gf_dscr = (
@@ -3405,15 +4098,34 @@ async def _auto_size_debt_modules(
                     if _noi_for_auto <= ZERO:
                         principal = ZERO
                     else:
-                        principal = solve_principal_for_dscr(
-                            noi_annual=_noi_for_auto,
-                            target_dscr=dscr_min,
-                            rate_pct=Decimal(str(rate_pct)),
-                            amort_years=amort_years,
+                        principal = (
+                            _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
+                            if _cust_factor
+                            else solve_principal_for_dscr(
+                                noi_annual=_noi_for_auto,
+                                target_dscr=dscr_min,
+                                rate_pct=Decimal(str(rate_pct)),
+                                amort_years=amort_years,
+                            )
                         )
                     # Note: no closing-cost re-inflation here. The lender's cap
                     # is on DS(P), not on P·(1−perm_pct).  Any closing cost
                     # shortfall surfaces as a real Sources gap downstream.
+
+            # Every-loan-year coverage test (250 C) replaces the
+            # stabilized-year cap: the gap-fill amount, capped by the worst
+            # tested year.
+            if _dscr_test_every_year(module) and noi_by_period is not None and dscr_min > ZERO:
+                _p_years, _bind_year = _principal_for_every_year_dscr(
+                    module, noi_by_period, phases, dscr_min, _fixed_debt_ds_annual,
+                )
+                if _p_years is not None:
+                    src["dscr_binding_year"] = _bind_year
+                    if _p_years < p_gapfill_dc:
+                        principal = _p_years
+                        src["binding_constraint"] = "dscr"
+                    else:
+                        principal = p_gapfill_dc
 
             _ltv_raw = src.get("ltv_pct")
             if _ltv_raw is not None:
@@ -3429,7 +4141,7 @@ async def _auto_size_debt_modules(
 
             if principal < ZERO:
                 principal = ZERO
-            src["amount"] = str(_whole_dollar(principal))
+            src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
                 _constr_ds_reserve += _q(principal * constr_io_factor)
                 if _constr_ds_source_module is None:
@@ -3471,12 +4183,24 @@ async def _auto_size_debt_modules(
                 if _noi_for_auto <= ZERO:
                     p_dscr = ZERO
                 else:
-                    p_dscr = solve_principal_for_dscr(
-                        noi_annual=_noi_for_auto,
-                        target_dscr=dscr_min,
-                        rate_pct=Decimal(str(rate_pct)),
-                        amort_years=amort_years,
+                    p_dscr = (
+                        _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
+                        if _cust_factor
+                        else solve_principal_for_dscr(
+                            noi_annual=_noi_for_auto,
+                            target_dscr=dscr_min,
+                            rate_pct=Decimal(str(rate_pct)),
+                            amort_years=amort_years,
+                        )
                     )
+
+            if _dscr_test_every_year(module) and noi_by_period is not None and dscr_min > ZERO:
+                _p_years, _bind_year = _principal_for_every_year_dscr(
+                    module, noi_by_period, phases, dscr_min, _fixed_debt_ds_annual,
+                )
+                if _p_years is not None:
+                    p_dscr = _p_years
+                    src["dscr_binding_year"] = _bind_year
 
             principal = min(p_gapfill, p_ltv, p_dscr)
             if principal < ZERO:
@@ -3488,7 +4212,7 @@ async def _auto_size_debt_modules(
                 src["binding_constraint"] = "dscr"
             else:
                 src["binding_constraint"] = "gap_fill"
-            src["amount"] = str(_whole_dollar(principal))
+            src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
                 _constr_ds_reserve += _q(principal * constr_io_factor)
                 if _constr_ds_source_module is None:
@@ -3511,7 +4235,7 @@ async def _auto_size_debt_modules(
                     src["binding_constraint"] = "ltv"
         if principal < ZERO:
             principal = ZERO
-        src["amount"] = str(_whole_dollar(principal))
+        src["amount"] = str(_whole_dollar(_round_par(principal, src)))
         if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
             _constr_ds_reserve += _q(principal * constr_io_factor)
             if _constr_ds_source_module is None:
@@ -3587,8 +4311,11 @@ async def _auto_size_debt_modules(
             p2 = Decimal(str(amt2))
             ct2 = _carry_type_for_phase(carry2, is_construction=False)
             rate2, ay2 = _op_phase_rate_and_amort(carry2, src2)
+            _cf2 = _custom_ds_factor(m)
             if ct2 in ("interest_reserve", "capitalized_interest"):
                 pass  # no periodic DS; reserve sized on zero DS for this module
+            elif _cf2 is not None:
+                ds_monthly += _q(p2 * _cf2)  # custom payment terms
             elif ct2 == "io_only":
                 ds_monthly += _monthly_io(p2, rate2)
             elif ct2 == "pi":
@@ -3621,6 +4348,14 @@ async def _auto_size_debt_modules(
             _or_basis_monthly = opex_monthly + ds_monthly
             _or_basis_label = "OpEx + Debt Service"
         actual_reserve = _q(_or_basis_monthly * Decimal(reserve_months))
+    _reserve_notes_override: str | None = None
+    if or_sizing != "months":
+        actual_reserve, _reserve_notes_override = _or_amount_for_rule(
+            or_sizing, auto_modules, ds_monthly, or_fixed_amount,
+            _milestone_month_map, phases,
+        )
+        _or_basis_label = "Debt Service"
+        _or_basis_monthly = ds_monthly
 
     # Compute actual construction IO across auto-sized modules.
     # Multi-debt path: dedicated construction_loan IO is in _bridge_io.
@@ -3710,7 +4445,7 @@ async def _auto_size_debt_modules(
     # Update or create Operating Reserve use line
     _reserve_basis = _or_basis_label
     _reserve_amount_basis = _or_basis_monthly
-    _reserve_notes = (
+    _reserve_notes = _reserve_notes_override or (
         f"Auto-computed ({_reserve_basis} basis): "
         f"${_reserve_amount_basis:,.0f}/mo × {reserve_months} months"
     )
@@ -3968,6 +4703,21 @@ async def _auto_size_debt_modules(
             )
         )
 
+    # Stale OID rows: parent Source deleted, or its issue price is back at par.
+    if project_id:
+        _oid_keep = {
+            getattr(_v["module"], "id", None)
+            for _v in _cc_data.values() if _v.get("oid", ZERO) > ZERO
+        }
+        for _ul_oid in list(use_lines):
+            if not (getattr(_ul_oid, "label", "") or "").endswith(OID_LABEL_SUFFIX):
+                continue
+            if getattr(_ul_oid, "source_capital_module_id", None) in _oid_keep:
+                continue
+            use_lines.remove(_ul_oid)
+            if getattr(_ul_oid, "id", None) is not None:
+                await session.execute(delete(UseLine).where(UseLine.id == _ul_oid.id))
+
     _diag(f"CC-WRITEBACK guard: _cc_data={bool(_cc_data)} project_id={project_id} -> enter={bool(_cc_data and project_id)}")
     if _cc_data and project_id:
         for _cc_obj in _cc_data.values():
@@ -4002,11 +4752,17 @@ async def _auto_size_debt_modules(
                 ),
                 None,
             )
+            await _write_oid_use_line(
+                session, use_lines, project_id, _ccm_ref, _ccm_p,
+                _cc_obj.get("oid", ZERO), _ccm_phase, _ccm_from_ms_id,
+            )
             # User override — flag turned off → leave untouched.
-            if _cc_exist is not None and not getattr(_cc_exist, "is_auto_finance_cost", False):
+            if _cc_obj.get("fc_overridden") or (
+                _cc_exist is not None and not getattr(_cc_exist, "is_auto_finance_cost", False)
+            ):
                 continue
 
-            _cc_amt = _q(_ccm_p * _fc_rate)
+            _cc_amt = _q(_ccm_p * (_fc_rate - _cc_obj.get("oid", ZERO)))
             _diag(f"  CC write label={_cc_full_lbl!r} _ccm_p={_ccm_p} pct={_fc_rate} -> amt={_cc_amt} exist_id={getattr(_cc_exist,'id',None) if _cc_exist else None}")
 
             _cc_cat = "acquisition" if _ccm_ft == "acquisition_loan" else "soft"
@@ -4125,11 +4881,19 @@ def _sum_fixed_debt_ds_annual(capital_modules: list) -> Decimal:
         src = m.source or {}
         if src.get("auto_size"):
             continue
+        if src.get("counts_in_coverage") is False:
+            continue  # e.g. a junior seller note left out of the senior test
+        if _leftover_cash_terms(src) is not None:
+            continue  # no scheduled payments to cover
         amt = _to_decimal(src.get("amount") or 0)
         if amt <= ZERO:
             continue
         rate, amort = _op_phase_rate_and_amort(m.carry or {}, src)
         if not rate:
+            continue
+        _cf = _custom_ds_factor(m)
+        if _cf is not None:
+            total += _q(amt * _cf) * Decimal("12")
             continue
         total += _monthly_pmt(amt, rate, amort) * Decimal("12")
     return total
@@ -4197,6 +4961,8 @@ def _sum_debt_service(
         carry = m.carry or {}
         ct = _carry_type_for_phase(carry, is_construction)
         source = m.source or {}
+        if _leftover_cash_terms(source) is not None:
+            continue  # paid from leftover cash, not on a schedule
         amount = source.get("amount")
         if not amount:
             continue
@@ -4944,8 +5710,10 @@ def _compute_xirr(cash_flows: list[Decimal]) -> Decimal:
         return ZERO
 
     has_positive = any(amount > ZERO for amount in cash_flows)
-    has_negative = any(amount < ZERO for amount in cash_flows)
-    if not (has_positive and has_negative):
+    money_in = -sum((amount for amount in cash_flows if amount < ZERO), ZERO)
+    # Under $1 in is "no equity in" (the UI says so): a return on cents is
+    # meaningless and can run past what the IRR column can hold.
+    if not has_positive or money_in < ONE:
         return ZERO
 
     dates = [_add_months(date(2026, 1, 1), idx) for idx in range(len(cash_flows))]
@@ -4953,9 +5721,12 @@ def _compute_xirr(cash_flows: list[Decimal]) -> Decimal:
         result = pyxirr.xirr(dates, [float(amount) for amount in cash_flows])
         if result is None or not (result == result):  # None or NaN
             return ZERO
-        return _q(Decimal(str(result)) * HUNDRED)
+        pct = _q(Decimal(str(result)) * HUNDRED)
     except Exception:
         return ZERO
+    # A rate this size only comes from a near-zero investment; storing it
+    # would overflow NUMERIC(18, 6) and fail the whole compute.
+    return pct if abs(pct) < _XIRR_MAX_PCT else ZERO
 
 
 def _expense_line_item(

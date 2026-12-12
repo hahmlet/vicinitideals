@@ -18,6 +18,13 @@ from app.models.capital import (
     WaterfallTier,
     WaterfallTierType,
 )
+from app.engines.equity_flows import (
+    LEFTOVER_REPAID_EXIT_TYPES,
+    LeftoverCashTerms,
+    leftover_cash_accrue,
+    leftover_cash_payment,
+    leftover_cash_terms,
+)
 from app.engines.dev_fee_balance import (
     compute_deferred_balance_schedule,
     serialize_balance_result,
@@ -69,6 +76,14 @@ class ModuleState:
     outstanding_principal: Decimal = ZERO
     accrued_interest_due: Decimal = ZERO
     accrued_pref_due: Decimal = ZERO
+    # Payoff balance at sale ÷ principal, from the cash flow engine's
+    # "Loan Payoff Balance" exit items (None = not written: repay what
+    # the waterfall funded).
+    payoff_fraction: Decimal | None = None
+    # Paid from leftover cash (FOLLOWUPS 250 D): interest accrues into
+    # ``accrued_interest_due``; the debt tier pays the loan's share of the
+    # cash reaching it each period and everything owed at sale.
+    leftover: LeftoverCashTerms | None = None
 
 
 async def compute_waterfall(
@@ -132,6 +147,9 @@ async def compute_waterfall(
 
     total_project_cost = _resolve_total_project_cost(deal_model.operational_outputs, cash_flows)
     module_states = _build_module_states(capital_modules, total_project_cost)
+    _payoff_fractions = await _load_payoff_fractions(session, deal_uuid)
+    for _st in module_states:
+        _st.payoff_fraction = _payoff_fractions.get(_st.module.id)
 
     # Resolve asset management fee % from OperationalInputs (pre-waterfall deduction)
     _am_fee_pct = ZERO
@@ -143,6 +161,21 @@ async def compute_waterfall(
     state_by_id = {state.module.id: state for state in module_states}
     equity_states = [state for state in module_states if _is_equity_module(state.module)]
     gp_proxy_state = _resolve_gp_proxy_state(module_states, equity_states)
+
+    # Equity goes in first, up to the cash flow engine's Equity Required
+    # (Uses − loans); loans fund the shortfalls after that — the same order
+    # the levered IRR series uses (app/engines/equity_flows.py).
+    from sqlalchemy import func as _qfunc
+    _equity_quota = [
+        _to_decimal(
+            (
+                await session.execute(
+                    select(_qfunc.sum(OperationalOutputs.equity_required))
+                    .where(OperationalOutputs.scenario_id == deal_uuid)
+                )
+            ).scalar_one_or_none()
+        )
+    ]
 
     lp_cashflows: dict[int, Decimal] = {}
     gp_cashflows: dict[int, Decimal] = {}
@@ -166,7 +199,9 @@ async def compute_waterfall(
         net_cash = _to_decimal(cash_flow.net_cash_flow)
 
         if net_cash < ZERO:
-            capital_calls = _allocate_capital_calls(-net_cash, phase_name, module_states)
+            capital_calls = _allocate_equity_first(
+                -net_cash, phase_name, module_states, equity_states, _equity_quota
+            )
             for module_id, amount in capital_calls.items():
                 if amount <= ZERO:
                     continue
@@ -560,6 +595,37 @@ async def _ensure_equity_and_tiers(
                     description="Auto: deferred Developer Fee paydown",
                 ))
                 await session.flush()
+        # A loan paid from leftover cash is only ever paid through its debt
+        # tier, so one added after the waterfall was set up gets a tier
+        # after the last debt tier (ahead of the equity tiers).
+        existing = list((await session.execute(
+            select(WaterfallTier).where(WaterfallTier.scenario_id == deal_uuid)
+        )).scalars())
+        targeted = {t.capital_module_id for t in existing if t.capital_module_id}
+        missing = [
+            m for m in debt_modules
+            if m.id not in targeted and leftover_cash_terms(m.source) is not None
+        ]
+        if missing:
+            debt_priorities = [
+                t.priority for t in existing
+                if _enum_value(t.tier_type) == WaterfallTierType.debt_service.value
+            ]
+            insert_priority = (max(debt_priorities) + 1) if debt_priorities else 1
+            for t in existing:
+                if t.priority >= insert_priority:
+                    t.priority += len(missing)
+            for offset, m in enumerate(missing):
+                session.add(WaterfallTier(
+                    scenario_id=deal_uuid,
+                    capital_module_id=m.id,
+                    priority=insert_priority + offset,
+                    tier_type=WaterfallTierType.debt_service,
+                    lp_split_pct=Decimal("0"),
+                    gp_split_pct=Decimal("0"),
+                    description=f"Auto: paid from leftover cash for {m.label}",
+                ))
+            await session.flush()
 
 
 async def get_waterfall_distribution_report(
@@ -823,10 +889,15 @@ async def _apply_levered_metrics(
     elif outputs.dscr is None:
         outputs.dscr = ZERO
 
+    # The cash flow engine writes both IRRs from the levered / unlevered
+    # series (app/engines/equity_flows.py); NCF alone is neither, so it is
+    # only a fallback when nothing was written.
     levered_irr = _compute_xirr_pct(levered_cashflows)
-    if levered_irr is not None:
+    if outputs.project_irr_levered is not None:
+        pass
+    elif levered_irr is not None:
         outputs.project_irr_levered = levered_irr
-    elif outputs.project_irr_levered is None:
+    else:
         outputs.project_irr_levered = (
             _to_decimal(outputs.project_irr_unlevered)
             if outputs.project_irr_unlevered is not None
@@ -844,6 +915,31 @@ async def _apply_levered_metrics(
             else None
         ),
     }
+
+
+async def _load_payoff_fractions(session: AsyncSession, deal_model_id: UUID) -> dict[UUID, Decimal]:
+    """Module id → payoff balance at sale ÷ principal, from the cash flow
+    engine's informational exit items."""
+    from app.models.cashflow import CashFlowLineItem
+
+    rows = (
+        await session.execute(
+            select(CashFlowLineItem.adjustments).where(
+                CashFlowLineItem.scenario_id == deal_model_id,
+                CashFlowLineItem.label.like("Loan Payoff Balance — %"),
+            )
+        )
+    ).scalars().all()
+    out: dict[UUID, Decimal] = {}
+    for adj in rows:
+        adj = adj or {}
+        if adj.get("detail") != "loan_payoff_balance":
+            continue
+        try:
+            out[UUID(str(adj["capital_module_id"]))] = Decimal(str(adj["payoff_fraction"]))
+        except (KeyError, ValueError, ArithmeticError):
+            continue
+    return out
 
 
 async def _load_deal_context(session: AsyncSession, deal_model_id: UUID) -> Scenario | None:
@@ -988,6 +1084,9 @@ def _build_module_states(
                 carry=carry,
                 exit_terms=exit_terms,
                 commitment=commitment,
+                leftover=(
+                    leftover_cash_terms(module.source) if _is_debt_module(module) else None
+                ),
             )
         )
     return states
@@ -1003,6 +1102,29 @@ def _resolve_commitment(source: CapitalSourceSchema, total_project_cost: Decimal
     return ZERO
 
 
+def _allocate_equity_first(
+    required_amount: Decimal,
+    phase_name: str,
+    module_states: list[ModuleState],
+    equity_states: list[ModuleState],
+    quota: list[Decimal],
+) -> dict[UUID, Decimal]:
+    """Capital call: equity's remaining quota first (``quota[0]``, mutated),
+    then the usual stack-order allocation for the rest."""
+    required = _q(required_amount)
+    own = _q(min(required, max(quota[0], ZERO))) if equity_states else ZERO
+    allocations: dict[UUID, Decimal] = {state.module.id: ZERO for state in module_states}
+    if own > ZERO:
+        quota[0] = _q(quota[0] - own)
+        for mid, amt in _allocate_capital_calls(own, phase_name, equity_states).items():
+            allocations[mid] = _q(allocations[mid] + amt)
+    rest = _q(required - own)
+    if rest > ZERO:
+        for mid, amt in _allocate_capital_calls(rest, phase_name, module_states).items():
+            allocations[mid] = _q(allocations[mid] + amt)
+    return allocations
+
+
 def _allocate_capital_calls(
     required_amount: Decimal, phase_name: str, module_states: list[ModuleState]
 ) -> dict[UUID, Decimal]:
@@ -1013,6 +1135,11 @@ def _allocate_capital_calls(
         module_states,
         key=lambda state: (
             1 if not _module_active_for_phase(state.module, phase_name) else 0,
+            # Equity is the residual funder: loans and grants fund ahead of
+            # it whatever its stack position (an auto-created Owner Equity
+            # at stack 1 used to absorb every call, so the loan was never
+            # drawn and never repaid).
+            1 if _is_equity_module(state.module) else 0,
             state.module.stack_position,
             state.module.label.lower(),
         ),
@@ -1022,6 +1149,10 @@ def _allocate_capital_calls(
         if remaining <= ZERO:
             break
         if not _module_active_for_phase(state.module, phase_name):
+            continue
+        if state.source.construction_retirement:
+            # A takeout loan funds through the refinance event already in
+            # the cash flow, not through capital calls.
             continue
 
         remaining_commitment = _q(max(state.commitment - state.cumulative_contributed, ZERO))
@@ -1063,6 +1194,13 @@ def _accrue_current_period_obligations(
     period: int, phase_name: str, module_states: list[ModuleState]
 ) -> None:
     for state in module_states:
+        if state.leftover is not None:
+            # Builds up whether or not the loan is "active" this phase:
+            # the debt is owed until it is paid.
+            state.accrued_interest_due = leftover_cash_accrue(
+                state.outstanding_principal, state.accrued_interest_due, state.leftover
+            )
+            continue
         if state.outstanding_principal <= ZERO:
             continue
         if not _module_active_for_phase(state.module, phase_name):
@@ -1078,13 +1216,13 @@ def _accrue_current_period_obligations(
             continue
 
         if _is_debt_module(state.module):
-            if state.carry.carry_type == "capitalized_interest" or state.carry.capitalized:
-                state.outstanding_principal = _q(state.outstanding_principal + accrual)
-            elif state.carry.carry_type == "accruing" and state.carry.payment_frequency == "at_exit":
-                state.accrued_interest_due = _q(state.accrued_interest_due + accrual)
-            else:
-                state.accrued_interest_due = _q(state.accrued_interest_due + accrual)
-        elif _is_equity_module(state.module):
+            # A loan's interest and principal are paid in the cash flow's
+            # debt service (net_cash_flow is already after them) and its
+            # balance is repaid at sale from the payoff schedule. Accruing
+            # here too charged the interest a second time, out of equity's
+            # cash (fixed 2026-12-10).
+            continue
+        if _is_equity_module(state.module):
             state.accrued_pref_due = _q(state.accrued_pref_due + accrual)
 
 
@@ -1134,6 +1272,12 @@ def _apply_tier_distribution(
         for state in target_states:
             if not _is_debt_module(state.module):
                 continue
+            if state.leftover is not None:
+                amount = _pay_leftover_cash_loan(state, phase_name, remaining)
+                if amount > ZERO:
+                    allocations[state.module.id] = _q(allocations[state.module.id] + amount)
+                    remaining = _q(remaining - amount)
+                continue
             if not _module_active_for_phase(state.module, phase_name):
                 continue
 
@@ -1146,7 +1290,13 @@ def _apply_tier_distribution(
                 "full_payoff",
                 "tranche_payoff",
             }:
-                due += state.outstanding_principal
+                # Repay the amortized balance on what this loan funded.
+                frac = state.payoff_fraction
+                due += (
+                    state.outstanding_principal
+                    if frac is None
+                    else _q(state.outstanding_principal * frac)
+                )
 
             amount = _q(min(remaining, due))
             if amount <= ZERO:
@@ -1273,6 +1423,28 @@ def _apply_tier_distribution(
         return allocations
 
     return allocations
+
+
+def _pay_leftover_cash_loan(state: ModuleState, phase_name: str, cash: Decimal) -> Decimal:
+    """One period's payment to a loan paid from leftover cash: its share of
+    ``cash`` (interest first) before the sale; at the sale everything it is
+    owed, up to the cash there (nothing when the loan is forgiven)."""
+    if phase_name == PeriodType.exit.value:
+        if state.exit_terms.exit_type not in LEFTOVER_REPAID_EXIT_TYPES:
+            return ZERO
+        owed = state.accrued_interest_due + state.outstanding_principal
+        amount = _q(min(cash, owed))
+        paid_i = min(amount, state.accrued_interest_due)
+        paid_p = amount - paid_i
+    else:
+        paid_i, paid_p = leftover_cash_payment(
+            state.outstanding_principal, state.accrued_interest_due, cash, state.leftover
+        )
+        amount = _q(paid_i + paid_p)
+    state.accrued_interest_due = _q(state.accrued_interest_due - paid_i)
+    state.outstanding_principal = _q(max(state.outstanding_principal - paid_p, ZERO))
+    state.cumulative_distributed = _q(state.cumulative_distributed + amount)
+    return amount
 
 
 def _allocate_split_amounts(
@@ -1453,6 +1625,40 @@ def _payment_due_this_period(period: int, payment_frequency: str) -> bool:
     return True
 
 
+def _annual_stabilized_debt_service(stabilized_rows: list[CashFlow]) -> Decimal | None:
+    """Annual debt service over the stabilized window.
+
+    Monthly-pay loans: median positive month × 12 (unchanged). Loans paid
+    less often than monthly (semi-annual coupons, annual principal) leave
+    zero-DS months between payments; there the median month would be a
+    single coupon, so annualise from rolling 12-month sums instead.
+    """
+    series = [
+        _to_decimal(row.debt_service)
+        for row in sorted(stabilized_rows, key=lambda r: r.period)
+    ]
+    positive_idx = [i for i, v in enumerate(series) if v > ZERO]
+    if not positive_idx:
+        return None
+    first, last = positive_idx[0], positive_idx[-1]
+    has_gaps = any(v <= ZERO for v in series[first:last + 1])
+    if not has_gaps or len(series) < 12:
+        return _annualized_median([v for v in series if v > ZERO])
+    window_sums = [
+        sum(series[i:i + 12], ZERO)
+        for i in range(first, max(first + 1, last - 10))
+        if i + 12 <= len(series)
+    ]
+    window_sums = [w for w in window_sums if w > ZERO]
+    if not window_sums:
+        return _annualized_median([v for v in series if v > ZERO])
+    window_sums.sort()
+    mid = len(window_sums) // 2
+    if len(window_sums) % 2:
+        return _q(window_sums[mid])
+    return _q((window_sums[mid - 1] + window_sums[mid]) / Decimal("2"))
+
+
 def _compute_dscr(
     cash_flows: list[CashFlow], outputs: OperationalOutputs | None
 ) -> Decimal | None:
@@ -1462,13 +1668,7 @@ def _compute_dscr(
     if not stabilized_rows:
         return None
 
-    stabilized_annual_debt_service = _annualized_median(
-        [
-            _to_decimal(row.debt_service)
-            for row in stabilized_rows
-            if _to_decimal(row.debt_service) > ZERO
-        ]
-    )
+    stabilized_annual_debt_service = _annual_stabilized_debt_service(stabilized_rows)
     if stabilized_annual_debt_service is None or stabilized_annual_debt_service <= ZERO:
         return None
 

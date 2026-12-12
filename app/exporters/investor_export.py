@@ -4881,8 +4881,13 @@ def _build_debt_schedule(ws, registry: CellRegistry, ctx: dict) -> None:
         term_months = _loan_active_term_months(module, ctx)
 
         # Annual P&I — only meaningful for amortizing carry types
+        from app.engines.cashflow import _custom_ds_factor, _custom_payment_balance
+        _custom_factor = _custom_ds_factor(module)  # None → default monthly P&I
         annual_pi: Decimal | None = None
-        if carry_type == "pi" and rate_raw:
+        if _custom_factor is not None and rate_raw:
+            # Custom payment terms (bond calendar etc.): largest year's DS.
+            annual_pi = principal * _custom_factor * Decimal(12)
+        elif carry_type == "pi" and rate_raw:
             from app.engines.cashflow import _monthly_pmt
             monthly = _monthly_pmt(principal, float(rate_raw), int(amort_years))
             annual_pi = monthly * Decimal(12)
@@ -4890,11 +4895,13 @@ def _build_debt_schedule(ws, registry: CellRegistry, ctx: dict) -> None:
         # Balloon balance at end of term
         balloon: Decimal | None = None
         if rate_raw and term_months and term_months > 0:
-            from app.engines.cashflow import _balloon_balance
-            balloon = _balloon_balance(
-                principal, float(rate_raw), int(amort_years),
-                int(term_months), io_months=int(io_months),
-            )
+            balloon = _custom_payment_balance(module, [], int(term_months), principal)
+            if balloon is None:
+                from app.engines.cashflow import _balloon_balance
+                balloon = _balloon_balance(
+                    principal, float(rate_raw), int(amort_years),
+                    int(term_months), io_months=int(io_months),
+                )
 
         # Day-count convention — read from carry schema, default 30/360.
         # Labels match lender term-sheet wording per CRE best practice.

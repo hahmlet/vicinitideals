@@ -43,3 +43,10 @@ def test_sealed_env_has_an_empty_home_and_no_hooks(tmp_path):
 
 def test_no_worker_may_write_into_git():
     assert {"Write(**/.git/**)", "Edit(**/.git/**)"} <= set(cw.DENY_ALWAYS)
+
+
+def test_the_system_prompt_tells_the_worker_its_budget_and_tools():
+    text = cw.system_prompt("t2-x", 7.5)
+    assert "Budget: $7.50" in text and "Bash(uv run pytest:*)" in text
+    assert "Harness problems" in text  # the rules ask every worker for the section
+    assert "Bash(" not in cw.system_prompt("t2-x", 7.5, read_only=True).split("## This run")[-1]

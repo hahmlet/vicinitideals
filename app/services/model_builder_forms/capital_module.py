@@ -28,6 +28,71 @@ _APS_TO_MS = {
 }
 
 
+_COVERAGE_KEYS = (
+    "dscr_test", "dscr_test_from_year", "dscr_test_to_year",
+    "counts_in_coverage", "par_round_to",
+)
+
+
+def parse_coverage_form(form) -> dict:
+    """Coverage test + par rounding fields from the debt drawer (250 C).
+
+    Defaults (stabilized test, counts in coverage, no rounding) store nothing.
+    """
+    out: dict = {}
+    if (form.get("source_dscr_test") or "").strip() == "every_year":
+        out["dscr_test"] = "every_year"
+        for key in ("dscr_test_from_year", "dscr_test_to_year"):
+            n = _fi(form.get(f"source_{key}"), 0)
+            if n and 0 < n <= 100:
+                out[key] = n
+    if form.get("source_counts_in_coverage") not in ("1", "on", "true"):
+        out["counts_in_coverage"] = False
+    step = _fd(form.get("source_par_round_to"))
+    if step is not None and Decimal(str(step)) > 0:
+        out["par_round_to"] = float(step)
+    return out
+
+
+def parse_leftover_cash_form(form) -> dict | None:
+    """``source.leftover_cash`` from the drawer (250 D); None = the loan pays
+    on its schedule (the default)."""
+    if (form.get("source_payment_type") or "").strip() != "leftover_cash":
+        return None
+    out: dict = {}
+    share = _fd(form.get("source_leftover_share_pct"))
+    if share is not None and Decimal("0") <= Decimal(str(share)) < Decimal("100"):
+        out["share_pct"] = float(share)
+    if form.get("source_leftover_compounds") in ("1", "on", "true"):
+        out["compounds"] = True
+    return out
+
+
+def parse_payments_form(form) -> dict:
+    """``carry.payments`` from the drawer fields; {} when all defaults."""
+    out: dict = {}
+    for key in ("interest_every_months", "principal_every_months"):
+        n = _fi(form.get(f"payments_{key}"), 1) or 1
+        if n in (3, 6, 12):
+            out[key] = n
+    style = (form.get("payments_amortization") or "level").strip()
+    if style == "equal_principal":
+        out["amortization"] = style
+    elif style == "custom":
+        pcts: list[float] = []
+        for part in str(form.get("payments_principal_schedule_pct") or "").replace(";", ",").split(","):
+            v = _fd(part.strip().rstrip("%"))
+            if v is not None and Decimal(str(v)) > 0:
+                pcts.append(float(v))
+        if pcts:
+            out["amortization"] = "custom"
+            out["principal_schedule_pct"] = pcts
+    round_to = _fd(form.get("payments_principal_round_to"))
+    if round_to is not None and Decimal(str(round_to)) > 0:
+        out["principal_round_to"] = float(round_to)
+    return out
+
+
 async def save_capital_module(
     session: AsyncSession,
     model_id: UUID,
@@ -156,6 +221,21 @@ async def save_capital_module(
         if amort:
             _op_phase["amort_term_years"] = amort
         carry_d = {"phases": [constr_phase, _op_phase]}
+    # Payment calendar + amortization shape + issue price (debt drawer's
+    # "Payments" block, FOLLOWUPS 250 A). Only touched when the block was on
+    # the form; other forms keep the stored values (see the edit path below).
+    _payments_section_present = form.get("payments_section") == "1"
+    if _payments_section_present:
+        _pay = parse_payments_form(form)
+        if _pay:
+            carry_d["payments"] = _pay
+        _price = _fd(form.get("source_issue_price_pct"))
+        if _price is not None and Decimal("0") < Decimal(str(_price)) < Decimal("100"):
+            source_d["issue_price_pct"] = float(_price)
+        source_d.update(parse_coverage_form(form))
+        _lc = parse_leftover_cash_form(form)
+        if _lc is not None:
+            source_d["leftover_cash"] = _lc
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -320,6 +400,16 @@ async def save_capital_module(
             # Preserve internal-only source keys (auto_size) not exposed in the UI form
             if (row.source or {}).get("auto_size"):
                 source_d["auto_size"] = True
+            if not _payments_section_present:
+                if (row.carry or {}).get("payments"):
+                    carry_d["payments"] = (row.carry or {})["payments"]
+                for _k in ("issue_price_pct", "leftover_cash") + _COVERAGE_KEYS:
+                    if (row.source or {}).get(_k) is not None:
+                        source_d[_k] = (row.source or {})[_k]
+            # Engine-written coverage outputs survive an edit until the next compute.
+            for _k in ("coverage_by_year", "dscr_binding_year"):
+                if (row.source or {}).get(_k) is not None and _k not in source_d:
+                    source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d
             for k, v in data.items():
                 setattr(row, k, v)

@@ -1691,9 +1691,10 @@
         <div class="stat-value">{{ '%.1f%%' | format(outputs.debt_yield_pct | float) if outputs.debt_yield_pct else '—' }}</div>
       </div>
       <div class="stat-card" style="cursor:help"
-           title="Internal Rate of Return on levered equity cash flows.&#10;&#10;Computed over {{ outputs.total_timeline_months }} months using pyxirr on monthly net cash flows after debt service.{{ '&#10;Exit cap rate: ' + ('%.1f%%' | format(_exit_cap)) if _exit_cap else '' }}&#10;&#10;Negative IRR indicates exit proceeds do not recover invested capital — check exit cap rate and hold term in Divestment / Capital Stack.">
+           title="Internal Rate of Return on equity's cash: equity pays what the loans and grants do not, receives the cash flow after debt service, and the sale proceeds after the loans are paid off.&#10;&#10;Computed monthly over {{ outputs.total_timeline_months }} months.{{ '&#10;Unlevered (no loans): ' + ('%.1f%%' | format(outputs.project_irr_unlevered | float)) if outputs.project_irr_unlevered else '' }}{{ '&#10;Exit cap rate: ' + ('%.1f%%' | format(_exit_cap)) if _exit_cap else '' }}&#10;&#10;'No equity in' = loans and grants fund the whole cost, so there is no equity return to measure.">
         <div class="stat-label">Project IRR (Levered)</div>
-        <div class="stat-value">{{ '%.1f%%' | format(outputs.project_irr_levered | float) if outputs.project_irr_levered else '—' }}</div>
+        {%- set _no_equity = (not outputs.project_irr_levered) and outputs.project_irr_unlevered and (outputs.equity_required or 0) | float < 1 %}
+        <div class="stat-value" data-testid="irr-levered">{% if _no_equity %}No equity in{% elif outputs.project_irr_levered %}{{ '%.1f%%' | format(outputs.project_irr_levered | float) }}{% else %}—{% endif %}</div>
       </div>
       <div class="stat-card" style="cursor:help"
            title="Sum of all Use line items across all phases.&#10;&#10;{{ 'Acquisition + Construction + other Uses = ' + (_tpc | currency) if _tpc else 'Run Compute to calculate.' }}&#10;&#10;Used as the denominator for Cap Rate on Cost.">

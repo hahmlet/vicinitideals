@@ -1383,6 +1383,34 @@ All projects, capital, and cash flows will be permanently removed.')">
           <input class="filter-input" type="number" step="1" style="width:100%;margin-top:4px"
                  name="operation_reserve_months" value="{{ inputs.operation_reserve_months or 6 }}" placeholder="6">
         </div>
+        {# Reserve sizing rule + earnings (FOLLOWUPS 250 B). "Months" is the
+           long-standing behaviour; the others size a bond-style debt service
+           reserve fund. #}
+        {%- set _ors = inputs.operation_reserve_sizing or 'months' -%}
+        <div>
+          <label class="field-label">Reserve sized by</label>
+          <select class="filter-select" style="width:100%;margin-top:4px" name="operation_reserve_sizing"
+                  data-testid="operation-reserve-sizing">
+            <option value="months" {% if _ors == 'months' %}selected{% endif %}>Months of payments (above)</option>
+            <option value="max_annual_ds" {% if _ors == 'max_annual_ds' %}selected{% endif %}>Largest year's debt service</option>
+            <option value="tax_exempt_lesser_of" {% if _ors == 'tax_exempt_lesser_of' %}selected{% endif %}>Tax-exempt bond limit (least of three)</option>
+            <option value="fixed" {% if _ors == 'fixed' %}selected{% endif %}>Fixed amount</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Reserve fixed amount ($)</label>
+          <input class="filter-input" type="number" step="1" min="0" style="width:100%;margin-top:4px"
+                 name="operation_reserve_fixed_amount"
+                 value="{{ inputs.operation_reserve_fixed_amount|int if inputs.operation_reserve_fixed_amount is not none else '' }}"
+                 placeholder="only for Fixed amount">
+        </div>
+        <div>
+          <label class="field-label">Reserve earns (%/yr)</label>
+          <input class="filter-input" type="number" step="0.01" min="0" max="20" style="width:100%;margin-top:4px"
+                 name="operation_reserve_earnings_rate_pct"
+                 value="{{ inputs.operation_reserve_earnings_rate_pct|float if inputs.operation_reserve_earnings_rate_pct is not none else '' }}"
+                 placeholder="blank = no earnings">
+        </div>
         {# DSCR Minimum — read current value from any perm-debt module's
            source.dscr_min (refactor 2026-04-29). Edit here writes back to
            all perm-debt modules + wizard staging via the form save handler. #}

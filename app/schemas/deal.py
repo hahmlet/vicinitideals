@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -241,6 +241,14 @@ class OperationalInputsBase(BaseModel):
 
     # Months of projected debt service to maintain at stabilization start
     operation_reserve_months: int = 6
+    # Operating Reserve sizing rule: months | max_annual_ds |
+    # tax_exempt_lesser_of | fixed (FOLLOWUPS 250 B)
+    operation_reserve_sizing: Literal[
+        "months", "max_annual_ds", "tax_exempt_lesser_of", "fixed"
+    ] = "months"
+    operation_reserve_fixed_amount: Decimal | None = None
+    # Annual % the reserve balance earns (paid into cash flow monthly)
+    operation_reserve_earnings_rate_pct: Decimal | None = None
 
     # Per-debt terms for auto-created CapitalModule(s).
     # {funder_type: {rate_pct, amort_years, loan_type, sizing_approach, ltv_pct, ...}}

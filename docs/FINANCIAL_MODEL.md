@@ -754,6 +754,26 @@ Industry-standard loan sizing: the lender computes both LTV-based and DSCR-based
 
 **Why three-way MIN?** `P_gap` acts as a ceiling: no point funding more than the project actually needs. `P_ltv` and `P_dscr` are lender constraints. The binding one determines what the lender will actually write.
 
+### 2.8.1 Coverage tested every loan year, par rounding, coverage exclusions (Dec 2026, FOLLOWUPS 250 C)
+
+All three are per-loan keys on `CapitalModule.source`, apply in both `dscr_capped` and `dual_constraint`, and default to the old behaviour when absent.
+
+**`dscr_test`** — `"stabilized"` (default) tests DSCR once, against stabilized NOI (§2.7/§2.8). `"every_year"` tests every loan year in a window instead — the way a bond underwriter's coverage table works:
+
+1. A debt-free NOI projection is run once per compute (`_project_noi_by_period`: the same `_compute_period` pass, with no loans), giving NOI by month.
+2. Loan year *y* = 12 months counted from the loan's start month (its funding/dated date). `NOI_y` = that year's projected NOI; only full years inside the projection count.
+3. `d_y` = debt service per $1 of principal in loan year *y*, read from the loan's own payment schedule (§2.12; for default terms, the legacy synthesised schedule). Bond payments count as the monthly set-asides, so lumpy coupon months do not distort a year.
+4. For each tested year: `P_y = max(0, NOI_y / DSCR_min − fixed_other_DS) / d_y`. Years with `d_y = 0` are skipped.
+5. `P_dscr = min over tested years of P_y`; the year that gives the minimum is written to `source.dscr_binding_year`. If no full tested year falls inside the projection, the stabilized-year test is used instead.
+
+Window: `source.dscr_test_from_year` (default 1) to `source.dscr_test_to_year` (default: last loan year). Starting at year 2 or later leaves early years out of the test — e.g. when a capitalised-interest fund or a reserve carries them. In `dscr_capped`, `P = min(P_gap, P_dscr)`; in `dual_constraint` this `P_dscr` replaces the stabilized one in the three-way MIN.
+
+After the compute, `source.coverage_by_year` holds one row per loan year — `{year, noi, debt_service, dscr, tested}` — shown under the loan's Payments block in the line-item drawer, with the binding year in bold.
+
+**`par_round_to`** — after sizing, the principal is rounded **down** to a multiple of this amount (e.g. 5,000 for bond denominations). Rounding down never breaks the coverage minimum. Applies only when the engine sizes the loan.
+
+**`counts_in_coverage`** — `false` leaves this loan's debt service out of the *other* loans' coverage test (`_sum_fixed_debt_ds_annual` skips it). Use for a junior loan, e.g. a seller note paid from surplus cash, that the senior lender does not count. Default `true`.
+
 ### 2.9 Balloon balance tracking
 
 Remaining loan balance at any point in time, handling IO-then-amortizing transitions:
@@ -873,6 +893,115 @@ Resolution lives in [`app/engines/grant_caps.py`](../app/engines/grant_caps.py) 
 - All eligibility unchecked at save → `source.maximum` cleared, source reverts to legacy fixed-amount behavior.
 - Use deleted → grant's eligibility list shrinks via `eligible_module_ids` referential cleanup; if it empties, grant reverts to legacy mode on next save.
 - Use timing changes → grant's `active_phase_*` recomputes on next compute.
+
+### 2.12 Payment calendar, amortization shape and issue price (Dec 2026)
+
+Any debt Source can carry generic payment terms on `carry.payments`
+(FOLLOWUPS 250 slice A; engine `app/engines/loan_schedule.py`). Built for
+bonds but not bond-specific — annual-pay notes, quarterly bank loans and
+straight-line seller notes use the same keys.
+
+| Key | Values | Default |
+|---|---|---|
+| `interest_every_months` | 1, 3, 6, 12 | 1 |
+| `principal_every_months` | 1, 3, 6, 12 | 1 |
+| `amortization` | `level`, `equal_principal`, `custom` | `level` |
+| `principal_schedule_pct` | list of % of the balance at amortization start, one per principal payment (`custom`) | — |
+| `principal_round_to` | e.g. 5000 | none |
+
+**Defaults change nothing.** A loan with no `payments` block (or all
+defaults) is never routed through `loan_schedule` — it keeps the monthly
+PMT path above, so existing deals do not move.
+
+**Math.** Interest accrues monthly at `rate/12` on the outstanding balance
+and is paid at the end of each interest interval, counted from the loan's
+first month (semi-annual → loan months 5, 11, 17 …). Principal intervals
+count from the first month of the PI phase. `level` keeps the total
+payment per principal interval level: `D = B·i / (1 − (1+i)^−n)` with
+`i = rate × every / 12`, `n = amort_years × 12 / every`; principal =
+`D − interest for the interval`. Monthly/monthly reproduces `_monthly_pmt`
+exactly; annual principal with semi-annual coupons gives the level annual
+debt service of a bond sizing. Rounding rounds the *cumulative* principal
+target to the increment, so the balance never drifts off plan and the last
+payment (which clears the balance) stays level. IR / CI phases make no
+payments here — still funded up front.
+
+**Sizer = payer.** `_custom_ds_factor(module)` is the monthly-equivalent
+debt service per $1: the largest 12-month debt service of the amortizing
+phase ÷ 12 (interest-only loans: `rate/12`). The gap-fill `pmt_factor`, the
+DSCR cap (closed form `P = NOI/DSCR/12/factor`, DS being linear in P), the
+Operating Reserve DS basis, the fixed-debt DSCR total and the DSCR
+denominator all read this one factor, so sized DSCR = realised DSCR.
+
+**Cash flow books monthly set-asides (slice B).** The payment calendar
+sets *when* interest and principal are paid (and so the balance, the
+interest and the payoff), but the cash-flow DS line books the monthly
+set-aside toward each payment — interest as it accrues, each principal
+payment in equal monthly parts across its interval — the way a bond trustee
+or lender collects it (`LoanSchedule.set_aside_by_month`). A bond year's
+set-asides equal that year's payments. Why: after the reserve is seeded the
+engine treats a month's positive cash flow as distributable and a negative
+month as a reserve draw, so a lumpy coupon month would bleed the reserve
+and shift distributions. (Slice A booked the payments on their due dates.)
+Waterfall DSCR still annualises from rolling 12-month sums if a stabilized
+window ever has zero-DS months between payments, and the Stabilization-
+anchor validator still compares a payment against the NOI of the months it
+covers — both inert while DS is monthly. Prepay penalty and the investor
+export's balloon read the schedule's balance.
+
+**Simple-form loans** with a `payments` block are laid out on a schedule
+translated from their two-phase carry (construction carry until lease-up,
+operation carry after).
+
+**Issue price → Original Issue Discount.** `source.issue_price_pct` is the
+price per $100 of face value (e.g. 94). `source.amount` stays the face (par)
+amount — owed, and interest-bearing. The discount `par × (100 − price)/100`
+is written as a `{label} — Original Issue Discount` Use (cost category soft,
+dev-fee bucket `total_finance_costs`) funded out of par, so cash received is
+`par × price/100`. It rides the Total Finance Costs %-of-principal path:
+folded into the gap-fill divisor (Sources = Uses in one pass), added at
+`par × pct` for pre-sized loans, included in refi net proceeds. A prior
+pass's OID row is subtracted before re-deriving it; the row is removed when
+the price returns to par or the Source is deleted. Premiums (> 100) are
+not modelled yet.
+
+### 2.13 Lien order and loans paid from leftover cash (Dec 2026, FOLLOWUPS 250 D)
+
+**Lien order = Stack Position** (1 = most senior). It already orders the
+waterfall's auto debt tiers, capital calls and the levered series; no
+separate senior/junior setting.
+
+**Payment types.** On a schedule (default: the carry settings — P&I, IO,
+interest reserve, capitalized/accruing interest paid at payoff) or **from
+leftover cash** (`source.leftover_cash = {share_pct=100, compounds=false,
+rate_pct=<interest_rate_pct>}`), the usual seller-note / soft-loan form.
+Forgiveness stays on the exit type (`forgiven`: nothing is repaid).
+
+A leftover-cash loan:
+- has **no scheduled payments**: for the engine run its carry reads as
+  `none` (`_leftover_cash_carry_overlay` sets the in-memory value without
+  dirtying the row and restores it after the run, so switching back brings
+  the stored carry back). No debt service, no interest reserve / capitalized
+  interest Use, no DSCR load, no amortized payoff item;
+- funds shortfalls like any loan (equity first up to Equity Required, then
+  loans in stack order, equity last);
+- **accrues** interest monthly on the principal it is owed (plus unpaid
+  interest when `compounds`), rounded to cents, from the month it funds;
+- each month with positive cash (after scheduled debt service, i.e. NCF > 0)
+  takes `share_pct` of the cash reaching it, **interest first**, then
+  principal; several leftover-cash loans are paid in stack order, each from
+  what the one before left;
+- at sale is repaid everything still owed (principal + unpaid interest);
+  nothing when forgiven.
+
+Same rules in two places: `app/engines/equity_flows.py` (`equity_series`,
+the levered IRR and the multi-project rollup) and the waterfall's debt tier
+(`_pay_leftover_cash_loan`; interest accrues in
+`_accrue_current_period_obligations`). They agree period by period when the
+loan's debt tier comes before the equity tiers and there is no asset
+management fee (the waterfall takes that first). A loan switched to
+leftover cash on a deal with a custom waterfall gets a debt tier right after
+the last debt tier. Tests: `tests/engines/test_leftover_cash_loans.py`.
 
 ---
 
@@ -1004,6 +1133,40 @@ both reserves recomputed per pass.
 
 **Unused at end of model.** OR is held; released as part of the
 exit cash flow at payoff.
+
+**Sizing rule (Dec 2026, FOLLOWUPS 250 B; alembic 0155).**
+`OperationalInputs.operation_reserve_sizing`:
+
+| Rule | Reserve | In the gap-fill divisor |
+|---|---|---|
+| `months` (default) | basis × `operation_reserve_months` (above, unchanged) | `f_m · R` |
+| `max_annual_ds` | the largest year's debt service — a bond DSRF | `f_m · 12` |
+| `tax_exempt_lesser_of` | least of 10% of the loan, the largest year's DS, 125% × the average year's DS (federal DSRF limit) | `min(0.10, 12·f_m, 1.25·g)` |
+| `fixed` | `operation_reserve_fixed_amount` | constant added to effective uses |
+
+`f_m` is the sizer's monthly-equivalent DS per $ (for custom payment terms
+the largest year ÷ 12, §2.12), so `12·f_m` is the largest year exactly. `g`
+is the average year's DS per $ over the loan's paying life (interest-only
+years + amortization; pre-funded IR/CI months excluded) —
+`_avg_annual_ds_per_dollar`. The write-back mirrors the rule on the final
+principals (`_or_amount_for_rule`) and records which term bound in the Use
+line's note. The OpEx fallback (`ds_check < opex_monthly`) applies to
+`months` only. With several auto-sized loans the tax-exempt write-back takes
+the minimum on the totals, the sizer per loan — a small Sources/Uses residue
+is possible in that case.
+
+**Earnings.** `operation_reserve_earnings_rate_pct` (annual %): from the
+month after the reserve is seeded (first stabilized month) until exit, the
+reserve balance (capped at the reserve amount) earns `rate/12` a month,
+booked as a "Reserve Interest Earnings" capital-event inflow in that month's
+net cash flow — a DSRF's earnings credited against debt service. Not NOI and
+not debt service, so DSCR is unchanged. Blank = no earnings (as before).
+
+**A bond's capitalized interest fund** is already an interest-reserve carry
+phase of N months on a fully drawn loan (`duration: months`,
+`draw_type: fully_drawn`): N months of interest on par. DBC CDCO: 6 months on
+$14.73M at 7.5% + $430K at 9% = $571,725. Earnings on unspent proceeds are the
+float-earnings source (Appendix I).
 
 ### Stabilization milestone is required
 
@@ -2561,6 +2724,15 @@ DSCR is then computed from the `_default_cashflows` rows using the cashflow engi
 
 The spread between the two is the "leverage amplification" — positive if leverage is accretive, negative if the deal is over-levered.
 
+**How the engine builds both (fixed 2026-12-10, `app/engines/equity_flows.py`).** `net_cash_flow` is a hybrid: every Use is charged as a cost when it fires and debt service is subtracted, but loan proceeds never arrive in it and loans are not repaid at sale (the sale lands gross). Until 2026-12-10 both IRRs were taken on that series, so they came out equal on most deals (51 of 83 in prod). Now:
+
+- **Unlevered series** = `NCF + debt_service − financing`, where `financing` is the loan cash already inside NCF (refinance net proceeds +, exit prepay penalties −).
+- **Levered (equity) series** = `NCF + funded − payoff`: equity goes in first, up to the project's Equity Required (Uses − loans — the lender's usual order); after that each month's shortfall (negative NCF) is funded by each loan, grant or forgivable loan up to its amount, in stack order (a project's junction share on a multi-project deal), and equity takes the rest — equity is always the last funder, whatever its stack position (a takeout loan is skipped because its proceeds arrive in the refinance event). The waterfall's capital calls use the same order (`_allocate_equity_first`). At sale each loan repays `funded × payoff_fraction`; loan room never drawn against cash (reserves the loan funded) is neither funded nor repaid. A deal whose loans and grants cover the whole cost has no equity cash: the IRR card says "No equity in".
+- **`payoff_fraction`** = the loan's balance at sale ÷ principal, from its own payment schedule (`_exit_payoff_fraction`; custom payment terms honoured). The cash flow writes it as an informational exit item per loan, `"Loan Payoff Balance — {label}"` (`detail: loan_payoff_balance`, `capital_module_id`, `payoff_fraction`) — not in TPC, not in NCF. Bridges retired at refinance and forgiven / converted loans have none.
+- The cash flow engine writes `project_irr_levered` / `project_irr_unlevered`; the waterfall no longer overwrites them. `rollup_irr` / `rollup_em` (Underwriting tab, investor export hero, combined sensitivity grid) use `rollup_equity_series`, the same series summed across projects.
+
+**Waterfall loan tiers (same fix).** A loan's interest and principal are paid in the cash flow's debt service, so the waterfall no longer accrues interest on debt modules (it used to, and its debt tiers took that "interest" out of the post-debt-service cash — equity's operating distributions). A debt tier now pays only at sale: the payoff fraction × what the waterfall funded through capital calls.
+
 ### Unlevered IRR [investor, app]
 
 **Definition.** XIRR of TPC outflows, NOI inflows, and exit proceeds — the
@@ -2575,8 +2747,9 @@ unlevered_irr = XIRR(
 )
 ```
 
-**Engine source.** `OperationalOutputs.unlevered_irr` (computed by the
-cashflow engine per project, aggregated by `rollup_irr`).
+**Engine source.** `OperationalOutputs.project_irr_unlevered`, computed by
+the cashflow engine per project on `NCF + debt service − refinance/prepay
+cash` (see §7.6).
 
 **Notes / edge cases.** Unlevered IRR is the standard apples-to-apples metric
 for comparing assets across different capital stacks.
@@ -2594,8 +2767,9 @@ levered_irr = XIRR(
 )
 ```
 
-**Engine source.** `OperationalOutputs.levered_irr` (waterfall engine writes
-the authoritative value via `_apply_levered_metrics`).
+**Engine source.** `OperationalOutputs.project_irr_levered`, computed by the
+cashflow engine per project on the equity series (§7.6); combined across
+projects by `rollup_irr`. The waterfall only fills it if nothing was written.
 
 **Notes / edge cases.** Levered IRR > unlevered IRR when leverage is
 accretive; reversed when the deal is over-levered. The spread is what the
@@ -2617,6 +2791,12 @@ projects for scenario-wide display).
 **Notes / edge cases.** Negative levered CF triggers capital calls in the
 waterfall. Cumulative levered CF resets to the operating reserve at first
 stabilized month — see §6.3.
+
+**Known gap (2026-12-10).** Despite the name, this row is NCF: loan
+proceeds and the loan payoff at sale are not in it. The Levered IRR is
+priced on the equity series instead (§7.6). The investor export's per-year
+"Levered Cash Flow" and "Levered IRR (if exit at Y)" rows still read NCF —
+FOLLOWUPS 256.
 
 ### Unlevered Cash Flow [investor, app]
 

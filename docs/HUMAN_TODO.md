@@ -2450,7 +2450,9 @@ open up the square. The screen does not search for that today.
 - **B — Leave them yellow.** Accept that these need Portland's exception;
   no work.
 
-## 28. A 15-minute favour: save six chapters of Forest Grove's code as PDFs
+## 28. A 15-minute favour: save six chapters of Forest Grove's code as PDFs — NOT NEEDED (2026-12-09)
+
+**Closed 2026-12-09:** Steph chose to build from a complete second-hand copy of the official text (current through Ord. 2024-07), patched with the city's own 2025 floodplain ordinance. Nothing for you to do.
 
 **Added 2026-09-30.** Forest Grove (7,756 lots in Washington County) is the
 one city left whose rules the agent cannot read. Its code lives only on the
@@ -2479,7 +2481,9 @@ before printing so the whole thing has loaded. Nothing changes on the map
 until Washington County's map is built (the agent's item 17(d)), so there is
 no rush.
 
-## 29. A 15-minute favour: save five chapters of Molalla's code as PDFs
+## 29. A 15-minute favour: save five chapters of Molalla's code as PDFs — NOT NEEDED (2026-12-09)
+
+**Closed 2026-12-09:** a slow retry by the agent brought all five chapters down. Nothing for you to do.
 
 **Added 2026-10-07.** Molalla (3,188 lots) is the one of the four Clackamas
 cities in item 53 whose rules the agent could not finish reading. Its code
@@ -2544,6 +2548,17 @@ Also open, no answer needed: the Downtown zone (D) allows a fourplex outright
 only if it does not face Broadway, Main Street or OR 224, sits north of OR 224,
 and has 16 homes an acre; the agent can encode that with the street-distance
 tool if you want it (the area is small).
+
+## 31. A 5-minute favour: save Tigard's downtown sub-area map
+
+Tigard's downtown rules depend on which of four sub-areas a lot is in, and the only copy of that map is a picture at
+the end of Chapter 18.650 in Tigard's code ("Map 18.650.B, Tigard Downtown Plan District Sub-Areas"). The code site
+blocks automatic downloads, so the agent can't fetch it.
+
+**What to do:** open Tigard's code, Chapter 18.650, save Map 18.650.B (PDF or image) into the Files for Agent folder.
+
+**What it changes:** the downtown lots stop all waiting as yellow -- some go red (ground floor not tall enough), the
+rest can go green. Until then they stay yellow, the safe default. (Found 2026-12-07, lane leftovers-1207.)
 
 ## Queued for the agent — no action needed from you, listed so nothing is invisible
 
@@ -5002,3 +5017,15 @@ tool if you want it (the area is small).
   purpose. Fairview's rule that a lot may not be more than a set number of
   times deeper than it is wide is now buildable, because depth is measured;
   it was not before.
+
+## 32. A 10-minute favour: save Molalla's Transportation System Plan as a PDF
+
+**Added 2026-12-09.** Molalla's zoning is now built into the screen, but no Molalla lot
+can be green until the screen knows how wide Molalla's streets are meant to be and how far
+apart driveways must sit. That is in the city's 2018 Transportation System Plan. Both the
+city website and the State Library copy refused the agent's download. The agent won't try
+to get around that. A person with a normal browser should have no trouble.
+
+**What to do:** search "Molalla Transportation System Plan 2018" (the city's planning page
+has it). Save the whole plan, including its figures (street classification maps), into the
+Files for Agent folder, and tell the agent. Until then Molalla lots that would pass show yellow.

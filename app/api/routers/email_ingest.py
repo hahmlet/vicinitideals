@@ -85,9 +85,19 @@ async def receive_inbound_email(
             )
         org = orgs[0]
 
+    # The address it was forwarded to picks the deal type (FOLLOWUPS 258).
+    from app.services.om_presets import preset_for_recipients  # noqa: PLC0415
+
+    recipients = data.get("to") or []
+    if isinstance(recipients, str):
+        recipients = [recipients]
+    preset = preset_for_recipients(recipients)
+
     email_row = InboundEmail(
         id=uuid.uuid4(),
         org_id=org.id,
+        to_address=", ".join(str(r) for r in recipients) or None,
+        preset=preset.value if preset is not None else None,
         sender_email=str(data.get("from") or ""),
         subject=data.get("subject") or None,
         raw_mime_b64=None,  # Fetched by Celery task via Resend API
@@ -283,11 +293,22 @@ async def email_deal_review(
     # For xlsx: read bytes from Redis, extract sheet names with openpyxl.
     staged_attachments = _build_staged_attachments(email_row)
 
+    from app.services.om_presets import PRESET_LABELS  # noqa: PLC0415
+
+    om_fields = _om_review_fields(suggestions)
+    legacy_suggestions = [s for s in suggestions if s.source_type != "om_reader"]
+    _prefill_config_rows(email_row, staged_attachments, om_fields)
+    first_source = next((f for f in om_fields if f["state"] == "boxed"), None)
+
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
     ctx.update({
         "email": email_row,
-        "suggestions": suggestions,
+        "suggestions": legacy_suggestions,
+        "om_fields": om_fields,
+        "first_source": first_source,
+        "preset_options": PRESET_LABELS,
         "staged_attachments": staged_attachments,
+        "pdf_files": [a for a in staged_attachments if a["file_kind"] == "doc"],
         "can_view_debug_log": _can_view_debug_log(user.email),
     })
 
@@ -320,6 +341,17 @@ def _build_staged_attachments(email_row: Any) -> list[dict]:
         file_kind = "xlsx" if ext in _XLSX_EXTS else "doc"
 
         sheet_names: list[str] = []
+        page_count = None
+        if file_kind == "doc" and filename.lower().endswith(".pdf"):
+            # Page count for the OM viewer; the review page still works
+            # without it (Redis down, file expired, PDF unreadable).
+            try:
+                file_bytes = r.get(f"proforma:{task_id}:file")
+                if file_bytes:
+                    from app.services.om_pages import page_count as _page_count
+                    page_count = _page_count(file_bytes)
+            except Exception:
+                page_count = None
         if file_kind == "xlsx":
             file_bytes = r.get(f"proforma:{task_id}:file")
             if file_bytes:
@@ -338,9 +370,99 @@ def _build_staged_attachments(email_row: Any) -> list[dict]:
             "sheet_names": sheet_names,
             "single_sheet": len(sheet_names) == 1,
             "size_bytes": meta.get("size_bytes"),
+            "page_count": page_count,
         })
 
     return result
+
+
+def _om_review_fields(suggestions: list[Any]) -> list[dict]:
+    """The OM reader's fields in reading order, with where each one sits.
+
+    Every field the reader knows about gets a row, found or not, so Steph can
+    type in what the OM states and the reader missed.
+    """
+    from app.services.om_pages import Box  # noqa: PLC0415
+    from app.services.om_reader import FIELDS  # noqa: PLC0415
+
+    by_path = {s.field_path: s for s in suggestions if s.source_type == "om_reader"}
+    if not by_path:
+        return []
+    rows = []
+    for spec in FIELDS:
+        path = "acquisition_cost" if spec.key == "asking_price" else spec.key
+        s = by_path.get(path)
+        boxes = [Box.from_dict(b) for b in (s.source_boxes or [])] if s is not None else []
+        rows.append({
+            "path": path,
+            "label": spec.label,
+            "kind": spec.kind,
+            "id": str(s.id) if s is not None else None,
+            "value": (s.suggested_value or "") if s is not None else "",
+            "printed": (s.printed_value or "") if s is not None else "",
+            "state": (s.source_state or "unsourced") if s is not None else "missing",
+            "page": s.source_page if s is not None else None,
+            "task_id": s.source_task_id if s is not None else None,
+            "quote": (s.source_quote or "") if s is not None else "",
+            "boxes": [b.css() for b in boxes],
+            "accepted": s.accepted if s is not None else None,
+        })
+    return rows
+
+
+def _prefill_config_rows(email_row: Any, staged: list[dict], om_fields: list[dict]) -> None:
+    """Deal name and revenue/opex pages from the reading, so nothing is typed."""
+    vals = {f["path"]: f["value"] for f in om_fields if f["value"]}
+    name = vals.get("property_name") or vals.get("address") or (email_row.subject or "").strip()
+    pages_task = {f["path"]: f["task_id"] for f in om_fields if f["value"]}
+    for att in staged:
+        att["default_deal_name"] = name[:200]
+        if att["task_id"] == pages_task.get("rent_roll_pages"):
+            att["default_rev_pages"] = vals.get("rent_roll_pages", "")
+        if att["task_id"] == pages_task.get("operating_statement_pages"):
+            att["default_opex_pages"] = vals.get("operating_statement_pages", "")
+
+
+@ui_router.get("/ui/deals/email/{inbound_email_id}/om/{task_id}/page/{n}.png")
+async def email_om_page(
+    inbound_email_id: uuid.UUID,
+    task_id: str,
+    n: int,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> Any:
+    """One page of a staged OM PDF as a PNG, for the review page's viewer."""
+    from fastapi.responses import Response  # noqa: PLC0415
+    from starlette.concurrency import run_in_threadpool  # noqa: PLC0415
+
+    import redis as _redis  # type: ignore  # noqa: PLC0415
+
+    from app.models.email_ingest import InboundEmail  # noqa: PLC0415
+    from app.services.om_pages import render_png  # noqa: PLC0415
+
+    email_row = await session.get(InboundEmail, inbound_email_id)
+    user_org = await _get_user_org(session, current_user_id)
+    if email_row is None or email_row.org_id != user_org:
+        raise HTTPException(status_code=404, detail="Email not found")
+    if task_id not in (email_row.proforma_task_ids or []):
+        raise HTTPException(status_code=404, detail="File not found")
+
+    r = _redis.from_url(settings.redis_url, decode_responses=False)
+    cache_key = f"proforma:{task_id}:page:{n}.png"
+    png = r.get(cache_key)
+    if not png:
+        pdf = r.get(f"proforma:{task_id}:file")
+        if not pdf:
+            raise HTTPException(status_code=410, detail="File expired (kept 7 days)")
+        try:
+            png = await run_in_threadpool(render_png, pdf, n)
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail="Could not draw this page") from exc
+        if png is None:
+            raise HTTPException(status_code=404, detail="No such page")
+        r.set(cache_key, png, ex=7 * 86_400)
+    return Response(content=png, media_type="image/png",
+                    headers={"Cache-Control": "private, max-age=86400"})
 
 
 # ---------------------------------------------------------------------------
@@ -437,6 +559,13 @@ async def email_create_deals(
         except InvalidOperation:
             pass
 
+    # Checked fields from the OM review form (FOLLOWUPS 258): what Steph
+    # left or typed in each box wins over the stored suggestion.
+    om_values = _om_form_values(form)
+    if "acquisition_cost" in om_values:
+        acq_cost = _form_decimal(om_values["acquisition_cost"]) or Decimal("0")
+    await _record_checks(session, inbound_email_id, form)
+
     # Broker suggestions: find-or-create a Broker and link it to each created
     # Opportunity — unless the user explicitly rejected the suggestion
     # (accepted=False). Like acquisition_cost above, an unreviewed suggestion
@@ -455,7 +584,14 @@ async def email_create_deals(
     broker_name_sugg = broker_suggs.get("broker_name")
 
     broker = None
-    if (
+    if "broker_email" in om_values:
+        if om_values["broker_email"]:
+            broker = await find_or_create_broker_by_email(
+                session,
+                om_values["broker_email"],
+                full_name=om_values.get("broker_name") or None,
+            )
+    elif (
         broker_email_sugg is not None
         and broker_email_sugg.accepted is not False
         and (broker_email_sugg.suggested_value or "").strip()
@@ -470,7 +606,15 @@ async def email_create_deals(
         )
 
     org_id = user.org_id
+    # Deal type: the review page's pick, else the address it was forwarded to,
+    # else value-add (the old behaviour).
     deal_type = ProjectType.value_add
+    for candidate in (form.get("deal_type"), email_row.preset):
+        try:
+            deal_type = ProjectType(str(candidate))
+            break
+        except ValueError:
+            continue
     r = _redis.from_url(settings.redis_url, decode_responses=True)
 
     first_scenario_id: uuid.UUID | None = None
@@ -486,6 +630,7 @@ async def email_create_deals(
             created_by_user_id=user.id,
             broker_id=broker.id if broker is not None else None,
         )
+        _apply_om_values(opportunity, om_values)
         session.add(opportunity)
         await session.flush()
 
@@ -555,6 +700,97 @@ async def email_create_deals(
         url=f"/models/{first_scenario_id}/builder?module=timeline&wizard=1",
         status_code=303,
     )
+
+
+#: OM review field path -> (Opportunity attribute, kind).
+_OM_OPPORTUNITY_FIELDS: dict[str, tuple[str, str]] = {
+    "property_name": ("listing_name", "text"),
+    "address": ("address_raw", "text"),
+    "acquisition_cost": ("asking_price", "decimal"),
+    "unit_count": ("units", "int"),
+    "property_type": ("property_type", "text"),
+    "building_sf": ("gba_sqft", "decimal"),
+    "lot_size": ("lot_sqft", "decimal"),
+    "year_built": ("year_built", "int"),
+    "noi": ("noi", "decimal"),
+    "cap_rate": ("cap_rate", "decimal"),
+    "occupancy": ("occupancy_pct", "decimal"),
+    "zoning": ("zoning", "text"),
+    "apn": ("apn", "text"),
+}
+
+
+#: Plausible ranges for whole-number Opportunity fields; outside = left unset.
+_INT_RANGES: dict[str, tuple[int, int]] = {
+    "units": (0, 100_000),
+    "year_built": (1700, 2100),
+}
+
+
+def _om_form_values(form: Any) -> dict[str, str]:
+    """``field_<path>`` inputs from the OM review form, trimmed."""
+    out: dict[str, str] = {}
+    for key in form:
+        if key.startswith("field_"):
+            out[key[len("field_"):]] = str(form.get(key) or "").strip()
+    return out
+
+
+def _form_decimal(text: str) -> Any:
+    from decimal import Decimal, InvalidOperation  # noqa: PLC0415
+
+    cleaned = (text or "").replace("$", "").replace(",", "").replace("%", "").strip()
+    # Typed text: refuse anything that is not a plain, sane-sized number
+    # ("1e999999", "NaN", 40-digit strings) before it reaches a column.
+    if not cleaned or len(cleaned) > 30:
+        return None
+    try:
+        value = Decimal(cleaned)
+    except InvalidOperation:
+        return None
+    if not value.is_finite() or abs(value.adjusted()) > 15:
+        return None
+    return value
+
+
+def _apply_om_values(opportunity: Any, values: dict[str, str]) -> None:
+    """Copy the checked OM fields onto the new Opportunity (blank = leave unset)."""
+    for path, (attr, kind) in _OM_OPPORTUNITY_FIELDS.items():
+        raw = values.get(path, "")
+        if not raw:
+            continue
+        if kind == "text":
+            setattr(opportunity, attr, raw[:255] if attr in ("listing_name", "property_type") else raw)
+            continue
+        number = _form_decimal(raw)
+        if number is None:
+            continue
+        if kind == "int":
+            low, high = _INT_RANGES.get(attr, (0, 1_000_000))
+            if low <= number <= high:
+                setattr(opportunity, attr, int(number))
+        else:
+            setattr(opportunity, attr, number)
+
+
+async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -> None:
+    """Mark each OM suggestion Steph ticked as accepted, and keep a fix she typed."""
+    from app.models.email_ingest import EmailDealSuggestion  # noqa: PLC0415
+
+    checked = {k[len("checked_"):] for k in form if k.startswith("checked_")}
+    if not checked:
+        return
+    rows = (await session.execute(
+        select(EmailDealSuggestion)
+        .where(EmailDealSuggestion.inbound_email_id == inbound_email_id)
+        .where(EmailDealSuggestion.source_type == "om_reader")
+    )).scalars().all()
+    for row in rows:
+        if row.field_path in checked:
+            row.accepted = True
+            typed = str(form.get(f"field_{row.field_path}") or "").strip()
+            if typed and typed != (row.suggested_value or ""):
+                row.suggested_value = typed
 
 
 @ui_router.get("/ui/email-inbox/{inbound_email_id}/debug-log.txt")
