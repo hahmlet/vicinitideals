@@ -1,8 +1,15 @@
-# 259. Claude Duet one-time project ($500/week credits, 4 weeks from 2026-12-11)
+# 259. Claude Duet project ($500/week credits) -- ends 2027-01-07
 
-Steph 12-11: a ONE-TIME project. Build nothing we come to rely on: no standing
-listing watch, no standing zoning watch. Three jobs, then stop. Remove this
-item when the three are done or the credits end (~2027-01-08).
+Steph 12-11: one-time work, build nothing we come to rely on. Then (12-11,
+later) ARCHITECTURE: the session "Claude Duet credits for Viciniti Deals and
+FLATS" is the dedicated DUET SUPPORT AGENT -- it hands Duet work, Duet hands
+it results, it tracks Duet's tasks (../vicinitideals-worktrees/duet-tracker.md)
+and coordinates with the FLATS Primary Development Agent, which sends it any
+Duet-shaped task (web legwork, document hunts, county records, Steph question
+batches). "$500 a week is a ton, so send Duet everything you can."
+DEADLINE 2027-01-07: the credits expire; Steph re-evaluates whether Duet is
+worth keeping. Remove this item then (or keep it, on Steph's word).
+Original three jobs below; the tracker holds the live task list.
 
 ## How Duet and Claude Code talk (checked 12-11)
 
