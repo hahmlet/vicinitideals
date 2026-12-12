@@ -558,7 +558,10 @@ readings:
       L44, an extra 10 ft front yard by Development Review, is a loosening. Every SCC-SC lot is
       already YELLOW on review_discretion, so there is no false GREEN today, but the rear maximum
       is owed. [Re-read 2026-12-08: the card's words had changed since the ruling
-      (missed/encode).]
+      (missed/encode).] [Checked 2026-12-09, washington-cities-cards: still owed. No field
+      holds a maximum rear setback (flats/rules/fields.py has setback_front_max_ft,
+      setback_side_max_ft and setback_street_side_max_ft only), so it waits on a code lane;
+      SCC-SC is YELLOW on review_discretion, so only Y->R can follow.]
     fingerprint: 5eca8de2b1cbf019
   "12.23.550.txt#12.23.550":
     queue: nofield
@@ -582,7 +585,13 @@ readings:
     note: >-
       oldcards-hbt (2026-12-04): MU-N standards table; L14/L69/L70 do not reach the pod, but L75's
       "See also 12.50.140" leads to the MU-N/MU-C height transition (1 ft height per ft to
-      neighbour house within 20 ft), NOT ENCODED; 12.50/12.50.140.txt#L25-L28
+      neighbour house within 20 ft), NOT ENCODED; 12.50/12.50.140.txt#L25-L28. [Checked
+      2026-12-09, washington-cities-cards: still owed. It turns on an EXISTING single detached or
+      middle housing building 30 ft or less within 20 ft of the new one (#L27-L28), a site fact
+      no layer holds and no condition registers (adjacent_single_story_building is Fairview's
+      20 ft single-storey test), so it waits on a code lane. The pod (19 ft 1 in) binds only
+      where it stands under 19.1 ft from such a house. MU-N lots are YELLOW on review_discretion
+      and MU-C lots RED (local streets only, 45 ft minimum height): no false GREEN.]
     fingerprint: 100a9d5297ee8011
   "12.24.250.txt#12.24.250":
     queue: condition
@@ -1215,7 +1224,12 @@ readings:
       shared enclosure: 12 ft gate, truck accessway 12 ft wide and 20 ft clear, approach slope 3%
       max. E's curbside exemption needs 5+ townhouses. Not held (grep waste|trash|recycl in
       hillsboro.yaml: 0). Every reached zone carries review_discretion (YELLOW), so it is a missed
-      RED, not a false GREEN; or/washington/hillsboro/12.50/12.50.270.txt#L4-L7,L22,L43,L48-L52
+      RED, not a false GREEN; or/washington/hillsboro/12.50/12.50.270.txt#L4-L7,L22,L43,L48-L52.
+      [Checked 2026-12-09, washington-cities-cards: still owed. Every Commercial or Mixed-Use
+      zone that admits the pod (SCC-SC, SCC-MM, MU-N, MU-VTC, UC-RM, UC-MU, UC-RP; MU-C on local
+      streets) carries review_discretion conditions, so YELLOW; no field holds an enclosure or a
+      collection-truck accessway with forward exit (D.1.c, D.3.c-d, #L38,L50-L51), so it waits on
+      a code lane.]
     fingerprint: e77777f1a8246cfc
   "12.50.320.txt#12.50.320":
     queue: nofield
@@ -1644,7 +1658,10 @@ readings:
       and UC-MU's 35 ft minimum height fails every lot (#L5035). Figure 12.64.640-A is an image
       (grep "Retail Focus" in cdc.12.64.amberglen.txt shows only references), so whether a Retail
       Focus Area touches UC-RM cannot be ruled out.
-      or/washington/hillsboro/12.64/12.64.850.txt#L3,L7-L10
+      or/washington/hillsboro/12.64/12.64.850.txt#L3,L7-L10. [Checked 2026-12-09,
+      washington-cities-cards: still owed. It needs Figure 12.64.640-A's Retail Focus Frontage
+      Areas traced (a drawn area, not this file). UC-RM, UC-MU and UC-RP carry
+      review_discretion conditions, so no lot it reaches is GREEN; Y->R only.]
     fingerprint: 01b84498269d0a5a
   "12.65.130.txt#12.65.130":
     queue: missed
@@ -1726,7 +1743,11 @@ readings:
       the street may be at most 40% of the street-facing facade where there is no alley. Hillsboro
       holds only the citywide 50%-of-frontage cap (hillsboro.yaml#L859-L864). It is hidden today
       because every South Hillsboro lot is RED for the parking court
-      (2026-11-28-hillsboro-pud-parking-court-red, hillsboro.yaml#L1218).
+      (2026-11-28-hillsboro-pud-parking-court-red, hillsboro.yaml#L1218). [Checked 2026-12-09,
+      washington-cities-cards: still owed and moot. D.7.a measures the parking facing the street
+      against the street-facing building FACADE; parking_area_max_frontage_pct measures against
+      the lot FRONTAGE, so it cannot carry 40 percent honestly. Every South Hillsboro lot is RED
+      on parking_court_prohibited, so nothing moves until a facade-based field exists.]
     fingerprint: 28e7507af54d53f8
   "12.65.800.txt#12.65.800":
     queue: nofield

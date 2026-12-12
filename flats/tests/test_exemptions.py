@@ -321,6 +321,9 @@ EXPECTED = {"stated": 505, "numeric": 318, "marker": 0, "dash": 2, "silent": 23}
 # 293 -> 304 numeric and 491 -> 499 stated on 2026-12-09 (forest-grove-encode): Forest Grove
 # encoded; its exempt: true fields (CC depth and coverage, the refused zones' and state-capped
 # fields) join the ledger, each quoting 17.3.x/17.12.x text in the stored second-hand copy.
+# 491 -> 492 stated on 2026-12-09 (flats/washington-cities-cards, coverage wave 2 L4): Cornelius
+# CMU min_lot_sqft exempt: true -- 18.60.050 (A) prints "No minimum lot size is required"
+# (18.60/18.60.050.txt#L3,L5).
 # 2026-11-30 (rel16 pack round 2): stated 488 from cards-mult, numeric 289 from rulings-1130b;
 # the two moved different counts, so both stand.
 # 288 -> 289 numeric on 2026-11-30 (rulings-1130b, coordinator call on Troutdale MDR (TC)):

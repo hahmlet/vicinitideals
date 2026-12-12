@@ -491,10 +491,14 @@ def test_the_bridge_holds_a_court_or_drive_in_the_corner_area(monkeypatch) -> No
 ENGINEER_RULINGS = {
     "or/clackamas/oregon-city": "2026-11-14-oregon-city-engineer-sight-area-green",
     "or/washington/hillsboro": "2026-11-14-hillsboro-engineer-sight-area-green",
+    # Read rule, CMU alone (18.150.070 (C); coordinator call, washington-cities-cards).
+    "or/washington/cornelius": "2026-12-09-cornelius-cmu-sight-case-by-case-green",
 }
 
 
-def test_only_oregon_city_and_hillsboro_leave_the_corner_area_to_the_engineer(layers) -> None:
+def test_only_oregon_city_hillsboro_and_cornelius_cmu_leave_the_corner_area_to_the_engineer(
+    layers,
+) -> None:
     marked = {
         k: v.clear_vision.corner.engineer_set
         for k, v in layers.items()
@@ -502,7 +506,8 @@ def test_only_oregon_city_and_hillsboro_leave_the_corner_area_to_the_engineer(la
     }
     assert marked == ENGINEER_RULINGS
     for k in marked:
-        assert layers[k].clear_vision.corner.status == "unsettled"
+        corner = layers[k].clear_vision.corner
+        assert corner.status == "unsettled" or corner.unsettled_zones
         # The drive's own area is not the ruling's: it still holds.
         drive = layers[k].clear_vision.driveway
         assert drive is None or not drive.engineer_set

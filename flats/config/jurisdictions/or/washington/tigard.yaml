@@ -423,8 +423,11 @@ readings:
     fingerprint: b8c7caba66dd4972
   "18.660.090.txt#18.660.090":
     queue: missed
-    outcome: encode
+    outcome: duplicate
     note: >-
+      Now held (washington-cities-cards 2026-12-09): TMU row_to_centerline_local_ft and
+      _neighborhood_route_ft 76 (Table 18.660.9's widest, Map 18.660.B not held) and 72nd Avenue
+      by name at 104 (Table 18.660.10's widest segment); 18.660/18.660.090.txt#L117-L149,L280-L284.
       oldcards-hbt (2026-12-04): Tigard 18.660.090 is the Triangle street cross-sections; the
       Triangle requires ROW dedication at development (18.660/18.660.040.txt#L78,L99) up to Table
       18.660.9's 64/70-76 ft maximum (18.660/18.660.090.txt#L143,L146), wider than the 54/58 ft
@@ -3923,6 +3926,40 @@ zones:
       value: entrance_only
       cite: Tigard CDC 18.660.080.C.1.b, an entrance for each individual residence with a street-facing facade
       quote: "or/washington/tigard/18.660/18.660.080.txt#L23,L27,L47-L49"
+    # THE TRIANGLE STREETS (washington-cities-cards 2026-12-09; card
+    # 18.660.090.txt#18.660.090). The Triangle takes right-of-way at
+    # development where its streets fall short of 18.660.090.C
+    # (18.660.040.B.3.a.iii and b.iii, 18.660/18.660.040.txt#L78,L99), and
+    # 18.660.090.C.4.a puts "All streets" on Table 18.660.9 except
+    # Dartmouth Street, 72nd Avenue, Pacific Highway and the future business
+    # access street (#L117-L131): "Maximum Right-of-Way (without bike lanes)
+    # 64'", "(with bike lanes) 70' - 76'" on the streets of Map 18.660.B
+    # (#L142-L149). The map is not held, so a local or neighbourhood street
+    # holds 76, the widest, over the layer's 54 and 58 (Table 18.910.1). The
+    # layer's Collector 96 and Arterial 128 stay: wider than 76, and the
+    # rows Dartmouth Street and Pacific Highway keep (#L127). 72nd Avenue
+    # is held by name at Table 18.660.10's widest segment, Beveland to
+    # Gonzaga, 104 ft (#L280-L284); its 4 ft bus pull-out widens only the
+    # 90-94 ft segment (#L237-L240), and Red Rock Creek narrows to 54 (#L204,
+    # not taken). Whole widths, halved as the layer's are. 64 to 76 is a
+    # printed range the road_ranges ledger does not list, so a plan that
+    # misses only at 76 is RED here, not held (as MU-CBD's downtown row).
+    row_to_centerline_local_ft:
+      value: 76
+      cite: Tigard CDC 18.660.090.C.4.a and Table 18.660.9, Tigard Triangle streets, maximum right-of-way 64 ft without bike lanes, 70-76 ft with bike lanes (Map 18.660.B not held, so the widest)
+      quote: "or/washington/tigard/18.660/18.660.090.txt#L113-L119,L133-L149"
+      via: "or/washington/tigard/18.660/18.660.040.txt#L78,L99"
+    row_to_centerline_neighborhood_route_ft:
+      value: 76
+      cite: Tigard CDC 18.660.090.C.4.a and Table 18.660.9, Tigard Triangle streets, maximum right-of-way 64 ft without bike lanes, 70-76 ft with bike lanes (Map 18.660.B not held, so the widest)
+      quote: "or/washington/tigard/18.660/18.660.090.txt#L113-L119,L133-L149"
+      via: "or/washington/tigard/18.660/18.660.040.txt#L78,L99"
+    row_to_centerline_named_ft:
+      value:
+        - ["72nd Avenue", 104]
+      cite: Tigard CDC 18.660.090.C.4.b and Table 18.660.10, 72nd Avenue, Beveland Street to Gonzaga Street, maximum right-of-way 104 ft (the widest segment, held along the whole street)
+      quote: "or/washington/tigard/18.660/18.660.090.txt#L173,L207-L216,L280-L284"
+      via: "or/washington/tigard/18.660/18.660.040.txt#L78,L99"
     notes: >-
       DRAFT. Residential Use A under a stand-alone chapter. No lot minimum; 1 ft to the
       street, 12 ft maximum, nothing on interior lines; four storeys; 7.5 by 17.5 spaces,

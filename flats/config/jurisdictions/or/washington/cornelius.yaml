@@ -313,7 +313,12 @@ readings:
       street side 10), max_height_ft 40 / max_height_stories 3 (60 ft / 4 on Adair-Baseline),
       min_building_height_ft 16, as with 18.60.060; not a false GREEN today since CMU lots read
       UNKNOWN; or/washington/cornelius/18.60/18.60.050.txt#L8-L41; cornelius.yaml#L252-L265,
-      #L1910-L1928
+      #L1910-L1928. ENCODED 2026-12-09 (washington-cities-cards): CMU min_lot_sqft exempt (#L5),
+      setback_front_ft 0 and setback_front_max_ft 10 (#L14), setback_side_ft 0 and
+      setback_street_side_max_ft 10 (#L19-L20), setback_rear_ft 0 (#L25), max_height_ft 40 and
+      max_height_stories 3 (#L33), min_building_height_ft 16 (#L41); the Adair and Baseline
+      reliefs (60 ft / four stories, the enhanced setback area) not taken. 18.60.060 (A)'s zero
+      maximum front setback is held as building_frontage_band_ft 0 on every street.
     fingerprint: aec319e296d6c899
   "18.75.050.txt#18.75.050":
     queue: chapter
@@ -3019,8 +3024,8 @@ zones:
     # 2026-12-05): 18.60.050 (B)(1)-(2) bar vehicular parking "within the
     # front yard setback" and "within the street side yard setback", and
     # 18.195 runs the street side yard to the building's nearest point on
-    # every street line. Held the stricter way; the zone reads UNKNOWN until
-    # its dimensions are encoded.
+    # every street line. Held the stricter way (dimensions encoded below,
+    # 2026-12-09).
     parking_behind_building_lines:
       value: true
       cite: Cornelius CMC 18.60.050 (B)(1)-(2), no vehicular parking within the front yard or street side yard setback; 18.195 Street side yard, to the nearest point of the building, on every street side lot line
@@ -3035,7 +3040,7 @@ zones:
     # is traced on a Cornelius lot, so 100 is held for GREEN on every street
     # and the floor is 0 (any other CMU street owes no share): a lot short of
     # full width is held out of GREEN, never failed. The zero maximum front
-    # setback waits for CMU's dimensions; until then the zone reads UNKNOWN.
+    # setback is the band below (2026-12-09).
     building_frontage_min_pct:
       value: 100
       cite: Cornelius CMC 18.60.060 (A), buildings occupy the full width of the parcel's frontage on Adair or Baseline Street; the two streets are not traced, so held on every street
@@ -3044,8 +3049,67 @@ zones:
       value: 0
       cite: Cornelius CMC 18.60.060 (A) names Adair and Baseline only; a CMU frontage on any other street owes no building share
       quote: "or/washington/cornelius/18.60/18.60.060.txt#L1,L5"
+    # "with a maximum front setback of zero feet" (18.60.060 (A), the same
+    # sentence as the full-width share): the share counts only at the street
+    # line. Held on every street, as the share is, since neither street is
+    # traced; the floor of 0 above keeps a lot off Adair and Baseline from
+    # failing on it, so it only holds lots out of GREEN. The reliefs at
+    # (A)(1)-(4) (one driveway, a 12 ft accessway, 40 percent set back to
+    # 20 ft behind an enhanced setback area, a 20 ft corner chamfer) are
+    # loosenings and not taken. (washington-cities-cards 2026-12-09; this
+    # unparks the spelled-number "zero feet" missed-words-240 left reading
+    # UNKNOWN.)
+    building_frontage_band_ft:
+      value: 0
+      cite: Cornelius CMC 18.60.060 (A), buildings occupy the full width of the parcel's frontage on Adair or Baseline Street with a maximum front setback of zero feet; the two streets are not traced, so held on every street
+      quote: "or/washington/cornelius/18.60/18.60.060.txt#L1,L5"
+    # CMU DIMENSIONS (washington-cities-cards 2026-12-09; card
+    # 18.60.050.txt#18.60.050, coverage triage STD-NOT-ENCODED). Read whole
+    # from 18.60.050 (A)-(C), the chapter's only dimensional section (a
+    # whole-chapter grep of cmc.18.60.cmu.txt for feet, percent, width,
+    # coverage, landscap and density finds nothing else that sizes a lot or
+    # a yard; L215's density is an affordable-housing bonus). The Adair and
+    # Baseline height of 60 ft / four stories (L33) and the enhanced-setback
+    # reliefs of the 10 ft maxima (L14, L20) are loosenings, not taken.
+    min_lot_sqft:
+      exempt: true
+      cite: Cornelius CMC 18.60.050 (A), no minimum lot size is required
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L3,L5"
+    setback_front_ft:
+      value: 0
+      cite: Cornelius CMC 18.60.050 (B)(1), the front building setback shall be a minimum of zero and a maximum of 10 feet
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L12,L14"
+    setback_front_max_ft:
+      value: 10
+      cite: Cornelius CMC 18.60.050 (B)(1), the front building setback shall be a minimum of zero and a maximum of 10 feet (the enhanced setback area of 18.60.060 (E) not taken)
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L12,L14"
+    setback_side_ft:
+      value: 0
+      cite: Cornelius CMC 18.60.050 (B)(2), the minimum building setback at a side lot line shall be zero
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L17,L19"
+    setback_street_side_max_ft:
+      value: 10
+      cite: Cornelius CMC 18.60.050 (B)(2), the maximum street side yard setback shall be 10 feet (the enhanced setback area of 18.60.060 (E) not taken)
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L17,L20"
+    setback_rear_ft:
+      value: 0
+      cite: Cornelius CMC 18.60.050 (B)(3), the minimum building setback at a rear lot line shall be zero
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L23,L25"
+    max_height_ft:
+      value: 40
+      cite: Cornelius CMC 18.60.050 (C)(1), a maximum of three stories, or 40 feet in height, whichever is less (four stories or 60 feet on Adair or Baseline, a loosening not taken)
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L29,L33"
+    max_height_stories:
+      value: 3
+      cite: Cornelius CMC 18.60.050 (C)(1), a maximum of three stories, or 40 feet in height, whichever is less
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L29,L33"
+    min_building_height_ft:
+      value: 16
+      cite: Cornelius CMC 18.60.050 (C)(3), buildings shall be a minimum of 16 feet in height
+      quote: "or/washington/cornelius/18.60/18.60.050.txt#L39,L41"
     notes: >-
-      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): ground-floor dwellings are a conditional use (18.60.030(B), Chapter 18.105) state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true; no dimensional standard is encoded for this zone yet, so its lots read UNKNOWN, not green. Before that:
+      DIMENSIONS ENCODED 2026-12-09 (washington-cities-cards) from 18.60.050: no minimum lot size; front 0 to 10; side 0, street side at most 10; rear 0; three stories or 40 ft; at least 16 ft tall; the full-width share on Adair and Baseline counted at the street line, held on every street (never GREEN unless the building fills the frontage at the line).
+      OPENED 2026-10-15 BY ORS 197A.400 (Steph, FOLLOWUPS 85): ground-floor dwellings are a conditional use (18.60.030(B), Chapter 18.105) state law reduces to the clear and objective standards inside a UGB, so a `conditional_use` variant carries the true. Before that:
       DRAFT. Refuses: dwellings above the ground floor; ground-floor
       dwellings only as a conditional use (regulated affordable units
       excepted).
@@ -3507,13 +3571,22 @@ clear_vision:
     status: read
     legs_ft: 15
     basis: curb
-    except_zones:
+    # CMU is not excepted outright: 18.150.070 (C) has the facilities and design
+    # review committee set "the requirements of visibility at intersections in the
+    # CMU zoning district ... on a case-by-case basis" (cmc.18.150.special-use.txt#L219),
+    # a judgement-only rule. Coordinator call 2026-12-09-cornelius-cmu-sight-case-by-case-green
+    # (the 2026-10-15 ORS 197A.400 rule, as Oregon City and Hillsboro): GREEN with
+    # SIGHT-CORNER-ENGINEER where the building or court reaches the city's own 15 ft
+    # area, the only figure the code prints (washington-cities-cards).
+    unsettled_zones:
     - CMU
+    engineer_set: 2026-12-09-cornelius-cmu-sight-case-by-case-green
     quote: or/washington/cornelius/cmc.18.150.special-use.txt#L207-L211
     says: extending 15 feet along the leg of each intersection
-    cite: CMC 18.150
+    cite: CMC 18.150.070
     note: '''beginning at the intersection of the projected curb lines''; no ''wall, hedge or other planting
-      or structure''; except the CMU district. Curb basis: the middle way.'
+      or structure''; except the CMU district, where (C) leaves intersection visibility to the facilities
+      and design review committee case by case (#L219): GREEN with a flag there. Curb basis: the middle way.'
     ruling: 2026-11-09-curb-position-middle-way
   driveway:
     status: read
