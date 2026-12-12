@@ -33,6 +33,7 @@ or/clackamas/canby/cfd.conditions-of-construction.txt: whole
 or/clackamas/canby/cmc.16.40.txt: backlog-242
 or/clackamas/canby/historical-sites.city-page.txt: whole
 or/clackamas/canby/tsp.functional-class.txt: whole
+or/clackamas/estacada/emc.12.12.txt: whole
 or/clackamas/estacada/emc.16.68.txt: backlog-242
 or/clackamas/estacada/faa.nasr.apt.or88.txt: whole
 or/clackamas/estacada/tsp.functional-class.txt: whole
@@ -147,6 +148,11 @@ or/washington/cornelius/ord.2026-06.18.75.txt: whole
 or/washington/cornelius/pws.2.streets.txt: whole
 or/washington/cornelius/tsp.2020.functional-class.txt: whole
 or/washington/durham/ddc.1.purpose.txt: whole
+or/washington/forest-grove/ord.2022-01.txt: whole
+or/washington/forest-grove/ord.2022-05.txt: whole
+or/washington/forest-grove/ord.2025-02.txt: whole
+or/washington/forest-grove/tsp.2014.classes.txt: whole
+or/washington/forest-grove/tsp.2014.local-default.txt: whole
 or/washington/hillsboro/dcs.230.6.driveways.txt: whole
 or/washington/king-city/kcc.16.212.neighborhood-circulation.txt: whole
 or/washington/king-city/kcc.16.24.definitions.txt: whole

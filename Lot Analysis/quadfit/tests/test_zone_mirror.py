@@ -1161,7 +1161,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # (`every`); Oregon City MUC-2 and Fairview R-10 and RM (`named_front`),
     # with the zones that take them by `like`.
     # 56 -> 58 on 2026-12-11 (rel19 pack): Molalla R-2 and R-3 (molalla-encode, +2 on 44).
-    "setback_front_max_streets": 58,
+    # 58 -> 59 on 2026-12-12 (rel19 pack): Milwaukie GMU `conditional` (MMC 19.303.4.C.2.b).
+    "setback_front_max_streets": 59,
     # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
     "setback_front_max_facade_pct": 17,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is

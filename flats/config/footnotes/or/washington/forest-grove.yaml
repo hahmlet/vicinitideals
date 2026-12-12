@@ -88,19 +88,22 @@ notes:
     digest: "b3eb607f25f7"
     state: dismissed
     reason: >-
-      A note to Table 3-2, the residential use table, on a use other than
-      the pod (group living, home occupations, bed and breakfast inns,
-      accessory dwellings, manufactured homes, recreation, day care,
-      agriculture, wireless facilities). It does not sit on the Quadplex
-      row and says nothing about four homes on one lot.
+      The note 'Wireless communication facilities are regulated by the
+      standards in Article 7' (numbered [10], [5], [10] and [9]), printed
+      under four use tables: Table 3-2
+      (residential, 17.3.120), the Institutional table (17.3.210), Table 3-10
+      (Town Center, 17.3.420) and Table 3-12 (industrial, 17.3.520). In each
+      it sits on the wireless facilities row, not the Quadplex row, and says
+      nothing about four homes on one lot.
   - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L58"
     digest: "ffe6864895fc"
     state: encoded
     encoded_as: >-
-      R-7 and R-5 min_lot_width_ft, measured at the front building line
+      R-7, R-5, RM and RH min_lot_width_ft, measured at the front building line
     reason: >-
-      Table 3-3 note [1], lot width measured at the front building line.
-      Encoded: R-7 and R-5 min_lot_width_ft (Quadplex row, 50 ft) quote it
+      Note [1] to Table 3-3 (17.3.130 L58) and Table 3-4 (L85), the same
+      sentence: lot width is measured at the front building line. Encoded:
+      R-7, R-5, RM and RH min_lot_width_ft (Quadplex rows, 50 ft) quote it
       and say 'measured at the front building line' (lane
       forest-grove-encode).
   - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L59"
@@ -120,11 +123,13 @@ notes:
     digest: "ffe6864895fc"
     state: encoded
     encoded_as: >-
-      RM and RH min_lot_width_ft, measured at the front building line
+      R-7, R-5, RM and RH min_lot_width_ft, measured at the front building line
     reason: >-
-      Table 3-4 note [1], lot width measured at the front building line.
-      Encoded: RM and RH min_lot_width_ft (Quadplex row, 50 ft) quote it
-      and say 'measured at the front building line'.
+      Note [1] to Table 3-3 (17.3.130 L58) and Table 3-4 (L85), the same
+      sentence: lot width is measured at the front building line. Encoded:
+      R-7, R-5, RM and RH min_lot_width_ft (Quadplex rows, 50 ft) quote it
+      and say 'measured at the front building line' (lane
+      forest-grove-encode).
   - quote: "or/washington/forest-grove/17.3/17.3.130.txt#L86"
     digest: "4db3831749f1"
     state: dismissed
@@ -209,11 +214,13 @@ notes:
     digest: "b3eb607f25f7"
     state: dismissed
     reason: >-
-      A note to the Institutional zone's use table on a use other than the
-      pod. INST is refused (quadplex_allowed false; Steph's
-      institutional-land ruling holds it RED) and none of these opens a
-      quadplex: L92's exception reaches only uses incidental and accessory
-      to an institution, which a stand-alone quadplex is not.
+      The note 'Wireless communication facilities are regulated by the
+      standards in Article 7' (numbered [10], [5], [10] and [9]), printed
+      under four use tables: Table 3-2
+      (residential, 17.3.120), the Institutional table (17.3.210), Table 3-10
+      (Town Center, 17.3.420) and Table 3-12 (industrial, 17.3.520). In each
+      it sits on the wireless facilities row, not the Quadplex row, and says
+      nothing about four homes on one lot.
   - quote: "or/washington/forest-grove/17.3/17.3.320.txt#L100"
     digest: "8d4dd0e022ae"
     state: encoded
@@ -450,10 +457,13 @@ notes:
     digest: "b3eb607f25f7"
     state: dismissed
     reason: >-
-      A note to Table 3-10, the Town Center use table, on a use other than
-      housing. Both Town Center zones are refused (TCC: no new home on the
-      ground floor, note [1]; TCT: no row four homes on one lot can be)
-      and nothing here opens either.
+      The note 'Wireless communication facilities are regulated by the
+      standards in Article 7' (numbered [10], [5], [10] and [9]), printed
+      under four use tables: Table 3-2
+      (residential, 17.3.120), the Institutional table (17.3.210), Table 3-10
+      (Town Center, 17.3.420) and Table 3-12 (industrial, 17.3.520). In each
+      it sits on the wireless facilities row, not the Quadplex row, and says
+      nothing about four homes on one lot.
   - quote: "or/washington/forest-grove/17.3/17.3.420.txt#L114"
     digest: "868d358a97cc"
     state: dismissed
@@ -578,10 +588,13 @@ notes:
     digest: "b3eb607f25f7"
     state: dismissed
     reason: >-
-      A note to Table 3-12, the industrial use table, on a use other than
-      the pod. LI, GI and BIP are refused (quadplex_allowed false) and
-      none of these opens a quadplex; L95's watchman's dwelling is one
-      home on an industrial premises, not four.
+      The note 'Wireless communication facilities are regulated by the
+      standards in Article 7' (numbered [10], [5], [10] and [9]), printed
+      under four use tables: Table 3-2
+      (residential, 17.3.120), the Institutional table (17.3.210), Table 3-10
+      (Town Center, 17.3.420) and Table 3-12 (industrial, 17.3.520). In each
+      it sits on the wireless facilities row, not the Quadplex row, and says
+      nothing about four homes on one lot.
   - quote: "or/washington/forest-grove/17.3/17.3.520.txt#L110"
     digest: "5dbeb173357c"
     state: dismissed

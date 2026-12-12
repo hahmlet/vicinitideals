@@ -200,8 +200,13 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     132 -> 134 on 2026-12-08 (rel18 pack round 3; flats/washco-mixed-use): Washington
     County 392-7 note (1) (Required Outdoor Area) and 392-8 note (3) (interior
     yards) flipped from dismissed to encoded once the lane held the fields.
+    134 -> 144 on 2026-12-12 (rel19 pack, forest-grove-encode): the pack ruled
+    Forest Grove's table notes; 8 confirm on the zones they reach (17.3.130
+    L58/L59/L85, 17.3.320 L100/L101, 17.3.330 L29/L31, 17.3.420 L98), and the
+    same "lot width is measured at the front building line" sentence reprinted
+    in Ordinance 2022-01 (L887, L946) is found there too, as `elsewhere`.
     """
-    assert len(rows) == 134
+    assert len(rows) == 144
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:
@@ -222,7 +227,12 @@ def test_a_ruling_found_outside_its_own_region_is_reported_not_hidden(rows) -> N
     123: the join follows such a citation into its sections, where the note's
     region holds the use-table row, so the note governs those values again."""
     elsewhere = [r for r in rows if r.state == "elsewhere"]
-    assert sorted(r.note.layer for r in elsewhere) == ["or/clackamas/happy-valley"]
+    # 2026-12-12 (rel19 pack): Forest Grove's Ordinance 2022-01 reprints Table
+    # 3-3/3-4 note [1] (L887, L946); the values quote the code, not the
+    # ordinance, so the ordinance's two copies are found outside their region.
+    assert sorted(r.note.layer for r in elsewhere) == [
+        "or/clackamas/happy-valley", "or/washington/forest-grove", "or/washington/forest-grove"]
+    assert sorted(r.note.line for r in elsewhere if r.note.layer.endswith("forest-grove")) == [887, 946]
     tigard = [r for r in rows if r.note.layer == "or/washington/tigard" and r.note.mark == "2"
               and r.note.doc.endswith("18.110.040.txt")]
     assert tigard and all(r.state != "elsewhere" for r in tigard)

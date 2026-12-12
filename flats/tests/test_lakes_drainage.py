@@ -37,11 +37,13 @@ from flats.tests.test_screen import LOT, run
 ROOT = Path(__file__).resolve().parents[2]
 OVERLAYS = ROOT / "Lot Analysis" / "quadfit" / "config" / "overlays.yaml"
 T3_BOX = (-122.685, 45.335, -122.365, 45.565)
-CWS_LAKE_BOX = (-123.077, 45.327, -122.717, 45.584)
+# West edge -123.077 -> -123.160 and forest_grove added on 2026-12-12 (rel19 pack):
+# forest-grove-encode (2026-12-09) put Forest Grove under the CWS lake layer.
+CWS_LAKE_BOX = (-123.160, 45.327, -122.717, 45.584)
 #: Tualatin's lots on the 2026-12-05 three-county copy (JURIS_CITY).
 TUALATIN_LOTS = (-122.8159, 45.3325, -122.723, 45.403)
 CWS = ["hillsboro", "beaverton", "tigard", "sherwood", "king_city", "durham", "cornelius",
-       "washington_unincorporated", "tualatin"]
+       "forest_grove", "washington_unincorporated", "tualatin"]
 FIFTY_ACRES_SQKM = 0.2023
 
 GL = "or/clackamas/gladstone/17.27.wq.txt"
