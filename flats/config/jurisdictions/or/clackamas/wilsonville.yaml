@@ -29,7 +29,12 @@ notes: 'Ported from quadfit rules.yaml. Every value is `draft` — quadfit''s ve
   puts the front yard setback on both streets of a corner lot, and 4.113(.02)
   yields to it ("unless otherwise provided for by the Code"), so the street side
   now holds the front figure, 15 and 20 over 10,000 sq ft, which is never less
-  than the share. The share form stays in the registry; no zone here uses it.
+  than the share. RESTORED 2026-12-09 (Steph, rulings.yaml
+  2026-12-09-wilsonville-corner-side-yard, "Use the gentler side yard"): the
+  corner lot takes the 4.113(.02) corner side yard on its second street (10 ft,
+  or over 10,000 sq ft and under 100 ft wide 20 percent of the width with a
+  ten-foot floor), not 4.169''s front on both streets; 4.169 still governs
+  through lots. OTR, RN and V take their own printed street-side yards again.
 
 
   ALSO NOT ENCODED: the key-lot front setback (half the sum of two neighbouring
@@ -1791,25 +1796,35 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.113.txt#L50-L51"
           via: "or/clackamas/wilsonville/4/4.113.txt#L1"
     setback_street_side_ft:
-      # 4.169(.01): "Buildings on double frontage lots (i.e., through
-      # lots) and corner lots must meet the front yard setback for
-      # principal buildings on both streets or tracts with a private
-      # drive." 4.113(.02) applies "unless otherwise provided for by the
-      # Code" (4.113#L41) and 4.169 is that provision, so the street side
-      # of a corner lot takes the front figure: 15, and 20 over 10,000 sq
-      # ft. It is never less than 4.113's own corner figure (10, or 20
-      # percent of a width under 100 with a ten-foot floor, 4.113#L44-L45,
-      # which tops out under 20), so the stricter reading is the one held.
-      # Until 2026-11-29 (FOLLOWUPS 232, rel14-b) the field held 4.113's
-      # 10 and the share.
-      value: 15
-      quote: "or/clackamas/wilsonville/4/4.113.txt#L58"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # Steph 2026-12-09 (rulings.yaml 2026-12-09-wilsonville-corner-side-yard,
+      # "Use the gentler side yard"): on the second street a corner lot takes
+      # 4.113(.02)'s corner side yard, not 4.169(.01)'s front setback on both
+      # streets (4.169 is headed "Double-Frontage Lots", 4.169.txt#L1; it
+      # still governs through lots, front_lot_line_through). From 2026-11-29
+      # to 2026-12-09 (FOLLOWUPS 232, rel14-b) the field held the front
+      # figure, 15 and 20 over 10,000 sq ft; this restores what it held
+      # before.
+      value: 10
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L60"
+      via: "or/clackamas/wilsonville/4/4.113.txt#L1"
       variants:
-        - value: 20
-          band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.113.txt#L42-L43"
-          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+        # 4.113(.02)A.2: over 10,000 sq ft, "in the case of a corner lot less
+        # than 100 feet in width ... the side yard on the street or private
+        # drive side of such lot shall be not less than 20 percent of the
+        # width of the lot, but not less than ten feet." A share of the lot's
+        # own width, worked out on the lot; the page prints 20 and ten and
+        # never the result. The 10 above is B.2's small-lot figure and A.2's
+        # floor, and stays the number at 100 ft and wider, where A.2 states
+        # no share. Two bands, both of which must hold; a lot whose width is
+        # unmeasured is refused here rather than handed the floor.
+        - pct_of_lot_width: 20
+          floor_ft: 10
+          when: [corner_lot]
+          band:
+            - {measure: lot_sqft, more_than: 10000}
+            - {measure: lot_width_ft, less_than: 100}
+          quote: "or/clackamas/wilsonville/4/4.113.txt#L44-L45"
+          via: "or/clackamas/wilsonville/4/4.113.txt#L1"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.113.txt#L63-L64"
@@ -1983,16 +1998,15 @@ zones:
       cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Edges and Setbacks: Primary Residences"
       quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L496,L498"
     setback_street_side_ft:
-      # 4.169(.01): corner lots "must meet the front yard setback for
-      # principal buildings on both streets" (4.169.txt#L2). This zone prints
-      # its own street-side yard (10 ft, the Design Book, old-town-residential-design-standards.txt#L496,L499); whether 4.169 reaches past it is
-      # unsettled (FOLLOWUPS 232, asked of Steph), so the STRICTER of the
-      # printed figure and the front is held (coordinator 2026-11-29). Moot
-      # today: no lot in this zone is green.
-      value: 15
-      cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Edges and Setbacks: Primary Residences (the front figure), on both streets by WDC 4.169(.01)"
-      quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L491-L492"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # The Design Book prints its own side street setback, 10 ft. From
+      # 2026-11-29 to 2026-12-09 the stricter of it and the front (15, by
+      # 4.169(.01) on both streets of a corner lot) was held (coordinator);
+      # Steph 2026-12-09 (rulings.yaml 2026-12-09-wilsonville-corner-side-yard,
+      # "Use the gentler side yard") takes the corner's side yard on the
+      # second street, not 4.169's front, so the printed figure governs.
+      value: 10
+      cite: "Wilsonville Old Town Residential Design Standards Book (Ord. 851, October 2021), Edges and Setbacks: Primary Residences"
+      quote: "or/clackamas/wilsonville/old-town-residential-design-standards.txt#L496,L499"
     max_coverage_pct:
       # "All built structures are not to exceed 40% lot coverage", and for
       # townhouses it "is calculated based on the overall townhouse project,
@@ -2191,25 +2205,35 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.113.txt#L50-L51"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_street_side_ft:
-      # 4.169(.01): "Buildings on double frontage lots (i.e., through
-      # lots) and corner lots must meet the front yard setback for
-      # principal buildings on both streets or tracts with a private
-      # drive." 4.113(.02) applies "unless otherwise provided for by the
-      # Code" (4.113#L41) and 4.169 is that provision, so the street side
-      # of a corner lot takes the front figure: 15, and 20 over 10,000 sq
-      # ft. It is never less than 4.113's own corner figure (10, or 20
-      # percent of a width under 100 with a ten-foot floor, 4.113#L44-L45,
-      # which tops out under 20), so the stricter reading is the one held.
-      # Until 2026-11-29 (FOLLOWUPS 232, rel14-b) the field held 4.113's
-      # 10 and the share.
-      value: 15
-      quote: "or/clackamas/wilsonville/4/4.113.txt#L58"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # Steph 2026-12-09 (rulings.yaml 2026-12-09-wilsonville-corner-side-yard,
+      # "Use the gentler side yard"): on the second street a corner lot takes
+      # 4.113(.02)'s corner side yard, not 4.169(.01)'s front setback on both
+      # streets (4.169 is headed "Double-Frontage Lots", 4.169.txt#L1; it
+      # still governs through lots, front_lot_line_through). From 2026-11-29
+      # to 2026-12-09 (FOLLOWUPS 232, rel14-b) the field held the front
+      # figure, 15 and 20 over 10,000 sq ft; this restores what it held
+      # before.
+      value: 10
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L60"
+      via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
       variants:
-        - value: 20
-          band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.113.txt#L42-L43"
-          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+        # 4.113(.02)A.2: over 10,000 sq ft, "in the case of a corner lot less
+        # than 100 feet in width ... the side yard on the street or private
+        # drive side of such lot shall be not less than 20 percent of the
+        # width of the lot, but not less than ten feet." A share of the lot's
+        # own width, worked out on the lot; the page prints 20 and ten and
+        # never the result. The 10 above is B.2's small-lot figure and A.2's
+        # floor, and stays the number at 100 ft and wider, where A.2 states
+        # no share. Two bands, both of which must hold; a lot whose width is
+        # unmeasured is refused here rather than handed the floor.
+        - pct_of_lot_width: 20
+          floor_ft: 10
+          when: [corner_lot]
+          band:
+            - {measure: lot_sqft, more_than: 10000}
+            - {measure: lot_width_ft, less_than: 100}
+          quote: "or/clackamas/wilsonville/4/4.113.txt#L44-L45"
+          via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.113.txt#L63-L64"
@@ -2388,25 +2412,35 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.113.txt#L50-L51"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_street_side_ft:
-      # 4.169(.01): "Buildings on double frontage lots (i.e., through
-      # lots) and corner lots must meet the front yard setback for
-      # principal buildings on both streets or tracts with a private
-      # drive." 4.113(.02) applies "unless otherwise provided for by the
-      # Code" (4.113#L41) and 4.169 is that provision, so the street side
-      # of a corner lot takes the front figure: 15, and 20 over 10,000 sq
-      # ft. It is never less than 4.113's own corner figure (10, or 20
-      # percent of a width under 100 with a ten-foot floor, 4.113#L44-L45,
-      # which tops out under 20), so the stricter reading is the one held.
-      # Until 2026-11-29 (FOLLOWUPS 232, rel14-b) the field held 4.113's
-      # 10 and the share.
-      value: 15
-      quote: "or/clackamas/wilsonville/4/4.113.txt#L58"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # Steph 2026-12-09 (rulings.yaml 2026-12-09-wilsonville-corner-side-yard,
+      # "Use the gentler side yard"): on the second street a corner lot takes
+      # 4.113(.02)'s corner side yard, not 4.169(.01)'s front setback on both
+      # streets (4.169 is headed "Double-Frontage Lots", 4.169.txt#L1; it
+      # still governs through lots, front_lot_line_through). From 2026-11-29
+      # to 2026-12-09 (FOLLOWUPS 232, rel14-b) the field held the front
+      # figure, 15 and 20 over 10,000 sq ft; this restores what it held
+      # before.
+      value: 10
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L60"
+      via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
       variants:
-        - value: 20
-          band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.113.txt#L42-L43"
-          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+        # 4.113(.02)A.2: over 10,000 sq ft, "in the case of a corner lot less
+        # than 100 feet in width ... the side yard on the street or private
+        # drive side of such lot shall be not less than 20 percent of the
+        # width of the lot, but not less than ten feet." A share of the lot's
+        # own width, worked out on the lot; the page prints 20 and ten and
+        # never the result. The 10 above is B.2's small-lot figure and A.2's
+        # floor, and stays the number at 100 ft and wider, where A.2 states
+        # no share. Two bands, both of which must hold; a lot whose width is
+        # unmeasured is refused here rather than handed the floor.
+        - pct_of_lot_width: 20
+          floor_ft: 10
+          when: [corner_lot]
+          band:
+            - {measure: lot_sqft, more_than: 10000}
+            - {measure: lot_width_ft, less_than: 100}
+          quote: "or/clackamas/wilsonville/4/4.113.txt#L44-L45"
+          via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.113.txt#L63-L64"
@@ -2573,25 +2607,35 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.113.txt#L50-L51"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_street_side_ft:
-      # 4.169(.01): "Buildings on double frontage lots (i.e., through
-      # lots) and corner lots must meet the front yard setback for
-      # principal buildings on both streets or tracts with a private
-      # drive." 4.113(.02) applies "unless otherwise provided for by the
-      # Code" (4.113#L41) and 4.169 is that provision, so the street side
-      # of a corner lot takes the front figure: 15, and 20 over 10,000 sq
-      # ft. It is never less than 4.113's own corner figure (10, or 20
-      # percent of a width under 100 with a ten-foot floor, 4.113#L44-L45,
-      # which tops out under 20), so the stricter reading is the one held.
-      # Until 2026-11-29 (FOLLOWUPS 232, rel14-b) the field held 4.113's
-      # 10 and the share.
-      value: 15
-      quote: "or/clackamas/wilsonville/4/4.113.txt#L58"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # Steph 2026-12-09 (rulings.yaml 2026-12-09-wilsonville-corner-side-yard,
+      # "Use the gentler side yard"): on the second street a corner lot takes
+      # 4.113(.02)'s corner side yard, not 4.169(.01)'s front setback on both
+      # streets (4.169 is headed "Double-Frontage Lots", 4.169.txt#L1; it
+      # still governs through lots, front_lot_line_through). From 2026-11-29
+      # to 2026-12-09 (FOLLOWUPS 232, rel14-b) the field held the front
+      # figure, 15 and 20 over 10,000 sq ft; this restores what it held
+      # before.
+      value: 10
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L60"
+      via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
       variants:
-        - value: 20
-          band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.113.txt#L42-L43"
-          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+        # 4.113(.02)A.2: over 10,000 sq ft, "in the case of a corner lot less
+        # than 100 feet in width ... the side yard on the street or private
+        # drive side of such lot shall be not less than 20 percent of the
+        # width of the lot, but not less than ten feet." A share of the lot's
+        # own width, worked out on the lot; the page prints 20 and ten and
+        # never the result. The 10 above is B.2's small-lot figure and A.2's
+        # floor, and stays the number at 100 ft and wider, where A.2 states
+        # no share. Two bands, both of which must hold; a lot whose width is
+        # unmeasured is refused here rather than handed the floor.
+        - pct_of_lot_width: 20
+          floor_ft: 10
+          when: [corner_lot]
+          band:
+            - {measure: lot_sqft, more_than: 10000}
+            - {measure: lot_width_ft, less_than: 100}
+          quote: "or/clackamas/wilsonville/4/4.113.txt#L44-L45"
+          via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.113.txt#L63-L64"
@@ -2768,25 +2812,35 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.113.txt#L50-L51"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_street_side_ft:
-      # 4.169(.01): "Buildings on double frontage lots (i.e., through
-      # lots) and corner lots must meet the front yard setback for
-      # principal buildings on both streets or tracts with a private
-      # drive." 4.113(.02) applies "unless otherwise provided for by the
-      # Code" (4.113#L41) and 4.169 is that provision, so the street side
-      # of a corner lot takes the front figure: 15, and 20 over 10,000 sq
-      # ft. It is never less than 4.113's own corner figure (10, or 20
-      # percent of a width under 100 with a ten-foot floor, 4.113#L44-L45,
-      # which tops out under 20), so the stricter reading is the one held.
-      # Until 2026-11-29 (FOLLOWUPS 232, rel14-b) the field held 4.113's
-      # 10 and the share.
-      value: 15
-      quote: "or/clackamas/wilsonville/4/4.113.txt#L58"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # Steph 2026-12-09 (rulings.yaml 2026-12-09-wilsonville-corner-side-yard,
+      # "Use the gentler side yard"): on the second street a corner lot takes
+      # 4.113(.02)'s corner side yard, not 4.169(.01)'s front setback on both
+      # streets (4.169 is headed "Double-Frontage Lots", 4.169.txt#L1; it
+      # still governs through lots, front_lot_line_through). From 2026-11-29
+      # to 2026-12-09 (FOLLOWUPS 232, rel14-b) the field held the front
+      # figure, 15 and 20 over 10,000 sq ft; this restores what it held
+      # before.
+      value: 10
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L60"
+      via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
       variants:
-        - value: 20
-          band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.113.txt#L42-L43"
-          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+        # 4.113(.02)A.2: over 10,000 sq ft, "in the case of a corner lot less
+        # than 100 feet in width ... the side yard on the street or private
+        # drive side of such lot shall be not less than 20 percent of the
+        # width of the lot, but not less than ten feet." A share of the lot's
+        # own width, worked out on the lot; the page prints 20 and ten and
+        # never the result. The 10 above is B.2's small-lot figure and A.2's
+        # floor, and stays the number at 100 ft and wider, where A.2 states
+        # no share. Two bands, both of which must hold; a lot whose width is
+        # unmeasured is refused here rather than handed the floor.
+        - pct_of_lot_width: 20
+          floor_ft: 10
+          when: [corner_lot]
+          band:
+            - {measure: lot_sqft, more_than: 10000}
+            - {measure: lot_width_ft, less_than: 100}
+          quote: "or/clackamas/wilsonville/4/4.113.txt#L44-L45"
+          via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.113.txt#L63-L64"
@@ -2963,25 +3017,35 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.113.txt#L50-L51"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_street_side_ft:
-      # 4.169(.01): "Buildings on double frontage lots (i.e., through
-      # lots) and corner lots must meet the front yard setback for
-      # principal buildings on both streets or tracts with a private
-      # drive." 4.113(.02) applies "unless otherwise provided for by the
-      # Code" (4.113#L41) and 4.169 is that provision, so the street side
-      # of a corner lot takes the front figure: 15, and 20 over 10,000 sq
-      # ft. It is never less than 4.113's own corner figure (10, or 20
-      # percent of a width under 100 with a ten-foot floor, 4.113#L44-L45,
-      # which tops out under 20), so the stricter reading is the one held.
-      # Until 2026-11-29 (FOLLOWUPS 232, rel14-b) the field held 4.113's
-      # 10 and the share.
-      value: 15
-      quote: "or/clackamas/wilsonville/4/4.113.txt#L58"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # Steph 2026-12-09 (rulings.yaml 2026-12-09-wilsonville-corner-side-yard,
+      # "Use the gentler side yard"): on the second street a corner lot takes
+      # 4.113(.02)'s corner side yard, not 4.169(.01)'s front setback on both
+      # streets (4.169 is headed "Double-Frontage Lots", 4.169.txt#L1; it
+      # still governs through lots, front_lot_line_through). From 2026-11-29
+      # to 2026-12-09 (FOLLOWUPS 232, rel14-b) the field held the front
+      # figure, 15 and 20 over 10,000 sq ft; this restores what it held
+      # before.
+      value: 10
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L60"
+      via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
       variants:
-        - value: 20
-          band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.113.txt#L42-L43"
-          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+        # 4.113(.02)A.2: over 10,000 sq ft, "in the case of a corner lot less
+        # than 100 feet in width ... the side yard on the street or private
+        # drive side of such lot shall be not less than 20 percent of the
+        # width of the lot, but not less than ten feet." A share of the lot's
+        # own width, worked out on the lot; the page prints 20 and ten and
+        # never the result. The 10 above is B.2's small-lot figure and A.2's
+        # floor, and stays the number at 100 ft and wider, where A.2 states
+        # no share. Two bands, both of which must hold; a lot whose width is
+        # unmeasured is refused here rather than handed the floor.
+        - pct_of_lot_width: 20
+          floor_ft: 10
+          when: [corner_lot]
+          band:
+            - {measure: lot_sqft, more_than: 10000}
+            - {measure: lot_width_ft, less_than: 100}
+          quote: "or/clackamas/wilsonville/4/4.113.txt#L44-L45"
+          via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.113.txt#L63-L64"
@@ -3147,25 +3211,35 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.113.txt#L50-L51"
           via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_street_side_ft:
-      # 4.169(.01): "Buildings on double frontage lots (i.e., through
-      # lots) and corner lots must meet the front yard setback for
-      # principal buildings on both streets or tracts with a private
-      # drive." 4.113(.02) applies "unless otherwise provided for by the
-      # Code" (4.113#L41) and 4.169 is that provision, so the street side
-      # of a corner lot takes the front figure: 15, and 20 over 10,000 sq
-      # ft. It is never less than 4.113's own corner figure (10, or 20
-      # percent of a width under 100 with a ten-foot floor, 4.113#L44-L45,
-      # which tops out under 20), so the stricter reading is the one held.
-      # Until 2026-11-29 (FOLLOWUPS 232, rel14-b) the field held 4.113's
-      # 10 and the share.
-      value: 15
-      quote: "or/clackamas/wilsonville/4/4.113.txt#L58"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # Steph 2026-12-09 (rulings.yaml 2026-12-09-wilsonville-corner-side-yard,
+      # "Use the gentler side yard"): on the second street a corner lot takes
+      # 4.113(.02)'s corner side yard, not 4.169(.01)'s front setback on both
+      # streets (4.169 is headed "Double-Frontage Lots", 4.169.txt#L1; it
+      # still governs through lots, front_lot_line_through). From 2026-11-29
+      # to 2026-12-09 (FOLLOWUPS 232, rel14-b) the field held the front
+      # figure, 15 and 20 over 10,000 sq ft; this restores what it held
+      # before.
+      value: 10
+      quote: "or/clackamas/wilsonville/4/4.113.txt#L60"
+      via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
       variants:
-        - value: 20
-          band: {measure: lot_sqft, more_than: 10000}
-          quote: "or/clackamas/wilsonville/4/4.113.txt#L42-L43"
-          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+        # 4.113(.02)A.2: over 10,000 sq ft, "in the case of a corner lot less
+        # than 100 feet in width ... the side yard on the street or private
+        # drive side of such lot shall be not less than 20 percent of the
+        # width of the lot, but not less than ten feet." A share of the lot's
+        # own width, worked out on the lot; the page prints 20 and ten and
+        # never the result. The 10 above is B.2's small-lot figure and A.2's
+        # floor, and stays the number at 100 ft and wider, where A.2 states
+        # no share. Two bands, both of which must hold; a lot whose width is
+        # unmeasured is refused here rather than handed the floor.
+        - pct_of_lot_width: 20
+          floor_ft: 10
+          when: [corner_lot]
+          band:
+            - {measure: lot_sqft, more_than: 10000}
+            - {measure: lot_width_ft, less_than: 100}
+          quote: "or/clackamas/wilsonville/4/4.113.txt#L44-L45"
+          via: "or/clackamas/wilsonville/4/4.124.txt#L101-L103"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.113.txt#L63-L64"
@@ -3367,15 +3441,16 @@ zones:
           quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
           via: "or/clackamas/wilsonville/4/4.127.txt#L427-L429"
     setback_street_side_ft:
-      # 4.169(.01): corner lots "must meet the front yard setback for
-      # principal buildings on both streets" (4.169.txt#L2). This zone prints
-      # its own street-side yard (10 ft, 4.127.txt#L511); whether 4.169 reaches past it is
-      # unsettled (FOLLOWUPS 232, asked of Steph), so the STRICTER of the
-      # printed figure and the front is held (coordinator 2026-11-29). Moot
-      # today: no lot in this zone is green.
-      value: 20
-      quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # Table 8A note M: "On a corner lot, minimum side setbacks are 10
+      # feet." From 2026-11-29 to 2026-12-09 the stricter of it and the
+      # front (20, by 4.169(.01) on both streets of a corner lot) was held
+      # (coordinator); Steph 2026-12-09 (rulings.yaml
+      # 2026-12-09-wilsonville-corner-side-yard, "Use the gentler side
+      # yard") takes the corner's side yard on the second street, not
+      # 4.169's front, so the printed figure governs.
+      value: 10
+      quote: "or/clackamas/wilsonville/4/4.127.txt#L511"
+      via: "or/clackamas/wilsonville/4/4.127.txt#L426-L428"
     setback_garage_entrance_ft:
       value: 20
       quote: "or/clackamas/wilsonville/4/4.127.txt#L439-L493"
@@ -3656,21 +3731,18 @@ zones:
       # way as the front: the collector number is the base, the local-street
       # number is the relief, and the relief does not fire.
       #
-      # 4.169(.01): corner lots "must meet the front yard setback for
-      # principal buildings on both streets" (4.169.txt#L2). This zone prints
-      # its own street-side yard (15, and 5 on a local street, 4.125.txt#L183-L186 and #L168-L169); whether 4.169 reaches past it is
-      # unsettled (FOLLOWUPS 232, asked of Steph), so the STRICTER of the
-      # printed figure and the front is held (coordinator 2026-11-29). Moot
-      # today: no lot in this zone is green.
-      # The front is 20, and 12 on a local street, so those are held.
-      value: 20
-      quote: "or/clackamas/wilsonville/4/4.125.txt#L180,L183-L186"
-      via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+      # From 2026-11-29 to 2026-12-09 the stricter of this and the front (20,
+      # 12 on a local street, by 4.169(.01) on both streets of a corner lot)
+      # was held (coordinator); Steph 2026-12-09 (rulings.yaml
+      # 2026-12-09-wilsonville-corner-side-yard, "Use the gentler side yard")
+      # takes the corner's side yard on the second street, not 4.169's front,
+      # so the printed figures govern.
+      value: 15
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L184"
       variants:
-        - value: 12
+        - value: 5
           when: [local_street]
-          quote: "or/clackamas/wilsonville/4/4.125.txt#L163,L180"
-          via: "or/clackamas/wilsonville/4/4.169.txt#L2"
+          quote: "or/clackamas/wilsonville/4/4.125.txt#L167-L168,L180"
     max_coverage_pct:
       # Table V-1's coverage cell holds a note number rather than a figure, and
       # note 2 is four figures: "Small lots: 75%, Medium Lots: 65%, Standard

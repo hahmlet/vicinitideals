@@ -444,7 +444,10 @@ def test_a_backported_band_has_to_already_be_here() -> None:
     # 25 -> 32 on 2026-11-29 (flats rel14-b, FOLLOWUPS 232): Wilsonville R and
     # PDR1-6 band setback_street_side_ft at 10,000 sq ft, the front on both
     # streets of a corner lot (4.169(.01)).
-    assert checked == 32, f"expected 32 banded rows, walked {checked}"
+    # 32 -> 25 on 2026-12-09 (rulings-1209): Steph took 4.113's corner side
+    # yard over 4.169's front, so R and PDR1-6 no longer band the street side
+    # at 10,000 sq ft (needs the quadfit re-port, coordinator).
+    assert checked == 25, f"expected 25 banded rows, walked {checked}"
 
 
 def test_every_quadfit_zone_arrives(dry: dict) -> None:

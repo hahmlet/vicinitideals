@@ -8267,6 +8267,7 @@
   source: coordinator call 2026-12-07 (lane drive-unread-big3; not a Steph ruling)
   encoded_in:
     - flats/config/driveway_spacing.yaml
+  superseded_by: 2026-12-09-pdx-t-across-let-through
 - id: 2026-12-08-sandy-landslide-yellow-note
   kind: ruling
   date: 2026-12-08
@@ -8654,6 +8655,9 @@
     - Lot Analysis/quadfit/config/overlays.yaml
     - flats/rules/resource_overlays.py
     - flats/config/reason_cites.yaml
+
+# --- Steph 2026-12-09 (question tool; lane rulings-1209) ---
+
 - id: 2026-12-10-gresham-through-frontage-main-street
   kind: ruling
   date: 2026-12-10
@@ -8939,3 +8943,389 @@
     cautious side), so the county's per-unit multiplex minimum holds until
     the boundary is mapped and read.
   source: Steph 2026-12-11 (question tool; FOLLOWUPS 245)
+
+- id: 2026-12-09-wilsonville-corner-side-yard
+  kind: ruling
+  date: 2026-12-09
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    A Wilsonville corner lot: 4.169(.01), headed "Double-Frontage Lots"
+    (or/clackamas/wilsonville/4/4.169.txt#L1), says "Buildings on double
+    frontage lots (i.e., through lots) and corner lots must meet the front
+    yard setback for principal buildings on both streets" (#L2), while
+    4.113(.02) gives a corner lot a side yard on its street side: over
+    10,000 sq ft and under 100 ft wide "not less than 20 percent of the
+    width of the lot, but not less than ten feet" (4/4.113.txt#L44-L45),
+    else "not less than ten feet" (#L60). The 2026-11-29 build (FOLLOWUPS
+    232) held the stricter front-on-both reading, 15 ft and 20 over 10,000
+    sq ft. Which governs the corner lot's second street?
+  ruling: >-
+    Steph 2026-12-09 chose "Use the gentler side yard": the corner lot takes
+    the 4.113 corner side yard on its second street (10 ft, or 20 percent of
+    the lot width with a 10 ft minimum), not the 4.169 front setback.
+  effect: >-
+    setback_street_side_ft on R and PDR1-6 is again 10 ft (4.113.txt#L60)
+    with the pct_of_lot_width 20 / floor 10 variant on a corner lot over
+    10,000 sq ft and under 100 ft wide (#L44-L45), as before 2026-11-29; a
+    corner lot in that band whose width is unmeasured stays held (and every
+    Wilsonville lot with an unmeasured width is held anyway,
+    MEASURE-LOT-WIDTH-LINE). OTR, RN and V take their own printed street-side
+    yards again (10, 10, and 15 / 5 on a local street), dropping the
+    stricter-of-the-two held since 2026-11-29. 4.169 still puts the front on
+    both streets of a THROUGH lot (front_lot_line_through), unchanged. Toward
+    GREEN only: the street side falls from 15 to 10 (small lots) or from 20
+    to between 10 and under 20 (large lots). Needs the quadfit re-port
+    (rules.yaml street side rows and lot_size_bands).
+  source: Steph 2026-12-09 (question tool; coverage-triage Q1, FOLLOWUPS 232)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
+
+- id: 2026-12-09-pdx-t-across-let-through
+  kind: ruling
+  date: 2026-12-09
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    PBOT TRN-10.40 D.1 keeps a driveway from "the corner of a lot where two
+    streets intersect" (or/multnomah/portland/trn-10.40.txt#L44). A lot
+    facing the top of a T, across the street from where a side street ends,
+    has no such corner of its own; the coordinator held it
+    (2026-12-07-t-intersection-across-held, about 575 Portland frontages)
+    because the city's T exception (#L50) suggests the rule still reaches
+    it. Keep them held, or let them through?
+  ruling: >-
+    Steph 2026-12-09 chose "Let them through": the corner driveway set-back
+    does not hold a lot facing the top of a T, since it has no corner of its
+    own there.
+  effect: >-
+    driveway_spacing.yaml Portland `across_t`: a junction where every
+    crossing line is proven to run off to the far side of the frontage
+    street and none into the lot's (driveway_spacing.cross_from_across, 30 ft
+    probes) is not spaced from; a short or oblique stem, or any line running
+    toward the lot, keeps the junction. Portland only (Gresham's ~109 and
+    Beaverton's ~13 across-T frontages read other codes and are unchanged).
+    Offline on run 142's 2,055 Portland lots holding
+    ACCESS-DRIVEWAY-SPACING-UNREAD: 608 move unread to clear, none the other
+    way. Toward GREEN only.
+  source: Steph 2026-12-09 (question tool; coverage-triage Q2, overruling the coordinator)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-09-gresham-large-lot-subdivision-green-flag
+  kind: ruling
+  date: 2026-12-09
+  scope:
+    county: multnomah
+    city: gresham
+    zones: [LDR-5, LDR-7]
+  question: >-
+    Gresham's Large Lot Subdivision option (GDC 4.0137, LDR-5 and LDR-7)
+    gives the lots of such a subdivision larger yards: interior side 7.5 ft,
+    street side wall 15 ft, rear 25 ft with no alley
+    (or/multnomah/gresham/4/4.0137.txt#L16-L22), and a minimum lot of 8,000
+    sq ft (#L10). No map shows which subdivisions used the option. Hold such
+    lots, or screen them on the ordinary yards?
+  ruling: >-
+    Steph 2026-12-09 chose "Green + a flag", the same pattern as the Bethany
+    planned-development call (2026-10-30-bethany-asc1-green-with-flag).
+  effect: >-
+    No colour moves. An LDR-5 or LDR-7 lot of at least 8,000 sq ft is
+    screened on the zone's ordinary yards and carries
+    GRESHAM-LARGE-LOT-SUBDIVISION (severity 2, below the yellow line): "may
+    be inside a large-lot subdivision: side, street-side and rear yards
+    would be 7.5 / 15 / 25 ft; check the plat" (flats.score.screen
+    ZONE_FLAGS). A smaller lot cannot be one of the option's lots and
+    carries nothing. The 4.0137 reading card closes on this ruling.
+  source: Steph 2026-12-09 (question tool; coverage-triage, Gresham 4.0137 card)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+    - flats/config/jurisdictions/or/multnomah/gresham.yaml
+    - app/api/routers/ui_flats.py
+
+- id: 2026-12-11-hillsboro-t-across-let-through
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: washington
+    city: hillsboro
+  question: >-
+    Steph's Portland ruling 2026-12-09-pdx-t-across-let-through let a lot
+    facing the top of a T through the corner driveway set-back, since it has
+    no corner of its own there. Hillsboro's Design and Construction
+    Standards hold the driveway's edge 25 ft (a Local Road) or 100 ft (a
+    Collector or Arterial) from Point A, "the point of intersection ... of
+    right-of-way lines" (or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L34),
+    and 10 ft from the curb's point of curvature (#L35-L37). Does the
+    Portland ruling carry to Hillsboro?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes, by
+    analogy with 2026-12-09-pdx-t-across-let-through: Point A is where the
+    lot's own right-of-way line meets the side street's, the same point as
+    Portland's "corner of a lot where two streets intersect", and Figure
+    230.6 draws Point A, Point B and the driveway on one side of the street
+    (September 2025 PDF, printed page 72). The lot facing the top of a T has
+    no Point A or Point B on its side.
+  effect: >-
+    driveway_spacing.yaml Hillsboro `across_t`: a junction every crossing
+    line of which is proven to run off to the far side of the frontage
+    street (driveway_spacing.cross_from_across) is not spaced from. Offline
+    on run 142's yellow lots holding driveway spacing unread or blocked
+    (lane ttops-outside-pdx): 45 Hillsboro lots move to clear (44 unread, 1
+    blocked), none the other way. Toward GREEN only.
+  source: coordinator call 2026-12-11 (lane ttops-outside-pdx), by analogy with Steph 2026-12-09
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-11-oregon-city-t-across-let-through
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: clackamas
+    city: oregon-city
+  question: >-
+    Does Steph's Portland ruling 2026-12-09-pdx-t-across-let-through (the
+    lot facing the top of a T has no corner of its own, so the corner
+    driveway set-back does not hold it) carry to Oregon City, whose
+    "minimum distance from a street corner to a driveway" (OCMC Table
+    16.12.035.A; B brings quadplexes and townhouses to it) "is measured
+    along the right-of-way from the edge of the intersection (on the same
+    side of the road) right-of-way" (or/clackamas/oregon-city/16.12/16.12.035.txt#L21)?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes, by
+    analogy with 2026-12-09-pdx-t-across-let-through, and more plainly than
+    in Portland: the code itself measures on the lot's side of the road, and
+    on that side the lot facing the top of a T has no street corner.
+  effect: >-
+    driveway_spacing.yaml Oregon City `across_t`, as Portland's. Offline on
+    run 142's yellow lots holding driveway spacing unread (lane
+    ttops-outside-pdx): 38 Oregon City lots move unread to clear, none the
+    other way. Toward GREEN only.
+  source: coordinator call 2026-12-11 (lane ttops-outside-pdx), by analogy with Steph 2026-12-09
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-11-beaverton-plex-t-across-let-through
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: washington
+    city: beaverton
+    zones: [RMA, RMB, RMC, CM-RM]
+  question: >-
+    Does Steph's Portland ruling 2026-12-09-pdx-t-across-let-through carry
+    to Beaverton's plex zones, where BDC Table 60.05.60.2 S12 puts "as close
+    as 3 or 6 feet from property lines" in place of the Engineering Design
+    Manual's corner clearance
+    (or/washington/beaverton/60.05/60.05.60.txt#L397-L398)?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Yes, by
+    analogy with 2026-12-09-pdx-t-across-let-through: S12 measures from
+    property lines, and every property line of the side street lies on the
+    far side of the frontage street from the lot facing the top of a T, a
+    whole right-of-way away (more than 6 ft on any street). NOT carried to
+    Beaverton's other zones, where the EDM measures from the "face of curb
+    of intersecting street" (edm.210.21.driveways.txt#L13-L15), a curb that
+    does lie across the street within reach: an open question for Steph,
+    since answered (2026-12-11-beaverton-t-across-let-through, Steph).
+  effect: >-
+    driveway_spacing.yaml Beaverton `zone_relief.across_t` (read through
+    SpacingRules.for_zone, RMA, RMB, RMC and CM-RM only). Offline on run
+    142's yellow lots holding driveway spacing unread (lane
+    ttops-outside-pdx): 7 Beaverton lots move unread to clear (RMB 2, RMC
+    5), none the other way. Toward GREEN only.
+  source: coordinator call 2026-12-11 (lane ttops-outside-pdx), by analogy with Steph 2026-12-09
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+    - flats/geom/driveway_spacing.py
+
+- id: 2026-12-11-clackamas-county-t-across-held
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: clackamas
+    city: _unincorporated
+  question: >-
+    Does Steph's Portland ruling 2026-12-09-pdx-t-across-let-through (the
+    lot facing the top of a T is not held by the corner driveway set-back)
+    carry to unincorporated Clackamas County, whose Roadway Standards place
+    an access "a minimum of 100 feet from any intersection with an arterial
+    roadway" (or/clackamas/_unincorporated/roadway.220.txt#L52)?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling. No: the county's own text counts
+    both sides of the road, "Considering access along both sides of the
+    roadway (i.e. spacing from existing accesses on the south side of a road
+    when an access on the north side of a road is proposed), access spacing
+    shall be measured from the proposed centerline to the centerline of an
+    existing access or roadway" (#L27-L29). A street meeting from across is
+    within the rule. Not a question for Steph: the code answers it.
+  effect: >-
+    No change: about 42 county lots (R10 22, R7 13, others 7) facing an
+    arterial's T stay driveway spacing unread (YELLOW).
+  source: coordinator call 2026-12-11 (lane ttops-outside-pdx)
+
+- id: 2026-12-11-sherwood-t-across-held
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: washington
+    city: sherwood
+  question: >-
+    Does Steph's Portland ruling 2026-12-09-pdx-t-across-let-through carry
+    to Sherwood's access spacing (SZCDC 16.106.040 M)?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling. No: Sherwood measures its
+    distances "on both sides of the road" and "from existing or approved
+    accesses on either side of a street or road"
+    (or/washington/sherwood/16.106/16.106.040.txt#L67-L68,L73), so a street
+    meeting from across is within the rule. Not a question for Steph: the
+    code answers it.
+  effect: >-
+    No change: 1 Sherwood lot (MDRL) stays driveway spacing unread (YELLOW).
+  source: coordinator call 2026-12-11 (lane ttops-outside-pdx)
+
+- id: 2026-12-11-gresham-t-across-let-through
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Steph's Portland ruling 2026-12-09-pdx-t-across-let-through let a lot
+    facing the top of a T through the corner driveway set-back, since it
+    has no corner of its own there. Gresham words its rule differently: PWS Table 6.03 holds a new driveway's centreline from the intersecting street's "Curb Return" (or/multnomah/gresham/pws.6.03-6.04.txt#L28,L37).
+    That curb or edge lies just across the road from the lot facing the top
+    of a T, sometimes closer than the figure. Let these lots through as in
+    Portland, or keep them as needs review (lane ttops-outside-pdx)?
+  ruling: >-
+    Steph 2026-12-11 chose "Yes, let them through": lots facing the top of a
+    T are released the same way as Portland's, although the city measures
+    from the side street's curb or edge.
+  effect: >-
+    driveway_spacing.yaml Gresham `across_t`: a junction every crossing line
+    of which is proven to run off to the far side of the frontage street
+    (driveway_spacing.cross_from_across, 30 ft probes) is not spaced from.
+    Offline on run 142's yellow lots holding driveway spacing unread (lane
+    ttops-outside-pdx): 95 Gresham lots (LDR-5 44, LDR-7 33, others 18) move unread to clear, none the other way.
+    Toward GREEN only.
+  source: Steph 2026-12-11 (question tool)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-11-west-linn-t-across-let-through
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: clackamas
+    city: west-linn
+  question: >-
+    Steph's Portland ruling 2026-12-09-pdx-t-across-let-through let a lot
+    facing the top of a T through the corner driveway set-back, since it
+    has no corner of its own there. West Linn words its rule differently: CDC 48.060 C allows no curb cut "closer to an intersecting street right-of-way line" than the figure (or/clackamas/west-linn/48/48.060.txt#L8,L20).
+    That curb or edge lies just across the road from the lot facing the top
+    of a T, sometimes closer than the figure. Let these lots through as in
+    Portland, or keep them as needs review (lane ttops-outside-pdx)?
+  ruling: >-
+    Steph 2026-12-11 chose "Yes, let them through": lots facing the top of a
+    T are released the same way as Portland's, although the city measures
+    from the side street's curb or edge.
+  effect: >-
+    driveway_spacing.yaml West Linn `across_t`: a junction every crossing line
+    of which is proven to run off to the far side of the frontage street
+    (driveway_spacing.cross_from_across, 30 ft probes) is not spaced from.
+    Offline on run 142's yellow lots holding driveway spacing unread (lane
+    ttops-outside-pdx): 9 West Linn lots (R-10 6, R-15 3) move unread to clear, none the other way.
+    Toward GREEN only.
+  source: Steph 2026-12-11 (question tool)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-11-gladstone-t-across-let-through
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: clackamas
+    city: gladstone
+  question: >-
+    Steph's Portland ruling 2026-12-09-pdx-t-across-let-through let a lot
+    facing the top of a T through the corner driveway set-back, since it
+    has no corner of its own there. Gladstone words its rule differently: PWDS 5 allows no curb cut "closer to an intersecting street right-of-way line" than 35 ft (or/clackamas/gladstone/pwds.5.streets.txt#L463-L464,L471-L472).
+    That curb or edge lies just across the road from the lot facing the top
+    of a T, sometimes closer than the figure. Let these lots through as in
+    Portland, or keep them as needs review (lane ttops-outside-pdx)?
+  ruling: >-
+    Steph 2026-12-11 chose "Yes, let them through": lots facing the top of a
+    T are released the same way as Portland's, although the city measures
+    from the side street's curb or edge.
+  effect: >-
+    driveway_spacing.yaml Gladstone `across_t`: a junction every crossing line
+    of which is proven to run off to the far side of the frontage street
+    (driveway_spacing.cross_from_across, 30 ft probes) is not spaced from.
+    Offline on run 142's yellow lots holding driveway spacing unread (lane
+    ttops-outside-pdx): 2 Gladstone lots (MR 1, R7.2 1) move unread to clear, none the other way.
+    Toward GREEN only.
+  source: Steph 2026-12-11 (question tool)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-11-fairview-t-across-let-through
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: multnomah
+    city: fairview
+  question: >-
+    Steph's Portland ruling 2026-12-09-pdx-t-across-let-through let a lot
+    facing the top of a T through the corner driveway set-back, since it
+    has no corner of its own there. Fairview words its rule differently: FMC 19.162.020(G)(1) separates a driveway 50 ft from street intersections "as measured from the sides of the driveway/street" (or/multnomah/fairview/19.162/19.162.020.txt#L101,L105); a corner lot stays held by 2026-11-14-fairview-hold-every-corner.
+    That curb or edge lies just across the road from the lot facing the top
+    of a T, sometimes closer than the figure. Let these lots through as in
+    Portland, or keep them as needs review (lane ttops-outside-pdx)?
+  ruling: >-
+    Steph 2026-12-11 chose "Yes, let them through": lots facing the top of a
+    T are released the same way as Portland's, although the city measures
+    from the side street's curb or edge.
+  effect: >-
+    driveway_spacing.yaml Fairview `across_t`: a junction every crossing line
+    of which is proven to run off to the far side of the frontage street
+    (driveway_spacing.cross_from_across, 30 ft probes) is not spaced from.
+    Offline on run 142's yellow lots holding driveway spacing unread (lane
+    ttops-outside-pdx): 5 Fairview lots (RM 2, R/SFLD 2, R-6 1) move unread to clear, none the other way.
+    Toward GREEN only.
+  source: Steph 2026-12-11 (question tool)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml
+
+- id: 2026-12-11-beaverton-t-across-let-through
+  kind: ruling
+  date: 2026-12-11
+  scope:
+    county: washington
+    city: beaverton
+  question: >-
+    Steph's Portland ruling 2026-12-09-pdx-t-across-let-through let a lot
+    facing the top of a T through the corner driveway set-back, since it
+    has no corner of its own there. Beaverton words its rule differently: EDM 210.21 C measures from the "face of curb of intersecting street" (or/washington/beaverton/edm.210.21.driveways.txt#L13-L15); the plex zones keep their own release on S12 (2026-12-11-beaverton-plex-t-across-let-through).
+    That curb or edge lies just across the road from the lot facing the top
+    of a T, sometimes closer than the figure. Let these lots through as in
+    Portland, or keep them as needs review (lane ttops-outside-pdx)?
+  ruling: >-
+    Steph 2026-12-11 chose "Yes, let them through": lots facing the top of a
+    T are released the same way as Portland's, although the city measures
+    from the side street's curb or edge.
+  effect: >-
+    driveway_spacing.yaml Beaverton `across_t`: a junction every crossing line
+    of which is proven to run off to the far side of the frontage street
+    (driveway_spacing.cross_from_across, 30 ft probes) is not spaced from.
+    Offline on run 142's yellow lots holding driveway spacing unread (lane
+    ttops-outside-pdx): 1 Beaverton lot (SC-HDR) beyond the 7 plex-zone lots move unread to clear, none the other way.
+    Toward GREEN only.
+  source: Steph 2026-12-11 (question tool)
+  encoded_in:
+    - flats/config/driveway_spacing.yaml

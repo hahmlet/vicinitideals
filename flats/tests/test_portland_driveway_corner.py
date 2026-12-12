@@ -472,14 +472,30 @@ def test_the_t_relief_is_stored_as_printed() -> None:
     assert "with a single house are exempt per Paragraph D.8" in _line(48)
 
 
-def _t_lot(stem_width: float | None, *, stem_north: bool = False, front_code: str = "LS"):
+def _without_across() -> ds.SpacingRules:
+    """Portland's rules as they were before Steph 2026-12-09 let the lot
+    facing the top of a T through: the T window below is read only there."""
+    from dataclasses import replace
+
+    return replace(_rules(), across_t=None)
+
+
+def _t_lot(
+    stem_width: float | None,
+    *,
+    stem_north: bool = False,
+    front_code: str = "LS",
+    rules: ds.SpacingRules | None = None,
+    stem_len: float = 380.0,
+    stem_dx: float = 0.0,
+):
     """A 100 ft lot fronting a through street 20 ft south of it, a stem
     meeting that street from the south at the frontage's middle."""
     from flats.geom.curbs import StreetEdges
 
     w = 100.0
     front = LineString(((X0 - 600, Y0 - 20), (X0 + w + 600, Y0 - 20)))
-    stem = LineString(((X0 + 50, Y0 - 20), (X0 + 50, Y0 - 400)))
+    stem = LineString(((X0 + 50, Y0 - 20), (X0 + 50 + stem_dx, Y0 - 20 - stem_len)))
     lines = [front, stem]
     if stem_north:  # the street runs on north: a crossing, not a T
         lines.append(LineString(((X0 + 50, Y0 - 20), (X0 + 50, Y0 + 400))))
@@ -492,7 +508,7 @@ def _t_lot(stem_width: float | None, *, stem_north: bool = False, front_code: st
         [spec.rank[c] for c in codes], key="street_class_portland",
     )
     widths = None if stem_width is None else StreetEdges.build(widths=[(stem, stem_width)])
-    return ds.read_lot(_edges(w), [0.0], network, cmap, _rules(), widths=widths)
+    return ds.read_lot(_edges(w), [0.0], network, cmap, rules or _without_across(), widths=widths)
 
 
 def _t_window(*, through: bool) -> float | None:
@@ -526,6 +542,65 @@ def test_the_t_relief_is_not_taken_where_any_part_is_unmeasured() -> None:
     assert _t_lot(32.0, stem_north=True)[0] != ds.CLEAR
     # Not two Local Service streets.
     assert _t_lot(32.0, front_code="NC")[0] != ds.CLEAR
+
+
+# --- the lot facing the top of a T (Steph 2026-12-09) ---------------------
+
+
+def test_the_across_release_is_portlands_and_quotes_the_corner_of_a_lot() -> None:
+    across = _rules().across_t
+    assert across is not None
+    assert across.ruling == "2026-12-09-pdx-t-across-let-through"
+    assert across.quote == f"{DOC}#L44"
+    assert across.words in " ".join(_line(44).split())
+    # 2026-12-11 (lane ttops-outside-pdx): carried by coordinator call to
+    # Hillsboro and Oregon City (and Beaverton's plex zones through its
+    # zone_relief), whose codes also measure from the lot's own side; pinned
+    # in test_t_across_outside_pdx.py. Was: Portland only.
+    others = sorted(k for k, r in ds.load_rules().items() if k != PORTLAND and r.across_t is not None)
+    # Steph 2026-12-11 ("Yes, let them through") added Gresham, West Linn,
+    # Gladstone, Fairview and Beaverton.
+    assert others == [
+        "or/clackamas/gladstone", "or/clackamas/oregon-city", "or/clackamas/west-linn",
+        "or/multnomah/fairview", "or/multnomah/gresham", "or/washington/beaverton",
+        "or/washington/hillsboro",
+    ]
+
+
+def test_a_lot_facing_the_top_of_a_t_is_not_spaced_from_the_stem() -> None:
+    """Steph 2026-12-09, "Let them through": the stem meets the through
+    street from the far side only, so the lot has no corner there. Before,
+    with no pavement width to read the T window, it was unread."""
+    assert _t_lot(None)[0] == ds.UNREAD
+    answer, why = _t_lot(None, rules=_rules())
+    assert answer == ds.CLEAR, why
+    assert "meeting from across" in why and "2026-12-09-pdx-t-across-let-through" in why
+    # A collector frontage too: the release is the corner's, not the class's.
+    assert _t_lot(None, front_code="NC", rules=_rules())[0] == ds.CLEAR
+
+
+def test_a_crossing_or_an_unproven_stem_is_still_a_corner() -> None:
+    # The cross street runs on into the lot's side: a real corner, spaced.
+    assert _t_lot(None, stem_north=True, rules=_rules())[0] == ds.UNREAD
+    # A stem too short to probe: not proven across, still spaced.
+    assert _t_lot(None, stem_len=20.0, rules=_rules())[0] == ds.UNREAD
+    # A stem meeting so obliquely that neither probe clears the street.
+    assert _t_lot(None, stem_len=380.0, stem_dx=2000.0, rules=_rules())[0] == ds.UNREAD
+
+
+def test_cross_from_across_reads_the_far_side_only() -> None:
+    from flats.geom.durham_apron import frontage_chains
+
+    front = LineString(((X0 - 600, Y0 - 20), (X0 + 700, Y0 - 20)))
+    south = LineString(((X0 + 50, Y0 - 20), (X0 + 50, Y0 - 400)))
+    north = LineString(((X0 + 50, Y0 - 20), (X0 + 50, Y0 + 400)))
+    chain = frontage_chains(_edges(100.0), [0.0])[0]
+    point = (X0 + 50, Y0 - 20)
+    t = StreetNetwork.build([front, south], ["SE MAIN ST", "SE 30TH AVE"])
+    assert ds.cross_from_across(chain, t, (1,), point)
+    x = StreetNetwork.build([front, south, north], ["SE MAIN ST", "SE 30TH AVE", "SE 30TH AVE"])
+    assert not ds.cross_from_across(chain, x, (1, 2), point)
+    assert not ds.cross_from_across(chain, t, (), point)
 
 
 def _write(path, geoms) -> None:

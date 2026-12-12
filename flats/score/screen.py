@@ -574,6 +574,28 @@ AREA_FLAGS: dict[str, tuple[str, str]] = {
     "raleigh_hills_asc_u": ("RALEIGH-HILLS-ASC-U-CASE-74-96C", RALEIGH_HILLS_ASC_U),
     "hillsboro_active_use_street": ("HILLSBORO-ACTIVE-USE-MAP-ILLUSTRATIVE", ACTIVE_USE_ILLUSTRATIVE),
 }
+#: The lot may lie inside a Gresham large lot subdivision (GDC 4.0137, an
+#: option in LDR-5 and LDR-7 only), whose lots take 7.5 ft interior side,
+#: 15 ft street side wall and 25 ft rear (no alley) yards (#L16-L22) and are
+#: at least 8,000 sq ft (#L10). No map shows which subdivisions took the
+#: option. Steph 2026-12-09: "Green + a flag", as Bethany ASC 1 -- the lot is
+#: screened on the zone's ordinary yards and carries the record below the
+#: yellow line (GRESHAM-LARGE-LOT-SUBDIVISION; rulings.yaml
+#: 2026-12-09-gresham-large-lot-subdivision-green-flag).
+GRESHAM_LARGE_LOT = "GRESHAM_LARGE_LOT"
+#: Zones whose lots may sit inside a recorded subdivision of a kind no map
+#: shows, flagged below the yellow line on every lot of at least the
+#: subdivision's smallest size: (jurisdiction, zone) -> (flag code, reason,
+#: smallest lot sq ft, citation). Moves no colour.
+ZONE_FLAGS: dict[tuple[str, str], tuple[str, str, float, str]] = {
+    ("or/multnomah/gresham", zone): (
+        "GRESHAM-LARGE-LOT-SUBDIVISION",
+        GRESHAM_LARGE_LOT,
+        8000.0,
+        "or/multnomah/gresham/4/4.0137.txt#L1,L10,L12-L24",
+    )
+    for zone in ("LDR-5", "LDR-7")
+}
 #: Site facts a traced illustrative boundary answers, flagged on every lot
 #: whose zone's standards turn on them -- answered either way or cut -- as a
 #: record below the yellow line: the boundary itself is the doubt, not the
@@ -7124,6 +7146,9 @@ def _account(
     for name, (code, by) in sorted(LEVER_FLAGS.items()):
         if name in rules.levers:
             flag(code, by, fact=name, source="drawn")
+    zone_flag = ZONE_FLAGS.get((rules.jurisdiction, rules.zone))
+    if zone_flag is not None and lot.lot_sqft >= zone_flag[2]:
+        flag(zone_flag[0], zone_flag[1], fact=rules.zone, source=zone_flag[3])
     elements = roof_elements_owed(rules, design)
     if elements is not None:
         flag(
