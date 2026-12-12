@@ -60,6 +60,13 @@ Valley, Clackamas historic), Gresham urban service boundary near Interlachen
 (item 257), Molalla PDFs (item 53 b). The question triage's chores list may
 add more. Never contact a city (Steph's rule): public web only.
 
+OFFERED 12-11 (Steph to say yes): widen Job 2 into research errands -- the
+source-scout jobs in the queue (street-class maps 247c / 205 item 2, docs to
+fetch in 222 and 232, overlay maps with no layer 204, Gresham boundary 257,
+CWS 2026 standards revision 237): Duet finds the layer or document, its date
+and licence; the session downloads it and notes it on the item. Moves scout
+work off Claude Code usage onto the Duet credits.
+
 ## Job 3. Question nagger
 FIRST a Claude Code triage (agent "Question Triage", launched 12-11, writes
 ../vicinitideals-worktrees/question-triage.md): what earlier rulings already
