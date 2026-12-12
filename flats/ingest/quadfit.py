@@ -125,6 +125,7 @@ from flats.geom.corridor import (
 )
 from flats.geom.corridor import load_maps as load_corridor_maps
 from flats.geom.corner import (
+    CORNER_MIN_DEG,
     DRIVE_READ,
     ENTRANCE as CORNER_ENTRANCE,
     THROUGH_MIN_FT,
@@ -4031,8 +4032,10 @@ def _bent_runs(lines: Sequence[Edge]) -> tuple[tuple[int, ...], ...]:
     shorter than :data:`CURVE_PIECE_MAX_FT`, each joint turning no more than
     :data:`CURVE_TURN_MAX_DEG`, together at least :data:`DOOR_LINE_MIN_FT`
     long, whose directions spread more than :data:`BEARING_CLUSTER_TOL_DEG`
-    -- a cul-de-sac bulb, a curving street, a rounded corner, never a
-    straight frontage drawn in two pieces.
+    -- a cul-de-sac bulb, a curving street -- never a straight frontage
+    drawn in two pieces, nor a corner's rounding between two straight
+    streets at least :data:`~flats.geom.corner.CORNER_MIN_DEG` apart, whose
+    streets are read line by line as before.
 
     On such a frontage "the street" a main entrance faces, or stands within
     the code's angle of (WashCo CDC 430-84, Beaverton 60.05.60.2.S1, ZDO
@@ -4069,6 +4072,19 @@ def _bent_runs(lines: Sequence[Edge]) -> tuple[tuple[int, ...], ...]:
             bearing_delta(lines[a].bearing_deg, lines[b].bearing_deg) for a in group for b in group
         )
         if spread <= BEARING_CLUSTER_TOL_DEG:
+            continue
+        # A corner's rounding between two straight streets is no bent
+        # frontage: each street is read on its own line, as before.
+        beside = [
+            j
+            for j, e in enumerate(lines)
+            if e.length_ft >= CURVE_PIECE_MAX_FT and any(_touch(e, lines[k]) for k in group)
+        ]
+        if any(
+            bearing_delta(lines[a].bearing_deg, lines[b].bearing_deg) >= CORNER_MIN_DEG
+            for a in beside
+            for b in beside
+        ):
             continue
         ends = [k for k in group if len(near[k]) == 1]
         chain = [min(ends)] if ends else []

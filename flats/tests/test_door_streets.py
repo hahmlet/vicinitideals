@@ -509,6 +509,32 @@ def test_a_straight_frontage_in_two_pieces_is_no_bend() -> None:
     assert len(_door_lines(lot)) == 3
 
 
+def test_a_rounded_corner_between_two_streets_reads_as_before() -> None:
+    # Two straight streets meeting square, the corner rounded in three 10 ft
+    # chords turning 30 degrees each: a corner, not a bent frontage. Each
+    # street and each chord is read line by line, as before.
+    row = {
+        "TLID": "T",
+        "jurisdiction": "washington_unincorporated",
+        "edges_json": json.dumps([
+            [0.0, 0.0, 0.0, 100.0, "F"],
+            [0.0, 100.0, 2.68, 110.0, "F"],
+            [2.68, 110.0, 10.0, 117.32, "F"],
+            [10.0, 117.32, 20.0, 120.0, "F"],
+            [20.0, 120.0, 120.0, 120.0, "F"],
+            [120.0, 120.0, 120.0, 0.0, "S"],
+            [120.0, 0.0, 0.0, 0.0, "R"],
+        ]),
+        "front_bearings_json": "[0.0, 90.0]",
+        "street_kind_json": json.dumps(["street"] * 5 + [None, None]),
+    }
+    lot = _lot(row, _layers(None))
+    lines = _door_streets(lot.edges)
+    assert _curved(lines)
+    assert _bent_runs(lines) == () and _door_runs(lot) == ()
+    assert len(_door_lines(lot)) == 5
+
+
 @pytest.mark.parametrize("row", [JOG, TRACT])
 def test_a_straight_frontage_reads_as_before(row) -> None:
     # Lots with no bent frontage: no run, the door lines as run 144 read them.
