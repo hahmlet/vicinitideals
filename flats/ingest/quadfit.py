@@ -3995,17 +3995,167 @@ def _curved(lines: Sequence[Edge]) -> frozenset[int]:
     )
 
 
-def _direction_ft(bearing: float, lines: Sequence[Edge]) -> float:
+def _direction_ft(bearing: float, lines: Sequence[Edge], skip: Iterable[int] = ()) -> float:
     """How much of ``lines`` runs within :data:`BEARING_CLUSTER_TOL_DEG` of
     ``bearing``: the street line behind one street direction. A direction
     one piece of a curved frontage runs (:func:`_curved`) has the whole
-    run behind it."""
+    run behind it. The lines indexed in ``skip`` (the pieces of a bent
+    frontage, :func:`_bent_runs`) are left out."""
+    if skip:
+        gone = set(skip)
+        lines = [e for i, e in enumerate(lines) if i not in gone]
     tol = BEARING_CLUSTER_TOL_DEG
     got = sum(e.length_ft for e in lines if bearing_delta(e.bearing_deg, bearing) <= tol)
     curve = _curved(lines)
     if any(bearing_delta(lines[i].bearing_deg, bearing) <= tol for i in curve):
         got = max(got, DOOR_LINE_MIN_FT)
     return got
+
+
+#: Longest door street line that is a piece of a bent frontage
+#: (:func:`_bent_runs`) rather than a street the doors may face on its own
+#: bearing. A judgement (coordinator call 2026-12-12, curve-entrance; FOLLOWUPS
+#: 261 (b)): s4 draws a cul-de-sac bulb or a curving street as chords of 13 to
+#: 28 ft (1S128CB02600, 1N128DC00400, 22E07AC02700), and a corner's straight
+#: street runs longer.
+CURVE_PIECE_MAX_FT = 40.0
+#: How far out from a door wall the street in front of it is looked for
+#: (:func:`_run_faced`): past any lot; the reach is held separately
+#: (:data:`DOOR_STREET_REACH_FT`).
+_BAND_FT = 2000.0
+
+
+def _bent_runs(lines: Sequence[Edge]) -> tuple[tuple[int, ...], ...]:
+    """The bent frontages among the door street ``lines``, each as the
+    indexes of its pieces in order along the street: touching lines each
+    shorter than :data:`CURVE_PIECE_MAX_FT`, each joint turning no more than
+    :data:`CURVE_TURN_MAX_DEG`, together at least :data:`DOOR_LINE_MIN_FT`
+    long, whose directions spread more than :data:`BEARING_CLUSTER_TOL_DEG`
+    -- a cul-de-sac bulb, a curving street, a rounded corner, never a
+    straight frontage drawn in two pieces.
+
+    On such a frontage "the street" a main entrance faces, or stands within
+    the code's angle of (WashCo CDC 430-84, Beaverton 60.05.60.2.S1, ZDO
+    845.02(B), Portland 33.110.230.C), is the stretch of it the door wall
+    looks at (:func:`_run_faced`), never the bearing of one short piece of
+    it: a bulb's pieces fan 40 degrees and more, and a building turned 70
+    to 90 degrees off the bulb passed against a 22 ft piece past its end
+    (FOLLOWUPS 261, 1N128DC00400). A judgement where no code defines the
+    street of a curve (coordinator call 2026-12-12)."""
+    short = [i for i, e in enumerate(lines) if e.length_ft < CURVE_PIECE_MAX_FT]
+    near: dict[int, list[int]] = {i: [] for i in short}
+    for n, i in enumerate(short):
+        for j in short[n + 1:]:
+            a, b = lines[i], lines[j]
+            if _touch(a, b) and bearing_delta(a.bearing_deg, b.bearing_deg) <= CURVE_TURN_MAX_DEG:
+                near[i].append(j)
+                near[j].append(i)
+    seen: set[int] = set()
+    out: list[tuple[int, ...]] = []
+    for i in short:
+        if i in seen:
+            continue
+        group, todo = [], [i]
+        while todo:
+            k = todo.pop()
+            if k in seen:
+                continue
+            seen.add(k)
+            group.append(k)
+            todo.extend(near[k])
+        if len(group) < 2 or sum(lines[k].length_ft for k in group) < DOOR_LINE_MIN_FT:
+            continue
+        spread = max(
+            bearing_delta(lines[a].bearing_deg, lines[b].bearing_deg) for a in group for b in group
+        )
+        if spread <= BEARING_CLUSTER_TOL_DEG:
+            continue
+        ends = [k for k in group if len(near[k]) == 1]
+        chain = [min(ends)] if ends else []
+        while chain:
+            step = [k for k in near[chain[-1]] if k not in chain]
+            if not step:
+                break
+            chain.append(step[0])
+        # A branching or closed group has no order along a street: it is
+        # kept unordered, and no stretch of it is credited (:func:`_run_faced`).
+        out.append(tuple(chain) if len(chain) == len(group) else tuple(sorted(group)) + (-1,))
+    return tuple(out)
+
+
+def _run_points(lines: Sequence[Edge], run: Sequence[int]) -> tuple[tuple[float, float], ...]:
+    """The bent frontage ``run`` (:func:`_bent_runs`) as one line of points
+    in order along the street; empty where it has no order."""
+    if not run or run[-1] < 0:
+        return ()
+    pts: list[tuple[float, float]] = []
+    for n, k in enumerate(run):
+        e = lines[k]
+        a, b = (e.x1, e.y1), (e.x2, e.y2)
+        if n == 0:
+            if len(run) > 1:
+                nxt = lines[run[1]]
+                ends = ((nxt.x1, nxt.y1), (nxt.x2, nxt.y2))
+                if min(math.dist(a, q) for q in ends) < min(math.dist(b, q) for q in ends):
+                    a, b = b, a
+            pts.extend((a, b))
+            continue
+        if math.dist(pts[-1], b) < math.dist(pts[-1], a):
+            a, b = b, a
+        pts.append(b)
+    return tuple(pts)
+
+
+def _run_faced(
+    wall: tuple[Sequence[float], Sequence[float]],
+    centre: tuple[float, float],
+    run: Sequence[tuple[float, float]],
+    tol_deg: float,
+    reach_ft: float,
+) -> bool:
+    """Whether the door ``wall`` of a building centred on ``centre`` faces
+    the bent frontage ``run`` (:func:`_run_points`): the stretch of it
+    straight out in front of the wall -- between the lines square to the
+    wall at its two ends, on the side away from the building -- is at
+    least :data:`DOOR_LINE_MIN_FT` long, its chord stands within
+    ``tol_deg`` (and :data:`DOOR_DRAWN_SLACK_DEG`) of the wall, and it lies
+    no further from the wall than ``reach_ft``. A piece of the bend beside
+    the building's end, or a sliver of it, is no street the doors face
+    (FOLLOWUPS 261 (b); coordinator call 2026-12-12)."""
+    from shapely.geometry import LineString, Point, Polygon
+
+    if len(run) < 2:
+        return False
+    (ax, ay), (bx, by) = (float(wall[0][0]), float(wall[0][1])), (float(wall[1][0]), float(wall[1][1]))
+    length = math.hypot(bx - ax, by - ay)
+    if length <= 0.0:
+        return False
+    nx, ny = -(by - ay) / length, (bx - ax) / length
+    mx, my = (ax + bx) / 2.0, (ay + by) / 2.0
+    if (centre[0] - mx) * nx + (centre[1] - my) * ny > 0.0:
+        nx, ny = -nx, -ny
+    band = Polygon(
+        (
+            (ax, ay),
+            (bx, by),
+            (bx + nx * _BAND_FT, by + ny * _BAND_FT),
+            (ax + nx * _BAND_FT, ay + ny * _BAND_FT),
+        )
+    )
+    street = LineString(run)
+    seen = street.intersection(band)
+    if seen.is_empty or seen.length < DOOR_LINE_MIN_FT:
+        return False
+    parts = getattr(seen, "geoms", (seen,))
+    along = [street.project(Point(p)) for g in parts if hasattr(g, "coords") for p in g.coords]
+    if not along:
+        return False
+    p0, p1 = street.interpolate(min(along)), street.interpolate(max(along))
+    chord = bearing_deg(p0.x, p0.y, p1.x, p1.y)
+    face = bearing_deg(ax, ay, bx, by)
+    if bearing_delta(face, chord) > tol_deg + DOOR_DRAWN_SLACK_DEG:
+        return False
+    return LineString(((ax, ay), (bx, by))).distance(seen) <= reach_ft
 
 
 def street_directions(lot: "QuadfitLot", edges: "LotEdges | None" = None) -> tuple[float, ...]:
@@ -4087,11 +4237,28 @@ def _door_lines(lot: "QuadfitLot") -> tuple[tuple[float, float, float, float], .
     if lot.edges is None:
         return ()
     lines = _door_streets(lot.edges)
+    bent = {k for run in _bent_runs(lines) for k in run if k >= 0}
     got = tuple(
-        (e.x1, e.y1, e.x2, e.y2) for e in lines if _direction_ft(e.bearing_deg, lines) >= DOOR_LINE_MIN_FT
+        (e.x1, e.y1, e.x2, e.y2)
+        for i, e in enumerate(lines)
+        if i not in bent and _direction_ft(e.bearing_deg, lines, bent) >= DOOR_LINE_MIN_FT
     )
+    if got or bent:
+        # A bent frontage's pieces are faced as one street, as drawn
+        # (:func:`_door_runs`), never one by one (FOLLOWUPS 261 (b)).
+        return got
     # A frontage short all along is still the street (:func:`street_directions`).
-    return got or tuple((e.x1, e.y1, e.x2, e.y2) for e in lines)
+    return tuple((e.x1, e.y1, e.x2, e.y2) for e in lines)
+
+
+def _door_runs(lot: "QuadfitLot") -> tuple[tuple[tuple[float, float], ...], ...]:
+    """The bent frontages the doors may face (:func:`_bent_runs`), each as
+    one line of points along the street (:func:`_run_points`); a frontage
+    with no order stands as no points, faced by no wall."""
+    if lot.edges is None:
+        return ()
+    lines = _door_streets(lot.edges)
+    return tuple(_run_points(lines, run) for run in _bent_runs(lines))
 
 
 def _doors_face_a_street(
@@ -4099,19 +4266,23 @@ def _doors_face_a_street(
     width_ft: float,
     lines: Sequence[tuple[float, float, float, float]],
     tol_deg: float,
+    runs: Sequence[Sequence[tuple[float, float]]] = (),
 ) -> bool:
     """Whether the drawn building ``ring`` stands one of its long walls --
     the faces as long as the design's ``width``, either of which may carry
     the doors -- toward one of the street ``lines``: within ``tol_deg``
     (and :data:`DOOR_DRAWN_SLACK_DEG`) of the line's direction, and no more
     than :data:`DOOR_STREET_REACH_FT` further from it than the building's
-    nearest point is from any street line."""
+    nearest point is from any street line. A bent frontage in ``runs``
+    (:func:`_door_runs`) is faced only by a wall it lies in front of
+    (:func:`_run_faced`)."""
     from shapely.geometry import LineString, Polygon
 
     pts = [tuple(p) for p in ring]
     if pts[0] == pts[-1]:
         pts = pts[:-1]
-    if len(pts) < 3 or not lines:
+    runs = [tuple(r) for r in runs if len(r) >= 2]
+    if len(pts) < 3 or not (lines or runs):
         return False
     sides = [(pts[i], pts[(i + 1) % len(pts)]) for i in range(len(pts))]
     longest = max(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in sides)
@@ -4122,8 +4293,10 @@ def _doors_face_a_street(
         or math.hypot(b[0] - a[0], b[1] - a[1]) >= longest - 1e-6
     ]
     streets = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lines]
+    bends = [LineString(r) for r in runs]
     building = Polygon(pts)
-    nearest = min(building.distance(line) for line in streets)
+    nearest = min(building.distance(line) for line in (*streets, *bends))
+    centre = (building.centroid.x, building.centroid.y)
     for a, b in walls:
         wall = LineString((a, b))
         face = bearing_deg(a[0], a[1], b[0], b[1])
@@ -4131,6 +4304,9 @@ def _doors_face_a_street(
             if bearing_delta(face, bearing_deg(x1, y1, x2, y2)) > tol_deg + DOOR_DRAWN_SLACK_DEG:
                 continue
             if wall.distance(line) <= nearest + DOOR_STREET_REACH_FT:
+                return True
+        for run in runs:
+            if _run_faced((a, b), centre, run, tol_deg, nearest + DOOR_STREET_REACH_FT):
                 return True
     return False
 
@@ -4163,18 +4339,33 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
             return False
         ring = drawing.get("building")
         lines = _door_lines(s.lot)
-        if lines and front_doors(s.lot, s.rules, s.design, s.front_deg) is not None:
+        runs = _door_runs(s.lot)
+        if (lines or runs) and front_doors(s.lot, s.rules, s.design, s.front_deg) is not None:
             # The front is the street the building faces (FOLLOWUPS 233):
             # only the front street's lines count.
+            front = float(s.front_deg)
             lines = tuple(
                 ln for ln in lines
-                if bearing_delta(bearing_deg(*ln), float(s.front_deg)) <= BEARING_CLUSTER_TOL_DEG
+                if bearing_delta(bearing_deg(*ln), front) <= BEARING_CLUSTER_TOL_DEG
             )
-            if not lines:
+            runs = tuple(
+                run for run in runs
+                if any(
+                    bearing_delta(bearing_deg(*p, *q), front) <= BEARING_CLUSTER_TOL_DEG
+                    for p, q in zip(run, run[1:])
+                )
+            )
+            if not (lines or runs):
                 return True
-        if not ring or len(ring) < 4 or not lines:
+        if not ring or len(ring) < 4:
             return False
-        return not _doors_face_a_street(ring, s.design.footprint.width_ft, lines, limit)
+        if not lines and not runs:
+            return False
+        if not lines and not any(runs):
+            # Only a bent frontage with no order along it: nothing the
+            # doors are seen to face (FOLLOWUPS 261 (b)).
+            return True
+        return not _doors_face_a_street(ring, s.design.footprint.width_ft, lines, limit, runs)
     if not entrance_unsettled(s.rules, s.design):
         return False
     drawing = s.drawing if drawing is None else drawing
@@ -4198,7 +4389,17 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
         key=lambda w: abs(math.hypot(w[1][0] - w[0][0], w[1][1] - w[0][1]) - width),
     )
     face = bearing_deg(a[0], a[1], b[0], b[1])
-    return min(bearing_delta(face, x) for x in bearings) > ENTRANCE_TURN_DEG
+    lines = _door_streets(s.lot.edges) if s.lot.edges is not None else ()
+    bent = {k for run in _bent_runs(lines) for k in run if k >= 0}
+    if not bent:
+        return min(bearing_delta(face, x) for x in bearings) > ENTRANCE_TURN_DEG
+    # A bent frontage is faced as one street, by the wall it lies in front
+    # of, never by one piece's bearing (FOLLOWUPS 261 (b)).
+    straight = [x for x in bearings if _direction_ft(x, lines, bent) >= DOOR_LINE_MIN_FT]
+    if straight and min(bearing_delta(face, x) for x in straight) <= ENTRANCE_TURN_DEG:
+        return False
+    runs = [r for r in _door_runs(s.lot) if r]
+    return not (runs and _doors_face_a_street(ring, width, (), ENTRANCE_TURN_DEG, runs))
 
 
 def alley_stretch(
