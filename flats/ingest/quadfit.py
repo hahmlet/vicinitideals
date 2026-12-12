@@ -11346,13 +11346,24 @@ def front_max_reach(s: Screened) -> tuple[tuple[bool, ...] | None, bool]:
     tm, districts = maps
     if s.envelope is not None and s.envelope.source == "flats":
         edges = dedicated(edges, s.rules, s.lot.zone)
-    reach, hidden = pdx_transit.front_max_reach(
-        tm, districts, getattr(s.lot, "lot_geom", None), _front_max_chains(edges), edges
-    )
+    lot_geom = getattr(s.lot, "lot_geom", None)
+    chains = _front_max_chains(edges)
+    reach, hidden = pdx_transit.front_max_reach(tm, districts, lot_geom, chains, edges)
     if which not in (TRANSIT_OR_DISTRICT, TRANSIT_ELSE_ONE):
         # ``corner_every`` and ``conditional`` read their streets their own
         # way; only the hidden line is theirs (:data:`FRONT_MAX_HIDDEN_HELD`).
         return None, hidden
+    if reach is not None and not hidden and lot_geom is not None and districts.touching(lot_geom):
+        # In a Pedestrian District a through lot owes only its street of the
+        # highest transit classification, and a site on three or more
+        # streets only its two highest (PCC 33.120.220.C.1.c(1)-(2),
+        # ``portland/33.120/33.120.220.txt#L109-L117``; for CE, 33.130.215.C.2.c,
+        # ``33.130/33.130.215.txt#L84-L87``): where the map settles which
+        # (:func:`_highest_settled`), only those are reached
+        # (pdx-measure-leftovers 2026-12-09).
+        owed = _highest_settled(tm, lot_geom, chains)
+        if owed is not None and any(owed):
+            return owed, hidden
     return reach, hidden
 
 
@@ -11411,10 +11422,7 @@ def front_max_highest(s: Screened) -> tuple[bool, ...] | None:
     every other lot is None (``unheld``, as before). None too off the map,
     beside a lot line nothing calls a street line that may be a transit
     street, and for every other reading of the field (holds-pdx 2026-12-05)."""
-    from shapely.geometry import MultiLineString
-
     from flats.geom import pdx_transit
-    from flats.geom.edges import bearing_delta
 
     if s.rules.get("setback_front_max_streets") != "corner_every":
         return None
@@ -11428,8 +11436,24 @@ def front_max_highest(s: Screened) -> tuple[bool, ...] | None:
     chains = _front_max_chains(edges)
     lot_geom = getattr(s.lot, "lot_geom", None)
     _, hidden = pdx_transit.front_max_reach(tm, districts, lot_geom, chains, edges)
+    if hidden:
+        return None
+    return _highest_settled(tm, lot_geom, chains)
+
+
+def _highest_settled(tm: Any, lot_geom: Any, chains: Sequence[Sequence[Edge]]) -> tuple[bool, ...] | None:
+    """Which of ``chains`` the code's "highest transit street
+    classification" choice owes, where the transit map settles it
+    (:func:`front_max_highest`'s rule, shared with the multi-dwelling
+    maximum in a Pedestrian District, :func:`front_max_reach`): a through
+    lot with one TRANSIT and one CLEAR street, or three or more streets with
+    exactly two TRANSIT and the rest CLEAR. None otherwise."""
+    from shapely.geometry import MultiLineString
+
+    from flats.geom import pdx_transit
+
     classes = pdx_transit.front_max_classes(tm, lot_geom, chains)
-    if hidden or classes is None or len(classes) != len(chains) or len(chains) < 2:
+    if classes is None or len(classes) != len(chains) or len(chains) < 2:
         return None
     transit = [c == pdx_transit.TRANSIT for c in classes]
     rest_clear = all(c == pdx_transit.CLEAR for c, t in zip(classes, transit, strict=True) if not t)
@@ -12093,10 +12117,23 @@ def drive_setback_checked(s: Screened, *, policy: SlackPolicy, relief: ReliefPol
     The drawn court is held to the same test, so a vehicle area that itself
     meets a barred street line keeps the hold (the tight side: the lane is
     not then the only way a car crosses that setback).
-    Where either does, the hold stays and the drawn check flags it. Nothing drawn,
-    no lane, no street lines, or a zone the place does not list: unchanged.
-    The final drawing is measured again by the drawn check, so a plan a later
-    step moves into a barred setback is flagged there."""
+    Where either does, the hold stays and the drawn check flags it.
+
+    No lane drawn (pdx-measure-leftovers 2026-12-09: a court beside the
+    building, whose aisle is the drive in from the street, or a court behind
+    it fed across a side yard): the drive is the run
+    :func:`flats.fit.front_drive.corridors` draws from the street to the
+    court (:func:`_front_drives`, every run it could take where the code does
+    not say which). Each run reaches its street line, so it is held to the
+    same test with no entry rule: within the barred setback of no street line
+    not read clear across, the line it enters by included; the court too.
+    Where no drive reaches a street (:func:`flats.fit.front_drive.reaches_street`
+    not True), or any run or the court meets a barred line, the hold stays.
+
+    Nothing drawn, no lane and no court, no street lines, or a zone the place
+    does not list: unchanged. The final drawing is measured again by the
+    drawn check, so a plan a later step moves into a barred setback is
+    flagged there."""
     from flats.score.screen import DRIVE_SETBACK_CHECK
 
     if s.facts is None or s.facts.drive_setback_lane_clear:
@@ -12108,9 +12145,13 @@ def drive_setback_checked(s: Screened, *, policy: SlackPolicy, relief: ReliefPol
         return s
     place = access_setback.place_for(s.lot.layer_id, s.lot.zone)
     edges = getattr(s, "street_edges", None) or s.lot.edges
-    ring = plan.get("lane")
-    if place is None or edges is None or not edges.edges or not ring or len(ring) < 4:
+    if place is None or edges is None or not edges.edges:
         return s
+    ring = plan.get("lane")
+    if not ring or len(ring) < 4:
+        if not _drive_runs_clear(s, plan, edges, place.depth_ft):
+            return s
+        return _drive_setback_lifted(s, policy=policy, relief=relief)
     from shapely.geometry import Polygon
 
     for key in ("lane", "court"):
@@ -12129,12 +12170,57 @@ def drive_setback_checked(s: Screened, *, policy: SlackPolicy, relief: ReliefPol
                 return s
         if access_setback.barred_lines(edges, shape, place.depth_ft):
             return s
+    return _drive_setback_lifted(s, policy=policy, relief=relief)
+
+
+def _drive_setback_lifted(s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy) -> Screened:
+    """``s`` re-screened with :attr:`LotFacts.drive_setback_lane_clear` set."""
+    assert s.facts is not None
     facts = dataclasses.replace(s.facts, drive_setback_lane_clear=True)
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)
     shadow = _if_signed(
         s.rules, facts, s.design, s.fit, result, policy=policy, relief=relief, config=s.config
     )
     return dataclasses.replace(s, screening=result, signed=shadow, facts=facts)
+
+
+def _drive_runs_clear(s: Screened, plan: Mapping[str, Any], edges: LotEdges, depth_ft: float) -> bool:
+    """Whether a plan with no lane drawn reaches its court by a drive that,
+    with the court, comes within ``depth_ft`` of no barred street line
+    (:func:`drive_setback_checked`). False wherever it cannot say: no court,
+    no lot shape, no drive that reaches a street, no run drawn."""
+    from shapely.geometry import Polygon
+
+    from flats.fit.front_drive import reaches_street
+
+    court = plan.get("court")
+    lot = s.lot
+    if not court or len(court) < 4 or getattr(lot, "lot_geom", None) is None or s.fit is None:
+        return False
+    lines = _drive_lines(s, lot)
+    if reaches_street(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines) is not True:
+        return False
+    runs = _front_drives(s, lot, plan)
+    if not runs:
+        return False
+    shape = Polygon(court)
+    if not shape.is_valid:
+        shape = shape.buffer(0)
+    for part in (*runs, shape):
+        if part is None or part.is_empty:
+            return False
+        if access_setback.barred_lines(edges, part, depth_ft):
+            return False
+    # Each run must meet a street or alley line (the line it enters by),
+    # which the test above has then read clear across or an alley.
+    from shapely.geometry import LineString
+
+    ways = [
+        LineString(((e.x1, e.y1), (e.x2, e.y2)))
+        for e in edges.edges
+        if e.alley or e.cls in (EdgeClass.front, EdgeClass.street_side)
+    ] + [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in lot.access]
+    return all(any(run.distance(w) <= access_setback.TOL_FT for w in ways) for run in runs)
 
 
 FIRE_RETRY_MAX_PLACEMENTS = 24

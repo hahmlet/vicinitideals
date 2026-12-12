@@ -249,3 +249,56 @@ def test_a_lane_drawn_short_of_its_unread_street_keeps_the_hold(corpus, policies
     # Fed from the street read clear across, the same lane lifts it.
     s = _held(corpus, policies, _lot(corner=True, south_clear=True), lane=short)
     assert drive_setback_checked(s, policy=policy, relief=relief).facts.drive_setback_lane_clear
+
+
+# No lane drawn (pdx-measure-leftovers 2026-12-09): a court beside the
+# building is its own drive in from the street. The drive run from the
+# street to the court is measured against the barred lines, with the court.
+
+
+def _beside(corpus, policies, edges: LotEdges, court):  # noqa: F811
+    """``_held`` on a 100 x 100 lot polygon, with the building on the south
+    street and a court beside it, no lane."""
+    import shapely
+
+    s = _held(corpus, policies, edges)
+    lot = dataclasses.replace(s.lot, lot_geom=shapely.box(0, 0, 100, 100))
+    drawing = {**s.drawing, "building": _box(40, 10, 65, 90), "lane": None, "court": court}
+    return dataclasses.replace(s, lot=lot, drawing=drawing)
+
+
+def test_a_beside_court_off_a_street_read_clear_lifts_the_hold(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import drive_setback_checked
+
+    policy, relief = policies
+    # Court 20 ft wide beside the building, from the south street's 10 ft
+    # setback back; the drive runs out to the south line, read clear across,
+    # and stays 60 ft off the unread east line.
+    s = _beside(corpus, policies, _lot(corner=True, south_clear=True), _box(15, 10, 35, 70))
+    got = drive_setback_checked(s, policy=policy, relief=relief)
+    assert got.facts.drive_setback_lane_clear is True
+    assert not _drive_flags(got)
+
+
+def test_a_beside_court_off_an_unread_street_keeps_the_hold(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import drive_setback_checked
+
+    policy, relief = policies
+    # The drive meets the south line, not read clear across.
+    s = _beside(corpus, policies, _lot(corner=True), _box(15, 10, 35, 70))
+    assert drive_setback_checked(s, policy=policy, relief=relief) is s
+    # Off the clear street, but the court runs within 3 ft of the east line.
+    s = _beside(corpus, policies, _lot(corner=True, south_clear=True), _box(70, 10, 97, 70))
+    assert drive_setback_checked(s, policy=policy, relief=relief) is s
+
+
+def test_no_lane_and_no_court_keeps_the_hold(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import drive_setback_checked
+
+    policy, relief = policies
+    s = _beside(corpus, policies, _lot(corner=True, south_clear=True), None)
+    assert drive_setback_checked(s, policy=policy, relief=relief) is s
+    # No lot shape to draw the drive on: nothing measured, held.
+    s = _beside(corpus, policies, _lot(corner=True, south_clear=True), _box(15, 10, 35, 70))
+    s = dataclasses.replace(s, lot=dataclasses.replace(s.lot, lot_geom=None))
+    assert drive_setback_checked(s, policy=policy, relief=relief) is s
