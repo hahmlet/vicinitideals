@@ -256,3 +256,35 @@ def test_good_dates_and_months_pass() -> None:
 def test_the_notice_never_echoes_an_unreadable_date() -> None:
     line = mf.notice_line({"date": "$(touch /tmp/x)", "finished": True}, set(), date(2027, 1, 9))
     assert "$(" not in line and "unreadable" in line
+
+
+def _tar(entries: dict[str, bytes | None]) -> bytes:
+    import io
+    import tarfile
+
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tar:
+        for name, data in entries.items():
+            info = tarfile.TarInfo(name)
+            if data is None:
+                info.type = tarfile.DIRTYPE
+                tar.addfile(info)
+            else:
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+    return buf.getvalue()
+
+
+def test_only_the_run_layout_comes_home(tmp_path) -> None:
+    blob = _tar({
+        "./summary.md": b"ok", "./summary.json": b"{}", "./reports": None, "./reports/audit.md": b"a",
+        "./briefs": None, "./briefs/security.md": b"b", "./sweep.log": b"l",
+        "./.git": None, "./.git/config": b"[core]\nfsmonitor = evil", "./.claude/settings.json": b"{}",
+        "./security-branch": None, "./security-branch/x.md": b"x", "./reports/run.sh": b"#!",
+        "./reports/deep/x.md": b"x", "./.envrc": b"x",
+    })
+    skipped = mf.safe_extract(blob, tmp_path)
+    got = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*"))
+    assert got == ["briefs", "briefs/security.md", "reports", "reports/audit.md",
+                   "summary.json", "summary.md", "sweep.log"]
+    assert "./.git/config" in skipped and "./security-branch/x.md" in skipped

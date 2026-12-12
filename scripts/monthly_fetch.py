@@ -95,9 +95,31 @@ def latest(mp: str | None = None) -> dict:
                               timeout=15)))
 
 
-def safe_extract(blob: bytes, dest: Path) -> None:
+# What a run folder may bring home: plain text reports in the run's own layout. A dot-name
+# anywhere (.git, .claude, .envrc ...) or a top-level "security-branch" could make a later
+# git or agent session in that folder run code, so it is skipped, not extracted.
+TOP_DIRS = {"reports", "briefs"}
+TEXT_SUFFIXES = {".md", ".json", ".txt", ".log", ".csv"}
+
+
+def allowed_member(m: tarfile.TarInfo) -> bool:
+    parts = [p for p in Path(m.name).as_posix().split("/") if p not in ("", ".")]
+    if not parts or any(p.startswith(".") or p == ".." for p in parts):
+        return False
+    if m.isdir():
+        return len(parts) == 1 and parts[0] in TOP_DIRS
+    if not m.isfile() or Path(parts[-1]).suffix.lower() not in TEXT_SUFFIXES:
+        return False
+    return len(parts) == 1 or (len(parts) == 2 and parts[0] in TOP_DIRS)
+
+
+def safe_extract(blob: bytes, dest: Path) -> list[str]:
+    """Extract only the allowed members; return the names skipped."""
     with tarfile.open(fileobj=io.BytesIO(blob)) as tar:
-        tar.extractall(dest, filter="data")  # no absolute paths, links out or devices
+        members = tar.getmembers()
+        keep = [m for m in members if allowed_member(m)]
+        tar.extractall(dest, members=keep, filter="data")  # no absolute paths, links out or devices
+    return [m.name for m in members if m not in keep and m.name not in (".", "./")]
 
 
 def already_spent(run_id: str, ledger: Path) -> bool:
@@ -147,7 +169,9 @@ def fetch(day: str | None) -> int:
     if dest.resolve().parent != WORKTREES.resolve():
         raise RuntimeError(f"fetch target {dest} is outside {WORKTREES}")
     dest.mkdir(parents=True, exist_ok=True)
-    safe_extract(ssh(f"tar -C {run_dir} -cf - .", binary=True, timeout=600), dest)
+    skipped = safe_extract(ssh(f"tar -C {run_dir} -cf - .", binary=True, timeout=600), dest)
+    if skipped:
+        print(f"skipped {len(skipped)} unexpected file(s) from the runner: {skipped[:10]}")
     print(f"run files -> {dest}")
 
     branch = f"monthly/security-{month}"
