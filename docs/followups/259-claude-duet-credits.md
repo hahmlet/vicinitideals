@@ -11,18 +11,18 @@ item when the three are done or the credits end (~2027-01-08).
   on this PC through Remote Control, and reads the session's reply in its own
   thread. A Claude Code session cannot start a conversation with Duet; Duet
   always speaks first. So Duet drives and the session answers.
-- Duet's permission lives under "Change Claude's access": web Settings >
-  General; phone Settings; Mac Settings > Connections > Other Claude apps.
-  Steph could not find it 12-11 -- open question.
-- The session must run on THIS PC (a cloud session cannot reach the FLATS
-  lot lookup or the database). Start it from the repo folder with:
-  `claude remote-control --name flats-duet --permission-mode auto`
+- Found 12-11: Duet app settings > Other Claude work > "Claude's access to
+  other Claude apps" is ON. Duet's Sessions list already shows the sessions on
+  this PC (TOWER). Duet talks to the session "Claude Duet credits for Viciniti
+  Deals and FLATS" (started 12-11, on this PC, so it reaches the FLATS lookup
+  and the database). Not the Primary Development Agent: keep its context for
+  releases. The PC and that session must be open for Duet to reach it.
 - Not used: the third-party bridge github.com/calebgrimes/claude-duet-bridge
   (one person's project, 25 stars; needs a Cloudflare worker, a scheduled task
   and a token on this PC, and gives an email-reading agent a shell here).
   The native route does the same job.
 
-## Brief for the flats-duet session (Duet's first message points here)
+## Brief for the Duet-facing session (Duet's first message points here)
 
 You answer Duet. Do only these jobs, change no lot answers and no code, and
 commit only to the output files named below.
