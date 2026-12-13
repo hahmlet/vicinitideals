@@ -1132,17 +1132,81 @@ SPACING_MAPS: dict[str, ClassSpec] = {
     # Troutdale's street centreline layer ("Street Labels", City GIS layer
     # 43: "Record of street centerlines within the City of Troutdale ...
     # maintained and used regularly by the City", read 2026-12-12; 775
-    # lines), whose CLASS carries the TSP's functional classes (TSP 2014
-    # Figure 4-6: Major Arterial, Arterial, Collector, Neighborhood
-    # Collector, Local). Every line is classed: a street it has no line for
-    # reads local only where Metro and OpenStreetMap agree (the entry's
-    # ``unlisted_quiet``), else unread (FOLLOWUPS 263).
+    # lines), whose CLASS carries the TSP's functional classes (Major
+    # Arterial, Arterial, Collector, Neighborhood Collector, Local), checked
+    # line by line against the 2022-amended TSP's Figure 4-6 and corrected
+    # to it where the figure's colour differs (FOLLOWUPS 263 D9; the file's
+    # ``source`` and each line's ``layer_class`` / ``fig_2022`` say how; a
+    # line the figure colours two ways is "Undrawn", ranking nothing). Held
+    # in the repository (``traced``), so the bound needs no fetch. Every
+    # line is classed: a street it has no line for reads local only where
+    # Metro and OpenStreetMap agree (the entry's ``unlisted_quiet``), else
+    # unread (FOLLOWUPS 263).
     "street_class_troutdale": ClassSpec(
         field="class",
         local=frozenset(),
         other=frozenset(),
         rank={"Local": 0, "Neighborhood Collector": 1, "Collector": 2, "Arterial": 3, "Major Arterial": 4},
         access=False,
+        traced="or/multnomah/troutdale/street-class.geojson",
+        serves=("or/multnomah/troutdale",),
+    ),
+    # Molalla's 2018 TSP Figure 8, Functional Classification Plan (Ord.
+    # 2018-14; tsp.2018.txt#L2569-L2580: "Figure 8 illustrates functional
+    # classification plan for all existing streets", Table 13 "All remaining
+    # streets" Local), a vector map traced onto Metro's centrelines (the
+    # file's ``source`` says how; FOLLOWUPS 263 D9). It draws local streets
+    # too: a line it leaves out entirely reads local only where Metro and
+    # OpenStreetMap both say so (``unlisted``, Table 13's catch-all and the
+    # 2026-10-09 quiet-street ruling). "Undrawn" (a line the figure strokes
+    # two ways, or grey on a busier Metro type) and "Private" rank nothing:
+    # unread, never local.
+    "street_class_molalla": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Neighborhood Street": 1, "Minor Collector": 2, "Major Collector": 3, "Arterial": 4},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/molalla/street-class.geojson",
+        serves=("or/clackamas/molalla",),
+    ),
+    # Gladstone's 2017 TSP Figure 9, Functional Classification (a vector
+    # map), traced onto Metro's centrelines (FOLLOWUPS 263 D9). Its classes
+    # are Freeway (I-205, "Interstate Hwy"), Arterial, Collector and Local;
+    # McLoughlin Blvd (99E) is drawn as a "District Hwy". Neither highway
+    # ranks (the state's road: unread), nor do "Undrawn" (stroked two ways,
+    # or grey on a busier Metro type) and "Private". The figure draws local
+    # streets; a line it leaves out entirely reads local only where Metro
+    # and OpenStreetMap both say so (``unlisted``, the 2026-10-09 quiet-
+    # street ruling), as the county map it replaces was read.
+    "street_class_gladstone": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Collector": 2, "Arterial": 3},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/gladstone/street-class.geojson",
+        serves=("or/clackamas/gladstone",),
+    ),
+    # Sandy's 2023 TSP Figure 13, Functional Classification (the stored
+    # tsp.2023 text; the classes are Principal Arterial, Minor Arterial,
+    # Collector and Local), as the transit-street trace of the same figure
+    # holds its coloured lines (or/clackamas/sandy/transit-streets.geojson,
+    # lane clack-gaps; the file's ``source`` says how). It colours the
+    # busier classes only; a street it leaves out reads local only where
+    # Metro and OpenStreetMap both say so (``unlisted``). "Undrawn" (a line
+    # partly coloured, or beside a coloured stroke) ranks nothing.
+    "street_class_sandy": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Collector": 2, "Minor Arterial": 3, "Principal Arterial": 4},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/sandy/street-class.geojson",
+        serves=("or/clackamas/sandy",),
     ),
 }
 

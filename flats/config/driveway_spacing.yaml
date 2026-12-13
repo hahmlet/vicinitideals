@@ -1325,11 +1325,20 @@ jurisdictions:
       words: "distance from a street intersection to a driveway"
 
   or/clackamas/gladstone:
-    # Clackamas County's road inventory (county roads only), standing in for
+    # THE MAP (FOLLOWUPS 263 D9, lane street-class-figs, 2026-12-13): the
+    # city's own 2017 TSP Figure 9, Roadway Functional Classification Plan,
     # the TSP the standards class streets by (PWDS 5.0017, pwds.5.streets
-    # L225-L227; the 1995 TSP is a scan with no text layer) under ruling
-    # 2026-11-18-county-street-maps-stand-in-gladstone; CONNECTOR is left
-    # unnamed (unread).
+    # L225-L227), traced onto Metro's centrelines (street_class_gladstone,
+    # flats/config/areas/or/clackamas/gladstone/street-class.geojson, drawn:
+    # true; its `source` says how). It replaces the county inventory that
+    # stood in for it (ruling 2026-11-18-county-street-maps-stand-in-
+    # gladstone, as Canby's own figure replaced its stand-in). The figure
+    # draws Local, Collector and Arterial streets and the two highways
+    # (I-205; 99E as a "District Hwy"): a highway, a private road and a line
+    # the trace could not settle ("Undrawn") are unread; a line the figure
+    # leaves out entirely reads local only where Metro and OpenStreetMap
+    # both say so (`unlisted`, the standing quiet-street rule). The figure
+    # has no neighborhood route; the 35 ft below holds on both kinds.
     #
     # GMC 17.50.040(14), as Ordinance 1545 leaves it: "Curb cuts and driveway
     # installations shall be installed, according to city standards"
@@ -1361,14 +1370,23 @@ jurisdictions:
     #     PASS_INSET_FT) already holds both wherever an intersection is in
     #     reach; the drawn lane's own gap to a side line, with the approach
     #     wings of Standard Drawings 503A/503B (not held), is in the hand-off.
-    map: street_class_clackamas
-    map_ruling: 2026-11-18-county-street-maps-stand-in-gladstone
+    map: street_class_gladstone
     classes:
-      LOCAL: local
-      COLLECTOR: collector
-      MINOR ARTERIAL: arterial
-      MAJOR ARTERIAL: arterial
+      Local: local
+      Collector: collector
+      Arterial: arterial
     unlisted: local
+    # COUNTY ROADS IN GLADSTONE (as Canby's, coordinator 2026-12-05): a
+    # county road inside the city is still under the county's jurisdiction,
+    # to which the Roadway Standards apply and whose Entrance Permit a new
+    # driveway onto it needs; where the county's inventory draws a frontage's
+    # street, it is also read by the county entry and takes the stricter
+    # answer (blocked over unread over clear).
+    county_roads:
+      rules_of: or/clackamas/_unincorporated
+      cite: Clackamas County Roadway Standards 110 c), the Standards apply to all improvements in right-of-ways under the jurisdiction of Clackamas County; 130.4.2 a), an Entrance Permit for new driveways to a right-of-way under County jurisdiction; 220.3 and Table 2-1, minimum access spacing
+      quote: or/clackamas/_unincorporated/roadway.110.txt#L6-L8
+      quote_also: or/clackamas/_unincorporated/roadway.130.txt#L3-L6
     frontage:
       collector:
         figure_ft: 75
@@ -1415,36 +1433,54 @@ jurisdictions:
     # local street, "Covered by the Sandy Development Code"; Table 6 is
     # ODOT's highway spacing (tsp.2023.access-spacing.txt#L13-L52, stored
     # 2026-12-04). Every figure above a local street spaces a driveway from
-    # other driveways, which no map holds, so such a frontage could never
-    # clear here -- and none needs to be named: Sandy publishes no class map,
-    # and a street line no map reads local is already held out of GREEN by
-    # the right-of-way width hold (flats/geom/dedication.py WIDTHS_UNREAD,
-    # lane dedicate-sandy-glad), so every Sandy GREEN stands on streets Metro
-    # and OpenStreetMap both call local.
+    # other driveways, which no map holds, so a collector or minor arterial
+    # frontage is barred (YELLOW with the flag). Table A.2 (Highway 26, the
+    # TSP's Principal Arterial) prints its figures by posted speed and area
+    # (#L20-L43), which no map holds: unread.
     #
-    # THE MAP. The county inventory names no class here (`classes` empty):
-    # it is not standing in for a city map. A line it leaves out reads local
-    # only where Metro and OpenStreetMap both call it local (`unlisted`, the
-    # standing quiet-street rule, which `map_ruling` names); its own LOCAL
-    # roads take the same rank, as Sandy's dedication reads them
-    # (street_row_clackamas_city). Every other line -- a county collector
-    # or arterial, Highway 26, a street the sources disagree on -- is unread
-    # (YELLOW with the flag), the colour the width hold already gives it.
-    # So this entry adds the local street's 20 ft, measured centre to
-    # centre from every intersecting street (any side, a cross street read
-    # or not), and 17.98.100 E's 15 ft past the curb return (below); it can
-    # hold a lot, never open one.
+    # THE MAP (FOLLOWUPS 263 D9, lane street-class-figs, 2026-12-13): the
+    # 2023 TSP's Figure 13, Functional Classification, as the sandy-transit
+    # trace of the same figure holds its coloured lines (street_class_sandy,
+    # flats/config/areas/or/clackamas/sandy/street-class.geojson; its
+    # `source` says how). It colours Principal Arterial, Minor Arterial and
+    # Collector streets; a street it leaves out reads local only where Metro
+    # and OpenStreetMap both call it local (`unlisted`, the standing
+    # quiet-street rule); a line partly coloured ("Undrawn") is unread. It
+    # replaces the county inventory, which named no class here. County roads
+    # inside the city are read by the county entry too (`county_roads`).
     #
     # NOT HELD: the 20 ft between two driveways on a local street (see NOT
     # HELD above); (B)'s engineer approval and (C)'s one access to an
     # arterial or collector reach only frontages already held.
-    map: street_class_clackamas
-    map_ruling: 2026-10-09-quiet-street-both-agree
-    classes: {}
+    map: street_class_sandy
+    classes:
+      Collector: collector
+      Minor Arterial: minor_arterial
+      Principal Arterial: major_arterial
     unlisted: local
+    county_roads:
+      rules_of: or/clackamas/_unincorporated
+      cite: Clackamas County Roadway Standards 110 c), the Standards apply to all improvements in right-of-ways under the jurisdiction of Clackamas County; 130.4.2 a), an Entrance Permit for new driveways to a right-of-way under County jurisdiction; 220.3 and Table 2-1, minimum access spacing
+      quote: or/clackamas/_unincorporated/roadway.110.txt#L6-L8
+      quote_also: or/clackamas/_unincorporated/roadway.130.txt#L3-L6
+    frontage:
+      collector:
+        figure_ft: 300
+        cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a collector 300 feet (150 right-in/right-out), measured from center to center of adjacent approaches
+        quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
+        quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L26-L34,L42-L47
+      minor_arterial:
+        figure_ft: 400
+        cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a minor arterial 400 feet (200 right-in/right-out), measured from center to center of adjacent approaches
+        quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
+        quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L26-L41
+    unread:
+      major_arterial:
+        cite: Sandy SDC 17.98.80 Table 17.98.80.A.2, Highway 26 driveway spacing by posted speed and area, which no map holds
+        quote: or/clackamas/sandy/17.98/17.98.80.txt#L11,L13,L20-L43
     from_intersections:
       - driveway_on: [local]
-        cross: [local]
+        cross: [local, collector, minor_arterial, major_arterial]
         figure_ft: 20
         basis: centreline
         cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a local street 20 feet, measured from center to center of adjacent approaches; TSP 2023 Table 5 leaves the local street to the Development Code
@@ -1461,7 +1497,7 @@ jurisdictions:
       # apply; can hold a lot, never open one. F's cul-de-sac stem-street
       # return (L33) is the same 15 ft at the same kind of corner.
       - driveway_on: [local]
-        cross: [local]
+        cross: [local, collector, minor_arterial, major_arterial]
         figure_ft: 15
         basis: curb_return
         cite: Sandy SDC 17.98.100 (E), the nearest edge of a driveway approach a minimum of 15 feet from the point of curvature or tangency of the curb return on any street
@@ -1471,6 +1507,112 @@ jurisdictions:
       cite: SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway)
       quote: or/clackamas/sandy/17.98/17.98.80.txt#L13
       words: "public street to driveway"
+
+  or/clackamas/molalla:
+    # MDC 17-3.3.030 E and F (lane street-class-figs, FOLLOWUPS 263 D9,
+    # 2026-12-13). 17-3.3 "applies to all connections to a street or
+    # highway, and to driveways" except where another roadway authority's
+    # standards supersede (17-3.3/17-3.3.020.txt#L4). E: "minimum distances
+    # shall be maintained between approaches and street intersections
+    # consistent with the current version of the Public Works Design
+    # Standards and Transportation System Plan" (17-3.3.030.txt#L112); F the
+    # same "between approaches" (#L116; its Figure 17-3.3-1 is a picture,
+    # not read). The 2018 TSP (Ord. 2018-14, stored 2026-12-13) prints them
+    # in Table 10, Minimum Intersection Spacing Standards, by functional
+    # classification, Private Access Drive column: Local Street 50 ft,
+    # Neighborhood Collector 100, Major Collector/Arterial 150, Molalla
+    # Forest Road "N/A" ("Not allowed unless no other access possible"),
+    # ODOT's standards superseding on ODOT facilities (tsp.2018.txt
+    # #L2368-L2387). The figures are read as F's spacing between approaches
+    # too (the TSP prints no other; a judgement, the cautious side), and no
+    # map holds driveways: every class above a local street is barred
+    # (YELLOW with the flag, ruling 2026-11-09-busy-road-driveway-spacing-
+    # yellow). Table 13's Minor Collector has no Table 10 row: unread.
+    #
+    # WHICH ROW. Table 10 does not say whether its row is the class of the
+    # street the drive is on or of the street it is spaced from. A local
+    # street's drive is held to the larger of the two: 50 ft from a local
+    # street, 100 from a Neighborhood Street, 150 from a collector or
+    # arterial (a minor collector's would be 100 or 150: 150). Measured from
+    # a point the code does not state: the pass bound past the cross
+    # street's curb return (`curb_return`), the fail bound centre to centre,
+    # as in Estacada.
+    #
+    # THE MAP. TSP Figure 8 (street_class_molalla, traced; flats/config/
+    # areas/or/clackamas/molalla/street-class.geojson), "all existing
+    # streets" by class; Table 13's "All remaining streets" are Local
+    # (tsp.2018.txt#L2569-L2580). A Neighborhood Street is read as Table
+    # 10's Neighborhood Collector (the TSP's own classes, #L2542-L2566, have
+    # no "Neighborhood Collector": the nearest name; barred either way). A
+    # line the figure leaves out reads local only where Metro and
+    # OpenStreetMap both say so (`unlisted`); Undrawn and Private lines are
+    # unread.
+    #
+    # NOT HELD. The Public Works Design Standards E and F name beside the
+    # TSP are not stored: they may print a larger figure. Molalla's every
+    # street line is already held out of GREEN by the right-of-way width
+    # hold (flats/geom/dedication.py WIDTHS_UNREAD, which waits on the same
+    # standards), so this entry can hold a lot, never open one, until they
+    # are read. H's adjustments are the city's call the flag names.
+    map: street_class_molalla
+    classes:
+      Local: local
+      Neighborhood Street: neighborhood_collector
+      Minor Collector: minor_collector
+      Major Collector: major_collector
+      Arterial: arterial
+    unlisted: local
+    county_roads:
+      rules_of: or/clackamas/_unincorporated
+      cite: Clackamas County Roadway Standards 110 c), the Standards apply to all improvements in right-of-ways under the jurisdiction of Clackamas County; 130.4.2 a), an Entrance Permit for new driveways to a right-of-way under County jurisdiction; 220.3 and Table 2-1, minimum access spacing
+      quote: or/clackamas/_unincorporated/roadway.110.txt#L6-L8
+      quote_also: or/clackamas/_unincorporated/roadway.130.txt#L3-L6
+    frontage:
+      neighborhood_collector:
+        figure_ft: 100
+        cite: Molalla TSP 2018 Table 10, Neighborhood Collector, private access drive 100 feet; MDC 17-3.3.030 E and F, minimum distances between approaches and street intersections and between approaches consistent with the TSP
+        quote: or/clackamas/molalla/tsp.2018.txt#L2377-L2379,L2382
+        quote_also: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L112,L116
+      major_collector:
+        figure_ft: 150
+        cite: Molalla TSP 2018 Table 10, Major Collector/Arterial, private access drive 150 feet (Molalla Forest Road not allowed unless no other access possible); MDC 17-3.3.030 E and F
+        quote: or/clackamas/molalla/tsp.2018.txt#L2377-L2379,L2383-L2384,L2387
+        quote_also: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L112,L116
+      arterial:
+        figure_ft: 150
+        cite: Molalla TSP 2018 Table 10, Major Collector/Arterial, private access drive 150 feet, ODOT standards superseding on ODOT facilities; MDC 17-3.3.030 E and F
+        quote: or/clackamas/molalla/tsp.2018.txt#L2377-L2379,L2383,L2386
+        quote_also: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L112,L116
+    unread:
+      minor_collector:
+        cite: Molalla TSP 2018 Table 10 prints no Minor Collector row (Table 13 classes Cole Avenue, Frances Street, Meadow Drive and Ridings Avenue so)
+        quote: or/clackamas/molalla/tsp.2018.txt#L2377-L2384,L2575-L2581
+    from_intersections:
+      - driveway_on: [local]
+        cross: [local]
+        figure_ft: 50
+        basis: curb_return
+        cite: Molalla TSP 2018 Table 10, Local Street, private access drive 50 feet; MDC 17-3.3.030 E, minimum distances between approaches and street intersections consistent with the TSP
+        quote: or/clackamas/molalla/tsp.2018.txt#L2377-L2381
+        quote_also: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L112
+      - driveway_on: [local]
+        cross: [neighborhood_collector]
+        figure_ft: 100
+        basis: curb_return
+        cite: Molalla TSP 2018 Table 10, Neighborhood Collector, private access drive 100 feet, read for the street a local drive is spaced from (the larger row); MDC 17-3.3.030 E
+        quote: or/clackamas/molalla/tsp.2018.txt#L2377-L2379,L2382
+        quote_also: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L112
+      - driveway_on: [local]
+        cross: [minor_collector, major_collector, arterial]
+        figure_ft: 150
+        basis: curb_return
+        cite: Molalla TSP 2018 Table 10, Major Collector/Arterial, private access drive 150 feet, read for the street a local drive is spaced from (the larger row; a Minor Collector, which has no row, takes it); MDC 17-3.3.030 E
+        quote: or/clackamas/molalla/tsp.2018.txt#L2377-L2379,L2383
+        quote_also: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L112
+    street_end:
+      cite: MDC 17-3.3.030 E, minimum distances maintained between approaches and street intersections
+      quote: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L112
+      words: "between approaches and street intersections"
 
   or/washington/forest-grove:
     # FGDC 17.8.130 (lane forest-grove-streets, 2026-12-09). C: "No portion
@@ -1953,6 +2095,12 @@ jurisdictions:
     # rules bar it anyway). A spacing between driveways no map holds: both
     # classes are barred. Neighborhood/Local prints none.
     #
+    # THE 2022 AMENDMENT (FOLLOWUPS 263 D9, lane street-class-figs,
+    # 2026-12-13): the city's TSP "amended 2022" (December 2022) is now
+    # stored whole (tsp.2014-amended-2022), and its Table 4-8 prints the same
+    # figures, word for word (#L4512-L4522); it is quoted below, the 2014
+    # copy beside it.
+    #
     # NEIGHBORHOOD COLLECTOR = Table 4-8's "Neighborhood/Local" column. The
     # TSP's five classes are Major Arterial, Arterial, Collector,
     # Neighborhood Collector and Local (Figure 4-6); the table's three
@@ -1963,9 +2111,15 @@ jurisdictions:
     # in the lane hand-off).
     #
     # THE MAP. The city's street centreline layer (street_class_troutdale),
-    # every line classed with the TSP's classes. A street it does not draw
-    # reads local only where Metro and OpenStreetMap both say so
-    # (`unlisted_quiet`); any other is unread.
+    # every line classed with the TSP's classes, held in the repository as
+    # checked against the 2022 TSP's Figure 4-6 (Functional Classification
+    # Plan; flats/config/areas/or/multnomah/troutdale/street-class.geojson,
+    # its `source` says how). Where the figure's colour differs, the figure
+    # wins: 16 of 775 lines (SE Woodard Rd Local -> Collector and NW 257th
+    # Ave Local -> Arterial among them); a line the figure colours two ways
+    # is unread ("Undrawn"). A street it does not draw reads local only
+    # where Metro and OpenStreetMap both say so (`unlisted_quiet`); any other
+    # is unread.
     #
     # COUNTY ROADS. The TSP's strategy is to "Meet Multnomah County access
     # requirements on arterials and collectors" (#L18), and the county's
@@ -1995,13 +2149,13 @@ jurisdictions:
     frontage:
       collector:
         figure_ft: 150
-        cite: Troutdale TSP 2014 Table 4-8, Collector minimum spacing of roadways and driveways 150 feet; TDC 8.120.C.5.c.ii, frontages only on collectors or arterials meet the jurisdiction's access standards for them
-        quote: or/multnomah/troutdale/tsp.2014.access-management.txt#L22-L32
+        cite: Troutdale TSP 2014 as amended 2022, Table 4-8, Collector minimum spacing of roadways and driveways 150 feet (the 2014 table prints the same); TDC 8.120.C.5.c.ii, frontages only on collectors or arterials meet the jurisdiction's access standards for them
+        quote: or/multnomah/troutdale/tsp.2014-amended-2022.txt#L4512-L4513,L4516-L4519,L4521
         quote_also: or/multnomah/troutdale/8/8.120.txt#L74
       arterial:
         figure_ft: 530
-        cite: Troutdale TSP 2014 Table 4-8, Arterials minimum spacing of roadways and driveways 530 feet; TDC 8.120.C.5.c.ii, frontages only on collectors or arterials meet the jurisdiction's access standards for them
-        quote: or/multnomah/troutdale/tsp.2014.access-management.txt#L22-L31
+        cite: Troutdale TSP 2014 as amended 2022, Table 4-8, Arterials minimum spacing of roadways and driveways 530 feet (the 2014 table prints the same); TDC 8.120.C.5.c.ii, frontages only on collectors or arterials meet the jurisdiction's access standards for them
+        quote: or/multnomah/troutdale/tsp.2014-amended-2022.txt#L4512-L4513,L4516-L4520
         quote_also: or/multnomah/troutdale/8/8.120.txt#L74
     county_roads:
       rules_of: or/multnomah/_unincorporated

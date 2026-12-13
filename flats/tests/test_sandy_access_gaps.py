@@ -84,23 +84,21 @@ def test_nothing_drawn_is_held_never_passed() -> None:
     assert got.colour is not Colour.green
 
 
-def test_the_spacing_entry_names_no_county_class() -> None:
+def test_the_spacing_entry_reads_the_tsp_figure() -> None:
     g = ds.rules_for(SANDY)
     assert g is not None
-    assert g.map == "street_class_clackamas" and not g.classes
+    # FOLLOWUPS 263 D9: TSP Figure 13 as traced, not the county inventory.
+    assert g.map == "street_class_sandy" and g.map_ruling is None
     assert g.unlisted == "local"
-    assert g.map_ruling == "2026-10-09-quiet-street-both-agree"
-    assert not g.frontage
+    assert set(g.frontage) == {"collector", "minor_arterial"}
     # + 17.98.100 E's 15 ft past the curb return on 2026-12-10 (drive-grade):
     # stricter than the 20 ft centre to centre wherever both apply.
     rule, curb = g.intersections
     assert rule.on == {"local"} and rule.figure_ft == 20 and rule.basis == "centreline"
     assert curb.on == {"local"} and curb.figure_ft == 15 and curb.basis == "curb_return"
     spec = ds.spec_of(g.map)
-    # A county collector or arterial line names no class here: unread.
-    for rank in (1, 2, 3, 4):
-        assert g.class_of_rank(rank, spec) is None
-    assert g.class_of_rank(0, spec) == "local"
+    words = [g.class_of_rank(rank, spec) for rank in (0, 1, 2, 3, 4)]
+    assert words == ["local", None, "collector", "minor_arterial", "major_arterial"]
 
 
 def test_a_local_frontage_by_an_intersection() -> None:

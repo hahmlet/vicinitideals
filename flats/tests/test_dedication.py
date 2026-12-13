@@ -102,12 +102,13 @@ def row(half: float | None, washington: str | None, public: bool = True, names=N
 def quiet_local_roads(edges: list, half_ft: float = 45.0) -> str:
     """``road_widths_json`` for a fixture lot whose every street line ("F")
     is a public street Metro and OpenStreetMap both call local, ``half_ft``
-    from its centre line: Gladstone's and Sandy's class read
-    (``street_row_clackamas_city`` rank 0, lane dedicate-sandy-glad
-    5f324345e), on a street already as wide as any row their TSPs print, so
-    nothing is dedicated. For tests not about the dedication."""
+    from its centre line: Gladstone's and Sandy's class read (rank 0 on
+    ``street_row_gladstone`` and ``street_row_sandy``, their traced TSP
+    figures, FOLLOWUPS 263 D9; lane dedicate-sandy-glad 5f324345e), on a
+    street already as wide as any row their TSPs print, so nothing is
+    dedicated. For tests not about the dedication."""
     return json.dumps([
-        [*dedication.key(*e[:4]), half_ft, True, None, {"street_row_clackamas_city": 0}]
+        [*dedication.key(*e[:4]), half_ft, True, None, {"street_row_gladstone": 0, "street_row_sandy": 0}]
         for e in edges
         if e[4] == "F"
     ])
@@ -2513,11 +2514,13 @@ def test_wilsonville_row_map_is_the_citys_own_streets() -> None:
 
 
 # --- Gladstone GMC 17.50.040 and Sandy SDC 17.84.50 F.7.f, the TSP's width by
-# class, read off quiet streets only (lane dedicate-sandy-glad, 2026-11-30).
+# class (lane dedicate-sandy-glad, 2026-11-30), the class read off each TSP's
+# traced figure since FOLLOWUPS 263 D9 (2026-12-13).
 
 GLADSTONE = "or/clackamas/gladstone"
 SANDY = "or/clackamas/sandy"
-CITY_ROW = "street_row_clackamas_city"
+GLADSTONE_ROW = "street_row_gladstone"
+SANDY_ROW = "street_row_sandy"
 _DOCS = pathlib.Path(__file__).resolve().parents[1] / "provenance" / "docs" / "or" / "clackamas"
 
 
@@ -2540,7 +2543,7 @@ def test_the_gladstone_and_sandy_widths_are_the_stored_ones() -> None:
 
 
 def _city(cls: str | None) -> dict[str, str | None]:
-    return {CITY_ROW: cls}
+    return {GLADSTONE_ROW: cls, SANDY_ROW: cls}
 
 
 @pytest.mark.parametrize(
@@ -2556,10 +2559,14 @@ def _city(cls: str | None) -> dict[str, str | None]:
         (GLADSTONE, "R7.2", None, 25.0, 13.0),
         (GLADSTONE, "C2", None, 25.0, 20.0),
         (GLADSTONE, "C2", "local", 15.0, 2.0),
+        # Now read off Figure 9: a collector at the bottom of its range, 46.
+        (GLADSTONE, "R7.2", "collector", 20.0, 3.0),
         # Sandy's LOCAL 54: a 50 ft street gives up 2 ft; unread, 86.
         (SANDY, "R-1", "local", 25.0, 2.0),
         (SANDY, "R-2", "local", 27.0, 0.0),
         (SANDY, "R-3", None, 25.0, 18.0),
+        # A Figure 13 collector takes COLLECTOR - STANDARD's 82.
+        (SANDY, "R-1", "collector", 38.0, 3.0),
     ],
 )
 def test_a_gladstone_or_sandy_lot_gives_up_its_strip(rules, layer, zone, cls, half, due) -> None:
@@ -2583,19 +2590,19 @@ def test_gladstone_and_sandy_every_zone_reads_the_city_rows(rules, layers) -> No
                 assert rule.deepest() == deepest, (layer, zone)
 
 
-def test_the_city_row_map_ranks_only_a_quiet_street() -> None:
-    spec = CLASS_MAPS[CITY_ROW]
-    assert spec.dataset == "street_class_clackamas" and not spec.access
-    # Every county road it draws is unread; an undrawn street ranks local
-    # only where Metro and OpenStreetMap agree.
-    assert dict(spec.rank) == {} and spec.unlisted == 0 and spec.unlisted_osm
-    assert dedication.BUCKETS[CITY_ROW] == {0: "local"}
-    assert dedication.READS[CITY_ROW] == (GLADSTONE, SANDY)
-    assert dedication.STREETS_FROM[GLADSTONE] == CITY_ROW == dedication.STREETS_FROM[SANDY]
-    assert dedication.CLASS_BY_MAP["gladstone"] == CITY_ROW == dedication.CLASS_BY_MAP["sandy"]
-    for layer in (GLADSTONE, SANDY):
+def test_the_city_row_maps_are_the_traced_figures() -> None:
+    for layer, key, by in ((GLADSTONE, GLADSTONE_ROW, "gladstone"), (SANDY, SANDY_ROW, "sandy")):
+        spec = CLASS_MAPS[key]
+        assert spec.traced == f"{layer}/street-class.geojson" and not spec.access
+        # A street the figure leaves out ranks local only where Metro and
+        # OpenStreetMap agree.
+        assert spec.unlisted == 0 and spec.unlisted_osm
+        assert dedication.READS[key] == (layer,)
+        assert dedication.STREETS_FROM[layer] == key == dedication.CLASS_BY_MAP[by]
         held = dedication.widths_unread(layer)
-        assert held is not None and held[0] == CITY_ROW
+        assert held is not None and held[0] == key
+    assert dedication.BUCKETS[GLADSTONE_ROW] == {0: "local", 1: "collector", 2: "arterial"}
+    assert dedication.BUCKETS[SANDY_ROW] == {0: "local", 1: "collector", 2: "minor_arterial"}
 
 
 def test_gladstone_takes_the_narrowest_width_the_code_permits(rules, layers) -> None:
@@ -2614,7 +2621,7 @@ def test_gladstone_takes_the_narrowest_width_the_code_permits(rules, layers) -> 
         rule = dedication.rule_of(rules.resolve(GLADSTONE, zone))
         assert rule.floor_for(_city("local")) == 17.0, zone
         assert dict(rule.floor_rows) == {
-            (CITY_ROW, "arterial"): 23.0, (CITY_ROW, "collector"): 23.0, (CITY_ROW, "local"): 17.0,
+            (GLADSTONE_ROW, "arterial"): 23.0, (GLADSTONE_ROW, "collector"): 23.0, (GLADSTONE_ROW, "local"): 17.0,
         }, zone
         assert rule.floor_for(_city(None)) == (45.0 if zone.startswith("C") else 38.0), zone
 

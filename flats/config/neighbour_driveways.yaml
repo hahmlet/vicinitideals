@@ -89,6 +89,15 @@ jurisdictions:
     cite: Sandy SDC 17.98.80 Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway), Local Street 20 feet; all distances measured from center to center of adjacent approaches
     quote: or/clackamas/sandy/17.98/17.98.80.txt#L10,L13-L14
 
+  or/clackamas/molalla:
+    figure: "50"
+    figure_ft: 50
+    streets: Local Street
+    measured: not stated
+    cite: Molalla MDC 17-3.3.030 F, minimum distances maintained between approaches consistent with the Transportation System Plan; TSP 2018 Table 10, Local Street, private access drive 50 feet (read as the spacing between approaches too, lane street-class-figs 2026-12-13)
+    quote: or/clackamas/molalla/tsp.2018.txt#L2377-L2381
+    quote_also: or/clackamas/molalla/17-3.3/17-3.3.030.txt#L116
+
   or/clackamas/west-linn:
     figure: "50"
     figure_ft: 50

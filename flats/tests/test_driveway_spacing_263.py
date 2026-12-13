@@ -145,7 +145,8 @@ def test_troutdale_spaces_collectors_and_arterials_only() -> None:
     assert {c: f.figure_ft for c, f in t.frontage.items()} == {"collector": 150, "arterial": 530}
     assert t.intersections == ()
     assert t.classes["Neighborhood Collector"] == "local"
-    assert "Collector 530 Feet 150 Feet" in _text(t.frontage["collector"].quote)
+    assert "Collector 530 Feet 150 Feet" in " ".join(_text(t.frontage["collector"].quote).split())
+    assert "Collector 530 Feet 150 Feet" in _text("or/multnomah/troutdale/tsp.2014.access-management.txt#L32")
     assert "Neighborhood/Local 530 Feet -" in _text("or/multnomah/troutdale/tsp.2014.access-management.txt#L33")
     assert "local and neighborhood streets function to provide access" in " ".join(
         _text("or/multnomah/troutdale/tsp.2014.access-management.txt#L10-L11").split()
@@ -176,6 +177,9 @@ def test_the_maps_are_wanted_and_troutdales_is_registered() -> None:
     entry = load_pipeline().datasets["street_class_troutdale"]
     assert TROUTDALE in entry.serves
     assert "street_class_troutdale" in ds.SPACING_MAPS
+    # Read from the repository's copy, checked against the 2022 figure
+    # (FOLLOWUPS 263 D9): the snapshot need not hold it.
+    assert ds.SPACING_MAPS["street_class_troutdale"].traced == "or/multnomah/troutdale/street-class.geojson"
 
 
 # --- a dead end on a county road (stem_on_county_road) ------------------------

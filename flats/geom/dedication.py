@@ -184,9 +184,9 @@ LAYERS: tuple[str, ...] = (
     # :data:`WIDTHS_UNREAD`).
     "or/clackamas/molalla",
     # GMC 17.50.040(1)(a) and (6), reached for middle housing by Ord. 1545,
-    # and SDC 17.84.50 F.7.f / 17.84.90 E: the TSP's width by class, the
-    # class read off quiet streets only (lane dedicate-sandy-glad,
-    # 2026-11-30; ruling 2026-10-14-road-dedication).
+    # and SDC 17.84.50 F.7.f / 17.84.90 E: the TSP's width by class (lane
+    # dedicate-sandy-glad, 2026-11-30; ruling 2026-10-14-road-dedication),
+    # the class read off each TSP's traced figure since FOLLOWUPS 263 D9.
     "or/clackamas/gladstone",
     "or/clackamas/sandy",
     # FGDC 17.8.610 A.2 and I, Table 8-7's width by the TSP's class, the
@@ -337,8 +337,8 @@ CLASS_BY_MAP: dict[str, str] = {
     "multnomah_county": "street_class_multco",
     "gresham": "street_row_gresham",
     "wilsonville": "street_row_wilsonville",
-    "gladstone": "street_row_clackamas_city",
-    "sandy": "street_row_clackamas_city",
+    "gladstone": "street_row_gladstone",
+    "sandy": "street_row_sandy",
     "forest_grove": "street_row_forest_grove",
 }
 
@@ -392,24 +392,24 @@ WIDTH_ROWS: dict[str, dict[str, tuple[str, str]]] = {
         "local street": ("street_row_wilsonville", "local"),
     },
     # Gladstone TSP (2017) Table 16, Right-of-way: Arterial, Collector,
-    # Local (tsp.2017.cross-sections.txt#L19-L24). The map reads only a
-    # quiet street (local); an arterial or collector line is unread and
-    # takes the widest.
+    # Local (tsp.2017.cross-sections.txt#L19-L24), each read off the TSP's
+    # Figure 9 as traced (street_row_gladstone); a highway or a line the
+    # trace left unsettled is unread and takes the widest.
     "gladstone": {
-        "arterial": ("street_row_clackamas_city", "arterial"),
-        "collector": ("street_row_clackamas_city", "collector"),
-        "local": ("street_row_clackamas_city", "local"),
+        "arterial": ("street_row_gladstone", "arterial"),
+        "collector": ("street_row_gladstone", "collector"),
+        "local": ("street_row_gladstone", "local"),
     },
     # Sandy TSP (2023) Table 4, Total ROW (tsp.2023.cross-sections.txt
     # #L39-L46): a class's Standard and Minimum rows read as the one class,
     # so the line takes the wider (the Minimum is note B's 17.66 variance).
     # JUNKER STREET is one named downtown street, not a class: not read.
     "sandy": {
-        "minor arterial – standard": ("street_row_clackamas_city", "minor_arterial"),
-        "minor arterial – minimum": ("street_row_clackamas_city", "minor_arterial"),
-        "collector – standard": ("street_row_clackamas_city", "collector"),
-        "collector – minimum": ("street_row_clackamas_city", "collector"),
-        "local": ("street_row_clackamas_city", "local"),
+        "minor arterial – standard": ("street_row_sandy", "minor_arterial"),
+        "minor arterial – minimum": ("street_row_sandy", "minor_arterial"),
+        "collector – standard": ("street_row_sandy", "collector"),
+        "collector – minimum": ("street_row_sandy", "collector"),
+        "local": ("street_row_sandy", "local"),
     },
     # Forest Grove FGDC 17.8.610 Table 8-7 (17.8.610.txt#L65-L79): the Local
     # Street rows (58, 54, 50 ft by traffic) and the Cul-de-sac rows read as
@@ -520,9 +520,11 @@ BUCKETS: dict[str, dict[int, str]] = {
     },
     # TSP Figure 3-2 classes, each its own row (WIDTH_ROWS "wilsonville").
     "street_row_wilsonville": {0: "local", 1: "collector", 2: "minor_arterial", 3: "major_arterial"},
-    # Gladstone and Sandy: only a street the county map leaves out and Metro
-    # and OpenStreetMap both call local ranks (``unlisted`` 0); nothing else.
-    "street_row_clackamas_city": {0: "local"},
+    # Gladstone TSP Figure 9 and Sandy TSP Figure 13, traced (FOLLOWUPS 263
+    # D9): Table 16's and Table 4's classes, a street the figure leaves out
+    # that Metro and OpenStreetMap both call local ranking 0 (``unlisted``).
+    "street_row_gladstone": {0: "local", 1: "collector", 2: "arterial"},
+    "street_row_sandy": {0: "local", 1: "collector", 2: "minor_arterial"},
     # Forest Grove: only a street Figure 8-1 leaves out that Metro and
     # OpenStreetMap both call local ranks (``unlisted`` 0); nothing else.
     "street_row_forest_grove": {0: "local"},
@@ -570,7 +572,8 @@ READS: dict[str, tuple[str, ...]] = {
     "street_class_multco": ("or/multnomah/_unincorporated", "or/multnomah/troutdale"),
     "street_row_gresham": ("or/multnomah/gresham",),
     "street_row_wilsonville": ("or/clackamas/wilsonville",),
-    "street_row_clackamas_city": ("or/clackamas/gladstone", "or/clackamas/sandy"),
+    "street_row_gladstone": ("or/clackamas/gladstone",),
+    "street_row_sandy": ("or/clackamas/sandy",),
     "street_row_forest_grove": ("or/washington/forest-grove",),
     # Read for the class alone (FOLLOWUPS 222): West Linn's distance is one
     # figure for every street, but a line on Highway 43 or a freeway, or one
@@ -599,10 +602,10 @@ STREETS_FROM: dict[str, str] = {
     # Molalla's county pocket lots, the same way (molalla-encode 2026-12-09).
     "or/clackamas/molalla": "street_row_clackamas",
     "or/multnomah/troutdale": "street_class_multco",
-    # Gladstone and Sandy, which no class map serves, read the county
-    # inventory's whole Metro file the same way (``street_row_clackamas_city``).
-    "or/clackamas/gladstone": "street_row_clackamas_city",
-    "or/clackamas/sandy": "street_row_clackamas_city",
+    # Gladstone and Sandy read their traced figures, which keep Metro's whole
+    # file (``unlisted``), so every street line is measured.
+    "or/clackamas/gladstone": "street_row_gladstone",
+    "or/clackamas/sandy": "street_row_sandy",
 }
 
 #: Layers whose code takes a right-of-way dedication on every street line at
@@ -653,24 +656,26 @@ WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
         "county or private road, has a width the plan does not print",
     ),
     # Gladstone GMC 17.50.040(1)(a) and Sandy SDC 17.84.50 F.7.f dedicate to
-    # the TSP's width by functional class; neither city's class map is held,
-    # so only a street Metro and OpenStreetMap both call local is read (the
-    # Local row). Any other line -- a county road, a state highway (99E,
-    # US 26), a collector or arterial, a private road -- takes the widest
-    # and holds the lot (lane dedicate-sandy-glad, 2026-11-30).
+    # the TSP's width by functional class (lane dedicate-sandy-glad,
+    # 2026-11-30). Each TSP's class figure is traced since FOLLOWUPS 263 D9
+    # (street_row_gladstone, street_row_sandy). A line the figure classes
+    # with no width row (a state highway: I-205, 99E, US 26), one the trace
+    # left unsettled, a private road, or a street the figure leaves out that
+    # Metro and OpenStreetMap do not both call local, takes the widest and
+    # holds the lot.
     "or/clackamas/gladstone": (
-        "street_row_clackamas_city",
+        "street_row_gladstone",
         "Gladstone GMC 17.50.040(1)(a): right-of-way dedicated to the width Table 16 of the "
-        "Transportation System Plan sets for the street's functional class; a street line that is "
-        "not a plain local street, or on a county, state or private road, has a class the screen "
-        "cannot read",
+        "Transportation System Plan sets for the street's functional class; a street line on a "
+        "highway or a private road, or one the plan's class map does not clearly class, has a "
+        "class the screen cannot read",
     ),
     "or/clackamas/sandy": (
-        "street_row_clackamas_city",
+        "street_row_sandy",
         "Sandy SDC 17.84.50 F.7.f and 17.84.90 E: right-of-way dedicated to the width Table 4 of "
-        "the Transportation System Plan sets for the street's class; a street line that is not a "
-        "plain local street, or on a county, state or private road, has a class the screen cannot "
-        "read",
+        "the Transportation System Plan sets for the street's class; a street line on Highway 26 "
+        "or a private road, or one the plan's class map does not clearly class, has a class the "
+        "screen cannot read",
     ),
     # West Linn CDC 38.030 (FOLLOWUPS 222, read 2026-12-03). C keeps every
     # wall 25 ft plus the zone's yard off an abutting street's centre line
@@ -702,14 +707,17 @@ WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
     # "sufficient to allow for the future widening of the right-of-way, plus
     # the minimum required yard setback" (17-2.2.040.txt#L293-L294), and
     # 17-3.6.020 sends every width to the Public Works Design Standards and
-    # the Transportation System Plan (17-3.6.020.txt#L344), neither held (the
-    # city's site refused the plan's download). No map carries the key, so
-    # every street line is unread.
+    # the Transportation System Plan (17-3.6.020.txt#L344). The plan is held
+    # since 2026-12-13 (tsp.2018, with its Figure 8 traced for the driveway
+    # spacing, street_class_molalla), but the Public Works Design Standards
+    # are not, and they may print other widths: no map carries the key, so
+    # every street line is unread (the same standards hold the spacing
+    # entry's local figures from opening a lot; driveway_spacing.yaml).
     "or/clackamas/molalla": (
         "street_row_molalla",
         "Molalla MDC Table 17-2.2.040.D, Special Setback for Planned Street Improvements: the yard "
-        "is kept behind the width the Transportation System Plan sets for the street, and that "
-        "plan is not held, so no street line's width is read",
+        "is kept behind the width the Public Works Design Standards and the Transportation System "
+        "Plan set for the street, and the standards are not held, so no street line's width is read",
     ),
 }
 
