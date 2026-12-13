@@ -127,8 +127,30 @@ def test_a_failed_call_says_unknown_and_does_not_raise(monkeypatch, capsys):
     assert capsys.readouterr().out.strip() == "FLATS nightly: unknown (connection refused)"
 
 
-def test_a_missing_key_says_unknown(monkeypatch, capsys):
+def test_the_call_goes_out_without_a_key_when_none_is_set(monkeypatch):
+    seen = {}
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b'{"last_flag_sync_ok": null}'
+
+    def fake_open(req, timeout):
+        seen["headers"] = dict(req.header_items())
+        seen["url"] = req.full_url
+        return _Resp()
+
     monkeypatch.delenv("VICINITIDEALS_API_KEY", raising=False)
     monkeypatch.setattr(ci, "_env_file_value", lambda name: "")
-    assert ci.nightly() == 0
-    assert "FLATS nightly: unknown (VICINITIDEALS_API_KEY not set)" in capsys.readouterr().out
+    monkeypatch.setattr(ci.urllib.request, "urlopen", fake_open)
+    assert ci.fetch_nightly_status() == {"last_flag_sync_ok": None}
+    assert seen["headers"] == {} and seen["url"].endswith("/api/flats/nightly-status")
+
+    monkeypatch.setenv("VICINITIDEALS_API_KEY", "k")
+    ci.fetch_nightly_status()
+    assert seen["headers"] == {"X-api-key": "k"}

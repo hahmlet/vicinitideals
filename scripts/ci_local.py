@@ -510,13 +510,12 @@ def nightly_line(status: dict, now: datetime | None = None) -> str:
 
 
 def fetch_nightly_status() -> dict:
-    """Ask the live site; raises on any failure (the caller reports "unknown")."""
+    """Ask the live site (no key needed); raises on any failure (the caller reports "unknown")."""
+    # The route is public; a key, when this PC has one, is still sent.
     key = os.environ.get("VICINITIDEALS_API_KEY") or _env_file_value("VICINITIDEALS_API_KEY")
-    if not key:
-        raise RuntimeError("VICINITIDEALS_API_KEY not set")
     base = os.environ.get("VICINITIDEALS_BASE_URL") or os.environ.get("APP_BASE_URL") or NIGHTLY_URL
     req = urllib.request.Request(f"{base.rstrip('/')}/api/flats/nightly-status",
-                                 headers={"X-API-Key": key})
+                                 headers={"X-API-Key": key} if key else {})
     with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310 - our own site
         return json.loads(resp.read().decode("utf-8"))
 

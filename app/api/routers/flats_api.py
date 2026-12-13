@@ -258,6 +258,8 @@ async def flats_nightly_status(session: DBSession) -> dict[str, Any]:
     the open flag rows were last seen in; behind ``live_run_id`` means the
     history has not caught up with the Lots pages. Times are ISO-8601 UTC, or
     null before the first night. Read-only; the caller decides what is stale.
+    Public like ``/health`` (listed in ``_API_ANONYMOUS_PATHS``), so it must
+    carry only job timestamps and run ids.
     """
     report = await flats_flags.latest_report(session)
     snapshot = await current_snapshot(session)
