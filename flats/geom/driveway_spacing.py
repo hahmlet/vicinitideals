@@ -721,6 +721,19 @@ class SpacingRules:
             out = replace(out, frontage={**out.frontage, **bar.frontage}, zone_bar=None)
         return out
 
+    @property
+    def county_roads_only(self) -> bool:
+        """An entry read on its county roads alone (Wood Village, FOLLOWUPS
+        263): the place prints no spacing of its own, so a frontage it reads
+        at a street's dead end has no rule of its own to fail, and is read
+        there without a ``street_end`` (unread only where the dead-end street
+        may be a county road, :func:`stem_on_county_road`)."""
+        return self.county_roads is not None and not (
+            self.frontage or self.intersections or self.unread or self.applies
+            or self.industrial or self.corner_hold or self.lowest_only
+            or self.t_intersection or self.signals or self.zone_relief or self.zone_bar
+        )
+
     def quotes(self) -> list[tuple[str, float | None, str]]:
         """Every ``(quote, printed figure or None, cite)`` the entry holds."""
         out: list[tuple[str, float | None, str]] = []
@@ -1807,7 +1820,8 @@ def read_lot(
     class no line beside it reads, facing a public street's dead end, takes
     the dead-end street's class and is spaced from the intersections in
     reach (:func:`end_reading`, :func:`end_answer`); only on an entry whose
-    ``street_end`` quotes what its code measures from. On an entry with
+    ``street_end`` quotes what its code measures from, or that holds no
+    rule of its own beside its county roads (:attr:`SpacingRules.county_roads_only`). On an entry with
     ``county_roads`` such a frontage is unread wherever the dead-end street
     may be a county road (:func:`stem_on_county_road`): the county's rules
     at a street end are not read."""
@@ -1835,7 +1849,7 @@ def read_lot(
     at_end: dict[int, EndReading] = {}
     if (
         ends is not None and fabric is not None and network is not None and cmap is not None
-        and rules.street_end is not None and None in classes
+        and (rules.street_end is not None or rules.county_roads_only) and None in classes
     ):
         lot = _lot_ring(edges_json)
         for i, (chain, cls) in enumerate(zip(chains, classes)):

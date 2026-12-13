@@ -192,32 +192,41 @@ STEM_X = X0 + 50
 END_Y = Y0 - 20
 
 
-def _troutdale_end(stem_is_county: bool) -> tuple[str, str]:
-    """A Troutdale local stub ending 20 ft short of the lot's frontage, 400 ft
-    long, off a local cross street; the county's map draws the stub (as an
-    urban local) or nothing."""
+def _troutdale_end(stem_is_county: bool, place: str = TROUTDALE) -> tuple[str, str]:
+    """A local stub ending 20 ft short of the lot's frontage, 400 ft long, off
+    a local cross street; the county's map draws the stub (as an urban local)
+    or nothing. ``place``'s own map is the city's (Troutdale's layer drawing
+    every line Local; for Wood Village, the county's lines alone)."""
     jy = END_Y - 400.0
     stem = LineString(((STEM_X, jy), (STEM_X, END_Y)))
     west = LineString(((X0 - 600, jy), (STEM_X, jy)))
     east = LineString(((STEM_X, jy), (X0 + 700, jy)))
     lines = [stem, west, east]
     names = ["ELM CT", "MAIN ST", "MAIN ST"]
-    cmap = build(
-        [TROUTDALE], lines, ["", "", ""], names, lines, names, [PUBLIC] * 3, [0, 0, 0],
-        key="street_class_troutdale", access=False,
-    )
     county_lines = [stem] if stem_is_county else [LineString(((X0 + 5000, Y0), (X0 + 5100, Y0)))]
     county = build(
         [MULTCO], county_lines, [""], ["ELM CT"], lines, names, [PUBLIC] * 3, [0],
         key="street_class_multco", access=False,
     )
+    if place == TROUTDALE:
+        cmap = build(
+            [TROUTDALE], lines, ["", "", ""], names, lines, names, [PUBLIC] * 3, [0, 0, 0],
+            key="street_class_troutdale", access=False,
+        )
+    else:
+        # The county's map, every street it leaves out read as a quiet one
+        # (the entry's unlisted_quiet, Metro and OpenStreetMap agreeing).
+        cmap = build(
+            [MULTCO], county_lines, [""], ["ELM CT"], lines, names, [PUBLIC] * 3, [0],
+            unlisted=0, unlisted_osm=False, key="street_class_multco", access=False,
+        )
     network = StreetNetwork.build(lines, names)
     ends = ds.StreetEnds.build(network, [PUBLIC] * 3, [False] * 3)
     fabric = ds.Fabric.build(
         [box(STEM_X - 120, jy + 30, STEM_X - 20, END_Y - 5), box(STEM_X + 20, jy + 30, STEM_X + 120, END_Y - 5)]
     )
     return ds.read_lot(
-        EDGES, [0.0], network, cmap, ds.rules_for(TROUTDALE), fabric=fabric, ends=ends, county_map=county
+        EDGES, [0.0], network, cmap, ds.rules_for(place), fabric=fabric, ends=ends, county_map=county
     )
 
 
@@ -229,5 +238,20 @@ def test_a_troutdale_dead_end_off_the_county_map_clears() -> None:
 
 def test_a_troutdale_dead_end_on_a_county_road_stays_unread() -> None:
     answer, why = _troutdale_end(stem_is_county=True)
+    assert answer == ds.UNREAD, why
+    assert "may be a county road" in why
+
+
+def test_a_wood_village_dead_end_on_a_city_street_clears() -> None:
+    # No spacing code of its own: a city cul-de-sac has no rule to fail.
+    assert ds.rules_for(WOOD_VILLAGE).county_roads_only
+    assert not ds.rules_for(TROUTDALE).county_roads_only
+    answer, why = _troutdale_end(stem_is_county=False, place=WOOD_VILLAGE)
+    assert answer == ds.CLEAR, why
+    assert "street end" in why
+
+
+def test_a_wood_village_dead_end_on_a_county_road_stays_unread() -> None:
+    answer, why = _troutdale_end(stem_is_county=True, place=WOOD_VILLAGE)
     assert answer == ds.UNREAD, why
     assert "may be a county road" in why

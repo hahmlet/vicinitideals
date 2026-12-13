@@ -108,7 +108,9 @@
 # end_reading / end_answer). An entry without one leaves it unread (Canby).
 # On an entry with `county_roads` too (Troutdale), a frontage read at a dead
 # end whose street the county's map may draw is unread: the county's rules
-# at a street end are not read (driveway_spacing.stem_on_county_road).
+# at a street end are not read (driveway_spacing.stem_on_county_road). An
+# entry holding no rule of its own beside its county roads (Wood Village)
+# reads its dead ends the same way without a `street_end`.
 # `figure_m` / `fail_figure_m` (Multnomah County, FOLLOWUPS 263): a figure
 # the code prints in metres, held as printed and read in feet.
 
@@ -2031,8 +2033,12 @@ jurisdictions:
     #
     # COUNTY ROADS. As in Troutdale: a frontage on a street the county's
     # map draws is read by the county entry too and takes the stricter
-    # answer. No street_end: the city prints nothing it measures from, so a
-    # frontage read only at a street's dead end is unread.
+    # answer. No street_end (the city prints nothing it measures from), and
+    # none is needed: with no rule of its own, a frontage read at a city
+    # street's dead end has nothing to fail and clears on this ground
+    # (coordinator 2026-12-12, driveway_spacing.SpacingRules.county_roads_only);
+    # it is unread only where the dead-end street may be a county road
+    # (stem_on_county_road), as in Troutdale.
     map: street_class_multco
     map_ruling: 2026-10-09-quiet-street-both-agree
     classes:
