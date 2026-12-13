@@ -1594,7 +1594,7 @@ RULINGS: dict[str, dict[str, str]] = {
         "IGA": (
             "not-a-zone: Inter-Governmental Agreement, the District/City "
             "agreement under which a city runs CWS's program "
-            "(cws.dc-standards.ch1.txt#L176)."
+            "(cws.dc-standards.ch1.txt#L174)."
         ),
     },
 }

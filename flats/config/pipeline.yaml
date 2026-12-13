@@ -1758,11 +1758,11 @@ datasets:
       area polygons, so the 200 ft is measured from the bank at map scale.
 
   # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30).
-  # CWS Design and Construction Standards 1.03.65 makes any wetland, stream,
+  # CWS Design and Construction Standards 1.03.68 makes any wetland, stream,
   # spring, lake or pond a Sensitive Area by what it is, 3.02.2(a) asks for a
   # site assessment whenever one appears within 200 ft of the site, and Table
   # 3-1 runs the corridor to 200 ft beside steep ground (or/cws.dc-standards.
-  # ch3.txt#L200, #L253-L284). The screen held only Metro's Title 3 for it.
+  # ch3.txt#L186, #L237-L269). The screen held only Metro's Title 3 for it.
   # The box is the extent of every lot the pdxflood splice holds in Hillsboro,
   # Beaverton, Tigard, Sherwood, King City, Durham, Cornelius and
   # unincorporated Washington County (-123.071..-122.746, 45.342..45.580),
@@ -1780,7 +1780,7 @@ datasets:
     serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/forest-grove]
     notes: >-
       cws-buffers. Streams (460), the paths through rivers and ponds (558) and
-      their connectors (334); CWS 1.03.65 excludes drainage ditches, so canals
+      their connectors (334); CWS 1.03.68 excludes drainage ditches, so canals
       and ditches (336) are not asked for. Buffered 200 ft, Table 3-1's widest.
 
   overlay_cws_offmap_nhd_area:
@@ -1796,10 +1796,10 @@ datasets:
       cws-buffers. The Tualatin River and any other river too wide for a line,
       so the 200 ft is measured from the bank at map scale.
 
-  # CWS 1.03.65 a.3 makes natural lakes, ponds and in-stream impoundments
+  # CWS 1.03.68 a.3 makes natural lakes, ponds and in-stream impoundments
   # Sensitive Areas (lakes-drainage, 2026-12-07). DSL's NWI as served holds
   # pond types but not lakes (overlay_dsl_nwi_wetlands). LakePond and Reservoir both:
-  # 1.03.65 b.3 leaves out only an off-stream reservoir, and NHD does not
+  # 1.03.68 b.3 leaves out only an off-stream reservoir, and NHD does not
   # say which reservoirs sit on a stream. The box is the CWS one widened to
   # Tualatin's lots (-122.816..-122.723, 45.333..45.403), padded about
   # 400 m. Counted 2026-12-07: 633 lakes and ponds, 47 reservoirs.

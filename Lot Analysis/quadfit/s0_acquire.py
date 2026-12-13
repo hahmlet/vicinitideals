@@ -452,7 +452,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-123.160, 45.338, -122.740, 45.584)},
-    # CWS 1.03.65 a.3 natural lakes, ponds and in-stream impoundments
+    # CWS 1.03.68 a.3 natural lakes, ponds and in-stream impoundments
     # (lakes-drainage, 2026-12-07; overlays.yaml cws_offmap_nhd_lake).
     # LakePond and Reservoir both: an in-stream impoundment is a Sensitive
     # Area and NHD does not say which reservoirs sit on a stream. The box is
