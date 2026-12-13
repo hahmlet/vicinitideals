@@ -99,7 +99,7 @@ the full one.)
 (rel10 through rel18 are on main; rel18 is LIVE as run 144. rel19 is packed on flats/rel19, full re-screen running (item 246). Unmerged lane: flats/set-access .. set-access-3 (item 145), not in any release.)
 
 ### 1c. The rest, most urgent first (dated items first)
-194. [Claude] [scan: done] **rel8 false REDs fix-forward** -- DONE on main: fixes 1e25ffa6, 282ed2085, 97d767d0d, 2bb1cdb3a; street-class quiet reading for OC, West Linn, Milwaukie 036517f85; Steph 12-07 'trust if both agree' e99dbe234. Left: Sherwood street-class losses (nothing built); close at rel19 promote, dropping or splitting out Sherwood. [file](followups/194-rel8-false-reds.md)
+194. [Claude] [scan: done] **rel8 false REDs fix-forward** -- DONE on main (1e25ffa6, 282ed2085, 97d767d0d, 2bb1cdb3a, 036517f85, e99dbe234). Sherwood checked 12-13 (lane sherwood-194, nothing to build: both rel8 lots resolved live; 7 street-class yellows, 6 right, 2S130DD04300 bulb-angle mismatch = Someday). Close at rel19 promote. [file](followups/194-rel8-false-reds.md)
 
 86. [Claude] [Steph: (B) unattributed rulings] [scan: NO] **Agents could not recall a property ruling** -- A, B, C1, C2 merged and live (CI1 live in run 124); Hillsboro SCR now in the register (2026-11-09-hillsboro-scr-side-max-both); (B) leftovers (Tigard MUR, Portland total-turn, Milwaukie aisle) wait on Steph; RICAP MP5/MP4/TA9 ruled out (drive-street-ricap 68b1523f8, rel18); DLCD watch weekly. [file](followups/86-ruling-recall.md)
 2. [Claude] [scan: YES] **Neighbour zoning per lot line -- (a) LIVE (run 124); (c) RE-COUNTED 11-18: 3,666 lots lean on an unknown neighbour fact, 53 green and all 53 pass under both answers -- closed; (d) guard done, CI2 on hold; (e) parked. [file](followups/2-neighbour-zoning.md)
