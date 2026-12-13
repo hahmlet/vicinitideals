@@ -1355,6 +1355,75 @@ def test_fire_retry_may_keep_a_court_the_drawing_already_stood_in_a_front_yard(
         assert got.facts.fire_route_ft == 190.0
 
 
+@pytest.mark.parametrize("move", ["cleared", "lost"])
+def test_fire_retry_takes_a_move_that_clears_a_transit_maximum(
+    corpus, policies, monkeypatch, move
+) -> None:
+    """FOLLOWUPS 68 (Portland 1S2E20DB  -04000, 1S2E10DA  -03400): RM1 and
+    RM2 hold a 20 ft maximum front setback on a transit street only
+    (33.120.220.C.1). A building drawn 250 ft back stands beyond it on one
+    reading and within it on another -- unchecked, MEASURE-FRONT-MAX-STREET,
+    never failed. The placement nearest the street passes it outright, and
+    the retry refused that move as a changed answer, so the drawing stayed
+    deepest on the lot, RED on the hose. A move that turns the unchecked
+    maximum into a measured pass is taken; a move that loses a pass the
+    first drawing held is still refused."""
+    import dataclasses
+
+    from flats.fit.rectangle import Fitter
+    from flats.ingest import quadfit
+    from flats.score.flags import Colour
+    from flats.score.screen import FRONT_MAX
+
+    row = _deep_lot(200.0, 320.0)
+    row.update(jurisdiction="portland", zone="RM2")
+    lot = lot_from_row(row, corpus.layers)
+    (s,) = screen_lot(
+        lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0
+    )
+    assert s.rules.get("setback_front_max_ft") == 20
+    s = dataclasses.replace(s, fit=dataclasses.replace(s.fit, angle_deg=0.0))
+    fitter = Fitter(s.envelope.geom, (0.0,), ground=s.envelope.ground)
+    deep = _lifted(s.drawing, 250.0)
+    near = _lifted(s.drawing, 12.0)
+    first, then = (deep, near) if move == "cleared" else (near, deep)
+    base = _coloured(
+        quadfit._redrawn(s, first, policy=policies[0], relief=policies[1]), Triage.green
+    )
+    held = FRONT_MAX in base.screening.unchecked
+    assert held is (move == "cleared")
+    reach = Polygon(then["building"])
+    real_drawing_for = quadfit.drawing_for
+
+    def drawing_for(screened, fitter, *, listing=None, where=None, **kwargs):
+        if listing is not None:
+            listing.append("then")
+            return None
+        if where == "then":
+            return then
+        return real_drawing_for(screened, fitter, where=where, **kwargs)
+
+    monkeypatch.setattr(quadfit, "drawing_for", drawing_for)
+    monkeypatch.setattr(
+        fire, "route_ft", lambda b, *_a, **_k: 120.0 if b.equals(reach) else 300.0
+    )
+    monkeypatch.setattr(
+        quadfit, "_turned_for_fire", lambda current, *_args, **_kwargs: (current, 300.0)
+    )
+
+    got = fire_checked(base, lot, None, policy=policies[0], relief=policies[1], fitter=fitter)
+
+    if move == "cleared":
+        assert got.drawing["building"] == near["building"]
+        assert got.facts.fire_route_ft == 120.0
+        assert check(got.screening, FRONT_MAX).verdict is Verdict.passes
+        assert got.signed.colour is not Colour.red
+    else:
+        assert got.drawing["building"] == base.drawing["building"]
+        assert got.facts.fire_route_ft == 300.0
+        assert got.signed.colour is Colour.red
+
+
 # --- FOLLOWUPS 160: a moved plan is measured again where it stands ------------
 
 
