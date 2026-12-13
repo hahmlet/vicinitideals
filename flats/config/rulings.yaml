@@ -260,6 +260,22 @@
     flats/config/jurisdictions/or/_state.yaml (FOLLOWUPS 21)
   encoded_in: [flats/config/jurisdictions/or/_state.yaml]
 
+- id: 2026-12-12-state-cutover-on-2027-01-01
+  kind: ruling
+  date: 2026-12-12
+  scope: {}
+  question: >-
+    When do the 2027 Division 46 (LCDD 11-2026) and ORS 197A.420 as amended
+    by HB 2138 replace the texts in force until 2026-12-31: on 2027-01-01, or
+    a weekly cycle later?
+  ruling: '"switch on 2027-01-01" and read every new green before it goes live'
+  effect: >-
+    The state layer is re-pointed to the 2027 texts on the first run on or
+    after 2027-01-01 (FOLLOWUPS 249 steps 1-4); every lot that gains GREEN from
+    it is read one by one at the move read before release. No extra weekly
+    cycle. Oregon Homes (FOLLOWUPS 21c) is not part of this.
+  source: Steph 2026-12-12 (Duet question batch 2, item 2.1), docs/followups/249-state-cutover-2027.md, docs/followups/21-post-2027-world.md
+
 - id: 2026-09-29-front-design-rules-held
   kind: ruling
   date: 2026-09-29
@@ -1176,6 +1192,21 @@
     Primary Development Agent.
   source: Steph 2026-12-12 (Duet question batch 1, Q1.4; question-triage.md batch 1)
 
+- id: 2026-12-12-gresham-bent-corner-drawing-tool
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham corner lots on a bent or curved street (FOLLOWUPS 192 Q19): draw
+    the home-lot lines and test which home lot touches the second street, or
+    leave them held?
+  ruling: '"build the small drawing tool" (low priority)'
+  effect: >-
+    The lots stay held YELLOW until the drawing tool settles each one; no
+    colour changes until it is built.
+  source: Steph 2026-12-12 (Duet question batch 2, item 2.4), docs/followups/192-rulings-1114-lane.md
 - id: 2026-12-12-portland-curve-corner-total-turn
   kind: ruling
   date: 2026-12-12
