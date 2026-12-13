@@ -5,10 +5,11 @@
 Duet's links are filed at docs/flats/sources/duet-2026-12-12/ (README maps errand -> file; commit 4f90abeca). Nothing
 was read into rules. Lanes:
 
-- A. drive-spacing-3 (RUNNING 12-12, off flats/rel19 8e7918760): driveway spacing entries for places with none --
-  Troutdale (TSP Table 1-4), Forest Grove (17.8.130 C/D), King City (TSP Table 9 p. 81), Multnomah County roads
-  (Design Manual Table 1.2.5), Johnson City/Rivergrove (county Roadway Std 220), confirm Wood Village/Maywood Park
-  have none. A place with no entry is not checked = possible false GREEN. Hand-off ../vicinitideals-worktrees/drive-spacing-3.handoff.md.
+- A. drive-spacing-3 BUILT 12-12, flats/drive-spacing-3 121882e6e off rel19, packs into rel20: Troutdale (TSP Table 4-8,
+  2014 copy; 2022 not fetched), Wood Village (county roads only; city cul-de-sacs clear), Multnomah unincorporated (Design
+  Manual Table 1.2.5, metric). Forest Grove already done 12-09; King City/Maywood Park/Johnson City/Rivergrove 0 greens, skipped.
+  Bound needs street_class_troutdale fetched on 137 first. Leftovers for Duet: Troutdale 2022 TSP, Wood Village 2017 TSP.
+  Hand-off ../vicinitideals-worktrees/drive-spacing-3.handoff.md.
 - B. cws-2026 DONE 12-12, nothing changed: Table 3-1 identical; new onsite stormwater facility is ~50-385 sq ft for a pod lot
   with porous/fee options, judged not to bind (hand-off ../vicinitideals-worktrees/cws-2026.handoff.md). Re-store left on item 237.
 - Not yet started (read the lead, then encode or close):
