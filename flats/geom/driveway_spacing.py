@@ -2226,12 +2226,15 @@ def _end_opens_onto(
     """Whether the straight run from ``end`` to the nearest point of each of
     ``lines`` crosses no lot (the subject's own included) for more than
     :data:`END_OPEN_CROSS_FT`: the end opens onto those lines over open
-    ground (the street's own land)."""
+    ground (the street's own land). An end drawn inside the lot no deeper
+    than that (a centreline run a foot or two past the lot line it ends
+    on) is read as on the line; any deeper, the street is not plainly
+    ending against the lot."""
     from shapely.geometry import LineString, Point
     from shapely.ops import nearest_points
 
     at = Point(end)
-    if lot.contains(at):
+    if lot.contains(at) and lot.exterior.distance(at) > END_OPEN_CROSS_FT:
         return False
     for line in lines:
         foot = nearest_points(line, at)[0]
@@ -2337,12 +2340,38 @@ def _stem_rank(stem: Any, cmap: ClassMap) -> int | None:
     """The dead-end street's class rank, read as a cross street's is
     (:func:`cross_class`): on lines laid :data:`CROSS_OFFSET_FT` off it, both
     sides, from :data:`CROSS_FROM_FT` to :data:`CROSS_TO_FT` back from the
-    end; the busier reading, None where either reads nothing."""
+    end; the busier reading, None where either reads nothing.
+
+    Where that first stretch reads nothing (a map drawn short of a
+    cul-de-sac's bulb, or bending into it), the same reading is taken on the
+    next stretches back, each as long, while one ends at least
+    :data:`CROSS_FROM_FT` short of the stem's far end (its first
+    intersection, whose cross street must not be read in its place). Every
+    stretch read counts and the busiest is kept; None where none reads."""
+    first = _stretch_rank(stem, CROSS_FROM_FT, CROSS_TO_FT, cmap)
+    if first is not None:
+        return first
     length = float(stem.length)
-    if length < CROSS_FROM_FT + MIN_READ_EDGE_FT:
+    step = CROSS_TO_FT - CROSS_FROM_FT
+    got: list[int] = []
+    start = CROSS_TO_FT
+    while start + step <= length - CROSS_FROM_FT:
+        rank = _stretch_rank(stem, start, start + step, cmap)
+        if rank is not None:
+            got.append(rank)
+        start += step
+    return max(got) if got else None
+
+
+def _stretch_rank(stem: Any, start: float, stop: float, cmap: ClassMap) -> int | None:
+    """One stretch of the dead-end street, ``start`` to ``stop`` back from
+    its end, read on lines laid :data:`CROSS_OFFSET_FT` off it both sides:
+    the busier reading, None where either reads nothing."""
+    length = float(stem.length)
+    if length < start + MIN_READ_EDGE_FT:
         return None
-    pa = stem.interpolate(CROSS_FROM_FT)
-    pb = stem.interpolate(min(CROSS_TO_FT, length))
+    pa = stem.interpolate(start)
+    pb = stem.interpolate(min(stop, length))
     dx, dy = pb.x - pa.x, pb.y - pa.y
     run = math.hypot(dx, dy)
     if run < MIN_READ_EDGE_FT:
@@ -2511,18 +2540,98 @@ def end_answer(
                 if p.geom_type == "Point":
                     points.append(((float(p.x), float(p.y)), (other,)))
     nearest: float | None = None
+    short: str | None = None
+    held: list[tuple[Any, float]] = []
     for point, lines in points:
         others = [i for i in lines if i not in reading.stem]
         cross = cross_class(network, others, point, cmap, rules, industrial) if others else None
         d = float(Point(point).distance(front))
-        if d < need(cross):
-            return UNREAD, (
+        held.append((Point(point), need(cross)))
+        if d < need(cross) and short is None:
+            short = (
                 f"{cls} at a street end: an intersection {d:.0f} ft from the frontage, inside "
                 f"{need(cross):.0f} ft"
             )
         nearest = d if nearest is None else min(nearest, d)
+    if short is not None:
+        at_end = [
+            e.length_ft < MIN_READ_EDGE_FT
+            or (cmap is not None and line_rank((e.x1, e.y1, e.x2, e.y2), cmap) is None)
+            for e in chain
+        ]
+        at = end_apron(chain, held, at_end) if cmap is not None else None
+        if at is None:
+            return UNREAD, short
+        return CLEAR, (
+            f"{cls} at a street end: clear for an apron {at:.0f} ft along the frontage "
+            f"(nearest intersection {nearest:.0f} ft from the frontage; {reach:.0f} ft needed at most)"
+        )
     far = "no intersection" if nearest is None else f"nearest intersection {nearest:.0f} ft"
     return CLEAR, f"{cls} at a street end: clear ({far}; {reach:.0f} ft needed at most)"
+
+
+#: Contiguous lines of a frontage meet within this (rounding in the edge
+#: list); a gap wider and no apron is placed on it. Not a code figure.
+APRON_JOIN_FT = 0.5
+#: Apron placements are tried this far apart along a frontage at a street
+#: end. Not a code figure.
+APRON_STEP_FT = 1.0
+
+
+def end_apron(
+    chain: Sequence[Edge], held: Sequence[tuple[Any, float]], at_end: Sequence[bool] | None = None
+) -> float | None:
+    """Where on a frontage at a street end an apron clears every
+    intersection (:func:`end_answer`): the station of its near edge, None
+    where none does. ``at_end`` marks the frontage's lines an apron may sit
+    on (those that read no class of their own, so face the street's end, and
+    those too short to read); None, every line. A line beside a street the
+    map classes is that street's frontage, and its driveway is that
+    street's question (Portland's lowest-classified street among them), so
+    no apron is placed on it here.
+
+    The apron is placed as :func:`chain_answer` places one (:data:`PASS_APRON_FT`
+    wide, cut to the frontage less :data:`PASS_INSET_FT` at each end where
+    shorter, kept that far in from each end where it fits), at every
+    :data:`APRON_STEP_FT` along the frontage, and every intersection must lie
+    at least its figure (``held``: the point and the distance it needs) from
+    every point of the apron, in a straight line, which is never longer than
+    the distance along the street the codes measure. None also where the
+    frontage's lines do not join end to end."""
+    from shapely.geometry import LineString
+    from shapely.ops import substring
+
+    if not chain:
+        return None
+    for a, b in zip(chain, chain[1:]):
+        if math.hypot(a.x2 - b.x1, a.y2 - b.y1) > APRON_JOIN_FT:
+            return None
+    line = LineString([(chain[0].x1, chain[0].y1), *((e.x2, e.y2) for e in chain)])
+    length = float(line.length)
+    width = min(PASS_APRON_FT, max(length - 2 * PASS_INSET_FT, 0.0))
+    inset = PASS_INSET_FT if length >= PASS_APRON_FT + 2 * PASS_INSET_FT else 0.0
+    if width <= 0:
+        return None
+    spans: list[list[float]] = []
+    run = 0.0
+    for k, e in enumerate(chain):
+        nxt = run + math.hypot(e.x2 - e.x1, e.y2 - e.y1)
+        if at_end is None or at_end[k]:
+            if spans and abs(spans[-1][1] - run) < 1e-6:
+                spans[-1][1] = nxt
+            else:
+                spans.append([run, nxt])
+        run = nxt
+    start = inset
+    while start + width <= length - inset + 1e-6:
+        if not any(a - 1e-6 <= start and start + width <= b + 1e-6 for a, b in spans):
+            start += APRON_STEP_FT
+            continue
+        apron = substring(line, start, start + width)
+        if all(float(apron.distance(p)) >= need for p, need in held):
+            return start
+        start += APRON_STEP_FT
+    return None
 
 
 def load_signals(sources: Path, spec: Signals | str) -> SignalPoints | None:

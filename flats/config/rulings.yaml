@@ -6607,6 +6607,48 @@
     - flats/config/driveway_spacing.yaml
     - flats/ingest/quadfit.py
 
+- id: 2026-12-13-driveway-spacing-street-end-three-readings
+  kind: ruling
+  date: 2026-12-13
+  scope: {}
+  question: >-
+    The street-end reading of 2026-12-05 left frontages at street ends
+    unread in three cases its own geometry can answer: the street's centre
+    line is drawn a foot or two past the lot line it ends on; the class map
+    stops short of a cul-de-sac's bulb (or bends into it), so the street's
+    class is not read just back from its end; and an intersection lies within
+    the code's figure of the frontage's nearest point while a driveway placed
+    farther along the frontage would be clear of it. May these be read?
+  ruling: >-
+    LANE PROPOSAL (street-end-247) extending the coordinator call
+    2026-12-05-driveway-spacing-street-end; not a Steph ruling, for the
+    coordinator to confirm and Steph to overrule. (1) An end drawn inside the
+    lot no deeper than 5 ft (the 5 ft the street-end reading already lets
+    the ground between end and frontage cross a lot) is read as on the lot
+    line; any deeper stays unread. (2) Where the street's 20-60 ft stretch
+    back from its end reads no class, the next 40 ft stretches back are read
+    the same way, each ending at least 20 ft short of the street's first
+    intersection so the cross street is never read in its place; the busiest
+    stretch read is kept, and none read leaves the frontage unread. (3) A
+    20 ft apron (5 ft in from each end of the frontage, as every other
+    frontage is placed) is tried at every foot along the frontage, on the
+    lines that face the end only (a line beside a street the map classes is
+    that street's frontage, and is not used); clear where every intersection
+    lies at least its figure from every point of the apron in a straight
+    line, which is never longer than the distance along the street the codes
+    measure. Anything short stays UNREAD, never BLOCKED. The 5, 20, 40 and
+    1 ft figures are the screen's, not any code's.
+  effect: >-
+    driveway_spacing._end_opens_onto, _stem_rank / _stretch_rank and
+    end_answer / end_apron. On the run-142 offline copy (4,571 green/yellow
+    lots with ACCESS-DRIVEWAY-SPACING-UNREAD, with the dead-end-frontage
+    edges), 75 more read clear (16, 25 and 34 by the three readings) and 1
+    reads unread that read clear (a second end inside its lot now counted
+    fails a guard); none read blocked.
+  source: lane proposal 2026-12-13 (street-end-247, FOLLOWUPS 247 (c)); not a Steph ruling
+  encoded_in:
+    - flats/geom/driveway_spacing.py
+
 # ---------------------------------------------------------------------------
 # Steph rulings 2026-12-05 (FOLLOWUPS 245 batch, question tool)
 # ---------------------------------------------------------------------------
