@@ -3365,6 +3365,36 @@ defaults:
     url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
     retrieved: '2026-10-07'
     quote: "or/clackamas/canby/16.10/16.10.070.txt#L112,L115"
+  # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall; read 2026-12-13, FOLLOWUPS
+  # 92). The same Table 16.10.070 prints a "0 (parallel)" row (L88-L93):
+  # B stall width 8'0", C stall depth "-", D aisle 12'0", E "minimum clear
+  # stall distance at bay side" 22'0" -- the stall's length along the aisle,
+  # as E is 8'6" (the stall width) on the 90 degree row -- and F bay width
+  # 20'0" (B plus D, the check on the reading). The table prints one aisle
+  # figure per angle, not split by direction, so the 12 ft is held as the
+  # two-way figure as the 90 degree row's 24 is above. Maneuvering: 16.10.070
+  # (A)(6) bars backing within a street only for groups of more than four
+  # spaces, and the court turns on the lot in any case; nothing in 16.10
+  # bars a parallel space.
+  parking_parallel_stall_length_ft:
+    value: 22
+    cite: Canby CMC 16.10.070 (A), Table 16.10.070, 0 (parallel) row, E minimum clear stall distance at bay side 22'0"
+    url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L58-L61,L82-L93"
+  parking_parallel_stall_width_ft:
+    value: 8
+    cite: Canby CMC 16.10.070 (A), Table 16.10.070, 0 (parallel) row, B minimum stall width 8'0"
+    url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L58-L61,L82-L93"
+  parking_parallel_aisle_two_way_ft:
+    value: 12
+    cite: Canby CMC 16.10.070 (A), Table 16.10.070, 0 (parallel) row, D minimum clear aisle width 12'0" (one figure for the angle)
+    url: https://codelibrary.amlegal.com/codes/canby/latest/canby_or/0-0-0-38276
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/canby/16.10/16.10.070.txt#L58-L61,L82-L93"
   # VEHICLE ACCESS TO THE DOORS. 16.10.070 (B)(4): "Vehicular access for
   # residential uses shall be brought to within fifty (50) feet of the ground
   # floor entrances" (L120). Every residential use, so both forms of the pod.

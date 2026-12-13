@@ -1777,6 +1777,31 @@ defaults:
     url: https://ecode360.com/50511349
     retrieved: '2026-08-26'
     quote: "or/multnomah/fairview/19.164/19.164.030.txt#L165-L166,L171"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # The same table's 0-degree (Parallel) row, Standard column: width 8 ft,
+  # curb length 22 ft 6 in, 2-way aisle 24 ft (#L167). Forward motion
+  # (19.162.020, "so that all vehicles may enter the street in a forward
+  # manner") is met: each car turns on the lot and leaves nose first.
+  parking_parallel_stall_length_ft:
+    value: 22.5
+    cite: FMC 19.164.030(D), Minimum Parking Space and Aisle Dimensions, 0 degrees (Parallel), standard, curb length "22 ft. 6 in."
+    url: https://ecode360.com/50511349
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/fairview/19.164/19.164.030.txt#L159,L165-L167"
+  parking_parallel_stall_width_ft:
+    value: 8
+    cite: FMC 19.164.030(D), Minimum Parking Space and Aisle Dimensions, 0 degrees (Parallel), standard, width "8 ft."
+    url: https://ecode360.com/50511349
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/fairview/19.164/19.164.030.txt#L159,L165-L167"
+  parking_parallel_aisle_two_way_ft:
+    value: 24
+    cite: FMC 19.164.030(D), Minimum Parking Space and Aisle Dimensions, 0 degrees (Parallel), standard, 2-way aisle "24 ft."
+    url: https://ecode360.com/50511349
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/fairview/19.164/19.164.030.txt#L159,L165-L167"
   # ------------------------------------------------------------------------
   # Chapter 19.162, Access and Circulation, read the same day and NOT ENCODED,
   # in two places, for two different reasons.

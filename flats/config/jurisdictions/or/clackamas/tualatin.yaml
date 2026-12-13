@@ -1987,6 +1987,37 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1818
     retrieved: '2026-08-30'
     quote: "or/clackamas/tualatin/appendix-b.figures.txt#L21,L26,L29"
+  # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall; read 2026-12-13, FOLLOWUPS
+  # 92). Figure 73-1's first grid prints a "0º Parallel" column (L25-L31):
+  # stall width A 8.0, stall depth B 24.0 -- the length along the drive,
+  # the dimension B measures on every angle's stall -- and aisle width C
+  # "N/A", module and overhang "N/A". So a parallel stall has no aisle of
+  # its own here, and the lane it stands along is the figure's driveway: G,
+  # "Driveway, Two Way 22.0" (L33), printed once for every column. That 22
+  # is held as the parallel row's two-way aisle -- a reading, not a cell the
+  # figure labels "aisle" (FOLLOWUPS 92 hand-off). Maneuvering: 73C.030(4)(b)
+  # bars backing within a street only for groups of more than four spaces,
+  # and the court turns each car on the lot in any case; nothing in 73C bars
+  # a parallel space.
+  parking_parallel_stall_length_ft:
+    value: 24
+    cite: TDC 73C.030(1) and Figure 73-1 (Appendix B), standard space, 0 degrees (parallel), stall depth B 24.0
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/tualatin/appendix-b.figures.txt#L21-L26,L28"
+  parking_parallel_stall_width_ft:
+    value: 8
+    cite: TDC 73C.030(1) and Figure 73-1 (Appendix B), standard space, 0 degrees (parallel), stall width A 8.0
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/tualatin/appendix-b.figures.txt#L21-L27"
+  parking_parallel_aisle_two_way_ft:
+    value: 22
+    cite: TDC 73C.030(1) and Figure 73-1 (Appendix B), 0 degrees (parallel) aisle width C N/A; Driveway, Two Way G 22.0 is the lane the parallel row stands along
+    url: https://api.municode.com/PublicationPdfDownload/1818
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/tualatin/appendix-b.figures.txt#L21-L26,L29,L33"
   # THE DRIVE AND THE APPROACH ARE TWO DIFFERENT RULES HERE, and the code
   # says which is which. Figure 73-1's last two rows dimension the driveway
   # inside a parking lot: 12 feet one way, 22 feet two way, the same in both

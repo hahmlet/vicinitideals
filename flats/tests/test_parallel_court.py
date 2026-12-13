@@ -49,7 +49,8 @@ pytestmark = pytest.mark.unit
 
 PORTLAND = "or/multnomah/portland"
 WASHCO = "or/washington/_unincorporated"
-OREGON_CITY = "or/clackamas/oregon_city"
+OREGON_CITY = "or/clackamas/oregon_city"  # the lot row's jurisdiction (_lot)
+OREGON_CITY_LAYER = "or/clackamas/oregon-city"  # the rule layer it resolves to
 
 
 def _pod():
@@ -112,10 +113,30 @@ def test_a_read_place_sizes_the_row_to_its_parallel_stall_and_aisle(corpus) -> N
     assert got.values["parking_stall_width_ft"].value == pc.CURB_FT
     assert got.values["parking_stall_depth_ft"].value == 9
     assert got.values["parking_aisle_two_way_ft"].value == 24
+    # Read 2026-12-13 (parallel-read-92): Beaverton's RM zones, the
+    # middle-housing 8 by 20 on note 8(c)'s 22 ft aisle; elsewhere in the city
+    # 60.30.10.7's 8 1/2 by 18 1/2 on note 5's 24.
+    got = pc.parallel_rules(corpus.resolve("or/washington/beaverton", "RMA"))
+    assert pc.unread(got) == ()
+    assert got.values["parking_aisle_two_way_ft"].value == 22
+    got = pc.parallel_rules(corpus.resolve("or/washington/beaverton", "CM-MR"))
+    assert pc.unread(got) == ()
+    assert got.values["parking_aisle_two_way_ft"].value == 24
+    # Unincorporated Multnomah's 39.6565: 23 ft long on a 12 ft aisle, drawn
+    # as printed (narrower than the car's 24; the turns ledger deepens it).
+    got = pc.parallel_rules(corpus.resolve("or/multnomah/_unincorporated", "MUA20"))
+    assert pc.unread(got) == ()
+    assert got.values["parking_aisle_two_way_ft"].value == 12
+    # Its RF pocket takes Title 33, which states no aisle: the parallel aisle
+    # is held exempt, so the county's 12 ft does not reach it.
+    got = pc.parallel_rules(corpus.resolve("or/multnomah/_unincorporated", "RF"))
+    assert pc.unread(got) == ("parking_parallel_aisle_two_way_ft",)
 
 
 def test_an_unread_place_takes_the_design_figures_and_is_named_unread(corpus) -> None:  # noqa: F811
-    got = pc.parallel_rules(corpus.resolve(OREGON_CITY, "R-6"))
+    # Resolved by its layer id: "oregon_city" names no layer, and resolved
+    # nothing at all (parallel-read-92, 2026-12-13).
+    got = pc.parallel_rules(corpus.resolve(OREGON_CITY_LAYER, "R-6"))
     assert set(pc.unread(got)) == set(pc.PARALLEL_FIELDS)
     for name in ("parking_stall_width_ft", "parking_stall_depth_ft"):
         assert name not in got.values

@@ -295,4 +295,6 @@ def test_four_refusals_against_ten_values(tualatin: Layer) -> None:
     # flats/street-class-41 d5809346), a through-lot field, not a parking one.
     # 20 -> 21 on 2026-12-05 (flats/rulings-1205-strip): parking_lot_line_buffer_binds, the
     # 73C.210(3) strip designed in (Steph, 2026-12-05-planted-strip-designed-in-tualatin).
-    assert len(tualatin.defaults) == 21
+    # 21 -> 24 on 2026-12-13 (parallel-read-92): Figure 73-1's parallel column,
+    # parking_parallel_stall_length_ft, _width_ft and parking_parallel_aisle_two_way_ft.
+    assert len(tualatin.defaults) == 24

@@ -762,15 +762,31 @@ _VULGAR = {
 }
 _FRACTION = re.compile(r"(\d*)\s?([" + "".join(_VULGAR) + r"])")
 
+#: The same fraction typed with a slash: Beaverton BDC 60.30.10.7 sizes every
+#: residential space as "not less than 8 1/2 feet wide and 18 1/2 feet long"
+#: (2026-12-13, parallel-read-92), which the scan read as 8, 1 and 2. Only a
+#: whole number followed by a proper fraction with a small denominator, and
+#: then a unit of length, is rewritten: a date (6/24/2025), a ratio standing
+#: alone, or a fraction with nothing dimensional behind it is left as is.
+_MIXED = re.compile(
+    r"(?<![\d.,/])(\d+)[ -]+([1-7])/([2348])(?=\s*(?:feet|foot|ft\b|'|′))", re.I
+)
+
 
 def _decimalise(text: str) -> str:
-    """19½ -> 19.5, and a bare ½ -> 0.5."""
+    """19½ -> 19.5, a bare ½ -> 0.5, and 8 1/2 -> 8.5."""
 
     def sub(m: re.Match[str]) -> str:
         whole = int(m.group(1)) if m.group(1) else 0
         return f"{whole + _VULGAR[m.group(2)]:g}"
 
-    return _FRACTION.sub(sub, text)
+    def mixed(m: re.Match[str]) -> str:
+        num, den = int(m.group(2)), int(m.group(3))
+        if num >= den:
+            return m.group(0)
+        return f"{int(m.group(1)) + num / den:g}"
+
+    return _MIXED.sub(mixed, _FRACTION.sub(sub, text))
 
 
 #: A dimension written in two units. Portland's Table 266-4 states its stall

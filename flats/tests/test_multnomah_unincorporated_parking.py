@@ -414,7 +414,10 @@ def test_the_chapter_refused_nearly_twice_what_it_kept() -> None:
     # 9 -> 10 on 2026-09-29: front_lot_line_through (FOLLOWUPS 6(i)).
     # 10 -> 11 on 2026-10-02: parking_lot_line_buffer_ft.
     # 13 -> 14 on 2026-11-08: entrance_faces_street (FOLLOWUPS 153).
-    assert len(load_rules()[COUNTY].defaults) == 14
+    # 14 -> 17 on 2026-12-13 (parallel-read-92): the parallel row of 39.6565
+    # (A)(3) and (B)(3), parking_parallel_stall_length_ft, _width_ft and
+    # parking_parallel_aisle_two_way_ft.
+    assert len(load_rules()[COUNTY].defaults) == 17
 
 
 # --- the street-widening yard (FOLLOWUPS 232, 2026-11-29) ---------------------
