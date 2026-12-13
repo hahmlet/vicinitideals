@@ -15,6 +15,7 @@ Code: `flats/ingest/pool.py` (scheduling + Ray backend), the `--pool` switch of
 |---|---|---|---|---|
 | 137 lot-analysis | 192.168.1.50 | 14 | head + driver + slots | head up (systemd flats-pool), lends 14 |
 | pool-laptop (i7-13620H, 16 GB) | 192.168.1.61 | low 8 / spike 14 | slots | joined; proof SAME 600/600 (2026-12-05) |
+| pool-laptop2 (Acer Predator, i7-12700H, 16 GB; WSL2) | 192.168.1.51 | 6 | slots | joined 2026-12-13 mid-rel19; proof SAME 600/600 (local, no Ray) |
 | micro PC (i7-8700T, 16 GB) | - | - | head later, or the ci-runner job | not set up |
 | Steph's PC (i7-11700F, 32 GB) | - | - | slots in compute mode (WSL2) | not set up; has AVX-512, needs the numpy pin |
 
@@ -108,5 +109,13 @@ The fire roads file is built by the run and sent with the work; nothing else is.
 - **Never `node.sh mode` on 137 (the head) during a bound.** It restarts the head:
   the driver loses the pool and every machine drops out (they rejoin by themselves
   in under a minute). `mode` on a helper machine is safe at any time.
+- **Proving a machine while a scan runs.** A machine that joins Ray is taken by the running
+  scan's driver at once, before any proof. So prove it WITHOUT Ray: run the bridge on that
+  machine alone with `--processes` and compare with `proof.py` (pool-laptop2, 2026-12-13).
+  The driver-side inputs (the `quadfit_relN` dir, whose `s1_*` files are symlinks into older
+  releases, foundation classes, transit, institutional, scope) must be mirrored with
+  `sync.closure` + `sync.push_list`, not plain rsync. Then mirror the running scan's code
+  and inputs (`sync.py --code ... --sources ...`) BEFORE `node.sh join`: a slot whose stamp
+  differs is refused for the rest of the run.
 - **AVX-512** (Steph's PC): numpy may take a different maths path than 137's chip;
   that machine needs `NPY_DISABLE_CPU_FEATURES` and its own proof.
