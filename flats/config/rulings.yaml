@@ -9019,7 +9019,17 @@
   effect: >-
     No behaviour change. The state relief stays unapplied in these zones (the
     cautious side), so the county's per-unit multiplex minimum holds until
-    the boundary is mapped and read.
+    the boundary is mapped and read. MAP FOUND AND TRACED 2026-12-13
+    (FOLLOWUPS 257, branch flats/gresham-usl-257): Gresham's Urban Services
+    Boundary, Comprehensive Plan Volume 2 Appendix B Map AB-1 with its
+    Table 1 tax lots, is held as the urban service district boundary. The
+    state's 7,000 sq ft applies only to a lot at least 90% inside the
+    traced line, drawn on the inside edge of the printed line; anything
+    else keeps the county's figure (min_lot_sqft variants in LR5, LR7, MR4;
+    drawn_areas urban_service_district).
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/_unincorporated.yaml
+    - flats/config/areas/or/multnomah/gresham/urban-services-boundary.geojson
   source: Steph 2026-12-11 (question tool; FOLLOWUPS 245)
 
 - id: 2026-12-09-wilsonville-corner-side-yard
