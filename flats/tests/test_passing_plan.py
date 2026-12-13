@@ -251,6 +251,22 @@ def test_foundation_checked_takes_the_passing_spot(green, monkeypatch) -> None:
 # --- a plan RED only on its doors (the ruling's "yellow or red preferred plan") ---------
 
 
+@pytest.fixture
+def red_search(monkeypatch):
+    """The red extension switched on (off by default: nil sampled yield)."""
+    monkeypatch.setattr(pp, "SEARCH_RED", True)
+
+
+def test_the_red_search_is_off_by_default(green) -> None:
+    red = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
+    assert pp.SEARCH_RED is False and not pp.red_on_doors(red)
+
+    def boom(design):
+        raise AssertionError("screened again")
+
+    assert pp.passing_spot(red, again=boom, cap=boom) is red
+
+
 def _red_on(s, check, reason, *extra_flags):
     from flats.score.screen import Triage
 
@@ -265,11 +281,11 @@ def _red_on(s, check, reason, *extra_flags):
     (fc.STAIR_CHECK, fc.STAIR_ROOM),
     (fc.ENTRANCE_CHECK, fc.ENTRANCE_GRADE),
 ])
-def test_a_red_only_on_its_doors_is_searched(green, check, reason) -> None:
+def test_a_red_only_on_its_doors_is_searched(red_search, green, check, reason) -> None:
     assert pp.red_on_doors(_red_on(green, check, reason))
 
 
-def test_a_red_on_anything_else_is_not_searched(green, monkeypatch) -> None:
+def test_a_red_on_anything_else_is_not_searched(red_search, green, monkeypatch) -> None:
     red = _red_on(green, "fit_ft", "FIT")
     assert not pp.red_on_doors(red)
     both = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
@@ -280,14 +296,14 @@ def test_a_red_on_anything_else_is_not_searched(green, monkeypatch) -> None:
     assert pp.passing_spot(both, again=_moving(dataclasses.replace(green, drawing=THERE)), cap=lambda x: x) is both
 
 
-def test_a_red_whose_plan_passes_elsewhere_reads_green(green) -> None:
+def test_a_red_whose_plan_passes_elsewhere_reads_green(red_search, green) -> None:
     first = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
     out = pp.passing_spot(first, again=_moving(dataclasses.replace(green, drawing=THERE)), cap=lambda x: x)
     assert out.signed.colour is Colour.green and out.drawing == THERE
     assert out.foundation[pp.KEY]["first_colour"] == "red" and out.foundation[pp.KEY]["colour"] == "green"
 
 
-def test_a_red_whose_plan_fails_nothing_elsewhere_reads_yellow(green) -> None:
+def test_a_red_whose_plan_fails_nothing_elsewhere_reads_yellow(red_search, green) -> None:
     """The moved plan fails nothing but still holds what the first held (an
     open question) or its doors near the cap: YELLOW, never GREEN."""
     first = _red_on(green, fc.STAIR_CHECK, fc.STAIR_ROOM, "MEASURE-COURT-TURNS")
@@ -299,7 +315,7 @@ def test_a_red_whose_plan_fails_nothing_elsewhere_reads_yellow(green) -> None:
         assert out.foundation[pp.KEY]["colour"] == "yellow"
 
 
-def test_a_red_stays_red_where_the_moved_plan_fails_or_holds_anything_new(green) -> None:
+def test_a_red_stays_red_where_the_moved_plan_fails_or_holds_anything_new(red_search, green) -> None:
     first = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
     there = dataclasses.replace(green, drawing=THERE)
     new_hold = _held(there, "MEASURE-COURT-TURNS", reason="COURT_TURNS")

@@ -77,10 +77,13 @@ SPOT_HELD = DOOR_HELD | GRADE_HELD
 #: limit. The ruling's effect reads "a yellow or red preferred plan never
 #: hides a fully passing one".
 DOOR_CHECKS = frozenset({fc.CHECK, fc.STAIR_CHECK, fc.ENTRANCE_CHECK})
-#: Whether a plan RED only on :data:`DOOR_CHECKS` is searched too. Set from
-#: the sampled yield (coordinator 2026-12-13: on where the yield is
-#: worthwhile, off under about 1 %).
-SEARCH_RED = True
+#: Whether a plan RED only on :data:`DOOR_CHECKS` is searched too. Off: the
+#: sampled yield is nil (coordinator 2026-12-13: off under about 1 %). 303
+#: lots drawn at random from run 144's 11,320 RED only on door checks,
+#: stratified by cause and city, screened on rel19 inputs: none opened, to
+#: GREEN or YELLOW; the search added 7.1 s a lot (9.9 s -> 16.9 s, one
+#: process). Hand-off passing-plan-267.handoff.md.
+SEARCH_RED = False
 #: Placements whose doors are read, at most, per listing: each read is one
 #: placement of the foundation model on the elevation model.
 KEEP_MAX = 40
