@@ -73,6 +73,11 @@ class InboundEmail(Base):
     reader_notes: Mapped[list] = mapped_column(
         JSONB().with_variant(JSON(), "sqlite"), nullable=False, default=list
     )
+    # The reading's arithmetic ties (om_checks.CheckReport.as_dict); NULL =
+    # read before the checks existed. FOLLOWUPS 267.
+    om_checks: Mapped[dict | None] = mapped_column(
+        JSONB().with_variant(JSON(), "sqlite"), nullable=True
+    )
 
     # Relationships
     organization: Mapped["Organization"] = relationship(  # type: ignore[name-defined]

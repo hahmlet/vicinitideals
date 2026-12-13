@@ -132,3 +132,113 @@ async def test_persist_om_lines_numbers_each_kind_and_prefills_found_ones(sessio
     assert json.loads(rows["om_expense_1"].suggested_value)["amount"] == 30398.0
     assert rows["om_expense_2"].suggested_value is None
     assert json.loads(rows["om_expense_2"].printed_value)["label"] == "Reserves"
+
+
+# --- the "OM read" email (FOLLOWUPS 267) -------------------------------------
+
+STEPH = "steph@example.org"
+_CHECKS_OFF = {
+    "version": 1, "second_look": True, "missing": ["Property taxes"],
+    "checks": [
+        {"key": "expenses", "label": "Expense lines add up to total expenses", "outcome": "off",
+         "severity": "ask", "detail": "5 lines add to $80,000; the total is $85,400 ($5,400 apart).",
+         "fixed": False},
+        {"key": "noi", "label": "Income less expenses equals NOI", "outcome": "ties",
+         "severity": "ask", "detail": "", "fixed": True},
+        {"key": "cap_rate", "label": "NOI ÷ price matches the cap rate", "outcome": "cannot",
+         "severity": "note", "detail": "", "fixed": False},
+    ],
+}
+_CHECKS_OK = {"version": 1, "second_look": False, "missing": [], "checks": [
+    {"key": "expenses", "label": "Expense lines add up to total expenses", "outcome": "ties",
+     "severity": "ask", "detail": "", "fixed": False}]}
+
+
+def _email_row(sender=STEPH, checks=None, status="pending_review"):
+    import base64
+
+    mime = (f"From: {sender}\r\nMessage-ID: <fwd-123@mail.example>\r\nSubject: Fwd: Fran-Mar OM\r\n\r\nhi")
+    return SimpleNamespace(
+        id=uuid.uuid4(), subject="Fwd: Fran-Mar OM", sender_email=sender, preset=None,
+        om_checks=checks, status=status, error_message="boom",
+        raw_mime_b64=base64.b64encode(mime.encode()).decode(), org_id=uuid.uuid4(),
+    )
+
+
+def _info():
+    return task.ExtractedDealInfo(address="110 NW 15th Ave, Gresham", asking_price=3250000.0)
+
+
+def test_ready_email_says_complete_when_everything_ties():
+    subject, body = task.ready_email(_email_row(checks=_CHECKS_OK), _info())
+    assert subject == "Re: Fwd: Fran-Mar OM"
+    assert "Status: complete. All 1 checks tie." in body
+    assert "asking $3,250,000" in body
+    assert "/review" in body
+
+
+def test_ready_email_lists_what_does_not_add_up_and_what_is_missing():
+    _subject, body = task.ready_email(_email_row(checks=_CHECKS_OFF), _info())
+    assert "Status: needs a look (1 of 2 checks tie)." in body
+    assert "$5,400 apart" in body
+    assert "Not in the OM: Property taxes." in body
+
+
+def test_ready_email_for_a_failed_reading():
+    _subject, body = task.ready_email(_email_row(status="failed"), task.ExtractedDealInfo())
+    assert "could not be read (boom)" in body
+
+
+class _Post:
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, *a, **k):
+        post = self
+
+        class _C:
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *e):
+                return False
+
+            async def post(self, url, json, headers):
+                post.calls.append(json)
+                return SimpleNamespace(status_code=200, text="")
+
+        return _C()
+
+
+async def _send(monkeypatch, row, to=STEPH):
+    import httpx
+
+    post = _Post()
+    monkeypatch.setattr(task.settings, "resend_api_key", "k")
+    monkeypatch.setattr(task.settings, "om_notify_to", to)
+    monkeypatch.setattr(httpx, "AsyncClient", post)
+    await task._notify_org(SimpleNamespace(id=row.org_id), row, _info())
+    return post.calls
+
+
+async def test_forwarded_by_steph_replies_in_the_same_thread(monkeypatch):
+    calls = await _send(monkeypatch, _email_row(checks=_CHECKS_OK))
+    assert len(calls) == 1
+    assert calls[0]["to"] == [STEPH]
+    assert calls[0]["subject"] == "Re: Fwd: Fran-Mar OM"
+    assert calls[0]["headers"] == {"In-Reply-To": "<fwd-123@mail.example>",
+                                   "References": "<fwd-123@mail.example>"}
+
+
+async def test_sent_in_by_anyone_else_goes_only_to_steph(monkeypatch):
+    calls = await _send(monkeypatch, _email_row(sender="broker@outside.example", checks=_CHECKS_OK))
+    assert len(calls) == 1
+    assert calls[0]["to"] == [STEPH]
+    assert "broker@outside.example" not in calls[0]["to"]
+    assert calls[0]["subject"] == "OM read: Fwd: Fran-Mar OM"
+    assert "headers" not in calls[0]
+    assert calls[0]["text"].startswith("Sent in by broker@outside.example.")
+
+
+async def test_no_address_set_sends_nothing(monkeypatch):
+    assert await _send(monkeypatch, _email_row(checks=_CHECKS_OK), to="") == []

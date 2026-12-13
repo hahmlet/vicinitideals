@@ -1021,6 +1021,7 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 | to_address | Text or None | No | Address(es) the email was forwarded to (0156) |
 | preset | str (30) or None | No | `ProjectType` value the address names; NULL = pick on the review page (0156) |
 | reader_notes | JSONB (list) | Yes | Notes from the OM reader shown on the review page (0156). New rows: `{"text", "pins": [{"task_id", "page", "boxes", "quote"} or {"email": true, "quote"}], "decision": "keep"/"dismiss"}`; old rows plain strings. Every note must be kept (copied into `opportunities.notes` with its pages) or dismissed before Create |
+| om_checks | JSONB | No | The reading's arithmetic ties (0158, FOLLOWUPS 267): `{"version", "second_look", "checks": [{"key", "label", "outcome": ties/off/cannot, "severity": ask/note, "detail", "fixed"}], "missing": [labels]}`. `ask` = one table does not add up (Steph decides); `note` = two places disagree, the statement or rent roll is used. NULL = read before the checks. Shown at the head of the review page and in the "OM read" email, which goes only to `settings.om_notify_to`; `scripts/om_check_ledger.py` totals it |
 
 ### 15.2 email_deal_suggestions
 

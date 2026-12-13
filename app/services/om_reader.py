@@ -58,6 +58,12 @@ FIELDS: tuple[FieldSpec, ...] = (
     FieldSpec("cap_rate", "Cap rate", "pct", "current / in-place cap rate at the asking price"),
     FieldSpec("occupancy", "Occupancy", "pct", "current physical occupancy"),
     FieldSpec("gross_rent", "Gross scheduled rent", "money", "current annual gross scheduled / potential rent"),
+    FieldSpec("other_income", "Other income", "money",
+              "current annual other income (laundry, parking, fees, utility bill-backs), the total as printed"),
+    FieldSpec("vacancy_loss", "Vacancy / credit loss", "money",
+              "current annual vacancy and credit loss as printed (an amount, or a percent if only that is printed)"),
+    FieldSpec("effective_gross_income", "Effective gross income", "money",
+              "current annual effective gross income (EGI): income after vacancy, before expenses"),
     FieldSpec("operating_expenses", "Operating expenses", "money", "current annual total operating expenses"),
     FieldSpec("zoning", "Zoning", "text", "zoning designation"),
     FieldSpec("apn", "APN / tax lot", "text", "assessor parcel number(s) / tax lot ID"),
@@ -139,6 +145,9 @@ def instructions() -> str:
         "state outright.\n"
         "- Where a figure appears as both current/in-place and pro forma, give the "
         "current/in-place one.\n"
+        "- Where the summary or marketing pages and the operating statement or rent "
+        "roll give different figures for the same thing, give the statement's (or "
+        "rent roll's) figure and add a note naming both.\n"
         "- Brokers: give every broker or agent the OM names as a contact for the "
         "sale (cover, contact page, footer), co-listing agents from another firm "
         "included: the first as broker_*, then broker2_*, broker3_*. The email "
@@ -272,6 +281,8 @@ class OmReading:
     model: str
     raw_text: str
     lines: list[OmLine] = field(default_factory=list)
+    #: om_checks.CheckReport: the arithmetic ties (FOLLOWUPS 267).
+    checks: Any = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -598,6 +609,70 @@ def build_content(docs: Sequence[OmDocument]) -> list[dict[str, Any]]:
     return content
 
 
+def _line_of(f: OmField) -> str:
+    return f"{f.key} | {f.printed}"
+
+
+def _item_of(item: OmLine) -> str:
+    return f"{item.kind} | {' ; '.join(item.parts)}"
+
+
+def second_look_text(fields: Sequence[OmField], items: Sequence[OmLine], off: Sequence[Any]) -> str:
+    """The question for the second look: only what the failed totals involve."""
+    keys = {k for c in off for k in c.fields}
+    kinds = {k for c in off for k in c.kinds}
+    earlier = [_line_of(f) for f in fields if f.key in keys]
+    earlier += [_item_of(i) for i in items if i.kind in kinds]
+    involved = sorted(keys)
+    return (
+        "\n\nAn earlier reading of these documents gave:\n"
+        + ("\n".join(earlier) or "(nothing for these totals)")
+        + "\n\nThese do not add up:\n"
+        + "\n".join(f"- {c.label}: {c.detail}" for c in off)
+        + "\n\nLook again at the pages involved. Write only these fields ("
+        + ", ".join(involved)
+        + ")"
+        + (" and every " + " and ".join(f"`{k}`" for k in sorted(kinds)) + " line" if kinds else "")
+        + ", in the form above and cited the same way: the corrected value where the "
+        "earlier reading misread or missed one (an income, vacancy or expense line it "
+        "left out), the same value where it was right. Write all the lines of a kind "
+        "again, not only the changed ones. If the document itself does not add up, "
+        "copy its figures exactly as printed anyway and add one `note |` saying which "
+        "column or total does not add up and by how much."
+    )
+
+
+def _ask(client: Any, model: str, effort: str, content: list[dict[str, Any]]) -> Any:
+    with client.beta.messages.stream(
+        model=model,
+        max_tokens=16000,
+        system=SYSTEM,
+        messages=[{"role": "user", "content": content}],
+        output_config={"effort": effort},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+    ) as stream:
+        message = stream.get_final_message()
+    if getattr(message, "stop_reason", None) == "refusal":
+        raise RuntimeError("Claude declined to read this document")
+    return message
+
+
+def _usage(message: Any) -> dict[str, int]:
+    usage = getattr(message, "usage", None)
+    return {
+        "input_tokens": int(getattr(usage, "input_tokens", 0) or 0),
+        "output_tokens": int(getattr(usage, "output_tokens", 0) or 0),
+    }
+
+
+def _merge(old: list[Any], new: list[Any], key: Callable[[Any], str]) -> list[Any]:
+    """``old`` with every entry whose key ``new`` has replaced by ``new``'s."""
+    replaced = {key(x) for x in new}
+    kept = [x for x in old if key(x) not in replaced]
+    return kept + list(new)
+
+
 def read_om(
     docs: Sequence[OmDocument],
     *,
@@ -607,31 +682,48 @@ def read_om(
     client: Any = None,
     page_reader: Callable[[bytes, int], Any] = read_page,
 ) -> OmReading:
-    """Send the documents to Claude, parse the cited lines, check each one."""
+    """Send the documents to Claude, parse the cited lines, check each one.
+
+    Then tie the numbers (``om_checks``); when a total does not tie, ask once
+    more about only those numbers, and keep the second answer only if more
+    totals tie with it (its notes are kept either way).
+    """
+    from app.services import om_checks  # noqa: PLC0415
+
     if client is None:
         import anthropic
 
         client = anthropic.Anthropic(api_key=api_key, timeout=600.0)
-    with client.beta.messages.stream(
-        model=model,
-        max_tokens=16000,
-        system=SYSTEM,
-        messages=[{"role": "user", "content": build_content(docs)}],
-        output_config={"effort": effort},
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-    ) as stream:
-        message = stream.get_final_message()
-    if getattr(message, "stop_reason", None) == "refusal":
-        raise RuntimeError("Claude declined to read this document")
+    message = _ask(client, model, effort, build_content(docs))
     fields, notes, items, raw = parse_reply(message.content)
     verify(fields, docs, page_reader)
     verify_notes(notes, docs, page_reader)
     verify_lines(items, docs, page_reader)
-    usage = getattr(message, "usage", None)
-    use = {
-        "input_tokens": int(getattr(usage, "input_tokens", 0) or 0),
-        "output_tokens": int(getattr(usage, "output_tokens", 0) or 0),
-    }
+    use = _usage(message)
+    report = om_checks.report(fields, items)
+
+    off = om_checks.off_checks(report.checks)
+    if off:
+        content = build_content(docs)
+        content[-1] = {"type": "text", "text": instructions() + second_look_text(fields, items, off)}
+        again = _ask(client, model, effort, content)
+        for k, n in _usage(again).items():
+            use[k] = use.get(k, 0) + n
+        f2, n2, i2, raw2 = parse_reply(again.content)
+        verify(f2, docs, page_reader)
+        verify_notes(n2, docs, page_reader)
+        verify_lines(i2, docs, page_reader)
+        kinds = {i.kind for i in i2}
+        fields2 = _merge(fields, f2, lambda f: f.key)
+        items2 = [i for i in items if i.kind not in kinds] + i2
+        report2 = om_checks.report(fields2, items2, second_look=True, before=report.checks)
+        if report2.tied > report.tied:
+            fields, items, report = fields2, items2, report2
+        else:
+            report.second_look = True
+        notes = notes + n2
+        raw = raw + "\n\n--- second look ---\n" + raw2
+
     return OmReading(fields=fields, notes=notes, usage=use,
-                     model=str(getattr(message, "model", model)), raw_text=raw, lines=items)
+                     model=str(getattr(message, "model", model)), raw_text=raw, lines=items,
+                     checks=report)

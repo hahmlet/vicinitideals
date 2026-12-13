@@ -402,3 +402,28 @@ async def test_ticked_lines_open_in_the_import_step_without_the_local_model(sess
     assert "Real Estate Taxes" in resp.text
     assert not send.called
     assert store[f"proforma:{TASK}:result"]
+
+
+async def test_review_page_shows_the_checks(session):
+    """FOLLOWUPS 267: the ties head the page; a table that does not add up asks Steph."""
+    _org, user, row = await _seed(session)
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", {})
+    assert 'id="om-checks"' not in resp.text  # read before the checks existed
+    row.om_checks = {
+        "version": 1, "second_look": True, "missing": ["Property taxes"],
+        "checks": [
+            {"key": "expenses", "label": "Expense lines add up to total expenses", "outcome": "off",
+             "severity": "ask", "detail": "5 lines add to $80,000; the total is $85,400 ($5,400 apart).",
+             "fixed": False},
+            {"key": "noi", "label": "Income less expenses equals NOI", "outcome": "ties",
+             "severity": "ask", "detail": "Income $1 less expenses $1 is $0; NOI is $0.", "fixed": True},
+        ],
+    }
+    await session.commit()
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", {})
+    assert resp.status_code == 200, resp.text
+    assert 'id="om-checks"' in resp.text
+    assert "Needs a look — 1 of 2 checks tie" in resp.text
+    assert "($5,400 apart)" in resp.text and "which figure is right?" in resp.text
+    assert "fixed on the second look" in resp.text
+    assert "Not in the OM: Property taxes" in resp.text
