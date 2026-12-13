@@ -1,6 +1,6 @@
 # 267. OMs at volume: self-checking read, pick one model, broker email for gaps
 
-**Status:** offered 12-13; waiting on Steph's go-ahead and four choices (below).
+**Status:** 12-13 Steph: build slices 1-2 (self-checks + second look) and measure on real OMs before deciding the rest. Building on feature/om-intake.
 
 **Steph's goal (12-13):** send OMs at a high rate; about 30 seconds of human
 thought per OM; a fully built deal in Viciniti Deals when the OM has the numbers;
@@ -30,10 +30,15 @@ review page: `app/templates/email_deal_review.html`; create path:
 6. **Accuracy ledger.** Each OM records ties passed first time, fixed by the second
    look, and left to Steph; read it after the next 20-30 OMs.
 
-**Choices pending (asked 12-13):** go-ahead; when the OM disagrees with itself
-(cautious figure + flag, or stop); the models not picked (save as alternates or
-drop); missing numbers (fill with a labelled estimate, or leave blank until the
-broker answers).
+**Steph's choices (12-13):**
+- Go-ahead: self-checks only first; decide the rest after seeing them on real OMs.
+- OM disagrees with itself across pages: use the number from the actual income or
+  expense sheet (operating statement / rent roll), not the marketing pages. If one
+  table disagrees with itself (a column does not sum), ask Steph.
+- Models not picked: keep them as alternate scenarios on the deal.
+- Missing numbers: leave blank until the broker answers (no estimate); broker note.
+- Steph's frame: OM to a deal evaluated on real financing from the pre-made
+  financing template, in about a minute of human work.
 
 Evidence so far: one real OM (Fran-Mar, 22 units) -- 20/20 fields boxed, 12 rent-roll
 lines, 6 expenses summing to the OM's total to the cent; one real internal
