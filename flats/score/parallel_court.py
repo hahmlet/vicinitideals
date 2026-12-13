@@ -322,10 +322,11 @@ def main(argv: list[str] | None = None) -> int:
         for s in shapes:
             print(s.key, "held" if s.key in rows else "UNSEARCHED")
         return 0
-    # The courts most likely usable as drawn first (a wide lane, few
-    # stalls): each answers in minutes, and the ledger fills before the
-    # narrow lanes' long failing searches begin.
-    shapes.sort(key=lambda s: (0 < s.lane_ft < 12, s.stalls, s.key))
+    # The courts most likely usable as drawn first (a wide lane, the full
+    # 24 ft aisle, the pod's four stalls): each passes in about half an
+    # hour on one core here, and the ledger fills before the narrow
+    # aisles' and lanes' failing searches (about 50 minutes a try) begin.
+    shapes.sort(key=lambda s: (0 < s.lane_ft < 12, s.aisle_ft < AISLE_FT, -s.stalls, s.key))
     for shape in shapes:
         row = rows.get(shape.key)
         if row is None:
