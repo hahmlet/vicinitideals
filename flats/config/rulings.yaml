@@ -9556,3 +9556,68 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+# --- Coordinator calls 2026-12-13 (lane greenway-105; FOLLOWUPS 105 Ch. 28, FOLLOWUPS 263 D15) ---
+
+- id: 2026-12-13-wilsonville-greenway-yellow
+  kind: ruling
+  date: 2026-12-13
+  scope:
+    county: clackamas
+    city: wilsonville
+  question: >-
+    Wilsonville's Willamette River Greenway (WDC 4.500-4.514) puts every
+    house under a Greenway Conditional Use Permit (4.508) and a 75 ft
+    top-of-bank setback (4.514(.04)) nothing measures. The city's GIS layer
+    and its June 2023 greenway map disagree: the map takes in about 15 ac
+    south of the river (Curry Dr to Illahee Ct) the layer leaves out. What
+    colour, and which boundary?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Steph's
+    2026-12-12 greenway rulings for Oregon City and Milwaukie ("both yellow
+    for a closer look, matching the Clackamas greenway answer") extend to
+    Wilsonville by analogy: the same river, a greenway permit the code
+    requires. Where the city's layer and its June 2023 map disagree, both are
+    held (the union), as the state's 1976 line already was.
+  effect: >-
+    A Wilsonville lot the greenway reaches (the city layer, the state-line
+    faces, or the June 2023 map's extra 14.9 ac with a 22 ft drawn-line edge)
+    is YELLOW for a look: RESOURCE-PERMIT wilsonville_greenway,
+    CLOSER_LOOK_RESOURCE. Never RED from this rule. The 14.9 ac added on
+    2026-12-13 reaches 46 more taxlots, all RED on run 144 (44 condominium
+    unit footprints of 500-900 sq ft and two large lots already RED): no
+    GREEN moves.
+  source: coordinator call 2026-12-13 (lane greenway-105, FOLLOWUPS 263 D15), by analogy to 2026-12-12-greenway-permit-yellow-oregon-city and 2026-12-12-greenway-permit-yellow-milwaukie (on main)
+  encoded_in:
+    - flats/rules/resource_overlays.py
+    - flats/config/areas/or/clackamas/wilsonville/willamette-river-greenway.geojson
+    - scripts/flats_wilsonville_greenway_2023.py
+
+- id: 2026-12-13-west-linn-greenway-yellow
+  kind: ruling
+  date: 2026-12-13
+  scope:
+    county: clackamas
+    city: west-linn
+  question: >-
+    West Linn's Willamette and Tualatin River Protection Area permit
+    (WLCDC 28.030.A.3) is a quasi-judicial hearing for a lot in the area
+    that holds a Metro HCA; on HCA land the house and its impermeable
+    surfaces may total 5,000 sq ft (28.110.B.4). Does the cap make such a lot
+    RED, and what colour is the permit?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The cap does not
+    bind the pod: its building is 2,400 sq ft, and water-permeable driveways,
+    paths and patios do not count (28.110.B.4-5), which 28.110.N requires on
+    moderate and high HCA land anyway. The permit itself is YELLOW, by
+    analogy to Steph's 2026-12-12 Oregon City and Milwaukie greenway rulings.
+  effect: >-
+    No change in colour: a West Linn lot in the protection area holding an
+    HCA stays YELLOW (RESOURCE-PERMIT west_linn_river_protection,
+    CLOSER_LOOK_RESOURCE), never RED from Chapter 28; the reason words now
+    say the 2,400 sq ft building meets the cap with porous paving and that
+    the 15 ft setback from the non-HCA edge (28.110.C) is unmeasured.
+  source: coordinator call 2026-12-13 (lane greenway-105, FOLLOWUPS 105 West Linn Chapter 28), by analogy to 2026-12-12-greenway-permit-yellow-oregon-city and 2026-12-12-greenway-permit-yellow-milwaukie (on main)
+  encoded_in:
+    - flats/rules/resource_overlays.py
+    - flats/config/areas/or/clackamas/west-linn/ch28-river-protection-hca.geojson
