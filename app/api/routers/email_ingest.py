@@ -295,6 +295,7 @@ async def email_deal_review(
 
     from app.services.om_presets import PRESET_LABELS  # noqa: PLC0415
 
+    from app.services.om_checks import summarize as summarize_checks  # noqa: PLC0415
     from app.services.om_reader import BROKER_KEYS  # noqa: PLC0415
 
     all_fields = _om_review_fields(suggestions)
@@ -313,6 +314,7 @@ async def email_deal_review(
         "om_fields": om_fields,
         "om_brokers": om_brokers,
         "om_notes": om_notes,
+        "om_checks": summarize_checks(email_row.om_checks),
         "om_units": om_lines["unit"],
         "om_expenses": om_lines["expense"],
         "opex_categories": _opex_categories(),

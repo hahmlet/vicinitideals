@@ -101,3 +101,10 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
             before_total = total.inner_text()
             ticked.first.uncheck()
             expect(total).not_to_have_text(before_total)
+
+    # Arithmetic ties (FOLLOWUPS 267): when the email was read with the checks,
+    # the box heads the form with a status line and one row per check.
+    checks = page.locator("#om-checks")
+    if checks.count():
+        expect(checks.locator(".om-checks-head")).to_contain_text("checks tie")
+        expect(checks.locator("li.om-check").first).to_be_visible()

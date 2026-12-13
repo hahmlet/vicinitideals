@@ -1,6 +1,6 @@
-# 267. OMs at volume: self-checking read, pick one model, broker email for gaps
+# 268. OMs at volume: self-checking read, pick one model, broker email for gaps
 
-**Status:** 12-13 Steph: build slices 1-2 (self-checks + second look) and measure on real OMs before deciding the rest. Building on feature/om-intake.
+**Status:** 12-13 slices 1-2 LIVE (3a1ab401a, merged 4fe34c6e5): five ties, one second look, checks box on the review page, stored on `inbound_emails.om_checks` (0158). Plus Steph's ask: the "OM read" email says complete or what is off/missing, and goes ONLY to `OM_NOTIFY_TO` in VM 114 `.env` (threaded reply when that address forwarded it; separate summary otherwise; a failed read is emailed too). Fran-Mar copy 2 re-read: 5/5 tie, no second look; the real email sent 12-13. NEXT: after 20-30 real OMs run `docker compose exec -T -e PYTHONPATH=/app worker-default python scripts/om_check_ledger.py`, report the rates to Steph, and ask about slices 3-5 (pick one model, one-click create with the financing template, broker note). Was numbered 267 until 12-13 (another item took 267 the same day); code comments still say 267.
 
 **Steph's goal (12-13):** send OMs at a high rate; about 30 seconds of human
 thought per OM; a fully built deal in Viciniti Deals when the OM has the numbers;

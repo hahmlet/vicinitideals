@@ -85,6 +85,19 @@
 .om-page-wrap.current .om-page-label { color: #dc2626; }
 .om-page img:not(.loaded) { aspect-ratio: 8.5 / 11; background: #fff; }
 .om-sub { font-weight: 400; text-transform: none; letter-spacing: 0; }
+.om-checks { border: 1px solid var(--border, #e5e7eb); border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; font-size: 13px; }
+.om-checks-ok { border-color: #86efac; background: #f0fdf4; }
+.om-checks-look { border-color: #fcd34d; background: #fffbeb; }
+.om-checks-head { font-weight: 600; margin-bottom: 4px; }
+.om-checks ul { list-style: none; margin: 0; padding: 0; }
+.om-check { padding: 3px 0; }
+.om-check-mark { display: inline-block; width: 16px; font-weight: 700; }
+.om-check-ties .om-check-mark { color: #16a34a; }
+.om-check-off-ask .om-check-mark { color: #dc2626; }
+.om-check-off-note .om-check-mark { color: #d97706; }
+.om-check-cannot { color: var(--text-muted, #6b7280); }
+.om-check-detail { margin-left: 16px; font-size: 12px; color: var(--text-muted, #4b5563); }
+.om-check-missing { margin-top: 6px; font-weight: 600; }
 .om-note { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; }
 .om-note[data-decision="keep"] { border-color: #86efac; background: #f0fdf4; }
 .om-note[data-decision="dismiss"] { border-color: var(--border); background: var(--surface); color: var(--text-muted); }
@@ -225,6 +238,27 @@
     {% endif %}
 
     <form method="POST" action="/ui/deals/email/{{ email.id }}/create-deals" id="om-form">
+      {% if om_checks %}
+      <div class="om-checks {{ 'om-checks-ok' if om_checks.complete else 'om-checks-look' }}" id="om-checks">
+        <div class="om-checks-head">
+          {% if om_checks.complete %}✓ Complete — all {{ om_checks.run }} checks tie
+          {% else %}Needs a look — {{ om_checks.tied }} of {{ om_checks.run }} checks tie{% endif %}
+          {% if om_checks.second_look %}<span class="om-sub">(Claude took a second look)</span>{% endif %}
+        </div>
+        <ul>
+          {% for c in om_checks.checks %}
+          <li class="om-check om-check-{{ c.outcome }}{% if c.outcome == 'off' %}-{{ c.severity }}{% endif %}" data-check="{{ c.key }}">
+            <span class="om-check-mark">{% if c.outcome == 'ties' %}✓{% elif c.outcome == 'off' %}✗{% else %}–{% endif %}</span>
+            <b>{{ c.label }}</b>{% if c.fixed %} <span class="om-sub">(fixed on the second look)</span>{% endif %}
+            <div class="om-check-detail">{{ c.detail }}{% if c.outcome == 'off' and c.severity == 'ask' %} The OM's own table does not add up: which figure is right?{% endif %}</div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if om_checks.missing %}
+        <div class="om-check-missing" id="om-missing">Not in the OM: {{ om_checks.missing | join(', ') }}</div>
+        {% endif %}
+      </div>
+      {% endif %}
       {% if om_notes %}
       <div class="pane-title">Things to check
         <span class="om-sub">— look at each on its page, then keep it on the deal’s notes or dismiss it
