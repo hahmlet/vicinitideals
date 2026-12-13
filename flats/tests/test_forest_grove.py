@@ -138,10 +138,15 @@ def test_tct_holds_table_3_11_as_printed(city) -> None:
     assert tct["parking_front_prohibited"].under(()).value is True
     assert tct["building_frontage_min_pct"].under(()).value == 75
     # Held, not taken from the table's 0: the land division's front utility
-    # easement, and Article 8's buffers on interior lines.
+    # easement. The interior buffers are the review's to add (footnote [4],
+    # "may ... as a guideline"): the printed 0, named in the review's flag
+    # (COORDINATOR CALL 2026-12-13-forest-grove-tct-buffer-by-review).
     assert tct["setback_front_ft"].under(()).value == 10
-    assert tct["setback_side_ft"].under(()).value == 10
-    assert tct["setback_rear_ft"].under(("abuts_industrial_zone",)).value == 25
+    for field in ("setback_side_ft", "setback_rear_ft", "parking_lot_line_buffer_ft"):
+        for active in ((), ("abuts_industrial_zone",)):
+            got = tct[field].under(active)
+            assert got.value == 0 and got.prov.quote.startswith(table), (field, active)
+    assert "buffers" in tct["review_discretion"].under(()).prov.cite
     assert tct["min_frontage_ft"].under(()).value == 15
     assert tct["review_discretion"].under(()).value == "conditions"
 

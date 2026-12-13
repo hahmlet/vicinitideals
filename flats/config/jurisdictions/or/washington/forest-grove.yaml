@@ -1438,7 +1438,7 @@ zones:
     # with conditions or deny" (17.1.530, L4): the conditions tier, as CC.
     review_discretion:
       value: conditions
-      cite: "Forest Grove FGDC 17.3.440 (design review for all development in the Town Center zones), 17.2.320 and 17.2.350 (Track 1: the clear and objective standards of the zone and Article 8) and 17.1.530 (the Director may approve, approve with conditions or deny)"
+      cite: "Forest Grove FGDC 17.3.440 (design review for all development in the Town Center zones), 17.2.320 and 17.2.350 (Track 1: the clear and objective standards of the zone and Article 8) and 17.1.530 (the Director may approve, approve with conditions or deny); the review may add side and rear buffers of 6 to 25 feet (Table 3-11 footnote [4], 17.8.425 Tables 8-2 and 8-3 as a guideline), not held"
       quote: "or/washington/forest-grove/17.3/17.3.440.txt#L3-L4"
       via: "or/washington/forest-grove/17.2/17.2.320.txt#L6-L7"
     # LOT STANDARDS. Table 3-11 prints no lot area, width or depth for the
@@ -1586,47 +1586,33 @@ zones:
     # rear yard setbacks may be required through Design Review when needed to
     # provide a transition between zones or different land uses. The
     # screening and buffering standards in Article 8 will be used as a
-    # guideline" (L37-L38). 17.3.440 puts Town Center development under
-    # Article 8's standards, and 17.8.425 says buffering "is required" between
-    # uses of a different type "in accordance with the matrices" (A.2, L5),
-    # Table 8-2 "shall be used" (D.1, L48); no building, accessway or parking
-    # area may stand in one (B.2, L9-L11). Table 8-2's row for an attached
-    # project of one to five units asks buffer A beside a detached house, B
-    # beside five or more units, D beside a commercial or institutional zone
-    # (10 ft at least each), C beside a Town Center zone (6) and E beside an
-    # industrial zone (25). The neighbour's use is not measured and the
-    # review "may" ask the strip, so it is held as CC holds it: 10 ft on
-    # every interior line, 25 where an industrial zone is across one (the
-    # safe side; whether footnote [4] lets the strip go is a question).
+    # guideline" (L37-L38). The strip is the review's to add ("may ... when
+    # needed"), with Table 8-2 a guideline, not a printed yard: Table 8-2's
+    # row for an attached project of one to five units would ask buffer A
+    # beside a detached house, B beside five or more units, D beside a
+    # commercial or institutional zone (10 ft at least each), C beside a
+    # Town Center zone (6) and E beside an industrial zone (25), with no
+    # building, accessway or parking area in it (17.8.425.txt#L9-L11,
+    # L61-L71, L90-L99). That is the "may add conditions" tier, and a
+    # condition added must itself be clear and objective: held at the
+    # printed 0 and named in the review's CLEAR-OBJECTIVE flag (COORDINATOR
+    # CALL 2026-12-13, rulings.yaml 2026-12-13-forest-grove-tct-buffer-by-
+    # review, under 2026-10-15-clear-objective-green-flag). The parking
+    # strip is the same buffer (B.2), so it goes the same way. CC differs:
+    # its footnote [2] says the setbacks "are required" (17.3.330.txt#L30).
     setback_side_ft:
-      value: 10
-      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers A, B and D, 10 feet at least, held on every interior line (Table 3-11's TCT side setback is 0, with buffers 'used as a guideline' through design review, footnote [4])
-      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L5,L9-L11,L61-L71,L90-L91,L95-L97"
-      via: "or/washington/forest-grove/17.3/17.3.430.txt#L27,L37-L38"
-      variants:
-        - value: 25
-          when: [abuts_industrial_zone]
-          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least; held off every interior line
-          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+      value: 0
+      cite: "Forest Grove FGDC 17.3.430 Table 3-11, TCT side setback 0; footnote [4], side and rear setbacks may be required through Design Review, Article 8's buffers (17.8.425, 6 to 25 feet) used as a guideline -- a possible review condition, flagged CLEAR-OBJECTIVE"
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L27,L37-L38"
     setback_rear_ft:
-      value: 10
-      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers A, B and D, 10 feet at least, held on every interior line (Table 3-11's TCT rear setback is 0, with buffers 'used as a guideline' through design review, footnote [4])
-      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L5,L9-L11,L61-L71,L90-L91,L95-L97"
-      via: "or/washington/forest-grove/17.3/17.3.430.txt#L27,L37-L38"
-      variants:
-        - value: 25
-          when: [abuts_industrial_zone]
-          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least; held off every interior line
-          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+      value: 0
+      cite: "Forest Grove FGDC 17.3.430 Table 3-11, TCT rear setback 0; footnote [4], side and rear setbacks may be required through Design Review, Article 8's buffers (17.8.425, 6 to 25 feet) used as a guideline -- a possible review condition, flagged CLEAR-OBJECTIVE"
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L27,L37-L38"
     parking_lot_line_buffer_ft:
-      value: 10
-      cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, no accessways or parking areas in a buffer area; buffers A, B and D, 10 feet
-      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L90-L91,L95-L97"
-      variants:
-        - value: 25
-          when: [abuts_industrial_zone]
-          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer E beside an industrial zone, 25 feet, no parking areas in it
-          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+      value: 0
+      cite: "Forest Grove FGDC 17.3.430 Table 3-11 footnote [4], a buffer (17.8.425 B.2: no parking areas in it) only where Design Review requires one, Article 8 a guideline -- a possible review condition, flagged CLEAR-OBJECTIVE"
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L27,L37-L38"
+      via: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11"
     parking_lot_line_buffer_binds:
       value: true
       cite: "Forest Grove FGDC 17.12.210 ZONED FOR RESIDENTIAL USE excludes lands zoned primarily for commercial or mixed uses; TCT is a zone of mixed retail, office, light industrial and residential uses (17.3.410 B) with no detached house (Table 3-10)"
@@ -1669,8 +1655,8 @@ zones:
       no lot size; 15 ft frontage a lot and no through lots; 16.22 to 40
       units a net acre, the floor only on half an acre and up (and the use
       rides on it); FAR 0.5 to 4; 16 ft to 4 stories; 10 ft front (the
-      utility easement) to 15 ft; facades along 75% of the frontage; 10 ft
-      buffers on interior lines held (25 beside industrial); no parking
+      utility easement) to 15 ft; facades along 75% of the frontage; side
+      and rear 0, the review's possible buffer flagged (CLEAR-OBJECTIVE); no parking
       required, none in front; 5% landscaped. RED in the Clark and
       Walker-Naylor historic districts.
   INST:

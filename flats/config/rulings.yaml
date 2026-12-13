@@ -9556,3 +9556,38 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+- id: 2026-12-13-forest-grove-tct-buffer-by-review
+  kind: ruling
+  date: 2026-12-13
+  scope:
+    county: washington
+    city: forest-grove
+    zones: [TCT]
+  question: >-
+    Forest Grove's Table 3-11 prints TCT side and rear setbacks of 0, and
+    footnote [4] says they "may be required through Design Review when
+    needed to provide a transition between zones or different land uses",
+    with Article 8's screening and buffering standards (17.8.425, 6 to 25
+    feet) "used as a guideline" (17.3.430.txt#L27,L37-L38). Hold the
+    buffer strip on every interior line, or the printed 0?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The printed 0.
+    A strip the review may add is the "may add conditions" tier, which
+    2026-10-15-clear-objective-green-flag rules GREEN with a flag, because
+    any condition added must itself be clear and objective. The possible
+    buffer is named in the review's CLEAR-OBJECTIVE flag. The parking strip
+    (17.8.425 B.2) is the same buffer and goes the same way. Not extended
+    to CC: its Table 3-9 footnote [2] says side or rear setbacks "are
+    required" where CC abuts a residential zone (17.3.330.txt#L29-L30), a
+    measured requirement, so CC keeps its held 10/25 ft. The 10 ft front
+    (the land division's utility easement, 17.8.905 E.1) is a measured
+    requirement and stays.
+  effect: >-
+    forest-grove.yaml TCT setback_side_ft, setback_rear_ft and
+    parking_lot_line_buffer_ft 0 (were 10, 25 beside industrial);
+    review_discretion's cite names the possible buffer. Expected moves: TCT
+    lots narrower than about 100 ft that fit the pod without the strips
+    RED -> GREEN (with CLEAR-OBJECTIVE) or YELLOW; no lot gets worse.
+  source: coordinator 2026-12-13 (fg-tct brief follow-up), under 2026-10-15-clear-objective-green-flag
+  encoded_in: [flats/config/jurisdictions/or/washington/forest-grove.yaml]
