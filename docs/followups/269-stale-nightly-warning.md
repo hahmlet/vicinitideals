@@ -2,7 +2,7 @@
 
 [Claude] [scan: NO]
 
-STATUS 12-13: BUILT on flats/stale-nightly-268 (a0138edff nightly-status endpoint + a FLATS nightly line at session start, d97e74337 makes it public like /health; stale after 36 h; adds a line to the daily ci_local print), shipping now. Root cause (String(80) overflow) fixed on main 1f432c242.
+STATUS 12-13: LIVE on main de89f8fa3 (anonymous /api/flats/nightly-status + FLATS nightly line at session start and in the daily ci_local print; stale after 36 h) and 7958581a3 (honest User-Agent; the edge refused Python's default). Reads STALE until the 12-14 nightly; close when it reads ok. Root cause (String(80) overflow) fixed on main 1f432c242.
 
 From 80 (e), lane flag-history-80e (2026-12-13): the nightly flag sync and the nightly check report failed silently
 every night from run 124 (mid-November) to 2026-12-13 -- a String(80) column overflow -- and nobody saw it for a month.
