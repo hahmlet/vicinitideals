@@ -57,6 +57,24 @@ only 192.168.1.0/24 in; `/etc/wsl.conf` turns systemd on; a Windows scheduled ta
 and ignores the lid. A Windows update reboot takes the machine out of the pool
 until the task brings it back: time lost, never an answer.
 
+## The dashboard: compute.ketch.media
+
+`scripts/pool/dashboard.py` runs on 137 as the systemd unit `flats-compute-dash`
+(system Python, standard library only, port 8766). Every 15 s it probes each machine
+in `/root/pool/machines.json` (137 locally, the rest over SSH with the pool key), reads
+every bridge running on 137 (chunks done of the total its log announces, chunks per
+machine from `parts/pool.jsonl`, pace over the last hour) and lists the scans in
+`/root/pool/planned.json` -- a JSON list of `{"name", "when", "notes"}` that whoever
+schedules scans keeps current. It reads only; it never starts or stops anything.
+`/status.json` gives the same as data.
+
+NGINX Proxy Manager (LXC 109) serves it at https://compute.ketch.media from a
+hand-written server block in `/data/nginx/custom/http.conf` (NPM includes that file;
+it is not in NPM's database, so the admin UI does not show it). It admits
+192.168.1.0/24 only: from home, requests come in from the router (192.168.1.1),
+from outside with their own address and are refused. A new machine is added to
+`machines.json` (name, address, specs); the service rereads it every 15 s.
+
 ## Setting up a machine
 
 On the machine (as root), after a Debian 12 install with only "SSH server" and

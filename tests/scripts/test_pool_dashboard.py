@@ -1,0 +1,99 @@
+"""scripts/pool/dashboard.py: the compute.ketch.media page reads probes, logs and parts right."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+
+_spec = importlib.util.spec_from_file_location(
+    "pool_dashboard", Path(__file__).resolve().parents[2] / "scripts" / "pool" / "dashboard.py"
+)
+dash = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(dash)
+
+
+def test_a_probe_reads_as_numbers():
+    text = "3.12 2.90 2.75 3/812 99\n20\n13020 6100\n6\n5\nactive\n6\n\n8222.51\n"
+    p = dash.parse_probe(text)
+    assert p["load1"] == 3.12 and p["threads"] == 20
+    assert (p["mem_total_mb"], p["mem_avail_mb"]) == (13020, 6100)
+    assert (p["slots"], p["busy"], p["service"], p["lent"]) == (6, 5, "active", 6)
+    assert p["uptime_s"] == 8222.51
+
+
+def test_a_machine_without_the_pool_service_still_reads():
+    p = dash.parse_probe("0.10 0.20 0.30 1/2 3\n4\n8000 7000\n0\n0\ninactive\n\n7.0\n")
+    assert p["slots"] == 0 and p["service"] == "inactive" and p["lent"] is None and p["uptime_s"] == 7.0
+
+
+def test_ps_finds_the_bridge_and_other_jobs():
+    ps = "\n".join([
+        " 2029856 31000 /root/code/vicinitideals/.venv/bin/python -m flats.ingest.quadfit --s4 a.parquet "
+        "--out /root/rel19_full/new --pool auto --chunk-size 50",
+        " 1810830 900 python -m flats.ingest.quadfit --out /root/rel17_bound/tbase --tlid-file /x.txt --no-cache",
+        " 77 50 bash /root/pool/proof2.sh",
+        " 78 50 python3 /root/pool/dashboard.py",
+        " 79 50 ray::_Screener.screen",
+    ])
+    bridges, others = dash.parse_ps(ps)
+    assert [b["out"] for b in bridges] == ["/root/rel19_full/new", "/root/rel17_bound/tbase"]
+    assert bridges[0]["pool"] and not bridges[0]["tlid_file"]
+    assert bridges[1]["tlid_file"] and not bridges[1]["pool"]
+    assert [o["pid"] for o in others] == [77]
+
+
+def test_the_log_gives_the_last_announced_total_and_stages():
+    log = ("== sync start x\nbridge: 10 lots in 1 chunks, 1 processes\n== bridge attempt a\n"
+           "bridge: 442,502 lots in 8851 chunks, 1 processes, costliest first\n")
+    got = dash.parse_log(log)
+    assert got["chunks_total"] == 8851 and got["lots_total"] == 442502
+    assert got["stages"] == ["== sync start x", "== bridge attempt a"]
+    assert got["costliest_first"] is True
+    assert dash.parse_log("bridge: 10 lots in 1 chunks, 1 processes\n")["costliest_first"] is False
+
+
+def test_parts_count_by_machine_and_pace(tmp_path: Path):
+    parts = tmp_path / "parts"
+    parts.mkdir()
+    now = 1_000_000.0
+    for n, age in [(1, 30), (2, 100), (3, 5000)]:
+        f = parts / f"{n:05d}.parquet"
+        f.write_bytes(b"x")
+        os.utime(f, (now - age, now - age))
+    (parts / "timings.parquet").write_bytes(b"x")  # not a part
+    (parts / "pool.jsonl").write_text("\n".join(json.dumps(r) for r in [
+        {"part": 1, "machine": "pool-laptop2"}, {"part": 2, "machine": "lot-analysis"},
+        {"part": 3, "machine": "lot-analysis"}, "not json"]) + "\n")
+    got = dash.parts_progress(parts, now, window=3600)
+    assert got["chunks_done"] == 3
+    assert got["by_machine"] == {"lot-analysis": 2, "pool-laptop2": 1}
+    assert got["last_hour_by_machine"] == {"lot-analysis": 1, "pool-laptop2": 1}
+    assert got["per_hour"] == 2.0
+
+
+def test_the_page_shows_machines_progress_and_escapes_text():
+    snap = {
+        "updated": 0, "ray_nodes": 3,
+        "machines": [
+            {"name": "pool-laptop2", "specs": "i7-12700H", "online": True, "load1": 3.0, "threads": 20,
+             "lent": 6, "slots": 6, "busy": 5, "mem_total_mb": 13000, "mem_avail_mb": 6000, "service": "active",
+             "uptime_s": 7200},
+            {"name": "pool-pc", "specs": "<b>x</b>", "online": False, "error": "timeout"},
+        ],
+        "scans": [{"name": "rel19_full", "kind": "full", "pool": True, "elapsed_s": 3600, "chunks_total": 200,
+                   "chunks_done": 50, "per_hour": 25.0, "seconds_left": 6 * 3600,
+                   "by_machine": {"pool-laptop2": 50}, "last_hour_by_machine": {}, "stages": ["== bridge start"]}],
+        "other_jobs": [], "planned": [{"name": "rel20", "when": "after rel19"}],
+    }
+    page = dash.render(snap)
+    assert "pool-laptop2" in page and "offline" in page and "5 / 6" in page
+    assert "50</b> of 200 batches (25.0%)" in page and "6h 00m" in page
+    assert "pace picks up" not in page
+    assert "rel20" in page and "&lt;b&gt;x&lt;/b&gt;" in page and "<b>x</b>" not in page
+
+
+def test_no_scan_and_nothing_planned_say_so():
+    page = dash.render({"updated": 0, "machines": [], "scans": [], "other_jobs": [], "planned": []})
+    assert "No scan is running." in page and "Nothing listed." in page
