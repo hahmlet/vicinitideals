@@ -149,8 +149,10 @@ def test_the_call_goes_out_without_a_key_when_none_is_set(monkeypatch):
     monkeypatch.setattr(ci, "_env_file_value", lambda name: "")
     monkeypatch.setattr(ci.urllib.request, "urlopen", fake_open)
     assert ci.fetch_nightly_status() == {"last_flag_sync_ok": None}
-    assert seen["headers"] == {} and seen["url"].endswith("/api/flats/nightly-status")
+    assert "X-api-key" not in seen["headers"] and seen["url"].endswith("/api/flats/nightly-status")
 
     monkeypatch.setenv("VICINITIDEALS_API_KEY", "k")
     ci.fetch_nightly_status()
-    assert seen["headers"] == {"X-api-key": "k"}
+    assert seen["headers"]["X-api-key"] == "k"
+    # an honest client name: the site's edge refuses Python's default one (403)
+    assert seen["headers"]["User-agent"] == "vicinitideals-ci-local"

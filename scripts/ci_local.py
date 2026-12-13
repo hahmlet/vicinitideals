@@ -515,7 +515,8 @@ def fetch_nightly_status() -> dict:
     key = os.environ.get("VICINITIDEALS_API_KEY") or _env_file_value("VICINITIDEALS_API_KEY")
     base = os.environ.get("VICINITIDEALS_BASE_URL") or os.environ.get("APP_BASE_URL") or NIGHTLY_URL
     req = urllib.request.Request(f"{base.rstrip('/')}/api/flats/nightly-status",
-                                 headers={"X-API-Key": key} if key else {})
+                                 headers={"User-Agent": "vicinitideals-ci-local",
+                                          **({"X-API-Key": key} if key else {})})
     with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310 - our own site
         return json.loads(resp.read().decode("utf-8"))
 
