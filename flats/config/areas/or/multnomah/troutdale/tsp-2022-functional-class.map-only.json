@@ -1,0 +1,14 @@
+{
+  "status": "map only, needs tracing",
+  "source_url": "https://www.troutdaleoregon.gov/DocumentCenter/View/2556/2014-Transportation-System-Plan-Amended-2022",
+  "retrieved": "2026-12-13",
+  "sha256": "5170464ee3c5a61f4db4dfa9e61063ce2ae9cb5b2fb63c1991eb392d861d0433",
+  "sha256_scope": "whole source file as downloaded",
+  "source_pages": "Fig 1-5, Fig 4-6",
+  "pages_in_file": 2,
+  "source_pdf_pages": [
+    23,
+    100
+  ],
+  "note": "Troutdale TSP 2014 amended 2022 (Ord. 881, 2022-12-13). PDF p23 = Figure 1-5 and PDF p100 = Figure 4-6, both Functional Classification Plan, GIS stamp Classification_Update 2022-12-01. Table 1-4 is PDF p21, Table 4-8 is PDF p96 (in stored text tsp.2014-amended-2022.txt)."
+}
