@@ -40,6 +40,23 @@ notes: >-
   read as binding the pod. Density rounding (17.30.20 D) and the
   flood-and-slope density transfer (17.30.20 B) are not applied.
 
+  RE-READ 2026-12-13 (FOLLOWUPS 53(f)). Two of the notes above are out of
+  date. The review is no longer a YELLOW: inside the urban growth boundary
+  ORS 197A.400 makes the city apply clear and objective standards, so the
+  Type II and Type III review read GREEN with the CLEAR-OBJECTIVE flag
+  (Steph 2026-10-15). The 20 feet is no longer charged on every street: the
+  local_street condition is now answered from the traced TSP Figure 13
+  (flats/config/areas/or/clackamas/sandy/transit-streets*.geojson, the map
+  17.80.20 and 17.82 name the streets by) beside the quiet-street rule
+  (rulings.yaml 2026-10-09-quiet-street-both-agree): a lot is on local
+  streets only when every street it touches reads clear of Figure 13's
+  classified and bus-route lines AND Metro and OpenStreetMap both rank it
+  local; a street Figure 13 classifies answers "not local"; anything else
+  stays unanswered and keeps the 20 (flats/ingest/quadfit.py
+  traced_local_street). The aisle stays at 25 (see THE AISLE below). The
+  overlays named in the doubts are held: FSH (YELLOW, flood area RED),
+  Bornstedt Village, landslide and vision clearance.
+
   17.30.20 B.3 IS NOT ONLY A TRANSFER (FOLLOWUPS 232, recorded 2026-11-29).
   The maximum is "the lesser of" NSA times the zone maximum and USA times the
   zone maximum times 1.5 (sdc.17.30.txt#L77-L85), so on a site whose
@@ -2719,7 +2736,12 @@ defaults:
   # THE AISLE. 17.98.60 C, the 90 degree row: 20 feet single sided one-way,
   # 22 single sided two-way, 25 double sided either way (L302-L303). The
   # court the pod draws may have stalls on both sides, so the double-sided 25
-  # is held for both directions.
+  # is held for both directions. RE-READ 2026-12-13 (FOLLOWUPS 53(f)): the
+  # screen draws one row, so 22 two-way and 20 one-way are the exact figures,
+  # but the turns ledger (flats/config/court_turns.json) holds no 9x18 court
+  # shape with a 22 or 20 ft aisle; lowering it now would leave every Sandy
+  # court unsearched (no GREEN) until flats.score.turns adds them. Kept at 25,
+  # which errs only toward YELLOW/RED; lowering it is a follow-up.
   parking_aisle_two_way_ft:
     value: 25
     cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (25 ft double sided two-way; 22 single sided)
@@ -3094,9 +3116,11 @@ zones:
       cite: Sandy SDC 17.36.30, the R-1 standards print no impervious surface limit
       quote: "or/clackamas/sandy/17.36/17.36.30.txt#L22"
     # YARDS. The zone prints 10 ft front and 10 ft on a corner lot's street
-    # side; 17.80.20 puts 20 ft on every collector and arterial street. No
-    # Sandy street-class map exists, so the 20 is the base and the 10 the
-    # relief when a street is known to be local.
+    # side; 17.80.20 puts 20 ft on every collector and arterial street. The
+    # 20 is the base and the 10 the relief when a street is known to be
+    # local; since 2026-12-13 the traced TSP Figure 13 with the quiet-street
+    # rule answers that (flats/ingest/quadfit.py traced_local_street,
+    # FOLLOWUPS 53(f)).
     setback_front_ft:
       value: 20
       cite: Sandy SDC 17.80.20, a minimum setback of 20 ft from the property line on a collector or arterial street (the zone prints 10 ft front yard)

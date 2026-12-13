@@ -30,6 +30,21 @@ notes: >-
   townhouse path carries the 13-units-an-acre cap the multi-family path
   states; C-R takes the stricter of its own and R-1.5's figures; parking is
   two stalls a dwelling, the largest rate printed for any size of unit.
+
+  RE-READ 2026-12-13 (FOLLOWUPS 53(f)). Most of the paragraph above is out
+  of date; the zones carry the current readings. Site and design review no
+  longer refuses: inside the urban growth boundary ORS 197A.400 makes the
+  city apply clear and objective standards, so the review reads GREEN with
+  the CLEAR-OBJECTIVE flag (Steph 2026-10-15; the judgement_review variants
+  in R-1.5, R-2, C-R and C-1). The street side with no driveway takes the
+  15-foot relief (setback_street_side_no_drive_ft, rulings.yaml
+  2026-12-07-canby-street-side-15-drive-elsewhere). The 13-units-an-acre cap
+  is off the townhouse path (2026-12-07-canby-townhouse-density-cap-off) and
+  R-2 prints no maximum. Kept as is: two stalls a dwelling (16.10.050 gives
+  2 for a single-family attached dwelling and 2 for a two-bedroom
+  multi-family unit; the catalog holds no bedroom count, so the larger
+  stands). Overlays held: riparian, wetlands, the Hazard Overlay
+  (2026-12-08-canby-hazard-overlay-yellow) and vision clearance.
 ingest:
   geoid: null
   juris_city_codes:

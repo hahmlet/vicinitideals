@@ -887,6 +887,8 @@ def observed_facts(
       :func:`with_local_street` reads off a city's TSP map: True only where
       every street line is local by the map AND by Metro's street type,
       False where every one is a collector or an arterial, else unasked.
+      Sandy's is the traced TSP Figure 13 beside the quiet-street rule
+      (:func:`traced_local_street`, FOLLOWUPS 53(f)).
     * ``corner_lot`` -- True where the frontage runs in two directions at
       least :data:`~flats.geom.corner.CORNER_MIN_DEG` apart, the test that
       names a corner lot's front (:func:`flats.geom.corner.two_streets`);
@@ -4749,6 +4751,47 @@ def stretch_labels() -> tuple[str, ...]:
     return tuple(sorted(out))
 
 
+#: The map whose undrawn streets rank Local only where Metro types the street
+#: local AND OpenStreetMap calls it residential (``unlisted``; Steph
+#: 2026-10-09, "yes, when both agree"), read beside a traced TSP map for the
+#: ``local_street`` fact (:func:`traced_local_street`). Clackamas County's
+#: road inventory, read for the city's dedication (it ranks nothing it draws).
+TRACED_LOCAL_QUIET_MAP = "street_row_clackamas_city"
+
+
+def traced_local_street(
+    edges: Sequence[Sequence[object]], layer_id: str | None, lot: Any, maps: Sequence[Any]
+) -> bool | None:
+    """The ``local_street`` fact for a lot of a place whose "collector or
+    arterial street" rule reads a traced TSP map
+    (:data:`flats.geom.pdx_transit.LOCAL_STREET_MAPS`; Sandy SDC 17.80.20,
+    FOLLOWUPS 53(f)): False where the map draws every street line of the lot
+    as a collector or an arterial; True only where it draws none of them --
+    no drawn, partly drawn or bus-route line near any (``CLEAR``) -- AND each
+    one is a street Metro and OpenStreetMap both call local
+    (:data:`TRACED_LOCAL_QUIET_MAP`, the standing quiet-street rule); None
+    (unasked, the wider yard held) otherwise, off the map, or where a line
+    nothing calls a street line may be one."""
+    from flats.geom import pdx_transit
+    from flats.geom.street_class import edge_rank
+
+    read = pdx_transit.street_lines_read(layer_id, lot, edges, STREET_CLASS)
+    if not read:
+        return None
+    if all(r == pdx_transit.TRANSIT for r in read):
+        return False
+    if not all(r == pdx_transit.CLEAR for r in read):
+        return None
+    # By key, as the dedication reads it (flats.geom.dedication): the
+    # registry's places stay the county's so its access spacing does not
+    # reach the cities, and the place gate is the traced map's own.
+    quiet = [m for m in maps if m.key == TRACED_LOCAL_QUIET_MAP]
+    if not quiet:
+        return None
+    street = [e for e in edges if len(e) >= 5 and e[4] == STREET_CLASS]
+    return True if all(edge_rank(e, m) == 0 for e in street for m in quiet) else None  # type: ignore[arg-type]
+
+
 def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
     """Answer ``local_street`` on every row a city's TSP map serves, in place
     (``local_street_obs``: True, False, or absent), and say how many. The
@@ -4771,6 +4814,8 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
     answered = 0
     import shapely
 
+    from flats.geom import pdx_transit
+
     for row in rows:
         layer_id = _layer_id(row)
         measure_widths = dedication.applies(layer_id) or layer_id == "or/washington/durham"
@@ -4778,9 +4823,20 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
         # A map read for a through lot's two ends alone (Clackamas County's
         # road inventory, ZDO 845.02(C)(3); ClassSpec.through_access).
         through_ranked = any(m.through_access and m.covers(layer_id) for m in maps)
-        if not measure_widths and not ranked and not through_ranked:
+        traced_local = layer_id in pdx_transit.LOCAL_STREET_MAPS
+        if not measure_widths and not ranked and not through_ranked and not traced_local:
             continue
         edges = json.loads(row.get("edges_json") or "[]")
+        if traced_local:
+            lot_wkb = row.get("lot_wkb")
+            local = traced_local_street(
+                edges, layer_id, shapely.from_wkb(lot_wkb) if lot_wkb else None, maps
+            )
+            if local is None:
+                row.pop("local_street_obs", None)
+            else:
+                row["local_street_obs"] = local
+                answered += 1
         if through_ranked:
             try:
                 bearings = [float(b) for b in json.loads(row.get("front_bearings_json") or "[]")]
