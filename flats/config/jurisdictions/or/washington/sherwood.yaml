@@ -1090,6 +1090,47 @@ code:
   start: "INFILL DEVELOPMENT STANDARDS*"
   end: "Chapter 16.70"
   extraction: plain
+# READ AND NOT ENCODED (FOLLOWUPS 36, lane parking-chapters-36b, 2026-12-13):
+# Chapter 16.92 Landscaping, the last unread parking-strip chapter here.
+# 16.92.030 A.2.a: "A minimum ten (10) foot wide landscaped strip comprised
+# of trees, shrubs and ground cover shall be provided between off-street
+# parking, loading, or vehicular use areas on separate, abutting, or
+# adjacent properties" (sdc.16.92.landscaping.txt#L100-L103). It does not
+# reach the pod. The chapter is reached through site plan review: "All
+# proposed developments for which site plan review is required pursuant to
+# Section 16.90.020 shall submit a landscaping plan that meets the
+# standards of this Chapter" (#L9-L10), and 16.90.020 B.1: "Single Family
+# detached and middle housing developments are exempt from Site Plan
+# Review" (sdc.16.90.020.site-plan-review.txt#L46-L51; a quadplex is
+# middle housing, sdc.16.10.definitions.txt#L568-L569). 16.94's parking
+# plan shows "Landscaping as required by Chapter 16.92"
+# (sdc.16.94.parking.txt#L304-L305), which sends back to the same gate.
+# Had it reached the pod, the detached house is spared alike, so
+# OAR 660-046-0220(2)(e)(E) would strike it in every zone that admits the
+# pod (all residential; the commercial and industrial zones refuse it):
+# the reading of 2026-12-05-oar-strip-same-as-house. 16.92.030 B (parking
+# area landscaping, islands) applies to "off-street parking areas of more
+# than four (4) parking and/or loading spaces" (#L124-L125); the pod parks
+# four. A.1 (a fence between residential and other zones) and A.2.b (a
+# flag lot's drive hedge in a four-foot buffer) sit behind the same gate.
+# Municode's download answered a plain fetch with HTTP 403 on 2026-12-13;
+# both slices are cut from the same official publication as fetched
+# 2026-10-20 into the book cache (flats.provenance.books).
+- id: "sdc.16.90.020.site-plan-review"
+  url: https://api.municode.com/PublicationPdfDownload/3865
+  title: "SZCDC 16.90.020 A-B - Site Plan Review (required; exemptions)"
+  start: "16.90.020 Site Plan Review"
+  end: "C. Reserved"
+  extraction: plain
+  # Two subsections of a two-column chapter; few numbers is what it is.
+  allow_thin: true
+- id: "sdc.16.92.landscaping"
+  url: https://api.municode.com/PublicationPdfDownload/3865
+  title: "SZCDC Chapter 16.92 - Landscaping"
+  start: "Chapter 16.92"
+  nth: 2
+  end: "Chapter 16.94"
+  extraction: plain
 - id: "sdc.16.94.parking"
   url: https://api.municode.com/PublicationPdfDownload/3865
   title: "SZCDC Chapter 16.94 - Off-Street Parking and Loading"

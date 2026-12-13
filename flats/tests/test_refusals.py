@@ -564,6 +564,9 @@ pytestmark = pytest.mark.unit
 # 2026-12-11 (rel19 pack, FOLLOWUPS 260): Wilsonville's "split plat is the open question ...
 # Not encoded either way" comment is gone -- the 4.113 25 percent is now encoded with the
 # state override on top: 323 -> 322.
+# 2026-12-13 (parking-strips-36 + parking-chapters-36b, FOLLOWUPS 36): Troutdale's stale
+# "NOT ENCODED: 9.095(A)" comment is gone (-1, already encoded) and Sherwood's "READ AND NOT
+# ENCODED" comment over 16.92 Landscaping is new (+1): 322 -> 321 -> 322.
 EXPECTED ={"notes": 162, "comments": 322, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
