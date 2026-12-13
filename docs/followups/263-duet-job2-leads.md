@@ -9,8 +9,8 @@ was read into rules. Lanes:
   Troutdale (TSP Table 1-4), Forest Grove (17.8.130 C/D), King City (TSP Table 9 p. 81), Multnomah County roads
   (Design Manual Table 1.2.5), Johnson City/Rivergrove (county Roadway Std 220), confirm Wood Village/Maywood Park
   have none. A place with no entry is not checked = possible false GREEN. Hand-off ../vicinitideals-worktrees/drive-spacing-3.handoff.md.
-- B. cws-2026 (RUNNING 12-12): CWS R&O 26-25 (effective 2026-11-01) replaces our archive copy (item 237); check
-  corridor widths and judge whether the new onsite stormwater retention can take pod/parking area.
+- B. cws-2026 DONE 12-12, nothing changed: Table 3-1 identical; new onsite stormwater facility is ~50-385 sq ft for a pod lot
+  with porous/fee options, judged not to bind (hand-off ../vicinitideals-worktrees/cws-2026.handoff.md). Re-store left on item 237.
 - Not yet started (read the lead, then encode or close):
   - D15 Wilsonville greenway map (June 2023) + state layer AD_Willamette_River_Greenway (00-found-by-thread.md).
   - D9 street-class figures: Molalla Fig. 8 p. 58 (Ord. 2018-14); Gladstone TSP PDF (48 MB, figure no. open) + PWDS 2017
