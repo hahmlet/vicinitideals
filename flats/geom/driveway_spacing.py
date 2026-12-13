@@ -305,6 +305,31 @@ END_WALK_FT = 1000.0
 
 BASES =frozenset({"centreline", "right_of_way_line", "curb_return"})
 
+#: Feet in a metre's reciprocal: a code that prints its figures in metres
+#: (Multnomah County's Design and Construction Manual, Table 1.2.5) is held
+#: as printed (``figure_m``) and read in feet (FOLLOWUPS 263).
+FT_PER_M = 1 / 0.3048
+
+
+def _figure(v: Mapping[str, Any], key: str) -> tuple[float | None, bool]:
+    """``key`` (``figure`` / ``fail_figure``) of one rule in feet, and
+    whether the code printed it in metres (``<key>_m``) rather than feet
+    (``<key>_ft``); (None, False) where neither is given."""
+    ft, m = v.get(f"{key}_ft"), v.get(f"{key}_m")
+    if ft is not None and m is not None:
+        raise ValueError(f"{key}_ft and {key}_m both given")
+    if m is not None:
+        return float(m) * FT_PER_M, True
+    return (None if ft is None else float(ft)), False
+
+
+def printed(feet: float | None, metres: bool) -> float | None:
+    """A figure as the code prints it: feet, or metres where it prints
+    metres (rounded to the millimetre the conversion strays by)."""
+    if feet is None or not metres:
+        return feet
+    return round(feet / FT_PER_M, 3)
+
 
 @dataclass(frozen=True)
 class FrontageRule:
@@ -315,6 +340,9 @@ class FrontageRule:
     cite: str
     quote: str
     quote_also: str = ""
+    #: The code prints the figure in metres (``figure_m``); ``figure_ft``
+    #: holds it converted.
+    metres: bool = False
 
 
 @dataclass(frozen=True)
@@ -339,6 +367,9 @@ class IntersectionRule:
     #: pass; this the smaller, for a miss. None: ``figure_ft`` both ways.
     fail_figure_ft: float | None = None
     fail_quote: str = ""
+    #: The code prints its figures in metres (``figure_m``,
+    #: ``fail_figure_m``); the ``_ft`` fields hold them converted.
+    metres: bool = False
 
     @property
     def fail_ft(self) -> float:
@@ -694,17 +725,17 @@ class SpacingRules:
         """Every ``(quote, printed figure or None, cite)`` the entry holds."""
         out: list[tuple[str, float | None, str]] = []
         for f in self.frontage.values():
-            out.append((f.quote, f.figure_ft, f.cite))
+            out.append((f.quote, printed(f.figure_ft, f.metres), f.cite))
             if f.quote_also:
                 out.append((f.quote_also, None, f.cite))
         for r in self.intersections:
-            out.append((r.quote, r.figure_ft, r.cite))
+            out.append((r.quote, printed(r.figure_ft, r.metres), r.cite))
             if r.quote_also:
                 out.append((r.quote_also, None, r.cite))
             if r.unread_cross:
                 out.append((r.unread_quote, None, r.unread_cite))
             if r.fail_figure_ft is not None:
-                out.append((r.fail_quote, r.fail_figure_ft, r.cite))
+                out.append((r.fail_quote, printed(r.fail_figure_ft, r.metres), r.cite))
         for u in self.unread.values():
             out.append((u.quote, None, u.cite))
             if u.quote_also:
@@ -780,16 +811,18 @@ class SpacingRules:
 
 
 def _frontage_rules(raw: Mapping[str, Any] | None) -> dict[str, FrontageRule]:
-    return {
-        cls: FrontageRule(
+    out: dict[str, FrontageRule] = {}
+    for cls, v in (raw or {}).items():
+        feet, metres = _figure(v, "figure")
+        out[cls] = FrontageRule(
             cls,
-            None if v.get("figure_ft") is None else float(v["figure_ft"]),
+            feet,
             str(v["cite"]),
             str(v["quote"]),
             str(v.get("quote_also") or ""),
+            metres,
         )
-        for cls, v in (raw or {}).items()
-    }
+    return out
 
 
 def _intersection_rules(layer: str, raw: Sequence[Mapping[str, Any]] | None) -> list[IntersectionRule]:
@@ -798,11 +831,17 @@ def _intersection_rules(layer: str, raw: Sequence[Mapping[str, Any]] | None) -> 
         basis = str(v["basis"])
         if basis not in BASES:
             raise ValueError(f"{layer}: unknown basis {basis!r}")
+        feet, metres = _figure(v, "figure")
+        fail_feet, fail_metres = _figure(v, "fail_figure")
+        if feet is None:
+            raise ValueError(f"{layer}: an intersection rule without a figure")
+        if fail_feet is not None and fail_metres != metres:
+            raise ValueError(f"{layer}: figure and fail_figure in different units")
         out.append(
             IntersectionRule(
                 frozenset(v["driveway_on"]),
                 frozenset(v["cross"]),
-                float(v["figure_ft"]),
+                feet,
                 basis,
                 str(v["cite"]),
                 str(v["quote"]),
@@ -810,8 +849,9 @@ def _intersection_rules(layer: str, raw: Sequence[Mapping[str, Any]] | None) -> 
                 frozenset(v.get("unread_cross") or ()),
                 str(v.get("unread_cite") or ""),
                 str(v.get("unread_quote") or ""),
-                None if v.get("fail_figure_ft") is None else float(v["fail_figure_ft"]),
+                fail_feet,
                 str(v.get("fail_quote") or ""),
+                metres,
             )
         )
         if out[-1].unread_cross and not out[-1].unread_quote:
@@ -934,8 +974,6 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if bool(end.quote_also) != bool(end.words_also):
             raise ValueError(f"{layer}: street_end quote_also and words_also go together")
-        if county is not None:
-            raise ValueError(f"{layer}: street_end and county_roads both")
     private = None
     if raw.get("private_roads"):
         pr = raw["private_roads"]
@@ -1077,6 +1115,21 @@ SPACING_MAPS: dict[str, ClassSpec] = {
         access=False,
         traced="or/washington/hillsboro/street-class.geojson",
         serves=("or/washington/hillsboro",),
+    ),
+    # Troutdale's street centreline layer ("Street Labels", City GIS layer
+    # 43: "Record of street centerlines within the City of Troutdale ...
+    # maintained and used regularly by the City", read 2026-12-12; 775
+    # lines), whose CLASS carries the TSP's functional classes (TSP 2014
+    # Figure 4-6: Major Arterial, Arterial, Collector, Neighborhood
+    # Collector, Local). Every line is classed: a street it has no line for
+    # reads local only where Metro and OpenStreetMap agree (the entry's
+    # ``unlisted_quiet``), else unread (FOLLOWUPS 263).
+    "street_class_troutdale": ClassSpec(
+        field="class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Neighborhood Collector": 1, "Collector": 2, "Arterial": 3, "Major Arterial": 4},
+        access=False,
     ),
 }
 
@@ -1754,9 +1807,10 @@ def read_lot(
     class no line beside it reads, facing a public street's dead end, takes
     the dead-end street's class and is spaced from the intersections in
     reach (:func:`end_reading`, :func:`end_answer`); only on an entry whose
-    ``street_end`` quotes what its code measures from (never Canby's, whose
-    ``county_roads`` would ask whether the dead-end street is a county
-    road)."""
+    ``street_end`` quotes what its code measures from. On an entry with
+    ``county_roads`` such a frontage is unread wherever the dead-end street
+    may be a county road (:func:`stem_on_county_road`): the county's rules
+    at a street end are not read."""
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
@@ -1815,6 +1869,12 @@ def read_lot(
             )
         if rules.county_roads is not None:
             got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths, fabric)
+            # A frontage read at a dead end whose street may be the county's:
+            # the county's rules at a street end are not read (FOLLOWUPS 263).
+            if i in at_end and got != BLOCKED and (
+                county_map is None or stem_on_county_road(at_end[i], network, county_map)
+            ):
+                got, said = UNREAD, said + "; the dead-end street may be a county road"
         answers.append(got)
         why.append(said)
     text = "; ".join(why)
@@ -1956,6 +2016,26 @@ def on_county_road(chain: Sequence[Edge], county_map: ClassMap) -> bool:
         points, own = got
         if any(_beside(p, own, county_map)[1] for p in points):
             return True
+    return False
+
+
+def stem_on_county_road(reading: EndReading, network: StreetNetwork | None, county_map: ClassMap) -> bool:
+    """Whether the street a dead-end frontage is read by (``reading.stem``,
+    back to its first intersection) may be a county road: a line of the
+    county's map within :data:`~flats.geom.corridor.COINCIDE_FT` of it at any
+    tenth along it (the lines meeting at its far end are caught too, on a
+    short stem: a county road there reads True, the cautious side). True
+    where the network is missing."""
+    from flats.geom.corridor import COINCIDE_FT
+
+    if network is None:
+        return True
+    for i in reading.stem:
+        geom = network.geoms[i]
+        for k in range(1, 10):
+            point = geom.interpolate(k / 10, normalized=True)
+            if any(county_map.lines.lines[j].distance(point) <= COINCIDE_FT for j in county_map.lines.near(point, COINCIDE_FT)):
+                return True
     return False
 
 

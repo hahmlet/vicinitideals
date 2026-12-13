@@ -1008,6 +1008,20 @@ definitions:
     cite: "TDC 1.020, Lot, Corner"
 
 code:
+  # TSP 2014 Chapter 4, Access Management and Table 4-8 (driveway spacing,
+  # flats/config/driveway_spacing.yaml; FOLLOWUPS 263, 2026-12-12). The ODOT
+  # TSP library's copy of the plan adopted 2014-04-08 (Ord. 820): the city's
+  # 2022-amended copy no longer downloads from its site. The contents list
+  # the heading too, so the second occurrence of the opening sentence.
+  - id: "tsp.2014.access-management"
+    url: https://www.oregon.gov/ODOT/Planning/TPOD/tsp/city/city_of_troutdale_tsp_2014.pdf
+    title: "Troutdale TSP 2014, Chapter 4 Access Management (Table 4-8 Access Spacing Standards for City Street Facilities)"
+    start: "Access Management is a broad set of"
+    nth: 2
+    end: "Local Street Connectivity"
+    extraction: plain
+    # A slice of a plan, not code: the thinness guard would read it as a landing page.
+    allow_thin: true
   - id: "5.350.nonconforming-lot"
     url: https://api.municode.com/PublicationPdfDownload/1813
     title: "TDC 5.350 Nonconforming Lot"

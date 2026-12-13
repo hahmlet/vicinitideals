@@ -1034,7 +1034,30 @@ datasets:
       39.4782(E) against the Design and Construction Manual's urban cross
       sections (flats/geom/dedication.py, FOLLOWUPS 232); the rural classes
       rank nothing. A street it does not draw (a city or state road, a
-      private one) is unread, and the lot stays held.
+      private one) is unread, and the lot stays held. Also read for the
+      county's driveway spacing, Design and Construction Manual Table 1.2.5,
+      on county roads here and inside Troutdale and Wood Village
+      (flats/config/driveway_spacing.yaml, FOLLOWUPS 263).
+
+  street_class_troutdale:
+    kind: arcgis
+    label: Troutdale street centrelines with TSP functional class (Street Labels)
+    provides: streets
+    url: https://maps.troutdaleoregon.gov/server/rest/services/Public_Web/City_GIS/MapServer/43
+    geometry: polyline
+    fields: [name, class, owner]
+    serves: [or/multnomah/troutdale]
+    notes: >-
+      The city's street centreline layer ("Record of street centerlines
+      within the City of Troutdale. Based on the right of way. This file is
+      maintained and used regularly by the City of Troutdale.", read
+      2026-12-12; 775 lines, every one classed). class, by owner: Local 429
+      City, 61 Private, 2 County, 2 State; Neighborhood Collector 179 City,
+      2 County; Collector 56 County, 1 State; Arterial 31 County, 4 State;
+      Major Arterial 6 State, 2 County. The classes are the 2014 TSP's
+      (Figure 4-6). Read only for driveway spacing (TSP Table 4-8;
+      flats/config/driveway_spacing.yaml, FOLLOWUPS 263); positional
+      matching, as the names carry their own spacing ("NW  257TH AVE").
 
   street_class_gresham:
     kind: arcgis
