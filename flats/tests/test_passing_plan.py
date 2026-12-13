@@ -246,3 +246,66 @@ def test_foundation_checked_takes_the_passing_spot(green, monkeypatch) -> None:
     (out,) = quadfit.foundation_checked(green.lot, [green.design], [green], **kw)
     assert out.signed.colour is Colour.yellow and fc.NEAR_FLAG in {f.code for f in out.signed.flags}
     assert pp.KEY not in out.foundation
+
+
+# --- a plan RED only on its doors (the ruling's "yellow or red preferred plan") ---------
+
+
+def _red_on(s, check, reason, *extra_flags):
+    from flats.score.screen import Triage
+
+    bind = flag_plan.Bind(check, 55.0, 51.5, 3.5, source="x")
+    flags = tuple(flag_plan.Flag(c, flag_plan.LOT, c, source="x") for c in extra_flags)
+    v = dataclasses.replace(s.signed, triage=Triage.red, binds=(bind,), reasons=(reason,), flags=flags)
+    return dataclasses.replace(s, signed=v, screening=v)
+
+
+@pytest.mark.parametrize("check,reason", [
+    (fc.CHECK, fc.FOUNDATION_STEPS_CAP),
+    (fc.STAIR_CHECK, fc.STAIR_ROOM),
+    (fc.ENTRANCE_CHECK, fc.ENTRANCE_GRADE),
+])
+def test_a_red_only_on_its_doors_is_searched(green, check, reason) -> None:
+    assert pp.red_on_doors(_red_on(green, check, reason))
+
+
+def test_a_red_on_anything_else_is_not_searched(green, monkeypatch) -> None:
+    red = _red_on(green, "fit_ft", "FIT")
+    assert not pp.red_on_doors(red)
+    both = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
+    more = dataclasses.replace(both.signed, binds=(*both.signed.binds, flag_plan.Bind("fit_ft", 1.0, 0.5, 0.5)))
+    assert not pp.red_on_doors(dataclasses.replace(both, signed=more, screening=more))
+    monkeypatch.setattr(pp, "SEARCH_RED", False)
+    assert not pp.red_on_doors(both)
+    assert pp.passing_spot(both, again=_moving(dataclasses.replace(green, drawing=THERE)), cap=lambda x: x) is both
+
+
+def test_a_red_whose_plan_passes_elsewhere_reads_green(green) -> None:
+    first = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
+    out = pp.passing_spot(first, again=_moving(dataclasses.replace(green, drawing=THERE)), cap=lambda x: x)
+    assert out.signed.colour is Colour.green and out.drawing == THERE
+    assert out.foundation[pp.KEY]["first_colour"] == "red" and out.foundation[pp.KEY]["colour"] == "green"
+
+
+def test_a_red_whose_plan_fails_nothing_elsewhere_reads_yellow(green) -> None:
+    """The moved plan fails nothing but still holds what the first held (an
+    open question) or its doors near the cap: YELLOW, never GREEN."""
+    first = _red_on(green, fc.STAIR_CHECK, fc.STAIR_ROOM, "MEASURE-COURT-TURNS")
+    there = dataclasses.replace(green, drawing=THERE)
+    for code in ("MEASURE-COURT-TURNS", fc.NEAR_FLAG):
+        alt = _held(there, code, reason=code)
+        out = pp.passing_spot(first, again=_moving(alt), cap=lambda x: x)
+        assert out.signed.colour is Colour.yellow and out.drawing == THERE
+        assert out.foundation[pp.KEY]["colour"] == "yellow"
+
+
+def test_a_red_stays_red_where_the_moved_plan_fails_or_holds_anything_new(green) -> None:
+    first = _red_on(green, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
+    there = dataclasses.replace(green, drawing=THERE)
+    new_hold = _held(there, "MEASURE-COURT-TURNS", reason="COURT_TURNS")
+    still_red = _red_on(there, fc.CHECK, fc.FOUNDATION_STEPS_CAP)
+    for alt in (new_hold, still_red):
+        assert pp.passing_spot(first, again=_moving(alt), cap=lambda x: x) is first
+    # The same spot, or no move: the first stands.
+    assert pp.passing_spot(first, again=_moving(green), cap=lambda x: x) is first
+    assert pp.passing_spot(first, again=lambda d: there, cap=lambda x: x) is first

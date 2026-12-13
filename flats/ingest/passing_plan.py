@@ -16,7 +16,10 @@ plan on -- readings that change with where the building stands:
   worse there (FOUNDATION-STAIR-MOVED);
 * the main entrance held near its grade limit (ENTRANCE-GRADE-HELD);
 
-with the ground grade (SLOPE-GRADE) allowed alongside them.
+with the ground grade (SLOPE-GRADE) allowed alongside them; and, while
+:data:`SEARCH_RED` is on, a plan RED only on its doors (over the six-step
+cap, no room for the steps, the entrance over its grade limit), which the
+ruling's effect names too ("a yellow or red preferred plan").
 
 Where :func:`flats.ingest.quadfit.foundation_checked`'s answer is YELLOW on
 those alone (:func:`may_clear`), the lot is screened again, the whole way,
@@ -35,7 +38,9 @@ The new answer is taken only where it passes every check outright
 triage and colour with no bind and no reason; the other reading holding
 nothing the first did not hold besides its spot, which leaves only the
 rules not yet signed), its steps have room and it stands somewhere else;
-otherwise the first answer stands as it came. So the search never
+otherwise the first answer stands as it came. A RED first answer whose
+plan at the new spot fails nothing but still holds an open question reads
+YELLOW there (:func:`opens_yellow`), never GREEN. So the search never
 makes a lot greener than a plan that earns GREEN by itself, and never makes
 one worse. The spot it took is kept in the row's ``foundation_cap`` facts
 (``passing_plan``) for the move reader.
@@ -67,6 +72,15 @@ DOOR_HELD = frozenset({
 #: alongside a door's yellow: the spot searched is graded as any other.
 GRADE_HELD = frozenset({"CLOSER_LOOK_SLOPE", "SLOPE-GRADE"})
 SPOT_HELD = DOOR_HELD | GRADE_HELD
+#: The checks a plan's doors fail it on (FOLLOWUPS 267 red extension): the
+#: six-step cap, no room for the steps, the main entrance over its grade
+#: limit. The ruling's effect reads "a yellow or red preferred plan never
+#: hides a fully passing one".
+DOOR_CHECKS = frozenset({fc.CHECK, fc.STAIR_CHECK, fc.ENTRANCE_CHECK})
+#: Whether a plan RED only on :data:`DOOR_CHECKS` is searched too. Set from
+#: the sampled yield (coordinator 2026-12-13: on where the yield is
+#: worthwhile, off under about 1 %).
+SEARCH_RED = True
 #: Placements whose doors are read, at most, per listing: each read is one
 #: placement of the foundation model on the elevation model.
 KEEP_MAX = 40
@@ -116,6 +130,35 @@ def may_clear(s: Any) -> bool:
     return bool(on & DOOR_HELD) and on <= SPOT_HELD
 
 
+def red_on_doors(s: Any) -> bool:
+    """Whether ``s``'s map colour (the signed reading) is RED, and every
+    bind on either reading is one of its doors' (:data:`DOOR_CHECKS`): the
+    six-step cap, the steps' room, the entrance's grade. Off unless
+    :data:`SEARCH_RED`."""
+    if not SEARCH_RED or not s.drawing or not fc._red(s.signed):
+        return False
+    for x in (s.screening, s.signed):
+        if fc._red(x) and not x.binds:
+            return False
+        if any(b.check not in DOOR_CHECKS for b in x.binds):
+            return False
+    return True
+
+
+def opens_yellow(s: Any, first: Any) -> bool:
+    """Whether ``s`` -- a RED ``first``'s plan at another spot -- fails
+    nothing: neither reading red nor bound, its steps with room, and each
+    reading holding nothing ``first``'s did not, besides its spot's own
+    readings (:data:`SPOT_HELD`). A YELLOW, never a GREEN: what it holds is
+    still open."""
+    if fc.stair_hits(s):
+        return False
+    for x, before in ((s.screening, first.screening), (s.signed, first.signed)):
+        if fc._red(x) or x.binds or not held(x) <= held(before) | SPOT_HELD:
+            return False
+    return True
+
+
 def passes_outright(s: Any, first: Any) -> bool:
     """Whether ``s`` -- ``first``'s plan at another spot -- passes every
     check: the signed reading GREEN outright
@@ -136,22 +179,28 @@ def _ring(s: Any) -> Any:
 
 def passing_spot(s: Any, *, again: Callable[[Any], Any], cap: Callable[[Any], Any]) -> Any:
     """``s`` -- :func:`flats.ingest.quadfit.foundation_checked`'s answer --
-    or, where it is YELLOW only on its spot (:func:`may_clear`), the plan
-    screened again (``again(design)``, the whole screen with
-    :func:`spot_pass` on) and capped (``cap``), where that passes every
-    check outright (:func:`passes_outright`) at another spot."""
-    if not may_clear(s):
+    or, where it is YELLOW only on its spot (:func:`may_clear`) or RED only
+    on its doors (:func:`red_on_doors`), the plan screened again
+    (``again(design)``, the whole screen with :func:`spot_pass` on) and
+    capped (``cap``), where that passes every check outright
+    (:func:`passes_outright`) at another spot -- or, for a RED first
+    answer, fails nothing there (:func:`opens_yellow`): YELLOW."""
+    red = red_on_doors(s)
+    if not (red or may_clear(s)):
         return s
     with spot_pass() as searched:
         alt = again(s.design)
     if not searched.moved or alt is None:
         return s
     cur = cap(alt)
-    if not passes_outright(cur, s) or _ring(cur) == _ring(s):
+    if _ring(cur) == _ring(s):
+        return s
+    if not passes_outright(cur, s) and not (red and opens_yellow(cur, s)):
         return s
     facts = dict(cur.foundation or {})
     facts[KEY] = {
         "state": "moved",
+        "colour": cur.signed.colour.value,
         "first_colour": s.signed.colour.value,
         "first_held": sorted(held(s.signed)),
         "first_building": _ring(s),
