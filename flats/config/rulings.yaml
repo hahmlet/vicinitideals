@@ -9556,3 +9556,36 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+- id: 2026-12-13-oar-strip-same-as-house-wood-village
+  kind: ruling
+  date: 2026-12-13
+  scope:
+    county: multnomah
+    city: wood-village
+  question: >-
+    Does OAR 660-046-0220(2)(e)(E) strike Wood Village's five-foot parking
+    strip (WVDC 350.065(C), Table 350-2) for a quadplex (FOLLOWUPS 36 part 5,
+    2026-10-04-planted-strips-yellow)?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Read by the
+    text, per zone, by analogy to 2026-12-05-oar-strip-same-as-house (Oregon
+    City): 350.065(A) takes "residential parking areas subject to the
+    standards of Section 350.050 through 350.055" out of the section that
+    sets the strip, and 350.055(A) names houses, attached houses, duplexes
+    and manufactured homes -- not the quadplex. Wood Village is a Large City
+    (inside Metro, 660-046-0020). In LR 7.5, LR 12, MR 2 and MR 4, which
+    permit the detached house (Tables 210-2 and 220-2), the state rule holds
+    the quadplex to the house's standards and strikes the strip. The Town
+    Center is not zoned for residential use (residential_use false), so the
+    strip stands there. The townhouse form was never held to it (350.055
+    reaches attached houses; `unless: [unit_lots]`).
+  effect: >-
+    parking_lot_line_buffer_ft exempt true in LR 7.5, LR 12, MR 2, MR 4;
+    in TC the strip restated (it is `like: MR 2`) with
+    parking_lot_line_buffer_binds true. Expected moves: Wood Village LR/MR
+    lots held YELLOW only by PARKING-STRIP-UNCONFIRMED open to GREEN; TC
+    moves nothing (min_ground_story_ft holds it RED).
+  source: coordinator call 2026-12-13 (lane parking-strips-36, FOLLOWUPS 36 part 5), by analogy to 2026-12-05-oar-strip-same-as-house
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/wood-village.yaml
