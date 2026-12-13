@@ -100,5 +100,7 @@ pick on the review screen.
   lists them; (4) never note that the forwarder is not the listing broker;
   (5)+(6) each yellow note gets page buttons (boxed where it can) and must be
   KEPT (copied into the deal's notes) or DISMISSED before Create.
+  LIVE 12-12 (9c1259f81 + e3b081acb broker2/3 parse fix; migration 0157).
+  Fran-Mar re-read: 21/21 boxed incl. Zack Ostrom as broker 2; E2E green.
 - Not done: Create still lands in the builder wizard (which imports the
   rent roll / operating statement pages); it does not run compute itself.
