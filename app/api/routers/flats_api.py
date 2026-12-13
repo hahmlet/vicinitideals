@@ -9,7 +9,8 @@ visible in the OpenAPI schema, so the MCP server turns each into a tool.
 
 Read-only; reuses the lot page's helpers rather than copying them.
 
-Routes: /api/flats/lookup, /api/flats/lot/{county}/{tlid}, /api/flats/rulings
+Routes: /api/flats/lookup, /api/flats/lot/{county}/{tlid}, /api/flats/rulings,
+/api/flats/nightly-status
 """
 from __future__ import annotations
 
@@ -18,12 +19,13 @@ from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.api.deps import DBSession
 from app.api.routers import ui_flats as lots
-from app.models.flats import FlatsLot, FlatsRun
-from app.services import flats_foundation, flats_hazards
+from app.models.flats import FlatsFlagInstance, FlatsLot, FlatsRun
+from app.services import flats_flags, flats_foundation, flats_hazards
+from app.services.flats_refresh import current_snapshot, run_in_use
 from flats import rulings
 from flats.frost import describe as describe_frost
 from flats.encode.attribution import claimed_sections, section_at
@@ -241,3 +243,37 @@ async def flats_rulings(
     filters, the whole register."""
     found = rulings.browse(county, city, zone, tlid)
     return {"count": len(found), "rulings": [e.as_dict() for e in found]}
+
+
+@router.get("/nightly-status", operation_id="flats_nightly_status")
+async def flats_nightly_status(session: DBSession) -> dict[str, Any]:
+    """Whether the FLATS nightly jobs have been running (FOLLOWUPS 268).
+
+    The nightly flag task syncs the flag history to the run in use and then
+    writes the check report, in that order and in one task, so the newest
+    ``flats.flag_reports`` row is the proof both ran: a failing sync stops the
+    check, and a failing check leaves no row. ``last_flag_sync_ok`` and
+    ``last_check_report`` are therefore the same moment, kept as two fields so
+    a caller reads each as what it means. ``flags_synced_run_id`` is the run
+    the open flag rows were last seen in; behind ``live_run_id`` means the
+    history has not caught up with the Lots pages. Times are ISO-8601 UTC, or
+    null before the first night. Read-only; the caller decides what is stale.
+    """
+    report = await flats_flags.latest_report(session)
+    snapshot = await current_snapshot(session)
+    live = await run_in_use(session, snapshot.id if snapshot is not None else None)
+    synced = (
+        await session.execute(
+            select(func.max(FlatsFlagInstance.last_seen_run_id)).where(FlatsFlagInstance.status == "open")
+        )
+    ).scalar()
+    made = report.made_at.astimezone(timezone.utc).isoformat() if report is not None else None
+    return {
+        "last_flag_sync_ok": made,
+        "last_check_report": made,
+        "check_report_run_id": report.run_id if report is not None else None,
+        "check_report_ok": report.ok if report is not None else None,
+        "flags_synced_run_id": synced,
+        "live_run_id": live.id if live is not None else None,
+        "now": datetime.now(timezone.utc).isoformat(),
+    }

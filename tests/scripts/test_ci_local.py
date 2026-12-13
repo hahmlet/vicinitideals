@@ -79,3 +79,56 @@ def test_the_remote_run_holds_the_runner_lock() -> None:
     assert "flock -n 9" in got and f"flock -w {ci.LOCK_WAIT_S} 9" in got and "exit 75" in got
     assert got.endswith("echo RUN")
     assert "0123456789ab since" in got
+
+
+# ---- FLATS nightly staleness line (FOLLOWUPS 268) ----
+
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+_NOW = datetime(2026, 12, 14, 12, 0, tzinfo=timezone.utc)
+
+
+def _status(sync_age_h, check_age_h=None):
+    def at(h):
+        return None if h is None else (_NOW - timedelta(hours=h)).isoformat()
+
+    return {"last_flag_sync_ok": at(sync_age_h),
+            "last_check_report": at(sync_age_h if check_age_h is None else check_age_h)}
+
+
+def test_a_fresh_nightly_is_ok():
+    assert ci.nightly_line(_status(14), _NOW) == "FLATS nightly: ok"
+
+
+def test_a_stale_flag_sync_warns_with_its_date():
+    line = ci.nightly_line(_status(24 * 31), _NOW)
+    assert line == "FLATS nightly: STALE (flag sync last ok 2026-11-13)"
+
+
+def test_a_stale_check_report_alone_warns():
+    assert ci.nightly_line(_status(10, 40), _NOW).startswith("FLATS nightly: STALE")
+
+
+def test_the_line_flips_at_36_hours():
+    assert ci.nightly_line(_status(35.9), _NOW) == "FLATS nightly: ok"
+    assert ci.nightly_line(_status(36.1), _NOW).startswith("FLATS nightly: STALE")
+
+
+def test_no_report_ever_is_stale_not_ok():
+    assert ci.nightly_line(_status(None), _NOW) == "FLATS nightly: STALE (flag sync last ok never)"
+
+
+def test_a_failed_call_says_unknown_and_does_not_raise(monkeypatch, capsys):
+    def boom():
+        raise OSError("connection refused")
+
+    monkeypatch.setattr(ci, "fetch_nightly_status", boom)
+    assert ci.nightly() == 0
+    assert capsys.readouterr().out.strip() == "FLATS nightly: unknown (connection refused)"
+
+
+def test_a_missing_key_says_unknown(monkeypatch, capsys):
+    monkeypatch.delenv("VICINITIDEALS_API_KEY", raising=False)
+    monkeypatch.setattr(ci, "_env_file_value", lambda name: "")
+    assert ci.nightly() == 0
+    assert "FLATS nightly: unknown (VICINITIDEALS_API_KEY not set)" in capsys.readouterr().out

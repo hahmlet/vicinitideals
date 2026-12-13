@@ -34,6 +34,7 @@ Usage::
     python scripts/ci_local.py --remote     # the runner or fail
     python scripts/ci_local.py --all        # every suite regardless of scope
     python scripts/ci_local.py daily        # last daily GitHub run, red is loud
+    python scripts/ci_local.py nightly      # FLATS nightly jobs: ok / STALE / unknown
     python scripts/ci_local.py check-push   # git pre-push hook (reads stdin)
     python scripts/ci_local.py install-hook # write .git/hooks/pre-push
 
@@ -49,6 +50,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -456,6 +458,79 @@ def daily(args: argparse.Namespace, quiet_green: bool = False) -> int:
     return 0
 
 
+#: A nightly job older than this has missed at least one night (it runs every 24 h).
+NIGHTLY_STALE_HOURS = 36
+NIGHTLY_URL = "https://viciniti.deals"  # public site name, overridable below
+
+
+def _env_file_value(name: str) -> str:
+    """``name`` from a .env in this checkout or the main one; "" if absent."""
+    roots = [repo_root()]
+    common = git("rev-parse", "--git-common-dir", check=False)
+    if common:
+        roots.append((Path(common) if Path(common).is_absolute() else repo_root() / common).resolve().parent)
+    for root in roots:
+        try:
+            lines = (root / ".env").read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            key, _, value = line.partition("=")
+            if key.strip() == name:
+                return value.strip().strip("\"'")
+    return ""
+
+
+def _parse_when(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        when = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def nightly_line(status: dict, now: datetime | None = None) -> str:
+    """The session-start line for the FLATS nightly jobs (FOLLOWUPS 268).
+
+    STALE when the flag sync or the check report is missing or older than
+    :data:`NIGHTLY_STALE_HOURS`; otherwise ok. ``status`` is the body of
+    ``/api/flats/nightly-status``.
+    """
+    now = now or datetime.now(timezone.utc)
+    sync = _parse_when(status.get("last_flag_sync_ok"))
+    check = _parse_when(status.get("last_check_report"))
+    limit = NIGHTLY_STALE_HOURS * 3600
+    stale = any(w is None or (now - w).total_seconds() > limit for w in (sync, check))
+    if not stale:
+        return "FLATS nightly: ok"
+    last = f"{sync:%Y-%m-%d}" if sync is not None else "never"
+    return f"FLATS nightly: STALE (flag sync last ok {last})"
+
+
+def fetch_nightly_status() -> dict:
+    """Ask the live site; raises on any failure (the caller reports "unknown")."""
+    key = os.environ.get("VICINITIDEALS_API_KEY") or _env_file_value("VICINITIDEALS_API_KEY")
+    if not key:
+        raise RuntimeError("VICINITIDEALS_API_KEY not set")
+    base = os.environ.get("VICINITIDEALS_BASE_URL") or os.environ.get("APP_BASE_URL") or NIGHTLY_URL
+    req = urllib.request.Request(f"{base.rstrip('/')}/api/flats/nightly-status",
+                                 headers={"X-API-Key": key})
+    with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310 - our own site
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def nightly(_: argparse.Namespace | None = None) -> int:
+    """Print the FLATS nightly line. Never fails: session start must not break."""
+    try:
+        print(nightly_line(fetch_nightly_status()))
+    except Exception as exc:  # noqa: BLE001 - any failure is "unknown", never a crash
+        reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+        print(f"FLATS nightly: unknown ({reason[:120]})")
+    return 0
+
+
 HOOK = """#!/bin/sh
 # Installed by scripts/ci_local.py install-hook (FOLLOWUPS 128): a push to main
 # needs a local test pass. Older worktrees without the script use main's copy.
@@ -493,6 +568,7 @@ def parser() -> argparse.ArgumentParser:
     hook.add_argument("remote", nargs="*")
     d = sub.add_parser("daily")
     d.add_argument("--session", action="store_true")
+    sub.add_parser("nightly")
     sub.add_parser("install-hook")
     return ap
 
@@ -502,7 +578,11 @@ def main() -> int:
     if args.cmd == "check-push":
         return check_push(args)
     if args.cmd == "daily":
-        return daily(args)
+        rc = daily(args)
+        nightly()
+        return rc
+    if args.cmd == "nightly":
+        return nightly(args)
     if args.cmd == "install-hook":
         return install_hook(args)
     return run_gate(args)
