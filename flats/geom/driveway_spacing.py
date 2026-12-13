@@ -64,6 +64,18 @@ street beside a lot is still a corner there (rulings.yaml
 ``2026-12-05-private-drive-is-a-corner``). Elsewhere such a frontage stays
 unread, as any the map does not class.
 
+**Private roads read as streets** (an entry's ``private_class``; FOLLOWUPS
+247(c), lane unread-drive-2, rulings.yaml
+``2026-12-13-private-road-frontage-read-local``). Elsewhere a private road is
+a street for where the parking goes (Steph 2026-09-30, ``2026-09-30-
+private-roads``), and the driveway spacing is a rule about where the
+driveway goes. A frontage on one (:func:`chain_private`) is read as the
+entry's lowest class, the only class a street its TSP map does not draw as a
+public street can take (Tigard's map already reads PRIVATE as local), and
+spaced from every junction in reach as any frontage of that class: nothing
+is cleared that the code's local figures would not clear. Never with
+``private_roads``.
+
 A private road or drive MEETING the frontage street is a corner
 (``2026-12-05-private-drive-is-a-corner``); where neither the row nor the
 taxlot fabric measures its width, it is taken as 20 ft wide
@@ -598,6 +610,17 @@ class PrivateRoads:
 
 
 @dataclass(frozen=True)
+class PrivateClass:
+    """The class a frontage on a private road or drive is read as, where the
+    entry's code does not say its rules reach only the public right-of-way
+    (``private_class``): ``word`` is the entry's lowest class, ``ruling``
+    the register entry the reading rests on."""
+
+    word: str
+    ruling: str
+
+
+@dataclass(frozen=True)
 class AcrossT:
     """Where the entry's corner rule does not reach a street meeting the
     frontage street from across it only (``across_t``; Portland TRN-10.40
@@ -695,6 +718,10 @@ class SpacingRules:
     #: frontage on a private road or drive is clear of it (Portland). None:
     #: such a frontage is unread, as any the map does not class.
     private_roads: PrivateRoads | None = None
+    #: A frontage on a private road or drive read as this class and spaced
+    #: as any (every entry but Portland); None: such a frontage is unread.
+    #: Never with ``private_roads``.
+    private_class: PrivateClass | None = None
     #: A street meeting the frontage street from across it only is no
     #: corner of the lot's (Portland, Steph 2026-12-09; Hillsboro and Oregon
     #: City, coordinator 2026-12-11; Gresham, West Linn, Gladstone, Fairview
@@ -996,6 +1023,15 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if bool(private.quote_also) != bool(private.words_also):
             raise ValueError(f"{layer}: private_roads quote_also and words_also go together")
+    private_class = None
+    if raw.get("private_class"):
+        pc = raw["private_class"]
+        private_class = PrivateClass(str(pc["class"]), str(pc["ruling"]))
+        if private is not None:
+            raise ValueError(f"{layer}: private_class and private_roads both")
+        words = set((raw.get("classes") or {}).values()) | {raw.get("unlisted")}
+        if private_class.word not in words:
+            raise ValueError(f"{layer}: private_class {private_class.word!r} is not one of the entry's classes")
     across = _across_t(raw.get("across_t"))
     return SpacingRules(
         layer=layer,
@@ -1019,6 +1055,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         street_end=end,
         zone_bar=bar,
         private_roads=private,
+        private_class=private_class,
         across_t=across,
     )
 
@@ -1829,6 +1866,16 @@ def read_lot(
     if not chains:
         return UNREAD, "no street frontage read"
     classes = [chain_class(c, cmap, rules) for c in chains]
+    # A frontage on a private road or drive, read as the entry's lowest
+    # class and spaced as any (``private_class``; 2026-09-30-private-roads:
+    # a private road is a street for where the parking goes). Read before
+    # the industrial test, which then holds it where it may be industrial.
+    private_read: set[int] = set()
+    if rules.private_class is not None and None in classes:
+        for i, (chain, cls) in enumerate(zip(chains, classes)):
+            if cls is None and chain_private(chain, cmap):
+                classes[i] = rules.private_class.word
+                private_read.add(i)
     maybe_industrial: set[int] = set()
     if rules.industrial is not None:
         reach = industrial or NO_INDUSTRIAL_READ
@@ -1863,6 +1910,14 @@ def read_lot(
         if len(chains) < 2:
             return CLEAR, "one street frontage: the code's spacing does not reach the pod"
         if any(c is not None and c not in rules.applies.busy for c in classes):
+            if not any(
+                c is not None and c not in rules.applies.busy
+                for i, c in enumerate(classes) if i not in private_read
+            ):
+                return CLEAR, (
+                    "a frontage is on a private road, not a collector or arterial "
+                    f"({rules.private_class.ruling})"  # type: ignore[union-attr]
+                )
             return CLEAR, "a frontage is not a collector or arterial"
         if None in classes:
             return UNREAD, "a frontage's street class is not read"
@@ -1881,6 +1936,8 @@ def read_lot(
             got, said = _chain_reading(
                 chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends
             )
+            if i in private_read:
+                said = f"private road or drive read as {cls} ({rules.private_class.ruling}): {said}"  # type: ignore[union-attr]
         if rules.county_roads is not None:
             got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths, fabric)
             # A frontage read at a dead end whose street may be the county's:

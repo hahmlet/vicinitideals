@@ -6649,6 +6649,47 @@
   encoded_in:
     - flats/geom/driveway_spacing.py
 
+- id: 2026-12-13-private-road-frontage-read-local
+  kind: ruling
+  date: 2026-12-13
+  scope: {}
+  question: >-
+    Outside Portland, a lot line on a private road or drive (Metro RLIS 1700
+    or 1800, no line of the city's street-class map on it) left the driveway
+    spacing check unread, because no class map gives a private road a class.
+    Steph ruled a private road a street for where the parking goes
+    (2026-09-30-private-roads), and the spacing rule is about where the
+    driveway goes. May such a frontage be read as the city's lowest street
+    class and spaced from the corners near it by that class's figures?
+  ruling: >-
+    LANE PROPOSAL (unread-drive-2, FOLLOWUPS 247 (c)) on Steph's
+    2026-09-30-private-roads; not a Steph ruling, for the coordinator to
+    confirm and Steph to overrule. Yes, in every entry but Portland (whose
+    code reaches only the public right-of-way, and clears such a frontage:
+    2026-12-07-private-road-frontage-no-public-cut). The lowest class is the
+    only class a street the map does not draw as a public street can take: a
+    collector or arterial is a public street every map read here draws, and
+    Tigard's own map already reads PRIVATE as local. The frontage is then
+    spaced from every junction in reach, the private road's own meeting with
+    the public street included, by the code's local figures; anything short
+    stays unread. Washington County's middle-housing spacing reaches only a
+    lot whose frontages are all collectors or arterials (CDC 430-84.3
+    B(4)(c)(ii)); a frontage on a private road, a "road" under ORS 368.001(6),
+    "any public or private way" (or/368/368.001.txt#L13; CDC 106-1.4 sends the
+    term to ORS), is neither, so that lot is clear.
+  effect: >-
+    driveway_spacing.yaml private_class (class local) on every entry but
+    Portland; driveway_spacing.read_lot. Each of s4's second readings
+    (without a doubtful drive's or a freeway's lines) now takes its own
+    driveway spacing answer (quadfit.with_driveway_spacing / _sans_row), so
+    a frontage that clears on a line one reading drops never clears that
+    reading.
+  source: lane proposal 2026-12-13 (unread-drive-2, FOLLOWUPS 247 (c)); not a Steph ruling
+  encoded_in:
+    - flats/geom/driveway_spacing.py
+    - flats/config/driveway_spacing.yaml
+    - flats/ingest/quadfit.py
+
 # ---------------------------------------------------------------------------
 # Steph rulings 2026-12-05 (FOLLOWUPS 245 batch, question tool)
 # ---------------------------------------------------------------------------
