@@ -11331,6 +11331,21 @@ zones:
       cite: Gresham Development Code Tables 4.1507/4.1508 (Springwater)
       url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1500.pdf
       retrieved: '2026-07-24'
+    facade_glass_other_pct:
+      # 2026-12-12 (catalog-findings, FOLLOWUPS 20 finding 4). 4.1510(B)
+      # applies 7.0431 to townhouses here, and 7.0431 names THR-SW (L3-L4);
+      # its (I)(2) asks "Clear glass in windows and/or doors shall occupy a
+      # minimum of 5 percent of all other facades", the 7.0420(I)(2) words,
+      # read as EACH facade (Steph 2026-11-12, rulings.yaml
+      # 2026-11-12-gresham-glass-each-facade). The pod's end walls must then
+      # stand where a wall may have windows (wall_opening_min_ft), as in
+      # LDR-SW and VLDR-SW. The zone takes the pod only as townhouses.
+      value: 5
+      cite: "Gresham GDC 7.0431(I)(2) Transparency, applied to THR-SW townhouses by 4.1510(B): clear glass on a minimum of 5 percent of all other facades (each facade)"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-7.0400.pdf
+      retrieved: '2026-08-27'
+      quote: "or/multnomah/gresham/7/7.0431.txt#L1,L3-L4,L115"
+      via: "or/multnomah/gresham/4/4.1510.txt#L1,L3"
     quadplex_allowed:
       # Table 4.1507, Quadplex row: NP in the THR-SW column (L145); Townhouse
       # P (L146). Detached single dwellings read NP too, so the state mandate

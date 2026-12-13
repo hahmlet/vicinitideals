@@ -275,8 +275,10 @@ readings:
       the table's 45-55, and an unelected bonus is not a standard the lot has met. The 50 ft limit
       restricts the bonuses and nothing else. (2) Line 1938 is the third exemption from the
       minimum building height: "Buildings with less than 1,000 sq ft of floor area". The 25 ft
-      minimum height is held as min_building_height_ft and the 26 ft pod clears it with or without
-      the exemption. (3) Lines 1990 and 2002 are the Planning Commission's finding under a Type
+      minimum height is held as min_building_height_ft; the pod is well over 1,000 sq ft, so the
+      exemption does not reach it, and since 2026-11-12 the pod measures 19 ft 1 in (rulings.yaml
+      2026-11-12-pod-height-19ft-1in-no-parapet), so it misses the 25 ft and the field fails it
+      (corrected 2026-12-12, catalog-findings: the note once said a 26 ft pod cleared it). (3) Lines 1990 and 2002 are the Planning Commission's finding under a Type
       III variance that lets a surface lot or curb cut sit within 50 ft of Main Street; a hearing
       is not a by-right path, so the variance is not taken. The prohibition it relaxes (L1988, 50
       ft of the Main Street right-of-way) is not encoded -- no field measures a distance to Main

@@ -117,6 +117,7 @@ _LABELS: dict[str, str] = {
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
     "flat_roof_cornice_min_in": "flat roof allowed with a cornice at least (inches)",
+    "flat_roof_parapet_required": "flat roof allowed only with a parapet (no height printed)",
     "flat_roof_outdoor_use_max_stories": "flat roof only as roof garden / outdoor space, buildings up to (stories)",
     "max_coverage_pct": "max. lot coverage %",
     "max_impervious_pct": "max. coverage of buildings and paving %",
@@ -1283,6 +1284,24 @@ _F: tuple[FieldDef, ...] = (
         "\"tigard, yellow with flag\"), never RED on it and never GREEN. Not "
         "a pitch floor: a zone holding one is RED on `min_roof_pitch_in_12` "
         "first. Optional: absent means no such rule was read.",
+        False,
+    ),
+    FieldDef(
+        "flat_roof_parapet_required",
+        "bool",
+        "True where a FLAT roof is allowed only with a parapet and the code "
+        "prints no height for it (a parapet with a figure is "
+        "`flat_roof_cornice_min_in`): Washington County CDC 431-5.3 B(11)(e) "
+        "\"Flat roofs with a parapet and cornice are allowed in all transit "
+        "oriented residential districts except the TO:R 9-12 District\"; "
+        "Wilsonville 4.125(.14) Table V-3 \"Flat roofs shall be enclosed by "
+        "parapets\". The pod's roof is flat with no parapet (rulings.yaml "
+        "`2026-11-12-pod-height-19ft-1in-no-parapet`), so a lot this reaches "
+        "is YELLOW with ROOF-PARAPET, never RED on it and never GREEN "
+        "(coordinator calls 2026-12-12-washco-transit-parapet-yellow and "
+        "2026-12-12-villebois-parapet-yellow, by analogy with "
+        "`2026-12-09-beaverton-parapet-yellow`). Optional: absent means no "
+        "such rule was read.",
         False,
     ),
     FieldDef(
@@ -3194,6 +3213,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "max_mass_footprint_sqft",
         "min_roof_pitch_in_12",
         "flat_roof_cornice_min_in",
+        "flat_roof_parapet_required",
         "flat_roof_outdoor_use_max_stories",
         "land_division_parent_standards",
         "max_far",

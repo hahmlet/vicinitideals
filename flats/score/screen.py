@@ -3688,6 +3688,21 @@ def cornice_owed(rules: ZoneResolution, design: Design) -> float | None:
     return float(need)
 
 
+def parapet_owed(rules: ZoneResolution, design: Design) -> bool:
+    """Whether a flat roof here needs a parapet of no printed height
+    (``flat_roof_parapet_required``: Washington County 431-5.3 B(11)(e),
+    Wilsonville 4.125(.14) Table V-3) that the pod does not show; False where
+    the code asks none, the pod's roof is pitched, or a parapet with a figure
+    (``flat_roof_cornice_min_in``) already holds the lot. A design that states
+    no roof owes it too: nothing shows the roof is not flat."""
+    if rules.get("flat_roof_parapet_required") is not True:
+        return False
+    if cornice_owed(rules, design) is not None:
+        return False
+    pitch = design.roof_pitch_in_12
+    return not (pitch is not None and pitch > 0)
+
+
 def height_floor_unshown(rules: ZoneResolution, design: Design) -> float | None:
     """The minimum building height, feet, the design clears on its overall
     ``height_ft`` but not on its ``structure_height_ft`` -- the floor a city's
@@ -5494,7 +5509,7 @@ def screen(
         closer = (*closer, CLOSER_LOOK_REVIEW_CONDITIONS)
     if approaches_missing(rules, design):
         closer = (*closer, CLOSER_LOOK_SECOND_APPROACH)
-    if cornice_owed(rules, design) is not None:
+    if cornice_owed(rules, design) is not None or parapet_owed(rules, design):
         closer = (*closer, CLOSER_LOOK_ROOF_CORNICE)
     if height_floor_unshown(rules, design) is not None:
         closer = (*closer, CLOSER_LOOK_HEIGHT_AS_MEASURED)
@@ -7279,6 +7294,14 @@ def _account(
             CLOSER_LOOK_ROOF_CORNICE,
             bounds=(0.0, cornice),
             source=_cite(rules, "flat_roof_cornice_min_in"),
+        )
+    if parapet_owed(rules, design):
+        # A parapet the code prints no height for (2026-12-12 coordinator
+        # calls, by analogy with 2026-12-09-beaverton-parapet-yellow).
+        flag(
+            "ROOF-PARAPET",
+            CLOSER_LOOK_ROOF_CORNICE,
+            source=_cite(rules, "flat_roof_parapet_required"),
         )
     floor_unshown = height_floor_unshown(rules, design)
     if floor_unshown is not None:
