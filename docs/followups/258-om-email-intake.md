@@ -104,3 +104,5 @@ pick on the review screen.
   Fran-Mar re-read: 21/21 boxed incl. Zack Ostrom as broker 2; E2E green.
 - Not done: Create still lands in the builder wizard (which imports the
   rent roll / operating statement pages); it does not run compute itself.
+
+**12-13:** 264 (Claude reads the rent roll and expense lines) built and LIVE in 942e713a6, with the import-step stall fix 44e67d097. The review page has a "Rent roll and expenses" section; ticked lines open in the import step without the local model. Fran-Mar copy 2 (4d26df96) re-read: 12 rent-roll lines (22 units) and 6 expense lines, all boxed on pages 4-5; expenses sum to the OM's $110,895.34. "Management Fees: Rent Concession" has no dollar figure and is left out. Two units print $0 rent (likely vacant or the manager's); they come in ticked, so untick if they should not count. Live E2E green with E2E_OM_EMAIL_ID=4d26df96.
