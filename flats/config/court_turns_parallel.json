@@ -102,6 +102,13 @@
    "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
   },
   {
+   "shape": "4|26|9|24|20|5",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
    "shape": "4|26|9|24|30|5",
    "aisle_ft": 0.0,
    "stall_ft": 0.0,
