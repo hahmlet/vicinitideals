@@ -1008,6 +1008,19 @@ code:
     url: https://woodvillage.municipal.codes/WVDC/235.465
     title: "WVDC 235.465 - Open Space Requirement (Town Center)"
     allow_thin: true
+  # FOLLOWUPS 80(c), 2026-12-13: the Town Center's Additional Regulations
+  # (design review for all uses, H) and its Development Plan procedure (the
+  # approval type the TC note turns on). The site answers 403 to automated
+  # fetches, so both were stored from Steph's browser copies of these URLs
+  # (each sidecar's `source`); a drift check here reads `unreachable`.
+  - id: "235.400"
+    url: https://woodvillage.municipal.codes/WVDC/235.400
+    title: "WVDC 235.400 - Additional Regulations (Town Center)"
+    allow_thin: true
+  - id: "235.490"
+    url: https://woodvillage.municipal.codes/WVDC/235.490
+    title: "WVDC 235.490 - Town Center Development Plan"
+    allow_thin: true
   - id: "240.200"
     url: https://woodvillage.municipal.codes/WVDC/240.200
     title: "WVDC 240.200 - Primary Uses (Manufacturing Zones, Table 240-1)"
@@ -1879,8 +1892,40 @@ zones:
       retrieved: '2026-10-22'
       quote: "or/multnomah/wood-village/235/235.450.txt#L43-L45"
     section: ["235.200", "235.300", "235.310", "235.320", "235.330", "235.340",
-              "235.390", "235.410", "235.420", "235.440", "235.450", "235.465",
-              "710.100"]
+              "235.390", "235.400", "235.410", "235.420", "235.440", "235.450",
+              "235.465", "235.490", "710.100"]
+    # FOLLOWUPS 80(c), read 2026-12-13 from Steph's browser copies of 235.400
+    # and 235.490. No development may occur in the Town Center until a
+    # Development Plan is approved (235.490.B). The plan goes by Type I where
+    # it is consistent with Figure 235-1, Type II or III where it differs
+    # (C)(2)(b)(i)-(iii) -- and on every tier the decider "may approve,
+    # approve with conditions or deny" it against criteria that weigh
+    # judgement: consistency with the Comprehensive Plan and Vision 2030
+    # (D)(1), a site "adequate for the needs of the proposed use, considering
+    # ... aesthetic considerations" (D)(3), conditions found necessary to make
+    # the use "compatible with other uses in the vicinity" (E). Not a clear and
+    # objective review, so the judgement tier (2026-10-14-review-tiers); Wood
+    # Village is inside the Metro UGB, so ORS 197A.400 reaches it and the lot
+    # is judged on its measured standards with the CLEAR-OBJECTIVE flag
+    # (2026-10-15-clear-objective-green-flag). The middle-housing path is not
+    # what opens it: TC is not zoned for residential use (residential_use
+    # above). Moves no colour today: every TC lot misses the 16 ft ground
+    # floor below, a measured standard, and CLEAR-OBJECTIVE is not raised
+    # where one is missed.
+    #
+    # NOT READ, and what keeps this from certifying a lot on its own:
+    # 235.400.H requires design review "for all uses in this mixed use zone.
+    # (See Section 630.)", and Sections 510-530 (the Type I-III procedures)
+    # and 630 are not stored -- the site answers 403. 630 may hold measured
+    # design standards the pod fails; until it is read, no TC lot should be
+    # opened on the strength of this field (see the zone notes).
+    review_discretion:
+      value: judgement
+      cite: "WVDC 235.490.B (a Development Plan before any development in the Town Center), (C)(2)(b)(i)-(iii) (Type I where consistent with Figure 235-1, Type II or III where not; approve, approve with conditions or deny), D (criteria: consistency with the Comprehensive Plan and Vision 2030; site adequate considering aesthetic considerations; the City may impose reasonable conditions), E (conditions to ensure the use is compatible with other uses in the vicinity)"
+      url: https://woodvillage.municipal.codes/WVDC/235.490
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/wood-village/235/235.490.txt#L8-L9,L47-L48,L55-L59,L82-L86,L91,L100"
+      via: "or/multnomah/wood-village/235/235.400.txt#L24-L27"
     cite_default:
       cite: WVDC 235.200 Table 235-1 (Uses in Town Center Zone); 235.300 Table 235-2 (Development Standards in Town Center Zone)
       url: https://woodvillage.municipal.codes/WVDC/235.300
@@ -2083,6 +2128,14 @@ zones:
 
       What is encoded here is therefore the dimensional envelope Table 235-2
       states, and nothing about whether a Development Plan would be approved.
+      The plan's approval type was read 2026-12-13 (235.490, FOLLOWUPS 80(c)):
+      Type I, II or III by how far the plan departs from Figure 235-1, every
+      tier on judgement criteria and conditions, so review_discretion is
+      judgement and inside the UGB the lot carries CLEAR-OBJECTIVE rather
+      than a refusal. Design review is required for all uses as well
+      (235.400.H), under Section 630, which is not stored: a TC lot must not
+      open to GREEN until 630 is read, and today none can, because every lot
+      misses the 16 ft ground floor.
       That is the honest half, it is the half a fitment screen exists to
       answer, and 167 lots is too many to leave unread because the other half
       is out of reach.
