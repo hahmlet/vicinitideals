@@ -2296,6 +2296,45 @@ overlays:
     coverage:
       canby: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
       sandy: {grade: C, note: "NHD HR StreamRiver area polygons (FTYPE 460) buffered 100 ft from their edge, the bank at map scale. A flag only. Lane state-gaps 2026-12-08"}
+  # The state's 100 ft along lakes and ponds (nhd-streams-207, 2026-12-13,
+  # FOLLOWUPS 207 item 2). The rows above hold streams and river areas only,
+  # but OAR 660-023-0090(1) makes a riparian corridor include the "water
+  # areas" and the riparian area beside "a river, lake, or stream", and a
+  # water area lies between "the banks of a lake, pond, river, perennial or
+  # fish-bearing intermittent stream, excluding man-made farm ponds"
+  # (flats/provenance/docs/or/660/660-023-0090.txt#L11,L14,L29). So a pond's
+  # shore is a riparian corridor's edge, and the 100 ft runs from it. Served
+  # wherever the state setback reaches: the ten places that hold no lake
+  # flag of 100 ft (Fairview's own is 50), and the Metro places whose own lake flag (200 ft or more) is
+  # LakePond only (Gladstone, Happy Valley, Milwaukie, Troutdale, Wood
+  # Village, unincorporated Clackamas), for the reservoirs. Tualatin and the
+  # Clean Water Services cities already hold both at 200 ft
+  # (cws_offmap_nhd_lake); Hillsboro, Tigard and Washington County cite 0090.
+  # Estacada is a Small City, outside the rule.
+  - key: state_riparian_nhd_lake
+    name: "State riparian setback -- within 100 ft of a lake, pond or reservoir on the federal map (OAR 660-046-0010(3)(a)(A)(iii), 660-023-0090(1))"
+    action: flag
+    buffer_ft: 100
+    jurisdictions: [portland, gresham, fairview, wood_village, troutdale, multnomah_unincorporated, oregon_city, wilsonville, west_linn, gladstone, happy_valley, milwaukie, clackamas_unincorporated, canby, sandy, molalla]
+    citation: "OAR 660-046-0010(3)(a)(A)(iii): 'it must apply a 100-foot setback to Middle Housing developed along a riparian corridor.' flats/provenance/docs/or/660/660-046-0010.txt#L38-L39; OAR 660-023-0090(1): 'Riparian area' is the area adjacent to a river, lake, or stream; a 'Riparian corridor' includes the water areas; 'Water area' is the area between the banks of a lake, pond, river, perennial or fish-bearing intermittent stream, excluding man-made farm ponds. flats/provenance/docs/or/660/660-023-0090.txt#L11,L14,L29"
+    confidence: verified
+    coverage:
+      portland: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      gresham: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      fairview: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      wood_village: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      troutdale: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      multnomah_unincorporated: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      oregon_city: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      wilsonville: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      west_linn: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      gladstone: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      happy_valley: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      milwaukie: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      clackamas_unincorporated: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      canby: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      sandy: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
+      molalla: {grade: C, note: "NHD HR LakePond and Reservoir polygons (FTYPE 390, 436) buffered 100 ft from their edge, the shore at map scale. Every one is read as a water area, since 0090 leaves out only man-made farm ponds and NHD does not mark them; a stormwater or water-supply reservoir is a closer look too many, never a pass. A flag only. nhd-streams-207 2026-12-13"}
   - key: title3_offmap_nhd
     name: "Water quality area off the city's map -- within 200 ft of a stream on the federal map (Gladstone 17.27, Happy Valley 16.34, West Linn 32)"
     action: flag

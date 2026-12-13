@@ -816,6 +816,16 @@ PERMITS: tuple[Permit, ...] = (
             ("state_riparian_medium_area", "a river's area"),
         )
     ),
+    # The same 100 ft along a lake, pond or reservoir: OAR 660-023-0090(1)'s
+    # riparian corridor holds a lake's water area (nhd-streams-207, 2026-12-13).
+    Permit(
+        "state_riparian_nhd_lake",
+        "within 100 ft of a lake, pond or reservoir on the federal water map (the state's "
+        "riparian setback where no riparian corridor programme is held)",
+        "OAR 660-046-0010(3)(a)(A)(iii) (100 ft along a riparian corridor where the city has "
+        "adopted no OAR 660-023-0090 regulations), and 660-023-0090(1) (a lake or pond's water "
+        "area is part of the corridor); the shore is not measured",
+    ),
     Permit(
         "estacada_currin_creek",
         "within 95 ft of Currin Creek's line on the federal stream map, its 70 ft from the "
