@@ -25,5 +25,10 @@ and proof are unaffected. Still run `test_pool` with `FLATS_POOL_RAY_TEST=1`, pl
 on a scope with heavy chunks, and watch the laptops for worker deaths (out of memory): a death
 costs time, never an answer.
 
-**When:** between scans. The running scan keeps the code it started with. Steph was told about it
-2026-12-13 and has not yet said go.
+**When:** between scans. The running scan keeps the code it started with (a code change mid-scan
+would make it redo every finished chunk). Steph 2026-12-13: fix it for the next scan.
+
+**Status:** BUILT edd431b85 on flats/pool-rss-265. Pool tests pass, including both real-Ray tests on the
+ci-runner (a busy slot answers `meter` before its chunk ends). It packs into the rel20 bound; the
+Primary was told. Watch the first pool run for worker deaths on the laptops (none expected:
+the reserve is unchanged).
