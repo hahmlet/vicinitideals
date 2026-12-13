@@ -6,8 +6,8 @@ From run 124 (the first run carrying it) the nightly sync's insert failed on
 the String(80) limit, rolled back, and the flag history stood still at run
 122. Widening to text loses nothing; no row is rewritten.
 
-Revision ID: 0158
-Revises: 0157
+Revision ID: 0159
+Revises: 0158
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0158"
-down_revision = "0157"
+revision = "0159"
+down_revision = "0158"
 branch_labels = None
 depends_on = None
 
