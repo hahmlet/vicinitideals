@@ -91,6 +91,9 @@ OFFICIAL: frozenset[str] = frozenset(
         # sends access spacing to (FOLLOWUPS 169).
         "corneliusor.gov",
         "ci.gladstone.or.us",
+        # Molalla's own site: its 2018 TSP (Ord. 2018-14), whose Figure 8 classes the
+        # streets (duet-leads-fetch).
+        "cityofmolalla.com",
         # Estacada's own site: its 2024 TSP (Ord. 2023-007), whose Figure 12
         # classes the streets EMC 16.116.030 spaces driveways by.
         "cityofestacada.org",
