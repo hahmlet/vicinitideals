@@ -536,3 +536,33 @@ async def test_cache_hit_template_includes_uploaded_filename(client, redis_store
     )
     assert resp.status_code == 200
     assert expected_filename in resp.text
+
+
+# ---------------------------------------------------------------------------
+# proforma-status: a slow reading is not called a failure
+# ---------------------------------------------------------------------------
+
+@pytest.mark.integration
+@pytest.mark.parametrize("quiet_for, stalled", [(240, False), (700, True)])
+async def test_status_waits_out_a_slow_step(client, redis_store, quiet_for, stalled):
+    """Fran-Mar's import sat 4.5 min on one step and the page said it failed
+    at 3 min while the reading went on to finish."""
+    import time
+
+    model_id = uuid4()
+    task_id = str(uuid4())
+    redis_store[f"proforma:{task_id}:progress"] = json.dumps({
+        "step": 3, "total": 3, "message": "Mapping expense categories…",
+        "status": "running", "updated_at": time.time() - quiet_for,
+    }).encode()
+
+    resp = await client.get(f"/ui/models/{model_id}/proforma-status/{task_id}")
+    assert resp.status_code == 200
+    body = resp.text
+    assert "Import Failed" not in body
+    if stalled:
+        assert "Check again" in body
+        assert f"proforma-status/{task_id}" in body
+    else:
+        assert "Mapping expense categories" in body
+        assert "Check again" not in body

@@ -281,3 +281,55 @@ def test_out_of_range_whole_numbers_are_left_unset():
     assert opp.units is None and opp.year_built is None
     _apply_om_values(opp, {"unit_count": "24", "year_built": "1978"})
     assert opp.units == 24 and opp.year_built == 1978
+
+
+async def _create_from_review(session, store):
+    """Press Create on the seeded review and return (user, scenario id)."""
+    org, user, row = await _seed(session)
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", store, data={
+        "field_property_name": "Brittany Place Apartments",
+        "note_0": "keep", "note_1": "keep",
+        "task_id_0": TASK, "file_kind_0": "doc", "deal_name_0": "Brittany Place",
+        "rev_pages_0": "3", "opex_pages_0": "4",
+    })
+    assert resp.status_code == 303, resp.text
+    scenario_id = resp.headers["location"].split("/models/")[1].split("/")[0]
+    store[f"proforma:{TASK}:file"] = b"%PDF-1.4 staged"
+    store[f"proforma:{TASK}:filename"] = b"OM.pdf"
+    store[f"proforma:{TASK}:file_hash"] = b"c" * 64
+    store[f"proforma:{TASK}:org_id"] = str(org.id).encode()
+    return user, scenario_id
+
+
+@pytest.mark.asyncio
+async def test_import_after_create_reuses_a_finished_reading(session):
+    """The same OM already read by the local model opens its result at once
+    instead of a second multi-minute run (Fran-Mar 2026-12-12)."""
+    store: dict = {}
+    user, scenario_id = await _create_from_review(session, store)
+    store["proforma:filehash:" + "c" * 64 + ":result"] = (
+        b'{"unit_types": [{"name": "2BR", "count": 20, "avg_sqft": 890, '
+        b'"avg_monthly_rent": 1550, "confidence": 1.0}], "expense_lines": [], "warnings": []}'
+    )
+    with patch("app.tasks.celery_app.celery_app.send_task") as send:
+        resp = await _call(session, user, "GET",
+                           f"/ui/models/{scenario_id}/proforma-from-staged?task_id={TASK}", store)
+    assert resp.status_code == 200
+    assert "proforma-confirm" in resp.text
+    assert not send.called
+    assert store[f"proforma:{TASK}:result"]
+    assert store[f"scenario:{scenario_id}:last_proforma_hash"] == b"c" * 64
+
+
+@pytest.mark.asyncio
+async def test_import_after_create_runs_and_remembers_the_file(session):
+    store: dict = {}
+    user, scenario_id = await _create_from_review(session, store)
+    with patch("app.tasks.celery_app.celery_app.send_task") as send:
+        resp = await _call(session, user, "GET",
+                           f"/ui/models/{scenario_id}/proforma-from-staged?task_id={TASK}", store)
+    assert resp.status_code == 200
+    assert "proforma-status" in resp.text
+    assert send.call_args.kwargs["kwargs"]["revenue_pages"] == [2]
+    # A later Back reopens this file's result once the reading finishes.
+    assert store[f"scenario:{scenario_id}:last_proforma_hash"] == b"c" * 64
