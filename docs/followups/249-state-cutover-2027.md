@@ -13,3 +13,5 @@ On or after 2027-01-01:
 3. Re-read the Medium City threshold (2,500 -- Estacada becomes a Medium City) and the dropped quadplex lot-size
    tiers; encode what changes (likely toward green). Read every GAINED green at the move read.
 4. Remove the HOLD notes.
+
+STEPH 2026-12-12 (Duet question 2.1): **A -- switch on 2027-01-01**, and every new green is read before it goes live. Do not wait an extra weekly cycle.

@@ -14,3 +14,5 @@
    Fairview VA menu). HB 2138 asks LCDC to strip design standards that
    'prevent or discourage' housing by 2028 -- the catalog is also the
    baseline to see what that removes. Plan first; ask Steph before a worktree.
+
+STEPH 2026-12-12 (Duet question 2.5): **A -- build the catalog now.** This is Steph's go for the worktree. Include the answer to "could one generous window package meet every city?" (about 526 greens rely on unread window rules; glazing-rest findings 597-604).

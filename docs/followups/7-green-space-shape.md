@@ -20,3 +20,5 @@ STILL OPEN:
   R-2 15 %, Fairview 20-25 %, Wilsonville 15 %) -- s6s holds no landscaping reserve.
 - (d) what the leftover is FOR (sheds, ADUs, a second pod) is product direction; belongs with item 6's
   "least ground under pavement".
+
+STEPH 2026-12-12 (Duet question 2.3, HUMAN_TODO 27): **A -- pull the fresh near-miss list** on the current run (80 x 25 ft building), measure how far short each lot is of the 12 x 12 (10 x 10 R2.5) square, and report the ones within a few feet with whether re-arranging the layout would rescue them. A few hours. Not a colour change by itself.

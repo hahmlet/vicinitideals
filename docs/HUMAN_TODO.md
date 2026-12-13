@@ -268,6 +268,8 @@ twenty greens across three cities and have a land-use planner or attorney rule
 on them. That converts every number on this page from a guess into a rate, and
 it costs one person a few days.
 
+**Steph 2026-12-12 (question 2.2): B — keep using in-house samples only for now (no outside planner or attorney).**
+
 ---
 
 ## 1. ~~Read one drawing: Clackamas County's parking detail~~ — **DONE, BUILT AND RUN 2026-09-03**
@@ -2427,7 +2429,9 @@ paperwork and cost on your side, and it could open far more lots than any
 city code does. The agent will add it to the screen as a second path once
 it is final (FOLLOWUPS 21c).
 
-## 27. One decision: 3,056 Portland lots miss only on the shape of their yard — worth chasing the near misses?
+## 27. One decision: 3,056 Portland lots miss only on the shape of their yard — worth chasing the near misses? — ANSWERED A (2026-12-12)
+
+**Answered 2026-12-12 (via Duet, question 2.3): A — pull a fresh near-miss list.** The September count predates the 80 x 25 ft building, so the list is re-pulled on the current run. Work is FOLLOWUPS 7.
 
 **Added 2026-09-30.** Portland makes a fourplex lot keep an outdoor area
 (250 sq ft in R5) *and* says a square — 12 ft × 12 ft (10 × 10 in R2.5) —
