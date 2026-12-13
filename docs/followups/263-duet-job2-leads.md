@@ -1,0 +1,23 @@
+# 263. Duet Job 2 document leads (D3-D16, returned 2026-12-12)
+
+[Claude] [scan: YES -- toward yellow]
+
+Duet's links are filed at docs/flats/sources/duet-2026-12-12/ (README maps errand -> file; commit 4f90abeca). Nothing
+was read into rules. Lanes:
+
+- A. drive-spacing-3 (RUNNING 12-12, off flats/rel19 8e7918760): driveway spacing entries for places with none --
+  Troutdale (TSP Table 1-4), Forest Grove (17.8.130 C/D), King City (TSP Table 9 p. 81), Multnomah County roads
+  (Design Manual Table 1.2.5), Johnson City/Rivergrove (county Roadway Std 220), confirm Wood Village/Maywood Park
+  have none. A place with no entry is not checked = possible false GREEN. Hand-off ../vicinitideals-worktrees/drive-spacing-3.handoff.md.
+- B. cws-2026 (RUNNING 12-12): CWS R&O 26-25 (effective 2026-11-01) replaces our archive copy (item 237); check
+  corridor widths and judge whether the new onsite stormwater retention can take pod/parking area.
+- Not yet started (read the lead, then encode or close):
+  - D15 Wilsonville greenway map (June 2023) + state layer AD_Willamette_River_Greenway (00-found-by-thread.md).
+  - D9 street-class figures: Molalla Fig. 8 p. 58 (Ord. 2018-14); Gladstone TSP PDF (48 MB, figure no. open) + PWDS 2017
+    5.0070 D.2/D.3; Sandy TSP (Ord. 2023-24, site blocks robots).
+  - D7 Gresham urban services boundary (Comp Plan Vol 2 App. B AB-1, rev 04/2025); Interlachen caveat.
+  - D3 Tigard Map 18.650.B (downtown sub-areas); D6 Wood Village 235.400/235.490; D8 overlay maps.
+  - D13 Troutdale airport: FAA cycle 2612 = non-precision circling approach; ALP not public -> current hold stands (no change).
+  - D14 2025 OFC free read link; 2026 ORSC not yet published whole (reference only).
+  - Still not found: Hillsboro Ord. 6514/6516 (likely CDCA-001-26), Beaverton "Type A" (likely Ch. 70 on enCodePlus) --
+    ordinary downloads may get them; otherwise back to Duet.
