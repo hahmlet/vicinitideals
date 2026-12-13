@@ -5,7 +5,7 @@ that email's ``om_reader`` suggestions and reader notes and appends the run to
 its debug log; the email must still be awaiting review and its PDF still staged
 in Redis (7 days). One Claude call, about $0.15 for a 10-page OM.
 
-    docker compose exec -T worker-default python scripts/om_reread_email.py <inbound_email_id>
+    docker compose exec -T -e PYTHONPATH=/app worker-default python scripts/om_reread_email.py <inbound_email_id>
 """
 
 from __future__ import annotations

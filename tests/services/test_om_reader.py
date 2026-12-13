@@ -215,11 +215,24 @@ def test_three_broker_slots_cover_every_broker_key():
     assert len(BROKER_KEYS) == 9
 
 
+def test_parse_keeps_the_numbered_broker_lines():
+    # Seen on the Fran-Mar OM (12-12): broker2_* lines were written but dropped.
+    fields, _n, _r = parse_response([_text(
+        "broker_name | HOPE BERAKA\nbroker2_name | ZACK OSTROM\n"
+        "broker2_email | zack@example.com\nbroker3_phone | 503-705-8602\n"
+    )])
+    assert {f.key: f.printed for f in fields} == {
+        "broker_name": "HOPE BERAKA", "broker2_name": "ZACK OSTROM",
+        "broker2_email": "zack@example.com", "broker3_phone": "503-705-8602",
+    }
+
+
 def test_instructions_ask_for_every_broker_and_not_the_forwarder():
     from app.services.om_reader import instructions
 
     text = instructions()
     assert "broker2_*" in text and "never comment on that" in text
+    assert "co-listing agents from another firm" in text
 
 
 def test_short_value_boxed_only_inside_its_quote(om_pdf):

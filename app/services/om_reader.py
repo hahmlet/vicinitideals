@@ -64,10 +64,10 @@ FIELDS: tuple[FieldSpec, ...] = (
     FieldSpec("broker_name", "Broker", "text", "the first listing broker's name"),
     FieldSpec("broker_email", "Broker email", "text", "the first listing broker's email address"),
     FieldSpec("broker_phone", "Broker phone", "text", "the first listing broker's phone number"),
-    FieldSpec("broker2_name", "Broker 2", "text", "a second listing / co-listing broker's name, if the OM names one"),
+    FieldSpec("broker2_name", "Broker 2", "text", "a second broker or agent named as a contact (co-listing, another firm)"),
     FieldSpec("broker2_email", "Broker 2 email", "text", "the second broker's email address"),
     FieldSpec("broker2_phone", "Broker 2 phone", "text", "the second broker's phone number"),
-    FieldSpec("broker3_name", "Broker 3", "text", "a third listing / co-listing broker's name, if the OM names one"),
+    FieldSpec("broker3_name", "Broker 3", "text", "a third broker or agent named as a contact"),
     FieldSpec("broker3_email", "Broker 3 email", "text", "the third broker's email address"),
     FieldSpec("broker3_phone", "Broker 3 phone", "text", "the third broker's phone number"),
     FieldSpec("rent_roll_pages", "Rent roll pages", "pages",
@@ -106,8 +106,10 @@ def instructions() -> str:
         "state outright.\n"
         "- Where a figure appears as both current/in-place and pro forma, give the "
         "current/in-place one.\n"
-        "- Brokers: give every listing broker the OM names, the first as broker_*, "
-        "then broker2_*, broker3_*. The email was forwarded by the underwriting "
+        "- Brokers: give every broker or agent the OM names as a contact for the "
+        "sale (cover, contact page, footer), co-listing agents from another firm "
+        "included: the first as broker_*, then broker2_*, broker3_*. The email "
+        "was forwarded by the underwriting "
         "team; whoever sent or forwarded it is not necessarily the listing broker, "
         "so never comment on that.\n"
         "- One line per field, keys spelled exactly as listed, nothing else on "
@@ -192,7 +194,7 @@ class OmDocument:
     task_id: str | None = None
 
 
-_LINE = re.compile(r"^\s*[-*]?\s*`?([a-z_]+)`?\s*\|\s*(.+?)\s*$")
+_LINE = re.compile(r"^\s*[-*]?\s*`?([a-z0-9_]+)`?\s*\|\s*(.+?)\s*$")
 
 
 def _line_value(key: str, whole: str, segs: list[tuple[str, bool]]) -> str:
