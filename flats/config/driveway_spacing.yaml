@@ -105,8 +105,14 @@
 # another access), quoted with `words` the quote prints. A frontage facing a
 # public street's dead end (a bulb, a stub) is then read by the street that
 # ends there and spaced from the junctions in reach (driveway_spacing
-# end_reading / end_answer). An entry without one leaves it unread (Canby:
-# its county roads would ask whether the dead-end street is the county's).
+# end_reading / end_answer). An entry without one leaves it unread (Canby).
+# On an entry with `county_roads` too (Troutdale), a frontage read at a dead
+# end whose street the county's map may draw is unread: the county's rules
+# at a street end are not read (driveway_spacing.stem_on_county_road). An
+# entry holding no rule of its own beside its county roads (Wood Village)
+# reads its dead ends the same way without a `street_end`.
+# `figure_m` / `fail_figure_m` (Multnomah County, FOLLOWUPS 263): a figure
+# the code prints in metres, held as printed and read in feet.
 
 jurisdictions:
   or/washington/tigard:
@@ -1783,3 +1789,265 @@ jurisdictions:
       words: "a permit to construct a driveway in the public right-of-way"
       quote_also: or/multnomah/portland/trn-10.40.txt#L30
       words_also: "Code authority for this rule can be found in PCC Section 17.28.110"
+
+  or/multnomah/_unincorporated:
+    # MULTNOMAH COUNTY DESIGN AND CONSTRUCTION MANUAL 1.2.4 (lane
+    # drive-spacing-3, FOLLOWUPS 263, 2026-12-12; dcm.1.2.4.access, the
+    # manual the county's cross sections are already read from). "Table
+    # 1.2.5 shows the private access driveway, or access point, spacing
+    # standards on Multnomah County roadways" (#L90-L91), in METRES (held as
+    # printed, `figure_m`, read in feet): Minimum Access Driveway Spacing (D)
+    # and Minimum Setback from Intersecting Street (S) by functional class --
+    # Major/Principal Arterial 120 m / 60 m, Minor Arterial 90 / 45, Major
+    # Collector 45 / 30, Neighborhood Collector 30 / 30, Local Residential
+    # and Local Commercial/Industrial 15 m (1) / 15 m (#L93-L141).
+    #
+    # THE MAP. The county's own functional classification of its roads
+    # (street_class_multco, FUNCT_CLASS verbatim: UL Urban Local, NC, MaC,
+    # MiA, MaA, PA). The rural classes (RA, RC, RL) are left unnamed:
+    # unread. A street the map does not draw (a city or state road, a
+    # private one) reads local only where Metro and OpenStreetMap both say
+    # so (`unlisted_quiet`, ruling 2026-10-09-quiet-street-both-agree, as
+    # on Gresham's map); any other is unread.
+    #
+    # BARRED. On every class above a local street D spaces a driveway from
+    # other driveways, "on the same side of the street as well as ... on
+    # opposite sides" (#L145-L148), and no map holds driveways: those
+    # frontages are barred. Single-family access onto an arterial or major
+    # collector is refused outright where an alternate exists (#L13-L16).
+    #
+    # SINGLE FAMILY OR NOT (the brief's question). The manual does not
+    # define single family (whole-document grep, 2026-12-12: the words occur
+    # only at #L13, the Table 1.2.4 widths and note (1)). It decides nothing
+    # here: the barred classes are barred for every use, S applies to every
+    # use, and the only rule that turns on it, note (1)'s 15 m between
+    # driveways on a local street (#L142-L143), is a gap to a NEIGHBOUR's
+    # driveway, GREEN with a flag under ruling 2026-12-10-neighbour-driveway-
+    # gap-flag -- and not listed in neighbour_driveways.yaml, whose figures
+    # are feet (left for the coordinator).
+    #
+    # FROM INTERSECTIONS (S). "The intersection setback distance is defined
+    # as the distance between the intersection end of curb radius and the
+    # top of the driveway ramp" (#L157-L158): the pass bound measures from
+    # the cross street's right-of-way line plus the 35 ft return allowance
+    # (`curb_return`), the fail bound centreline to centreline. Table 1.2.5
+    # does not say whether its functional class is the driveway's street or
+    # the intersecting one. Read the driveway's street, a local frontage
+    # takes 15 m from every intersection; read the intersecting street, 30 m
+    # from a neighborhood or major collector, 45 m from a minor arterial,
+    # 60 m from a major or principal arterial. The pass takes the larger
+    # (`figure_m`), the fail the smaller (`fail_figure_m`); between the two
+    # the frontage is unread. Beside a major collector or arterial the
+    # driveway is also held "beyond the maximum standing queue length at the
+    # intersection approach" (#L158-L160), which no map holds:
+    # `unread_cross`. The variance ways out (#L6-L8, #L150-L152, #L160-L162)
+    # are the engineer's call the flag names.
+    map: street_class_multco
+    classes:
+      UL: local
+      NC: neighborhood_collector
+      MaC: major_collector
+      MiA: minor_arterial
+      MaA: major_arterial
+      PA: principal_arterial
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
+    frontage:
+      neighborhood_collector:
+        figure_m: 30
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, Neighborhood Collector minimum access driveway spacing (D) 30 m, between driveway centerlines on both sides of the street
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L90-L91,L123-L127
+        quote_also: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L145-L148
+      major_collector:
+        figure_m: 45
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, Major Collector minimum access driveway spacing (D) 45 m; single-family direct access onto a major collector not allowed if an approved alternate access is available
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L90-L91,L117-L121
+        quote_also: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L13-L16
+      minor_arterial:
+        figure_m: 90
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, Minor Arterial minimum access driveway spacing (D) 90 m; single-family direct access onto an arterial not allowed if an approved alternate access is available
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L90-L91,L111-L115
+        quote_also: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L13-L16
+      major_arterial:
+        figure_m: 120
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, Major/Principal Arterial minimum access driveway spacing (D) 120 m
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L90-L91,L105-L109
+        quote_also: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L13-L16
+      principal_arterial:
+        figure_m: 120
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, Major/Principal Arterial minimum access driveway spacing (D) 120 m
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L90-L91,L105-L109
+        quote_also: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L13-L16
+    from_intersections:
+      - driveway_on: [local]
+        cross: [local]
+        figure_m: 15
+        basis: curb_return
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, Local Residential Street minimum setback from intersecting street (S) 15 m, from the intersection end of curb radius to the top of the driveway ramp
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L102-L103,L129-L134
+        quote_also: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L157-L158
+      - driveway_on: [local]
+        cross: [neighborhood_collector]
+        figure_m: 30
+        fail_figure_m: 15
+        basis: curb_return
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, minimum setback from intersecting street (S), Neighborhood Collector 30 m (the intersecting street's class) or Local Residential Street 15 m (the driveway's street's), the table not saying which
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L102-L103,L123-L127
+        fail_quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L129-L134
+        quote_also: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L157-L158
+      - driveway_on: [local]
+        cross: [major_collector]
+        figure_m: 30
+        fail_figure_m: 15
+        basis: curb_return
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, minimum setback from intersecting street (S), Major Collector 30 m or Local Residential Street 15 m; beyond the maximum standing queue length near an intersection with a major collector or arterial, no less than 15 m from the end of the radius return
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L102-L103,L117-L121
+        fail_quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L129-L134
+        unread_cross: [major_collector]
+        unread_cite: Multnomah County DCM 1.2.4, access driveways near an intersection with a major collector or arterial located beyond the maximum standing queue length at the intersection approach (not measured)
+        unread_quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L157-L160
+      - driveway_on: [local]
+        cross: [minor_arterial]
+        figure_m: 45
+        fail_figure_m: 15
+        basis: curb_return
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, minimum setback from intersecting street (S), Minor Arterial 45 m or Local Residential Street 15 m; beyond the maximum standing queue length near an arterial intersection
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L102-L103,L111-L115
+        fail_quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L129-L134
+        unread_cross: [minor_arterial]
+        unread_cite: Multnomah County DCM 1.2.4, access driveways near an intersection with a major collector or arterial located beyond the maximum standing queue length at the intersection approach (not measured)
+        unread_quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L157-L160
+      - driveway_on: [local]
+        cross: [major_arterial, principal_arterial]
+        figure_m: 60
+        fail_figure_m: 15
+        basis: curb_return
+        cite: Multnomah County DCM 1.2.4 Table 1.2.5, minimum setback from intersecting street (S), Major/Principal Arterial 60 m or Local Residential Street 15 m; beyond the maximum standing queue length near an arterial intersection
+        quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L102-L103,L105-L109
+        fail_quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L129-L134
+        unread_cross: [major_arterial, principal_arterial]
+        unread_cite: Multnomah County DCM 1.2.4, access driveways near an intersection with a major collector or arterial located beyond the maximum standing queue length at the intersection approach (not measured)
+        unread_quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L157-L160
+    street_end:
+      cite: Multnomah County DCM 1.2.4, the intersection setback distance is the distance between the intersection end of curb radius and the top of the driveway ramp
+      quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L157
+      words: "intersection end of curb radius"
+
+  or/multnomah/troutdale:
+    # TROUTDALE TSP 2014 TABLE 4-8 (lane drive-spacing-3, FOLLOWUPS 263,
+    # 2026-12-12; tsp.2014.access-management, the ODOT library copy of the
+    # TSP adopted 2014-04-08 -- the city's 2022-amended copy no longer
+    # downloads from its site, and Duet's reading of it prints the same
+    # figures). "New development and roadway projects should meet the
+    # requirements summarized in Table 4-8. The minimum spacing of roadways
+    # and driveways listed in this table is consistent with Multnomah
+    # County's access spacing standards" (#L22-L24). Minimum spacing of
+    # roadways and driveways: Arterials 530 feet, Collector 150 feet,
+    # Neighborhood/Local "-" (#L25-L33). TDC 8.120.C.5.c.ii holds a
+    # quadplex lot with frontages only on collectors or arterials to "the
+    # jurisdiction's access standards applicable to collectors and/or
+    # arterials" (8/8.120.txt#L74); the TSP's "should meet" is read as
+    # binding every lot (a judgement, the cautious side: on Troutdale's map
+    # every collector and arterial is a county or state road, whose own
+    # rules bar it anyway). A spacing between driveways no map holds: both
+    # classes are barred. Neighborhood/Local prints none.
+    #
+    # NEIGHBORHOOD COLLECTOR = Table 4-8's "Neighborhood/Local" column. The
+    # TSP's five classes are Major Arterial, Arterial, Collector,
+    # Neighborhood Collector and Local (Figure 4-6); the table's three
+    # columns are Arterials, Collector and Neighborhood/Local, and the same
+    # section sets "local and neighborhood streets" that "function to
+    # provide access" against "collector and arterial streets" (#L10-L11).
+    # So a Neighborhood Collector frontage reads local (a reading, flagged
+    # in the lane hand-off).
+    #
+    # THE MAP. The city's street centreline layer (street_class_troutdale),
+    # every line classed with the TSP's classes. A street it does not draw
+    # reads local only where Metro and OpenStreetMap both say so
+    # (`unlisted_quiet`); any other is unread.
+    #
+    # COUNTY ROADS. The TSP's strategy is to "Meet Multnomah County access
+    # requirements on arterials and collectors" (#L18), and the county's
+    # Table 1.2.5 governs "on Multnomah County roadways"
+    # (_unincorporated/dcm.1.2.4.access.txt#L90-L91). Where the county's map
+    # draws a frontage's street it is also read by the county entry and
+    # takes the stricter answer: a county neighborhood collector or busier
+    # is barred; a county urban local keeps the county's 15 m (or more) from
+    # intersections. A frontage read at a dead end whose street may be a
+    # county road is unread (driveway_spacing.stem_on_county_road).
+    #
+    # NOT HELD: Table 4-8's maximum spacings (a street-network figure), its
+    # access report for every new access point (#L34-L37, an application
+    # document, the engineer's call the flag names), and 8.120.C.5.b's
+    # local-street spacing between two separated approaches (the pod takes
+    # one; see NOT HELD above).
+    map: street_class_troutdale
+    classes:
+      Local: local
+      Neighborhood Collector: local
+      Collector: collector
+      Arterial: arterial
+      Major Arterial: arterial
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
+    frontage:
+      collector:
+        figure_ft: 150
+        cite: Troutdale TSP 2014 Table 4-8, Collector minimum spacing of roadways and driveways 150 feet; TDC 8.120.C.5.c.ii, frontages only on collectors or arterials meet the jurisdiction's access standards for them
+        quote: or/multnomah/troutdale/tsp.2014.access-management.txt#L22-L32
+        quote_also: or/multnomah/troutdale/8/8.120.txt#L74
+      arterial:
+        figure_ft: 530
+        cite: Troutdale TSP 2014 Table 4-8, Arterials minimum spacing of roadways and driveways 530 feet; TDC 8.120.C.5.c.ii, frontages only on collectors or arterials meet the jurisdiction's access standards for them
+        quote: or/multnomah/troutdale/tsp.2014.access-management.txt#L22-L31
+        quote_also: or/multnomah/troutdale/8/8.120.txt#L74
+    county_roads:
+      rules_of: or/multnomah/_unincorporated
+      cite: Troutdale TSP 2014, access management strategy, meet Multnomah County access requirements on arterials and collectors; Multnomah County DCM 1.2.4, Table 1.2.5 spacing standards on Multnomah County roadways
+      quote: or/multnomah/troutdale/tsp.2014.access-management.txt#L18,L22-L24
+      quote_also: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L90-L91
+    street_end:
+      cite: Troutdale TSP 2014 Table 4-8, minimum spacing of roadways and driveways
+      quote: or/multnomah/troutdale/tsp.2014.access-management.txt#L29-L30
+      words: "Minimum spacing of roadways and"
+
+  or/multnomah/wood-village:
+    # WOOD VILLAGE (lane drive-spacing-3, FOLLOWUPS 263, 2026-12-12). The
+    # stored Wood Village Development Code prints no driveway or access
+    # spacing (whole-folder grep of or/multnomah/wood-village, 2026-12-12:
+    # "driveway" occurs only for widths, paving and definitions). It is a
+    # partial set of sections, and the city's 2017 TSP was not read (it
+    # could not be fetched): what the city itself asks is not known, and
+    # this entry opens nothing on that ground. Wood Village's arterials and
+    # collectors (Halsey, Glisan, Sandy Blvd, 238th, 242nd, Arata) are
+    # county roads, and a street "within the jurisdiction of Multnomah
+    # County" needs the county's permit (230.390.txt#L142).
+    #
+    # THE MAP. No city class map is held. The county's map (borrowed under
+    # `map_ruling`) names only its urban locals (`classes`); a street it
+    # draws busier reads unread here and barred by the county below. A
+    # street it does not draw reads local only where Metro and
+    # OpenStreetMap both say so (`unlisted_quiet`); any other is unread.
+    #
+    # COUNTY ROADS. As in Troutdale: a frontage on a street the county's
+    # map draws is read by the county entry too and takes the stricter
+    # answer. No street_end (the city prints nothing it measures from), and
+    # none is needed: with no rule of its own, a frontage read at a city
+    # street's dead end has nothing to fail and clears on this ground
+    # (coordinator 2026-12-12, driveway_spacing.SpacingRules.county_roads_only);
+    # it is unread only where the dead-end street may be a county road
+    # (stem_on_county_road), as in Troutdale.
+    map: street_class_multco
+    map_ruling: 2026-10-09-quiet-street-both-agree
+    classes:
+      UL: local
+    unlisted_quiet:
+      rank: 0
+      ruling: 2026-10-09-quiet-street-both-agree
+    county_roads:
+      rules_of: or/multnomah/_unincorporated
+      cite: Multnomah County DCM 1.2.4, Table 1.2.5 spacing standards on Multnomah County roadways; WVDC 230.390, a street within the jurisdiction of Multnomah County needs a county right-of-way permit
+      quote: or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L90-L91
+      quote_also: or/multnomah/wood-village/230.390.txt#L142

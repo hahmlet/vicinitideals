@@ -401,8 +401,10 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # roads only: a city or state road, and every street the map does not
     # draw, is unread (the widest width, and the lot is held by
     # multco_street_widening_unmeasured). The rural classes (RA, RC, RL) are
-    # Table 2.2.5's, which is not read: they rank nothing. For the
-    # dedication only (``access``): no county driveway rule reads a class.
+    # Table 2.2.5's, which is not read: they rank nothing. ``access``
+    # False: no lowest-class, corner or local-street rule reads it. The
+    # county's driveway spacing (DCM Table 1.2.5) reads it in
+    # flats/geom/driveway_spacing.py (driveway_spacing.yaml, FOLLOWUPS 263).
     "street_class_multco": ClassSpec(
         field="FUNCT_CLASS",
         local=frozenset(),
