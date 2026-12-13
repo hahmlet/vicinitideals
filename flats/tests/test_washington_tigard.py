@@ -269,12 +269,12 @@ def test_the_sub_area_refusals_wait_on_a_map(tigard: Layer) -> None:
     assert tigard.zones["TMU"].values["quadplex_allowed"].variants == ()
 
 
-def test_mu_cbd_subareas_are_map_18_650_b_and_untraced(tigard: Layer) -> None:
+def test_mu_cbd_subareas_are_map_18_650_b_and_traced(tigard: Layer) -> None:
     """The four downtown sub-areas are drawn on Map 18.650.B (18.650.010,
     Table 18.650.3 notes), not Map 18.650.A, the plan district's outline; the
-    cite said A until 2026-12-07 (leftovers-1207). The map is not held, so no
-    drawn area answers ``inside_mapped_use_area`` for MU-CBD and every
-    MU-CBD lot stays held on the 15 ft first-storey refusal."""
+    cite said A until 2026-12-07 (leftovers-1207). Untraced until 2026-12-13
+    (FOLLOWUPS 263, D3): the map is now held and traced, and its Main-Center
+    and 99W-Hall ground answers ``inside_mapped_use_area`` for MU-CBD."""
     assert "on Map 18.650.B" in _text("or/washington/tigard/18.650/18.650.010.txt#L35")
     assert "Map 18.650.B: Tigard Downtown Plan District Sub-Areas" in _text(
         "or/washington/tigard/18.650/18.650.100.txt#L93"
@@ -282,10 +282,57 @@ def test_mu_cbd_subareas_are_map_18_650_b_and_untraced(tigard: Layer) -> None:
     assert "Map 18.650.A" in _text("or/washington/tigard/18.650/18.650.020.txt#L6")
     (inside,) = tigard.zones["MU-CBD"].values["quadplex_allowed"].variants
     assert "(Map 18.650.B)" in (inside.prov.cite or "")
-    assert not any(
-        "MU-CBD" in area.zones and area.condition == "inside_mapped_use_area"
-        for area in tigard.drawn_areas.values()
+    area = tigard.drawn_areas["downtown_main_center_99w_hall"]
+    assert (area.condition, area.zones, area.file) == (
+        "inside_mapped_use_area",
+        ("MU-CBD",),
+        DOWNTOWN_TRACING,
     )
+
+
+#: Map 18.650.B traced (FOLLOWUPS 263, D3, 2026-12-13): the complement of the
+#: Scoffins-Commercial and Fanno-Burnham fills.
+DOWNTOWN_TRACING = "or/washington/tigard/downtown-main-center-99w-hall.geojson"
+
+#: A point inside one RLIS lot of each sub-area (EPSG:2913), read off the map's
+#: colour fill on the 2026-12-13 taxlots.
+DOWNTOWN_LOTS = {
+    "Main-Center": ((7618994.2, 651276.6), True),  # 2S102AB03500
+    "99W-Hall": ((7619939.7, 652195.0), True),  # 2S102AA01100, 12035 SW Pacific Hwy
+    "Scoffins-Commercial": ((7620414.5, 650604.2), False),  # 2S102AD00600, 12645 SW Hall Blvd
+    "Fanno-Burnham": ((7619547.1, 650099.1), False),  # 2S102AD02400, 8950 SW Burnham St
+}
+
+
+@pytest.mark.parametrize("subarea", sorted(DOWNTOWN_LOTS))
+def test_the_downtown_tracing_holds_main_center_and_99w_hall_only(subarea: str) -> None:
+    from shapely.geometry import Point
+
+    from flats.geom.drawn import load_area, observed_drawn
+
+    (x, y), want = DOWNTOWN_LOTS[subarea]
+    assert observed_drawn(Point(x, y).buffer(20), load_area(DOWNTOWN_TRACING)) is want
+
+
+def test_the_downtown_tracing_carries_its_drawn_provenance() -> None:
+    import json
+
+    from flats.rules import loader
+
+    data = json.loads((loader.AREAS_ROOT / DOWNTOWN_TRACING).read_text(encoding="utf-8"))
+    src = data["source"]
+    assert src["drawn"] is True and src["traced_by"] and src["traced_on"]
+    assert src["quote"] == "or/washington/tigard/18.650/18.650.010.txt#L35"
+    assert src["file"] == "or/washington/tigard/downtown-plan-district-subareas-map-18.650.B.map-only.png"
+    assert (loader.AREAS_ROOT / src["file"]).is_file()
+
+
+def test_mu_cbd_refuses_inside_the_tracing_and_admits_outside() -> None:
+    rules = RuleSet(load_rules())
+    inside = rules.resolve(TIGARD, "MU-CBD", ("inside_mapped_use_area",))
+    outside = rules.resolve(TIGARD, "MU-CBD", ())
+    assert inside.values["quadplex_allowed"].value is False
+    assert outside.values["quadplex_allowed"].value is True
 
 
 def test_mu_cbd_holds_the_strictest_subarea(tigard: Layer) -> None:
