@@ -18,7 +18,9 @@ notes: >-
   Table 8-2/8-3 buffers) was not found adopted and is not applied. Admits SR,
   R-7, R-5, RM and RH (quadplexes P, Type I site development review the
   Director may "conditionally approve") and CC (quadplexes P, 16.22 to 30
-  homes a net acre). Refuses NC, TCC, TCT, INST, LI, GI and BIP (not allowed) and every
+  homes a net acre). Admits TCT for townhouses on four unit lots only
+  (re-read 2026-12-13, lane fg-tct: Single Units, Attached P; the one-lot
+  quadplex is no row). Refuses NC, TCC, INST, LI, GI and BIP (not allowed) and every
   lot in one of the four historic districts (17.5.220: gabled or hipped roofs
   only). Holds NMU (a Mixed Use Planned Development sets its standards)
   unencodable. The map's R-10 is R-7 (Ord. 2022-01 folded it in; the
@@ -1393,18 +1395,284 @@ zones:
       cite: Forest Grove FGDC 17.3.400-17.3.440 (Town Center Transition, TCT), Table 3-10
       url: https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download=
       retrieved: '2026-12-09'
+    # THE USE (re-read 2026-12-13, lane fg-tct). Four homes on ONE lot is no
+    # row of Table 3-10: Single Units, Attached (L37) are "attached side by
+    # side on two or more contiguous, separate lots" (17.12.210.txt#L181) and
+    # an apartment or multiple-family dwelling is "at least five dwelling
+    # units" (L167-L168). Single Units, Detached are 'N' (L36), so the state
+    # middle housing rule, which reaches zones allowing detached homes, does
+    # not open the one-lot form. But Single Units, Attached are 'P' in TCT,
+    # and a townhouse is "a dwelling unit constructed in a row of two or more
+    # attached units, where each dwelling unit is located on an individual
+    # lot" (17.12.210.txt#L187): the pod split onto four unit lots is that
+    # row (Steph 2026-10-15, rulings.yaml 2026-10-15-townhomes-separate-lots).
+    # Household Living is 'L[1]', and footnote [1] lets TCT's new dwellings
+    # stand alone "but must meet density requirements" (L100): the density
+    # floor below rides on the permission (min_density_conditions_use).
     quadplex_allowed:
       value: false
       cite: "Forest Grove FGDC 17.3.420 Table 3-10, TCT housing types: Single Units, Attached and Duplexes 'P', Multi-Family Units 'P'; an attached dwelling stands on 'two or more contiguous, separate lots' (17.12.210) and a multiple-family dwelling holds 'at least five dwelling units' (17.12.210), so four homes on one lot is no row"
       quote: "or/washington/forest-grove/17.3/17.3.420.txt#L36-L42"
+      variants:
+        - value: true
+          when: [unit_lots]
+          cite: "Forest Grove FGDC 17.3.420 Table 3-10, Single Units, Attached 'P' in TCT and Household Living 'L[1]' (new TCT dwellings permitted stand-alone if they meet density); an attached dwelling stands on two or more contiguous, separate lots and a townhouse on an individual lot (17.12.210) -- the pod as four townhouses (Steph 2026-10-15, townhomes have separate lots)"
+          quote: "or/washington/forest-grove/17.3/17.3.420.txt#L27,L30,L37,L100"
+          via: "or/washington/forest-grove/17.12/17.12.210.txt#L181,L187"
+        # The Clark and Walker-Naylor historic districts take in TCT land
+        # (about 205,000 sq ft of the zone's 2.4 million, traced 2026-12-13);
+        # 17.5.220 reaches new development in a district whatever its zone
+        # (L8). See SR.
+        - value: false
+          when: [unit_lots, forest_grove_historic_district]
+          cite: "Forest Grove FGDC 17.5.220, new development within a historic district: roof forms gabled or hipped; shed roofs, parapets and non-visible roofs not allowed"
+          quote: "or/washington/forest-grove/17.5/17.5.220.txt#L4,L8,L88-L90"
+          via: "or/washington/forest-grove/17.8/17.8.710.txt#L109"
+    # REVIEW. "Development in all Town Center Zones is subject to the design
+    # review process provided in Article 2 and standards provided in Article
+    # 8" (17.3.440, L3-L4). Track 1 holds an application to "the clear and
+    # objective development standards" (17.2.320, L6-L7), judged on the
+    # zone's and Article 8's standards (17.2.350 A-B, L3-L5), by the Director
+    # (Type II) or the Planning Commission (Type III) -- 17.2.330 lists
+    # neither for four townhouses -- and the Director "may approve, approve
+    # with conditions or deny" (17.1.530, L4): the conditions tier, as CC.
+    review_discretion:
+      value: conditions
+      cite: "Forest Grove FGDC 17.3.440 (design review for all development in the Town Center zones), 17.2.320 and 17.2.350 (Track 1: the clear and objective standards of the zone and Article 8) and 17.1.530 (the Director may approve, approve with conditions or deny)"
+      quote: "or/washington/forest-grove/17.3/17.3.440.txt#L3-L4"
+      via: "or/washington/forest-grove/17.2/17.2.320.txt#L6-L7"
+    # LOT STANDARDS. Table 3-11 prints no lot area, width or depth for the
+    # Town Center zones (17.3.430.txt#L14-L29), and Article 6 and 17.8.905
+    # print none of their own: 17.8.905 F holds new lots to "all applicable
+    # standards of this Code" (L36), the zone's being none.
+    min_lot_sqft:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, the Town Center dimensional table prints no minimum lot size
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14-L29"
+    min_lot_width_ft:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, the Town Center dimensional table prints no minimum lot width
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14-L29"
+    min_lot_depth_ft:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, the Town Center dimensional table prints no minimum lot depth
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14-L29"
+    # THE LAND DIVISION. Four unit lots are a subdivision, and 17.8.905 sets
+    # its lots: "Each lot and parcel shall have a minimum frontage on a public
+    # or private street of at least 15 feet" (F.2, L40), so four side by side
+    # ask 60 ft of the parent's street line. "Through lots and parcels are
+    # prohibited, except to provide separation of development from arterial
+    # streets or adjacent activities" (F.3, L42-L43): a through parent's unit
+    # lots would be through lots unless the plat cuts them off the far
+    # street, which nothing here draws, so a through lot is held (the fact
+    # qualifies the frontage row, never certified while true).
+    min_frontage_ft:
+      value: 15
+      cite: Forest Grove FGDC 17.8.905 F.2, each lot shall have a minimum frontage on a public or private street of at least 15 feet
+      quote: "or/washington/forest-grove/17.8/17.8.905.txt#L35-L36,L40"
+      qualified_by:
+        fact: through_lot
+        cite: Forest Grove FGDC 17.8.905 F.3, through lots and parcels are prohibited except to provide separation of development from arterial streets or adjacent activities; whether the unit lots can be platted off the far street is not drawn
+        quote: "or/washington/forest-grove/17.8/17.8.905.txt#L42-L43"
+    # DENSITY. Table 3-11: at least 16.22 and at most 40 units a net acre
+    # (L21-L23, footnote [2] "All densities are based on net acres", L34).
+    # Footnote [7]: "Minimum density does not apply to projects on sites which
+    # are less than one-half-acre in net area" (L47), so the floor is a band
+    # of 21,780 sq ft (one-half of 43,560) and up, read on the gross lot: a
+    # net area can only be smaller, so a lot this reaches may not be reached
+    # -- the safe side. Four homes clear 40 an acre on 4,356 sq ft of net
+    # site; the 40 "may be increased" through 17.7.400 (L46), not taken.
+    min_density_du_per_acre:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.430 Table 3-11 footnote [7], minimum density does not apply to projects on sites less than one-half acre in net area
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L21-L22,L47"
+      variants:
+        - value: 16.22
+          band: {measure: lot_sqft, at_least: 21780}
+          cite: Forest Grove FGDC 17.3.430 Table 3-11, TCT minimum residential density 16.22 units per acre, based on net acres, on sites of one-half acre or more (footnote [7])
+          quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L21-L22,L34,L47"
+          measured_on:
+            fact: net_developable_area
+            cite: Forest Grove FGDC 17.12.210 NET DENSITY, net site acreage excludes rights-of-way through or on the edge of the site, environmentally constrained areas, and land intended for public ownership such as park and open space uses
+            quote: "or/washington/forest-grove/17.12/17.12.210.txt#L146-L147"
+            less: []
+            assumed_none:
+              - "rights-of-way through or on the edge of the site"
+              - "environmentally constrained areas"
+              - "land intended for public ownership such as park and open space"
+    min_density_conditions_use:
+      value: true
+      cite: "Forest Grove FGDC 17.3.420 Table 3-10, Household Living 'L[1]' in TCT; footnote [1], new dwellings permitted as stand-alone developments 'but must meet density requirements'"
+      quote: "or/washington/forest-grove/17.3/17.3.420.txt#L8-L9,L30,L100"
+    max_density_du_per_acre:
+      value: 40
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, TCT maximum residential density 40 units per acre, based on net acres (the 17.7.400 density incentives not taken)
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L21,L23,L34,L46"
+      measured_on:
+        fact: net_developable_area
+        cite: Forest Grove FGDC 17.12.210 NET DENSITY, net site acreage excludes rights-of-way through or on the edge of the site, environmentally constrained areas, and land intended for public ownership such as park and open space uses
+        quote: "or/washington/forest-grove/17.12/17.12.210.txt#L146-L147"
+        less: []
+        assumed_none:
+          - "rights-of-way through or on the edge of the site"
+          - "environmentally constrained areas"
+          - "land intended for public ownership such as park and open space"
+    # BUILDING. Floor area ratio "the ratio of building square footage to site
+    # square footage" (footnote [1], L31), 0.5:1 at least and 4:1 at most;
+    # height 16 ft at least and 4 stories at most for "all parts" (L18-L20),
+    # the 16 ft "measured at the front elevation to top of parapet or eave
+    # line of lowest point of facade" (17.8.710 C.1.a, L54-L55). No coverage
+    # row (L14-L29).
+    min_far:
+      value: 0.5
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, TCT minimum floor area ratio 0.5:1 (building square footage to site square footage, footnote [1])
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14-L16,L31"
+    max_far:
+      value: 4
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, TCT maximum floor area ratio 4:1
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L15,L17"
+    min_building_height_ft:
+      value: 16
+      cite: Forest Grove FGDC 17.3.430 Table 3-11 and 17.8.710 C.1.a, TCT minimum building height 16 feet, measured at the front elevation to the top of the parapet or eave line
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L18-L19"
+      via: "or/washington/forest-grove/17.8/17.8.710.txt#L52-L55"
+    max_height_stories:
+      value: 4
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, TCT maximum building height (all parts) 4 stories
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L18,L20"
+    max_coverage_pct:
+      exempt: true
+      cite: Forest Grove FGDC 17.3.430 Table 3-11 prints no coverage for the Town Center zones
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14-L29"
+    min_landscaped_pct:
+      value: 5
+      cite: Forest Grove FGDC 17.3.430 Table 3-11 and 17.8.420 C, TCT landscaping no less than 5% of the lot area (the city may waive it for streetscape amenities, not credited)
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L29"
+      via: "or/washington/forest-grove/17.8/17.8.420.txt#L8-L10,L12"
+    # FRONT. Table 3-11: 0 at least, 15 ft at most (L24-L26). Two rules put
+    # the building further back. Residential doors facing a public
+    # right-of-way stand at least three feet from the public sidewalk
+    # (17.8.710 C.4.a, L79). And the land division gives every lot a ten
+    # foot easement "along the front lines of all lots or parcels for public
+    # utilities and sidewalks" (17.8.905 E.1, L29), over which "No
+    # projections may encroach" (17.7.050 C.5, L18): a wall in the easement
+    # puts its eaves over it, so the building stands behind it -- 10 ft,
+    # the larger (a reading, the safe side). The 15 ft maximum then leaves a
+    # five-foot band; the pod's street face is straight, so it stands in the
+    # band whole or not at all. 17.8.140 C.1.b asks the facades "along at
+    # least 75% of the primary building frontage line" (L79), the FRONTAGE
+    # being "That portion of a development site which abuts a public or
+    # private street" (17.12.210 F10): the site, the four unit lots
+    # together.
+    setback_front_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.905 E.1, ten-foot easements along the front lines of all lots for public utilities and sidewalks, and 17.7.050 C.5, no projections may encroach into or over any utility easement (Table 3-11's TCT minimum front setback is 0; 17.8.710 C.4.a sets residential doors at least three feet from the sidewalk)
+      quote: "or/washington/forest-grove/17.8/17.8.905.txt#L28-L29"
+      via: "or/washington/forest-grove/17.7/17.7.050.txt#L11,L18"
+    setback_front_max_ft:
+      value: 15
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, TCT maximum front setback 15 feet (a larger one only through design review for plazas and the like, footnote [3])
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L24,L26,L35"
+    building_frontage_min_pct:
+      value: 75
+      cite: "Forest Grove FGDC 17.8.140 C.1.b, TCT: building facades shall be built along at least 75% of the primary building frontage line (FRONTAGE, 17.12.210 F10: that portion of a development site which abuts a street)"
+      quote: "or/washington/forest-grove/17.8/17.8.140.txt#L74,L77,L79"
+      via: "or/washington/forest-grove/17.12/17.12.210.txt#L266"
+    setback_street_side_ft:
+      value: 0
+      cite: Forest Grove FGDC 17.3.430 Table 3-11, TCT side and rear setback 0 (a street side takes no buffer, Table 8-3 note [1])
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L14,L27"
+    # SIDE AND REAR. Table 3-11 prints 0 (L27), and footnote [4]: "Side and
+    # rear yard setbacks may be required through Design Review when needed to
+    # provide a transition between zones or different land uses. The
+    # screening and buffering standards in Article 8 will be used as a
+    # guideline" (L37-L38). 17.3.440 puts Town Center development under
+    # Article 8's standards, and 17.8.425 says buffering "is required" between
+    # uses of a different type "in accordance with the matrices" (A.2, L5),
+    # Table 8-2 "shall be used" (D.1, L48); no building, accessway or parking
+    # area may stand in one (B.2, L9-L11). Table 8-2's row for an attached
+    # project of one to five units asks buffer A beside a detached house, B
+    # beside five or more units, D beside a commercial or institutional zone
+    # (10 ft at least each), C beside a Town Center zone (6) and E beside an
+    # industrial zone (25). The neighbour's use is not measured and the
+    # review "may" ask the strip, so it is held as CC holds it: 10 ft on
+    # every interior line, 25 where an industrial zone is across one (the
+    # safe side; whether footnote [4] lets the strip go is a question).
+    setback_side_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers A, B and D, 10 feet at least, held on every interior line (Table 3-11's TCT side setback is 0, with buffers 'used as a guideline' through design review, footnote [4])
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L5,L9-L11,L61-L71,L90-L91,L95-L97"
+      via: "or/washington/forest-grove/17.3/17.3.430.txt#L27,L37-L38"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    setback_rear_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffers A, B and D, 10 feet at least, held on every interior line (Table 3-11's TCT rear setback is 0, with buffers 'used as a guideline' through design review, footnote [4])
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L5,L9-L11,L61-L71,L90-L91,L95-L97"
+      via: "or/washington/forest-grove/17.3/17.3.430.txt#L27,L37-L38"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 Tables 8-2 and 8-3, buffer E beside an industrial zone (LI, GI), 25 feet at least; held off every interior line
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    parking_lot_line_buffer_ft:
+      value: 10
+      cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, no accessways or parking areas in a buffer area; buffers A, B and D, 10 feet
+      quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L90-L91,L95-L97"
+      variants:
+        - value: 25
+          when: [abuts_industrial_zone]
+          cite: Forest Grove FGDC 17.8.425 B.2 and Tables 8-2 and 8-3, buffer E beside an industrial zone, 25 feet, no parking areas in it
+          quote: "or/washington/forest-grove/17.8/17.8.425.txt#L9-L11,L61-L71,L77,L98-L99"
+    parking_lot_line_buffer_binds:
+      value: true
+      cite: "Forest Grove FGDC 17.12.210 ZONED FOR RESIDENTIAL USE excludes lands zoned primarily for commercial or mixed uses; TCT is a zone of mixed retail, office, light industrial and residential uses (17.3.410 B) with no detached house (Table 3-10)"
+      quote: "or/washington/forest-grove/17.12/17.12.210.txt#L694-L696"
+      via: "or/washington/forest-grove/17.3/17.3.410.txt#L9-L12"
+    # PARKING. "Except for multi-family residential uses, off-street parking
+    # is not required in the Town Center Zones" (Table 3-11 footnote [5],
+    # L39-L40; 17.8.505 A, L5), and Table 8-4 asks None of Single Units,
+    # Attached/Townhomes in Parking Zone A, which takes in all of TCT
+    # (17.8.515, L36, L55). The pod's own court is its floor. Where provided
+    # it stands "to the side or rear of buildings"; "No parking is allowed
+    # between a building and the public right-of-way" (footnote [3], L36),
+    # "Parking and/or maneuvering areas shall not be located between the
+    # front facade of the building and the street/sidewalk" (footnote [5],
+    # L41) and, again, 17.8.140 C.2.a (L85).
+    parking_min_per_unit:
+      value: 0
+      cite: Forest Grove FGDC 17.3.430 Table 3-11 footnote [5] and 17.8.505 A, off-street parking not required in the Town Center zones except for multi-family uses; Table 8-4, Single Units, Attached/Townhomes, Parking Zone A, None
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L28,L39-L40"
+      via: "or/washington/forest-grove/17.8/17.8.515.txt#L36,L55"
+    parking_max_per_unit:
+      exempt: true
+      cite: "Forest Grove FGDC 17.8.515 Table 8-4, Single Units, Attached/Townhomes, Maximum Parking Allowed None in both parking zones"
+      quote: "or/washington/forest-grove/17.8/17.8.515.txt#L55"
+    parking_front_prohibited:
+      value: true
+      cite: Forest Grove FGDC 17.3.430 Table 3-11 footnotes [3] and [5], no parking between a building and the public right-of-way, parking and maneuvering areas not between the front facade and the street; 17.8.140 C.2.a
+      quote: "or/washington/forest-grove/17.3/17.3.430.txt#L36,L39-L41"
+      via: "or/washington/forest-grove/17.8/17.8.140.txt#L74,L84-L85"
+    # DRIVEWAYS. Ten feet at least for townhomes (17.8.130 A, L3) and 36 ft at
+    # most "in institutional, town center or commercial zones" (B.2, L12),
+    # replacing the defaults' 16 ft quadplex figure for a residential zone.
+    driveway_approach_max_width_ft:
+      value: 36
+      cite: Forest Grove FGDC 17.8.130 B.2, maximum driveway width at the street right-of-way line thirty-six feet in town center zones
+      quote: "or/washington/forest-grove/17.8/17.8.130.txt#L4,L12"
     notes: >-
-      DRAFT. Refuses: Table 3-10 lists no row four homes on one lot can be.
-      Single Units, Attached (L37) are "attached side by side on two or more
-      contiguous, separate lots" (17.12.210.txt#L181), and an apartment or
-      multiple-family dwelling is "at least five dwelling units"
-      (17.12.210.txt#L167-L168). Single Units, Detached are 'N' (L36), so the
-      state middle housing rule, which reaches zones allowing detached
-      homes, does not open it.
+      DRAFT. Townhomes only (four unit lots; Single Units, Attached 'P'),
+      re-read 2026-12-13 (lane fg-tct). Design review on clear standards;
+      no lot size; 15 ft frontage a lot and no through lots; 16.22 to 40
+      units a net acre, the floor only on half an acre and up (and the use
+      rides on it); FAR 0.5 to 4; 16 ft to 4 stories; 10 ft front (the
+      utility easement) to 15 ft; facades along 75% of the frontage; 10 ft
+      buffers on interior lines held (25 beside industrial); no parking
+      required, none in front; 5% landscaped. RED in the Clark and
+      Walker-Naylor historic districts.
   INST:
     cite_default:
       cite: Forest Grove FGDC 17.3.200-17.3.240 (Institutional, INST), Table 3-6
@@ -1482,7 +1750,7 @@ zone_rulings:
 drawn_areas:
   historic_districts:
     condition: forest_grove_historic_district
-    zones: [SR, R-7, R-5, RM, RH, CC]
+    zones: [SR, R-7, R-5, RM, RH, CC, TCT]
     file: or/washington/forest-grove/historic-districts.geojson
     source: >-
       City of Forest Grove GIS, the HistoricDistrictBoundary feature service
@@ -1570,7 +1838,14 @@ clear_vision:
 #   - The parking aisle: 17.8.535 draws it only in figures (17.8.535.txt#L9-L10,
 #     L39-L41); the design's own aisle is used.
 #   - The unit-lot townhouse path (Table 3-3's townhouse rows, 17.8.710's
-#     townhouse standards): a land division, and it only adds GREENs.
+#     townhouse standards) outside TCT: a land division, and it only adds
+#     GREENs. TCT, where the townhouse is the only form, has it (lane
+#     fg-tct, 2026-12-13).
+#   - TCT's design details: 17.8.710 C.1.b (a decorative cornice on a flat
+#     roof), C.4 (entries, porch of 60 sq ft), C.5.a (50% openings on the
+#     main floor) and 17.8.140 C.1.c-d and C.3 (an entrance on each street
+#     facade, a site amenity) -- details the pod is adapted to
+#     (2026-10-14-unchecked-design-details).
 #   - 17.8.205 open space, 20 percent for condominium, two-family and
 #     multi-family development (17.8.205.txt#L8): a quadplex is not named.
 #   - 17.8.710's window share, no-replication rule, entry size and F.3
