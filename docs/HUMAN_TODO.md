@@ -2553,7 +2553,7 @@ only if it does not face Broadway, Main Street or OR 224, sits north of OR 224,
 and has 16 homes an acre; the agent can encode that with the street-distance
 tool if you want it (the area is small).
 
-## 31. A 5-minute favour: save Tigard's downtown sub-area map
+## 31. A 5-minute favour: save Tigard's downtown sub-area map — NOT NEEDED (2026-12-13: a copy was found and traced, lane leads-263-rest)
 
 Tigard's downtown rules depend on which of four sub-areas a lot is in, and the only copy of that map is a picture at
 the end of Chapter 18.650 in Tigard's code ("Map 18.650.B, Tigard Downtown Plan District Sub-Areas"). The code site
