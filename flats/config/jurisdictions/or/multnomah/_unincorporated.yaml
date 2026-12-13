@@ -3458,6 +3458,19 @@ code:
   end: "2.2.3 Variance from Preferred Standards"
   extraction: plain
   allow_thin: true
+# Design and Construction Manual 1.2.4 Private Access Driveway Requirements,
+# with Table 1.2.5's driveway spacing and intersection setbacks in metres
+# (flats/config/driveway_spacing.yaml; FOLLOWUPS 263, 2026-12-12). The
+# contents list the heading first, so its second occurrence. allow_thin: a
+# design manual, not code.
+- id: "dcm.1.2.4.access"
+  url: https://multco.us/file/119688/download
+  title: Multnomah County Design and Construction Manual, Part I Section 1.2.4 Private Access Driveway Requirements (Table 1.2.5)
+  start: "Private Access Driveway Requirements"
+  nth: 2
+  end: "1.2.5 Pedestrian Crosswalk Spacing"
+  extraction: plain
+  allow_thin: true
 - id: "39.lr-5"
   url: https://multco.us/file/chapter_39_-_zoning_code/download
   title: MCC 39.4818-39.4830 Urban Low Density Residential - 5 (LR-5)
