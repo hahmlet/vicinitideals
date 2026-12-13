@@ -250,7 +250,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import porch
+from flats.ingest import passing_plan, porch
 from flats.ingest.normalize import zone_for
 from flats.ingest.wall_openings import wall_openings_checked
 from flats.rules.conditions import (
@@ -10313,6 +10313,13 @@ def _screen_lot_once(
             won, lot, terrain, fitter, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
+        # Only on the second screen of a plan YELLOW on its doors' spot alone
+        # (FOLLOWUPS 267, :func:`foundation_checked`): stood where they read
+        # clear, if the fit lists such a spot.
+        won = passing_plan.spot_checked(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # The drive lane kept off the lot lines that are not streets
         # (Beaverton S12): stood elsewhere if the drawn spot is too near and
         # another spot is not; measured at the end of the chain.
@@ -10456,10 +10463,17 @@ def _capped(s: Screened, terrain: Any) -> Screened:
     """``s`` with the six-step cap worked at the doors of its drawing
     (:func:`flats.ingest.foundation_cap.checked`), framed against the street
     lines of the reading it was screened on."""
+    return foundation_cap.checked(s, terrain=terrain, **cap_inputs(s))
+
+
+def cap_inputs(s: Screened) -> dict[str, Any]:
+    """What :func:`flats.ingest.foundation_cap.checked` reads off ``s``
+    besides its drawing: the lot, its ground classes, the street lines of
+    the reading it was screened on, and the ground the steps may use."""
     here = s.screened_on or s.lot
     yards = stair_yards_of(s, here)
-    return foundation_cap.checked(
-        s, terrain=terrain, lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
+    return dict(
+        lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
         streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
         yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
         yard_rule=None if yards is None else yards.rule,
@@ -10505,6 +10519,11 @@ def foundation_checked(
     FOUNDATION-STAIR-MOVED either way: a better one held at the first's
     colour, a worse one as it reads (:func:`flats.ingest.foundation_cap.
     reconciled`).
+
+    Last, an answer YELLOW only on its doors' spot is screened once more
+    with the passing-plan search on, and the plan at another spot taken
+    where it passes every check outright (:func:`flats.ingest.passing_plan.
+    passing_spot`; FOLLOWUPS 267).
     """
     if terrain is None:
         return got
@@ -10538,7 +10557,19 @@ def foundation_checked(
 
         cur = placed(first, None)
         answer = first if cur is first else foundation_cap.reconciled(first, cur)
-        out.append(_other_stair_fixes(first, cur, answer, placed))
+        answer = _other_stair_fixes(first, cur, answer, placed)
+
+        def again(d: Design) -> Screened:
+            (got,) = _screen_lot_plain(
+                lot, [d], rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+                roads=roads, terrain=terrain,
+            )
+            return got
+
+        # A plan YELLOW only on its doors' spot: another spot that passes
+        # every check wins (FOLLOWUPS 267; Steph 2026-11-03, rulings.yaml
+        # 2026-11-03-green-plan-beats-yellow-preferred).
+        out.append(passing_plan.passing_spot(answer, again=again, cap=lambda x: _capped(x, terrain)))
     return out
 
 

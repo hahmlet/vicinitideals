@@ -69,6 +69,7 @@ import dataclasses
 import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from flats.designs.model import StairRoom
@@ -577,18 +578,52 @@ def checked(
     module docstring); the room is acted on by
     :func:`flats.ingest.quadfit.foundation_checked`. ``yards`` and the two
     after it are :func:`facts_for`'s."""
-    if terrain is None or not s.drawing or not getattr(s.fit, "fits", False) or _ring_of(s.drawing) is None:
+    facts = facts_of(
+        s, terrain=terrain, streets=streets, lot_geom=lot_geom, classes=classes, tlid=tlid, county=county,
+        yards=yards, yards_key=yards_key, yard_rule=yard_rule,
+    )
+    if facts is None:
         return s
+    return dataclasses.replace(s, foundation=facts, screening=_apply(s.screening, facts), signed=_apply(s.signed, facts))
+
+
+def facts_of(
+    s: Any,
+    *,
+    terrain: Any,
+    streets: Callable[[], Sequence[tuple[float, float, float, float]]],
+    lot_geom: Any,
+    classes: tuple[str | None, str | None] | None,
+    tlid: str | None = None,
+    county: str | None = None,
+    yards: Mapping[int, Any] | None = None,
+    yards_key: Any = None,
+    yard_rule: str | None = None,
+) -> dict[str, Any] | None:
+    """The cap's facts on ``s``'s drawing, as :func:`checked` reads them,
+    with no colour applied; None where nothing is drawn or nothing read."""
+    if terrain is None or not s.drawing or not getattr(s.fit, "fits", False) or _ring_of(s.drawing) is None:
+        return None
     side = getattr(s.facts, "entrance_side_fit", None) if s.facts is not None else None
-    facts = facts_for(
+    return facts_for(
         s.drawing, terrain=terrain, streets=tuple(dict.fromkeys(streets())), lot=lot_geom,
         required=door_face.entrance_required(s.rules, side), classes=classes, tlid=tlid, county=county,
         standoff_ft=standoff_of(s), beside=bool(getattr(s.fit, "beside", False)),
         yards=yards, yards_key=yards_key, yard_rule=yard_rule, entrance=entrance_for(s),
     )
-    if facts is None:
-        return s
-    return dataclasses.replace(s, foundation=facts, screening=_apply(s.screening, facts), signed=_apply(s.signed, facts))
+
+
+def clear_of(facts: Mapping[str, Any] | None) -> bool:
+    """Whether the cap's facts on a drawing hold nothing against it: every
+    door clear of the cap (a note within 2 in under it is clear), the
+    steps' room kept, the main entrance clear of its grade limit or exempt
+    (:mod:`flats.ingest.passing_plan`). Unmeasured is not clear."""
+    if not facts or facts.get("state") not in (caps.FITS, caps.CLOSE):
+        return False
+    if stair_hits(SimpleNamespace(foundation=facts)):
+        return False
+    ent = facts.get("entrance")
+    return not ent or ent.get("state") in (entrance_grade.FITS, entrance_grade.EXEMPT)
 
 
 # --- room for the steps -------------------------------------------------------------
@@ -870,10 +905,12 @@ __all__ = [
     "UNMEASURED_FLAG",
     "checked",
     "classes_of",
+    "clear_of",
     "dem_of",
     "entrance_for",
     "entrance_of",
     "facts_for",
+    "facts_of",
     "next_room",
     "red_anew",
     "no_room",
