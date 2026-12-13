@@ -2450,7 +2450,7 @@ zones:
   #   reach; metro_wetlands flags the regional inventory.
   KTTC:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/king-city/16.80/16.80.020.txt#L20 "Kingston Terrace Town Center Mixed-Use". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     cite_default:
@@ -2637,7 +2637,7 @@ zones:
       buildings and paving, the pod's court and drive counted.
   KTBB:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not shown to be "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not shown to be "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/washington/king-city/kcc.16.114.kingston-terrace.txt#L157 "Office Y Y N N (office and retail allowed outright in Beef Bend)". Unsure by the text, so the conservative answer:
     # 660-046-0010(2)(a) relief stops here.
     residential_use: false

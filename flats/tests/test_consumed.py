@@ -137,6 +137,11 @@ SILENTLY_UNREAD = frozenset(
         # throat (`quadfit.court_in_drive_throat`).
         "parking_behind_building_lines_street",
         "parking_drive_clear_ft",
+        # 2026-12-12 (state-cutover-249, OAR 660-046-0220(2)(a)(B) in force
+        # 2027-01-01): the zone's detached-house minimum is read by the
+        # resolver's state parity rule (`Parity`, named from _state.yaml),
+        # which clips `min_lot_sqft` to it; no flats/score module names it.
+        "detached_min_lot_sqft",
     }
 )
 

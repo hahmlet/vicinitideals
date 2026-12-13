@@ -72,6 +72,7 @@ from flats.rules.model import (
     Incorporation,
     Layer,
     LotWidthShare,
+    Parity,
     Preempt,
     Provenance,
     Reading,
@@ -3030,6 +3031,58 @@ def _parse_set_aside(
     return tuple(out)
 
 
+def _parse_parity(
+    raw: Any, layer_cite: Mapping[str, Any] | None, *, where: str, problems: list[str]
+) -> tuple[Parity, ...]:
+    """The ``parity:`` list: a standard clipped to another of the same zone's
+    (see :class:`Parity`). Each carries its own citation and quote."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        problems.append(f"{where}.parity: expected a list")
+        return ()
+    keys = {"field", "ceiling", "large_city_only", "residential_use_only", "kinds", "unless"}
+    out = []
+    for n, item in enumerate(raw):
+        here = f"{where}.parity[{n}]"
+        if not isinstance(item, dict) or set(item) - keys - set(_PROV_KEYS) - set(_REVIEW_KEYS):
+            problems.append(f"{here}: expected field, ceiling, scope flags and provenance")
+            continue
+        try:
+            a, b = field(str(item.get("field"))), field(str(item.get("ceiling")))
+        except KeyError as exc:
+            problems.append(f"{here}: {exc.args[0]}")
+            continue
+        if a.kind != b.kind or a.is_maximum is not False or b.is_maximum is not False:
+            problems.append(
+                f"{here}: {a.name} and {b.name} must be minimums of one kind -- "
+                f"clipping a floor to a floor is the only shape this states"
+            )
+            continue
+        prov_src: dict[str, Any] = dict(layer_cite or {})
+        prov_src.update({k: item[k] for k in _PROV_KEYS if k in item})
+        if not prov_src.get("quote"):
+            problems.append(f"{here}: a parity rule needs the quote of the sentence that states it")
+            continue
+        try:
+            prov = Provenance(**_prov_args(prov_src))
+        except Exception as exc:  # pydantic's message names the missing key
+            problems.append(f"{here}: {_terse(exc)}")
+            continue
+        out.append(
+            Parity(
+                field=a.name,
+                ceiling=b.name,
+                large_city_only=bool(item.get("large_city_only", False)),
+                residential_use_only=bool(item.get("residential_use_only", False)),
+                kinds=tuple(str(k) for k in item.get("kinds") or ()),
+                unless=tuple(str(k) for k in item.get("unless") or ()),
+                prov=prov,
+            )
+        )
+    return tuple(out)
+
+
 def _parse_zone(
     zname: str,
     zraw: Mapping[str, Any],
@@ -3274,6 +3327,7 @@ def load_layer(path: Path, root: Path, problems: list[str]) -> Layer | None:
             ),
             lot_zones=_parse_lot_zones(raw.get("lot_zones"), zones, where=where, problems=problems),
             set_aside=_parse_set_aside(raw.get("set_aside"), zones, where=where, problems=problems),
+            parity=_parse_parity(raw.get("parity"), layer_cite, where=where, problems=problems),
         )
     except Exception as exc:
         problems.append(f"{where}: {_terse(exc)}")

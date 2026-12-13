@@ -30,7 +30,7 @@ from flats.tests.test_screen import LOT, run
 
 ROOT = Path(__file__).resolve().parents[2]
 OVERLAYS = ROOT / "Lot Analysis" / "quadfit" / "config" / "overlays.yaml"
-RULE = "or/660/660-046-0010.txt#L38-L39"
+RULE = "or/660/660-046-0010.txt#L30"
 MULT = ["portland", "gresham", "fairview", "wood_village", "multnomah_unincorporated"]
 CLACK = ["oregon_city", "wilsonville", "tualatin"]
 BOX = (-122.845, 45.42, -122.36, 45.655)
@@ -44,7 +44,8 @@ ROWS = {
     "state_riparian_canby": ("nhd_flowline_canby", 125, ["canby"]),
     "state_riparian_sandy": ("nhd_flowline_sandy", 125, ["sandy"]),
     "state_riparian_molalla": ("nhd_flowline_molalla", 125, ["molalla"]),
-    "state_riparian_medium_area": ("nhd_river_area", 100, ["canby", "sandy"]),
+    "state_riparian_estacada": ("nhd_flowline_estacada", 125, ["estacada"]),
+    "state_riparian_medium_area": ("nhd_river_area", 100, ["canby", "sandy", "estacada"]),
 }
 
 #: Held text that cites 0090 or its safe harbour: these places are not held.

@@ -2843,7 +2843,7 @@ defaults:
   #    apply "the same off-street parking surfacing, dimensional,
   #    landscaping, access, and circulation standards that apply to
   #    single-family detached dwellings in the same zone"
-  #    (or/660/660-046-0220.txt#L80, #L139), so 19.700's most-restrictive
+  #    (or/660/660-046-0220.txt#L65, #L111), so 19.700's most-restrictive
   #    rule (#L17) cannot raise the pod to 100 ft; item 1's 45 ft carries
   #    the same relief (curb-access#L356-L358), as driveway_spacing.yaml's
   #    Milwaukie block reads it. 5.0082's first sentence, access "first from
@@ -4565,7 +4565,7 @@ zones:
       2026-10-15.
   GMU:
     # Lane state-gaps 2026-12-08 (FOLLOWUPS 249, finding 3).
-    # Not "Zoned for Residential Use" (660-046-0020, or/660/660-046-0020.txt#L118):
+    # Not "Zoned for Residential Use" (660-046-0020(20) and ORS 197A.420(1)(j), or/660/660-046-0020.txt#L134):
     # or/clackamas/milwaukie/19.300.base-zones.txt#L671 "central Milwaukie as a primary commercial center and promote a mix of uses". 660-046-0010(2)(a): state relief stops here.
     residential_use: false
     entrance_faces_street:

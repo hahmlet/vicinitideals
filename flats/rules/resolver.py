@@ -495,7 +495,7 @@ class RuleSet:
 
         # The requested zone's own answer to "zoned for residential use", else
         # the nearest block it borrows from that gives one (OAR
-        # 660-046-0010(2)(a)). None is unclassified.
+        # 660-046-0010(2), ORS 197A.420(1)(j)). None is unclassified.
         own = [b for o, b in blocks if o.layer == layer_id and b.zone == zone]
         residential = next(
             (
@@ -630,6 +630,49 @@ class RuleSet:
         for owner, block in blocks:
             borrowed = None if (owner.layer == layer_id and block.zone == zone) else block.zone
             apply(block.values, owner.layer, "zone", via=borrowed)
+
+        # State parity (OAR 660-046-0220(2)(a)(B), 2027): a standard may be no
+        # stricter than the same zone's standard for a detached house. Read
+        # after every layer, because the ceiling is the zone's own number.
+        for layer in chain:
+            for rule in layer.parity:
+                if rule.large_city_only and target.large_city is False:
+                    continue
+                if rule.residential_use_only and residential is False:
+                    continue
+                if rule.kinds and target.kind not in rule.kinds:
+                    continue
+                if not set(rule.unless).isdisjoint(held):
+                    continue
+                own_v, cap_v = resolved.get(rule.field), resolved.get(rule.ceiling)
+                if own_v is None or cap_v is None:
+                    # The detached row unread: the city's figure stands.
+                    continue
+                if own_v.when or cap_v.when or own_v.ambiguous or cap_v.ambiguous:
+                    # A condition picked a variant, and the detached row was
+                    # not read under it. Nothing is clipped on a guess.
+                    continue
+                if not all(
+                    isinstance(v, (int, float)) and not isinstance(v, bool)
+                    for v in (own_v.value, cap_v.value)
+                ):
+                    continue
+                if cap_v.value >= own_v.value:
+                    continue
+                if own_v.whole_project != cap_v.whole_project:
+                    # One counts the whole site, the other one lot: not the
+                    # same measure, so neither may stand in for the other.
+                    continue
+                # The number is the zone's detached row, so it keeps that row's
+                # layer and origin: the footnotes read on the zone's own
+                # quadplex row still ride with it below.
+                resolved[rule.field] = Resolved(
+                    rule.field, cap_v.value, cap_v.status, cap_v.prov, cap_v.layer,
+                    cap_v.origin, preempted=True, shadowed=own_v.value, via=cap_v.via,
+                    levers=own_v.levers | cap_v.levers, waived_by=own_v.waived_by,
+                    measured_on=cap_v.measured_on, net_area=cap_v.net_area,
+                    relief=own_v.relief, unencoded=own_v.unencoded | cap_v.unencoded,
+                )
 
         # A footnote somebody read and could not answer rides with the value it
         # qualifies. The fact it turns on becomes a lever, which is all the

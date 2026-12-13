@@ -3766,6 +3766,11 @@ zones:
       url: https://ecode360.com/print/HA4934?guid=43529966
       retrieved: '2026-11-09'
       quote: "or/clackamas/happy-valley/16.43/16.43.030.txt#L492-L494,L500-L502"
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 5000
+      cite: "Happy Valley Table 16.22.040-2, lot size (minimum), single-family dwelling detached, duplex, and triplex"
+      quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L144-L146"
     min_lot_sqft:
       value: 7000
       quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L148"
@@ -3961,6 +3966,11 @@ zones:
       cite: HV LDC 16.22.040 (MUR-S, Mixed Use Residential-Single-Family); allows detached SFD
       url: https://ecode360.com/print/HA4934?guid=43529907
       retrieved: '2026-07-28'
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 5000
+      cite: "Happy Valley Table 16.22.040-2, lot size (minimum), single-family dwelling detached, duplex, and triplex (MUR-S column)"
+      quote: "or/clackamas/happy-valley/16.22/16.22.040.txt#L144-L146"
     min_lot_sqft:
       # Table 16.22.040-2, "Lot size (minimum): Quadplex and cottage cluster",
       # MUR-S column -- 7,000 sq ft, the same figure R-5 carries and the row

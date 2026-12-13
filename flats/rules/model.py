@@ -434,6 +434,36 @@ class SetAside(BaseModel):
     zones: tuple[str, ...] = ()
 
 
+class Parity(BaseModel):
+    """A state rule that one of a zone's standards may be no stricter than
+    another of the SAME zone's standards, read after every layer has spoken.
+
+    OAR 660-046-0220(2)(a)(B), as amended for 2027-01-01: "the minimum Lot or
+    Parcel size for a Quadplex may be no greater than the minimum Lot or Parcel
+    size for a detached single-unit dwelling". There is no number to write on
+    the state layer -- the ceiling is each zone's own detached-house row -- so
+    neither a value nor ``preempts: cap`` can say it. The resolver clips
+    ``field`` down to ``ceiling`` where both are held for the zone, the clip is
+    a base value (no condition picked a variant), and the scope flags admit
+    the lot. Where the ceiling is not encoded nothing moves: an unread
+    detached minimum is the cautious answer, the city's own figure.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    #: The standard clipped, e.g. ``min_lot_sqft``.
+    field: str
+    #: The zone's standard it may not exceed, e.g. ``detached_min_lot_sqft``.
+    ceiling: str
+    large_city_only: bool = False
+    residential_use_only: bool = False
+    #: Layer kinds the rule reaches (``city``, ``unincorporated``); empty for all.
+    kinds: tuple[str, ...] = ()
+    #: Conditions under which the rule is silent (the split-plat path).
+    unless: tuple[str, ...] = ()
+    prov: Provenance
+
+
 class PrivateDriveRuling(BaseModel):
     """Whether a private road or drive the lot abuts is a street here, for
     the lot lines, the corner and the yards, in this code's own words.
@@ -917,6 +947,9 @@ LAYER_META = frozenset(
         # Passages of our documents read and left out on purpose, with the
         # lines, so a printed page can show them apart from a blind miss.
         "set_aside",
+        # A state rule that a local standard may be no stricter than the same
+        # zone's standard for another building (`Parity`).
+        "parity",
         "kind",
         "label",
         "eligible",
@@ -3000,13 +3033,17 @@ class Zone(BaseModel):
     clauses: tuple[str, ...] = ()
     #: Another zone whose standards this one adopts. See :class:`Incorporation`.
     like: Incorporation | None = None
-    #: False where the zone is not "Zoned for Residential Use" -- "a zoning
-    #: district in which residential dwellings are the primary use and which
-    #: implements a residential comprehensive plan map designation" (OAR
-    #: 660-046-0020, or/660/660-046-0020.txt#L118) -- so the middle-housing
-    #: reliefs that rule scopes out (660-046-0010(2)(a)) do not reach it.
-    #: Also False for a zone zoned residential that allows no new detached
-    #: house, which 660-046-0010(2)(b) lets off the division the same way.
+    #: False where the zone is not "Zoned for Residential Use" -- from
+    #: 2027-01-01 the meaning of ORS 197A.420(1)(j) (OAR 660-046-0020(20),
+    #: or/660/660-046-0020.txt#L134): residential base zoning that "Allows the
+    #: development of a detached single-unit dwelling" and "Is not zoned
+    #: primarily for commercial, industrial, agricultural or public uses"
+    #: (or/clackamas/johnson-city/ors.197a.420.txt#L84-L99) -- so the
+    #: middle-housing reliefs that 660-046-0010(2) scopes out
+    #: (or/660/660-046-0010.txt#L8) do not reach it. That covers both 2026
+    #: limbs: a commercial zone, and a residential zone that allows no new
+    #: detached house. Markers that cite "660-046-0010(2)(a)" or "(b)" name
+    #: the 2026 limbs; the test is the same one.
     #: None is unclassified and keeps the hierarchy as it was. Marking a zone
     #: False only ever takes state relief away, never adds it.
     residential_use: bool | None = None
@@ -3344,6 +3381,8 @@ class Layer(BaseModel):
     lot_zones: dict[str, LotZone] = Field(default_factory=dict)
     #: Passages read and refused on purpose -- see :class:`SetAside`.
     set_aside: tuple[SetAside, ...] = ()
+    #: State parity rules -- see :class:`Parity`.
+    parity: tuple[Parity, ...] = ()
 
     @property
     def depth(self) -> int:

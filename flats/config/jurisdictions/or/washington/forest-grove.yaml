@@ -4,7 +4,7 @@ eligible: true
 # OAR 660-046-0010(1): "A local government that is a Medium City or Large City
 # must comply with this division" (oar.660-046-0010.txt#L25); OAR
 # 660-046-0020(8) makes a Large City any city "with a population over 1,000
-# within a metropolitan service district" (oar.660-046-0020.txt#L72). Forest
+# within a metropolitan service district" (oar.660-046-0020.txt#L87). Forest
 # Grove is inside Metro, so a Large City: quadplexes are owed wherever a
 # detached house is allowed, on the siting and design limits of 660-046-0220.
 large_city: true
@@ -445,8 +445,8 @@ zones:
     # and no building, accessway or parking area may stand in a buffer
     # (L9-L11). OAR 660-046-0220(2)(c) caps a Large City's setbacks for
     # middle housing at a detached house's in the same zone
-    # (oar.660-046-0220.txt#L58), and (2)(E) its parking landscaping
-    # (#L100). The detached house's own row (L67-L68) owes nothing beside a
+    # (oar.660-046-0220.txt#L43), and (2)(E) its parking landscaping
+    # (#L85). The detached house's own row (L67-L68) owes nothing beside a
     # detached house, C beside five or more units, and D, C and E beside
     # the zones. So the pod owes Table 3-5's 5 ft beside a house or another
     # small plex, 6 ft beside five or more units (C, the cap), 10 ft beside
@@ -539,6 +539,11 @@ zones:
     # LOT SIZE. Table 3-3 (L53). The 15,000 square foot maximum is a land-division figure (footnote [2]) and is not charged. Footnote [2] says the sizes
     # "apply to land divisions", but 17.7.050 A limits an existing lot short
     # of the area to a single-family residence (L5): the area binds the pod.
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 4900
+      cite: "Forest Grove DC Table 3-3, R-7 Zone, single-family detached minimum lot size (note [2]: land divisions)"
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L27,L29,L46-L47,L59"
     min_lot_sqft:
       value: 7000
       cite: Forest Grove FGDC 17.3.130 Table 3-3, Quadplex minimum lot size 7,000 square feet
@@ -620,8 +625,8 @@ zones:
     # and no building, accessway or parking area may stand in a buffer
     # (L9-L11). OAR 660-046-0220(2)(c) caps a Large City's setbacks for
     # middle housing at a detached house's in the same zone
-    # (oar.660-046-0220.txt#L58), and (2)(E) its parking landscaping
-    # (#L100). The detached house's own row (L67-L68) owes nothing beside a
+    # (oar.660-046-0220.txt#L43), and (2)(E) its parking landscaping
+    # (#L85). The detached house's own row (L67-L68) owes nothing beside a
     # detached house, C beside five or more units, and D, C and E beside
     # the zones. So the pod owes Table 3-5's 5 ft beside a house or another
     # small plex, 6 ft beside five or more units (C, the cap), 10 ft beside
@@ -714,6 +719,11 @@ zones:
     # LOT SIZE. Table 3-3 (L42). The 15,000 square foot maximum is a land-division figure (footnote [2]) and is not charged. Footnote [2] says the sizes
     # "apply to land divisions", but 17.7.050 A limits an existing lot short
     # of the area to a single-family residence (L5): the area binds the pod.
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3500
+      cite: "Forest Grove DC Table 3-3, R-5 Zone, single-family detached minimum lot size (note [2]: land divisions)"
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L27,L29,L35-L36,L59"
     min_lot_sqft:
       value: 7000
       cite: Forest Grove FGDC 17.3.130 Table 3-3, Quadplex minimum lot size 7,000 square feet
@@ -795,8 +805,8 @@ zones:
     # and no building, accessway or parking area may stand in a buffer
     # (L9-L11). OAR 660-046-0220(2)(c) caps a Large City's setbacks for
     # middle housing at a detached house's in the same zone
-    # (oar.660-046-0220.txt#L58), and (2)(E) its parking landscaping
-    # (#L100). The detached house's own row (L67-L68) owes nothing beside a
+    # (oar.660-046-0220.txt#L43), and (2)(E) its parking landscaping
+    # (#L85). The detached house's own row (L67-L68) owes nothing beside a
     # detached house, C beside five or more units, and D, C and E beside
     # the zones. So the pod owes Table 3-5's 5 ft beside a house or another
     # small plex, 6 ft beside five or more units (C, the cap), 10 ft beside
@@ -889,6 +899,11 @@ zones:
     # LOT SIZE. Table 3-4 (L79). Footnote [2] says the sizes
     # "apply to land divisions", but 17.7.050 A limits an existing lot short
     # of the area to a single-family residence (L5): the area binds the pod.
+    # OAR 660-046-0220(2)(a)(B) (2027) ceiling on this zone's quadplex minimum lot: the zone's own detached-house row (state parity; lane state-cutover-249, read 2026-12-12).
+    detached_min_lot_sqft:
+      value: 3000
+      cite: "Forest Grove DC Table 3-4, RM and RH Zones, single-family detached minimum lot size"
+      quote: "or/washington/forest-grove/17.3/17.3.130.txt#L66,L68,L74"
     min_lot_sqft:
       value: 7000
       cite: Forest Grove FGDC 17.3.130 Table 3-4, Quadplex minimum lot size 7,000 square feet
@@ -970,8 +985,8 @@ zones:
     # and no building, accessway or parking area may stand in a buffer
     # (L9-L11). OAR 660-046-0220(2)(c) caps a Large City's setbacks for
     # middle housing at a detached house's in the same zone
-    # (oar.660-046-0220.txt#L58), and (2)(E) its parking landscaping
-    # (#L100). The detached house's own row (L67-L68) owes nothing beside a
+    # (oar.660-046-0220.txt#L43), and (2)(E) its parking landscaping
+    # (#L85). The detached house's own row (L67-L68) owes nothing beside a
     # detached house, C beside five or more units, and D, C and E beside
     # the zones. So the pod owes Table 3-5's 5 ft beside a house or another
     # small plex, 6 ft beside five or more units (C, the cap), 10 ft beside

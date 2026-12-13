@@ -1,0 +1,92 @@
+[
+ {
+  "field": "max_density_du_per_acre",
+  "layer": "or",
+  "new_fingerprint": "82d5070666f90850fb018aa3053e2b10aabffa6b28f4b6b21a7c3df67073b730",
+  "new_quote": "or/660/660-046-0220.txt#L20",
+  "old_fingerprint": "2ef6e6e285ddf5b99178cf542458964e05893c5afc57abf6629c8456f4982280",
+  "old_quote": "or/660/660-046-0220.txt#L35",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_min_per_unit",
+  "layer": "or",
+  "new_fingerprint": "f6f3bc74b0a3fab2551a30917eb4fca94f4dffdeddbd589044df864f1b8b106e",
+  "new_quote": "or/660/660-046-0220.txt#L44,L55-L56",
+  "old_fingerprint": "48992c7231d036a8dd7c5b8f7c69643bfc7872413a7454529bd02f10c3ce445e",
+  "old_quote": "or/660/660-046-0220.txt#L59,L70-L71",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_min_per_unit",
+  "layer": "or",
+  "new_fingerprint": "af746d1fb79e47bde37f6df192a8a1026d79afd5a21aaee874d98d79cfda4967",
+  "new_quote": "or/660/660-046-0220.txt#L44,L46-L47",
+  "old_fingerprint": "80afa728d5c91a4a90ee731a8c0eeb2cb4fafec26253d14d0fb1f4138cab1094",
+  "old_quote": "or/660/660-046-0220.txt#L59,L61-L62",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_min_per_unit",
+  "layer": "or",
+  "new_fingerprint": "1e8bce5a24e7c6ac76b358aece8d7eb64a4daeff35495cb78555d476690e0da9",
+  "new_quote": "or/660/660-046-0220.txt#L44,L49-L50",
+  "old_fingerprint": "ae3e661253b4f114484b74c0226caea212c2952aff16b73c866adc5a0d937051",
+  "old_quote": "or/660/660-046-0220.txt#L59,L64-L65",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_min_per_unit",
+  "layer": "or",
+  "new_fingerprint": "0f5e81563b84d4b420e25415d8e7452a047c50f83481365980b9c27679d14ef0",
+  "new_quote": "or/660/660-046-0220.txt#L44,L52-L53",
+  "old_fingerprint": "99ae26e4f19fb2a4bf42bf0e99f46c5632b9e39c2c9e5c7e6c136b6652e984a7",
+  "old_quote": "or/660/660-046-0220.txt#L59,L67-L68",
+  "when_key": "",
+  "zone": "defaults"
+ },
+ {
+  "field": "parking_covered_required",
+  "layer": "or/washington/cornelius",
+  "new_fingerprint": "f6f00969e72ac1393bcaac9aed309bbe052fadccb5daf2c82c6aca0e9961d8de",
+  "new_quote": "or/660/660-046-0220.txt#L8,L29,L61-L62",
+  "old_fingerprint": "b4afbc52075185575858a9642d60cce43992a8ae0e0684616275fa446b5a7573",
+  "old_quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
+  "when_key": "",
+  "zone": "R-7"
+ },
+ {
+  "field": "parking_covered_required",
+  "layer": "or/washington/cornelius",
+  "new_fingerprint": "b80f8f8388c636dbc9ada2de55a7d335452e2fec4b0dd949af2fb6902a95cf39",
+  "new_quote": "or/660/660-046-0220.txt#L8,L29,L61-L62",
+  "old_fingerprint": "f0ca0bbfcda4517d56ca59d105f4f646f0d09f3d71d7b4d761f79eaf4fe89125",
+  "old_quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
+  "when_key": "",
+  "zone": "R-10"
+ },
+ {
+  "field": "parking_covered_required",
+  "layer": "or/washington/cornelius",
+  "new_fingerprint": "9c3ea1d34fab2c0f96cbc9c5cbef3695cf5c3b90f39c40ec56b1b54563d253f6",
+  "new_quote": "or/660/660-046-0220.txt#L8,L29,L61-L62",
+  "old_fingerprint": "9dc5655de011c6d42f3ce2895db8927cc8dd9612b7e48b7d83d327c2be72b29e",
+  "old_quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
+  "when_key": "",
+  "zone": "A-2"
+ },
+ {
+  "field": "parking_covered_required",
+  "layer": "or/washington/cornelius",
+  "new_fingerprint": "6f802f3f271031ef1f007239ba1fac1f90f5c630d108b62dfbf41f5be6974e4a",
+  "new_quote": "or/660/660-046-0220.txt#L8,L29,L61-L62",
+  "old_fingerprint": "49bc9160ff77f77ec5865accc2a43ac799020ee44da30ac809e28226b24d13bb",
+  "old_quote": "or/660/660-046-0220.txt#L8,L44,L76-L77",
+  "when_key": "",
+  "zone": "CR"
+ }
+]
