@@ -1024,7 +1024,7 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 
 ### 15.2 email_deal_suggestions
 
-One row per extracted field awaiting accept/reject on the review page. Accepted `broker_name` / `broker_email` suggestions resolve to a `Broker` via `find_or_create_broker_by_email` and link the created Opportunity (`broker_id`). The OM reader fills up to three broker slots (`broker_*`, `broker2_*`, `broker3_*`); each slot ticked on the review page and holding an email becomes a `Broker` linked through `opportunity_brokers`, and the first `listing` one is the main `broker_id`.
+One row per extracted field awaiting accept/reject on the review page. Accepted `broker_name` / `broker_email` suggestions resolve to a `Broker` via `find_or_create_broker_by_email` and link the created Opportunity (`broker_id`). The OM reader fills up to three broker slots (`broker_*`, `broker2_*`, `broker3_*`); each slot ticked on the review page and holding an email becomes a `Broker` linked through `opportunity_brokers`, and the first `listing` one is the main `broker_id`. The reader also copies the unit mix and each current expense line (FOLLOWUPS 264) as rows with `field_path` `om_unit_<n>` / `om_expense_<n>`: `printed_value` holds the line as JSON (`{name, count, sqft, rent}` / `{label, amount, category}`) always, `suggested_value` the same JSON only when the amount was boxed on its page. Lines ticked on the review page are staged in Redis as `proforma:{task_id}:om_result` and open in the builder's import step instead of the local-model reading.
 
 | Column | Type | Required | Notes |
 |---|---|---|---|

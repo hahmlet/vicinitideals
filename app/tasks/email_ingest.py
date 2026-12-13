@@ -458,6 +458,8 @@ async def _read_om_for_email(
         debug_log.append(
             f"  {f.key}: {f.printed!r} -> {f.normalized!r} [{f.state}] page={f.page}"
         )
+    for item in reading.lines:
+        debug_log.append(f"  {item.kind}: {item.parts!r} [{item.state}] page={item.page}")
     email_row.reader_notes = [n.as_dict() for n in reading.notes]
     return reading
 
@@ -502,6 +504,44 @@ def _persist_om_fields(session: Any, email_row: Any, reading: Any) -> int:
             source_page=f.page,
             source_quote=(f.quote or None),
             source_boxes=[b.as_dict() for b in f.boxes] or None,
+        ))
+        n += 1
+    return n
+
+
+def _persist_om_lines(session: Any, email_row: Any, reading: Any) -> int:
+    """One suggestion per unit-mix or expense line (FOLLOWUPS 264).
+
+    ``field_path`` is ``om_unit_<n>`` / ``om_expense_<n>``; ``printed_value``
+    holds the line's values as JSON whether or not its amount was found, and
+    ``suggested_value`` the same JSON only when it was (the review page ticks
+    only those).
+    """
+    import json as _json
+
+    from app.models.email_ingest import EmailDealSuggestion, SuggestionSourceType
+
+    n = 0
+    counters = {"unit": 0, "expense": 0}
+    for item in getattr(reading, "lines", None) or []:
+        values = item.values()
+        if values is None:
+            continue
+        counters[item.kind] += 1
+        as_json = _json.dumps(values)
+        session.add(EmailDealSuggestion(
+            inbound_email_id=email_row.id,
+            opportunity_id=None,
+            field_path=f"om_{item.kind}_{counters[item.kind]}",
+            suggested_value=as_json if item.prefill else None,
+            confidence=_STATE_CONFIDENCE.get(item.state, 0.0),
+            source_type=SuggestionSourceType.om_reader.value,
+            printed_value=as_json,
+            source_state=item.state,
+            source_task_id=item.task_id,
+            source_page=item.page,
+            source_quote=(item.quote or None),
+            source_boxes=[b.as_dict() for b in item.boxes] or None,
         ))
         n += 1
     return n
@@ -723,6 +763,7 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
             # find-or-create a Broker and link it to the Opportunity.
             if om_reading is not None:
                 n_suggestions = _persist_om_fields(session, email_row, om_reading)
+                n_suggestions += _persist_om_lines(session, email_row, om_reading)
             else:
                 n_suggestions = await _persist_suggestions(session, email_row.id, info)
             debug_log.append(f"Suggestions persisted: {n_suggestions}")

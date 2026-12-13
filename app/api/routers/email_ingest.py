@@ -301,6 +301,7 @@ async def email_deal_review(
     om_fields = [f for f in all_fields if f["path"] not in BROKER_KEYS]
     om_brokers = _om_broker_slots(all_fields)
     om_notes = _om_review_notes(email_row.reader_notes or [])
+    om_lines = _om_review_lines(suggestions)
     legacy_suggestions = [s for s in suggestions if s.source_type != "om_reader"]
     _prefill_config_rows(email_row, staged_attachments, om_fields)
     first_source = next((f for f in om_fields if f["state"] == "boxed"), None)
@@ -312,6 +313,9 @@ async def email_deal_review(
         "om_fields": om_fields,
         "om_brokers": om_brokers,
         "om_notes": om_notes,
+        "om_units": om_lines["unit"],
+        "om_expenses": om_lines["expense"],
+        "opex_categories": _opex_categories(),
         "om_ticked_of": sum(1 for f in all_fields if f["value"]),
         "first_source": first_source,
         "preset_options": PRESET_LABELS,
@@ -416,6 +420,97 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "accepted": s.accepted if s is not None else None,
         })
     return rows
+
+
+def _opex_categories() -> tuple[str, ...]:
+    from app.models.deal import STANDARD_OPEX_CATEGORIES  # noqa: PLC0415
+
+    return STANDARD_OPEX_CATEGORIES
+
+
+def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
+    """The unit-mix and expense lines the reader copied (FOLLOWUPS 264).
+
+    Each line shows its values whether or not its amount was found on the
+    cited page; only found lines start ticked to go into the deal.
+    """
+    import json as _json  # noqa: PLC0415
+
+    from app.services.om_pages import Box  # noqa: PLC0415
+
+    out: dict[str, list[dict]] = {"unit": [], "expense": []}
+    for s in suggestions:
+        if s.source_type != "om_reader" or not s.field_path.startswith(("om_unit_", "om_expense_")):
+            continue
+        kind = "unit" if s.field_path.startswith("om_unit_") else "expense"
+        try:
+            values = _json.loads(s.printed_value or "{}")
+        except ValueError:
+            continue
+        out[kind].append({
+            "path": s.field_path,
+            "n": int(s.field_path.rsplit("_", 1)[1]),
+            "values": values,
+            "found": s.suggested_value is not None,
+            "state": s.source_state or "unsourced",
+            "page": s.source_page,
+            "task_id": s.source_task_id,
+            "quote": s.source_quote or "",
+            "boxes": [Box.from_dict(b).css() for b in (s.source_boxes or [])],
+        })
+    for rows in out.values():
+        rows.sort(key=lambda r: r["n"])
+    return out
+
+
+def _om_line_result(form: Any) -> dict | None:
+    """The ticked unit-mix and expense lines as a pro forma import result.
+
+    Same shape the builder's import step reads (``unit_types`` /
+    ``expense_lines``), so the deal's income and expense lines come from the
+    checked OM lines and the local model never runs. None when the review
+    page carried no lines.
+    """
+    paths = {k.split("__", 1)[0] for k in form if k.startswith(("om_unit_", "om_expense_"))}
+    if not paths:
+        return None
+    units: list[dict] = []
+    expenses: list[dict] = []
+
+    def num(key: str) -> float:
+        v = _form_decimal(str(form.get(key) or ""))
+        return float(v) if v is not None else 0.0
+
+    def order(p: str) -> tuple[str, int]:
+        head, _, n = p.rpartition("_")
+        return head, int(n) if n.isdigit() else 0
+
+    for path in sorted(paths, key=order):
+        if not form.get(f"{path}__on"):
+            continue
+        if path.startswith("om_unit_"):
+            name = str(form.get(f"{path}__name") or "").strip()
+            if not name:
+                continue
+            units.append({
+                "name": name[:120], "count": int(num(f"{path}__count")),
+                "avg_sqft": num(f"{path}__sqft"), "avg_monthly_rent": num(f"{path}__rent"),
+                "confidence": 1.0,
+            })
+        else:
+            label = str(form.get(f"{path}__label") or "").strip()
+            if not label:
+                continue
+            category = str(form.get(f"{path}__category") or "Other")
+            if category not in _opex_categories():
+                category = "Other"
+            expenses.append({
+                "original_label": label[:120], "annual_amount": num(f"{path}__amount"),
+                "mapped_category": category, "confidence": 1.0, "is_operating_expense": True,
+            })
+    if not units and not expenses:
+        return None
+    return {"unit_types": units, "expense_lines": expenses, "warnings": [], "from_om_review": True}
 
 
 def _om_broker_slots(all_fields: list[dict]) -> list[dict]:
@@ -639,6 +734,7 @@ async def email_create_deals(
                 )
             note_decisions[i] = choice
     await _record_checks(session, inbound_email_id, form)
+    om_line_result = _om_line_result(form)
 
     # Broker suggestions: find-or-create a Broker and link it to each created
     # Opportunity — unless the user explicitly rejected the suggestion
@@ -762,6 +858,11 @@ async def email_create_deals(
                 "import_opex": bool(row["opex_sheet"] or row["opex_pages"]),
             }
             r.set(f"proforma:{row['task_id']}:email_config", _json.dumps(config), ex=7 * 86_400)
+
+        # Checked OM lines go straight to the builder's import step.
+        if om_line_result is not None:
+            r.set(f"proforma:{deal_rows[0]['task_id']}:om_result",
+                  _json.dumps(om_line_result), ex=7 * 86_400)
 
         # Stash first file's task_id for wizard auto-load
         r.set(
@@ -908,6 +1009,7 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
     from app.models.email_ingest import EmailDealSuggestion  # noqa: PLC0415
 
     checked = {k[len("checked_"):] for k in form if k.startswith("checked_")}
+    checked |= {k[: -len("__on")] for k in form if k.startswith("om_") and k.endswith("__on")}
     if not checked:
         return
     rows = (await session.execute(
@@ -918,6 +1020,8 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
     for row in rows:
         if row.field_path in checked:
             row.accepted = True
+            if row.field_path.startswith(("om_unit_", "om_expense_")):
+                continue
             typed = str(form.get(f"field_{row.field_path}") or "").strip()
             if typed and typed != (row.suggested_value or ""):
                 row.suggested_value = typed

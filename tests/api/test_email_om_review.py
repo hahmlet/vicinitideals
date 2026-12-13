@@ -82,6 +82,14 @@ async def _seed(session, *, preset: str | None = "value_add"):
     sug("rent_roll_pages", "3", "boxed", 3, printed="Rent Roll", boxes=box)
     sug("broker2_name", "Zack Ostrom", "boxed", 1, boxes=box)
     sug("broker2_email", "zack@brokers.example", "boxed", 1, boxes=box)
+    # Line items (FOLLOWUPS 264): one found unit line, one found and one
+    # not-found expense line.
+    unit = '{"name": "2BR/1BA", "count": 24, "sqft": 890.0, "rent": 1450.0}'
+    taxes = '{"label": "Real Estate Taxes", "amount": 30398.0, "category": "Real Estate Taxes"}'
+    reserves = '{"label": "Reserves", "amount": 5400.0, "category": "CapEx Reserve"}'
+    sug("om_unit_1", unit, "boxed", 3, printed=unit, boxes=box)
+    sug("om_expense_1", taxes, "boxed", 3, printed=taxes, boxes=box)
+    sug("om_expense_2", None, "quoted", 3, printed=reserves)
     await session.commit()
     return org, user, row
 
@@ -333,3 +341,64 @@ async def test_import_after_create_runs_and_remembers_the_file(session):
     assert send.call_args.kwargs["kwargs"]["revenue_pages"] == [2]
     # A later Back reopens this file's result once the reading finishes.
     assert store[f"scenario:{scenario_id}:last_proforma_hash"] == b"c" * 64
+
+
+
+@pytest.mark.asyncio
+async def test_review_page_lists_unit_and_expense_lines(session):
+    _org, user, row = await _seed(session)
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", {})
+    assert resp.status_code == 200, resp.text
+    body = resp.text
+    assert "Rent roll and expenses" in body
+    assert 'name="om_unit_1__name" value="2BR/1BA"' in body
+    assert 'name="om_unit_1__on" value="1" checked' in body
+    assert 'name="om_expense_1__amount" value="30398"' in body
+    # Amount not found on its page: shown, but unticked.
+    assert 'name="om_expense_2__on" value="1" >' in body
+    assert 'id="om-exp-total"' in body
+
+
+@pytest.mark.asyncio
+async def test_ticked_lines_open_in_the_import_step_without_the_local_model(session):
+    store: dict = {}
+    org, user, row = await _seed(session)
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", store, data={
+        "field_property_name": "Brittany Place Apartments",
+        "note_0": "keep", "note_1": "keep",
+        "om_unit_1__on": "1", "om_unit_1__name": "2BR/1BA", "om_unit_1__count": "24",
+        "om_unit_1__sqft": "890", "om_unit_1__rent": "1,475",  # Steph fixed the rent
+        "om_expense_1__on": "1", "om_expense_1__label": "Real Estate Taxes",
+        "om_expense_1__amount": "30398", "om_expense_1__category": "Real Estate Taxes",
+        "om_expense_2__label": "Reserves", "om_expense_2__amount": "5400",  # left unticked
+        "om_expense_2__category": "CapEx Reserve",
+        "task_id_0": TASK, "file_kind_0": "doc", "deal_name_0": "Brittany Place",
+        "rev_pages_0": "3", "opex_pages_0": "3",
+    })
+    assert resp.status_code == 303, resp.text
+    import json
+    result = json.loads(store[f"proforma:{TASK}:om_result"])
+    assert result["unit_types"] == [{"name": "2BR/1BA", "count": 24, "avg_sqft": 890.0,
+                                     "avg_monthly_rent": 1475.0, "confidence": 1.0}]
+    assert [e["original_label"] for e in result["expense_lines"]] == ["Real Estate Taxes"]
+    assert result["expense_lines"][0]["mapped_category"] == "Real Estate Taxes"
+
+    session.expunge_all()
+    rows = {s.field_path: s for s in (await session.execute(
+        select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id)
+    )).scalars()}
+    assert rows["om_unit_1"].accepted is True
+    assert rows["om_expense_2"].accepted is None
+
+    scenario_id = resp.headers["location"].split("/models/")[1].split("/")[0]
+    store[f"proforma:{TASK}:file"] = b"%PDF-1.4 staged"
+    store[f"proforma:{TASK}:org_id"] = str(org.id).encode()
+    with patch("app.tasks.celery_app.celery_app.send_task") as send:
+        resp = await _call(session, user, "GET",
+                           f"/ui/models/{scenario_id}/proforma-from-staged?task_id={TASK}", store)
+    assert resp.status_code == 200
+    assert "From the OM review" in resp.text
+    assert "proforma-confirm" in resp.text
+    assert "Real Estate Taxes" in resp.text
+    assert not send.called
+    assert store[f"proforma:{TASK}:result"]

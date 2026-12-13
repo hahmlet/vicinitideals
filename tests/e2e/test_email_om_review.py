@@ -88,3 +88,16 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
         done = int(page.locator("#om-notes-done").inner_text())
         notes.first.locator('input[value="keep"]').check()
         expect(page.locator("#om-notes-done")).to_have_text(str(done + 1) if done == 0 else str(done))
+
+    # Rent roll and expense lines (FOLLOWUPS 264): a line's source shows its
+    # page, and unticking an expense line takes it out of the total.
+    lines = page.locator("#om-expenses tr[id^='om-row-']")
+    if lines.count():
+        page.locator("#om-units .om-src button, #om-expenses .om-src button").first.click()
+        expect(page.locator(".om-page-wrap.current")).to_have_count(1)
+        total = page.locator("#om-exp-total")
+        ticked = page.locator("#om-expenses input[name$='__on']:checked")
+        if ticked.count():
+            before_total = total.inner_text()
+            ticked.first.uncheck()
+            expect(total).not_to_have_text(before_total)

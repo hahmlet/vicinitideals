@@ -68,6 +68,14 @@
 .om-src .unsourced, .om-src .missing { border-color: var(--border); color: var(--text-muted); }
 .om-said { font-size: 11px; color: #92400e; margin-top: 2px; }
 .om-tick { width: 40px; text-align: center; }
+.om-lines { margin-bottom: 10px; }
+.om-lines .om-tick { width: 28px; }
+.om-lines .om-src { width: 70px; }
+.om-lines-head th { font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: left; padding: 4px 6px; }
+.om-lines .om-num { text-align: right; }
+.om-lines select { width: 100%; font-size: 12px; padding: 4px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text); }
+.om-lines-total td { font-weight: 600; font-size: 12px; text-align: right; }
+.om-lines-total td:nth-child(2) { text-align: left; color: var(--text-muted); }
 .om-viewer-bar, .om-quote { position: sticky; z-index: 2; }
 .om-viewer-bar { top: -12px; background: var(--surface-muted); padding: 6px 0; }
 .om-quote { top: 18px; }
@@ -147,6 +155,22 @@
                    {% if f.accepted %}checked{% endif %} onchange="omCount()">
           </td>
         </tr>
+{% endmacro %}
+{% macro om_line_src(ln, label) %}
+            {% if ln.state == 'boxed' %}
+            <button type="button" class="boxed" data-task="{{ ln.task_id }}" data-page="{{ ln.page }}"
+                    data-boxes='{{ ln.boxes | tojson }}' data-quote="{{ ln.quote }}" data-label="{{ label }}"
+                    onclick="omFromButton(this)">p. {{ ln.page }} ✓</button>
+            {% elif ln.state == 'email' %}
+            <button type="button" class="email" data-task="" data-page="" data-boxes="[]"
+                    data-quote="{{ ln.quote }}" data-label="{{ label }}" onclick="omFromButton(this)">in email</button>
+            {% elif ln.page %}
+            <button type="button" class="quoted" data-task="{{ ln.task_id or '' }}" data-page="{{ ln.page }}"
+                    data-boxes="[]" data-quote="{{ ln.quote }}" data-label="{{ label }}"
+                    onclick="omFromButton(this)">p. {{ ln.page }} ?</button>
+            {% else %}
+            <button type="button" class="unsourced" disabled title="Scroll the OM on the left to find it">no source</button>
+            {% endif %}
 {% endmacro %}
 {% macro om_slot(slot) %}
       <div class="om-broker" id="om-broker-{{ slot.n }}">
@@ -249,6 +273,45 @@
         {% for f in om_fields %}{{ om_row(f) }}{% endfor %}
       </table>
 
+      {% if om_units or om_expenses %}
+      <div class="pane-title" style="margin-top:16px">Rent roll and expenses
+        <span class="om-sub">— ticked lines become the deal's income and expense lines; a line whose
+          amount wasn’t found on its page starts unticked</span>
+      </div>
+      {% if om_units %}
+      <table class="om-fields om-lines" id="om-units">
+        <tr class="om-lines-head"><th></th><th>Unit type</th><th>Units</th><th>Avg SF</th><th>Rent / mo</th><th></th></tr>
+        {% for ln in om_units %}
+        <tr id="om-row-{{ ln.path }}">
+          <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
+          <td><input type="text" name="{{ ln.path }}__name" value="{{ ln['values'].name }}" autocomplete="off"></td>
+          <td><input type="text" name="{{ ln.path }}__count" value="{{ ln['values'].count or '' }}" autocomplete="off" class="om-num"></td>
+          <td><input type="text" name="{{ ln.path }}__sqft" value="{{ (ln['values'].sqft | round | int) if ln['values'].sqft else '' }}" autocomplete="off" class="om-num"></td>
+          <td><input type="text" name="{{ ln.path }}__rent" value="{{ ln['values'].rent | round | int }}" autocomplete="off" class="om-num"></td>
+          <td class="om-src">{{ om_line_src(ln, ln['values'].name ~ ' rent') }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+      {% if om_expenses %}
+      <table class="om-fields om-lines" id="om-expenses">
+        <tr class="om-lines-head"><th></th><th>Expense as printed</th><th>Per year</th><th>Category</th><th></th></tr>
+        {% for ln in om_expenses %}
+        <tr id="om-row-{{ ln.path }}">
+          <td class="om-tick"><input type="checkbox" name="{{ ln.path }}__on" value="1" {% if ln.found %}checked{% endif %}></td>
+          <td><input type="text" name="{{ ln.path }}__label" value="{{ ln['values'].label }}" autocomplete="off"></td>
+          <td><input type="text" name="{{ ln.path }}__amount" value="{{ ln['values'].amount | round | int }}" autocomplete="off" class="om-num"></td>
+          <td><select name="{{ ln.path }}__category">
+            {% for cat in opex_categories %}<option value="{{ cat }}"{% if ln['values'].category == cat %} selected{% endif %}>{{ cat }}</option>{% endfor %}
+          </select></td>
+          <td class="om-src">{{ om_line_src(ln, ln['values'].label) }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="om-lines-total"><td></td><td>Total of ticked lines</td><td id="om-exp-total"></td><td></td><td></td></tr>
+      </table>
+      {% endif %}
+      {% endif %}
+
       <div class="pane-title" style="margin-top:16px">Brokers
         <span class="om-sub">— ticked brokers go on the deal (a broker needs an email to be saved)</span>
       </div>
@@ -323,7 +386,21 @@
     omShow(btn.dataset.task, btn.dataset.page, JSON.parse(btn.dataset.boxes || "[]"),
            btn.dataset.quote, btn.dataset.label);
   };
+  window.omExpTotal = function () {
+    const cell = document.getElementById("om-exp-total");
+    if (!cell) return;
+    let total = 0;
+    document.querySelectorAll("#om-expenses tr[id^='om-row-']").forEach(tr => {
+      const on = tr.querySelector('input[name$="__on"]');
+      const amt = tr.querySelector('input[name$="__amount"]');
+      if (on && on.checked && amt) total += parseFloat((amt.value || "0").replace(/[$,]/g, "")) || 0;
+    });
+    cell.textContent = "$" + Math.round(total).toLocaleString();
+  };
+  document.addEventListener("input", e => { if (e.target.closest("#om-expenses")) omExpTotal(); });
+  document.addEventListener("change", e => { if (e.target.closest("#om-expenses")) omExpTotal(); });
   window.omCount = function () {
+    omExpTotal();
     const form = document.getElementById("om-form");
     document.getElementById("om-ticked").textContent =
       form.querySelectorAll('input[name^="checked_"]:checked').length;

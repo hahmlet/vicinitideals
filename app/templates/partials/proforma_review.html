@@ -64,6 +64,12 @@
 
         {# Cache-hit banner — shown when the upload SHA-256 matched a result
            already in Redis (TTL 7 days). User skipped the LLM call. #}
+        {% if from_om_review %}
+        <div id="from-om-review" style="padding:10px 14px;background:color-mix(in srgb,var(--accent) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:8px;font-size:12px;margin-bottom:16px">
+          <strong style="color:var(--accent)">✓ From the OM review</strong> —
+          these are the unit and expense lines you ticked there, each checked against its page.
+        </div>
+        {% endif %}
         {% if from_cache %}
         <div style="padding:10px 14px;background:color-mix(in srgb,var(--accent) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:8px;font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
           <div style="flex:1;min-width:240px">

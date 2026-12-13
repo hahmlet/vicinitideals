@@ -653,6 +653,29 @@ async def proforma_from_staged(
     email_config_raw = r_str.get(f"proforma:{task_id}:email_config")
     if email_config_raw:
         cfg = json.loads(email_config_raw)
+        # Lines already checked on the OM review page (FOLLOWUPS 264): open
+        # them for one confirm, no reading by the local model.
+        om_result_raw = r_str.get(f"proforma:{task_id}:om_result")
+        if om_result_raw:
+            try:
+                om_result = json.loads(om_result_raw)
+            except ValueError:
+                om_result = None
+            if om_result is not None:
+                r_str.set(f"proforma:{task_id}:result", om_result_raw, ex=86_400)
+                return templates.TemplateResponse(
+                    request,
+                    "partials/proforma_review.html",
+                    {
+                        "model_id": model_id,
+                        "task_id": task_id,
+                        "unit_types": om_result.get("unit_types", []),
+                        "expense_lines": om_result.get("expense_lines", []),
+                        "warnings": om_result.get("warnings", []),
+                        "STANDARD_OPEX_CATEGORIES": STANDARD_OPEX_CATEGORIES,
+                        "from_om_review": True,
+                    },
+                )
         # Remember this file for the scenario so a later "Back" or "Check
         # again" can reopen the finished import instead of starting over.
         staged_hash = r_str.get(f"proforma:{task_id}:file_hash") or ""

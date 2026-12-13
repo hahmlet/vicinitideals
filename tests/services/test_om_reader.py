@@ -379,3 +379,62 @@ def test_huge_declared_page_is_drawn_capped():
     pdf = make_pdf([[(72, 72, "x")]]).replace(b"/MediaBox [0 0 612 792]", b"/MediaBox [0 0 14400 14400]")
     png = render_png(pdf, 1)
     assert max(Image.open(io.BytesIO(png)).size) <= MAX_SIDE_PX
+
+
+# --- line items (FOLLOWUPS 264) ---------------------------------------------
+
+
+def test_line_items_are_parsed_checked_and_read(om_pdf):
+    """Unit and expense lines come back cited; an amount on its cited page is
+    boxed and pre-filled, one that is not stays unticked."""
+    from app.services.om_reader import parse_reply, verify_lines
+
+    blocks = [
+        _text("unit_count | "),
+        _text("Units: 24", _page_cit("Units: 24", 2)),
+        _text("\nunit | "),
+        _text("2BR ; 1 ; ; $1,450", _page_cit("Unit 1  2BR  $1,450", 3)),
+        _text("\nexpense | "),
+        _text("Real Estate Taxes ; $30,398 ; Real Estate Taxes", _page_cit("Rent Roll", 3)),
+        _text("\nexpense | Insurance ; ; Insurance\n"),
+    ]
+    fields, _notes, items, _raw = parse_reply(blocks)
+    assert [f.key for f in fields] == ["unit_count"]
+    assert [i.kind for i in items] == ["unit", "expense", "expense"]
+    docs = [OmDocument(title="om.pdf", pdf=om_pdf, task_id="t1")]
+    verify_lines(items, docs)
+    unit, taxes, insurance = items
+    assert (unit.state, unit.page, unit.task_id) == ("boxed", 3, "t1")
+    assert unit.boxes and unit.prefill
+    assert unit.values() == {"name": "2BR", "count": 1, "sqft": 0.0, "rent": 1450.0}
+    # $30,398 is not printed on page 3: cited but not found, not pre-filled.
+    assert taxes.state == "quoted" and not taxes.prefill
+    assert taxes.values() == {"label": "Real Estate Taxes", "amount": 30398.0,
+                              "category": "Real Estate Taxes"}
+    # No amount at all: nothing to store.
+    assert insurance.values() is None
+
+
+def test_expense_category_falls_back_to_other():
+    from app.services.om_reader import OmLine
+
+    line = OmLine(kind="expense", parts=["Office/Admin", "$3,850", "Office stuff"])
+    assert line.values()["category"] == "Other"
+    line = OmLine(kind="expense", parts=["Water", "(4,200)", "utilities — water/sewer"])
+    assert line.values() == {"label": "Water", "amount": 4200.0, "category": "Utilities — Water/Sewer"}
+
+
+def test_reader_categories_match_the_deal_categories():
+    from app.models.deal import STANDARD_OPEX_CATEGORIES
+    from app.services.om_reader import OPEX_CATEGORIES
+
+    assert OPEX_CATEGORIES == STANDARD_OPEX_CATEGORIES
+
+
+def test_instructions_ask_for_unit_and_expense_lines():
+    from app.services.om_reader import instructions
+
+    text = instructions()
+    assert "unit | unit type ; number of units ; average SF ; monthly rent" in text
+    assert "expense | expense as printed ; annual amount as printed ; category" in text
+    assert "Real Estate Taxes" in text and "not pro forma" in text

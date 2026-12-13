@@ -85,6 +85,39 @@ BROKER_SLOTS: tuple[tuple[int, str, str, str], ...] = (
 )
 BROKER_KEYS = frozenset(k for _n, *keys in BROKER_SLOTS for k in keys)
 
+#: The expense categories the deal uses (STANDARD_OPEX_CATEGORIES in
+#: app.models.deal, copied so this module stays free of the ORM; a test keeps
+#: the two in step).
+OPEX_CATEGORIES: tuple[str, ...] = (
+    "Accounting", "Administrative", "Bank/Software Fees", "CapEx Reserve",
+    "Cleaning & Janitorial", "Insurance", "Jurisdiction Fees",
+    "Landscaping & Snow Removal", "Legal", "Marketing & Leasing", "Other",
+    "Payroll", "Pest Control", "Property Management", "Real Estate Taxes",
+    "Repairs & Maintenance", "Resident Services", "Security",
+    "Source Compliance", "Telephone / Internet", "Unit Turnover",
+    "Utilities — All", "Utilities — Electric", "Utilities — Gas",
+    "Utilities — Trash", "Utilities — Water/Sewer",
+)
+
+#: Line items (FOLLOWUPS 264): the unit mix and every current expense line,
+#: each cited, so the deal's income and expense lines come from checked
+#: numbers instead of a second reading by the local model.
+LINE_ITEM_INSTRUCTIONS = (
+    "Then copy the rent roll and the operating statement line by line, each "
+    "line cited like the fields:\n"
+    "- unit | unit type ; number of units ; average SF ; monthly rent\n"
+    "  One line per unit type, with the current (in-place) rent as printed. "
+    "Copy a unit-mix summary if the OM has one. If it lists units one by one, "
+    "write one line per unit type and rent, with the number of such units. "
+    "Leave a part empty when the OM does not print it (e.g. "
+    "`unit | 2BR/1BA ; 20 ; ; $1,550`).\n"
+    "- expense | expense as printed ; annual amount as printed ; category\n"
+    "  One line per expense line of the current (in-place, not pro forma) "
+    "operating statement, as separate as the OM prints them. Leave out totals, "
+    "NOI, vacancy and income lines. category is the closest of: "
+    + ", ".join(OPEX_CATEGORIES) + "."
+)
+
 SYSTEM = (
     "You read commercial real estate offering memorandums (OMs) and the broker "
     "emails they arrive with, for an underwriting team that checks every number "
@@ -117,7 +150,8 @@ def instructions() -> str:
         "anything the underwriter should check (conflicting figures, scanned "
         "pages you could not cite). Cite the passages a note refers to. Do not "
         "write a note that only repeats a field above.\n\n"
-        f"Fields:\n{lines}"
+        f"Fields:\n{lines}\n\n"
+        + LINE_ITEM_INSTRUCTIONS
     )
 
 
@@ -176,12 +210,68 @@ class OmNote:
 
 
 @dataclass
+class OmLine:
+    """One unit-mix or expense line, with where it sits (FOLLOWUPS 264).
+
+    ``parts`` are the line's pieces as printed: unit type, units, SF, rent
+    for a ``unit`` line; label, annual amount, category for an ``expense``
+    line. Checked like a field: the amount must be on the cited page.
+    """
+
+    kind: str  # unit | expense
+    parts: list[str]
+    sources: list[Source] = field(default_factory=list)
+    state: str = "unsourced"
+    doc: int | None = None
+    page: int | None = None
+    quote: str = ""
+    boxes: list[Box] = field(default_factory=list)
+    task_id: str | None = None
+
+    @property
+    def amount_printed(self) -> str:
+        """The printed figure that must be on the page: the rent or the amount."""
+        i = 3 if self.kind == "unit" else 1
+        return self.parts[i].strip() if len(self.parts) > i else ""
+
+    @property
+    def prefill(self) -> bool:
+        return self.state in ("boxed", "email") and self.values() is not None
+
+    def values(self) -> dict[str, Any] | None:
+        """The line as the deal stores it, or None when it cannot be read."""
+        p = [*self.parts, "", "", "", ""]
+        if self.kind == "unit":
+            name, rent = p[0].strip(), _money(p[3])
+            if not name or rent is None:
+                return None
+            count = _number(p[1])
+            sqft = _number(p[2])
+            return {"name": name[:120], "count": int(count) if count is not None else 0,
+                    "sqft": float(sqft) if sqft is not None else 0.0, "rent": float(rent)}
+        label, amount = p[0].strip(), _money(p[1])
+        if not label or amount is None:
+            return None
+        return {"label": label[:120], "amount": float(abs(amount)),
+                "category": _category(p[2])}
+
+
+def _category(text: str) -> str:
+    want = re.sub(r"[^a-z]", "", text.lower())
+    for cat in OPEX_CATEGORIES:
+        if re.sub(r"[^a-z]", "", cat.lower()) == want:
+            return cat
+    return "Other"
+
+
+@dataclass
 class OmReading:
     fields: list[OmField]
     notes: list[OmNote]
     usage: dict[str, int]
     model: str
     raw_text: str
+    lines: list[OmLine] = field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)
@@ -229,6 +319,14 @@ def _sources_of(cits: list[Any]) -> list[Source]:
 
 
 def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[OmNote], str]:
+    """Fields and notes from the reply (see :func:`parse_reply`)."""
+    fields, notes, _items, text = parse_reply(blocks)
+    return fields, notes, text
+
+
+def parse_reply(
+    blocks: Sequence[Any],
+) -> tuple[list[OmField], list[OmNote], list[OmLine], str]:
     """Turn the reply's text blocks into fields with the citations on each line.
 
     Cited spans come back as their own text blocks, so a line can be split
@@ -246,6 +344,7 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[OmNote], 
 
     fields: dict[str, OmField] = {}
     notes: list[OmNote] = []
+    items: list[OmLine] = []
     pos = 0
     for raw in text.split("\n"):
         line_start, line_end = pos, pos + len(raw)
@@ -266,6 +365,15 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[OmNote], 
                             note.cites.append((text[lo:hi].strip(), src))
                 notes.append(note)
             continue
+        if key in ("unit", "expense"):
+            if whole:
+                item = OmLine(kind=key, parts=[x.strip() for x in whole.split(";")])
+                for s0, s1, cits in spans:
+                    if s1 <= line_start or s0 >= line_end:
+                        continue
+                    item.sources.extend(_sources_of(cits))
+                items.append(item)
+            continue
         if key not in FIELD_BY_KEY or key in fields or not whole:
             continue
         segs: list[tuple[str, bool]] = []
@@ -278,7 +386,7 @@ def parse_response(blocks: Sequence[Any]) -> tuple[list[OmField], list[OmNote], 
                 continue
             sources.extend(_sources_of(cits))
         fields[key] = OmField(key=key, printed=_line_value(key, whole, segs), sources=sources)
-    return list(fields.values()), notes, text
+    return list(fields.values()), notes, items, text
 
 
 # --- checking each field against the PDF ----------------------------------
@@ -369,6 +477,42 @@ def verify_notes(
         note.pins = sorted(by_page.values(), key=lambda p: (p["task_id"] or "", p["page"]))
         if email_pin is not None:
             note.pins.append(email_pin)
+
+
+def verify_lines(
+    items: list[OmLine],
+    docs: Sequence[OmDocument],
+    page_reader: Callable[[bytes, int], Any] = read_page,
+) -> None:
+    """Box each line's amount on its cited page, like :func:`verify` does."""
+    for item in items:
+        want = item.amount_printed
+        if not want:
+            continue
+        for src in item.sources:
+            if not 0 <= src.doc < len(docs):
+                continue
+            doc = docs[src.doc]
+            if doc.pdf is None:
+                if squash(want) and squash(want) in squash(src.quote):
+                    item.state, item.doc, item.quote = "email", src.doc, src.quote
+                    break
+                continue
+            first = src.start_page or 1
+            last = max((src.end_page or first + 1) - 1, first)
+            for n in range(first, last + 1):
+                page = page_reader(doc.pdf, n)
+                boxes = locate(page, want, src.quote) if page is not None else []
+                if boxes:
+                    item.state, item.doc, item.page, item.quote, item.boxes = (
+                        "boxed", src.doc, n, src.quote, boxes)
+                    break
+            if item.state == "boxed":
+                break
+            if item.state == "unsourced":
+                item.state, item.doc, item.page, item.quote = "quoted", src.doc, first, src.quote
+        if item.doc is not None:
+            item.task_id = docs[item.doc].task_id
 
 
 # --- turning printed values into stored ones -------------------------------
@@ -480,13 +624,14 @@ def read_om(
         message = stream.get_final_message()
     if getattr(message, "stop_reason", None) == "refusal":
         raise RuntimeError("Claude declined to read this document")
-    fields, notes, raw = parse_response(message.content)
+    fields, notes, items, raw = parse_reply(message.content)
     verify(fields, docs, page_reader)
     verify_notes(notes, docs, page_reader)
+    verify_lines(items, docs, page_reader)
     usage = getattr(message, "usage", None)
     use = {
         "input_tokens": int(getattr(usage, "input_tokens", 0) or 0),
         "output_tokens": int(getattr(usage, "output_tokens", 0) or 0),
     }
     return OmReading(fields=fields, notes=notes, usage=use,
-                     model=str(getattr(message, "model", model)), raw_text=raw)
+                     model=str(getattr(message, "model", model)), raw_text=raw, lines=items)

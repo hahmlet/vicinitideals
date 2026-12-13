@@ -96,3 +96,39 @@ async def test_persist_om_fields_only_found_values_prefill(session):
     assert price.source_boxes == [{"x0": 0.1, "y0": 0.2, "x1": 0.3, "y1": 0.25}]
     assert rows["noi"].suggested_value is None  # cited but not found on the page
     assert rows["noi"].printed_value == "$80,000"
+
+
+@pytest.mark.asyncio
+async def test_persist_om_lines_numbers_each_kind_and_prefills_found_ones(session):
+    """FOLLOWUPS 264: each unit-mix and expense line is stored with its page;
+    only a line whose amount was found carries suggested_value."""
+    import json
+
+    from app.services.om_reader import OmLine
+
+    org, _user = await seed_org(session)
+    row = InboundEmail(id=uuid.uuid4(), org_id=org.id, sender_email="s@x.com",
+                       status="processing", proforma_task_ids=[], attachments_meta=[])
+    session.add(row)
+    await session.flush()
+    lines = [
+        OmLine(kind="unit", parts=["2BR/1BA", "20", "890", "$1,550"], state="boxed", page=4,
+               task_id="t1", boxes=[Box(0.1, 0.2, 0.3, 0.25)]),
+        OmLine(kind="expense", parts=["Real Estate Taxes", "$30,398", "Real Estate Taxes"],
+               state="boxed", page=5, task_id="t1"),
+        OmLine(kind="expense", parts=["Reserves", "$5,400", "CapEx Reserve"], state="quoted", page=5),
+        OmLine(kind="expense", parts=["Nothing", "", "Other"]),  # no amount: skipped
+    ]
+    assert task._persist_om_lines(session, row, SimpleNamespace(lines=lines)) == 3
+    await session.commit()
+
+    rows = {s.field_path: s for s in (await session.execute(
+        select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id)
+    )).scalars()}
+    assert set(rows) == {"om_unit_1", "om_expense_1", "om_expense_2"}
+    unit = rows["om_unit_1"]
+    assert json.loads(unit.suggested_value) == {"name": "2BR/1BA", "count": 20, "sqft": 890.0, "rent": 1550.0}
+    assert unit.source_page == 4 and unit.source_boxes
+    assert json.loads(rows["om_expense_1"].suggested_value)["amount"] == 30398.0
+    assert rows["om_expense_2"].suggested_value is None
+    assert json.loads(rows["om_expense_2"].printed_value)["label"] == "Reserves"
