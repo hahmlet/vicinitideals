@@ -53,7 +53,7 @@ notes: >-
   classified and bus-route lines AND Metro and OpenStreetMap both rank it
   local; a street Figure 13 classifies answers "not local"; anything else
   stays unanswered and keeps the 20 (flats/ingest/quadfit.py
-  traced_local_street). The aisle stays at 25 (see THE AISLE below). The
+  traced_local_street). The aisle is the one-row 22 (THE AISLE below). The
   overlays named in the doubts are held: FSH (YELLOW, flood area RED),
   Bornstedt Village, landslide and vision clearance.
 
@@ -2734,23 +2734,31 @@ defaults:
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.98/17.98.60.txt#L15"
   # THE AISLE. 17.98.60 C, the 90 degree row: 20 feet single sided one-way,
-  # 22 single sided two-way, 25 double sided either way (L302-L303). The
-  # court the pod draws may have stalls on both sides, so the double-sided 25
-  # is held for both directions. RE-READ 2026-12-13 (FOLLOWUPS 53(f)): the
-  # screen draws one row, so 22 two-way and 20 one-way are the exact figures,
-  # but the turns ledger (flats/config/court_turns.json) holds no 9x18 court
-  # shape with a 22 or 20 ft aisle; lowering it now would leave every Sandy
-  # court unsearched (no GREEN) until flats.score.turns adds them. Kept at 25,
-  # which errs only toward YELLOW/RED; lowering it is a follow-up.
+  # 22 single sided two-way, 25 double sided either way (17.98.60.txt#L43-L44,
+  # sdc.17.98.txt#L302-L303). Until 2026-12-13 the double-sided 25 was held
+  # for both directions. The screen draws ONE row of stalls on one side of the
+  # aisle, behind or beside the building, never two rows facing across it
+  # (flats/score/screen.py#L4488 "Still one row, behind or beside"), so the
+  # single-sided column is the court's own: 22 two-way. The court is entered
+  # and left forward, so the two-way figure governs and the one-way 20 is not
+  # read (flats/score/paper.py#L2065); it is stored as printed.
+  # THE TURNS (sandy-aisle, 2026-12-13): the car was asked the 22 ft courts
+  # (python -m flats.score.turns, flats/config/court_turns.json). The 8-stall
+  # court reached by the 20 ft lane, 8|9|18|22|20|5, is used as drawn, and its
+  # deeper standoffs (5.33 to 9 ft) carry; the court fed at its end,
+  # 8|9|18|22|0|0, needs the aisle 4 ft deeper, each stall 1 ft wider, a 7 ft
+  # dead end, or the aisle 3 ft deeper (the old 25 ft court) with the 25 ft
+  # court's own dead end (that last so a lot the 25 ft court fit with its
+  # short dead end still fits). Every Sandy court is searched at 22.
   parking_aisle_two_way_ft:
-    value: 25
-    cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (25 ft double sided two-way; 22 single sided)
+    value: 22
+    cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (22 ft single sided two-way; the pod draws one row)
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.98/17.98.60.txt#L43-L44"
   parking_aisle_one_way_ft:
-    value: 25
-    cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (25 ft double sided one-way; 20 single sided; the larger is held)
+    value: 20
+    cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (20 ft single sided one-way; the pod draws one row)
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.98/17.98.60.txt#L43-L44"

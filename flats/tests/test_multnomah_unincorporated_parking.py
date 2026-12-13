@@ -166,9 +166,9 @@ def test_the_aisle_ties_troutdale_for_the_widest_in_the_corpus(
         for layer_id, layer in load_rules().items()
         if "parking_aisle_two_way_ft" in layer.defaults
     }
-    # Sandy (FOLLOWUPS 53, 2026-10-07) ties at 25 as well.
+    # Sandy (FOLLOWUPS 53, 2026-10-07) tied at 25 until 2026-12-13
+    # (sandy-aisle): its one-row court takes the single-sided 22.
     assert sorted(k for k, v in widest.items() if v == max(widest.values())) == [
-        "or/clackamas/sandy",
         COUNTY,
         "or/multnomah/troutdale",
     ]
