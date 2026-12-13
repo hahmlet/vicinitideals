@@ -1112,6 +1112,68 @@
   source: Steph 2026-12-05 (chat)
   encoded_in: [flats/config/unscreened.yaml, flats/ingest/unscreened.py, flats/ingest/assign.py, flats/ingest/normalize.py, flats/config/flags.yaml]
 
+- id: 2026-12-13-parallel-stalls-along-back-wall
+  kind: ruling
+  date: 2026-12-13
+  scope: {}
+  question: >-
+    Would Steph accept the parking court behind the building with the four
+    cars parked along the back wall, parallel, like street parking, instead
+    of nose-in? (FOLLOWUPS 92, the court-size-92 sizing, arrangement A.)
+  ruling: '"Yes, build it"'
+  effect: >-
+    A lot whose 90-degree court misses (the rectangle and the L both) is
+    screened once more, whole, with the four stalls parked parallel along
+    the back of the court (flats/score/parallel_court.py), and keeps that
+    answer only where its colour is better. Every check runs on the
+    parallel plan as on any other; each car must get into and out of its
+    own stall with every other stall taken, within four moves a trip
+    (2026-10-02-three-point-turn), on the turning ledger
+    flats/config/court_turns_parallel.json. Where the place's parallel
+    stall is unread the parallel plan is held out of GREEN
+    (PARKING-PARALLEL-UNREAD); where it is read the lot carries the
+    PARKING-PARALLEL note below the yellow line. The stalls are drawn at
+    what the car needs, 26 by 9 ft on a 24 ft two-way aisle, raised to the
+    code's own figures where it states more (the codes' 18-22.5 ft curb
+    lengths and 12-20 ft aisles leave a far stall the car cannot leave in
+    four moves). A parallel court the ledger never searched (the narrower
+    drives' courts among them) is never kept.
+  source: Steph 2026-12-13, answer to the court-size-92 questions (docs/followups/92-parking-layout-generator.md, commit 9da2af3c2)
+  encoded_in: [flats/score/parallel_court.py, flats/config/court_turns_parallel.json, flats/ingest/quadfit.py, flats/config/flags.yaml]
+
+- id: 2026-12-13-tandem-not-sellable
+  kind: ruling
+  date: 2026-12-13
+  scope: {}
+  question: >-
+    Is parking two cars nose to tail (one household's car behind another's,
+    tandem) acceptable to sell? (FOLLOWUPS 92, arrangements B and B1.)
+  ruling: 'No: tandem / nose-to-tail parking is not sellable; never build it.'
+  effect: >-
+    No tandem arrangement is screened anywhere. The parallel court
+    (2026-12-13-parallel-stalls-along-back-wall) is not tandem: each car
+    must reach its own stall and leave it without any other stall's car
+    moving (flats/score/parallel_court.py ground: the lane, the aisle and
+    the car's own stall, every other stall taken).
+  source: Steph 2026-12-13, answer to the court-size-92 questions (docs/followups/92-parking-layout-generator.md, commit 9da2af3c2)
+  encoded_in: [flats/score/parallel_court.py]
+
+- id: 2026-12-13-building-fixed
+  kind: ruling
+  date: 2026-12-13
+  scope: {}
+  question: >-
+    Is the group of about 90,000 lots where the 80 ft 4 in building cannot
+    stand facing the street (no parking layout reaches them) worth a design
+    look: a shorter building, or doors allowed on its end?
+  ruling: 'No: the building is fixed; lots where it cannot face the street stay red.'
+  effect: >-
+    Nothing changes: the catalog building and the door rule
+    (entrance_faces_street) stand. No parking arrangement, the parallel
+    court included, is offered as a way round a building that does not fit
+    facing the street.
+  source: Steph 2026-12-13, answer to the court-size-92 questions (docs/followups/92-parking-layout-generator.md, commit 9da2af3c2)
+
 # ---------------------------------------------------------------------------
 # County and city
 # ---------------------------------------------------------------------------

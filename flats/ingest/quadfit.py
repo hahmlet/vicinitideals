@@ -276,6 +276,10 @@ from flats.rules.resource_overlays import (
 from flats.score.configure import Configuration, configure
 from flats.score import cites as reason_cites
 from flats.score import flags as flag_plan
+from flats.score.parallel_court import MAX_STALLS as PARALLEL_MAX_STALLS
+from flats.score.parallel_court import PARALLEL_FIELDS, ParallelRules, parallel_design
+from flats.score.parallel_court import unread as parallel_unread
+from flats.fit.parallel import is_parallel
 from flats.score import margins as margin_record
 from flats.score import screen as screen_mod
 from flats.score.relief import ReliefPolicy
@@ -333,6 +337,8 @@ from flats.score.screen import (
     CLOSER_LOOK_STREET_THROUGH_LOT,
     CLOSER_LOOK_ROW_WIDTH_RANGE,
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
+    CLOSER_LOOK_PARALLEL_UNREAD,
+    PARALLEL_COURT_READ,
     DEDICATION_JOG_READ,
     DRIVE_NO_STREET_CHECK,
     DRIVEWAY_LOT_LINE,
@@ -9000,12 +9006,28 @@ def _screen_lot_whole_once(
     # The rectangle first, whole; the L only for a plan that still misses
     # on its court, and kept only where it does better (FOLLOWUPS 4(a)).
     rect = once()
-    if not screen_mod.L_COURT or not any(court_short(s) for s in rect):
-        return rect
-    taken: set[screen_mod.LKey] = set()
-    with screen_mod.l_court_pass(taken=taken):
-        ell = {s.design.id: s for s in once()}
-    return l_court_next(designs, rect, ell, taken, again=once)
+    got = rect
+    if screen_mod.L_COURT and any(court_short(s) for s in rect):
+        taken: set[screen_mod.LKey] = set()
+        with screen_mod.l_court_pass(taken=taken):
+            ell = {s.design.id: s for s in once()}
+        got = l_court_next(designs, rect, ell, taken, again=once)
+
+    # Then, for a plan whose court still misses, the stalls turned parallel
+    # along the back of the court (FOLLOWUPS 92, Steph 2026-12-13): the
+    # whole screen again under the parallel reading of every zone.
+    def parallel(some: Sequence[Design]) -> list[Screened]:
+        prules = ParallelRules(rules)
+        got = _screen_lot_plain(
+            lot, some, rules=prules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+        return foundation_checked(
+            lot, some, got, rules=prules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    return parallel_court_checked(designs, rect, got, again=parallel)
 
 
 ROW_WIDTH_RANGE = "MEASURE-ROW-WIDTH-RANGE"
@@ -9359,6 +9381,129 @@ def l_court_kept(rect: Screened, ell: Screened | None) -> Screened:
     if _l_colour(ell.screening) > _l_colour(rect.screening):
         return rect
     return ell
+
+
+#: Whether :func:`parallel_court_checked` runs (Steph 2026-12-13, "Yes,
+#: build it"). Off only for a test that wants the screen without it.
+PARALLEL_COURT = True
+PARALLEL_UNREAD = "PARKING-PARALLEL-UNREAD"
+PARALLEL_READ = "PARKING-PARALLEL"
+
+
+def parallel_court_checked(
+    designs: Sequence[Design],
+    rect: list[Screened],
+    got: list[Screened],
+    *,
+    again: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """Each plan's answer, or its answer with the stalls parallel along the
+    back of the court where that is strictly better (FOLLOWUPS 92; Steph
+    2026-12-13, rulings.yaml ``2026-12-13-parallel-stalls-along-back-wall``:
+    "Yes, build it").
+
+    Asked only of a plan not GREEN whose rectangle missed on its court
+    (:func:`court_short`): a lot whose building strip stands and whose court
+    is too deep for it. The design is screened again whole, every check the
+    rectangle's plan answers (:func:`flats.score.parallel_court.
+    parallel_design`, :class:`~flats.score.parallel_court.ParallelRules`):
+    a row of stalls 26 ft along the aisle and 9 ft deep, which trades the
+    90-degree court's depth for a row four times as long. Kept by
+    :func:`parallel_court_kept`; held YELLOW where the place's parallel
+    standards are unread (:func:`parallel_court_flagged`)."""
+    if not PARALLEL_COURT:
+        return got
+    by_id = {d.id: d for d in designs}
+    todo = [
+        i
+        for i, (r, g) in enumerate(zip(rect, got))
+        if r.design.id in by_id and court_short(r) and g.signed.colour is not flag_plan.Colour.green
+    ]
+    if not todo:
+        return got
+    alt = again([parallel_design(by_id[rect[i].design.id]) for i in todo])
+    out = list(got)
+    for i, a in zip(todo, alt):
+        out[i] = parallel_court_kept(got[i], parallel_court_flagged(a))
+    return out
+
+
+def parallel_court_drawn(s: Screened) -> bool:
+    """Whether ``s``'s plan stands a rectangular parallel court the car was
+    searched in: drawn and fitting, behind the building (no column, no court
+    beside it, no L), its row parallel and no longer than
+    :data:`flats.score.parallel_court.MAX_STALLS`, and every stall usable
+    in the ledger (``court_across(...).turns`` True). A court the car was
+    never asked about -- a rear alley's, a shape the ledger lacks -- is not
+    one the pass may keep: it would lift a RED it never earned."""
+    fit, facts = s.fit, s.facts
+    if fit is None or facts is None or fit.column or fit.beside or fit.court_across_ft is not None:
+        return False
+    drawing = s.drawing or {}
+    court = drawing.get("court")
+    if not drawing.get("fits") or not court or len(court) < 4:
+        return False
+    across = court_across(s.design, s.rules, facts.alley, corner=facts.corner)
+    shape = across.turn_shape
+    return (
+        shape is not None
+        and is_parallel(shape.stall_w_ft, shape.stall_d_ft)
+        and shape.stalls <= PARALLEL_MAX_STALLS
+        and across.turns is True
+    )
+
+
+def parallel_court_flagged(s: Screened) -> Screened:
+    """``s``, a plan with its stalls parallel, flagged: held out of GREEN
+    with PARKING-PARALLEL-UNREAD where its zone states no parallel stall or
+    aisle the screen has read (:func:`flats.score.parallel_court.unread`;
+    the brief, 2026-12-13: never GREEN on an unread rule), else noted below
+    the yellow line with PARKING-PARALLEL; the drawing marked parallel for
+    the lot page. Never moves a lot toward GREEN."""
+    missing = parallel_unread(s.rules) if s.rules is not None else PARALLEL_FIELDS
+    if missing:
+        flag = flag_plan.Flag(
+            PARALLEL_UNREAD,
+            flag_plan.LOT,
+            CLOSER_LOOK_PARALLEL_UNREAD,
+            source=(
+                f"stalls parallel along the back of the court; unread here: {', '.join(missing)} "
+                f"({s.rules.jurisdiction if s.rules is not None else 'no zone'} "
+                f"{s.rules.zone if s.rules is not None else ''})"
+            ).strip(),
+        )
+        reason = CLOSER_LOOK_PARALLEL_UNREAD
+    else:
+        flag = flag_plan.Flag(
+            PARALLEL_READ,
+            flag_plan.LOT,
+            PARALLEL_COURT_READ,
+            source="stalls parallel along the back of the court, sized to the code's parallel stall and aisle",
+        )
+        reason = PARALLEL_COURT_READ
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if reason in x.reasons else (*x.reasons, reason)
+        triage = Triage.yellow if missing and x.triage is Triage.green else x.triage
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    drawing = {**s.drawing, "court_kind": "parallel"} if s.drawing else s.drawing
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drawing=drawing)
+
+
+def parallel_court_kept(plan: Screened, alt: Screened) -> Screened:
+    """``plan``, or ``alt`` -- the same lot with its stalls parallel, flagged
+    -- where ``alt`` stands a searched parallel court it draws
+    (:func:`parallel_court_drawn`) and is the better colour on the map:
+    signed strictly better, unsigned no worse, as :func:`l_court_kept`."""
+    if not parallel_court_drawn(alt):
+        return plan
+    if _l_colour(alt.signed) >= _l_colour(plan.signed):
+        return plan
+    if _l_colour(alt.screening) > _l_colour(plan.screening):
+        return plan
+    return alt
 
 
 def _screen_lot_plain(

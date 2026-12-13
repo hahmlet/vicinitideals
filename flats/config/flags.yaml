@@ -493,6 +493,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [COURT_GROUND_UNREAD]
+  PARKING-PARALLEL-UNREAD:
+    description: "The plan parks its four stalls parallel along the back of the court, like street parking (Steph 2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall), and this place's code has no parallel stall size or parallel aisle the screen has read, so the court was drawn to the car's own figures (26 ft stalls, 9 ft deep, 24 ft aisle; flats/score/parallel_court.py): never GREEN on it"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the place's parking-space dimension standard for parallel stalls (curb length, width, aisle) and check the drawn court meets it (FOLLOWUPS 92)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_PARALLEL_UNREAD]
+  PARKING-PARALLEL:
+    description: "A record below the yellow line: the plan kept parks its four stalls parallel along the back of the court, like street parking (Steph 2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall), sized to the code's parallel stall and aisle, each car in and out in four moves with every other stall taken"
+    kind: categorical
+    risk: unlikely
+    severity: 2
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Nothing to answer: the code's parallel stall and aisle are read and the car's paths were searched"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PARALLEL_COURT_READ]
   SIGHT-CORNER-CURB:
     description: "Check where the curb is: the building clears the corner clear-vision area only if the curb stands back from the lot line, and the code measures that area from the curb, which the maps do not hold (FOLLOWUPS 161; middle way, Steph 2026-11-09)"
     kind: categorical

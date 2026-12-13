@@ -2991,6 +2991,8 @@ _REASON_WORDS = {
     "CLOSER_LOOK_ROW_WIDTH_UNREAD": "closer look: the city takes a strip of the lot for the street when the building permit is issued, and this street has no class on the city's street map (where the city publishes none, it is not a plain local street) or belongs to the state, the county or a private owner, so the width it takes is not one the city's street plan sets; find the width the street's owner requires and keep the building behind the new line",
     "CLOSER_LOOK_ROW_WIDTH_RANGE": "closer look: the code prints the street's right-of-way as a range of widths, and the building fits only if the city takes less than the widest; it fits at the narrowest, so whether it fits turns on the width the city engineer sets for this street",
     "CLOSER_LOOK_STREET_THROUGH_LOT": "closer look: a street's centre line runs through the lot near the drawn building, driveway or parking court, so the plan may stand on road land the lot does not own; check the deed and the county road records for the street's right-of-way",
+    "CLOSER_LOOK_PARALLEL_UNREAD": "closer look: the building fits only with its four parking stalls lined up along the back of the lot like street parking, and this city's code has not been read for the size of a parallel stall or its aisle, so the parking was drawn to what a car needs and the city's own figures still have to be checked",
+    "PARALLEL_COURT_READ": "a record, not a question: the four parking stalls are lined up along the back of the lot like street parking, sized to the city's parallel stall and aisle, and each car can get in and out without any other car moving",
     "EDGE_SAG_READ": "a record, not a question: the lot's own line bows inside the traced outline, so its yards were measured from the true line and the building was placed on that slightly smaller area",
     "DEDICATION_JOG_READ": "a record, not a question: a short step in the street line was read with the street across it, not as road drawn into the lot, when working out the land given up for the street",
     "CLOSER_LOOK_SPLIT_ZONE": "closer look: the lot lies in more than one zoning district and the building or its parking stands across the line; the city's code has no rule that puts the whole lot in one, and the standards were read from the district that covers most of it",
@@ -4689,6 +4691,9 @@ def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any]
         **{name: [points(r) for r in normalized_layers[name]] for name in _PLAN_LAYERS},
         "fits": bool(drawing.get("fits")),
         "tight": bool(drawing.get("tight")),
+        # FOLLOWUPS 92: the stalls stand parallel along the back of the court
+        # (named only where they do, so every other plan reads as before).
+        **({"parallel": True} if drawing.get("court_kind") == "parallel" else {}),
         "width": round(width_px),
         "height": round(height_px),
     }

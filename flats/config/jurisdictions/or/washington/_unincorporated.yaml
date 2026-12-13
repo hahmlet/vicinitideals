@@ -4111,6 +4111,31 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/3090
     retrieved: '2026-09-28'
     quote: "or/washington/_unincorporated/413/413-3.txt#L6-L17,L37,L41-L42"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it"; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall). The same section that sizes
+  # the 90-degree row above prints the parallel one, 413-3.4: "Space
+  # dimensions are to be 9 by 22 feet. Aisle dimensions for parallel parking
+  # are to be 12 feet for one-way aisles and 24 feet for two-way aisles."
+  # The court is a dead end entered and left by one aisle, so the two-way
+  # figure is held (flats/score/parallel_court.py).
+  parking_parallel_stall_length_ft:
+    value: 22
+    cite: Washington County CDC 413-3.4, "Space dimensions are to be 9 by 22 feet"
+    url: https://api.municode.com/PublicationPdfDownload/3090
+    retrieved: '2026-12-13'
+    quote: "or/washington/_unincorporated/413/413-3.txt#L1-L2,L44-L45"
+  parking_parallel_stall_width_ft:
+    value: 9
+    cite: Washington County CDC 413-3.4, "Space dimensions are to be 9 by 22 feet"
+    url: https://api.municode.com/PublicationPdfDownload/3090
+    retrieved: '2026-12-13'
+    quote: "or/washington/_unincorporated/413/413-3.txt#L1-L2,L44-L45"
+  parking_parallel_aisle_two_way_ft:
+    value: 24
+    cite: Washington County CDC 413-3.4, "Aisle dimensions for parallel parking are to be 12 feet for one-way aisles and 24 feet for two-way aisles"
+    url: https://api.municode.com/PublicationPdfDownload/3090
+    retrieved: '2026-12-13'
+    quote: "or/washington/_unincorporated/413/413-3.txt#L44,L46"
   # DRIVEWAY APPROACH. 430-84.3 B(4)(a) is the state model code's sentence:
   # "The total width of all driveway approaches must not exceed 32 feet per
   # total frontage of the parent lot". B(4)(d) makes it prevail over 413.

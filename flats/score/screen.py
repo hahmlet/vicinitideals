@@ -448,6 +448,15 @@ CLOSER_LOOK_ROW_WIDTH_UNREAD = "CLOSER_LOOK_ROW_WIDTH_UNREAD"
 #: Which width the street takes is the engineer's call: never GREEN, never
 #: RED on the range alone.
 CLOSER_LOOK_ROW_WIDTH_RANGE = "CLOSER_LOOK_ROW_WIDTH_RANGE"
+#: The plan parks its stalls parallel along the back of the court, like
+#: street parking (:func:`flats.ingest.quadfit.parallel_court_checked`;
+#: Steph 2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall),
+#: in a place whose code states no parallel stall size or aisle the screen
+#: has read: never GREEN on it.
+CLOSER_LOOK_PARALLEL_UNREAD = "CLOSER_LOOK_PARALLEL_UNREAD"
+#: A record below the yellow line: the plan kept parks its stalls parallel
+#: along the back of the court, sized to the code's parallel stall and aisle.
+PARALLEL_COURT_READ = "PARALLEL_COURT_READ"
 #: Records beside the colour, below the yellow line, for a bound to name the
 #: lane a move came from (rel11 move read G1,
 #: :func:`flats.ingest.quadfit.marks_checked`): the lot's yard strips were
@@ -7495,6 +7504,8 @@ __all__ = [
     "CLOSER_LOOK_STREET_THROUGH_LOT",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD",
     "CLOSER_LOOK_ROW_WIDTH_RANGE",
+    "CLOSER_LOOK_PARALLEL_UNREAD",
+    "PARALLEL_COURT_READ",
     "EDGE_SAG_READ",
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
