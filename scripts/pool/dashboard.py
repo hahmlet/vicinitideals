@@ -4,15 +4,17 @@ Runs on 137 (the pool's head) as the systemd unit ``flats-compute-dash``, with
 the system Python and nothing but the standard library. Every ``REFRESH``
 seconds a background thread gathers:
 
-- each machine of ``machines.json`` (name, address, specs): reachable or not,
+- each machine of ``machines.json`` (``name`` shown, ``host`` -- its hostname, as
+  the pool's records name it -- ``address``, ``specs``): reachable or not,
   load, memory, CPUs lent to the pool and screening slots busy -- 137 itself is
   probed locally, every other machine over SSH with the pool key;
 - every bridge running on 137 (``python -m flats.ingest.quadfit``): its run,
   chunks done of the total its log announces, chunks per machine
   (``parts/pool.jsonl``), the pace over the last hour and the time left at
   that pace, and the stage lines (``== ...``) of its run log;
-- other FLATS jobs running on 137, and the scans planned next
-  (``planned.json``, kept by whoever schedules scans).
+- the scans planned next (``planned.json``, kept by whoever schedules scans).
+
+Only what runs on the pool is shown: the steps of a run that 137 does alone are left out.
 
 ``/`` serves that as one page that reloads itself; ``/status.json`` the same
 as data. Reading only: nothing here starts, stops or changes a run. The page
@@ -130,10 +132,9 @@ def ray_nodes() -> int | None:
 _BRIDGE = "flats.ingest.quadfit"
 
 
-def parse_ps(text: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """``ps -eo pid=,etimes=,args=`` as (bridges with an --out, other FLATS jobs)."""
+def parse_ps(text: str) -> list[dict[str, Any]]:
+    """The bridges (with an ``--out``) in ``ps -eo pid=,etimes=,args=``."""
     bridges: list[dict[str, Any]] = []
-    others: list[dict[str, Any]] = []
     for line in text.splitlines():
         parts = line.strip().split(None, 2)
         if len(parts) < 3 or not parts[0].isdigit() or not parts[1].isdigit():
@@ -147,9 +148,7 @@ def parse_ps(text: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
             out = argv[argv.index("--out") + 1] if "--out" in argv[:-1] else None
             bridges.append({"pid": pid, "elapsed_s": secs, "out": out, "pool": "--pool" in argv,
                             "tlid_file": "--tlid-file" in argv})
-        elif re.search(r"-m flats\.|/root/rel[^ ]*/[^ ]+\.sh|proof2?\.sh|join2?\.sh", args) and "dashboard.py" not in args:
-            others.append({"pid": pid, "elapsed_s": secs, "what": args[:160]})
-    return bridges, others
+    return bridges
 
 
 def parse_log(text: str) -> dict[str, Any]:
@@ -226,15 +225,20 @@ def gather(now: float | None = None) -> dict[str, Any]:
         ps = subprocess.run(["ps", "-eo", "pid=,etimes=,args="], capture_output=True, text=True, timeout=10).stdout
     except (subprocess.TimeoutExpired, OSError):
         ps = ""
-    bridges, others = parse_ps(ps)
-    return {
-        "updated": now,
-        "machines": probed,
-        "ray_nodes": ray_nodes(),
-        "scans": [scan_status(b, now) for b in bridges],
-        "other_jobs": others,
-        "planned": load_json(PLANNED, []),
-    }
+    names = {str(m["host"]): str(m.get("name", m["host"])) for m in machines if m.get("host")}
+    scans = [_named(scan_status(b, now), names) for b in parse_ps(ps)]
+    return {"updated": now, "machines": probed, "ray_nodes": ray_nodes(), "scans": scans,
+            "planned": load_json(PLANNED, [])}
+
+
+def _named(scan: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    """The per-machine counts under the names the page shows (``predator``, not its hostname)."""
+    for key in ("by_machine", "last_hour_by_machine"):
+        counts: dict[str, int] = {}
+        for host, n in scan.get(key, {}).items():
+            counts[names.get(host, host)] = counts.get(names.get(host, host), 0) + n
+        scan[key] = counts
+    return scan
 
 
 # ---------------------------------------------------------------- page
@@ -294,9 +298,6 @@ def render(snap: dict[str, Any]) -> str:
                      + "</div>")
     scans_html = "".join(scans) or "<p class='muted'>No scan is running.</p>"
 
-    others = "".join(f"<li>{_dur(o['elapsed_s'])}: <code>{_e(o['what'])}</code></li>" for o in snap.get("other_jobs", []))
-    others_html = f"<ul>{others}</ul>" if others else "<p class='muted'>None.</p>"
-
     planned = snap.get("planned") or []
     if isinstance(planned, dict):
         planned = planned.get("planned", [])
@@ -325,7 +326,6 @@ th,td{{border-color:#2c2c2c}} th{{color:#aaa}} .bar{{background:#333}}}}
 Ray counts {nodes if nodes is not None else "?"} machine(s) in the pool</p>
 <h2>Machines</h2>{machines}
 <h2>Current scan</h2>{scans_html}
-<h2>Other jobs on 137</h2>{others_html}
 <h2>Planned scans</h2>{planned_html}
 </body></html>"""
 
@@ -334,7 +334,7 @@ Ray counts {nodes if nodes is not None else "?"} machine(s) in the pool</p>
 
 
 class _State:
-    snap: dict[str, Any] = {"updated": time.time(), "machines": [], "scans": [], "other_jobs": [], "planned": []}
+    snap: dict[str, Any] = {"updated": time.time(), "machines": [], "scans": [], "planned": []}
     lock = threading.Lock()
 
 

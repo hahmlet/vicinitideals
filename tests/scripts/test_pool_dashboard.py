@@ -28,7 +28,7 @@ def test_a_machine_without_the_pool_service_still_reads():
     assert p["slots"] == 0 and p["service"] == "inactive" and p["lent"] is None and p["uptime_s"] == 7.0
 
 
-def test_ps_finds_the_bridge_and_other_jobs():
+def test_ps_finds_the_bridges_only():
     ps = "\n".join([
         " 2029856 31000 /root/code/vicinitideals/.venv/bin/python -m flats.ingest.quadfit --s4 a.parquet "
         "--out /root/rel19_full/new --pool auto --chunk-size 50",
@@ -37,11 +37,10 @@ def test_ps_finds_the_bridge_and_other_jobs():
         " 78 50 python3 /root/pool/dashboard.py",
         " 79 50 ray::_Screener.screen",
     ])
-    bridges, others = dash.parse_ps(ps)
+    bridges = dash.parse_ps(ps)
     assert [b["out"] for b in bridges] == ["/root/rel19_full/new", "/root/rel17_bound/tbase"]
     assert bridges[0]["pool"] and not bridges[0]["tlid_file"]
     assert bridges[1]["tlid_file"] and not bridges[1]["pool"]
-    assert [o["pid"] for o in others] == [77]
 
 
 def test_the_log_gives_the_last_announced_total_and_stages():
@@ -85,7 +84,7 @@ def test_the_page_shows_machines_progress_and_escapes_text():
         "scans": [{"name": "rel19_full", "kind": "full", "pool": True, "elapsed_s": 3600, "chunks_total": 200,
                    "chunks_done": 50, "per_hour": 25.0, "seconds_left": 6 * 3600,
                    "by_machine": {"pool-laptop2": 50}, "last_hour_by_machine": {}, "stages": ["== bridge start"]}],
-        "other_jobs": [], "planned": [{"name": "rel20", "when": "after rel19"}],
+        "planned": [{"name": "rel20", "when": "after rel19"}],
     }
     page = dash.render(snap)
     assert "pool-laptop2" in page and "offline" in page and "5 / 6" in page
@@ -95,5 +94,13 @@ def test_the_page_shows_machines_progress_and_escapes_text():
 
 
 def test_no_scan_and_nothing_planned_say_so():
-    page = dash.render({"updated": 0, "machines": [], "scans": [], "other_jobs": [], "planned": []})
+    page = dash.render({"updated": 0, "machines": [], "scans": [], "planned": []})
     assert "No scan is running." in page and "Nothing listed." in page
+
+
+def test_counts_show_under_the_names_on_the_page():
+    scan = {"by_machine": {"pool-laptop2": 3, "lot-analysis": 2, "stranger": 1},
+            "last_hour_by_machine": {"pool-laptop2": 1}}
+    got = dash._named(scan, {"pool-laptop2": "predator", "lot-analysis": "server"})
+    assert got["by_machine"] == {"predator": 3, "server": 2, "stranger": 1}
+    assert got["last_hour_by_machine"] == {"predator": 1}
