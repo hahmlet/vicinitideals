@@ -1,5 +1,7 @@
 # 17. Washington County: drafts reviewed; publish, then the county map.
 
+STATUS 12-13 (audit): (c) Forest Grove DONE on rel19 (0476fe1b0, 4b0fde24c; HUMAN_TODO 28 closed 12-09, Steph's PDFs not needed); Tualatin CO/Ch.58 DONE (01e0e0a4a, 729daaa18); Hillsboro flag_lot DONE (beb8ea152); Hillsboro SCR-DNC in the register. Still open: 25C city questions (Sherwood PD, King City NMU, Durham MDR), Tigard downtown sub-area map (HUMAN_TODO 31), transit layers lacking SMART/CAT/SAM/SCTD, Jan 2027 drift check.
+
 17. [Claude] [Steph: (c) HUMAN_TODO 28; HUMAN_TODO 25C] [scan: YES] **Washington County: drafts reviewed; publish, then the county map** -- (a)(b)(b2)(d)(e)(f) DONE and live. Open: (c) Forest Grove waits on Steph's six PDFs; 25C city questions; Tualatin CO/Ch.58, Hillsboro flag_lot, Tigard sub-area maps, Jan 2027 drift check (leftovers not re-verified 11-13).
    DONE (one line): Steph answered HUMAN_TODO 25 on 2026-09-29 (no second cloud round; HB 2138: North Plains duplexes only, Banks and Gaston out); layers published 0e45ffd5; rulings b53873cf; transit distance ceb6693d run 48 ("show it, don't screen it", `2026-09-30-transit-show-not-screen`); county map ef08aebc; PUE rule a9106379 (item 43); net area = item 30; Tigard and Cornelius merged and on in run 73 (item 51), rulings `2026-10-01-*`.
    STILL OPEN:
