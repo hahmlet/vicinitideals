@@ -1,0 +1,14 @@
+{
+  "status": "map only, needs tracing",
+  "source_url": "https://www.cityofmolalla.com/files/sharedassets/public/v/1/transportation-system-master-plan-september-2018.pdf",
+  "retrieved": "2026-12-13",
+  "sha256": "8fd6604af37448537d5c6af2651d5d495e5bf31d66f7e8257ab5301767624c55",
+  "sha256_scope": "whole source file as downloaded",
+  "source_pages": "57-58",
+  "pages_in_file": 2,
+  "source_pdf_pages": [
+    72,
+    73
+  ],
+  "note": "Molalla TSP Vol 1, Sept 2018 (adopted 2018-09-26, Ord. 2018-14). PDF p72 = printed p57 (Table 13 Functional Classification Plan text), PDF p73 = printed p58 (Figure 8 Roadway Functional Classification Plan)."
+}

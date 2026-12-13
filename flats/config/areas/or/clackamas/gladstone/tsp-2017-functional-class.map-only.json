@@ -1,0 +1,14 @@
+{
+  "status": "map only, needs tracing",
+  "source_url": "https://www.ci.gladstone.or.us/media/16616",
+  "retrieved": "2026-11-30",
+  "sha256": "29e822c1520920415cbe877060204d7fb49d0a05fe3f0534f0eab6d3083c724f",
+  "sha256_scope": "whole source file as downloaded",
+  "source_pages": "PDF p75-76",
+  "pages_in_file": 2,
+  "source_pdf_pages": [
+    75,
+    76
+  ],
+  "note": "Gladstone 2017 TSP Update, Figure 9 Roadway Functional Classification Plan (PDF p76; p75 is the introducing text). Pages cut from the copy an earlier FLATS lane downloaded 2026-11-30 (file mtime) from this URL; the city host now answers a Cloudflare challenge (HTTP 403) so it was not re-fetched. Whole file is 50,074,484 bytes and is NOT stored."
+}
