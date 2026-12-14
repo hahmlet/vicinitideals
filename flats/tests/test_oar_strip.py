@@ -7,7 +7,7 @@ Steph held strips as a yellow question (2026-10-04) because that rule might
 strike them. Read per city (coordinator call
 2026-12-05-oar-strip-same-as-house):
 
-- Oregon City and West Linn exempt the detached house from the chapter that
+- Oregon City, West Linn and Wood Village (2026-12-13) exempt the detached house from the chapter that
   sets the strip but not the quadplex. In a zone that permits the house the
   state rule strikes the strip: ``exempt: true``.
 - Where the zone allows no new detached house or is zoned primarily
@@ -56,6 +56,24 @@ def test_west_linn_house_zones_drop_the_strip(corpus, zone) -> None:  # noqa: F8
     got = corpus.resolve("or/clackamas/west-linn", zone)
     assert got.get(STRIP_FIELD) is None
     assert STRIP_FIELD in got.exempted
+
+
+@pytest.mark.parametrize("zone", ["LR 7.5", "LR 12", "MR 2", "MR 4"])
+def test_wood_village_house_zones_drop_the_strip(corpus, zone) -> None:  # noqa: F811
+    # Coordinator call 2026-12-13-oar-strip-same-as-house-wood-village: WVDC
+    # 350.065(A) leaves the house's parking to 350.055, so the Table 350-2
+    # strip falls to the state rule in every zone that permits the house.
+    got = corpus.resolve("or/multnomah/wood-village", zone)
+    assert got.get(STRIP_FIELD) is None
+    assert STRIP_FIELD in got.exempted
+
+
+def test_wood_village_town_center_keeps_the_strip(corpus) -> None:  # noqa: F811
+    # TC is `like: MR 2`; it must not inherit MR 2's override. Not zoned for
+    # residential use, so the strip stands and binds.
+    got = corpus.resolve("or/multnomah/wood-village", "TC")
+    assert got.get(STRIP_FIELD) == 5
+    assert got.get(BINDS) is True
 
 
 @pytest.mark.parametrize(

@@ -2132,17 +2132,17 @@ defaults:
   # a Fairview site plan reserves no open space at all -- and that is the code
   # as read, not an omission. (or/multnomah/fairview/19.30/19.30.090.txt#L10-L36)
   #
-  # NOT ENCODED, the rest of what applies once a stall exists: 5 percent of
-  # the combined parking area landscaped with at least one tree per five
-  # spaces (19.163.030(E)(2)(a)); a wall, arcade, trellis or evergreen hedge
+  # READ, NO CONSTRAINT (2026-12-13, FOLLOWUPS 36 part 5): 5% of the parking area landscaped,
+  # pieces at least 4 ft by 4 ft, one tree per five spaces (19.163.030.txt#L142-L147). The 4 ft
+  # landscaped buffer above and the 5 ft side yard beside the court (landscaped, #L97) already
+  # hold more than 5% of any pod court (about 340 sq ft vs 200); no strip at a lot line. NOT ENCODED:
+  # a wall, arcade, trellis or evergreen hedge
   # where a parking or maneuvering area runs adjacent and parallel to a street
   # or driveway (19.163.030(E)(3)(a)); 13 ft 6 in of vertical clearance over
   # every drive, aisle and turnaround (19.162.020(N)); 50 ft of separation
   # between a driveway and the next driveway or intersection on a local street
-  # (19.162.020(G)(1)); and compact stalls capped at 40 percent of the spaces
-  # provided (19.164.030(D)). Nothing here needs an EV conduit or a bicycle
-  # space -- both thresholds start at five units and this building has four
-  # (19.164.030(H), 19.164.040(B)).
+  # (19.162.020(G)(1)); compact stalls capped at 40 percent (19.164.030(D)); no EV
+  # conduit or bicycle space below five units (19.164.030(H), 19.164.040(B)).
 
 zones:
   LI:

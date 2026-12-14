@@ -1724,14 +1724,14 @@ defaults:
   # setback, so a rear court clears it on every lot in the city. It is here
   # because it is the law and because the check it feeds is general.
   #
-  # NOT ENCODED: 9.095(A), "Parking areas which abut a residential zoning
-  # district shall meet the building setback of the most restrictive
-  # adjoining residential zoning district." That is the NEIGHBOUR's standard
-  # applying to our lot; `same_as` reaches another field in the same zone,
-  # not another zone's field, and what would answer it is the zoning of the
-  # parcel next door. Third instance of this exact shape -- Happy Valley
-  # 16.43.030.E.3 and Portland's commercial front setback are the others.
-  # (or/multnomah/troutdale/9/9.095.txt#L1,L3)
+  # 9.095(A), "Parking areas which abut a residential zoning district shall
+  # meet the building setback of the most restrictive adjoining residential
+  # zoning district", the NEIGHBOUR's standard on our lot: ENCODED since
+  # FOLLOWUPS 150 (7bb194870) off per-line neighbour zoning -- see the
+  # `parking_required_yard_prohibited` note above, LDR-2/MDR
+  # `parking_lot_line_buffer_ft` on `abuts_lower_density_zone`, the
+  # `parking_lot_line_buffer_doubt_ft` hold (2026-11-05 ruling). Happy Valley
+  # 16.43.030.E.3 is gone (Ord. 603). (or/multnomah/troutdale/9/9.095.txt#L1,L3)
   #
   # NOT ENCODED: the CFEC waiver's frequent-transit half. 9.005 and 9.035
   # both say it: "no off-street parking is required for developments on a

@@ -328,7 +328,7 @@ def test_the_chapter_eight_banding_is_refused_and_the_state_cap_covers_it(
 def test_the_refused_ledger_carries_every_standard_this_model_cannot_hold(
     troutdale: Layer,
 ) -> None:
-    """Eight refusals against ten encoded values, and the ratio is the reading.
+    """Seven refusals against the encoded values, and the ratio is the reading.
 
     The CFEC waiver is the big one: a lot within half a mile of a frequent
     transit corridor, or in the Town Center Overlay and a quarter mile beyond
@@ -354,7 +354,10 @@ def test_the_refused_ledger_carries_every_standard_this_model_cannot_hold(
     # refusal is a value. A refusal should only ever leave this ledger by being
     # encoded, which is why the number is dropped here rather than the
     # assertion loosened.
-    assert len(mine) == 8
+    # EIGHT -> SEVEN on 2026-12-13 (parking-strips-36, FOLLOWUPS 36 part 5): 9.095(A), the
+    # neighbour's setback, was encoded by FOLLOWUPS 150 (7bb194870) off per-line neighbour
+    # zoning, and its stale NOT ENCODED note is now an encoded note.
+    assert len(mine) == 7
 
     text = " ".join(refusal.text for refusal in mine)
     for marker in (
@@ -365,7 +368,6 @@ def test_the_refused_ledger_carries_every_standard_this_model_cannot_hold(
         # classification and alley halves are now encoded, so the refusal
         # that remains is 8.120.C.5.b's approach spacing, opening on this.
         "the pod takes one approach",  # 8.120.C.5.b spacing
-        "9.095(A)",                   # the neighbour's setback
         "CFEC waiver",                # 9.005 and 9.035
         "on-street credit",           # 9.040 and 8.120.B.3.b
     ):
