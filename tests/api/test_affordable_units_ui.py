@@ -82,3 +82,18 @@ async def test_org_rule_tables_reach_the_engine(client: AsyncClient, session: As
     await client.put("/api/settings/org", json={"values": {"affordable_rule_sets": ""}})
     sets3, _ = await load_affordable_config(session, org.id)
     assert sets3["portland_nplte"]["rent_limits"]["1"] == 1444
+
+
+async def test_other_org_cannot_save(client: AsyncClient, session: AsyncSession, monkeypatch) -> None:
+    from app.config import settings
+    monkeypatch.setattr(settings, "org_isolation_enabled", True)
+    org, user, dm, project = await _seed(session)
+    _org2, user2 = await seed_org(session)
+    set_client_auth(client, user2.id)
+    resp = await client.post(f"/ui/models/{dm.id}/affordable", data={
+        "project_id": str(project.id), "npl_enabled": "1"})
+    assert resp.status_code == 404
+    inputs = (await session.execute(select(OperationalInputs).where(
+        OperationalInputs.project_id == project.id))).scalar_one()
+    await session.refresh(inputs)
+    assert inputs.npl_enabled is False

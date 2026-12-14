@@ -1278,6 +1278,13 @@ async def save_affordable_units(request: Request, model_id: UUID, session: DBSes
     model = await session.get(Scenario, model_id)
     if model is None:
         return HTMLResponse("Not found", status_code=404)
+    # Same org isolation as the line-item forms (handle_form_create_or_update).
+    if settings.org_isolation_enabled:
+        _wuser = await _get_user(session, request)
+        _wuser_org = getattr(_wuser, "org_id", None) if _wuser is not None else None
+        _wdeal = await session.get(Deal, model.deal_id) if model.deal_id else None
+        if _wuser_org is None or _wdeal is None or _wdeal.org_id != _wuser_org:
+            return HTMLResponse("Not found", status_code=404)
     form = await request.form()
     project_id: UUID | None = None
     try:
