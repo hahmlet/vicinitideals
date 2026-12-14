@@ -3968,6 +3968,17 @@ def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str
         "slope": _slope_words(checks.get("slope")) if screened else None,
         "stalls_charged": stalls.get("charged"),
         "stalls_seated": stalls.get("seated"),
+        # A tight fit (6 inches or less either way, Steph 2026-09-25) whose
+        # charged plan -- building AND parking court -- is the one inside the
+        # margin: the exact count stops short of the floor, so it reads 0
+        # seated though the colour was charged for every car. Said in words
+        # rather than as "0 seated" (FOLLOWUPS 222 green check).
+        "stalls_tight": bool(
+            fit.get("tight")
+            and stalls.get("charged")
+            and stalls.get("seated") is not None
+            and stalls["seated"] < stalls["charged"]
+        ),
         "band": stalls.get("band"),
         "ask": checks.get("ask"),
         "ask_words": str(checks.get("ask") or "").replace("_", " "),

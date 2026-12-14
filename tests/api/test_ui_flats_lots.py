@@ -824,6 +824,39 @@ async def test_a_tight_fit_is_flagged_on_the_list_and_explained_on_the_lot_page(
     assert "1S2E08BA  -09500" not in other.text.split('id="lot-table"', 1)[1]
 
 
+async def test_a_tight_fit_seating_none_exactly_says_the_cars_sit_in_the_margin(
+    client: AsyncClient, session: AsyncSession
+):
+    # FOLLOWUPS 222 green check: a tight fit whose plan WITH its parking court
+    # misses by 6 inches or less is charged for every car (the colour is set
+    # at the four-stall floor, Steph 2026-09-18), but the exact count stops
+    # short and reads 0. The pages say the cars sit in the survey margin,
+    # not "0 seated"; an exact count at or above the charge reads as before.
+    await _login(client, session)
+    await _seed(session)
+    row = (
+        await session.execute(
+            select(FlatsLotResult)
+            .join(FlatsLot, FlatsLot.id == FlatsLotResult.lot_id)
+            .where(FlatsLot.tlid == "1S2E08BA  -09500", FlatsLotResult.design_key == DESIGNS[0])
+        )
+    ).scalar_one()
+    row.checks = {**row.checks, "stalls": {"charged": 4, "seated": 0, "band": None}}
+    await session.commit()
+
+    page = await client.get("/flats/lots/multnomah/1S2E08BA%20%20-09500")
+    pod56 = page.text.split('id="design-pod56x36-2"', 1)[1].split('id="design-pod80x25-2"', 1)[0]
+    assert 'id="stalls-tight-pod56x36-2"' in pod56
+    assert "all 4 seated only within the 6-inch survey margin" in pod56
+    assert "0 seated" not in pod56
+    pod80 = page.text.split('id="design-pod80x25-2"', 1)[1].split('class="card"', 1)[0]
+    assert "4 cars charged, 4 seated" in pod80 and "stalls-tight" not in pod80
+
+    listed = await client.get("/flats/lots?colour=green")
+    lot = listed.text.split("1S2E08BA  -09500", 1)[1].split("</tr>", 1)[0]
+    assert "4 cars, tight" in lot and "0 cars" not in lot
+
+
 async def test_the_county_map_colour_sits_beside_ours_not_in_its_place(
     client: AsyncClient, session: AsyncSession
 ):

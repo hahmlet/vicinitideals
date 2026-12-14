@@ -191,7 +191,7 @@
       <table class="data-table" style="font-size:12px">
         <tbody>
           <tr><td class="col-muted">Parking</td>
-              <td>{% if r.stalls_charged is not none %}{{ r.stalls_charged }} cars charged{% endif %}{% if r.stalls_seated is not none %}, {{ r.stalls_seated }} seated{% endif %}{% if r.band %} <span class="muted">({{ r.band }})</span>{% endif %}</td></tr>
+              <td>{% if r.stalls_charged is not none %}{{ r.stalls_charged }} cars charged{% endif %}{% if r.stalls_tight %}, <span id="stalls-tight-{{ r.design|replace('@', '-') }}">all {{ r.stalls_charged }} seated only within the 6-inch survey margin (tight fit)</span>{% elif r.stalls_seated is not none %}, {{ r.stalls_seated }} seated{% endif %}{% if r.band %} <span class="muted">({{ r.band }})</span>{% endif %}</td></tr>
           <tr><td class="col-muted">Tightest check</td>
               <td>{% if r.head %}<strong>{{ r.head_words }}</strong>{% else %}none failing{% endif %}{% if r.slack_ft is not none %} <span class="muted">· {{ "{:,.1f}".format(r.slack_ft) }} ft to spare</span>{% endif %}</td></tr>
           {% if r.binding %}
