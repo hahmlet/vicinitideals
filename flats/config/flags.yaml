@@ -2324,6 +2324,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_ROOF_CORNICE]
+  ROOF-PARAPET:
+    description: "The code allows a flat roof only with a parapet and prints no height for it: Washington County CDC 431-5.3 B(11)(e) on townhouses in TO:R24-40 and TO:R40-80 ('Flat roofs with a parapet and cornice are allowed in all transit oriented residential districts except the TO:R 9-12 District'; TO:BUS held the same while its reach is unread), and Wilsonville 4.125(.14) Table V-3 on middle housing in the Village zone ('Flat roofs shall be enclosed by parapets'). The pod's roof is flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-parapet). YELLOW with this flag, never RED on it and never GREEN, by coordinator calls 2026-12-12-washco-transit-parapet-yellow and 2026-12-12-villebois-parapet-yellow (by analogy with 2026-12-09-beaverton-parapet-yellow); Steph may overrule"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction, design]
+    path: "Confirm the pod's flat roof can carry a parapet (and, in Washington County's transit districts, a cornice) and add it to the design catalog"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ROOF_CORNICE]
   HEIGHT-AS-MEASURED:
     description: "The code sets a MINIMUM building height the pod meets only on its overall 20 ft: its structure is 18 ft 4 in above the slab (two 8 ft walls, two 14 in trusses), and the slab's rise above grade, the roofing and any parapet are unstated, while each city measures from its own grade to its own top (Tigard 18.40.040 to the top of the parapet from the highest adjoining ground; Washington County 106-101.1 to the roof surface from the curb or the average grade; Tualatin states no method). Steph 2026-11-12 (rulings.yaml 2026-11-12-height-measured-per-city): not shown met until each definition is read and the slab, roofing and parapet are known. YELLOW with this flag, not RED (the bounds are the structure the pod shows and the floor asked, feet). Since the same day's 2026-11-12-pod-height-19ft-1in-no-parapet a design that states its measured height (pod80x25@3: 19 ft 1 in) is tested on it directly, a floor above it a miss; this flag reaches only a design that states none"
     kind: parametric

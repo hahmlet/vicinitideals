@@ -4424,6 +4424,25 @@ zones:
       retrieved: '2026-08-27'
       quote: "or/clackamas/wilsonville/4/4.125.txt#L748-L750,L1034-L1035"
       via: "or/clackamas/wilsonville/4/4.125.txt#L1021"
+    flat_roof_parapet_required:
+      # 4.125(.14) "Design Standards Applying to the Village Zone", A.4:
+      # building systems "shall comply with the materials, applications and
+      # configurations required" in Tables V-3 and V-4; Table V-3 is headed
+      # "All Single Family Detached, Middle Housing--any location", and its
+      # roof row says "Flat roofs shall be enclosed by parapets", no height
+      # printed. (The 36 in eave alternative, L634, is Table V-4's, Village
+      # Center multi-family and commercial.) The pod's roof is flat with no
+      # parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-parapet).
+      # YELLOW with ROOF-PARAPET, never RED on it and never GREEN: coordinator
+      # call 2026-12-12-villebois-parapet-yellow, by analogy with
+      # 2026-12-09-beaverton-parapet-yellow (catalog-findings, FOLLOWUPS 20).
+      # Moves no lot today: roof_style_book_unread above already holds every
+      # flat-roofed V lot YELLOW; this stays when the Pattern Book is read.
+      value: true
+      cite: "Wilsonville WC 4.125(.14)A.4 and Table V-3 (Single Family Detached, Middle Housing, any location), Roofs: flat roofs shall be enclosed by parapets (coordinator call 2026-12-12, YELLOW with flag)"
+      url: https://api.municode.com/PublicationPdfDownload/1951
+      retrieved: '2026-08-27'
+      quote: "or/clackamas/wilsonville/4/4.125.txt#L469,L499,L502-L503,L573"
     section: ["4.125", "4.001"]
     cite_default:
       cite: Wilsonville Development Code 4.125 (V—Village Zone) Table V-1, as applied to a quadplex

@@ -9825,3 +9825,103 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+- id: 2026-12-12-washco-transit-parapet-yellow
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: washington
+    city: _unincorporated
+    zones: [TO:R24-40, TO:R40-80, TO:BUS]
+  question: >-
+    Washington County CDC 431-5.3 B(11)(e)
+    (or/washington/_unincorporated/cdc.431.transit-design.txt#L671-L672,L683-L685)
+    binds townhouse facades in the transit oriented districts: "Flat roofs
+    with a parapet and cornice are allowed in all transit oriented
+    residential districts except the TO:R 9-12 District". It reaches the
+    pod's townhouse path in TO:R24-40, TO:R40-80 and TO:BUS, which is not
+    Middle Housing (430-84 names only TO:R9-12 to TO:R18-24, so 431-2's
+    exemption does not lift it). No parapet height is printed. The pod's roof
+    is flat with no parapet (2026-11-12-pod-height-19ft-1in-no-parapet).
+    RED, YELLOW with a flag, or an unchecked design detail?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. By analogy with
+    2026-12-09-beaverton-parapet-yellow (itself by analogy with
+    2026-11-10-tigard-cornice-yellow): a flat roof the code allows only with
+    a parapet and cornice is YELLOW with a flag, never RED on it and never
+    GREEN. TO:BUS is held the same: it is not one of the "Transit Oriented
+    Residential" districts (cdc.375.transit-oriented.txt#L16-L24), so (e)
+    may grant it nothing, but B(11) binds townhouse facades in every TO
+    district and the reach is unread; held short of RED the cautious way.
+  effect: >-
+    flat_roof_parapet_required true in TO:R24-40, TO:R40-80 and TO:BUS
+    (reason CLOSER_LOOK_ROOF_CORNICE, flag ROOF-PARAPET). Those zones take
+    the pod only as townhouses on unit lots. G -> Y only, on the townhouse
+    path. TO:R9-12 to TO:R18-24 are untouched: the pod there is Middle
+    Housing, outside 431 (431-2, #L24-L27). Lane catalog-findings (FOLLOWUPS
+    20 design catalog finding 2). Not live until released.
+  source: coordinator call 2026-12-12 (lane catalog-findings, on the design-catalog-20 hand-off)
+  encoded_in:
+    - flats/config/jurisdictions/or/washington/_unincorporated.yaml
+    - flats/rules/fields.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+- id: 2026-12-12-villebois-parapet-yellow
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: clackamas
+    city: wilsonville
+    zones: [V]
+  question: >-
+    Wilsonville 4.125(.14)A.4 holds building systems to Table V-3, headed
+    "All Single Family Detached, Middle Housing--any location", whose roof row
+    says "Flat roofs shall be enclosed by parapets"
+    (or/clackamas/wilsonville/4/4.125.txt#L469,L499,L502-L503,L573). No
+    height is printed. The pod's roof is flat with no parapet. RED, YELLOW
+    with a flag, or an unchecked design detail?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. By analogy with
+    2026-12-09-beaverton-parapet-yellow: YELLOW with a flag, never RED on it
+    and never GREEN.
+  effect: >-
+    flat_roof_parapet_required true in V (flag ROOF-PARAPET). Moves no lot
+    today: roof_style_book_unread (the unread Villebois Pattern Book) already
+    holds every flat-roofed V lot YELLOW; this hold outlasts that one. Lane
+    catalog-findings (FOLLOWUPS 20 design catalog finding 2). Not live until
+    released.
+  source: coordinator call 2026-12-12 (lane catalog-findings, on the design-catalog-20 hand-off)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/wilsonville.yaml
+    - flats/rules/fields.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+- id: 2026-12-12-west-linn-mu-porch-red
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: clackamas
+    city: west-linn
+    zones: [MU]
+  question: >-
+    West Linn CDC 59.070(B)(1), for "all uses" in the Willamette
+    Neighborhood Mixed Use Transitional zone: "Each building shall include a
+    single-story porch on the front, and on the side where it abuts a street.
+    The porch shall have a minimum area of 25 square feet, with a minimum
+    depth of five feet." (or/clackamas/west-linn/59/59.070.txt#L72,L75,L77-L78).
+    The pod has no porch (2026-11-08-no-porch-end-door). RED, as in Oregon
+    City, Tigard, Milwaukie and Sandy?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. RED, by analogy
+    with Steph's four porch rulings (2026-11-28-oregon-city-south-end-porch-red,
+    2026-11-30-tigard-rowhouse-porch-red, 2026-12-05-milwaukie-townhouse-porch-red,
+    2026-12-05-sandy-townhouse-porch-red), as 2026-12-07-wilsonville-old-town-porch-red
+    did for Wilsonville OTR.
+  effect: >-
+    MU holds front_porch_min_sqft 25 and front_porch_min_depth_ft 5 (as
+    printed); the screen's porch area and depth checks fail against the
+    pod's none, on both paths. G -> R in MU (2 greens in run 122, the design
+    catalog's count). Lane catalog-findings (FOLLOWUPS 20 design catalog
+    finding 3). Not live until released.
+  source: coordinator call 2026-12-12 (lane catalog-findings, on the design-catalog-20 hand-off)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/west-linn.yaml
