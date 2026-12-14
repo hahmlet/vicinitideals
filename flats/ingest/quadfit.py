@@ -10757,12 +10757,13 @@ STRIP_MOVES: frozenset[str] = COURT_SHAPED | {"fire_access_ft", STEEP_GROUND}
 STRIP_REACH = 3.0
 
 #: How many strip widths a fit may miss by and still be read again by
-#: :func:`strip_held_checked`: wider than :data:`STRIP_REACH`, because there
-#: the plan is screened the whole way, other court shapes and placements
-#: included. In the rel19 bound the 6 ft strip alone made Beaverton fits
-#: miss by up to 32.5 ft (1S127BD04600: an L court fitted without it), 5.4
-#: strip widths; 3 left 11 of the move read's 184 RED.
-STRIP_HELD_REACH = 6.0
+#: :func:`strip_held_checked`: the same reach :func:`strip_waived` takes. In
+#: the rel19 bound the 6 ft strip made some Beaverton fits miss by up to
+#: 32.5 ft (1S127BD04600, 5.4 strip widths); 6 widths read them all but cost a
+#: whole re-screen of 6,916 more REDs (roughly 50-100 CPU hours a full run), so
+#: those 11 lots stay RED, a Someday wrong red (coordinator 2026-12-14: moves
+#: only between YELLOW and RED).
+STRIP_HELD_REACH = STRIP_REACH
 
 #: The checks a plan's PLACEMENT decides -- where the building, its court,
 #: its drive and its steps stand -- which a planted strip held off the lot

@@ -69,8 +69,8 @@ def test_what_the_strip_cannot_move_stays_red() -> None:
     assert not qf._strip_held_red(_s("max_height_ft"), lot)
     assert not qf._strip_held_red(_s(foundation_cap.STAIR_CHECK, "min_lot_area_sqft"), lot)
     # A fit short by far more than the strip could give back.
-    assert qf._strip_held_red(_s("fit_ft", short=6.0 * qf.STRIP_REACH + 1), lot)  # 1S127BD04600, 32.5 ft
-    assert not qf._strip_held_red(_s("fit_ft", short=6.0 * qf.STRIP_HELD_REACH + 1), lot)
+    assert qf._strip_held_red(_s("fit_ft", short=6.0 * qf.STRIP_HELD_REACH - 1), lot)
+    assert not qf._strip_held_red(_s("fit_ft", short=6.0 * qf.STRIP_HELD_REACH + 1), lot)  # 1S127BD04600, 32.5 ft
     # No strip, a strip ruled designed in, or a plan already read without it.
     assert not qf._strip_held_red(_s(foundation_cap.STAIR_CHECK, strip=0.0), lot)
     assert not qf._strip_held_red(_s(foundation_cap.STAIR_CHECK, binds_set=True), lot)
