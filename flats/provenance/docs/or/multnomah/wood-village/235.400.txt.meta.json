@@ -1,0 +1,7 @@
+{
+  "url": "https://woodvillage.municipal.codes/WVDC/235.400",
+  "retrieved": "2026-12-13",
+  "sha256": "cedae14206ba79d031b9c71ee14657bf525278abd5827d299a424700195fe4a0",
+  "extractor": "flats-html-text/9",
+  "source": "Steph browser copy 2026-12-13 (the city's ICC Code Solutions page printed to PDF, WVDC_235.400.steph-2026-12-13.pdf, sha256 1965ee6391cf971d9aaa75ef3b22a758fa67512d26afe2c00b7e48d12cd1c2e1, kept in data/flats/books/wood-village/ and never committed); the site answers 403 to automated fetches. Extracted with flats.provenance.fetch.pdf_to_text (layout). Same edition as the stored siblings: current through Ordinance 3-2022, passed August 23, 2022."
+}
