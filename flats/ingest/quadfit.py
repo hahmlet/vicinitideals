@@ -10510,21 +10510,52 @@ def foundation_checked(
         return got
     out: list[Screened] = []
     for design, s in zip(designs, got):
-        # The objective rows first; a step row that turns on a judgement
-        # (stair_judged) only where they leave the steps no room.
-        token = _JUDGED_ON.set(False)
-        try:
-            answer = _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
-                                     step_deg=step_deg, roads=roads, terrain=terrain)
-        finally:
-            _JUDGED_ON.reset(token)
+        def run(rows: str) -> Screened:
+            token = _STEP_ROWS.set(rows)
+            try:
+                return _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
+                                       step_deg=step_deg, roads=roads, terrain=terrain)
+            finally:
+                _STEP_ROWS.reset(token)
+
+        # The objective rows first. Where the answer is worse than green and
+        # the steps landed somewhere, the same search with every setback
+        # whole (what a place with no row reads), the better colour kept: a
+        # row added never loses a placement the whole yards find. A row that
+        # turns on a judgement only where the steps still have no room.
+        answer = run("objective")
+        if (
+            _colour_rank(answer) < _GREEN_RANK
+            and _steps_landed(answer)
+            # Red on a check the first placement already read red (no stair
+            # reason): the same at every placement, whatever the rows.
+            and (answer.signed.colour is not flag_plan.Colour.red or _stair_red(answer))
+            and step_projections.rows_for(s.rules.jurisdiction, s.rules.zone, (s.screened_on or s.lot).observed)
+        ):
+            whole = run("none")
+            if _colour_rank(whole) > _colour_rank(answer):
+                answer = whole
         if _stair_red(answer) and stair_judged(s):
-            judged = _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
-                                     step_deg=step_deg, roads=roads, terrain=terrain)
+            judged = run("judged")
             if judged.signed.colour is not flag_plan.Colour.red:
                 answer = judged
         out.append(answer)
     return out
+
+
+_GREEN_RANK = 2
+
+
+def _colour_rank(x: Screened) -> int:
+    """GREEN 2, YELLOW 1, RED 0, on the colour the lot shows."""
+    return {flag_plan.Colour.green: 2, flag_plan.Colour.yellow: 1}.get(x.signed.colour, 0)
+
+
+def _steps_landed(x: Screened) -> bool:
+    """Whether any placement of ``x``'s steps landed on something (the
+    room search ran)."""
+    room = (getattr(x, "foundation", None) or {}).get("stair_room") or {}
+    return bool(room.get("hits") or room.get("first_hits"))
 
 
 def _foundation_one(
@@ -14156,13 +14187,18 @@ class StairYards:
     strict: Mapping[int, Any] | None = None
 
 
-#: Off while the steps are placed on the code's objective rows alone
-#: (:func:`foundation_checked`): a row that turns on a judgement is read only
-#: where those find the steps no room. Read first, a judgement row kept a
-#: building nearer the street than the objective rows would, at doors higher
-#: off the ground (steps-allowance-271 scan: 2S131BB05500 GREEN on the
-#: objective placement, YELLOW near the cap on the judged one).
-_JUDGED_ON: contextvars.ContextVar[bool] = contextvars.ContextVar("flats_stair_judged_on", default=True)
+#: Which step rows the placement reads (:func:`foundation_checked`):
+#: ``judged`` every row, a row that turns on a judgement where
+#: :func:`stair_judged` says so; ``objective`` no judgement row; ``none`` no
+#: row at all, every setback whole (the steps outside every required yard,
+#: which no code needs an allowance for). A looser row never costs a lot its
+#: colour: the objective rows are read first, the whole yards where those end
+#: worse on a lot whose steps landed, the judgement last and only where both
+#: leave the steps no room (steps-allowance-271 scan: 2S131BB05500 GREEN ->
+#: YELLOW with the judgement read first; 1N436DB02300 YELLOW -> RED once
+#: Forest Grove's row opened the rear, the three-pass room search widening in
+#: another order).
+_STEP_ROWS: contextvars.ContextVar[str] = contextvars.ContextVar("flats_step_rows", default="judged")
 
 
 def stair_judged(s: Screened, here: QuadfitLot | None = None) -> bool:
@@ -14172,7 +14208,7 @@ def stair_judged(s: Screened, here: QuadfitLot | None = None) -> bool:
     coordinator call 2026-12-13-steps-judgement-clear-objective, by analogy to
     Steph's 2026-10-15-clear-objective-green-flag). Elsewhere the yard the
     row would open stays whole. False where no such row reaches the place."""
-    if not _JUDGED_ON.get():
+    if _STEP_ROWS.get() != "judged":
         return False
     here = here or s.screened_on or s.lot
     if not step_projections.judged_rows(s.rules.jurisdiction, s.rules.zone, here.observed):
@@ -14193,10 +14229,13 @@ def _stair_setbacks(
     if env is None or env.setbacks is None:
         return None
     fs = foundation_settings.load()
-    k = step_projections.kept(
-        s.rules.jurisdiction, s.rules.zone, risers, riser_in=fs.riser_in, handrail_risers=fs.handrail_risers,
-        observed=here.observed, judged=stair_judged(s, here) if judged is None else judged,
-    )
+    if _STEP_ROWS.get() == "none":
+        k = step_projections.Kept({}, ())
+    else:
+        k = step_projections.kept(
+            s.rules.jurisdiction, s.rules.zone, risers, riser_in=fs.riser_in, handrail_risers=fs.handrail_risers,
+            observed=here.observed, judged=stair_judged(s, here) if judged is None else judged,
+        )
     got = step_projections.setbacks_kept(
         env.setbacks, k, sidewalk_ft=here.sidewalk_easement_ft, easement_ft=here.facts.easement_street_ft,
     )
