@@ -339,6 +339,7 @@ areas:
   state_riparian_sandy: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
   state_riparian_molalla: {quote: ["or/660/660-046-0010.txt#L38-L39", "or/clackamas/molalla/17-2.4/17-2.4.030.txt#L45,L239"], status: verified}
   state_riparian_medium_area: {quote: ["or/660/660-046-0010.txt#L38-L39"], status: verified}
+  state_riparian_nhd_lake: {quote: ["or/660/660-046-0010.txt#L38-L39", "or/660/660-023-0090.txt#L11,L14,L29"], status: verified}
   nhd_flowline_canby: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3", "or/clackamas/canby/cmc.16.130.020.txt#L39"], status: verified}
   canby_molalla_river_area: {quote: ["or/clackamas/canby/cmc.16.130.030.txt#L5", "or/clackamas/canby/cmc.16.130.040.txt#L3"], status: verified}
   canby_wetland_reach: {quote: ["or/clackamas/canby/cmc.16.140.030.txt#L3", "or/clackamas/canby/cmc.16.140.050.txt#L3-L5"], status: verified}

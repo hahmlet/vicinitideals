@@ -1664,6 +1664,36 @@ datasets:
       Lane state-gaps 2026-12-08. The Willamette, Columbia and Sandy as area
       polygons, so the 100 ft is measured from the bank at map scale.
 
+  # The same state setback along lakes and ponds (nhd-streams-207,
+  # 2026-12-13). OAR 660-023-0090(1) makes a riparian corridor include the
+  # "water areas" and the riparian area beside "a river, lake, or stream",
+  # and a water area is between "the banks of a lake, pond, river ...,
+  # excluding man-made farm ponds" (or/660/660-023-0090.txt#L11,L14,L29).
+  # The state_riparian_* rows held streams and river areas only, so a lot on
+  # a pond's shore in Portland, Gresham, the Multnomah pockets, Oregon City,
+  # Wilsonville, Canby, Sandy or Molalla screened with no water check but
+  # the NWI touch. LakePond and Reservoir both: only a farm pond is left out,
+  # and NHD does not say which reservoir is one (as overlay_cws_offmap_nhd_lake).
+  # One box over every place the 100 ft reaches: the Multnomah and Clackamas
+  # UGB boxes above joined with the Canby, Sandy and Molalla city boxes.
+  overlay_state_riparian_nhd_lake:
+    kind: arcgis
+    label: USGS NHD high-resolution lakes, ponds and reservoirs (state riparian setback places)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE IN (390, 436)"
+    bbox_4326: [-122.845, 45.13, -122.22, 45.655]
+    serves: [or/multnomah/portland, or/multnomah/gresham, or/multnomah/fairview, or/multnomah/wood-village, or/multnomah/troutdale, or/multnomah/_unincorporated, or/clackamas/oregon-city, or/clackamas/wilsonville, or/clackamas/west-linn, or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/_unincorporated, or/clackamas/canby, or/clackamas/sandy, or/clackamas/molalla]
+    notes: >-
+      nhd-streams-207 (FOLLOWUPS 207 item 2). Buffered 100 ft from the
+      polygon's edge, the shore at map scale (overlays.yaml
+      state_riparian_nhd_lake). Where a lake flag of 200 ft already stands
+      (Gladstone, Happy Valley, Milwaukie, Troutdale, Wood Village,
+      unincorporated Clackamas) it adds the reservoirs those leave out.
+      No river area lies in the Molalla box (queried 2026-12-13), so
+      Molalla needs no river-area row.
+
   overlay_clackamas_wqra_nhd_area:
     kind: arcgis
     label: USGS NHD high-resolution river areas (urban unincorporated Clackamas County)

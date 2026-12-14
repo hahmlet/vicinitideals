@@ -436,6 +436,14 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
         "bbox": (-122.845, 45.42, -122.36, 45.655)},
+    # The same 100 ft along lakes, ponds and reservoirs (nhd-streams-207,
+    # 2026-12-13; overlays.yaml state_riparian_nhd_lake): OAR 660-023-0090(1)'s
+    # water area is a lake or pond's too. One box over every place it reaches.
+    "overlay_state_riparian_nhd_lake": {
+        "url": f"{_NHD}/12",
+        "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
+        "where": "FTYPE IN (390, 436)",
+        "bbox": (-122.845, 45.13, -122.22, 45.655)},
     # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30;
     # overlays.yaml cws_offmap_*). Fetched by the FLATS acquire for the
     # Washington County run; here so a standalone s0 builds the same tree.
