@@ -30,7 +30,6 @@ from tests.e2e.seed import (
     _open_overlay_and_fill,
     _safe_goto,
     add_expense_line,
-    add_income_stream,
     click_compute,
     create_e2e_scenario,
     run_deal_setup_wizard,
@@ -69,8 +68,13 @@ def test_affordable_units_suggest_then_apply(logged_in_page: Page, base_url: str
         "label": "1BR", "unit_count": "8", "avg_sqft": "650", "beds": "1",
         "market_rent_per_unit": "1600", "in_place_rent_per_unit": "1600",
     })
-    add_income_stream(page, model_id, label="1BR Rent", unit_count="8",
-                      amount_per_unit_monthly="1600")
+    # The unit type's rent line, made the way users make it: Property tab →
+    # "⟲ Apply to Revenue" (names it "1BR Rent", the link the analysis uses).
+    _property(page, model_id)
+    page.once("dialog", lambda d: d.accept())
+    page.click('button:has-text("Apply to Revenue")')
+    wait_for_htmx(page)
+    page.wait_for_timeout(500)
     add_expense_line(page, model_id, label="Real Estate Taxes", annual_amount="60000")
     click_compute(page, model_id)
 
