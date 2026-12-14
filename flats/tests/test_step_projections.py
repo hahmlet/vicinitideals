@@ -623,3 +623,52 @@ def test_steps_on_the_judgement_are_green_with_clear_objective(green) -> None:  
     assert got.colour is flag_plan.Colour.green and got.triage is green.signed.triage
     assert fc._apply(got, facts, flag).flags == got.flags  # raised once
     assert fc._judged_flag(green, {"stair_room": {"hits": []}}) is None
+
+
+def _objective_first(monkeypatch, green, *, room_without_judgement: bool):  # noqa: F811
+    """``foundation_checked`` with the cap faked: the first placement's steps
+    land; a placement keeping room clears them where ``room_without_judgement``,
+    else only where the judgement row is read. Returns the answer and whether
+    the judgement was on at each cap."""
+    import dataclasses
+
+    from flats.ingest import quadfit
+    from flats.tests.test_stair_room import HITS, NEED
+
+    seen: list[bool] = []
+
+    def plain(lot, designs, **kw):
+        return [dataclasses.replace(green, design=designs[0])]
+
+    def cap(s, **kw):
+        on = quadfit._JUDGED_ON.get()
+        seen.append(on)
+        clear = s.design.stairs is not None and (room_without_judgement or on)
+        hits = [] if clear or on else HITS
+        return dataclasses.replace(s, foundation={"state": "fits", "stair_room": {"hits": hits, "need": NEED}})
+
+    monkeypatch.setattr(quadfit, "_screen_lot_plain", plain)
+    monkeypatch.setattr(fc, "checked", cap)
+    monkeypatch.setattr(quadfit, "stair_judged", lambda s, here=None: quadfit._JUDGED_ON.get())
+    kw = dict(rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object())
+    (out,) = quadfit.foundation_checked(green.lot, [green.design], [green], **kw)
+    return out, seen
+
+
+def test_the_objective_rows_place_the_steps_first(green, monkeypatch) -> None:  # noqa: F811
+    """steps-allowance-271 scan, 2S131BB05500: read first, the judgement row
+    kept the building nearer the street, at doors near the cap (YELLOW), where
+    the objective rows had placed it GREEN. The judgement is read only where
+    the objective rows leave the steps no room."""
+    out, seen = _objective_first(monkeypatch, green, room_without_judgement=True)
+    assert seen and not any(seen)
+    assert fc.STAIR_ROOM not in out.signed.reasons
+
+
+def test_the_judgement_row_is_read_where_the_objective_rows_find_no_room(green, monkeypatch) -> None:  # noqa: F811
+    from flats.score import flags as flag_plan
+
+    out, seen = _objective_first(monkeypatch, green, room_without_judgement=False)
+    assert False in seen and True in seen
+    assert fc.STAIR_ROOM not in out.signed.reasons
+    assert out.signed.colour is not flag_plan.Colour.red

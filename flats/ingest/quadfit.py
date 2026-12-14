@@ -10510,36 +10510,65 @@ def foundation_checked(
         return got
     out: list[Screened] = []
     for design, s in zip(designs, got):
-        first = _capped(s, terrain)
-
-        def placed(cur: Screened, kept: StairRoom | None) -> Screened:
-            while kept is not None or (foundation_cap.stair_hits(cur) and not (
-                cur.signed.colour is flag_plan.Colour.red and cur.screening.colour is flag_plan.Colour.red
-            )):
-                if kept is None:
-                    kept = foundation_cap.next_room(cur)
-                    if kept is None:
-                        return foundation_cap.no_room(cur)
-                (alt,) = _screen_lot_plain(
-                    lot, [design.reserving(kept)], rules=rules, policy=policy, relief=relief,
-                    step_deg=step_deg, roads=roads, terrain=terrain,
-                )
-                kept = None
-                cur = _capped(alt, terrain)
-                # Red only where the first placement was already red, on the
-                # same checks (a porch the pod lacks at every spot): not the
-                # room's doing, so the room is still widened where the steps
-                # land (foundation_cap.red_anew).
-                if (cur.signed.colour is flag_plan.Colour.red or cur.screening.colour is flag_plan.Colour.red) and (
-                    foundation_cap.red_anew(cur, first)
-                ):
-                    break
-            return cur
-
-        cur = placed(first, None)
-        answer = first if cur is first else foundation_cap.reconciled(first, cur)
-        out.append(_other_stair_fixes(first, cur, answer, placed))
+        # The objective rows first; a step row that turns on a judgement
+        # (stair_judged) only where they leave the steps no room.
+        token = _JUDGED_ON.set(False)
+        try:
+            answer = _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
+                                     step_deg=step_deg, roads=roads, terrain=terrain)
+        finally:
+            _JUDGED_ON.reset(token)
+        if _stair_red(answer) and stair_judged(s):
+            judged = _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
+                                     step_deg=step_deg, roads=roads, terrain=terrain)
+            if judged.signed.colour is not flag_plan.Colour.red:
+                answer = judged
+        out.append(answer)
     return out
+
+
+def _foundation_one(
+    lot: QuadfitLot,
+    design: Design,
+    s: Screened,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+    terrain: Any,
+) -> Screened:
+    """One design's answer in :func:`foundation_checked`."""
+    first = _capped(s, terrain)
+
+    def placed(cur: Screened, kept: StairRoom | None) -> Screened:
+        while kept is not None or (foundation_cap.stair_hits(cur) and not (
+            cur.signed.colour is flag_plan.Colour.red and cur.screening.colour is flag_plan.Colour.red
+        )):
+            if kept is None:
+                kept = foundation_cap.next_room(cur)
+                if kept is None:
+                    return foundation_cap.no_room(cur)
+            (alt,) = _screen_lot_plain(
+                lot, [design.reserving(kept)], rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, terrain=terrain,
+            )
+            kept = None
+            cur = _capped(alt, terrain)
+            # Red only where the first placement was already red, on the
+            # same checks (a porch the pod lacks at every spot): not the
+            # room's doing, so the room is still widened where the steps
+            # land (foundation_cap.red_anew).
+            if (cur.signed.colour is flag_plan.Colour.red or cur.screening.colour is flag_plan.Colour.red) and (
+                foundation_cap.red_anew(cur, first)
+            ):
+                break
+        return cur
+
+    cur = placed(first, None)
+    answer = first if cur is first else foundation_cap.reconciled(first, cur)
+    return _other_stair_fixes(first, cur, answer, placed)
 
 
 #: Stair-room passes re-run on another court fix, at most, per lot: the
@@ -14127,6 +14156,15 @@ class StairYards:
     strict: Mapping[int, Any] | None = None
 
 
+#: Off while the steps are placed on the code's objective rows alone
+#: (:func:`foundation_checked`): a row that turns on a judgement is read only
+#: where those find the steps no room. Read first, a judgement row kept a
+#: building nearer the street than the objective rows would, at doors higher
+#: off the ground (steps-allowance-271 scan: 2S131BB05500 GREEN on the
+#: objective placement, YELLOW near the cap on the judged one).
+_JUDGED_ON: contextvars.ContextVar[bool] = contextvars.ContextVar("flats_stair_judged_on", default=True)
+
+
 def stair_judged(s: Screened, here: QuadfitLot | None = None) -> bool:
     """Whether a step row that turns on a judgement may be read on ``s``:
     only where ORS 197A.400 holds the city to clear and objective standards
@@ -14134,6 +14172,8 @@ def stair_judged(s: Screened, here: QuadfitLot | None = None) -> bool:
     coordinator call 2026-12-13-steps-judgement-clear-objective, by analogy to
     Steph's 2026-10-15-clear-objective-green-flag). Elsewhere the yard the
     row would open stays whole. False where no such row reaches the place."""
+    if not _JUDGED_ON.get():
+        return False
     here = here or s.screened_on or s.lot
     if not step_projections.judged_rows(s.rules.jurisdiction, s.rules.zone, here.observed):
         return False
