@@ -77,8 +77,17 @@ def _read(layer: str, streets, *, tsp=(), east_front: bool = False, network=None
 def test_every_entry_but_portland_reads_a_private_road_as_its_lowest_class() -> None:
     rules = ds.load_rules()
     assert rules[PORTLAND].private_class is None and rules[PORTLAND].private_roads is not None
+    # 2026-12-13 (rel20 pack): Molalla's entry arrived with street-class-figs,
+    # after this lane was cut. Its traced figure leaves Private lines unread
+    # and every Molalla line is held by the width hold, so the pack keeps the
+    # stricter reading there (no private_class) rather than extend the lane
+    # proposal to a place it never read.
+    unread_private = {"or/clackamas/molalla"}
     for layer, r in rules.items():
         if layer == PORTLAND:
+            continue
+        if layer in unread_private:
+            assert r.private_class is None, layer
             continue
         assert r.private_class is not None, layer
         assert r.private_class.word == "local", layer
