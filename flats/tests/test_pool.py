@@ -362,7 +362,9 @@ def fake_init(shipped_path, *paths) -> None:
 
 def fake_screen(index: int, row: dict) -> tuple[list[dict], dict]:
     import os
+    import time
 
+    time.sleep(float(row.get("sleep", 0.0)))
     return ([{"TLID": row["TLID"], "shipped": os.environ.get("FLATS_POOL_TEST_SHIPPED"), "_row": index}],
             {"TLID": row["TLID"], "acres": 0.1, "seconds": 0.01, "peak_mb": None})
 
@@ -486,3 +488,128 @@ def test_screen_rows_with_released_rows_on_the_pool(tmp_path, monkeypatch):
     assert all(r is None for r in rows)
     assert b.deaths == ["T7"]
     assert sorted(booked) == sorted(f"T{i}" for i in range(24))
+
+
+class MeteredPool(FakePool):
+    """One machine whose free memory falls by what its busy slots hold, each
+    holding its chunk's whole need from the start; ``metered`` slots say so.
+    ``most_at_once`` counts chunks in flight once the first has finished: the
+    first burst starts on the empty machine's word alone."""
+
+    def __init__(self, machines: dict, *, metered: bool):
+        super().__init__(machines)
+        self.held: dict[str, float] = {}
+        self.asked: list[Slot] = []
+        self.most_at_once = 0
+        self.settled = False
+        if not metered:
+            self.meter = None  # a backend that cannot be asked
+
+    def free(self, node: str) -> float:
+        return self.machines[node]["total"] - sum(self.held.values())
+
+    def submit(self, slot: Slot, chunk) -> None:
+        super().submit(slot, chunk)
+        finish, _ = self.work[slot.key]
+        self.work[slot.key] = (finish + 7.0 * len(self.held), chunk)  # staggered, so they finish one by one
+        self.held[slot.key] = chunk.need
+        if self.settled:
+            self.most_at_once = max(self.most_at_once, len(self.held))
+
+    def meter(self, slot: Slot) -> None:
+        self.asked.append(slot)
+
+    def events(self, timeout: float) -> list[Event]:
+        out = []
+        for ev in super().events(timeout):
+            if ev.kind == "done":
+                self.held.pop(ev.slot.key, None)
+                self.settled = True
+            if ev.kind in ("ready", "done"):
+                ev.free_gb = self.free(ev.slot.node)
+            out.append(ev)
+        for slot in self.asked:
+            work = self.work.get(slot.key)
+            out.append(Event("memory", slot, free_gb=self.free(slot.node), rss=self.held.get(slot.key, 0.0),
+                             chunk_n=work[1].n if work else None, finished=0))
+        self.asked = []
+        return out
+
+
+def _heavy_run(fake: MeteredPool, tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    rows = rows_of(30)
+    chunks = [replace(batch.make_chunk(n, c, rows, None), need=3.0, needs=[])
+              for n, c in enumerate(batch.plan(rows, processes=4, chunk_size=5))]
+    kept: list = []
+    pool.run_pool(chunks, rows, fake, STAMP, lambda n, need, done: kept.extend(done),
+                  lambda n, idx, solo=False: batch.make_chunk(n, idx, rows, None, solo),
+                  iter(range(100, 10**6)), batch.Batch(lots=30), where=tmp_path, clock=fake.clock, poll=1.0,
+                  grow_every=5.0, meter_every=1.0, log=lambda *_: None)
+    assert sorted(i for i, _, _ in kept) == list(range(30))
+
+
+def test_running_memory_is_counted_once(tmp_path):
+    """FOLLOWUPS 265: a 12 GB machine, 3 GB chunks, a 3 GB reserve -- three fit.
+    Counting what the running chunks already hold a second time let only two run."""
+    fake = MeteredPool({"laptop": {"slots": 6, "speed": 20.0, "total": 12.0}}, metered=True)
+    _heavy_run(fake, tmp_path)
+    assert fake.most_at_once == 3
+
+
+def test_a_slot_that_cannot_say_what_it_holds_is_weighed_as_holding_nothing(tmp_path):
+    fake = MeteredPool({"laptop": {"slots": 6, "speed": 20.0, "total": 12.0}}, metered=False)
+    _heavy_run(fake, tmp_path)
+    assert fake.most_at_once == 2
+
+
+def test_a_screener_says_how_far_its_chunk_has_got(monkeypatch):
+    import sys
+    import types
+
+    monkeypatch.setitem(sys.modules, "ray", types.SimpleNamespace())
+    monkeypatch.setattr(pool, "_import", lambda name: (lambda *a: None) if "init" in name else
+                        (lambda i, row: (answer(i, row), {"TLID": row["TLID"]})))
+    screener = pool._Screener("x:init", (), {}, {"dem": None})
+    assert screener.meter()[2:] == (None, 0)
+    rows = rows_of(3)
+    done, _, held = screener.screen(7, list(enumerate(rows)))
+    assert len(done) == 3 and held >= 0.0
+    assert screener.meter()[2:] == (7, 3)
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not os.environ.get("FLATS_POOL_RAY_TEST"),
+                    reason="starts a real Ray cluster (~1 min); set FLATS_POOL_RAY_TEST=1 to run it")
+def test_a_busy_screener_says_what_it_holds_before_its_chunk_ends(tmp_path):
+    """FOLLOWUPS 265 on real Ray: `meter` runs in its own concurrency group, so it
+    answers while `screen` is still working, with that chunk's number."""
+    pytest.importorskip("ray")
+    shipped = tmp_path / "fire_roads.parquet"
+    shipped.write_text("roads-v1", encoding="utf-8")
+    backend = pool.RayBackend(
+        "local", "flats.tests.test_pool:fake_init", (shipped, tmp_path), {"dem": None}, shipped=(0,), max_slots=1,
+        screen="flats.tests.test_pool:fake_screen",
+        ray_init={"num_cpus": 1, "include_dashboard": False,
+                  "runtime_env": {"env_vars": {"PYTHONPATH": str(Path(__file__).resolve().parents[2])}}},
+    )
+    try:
+        [slot] = backend.grow(set())
+        assert any(ev.kind == "ready" for ev in backend.events(120.0))
+        rows = [{"TLID": f"T{i}", "Shape_Area": 4000.0, "sleep": 3.0} for i in range(3)]
+        chunk = batch.make_chunk(42, [0, 1, 2], rows, None)
+        backend.submit(slot, chunk)
+        import time
+
+        time.sleep(1.0)
+        backend.meter(slot)
+        seen = []  # polled as run_pool polls: each call returns what is ready by then
+        deadline = time.monotonic() + 60.0
+        while not any(ev.kind == "done" for ev in seen) and time.monotonic() < deadline:
+            seen += backend.events(0.5)
+        assert [ev.kind for ev in seen] == ["memory", "done"]
+        assert seen[0].chunk_n == 42 and seen[0].finished < 3 and seen[0].rss is not None
+        assert len(seen[1].done) == 3
+    finally:
+        backend.close()

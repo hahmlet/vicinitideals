@@ -54,7 +54,7 @@ import tempfile
 import time
 import traceback
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -77,6 +77,11 @@ TAIL_MIN_SECONDS = 120.0
 #: once and is written at most this often, in seconds, and when the run ends
 #: however it ends: a run that dies keeps what it learned (FOLLOWUPS 244).
 BOOK_SAVE_SECONDS = 60.0
+
+#: How often each slot is asked what it holds, what its machine has free and
+#: how far its chunk has got, in seconds (FOLLOWUPS 265): what a running
+#: chunk already holds is then not counted again as still to come.
+METER_SECONDS = 5.0
 
 #: The keys of a stamp that must equal the driver's.
 STAMP_KEYS = ("code", "packages", "python", "inputs", "format")
@@ -131,6 +136,12 @@ class Slot:
     started: float = 0.0
     #: A tail copy of a chunk another slot is running.
     copy: bool = False
+    #: What its worker holds of its own, in GB, when it last said (0 until it has).
+    rss: float = 0.0
+    #: The lots of its chunk it had finished when it last said.
+    finished: int = 0
+    #: Asked what it holds; the answer has not come back yet.
+    metering: bool = False
 
 
 @dataclass
@@ -146,6 +157,9 @@ class Event:
     - ``lost``: its machine left the pool (switched off, asleep, cable out).
     - ``failed``: setting it up raised; ``text`` says why.
     - ``error``: screening a lot raised; ``text`` says why.
+    - ``memory``: the answer to :meth:`Backend.meter`; ``free_gb``, ``rss``
+      (what the worker holds of its own), ``chunk_n`` and ``finished`` (how
+      many lots of that chunk it has done) filled in where it could read them.
     """
 
     kind: str
@@ -154,6 +168,9 @@ class Event:
     done: list[tuple[int, list[dict[str, Any]], dict[str, Any]]] = field(default_factory=list)
     free_gb: float | None = None
     text: str = ""
+    rss: float | None = None
+    chunk_n: int | None = None
+    finished: int = 0
 
 
 class Backend(Protocol):
@@ -162,6 +179,11 @@ class Backend(Protocol):
         (none on a ``refused`` node); they report ``ready`` or ``failed``."""
 
     def submit(self, slot: Slot, chunk: Chunk) -> None: ...
+
+    def meter(self, slot: Slot) -> None:
+        """Ask a ready slot what it holds now; it answers with a ``memory``
+        event, busy or idle. A backend without this method is never asked, and
+        a running chunk is then weighed as holding nothing (the cautious side)."""
 
     def events(self, timeout: float) -> list[Event]: ...
 
@@ -221,6 +243,7 @@ def run_pool(
     tail_min: float = TAIL_MIN_SECONDS,
     idle_limit: float | None = 3600.0,
     book_every: float = BOOK_SAVE_SECONDS,
+    meter_every: float = METER_SECONDS,
 ) -> PoolReport:
     """Screen ``chunks`` on the pool ``backend`` offers, keeping each chunk
     with ``keep`` as :func:`batch.screen_rows` does on one machine.
@@ -268,7 +291,7 @@ def run_pool(
 
     def release(slot: Slot) -> Chunk | None:
         chunk = slot.chunk
-        slot.chunk, slot.copy = None, False
+        slot.chunk, slot.copy, slot.finished = None, False, 0
         if chunk is not None:
             holders = running.get(chunk.n, [])
             if slot in holders:
@@ -290,6 +313,13 @@ def run_pool(
             return  # killed already (a refused machine, a late copy)
         if ev.free_gb is not None:
             free[slot.node] = ev.free_gb
+        if ev.kind == "memory":
+            slot.metering = False
+            if ev.rss is not None:
+                slot.rss = ev.rss
+            if slot.chunk is not None and ev.chunk_n == slot.chunk.n:
+                slot.finished = max(slot.finished, ev.finished)
+            return
         if ev.kind == "ready":
             theirs = ev.stamp or {}
             slot.machine = str(theirs.get("machine", slot.machine))
@@ -321,6 +351,8 @@ def run_pool(
             raise RuntimeError(f"pool: a lot failed on {slot.machine} (chunk {chunk.n if chunk else '?'}):\n{ev.text}")
         if ev.kind == "done":
             copy = slot.copy
+            if ev.rss is not None:
+                slot.rss = ev.rss
             chunk = release(slot)
             if chunk is None:
                 return
@@ -385,14 +417,18 @@ def run_pool(
             if not idle:
                 return
             started = False
-            for s in idle:
-                busy = [InFlight(x.chunk.need, 0.0, x.chunk.heavy, x.chunk.solo)
+            for s in sorted(idle, key=lambda x: x.rss):
+                # A running chunk is weighed by what its unfinished lots may still
+                # reach less what its worker already holds: the machine's free
+                # memory has that taken off already (FOLLOWUPS 265). The idle
+                # slot's own holding counts toward the chunk it takes.
+                busy = [replace(x.chunk.left(x.finished), rss=x.rss)
                         for x in slots.values() if x.node == s.node and x.chunk is not None]
-                k = choose(waiting, busy, free_gb=free.get(s.node))
+                k = choose(waiting, busy, free_gb=free.get(s.node), idle_gb=s.rss)
                 if k is None:
                     continue
                 chunk = waiting.pop(k)
-                s.chunk, s.started, s.copy = chunk, clock(), False
+                s.chunk, s.started, s.copy, s.finished = chunk, clock(), False, 0
                 running.setdefault(chunk.n, []).append(s)
                 backend.submit(s, chunk)
                 started = True
@@ -435,7 +471,15 @@ def run_pool(
         grow()
         last_grow = clock()
         last_ready = clock()
+        last_meter = clock()
+        meter = getattr(backend, "meter", None)
         while waiting or running:
+            if meter is not None and clock() - last_meter >= meter_every:
+                for s in list(slots.values()):
+                    if s.ready and not s.metering:
+                        s.metering = True
+                        meter(s)
+                last_meter = clock()
             dispatch()
             tail()
             for ev in backend.events(poll):
@@ -476,6 +520,16 @@ def _import(path: str) -> Callable[..., Any]:
     return getattr(importlib.import_module(module), name)
 
 
+def held_gb(pid: int | str = "self") -> float:
+    """What a process holds of its own, in GB: its resident set less the pages
+    it shares (libraries, Ray's object store). 0 where it cannot be read, which
+    weighs its chunk as still to come, the cautious side."""
+    rss = batch_mod._rss_mb(pid)
+    if rss is None:
+        return 0.0
+    return max(0.0, (rss - batch_mod._shared_mb(pid)) / 1024)
+
+
 class _Screener:
     """A slot's worker, as a Ray actor (decorated in :class:`RayBackend`)."""
 
@@ -501,14 +555,27 @@ class _Screener:
         except BaseException:
             self._setup_error = traceback.format_exc()
 
+    _chunk: int | None = None
+    _finished: int = 0
+
     def hello(self) -> tuple[str | None, dict[str, Any], float | None, str]:
         import ray
 
         return self._setup_error, self._stamp, batch_mod.available_gb(), ray.get_runtime_context().get_node_id()
 
-    def screen(self, n: int, items: list[tuple[int, Mapping[str, Any]]]) -> tuple[list[Any], float | None]:
-        done = [(i, *self._screen_one(i, row)) for i, row in items]
-        return done, batch_mod.available_gb()
+    def screen(self, n: int, items: list[tuple[int, Mapping[str, Any]]]) -> tuple[list[Any], float | None, float]:
+        self._chunk, self._finished = n, 0
+        done = []
+        for i, row in items:
+            done.append((i, *self._screen_one(i, row)))
+            self._finished += 1
+        return done, batch_mod.available_gb(), held_gb()
+
+    def meter(self) -> tuple[float | None, float, int | None, int]:
+        """What this worker holds, what its machine has free, and how far its
+        chunk has got -- answered beside a running ``screen`` (its own
+        concurrency group), so the driver need not wait for the chunk."""
+        return batch_mod.available_gb(), held_gb(), self._chunk, self._finished
 
 
 class RayBackend:
@@ -531,7 +598,9 @@ class RayBackend:
         self._ray = ray
         ray.init(address=address, logging_level="WARNING", log_to_driver=False, **dict(ray_init or {}))
         self._screen = screen
-        self._actor = ray.remote(num_cpus=1, max_restarts=0, max_concurrency=1)(_Screener)
+        # One chunk at a time; `meter` answers beside it in a group of its own.
+        self._actor = ray.remote(num_cpus=1, max_restarts=0, max_concurrency=1,
+                                 concurrency_groups={"meter": 1})(_Screener)
         self._init = init
         # Sent as they are: the worker's init reads paths as Paths (``sources /
         # "manifest.json"``), and Ray pickles a Path whole (2026-12-04: str here
@@ -587,6 +656,11 @@ class RayBackend:
         handle = self._handles[slot.key]
         self._pending[handle.screen.remote(chunk.n, chunk.items)] = (slot.key, "screen")
 
+    def meter(self, slot: Slot) -> None:
+        handle = self._handles.get(slot.key)
+        if handle is not None:
+            self._pending[handle.meter.options(concurrency_group="meter").remote()] = (slot.key, "meter")
+
     def _gone(self, slot: Slot, exc: BaseException) -> str:
         text = str(exc).lower()
         if "node" in text and ("died" in text or "dead" in text or "failed" in text):
@@ -609,6 +683,9 @@ class RayBackend:
             try:
                 value = ray.get(ref)
             except ray.exceptions.RayTaskError as exc:
+                if what == "meter":  # a reading that failed costs only the reading
+                    out.append(Event("memory", slot))
+                    continue
                 out.append(Event("error" if what == "screen" else "failed", slot, text=str(exc)))
                 continue
             except (ray.exceptions.RayActorError, ray.exceptions.ObjectLostError) as exc:
@@ -626,9 +703,12 @@ class RayBackend:
                     self.kill(slot)
                 else:
                     out.append(Event("ready", slot, stamp=theirs, free_gb=free_gb))
+            elif what == "meter":
+                free_gb, rss, chunk_n, finished = value
+                out.append(Event("memory", slot, free_gb=free_gb, rss=rss, chunk_n=chunk_n, finished=finished))
             else:
-                done, free_gb = value
-                out.append(Event("done", slot, done=done, free_gb=free_gb))
+                done, free_gb, rss = value
+                out.append(Event("done", slot, done=done, free_gb=free_gb, rss=rss))
         return out
 
     def _forget(self, key: str) -> None:
