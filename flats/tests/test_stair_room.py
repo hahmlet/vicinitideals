@@ -417,7 +417,13 @@ def _loop(monkeypatch, first, alt_of):
     seen = []
 
     def plain(lot, designs, **kw):
-        seen.append(designs[0])
+        from flats.ingest import passing_plan
+
+        # The passing-plan search's screen of a RED answer (FOLLOWUPS 267)
+        # is not a stair-room pass; here it moves nothing, so it changes
+        # nothing.
+        if passing_plan._PASS.get() is None:
+            seen.append(designs[0])
         return [dataclasses.replace(alt_of(designs[0]), design=designs[0])]
 
     def cap(s, **kw):
