@@ -137,5 +137,12 @@ The fire roads file is built by the run and sent with the work; nothing else is.
   `sync.closure` + `sync.push_list`, not plain rsync. Then mirror the running scan's code
   and inputs (`sync.py --code ... --sources ...`) BEFORE `node.sh join`: a slot whose stamp
   differs is refused for the rest of the run.
+- **A Windows machine on a Public network drops out.** Its pool service shows active and
+  ssh works, but the head cannot health-check it, so it is marked dead ~17 s after each
+  rejoin and restarts in a loop (`journalctl -u flats-pool`: "mistakenly been marked as
+  dead by the GCS"). Windows filed the Predator's Wi-Fi as Public after a reboot and it sat
+  out ~16 h of rel19 (2026-12-13). Fix from 137: `ssh` in and run
+  `powershell.exe -Command "Set-NetConnectionProfile -InterfaceAlias Wi-Fi -NetworkCategory Private"`
+  (WSL interop); it rejoins within a minute. On the dashboard: online, busy 0.
 - **AVX-512** (Steph's PC): numpy may take a different maths path than 137's chip;
   that machine needs `NPY_DISABLE_CPU_FEATURES` and its own proof.
