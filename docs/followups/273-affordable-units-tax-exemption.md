@@ -1,6 +1,8 @@
 # 273. Affordable units to avoid property tax (Portland NPLTE): pick, toggle, report
 
-[Claude] -- finance; Steph named it 2026-12-13. Status: PLANNED, waiting on Steph's go to build (new feature, so a worktree).
+[Claude] -- finance; Steph named it 2026-12-13. Status: **Portland LIVE 2026-12-14** (a0009fa41 + 693a275e; migration 0161; prod E2E test_affordable_units_flow green). Left: slice D (geobound + a second city's rule set) when a second city comes; Steph sets up deals (tax bill, water/sewer split, tenant-paid utilities) and turns the toggle on per deal.
+
+**As built (12-14):** engine app/engines/affordable.py + cashflow._affordable_overlay; org settings (bar default $25/unit/mo, editable Portland tables) in Settings > Organization > Affordable Units; Property tab panel (summary, per-type table, toggle, inputs, Save & Compute); investor export Unit Mix column + notes, pro forma adjustment rows (also fixed the proforma-profile Vacancy Loss sign); FINANCIAL_MODEL 5.4. Steph 12-14: top up to the RAMP 70% tier when one more unit is net positive for NOI -- built (taken only when the topped-up plan's total gain beats tier B). Check on prod: Edgemont (dbf59d85) carries $0 property tax in its model, so it shows no gain until the real bill is entered; at 2028 limits with no utility allowance all its rents are under the limits.
 
 **Source.** Steph's method doc "Affordable Unit Selection Method -- 60% AMI Tax
 Exemption" (2026-12-13, Bond 1: Edgemont, Alcoves, Foster). The method has 4 steps:
