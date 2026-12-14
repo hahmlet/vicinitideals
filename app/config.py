@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     email_from: str = "auth@viciniti.deals"
     email_from_name: str = "Viciniti Deals"
+    # The only address the "OM read" email goes to (FOLLOWUPS 267); empty = none
+    # sent. Set in the server's .env. Never the forwarder unless it is this address.
+    om_notify_to: str = ""
     # Base URL used when building links inside email bodies (verify / reset).
     # Must match the public-facing domain (viciniti.deals in prod, localhost in dev).
     app_base_url: str = "https://viciniti.deals"

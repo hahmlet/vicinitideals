@@ -69,3 +69,22 @@ items live in [HUMAN_TODO.md](HUMAN_TODO.md).
    (P=452728, same ltv_pct=70.0 message) on 77c99822 -- a FLATS normalize
    rule and quadfit common, no `app/` -- run 36985525615; the next commit
    with identical `app/` (d8d4a439) passed the full gate.
+
+8. **FLATS net land area: areas deliberately left unmeasured.** The shipped
+   net-area work (d8d4a439, 995f0007; 183 values) measures the lot's net area
+   where the code subtracts something countable. These deductions are not
+   measured, so the lot keeps the cautious answer (`may_less` / `assumed_none`,
+   never a false GREEN). No work is owed; each is a data task if it is ever wanted.
+   - **Floodplain area.** Only a yes/no reaches FLATS. quadfit holds
+     `ovl_<key>_sqft` overlay areas, but they are not bridged into FLATS.
+   - **Resource-overlay area.** quadfit holds it for Happy Valley, Milwaukie,
+     Hillsboro and Beaverton (Metro proxy). Nothing is held for Cornelius.
+   - **Landslide-area slopes.** Declined (ruling `2026-10-05-landslide-slopes-declined`).
+   - **Gresham 3.0100** has two lists; its maximum density outside the LDR group
+     is gross by the code's own words, so those lots stay `may_less`.
+   - **Tigard** MU-CBD's 25 and 50 per acre are not stated as net in 18.650, so
+     no net reading (no false GREEN). Tigard's FAR is net, but no FAR is encoded.
+   - **Floors and county maxima stay gross** by 300-2.8's own words.
+   Rulings on the rest: `2026-10-02-existing-lot-dedicates-nothing`,
+   `2026-10-02-minimum-density-a-flag`, `2026-10-02-beaverton-common-driveway`
+   (register: `flats/config/rulings.yaml`).

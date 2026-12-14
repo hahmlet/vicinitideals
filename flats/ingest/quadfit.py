@@ -5646,8 +5646,10 @@ def sight_driveway_checked(
     drive's place along the frontage is not searched, and moving it may
     clear the area. Where the city's zone is a note only (Portland
     TRN-10.40, rulings.yaml 2026-11-09-portland-driveway-clear-zone-note)
-    the colour stands and the note is raised. A plan RED both ways is not
-    read."""
+    the colour stands and the note is raised; where the city engineer sizes
+    the area case by case (``engineer_set``, Hillsboro, Steph 2026-12-13)
+    the colour stands and its flag is raised
+    (``sight_driveway_engineer``). A plan RED both ways is not read."""
     from shapely.geometry import LineString, Polygon
 
     from flats.geom import sight_triangle as sight
@@ -5694,6 +5696,16 @@ def sight_driveway_checked(
         if held == s.facts.sight_driveway_note:
             return s
         facts = dataclasses.replace(s.facts, sight_driveway_note=held)
+    elif rule.engineer_set:
+        # The city engineer sizes the drive's area case by case (Hillsboro
+        # DCS 230.5.1(A)): a building it reaches is flagged on a GREEN, never
+        # held (Steph 2026-12-13, rulings.yaml
+        # 2026-12-13-hillsboro-driveway-engineer-sight-green).
+        if held == s.facts.sight_driveway_engineer:
+            return s
+        facts = dataclasses.replace(s.facts, sight_driveway_engineer=held)
+        if held and not facts.sight_cite:
+            facts = dataclasses.replace(facts, sight_cite=rule.cite or None)
     else:
         if held == s.facts.sight_driveway_doubt:
             return s

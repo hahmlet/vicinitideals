@@ -13,3 +13,7 @@ On or after 2027-01-01:
 3. Re-read the Medium City threshold (2,500 -- Estacada becomes a Medium City) and the dropped quadplex lot-size
    tiers; encode what changes (likely toward green). Read every GAINED green at the move read.
 4. Remove the HOLD notes.
+
+STEPH 2026-12-12 (Duet question 2.1): **A -- switch on 2027-01-01**, and every new green is read before it goes live. Do not wait an extra weekly cycle.
+
+BUILT 2026-12-12: flats/state-cutover-249 bcb87b5be off rel19 (hand-off ../vicinitideals-worktrees/state-cutover-249.handoff.md). Opens: fourplex min lot capped at the detached-house min in 29 large-city zones (Gladstone, Happy Valley, OC, Wilsonville, Cornelius, Forest Grove, Hillsboro, Sherwood; guess low hundreds to 1-2k greens). Closes: Estacada becomes a Medium City (state stream flag, tens G->Y). Pack/bound on or after 2027-01-01; read every gained green (Forest Grove figures from a land-division note, Sherwood borrowed headers). At pack: refusals ledger comments 322->323; re-sign 15 OC/West Linn parking-strip signatures (single-family -> single-unit). COORDINATOR CALL 12-12: Clackamas + Washington county land keeps the county's larger lot size until an 'urban unincorporated' map is held (as Steph's 12-11 'find the map first' for Multnomah); map errand sent to Duet.

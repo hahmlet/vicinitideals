@@ -336,13 +336,14 @@ async def test_proforma_status_states(
     assert "Mapping expenses" in resp.text
     assert "Import Failed" not in resp.text
 
-    # Running but heartbeat older than 180 s -> timed-out error.
+    # Running but quiet past the stall limit -> "Check again", not a failure:
+    # the local model can still finish (12-12, the Fran-Mar import).
     redis_store[f"proforma:{tid}:progress"] = json.dumps(
-        {"status": "running", "step": 1, "updated_at": time.time() - 600}
+        {"status": "running", "step": 1, "updated_at": time.time() - 700}
     ).encode()
     resp = await client.get(url, headers=_HX)
-    assert "Import Failed" in resp.text
-    assert "timed out" in resp.text
+    assert "Import Failed" not in resp.text
+    assert "Check again" in resp.text
 
     # Worker-reported error.
     redis_store[f"proforma:{tid}:progress"] = json.dumps(

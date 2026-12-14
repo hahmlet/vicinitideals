@@ -34,6 +34,7 @@ Usage::
     python scripts/ci_local.py --remote     # the runner or fail
     python scripts/ci_local.py --all        # every suite regardless of scope
     python scripts/ci_local.py daily        # last daily GitHub run, red is loud
+    python scripts/ci_local.py nightly      # FLATS nightly jobs: ok / STALE / unknown
     python scripts/ci_local.py check-push   # git pre-push hook (reads stdin)
     python scripts/ci_local.py install-hook # write .git/hooks/pre-push
 
@@ -49,6 +50,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -88,6 +90,11 @@ SUITES = ("ruff", "firewall", "flats", "quadfit", "app_flats", "app_all")
 #: The ci-runner container's clone (LXC 138, reached by the ssh alias in CI_RUNNER,
 #: default "ci-runner"). Commits under test are pushed to its refs/ci/<sha>.
 RUNNER_REPO = "/root/ci/repo"
+#: One run at a time on the runner (FOLLOWUPS 262): 12 GB and no swap, so two runs crash
+#: each other's workers, and two runs of one commit share /root/ci/wt/<sha>. The lock is
+#: held by the remote shell for the whole run (an orphaned run keeps holding it).
+RUNNER_LOCK = "/root/ci/runner.lock"
+LOCK_WAIT_S = 5400
 
 
 def git(*args: str, check: bool = True) -> str:
@@ -215,6 +222,16 @@ def runner_reachable(runner: str) -> bool:
         return False
 
 
+def locked(command: str, head: str) -> str:
+    """Wrap a runner command in the runner lock: wait (saying so) while another run holds
+    it, give up after LOCK_WAIT_S, and record who holds it."""
+    return (f"exec 9>>{RUNNER_LOCK}; "
+            f"if ! flock -n 9; then echo \"ci_local: runner busy ($(cat {RUNNER_LOCK}.who 2>/dev/null)); waiting\"; "
+            f"flock -w {LOCK_WAIT_S} 9 || {{ echo 'ci_local: runner still busy, gave up'; exit 75; }}; fi; "
+            f"echo \"{head[:12]} since $(date -u +%H:%MZ)\" > {RUNNER_LOCK}.who; "
+            f"{command}")
+
+
 def run_remote(runner: str, head: str, base_sha: str, need: set[str]) -> int:
     """Test HEAD on the ci-runner container: push the commit there, run
     scripts/ci_runner.sh from that commit, stream its output back."""
@@ -225,8 +242,8 @@ def run_remote(runner: str, head: str, base_sha: str, need: set[str]) -> int:
     if push.returncode != 0:
         print(f"ci_local: could not push to {runner}: {push.stderr.strip()[:300]}")
         return 3
-    remote = (f"git -C {RUNNER_REPO} show {head}:scripts/ci_runner.sh | "
-              f"bash -s {head} {base_sha} {','.join(sorted(need))}")
+    remote = locked(f"git -C {RUNNER_REPO} show {head}:scripts/ci_runner.sh | "
+                    f"bash -s {head} {base_sha} {','.join(sorted(need))}", head)
     return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30",
                            runner, remote]).returncode
 
@@ -441,6 +458,79 @@ def daily(args: argparse.Namespace, quiet_green: bool = False) -> int:
     return 0
 
 
+#: A nightly job older than this has missed at least one night (it runs every 24 h).
+NIGHTLY_STALE_HOURS = 36
+NIGHTLY_URL = "https://viciniti.deals"  # public site name, overridable below
+
+
+def _env_file_value(name: str) -> str:
+    """``name`` from a .env in this checkout or the main one; "" if absent."""
+    roots = [repo_root()]
+    common = git("rev-parse", "--git-common-dir", check=False)
+    if common:
+        roots.append((Path(common) if Path(common).is_absolute() else repo_root() / common).resolve().parent)
+    for root in roots:
+        try:
+            lines = (root / ".env").read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            key, _, value = line.partition("=")
+            if key.strip() == name:
+                return value.strip().strip("\"'")
+    return ""
+
+
+def _parse_when(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        when = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def nightly_line(status: dict, now: datetime | None = None) -> str:
+    """The session-start line for the FLATS nightly jobs (FOLLOWUPS 268).
+
+    STALE when the flag sync or the check report is missing or older than
+    :data:`NIGHTLY_STALE_HOURS`; otherwise ok. ``status`` is the body of
+    ``/api/flats/nightly-status``.
+    """
+    now = now or datetime.now(timezone.utc)
+    sync = _parse_when(status.get("last_flag_sync_ok"))
+    check = _parse_when(status.get("last_check_report"))
+    limit = NIGHTLY_STALE_HOURS * 3600
+    stale = any(w is None or (now - w).total_seconds() > limit for w in (sync, check))
+    if not stale:
+        return "FLATS nightly: ok"
+    last = f"{sync:%Y-%m-%d}" if sync is not None else "never"
+    return f"FLATS nightly: STALE (flag sync last ok {last})"
+
+
+def fetch_nightly_status() -> dict:
+    """Ask the live site (no key needed); raises on any failure (the caller reports "unknown")."""
+    # The route is public; a key, when this PC has one, is still sent.
+    key = os.environ.get("VICINITIDEALS_API_KEY") or _env_file_value("VICINITIDEALS_API_KEY")
+    base = os.environ.get("VICINITIDEALS_BASE_URL") or os.environ.get("APP_BASE_URL") or NIGHTLY_URL
+    req = urllib.request.Request(f"{base.rstrip('/')}/api/flats/nightly-status",
+                                 headers={"User-Agent": "vicinitideals-ci-local",
+                                          **({"X-API-Key": key} if key else {})})
+    with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310 - our own site
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def nightly(_: argparse.Namespace | None = None) -> int:
+    """Print the FLATS nightly line. Never fails: session start must not break."""
+    try:
+        print(nightly_line(fetch_nightly_status()))
+    except Exception as exc:  # noqa: BLE001 - any failure is "unknown", never a crash
+        reason = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+        print(f"FLATS nightly: unknown ({reason[:120]})")
+    return 0
+
+
 HOOK = """#!/bin/sh
 # Installed by scripts/ci_local.py install-hook (FOLLOWUPS 128): a push to main
 # needs a local test pass. Older worktrees without the script use main's copy.
@@ -478,6 +568,7 @@ def parser() -> argparse.ArgumentParser:
     hook.add_argument("remote", nargs="*")
     d = sub.add_parser("daily")
     d.add_argument("--session", action="store_true")
+    sub.add_parser("nightly")
     sub.add_parser("install-hook")
     return ap
 
@@ -487,7 +578,11 @@ def main() -> int:
     if args.cmd == "check-push":
         return check_push(args)
     if args.cmd == "daily":
-        return daily(args)
+        rc = daily(args)
+        nightly()
+        return rc
+    if args.cmd == "nightly":
+        return nightly(args)
     if args.cmd == "install-hook":
         return install_hook(args)
     return run_gate(args)

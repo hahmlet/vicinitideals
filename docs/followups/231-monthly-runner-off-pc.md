@@ -73,3 +73,5 @@
 
    **Memory note:** credit workers already run with `--bare`. They get CLAUDE.md plus the rules
    file and none of Steph's memory folder, so moving them loses nothing they use today.
+
+   **LIVE 12-12 (lane runner-231, main 6725d4d82, deployed):** scripts/monthly_credit.py (jobs in item-217 order, $150 monthly cap for the runner, per-job budgets, resumable), ops/monthly-runner/ (non-root container, no /root, no docker socket, egress firewall: internet only, read-only https clone), scripts/monthly_fetch.py (PC pulls runs/<date>/ + any security branch over ssh, books the cost into the PC spending log). Timer fires 2027-01-08 17:00 UTC on main. Coordinator calls: $150 of the $200 for the runner; security audit uses public advisory lists (no GitHub login inside). Next: read the first run after Jan 8.

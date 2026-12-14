@@ -133,15 +133,20 @@ class Funder:
 def equity_series(
     ncf: list[Decimal], funders: list[Funder], exit_index: int | None,
     equity_first: Decimal = ZERO,
+    parts: list[tuple[Decimal, Decimal]] | None = None,
 ) -> list[Decimal]:
     """Equity's cash flow by period (negative = equity puts money in).
 
     ``equity_first`` = equity's share that goes in before any loan draws
-    (the deal's Equity Required)."""
+    (the deal's Equity Required). ``parts``, when given, receives one
+    ``(drawn, repaid)`` pair per period: what loans and grants put in
+    (shortfalls they fund) and what loans take out (leftover-cash payments,
+    payoffs at sale), so equity = NCF + drawn − repaid."""
     out: list[Decimal] = []
     quota = max(ZERO, equity_first)
     for idx, amount in enumerate(ncf):
         eq = amount
+        drawn = ZERO
         if amount < ZERO:
             need = -amount
             own = min(need, quota)
@@ -161,6 +166,7 @@ def equity_series(
                     f.principal_owed += take
                 need -= take
                 eq += take
+                drawn += take
         is_exit = exit_index is not None and idx == exit_index
         for f in funders:
             if f.leftover is not None:
@@ -186,6 +192,8 @@ def equity_series(
                 elif f.funded > ZERO:
                     eq -= f.funded * f.payoff_fraction
         out.append(eq)
+        if parts is not None:
+            parts.append((drawn, amount + drawn - eq))
     return out
 
 

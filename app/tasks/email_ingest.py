@@ -458,7 +458,18 @@ async def _read_om_for_email(
         debug_log.append(
             f"  {f.key}: {f.printed!r} -> {f.normalized!r} [{f.state}] page={f.page}"
         )
-    email_row.reader_notes = list(reading.notes)
+    for item in reading.lines:
+        debug_log.append(f"  {item.kind}: {item.parts!r} [{item.state}] page={item.page}")
+    checks = getattr(reading, "checks", None)
+    if checks is not None:
+        debug_log.append(
+            f"  checks: {checks.tied}/{checks.run} tie, second look={checks.second_look}, "
+            f"missing={checks.missing}"
+        )
+        for c in checks.checks:
+            debug_log.append(f"    {c.key}: {c.outcome}{' (fixed)' if c.fixed else ''} -- {c.detail}")
+        email_row.om_checks = checks.as_dict()
+    email_row.reader_notes = [n.as_dict() for n in reading.notes]
     return reading
 
 
@@ -502,6 +513,44 @@ def _persist_om_fields(session: Any, email_row: Any, reading: Any) -> int:
             source_page=f.page,
             source_quote=(f.quote or None),
             source_boxes=[b.as_dict() for b in f.boxes] or None,
+        ))
+        n += 1
+    return n
+
+
+def _persist_om_lines(session: Any, email_row: Any, reading: Any) -> int:
+    """One suggestion per unit-mix or expense line (FOLLOWUPS 264).
+
+    ``field_path`` is ``om_unit_<n>`` / ``om_expense_<n>``; ``printed_value``
+    holds the line's values as JSON whether or not its amount was found, and
+    ``suggested_value`` the same JSON only when it was (the review page ticks
+    only those).
+    """
+    import json as _json
+
+    from app.models.email_ingest import EmailDealSuggestion, SuggestionSourceType
+
+    n = 0
+    counters = {"unit": 0, "expense": 0}
+    for item in getattr(reading, "lines", None) or []:
+        values = item.values()
+        if values is None:
+            continue
+        counters[item.kind] += 1
+        as_json = _json.dumps(values)
+        session.add(EmailDealSuggestion(
+            inbound_email_id=email_row.id,
+            opportunity_id=None,
+            field_path=f"om_{item.kind}_{counters[item.kind]}",
+            suggested_value=as_json if item.prefill else None,
+            confidence=_STATE_CONFIDENCE.get(item.state, 0.0),
+            source_type=SuggestionSourceType.om_reader.value,
+            printed_value=as_json,
+            source_state=item.state,
+            source_task_id=item.task_id,
+            source_page=item.page,
+            source_quote=(item.quote or None),
+            source_boxes=[b.as_dict() for b in item.boxes] or None,
         ))
         n += 1
     return n
@@ -723,6 +772,7 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
             # find-or-create a Broker and link it to the Opportunity.
             if om_reading is not None:
                 n_suggestions = _persist_om_fields(session, email_row, om_reading)
+                n_suggestions += _persist_om_lines(session, email_row, om_reading)
             else:
                 n_suggestions = await _persist_suggestions(session, email_row.id, info)
             debug_log.append(f"Suggestions persisted: {n_suggestions}")
@@ -752,6 +802,67 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
                 await session.commit()
             except Exception:
                 pass
+            # Say so, so Steph is not left waiting on a reading that stopped.
+            from types import SimpleNamespace  # noqa: PLC0415
+
+            await _notify_org(SimpleNamespace(id=email_row.org_id), email_row, ExtractedDealInfo())
+
+
+def _message_id(raw_mime_b64: str | None) -> str | None:
+    """The forwarded email's Message-ID, so the ready email threads under it."""
+    if not raw_mime_b64:
+        return None
+    try:
+        msg = email_lib.message_from_bytes(base64.b64decode(raw_mime_b64))
+        mid = (msg.get("Message-ID") or "").strip()
+        return mid or None
+    except Exception:
+        return None
+
+
+def ready_email(email_row: Any, info: "ExtractedDealInfo") -> tuple[str, str]:
+    """Subject and body of the ready email: complete, or what is missing or off.
+
+    Brief on purpose (Steph 12-13): the status, the totals that do not add up,
+    what the OM does not print, and the link; the review page does the rest.
+    """
+    from app.services.om_presets import PRESET_LABELS  # noqa: PLC0415
+
+    subject = (email_row.subject or "").strip() or f"Deal from {email_row.sender_email}"
+    if not subject.lower().startswith("re:"):
+        subject = f"Re: {subject}"
+    from app.services.om_checks import summarize  # noqa: PLC0415
+
+    view = summarize(email_row.om_checks)
+    head = []
+    where = info.address or "(address not found)"
+    price = "${:,.0f}".format(info.asking_price) if info.asking_price else "price not found"
+    head.append(f"Read: {where}, asking {price}.")
+    preset = PRESET_LABELS.get(email_row.preset or "", "")
+    if preset:
+        head.append(f"Deal type: {preset}.")
+    lines = [" ".join(head), ""]
+    if getattr(email_row, "status", None) == "failed":
+        lines = [f"Status: could not be read ({email_row.error_message or 'unknown error'}).",
+                 "Open it to see what came in, or forward it again."]
+    elif view is None:
+        lines.append("Status: read, but not checked. Look over the numbers before creating the deal.")
+    elif view["complete"]:
+        lines.append(f"Status: complete. All {view['run']} checks tie.")
+    else:
+        lines.append(f"Status: needs a look ({view['tied']} of {view['run']} checks tie).")
+        if view["asks"]:
+            lines += ["", "Does not add up:"]
+            lines += [f"- {c.get('label')}: {c.get('detail')}" for c in view["asks"]]
+        if view["notes"]:
+            lines += ["", "Two places disagree (the statement or rent roll is used):"]
+            lines += [f"- {c.get('label')}: {c.get('detail')}" for c in view["notes"]]
+        if view["missing"]:
+            lines += ["", "Not in the OM: " + ", ".join(view["missing"]) + "."]
+        if not view["run"]:
+            lines.append("Nothing could be checked against a total.")
+    lines += ["", f"{settings.app_base_url}/ui/deals/email/{email_row.id}/review"]
+    return subject, "\n".join(lines)
 
 
 async def _notify_org(
@@ -759,55 +870,43 @@ async def _notify_org(
     email_row: Any,
     info: "ExtractedDealInfo",
 ) -> None:
-    """Send notification email to org members when files are staged and ready for review."""
-    if not settings.resend_api_key:
+    """Tell Steph the reading is done, and what it found.
+
+    Goes only to ``settings.om_notify_to``, never anyone else (Steph 12-13: no
+    notification goes outside). When that address forwarded the email, it is a
+    reply threaded under the forward; when someone else did, it is a separate
+    summary naming who sent it.
+    """
+    to = (settings.om_notify_to or "").strip()
+    if not settings.resend_api_key or not to:
         return
 
     try:
         import httpx
-        from sqlalchemy import select
 
-        from app.db import AsyncSessionLocal
-        from app.models.org import User
-
-        async with AsyncSessionLocal() as session:
-            result = await session.execute(
-                select(User)
-                .where(User.org_id == org.id, User.is_active == True)  # noqa: E712
-                .limit(5)
+        subject, body = ready_email(email_row, info)
+        payload: dict[str, Any] = {
+            "from": f"{settings.email_from_name} <{settings.email_from}>",
+            "to": [to],
+            "text": body,
+        }
+        sender = (email_row.sender_email or "").strip()
+        mid = _message_id(email_row.raw_mime_b64)
+        if sender.lower() == to.lower():
+            payload["subject"] = subject
+            if mid:
+                payload["headers"] = {"In-Reply-To": mid, "References": mid}
+        else:
+            payload["subject"] = f"OM read: {(email_row.subject or '').strip() or '(no subject)'}"
+            payload["text"] = f"Sent in by {sender or 'an unknown sender'}.\n\n{body}"
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.post(
+                "https://api.resend.com/emails",
+                json=payload,
+                headers={"Authorization": f"Bearer {settings.resend_api_key}"},
             )
-            users = result.scalars().all()
-
-        from app.services.om_presets import PRESET_LABELS
-
-        n_files = len(email_row.proforma_task_ids or [])
-        preset = PRESET_LABELS.get(email_row.preset or "", "pick on the review page")
-        for user in users:
-            if not user.email:
-                continue
-            subject = f"Deal ready to check: {info.address or email_row.subject or email_row.sender_email}"
-            body = (
-                f"{n_files} file{'s' if n_files != 1 else ''} read.\n\n"
-                f"From: {email_row.sender_email}\n"
-                f"Subject: {email_row.subject or '(no subject)'}\n"
-                f"Deal type: {preset}\n"
-                f"Address: {info.address or '(not found)'}\n"
-                f"Asking price: {'${:,.0f}'.format(info.asking_price) if info.asking_price else '(not found)'}\n\n"
-                f"Check the numbers against the OM pages and create the deal:\n"
-                f"{settings.app_base_url}/ui/deals/email/{email_row.id}/review"
-            )
-            payload = {
-                "from": f"{settings.email_from_name} <{settings.email_from}>",
-                "to": [user.email],
-                "subject": subject,
-                "text": body,
-            }
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                await client.post(
-                    "https://api.resend.com/emails",
-                    json=payload,
-                    headers={"Authorization": f"Bearer {settings.resend_api_key}"},
-                )
+        if resp.status_code >= 300:
+            logger.warning("Ready email refused (%s): %s", resp.status_code, resp.text[:300])
     except Exception as exc:
         logger.warning("Notification email failed: %s", exc)
 

@@ -496,6 +496,12 @@ ENGINEER_RULINGS = {
 }
 
 
+#: Driveway areas the engineer sizes, by ruling (Steph 2026-12-13).
+DRIVE_ENGINEER_RULINGS = {
+    "or/washington/hillsboro": "2026-12-13-hillsboro-driveway-engineer-sight-green",
+}
+
+
 def test_only_oregon_city_hillsboro_and_cornelius_cmu_leave_the_corner_area_to_the_engineer(
     layers,
 ) -> None:
@@ -508,11 +514,18 @@ def test_only_oregon_city_hillsboro_and_cornelius_cmu_leave_the_corner_area_to_t
     for k in marked:
         corner = layers[k].clear_vision.corner
         assert corner.status == "unsettled" or corner.unsettled_zones
-        # The drive's own area is not the ruling's: it still holds.
-        drive = layers[k].clear_vision.driveway
-        assert drive is None or not drive.engineer_set
+    # The drive's own area is the engineer's only where a ruling says so:
+    # Hillsboro (Steph 2026-12-13); every other city's drive area still holds.
+    drives = {
+        k: v.clear_vision.driveway.engineer_set
+        for k, v in layers.items()
+        if v.clear_vision is not None and v.clear_vision.driveway is not None
+        and v.clear_vision.driveway.engineer_set
+    }
+    assert drives == DRIVE_ENGINEER_RULINGS
+    assert layers["or/washington/hillsboro"].clear_vision.driveway.status == "unsettled"
     text = Path("flats/config/rulings.yaml").read_text(encoding="utf-8")
-    for rid in ENGINEER_RULINGS.values():
+    for rid in (*ENGINEER_RULINGS.values(), *DRIVE_ENGINEER_RULINGS.values()):
         assert f"- id: {rid}\n" in text
 
 
@@ -539,10 +552,13 @@ def test_the_engineer_set_key_is_checked_at_load() -> None:
             "source": "b.txt#L1", "note": "x" * 40}
     ok = _parse_clear_vision({"corner": {**base, "engineer_set": "r-1"}}, where="w", problems=[])
     assert ok.corner.engineer_set == "r-1"
+    # A drive's unsettled area too (Hillsboro, Steph 2026-12-13).
+    ok = _parse_clear_vision({"driveway": {**base, "engineer_set": "r-2"}}, where="w", problems=[])
+    assert ok.driveway.engineer_set == "r-2"
     for bad in (
         {"corner": {**base, "status": "read", "engineer_set": "r-1"}},
         {"corner": {**base, "engineer_set": ""}},
-        {"driveway": {**base, "engineer_set": "r-1"}},
+        {"driveway": {**base, "engineer_set": ""}},
     ):
         problems: list[str] = []
         _parse_clear_vision(bad, where="w", problems=problems)
@@ -560,6 +576,68 @@ def test_a_fit_held_only_by_the_engineer_set_area_is_green_with_its_flag() -> No
     # Any measured sight rule still binds: the drive's area holds it YELLOW.
     held = _screen(sight_corner_doubt=SIGHT_CORNER_ENGINEER, sight_driveway_doubt=True)
     assert held.triage is Triage.yellow and SIGHT_DRIVEWAY in held.reasons
+
+
+def test_a_fit_held_only_by_the_engineer_set_drive_area_is_green_with_its_flag() -> None:
+    from flats.score.flags import load_registry
+    from flats.score.screen import (
+        SIGHT_CORNER_UNSETTLED,
+        SIGHT_DRIVEWAY_ENGINEER,
+        SIGHT_DRIVEWAY,
+        Triage,
+    )
+
+    green = _screen(sight_driveway_engineer=True, sight_cite="Hillsboro DCS 230.5.1")
+    assert green.triage is Triage.green
+    assert SIGHT_DRIVEWAY_ENGINEER not in green.reasons and SIGHT_DRIVEWAY not in green.reasons
+    assert any(f.code == "SIGHT-DRIVEWAY-ENGINEER" for f in green.flags)
+    assert load_registry()["SIGHT-DRIVEWAY-ENGINEER"].severity < 3
+    # Any other sight hold still binds.
+    held = _screen(sight_driveway_engineer=True, sight_corner_doubt=SIGHT_CORNER_UNSETTLED)
+    assert held.triage is Triage.yellow and SIGHT_CORNER_UNSETTLED in held.reasons
+
+
+def test_the_bridge_flags_a_building_in_the_engineer_set_drive_area(monkeypatch) -> None:
+    from flats.geom import sight_triangle as sight_mod
+    from flats.ingest import quadfit
+    from flats.score.screen import LotFacts, Triage
+
+    monkeypatch.setattr(quadfit, "screen", lambda *a, **k: "rescreened")
+    monkeypatch.setattr(quadfit, "_if_signed", lambda *a, **k: "signed")
+    monkeypatch.setattr(quadfit, "_lane_in_from_street", lambda s: True)
+    monkeypatch.setattr(quadfit, "drive_width", lambda *a, **k: 12.0)
+    monkeypatch.setattr(sight_mod, "drive_mouth", lambda *a, **k: "mouth")
+    monkeypatch.setattr(sight_mod, "driveway_area", lambda *a, **k: "area")
+    lot_geom, edges = square()
+    green = SimpleNamespace(triage=Triage.green, colour=None)
+
+    @dataclasses.dataclass(frozen=True)
+    class _SE(_S):
+        envelope: object = None
+
+    def run(r, reaches: bool):
+        monkeypatch.setattr(sight_mod, "reaches", lambda *a, **k: reaches)
+        lot = SimpleNamespace(
+            clear_vision=SimpleNamespace(corner=None, driveway=r), lot_geom=lot_geom,
+            edges=edges, zone="R", layer_id=None,
+        )
+        s = _SE(LotFacts(driveway_spacing="clear", lot_sqft=10000), green, green,
+                {"fits": True, "lane": _ring(40, 0, 52, 30), "building": _ring(20, 30, 80, 60)},
+                design=SimpleNamespace(parking=SimpleNamespace(lane_width_ft=12.0)))
+        return quadfit.sight_driveway_checked(s, lot, None, policy=None, relief=None)
+
+    drive = dict(status="unsettled", kind="wedge", sight_ft=(500.0,), eye_back_ft=14.5,
+                 basis="lot_line", legs_ft=(), cite="Hillsboro DCS 230.5.1")
+    engineer = rule(**drive, engineer_set="2026-12-13-hillsboro-driveway-engineer-sight-green")
+    flagged = run(engineer, True)
+    assert flagged.facts.sight_driveway_engineer and not flagged.facts.sight_driveway_doubt
+    assert flagged.facts.sight_cite == "Hillsboro DCS 230.5.1"
+    assert flagged.screening == "rescreened"
+    clear = run(engineer, False)
+    assert not clear.facts.sight_driveway_engineer and clear.screening is green
+    # Without the ruling the same area holds (SIGHT_DRIVEWAY).
+    held = run(rule(**drive), True)
+    assert held.facts.sight_driveway_doubt and not held.facts.sight_driveway_engineer
 
 
 def test_the_bridge_flags_a_court_in_the_engineer_set_area(monkeypatch) -> None:

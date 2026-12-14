@@ -1030,14 +1030,24 @@ them. A name on one loan alone changes nothing.
   phase plan and again after debt sizing, gives each member's carry, for the
   run only, a custom principal schedule (`amortization: custom`, the plan as
   % of its balance at amortization start, zeros holding their place) plus
-  `linked_factor` = `D / interval months / issue principal`. Debt service,
+  `linked_factor` = `largest interval payment / interval months / issue
+  principal` (`linked_largest_payment`: with rounded principal, the level
+  payment plus up to half a step -- a quote's MADS, $1,275,625 for DBC, not
+  the unrounded $1,273,167). Debt service,
   payoff balances, coverage and the levered series read the member's custom
   schedule as for any custom-payment loan (§2.12); the sizer reads
   `linked_factor`, the same for every member, so their debt service adds up
-  to the level payment. Stored settings are untouched (same in-memory
-  mechanism as §2.13). Leftover-cash loans are never linked.
+  to the issue's largest payment. Because the plan's shape moves with the
+  members' amounts, compute re-plans after sizing and sizes again until the
+  factors settle (at most two extra passes). Stored settings are untouched
+  (same in-memory mechanism as §2.13). Leftover-cash loans are never linked.
 
-Tests: `tests/engines/test_linked_loans.py`.
+Tests: `tests/engines/test_linked_loans.py`; the whole DBC quote rebuilt as
+one deal and read back against its pages: `tests/engines/test_dbc_rebuild.py`
+(2027A sized to $14,730,000, DSRF $1,275,625, capitalized interest $571,725,
+OID $883,800, underwriter's discount $303,200, Sources = Uses, page 4 debt
+service identical 2032-2048 and within one $5,000 piece after, arbitrage
+yield / TIC / average coupon / average life to page 2).
 
 ### 2.15 Percent caps on what a loan may fund (Dec 2026, FOLLOWUPS 250 F)
 
@@ -1240,6 +1250,21 @@ line's note. The OpEx fallback (`ds_check < opex_monthly`) applies to
 `months` only. With several auto-sized loans the tax-exempt write-back takes
 the minimum on the totals, the sizer per loan — a small Sources/Uses residue
 is possible in that case.
+
+**Fixed-amount loans beside an engine-sized one (Dec 2026, 250 rebuild).**
+`max_annual_ds` and `tax_exempt_lesser_of` cover every scheduled loan of the
+deal, not only the auto-sized ones (a bond reserve covers the whole issue):
+a fixed-amount debt (`_fixed_debts_beside`: not auto, not a bridge, not
+retired by another source, not leftover-cash) adds `par × rule coefficient`
+to the sizer's fixed uses and its debt service to the booked reserve's basis.
+Its pre-funded interest (an IR / CI phase of its `carry.schedule`,
+`_compute_preop_carry_cost`) is likewise a fixed use and is booked into the
+Interest Reserve / Capitalized Construction Interest line. `months` and
+`fixed` are unchanged. A schedule's IR / CI months that run past
+construction with no lease-up IR pool to net income against (a bond's
+capitalized interest into operations) are booked at the full balance, the
+way the sizer funds them -- before, the sizer funded them and the Use line
+dropped them (Sources > Uses).
 
 **Earnings.** `operation_reserve_earnings_rate_pct` (annual %): from the
 month after the reserve is seeded (first stabilized month) until exit, the
@@ -2814,7 +2839,8 @@ The spread between the two is the "leverage amplification" — positive if lever
 
 - **Unlevered series** = `NCF + debt_service − financing`, where `financing` is the loan cash already inside NCF (refinance net proceeds +, exit prepay penalties −).
 - **Levered (equity) series** = `NCF + funded − payoff`: equity goes in first, up to the project's Equity Required (Uses − loans — the lender's usual order); after that each month's shortfall (negative NCF) is funded by each loan, grant or forgivable loan up to its amount, in stack order (a project's junction share on a multi-project deal), and equity takes the rest — equity is always the last funder, whatever its stack position (a takeout loan is skipped because its proceeds arrive in the refinance event). The waterfall's capital calls use the same order (`_allocate_equity_first`). At sale each loan repays `funded × payoff_fraction`; loan room never drawn against cash (reserves the loan funded) is neither funded nor repaid. A deal whose loans and grants cover the whole cost has no equity cash: the IRR card says "No equity in".
-- **`payoff_fraction`** = the loan's balance at sale ÷ principal, from its own payment schedule (`_exit_payoff_fraction`; custom payment terms honoured). The cash flow writes it as an informational exit item per loan, `"Loan Payoff Balance — {label}"` (`detail: loan_payoff_balance`, `capital_module_id`, `payoff_fraction`) — not in TPC, not in NCF. Bridges retired at refinance and forgiven / converted loans have none.
+- **`payoff_fraction`** = the loan's balance at sale ÷ principal, from its own payment schedule (`_loan_payoff_fractions`; custom payment terms honoured). The cash flow writes it as an informational exit item per loan, `"Loan Payoff Balance — {label}"` (`detail: loan_payoff_balance`, `capital_module_id`, `payoff_fraction`, and `payoff_fraction_by_period`: the same fraction for a sale at the end of each year before the real one, periods 12, 24, …) — not in TPC, not in NCF. Bridges retired at refinance and forgiven / converted loans have none.
+- **The investor export (FOLLOWUPS 256, 2026-12-12)** reads the same series through `underwriting_rollup.load_equity_inputs` / `equity_by_period` / `unlevered_by_period`. Underwriting Cash Flow: "Loan & Grant Draws" (what loans and grants fund, by year) and "Loan Repayments (leftover cash + payoff at sale)" rows join the Levered formula (`NOI + Capital Events + Draws + Repayments − Debt Service`), so `r_uw_cf_levered` — and the IRR / EM / CoC / WEM formulas on it — is the equity series by year; Unlevered = `NOI + Capital Events − refinance / prepay cash`. The per-year matrix's Levered / Unlevered CF rows are the two series by year, and "IRR (if exit at Y)" stops each series at period Y×12, adds a sale at year-Y NOI ÷ the project's exit cap, and repays each loan its `payoff_fraction_by_period` balance (the whole principal for rows computed before 12-12); a project already sold by then runs whole. Combined Unlevered IRR is XIRR on the summed unlevered series (refinance cash out). Project sheets' Levered / Unlevered / Cumulative rows likewise. "Loan Payoff Balance" items are never counted as capital events.
 - The cash flow engine writes `project_irr_levered` / `project_irr_unlevered`; the waterfall no longer overwrites them. `rollup_irr` / `rollup_em` (Underwriting tab, investor export hero, combined sensitivity grid) use `rollup_equity_series`, the same series summed across projects.
 
 **Waterfall loan tiers (same fix).** A loan's interest and principal are paid in the cash flow's debt service, so the waterfall no longer accrues interest on debt modules (it used to, and its debt tiers took that "interest" out of the post-debt-service cash — equity's operating distributions). A debt tier now pays only at sale: the payoff fraction × what the waterfall funded through capital calls.
@@ -2878,11 +2904,10 @@ projects for scenario-wide display).
 waterfall. Cumulative levered CF resets to the operating reserve at first
 stabilized month — see §6.3.
 
-**Known gap (2026-12-10).** Despite the name, this row is NCF: loan
-proceeds and the loan payoff at sale are not in it. The Levered IRR is
-priced on the equity series instead (§7.6). The investor export's per-year
-"Levered Cash Flow" and "Levered IRR (if exit at Y)" rows still read NCF —
-FOLLOWUPS 256.
+**Not NCF (2026-12-12).** NCF holds no loan proceeds and no loan payoff
+at sale. The Levered IRR is priced on the equity series (§7.6), and the
+investor export's annual Levered Cash Flow rows and "IRR (if exit at Y)"
+matrix read that series too (FOLLOWUPS 256).
 
 ### Unlevered Cash Flow [investor, app]
 
@@ -3770,9 +3795,9 @@ These data points have a named cell on the workbook (so Excel formulas can refer
 
 | Field | Value |
 |---|---|
-| **Definition** | Net cash flow available to equity per period = NCF − Debt Service + Capital Events − Equity Calls. |
+| **Definition** | Cash to and from equity per year: the equity series (§7.6) = NOI + Capital Events + Loan & Grant Draws + Loan Repayments (negative) − Debt Service. |
 | **Named Range** | `r_uw_cf_levered` (annual row range on Underwriting Cash Flow) |
-| **App Calc/Use** | `app/engines/cashflow.py` computes monthly per-period; `_build_uw_cashflow` aggregates to annual columns and registers `r_uw_cf_levered` as the row range. |
+| **App Calc/Use** | `app/engines/underwriting_rollup.equity_by_period` (with its drawn / repaid parts) by year; `_build_uw_cashflow` writes the Levered row as a formula over NOI, Capital Events, `r_uw_cf_debt_proceeds`, `r_uw_cf_loan_repayments` and Debt Service, and registers `r_uw_cf_levered`. |
 | **App Notes** | Includes capital events (sale proceeds, refi) and equity calls — distinct from [Net Cash Flow (Pro Forma)](#net-cash-flow-pro-forma) which excludes both. |
 | **Excel Formula** | (annual row; per-cell engine-written) |
 | **Excel Notes** | Consumed by [Combined Levered IRR](#combined-levered-irr) via `IRR()` and [Combined Equity Multiple](#combined-equity-multiple) via `SUMIF`. Annual aggregation loses sub-year equity-call/distribution timing — primary parity gap vs engine's monthly XIRR. |
