@@ -30,7 +30,12 @@ notes: >-
   names, or a line the figure partly colours is unread (the widest, 96 ft)
   and holds the lot (MEASURE-ROW-WIDTH-UNREAD); a street it leaves out reads
   Local (58 ft, 66 in CC) only where Metro and OpenStreetMap both call it
-  residential.
+  residential. Since 2026-12-14 (fg-street-width) an unread line on a street
+  the City owns (Washington County's road-owner layers) keeps the widest
+  strip but no longer holds the lot: 96 ft is the widest the code and the
+  TSP print for any City street (the five-lane TV Highway's 100-112 is
+  ODOT's); county, state, private and unverified roads and the 19th
+  Avenue / Pacific Avenue couplet still hold it.
 
 ingest:
   geoid: null
@@ -134,6 +139,26 @@ code:
   title: "Forest Grove Transportation System Plan (Ord. 2014-03), 8.1.1 Functional Classification Definitions and 8.1.2 Proposed Changes (Figure 8-1)"
   start: "Arterials can be defined by regional level connectivity"
   end: "Parking has generally been a minor transportation issue"
+  extraction: plain
+  allow_thin: true
+# Two more passages (fg-street-width, 2026-12-14): 3.4.2 Roadway
+# Jurisdiction (ODOT's two highways named; the rest the county's or the
+# city's, Figure 3-5 a picture) and 8.6.1 Street Cross Sections (Figures 8-2
+# to 8-6, the right-of-way each sample section prints).
+- id: "tsp.2014.jurisdiction"
+  url: https://www.forestgrove-or.gov/Archive.aspx?ADID=236
+  title: "Forest Grove Transportation System Plan (Ord. 2014-03), 3.4.2 Roadway Jurisdiction"
+  start: "3.4.2 Roadway Jurisdiction"
+  nth: 2
+  end: "3.4.3 Roadway Characteristics"
+  extraction: plain
+  allow_thin: true
+- id: "tsp.2014.cross-sections"
+  url: https://www.forestgrove-or.gov/Archive.aspx?ADID=236
+  title: "Forest Grove Transportation System Plan (Ord. 2014-03), 8.6.1 Street Cross Sections (Figures 8-2 to 8-6)"
+  start: "8.6.1 Street Cross Sections"
+  nth: 2
+  end: "The City of Forest Grove will need to coordinate"
   extraction: plain
   allow_thin: true
 # Ordinance 2022-05 amended the TSP's Table 3-6 (Major Street Network
@@ -292,7 +317,12 @@ defaults:
   #
   # A line whose class is not read takes the widest the table prints, the
   # Principal Arterial's 90-96 ft at the top of its range (ruling
-  # 2026-10-14-road-dedication), and is held anyway (WIDTHS_UNREAD).
+  # 2026-10-14-road-dedication), and is held (WIDTHS_UNREAD) unless the City
+  # owns the street: the TSP's sample sections print no City street wider
+  # (tsp.2014.cross-sections.txt#L14-L17,L29,L47,L56,L85,L87; the five-lane
+  # TV Highway's 100-112 is ODOT's), so 96 bounds it (dedication.py
+  # OWNED_BOUND, fg-street-width 2026-12-14; rulings.yaml
+  # 2026-12-14-fg-city-street-widest-width).
   row_to_centerline_every_street_width_ft:
     value: 96
     cite: "Forest Grove FGDC 17.8.610 Table 8-7, Principal Arterial minimum right-of-way '90-96 feet', the widest the table prints, top of range; taken by a street line whose class the screen cannot read (17.8.610 A.2 and I)"

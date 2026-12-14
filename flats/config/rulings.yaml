@@ -9556,3 +9556,48 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+- id: 2026-12-14-fg-city-street-widest-width
+  kind: ruling
+  date: 2026-12-14
+  scope:
+    county: washington
+    city: forest-grove
+  question: >-
+    FGDC 17.8.610 I widens an existing right-of-way "of less than standard
+    width" at development, to Table 8-7's minimum by the class the TSP sets
+    (E.1.a). The TSP's Figure 8-1 is a scan whose colours the screen does not
+    read as classes, so a line off a plain local street takes the widest
+    width (96 ft) and was held YELLOW (MEASURE-ROW-WIDTH-UNREAD). Does a lot
+    that fits behind that widest strip still need the class read?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. No, on a street
+    the City owns: 96 ft (Table 8-7's Principal Arterial top) is the widest
+    the code prints, and the TSP's sample sections print no City street
+    wider (three-lane arterial 70, collector 60-70, neighborhood route 54,
+    local 50, commercial or industrial local 60; the five-lane TV Highway's
+    100-112 is ODOT's). A lot that fits behind the widest strip fits behind
+    any class's. Washington County's road maintenance jurisdiction layers say
+    who owns each line. What is left is E.1's "decision about desired
+    right-of-way width" above the printed minimum, a judgement: inside the
+    UGB the lot is GREEN with the CLEAR-OBJECTIVE flag it already carries
+    (by analogy to 2026-10-15-clear-objective-green-flag). Still held: a
+    county, state, private or unverified road, a street the owner layers do
+    not draw, the 19th Avenue / Pacific Avenue couplet (a Metro Boulevard
+    "with additional features and requirements beyond the typical arterial
+    cross-section"), and a lot whose lines are unread.
+  effect: >-
+    flats/config/areas/or/washington/forest-grove/road-owner.geojson (the
+    county's layers 24 and 25, fetched 2026-12-14) feeds
+    street_owner_forest_grove; dedication.OWNED_BOUND lets
+    quadfit.row_width_unread_checked pass an unread public line the City
+    owns. The strip is unchanged (the widest). Moves only YELLOW -> GREEN, on
+    Forest Grove lots whose only hold was MEASURE-ROW-WIDTH-UNREAD on City
+    streets.
+  source: coordinator brief fg-street-width 2026-12-14, by analogy to 2026-10-14-road-dedication (an unranked street at its worst case) and 2026-10-15-clear-objective-green-flag
+  encoded_in:
+    - flats/geom/dedication.py
+    - flats/geom/street_class.py
+    - flats/ingest/quadfit.py
+    - flats/config/areas/or/washington/forest-grove/road-owner.geojson
+    - flats/config/jurisdictions/or/washington/forest-grove.yaml

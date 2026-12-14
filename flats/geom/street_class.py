@@ -668,6 +668,25 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         traced="or/washington/forest-grove/street-class.geojson",
         serves=("or/washington/forest-grove",),
     ),
+    # Who owns each Forest Grove street, for the dedication's hold alone
+    # (flats/geom/dedication.py OWNED_BOUND; fg-street-width, 2026-12-14).
+    # Washington County's road maintenance jurisdiction layers (RdOwner per
+    # line), kept as the county serves them in a file (``owner_read`` derived
+    # there: a built street the City owns, off the 19th Avenue / Pacific
+    # Avenue couplet). A line the City owns ranks 0; a county, state, private
+    # or unverified line, a City alley, private road or unimproved strip, the
+    # couplet, and a street the file does not draw rank nothing. Matched by
+    # position (the file carries no PREFIX / STREETNAME / FTYPE), every sample
+    # point of a lot line reading the same.
+    "street_owner_forest_grove": ClassSpec(
+        field="owner_read",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Forest Grove street": 0},
+        access=False,
+        traced="or/washington/forest-grove/road-owner.geojson",
+        serves=("or/washington/forest-grove",),
+    ),
     # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved
     # to the Public Works Standards") and A5.409 dedicate a street that does
     # not meet city standards "per Section A5.501 and the Public Works

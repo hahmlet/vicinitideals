@@ -526,6 +526,8 @@ BUCKETS: dict[str, dict[int, str]] = {
     # Forest Grove: only a street Figure 8-1 leaves out that Metro and
     # OpenStreetMap both call local ranks (``unlisted`` 0); nothing else.
     "street_row_forest_grove": {0: "local"},
+    # Forest Grove's road owners (OWNED_BOUND): a built street the City owns.
+    "street_owner_forest_grove": {0: "city"},
     # Table 18.910.1 rows: Arterial, Collector, Neighborhood Route, Local.
     # The TSP's Principal Arterial (99W, Barbur Blvd) takes the Arterial row,
     # the only one the table prints for it; a Freeway has no row (unread). A
@@ -572,6 +574,7 @@ READS: dict[str, tuple[str, ...]] = {
     "street_row_wilsonville": ("or/clackamas/wilsonville",),
     "street_row_clackamas_city": ("or/clackamas/gladstone", "or/clackamas/sandy"),
     "street_row_forest_grove": ("or/washington/forest-grove",),
+    "street_owner_forest_grove": ("or/washington/forest-grove",),
     # Read for the class alone (FOLLOWUPS 222): West Linn's distance is one
     # figure for every street, but a line on Highway 43 or a freeway, or one
     # the map does not class, is held (:data:`WIDTHS_UNREAD`).
@@ -635,16 +638,19 @@ WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
     # Transportation System Plan (E.1.a, #L42-L43). The plan's Figure 8-1 is
     # traced (street_row_forest_grove) but its colours are not read as
     # classes: only a street it leaves out that Metro and OpenStreetMap both
-    # call local is read (the Local rows). Every other line -- one the figure
-    # or the county map draws, a Table 3-6 street, a state highway, a private
-    # road, a street the sources disagree on -- takes the widest and holds the
-    # lot (lane forest-grove-streets, 2026-12-09).
+    # call local is read (the Local rows). Every other line takes the widest,
+    # 96 ft. That bounds every street the City owns (:data:`OWNED_BOUND`,
+    # fg-street-width 2026-12-14), so such a line is not held; a line on a
+    # county, state, private or unverified road, the 19th Avenue / Pacific
+    # Avenue couplet, or a street Washington County's owner layer does not
+    # draw, still holds the lot.
     "or/washington/forest-grove": (
         "street_row_forest_grove",
         "Forest Grove FGDC 17.8.610 I and Table 8-7: a right-of-way narrower than its class's "
         "standard is widened at development, to the class the Transportation System Plan sets; a "
-        "street line that is not a plain local street, or on a county, state or private road, has "
-        "a class the screen cannot read",
+        "street line the City does not own (a county, state or private road, or one Washington "
+        "County's road-owner map does not draw), or on the 19th Avenue / Pacific Avenue boulevard "
+        "couplet, may take a width no held text prints",
     ),
     "or/clackamas/wilsonville": (
         "street_row_wilsonville",
@@ -712,6 +718,46 @@ WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
         "plan is not held, so no street line's width is read",
     ),
 }
+
+
+#: Layers of :data:`WIDTHS_UNREAD` where a line whose class is unread is
+#: still bounded, because the widest width the screen cuts it at is the widest
+#: the code and plan print for any street the city owns, and another map says
+#: who owns it: ``layer -> (owner map key, the bucket that map gives a street
+#: the city owns)``. Such a line keeps the widest strip and is not held
+#: (:func:`flats.ingest.quadfit.row_width_unread_checked`).
+#:
+#: Forest Grove (fg-street-width, 2026-12-14). The widest the code prints is
+#: Table 8-7's Principal Arterial "90-96 feet" (17.8.610.txt#L65), the
+#: ``row_to_centerline_every_street_width_ft`` an unread line takes. The
+#: TSP, the approved street plan of E's "Unless otherwise indicated" (#L38)
+#: and E.1.a's "Standards for specific streets" (#L43), prints its sample
+#: sections narrower -- a three-lane arterial 70 ft, a collector 60-70, a
+#: neighborhood route 54, a local street 50, a commercial or industrial
+#: local street 60 (tsp.2014.cross-sections.txt#L17,L29,L47,L56,L85,L87) --
+#: save the five-lane TV Highway's 100-112 (#L14-L16), an ODOT road, and the
+#: 19th Avenue / Pacific Avenue couplet, a Metro Boulevard "with additional
+#: features and requirements beyond the typical arterial cross-section"
+#: (#L11-L12), which the owner file leaves unread. The TSP says only that the
+#: other roads are the county's or the city's (tsp.2014.jurisdiction.txt
+#: #L2-L6) and draws which as a picture (Figure 3-5); Washington County's
+#: road maintenance jurisdiction layers say it per line
+#: (``street_owner_forest_grove``). What is left is E.1's decision on a
+#: "desired right-of-way width" above the printed minimum (#L41): a
+#: judgement, which inside the UGB leaves the lot GREEN with CLEAR-OBJECTIVE
+#: (rulings.yaml 2026-12-14-fg-city-street-widest-width, a coordinator call
+#: by analogy to 2026-10-15-clear-objective-green-flag).
+OWNED_BOUND: dict[str, tuple[str, str]] = {
+    "or/washington/forest-grove": ("street_owner_forest_grove", "city"),
+}
+
+
+def owned_bound(layer_id: str | None) -> tuple[str, str] | None:
+    """What :data:`OWNED_BOUND` holds for ``layer_id``'s place, or None."""
+    for place, held in OWNED_BOUND.items():
+        if layer_id and (layer_id == place or layer_id.startswith(f"{place}/")):
+            return held
+    return None
 
 
 def widths_unread(layer_id: str | None) -> tuple[str, str] | None:
