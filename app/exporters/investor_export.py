@@ -2419,6 +2419,21 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
     _projects_list = ctx.get("projects") or []
     _streams_by_project = ctx.get("income_streams") or {}
     _expense_lines_by_project = ctx.get("expense_lines") or {}
+    # Engine effects of an applied affordable plan (FOLLOWUPS 273): written
+    # as extra rows inside the bullet SUM ranges so the totals stay formulas.
+    _affordable = _affordable_adjustments_annual(cash_flow_items)
+
+    def _emit_affordable_rows(specs) -> None:
+        nonlocal cur_row
+        for key, adj_label in specs:
+            series = _affordable.get(key)
+            if not series:
+                continue
+            cur_row += 1
+            _write_affordable_adjustment_row(
+                ws, cur_row, label_col=2, first_col=3, label=adj_label,
+                series=series, year_cols=year_cols,
+            )
 
     def _emit_project_bullet_rows(slug_map: dict, items_by_project: dict,
                                    get_label, get_y1_formula, get_yn_formula, *,
@@ -2477,6 +2492,8 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_opex_{slug}_escalation_pct)",
                 filter_fn=lambda ln: _coerce_decimal(ln.annual_amount or 0) > 0,
             )
+            if cur_row >= first_opex_bullet:
+                _emit_affordable_rows(_AFF_OPEX_ROWS)
             last_opex_bullet = cur_row
             cur_row += 1
             ws.cell(row=cur_row, column=2, value=label).font = FONT_LABEL
@@ -2517,6 +2534,8 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                     or _coerce_decimal(s.amount_fixed_monthly or 0) > 0
                 ),
             )
+            if cur_row >= first_rev_bullet:
+                _emit_affordable_rows(_AFF_REVENUE_ROWS)
             last_rev_bullet = cur_row
             cur_row += 1
             ws.cell(row=cur_row, column=2, value=label).font = FONT_LABEL
@@ -2656,6 +2675,154 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
 
     freeze_top(ws, row=3)
     print_landscape(ws)
+
+
+# ── Affordable units for a property tax exemption (FOLLOWUPS 273) ───────────
+#
+# When a project's affordable toggle is on, the engine caps the affordable
+# units' rent, takes the exempt share off the property tax and books the RAMP
+# water/sewer credit as a negative expense, from the exemption start (often
+# mid-hold). The Pro Forma's revenue and OpEx rows are formulas grown from
+# the Assumptions Y1 inputs, so they cannot see those effects; these labelled
+# rows carry them in, per year, from the engine's line items.
+
+_AFF_RENT_CAP_LABEL = "Less: Affordable Rent Caps (NPLTE)"
+_AFF_TAX_LABEL = "Less: Property Tax Exemption (NPLTE)"
+_AFF_RAMP_LABEL = "Less: RAMP Water/Sewer Credit"
+_RAMP_LINE_LABEL = "RAMP Water/Sewer Credit"
+_AFF_REVENUE_ROWS: tuple[tuple[str, str], ...] = (("rent_caps", _AFF_RENT_CAP_LABEL),)
+_AFF_OPEX_ROWS: tuple[tuple[str, str], ...] = (
+    ("tax_exemption", _AFF_TAX_LABEL),
+    ("ramp_credit", _AFF_RAMP_LABEL),
+)
+
+
+def _affordable_adjustments_annual(
+    items_by_project: dict[UUID, list[CashFlowLineItem]],
+) -> dict[str, dict[int, Decimal]]:
+    """Per-year, signed (negative) effects of an applied affordable plan:
+
+    - ``rent_caps``: rent the capped units give up, before vacancy (the
+      Pro Forma's Vacancy Loss row already reads the engine's vacancy on
+      the capped rent) and after bad debt and concessions (which the Pro
+      Forma does not show), so the sheet's EGI moves exactly as the
+      engine's: ``-(net_rent_given_up + rent_given_up x vacancy share)``.
+    - ``tax_exemption``: ``-tax_exempt_amount`` on property-tax lines.
+    - ``ramp_credit``: the "RAMP Water/Sewer Credit" expense line (already
+      negative).
+
+    Only keys with a nonzero year are returned, so a deal without the
+    feature gets ``{}`` and its workbook is unchanged.
+    """
+    out: dict[str, dict[int, Decimal]] = {
+        "rent_caps": {}, "tax_exemption": {}, "ramp_credit": {},
+    }
+    for items in items_by_project.values():
+        for li in items:
+            adj = li.adjustments if isinstance(li.adjustments, dict) else {}
+            category = str(getattr(li.category, "value", li.category) or "")
+            year = _period_to_year(li.period)
+            if category == "income":
+                cap = adj.get("affordable")
+                if not isinstance(cap, dict) or not cap.get("capped"):
+                    continue
+                gross = _coerce_decimal(cap.get("rent_given_up")) or Decimal(0)
+                net = _coerce_decimal(cap.get("net_rent_given_up"))
+                if net is None:
+                    amount = gross
+                else:
+                    occ = (_coerce_decimal(adj.get("occupancy_pct")) or Decimal(0)) / Decimal(100)
+                    amount = net + gross * (Decimal(1) - occ)
+                bucket = out["rent_caps"]
+                bucket[year] = bucket.get(year, Decimal(0)) - amount
+            elif category == "expense":
+                saved = _coerce_decimal(adj.get("tax_exempt_amount"))
+                if saved:
+                    bucket = out["tax_exemption"]
+                    bucket[year] = bucket.get(year, Decimal(0)) - saved
+                if (
+                    (li.label or "").strip() == _RAMP_LINE_LABEL
+                    or adj.get("detail") == "ramp_credit"
+                ):
+                    bucket = out["ramp_credit"]
+                    bucket[year] = bucket.get(year, Decimal(0)) + (
+                        _coerce_decimal(li.net_amount) or Decimal(0)
+                    )
+    return {
+        key: series for key, series in out.items()
+        if any(abs(v) >= Decimal("0.005") for v in series.values())
+    }
+
+
+def _write_affordable_adjustment_row(
+    ws, row: int, *, label_col: int, first_col: int, label: str,
+    series: dict[int, Decimal], year_cols: list[int],
+) -> None:
+    """One labelled engine-value row (hint style, like the bullet rows)."""
+    ws.cell(row=row, column=label_col, value=f"   {label}").font = FONT_HINT
+    for col_offset, year in enumerate(year_cols):
+        cell = ws.cell(
+            row=row, column=first_col + col_offset,
+            value=_to_excel_number(series.get(year, Decimal(0))),
+        )
+        cell.number_format = ACCOUNTING
+        cell.font = FONT_HINT
+        cell.alignment = ALIGN_RIGHT
+
+
+def _affordable_analyses(ctx: dict) -> dict[UUID, dict]:
+    """``{project_id: OperationalOutputs.affordable_analysis}`` for the
+    projects that carry one."""
+    out: dict[UUID, dict] = {}
+    for pid, outputs in (ctx.get("outputs") or {}).items():
+        analysis = getattr(outputs, "affordable_analysis", None)
+        if isinstance(analysis, dict) and analysis:
+            out[pid] = analysis
+    return out
+
+
+def _fmt_long_date(iso: object) -> str | None:
+    try:
+        d = _date.fromisoformat(str(iso))
+    except (TypeError, ValueError):
+        return None
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def _affordable_notes(analysis: dict) -> list[str]:
+    """Plain-English lines for the Unit Mix sheet's affordable notes block."""
+    def money(v: object) -> str:
+        return f"${float(_coerce_decimal(v) or 0):,.0f}"
+
+    lines: list[str] = []
+    lines.append(f"Program: {analysis.get('rule_name') or 'Property tax exemption'}")
+    if analysis.get("applied"):
+        lines.append("Applied to this pro forma: affordable rents are capped and the "
+                     "exempt share of property tax is removed from the cash flow.")
+    else:
+        lines.append("Not applied (suggestion only): the pro forma charges full rent "
+                     "and full property tax. Turn on the affordable toggle to apply it.")
+    lines.append(f"Affordable units: {int(analysis.get('exempt_units') or 0)} of "
+                 f"{int(analysis.get('total_units') or 0)}")
+    tier = {"tier_a": "RAMP tier A", "tier_b": "RAMP tier B"}.get(
+        analysis.get("tier") or "", "no RAMP tier")
+    share = float(_coerce_decimal(analysis.get("low_income_share_pct")) or 0)
+    lines.append(f"Low-income share of floor area: {share:.1f}% ({tier})")
+    lines.append(
+        f"Test year: annual gain {money(analysis.get('annual_gain'))} = tax saved "
+        f"{money(analysis.get('tax_saved'))} + RAMP credit "
+        f"{money(analysis.get('ramp_credit'))} - rent given up "
+        f"{money(analysis.get('rent_given_up'))}"
+    )
+    start = _fmt_long_date(analysis.get("exempt_start"))
+    if start:
+        lines.append(f"Exemption starts: {start}")
+    cap_start = _fmt_long_date(analysis.get("cap_start"))
+    if cap_start and cap_start != start:
+        lines.append(f"Rent caps start: {cap_start}")
+    for warning in analysis.get("warnings") or []:
+        lines.append(f"• {warning}")
+    return lines
 
 
 def _write_breakout_table(
@@ -3984,8 +4151,14 @@ def _build_unit_mix_sheet(ws, registry: CellRegistry, ctx: dict) -> None:
     """Unit Mix — per-project breakdown of unit types, rents, and gap."""
     projects: list[Project] = ctx["projects"]
     unit_mix_by_project: dict[UUID, list] = ctx.get("unit_mix") or {}
+    # Affordable units for a property tax exemption (FOLLOWUPS 273): a
+    # 13th column with each type's verdict and a notes block per project,
+    # only when some project carries an analysis.
+    analyses = _affordable_analyses(ctx)
+    n_cols = 13 if analyses else 12
 
-    set_widths(ws, [28, 7, 7, 10, 8, 16, 16, 16, 10, 22, 18, 18])
+    set_widths(ws, [28, 7, 7, 10, 8, 16, 16, 16, 10, 22, 18, 18,
+                    *([48] if analyses else [])])
     print_landscape(ws)
 
     has_any = any(unit_mix_by_project.get(p.id) for p in projects)
@@ -4003,15 +4176,23 @@ def _build_unit_mix_sheet(ws, registry: CellRegistry, ctx: dict) -> None:
         if not units:
             continue
 
-        section_label(ws, row, project.name or "Project", span_cols=12)
+        section_label(ws, row, project.name or "Project", span_cols=n_cols)
         row += 1
         header_row(
             ws, row,
             ["Unit Type", "Beds", "Baths", "Avg SF", "Count",
              "In-Place Rent", "Market Rent", "Rent Gap ($)", "L-t-L %",
-             "Strategy", "Monthly Rev (In-Place)", "Monthly Rev (Market)"],
+             "Strategy", "Monthly Rev (In-Place)", "Monthly Rev (Market)",
+             *(["Affordable (tax exemption)"] if analyses else [])],
         )
         row += 1
+        analysis = analyses.get(project.id)
+        aff_types = (analysis or {}).get("types") or []
+        aff_by_key = {str(t.get("key")): t for t in aff_types if isinstance(t, dict)}
+        aff_by_label = {
+            str(t.get("label") or "").strip().lower(): t
+            for t in aff_types if isinstance(t, dict)
+        }
 
         proj_ip_total = Decimal(0)
         proj_mkt_total = Decimal(0)
@@ -4081,6 +4262,16 @@ def _build_unit_mix_sheet(ws, registry: CellRegistry, ctx: dict) -> None:
 
             ws.cell(row=row, column=10, value=strategy).font = FONT_VALUE
             ws.cell(row=row, column=10).alignment = ALIGN_LEFT
+            if analysis is not None:
+                aff = aff_by_key.get(str(um.id)) if um.id is not None else None
+                if aff is None:
+                    aff = aff_by_label.get(str(um.label or "").strip().lower())
+                aff_c = ws.cell(
+                    row=row, column=13,
+                    value=(aff or {}).get("note") or _DASH,
+                )
+                aff_c.font = FONT_VALUE
+                aff_c.alignment = ALIGN_WRAP
             row += 1
 
         ws.cell(row=row, column=1, value=f"Total — {project.name or 'Project'}").font = FONT_LABEL
@@ -4096,6 +4287,24 @@ def _build_unit_mix_sheet(ws, registry: CellRegistry, ctx: dict) -> None:
             if fmt:
                 c.number_format = fmt
         row += 2
+
+        if analysis is not None:
+            title = "Affordable units — property tax exemption"
+            if len(projects) > 1:
+                title += f" — {project.name or 'Project'}"
+            section_label(ws, row, title, span_cols=n_cols)
+            row += 1
+            for note in _affordable_notes(analysis):
+                cell = ws.cell(row=row, column=1, value=note)
+                cell.font = FONT_HINT
+                cell.alignment = ALIGN_WRAP
+                ws.merge_cells(
+                    start_row=row, start_column=1, end_row=row, end_column=n_cols,
+                )
+                if len(note) > 160:
+                    ws.row_dimensions[row].height = 30
+                row += 1
+            row += 1
 
     freeze_top(ws, row=3)
     _ = registry  # reserved for future per-row named ranges
@@ -7443,15 +7652,68 @@ def _write_pf_table(
     }
     field_row: dict[str, int] = {}
 
+    # Applied affordable plan (FOLLOWUPS 273): Y0/Y1 here are engine values
+    # (already capped / exempt) and Y2+ grow from Y1, which would miss an
+    # exemption that starts mid-hold. So the total row becomes a formula
+    # over a "before" row (engine Y0/Y1 with the effect added back, then the
+    # usual growth chain) plus labelled engine-value adjustment rows.
+    _affordable = _affordable_adjustments_annual(cash_flow_items_for_scope)
+    _aff_split: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
+        "gross_revenue": (
+            "Gross Revenue (before affordable rent caps)", _AFF_REVENUE_ROWS),
+        "operating_expenses": (
+            "Operating Expenses (before tax exemption)", _AFF_OPEX_ROWS),
+    }
+    sum_rows: dict[str, list[int]] = {}
+
     cur_row = start_row
     for label, field in _PF_ROWS:
+        split = _aff_split.get(field)
+        adj_specs = (
+            [(key, lbl) for key, lbl in split[1] if _affordable.get(key)]
+            if split else []
+        )
+        if adj_specs:
+            base_row = cur_row
+            ws.cell(row=base_row, column=1, value=split[0]).font = FONT_LABEL
+            base_growth = _GROWTH_CHAIN_FIELDS.get(field)
+            for col_offset, year in enumerate(year_cols):
+                col_idx = 2 + col_offset
+                if base_growth and col_offset >= 2:
+                    prev_col = get_column_letter(col_idx - 1)
+                    value = f"={prev_col}{base_row}*(1+{base_growth})"
+                else:
+                    engine_value = annual.get(year, {}).get(field, Decimal(0))
+                    effect = sum(
+                        (_affordable[key].get(year, Decimal(0)) for key, _ in adj_specs),
+                        Decimal(0),
+                    )
+                    value = _to_excel_number(engine_value - effect)
+                cell = ws.cell(row=base_row, column=col_idx, value=value)
+                cell.number_format = ACCOUNTING
+                cell.font = FONT_VALUE
+                cell.alignment = ALIGN_RIGHT
+            parts = [base_row]
+            for key, adj_label in adj_specs:
+                cur_row += 1
+                _write_affordable_adjustment_row(
+                    ws, cur_row, label_col=1, first_col=2, label=adj_label,
+                    series=_affordable[key], year_cols=year_cols,
+                )
+                parts.append(cur_row)
+            cur_row += 1
+            sum_rows[field] = parts
         ws.cell(row=cur_row, column=1, value=label).font = FONT_LABEL
         field_row[field] = cur_row
         derived = _DERIVED_FORMULA_FIELDS.get(field)
         growth_name = _GROWTH_CHAIN_FIELDS.get(field)
         for col_offset, year in enumerate(year_cols):
             col_idx = 2 + col_offset
-            if derived:
+            if field in sum_rows:
+                col_letter = get_column_letter(col_idx)
+                formula = "=" + "+".join(f"{col_letter}{r}" for r in sum_rows[field])
+                cell = ws.cell(row=cur_row, column=col_idx, value=formula)
+            elif derived:
                 operands: list[str] = []
                 for spec in derived:
                     sign, operand_field = spec[0], spec[1:]
@@ -7490,6 +7752,10 @@ def _write_pf_table(
                 cell = ws.cell(row=cur_row, column=col_idx, value=formula)
             else:
                 value = annual.get(year, {}).get(field, Decimal(0))
+                if field == "vacancy_loss":
+                    # Signed negative, as on the Underwriting Pro Forma
+                    # (commit e7ba809): EGI = GrossRev + Vacancy.
+                    value = -value
                 cell = ws.cell(
                     row=cur_row, column=col_idx,
                     value=_to_excel_number(value),

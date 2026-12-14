@@ -840,10 +840,19 @@ async def settings_organization(
     org_default_template_id = str(org.default_template_id) if org and org.default_template_id else None
     user_default_template_id = str(user.default_template_id) if user.default_template_id else None
 
+    # Affordable units rule sets (FOLLOWUPS 273): built-in, with the org's saved ones over them.
+    from app.settings.affordable import load_affordable_config, org_affordable_rows, RULE_SETS_KEY
+    affordable_rule_sets, affordable_bar = await load_affordable_config(session, user.org_id)
+    affordable_rules_customized = bool(
+        (await org_affordable_rows(session, user.org_id)).get(RULE_SETS_KEY))
+
     return templates.TemplateResponse(
         request,
         "settings_organization.html",
         {
+            "affordable_rule_sets": affordable_rule_sets,
+            "affordable_bar": float(affordable_bar),
+            "affordable_rules_customized": affordable_rules_customized,
             "org": org,
             "org_users": org_users,
             "pending_members": pending_members,

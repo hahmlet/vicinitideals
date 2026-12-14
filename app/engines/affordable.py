@@ -361,9 +361,9 @@ def analyse(types: list[UnitType], facts: DealFacts, rule: dict, bar: Decimal) -
             chosen_a[r["key"]] = chosen_a.get(r["key"], 0) + take
             topped[r["key"]] = take
             need -= unit_sf * take
-        if need <= ZERO and plan_b and _total(rows_a, chosen_a) <= _total(rows_b, plan_b):
-            tier, rows, chosen, topped = "tier_b", rows_b, plan_b, {}
-        elif need <= ZERO:
+        # Take the top-up only when it is net positive for NOI: its total
+        # gain at tier A must beat the tier B plan (0 when nothing pays at B).
+        if need <= ZERO and _total(rows_a, chosen_a) > _total(rows_b, plan_b):
             tier, rows, chosen = "tier_a", rows_a, chosen_a
         else:
             tier, rows, chosen, topped = ("tier_b" if plan_b else None), rows_b, plan_b, {}

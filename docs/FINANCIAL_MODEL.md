@@ -1963,6 +1963,32 @@ All expense lines carry a `category` label drawn from `STANDARD_OPEX_CATEGORIES`
 
 `"Other"` is the catch-all. The investor export groups by this exact label; typos create orphan groups. The pro forma import parser targets these labels for its confidence-scored mapping.
 
+### 5.4 Affordable units for a property tax exemption (Dec 2026, FOLLOWUPS 273)
+
+**What it decides.** Which unit types to make affordable so the property tax on their floor area is exempted (Portland NPLTE, ORS 307.540-.548 / City Code 3.101), following Steph's "Affordable Unit Selection Method -- 60% AMI Tax Exemption" (2026-12-13). Engine: `app/engines/affordable.py` (pure), wired in `cashflow._affordable_overlay` / `_affordable_rent`.
+
+**Per unit-mix type, on the test year** (operating year 3 = first stabilized period + 24, the bank's DSCR year):
+
+- `M` = gross rent limit(beds, program year) − utility allowance(beds, tenant-paid end uses or a building-specific override) − required fees per unit. Program years start July 1; limits grow `rent_limit_growth_pct` a year from the table year, the allowance 5% through 2027 then 3%, fees `fee_growth_pct` (0).
+- `O` = planned rent − `M` (planned rent = the matching rent stream's per-unit rent escalated to the test period; stream ↔ unit-mix row by the app's label rule "{label}" / "{label} Rent").
+- `T` = property tax in the test year (every expense line whose label is a property tax, plus the legacy scalar) × the unit's sf ÷ rentable sf ÷ 12.
+- `R` = RAMP credit (water × water% + sewer/stormwater × sewer%, the tier's discounts) × sf ÷ RSF ÷ 12; 0 when water and sewer are not entered.
+- **gain** = `T + R − max(O, 0) × (1 − vacancy)`, vacancy = 1 − stabilized occupancy + bad debt + concessions of that stream. The type goes affordable when gain > the org's bar (`affordable_min_gain_per_unit_monthly`, default $25 per unit per month); its rent is cut to `M` when `O > 0`.
+- **RAMP tier**: the plan is evaluated at tier B and tier A; when the tier A plan's affordable floor area is under 70%, units are added cheapest gain-per-sf first (a type may be split) until it clears, and that topped-up plan is kept only when its total gain beats the tier B plan.
+- No bedroom count (entered or read from the label: Studio/micro = 0, "2BR", "2x1"), no matching rent line, or no limit for the bedroom count → the type stays taxable ("unknown"), the cautious answer.
+
+**Output.** `OperationalOutputs.affordable_analysis` (JSON) on every compute of a project with a unit mix and rent lines (not NOI mode): per type `planned_rent`, `max_rent`, `overage`, `tax_per_unit_mo`, `ramp_per_unit_mo`, `gain_per_unit_mo`, `verdict` (exempt_as_is / exempt_cut / topup / taxable / unknown), `exempt_units`, `note`; totals `annual_gain`, `tax_saved`, `ramp_credit`, `rent_given_up`, `low_income_share_pct`, `tier`; `exempt_start`, `cap_start`, `applied`, `warnings`.
+
+**Applied (the project's `npl_enabled` toggle).** `_compute_period` receives the plan:
+- capped streams: from `cap_start_period` the affordable units' rent is `min(rent, M(period))` with `M` recomputed each program year (line item `adjustments.affordable`: units, max_rent, rent_given_up, net_rent_given_up after vacancy);
+- property tax lines (and the legacy scalar) × taxable share of floor area from the exemption start (`adjustments.taxable_share`, `tax_exempt_amount`);
+- a "RAMP Water/Sewer Credit" negative expense line on operating months from the exemption start, grown with expense growth.
+The exemption starts July 1 after the first January 31 application deadline on or after period 0 (the first milestone date); acquisitions cap rents from then, new construction from the first lease-up month (lease up at the limit). Both end with the program (`program_end_year`, June 2033 per PHB): full tax and market rents after, with a warning.
+
+**Rules.** Built-in rule set `app/data/affordable_rules.py` (`portland_nplte`: PHB 2026 60% MFI gross limits, Home Forward 2026 utility allowances, RAMP tiers; sources in `docs/reference/`). The org overrides it in Settings → Organization → "Affordable Units" (org setting `affordable_rule_sets`, JSON of the same shape; empty = built-in), read through `app/settings/affordable.load_affordable_config`. Later places add rule sets; a deal picks one with `npl_rule_set`.
+
+**Not modelled.** Over-income households in acquisitions; the percentage management fee's small pull toward cutting; the "pick full compliance when close" check (Steph 12-13: best mix only).
+
 ### OER (Operating Expense Ratio) [investor, lender, app]
 
 **Definition.** Operating expenses divided by effective gross income —
@@ -3569,6 +3595,18 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Excel Formula** | Y1 = `=s_opex_<slug>_annual`; Y2+ = `={col-1}{row}*(1+s_opex_<slug>_escalation_pct)` |
 | **Excel Notes** | Labels start with the ``   •`` indent marker so the LP visually parses them as a sub-list of the Operating Expenses total. Hint font (italic, muted color) reinforces "transparency, not a primary KPI". |
 | **Refs** | [OpEx Y1 Sum (Block G chain seed)](#opex-y1-sum-block-g-chain-seed), [OpEx Annual](#opex-annual) |
+
+##### Affordable Units Adjustment Rows (Pro Forma, FOLLOWUPS 273)
+
+| Field | Value |
+|---|---|
+| **Definition** | When a project's affordable toggle is on (§5.4), the engine caps the affordable units' rent, removes the exempt share of property tax and books the RAMP water/sewer credit, from the exemption start (often mid-hold). The Pro Forma's revenue and OpEx rows grow from the Assumptions Y1 inputs and cannot see that, so three labelled engine-value rows carry it in, per year: "Less: Affordable Rent Caps (NPLTE)", "Less: Property Tax Exemption (NPLTE)", "Less: RAMP Water/Sewer Credit". |
+| **Named Range** | (cell-only — no defined names) |
+| **App Calc/Use** | `_affordable_adjustments_annual` sums the line items by year (`_period_to_year`): rent caps = −(`adjustments.affordable.net_rent_given_up` + `rent_given_up` × vacancy share), tax = −`adjustments.tax_exempt_amount`, RAMP = the "RAMP Water/Sewer Credit" expense line (negative). Rows appear only when a year is nonzero, so a deal without the feature gets an unchanged sheet. |
+| **App Notes** | The rent-cap row is the rent given up *before* vacancy (the Vacancy Loss row already reads the engine's vacancy on the capped rent) and after bad debt and concessions (which the Pro Forma does not show), so the sheet's EGI and NOI move by exactly the engine's change. The legacy `OperationalInputs.property_tax_annual` scalar is not on the Pro Forma, so its exemption is not either. |
+| **Excel Formula** | Underwriting Pro Forma: the rows sit inside the bullet ranges, so Gross Revenue / Operating Expenses stay `=SUM(...)`. Pro Forma profile: "Gross Revenue (before affordable rent caps)" and "Operating Expenses (before tax exemption)" carry Y0/Y1 engine values with the effect added back and the usual growth chain from Y2; the totals become `={col}{before}+{col}{adjustment}…`. EGI / NOI formulas are unchanged. |
+| **Excel Notes** | The Unit Mix sheet adds an "Affordable (tax exemption)" column (each type's verdict) and an "Affordable units — property tax exemption" notes block per project, whether or not the toggle is on. |
+| **Refs** | [OpEx Per-Line Breakout (Pro Forma transparency block)](#opex-per-line-breakout-pro-forma-transparency-block), [Revenue Per-Stream Breakout (Pro Forma transparency block)](#revenue-per-stream-breakout-pro-forma-transparency-block) |
 
 ##### OpEx Growth Chain (Y2+)
 

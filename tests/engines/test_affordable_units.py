@@ -139,6 +139,29 @@ def test_ramp_top_up_to_tier_a() -> None:
     assert {t["key"]: t["exempt_units"] for t in a2["types"]}["B"] == 0
 
 
+def test_one_more_unit_to_tier_a_only_when_net_positive() -> None:
+    # 13 of 20 equal units (65% of floor area) pay at tier B; one more unit
+    # crosses 70% and lifts every affordable unit's water/sewer credit to
+    # tier A. Per unit: T = 20, RAMP 91.67 (A) / 64.17 (B).
+    def build(high_rent: str) -> list[UnitType]:
+        return [_t("ok", 0, "500", 13, "1200"), _t("hi", 1, "500", 7, high_rent)]
+    facts = _facts("4800", water="10000", sewer="40000")
+    # Cheap extra unit: gives up (1700 - 1444) x 0.95 = 243.2 a month for
+    # 111.67 of tax + tier A credit, a loss of 131.5; the 13 others gain
+    # 27.5 a month each at tier A (357.5) -> net positive, so it is taken.
+    a = analyse(build("1700"), facts, RULE, D("25"))
+    by = {t["key"]: t for t in a["types"]}
+    assert a["tier"] == "tier_a" and by["hi"]["exempt_units"] == 1
+    assert by["hi"]["verdict"] == "topup"
+    assert a["low_income_share_pct"] == 70.0
+    # Expensive extra unit: gives up (3000 - 1444) x 0.95 = 1478 a month,
+    # more than the 13 units' 357.5 a month of extra credit -> tier B.
+    a = analyse(build("3000"), facts, RULE, D("25"))
+    by = {t["key"]: t for t in a["types"]}
+    assert a["tier"] == "tier_b" and by["hi"]["exempt_units"] == 0
+    assert by["ok"]["exempt_units"] == 13
+
+
 @pytest.mark.asyncio
 @pytest.mark.integration
 async def test_toggle_caps_rent_and_removes_exempt_tax(session: AsyncSession) -> None:

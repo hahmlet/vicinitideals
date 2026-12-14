@@ -997,6 +997,21 @@ async def _load_builder_data(session: AsyncSession, model_id: UUID, project_id: 
                 _beds = int(_u.beds or 1)
                 ami_unit_data[str(_u.id)] = _get_ami_tier(_beds, _proposed)
 
+    # Affordable units for a property tax exemption (FOLLOWUPS 273): the
+    # rule set (its utility-allowance end uses) and the engine's answer.
+    affordable_rule: dict | None = None
+    affordable_analysis = getattr(outputs, "affordable_analysis", None) if outputs else None
+    if inputs is not None and unit_mix_rows:
+        from app.settings.affordable import load_affordable_config as _load_aff_cfg
+        _aff_org = (await session.execute(
+            select(Deal.org_id).where(Deal.id == _scenario.deal_id)
+        )).scalar_one_or_none() if _scenario is not None else None
+        _aff_sets, _aff_bar = await _load_aff_cfg(session, _aff_org)
+        affordable_rule = dict(
+            _aff_sets.get(getattr(inputs, "npl_rule_set", None) or "")
+            or next(iter(_aff_sets.values())))
+        affordable_rule["_bar"] = float(_aff_bar)
+
     # Map milestone UUID → milestone_type key string (e.g. "operation_lease_up").
     # Template uses this to render Use line Active From labels without reading
     # the legacy milestone_key string column (dropped in migration 0086).
@@ -1101,6 +1116,11 @@ async def _load_builder_data(session: AsyncSession, model_id: UUID, project_id: 
         "income_mode": (_scenario.income_mode if _scenario else "revenue_opex") or "revenue_opex",
         "noi_annual": float(inputs.noi_stabilized_input) if inputs and inputs.noi_stabilized_input is not None else None,
         "ami_unit_data": ami_unit_data,
+        "affordable_rule": affordable_rule,
+        "affordable_analysis": affordable_analysis,
+        "affordable_by_key": {
+            str(t.get("key")): t for t in ((affordable_analysis or {}).get("types") or [])
+        },
     }
 
 
@@ -1238,6 +1258,68 @@ async def handle_form_create_or_update(
     await session.flush()
     panel_data = await _load_builder_data(session, model_id, project_id=project_id)
     return await _builder_panel_oob_response(request, model, module, panel_data, project_id, session)
+
+
+def _npl_money(raw: Any) -> Decimal | None:
+    text = str(raw or "").replace("$", "").replace(",", "").strip()
+    if not text:
+        return None
+    try:
+        value = Decimal(text)
+    except InvalidOperation:
+        return None
+    return value if value >= 0 else None
+
+
+@router.post("/ui/models/{model_id}/affordable", response_class=HTMLResponse)
+async def save_affordable_units(request: Request, model_id: UUID, session: DBSession) -> HTMLResponse:
+    """Save a project's affordable-units inputs (FOLLOWUPS 273), recompute
+    the deal, and return the refreshed Property panel."""
+    model = await session.get(Scenario, model_id)
+    if model is None:
+        return HTMLResponse("Not found", status_code=404)
+    form = await request.form()
+    project_id: UUID | None = None
+    try:
+        project_id = UUID(str(form.get("project_id") or ""))
+    except ValueError:
+        project_id = None
+    project = await session.get(Project, project_id) if project_id else None
+    if project is None or project.scenario_id != model_id:
+        project = (await session.execute(
+            select(Project).where(Project.scenario_id == model_id)
+            .order_by(Project.created_at.asc()).limit(1)
+        )).scalar_one_or_none()
+    if project is None:
+        return HTMLResponse("No project", status_code=400)
+    inputs = (await session.execute(
+        select(OperationalInputs).where(OperationalInputs.project_id == project.id)
+    )).scalar_one_or_none()
+    if inputs is None:
+        return HTMLResponse("No inputs", status_code=400)
+
+    inputs.npl_enabled = form.get("npl_enabled") == "1"
+    if form.get("utilities_set") == "1":
+        inputs.npl_tenant_utilities = [str(v) for v in form.getlist("npl_tenant_utilities") if v]
+    inputs.npl_required_fees_monthly = _npl_money(form.get("npl_required_fees_monthly"))
+    inputs.npl_water_annual = _npl_money(form.get("npl_water_annual"))
+    inputs.npl_sewer_annual = _npl_money(form.get("npl_sewer_annual"))
+    override = {}
+    for beds in range(0, 6):
+        v = _npl_money(form.get(f"npl_ua_override_{beds}"))
+        if v is not None:
+            override[str(beds)] = float(v)
+    inputs.npl_ua_override = override or None
+    await session.commit()
+
+    # Same compute path as the ▶ Compute button, so the panel shows fresh numbers.
+    from app.api.routers.models import compute_model_cashflows as _compute
+    try:
+        await _compute(model_id, request, session)
+    except Exception:  # noqa: BLE001 -- a failed compute still saves the inputs
+        await session.rollback()
+    panel_data = await _load_builder_data(session, model_id, project_id=project.id)
+    return await _builder_panel_oob_response(request, model, "property", panel_data, project.id, session)
 
 
 @router.delete("/ui/forms/{model_id}/{item_type}/{item_id}", response_class=HTMLResponse)

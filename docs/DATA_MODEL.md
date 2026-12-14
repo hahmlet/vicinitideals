@@ -640,6 +640,21 @@ Per-project phase boundaries are not stored on the Milestone table — they are 
 | Net rentable sq ft | `Σ (unit_mix[].unit_count × unit_mix[].avg_sqft)` | Computed at read time; no separate column |
 | Gross building sq ft | **stubbed** | No active capture path. Previously collected via the wizard's "Building Data Needed" step (removed 2026-05-12). Re-introduce when a workflow needs it; Excel exports currently leave the cell blank or echo net rentable. |
 
+### 12.4b Affordable units / property tax exemption (FOLLOWUPS 273, migration 0161)
+
+`operational_inputs` (per project; defaults leave every deal as before):
+
+| Column | Type | Meaning |
+|---|---|---|
+| `npl_enabled` | bool, default false | Apply the engine's best mix to the cash flow |
+| `npl_rule_set` | varchar(60), default `portland_nplte` | Which program's rules |
+| `npl_tenant_utilities` | JSON list, null | Utility-allowance end uses tenants pay (keys of the rule set's schedule); null = not set |
+| `npl_ua_override` | JSON `{beds: $}`, null | Building-specific utility allowance |
+| `npl_required_fees_monthly` | numeric, null | Required fees per unit per month (inside the rent limit) |
+| `npl_water_annual` / `npl_sewer_annual` | numeric, null | Water and sewer + stormwater cost a year (RAMP credit) |
+
+`operational_outputs.affordable_analysis` (JSON, null when nothing to decide): the engine's per-unit-type answer -- see FINANCIAL_MODEL §5.4. Org settings `affordable_min_gain_per_unit_monthly` and `affordable_rule_sets` (org_settings rows, Type 1).
+
 ### 12.5 DrawSource
 
 One row per source per project. Drives the self-referential draw-schedule engine.
