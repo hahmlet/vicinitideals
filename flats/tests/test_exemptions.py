@@ -297,7 +297,7 @@ pytestmark = pytest.mark.unit
 # 2026-12-07-canby-townhouse-density-cap-off): Canby R-1.5 max_density_du_per_acre exempt: true
 # on unit_lots; 16.18.030 (A)(3) prints the 13 an acre for two-, three- and four-family dwellings
 # only (16.18/16.18.030.txt#L16). The plex path was already exempt by the state layer.
-EXPECTED = {"stated": 512, "numeric": 332, "marker": 0, "dash": 2, "silent": 24}
+EXPECTED = {"stated": 512, "numeric": 333, "marker": 0, "dash": 2, "silent": 24}
 # 2026-12-13 (lane fg-tct): Forest Grove TCT opened for townhouses on unit lots (stated +6,
 # 506 -> 512): min_lot_sqft, min_lot_width_ft, min_lot_depth_ft and max_coverage_pct (Table
 # 3-11 prints none), min_density_du_per_acre under half an acre (footnote [7]) and
@@ -305,7 +305,12 @@ EXPECTED = {"stated": 512, "numeric": 332, "marker": 0, "dash": 2, "silent": 24}
 # 2026-12-13 (flats/canby-53, FOLLOWUPS 53(e)): Estacada C-2, R-3 and NCR min_density_du_per_acre
 # exempt on the one-lot path (16.60.070 (A) binds subdivisions and new multi-family only), with
 # the unit-lot variant 2500 sq ft x 0.5 = 8.712 du/ac, as CMU holds it (numeric +3, 329 -> 332).
-# 2026-12-13 (rel20 pack): both of the above together: stated 512, numeric 332.
+# 329 -> 330 numeric on 2026-12-13 (parallel-read-92): unincorporated Multnomah RF
+# parking_parallel_aisle_two_way_ft exempt: true -- the Title 33 pocket states no aisle
+# (33.266.120; 130.B excludes it from Table 266-4), so 39.6565's 12 ft parallel aisle in
+# `defaults:` does not reach it and the parallel court stays flagged there. Its quote opens on
+# 33.266.120's "9 feet by 18 feet", hence numeric.
+# 2026-12-13 (rel20 pack): fg-tct + canby-53 + parallel-read-92 together: stated 512, numeric 333.
 # 2026-12-11 (rel19 pack): washington-cities-cards (stated +1) on 505 -> 506.
 # 2026-12-11 (rel19 pack, FOLLOWUPS 260): Wilsonville open_space_min_pct exempt in defaults
 # and as the state override in R, OTR, PDR1-6, RN and V (numeric +11, 318 -> 329), and

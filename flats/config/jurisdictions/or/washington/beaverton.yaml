@@ -2041,6 +2041,37 @@ defaults:
     url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
     retrieved: '2026-09-29'
     quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L18-L21"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # 60.30.10.7: "For all residential uses, any provided parking space shall
+  # not be less than 8 1/2 feet wide and 18 1/2 feet long" -- one size for
+  # every angle, laid along the aisle for a parallel space (the RM zones'
+  # 8 by 20 parallel space overrides it in those zones, below). No parking is
+  # required (60.30.10.3.A.1), so "may also be used to meet minimum required
+  # parking spaces", said of the RM zones, bars nothing here. The aisle is
+  # 60.30.15 note 5, "The minimum aisle width for two-way traffic ... is 24
+  # feet", a rule for every aisle; the table prints no parallel row. Backing
+  # into the street (60.30.10.9.A) is met: each car turns on the lot and
+  # leaves nose first.
+  parking_parallel_stall_length_ft:
+    value: 18.5
+    cite: Beaverton BDC 60.30.10.7, Residential Parking Dimensions, any provided space not less than 8 1/2 feet wide and 18 1/2 feet long (laid along the aisle)
+    url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
+    retrieved: '2026-12-13'
+    quote: "or/washington/beaverton/bdc.60.30.parking.txt#L583-L584"
+  parking_parallel_stall_width_ft:
+    value: 8.5
+    cite: Beaverton BDC 60.30.10.7, Residential Parking Dimensions, any provided space not less than 8 1/2 feet wide and 18 1/2 feet long
+    url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
+    retrieved: '2026-12-13'
+    quote: "or/washington/beaverton/bdc.60.30.parking.txt#L583-L584"
+  parking_parallel_aisle_two_way_ft:
+    value: 24
+    cite: Beaverton BDC 60.30.15 note 5, "The minimum aisle width for two-way traffic ... is 24 feet"
+    url: https://online.encodeplus.com/regs/beaverton-or/export2doc.aspx?pdf=1&tocid=001&file=doc-001-pid-607.pdf
+    retrieved: '2026-12-13'
+    quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L18-L21"
   # APPROACH MINIMUM. EDM 210.21.H.1 sends a residential driveway's width to
   # the Standard Drawings (edm.210.21.driveways.txt#L60-L71); Drawing 211,
   # Standard Residential Driveway, prints "30' MAX / 12' MIN" across the
@@ -2457,6 +2488,22 @@ zones:
       value: 20
       cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (20 feet one-way)"
       quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26,L32"
+    # THE PARALLEL ROW here: 60.30.10.7, "In RMA, RMB, RMC and CM-RM, parallel
+    # parking spaces ... shall not be less than 8 feet wide and 20 feet long",
+    # repeated in 60.30.15 note 8(a) for middle housing; the aisle is note 8(c)'s
+    # 22 ft two-way, as the 90-degree aisle above.
+    parking_parallel_stall_length_ft:
+      value: 20
+      cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+    parking_parallel_aisle_two_way_ft:
+      value: 22
+      cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (22 feet two-way)"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26,L32"
     parking_area_max_frontage_pct:
       # 60.05.60.2 S11. S11.a (cul-de-sac frontage measured 20 feet back
       # from the right-of-way) is NOT ENCODED; fronts_cul_de_sac holds the
@@ -2665,6 +2712,22 @@ zones:
     parking_aisle_one_way_ft:
       value: 20
       cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (20 feet one-way)"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26,L32"
+    # THE PARALLEL ROW here: 60.30.10.7, "In RMA, RMB, RMC and CM-RM, parallel
+    # parking spaces ... shall not be less than 8 feet wide and 20 feet long",
+    # repeated in 60.30.15 note 8(a) for middle housing; the aisle is note 8(c)'s
+    # 22 ft two-way, as the 90-degree aisle above.
+    parking_parallel_stall_length_ft:
+      value: 20
+      cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+    parking_parallel_aisle_two_way_ft:
+      value: 22
+      cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (22 feet two-way)"
       quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26,L32"
     parking_area_max_frontage_pct:
       # 60.05.60.2 S11. S11.a (cul-de-sac frontage measured 20 feet back
@@ -2879,6 +2942,22 @@ zones:
     parking_aisle_one_way_ft:
       value: 20
       cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (20 feet one-way)"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26,L32"
+    # THE PARALLEL ROW here: 60.30.10.7, "In RMA, RMB, RMC and CM-RM, parallel
+    # parking spaces ... shall not be less than 8 feet wide and 20 feet long",
+    # repeated in 60.30.15 note 8(a) for middle housing; the aisle is note 8(c)'s
+    # 22 ft two-way, as the 90-degree aisle above.
+    parking_parallel_stall_length_ft:
+      value: 20
+      cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+    parking_parallel_aisle_two_way_ft:
+      value: 22
+      cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (22 feet two-way)"
       quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26,L32"
     parking_area_max_frontage_pct:
       # 60.05.60.2 S11. S11.a (cul-de-sac frontage measured 20 feet back
@@ -3111,6 +3190,22 @@ zones:
     parking_aisle_one_way_ft:
       value: 20
       cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (20 feet one-way)"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26,L32"
+    # THE PARALLEL ROW here: 60.30.10.7, "In RMA, RMB, RMC and CM-RM, parallel
+    # parking spaces ... shall not be less than 8 feet wide and 20 feet long",
+    # repeated in 60.30.15 note 8(a) for middle housing; the aisle is note 8(c)'s
+    # 22 ft two-way, as the 90-degree aisle above.
+    parking_parallel_stall_length_ft:
+      value: 20
+      cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+    parking_parallel_aisle_two_way_ft:
+      value: 22
+      cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (22 feet two-way)"
       quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26,L32"
     parking_area_max_frontage_pct:
       # 60.05.60.2 S11. S11.a (cul-de-sac frontage measured 20 feet back

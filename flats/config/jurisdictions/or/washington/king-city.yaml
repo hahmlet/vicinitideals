@@ -1261,6 +1261,35 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/3913
     retrieved: '2026-09-29'
     quote: "or/washington/king-city/16.114/16.114.130.txt#L82-L93,L102"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # Table 16.114-14's 0-degree Standard row, "0° Standard 8.0 ft. 22.5 ft.
+  # 12 ft. 20 ft. 8.0 ft." (#L94): stall width 8, curb length 22.5, two-way
+  # aisle 20, stall depth 8. Backing into the street (C.4.e) is met: each car
+  # turns on the lot and leaves nose first. The residential zones read
+  # 16.132.050 instead (their own blocks below).
+  parking_parallel_stall_length_ft:
+    value: 22.5
+    cite: King City KCMC 16.114.130 C.9.a and Table 16.114-14, 0 degrees, Standard, Curb Length (C)
+    url: https://api.municode.com/PublicationPdfDownload/3913
+    retrieved: '2026-12-13'
+    quote: "or/washington/king-city/16.114/16.114.130.txt#L82-L94"
+    via: "or/washington/king-city/16.114/16.114.130.txt#L72-L75"
+  parking_parallel_stall_width_ft:
+    value: 8
+    cite: King City KCMC 16.114.130 C.9.a and Table 16.114-14, 0 degrees, Standard, Stall Width (B)
+    url: https://api.municode.com/PublicationPdfDownload/3913
+    retrieved: '2026-12-13'
+    quote: "or/washington/king-city/16.114/16.114.130.txt#L82-L94"
+    via: "or/washington/king-city/16.114/16.114.130.txt#L72-L75"
+  parking_parallel_aisle_two_way_ft:
+    value: 20
+    cite: King City KCMC 16.114.130 C.9.a and Table 16.114-14, 0 degrees, Standard, 2-Way Aisle Width
+    url: https://api.municode.com/PublicationPdfDownload/3913
+    retrieved: '2026-12-13'
+    quote: "or/washington/king-city/16.114/16.114.130.txt#L82-L94"
+    via: "or/washington/king-city/16.114/16.114.130.txt#L72-L75"
   # NOT ENCODED: Table 16.114-12, Minimum Vehicle Access Standards
   # (16.114.120.txt#L338-L343). It prints a row for
   # "Dwelling, single detached or attached" (one driveway, 10 feet) and one
@@ -1543,6 +1572,33 @@ zones:
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
       cite: King City KCMC 16.136.030 A, attached single-family dwellings on individual lots, 3-6 units, minimum property or easement width 30 ft (pavement 24 ft within it)
@@ -1725,6 +1781,33 @@ zones:
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
       cite: King City KCMC 16.136.030 A, attached single-family dwellings on individual lots, 3-6 units, minimum property or easement width 30 ft (pavement 24 ft within it)
@@ -1892,6 +1975,33 @@ zones:
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
       cite: King City KCMC 16.136.030 A, attached single-family dwellings on individual lots, 3-6 units, minimum property or easement width 30 ft (pavement 24 ft within it)
@@ -2053,6 +2163,33 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3913
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
@@ -2231,6 +2368,33 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3913
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30

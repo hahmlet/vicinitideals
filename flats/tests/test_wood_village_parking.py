@@ -382,4 +382,6 @@ def test_three_refusals_against_seven_values(wood_village: Layer) -> None:
     # 7 -> 8 on 2026-09-19: `parking_side_prohibited` (exempt; FOLLOWUPS 5).
     # 8 -> 11 on 2026-11-05: parking_side_yard_allowed, _stated and
     # parking_lot_line_buffer_ft (FOLLOWUPS 146).
-    assert len(encoded) == 11
+    # 11 -> 14 on 2026-12-13 (parallel-read-92): Table 350-3's parallel row,
+    # parking_parallel_stall_length_ft, _width_ft and parking_parallel_aisle_two_way_ft.
+    assert len(encoded) == 14

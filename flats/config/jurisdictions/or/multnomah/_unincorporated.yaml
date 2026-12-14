@@ -3669,6 +3669,34 @@ defaults:
     url: https://multco.us/file/chapter_39_-_zoning_code/download
     retrieved: '2026-08-30'
     quote: "or/multnomah/_unincorporated/39/39.6565.txt#L1,L7-L8"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # 39.6565(A)(3) prints the parallel length, "For parallel parking, the length
+  # of the parking space shall be 23 feet" (#L5); the width is (A)(1)'s nine
+  # feet, the only full-size width the section prints (#L3), and (B)(3) the
+  # aisle, "12 feet for parallel parking" (#L7,L10), one figure not split by
+  # direction, held for both as the 90-degree row is. Backing: 39.6555 bars
+  # backing into a public street right-of-way only, which a court whose cars
+  # turn on the lot and leave nose first meets.
+  parking_parallel_stall_length_ft:
+    value: 23
+    cite: MCC 39.6565(A)(3), "For parallel parking, the length of the parking space shall be 23 feet"
+    url: https://multco.us/file/chapter_39_-_zoning_code/download
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/_unincorporated/39/39.6565.txt#L1-L2,L5"
+  parking_parallel_stall_width_ft:
+    value: 9
+    cite: MCC 39.6565(A)(1), minimum width of nine feet
+    url: https://multco.us/file/chapter_39_-_zoning_code/download
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/_unincorporated/39/39.6565.txt#L1-L3"
+  parking_parallel_aisle_two_way_ft:
+    value: 12
+    cite: MCC 39.6565(B)(3), aisle width "12 feet for parallel parking"
+    url: https://multco.us/file/chapter_39_-_zoning_code/download
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/_unincorporated/39/39.6565.txt#L1,L7,L10"
   # 39.6560(A), and it is written for exactly the case this pod is: "Where a
   # parking or loading area does not abut directly on a public street or private
   # street approved under Part 9 of this Chapter, there shall be provided an
@@ -5492,6 +5520,34 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
+    # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
+    # the aisle; nothing in .120 bans a parallel space or asks for forward motion.
+    # The aisle is Table 266-4's 0-degree row, 20 ft two-way (#L535), the table
+    # the pocket ruling 2026-11-09-multco-pockets-portland-parking adopts for
+    # these zones. Overrides 39.6565's 23 / 9 / 12 in `defaults:`.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     driveway_min_width_one_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
@@ -5887,6 +5943,34 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
+    # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
+    # the aisle; nothing in .120 bans a parallel space or asks for forward motion.
+    # The aisle is Table 266-4's 0-degree row, 20 ft two-way (#L535), the table
+    # the pocket ruling 2026-11-09-multco-pockets-portland-parking adopts for
+    # these zones. Overrides 39.6565's 23 / 9 / 12 in `defaults:`.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     driveway_min_width_one_way_ft:
       value: 9
       cite: PCC 33.266.120.D.2, minimum driveway width on private property
@@ -6220,6 +6304,34 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330-L332,L398-L399"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall). The space is .120.D.1's 9 by
+    # 18, laid along the aisle. NO AISLE, as for the 90-degree court above: .120
+    # states none, .130.B excludes this building from Table 266-4, and the pocket
+    # ruling (2026-11-09) does not name RF. Held exempt so `defaults:`' 39.6565
+    # 12 ft does not reach this Title 33 zone; the parallel court stays flagged
+    # PARKING-PARALLEL-UNREAD here.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      exempt: true
+      cite: PCC 33.266.120 states no aisle for this building; 33.266.130.B excludes it from Table 266-4
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330-L332,L398-L399"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # D.2: one figure for both directions.
     driveway_min_width_one_way_ft:
       value: 9
@@ -6546,6 +6658,34 @@ zones:
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
+    # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
+    # the aisle; nothing in .120 bans a parallel space or asks for forward motion.
+    # The aisle is Table 266-4's 0-degree row, 20 ft two-way (#L535), the table
+    # the pocket ruling 2026-11-09-multco-pockets-portland-parking adopts for
+    # these zones. Overrides 39.6565's 23 / 9 / 12 in `defaults:`.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     driveway_min_width_one_way_ft:
       value: 9
@@ -6988,6 +7128,34 @@ zones:
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
+    # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
+    # the aisle; nothing in .120 bans a parallel space or asks for forward motion.
+    # The aisle is Table 266-4's 0-degree row, 20 ft two-way (#L535), the table
+    # the pocket ruling 2026-11-09-multco-pockets-portland-parking adopts for
+    # these zones. Overrides 39.6565's 23 / 9 / 12 in `defaults:`.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     driveway_min_width_one_way_ft:
       value: 9

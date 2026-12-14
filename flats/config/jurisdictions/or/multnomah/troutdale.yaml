@@ -1357,6 +1357,35 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1813
     retrieved: '2026-08-29'
     quote: "or/multnomah/troutdale/9/9.115.txt#L1,L3,L15,L17"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # 9.115(A)(4): "For parallel parking, the length of the parking space shall
+  # be increased to twenty-two (22) feet" (#L13), the standard space of (A)(1),
+  # nine feet wide (#L7), lengthened. (B)(4): "Twelve (12) feet in width for
+  # parallel parking on one (1) side" (#L22); the court draws its one row
+  # along the back wall, so the one-side figure is the court's own (16 ft,
+  # (B)(5), is for both sides), one figure not split by direction. Forward
+  # motion and no backing into the street (9.085) are met: each car turns on
+  # the lot and leaves nose first.
+  parking_parallel_stall_length_ft:
+    value: 22
+    cite: TDC 9.115(A)(4), "For parallel parking, the length of the parking space shall be increased to twenty-two (22) feet"
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/troutdale/9/9.115.txt#L1,L3,L5,L7,L13"
+  parking_parallel_stall_width_ft:
+    value: 9
+    cite: TDC 9.115(A)(1), standard parking space nine (9) feet wide, the space (A)(4) lengthens for parallel parking
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/troutdale/9/9.115.txt#L1,L3,L5,L7,L13"
+  parking_parallel_aisle_two_way_ft:
+    value: 12
+    cite: TDC 9.115(B)(4), aisles "Twelve (12) feet in width for parallel parking on one (1) side"
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/troutdale/9/9.115.txt#L1,L3,L15,L22"
   # HOW THE CARS GET THERE. 9.080(A): a driveway to an off-street parking
   # area is improved from the public roadway at 20 feet for a two-way drive
   # and 12 for a one-way. (B) drops it to 10 for "a single-family or

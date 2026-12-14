@@ -2762,6 +2762,38 @@ defaults:
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.98/17.98.60.txt#L43-L44"
+  # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall; read 2026-12-13, FOLLOWUPS
+  # 92). 17.98.60 B.4: "Parallel parking spaces shall be a length of 22
+  # feet" (L29); B.4 states no width, so the standard space's nine feet of
+  # B.1 (L15) is held, the space B.4 lengthens. C's "Parallel" row (L47):
+  # 12 feet single sided one-way or two-way, 16 feet double sided. The
+  # court draws one row along the back wall, so the single-sided 12 is the
+  # court's own figure (as flats/sandy-aisle reads the 90 degree row for the
+  # one-row court); the car decides how much deeper it is drawn
+  # (flats/config/court_turns_parallel.json). Maneuvering
+  # (17.98.70 B, L11-L12): more than three spaces must let every vehicle
+  # enter the right-of-way forward and none may back within a street or
+  # across a sidewalk -- met by the court, which turns each car on the lot
+  # and sends it out nose first (rulings.yaml 2026-10-02-three-point-turn).
+  parking_parallel_stall_length_ft:
+    value: 22
+    cite: Sandy SDC 17.98.60 (B)(4), parallel parking spaces shall be a length of 22 feet
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/sandy/17.98/17.98.60.txt#L11,L29"
+  parking_parallel_stall_width_ft:
+    value: 9
+    cite: Sandy SDC 17.98.60 (B)(1), a standard parking space nine feet wide (B.4 lengthens a parallel space and states no width)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/sandy/17.98/17.98.60.txt#L11,L15,L29"
+  parking_parallel_aisle_two_way_ft:
+    value: 12
+    cite: Sandy SDC 17.98.60 (C), parallel aisle width (12 ft single sided two-way; the court draws one row)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/sandy/17.98/17.98.60.txt#L41,L43,L47"
   # DRIVEWAY. 17.98.100 A: "a minimum width of 20 feet for a two-way drive or
   # 12 feet for a one-way drive" (L440).
   driveway_min_width_two_way_ft:

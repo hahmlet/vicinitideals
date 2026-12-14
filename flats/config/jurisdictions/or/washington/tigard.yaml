@@ -2318,6 +2318,24 @@ zones:
       value: 20
       cite: Tigard CDC Table 18.410.2, 90 degree two-way aisle width 20 ft.
       quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall): the same Table 18.410.2,
+    # 0-degree (Parallel) row, "8 ft. / 22 ft. 6 in. / 12 ft. / 20 ft. / 8 ft."
+    # (#L167): stall width 8, curb length 22 ft 6 in, two-way aisle 20. Tigard's
+    # backing rules all concern the street (e.g. 18.920.030); each car turns on
+    # the lot and leaves nose first, so none bars the row.
+    parking_parallel_stall_length_ft:
+      value: 22.5
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) curb length 22 ft. 6 in.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) stall width 8 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) two-way aisle width 20 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
     notes: >-
       DRAFT. The pod as four rowhouses on one lot (18.280). Lot, width and density ceiling
       from Table 18.805.1's Rowhouse rows read per rowhouse through 18.40.130.B, the maximum
@@ -2512,6 +2530,24 @@ zones:
       value: 20
       cite: Tigard CDC Table 18.410.2, 90 degree two-way aisle width 20 ft.
       quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall): the same Table 18.410.2,
+    # 0-degree (Parallel) row, "8 ft. / 22 ft. 6 in. / 12 ft. / 20 ft. / 8 ft."
+    # (#L167): stall width 8, curb length 22 ft 6 in, two-way aisle 20. Tigard's
+    # backing rules all concern the street (e.g. 18.920.030); each car turns on
+    # the lot and leaves nose first, so none bars the row.
+    parking_parallel_stall_length_ft:
+      value: 22.5
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) curb length 22 ft. 6 in.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) stall width 8 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) two-way aisle width 20 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
     notes: >-
       DRAFT. The pod as four rowhouses on one lot (18.280). Lot, width and density ceiling
       from Table 18.805.1's Rowhouse rows read per rowhouse through 18.40.130.B, the maximum
@@ -2706,6 +2742,24 @@ zones:
       value: 20
       cite: Tigard CDC Table 18.410.2, 90 degree two-way aisle width 20 ft.
       quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall): the same Table 18.410.2,
+    # 0-degree (Parallel) row, "8 ft. / 22 ft. 6 in. / 12 ft. / 20 ft. / 8 ft."
+    # (#L167): stall width 8, curb length 22 ft 6 in, two-way aisle 20. Tigard's
+    # backing rules all concern the street (e.g. 18.920.030); each car turns on
+    # the lot and leaves nose first, so none bars the row.
+    parking_parallel_stall_length_ft:
+      value: 22.5
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) curb length 22 ft. 6 in.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) stall width 8 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) two-way aisle width 20 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
     notes: >-
       DRAFT. The pod as four rowhouses on one lot (18.280). Lot, width and density ceiling
       from Table 18.805.1's Rowhouse rows read per rowhouse through 18.40.130.B, the maximum
@@ -2888,6 +2942,24 @@ zones:
       value: 20
       cite: Tigard CDC Table 18.410.2, 90 degree two-way aisle width 20 ft.
       quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall): the same Table 18.410.2,
+    # 0-degree (Parallel) row, "8 ft. / 22 ft. 6 in. / 12 ft. / 20 ft. / 8 ft."
+    # (#L167): stall width 8, curb length 22 ft 6 in, two-way aisle 20. Tigard's
+    # backing rules all concern the street (e.g. 18.920.030); each car turns on
+    # the lot and leaves nose first, so none bars the row.
+    parking_parallel_stall_length_ft:
+      value: 22.5
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) curb length 22 ft. 6 in.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) stall width 8 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) two-way aisle width 20 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
     notes: >-
       DRAFT. The pod as four rowhouses on one lot (18.280). Lot, width and density ceiling
       from Table 18.805.1's Rowhouse rows read per rowhouse through 18.40.130.B, the maximum
@@ -3065,6 +3137,24 @@ zones:
       value: 20
       cite: Tigard CDC Table 18.410.2, 90 degree two-way aisle width 20 ft.
       quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall): the same Table 18.410.2,
+    # 0-degree (Parallel) row, "8 ft. / 22 ft. 6 in. / 12 ft. / 20 ft. / 8 ft."
+    # (#L167): stall width 8, curb length 22 ft 6 in, two-way aisle 20. Tigard's
+    # backing rules all concern the street (e.g. 18.920.030); each car turns on
+    # the lot and leaves nose first, so none bars the row.
+    parking_parallel_stall_length_ft:
+      value: 22.5
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) curb length 22 ft. 6 in.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) stall width 8 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) two-way aisle width 20 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
     notes: >-
       DRAFT. The pod as four rowhouses on one lot (18.280). Lot, width and density ceiling
       from Table 18.805.1's Rowhouse rows read per rowhouse through 18.40.130.B, the maximum
@@ -3270,6 +3360,24 @@ zones:
       value: 20
       cite: Tigard CDC Table 18.410.2, 90 degree two-way aisle width 20 ft.
       quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall): the same Table 18.410.2,
+    # 0-degree (Parallel) row, "8 ft. / 22 ft. 6 in. / 12 ft. / 20 ft. / 8 ft."
+    # (#L167): stall width 8, curb length 22 ft 6 in, two-way aisle 20. Tigard's
+    # backing rules all concern the street (e.g. 18.920.030); each car turns on
+    # the lot and leaves nose first, so none bars the row.
+    parking_parallel_stall_length_ft:
+      value: 22.5
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) curb length 22 ft. 6 in.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) stall width 8 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) two-way aisle width 20 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
     notes: >-
       DRAFT. Rowhouses Y; no minimum lot and no density floor on the lot (the 870 sq ft
       maximum bounds each rowhouse's own lot, ruled 2026-10-01), 16 ft width; the stricter of
@@ -3571,6 +3679,24 @@ zones:
       value: 20
       cite: Tigard CDC Table 18.410.2, 90 degree two-way aisle width 20 ft.
       quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall): the same Table 18.410.2,
+    # 0-degree (Parallel) row, "8 ft. / 22 ft. 6 in. / 12 ft. / 20 ft. / 8 ft."
+    # (#L167): stall width 8, curb length 22 ft 6 in, two-way aisle 20. Tigard's
+    # backing rules all concern the street (e.g. 18.920.030); each car turns on
+    # the lot and leaves nose first, so none bars the row.
+    parking_parallel_stall_length_ft:
+      value: 22.5
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) curb length 22 ft. 6 in.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) stall width 8 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) two-way aisle width 20 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
     notes: >-
       DRAFT. Rowhouses Y. Table 18.280.1 prints no MUC column and Table 18.805.1's MUC
       rowhouse cells are blank, and an empty cell means no limit (Steph, 2026-10-01): lot,
@@ -3769,6 +3895,24 @@ zones:
       value: 20
       cite: Tigard CDC Table 18.410.2, 90 degree two-way aisle width 20 ft.
       quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall): the same Table 18.410.2,
+    # 0-degree (Parallel) row, "8 ft. / 22 ft. 6 in. / 12 ft. / 20 ft. / 8 ft."
+    # (#L167): stall width 8, curb length 22 ft 6 in, two-way aisle 20. Tigard's
+    # backing rules all concern the street (e.g. 18.920.030); each car turns on
+    # the lot and leaves nose first, so none bars the row.
+    parking_parallel_stall_length_ft:
+      value: 22.5
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) curb length 22 ft. 6 in.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_stall_width_ft:
+      value: 8
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) stall width 8 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: Tigard CDC Table 18.410.2, 0 degree (Parallel) two-way aisle width 20 ft.
+      quote: "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167"
     notes: >-
       DRAFT. Rowhouses Y by a clear and objective Type II review; the strictest of Table
       18.650.3's four subareas on every row; refused where the subarea is Main Street or

@@ -2218,6 +2218,20 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1377
     retrieved: '2026-08-27'
     quote: "or/clackamas/oregon-city/17.zoning.txt#L15070-L15131"
+  # THE PARALLEL ROW: READ, NOT ENCODED (2026-12-13, FOLLOWUPS 92,
+  # parallel-read-92; rulings.yaml 2026-12-13-parallel-stalls-along-back-wall).
+  # The same unnumbered 17.52.030.D.1 table opens on a "0 degrees" row, stored
+  # as OCR "0 d eg r ees 8 . 5 9 . 0 1 2 20 0" (L15122): read by eye as B
+  # stall width 8.5, C stall to curb 9.0, D aisle 12, E curb length 20, F
+  # overhang 0. The scan has run the aisle's digits apart ("1 2") with no
+  # foot marks between the cells, so the stored text cannot carry the aisle
+  # or the curb length to a reviewer (the misquote check reads the row as one
+  # run of digits). Left unencoded: the parallel court stays flagged
+  # PARKING-PARALLEL-UNREAD here until a clean copy of the table is stored.
+  # Maneuvering was read and bars nothing: 17.52.030.A bars backing within a
+  # street only for groups of more than four spaces, and 16.12.035.G (no
+  # backing onto a collector or arterial) is met by a court whose cars turn on
+  # the lot.
   #
   # NOT ENCODED: how many spaces. This is a refusal about a unit, not about a
   # number, and it is the sharpest one in the corpus so far. Table 17.52.020

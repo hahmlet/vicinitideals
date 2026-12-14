@@ -95,6 +95,9 @@ _LABELS: dict[str, str] = {
     "driveway_max_frontage_pct": "max. driveway share of frontage",
     "driveway_units_per_approach": "dwellings served by one driveway approach",
     "driveway_walkway_ft": "walkway beside the driveway",
+    "parking_parallel_stall_length_ft": "min. parallel stall length (along the aisle)",
+    "parking_parallel_stall_width_ft": "min. parallel stall width",
+    "parking_parallel_aisle_two_way_ft": "min. two-way aisle beside parallel stalls",
     "land_division_parent_standards": "parent-lot standards apply",
     "max_building_width_ft": "max. building width",
     "roof_design_elements_min": "roof design elements on the front face, at least",
@@ -1642,6 +1645,42 @@ _F: tuple[FieldDef, ...] = (
         "degrees to the stalls. Stated separately because a court reached by "
         "a single side driveway may be laid out either way, and the two "
         "figures are far enough apart to decide whether a row of stalls fits.",
+        False,
+    ),
+    # --- the parallel row (Steph 2026-12-13, FOLLOWUPS 92) ----------------
+    #
+    # The court with its four cars parked along the back wall like street
+    # parking (rulings.yaml 2026-12-13-parallel-stalls-along-back-wall,
+    # flats/score/parallel_court.py). A code prints the 0-degree stall in
+    # its own row of the stall table, or as a sentence ("parallel spaces
+    # shall be 9 by 22 feet"); a code that prints one stall size for every
+    # angle (Portland 33.266.120.D.1, "at least 9 feet by 18 feet") is read
+    # as that size laid along the aisle. Unread in a place, its parallel
+    # court is held out of GREEN (PARKING-PARALLEL-UNREAD).
+    FieldDef(
+        "parking_parallel_stall_length_ft",
+        "length_ft",
+        "Minimum length of a parallel (0-degree) stall along the aisle -- "
+        "the table's 'curb length'. Read off the standard that governs this "
+        "building, as the 90-degree stall is: Portland's Table 266-4 prints "
+        "22 ft 6 in for 33.266.130's parking lots, while 33.266.120's one "
+        "stall size reaches the fourplex on its own lot.",
+        False,
+    ),
+    FieldDef(
+        "parking_parallel_stall_width_ft",
+        "length_ft",
+        "Minimum width of a parallel (0-degree) stall, measured away from the "
+        "aisle: how deep the row of parallel stalls stands.",
+        False,
+    ),
+    FieldDef(
+        "parking_parallel_aisle_two_way_ft",
+        "length_ft",
+        "Minimum aisle beside a row of parallel stalls where traffic runs "
+        "both ways. The court is a dead end entered and left by the same "
+        "aisle, so the two-way figure is the one read; where the code prints "
+        "only a one-way figure for parallel stalls this field is left unread.",
         False,
     ),
     # --- how the car gets in, and where it may sit once it is in --------
@@ -3249,6 +3288,12 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_stall_depth_ft",
         "parking_aisle_one_way_ft",
         "parking_aisle_two_way_ft",
+        # The parallel row (2026-12-13): read in a place only where its
+        # parallel court is drawn; a zone that does not repeat it is not
+        # an incomplete zone (the court is held out of GREEN instead).
+        "parking_parallel_stall_length_ft",
+        "parking_parallel_stall_width_ft",
+        "parking_parallel_aisle_two_way_ft",
         # Driveway, approach and parking placement. Same argument one step
         # further out: these are sentences in an access or parking chapter
         # that name a housing type, not rows of a zone table, so a zone that
