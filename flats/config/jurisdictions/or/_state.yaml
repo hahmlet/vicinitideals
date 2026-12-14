@@ -77,7 +77,7 @@ readings:
       new-cards (2026-12-04): CWS Design and Construction Standards Chapter 1, Section 1.03
       definitions (Break in Slope, Development exclusions, Floodway); definitions only, the
       corridor widths that use them are Chapter 3's and are held
-      (or/cws.dc-standards.ch1.txt#L121-L126,L236-L245,L352-L361).
+      (or/cws.dc-standards.ch1.txt#L120-L125,L232-L239,L345-L354).
     fingerprint: 23dd2cb8a287fa7b
   "cws.dc-standards.ch3.txt#":
     queue: chapter
@@ -87,7 +87,7 @@ readings:
       (0-125 ft, to 200 ft on steep ground) and the 200 ft assessment reach are held as
       cws_offmap_* 200 ft flags and the Title 3 carve; the rest is procedure, reductions,
       encroachment routes or methods (Lot Analysis/quadfit/config/overlays.yaml#L2031-L2047;
-      or/cws.dc-standards.ch3.txt#L253-L284).
+      or/cws.dc-standards.ch3.txt#L237-L269).
     fingerprint: 92c7ce1663719423
   "orsc.2023.summary-of-amendments.txt#":
     queue: condition
@@ -744,31 +744,35 @@ code:
   # and policy memos, which is why the fetcher's code-text test calls it thin.
   allow_thin: true
 # Clean Water Services' Design and Construction Standards (cws-buffers,
-# 2026-11-30). CWS, a county service district, sets the stream and wetland
-# corridor for the whole urban Washington County: every city there and the
-# county send a development to it for a Service Provider Letter. Its own site
-# answers a plain client with a browser check, which is not bypassed, so the
-# text is the Internet Archive's copy of the files CWS publishes as current
-# ("R&O 19-5 as Amended by R&O 19-22, adopted November 12, 2019"; the
-# standards page still says so in its 2026-04-23 capture, with a stormwater
-# revision due by November 2026). A frozen copy: --check cannot see an
-# amendment, so re-check the standards page before relying on it after that.
-# Chapter 3 is the corridor itself: Table 3-1 (#L253-L284) runs from 0 to
+# 2026-11-30; re-stored 2026-12-13, FOLLOWUPS 237). CWS, a county service
+# district, sets the stream and wetland corridor for the whole urban
+# Washington County: every city there and the county send a development to it
+# for a Service Provider Letter. The text is CWS's own R&O 26-25, fetched plain
+# from cleanwaterservices.org (it no longer answers with a browser check;
+# nothing is bypassed). It applies to applications on or after 2026-11-01;
+# a project whose land use application was accepted before that date may
+# proceed under R&O 19-5 as amended by R&O 19-22 (adopted 2019-11-12), the
+# frozen Internet Archive copy these two documents were first stored from.
+# Table 3-1's rows, widths and the 200 ft reach are word for word the same in
+# both; Chapter 1 gained definitions, so its numbers moved (Edge of Sensitive
+# Area 1.03.21 -> 1.03.22, Sensitive Area 1.03.65 -> 1.03.68). It is a live
+# URL, so --check now sees an amendment.
+# Chapter 3 is the corridor itself: Table 3-1 (#L237-L269) runs from 0 to
 # 125 ft on ground under 25 percent slope and to 200 ft beside steeper
-# ground, measured from the Edge of Sensitive Area (Chapter 1, 1.03.21); a
-# Sensitive Area is any wetland, stream, spring, lake or pond (1.03.65), by
+# ground, measured from the Edge of Sensitive Area (Chapter 1, 1.03.22); a
+# Sensitive Area is any wetland, stream, spring, lake or pond (1.03.68), by
 # what it is and not by any map; and a site assessment is needed whenever one
 # appears "on or within 200 feet" of the site (3.02.1(a), 3.02.2(a)). Cited
 # by quadfit's washington_cws_corridor and cws_offmap_* overlays.
 - id: cws.dc-standards.ch3
-  url: http://web.archive.org/web/20220721191422id_/https://cleanwaterservices.org/wp-content/uploads/2022/06/final-chapter-3.pdf
-  title: Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22), Chapter 3 Sensitive Areas and Vegetated Corridors (Internet Archive copy, 2022-07-21)
+  url: https://cleanwaterservices.org/wp-content/uploads/2026/10/Chapter-3_RO-26-25.pdf
+  title: Clean Water Services Design and Construction Standards (R&O 26-25), Chapter 3 Sensitive Areas and Vegetated Corridors (cleanwaterservices.org, October 2026 upload)
 - id: cws.dc-standards.ch1
-  url: http://web.archive.org/web/20250523143755id_/https://cleanwaterservices.org/wp-content/uploads/2022/06/final-chapter-1.pdf
-  title: Clean Water Services Design and Construction Standards (R&O 19-5 as amended by R&O 19-22), Chapter 1 General Requirements and Administrative Provisions (definitions) (Internet Archive copy, 2025-05-23)
-  # Section 1.03, "Definitions", runs from L78 to Section 1.04 at L831; the rest of
+  url: https://cleanwaterservices.org/wp-content/uploads/2026/10/Chapter-1_RO-26-25.pdf
+  title: Clean Water Services Design and Construction Standards (R&O 26-25), Chapter 1 General Requirements and Administrative Provisions (definitions) (cleanwaterservices.org, October 2026 upload)
+  # Section 1.03, "Definitions", runs from L71 to Section 1.04 at L834; the rest of
   # Chapter 1 is administration, read as fourteen terms out of order (rel16 pack, 2026-11-30).
-  definitions_at: L78-L830
+  definitions_at: L71-L833
 # The 2022-code edition, superseded by the one above. Kept: rulings dated
 # before 2026-11-27 (rulings.yaml) quote its lines as the text they were made on.
 - id: ofc.2022.applications-guide
@@ -1539,42 +1543,42 @@ crossrefs:
     note: >-
       Oregon R302.4.2.1, membrane penetrations (electrical boxes and the like) in townhouse rated walls,
       named at orsc.2023.summary-of-amendments.txt#L70-L71: wall detailing, no ground.
-  # Clean Water Services Design and Construction Standards (R&O 19-5), Chapters 1 and 3,
+  # Clean Water Services Design and Construction Standards (R&O 26-25), Chapters 1 and 3,
   # stored by cws-buffers 2026-11-30; rows ruled in the rel16 pack (2026-11-30). None sits
   # beside a number the screen uses.
-  "1-10":
-    outcome: procedure
-    note: >-
-      The definition of "This Resolution and Order": "this Exhibit A, Chapters 1-10 and Appendices A
-      and B" (cws.dc-standards.ch1.txt#L731-L733). It names the whole standard's scope, not a rule;
-      the corridor widths the screen uses are Chapter 3's, which is held.
+  # "1-10", the definition of "This Resolution and Order" (ch1 #L722-L725), was ruled here
+  # `procedure` on the R&O 19-22 copy: it names the whole standard's scope, not a rule, and the
+  # corridor widths the screen uses are Chapter 3's, which is held. R&O 26-25 prints the
+  # range as "Chapters 1- 10" (a space inside it), which the reader no longer takes for a
+  # pointer, so the ruling had nothing left to answer (2026-12-13, FOLLOWUPS 237).
   "198":
     outcome: procedure
     note: >-
       "Any municipal or public corporation or special district, as defined by ORS Chapter 198"
-      (cws.dc-standards.ch1.txt#L399-L400), one entry in the same definition of a public agency as
+      (cws.dc-standards.ch1.txt#L390-L391), one entry in the same definition of a public agency as
       "190". Who counts as a public body; no siting rule. Read since 2026-11-30 (mcc-linebreak):
-      "ORS" ends L399, and the reader took "Chapter 198" on L400 for a heading.
+      "ORS" ends L390, and the reader took "Chapter 198" on L391 for a heading (lines of the R&O 19-22
+      copy, L399 and L400, until the 2026-12-13 re-store).
   "190":
     outcome: procedure
     note: >-
-      "Any intergovernmental agency ... created under ORS Chapter 190" (cws.dc-standards.ch1.txt#L404-L405),
+      "Any intergovernmental agency ... created under ORS Chapter 190" (cws.dc-standards.ch1.txt#L395-L396),
       one entry in the definition of a public agency. Who counts as a public body; no siting rule.
   "3.09.1":
     outcome: other_path
     note: >-
-      Printed in the held chapter (cws.dc-standards.ch3.txt#L863-L869, contents #L57): a development
+      Printed in the held chapter (cws.dc-standards.ch3.txt#L844-L850, contents #L49): a development
       that creates multiple parcels puts the Sensitive Area and Vegetated Corridor in a separate
       tract. A land-division rule; the screen never divides a lot.
   "3.11.1":
     outcome: other_path
     note: >-
-      Wetland fills (cws.dc-standards.ch3.txt#L944-L1004): Section 3.11 prints its parts as a-e and no
-      3.11.1, and "Sections 3.11.1.a-d" (#L1001-L1003) points at those parts. A permit route for filling
+      Wetland fills (cws.dc-standards.ch3.txt#L921-L986): Section 3.11 prints its parts as a-e and no
+      3.11.1, and "Sections 3.11.1.a-d" (#L983-L985) points at those parts. A permit route for filling
       a wetland, which the screen never takes.
   "3.11.2":
     outcome: other_path
     note: >-
-      "As provided in Section 3.11.2 (c)" (cws.dc-standards.ch3.txt#L835), a ground for paying to
+      "As provided in Section 3.11.2 (c)" (cws.dc-standards.ch3.txt#L814), a ground for paying to
       provide an eliminated Sensitive Area. Section 3.11 (wetland fills) prints no 3.11.2; a mitigation
       route, which the screen never takes.

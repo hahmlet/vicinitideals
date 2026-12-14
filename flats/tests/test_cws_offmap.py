@@ -60,22 +60,22 @@ def _quote(ref: str) -> str:
 
 @pytest.mark.parametrize(("ref", "said"), [
     # A Sensitive Area is the water itself, no map named.
-    (f"{CH1}#L669-L677", "Existing and created wetlands; 2. Rivers, streams, and springs, whether flow is perennial or intermittent"),
-    (f"{CH1}#L689", "Drainage Ditches."),
-    (f"{CH1}#L311", "The delineated boundary of the wetland"),
+    (f"{CH1}#L667-L674", "Existing and created wetlands; 2. Rivers, streams, and springs, whether flow is perennial or intermittent"),
+    (f"{CH1}#L684", "Drainage Ditches."),
+    (f"{CH1}#L306", "The delineated boundary of the wetland"),
     # Found later still counts; 200 ft from the site triggers the assessment.
-    (f"{CH3}#L150-L151", "if they are subsequently discovered on, or within 200 feet of, the site"),
-    (f"{CH3}#L200-L201", "If Water Quality Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard Site Assessment is required"),
+    (f"{CH3}#L137-L138", "if they are subsequently discovered on, or within 200 feet of, the site"),
+    (f"{CH3}#L186-L187", "If Water Quality Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard Site Assessment is required"),
     # The corridor is Table 3-1's.
-    (f"{CH3}#L226-L227", "Vegetated Corridor widths shall be measured from the Edge of Sensitive Area"),
-    (f"{CH3}#L234", "Vegetated Corridor widths shall be as defined by Table 3-1."),
+    (f"{CH3}#L212-L213", "Vegetated Corridor widths shall be measured from the Edge of Sensitive Area"),
+    (f"{CH3}#L218", "Vegetated Corridor widths shall be as defined by Table 3-"),
 ])
 def test_the_text_sets_the_area_not_a_map(ref, said) -> None:
     assert said in _quote(ref)
 
 
 def test_table_3_1_tops_out_at_200_ft() -> None:
-    table = _quote(f"{CH3}#L253-L284")
+    table = _quote(f"{CH3}#L237-L269")
     assert "TABLE 3-1" in table and "Slope ≥25%" in table
     assert table.count("from 50-200 ft.") == 8 and "from 125-200 ft." in table
     assert "Tualatin River 125 ft." in table
@@ -86,7 +86,11 @@ def test_table_3_1_tops_out_at_200_ft() -> None:
 def test_both_chapters_are_declared_where_they_are_stored() -> None:
     declared = {d["id"]: d for d in yaml.safe_load(STATE.read_text(encoding="utf-8"))["code"]}
     for doc in ("cws.dc-standards.ch3", "cws.dc-standards.ch1"):
-        assert "web.archive.org" in declared[doc]["url"]  # CWS's own host: a browser check
+        # CWS's own host, R&O 26-25 (re-stored 2026-12-13, FOLLOWUPS 237); it was
+        # the Internet Archive's copy of R&O 19-22 while the site sat behind a
+        # browser check.
+        assert declared[doc]["url"].startswith("https://cleanwaterservices.org/")
+        assert "RO-26-25" in declared[doc]["url"]
         assert (ROOT / "flats" / "provenance" / "docs" / "or" / f"{doc}.txt").is_file()
 
 
@@ -100,7 +104,7 @@ def test_each_fallback_is_a_200_ft_flag(specs, key) -> None:
     # Read against the held text 2026-12-05 (reason_cites.yaml areas).
     assert spec["confidence"] == "verified"
     assert f"flats/provenance/docs/{CH3}#" in spec["citation"]
-    assert f"flats/provenance/docs/{CH1}#L669-L689" in spec["citation"]
+    assert f"flats/provenance/docs/{CH1}#L667-L684" in spec["citation"]
     assert "tualatin" not in spec["jurisdictions"]
 
 
@@ -136,7 +140,7 @@ def test_each_layer_is_the_federal_map_over_the_cws_cities(key, layer, geometry)
     held = s0_acquire.PHASE2_LAYERS[f"overlay_{key}"]
     assert tuple(held["bbox"]) == BOX and held["where"] == ds.where
     if key == "cws_offmap_nhd":
-        assert "336" not in ds.where  # CWS 1.03.65 excludes drainage ditches
+        assert "336" not in ds.where  # CWS 1.03.68 excludes drainage ditches
 
 
 @pytest.mark.parametrize("key", STREAMS + WETLANDS)

@@ -732,7 +732,7 @@ PERMITS: tuple[Permit, ...] = (
             f"within 200 ft of {source} (Clean Water Services' corridor reaches up to 200 ft "
             "from a stream or wetland on steep ground, and any one within 200 ft of the site, "
             "mapped or not, needs a site assessment: its Service Provider Letter decides it)",
-            "Clean Water Services Design and Construction Standards 1.03.65 (a Sensitive Area is "
+            "Clean Water Services Design and Construction Standards 1.03.68 (a Sensitive Area is "
             "any wetland, river, stream, spring, lake or pond), 3.02.2(a) ('If Water Quality "
             "Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard "
             "Site Assessment is required'), Table 3-1 (a corridor of 0 to 125 ft on ground under "
