@@ -165,14 +165,11 @@ def test_the_90_degree_ledger_hands_a_parallel_row_to_its_own() -> None:
 # 30-70 minutes on one core here and each failing try about 50, past the
 # lane's six-hour budget. Unsearched, the pass never keeps them
 # (parallel_court_drawn), so they hold their lots at today's colour.
+# 2026-12-13: the pool solved the rest on 137 (one core each, nice 19); these two
+# the parallel-read-92 readings no longer draw, so they are not searched.
 LEFT_FOR_THE_POOL = {
-    "2|26|9|20|0|0",  # unusable as drawn; the aisle lever not yet solved
-    "2|26|9|20|12|5",
-    "4|26|9|24|10|5",
-    "4|26|9|24|22|5",
-    "4|26|9|24|24|5",
-    "4|26|9|25|0|0",
-    "4|26|9|25|20|5",
+    "4|26|9|24|22|5",  # not drawn after parallel-read-92
+    "4|26|9|25|20|5",  # not drawn after parallel-read-92
 }
 
 
