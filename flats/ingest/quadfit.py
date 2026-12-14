@@ -10463,6 +10463,21 @@ def _capped(s: Screened, terrain: Any) -> Screened:
         streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
         yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
         yard_rule=None if yards is None else yards.rule,
+        street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
+    )
+
+
+def _street_lot_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...]:
+    """The lot's street lot lines -- its front and street-side edges, never
+    an alley nor a private road the yards do not count -- that a wall is
+    read against for a street-facing facade
+    (:func:`flats.rules.step_projections.faces_a_street`)."""
+    if lot.edges is None:
+        return ()
+    return tuple(
+        (e.x1, e.y1, e.x2, e.y2)
+        for e in lot.edges.edges
+        if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
     )
 
 
@@ -14119,19 +14134,27 @@ class StairYards:
     ground: Mapping[int, Any]
     key: Any
     rule: str
+    #: The ground for a unit leading to one entrance on a street-facing
+    #: facade (a step row's ``leads_to``; Portland 33.110.220.C.3.e, Steph
+    #: 2026-12-14), by riser count; None where no such row reaches the lot.
+    street: Mapping[int, Any] | None = None
 
 
-def _stair_setbacks(s: Screened, here: QuadfitLot, risers: Iterable[int]) -> tuple[Setbacks, tuple[str, ...]] | None:
+def _stair_setbacks(
+    s: Screened, here: QuadfitLot, risers: Iterable[int], *, street_facing: bool = False,
+) -> tuple[Setbacks, tuple[str, ...]] | None:
     """The setbacks a unit of every count in ``risers`` keeps
     (:func:`flats.rules.step_projections.setbacks_kept`), and the rows read;
-    None where the envelope was not cut from the resolved setbacks."""
+    None where the envelope was not cut from the resolved setbacks.
+    ``street_facing``: the unit leads to one entrance on a street-facing
+    facade (the rows' ``leads_to``)."""
     env = s.envelope
     if env is None or env.setbacks is None:
         return None
     fs = foundation_settings.load()
     k = step_projections.kept(
         s.rules.jurisdiction, s.rules.zone, risers, riser_in=fs.riser_in, handrail_risers=fs.handrail_risers,
-        observed=here.observed,
+        observed=here.observed, street_facing=street_facing,
     )
     got = step_projections.setbacks_kept(
         env.setbacks, k, sidewalk_ft=here.sidewalk_easement_ft, easement_ft=here.facts.easement_street_ft,
@@ -14183,8 +14206,22 @@ def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | 
         if key not in cut:
             cut[key] = _stair_ground(s, here, sb)
         ground[n] = cut[key]
+    street: dict[int, Any] | None = None
+    if step_projections.street_facing_rows(s.rules.jurisdiction, s.rules.zone, here.observed):
+        street = {}
+        for n in range(STAIR_YARD_RISERS + 1):
+            got = _stair_setbacks(s, here, [n] if n else [], street_facing=True)
+            if got is None:
+                return None
+            sb, rows = got
+            names.extend(rows)
+            key = repr(sb)
+            if key not in cut:
+                cut[key] = _stair_ground(s, here, sb)
+            street[n] = cut[key]
     rule = ", ".join(dict.fromkeys(names)) or "none"
-    return StairYards(ground, (s.rules.jurisdiction, s.rules.zone, tuple(sorted(cut))), rule)
+    key = (s.rules.jurisdiction, s.rules.zone, tuple(sorted(cut)))
+    return StairYards(ground, key if street is None else (*key, "street"), rule, street)
 
 
 def stair_lot_of(s: Screened) -> StairLot | None:

@@ -9556,3 +9556,47 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+# --- Steph 2026-12-14 (asked directly; lane pdx-stairs-1214) ---
+
+- id: 2026-12-14-pdx-stairs-each-entrance
+  kind: ruling
+  date: 2026-12-14
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland lets "stairways and wheelchair ramps that lead to one entrance
+    on the street-facing façade of a building" extend into the setback from a
+    street lot line regardless of height above ground
+    (or/multnomah/portland/33.110.txt#L636-L638; the same words in
+    33.120.txt#L1228-L1230 and, uncovered, 33.140.txt#L690-L691). Does
+    "one entrance" mean each home's own front steps, so each of the pod's
+    four homes may have its steps in the front setback, or one stair for the
+    whole building? The screen read it as one stair per building and left it
+    out; about 340 Portland lots were RED only on their steps (FOLLOWUPS 271).
+  ruling: >-
+    "Each home's own steps": one stair per entrance, so each of the pod's
+    four homes may have its own steps in the front setback.
+  effect: >-
+    step_projections.yaml rows pdx-33.110-street-entrance (RF to R2.5),
+    pdx-33.120-street-entrance (RM1 to RM4, RX, RMP) and
+    pdx-33.140-street-entrance (EX): a door's precast unit may stand anywhere
+    in the front and street-side setbacks, at any height, where the door's
+    wall is a street-facing facade (33.910: at 45 degrees or less from a
+    street lot line, read on the drawing against the lot's front and
+    street-side lines, never an alley or a private road the yards do not
+    count, and only a line the wall looks toward). A unit at a door on any
+    other wall, and any unit in a side or rear yard, keeps the rows it kept
+    before. The utility and sidewalk easement floors stand. Each door has its
+    own unit, so each leads to one entrance. The doors so placed are recorded
+    under the stair room's `street_entrance`. Toward GREEN only, on lots held
+    by the stair-room check. Commercial zones (33.130) print no such sentence
+    and are unchanged; Multnomah County's pockets, which apply the same
+    33.110 text, are not reached by this ruling.
+  source: Steph 2026-12-14 (asked directly; FOLLOWUPS 271 wrong-RED sample, lane steps-allowance-271 sweep)
+  encoded_in:
+    - flats/config/step_projections.yaml
+    - flats/rules/step_projections.py
+    - flats/ingest/quadfit.py
+    - flats/ingest/foundation_cap.py

@@ -115,6 +115,11 @@ ENTRANCE_GRADE = "ENTRANCE_GRADE"
 ENTRANCE_HELD = "ENTRANCE_GRADE_HELD"
 ENTRANCE_HELD_FLAG = "ENTRANCE-GRADE-HELD"
 ENTRANCE_RULING = "coordinator 2026-11-28, FOLLOWUPS 64 round 5 (fg5 F3)"
+#: The stair room's list of the doors whose unit stands in a street setback
+#: only as a stair leading to one entrance on a street-facing facade
+#: (Portland 33.110.220.C.3.e; Steph 2026-12-14, rulings.yaml
+#: 2026-12-14-pdx-stairs-each-entrance). A record, not a flag.
+STREET_ENTRANCE = "street_entrance"
 REASONS: tuple[str, ...] = (
     FOUNDATION_STEPS_CAP, NEAR_REASON, CLASS_UNREAD_REASON, UNMEASURED_REASON, CLOSE_REASON, STAIR_ROOM,
     STAIR_MOVED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON,
@@ -235,6 +240,8 @@ def _poly(ring: Any) -> Any:
 def stair_room_of(
     fr: Any, r: model.MethodResult, s: Any, *, lot: Any, court: Any, lane: Any, standoff_ft: float, beside: bool,
     yards: Mapping[int, Any] | None = None,
+    street_yards: Mapping[int, Any] | None = None,
+    street_lines: Sequence[tuple[float, float, float, float]] = (),
 ) -> dict[str, Any]:
     """Where each door's precast unit lands on the drawing (FOLLOWUPS 213).
 
@@ -252,14 +259,25 @@ def stair_room_of(
     :func:`flats.ingest.quadfit.stair_yards_of`); key 0 is the ground with no
     projection at all, read for a count the map does not hold. A unit on the
     lot but off its ground lands in a yard (:data:`YARD`). None reads no
-    yard."""
+    yard.
+
+    ``street_yards`` is that ground for a unit leading to one entrance on a
+    street-facing facade (:attr:`flats.ingest.quadfit.StairYards.street`;
+    Portland 33.110.220.C.3.e, Steph 2026-12-14): read for a unit whose
+    wall faces one of ``street_lines``, the lot's street lot lines
+    (:func:`flats.rules.step_projections.faces_a_street`). Each door has its
+    own unit, so each leads to one entrance. A unit with room only on it is
+    listed under :data:`STREET_ENTRANCE`."""
     import shapely
+
+    from flats.rules.step_projections import faces_a_street
 
     paving = [(COURT, _poly(court), 0.0 if beside else standoff_ft), (LANE, _poly(lane), 0.0)]
     grown = lot.buffer(STAIR_TOL_FT) if lot is not None and not lot.is_empty else None
     hits: list[dict[str, Any]] = []
     need = {k: 0.0 for k in _KEEP.values()}
     yard_risers = 0
+    street_entrance: list[dict[str, Any]] = []
     grown_yards: dict[int, Any] = {}
     half = UNIT_WIDTH_FT / 2
     for d in r.doors:
@@ -277,6 +295,8 @@ def stair_room_of(
         lines = [shapely.LineString([tuple(wall[i]), tuple(foot[i])]) for i in range(3)]
         name = model.door_name(d, r.doors)
         got: list[tuple[str, float]] = []
+        facing = street_yards is not None and faces_a_street(
+            (*map(float, wall[0]), *map(float, wall[1])), tuple(map(float, foot[2] - wall[2])), street_lines)
         for kind, shape, allowed in paving:
             if shape is None or not box.intersects(shape):
                 continue
@@ -295,6 +315,13 @@ def stair_room_of(
             if ground is not None:
                 if id(ground) not in grown_yards:
                     grown_yards[id(ground)] = ground if ground.is_empty else ground.buffer(STAIR_TOL_FT)
+                wide = street_yards.get(int(d.units), street_yards.get(0)) if facing else None
+                if wide is not None and wide is not ground and not grown_yards[id(ground)].covers(box):
+                    if id(wide) not in grown_yards:
+                        grown_yards[id(wide)] = wide if wide.is_empty else wide.buffer(STAIR_TOL_FT)
+                    if grown_yards[id(wide)].covers(box):
+                        street_entrance.append({"door": name, "risers": int(d.units), "run_ft": round(run_ft, 2)})
+                        ground = wide
                 if not grown_yards[id(ground)].covers(box):
                     # How far the unit's furthest corner stands off the ground.
                     off = run_ft if ground.is_empty else max(
@@ -308,7 +335,10 @@ def stair_room_of(
     out: dict[str, Any] = {k: round(v, 2) for k, v in need.items()}
     if yard_risers:
         out[YARD_RISERS] = yard_risers
-    return {"hits": hits, "need": out, "standoff_ft": standoff_ft}
+    room: dict[str, Any] = {"hits": hits, "need": out, "standoff_ft": standoff_ft}
+    if street_entrance:
+        room[STREET_ENTRANCE] = street_entrance
+    return room
 
 
 def _terrain_key(terrain: Any) -> Any:
@@ -335,13 +365,17 @@ def facts_for(
     yards_key: Any = None,
     yard_rule: str | None = None,
     entrance: tuple[entrance_grade.Rule, str | None, bool] | None = None,
+    street_yards: Mapping[int, Any] | None = None,
+    street_lines: Sequence[tuple[float, float, float, float]] = (),
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the rear
     wall and ``beside`` a court drawn beside the building; ``yards`` the
     ground the steps may use by riser count, ``yards_key`` what it was cut
     with (the cache key) and ``yard_rule`` the rows read, for the facts
-    (:func:`stair_room_of`). ``entrance`` -- the zone's grade rule, the
+    (:func:`stair_room_of`), ``street_yards`` and ``street_lines`` its ground
+    for a unit at a door on a street-facing facade and the street lot lines
+    that decides on. ``entrance`` -- the zone's grade rule, the
     lot's flag-lot and flood exemption (:func:`entrance_grade.exemption`)
     and whether each home is its own structure (:func:`entrance_for`) --
     measures the main entrance's distance from grade on the same floor
@@ -352,7 +386,8 @@ def facts_for(
     court, lane = (drawing or {}).get("court"), (drawing or {}).get("lane")
     key = (tlid, json.dumps(ring), required, json.dumps(court), json.dumps(lane), classes, tuple(streets),
            round(standoff_ft, 3), beside, None if lot is None else lot.wkb, _terrain_key(terrain), yards_key,
-           None if entrance is None else (entrance[0].section, entrance[1], entrance[2]))
+           None if entrance is None else (entrance[0].section, entrance[1], entrance[2]),
+           None if street_yards is None else tuple(street_lines))
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load()
@@ -378,7 +413,8 @@ def facts_for(
         if as_group != group:
             c = dataclasses.replace(c, group=group)
         room = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court, lane=lane,
-                             standoff_ft=standoff_ft, beside=beside, yards=yards)
+                             standoff_ft=standoff_ft, beside=beside, yards=yards, street_yards=street_yards,
+                             street_lines=street_lines)
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}
@@ -572,6 +608,8 @@ def checked(
     yards: Mapping[int, Any] | None = None,
     yards_key: Any = None,
     yard_rule: str | None = None,
+    street_yards: Mapping[int, Any] | None = None,
+    street_lines: Sequence[tuple[float, float, float, float]] = (),
 ) -> Any:
     """``s`` with the six-step cap applied and its steps' room read (see the
     module docstring); the room is acted on by
@@ -585,6 +623,7 @@ def checked(
         required=door_face.entrance_required(s.rules, side), classes=classes, tlid=tlid, county=county,
         standoff_ft=standoff_of(s), beside=bool(getattr(s.fit, "beside", False)),
         yards=yards, yards_key=yards_key, yard_rule=yard_rule, entrance=entrance_for(s),
+        street_yards=street_yards, street_lines=tuple(street_lines),
     )
     if facts is None:
         return s
