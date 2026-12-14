@@ -5638,6 +5638,7 @@ jurisdictions:
         setback_rear_ft: 15
         setback_street_side_ft: 15
         min_lot_sqft: 10000
+        min_density_du_per_acre: 8.712
         source: "Estacada EMC 16.32.020, fourplex and commonwall dwellings permitted outright"
         source_url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
         confidence: "needs_verification"
@@ -5662,6 +5663,7 @@ jurisdictions:
         setback_street_side_ft: 15
         min_lot_sqft: 10000
         max_coverage_pct: 55
+        min_density_du_per_acre: 8.712
         source: "Estacada EMC 16.24.020 and 16.24.030 (A), a fourplex on one lot is only the R-2 conditional use (16.20.030 (B)); commonwall dwellings and five-unit multi-family are outright"
         source_url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
         confidence: "needs_verification"
@@ -5691,6 +5693,7 @@ jurisdictions:
         setback_rear_ft: 15
         setback_street_side_ft: 15
         min_lot_sqft: 10000
+        min_density_du_per_acre: 8.712
         source: "Estacada EMC 16.25.020, a triplex, fourplex or three-plus-unit commonwall row is outright only within 200 feet of Eagle Creek Road, Hinman Road or a major collector or higher street"
         source_url: "https://estacada.municipalcodeonline.com/book/print?type=ordinances&name=Title_16_DEVELOPMENT"
         confidence: "needs_verification"
@@ -6238,7 +6241,13 @@ jurisdictions:
         confidence: "needs_verification"
         notes: "Ported from the FLATS corpus (or/washington/forest-grove TCC) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "TCT"
-        quadplex_allowed: false
+        quadplex_allowed: true
+        setback_front_ft: 10
+        setback_side_ft: 0
+        setback_rear_ft: 0
+        setback_street_side_ft: 0
+        min_frontage_ft: 15
+        min_density_du_per_acre: 16.22
         source: "Forest Grove FGDC 17.3.420 Table 3-10, TCT housing types: Single Units, Attached and Duplexes 'P', Multi-Family Units 'P'; an attached dwelling stands on 'two or more contiguous, separate lots' (17.12.210) and a multiple-family dwelling holds 'at least five dwelling units' (17.12.210), so four homes on one lot is no row"
         source_url: "https://assets.parkingreform.org/assets/20413ffe-9677-4fff-87fd-3a114e5ed38b/forest-grove-oregon-united-states-add-max-citation2-attachment.pdf?download="
         confidence: "needs_verification"
