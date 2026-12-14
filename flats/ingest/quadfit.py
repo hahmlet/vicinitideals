@@ -10462,7 +10462,7 @@ def _capped(s: Screened, terrain: Any) -> Screened:
         s, terrain=terrain, lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
         streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
         yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
-        yard_rule=None if yards is None else yards.rule,
+        yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
     )
 
 
@@ -14119,19 +14119,43 @@ class StairYards:
     ground: Mapping[int, Any]
     key: Any
     rule: str
+    #: The ground with no row that turns on a judgement (Sherwood 16.60.030.A),
+    #: where such a row was read: a unit on ``ground`` but off this one has
+    #: room only by the judgement and carries CLEAR-OBJECTIVE
+    #: (:func:`flats.ingest.foundation_cap.stair_room_of`). None where no
+    #: judgement row was read: ``ground`` is already the strict reading.
+    strict: Mapping[int, Any] | None = None
 
 
-def _stair_setbacks(s: Screened, here: QuadfitLot, risers: Iterable[int]) -> tuple[Setbacks, tuple[str, ...]] | None:
+def stair_judged(s: Screened, here: QuadfitLot | None = None) -> bool:
+    """Whether a step row that turns on a judgement may be read on ``s``:
+    only where ORS 197A.400 holds the city to clear and objective standards
+    for housing on the lot (:func:`flats.score.screen.clear_objective_reaches`;
+    coordinator call 2026-12-13-steps-judgement-clear-objective, by analogy to
+    Steph's 2026-10-15-clear-objective-green-flag). Elsewhere the yard the
+    row would open stays whole. False where no such row reaches the place."""
+    here = here or s.screened_on or s.lot
+    if not step_projections.judged_rows(s.rules.jurisdiction, s.rules.zone, here.observed):
+        return False
+    facts = getattr(s, "facts", None) or getattr(here, "facts", None)
+    return facts is not None and screen_mod.clear_objective_reaches(s.rules, facts)
+
+
+def _stair_setbacks(
+    s: Screened, here: QuadfitLot, risers: Iterable[int], *, judged: bool | None = None,
+) -> tuple[Setbacks, tuple[str, ...]] | None:
     """The setbacks a unit of every count in ``risers`` keeps
     (:func:`flats.rules.step_projections.setbacks_kept`), and the rows read;
-    None where the envelope was not cut from the resolved setbacks."""
+    None where the envelope was not cut from the resolved setbacks.
+    ``judged`` reads the rows that turn on a judgement (None: where
+    :func:`stair_judged` says so)."""
     env = s.envelope
     if env is None or env.setbacks is None:
         return None
     fs = foundation_settings.load()
     k = step_projections.kept(
         s.rules.jurisdiction, s.rules.zone, risers, riser_in=fs.riser_in, handrail_risers=fs.handrail_risers,
-        observed=here.observed,
+        observed=here.observed, judged=stair_judged(s, here) if judged is None else judged,
     )
     got = step_projections.setbacks_kept(
         env.setbacks, k, sidewalk_ft=here.sidewalk_easement_ft, easement_ft=here.facts.easement_street_ft,
@@ -14170,21 +14194,36 @@ def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | 
         if env.geom is None:
             return None
         return StairYards({0: env.geom}, ("quadfit", env.geom.wkb), "none (quadfit envelope)")
+    judged = stair_judged(s, here)
     cut: dict[str, Any] = {}
-    ground: dict[int, Any] = {}
-    names: list[str] = []
-    for n in range(STAIR_YARD_RISERS + 1):
-        got = _stair_setbacks(s, here, [n] if n else [])
-        if got is None:
+
+    def grounds(read_judged: bool) -> tuple[dict[int, Any], list[str]] | None:
+        ground: dict[int, Any] = {}
+        names: list[str] = []
+        for n in range(STAIR_YARD_RISERS + 1):
+            got = _stair_setbacks(s, here, [n] if n else [], judged=read_judged)
+            if got is None:
+                return None
+            sb, rows = got
+            names.extend(rows)
+            key = repr(sb)
+            if key not in cut:
+                cut[key] = _stair_ground(s, here, sb)
+            ground[n] = cut[key]
+        return ground, names
+
+    wide = grounds(judged)
+    if wide is None:
+        return None
+    ground, names = wide
+    strict = None
+    if judged:
+        narrow = grounds(False)
+        if narrow is None:
             return None
-        sb, rows = got
-        names.extend(rows)
-        key = repr(sb)
-        if key not in cut:
-            cut[key] = _stair_ground(s, here, sb)
-        ground[n] = cut[key]
+        strict = narrow[0]
     rule = ", ".join(dict.fromkeys(names)) or "none"
-    return StairYards(ground, (s.rules.jurisdiction, s.rules.zone, tuple(sorted(cut))), rule)
+    return StairYards(ground, (s.rules.jurisdiction, s.rules.zone, tuple(sorted(cut))), rule, strict)
 
 
 def stair_lot_of(s: Screened) -> StairLot | None:

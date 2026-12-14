@@ -18,6 +18,15 @@ and, where it carries a railing, as taller than any figure (the railing's top
 is not on the vendor page) -- and the reading that keeps more of the yard
 stands: a reading that gives the steps room is taken only where every reading
 gives it.
+
+A row may turn on a judgement the code leaves to the city (Sherwood
+16.60.030.A: open stairways "when so placed as not to obstruct light and
+ventilation"). Its ``judgement`` holds those words. Such a row is read only
+where ORS 197A.400 holds the city to clear and objective standards on the lot
+(the caller says so: ``judged``), and a unit that has room only by it carries
+CLEAR-OBJECTIVE, below the yellow line (coordinator call
+2026-12-13-steps-judgement-clear-objective, by analogy to Steph's
+2026-10-15-clear-objective-green-flag).
 """
 
 from __future__ import annotations
@@ -172,6 +181,9 @@ class Row:
     #: measured on the lot holds the row back (the yard stays whole).
     when: frozenset[str] = frozenset()
     unless: frozenset[str] = frozenset()
+    #: The code's own words for a judgement the row turns on, verbatim: the
+    #: row is read only where the caller reads judgement rows (:func:`kept`).
+    judgement: str | None = None
 
     def reaches(self, zone: str | None, observed: Mapping[str, bool] | None = None) -> bool:
         if not (self.zones is None or (zone is not None and _zone_key(zone) in self.zones)):
@@ -209,6 +221,9 @@ def _row(jurisdiction: str, spec: Mapping[str, Any]) -> Row:
         for name in names:
             condition(str(name))  # refuses an unregistered fact
         facts[key] = frozenset(str(n) for n in names)
+    judgement = spec.get("judgement")
+    if judgement is not None and not (isinstance(judgement, str) and judgement.strip()):
+        raise ValueError(f"{spec.get('id')}: judgement must be the code's words")
     return Row(
         id=str(spec["id"]),
         jurisdiction=jurisdiction,
@@ -222,6 +237,7 @@ def _row(jurisdiction: str, spec: Mapping[str, Any]) -> Row:
         raw=dict(spec),
         when=facts["when"],
         unless=facts["unless"],
+        judgement=None if judgement is None else str(judgement),
     )
 
 
@@ -233,9 +249,23 @@ def rows(path: Path = PATH) -> tuple[Row, ...]:
 
 
 def rows_for(
-    jurisdiction: str | None, zone: str | None, observed: Mapping[str, bool] | None = None,
+    jurisdiction: str | None,
+    zone: str | None,
+    observed: Mapping[str, bool] | None = None,
+    *,
+    judged: bool = False,
 ) -> tuple[Row, ...]:
-    return tuple(r for r in rows() if r.jurisdiction == jurisdiction and r.reaches(zone, observed))
+    """The rows reaching this city, zone and lot; a row turning on a
+    judgement only where ``judged``."""
+    return tuple(
+        r for r in rows()
+        if r.jurisdiction == jurisdiction and r.reaches(zone, observed) and (judged or r.judgement is None)
+    )
+
+
+def judged_rows(jurisdiction: str | None, zone: str | None, observed: Mapping[str, bool] | None = None) -> tuple[Row, ...]:
+    """The rows reaching this city, zone and lot that turn on a judgement."""
+    return tuple(r for r in rows_for(jurisdiction, zone, observed, judged=True) if r.judgement is not None)
 
 
 def readings_in(risers: int, *, riser_in: float, handrail_risers: int) -> tuple[float, ...]:
@@ -274,12 +304,14 @@ def kept(
     riser_in: float,
     handrail_risers: int,
     observed: Mapping[str, bool] | None = None,
+    judged: bool = False,
 ) -> Kept:
     """What steps of every count in ``risers`` keep of each yard in this
     city and zone -- every reading of every unit, the tightest standing.
     ``observed`` is the lot's measured site facts, for a row's ``when`` and
-    ``unless``."""
-    found = rows_for(jurisdiction, zone, observed)
+    ``unless``; ``judged`` reads the rows that turn on a judgement too
+    (only where ORS 197A.400 reaches the lot)."""
+    found = rows_for(jurisdiction, zone, observed, judged=judged)
     got: dict[str, list[tuple[Allowance, ...]]] = {y: [] for y in YARDS}
     used: list[str] = []
     for k in sorted(set(risers)):

@@ -9556,3 +9556,45 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+- id: 2026-12-13-steps-judgement-clear-objective
+  kind: ruling
+  date: 2026-12-13
+  scope:
+    county: washington
+    city: sherwood
+  question: >-
+    Sherwood SDC 16.60.030.A keeps every required yard open "except that
+    architectural features such as awnings, fire escapes, open stairways,
+    chimneys, or accessory structures ... may be permitted when so placed as
+    not to obstruct light and ventilation"
+    (or/washington/sherwood/sdc.16.60.yards.txt#L22-L27). The step sweep of
+    2026-11-27 left the sentence out as unmeasurable, so a door's precast
+    steps kept out of every Sherwood front and side yard, and the wrong-RED
+    sample (FOLLOWUPS 271) found 2S132AB00801 RED on that alone. Do steps
+    that stand in a yard only under that sentence pass?
+  ruling: >-
+    COORDINATOR CALL (lane steps-allowance-271), not a Steph ruling; Steph
+    may overrule. By analogy to Steph's 2026-10-15-clear-objective-green-flag:
+    where ORS 197A.400 holds the city to clear and objective standards for
+    housing (inside a UGB, clear_objective_housing true), a bar that is only
+    a judgement is not RED; the lot is judged on its measured standards and
+    carries CLEAR-OBJECTIVE, below the yellow line. The open stairways may
+    stand in every part of a required yard (no distance is printed). Outside
+    the statute's reach the sentence is not read and the yards stay whole.
+  effect: >-
+    step_projections.yaml row sher-16.60.030.A carries the judgement's words
+    (`judgement`); flats.ingest.quadfit.stair_judged reads it only where
+    clear_objective_reaches holds, and a door whose unit has room only by it
+    puts CLEAR-OBJECTIVE (fact steps_judgement, severity 2) on the lot:
+    GREEN with the flag. Expected moves: Sherwood lots RED or re-placed only
+    for steps in a front or side yard turn GREEN with the flag, or YELLOW
+    where something else holds them. Every gained GREEN is read before
+    release.
+  source: coordinator call 2026-12-13 (FOLLOWUPS 271, wrong-red-1-wc report), by analogy to 2026-10-15-clear-objective-green-flag
+  encoded_in:
+    - flats/config/step_projections.yaml
+    - flats/rules/step_projections.py
+    - flats/ingest/quadfit.py
+    - flats/ingest/foundation_cap.py
+    - flats/config/flags.yaml

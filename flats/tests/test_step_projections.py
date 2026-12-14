@@ -67,7 +67,7 @@ def test_the_file_holds_the_cities_read() -> None:
         "or/washington/tigard", "or/washington/durham", "or/washington/king-city", "or/washington/sherwood",
         "or/clackamas/milwaukie", "or/clackamas/sandy", "or/clackamas/_unincorporated", "or/clackamas/canby",
         "or/clackamas/oregon-city", "or/clackamas/wilsonville", "or/clackamas/tualatin",
-        "or/clackamas/west-linn",
+        "or/clackamas/west-linn", "or/washington/forest-grove", "or/clackamas/molalla",
     }
     assert len({r.id for r in ROWS}) == len(ROWS)
     assert {r.raw.get("kind", sp.STEPS) for r in ROWS} <= set(sp.KINDS)
@@ -378,6 +378,7 @@ def test_a_railing_reads_above_every_figure() -> None:
 # --- where a unit lands ---------------------------------------------------------------
 
 from flats.tests.test_stair_room import _door  # noqa: E402
+from flats.tests.test_stair_room import green  # noqa: E402, F401  (the fixture)
 
 from flats.foundation import model  # noqa: E402
 from flats.foundation.frame import frame  # noqa: E402
@@ -507,3 +508,118 @@ def test_the_kept_strip_stands_on_the_yards_of_every_count_up_to_the_tallest(pla
     assert lot_only.lot.area == pytest.approx(100 * 100)
     silent = plain_lines.stair_lot_of(_screened("or/clackamas/gladstone", "R-7.2", stairs=room))
     assert silent.lot.area == pytest.approx(90 * 75, rel=0.01)
+
+
+# --- a row that turns on a judgement (FOLLOWUPS 271) ----------------------------------
+
+JUDGED = [r for r in ROWS if r.judgement is not None]
+
+
+def test_only_sherwood_s_open_stairways_turn_on_a_judgement() -> None:
+    """Coordinator call 2026-12-13-steps-judgement-clear-objective."""
+    assert [r.id for r in JUDGED] == ["sher-16.60.030.A"]
+
+
+@pytest.mark.parametrize("row", JUDGED, ids=lambda r: r.id)
+def test_a_judgement_is_the_code_s_own_words(row) -> None:
+    assert " ".join(row.judgement.split()).lower() in sp.cited_text(row.cite).lower()
+
+
+def test_a_judgement_row_is_read_only_where_asked() -> None:
+    """Sherwood 16.60.030.A: open stairways into every part of a yard, read
+    only where ORS 197A.400 reaches the lot (the caller's ``judged``)."""
+    plain = _kept("or/washington/sherwood", "MDRL", range(1, 9))
+    assert "sher-16.60.030.A" not in plain.rows
+    assert plain.yard_ft("front", 20.0) == 20.0 and plain.yard_ft("side", 5.0) == 5.0
+    judged = sp.kept("or/washington/sherwood", "MDRL", range(1, 9), riser_in=FS.riser_in,
+                     handrail_risers=FS.handrail_risers, judged=True)
+    assert "sher-16.60.030.A" in judged.rows
+    for yard in sp.YARDS:
+        assert judged.yard_ft(yard, 20.0) == 0.0, yard
+    assert [r.id for r in sp.judged_rows("or/washington/sherwood", "MDRL")] == ["sher-16.60.030.A"]
+    assert sp.judged_rows("or/multnomah/portland", "R5") == ()
+
+
+def test_a_judgement_must_be_words() -> None:
+    with pytest.raises(ValueError):
+        sp._row("or/x", {"id": "x", "zones": "all", "judgement": " ", "yards": {"front": {"into": "entire"}},
+                         "cite": "x#L1"})
+
+
+def test_forest_grove_stairs_take_the_front_and_rear() -> None:
+    """FDC 17.7.050.C.2, no distance printed: the whole front and rear; the
+    side yards stay whole."""
+    k = _kept("or/washington/forest-grove", "R-7", range(1, 9))
+    assert k.rows == ("fg-17.7.050.C.2",)
+    assert k.yard_ft("front", 20.0) == 0.0 and k.yard_ft("rear", 15.0) == 0.0
+    assert k.yard_ft("side", 5.0) == 5.0
+
+
+def test_molalla_low_steps_keep_thirty_six_inches() -> None:
+    """MDC 17-2.2.050.A.2: steps up to 30 inches anywhere in a setback that
+    keeps 36 inches; a taller or railed unit keeps the whole setback."""
+    low = _kept("or/clackamas/molalla", "R-2", [2])
+    for yard in sp.YARDS:
+        assert low.yard_ft(yard, 20.0) == pytest.approx(3.0), yard
+    tall = _kept("or/clackamas/molalla", "R-2", [6])
+    assert tall.yard_ft("front", 20.0) == 20.0
+
+
+def _judged_room(doors, yards, strict):
+    fr = frame(RING, STREET)
+    return fc.stair_room_of(fr, SimpleNamespace(doors=doors), FS, lot=LOT, court=None, lane=None,
+                            standoff_ft=5.0, beside=False, yards=yards, strict_yards=strict)
+
+
+def test_a_unit_with_room_only_by_the_judgement_is_listed() -> None:
+    near = shapely.box(-5, 0, 95, 85)
+    open_ = shapely.box(-5, -10, 95, 85)
+    got = _judged_room([_door("front", 20.0, 2)], {0: near, 2: open_}, {0: near, 2: near})
+    assert got["hits"] == [] and [h["door"] for h in got[fc.JUDGED]] == ["front door 1"]
+    # The same ground both ways: nothing rests on the judgement.
+    same = _judged_room([_door("front", 20.0, 2)], {0: near, 2: open_}, {0: near, 2: open_})
+    assert fc.JUDGED not in same
+    # Off the wide ground too: a yard hit, never a judgement.
+    off = _judged_room([_door("front", 20.0, 2)], {0: near}, {0: near})
+    assert [h["hits"] for h in off["hits"]] == [fc.YARD] and fc.JUDGED not in off
+
+
+def _judged_screened(*, reach: bool, jurisdiction="or/washington/sherwood", zone="MDRL"):
+    s = _screened(jurisdiction, zone, setbacks=Setbacks(front_ft=20.0, side_ft=5.0, rear_ft=20.0))
+    s.rules = SimpleNamespace(jurisdiction=jurisdiction, zone=zone,
+                              get=lambda k: True if k == "clear_objective_housing" else None)
+    s.facts = SimpleNamespace(inside_ugb=reach, easement_street_ft=None)
+    return s
+
+
+def test_the_judgement_row_opens_the_yards_only_where_ors_197a_400_reaches(plain_lines) -> None:
+    inside = plain_lines.stair_yards_of(_judged_screened(reach=True))
+    assert "sher-16.60.030.A" in inside.rule and inside.strict is not None
+    assert inside.ground[2].area == pytest.approx(100 * 100, rel=0.01)
+    # Strict: the front whole, the rear to the deck sentence's five feet.
+    assert inside.strict[2].area == pytest.approx(90 * 75, rel=0.01)
+    outside = plain_lines.stair_yards_of(_judged_screened(reach=False))
+    assert "sher-16.60.030.A" not in outside.rule and outside.strict is None
+    assert outside.ground[2].area == pytest.approx(90 * 75, rel=0.01)
+    # A place with no judgement row never asks the statute (Portland's rules
+    # carry no clear_objective_housing; the stub has no `get` at all).
+    assert plain_lines.stair_yards_of(_screened("or/multnomah/portland", "R5")).strict is None
+
+
+def test_steps_on_the_judgement_are_green_with_clear_objective(green) -> None:  # noqa: F811
+    """Coordinator call 2026-12-13-steps-judgement-clear-objective: the flag
+    is CLEAR-OBJECTIVE, severity 2, so the lot stays GREEN beside it."""
+    from flats.score import flags as flag_plan
+    from flats.score.screen import CLEAR_OBJECTIVE
+
+    facts = {"state": "fits", "stair_room": {"hits": [], "need": {}, "yard_rule": "sher-16.60.030.A",
+                                             fc.JUDGED: [{"door": "front door 1", "risers": 2, "run_ft": 4.4}]}}
+    flag = fc._judged_flag(green, facts)
+    assert flag.code == "CLEAR-OBJECTIVE" and flag.by == CLEAR_OBJECTIVE
+    assert flag.key.endswith("steps_judgement") and "sher-16.60.030.A" in flag.source
+    assert flag_plan.severity_of(flag) < flag_plan.colour_rules().yellow_at_severity
+    got = fc._apply(green.signed, facts, flag)
+    assert [f.code for f in got.flags] == ["CLEAR-OBJECTIVE"]
+    assert got.colour is flag_plan.Colour.green and got.triage is green.signed.triage
+    assert fc._apply(got, facts, flag).flags == got.flags  # raised once
+    assert fc._judged_flag(green, {"stair_room": {"hits": []}}) is None
