@@ -168,12 +168,52 @@ def test_every_other_stall_is_taken_while_one_is_used() -> None:
 def test_the_far_stall_on_a_20_ft_aisle_needs_more_room() -> None:
     # Measured (the FOLLOWUPS 219 trial, flats/fit/turning.py unchanged): on
     # Portland's 20 ft aisle the row's far stall cannot be left in four moves
-    # with its neighbour parked; the aisle 4 ft deeper lets every stall go.
+    # with its neighbour parked. parallel-rungs-92 (2026-12-14, 137): the
+    # aisle 2 ft deeper lets every stall go (1 ft does not), or each stall
+    # 3 ft longer on the aisle as drawn (2 ft does not); no dead end up to
+    # 24 ft does.
     found = pc.fixes(parse("4|26|9|20|12|5"))
     assert found != UNSEARCHED
     assert AS_DRAWN not in found
-    assert Fix(aisle_ft=4.0) in found
+    assert set(found) == {Fix(aisle_ft=2.0), Fix(stall_ft=3.0)}
     assert pc.fixes(parse("4|26|9|24|12|5")) == (AS_DRAWN,)
+
+
+def test_a_deeper_aisle_already_held_bounds_the_search() -> None:
+    # Portland's 20 ft aisle given 2 ft more IS the held 22 ft court, which
+    # the car uses as drawn: the search never asks more than that.
+    assert pc.known_aisle(parse("4|26|9|20|12|5")) == 2.0
+    assert pc.known_aisle(parse("4|26|9|12|0|0")) == 10.0
+    # And no held answer asks more of the aisle than a held court shows works.
+    for key, row in pc._LEDGER.items():
+        bound = pc.known_aisle(parse(key))
+        if bound is not None and row.get("aisle_ft"):
+            assert row["aisle_ft"] <= bound, key
+
+
+def test_the_narrower_drive_rung_is_searched() -> None:
+    # Portland's 9 ft drive (rulings.yaml 2026-11-10-portland-driveway-9ft):
+    # the parallel court off it needs the aisle 5 ft deeper (2026-12-14).
+    assert pc.fixes(parse("4|26|9|20|9|5")) == (Fix(aisle_ft=5.0),)
+    assert Fix(aisle_ft=5.0) in pc.fixes(parse("2|26|9|20|9|5"))
+
+
+def test_a_12_ft_aisle_is_saved_only_by_a_deeper_aisle() -> None:
+    # The stalls 6 ft longer or a 24 ft dead end leave the near stall
+    # unusable on a 12 ft aisle (2026-12-14, 137): only the aisle lever saves it.
+    assert pc.fixes(parse("4|26|9|12|0|0")) == (Fix(aisle_ft=10.0),)
+    assert pc.fixes(parse("4|26|9|12|20|5")) == (Fix(aisle_ft=5.0),)
+
+
+def test_a_six_stall_row_is_searched_and_longer_rows_never_are() -> None:
+    # Estacada charges six stalls (the only place charging five or six): its
+    # 156 ft parallel row is usable as drawn. Canby's and Sandy's eight and
+    # Molalla's ten are never searched, so never kept.
+    assert pc.MAX_STALLS == 6
+    assert pc.fixes(parse("6|26|9|24|12|5")) == (AS_DRAWN,)
+    assert pc.fixes(parse("6|26|9|24|0|0")) == (AS_DRAWN,)
+    assert pc.fixes(parse("8|26|9|12|12|5")) is UNSEARCHED
+    assert all(s.stalls <= pc.MAX_STALLS for s in pc.corpus_shapes(rungs=False))
 
 
 def test_the_90_degree_ledger_hands_a_parallel_row_to_its_own() -> None:
@@ -188,6 +228,7 @@ def test_the_90_degree_ledger_hands_a_parallel_row_to_its_own() -> None:
 # (parallel_court_drawn), so they hold their lots at today's colour.
 # 2026-12-13: the pool solved the rest on 137 (one core each, nice 19); these two
 # the parallel-read-92 readings no longer draw, so they are not searched.
+# 2026-12-14 (parallel-rungs-92): the narrower drives' rungs are solved too.
 LEFT_FOR_THE_POOL = {
     "4|26|9|24|22|5",  # not drawn after parallel-read-92
     "4|26|9|25|20|5",  # not drawn after parallel-read-92
@@ -195,9 +236,9 @@ LEFT_FOR_THE_POOL = {
 
 
 def test_the_ledger_holds_every_court_the_corpus_draws() -> None:
-    # The narrower drives' courts (Portland's 9 ft rung) are not searched
-    # either: unsearched, the pass never keeps them (parallel_court_drawn).
-    missing = {s.key for s in pc.corpus_shapes(rungs=False) if pc.fixes(s) is UNSEARCHED}
+    # The narrower drives' courts (Portland's 9 ft rung) included: unsearched,
+    # the pass would never keep them (parallel_court_drawn).
+    missing = {s.key for s in pc.corpus_shapes(rungs=True) if pc.fixes(s) is UNSEARCHED}
     new = sorted(missing - LEFT_FOR_THE_POOL)
     assert not new, f"parallel courts the ledger lacks (python -m flats.score.parallel_court): {new}"
 
