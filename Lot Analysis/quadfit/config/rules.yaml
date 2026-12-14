@@ -5766,6 +5766,21 @@ jurisdictions:
     zoning_layer: zoning_molalla
     zone_field: ZONE
     orientation_constraint: entrance_only
+    # fg-molalla-width (2026-12-14). Molalla prints "Minimum Lot Width" (Table
+    # 17-2.2.040.D) and defines lot width nowhere: the glossary (17-5.1.030)
+    # defines lot area and the lot lines but no width or depth, and a whole-
+    # code grep finds only the table rows and the flag-lot sentence. So no one
+    # line answers the row. s4 takes the narrowest and the widest line between
+    # the side lot lines parallel to the front; FLATS passes on the narrowest,
+    # fails on the widest, holds between (flats.ingest.quadfit.WIDTH_BOUNDS),
+    # as for Cornelius. No depth measure: the multifamily depth row is "NA".
+    #   or/clackamas/molalla/17-2.2/17-2.2.040.txt#L63,L97,L101,L103
+    #   or/clackamas/molalla/17-2.2/17-2.2.040.txt#L107,L110,L117,L120
+    # Front lot line, 17-5.1.030: "On a corner lot, the front lot line is the
+    # shortest of the lot lines that abut a street."
+    #   or/clackamas/molalla/17-5.1/17-5.1.030.txt#L436-L437
+    front_lot_line_rule: narrowest
+    extra_width_measures: [band_least, band_most]
     zone_aliases:
       "C1": "C-1"
       "C2": "C-2"
@@ -6152,6 +6167,33 @@ jurisdictions:
     zoning_layer: zoning_forest_grove
     zone_field: zoning_name
     orientation_constraint: entrance_only
+    # fg-molalla-width (2026-12-14). Lot width, Tables 3-3 and 3-4 (R-5, R-7,
+    # RM, RH), footnote [1]: "Lot width is measured at the front building
+    # line." 17.3.130 B says why: "a minimum width at the front setback line
+    # is required." The tables' own statement governs their rows over the
+    # glossary's general "average horizontal distance between the side lot
+    # lines measured within the building envelope" (17.12.210 L.n), as
+    # Gresham's "Width at building line" does; on a vacant lot the front
+    # building line is the front setback (12 ft for a quadplex, Table 3-5).
+    #   or/washington/forest-grove/17.3/17.3.130.txt#L23,L29,L58,L68,L85
+    #   or/washington/forest-grove/17.12/17.12.210.txt#L356-L357
+    lot_width_measure: building_line
+    # CC's row (Table 3-9) has no such footnote, so the glossary's average
+    # answers it; an average lies between the narrowest and the widest line,
+    # so s4 takes both and FLATS reads them as bounds for CC
+    # (flats.ingest.quadfit.ZONE_WIDTH_LINES, WIDTH_BOUNDS).
+    #   or/washington/forest-grove/17.3/17.3.330.txt#L13,L17
+    extra_width_measures: [band_least, band_most]
+    # Lot depth, 17.12.210 L.j: "The distance from the midpoint of the front
+    # lot line to the midpoint of the rear lot line."
+    #   or/washington/forest-grove/17.12/17.12.210.txt#L343-L344
+    lot_depth_measure: midpoints
+    # Front lot line, 17.12.210 L.d: "in the case of a corner lot, the
+    # shortest of the two property lines which abut the street; except where
+    # the narrowest side of a lot is a minimum of 75 feet there may be a
+    # choice of frontage". The shortest is a front the owner may always take.
+    #   or/washington/forest-grove/17.12/17.12.210.txt#L330-L331
+    front_lot_line_rule: narrowest
     zone_aliases:
       "R-10": "R-7"
     zones:
