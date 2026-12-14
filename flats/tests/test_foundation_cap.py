@@ -16,6 +16,7 @@ import pytest
 
 from flats.foundation import cap as caps
 from flats.ingest import foundation_cap as fc
+from flats.score import flags as flag_plan
 
 pytestmark = pytest.mark.unit
 
@@ -246,6 +247,9 @@ def test_unread_ground_with_b_over_the_cap_is_green_with_the_note(green) -> None
         # foot (Steph 2026-12-14), noted, not moved.
         assert [f.code for f in out.signed.flags] == [fc.STAIR_TIGHT_FLAG, fc.PILES_UNREAD_FLAG]
         assert "2026-12-04" in out.signed.flags[1].source
+        # The write gate takes every flag the cap adds (rel19-fix: the tight
+        # note was registered with a two-part key and failed every lot).
+        flag_plan.validate(out.signed.flags)
 
 
 def test_a_door_an_inch_over_the_cap_is_held_not_red() -> None:

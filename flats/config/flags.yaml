@@ -2054,7 +2054,7 @@ types:
     absorbs: null
     resolution: measurement
     scope: per_lot
-    key: [lot, design]
+    key: [lot]
     path: "Survey the ground at the named door before design; the steps or the court shift a few inches"
     priority: later
     status: pending
