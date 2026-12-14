@@ -6760,7 +6760,7 @@ defaults:
         cite: PCC Table 266-4, 0 degrees (Parallel), curb length "22 ft. 6 in.", reached via 33.266.120.B.1
         url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
         retrieved: '2026-12-13'
-        quote: "or/multnomah/portland/33.266/33.266.120.txt#L7; or/multnomah/portland/33.266/33.266.130.txt#L122-L127"
+        quote: "or/multnomah/portland/33.266/33.266.130.txt#L122-L127"
   parking_parallel_stall_width_ft:
     value: 9
     cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
@@ -6773,7 +6773,7 @@ defaults:
         cite: PCC Table 266-4, 0 degrees (Parallel), width "8 ft.", reached via 33.266.120.B.1
         url: "https://www.portland.gov/sites/default/files/code/266-parking_2.pdf"
         retrieved: '2026-12-13'
-        quote: "or/multnomah/portland/33.266/33.266.120.txt#L7; or/multnomah/portland/33.266/33.266.130.txt#L122-L127"
+        quote: "or/multnomah/portland/33.266/33.266.130.txt#L122-L127"
   parking_parallel_aisle_two_way_ft:
     value: 20
     cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; the table adopted for the fourplex by Steph 2026-09-30 (33.266.120 states no aisle)

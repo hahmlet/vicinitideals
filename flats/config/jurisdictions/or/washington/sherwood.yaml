@@ -842,11 +842,6 @@ crossrefs:
     note: >-
       "The City shall provide notice of this interim zoning as per Section 16.72.020." Notice; no
       standard.
-  "16.92.030":
-    outcome: other_building
-    note: >-
-      "Perimeter screening and buffering, as per Section 16.92.030, is not required for approved
-      home occupations." Cited from the home occupation standards; not the pod.
   "16.120":
     outcome: other_path
     note: >-
@@ -931,14 +926,6 @@ crossrefs:
       and 16.89.020.A through D" (sdc.16.14.residential-design.txt). The
       same discretionary path as Chapter 16.89: a relief an applicant can
       ask for, with no figure the screen would hold.
-  "16.90":
-    outcome: other_building
-    note: >-
-      Site Plan Review, named in 16.14 to exclude "Multi-Family Housing that
-      is Subject to the Provisions of Chapter 16.90" from the residential
-      design standards (sdc.16.14.residential-design.txt). Sherwood defines
-      a quadplex apart from multi-family housing (16.10.020), so 16.14 is
-      the pod's chapter and the exclusion is another building's.
   "16.82":
     outcome: procedure
     note: >-
@@ -946,13 +933,6 @@ crossrefs:
       (16.10.020.txt L61). The layer admits the pod only
       where a table prints P and refuses it where it prints C or N, so the
       conditional-use process is never the path taken.
-  "16.90.020":
-    outcome: other_building
-    note: >-
-      The commercial design review matrix of Site Plan Review, which the
-      Light Industrial zone applies to hotels and motels
-      (16.31.040.txt L4-L7). A hotel is not the pod, and LI
-      refuses the pod.
   "16.22.080":
     outcome: misread
     note: >-
@@ -1116,6 +1096,17 @@ code:
 # Municode's download answered a plain fetch with HTTP 403 on 2026-12-13;
 # both slices are cut from the same official publication as fetched
 # 2026-10-20 into the book cache (flats.provenance.books).
+# Three cross-reference rulings moved here from crossrefs when those
+# sections were fetched (rel20 pack, 2026-12-14; their readings unchanged):
+# 16.92.030, cited from the home occupation standards ("Perimeter screening
+# and buffering, as per Section 16.92.030, is not required for approved home
+# occupations"): not the pod. 16.90, named in 16.14 to exclude "Multi-Family
+# Housing that is Subject to the Provisions of Chapter 16.90" from the
+# residential design standards: Sherwood defines a quadplex apart from
+# multi-family housing (16.10.020), so 16.14 is the pod's chapter and the
+# exclusion is another building's. 16.90.020, the commercial design review
+# matrix the Light Industrial zone applies to hotels and motels
+# (16.31.040.txt L4-L7): a hotel is not the pod, and LI refuses the pod.
 - id: "sdc.16.90.020.site-plan-review"
   url: https://api.municode.com/PublicationPdfDownload/3865
   title: "SZCDC 16.90.020 A-B - Site Plan Review (required; exemptions)"

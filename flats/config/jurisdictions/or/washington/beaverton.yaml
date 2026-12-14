@@ -2495,11 +2495,11 @@ zones:
     parking_parallel_stall_length_ft:
       value: 20
       cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
-      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27"
     parking_parallel_stall_width_ft:
       value: 8
       cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
-      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27"
     parking_parallel_aisle_two_way_ft:
       value: 22
       cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (22 feet two-way)"
@@ -2720,11 +2720,11 @@ zones:
     parking_parallel_stall_length_ft:
       value: 20
       cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
-      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27"
     parking_parallel_stall_width_ft:
       value: 8
       cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
-      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27"
     parking_parallel_aisle_two_way_ft:
       value: 22
       cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (22 feet two-way)"
@@ -2950,11 +2950,11 @@ zones:
     parking_parallel_stall_length_ft:
       value: 20
       cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
-      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27"
     parking_parallel_stall_width_ft:
       value: 8
       cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
-      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27"
     parking_parallel_aisle_two_way_ft:
       value: 22
       cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (22 feet two-way)"
@@ -3198,11 +3198,11 @@ zones:
     parking_parallel_stall_length_ft:
       value: 20
       cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
-      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27"
     parking_parallel_stall_width_ft:
       value: 8
       cite: "Beaverton BDC 60.30.15 Note 8(a), middle housing parallel parking spaces in RMA, RMB, RMC and CM-RM a minimum of 8 feet wide and 20 feet long"
-      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27; or/washington/beaverton/bdc.60.30.parking.txt#L583-L585"
+      quote: "or/washington/beaverton/60.30/60.30.15.txt#L1,L26-L27"
     parking_parallel_aisle_two_way_ft:
       value: 22
       cite: "Beaverton BDC 60.30.15 Note 8(c), middle housing drive aisles in RMA, RMB, RMC and CM-RM (22 feet two-way)"

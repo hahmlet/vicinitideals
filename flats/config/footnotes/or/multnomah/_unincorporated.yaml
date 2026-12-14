@@ -31,4 +31,20 @@ adopts:
       and cite Portland's chapter, so a ruling on one of its sentences is a
       ruling on the same sentence. The county's own articles -- LR-7 and Rural
       Residential -- are not covered by this and carry no captured notes
-notes: []
+# The county's own first captured note (rel20 pack, 2026-12-14): note (1) to
+# Table 1.2.5 of its Design and Construction Manual, stored by lane
+# drive-spacing-3 for driveway spacing (FOLLOWUPS 263) and read there in full
+# (driveway_spacing.yaml, or/multnomah/_unincorporated, SINGLE FAMILY OR NOT).
+notes:
+  - quote: "or/multnomah/_unincorporated/dcm.1.2.4.access.txt#L142"
+    digest: "ddc7a8e9b09d"
+    state: encoded
+    encoded_as: >-
+      driveway_spacing.yaml or/multnomah/_unincorporated, read by lane
+      drive-spacing-3: the 15 m spacing on a local street is a gap to a
+      neighbour's driveway, GREEN with a flag under ruling
+      2026-12-10-neighbour-driveway-gap-flag (single family or not, the pod
+      takes it); the barred classes and the intersection setback S apply to
+      every use; the setback is measured from the end of the curb radius
+      (curb_return) and, beside a major collector or arterial, beyond a
+      standing queue no map holds. Its variance is not taken.

@@ -991,6 +991,12 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # 2026-12-13), kept for which cities the climate-friendly parking rules
         # reach: an agency's list of places, no section numbers.
         "or/dlcd.cfec.where-parking-reforms-apply.txt",
+        # Troutdale's 2014 TSP as amended 2022 and Gresham's Comprehensive Plan
+        # Volume 2 appendices A-I (duet leads, stored whole 2026-12-13; set in the
+        # rel20 pack 2026-12-14): plans numbered by chapter, figure and appendix,
+        # not codified chapters.
+        "or/multnomah/troutdale/tsp.2014-amended-2022.txt",
+        "or/multnomah/gresham/cp.vol2.appendices-a-i.txt",
     }
     assert _doc_ids(["or/clackamas/_unincorporated/roadway.320.txt"]) == {"320"}
 

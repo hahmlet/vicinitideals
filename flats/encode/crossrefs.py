@@ -1402,6 +1402,11 @@ _MANUALS: dict[str, re.Pattern[str]] = {
     # West Linn's Public Works Design Standards (rel17 coverage pack, 2026-12-05): read as
     # code, the Section 5 PDF's table cell "60" answered CDC Chapter 60 (Conditional Uses).
     "pwds": re.compile(r"Public\s+Works|\bPWDS\b", re.IGNORECASE),
+    # Transportation System Plans (rel20 pack, 2026-12-14): stored whole, Troutdale's 2014
+    # TSP read as code answered TDC Chapter 11 (Landscaping) off "11 study intersections"
+    # and Title 15 off a table, though neither is held. Measured on every layer holding a
+    # tsp.* document: only Troutdale's references move (11 and 15 back to unfetched).
+    "tsp": re.compile(r"Transportation\s+System\s+Plan|\bTSP\b", re.IGNORECASE),
 }
 
 

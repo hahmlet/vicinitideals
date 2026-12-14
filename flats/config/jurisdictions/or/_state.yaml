@@ -450,7 +450,10 @@ words:
       procedure, and no config file quotes 196.800, so no measured number moves.
       (flats/provenance/docs/or/196/196.800.txt#L24 "“Mitigation” means the reduction of adverse
       effects of a proposed project by considering, in the following order:")
-    fingerprint: e4fe84de48408165
+    # 2026-12-14 (rel20 pack): re-confirmed; the card moved only because
+    # cws-restore-237 re-stored CWS D&C Standards ch. 1, whose definition the
+    # card also lists. The ORS reading stands.
+    fingerprint: ab715f445ecf9c57
   "model code @ oar.660-046.adopted-2026-08.txt#l272":
     queue: local
     outcome: local_same
@@ -479,7 +482,10 @@ words:
       agreed): Person, as used in the removal-fill statute: who is regulated, not any measure of
       the lot. (flats/provenance/docs/or/196/196.800.txt#L36 "“Person” means a person, a public
       body as defined in ORS 174.109, the federal government")
-    fingerprint: 6fc4a8d068a22db9
+    # 2026-12-14 (rel20 pack): re-confirmed; the card moved only because
+    # cws-restore-237 re-stored CWS D&C Standards ch. 1, whose definition the
+    # card also lists. The ORS reading stands.
+    fingerprint: 5c17c98a90c17862
   "person @ hb.2138.2025.txt#l1233":
     queue: local
     outcome: local_not_binding
@@ -488,7 +494,10 @@ words:
       agreed): Person, for appeal standing under ORS 195/197/197A. That is procedure, and it moves
       no number. (flats/provenance/docs/or/hb.2138.2025.txt#L1235-L1236 "is considered a person
       for purposes of appeal under ORS chapters 195, 197 and 197A.")
-    fingerprint: de39fd958dfcc76b
+    # 2026-12-14 (rel20 pack): re-confirmed; the card moved only because
+    # cws-restore-237 re-stored CWS D&C Standards ch. 1, whose definition the
+    # card also lists. The ORS reading stands.
+    fingerprint: 9822118207657c97
   "quadplex @ 0e192f36aa#l146":
     queue: local
     outcome: local_same
@@ -557,7 +566,10 @@ words:
       saturated, supporting hydric vegetation). (flats/provenance/docs/or/196/196.800.txt#L56
       "inundated or saturated by surface or ground water at a frequency and duration sufficient to
       support")
-    fingerprint: b4b1f434da74f627
+    # 2026-12-14 (rel20 pack): re-confirmed; the card moved only because
+    # cws-restore-237 re-stored CWS D&C Standards ch. 1, whose definition the
+    # card also lists. The ORS reading stands.
+    fingerprint: 1c2fd385b04c03a3
   "zoned for residential use @ hb.2138.2025.txt#l62":
     queue: local
     outcome: local_differs
@@ -772,7 +784,9 @@ code:
   title: Clean Water Services Design and Construction Standards (R&O 26-25), Chapter 1 General Requirements and Administrative Provisions (definitions) (cleanwaterservices.org, October 2026 upload)
   # Section 1.03, "Definitions", runs from L71 to Section 1.04 at L834; the rest of
   # Chapter 1 is administration, read as fourteen terms out of order (rel16 pack, 2026-11-30).
-  definitions_at: L71-L833
+  # rel20 pack 2026-12-14: from the first entry (1.03.1, L79); L71-L78 are the
+  # section heading and its preamble, which the glossary read as a term.
+  definitions_at: L79-L833
 # The 2022-code edition, superseded by the one above. Kept: rulings dated
 # before 2026-11-27 (rulings.yaml) quote its lines as the text they were made on.
 - id: ofc.2022.applications-guide
@@ -848,6 +862,9 @@ code:
   start: "660-012-0005"
   end: "Preparation and Coordination of Transportation System Plans"
   allow_thin: true
+  # rel20 pack 2026-12-14: the definitions are 660-012-0005 alone (L6-L193); the
+  # rest is -0010 to -0012, which the glossary read as out-of-order terms.
+  definitions_at: L6-L193
 - id: oar.660-012-0400-0450
   url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=3062
   title: OAR 660-012-0400 through -0450 Parking Management (Secretary of State)
