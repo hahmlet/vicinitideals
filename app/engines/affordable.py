@@ -382,8 +382,13 @@ def analyse(types: list[UnitType], facts: DealFacts, rule: dict, bar: Decimal) -
                     else "No rent limit for this bedroom count")
         elif n == 0:
             verdict = "taxable"
-            note = (f"Stays taxable: cutting rent ${r['overage']:,.0f} to ${r['max_rent']:,.0f} "
-                    f"gains ${r['gain']:,.0f}/unit/mo, under the ${bar:,.0f} bar")
+            if r["overage"] <= ZERO:
+                note = (f"Stays taxable: already under the ${r['max_rent']:,.0f} limit, but the "
+                        f"tax and water/sewer saved (${r['gain']:,.0f}/unit/mo) is under the "
+                        f"${bar:,.0f} bar")
+            else:
+                note = (f"Stays taxable: cutting rent ${r['overage']:,.0f} to ${r['max_rent']:,.0f} "
+                        f"nets ${r['gain']:,.0f}/unit/mo, under the ${bar:,.0f} bar")
         elif r["overage"] <= ZERO:
             verdict = "exempt_as_is"
             note = f"Affordable at its planned rent (limit ${r['max_rent']:,.0f})"
