@@ -1076,6 +1076,151 @@
     lots stay YELLOW. Build: FOLLOWUPS 140.
   source: Steph 2026-11-01 (chat), docs/followups/140-johnson-creek-trees.md
 
+- id: 2026-12-12-gresham-downtown-storage-closet
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    Gresham's downtown code says each townhome needs its own lockable storage
+    space (at least 24 sq ft, 6 ft tall): a closet inside, a shed or a patio
+    closet. About 44 downtown lots show green without checking it. Does every
+    home have one? (Duet question batch 1, Q1.1; FU192 Q7 / FU112 S8 /
+    gresham-4-1152)
+  ruling: >-
+    Steph 2026-12-12 (A): yes, every home will have one, as a closet or a
+    patio shed. A design detail the building supplies, like the 10-14
+    "adaptable design details" ruling.
+  effect: >-
+    No change: the about 44 downtown Gresham lots stay green; the storage
+    requirement is not held against any lot.
+  source: Steph 2026-12-12 (Duet question batch 1, Q1.1; question-triage.md batch 1)
+
+- id: 2026-12-12-greenway-permit-yellow-oregon-city
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: clackamas
+    city: oregon-city
+  question: >-
+    Oregon City and Milwaukie both need a Willamette greenway permit near the
+    river. Oregon City's lots showed red (about 21), Milwaukie's green with a
+    warning: the same question with two answers. Which? (Duet question batch
+    1, Q1.2; FU204 Q39/Q50, HOB-17; lot list 22E31CA04301 + 20 Oregon City
+    yellows)
+  ruling: >-
+    Steph 2026-12-12 (B): both yellow for a closer look, matching the
+    Clackamas greenway answer.
+  effect: >-
+    Oregon City lots held only by the greenway permit go from RED to YELLOW:
+    the WRG no longer closes the use in any zone, and a lot in it carries
+    RESOURCE-PERMIT oregon_city_greenway (CLOSER_LOOK_RESOURCE), as the
+    Clackamas County greenway does. quadfit's overlay is a flag, no longer a
+    kill.
+  source: Steph 2026-12-12 (Duet question batch 1, Q1.2; question-triage.md batch 1)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/oregon-city.yaml
+    - flats/rules/resource_overlays.py
+    - flats/config/reason_cites.yaml
+    - Lot Analysis/quadfit/config/overlays.yaml
+
+- id: 2026-12-12-greenway-permit-yellow-milwaukie
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: clackamas
+    city: milwaukie
+  question: >-
+    Oregon City and Milwaukie both need a Willamette greenway permit near the
+    river. Oregon City's lots showed red, Milwaukie's green with a warning:
+    the same question with two answers. Which? (Duet question batch 1, Q1.2;
+    FU204 Q39/Q50, HOB-17)
+  ruling: >-
+    Steph 2026-12-12 (B): both yellow for a closer look, matching the
+    Clackamas greenway answer.
+  effect: >-
+    Milwaukie greens carrying the greenway warning drop to YELLOW: a lot in
+    the WG Zone carries RESOURCE-PERMIT milwaukie_greenway
+    (CLOSER_LOOK_RESOURCE) beside the CLEAR-OBJECTIVE flag. A lot RED only
+    because the greenway closes it (the DMU/GMU unit-lot path) goes to YELLOW
+    with the same flag, as in Oregon City (coordinator reading of Steph's
+    "both yellow", 2026-12-12): those two variants are gone. Lots red on
+    anything else stay red. R-MD/R-HD keep their conditional-use pair, which
+    ORS 197A.400 already clears inside the UGB. quadfit's overlay is a flag,
+    no longer a kill.
+  source: Steph 2026-12-12 (Duet question batch 1, Q1.2; question-triage.md batch 1)
+  encoded_in:
+    - flats/rules/resource_overlays.py
+    - flats/config/jurisdictions/or/clackamas/milwaukie.yaml
+    - flats/config/reason_cites.yaml
+    - Lot Analysis/quadfit/config/overlays.yaml
+
+- id: 2026-12-12-multnomah-future-street-plan-ignored
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: multnomah
+    city: _unincorporated
+  question: >-
+    County code says a lot inside a recorded future-street plan takes its size
+    and setbacks from that plan. No map of those plans is held, so those lots
+    (a few, mostly around Interlachen) are screened as normal. Hold them, scout
+    for the maps, or ignore? (Duet question batch 1, Q1.3; FU245, HOB-30,
+    rel16.handoff:517)
+  ruling: >-
+    Steph 2026-12-12 (A): ignore unless a plan map turns up, as with the
+    unmapped walkways. No scout.
+  effect: >-
+    No change: the lots are screened as normal. The Duet errand for the plan
+    maps (duet-tracker D11) is dropped.
+  source: Steph 2026-12-12 (Duet question batch 1, Q1.3; question-triage.md batch 1)
+
+- id: 2026-12-12-gresham-dead-end-ten-homes-yellow
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: multnomah
+    city: gresham
+  question: >-
+    A Gresham minor dead-end street may serve at most ten homes. Homes on a
+    street cannot be counted, so those lots were not held. Leave it, or hold
+    them yellow? (Duet question batch 1, Q1.4; gresham-pdx-cards.handoff:66-67,77)
+  ruling: >-
+    Steph 2026-12-12 (B): hold those lots yellow. (The recommendation was to
+    leave it; Steph chose caution.)
+  effect: >-
+    A Gresham lot whose only street is a minor dead-end street is YELLOW until
+    the homes on it are counted (MINOR_ACCESS_HOMES_UNCOUNTED, flag
+    ACCESS-MINOR-STREET-HOMES). Read conservatively: a dead end not proven
+    longer than 250 ft (as 2026-12-05-gresham-minor-access-by-measure reads
+    it) whose name is the only named street the lot's street lines lie on; a
+    lot with no street line read is held where such an end is within 200 ft.
+  source: Steph 2026-12-12 (Duet question batch 1, Q1.4; question-triage.md batch 1)
+  encoded_in:
+    - flats/geom/minor_access.py
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+
+- id: 2026-12-12-portland-curve-corner-total-turn
+  kind: ruling
+  date: 2026-12-12
+  scope:
+    county: multnomah
+    city: portland
+  question: >-
+    Portland treats a lot on a curve as a corner lot when the street turns 120
+    degrees or less. Measure the curve's total turn (as built) or each bend
+    separately (about 44 lots change corner status)? (Duet question batch 1,
+    Q1.5; FU86 (B))
+  ruling: >-
+    Steph 2026-12-12 (A): keep the total turn, as built and tested.
+  effect: >-
+    No change. Wood Village, with the same wording, reads the same way.
+  source: Steph 2026-12-12 (Duet question batch 1, Q1.5; question-triage.md batch 1)
+  encoded_in:
+    - flats/config/jurisdictions/or/multnomah/portland.yaml
+
 - id: 2026-12-05-outside-ugb-red
   kind: ruling
   date: 2026-12-05

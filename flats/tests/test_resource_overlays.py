@@ -43,11 +43,11 @@ OVERLAYS = Path(__file__).resolve().parents[2] / "Lot Analysis" / "quadfit" / "c
 #: Portland's three environmental zones are both: a lot the z covers is RED
 #: on 33.418 (``constrained_sites_overlay``), and one the z map leaves out
 #: is a permit flag.
-KILLS_AS_FACTS = {
-    "milwaukie_greenway": "willamette_greenway_zone",
-    # OCMC 17.48 (FOLLOWUPS 204 item 3, 2026-11-18), held as Milwaukie's is.
-    "oregon_city_greenway": "willamette_greenway_zone",
-}
+#: Milwaukie's and Oregon City's greenways were the two until Steph ruled a
+#: lot needing either greenway permit YELLOW (2026-12-12, rulings.yaml
+#: 2026-12-12-greenway-permit-yellow-*): both are flags now (PERMITS), and
+#: Milwaukie's use rule on ``willamette_greenway_zone`` stays beside its flag.
+KILLS_AS_FACTS: dict[str, str] = {}
 
 MILWAUKIE = "or/clackamas/milwaukie"
 OREGON_CITY = "or/clackamas/oregon-city"
@@ -418,9 +418,8 @@ def test_no_other_zone_turns_on_the_greenway(layers) -> None:
         # conditional use and by-right only means no hearing variant. It can
         # only refuse the zone's one open path, never open anything.
         and not (name == MILWAUKIE and zone in {"DMU", "GMU"} and field == "quadplex_allowed")
-        # Oregon City's WRG (OCMC 17.48, FOLLOWUPS 204 item 3): `value: false`
-        # on every zone that opens the fourplex, and no way in.
-        and not (name == OREGON_CITY and zone in OREGON_CITY_OPEN and field == "quadplex_allowed")
+        # Oregon City's WRG closed the fourplex on every open zone until Steph
+        # 2026-12-12 made it a closer look: no zone turns on it there now.
     ]
     assert stray == []
 
@@ -462,29 +461,48 @@ def test_the_bridge_answers_oregon_city_s_greenway_off_its_own_map(juris, value,
 
 
 @pytest.mark.parametrize("zone", OREGON_CITY_OPEN)
-def test_oregon_city_s_greenway_closes_the_fourplex_with_no_way_in(rules, zone) -> None:
+def test_oregon_city_s_greenway_no_longer_closes_the_fourplex(rules, zone) -> None:
     """OCMC 17.48.050: a Greenway permit for all developments, decided on
-    judgement (17.48.080). Held as Milwaukie's is, and no relief is encoded."""
+    judgement (17.48.080). It closed the use until Steph 2026-12-12 (rulings.yaml
+    2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the permit is
+    YELLOW for a closer look, which the permit flag holds, not the use rule."""
     assert rules.resolve(OREGON_CITY, zone).get("quadplex_allowed") is True
-    got = rules.resolve(OREGON_CITY, zone, conditions=[GREENWAY]).values["quadplex_allowed"]
-    assert got.value is False
-    assert not any(GREENWAY in when for when, _, _ in got.relief)
-    again = rules.resolve(OREGON_CITY, zone, conditions=[GREENWAY, "state_middle_housing"])
-    assert again.get("quadplex_allowed") is False
+    assert rules.resolve(OREGON_CITY, zone, conditions=[GREENWAY]).get("quadplex_allowed") is True
 
 
-def test_oregon_city_s_greenway_quotes_its_sentences(layers) -> None:
-    held = layers[OREGON_CITY].zones["R-6"].values["quadplex_allowed"]
-    [variant] = [v for v in held.variants if v.when == (GREENWAY,)]
-    text = " ".join(ProvenanceStore().quote(variant.prov.quote).split())
+def test_oregon_city_s_greenway_quotes_its_sentences() -> None:
+    from flats.score import cites
+
+    area = cites.register().areas["oregon_city_greenway"]
+    assert area.ruling == ("2026-12-12-greenway-permit-yellow-oregon-city",)
+    text = " ".join(" ".join(ProvenanceStore().quote(q) for q in area.quote).split())
     assert "A Willamette River Greenway permit shall be required for all developments" in text
     assert "considerations shall be applicable to all Willamette River Greenway permits" in text
     assert "approved only if the following findings are made by the planning commission" in text
 
 
-def test_oregon_city_s_greenway_is_a_kill_on_oregon_city_only(quadfit_specs) -> None:
+@pytest.mark.parametrize(
+    ("key", "juris"), [("oregon_city_greenway", "oregon_city"), ("milwaukie_greenway", "milwaukie")]
+)
+def test_a_lot_in_either_city_greenway_is_a_closer_look(key, juris, quadfit_specs) -> None:
+    """Steph 2026-12-12 (Duet batch 1, Q1.2 B): both greenways YELLOW for a
+    closer look, as the county's is (2026-11-28-clackamas-greenway-yellow-within-100ft)."""
+    spec = quadfit_specs[key]
+    assert spec["action"] == "flag" and spec["jurisdictions"] == [juris]
+    area = BY_KEY[key]
+    assert not area.red_ruling and "2026-12-12-greenway-permit-yellow" in area.cite
+    inside = lot_from_row(row(jurisdiction=juris, **{area.column: True})).facts
+    assert inside.resource_permits == (key,)
+    got = run(lot=replace(LOT, resource_permits=inside.resource_permits))
+    assert got.triage is Triage.yellow and got.colour is flag_plan.Colour.yellow
+    assert got.reasons == (CLOSER_LOOK_RESOURCE,)
+    # outside the greenway: nothing said
+    assert lot_from_row(row(jurisdiction=juris, **{area.column: False})).facts.resource_permits == ()
+
+
+def test_oregon_city_s_greenway_is_a_flag_on_oregon_city_only(quadfit_specs) -> None:
     spec = quadfit_specs["oregon_city_greenway"]
-    assert spec["action"] == "kill" and spec["jurisdictions"] == ["oregon_city"]
+    assert spec["action"] == "flag" and spec["jurisdictions"] == ["oregon_city"]
     assert "17.48.050" in spec["citation"]
     held = load_pipeline().datasets["overlay_oregon_city_greenway"]
     assert held.url.endswith("/WaterAndNaturalResources/MapServer/10")

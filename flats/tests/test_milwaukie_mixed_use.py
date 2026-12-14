@@ -98,16 +98,16 @@ def test_gmu_is_by_right_only_as_townhouses_on_unit_lots(
 ) -> None:
     held = _value(milwaukie, "GMU", "quadplex_allowed")
     assert held.value is False
-    assert {v.when for v in held.variants} == {
-        ("unit_lots",),
-        ("unit_lots", "willamette_greenway_zone"),
-    }
+    assert {v.when for v in held.variants} == {("unit_lots",)}
     assert _use(rules, "GMU").value is False
     assert _use(rules, "GMU", "unit_lots").value is True
     # Never a conditional-use path: that is a hearing.
     assert _use(rules, "GMU", "conditional_use").value is False
-    # The greenway turns every development into a conditional use.
-    assert _use(rules, "GMU", "unit_lots", "willamette_greenway_zone").value is False
+    # The greenway makes every development a conditional use; since Steph
+    # 2026-12-12 ("both yellow", rulings.yaml
+    # 2026-12-12-greenway-permit-yellow-milwaukie) that is the RESOURCE-PERMIT
+    # flag's YELLOW, not a closed path.
+    assert _use(rules, "GMU", "unit_lots", "willamette_greenway_zone").value is True
 
 
 def test_dmu_townhouses_wait_on_a_figure_nothing_measures(
@@ -127,7 +127,7 @@ def test_dmu_townhouses_wait_on_a_figure_nothing_measures(
             "inside_mapped_use_area",
             "willamette_greenway_zone",
         ).value
-        is False
+        is True  # the greenway is a flag since Steph 2026-12-12, not a closed path
     )
     assert _use(rules, "DMU", "conditional_use").value is False
 

@@ -1772,10 +1772,13 @@ overlays:
   # 17.48.080 decides it on judgement alone ("to the maximum extent
   # practicable", "to the greatest possible degree", a setback the
   # approving body "shall establish"); within 150 ft of low water 17.48.100
-  # sends it to the Planning Commission.
+  # sends it to the Planning Commission. A KILL until 2026-12-12, when Steph
+  # ruled a lot needing the greenway permit YELLOW, a closer look (FLATS
+  # rulings.yaml 2026-12-12-greenway-permit-yellow-oregon-city): a FLAG now,
+  # and FLATS no longer closes the use on it.
   - key: oregon_city_greenway
     name: "Oregon City Willamette River Greenway Overlay District (WRG)"
-    action: kill
+    action: flag
     jurisdictions: [oregon_city]
     citation: "OCMC 17.48.040: 'any development, change of use or intensification of use shall be subject, in addition to the provisions of the underlying district, to the provisions of this chapter'; 17.48.050: 'A Willamette River Greenway permit shall be required for all developments and changes or intensification of uses' (exceptions A-O do not include a new dwelling); 17.48.080 (considerations decided on judgement); 17.48.100 (compatibility review within 150 ft of low water)"
     confidence: verified
@@ -1812,14 +1815,19 @@ overlays:
   #    the exact opposite of West Linn, whose 190 piped segments stay on the
   #    map and are flagged. Neither layer here separates piped from open, so
   #    the WQR flag may fire on a culverted reach the code has released.
+  #
+  # Steph 2026-12-12 (FLATS rulings.yaml 2026-12-12-greenway-permit-yellow-
+  # milwaukie): a lot needing the greenway conditional use is YELLOW for a
+  # closer look, not out, so the greenway is a FLAG since that day; the
+  # by-right-only reading below is superseded.
   - key: milwaukie_greenway
     name: "Milwaukie Willamette Greenway Zone (WG)"
-    action: kill
+    action: flag
     jurisdictions: [milwaukie]
     citation: "MMC 19.401.3 — 'All land use actions and any change or intensification of use, or development permitted in the underlying zone, are conditional uses, subject to the provisions of Section 19.905'; 19.401.5.D requires a greenway conditional use for all development; 19.401.5.B's thirteen exemptions from Greenway review do not include a new dwelling; 19.401.4 defines 'develop' as 'to construct or alter a structure'"
     confidence: verified
     coverage:
-      milwaukie: {grade: A, note: "WG boundary from the city's own Zoning Map service, which is where 19.401.2 says it lives; 2 polygons along the Willamette. Killed rather than flagged because a conditional use is discretionary and this screen only reports what can be built by right"}
+      milwaukie: {grade: A, note: "WG boundary from the city's own Zoning Map service, which is where 19.401.2 says it lives; 2 polygons along the Willamette. Flagged (a kill until Steph 2026-12-12 ruled the greenway conditional use a closer look). Touch-only"}
   - key: milwaukie_hca
     name: "Milwaukie Habitat Conservation Area (NR Map)"
     action: flag

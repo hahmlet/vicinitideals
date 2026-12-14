@@ -1287,7 +1287,9 @@ _C: tuple[ConditionDef, ...] = (
         "Oregon City's Willamette River Greenway Overlay District, the WRG "
         "(OCMC 17.48): \"A Willamette River Greenway permit shall be required "
         "for all developments\" (17.48.050), none of whose exceptions is a new "
-        "dwelling, decided on the considerations of 17.48.080. "
+        "dwelling, decided on the considerations of 17.48.080; since Steph "
+        "2026-12-12 Oregon City closes no use on it and the lot is a closer "
+        "look (RESOURCE-PERMIT oregon_city_greenway). "
         "Statewide Goal 15 is what the zone implements, so the state's middle "
         "housing law leaves it standing (ORS 197A.420(5)(b)).",
         evidence=(

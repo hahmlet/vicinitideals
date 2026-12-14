@@ -501,16 +501,18 @@ def test_oregon_city_geologic_hazards_flag_the_site_and_carve_the_core(tmp_path,
     assert region[2] is None and region[3] is None and region[4] is None
 
 
-def test_oregon_city_greenway_kills_oregon_city_lots_only():
+def test_oregon_city_greenway_flags_oregon_city_lots_only():
     """OCMC 17.48.050: a Greenway permit for all developments, as Milwaukie's
-    conditional use is -- a kill, measured on Oregon City ground alone."""
+    conditional use is -- a flag since Steph 2026-12-12 (a closer look, FLATS
+    rulings.yaml 2026-12-12-greenway-permit-yellow-*), measured on Oregon City
+    ground alone."""
     from shapely.geometry import box
 
     from s0_acquire import PHASE2_LAYERS
     from s5o_overlays import overlay_columns
 
     spec, mil = _one("oregon_city_greenway"), _one("milwaukie_greenway")
-    assert spec.action == mil.action == "kill"
+    assert spec.action == mil.action == "flag"
     assert spec.jurisdictions == ["oregon_city"] and "17.48.050" in spec.citation
     assert PHASE2_LAYERS["overlay_oregon_city_greenway"]["url"].endswith(
         "/WaterAndNaturalResources/MapServer/10")

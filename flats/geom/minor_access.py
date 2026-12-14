@@ -141,6 +141,12 @@ def run_length(net: _Network, end: tuple[int, int]) -> float | None:
     """The dead-end run from ``end`` to the first junction, in feet of
     centreline, cut short at any line touching it; None where it cannot be
     measured (no single line leaves the end, or the run meets no street)."""
+    return _run(net, end)[1]
+
+
+def _run(net: _Network, end: tuple[int, int]) -> tuple[Any, float | None]:
+    """:func:`run_length`, with the centreline walked from ``end`` (None
+    with the length where it is not measured)."""
     import shapely
 
     here = net.at.get(end, [])
@@ -151,7 +157,7 @@ def run_length(net: _Network, end: tuple[int, int]) -> float | None:
     if len(start) > 1:
         start = [i for i in start if net.public[i]]
     if len(start) != 1:
-        return None
+        return None, None
     used = {start[0]}
     coords = net.oriented(start[0], end)
     node = net.other_end(start[0], end)
@@ -163,7 +169,7 @@ def run_length(net: _Network, end: tuple[int, int]) -> float | None:
             closed = True
             break
         if len(nxt) != 1:
-            return None  # a loose end: the run meets no street
+            return None, None  # a loose end: the run meets no street
         i = nxt[0]
         if net.name[i] != net.name[start[0]]:
             # The street turns into one of another name at a bend: the run
@@ -178,7 +184,7 @@ def run_length(net: _Network, end: tuple[int, int]) -> float | None:
         total += shapely.LineString(part).length
         node = net.other_end(i, node)
         if node == end:
-            return None  # a loop back to its own start
+            return None, None  # a loop back to its own start
     if not closed and len(net.at.get(node, [])) >= 3:
         closed = True  # long enough before the walk began, and at a junction
     path = shapely.LineString(coords)
@@ -198,7 +204,7 @@ def run_length(net: _Network, end: tuple[int, int]) -> float | None:
             if closed and d >= path.length - TOUCH_FT - 1.0:
                 continue  # the junction the run closes at
             cut = min(cut, d)
-    return cut
+    return path, cut
 
 
 def _points(g: Any) -> list[tuple[float, float]]:
@@ -284,13 +290,187 @@ def ends_long_column(frame: Any, streets: Any) -> list[bool | None]:
     return out
 
 
+# --- the ten homes (Steph 2026-12-12) ---------------------------------------
+#
+# A5.501(F)1 (a5.000.public-facilities.txt#L793-L794): "No more than ten
+# residential units can have frontage and/or access to a minor access street."
+# Nothing here counts the homes on a street, so the cap could not be checked,
+# and until 2026-12-12 it was not held. Steph 2026-12-12 (rulings.yaml
+# 2026-12-12-gresham-dead-end-ten-homes-yellow, Duet batch 1 Q1.4, answer B,
+# chosen over the recommendation to leave it): "hold those lots yellow" -- a
+# Gresham lot whose only street is a minor dead-end street is YELLOW until the
+# homes on it are counted. A lot with another street is unaffected.
+#
+# Read the same conservative way as the street end above: a dead end is a
+# possible Minor Access Street unless its run is proven longer than 250 ft
+# (:func:`proven_long`; an unmeasured run is possible too), and the lot's only
+# street is that street when every street line of the lot lies on one named
+# street (s4's street edges, each within :data:`flats.geom.one_street.REACH_FT`
+# of a centreline, as :mod:`flats.geom.one_street` reads them) and one of
+# those street lines lies along a possible run of that name (the run's
+# centreline from the end, at most :data:`STREET_REACH_FT` of it). A lot whose
+# street lines reach two named streets has another street. A nameless line
+# (a driveway, an unnamed private road) is no second street: reading it as
+# one would release the lot. A lot with no street line read near a
+# centreline is held where a possible run lies within the street-end reach.
+
+#: The farthest a possible Minor Access Street's end can lie from a lot on
+#: it: the longest run that is not proven long, 250 ft plus the margin.
+STREET_REACH_FT = MAX_LENGTH_FT + ROW_MARGIN_FT
+
+
+def _start(net: _Network, end: tuple[int, int]) -> int | None:
+    """The line a dead-end run from ``end`` starts on, chosen as
+    :func:`run_length` chooses it; None where that is not one line."""
+    start = [i for i in net.at.get(end, []) if net.street[i]]
+    if len(start) > 1:
+        start = [i for i in start if net.public[i]]
+    return start[0] if len(start) == 1 else None
+
+
+def possible_run(net: _Network, end: tuple[int, int]) -> tuple[str, Any] | None:
+    """A possible Minor Access Street closed by ``end``: the name of its
+    street ('' where it has no one line to start on, or that line no name)
+    and its centreline from the end, no longer than :data:`STREET_REACH_FT`
+    (the measured run, or where the run is not measured, the first stretch
+    of the line it starts on; the end alone where there is no such line).
+    None where the run is proven longer than 250 ft."""
+    import shapely
+    from shapely.ops import substring
+
+    path, length = _run(net, end)
+    if proven_long(length):
+        return None
+    i = _start(net, end)
+    name = " ".join(net.name[i].split()) if i is not None else ""
+    if path is None and i is not None:
+        path, length = shapely.LineString(net.oriented(i, end)), STREET_REACH_FT
+    if path is None:
+        return name, shapely.Point(end)
+    reach = min(float(length), STREET_REACH_FT)
+    return name, substring(path, 0.0, reach) if reach > 0 else shapely.Point(end)
+
+
+def dead_end_only(
+    street_names: set[str], runs: Sequence[tuple[str, float | None, float]]
+) -> bool:
+    """Whether a lot's only street may be a Minor Access Street.
+
+    ``street_names``: the names of the centrelines the lot's street lines lie
+    on (nameless lines left out). ``runs``: for every possible run near the
+    lot (:func:`possible_run`), its street's name, the distance from the
+    nearest midpoint of the lot's street lines to it (None where the lot has
+    no street line), and the distance from the lot itself.
+
+    Two named streets: another street, so not held. One: held where a
+    possible run of that name lies along a street line of the lot (within
+    :data:`flats.geom.one_street.REACH_FT`, as the names are read). None read:
+    held where a possible run is within the street-end check's own reach.
+    """
+    from flats.geom.one_street import REACH_FT as EDGE_REACH_FT
+
+    if len(street_names) >= 2:
+        return False  # another street: the ruling leaves the lot alone
+    if street_names:
+        (only,) = tuple(street_names)
+        return any(
+            name == only and edge_ft is not None and edge_ft <= EDGE_REACH_FT
+            for name, edge_ft, _ in runs
+        )
+    return any(lot_ft <= REACH_FT for _, _, lot_ft in runs)
+
+
+def _edge_points(edges_json: Any) -> list[tuple[float, float]]:
+    from flats.geom.one_street import street_midpoints
+
+    return street_midpoints(edges_json) if isinstance(edges_json, str) else []
+
+
+def _edge_names(net: _Network, points: Sequence[tuple[float, float]]) -> set[str]:
+    """The names of the non-alley centrelines within one_street's reach of
+    any of ``points`` (a lot's street-edge midpoints), nameless lines left
+    out."""
+    import shapely
+
+    from flats.geom.one_street import REACH_FT as EDGE_REACH_FT
+
+    if net.tree is None:
+        return set()
+    out: set[str] = set()
+    for x, y in points:
+        for k in net.tree.query(shapely.Point(x, y), predicate="dwithin", distance=EDGE_REACH_FT):
+            k = int(k)
+            if net.street[k] and net.name[k]:
+                out.add(" ".join(net.name[k].split()))
+    return out
+
+
+def dead_end_only_column(frame: Any, streets: Any) -> list[bool | None]:
+    """``minor_access_only`` for every row of a bridge frame: on a row of
+    :data:`JURISDICTIONS`, True where the lot's only street may be a Minor
+    Access Street (:func:`dead_end_only`), False where it is not; None on
+    every other row, on a lot with no geometry, and wherever s1's file lacks
+    RLIS TYPE or street names."""
+    import numpy as np
+    import pandas as pd
+    import pyarrow.parquet as pq
+    import shapely
+
+    from flats.geom.one_street import REACH_FT as EDGE_REACH_FT
+    from flats.geom.street_end import street_ends
+
+    out: list[bool | None] = [None] * len(frame)
+    if "lot_wkb" not in frame.columns or "jurisdiction" not in frame.columns:
+        return out
+    hit = [i for i, j in enumerate(frame["jurisdiction"]) if str(j) in JURISDICTIONS]
+    if not hit:
+        return out
+    if not {"type", "alley", "wkb", "name"} <= set(pq.read_schema(streets).names):
+        return out
+    roads = pd.read_parquet(streets, columns=["type", "alley", "wkb", "name"])
+    geoms = shapely.from_wkb(roads["wkb"].to_numpy())
+    types = pd.to_numeric(roads["type"], errors="coerce").tolist()
+    alley = roads["alley"].fillna(False).astype(bool).tolist()
+    net = _Network(geoms, types, alley, roads["name"].tolist())
+    ends = street_ends(geoms, types, alley)
+    tree = shapely.STRtree(shapely.points(np.asarray(ends, dtype=float))) if ends else None
+    cache: dict = {}
+    wkbs = frame["lot_wkb"].tolist()
+    edges = frame["edges_json"].tolist() if "edges_json" in frame.columns else [None] * len(frame)
+    for i in hit:
+        w = wkbs[i]
+        lot = shapely.from_wkb(w) if isinstance(w, (bytes, bytearray)) else None
+        if lot is None or lot.is_empty:
+            continue
+        points = _edge_points(edges[i])
+        mids = shapely.MultiPoint(points) if points else None
+        runs: list[tuple[str, float | None, float]] = []
+        if tree is not None:
+            reach = STREET_REACH_FT + EDGE_REACH_FT
+            for k in tree.query(lot, predicate="dwithin", distance=reach):
+                end = ends[int(k)]
+                if end not in cache:
+                    cache[end] = possible_run(net, end)
+                if cache[end] is None:
+                    continue
+                name, path = cache[end]
+                edge_ft = float(mids.distance(path)) if mids is not None else None
+                runs.append((name, edge_ft, float(lot.distance(path))))
+        out[i] = dead_end_only(_edge_names(net, points), runs)
+    return out
+
+
 __all__ = [
     "JURISDICTIONS",
     "MAX_LENGTH_FT",
     "ROW_MARGIN_FT",
+    "STREET_REACH_FT",
     "TOUCH_FT",
+    "dead_end_only",
+    "dead_end_only_column",
     "ends_all_long",
     "ends_long_column",
+    "possible_run",
     "proven_long",
     "run_length",
 ]

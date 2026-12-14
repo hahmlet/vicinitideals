@@ -2734,7 +2734,7 @@ class Value(BaseModel):
         best = [v for v in matches if _depth(v) == deepest]
         # Two equally specific readings that print the same answer are not a
         # question (2026-12-05, lane holds-reading): Oregon City's historic
-        # overlay and its greenway each close the quadplex, Wilsonville RN's
+        # overlay and (until 2026-12-12) its greenway each closed the quadplex, Wilsonville RN's
         # corner and its over-10,000 sq ft band each ask 10 ft of side yard.
         # The first in the code's order carries the citation.
         if len(best) > 1 and not _agree(best):

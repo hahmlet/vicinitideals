@@ -827,6 +827,15 @@ DRIVEWAY_SPACING_UNREAD = "DRIVEWAY_SPACING_UNREAD"
 #: its own (Steph 2026-11-18, rulings.yaml
 #: 2026-11-18-housing-authority-land-yellow).
 HOUSING_AUTHORITY_LAND = "HOUSING_AUTHORITY_LAND"
+#: Gresham: the lot's only street may be a Minor Access Street, a dead end
+#: no more than 250 ft long that "No more than ten residential units can
+#: have frontage and/or access to" (A5.501(F)1,
+#: or/multnomah/gresham/a5.000.public-facilities.txt#L793-L794), and nothing
+#: counts the homes already on it (:func:`flats.geom.minor_access.dead_end_only`).
+#: YELLOW until a person counts them (Steph 2026-12-12, rulings.yaml
+#: 2026-12-12-gresham-dead-end-ten-homes-yellow); a lot with another street
+#: is not held.
+MINOR_ACCESS_HOMES_UNCOUNTED = "MINOR_ACCESS_HOMES_UNCOUNTED"
 #: A line the geometry called a street line faces a freeway, a freeway or
 #: highway ramp, or a street on the far side of a railroad
 #: (:func:`flats.ingest.quadfit.limited_reading`). No driveway, no frontage
@@ -1880,6 +1889,10 @@ class LotFacts:
     #: The roll's account of a lot a housing authority owns bare and untaxed
     #: (:data:`HOUSING_AUTHORITY_LAND`); empty on every other lot.
     owner_hold: str = ""
+    #: Gresham: the lot's only street may be a Minor Access Street, whose
+    #: homes nothing counts (:data:`MINOR_ACCESS_HOMES_UNCOUNTED`); False on
+    #: every other lot.
+    minor_access_only: bool = False
     #: Which of the lot's street lines faces a freeway, a ramp or a railroad,
     #: in words (:data:`STREET_LINE_LIMITED_WAY`); empty on every other lot.
     limited_way: str = ""
@@ -5428,6 +5441,8 @@ def screen(
         reasons.append(spacing)
     if lot.owner_hold:
         reasons.append(HOUSING_AUTHORITY_LAND)
+    if lot.minor_access_only:
+        reasons.append(MINOR_ACCESS_HOMES_UNCOUNTED)
     if lot.limited_way:
         reasons.append(STREET_LINE_LIMITED_WAY)
     if lot.strip_waived:
@@ -7002,6 +7017,12 @@ def _account(
         flag("ACCESS-DRIVEWAY-SPACING-UNREAD", spacing, source=lot.driveway_spacing_why)
     if lot.owner_hold:
         flag("OWNER-HOUSING-AUTHORITY", HOUSING_AUTHORITY_LAND, source=lot.owner_hold)
+    if lot.minor_access_only:
+        flag(
+            "ACCESS-MINOR-STREET-HOMES",
+            MINOR_ACCESS_HOMES_UNCOUNTED,
+            source="Gresham A5.501(F)1: no more than ten homes on a Minor Access Street; the homes are not counted",
+        )
     if lot.limited_way:
         flag("ACCESS-LIMITED-WAY", STREET_LINE_LIMITED_WAY, source=lot.limited_way)
     if lot.strip_waived:
@@ -7556,6 +7577,7 @@ __all__ = [
     "DRIVEWAY_SPACING_BLOCKED",
     "DRIVEWAY_SPACING_UNREAD",
     "HOUSING_AUTHORITY_LAND",
+    "MINOR_ACCESS_HOMES_UNCOUNTED",
     "STREET_LINE_LIMITED_WAY",
     "STRIP_FIELD",
     "USE_NOT_ENCODED",
