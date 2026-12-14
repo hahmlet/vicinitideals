@@ -87,7 +87,7 @@ def test_parse_attaches_citations_split_across_blocks():
     assert by["asking_price"].sources[0].start_page == 2
     assert by["unit_count"].sources[0].quote == "Units: 24"
     assert by["broker_email"].sources == []  # uncited -> stays unsourced
-    assert notes == ["Pro forma NOI differs."]
+    assert [n.text for n in notes] == ["Pro forma NOI differs."]
 
 
 def test_parse_drops_a_quote_repeated_after_the_value():
@@ -167,6 +167,72 @@ def test_value_claude_made_up_is_unsourced(om_pdf):
     verify([f], docs)
     assert f.state == "unsourced"
     assert not f.prefill
+
+
+def test_note_cites_become_page_pins_boxed_where_found(om_pdf):
+    from app.services.om_reader import verify_notes
+
+    blocks = [
+        _text("note | The cover says "),
+        _text("Brittany Place Apartments", _page_cit("Brittany Place Apartments 1234 SE", 1)),
+        _text(" but the summary lists "),
+        _text("Units: 24", _page_cit("Offering Summary Asking Price", 2)),
+        _text(" and the email says "),
+        _text("26 units", _char_cit("We have 26 units", 1)),
+        _text(".\nnote | Nothing cited here.\n"),
+    ]
+    _f, notes, _r = parse_response(blocks)
+    docs = [OmDocument(title="om.pdf", pdf=om_pdf, task_id="t1"),
+            OmDocument(title="Forwarded email", text="We have 26 units")]
+    verify_notes(notes, docs)
+    first, second = notes
+    assert first.text.startswith("The cover says Brittany Place Apartments")
+    pages = [(p.get("task_id"), p.get("page")) for p in first.pins if not p.get("email")]
+    assert pages == [("t1", 1), ("t1", 2)]
+    assert all(p["boxes"] for p in first.pins if not p.get("email"))
+    assert first.pins[-1] == {"email": True, "quote": "We have 26 units"}
+    assert second.pins == []
+    assert first.as_dict()["pins"] == first.pins
+
+
+def test_note_passage_not_on_its_page_still_pins_the_page(om_pdf):
+    from app.services.om_reader import verify_notes
+
+    _f, notes, _r = parse_response([
+        _text("note | Taxes are "),
+        _text("$29,494.30", _page_cit("Taxes: $29,494.30", 3)),
+        _text(".\n"),
+    ])
+    verify_notes(notes, [OmDocument(title="om.pdf", pdf=om_pdf, task_id="t1")])
+    assert notes[0].pins == [{"task_id": "t1", "page": 3, "boxes": [], "quote": "Taxes: $29,494.30"}]
+
+
+def test_three_broker_slots_cover_every_broker_key():
+    from app.services.om_reader import BROKER_KEYS, BROKER_SLOTS, FIELD_BY_KEY
+
+    assert [n for n, *_k in BROKER_SLOTS] == [1, 2, 3]
+    assert all(k in FIELD_BY_KEY for k in BROKER_KEYS)
+    assert len(BROKER_KEYS) == 9
+
+
+def test_parse_keeps_the_numbered_broker_lines():
+    # Seen on the Fran-Mar OM (12-12): broker2_* lines were written but dropped.
+    fields, _n, _r = parse_response([_text(
+        "broker_name | HOPE BERAKA\nbroker2_name | ZACK OSTROM\n"
+        "broker2_email | zack@example.com\nbroker3_phone | 503-705-8602\n"
+    )])
+    assert {f.key: f.printed for f in fields} == {
+        "broker_name": "HOPE BERAKA", "broker2_name": "ZACK OSTROM",
+        "broker2_email": "zack@example.com", "broker3_phone": "503-705-8602",
+    }
+
+
+def test_instructions_ask_for_every_broker_and_not_the_forwarder():
+    from app.services.om_reader import instructions
+
+    text = instructions()
+    assert "broker2_*" in text and "never comment on that" in text
+    assert "co-listing agents from another firm" in text
 
 
 def test_short_value_boxed_only_inside_its_quote(om_pdf):
@@ -313,3 +379,62 @@ def test_huge_declared_page_is_drawn_capped():
     pdf = make_pdf([[(72, 72, "x")]]).replace(b"/MediaBox [0 0 612 792]", b"/MediaBox [0 0 14400 14400]")
     png = render_png(pdf, 1)
     assert max(Image.open(io.BytesIO(png)).size) <= MAX_SIDE_PX
+
+
+# --- line items (FOLLOWUPS 264) ---------------------------------------------
+
+
+def test_line_items_are_parsed_checked_and_read(om_pdf):
+    """Unit and expense lines come back cited; an amount on its cited page is
+    boxed and pre-filled, one that is not stays unticked."""
+    from app.services.om_reader import parse_reply, verify_lines
+
+    blocks = [
+        _text("unit_count | "),
+        _text("Units: 24", _page_cit("Units: 24", 2)),
+        _text("\nunit | "),
+        _text("2BR ; 1 ; ; $1,450", _page_cit("Unit 1  2BR  $1,450", 3)),
+        _text("\nexpense | "),
+        _text("Real Estate Taxes ; $30,398 ; Real Estate Taxes", _page_cit("Rent Roll", 3)),
+        _text("\nexpense | Insurance ; ; Insurance\n"),
+    ]
+    fields, _notes, items, _raw = parse_reply(blocks)
+    assert [f.key for f in fields] == ["unit_count"]
+    assert [i.kind for i in items] == ["unit", "expense", "expense"]
+    docs = [OmDocument(title="om.pdf", pdf=om_pdf, task_id="t1")]
+    verify_lines(items, docs)
+    unit, taxes, insurance = items
+    assert (unit.state, unit.page, unit.task_id) == ("boxed", 3, "t1")
+    assert unit.boxes and unit.prefill
+    assert unit.values() == {"name": "2BR", "count": 1, "sqft": 0.0, "rent": 1450.0}
+    # $30,398 is not printed on page 3: cited but not found, not pre-filled.
+    assert taxes.state == "quoted" and not taxes.prefill
+    assert taxes.values() == {"label": "Real Estate Taxes", "amount": 30398.0,
+                              "category": "Real Estate Taxes"}
+    # No amount at all: nothing to store.
+    assert insurance.values() is None
+
+
+def test_expense_category_falls_back_to_other():
+    from app.services.om_reader import OmLine
+
+    line = OmLine(kind="expense", parts=["Office/Admin", "$3,850", "Office stuff"])
+    assert line.values()["category"] == "Other"
+    line = OmLine(kind="expense", parts=["Water", "(4,200)", "utilities — water/sewer"])
+    assert line.values() == {"label": "Water", "amount": 4200.0, "category": "Utilities — Water/Sewer"}
+
+
+def test_reader_categories_match_the_deal_categories():
+    from app.models.deal import STANDARD_OPEX_CATEGORIES
+    from app.services.om_reader import OPEX_CATEGORIES
+
+    assert OPEX_CATEGORIES == STANDARD_OPEX_CATEGORIES
+
+
+def test_instructions_ask_for_unit_and_expense_lines():
+    from app.services.om_reader import instructions
+
+    text = instructions()
+    assert "unit | unit type ; number of units ; average SF ; monthly rent" in text
+    assert "expense | expense as printed ; annual amount as printed ; category" in text
+    assert "Real Estate Taxes" in text and "not pro forma" in text

@@ -23,21 +23,26 @@
   <div class="wizard-card">
     <div class="wizard-header">
       {% if _error %}
+      {% if stalled|default(false) %}
+      <div class="wizard-title">Still reading…</div>
+      <div class="wizard-subtitle">The import has not finished yet.</div>
+      {% else %}
       <div class="wizard-title" style="color:var(--error,#e53e3e)">Import Failed</div>
       <div class="wizard-subtitle">{{ _error }}</div>
+      {% endif %}
       {% elif _step == 0 %}
       <div class="wizard-title">Waiting for analysis slot…</div>
       <div class="wizard-subtitle">Another analysis is running. You're queued — this will start automatically.</div>
       {% else %}
       <div class="wizard-title">Analyzing your file…</div>
-      <div class="wizard-subtitle">Running the local model. This usually takes 15–60 seconds.</div>
+      <div class="wizard-subtitle">Running the local model. A long document can take a few minutes.</div>
       {% endif %}
     </div>
 
     <div class="wizard-body">
 
       {% if _error %}
-      <div style="padding:16px;background:color-mix(in srgb,#e53e3e 8%,var(--bg));border:1px solid color-mix(in srgb,#e53e3e 30%,transparent);border-radius:8px;font-size:13px;color:var(--text)">
+      <div style="padding:16px;{% if stalled|default(false) %}background:var(--bg);border:1px solid var(--border){% else %}background:color-mix(in srgb,#e53e3e 8%,var(--bg));border:1px solid color-mix(in srgb,#e53e3e 30%,transparent){% endif %};border-radius:8px;font-size:13px;color:var(--text)">
         {{ _error }}
       </div>
       {% else %}
@@ -92,7 +97,12 @@
          style="font-size:12px;color:var(--text-muted);cursor:pointer;text-decoration:none">
         Skip import →
       </a>
-      {% if _error %}
+      {% if _error and stalled|default(false) %}
+      <button class="btn btn-ghost"
+              hx-get="/ui/models/{{ model_id }}/proforma-status/{{ task_id }}"
+              hx-target="#deal-setup-wizard"
+              hx-swap="outerHTML">Check again</button>
+      {% elif _error %}
       <button onclick="history.back()" class="btn btn-ghost">← Back</button>
       {% endif %}
     </div>

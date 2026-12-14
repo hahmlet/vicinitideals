@@ -82,13 +82,14 @@ _CLEAR = text(
     """
     WITH gone AS (
         SELECT i.id,
+               CASE WHEN i.design_key = ANY(:designs) THEN
                (SELECT r.checks->>'colour'
                   FROM flats.lot_results r JOIN flats.lots l ON l.id = r.lot_id
                  WHERE r.run_id = :run AND l.county = i.county AND l.tlid = i.tlid
                    AND r.design_key = i.design_key
-                 LIMIT 1) AS colour
+                 LIMIT 1) END AS colour
           FROM flats.flag_instances i
-         WHERE i.status = 'open' AND i.design_key = ANY(:designs)
+         WHERE i.status = 'open'
            AND NOT EXISTS (
                SELECT 1 FROM _flag_now n
                 WHERE n.county = i.county AND n.tlid = i.tlid AND n.design_key = i.design_key
@@ -97,6 +98,7 @@ _CLEAR = text(
     UPDATE flats.flag_instances i
        SET status = 'cleared', cleared_run_id = :run, cleared_at = :now,
            resolution_note = CASE
+               WHEN NOT (i.design_key = ANY(:designs)) THEN :said || ' does not screen design ' || i.design_key
                WHEN gone.colour IS NULL THEN :said || ' did not screen this lot with this design'
                ELSE :said || ' no longer raises it; the lot is ' || gone.colour
            END
@@ -171,10 +173,20 @@ async def sync_instances(
         text("CREATE INDEX ON _flag_now (county, tlid, design_key, code, key)")
     )
     await session.execute(text("ANALYZE _flag_now"))
+    # Every open row the run does not raise is cleared, whatever its design:
+    # the history follows what the Lots pages show, and a design the run in
+    # use does not screen is shown nowhere. (Clearing only the run's own
+    # designs left every row of a retired design open for good -- FOLLOWUPS
+    # 80 (e).) The designs only word the note.
     designs = list(run.design_keys or [])
     if not designs:
         designs = list(
-            (await session.execute(text("SELECT DISTINCT design_key FROM _flag_now"))).scalars()
+            (
+                await session.execute(
+                    text("SELECT DISTINCT design_key FROM flats.lot_results WHERE run_id = :run"),
+                    {"run": run.id},
+                )
+            ).scalars()
         )
     cleared = (await session.execute(_CLEAR, {"run": run.id, "now": now, "designs": designs, "said": f"run {run.id}"})).rowcount
     updated = (await session.execute(_UPDATE, {"run": run.id})).rowcount

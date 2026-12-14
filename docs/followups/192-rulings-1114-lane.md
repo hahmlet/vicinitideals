@@ -56,3 +56,5 @@ rides rel10:
   (Gresham: corner lot = frontage on two or more streets). Waits on Steph's yes.
 
 BUILT 2026-11-14: flats/rulings-1114 98fe014b (cut from corner-th-191); LIVE since rel10/rel11 (on main). Hand-off ../vicinitideals-worktrees/rulings-1114.handoff.md. Expected moves not counted (bound counts). Gresham item 3 turned out a tightening: the 16 ft alley row already fired, also for a side-line alley; now needs an alley along the whole rear line. New Steph question (sheet Q20): Hillsboro engineer-set DRIVEWAY sight area -- GREEN+flag like corners?
+
+STEPH 2026-12-12 (Duet question 2.4): Q19 **A -- build the small drawing tool for Gresham corner lots on bent streets (low priority).** Lots stay held yellow until the tool settles each one.

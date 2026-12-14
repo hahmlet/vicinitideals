@@ -36,6 +36,7 @@ IRR convention matches per-project numbers.
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -257,6 +258,213 @@ async def rollup_waterfall(
     return out
 
 
+# Loan-driven cash the engine books inside NCF (its ``_period_financing``):
+# refinance net proceeds in, a refinance shortfall and an exit prepay
+# penalty out. The unlevered series takes them back out.
+_FINANCING_IN = "Refi — Net Proceeds to Equity"
+_FINANCING_OUT = "Refi — Equity Call (Shortfall)"
+_PREPAY_PREFIX = "Prepay Penalty — "
+
+
+@dataclass
+class EquityInputs:
+    """What the equity and unlevered series need, loaded once per scenario.
+
+    Keyed by project id: ``ncf`` [(period, NCF)] in period order,
+    ``debt_service`` / ``financing`` {period: amount}, ``exit_period``,
+    ``caps`` {module id: the project's share}, ``fracs`` {module id: payoff
+    fraction at sale}, ``fracs_by_period`` {module id: {year-end period:
+    payoff fraction}}, ``equity_first`` (the project's Equity Required)."""
+
+    modules: list
+    ncf: dict = field(default_factory=dict)
+    debt_service: dict = field(default_factory=lambda: defaultdict(dict))
+    financing: dict = field(default_factory=lambda: defaultdict(dict))
+    exit_period: dict = field(default_factory=dict)
+    caps: dict = field(default_factory=lambda: defaultdict(dict))
+    fracs: dict = field(default_factory=lambda: defaultdict(dict))
+    fracs_by_period: dict = field(default_factory=lambda: defaultdict(dict))
+    equity_first: dict = field(default_factory=dict)
+
+
+async def load_equity_inputs(scenario_id: UUID, session: AsyncSession) -> EquityInputs | None:
+    """Read the stored compute output the equity series is built from;
+    None when the scenario has no cash flow rows."""
+    rows = (
+        await session.execute(
+            select(CashFlow.project_id, CashFlow.period, CashFlow.net_cash_flow,
+                   CashFlow.period_type, CashFlow.debt_service)
+            .where(CashFlow.scenario_id == scenario_id)
+            .order_by(CashFlow.project_id, CashFlow.period)
+        )
+    ).all()
+    if not rows:
+        return None
+    modules = list(
+        (
+            await session.execute(
+                select(CapitalModule).where(CapitalModule.scenario_id == scenario_id)
+            )
+        ).scalars()
+    )
+    inp = EquityInputs(modules=modules)
+    for pid, period, ncf, ptype, ds in rows:
+        inp.ncf.setdefault(pid, []).append((period, Decimal(str(ncf or 0))))
+        inp.debt_service[pid][period] = Decimal(str(ds or 0))
+        if str(getattr(ptype, "value", ptype)) == "exit":
+            inp.exit_period.setdefault(pid, period)
+
+    junctions = (
+        await session.execute(
+            select(CapitalModuleProject.project_id, CapitalModuleProject.capital_module_id,
+                   CapitalModuleProject.amount)
+            .join(CapitalModule, CapitalModule.id == CapitalModuleProject.capital_module_id)
+            .where(CapitalModule.scenario_id == scenario_id)
+        )
+    ).all()
+    for pid, mid, amt in junctions:
+        if amt is not None:
+            inp.caps[pid][mid] = Decimal(str(amt))
+    payoff_items = (
+        await session.execute(
+            select(CashFlowLineItem.project_id, CashFlowLineItem.adjustments)
+            .where(CashFlowLineItem.scenario_id == scenario_id,
+                   CashFlowLineItem.label.like(f"{PAYOFF_LABEL_PREFIX}%"))
+        )
+    ).all()
+    for pid, adj in payoff_items:
+        adj = adj or {}
+        try:
+            mid = UUID(str(adj["capital_module_id"]))
+            inp.fracs[pid][mid] = Decimal(str(adj["payoff_fraction"]))
+        except (KeyError, ValueError, ArithmeticError):
+            continue
+        by_period = adj.get("payoff_fraction_by_period") or {}
+        try:
+            inp.fracs_by_period[pid][mid] = {
+                int(k): Decimal(str(v)) for k, v in by_period.items()
+            }
+        except (ValueError, ArithmeticError):
+            continue
+    financing_items = (
+        await session.execute(
+            select(CashFlowLineItem.project_id, CashFlowLineItem.period,
+                   CashFlowLineItem.label, CashFlowLineItem.net_amount)
+            .where(CashFlowLineItem.scenario_id == scenario_id,
+                   (CashFlowLineItem.label == _FINANCING_IN)
+                   | (CashFlowLineItem.label == _FINANCING_OUT)
+                   | CashFlowLineItem.label.like(f"{_PREPAY_PREFIX}%"))
+        )
+    ).all()
+    for pid, period, label, amount in financing_items:
+        amt = abs(Decimal(str(amount or 0)))
+        signed = amt if label == _FINANCING_IN else -amt
+        inp.financing[pid][period] = inp.financing[pid].get(period, _ZERO) + signed
+
+    inp.equity_first = {
+        pid: Decimal(str(eq or 0))
+        for pid, eq in (
+            await session.execute(
+                select(OperationalOutputs.project_id, OperationalOutputs.equity_required)
+                .where(OperationalOutputs.scenario_id == scenario_id)
+            )
+        ).all()
+    }
+    return inp
+
+
+def _clip(inp: EquityInputs, pid, exit_period: int | None) -> int | None:
+    """The period a sale at ``exit_period`` is simulated in for ``pid``;
+    None when the project's own sale comes first (its series runs whole)."""
+    actual = inp.exit_period.get(pid)
+    if exit_period is None or (actual is not None and exit_period >= actual):
+        return None
+    return exit_period
+
+
+def project_equity(
+    inp: EquityInputs, pid, *, exit_period: int | None = None, sale: Decimal = _ZERO,
+    parts: list | None = None,
+) -> list[tuple[int, Decimal]]:
+    """One project's equity series [(period, amount)]
+    (``app/engines/equity_flows.py``). With ``exit_period`` before the
+    project's own sale, the series stops there: ``sale`` (the simulated sale
+    price) arrives in that period and each loan repays its balance then (its
+    year-end payoff fraction; the whole principal when the compute that
+    wrote the rows predates those fractions)."""
+    series = inp.ncf.get(pid, [])
+    clip = _clip(inp, pid, exit_period)
+    fracs = inp.fracs.get(pid, {})
+    if clip is None:
+        exit_p = inp.exit_period.get(pid)
+    else:
+        series = [(p, v) for p, v in series if p <= clip]
+        if series and series[-1][0] == clip:
+            series[-1] = (clip, series[-1][1] + sale)
+        exit_p = clip
+        by_period = inp.fracs_by_period.get(pid, {})
+        fracs = {mid: by_period.get(mid, {}).get(clip, Decimal("1")) for mid in fracs}
+    periods = [p for p, _ in series]
+    exit_idx = periods.index(exit_p) if exit_p in periods else None
+    multi = len(inp.ncf) > 1
+    # Shared loans split by the project's junction share; a module with no
+    # junction row to a project does not fund it on a multi-project deal
+    # (single-project deals fall back to source.amount).
+    caps = inp.caps.get(pid, {})
+    mods = [m for m in inp.modules if not multi or m.id in caps or str(
+        getattr(m, "vehicle_type", "")).replace("VehicleType.", "") == "equity"]
+    eq = equity_series(
+        [v for _, v in series], funders_in_stack_order(mods, fracs, caps), exit_idx,
+        equity_first=inp.equity_first.get(pid, _ZERO), parts=parts,
+    )
+    return list(zip(periods, eq, strict=True))
+
+
+def equity_by_period(
+    inp: EquityInputs, *, exit_period: int | None = None,
+    sales: dict | None = None, parts: dict | None = None,
+) -> dict[int, Decimal]:
+    """Combined equity series {period: amount}: each project's series
+    (``project_equity``) summed by period. ``sales`` {project id: simulated
+    sale price} goes with ``exit_period``; ``parts``, when given, is filled
+    {period: [drawn, repaid]} summed across projects."""
+    totals: dict[int, Decimal] = defaultdict(lambda: _ZERO)
+    for pid in inp.ncf:
+        pparts: list | None = [] if parts is not None else None
+        rows = project_equity(
+            inp, pid, exit_period=exit_period,
+            sale=(sales or {}).get(pid, _ZERO), parts=pparts,
+        )
+        for i, (p, v) in enumerate(rows):
+            totals[p] += v
+            if pparts is not None:
+                slot = parts.setdefault(p, [_ZERO, _ZERO])
+                slot[0] += pparts[i][0]
+                slot[1] += pparts[i][1]
+    return dict(totals)
+
+
+def unlevered_by_period(
+    inp: EquityInputs, *, exit_period: int | None = None, sales: dict | None = None,
+) -> dict[int, Decimal]:
+    """Combined unlevered series {period: amount}: NCF + debt service −
+    loan-driven cash (``equity_flows.unlevered_series``), per project, then
+    summed; ``exit_period`` / ``sales`` simulate a sale as in
+    ``equity_by_period``."""
+    totals: dict[int, Decimal] = defaultdict(lambda: _ZERO)
+    for pid, series in inp.ncf.items():
+        clip = _clip(inp, pid, exit_period)
+        ds = inp.debt_service.get(pid, {})
+        fin = inp.financing.get(pid, {})
+        for p, v in series:
+            if clip is not None and p > clip:
+                break
+            totals[p] += v + ds.get(p, _ZERO) - fin.get(p, _ZERO)
+            if p == clip:
+                totals[p] += (sales or {}).get(pid, _ZERO)
+    return dict(totals)
+
+
 async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list[Decimal]:
     """Combined equity (levered) cash flow by period across all projects.
 
@@ -266,88 +474,10 @@ async def rollup_equity_series(scenario_id: UUID, session: AsyncSession) -> list
     balances at sale (the engine's "Loan Payoff Balance" exit items). The
     projects are then summed by period.
     """
-    rows = (
-        await session.execute(
-            select(CashFlow.project_id, CashFlow.period, CashFlow.net_cash_flow,
-                   CashFlow.period_type)
-            .where(CashFlow.scenario_id == scenario_id)
-            .order_by(CashFlow.project_id, CashFlow.period)
-        )
-    ).all()
-    if not rows:
+    inp = await load_equity_inputs(scenario_id, session)
+    if inp is None:
         return []
-    by_project: dict = defaultdict(list)
-    exit_period_by_project: dict = {}
-    for pid, period, ncf, ptype in rows:
-        by_project[pid].append((period, Decimal(str(ncf or 0))))
-        if str(getattr(ptype, "value", ptype)) == "exit":
-            exit_period_by_project.setdefault(pid, period)
-
-    modules = list(
-        (
-            await session.execute(
-                select(CapitalModule).where(CapitalModule.scenario_id == scenario_id)
-            )
-        ).scalars()
-    )
-    junctions = (
-        await session.execute(
-            select(CapitalModuleProject.project_id, CapitalModuleProject.capital_module_id,
-                   CapitalModuleProject.amount)
-            .join(CapitalModule, CapitalModule.id == CapitalModuleProject.capital_module_id)
-            .where(CapitalModule.scenario_id == scenario_id)
-        )
-    ).all()
-    caps_by_project: dict = defaultdict(dict)
-    for pid, mid, amt in junctions:
-        if amt is not None:
-            caps_by_project[pid][mid] = Decimal(str(amt))
-    payoff_items = (
-        await session.execute(
-            select(CashFlowLineItem.project_id, CashFlowLineItem.period,
-                   CashFlowLineItem.adjustments)
-            .where(CashFlowLineItem.scenario_id == scenario_id,
-                   CashFlowLineItem.label.like(f"{PAYOFF_LABEL_PREFIX}%"))
-        )
-    ).all()
-    fracs_by_project: dict = defaultdict(dict)
-    for pid, _period, adj in payoff_items:
-        adj = adj or {}
-        try:
-            fracs_by_project[pid][UUID(str(adj["capital_module_id"]))] = Decimal(
-                str(adj["payoff_fraction"])
-            )
-        except (KeyError, ValueError, ArithmeticError):
-            continue
-
-    equity_first = {
-        pid: Decimal(str(eq or 0))
-        for pid, eq in (
-            await session.execute(
-                select(OperationalOutputs.project_id, OperationalOutputs.equity_required)
-                .where(OperationalOutputs.scenario_id == scenario_id)
-            )
-        ).all()
-    }
-    multi = len(by_project) > 1
-    totals: dict[int, Decimal] = defaultdict(lambda: _ZERO)
-    for pid, series in by_project.items():
-        periods = [p for p, _ in series]
-        ncf = [v for _, v in series]
-        exit_period = exit_period_by_project.get(pid)
-        exit_idx = periods.index(exit_period) if exit_period in periods else None
-        # Shared loans split by the project's junction share; a module with
-        # no junction row to a project does not fund it on a multi-project
-        # deal (single-project deals fall back to source.amount).
-        caps = caps_by_project.get(pid, {})
-        mods = [m for m in modules if not multi or m.id in caps or str(
-            getattr(m, "vehicle_type", "")).replace("VehicleType.", "") == "equity"]
-        eq = equity_series(
-            ncf, funders_in_stack_order(mods, fracs_by_project.get(pid, {}), caps), exit_idx,
-            equity_first=equity_first.get(pid, _ZERO),
-        )
-        for p, v in zip(periods, eq):
-            totals[p] += v
+    totals = equity_by_period(inp)
     return [totals[p] for p in sorted(totals)]
 
 

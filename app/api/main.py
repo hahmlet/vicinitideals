@@ -90,6 +90,11 @@ _API_ANONYMOUS_PATHS = frozenset({
     # key; the route verifies the Svix HMAC signature and fails closed (403)
     # when RESEND_WEBHOOK_SECRET is unset.
     "/api/email-ingest",
+    # FLATS nightly staleness (FOLLOWUPS 268): read-only; returns only job
+    # timestamps, run ids and an ok flag -- nothing about any lot, user or
+    # deal -- so scripts and session-start hooks need no key. Do not add
+    # fields to it that are not of that kind.
+    "/api/flats/nightly-status",
 })
 
 # Paths an authenticated-but-unverified user may still access so they

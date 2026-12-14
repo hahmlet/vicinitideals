@@ -15,6 +15,7 @@ Code: `flats/ingest/pool.py` (scheduling + Ray backend), the `--pool` switch of
 |---|---|---|---|---|
 | 137 lot-analysis | 192.168.1.50 | 14 | head + driver + slots | head up (systemd flats-pool), lends 14 |
 | pool-laptop (i7-13620H, 16 GB) | 192.168.1.61 | low 8 / spike 14 | slots | joined; proof SAME 600/600 (2026-12-05) |
+| pool-laptop2 (Acer Predator, i7-12700H, 16 GB; WSL2) | 192.168.1.51 | 6 | slots | joined 2026-12-13 mid-rel19; proof SAME 600/600 (local, no Ray) |
 | micro PC (i7-8700T, 16 GB) | - | - | head later, or the ci-runner job | not set up |
 | Steph's PC (i7-11700F, 32 GB) | - | - | slots in compute mode (WSL2) | not set up; has AVX-512, needs the numpy pin |
 
@@ -55,6 +56,26 @@ only 192.168.1.0/24 in; `/etc/wsl.conf` turns systemd on; a Windows scheduled ta
 `FlatsPool` (at startup, S4U) keeps the distro running; Windows never sleeps on AC
 and ignores the lid. A Windows update reboot takes the machine out of the pool
 until the task brings it back: time lost, never an answer.
+
+## The dashboard: compute.ketch.media
+
+`scripts/pool/dashboard.py` runs on 137 as the systemd unit `flats-compute-dash`
+(system Python, standard library only, port 8766). Every 15 s it probes each machine
+in `/root/pool/machines.json` (137 locally, the rest over SSH with the pool key), reads
+every bridge running on 137 (chunks done of the total its log announces, chunks per
+machine from `parts/pool.jsonl`, pace over the last hour) and lists the scans in
+`/root/pool/planned.json` -- a JSON list of `{"name", "when", "notes"}` that whoever
+schedules scans keeps current. It reads only; it never starts or stops anything.
+`/status.json` gives the same as data.
+
+NGINX Proxy Manager (LXC 109) serves it at https://compute.ketch.media from a
+hand-written server block in `/data/nginx/custom/http.conf` (NPM includes that file;
+it is not in NPM's database, so the admin UI does not show it). It admits
+192.168.1.0/24 only: from home, requests come in from the router (192.168.1.1),
+from outside with their own address and are refused. A new machine is added to
+`machines.json` (`name` shown on the page, `host` its hostname as the pool's records
+name it, `address`, `specs`); the service rereads it every 15 s. The page shows only
+what runs on the pool, not the steps 137 does alone.
 
 ## Setting up a machine
 
@@ -108,5 +129,20 @@ The fire roads file is built by the run and sent with the work; nothing else is.
 - **Never `node.sh mode` on 137 (the head) during a bound.** It restarts the head:
   the driver loses the pool and every machine drops out (they rejoin by themselves
   in under a minute). `mode` on a helper machine is safe at any time.
+- **Proving a machine while a scan runs.** A machine that joins Ray is taken by the running
+  scan's driver at once, before any proof. So prove it WITHOUT Ray: run the bridge on that
+  machine alone with `--processes` and compare with `proof.py` (pool-laptop2, 2026-12-13).
+  The driver-side inputs (the `quadfit_relN` dir, whose `s1_*` files are symlinks into older
+  releases, foundation classes, transit, institutional, scope) must be mirrored with
+  `sync.closure` + `sync.push_list`, not plain rsync. Then mirror the running scan's code
+  and inputs (`sync.py --code ... --sources ...`) BEFORE `node.sh join`: a slot whose stamp
+  differs is refused for the rest of the run.
+- **A Windows machine on a Public network drops out.** Its pool service shows active and
+  ssh works, but the head cannot health-check it, so it is marked dead ~17 s after each
+  rejoin and restarts in a loop (`journalctl -u flats-pool`: "mistakenly been marked as
+  dead by the GCS"). Windows filed the Predator's Wi-Fi as Public after a reboot and it sat
+  out ~16 h of rel19 (2026-12-13). Fix from 137: `ssh` in and run
+  `powershell.exe -Command "Set-NetConnectionProfile -InterfaceAlias Wi-Fi -NetworkCategory Private"`
+  (WSL interop); it rejoins within a minute. On the dashboard: online, busy 0.
 - **AVX-512** (Steph's PC): numpy may take a different maths path than 137's chip;
   that machine needs `NPY_DISABLE_CPU_FEATURES` and its own proof.

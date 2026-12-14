@@ -258,3 +258,43 @@ async def test_the_three_tools_are_in_the_openapi_schema():
         for op in path.values()
     }
     assert {"flats_find_lot", "flats_lot_report", "flats_rulings"} <= ids
+
+
+async def test_nightly_status_reports_the_last_report_and_the_live_run(
+    client: AsyncClient, session: AsyncSession
+):
+    from datetime import datetime, timezone
+
+    from app.models.flats import FlatsFlagReport
+
+    await _login(client, session)
+    empty = (await client.get("/api/flats/nightly-status")).json()
+    assert empty["last_flag_sync_ok"] is None and empty["last_check_report"] is None
+    assert empty["live_run_id"] is None and empty["flags_synced_run_id"] is None
+
+    run = await _seed(session)
+    made = datetime(2026, 12, 13, 10, 31, tzinfo=timezone.utc)
+    session.add(FlatsFlagReport(made_at=made, run_id=run.id, ok=True, report={}))
+    await session.commit()
+
+    body = (await client.get("/api/flats/nightly-status")).json()
+    assert body["live_run_id"] == run.id
+    assert body["check_report_run_id"] == run.id and body["check_report_ok"] is True
+    assert body["last_flag_sync_ok"] == made.isoformat() == body["last_check_report"]
+    assert "/api/flats/nightly-status" in app.openapi()["paths"]
+
+
+async def test_nightly_status_answers_an_anonymous_caller_but_its_neighbours_do_not(client: AsyncClient):
+    client.headers.pop("X-User-ID", None)
+    client.headers.pop("X-API-Key", None)
+    client.cookies.clear()
+
+    open_door = await client.get("/api/flats/nightly-status")
+    assert open_door.status_code == 200
+    # Only timestamps, run ids and an ok flag: nothing about a lot, user or deal.
+    assert set(open_door.json()) == {
+        "last_flag_sync_ok", "last_check_report", "check_report_run_id",
+        "check_report_ok", "flags_synced_run_id", "live_run_id", "now",
+    }
+    assert (await client.get("/api/flats/rulings")).status_code == 401
+    assert (await client.get("/api/flats/lookup", params={"q": "71st"})).status_code == 401

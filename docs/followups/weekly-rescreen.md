@@ -1,5 +1,7 @@
 # Weekly re-screen state
 
+STATUS 12-13 (audit): run 144 (rel18, a645a5913) LIVE 2026-12-11; rel17 was skipped (c0c6661eb, one rel18 full re-screen instead); rel19 full re-screen running on 137, then move read + release; rel20 packs the 12-12/13 lanes (item 246). Entries below stop at run 128 / rel9 (11-18); runs 134-144 are recorded in items 246 and 247.
+
    DONE 2026-11-18: rel9 (main 6b1665c5) loaded as run 128 and PROMOTED; 623 moves vs run 126, md5 16efb06daf56c57e4ac42bfe91fb4c4c matched the bound (g>y 525, r>y 48, y>r 27, y>g 15, r>g 8); drift 825 answers, 0 unexplained; splice base /root/bridge_spliced_rel9_fr, assign /root/assign_rel9_fr; 137 snapshot scan-run128-2026-11-18 (run126 snapshot dropped); E2E 16 passed.
 
    DONE 2026-10-28: FULL weekly 2026-10-27 (tag 2026-10-27_weekly) loaded as run 87 and PROMOTED on the

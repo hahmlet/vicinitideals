@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -145,3 +145,43 @@ class BrokerDisciplinaryAction(Base):
     )
 
     broker: Mapped["Broker"] = relationship("Broker", back_populates="disciplinary_actions")
+
+
+class OpportunityBroker(Base):
+    """A broker on a deal beyond (or including) its main ``Opportunity.broker_id``.
+
+    An OM often names two or three listing brokers (FOLLOWUPS 258). The main
+    broker stays on ``opportunities.broker_id``; every broker on the deal,
+    the main one included, gets a row here with its role.
+    """
+
+    __tablename__ = "opportunity_brokers"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    opportunity_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("opportunities.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    broker_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("brokers.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    #: listing | co_listing
+    role: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="co_listing", server_default="co_listing"
+    )
+    created_at: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    broker: Mapped["Broker"] = relationship("Broker", lazy="joined")
+
+    __table_args__ = (
+        UniqueConstraint("opportunity_id", "broker_id", name="uq_opportunity_brokers_opp_broker"),
+    )
