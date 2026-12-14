@@ -105,6 +105,52 @@ def test_cc_holds_its_density_band_and_its_buffer(city) -> None:
     assert cc["parking_lot_line_buffer_binds"].under(()).value is True
 
 
+def test_tct_opens_only_the_townhouse_form(city) -> None:
+    """Table 3-10 permits Single Units, Attached in TCT (17.3.420 L37), each
+    on its own lot (17.12.210 L181, L187): four unit lots open, one lot holds
+    no row, and a historic district still closes it (lane fg-tct)."""
+    allowed = city.zones["TCT"].values["quadplex_allowed"]
+    assert allowed.under(()).value is False
+    townhouse = allowed.under(("unit_lots",))
+    assert townhouse.value is True and not townhouse.ambiguous
+    assert townhouse.prov.quote == f"{FG}/17.3/17.3.420.txt#L27,L30,L37,L100"
+    historic = allowed.under(("unit_lots", "forest_grove_historic_district"))
+    assert historic.value is False and not historic.ambiguous
+    assert historic.prov.quote.startswith(f"{FG}/17.5/17.5.220.txt")
+    assert "TCT" in city.drawn_areas["historic_districts"].zones
+
+
+def test_tct_holds_table_3_11_as_printed(city) -> None:
+    tct = city.zones["TCT"].values
+    table = f"{FG}/17.3/17.3.430.txt"
+    for field, want in [("min_far", 0.5), ("max_far", 4), ("min_building_height_ft", 16),
+                        ("max_height_stories", 4), ("max_density_du_per_acre", 40),
+                        ("setback_front_max_ft", 15), ("min_landscaped_pct", 5),
+                        ("setback_street_side_ft", 0)]:
+        got = tct[field].under(())
+        assert got.value == want and got.prov.quote.startswith(table), field
+    # The density floor binds only on half an acre and up (footnote [7]).
+    floor = tct["min_density_du_per_acre"]
+    assert floor.under((), {"lot_sqft": 21_779}).exempt
+    assert floor.under((), {"lot_sqft": 21_780}).value == 16.22
+    assert tct["min_density_conditions_use"].under(()).value is True
+    assert tct["parking_min_per_unit"].under(()).value == 0
+    assert tct["parking_front_prohibited"].under(()).value is True
+    assert tct["building_frontage_min_pct"].under(()).value == 75
+    # Held, not taken from the table's 0: the land division's front utility
+    # easement. The interior buffers are the review's to add (footnote [4],
+    # "may ... as a guideline"): the printed 0, named in the review's flag
+    # (COORDINATOR CALL 2026-12-13-forest-grove-tct-buffer-by-review).
+    assert tct["setback_front_ft"].under(()).value == 10
+    for field in ("setback_side_ft", "setback_rear_ft", "parking_lot_line_buffer_ft"):
+        for active in ((), ("abuts_industrial_zone",)):
+            got = tct[field].under(active)
+            assert got.value == 0 and got.prov.quote.startswith(table), (field, active)
+    assert "buffers" in tct["review_discretion"].under(()).prov.cite
+    assert tct["min_frontage_ft"].under(()).value == 15
+    assert tct["review_discretion"].under(()).value == "conditions"
+
+
 def test_the_neighbour_lists_sort_every_zone_the_matrix_names(city) -> None:
     com = city.neighbours["abuts_commercial_zone"]
     ind = city.neighbours["abuts_industrial_zone"]
