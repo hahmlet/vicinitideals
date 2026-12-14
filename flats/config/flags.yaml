@@ -403,6 +403,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PARKING_STRIP_DRAWN]
+  PARKING-STRIP-DRIVE:
+    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street stands inside the strip by no more than the fit's half-foot tolerance, or could not be measured against it (the lot's lines or the court not held); a closer look, never GREEN on it (drive-strip-firsttry 2026-12-12)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: parking
+    resolution: measurement
+    scope: per_lot
+    key: [lot, design]
+    path: "Survey the lot lines beside the drive and court; at the site plan keep the strip planted between the paving and the neighbours' lines, or move the building to make room"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_DRIVE_STRIP]
   PARKING-SETBACK-DOUBT:
     description: "The court clears the encoded building setback but the code may mean the single-house figure (Steph's ruling 2026-11-05-troutdale-parking-abutting-setback)"
     kind: categorical
