@@ -986,13 +986,17 @@ def _equity_annual(ctx: dict) -> dict[str, dict[int, Decimal]]:
     on, FINANCIAL_MODEL §7.6), its ``drawn`` (loans and grants funding
     shortfalls) and ``repaid`` (leftover-cash payments, loan payoffs at
     sale) parts, ``unlevered`` (NCF + DS − loan-driven cash) and that
-    loan-driven ``financing`` cash (refinance proceeds, prepay penalties).
-    Empty dicts when the scenario has not been computed."""
+    loan-driven ``financing`` cash (refinance proceeds, prepay penalties),
+    and ``found_money`` (interest earned on bond proceeds held during
+    construction; outside NCF, paid to equity at its milestone). Empty
+    dicts when the scenario has not been computed."""
     cached = ctx.get("_equity_annual")
     if cached is not None:
         return cached
     out: dict[str, dict[int, Decimal]] = {
-        k: {} for k in ("equity", "drawn", "repaid", "unlevered", "financing")
+        k: {} for k in (
+            "equity", "drawn", "repaid", "unlevered", "financing", "found_money",
+        )
     }
     inp: EquityInputs | None = ctx.get("equity_inputs")
     if inp is not None:
@@ -1006,6 +1010,11 @@ def _equity_annual(ctx: dict) -> dict[str, dict[int, Decimal]]:
             for period, value in by_period.items():
                 financing[period] = financing.get(period, Decimal(0)) + value
         out["financing"] = _by_year(financing)
+        found: dict[int, Decimal] = {}
+        for by_period in inp.found_money.values():
+            for period, value in by_period.items():
+                found[period] = found.get(period, Decimal(0)) + value
+        out["found_money"] = _by_year(found)
     ctx["_equity_annual"] = out
     return out
 
@@ -1085,36 +1094,6 @@ def _ddf_balance_annual(
     if not found_any:
         return {}, {}
     return closing, recovered
-
-
-def _float_earnings_annual(
-    outputs_by_project: dict,
-    year_cols: list[int],
-) -> dict[int, Decimal]:
-    """Roll per-project ``float_earnings_series.found_money_periods``
-    into per-year totals, summed across projects.
-
-    Found money is the operating-account injection from a float source's
-    accumulated yield. Periods are JSONB-stringified (str keys) so we
-    coerce back to int before bucketing.
-    """
-    out: dict[int, Decimal] = {y: Decimal(0) for y in year_cols}
-    found_any = False
-    for outputs in outputs_by_project.values():
-        series = getattr(outputs, "float_earnings_series", None)
-        if not series:
-            continue
-        for period_str, amount in (series.get("found_money_periods") or {}).items():
-            try:
-                period = int(period_str)
-                amt = Decimal(str(amount or 0))
-            except Exception:
-                continue
-            year = _period_to_year(period)
-            if year in out:
-                out[year] += amt
-                found_any = True
-    return out if found_any else {}
 
 
 def _max_year(rows: list[CashFlow]) -> int:
@@ -2850,6 +2829,14 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
             {y: -v for y, v in _eq_annual["repaid"].items()},
             "r_uw_cf_loan_repayments", series_key="loan_repayments",
         )
+    # Interest earned on bond proceeds held during construction: below
+    # NOI, outside NCF, paid to equity at its waterfall milestone.
+    if any(abs(v) > Decimal(1) for v in _eq_annual["found_money"].values()):
+        write_series(
+            "Construction Fund Interest Earned (Found Money)",
+            _eq_annual["found_money"],
+            "r_uw_cf_float_earnings", series_key="float_earnings",
+        )
     if any(abs(v) > Decimal(1) for v in _eq_annual["financing"].values()):
         write_series(
             "Of Capital Events: Refinance / Prepay Cash", _eq_annual["financing"],
@@ -2866,7 +2853,8 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
     # rows written above. Wire them as formulas so an LP edit to NOI
     # propagates through the deal-level cash flow downstream.
     #
-    # Levered CF = NOI + Capital Events [+ Debt Proceeds] - Debt Service.
+    # Levered CF = NOI + Capital Events [+ Draws + Repayments + Found
+    # Money] - Debt Service (the equity series, FINANCIAL_MODEL §7.6).
     # Engine writes this as net_cash_flow already; building it from the
     # other rows here means an LP can see the arithmetic and edit any
     # operand to recompute.
@@ -2874,6 +2862,7 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
     capevt_row = series_row["capital_events"]
     debt_proceeds_row = series_row.get("debt_proceeds")
     repay_row = series_row.get("loan_repayments")
+    found_row = series_row.get("float_earnings")
     financing_row = series_row.get("financing")
     ds_row = series_row["debt_service"]
 
@@ -2883,6 +2872,8 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
             terms.append(f"+{col_letter}{debt_proceeds_row}")
         if repay_row is not None:
             terms.append(f"+{col_letter}{repay_row}")
+        if found_row is not None:
+            terms.append(f"+{col_letter}{found_row}")
         terms.append(f"-{col_letter}{ds_row}")
         return "=" + "".join(terms)
 
@@ -2928,7 +2919,7 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
         "Cumulative Cash Flow", _cumulative_formula, "r_uw_cf_cumulative",
     )
 
-    # ── Slice 2 (Export v3): Deferred Dev Fee + Float Earnings rows ───
+    # ── Slice 2 (Export v3): Deferred Dev Fee rows ───
     # Only render when at least one project carries the corresponding
     # OperationalOutputs JSONB series. Skipping cleanly on legacy /
     # pre-Phase-B deals keeps the sheet structure stable.
@@ -2944,12 +2935,6 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
         write_series(
             "Deferred Dev Fee Recovered", ddf_recovered,
             "r_uw_cf_ddf_recovered", series_key="ddf_recovered",
-        )
-    float_money = _float_earnings_annual(outputs_by_project, year_cols)
-    if float_money:
-        write_series(
-            "Float Earnings (Found Money)", float_money,
-            "r_uw_cf_float_earnings", series_key="float_earnings",
         )
 
     freeze_top(ws, row=3)
@@ -4332,7 +4317,8 @@ def _build_project_sheet(
         }
     write_proj_series("Levered Cash Flow", levered_series, f"r_p{project_idx}_cf_levered")
 
-    # Float earnings: T-Bond / money-market yield on reserve balances
+    # Found Money: interest earned on bond proceeds held during
+    # construction (already inside the Levered row above).
     _fe_raw = getattr(outputs, "float_earnings_series", None) if outputs else None
     _float_series: dict[int, Decimal] = {}
     if _fe_raw:
@@ -4346,7 +4332,10 @@ def _build_project_sheet(
             except Exception:
                 pass
     if _float_series:
-        write_proj_series("Float Earnings", _float_series, f"r_p{project_idx}_cf_float_earnings")
+        write_proj_series(
+            "Of Levered: Construction Fund Interest Earned", _float_series,
+            f"r_p{project_idx}_cf_float_earnings",
+        )
 
     write_proj_series(
         "Unlevered Cash Flow", unlevered_series, f"r_p{project_idx}_cf_unlevered"

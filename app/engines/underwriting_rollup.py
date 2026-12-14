@@ -264,6 +264,7 @@ async def rollup_waterfall(
 _FINANCING_IN = "Refi — Net Proceeds to Equity"
 _FINANCING_OUT = "Refi — Equity Call (Shortfall)"
 _PREPAY_PREFIX = "Prepay Penalty — "
+_FOUND_MONEY_PREFIX = "Found Money → Waterfall"
 
 
 @dataclass
@@ -274,7 +275,9 @@ class EquityInputs:
     ``debt_service`` / ``financing`` {period: amount}, ``exit_period``,
     ``caps`` {module id: the project's share}, ``fracs`` {module id: payoff
     fraction at sale}, ``fracs_by_period`` {module id: {year-end period:
-    payoff fraction}}, ``equity_first`` (the project's Equity Required)."""
+    payoff fraction}}, ``equity_first`` (the project's Equity Required),
+    ``found_money`` {period: interest earned on bond proceeds held during
+    construction, paid to equity outside NCF}."""
 
     modules: list
     ncf: dict = field(default_factory=dict)
@@ -285,6 +288,7 @@ class EquityInputs:
     fracs: dict = field(default_factory=lambda: defaultdict(dict))
     fracs_by_period: dict = field(default_factory=lambda: defaultdict(dict))
     equity_first: dict = field(default_factory=dict)
+    found_money: dict = field(default_factory=lambda: defaultdict(dict))
 
 
 async def load_equity_inputs(scenario_id: UUID, session: AsyncSession) -> EquityInputs | None:
@@ -361,6 +365,18 @@ async def load_equity_inputs(scenario_id: UUID, session: AsyncSession) -> Equity
         signed = amt if label == _FINANCING_IN else -amt
         inp.financing[pid][period] = inp.financing[pid].get(period, _ZERO) + signed
 
+    found_items = (
+        await session.execute(
+            select(CashFlowLineItem.project_id, CashFlowLineItem.period,
+                   CashFlowLineItem.net_amount)
+            .where(CashFlowLineItem.scenario_id == scenario_id,
+                   CashFlowLineItem.label.like(f"{_FOUND_MONEY_PREFIX}%"))
+        )
+    ).all()
+    for pid, period, amount in found_items:
+        amt = abs(Decimal(str(amount or 0)))
+        inp.found_money[pid][period] = inp.found_money[pid].get(period, _ZERO) + amt
+
     inp.equity_first = {
         pid: Decimal(str(eq or 0))
         for pid, eq in (
@@ -413,9 +429,11 @@ def project_equity(
     caps = inp.caps.get(pid, {})
     mods = [m for m in inp.modules if not multi or m.id in caps or str(
         getattr(m, "vehicle_type", "")).replace("VehicleType.", "") == "equity"]
+    found = inp.found_money.get(pid, {})
+    extra = {i: found[p] for i, p in enumerate(periods) if p in found}
     eq = equity_series(
         [v for _, v in series], funders_in_stack_order(mods, fracs, caps), exit_idx,
-        equity_first=inp.equity_first.get(pid, _ZERO), parts=parts,
+        equity_first=inp.equity_first.get(pid, _ZERO), parts=parts, extra=extra,
     )
     return list(zip(periods, eq, strict=True))
 

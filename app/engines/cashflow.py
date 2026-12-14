@@ -1317,12 +1317,22 @@ async def _compute_project_cashflow(
     project_irr_unlevered = _compute_xirr(
         _unlevered_series(net_cash_flow_series, _ds_series, _financing_series)
     )
+    # Found Money (interest earned on bond proceeds held during
+    # construction) is outside NCF; the waterfall pays it to equity at its
+    # milestone, so the levered series counts it there too.
+    _found_money_by_idx: dict[int, Decimal] = {}
+    for _idx, _row in enumerate(cash_flow_rows):
+        for _fr_idx in _found_money_period_to_source_idx.get(_row.period, ()):
+            _amt = _float_results[_fr_idx].total_earnings
+            if _amt > ZERO:
+                _found_money_by_idx[_idx] = _found_money_by_idx.get(_idx, ZERO) + _amt
     project_irr_levered = _compute_xirr(
         _equity_series(
             net_cash_flow_series,
             _funders_in_stack_order(capital_modules, _payoff_fractions),
             _exit_series_idx,
             equity_first=_q(equity_required),
+            extra=_found_money_by_idx,
         )
     )
 
