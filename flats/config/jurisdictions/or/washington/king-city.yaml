@@ -1191,27 +1191,23 @@ defaults:
   # not drawn). A planted strip that alone sinks a fit makes the lot YELLOW
   # PARKING-STRIP-UNCONFIRMED (ruling 2026-10-04-planted-strips-yellow),
   # never GREEN; a neighbour a list cannot place leaves its fact unread.
+  #
+  # A FOURPLEX IS NOT MULTI-FAMILY (Steph 2026-12-13, rulings.yaml
+  # 2026-12-13-king-city-fourplex-not-multi-family: "same as Cornelius; 4
+  # homes are not multi-family, no strip"). C.2 and C.3 owe a buffer only
+  # "on a multi-family property" (16.124/16.124.080.txt#L30-L35), so the pod
+  # -- four homes on one lot, or four townhouses on four unit lots -- owes
+  # neither, and the zone reading above is set aside. B's bar on buildings,
+  # accessways and parking reaches only "a buffer area" (L9-L14), so no
+  # buffer owed keeps nothing out. The two neighbour facts are kept but read
+  # by no field here; C.1 (a commercial property) is not the ruling's and
+  # stays in KTTC and KTBB.
   parking_lot_line_buffer_ft:
     exempt: true
-    cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
+    cite: King City KCMC 16.124.110 C.2 and C.3 buffer only a multi-family property; a fourplex is not multi-family (Steph 2026-12-13, rulings.yaml 2026-12-13-king-city-fourplex-not-multi-family)
     url: https://api.municode.com/PublicationPdfDownload/3913
     retrieved: '2026-09-29'
-    quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
-    variants:
-      - value: 5
-        when: [abuts_lower_density_zone]
-        cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
-      - value: 10
-        when: [abuts_commercial_zone]
-        cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
-      # Both: one strip off every line, the larger (one variant naming both,
-      # so the two rows are not an equal tie).
-      - value: 10
-        when: [abuts_lower_density_zone, abuts_commercial_zone]
-        cite: King City KCMC 16.124.110 C.2 and C.3, five feet beside a single-family zone and ten beside a commercial zone; the ten held off every non-street line
-        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
+    quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24,L30-L35"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: King City KCMC 16.24, a setback runs from the wall or foundation of a building; no chapter bars parking from an interior side yard
@@ -2483,45 +2479,22 @@ zones:
     # 16.124.110 C.1 (see the defaults): ten feet "on a commercial property
     # abutting a residential zone". KTTC admits retail sales and offices
     # (Table 16.114-2, 16.114/16.114.040.txt#L39-L41), so it is read as a
-    # commercial zone as well as a multi-family one, the stricter way; the
-    # pod is a residential use here, and whether C.1 reaches it is the
-    # kc-buffer hand-off's question.
+    # commercial zone, the stricter way; the pod is a residential use here,
+    # and whether C.1 reaches it is the kc-buffer hand-off's question (the
+    # 2026-12-13 ruling struck only C.2 and C.3, the multi-family rows).
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
       quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
       variants:
-        - value: 5
-          when: [abuts_lower_density_zone]
-          cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
-        - value: 10
-          when: [abuts_commercial_zone]
-          cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
+        # C.2 and C.3 (a multi-family property) are struck for the pod:
+        # Steph 2026-12-13, 2026-12-13-king-city-fourplex-not-multi-family.
+        # C.1 alone stays: a single-family neighbour is residential too
+        # (abuts_residential_zone true), so it takes the ten.
         - value: 10
           when: [abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, a ten-foot buffer on a commercial property abutting a residential zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
           quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28"
-        # Two or three facts true: one variant naming each set, so no two
-        # rows are an equal tie (Value.under refuses ties as ambiguous). A
-        # single-family neighbour is residential too, so C.1's ten governs.
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_commercial_zone]
-          cite: King City KCMC 16.124.110 C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1 and C.2, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32"
-        - value: 10
-          when: [abuts_commercial_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1 and C.3, ten feet either way, held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35"
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35"
     driveway_walkway_ft:
       # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
       # all "Development within Kingston Terrace", not only the multi-dwelling
@@ -2653,45 +2626,22 @@ zones:
     # 16.124.110 C.1 (see the defaults): ten feet "on a commercial property
     # abutting a residential zone". KTBB admits retail sales and offices
     # (Table 16.114-2, 16.114/16.114.040.txt#L39-L41), so it is read as a
-    # commercial zone as well as a multi-family one, the stricter way; the
-    # pod is a residential use here, and whether C.1 reaches it is the
-    # kc-buffer hand-off's question.
+    # commercial zone, the stricter way; the pod is a residential use here,
+    # and whether C.1 reaches it is the kc-buffer hand-off's question (the
+    # 2026-12-13 ruling struck only C.2 and C.3, the multi-family rows).
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
       quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
       variants:
-        - value: 5
-          when: [abuts_lower_density_zone]
-          cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
-        - value: 10
-          when: [abuts_commercial_zone]
-          cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
+        # C.2 and C.3 (a multi-family property) are struck for the pod:
+        # Steph 2026-12-13, 2026-12-13-king-city-fourplex-not-multi-family.
+        # C.1 alone stays: a single-family neighbour is residential too
+        # (abuts_residential_zone true), so it takes the ten.
         - value: 10
           when: [abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, a ten-foot buffer on a commercial property abutting a residential zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
           quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28"
-        # Two or three facts true: one variant naming each set, so no two
-        # rows are an equal tie (Value.under refuses ties as ambiguous). A
-        # single-family neighbour is residential too, so C.1's ten governs.
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_commercial_zone]
-          cite: King City KCMC 16.124.110 C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1 and C.2, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32"
-        - value: 10
-          when: [abuts_commercial_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1 and C.3, ten feet either way, held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35"
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35"
     driveway_walkway_ft:
       # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
       # all "Development within Kingston Terrace", not only the multi-dwelling
@@ -3191,8 +3141,11 @@ neighbours:
     quote: "or/washington/king-city/16.80/16.80.020.txt#L1-L28"
     cite: King City KCMC 16.80.020 zoning classification districts, read with 16.84.010 and Table 16.114-2 for 16.124.110 C.2
     note: >-
-      Read only by `parking_lot_line_buffer_ft` (16.124.110 C.2, five feet on
-      a multi-family property abutting a single-family zone). Single-family:
+      Read by no field since 2026-12-13: it sorted 16.124.110 C.2 (five feet
+      on a multi-family property abutting a single-family zone), which a
+      fourplex does not owe (rulings.yaml
+      2026-12-13-king-city-fourplex-not-multi-family). Kept for C.2 should
+      another design be screened. Single-family:
       SF ("Single-family Residential") and R-9, the one other older district
       that admits no multi-dwelling (16.84.010, Multi-dwelling N in R-9 and SF,
       16.84/16.84.010.txt#L4,L14). False: every district that admits
@@ -3208,8 +3161,10 @@ neighbours:
     quote: "or/washington/king-city/16.80/16.80.020.txt#L1-L28"
     cite: King City KCMC 16.80.020 zoning classification districts, read with Table 16.114-2 for 16.124.110 C.3
     note: >-
-      Read only by `parking_lot_line_buffer_ft` (16.124.110 C.3, ten feet on
-      a multi-family property abutting a commercial zone). Commercial: LC
+      Read by no field since 2026-12-13: it sorted 16.124.110 C.3 (ten feet
+      on a multi-family property abutting a commercial zone), which a
+      fourplex does not owe (rulings.yaml
+      2026-12-13-king-city-fourplex-not-multi-family). Commercial: LC
       ("Limited Commercial") and NMU ("Neighborhood Mixed-Use"), as before.
       False: the residential districts, older and Kingston Terrace, that admit
       no retail or office (16.84.010; Table 16.114-2, 16.114/16.114.040.txt#L37-L41).

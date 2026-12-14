@@ -922,6 +922,16 @@ SIGHT_CORNER_PARKING = "SIGHT_CORNER_PARKING"
 #: as for other judgement-only rules. Set only by an ``engineer_set`` rule;
 #: every other sight rule (a drive's, another city's) still holds.
 SIGHT_CORNER_ENGINEER = "SIGHT_CORNER_ENGINEER"
+#: The drawn building stands where the drive's clear-vision area might
+#: reach, and the code leaves that area's size to the city engineer case by
+#: case (Hillsboro DCS 230.5.1(A), "the design of new streets and
+#: driveways"). GREEN with a flag below the yellow line, as for the corner
+#: (Steph 2026-12-13, rulings.yaml
+#: 2026-12-13-hillsboro-driveway-engineer-sight-green: "match the corner
+#: ruling; green with a flag"). Set only by an ``engineer_set`` driveway
+#: rule (:attr:`LotFacts.sight_driveway_engineer`); every other drive's
+#: area still holds (:data:`SIGHT_DRIVEWAY`).
+SIGHT_DRIVEWAY_ENGINEER = "SIGHT_DRIVEWAY_ENGINEER"
 SIGHT_RULINGS = {
     SIGHT_CORNER_ALLEY: "2026-11-09-sight-triangle-corner-check",
     SIGHT_CORNER_PARKING: "2026-11-09-sight-triangle-corner-check",
@@ -929,6 +939,7 @@ SIGHT_RULINGS = {
     SIGHT_CORNER_UNSETTLED: "2026-11-09-sight-triangle-corner-check",
     SIGHT_CORNER_ENGINEER: "2026-11-14-oregon-city-engineer-sight-area-green",
     SIGHT_DRIVEWAY: "2026-11-09-curb-position-middle-way",
+    SIGHT_DRIVEWAY_ENGINEER: "2026-12-13-hillsboro-driveway-engineer-sight-green",
     SIGHT_DRIVEWAY_NOTE: "2026-11-09-portland-driveway-clear-zone-note",
 }
 #: The drawn court stands closer to the line opposite the front than the rear
@@ -2207,6 +2218,10 @@ class LotFacts:
     #: :attr:`sight_driveway_note` (:data:`SIGHT_DRIVEWAY_NOTE`).
     sight_driveway_doubt: bool = False
     sight_driveway_note: bool = False
+    #: The drive's clear-vision area, one the city engineer sizes case by
+    #: case (an ``engineer_set`` driveway rule), reaches the drawn building:
+    #: flagged on a GREEN, never held (:data:`SIGHT_DRIVEWAY_ENGINEER`).
+    sight_driveway_engineer: bool = False
     #: The drawn court (a rule with ``vehicles``) or lane (``driveways``)
     #: reaches the corner clear-vision area at its largest
     #: (:data:`SIGHT_CORNER_PARKING`).
@@ -7049,6 +7064,12 @@ def _account(
         )
     if lot.sight_driveway_doubt:
         flag("SIGHT-DRIVEWAY", SIGHT_DRIVEWAY, source=lot.sight_cite or SIGHT_RULINGS[SIGHT_DRIVEWAY])
+    if lot.sight_driveway_engineer:
+        # Below the yellow line (Steph 2026-12-13): a flag, not a hold.
+        flag(
+            "SIGHT-DRIVEWAY-ENGINEER", SIGHT_DRIVEWAY_ENGINEER,
+            source=lot.sight_cite or SIGHT_RULINGS[SIGHT_DRIVEWAY_ENGINEER],
+        )
     if lot.sight_driveway_note:
         flag("SIGHT-DRIVEWAY-NOTE", SIGHT_DRIVEWAY_NOTE, source=SIGHT_RULINGS[SIGHT_DRIVEWAY_NOTE])
     if lot.sight_corner_parking:
@@ -7459,6 +7480,7 @@ __all__ = [
     "SIGHT_CORNER_UNSETTLED",
     "SIGHT_DRIVEWAY",
     "SIGHT_DRIVEWAY_NOTE",
+    "SIGHT_DRIVEWAY_ENGINEER",
     "SIGHT_CORNER_ALLEY",
     "SIGHT_CORNER_PARKING",
     "SIGHT_CORNER_ENGINEER",

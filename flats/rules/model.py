@@ -657,6 +657,10 @@ class SightRule(BaseModel):
     #: 2026-12-09-cornelius-cmu-sight-case-by-case-green); the area is still
     #: drawn at its largest plausible size, and a measured rule elsewhere
     #: still binds (:data:`flats.score.screen.SIGHT_CORNER_ENGINEER`).
+    #: Driveways the same way where a ruling says so (Hillsboro DCS 230.5.1,
+    #: Steph 2026-12-13, rulings.yaml
+    #: 2026-12-13-hillsboro-driveway-engineer-sight-green;
+    #: :data:`flats.score.screen.SIGHT_DRIVEWAY_ENGINEER`).
     engineer_set: str | None = None
     #: Driveways whose code sizes the area by the drive's width (West Linn
     #: CDC 42.040 and 42.050): a drawn drive at least ``wide_from_ft`` wide

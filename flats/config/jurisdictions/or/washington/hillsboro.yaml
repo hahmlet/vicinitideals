@@ -9000,7 +9000,8 @@ clear_vision:
       2026-11-09-sight-triangle-corner-check), never RED on it. The engineer evaluates it (engineer_set): a
       corner lot held by it alone, building or parking court, is GREEN with flag SIGHT-CORNER-ENGINEER (Steph
       2026-11-14, rulings.yaml 2026-11-14-hillsboro-engineer-sight-area-green: "Green"). The drive''s own
-      sight area (driveway, below) still holds YELLOW: the ruling named the corner area.'
+      sight area (driveway, below) is the engineer''s too, and GREEN with its own flag since Steph
+      2026-12-13 (2026-12-13-hillsboro-driveway-engineer-sight-green).'
     # Parked vehicles (FOLLOWUPS 161): 12.50.260(C)(3) 'plantings, walls, structures, or temporary or permanent obstructions' -- a parked car read as a temporary obstruction (judgement).
     vehicles: true
     vehicles_quote: or/washington/hillsboro/12.50/12.50.260.txt#L19
@@ -9016,5 +9017,10 @@ clear_vision:
     source: data/flats/books/sight-manuals/hillsboro/dcs-2025-combined.txt#L3013-L3031
     cite: Hillsboro DCS 230.5.1
     note: '230.5.1(A) applies ''to the design of new streets and driveways'': AASHTO, unread. Largest
-      plausible.'
+      plausible. ''The Engineer shall evaluate safe intersection sight distance'' (230.5.1(A), the same
+      sentence the corner rule above rests on): the engineer sets the drive''s area case by case, so
+      a building it reaches is GREEN with flag SIGHT-DRIVEWAY-ENGINEER, not held YELLOW (Steph
+      2026-12-13, rulings.yaml 2026-12-13-hillsboro-driveway-engineer-sight-green: "match the corner
+      ruling; green with a flag").'
+    engineer_set: 2026-12-13-hillsboro-driveway-engineer-sight-green
     ruling: 2026-11-09-sight-triangle-corner-check

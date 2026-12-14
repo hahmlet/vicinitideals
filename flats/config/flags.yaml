@@ -538,6 +538,25 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SIGHT_DRIVEWAY]
+  SIGHT-DRIVEWAY-ENGINEER:
+    description: "The drawn building stands where the clear-vision area at the drive's mouth might reach; the city engineer sets that area's size case by case (Hillsboro DCS 230.5.1(A), the design of new streets and driveways), so it was drawn at its largest plausible size. Steph 2026-12-13: GREEN with this flag, as for the corner area"
+    kind: categorical
+    risk: unlikely
+    # Steph 2026-12-13 ("match the corner ruling; green with a flag",
+    # rulings.yaml 2026-12-13-hillsboro-driveway-engineer-sight-green): below
+    # the yellow line, like SIGHT-CORNER-ENGINEER, so a lot otherwise GREEN
+    # stays GREEN with the flag beside it.
+    severity: 2
+    absorbs: null
+    resolution: external_inquiry
+    scope: per_lot
+    key: [lot, design]
+    path: "At permit: the city engineer sets the drive's clear-vision area from the street's speed; place the drive so its area misses the building"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SIGHT_DRIVEWAY_ENGINEER]
   SIGHT-DRIVEWAY-NOTE:
     description: "Portland's driveway clear zone (PBOT TRN-10.40, 15 ft by 15 ft from the pavement edge) may reach the drawn building; a note for the street permit, the colour unchanged (Steph 2026-11-09)"
     kind: categorical
