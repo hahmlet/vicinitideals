@@ -38,7 +38,7 @@ all individual jobs, one row per OM?"
    (a job that fails counts as done). Uploads send no email: they are
    watched on the board.
 
-## Built (12-13)
+## Built and LIVE (12-13, eceaebed3; deploy smoke passed, live E2E passed)
 
 - `/ui/email-inbox` is now the "OM Inbox": a drop box (up to 40 files, one
   request per file, then start) and one row per job, refreshing every 5 s
