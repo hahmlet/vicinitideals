@@ -1563,6 +1563,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  PRIVATE-STREET-HOMES:
+    description: "Every street line of the lot is private: a private road or drive, or a street run on a private lot of the taxlot fabric (a tract the map draws as an ordinary street). West Linn CDC 48.030(D): \"Access to five or more single-family homes shall be by a street built to City of West Linn standards ... All streets shall be public. This full street provision may only be waived by variance.\" The pod's four homes plus any one home already on the street reach five. How many homes the street serves is not measured, and whether the rule reaches a street already platted turns on the land division chapter (CDC 85, 48.020(A)-(B)), which is not stored (fg6 leftovers, 2026-12-12)."
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Count the homes the private street already serves, and read CDC 85 on a street already platted: four or fewer others and a reading that 48.030(D) does not reach it opens the lot; otherwise it needs a public street or a variance"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   LEVEE-REVIEW-ZONE:
     description: "The drawn building stands within the drainage districts' 100 ft levee review area along a Columbia River or Columbia Slough levee (Portland Maps PPD_Flood_and_Natural_Resources/13, measured from the levee toe), or no fitting building was drawn on a lot that area reaches: the district (MCDD, now the Urban Flood Safety and Water Quality District) must review development there, and its rules were not read (Steph 2026-11-28, rulings.yaml 2026-11-28-levee-review-zone-yellow)"
     kind: categorical
@@ -2125,6 +2140,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FOUNDATION_PILES_UNREAD]
+  FOUNDATION-EXPOSED-CUT:
+    description: "Gladstone (GMC 17.10.060(5), 17.12.060(5)) lets no more than 12 in of foundation show above grade, on the uphill side where the site slopes and all round where it is level. The screen's slab stands 8 in above the highest ground and is filled under on the low side, so on sloping ground it shows more than 12 in along the uphill wall; set that much into the slope (the code's own 'excavated, backfilled foundation') it meets the limit and leaves a bank under 4 ft, which the screen takes as regrading (rulings.yaml 2026-10-04-ignore-short-banks, read across to a foundation cut by the fg6-leftovers lane 2026-12-12, put to Steph). A note only: the colour does not move."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Design the slab cut into the slope on the uphill side by the inches named, and check the bank and drainage it leaves"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_EXPOSED_CUT]
+  FOUNDATION-EXPOSED-HELD:
+    description: "Gladstone (GMC 17.10.060(5), 17.12.060(5)) lets no more than 12 in of foundation show above grade, on the uphill side where the site slopes and all round where it is level. On the foundation the screen stands the building on, the uphill side shows so much more that meeting the limit needs a cut of 4 ft or more into the slope, which the screen does not draw. Yellow, never green (fg6-leftovers lane 2026-12-12); never red, because excavation is the code's own method."
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Design the foundation into the slope (a cut of the inches named, or a basement, which the code exempts) and check the retaining it needs"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_EXPOSED_HELD]
   FOUNDATION-STAIR-ROOM:
     description: "No placement found leaves the precast steps at a door room: the unit, 4 ft wide and as deep as its risers need, lands on the drawn parking court's stalls, on the drive lane, or past the lot line, even with the plan stood again keeping that much room (FOLLOWUPS 213). Steph 2026-11-20 (rulings.yaml 2026-11-20-stair-room-reserved, 2026-11-20-stair-no-room-red-flag): red, with this flag naming the door, what it lands on and by how much, so the lot can be found and screened again if the parking layout, the steps or the front-door orientation change."
     kind: categorical

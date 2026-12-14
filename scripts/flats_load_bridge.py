@@ -466,6 +466,20 @@ ASSESSOR = (
 )
 
 
+def sewer_service_facts(row: dict[str, Any]) -> dict[str, Any]:
+    """The screen's public sewer reading off a bridge row (state, the feet to
+    the lot's own provider's nearest main, and why), or ``{}`` where the
+    bridge kept none (fg6 leftovers, 2026-12-12)."""
+    state = _clean(row.get("sewer_service"))
+    if not isinstance(state, str) or not state:
+        return {}
+    return {
+        "state": state,
+        "main_ft": _num(row.get("sewer_service_main_ft")),
+        "why": _clean(row.get("sewer_service_why")) or None,
+    }
+
+
 def assessor_facts(nr: dict[str, Any]) -> dict[str, Any]:
     """The roll values from a normalized lot row, adopted as they are."""
     out: dict[str, Any] = {}
@@ -801,6 +815,13 @@ def export(
                 eased = _num(first_row[tlid].get("sidewalk_easement_ft"))
                 if eased:
                     facts["sidewalk_easement_ft"] = eased
+                # The screen's own public sewer reading (flats.geom.sewer):
+                # what the colour rests on, beside quadfit's pooled city-main
+                # distance, which holds no Clean Water Services or WES mains.
+                # Absent from a bridge run written before the bridge kept it.
+                service = sewer_service_facts(first_row[tlid])
+                if service:
+                    facts.setdefault("sewer", {})["service"] = service
                 zone_raw = s4r.get("home_zone_raw") or s4r.get("zone_raw")
                 zone, address = s4r.get("zone"), s4r.get("SITEADDR")
                 wkb = s4r.get("wkb")

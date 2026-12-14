@@ -78,6 +78,8 @@ UNMEASURED_FLAG = "SEWER-UNMEASURED"
 STREET_MAIN_REASON = "SEWER_STREET_MAIN"
 STREET_MAIN_FLAG = "SEWER-STREET-MAIN"
 REASONS: tuple[str, ...] = (NO_PUBLIC_SEWER, STREET_MAIN_REASON, UNMEASURED_REASON)
+#: Why a row with no lot shape is unmeasured.
+UNSHAPED_WHY = "the lot has no shape to measure against the sewer maps"
 
 RULING = "Steph 2026-11-10, rulings.yaml 2026-11-10-no-public-sewer-red: red with no public sewer"
 STREET_RULING = (
@@ -310,8 +312,9 @@ def read_lots(
 
 def with_sewer(rows: Iterable[dict[str, Any]], sources: Path | None, layer_id_of: Any) -> dict[str, int]:
     """Write :data:`ROW_STATE`, :data:`ROW_MAIN_FT` and :data:`ROW_WHY` onto
-    every row with a shape, in place; the count per state. Nothing without a
-    snapshot (the bridge refuses one missing a layer)."""
+    every row, in place; the count per state. A row with no shape is
+    UNMEASURED (it carries the flag, never a silent "served"). Nothing without
+    a snapshot (the bridge refuses one missing a layer)."""
     import shapely
 
     counts = dict.fromkeys(STATES, 0)
@@ -323,6 +326,7 @@ def with_sewer(rows: Iterable[dict[str, Any]], sources: Path | None, layer_id_of
         # A snapshot holding none of the layers: the bridge refuses it before
         # this (missing), so only a test gets here, and nothing is read.
         return counts
+    rows = list(rows)
     shaped = [r for r in rows if r.get("lot_wkb")]
     readings = read_lots(
         [shapely.from_wkb(r["lot_wkb"]) for r in shaped], [layer_id_of(r) for r in shaped], maps, spec
@@ -332,6 +336,15 @@ def with_sewer(rows: Iterable[dict[str, Any]], sources: Path | None, layer_id_of
         row[ROW_MAIN_FT] = got.main_ft
         row[ROW_WHY] = got.why
         counts[got.state] += 1
+    # A row with no shape was never measured against the maps: it is
+    # unmeasured, never silently served (fg6 leftovers, 2026-12-12: an
+    # unread lot carries the flag, rulings.yaml 2026-11-10-no-public-sewer-red).
+    for row in rows:
+        if not row.get("lot_wkb"):
+            row[ROW_STATE] = UNMEASURED
+            row[ROW_MAIN_FT] = None
+            row[ROW_WHY] = UNSHAPED_WHY
+            counts[UNMEASURED] += 1
     return counts
 
 

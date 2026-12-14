@@ -1,0 +1,61 @@
+# How much foundation may show above grade (fg6 leftovers, 2026-12-12; found by
+# false-green round 6, lot 8, 22E17CD03000). Read by
+# flats/ingest/foundation_exposure.py and worked by the screen's foundation
+# pass (flats/ingest/foundation_cap.py) on the method the six-step cap stands
+# the drawn building on, as the main-entrance grade limit (entrance_grade.yaml)
+# is.
+#
+# Gladstone prints the rule twice, word for word but for one "exposed": GMC
+# 17.10.060(5) in the R-7.2 chapter (which the R10 zone here reads, see
+# gladstone.yaml R10) and 17.12.060(5) in R-5:
+#   (a) "The dwelling shall be placed on an excavated, backfilled foundation
+#       and enclosed at the perimeter such that no more than 12 inches of the
+#       enclosing material is exposed above grade; and"
+#   (b) "Where the building site has a sloped grade, no more than 12 inches of
+#       the enclosing material shall be exposed on the uphill side of the
+#       home; and"
+#   (c) "If the dwelling sits on a basement, the 12-inch limitation shall not
+#       apply."
+# Whole-folder grep of the Gladstone store for "enclosing material"
+# (2026-12-12): only these two sections and ord1545 (the amending ordinance,
+# the same words) hold the rule; the other chapters' "foundation" lines are
+# the historic district's and the flood code's, not this. (c) is not taken:
+# the pod has no basement (Steph 2026-11-18, rulings.yaml: a basement is a
+# due-diligence item).
+#
+# Reading (the screen's, a judgement where marked):
+#   * (b) only makes sense as the rule for a sloped site, so on ground that
+#     falls under the building the limit is on the uphill side alone -- the
+#     outside wall line whose ground stands highest; on level ground (a) holds
+#     it to the whole perimeter. Level = the ground under the building falls no
+#     more than `level_within_in` (the elevation model is good to an inch or
+#     two; a judgement, and on level ground the model's slab shows no more
+#     than 8 + 2 = 10 in anywhere, so it decides no colour today).
+#   * The model's slab (foundation.yaml slab.slab_top_in) stands 8 in above the
+#     HIGHEST ground and is filled under on the low side; it does not cut.
+#     The code's own words are an "excavated, backfilled foundation". Where the
+#     model's slab shows more than 12 in on the uphill side, setting it that
+#     much into the slope meets the limit and leaves a bank no taller than the
+#     cut. Under `cut_bank_max_ft` that is the regrading Steph's 2026-10-04
+#     ruling takes for granted on short banks (rulings.yaml
+#     2026-10-04-ignore-short-banks: "Ignore banks under 4 ft"): GREEN with a
+#     note (FOUNDATION-EXPOSED-CUT), the colour unmoved. The reach of that
+#     ruling to a foundation cut is a judgement (asked of Steph, hand-off
+#     fg6-leftovers). A cut of 4 ft or more is held YELLOW
+#     (FOUNDATION-EXPOSED-HELD), never GREEN. Never RED: excavation is the
+#     code's own named method.
+rules:
+  - section: "GMC 17.10.060(5)"
+    place: or/clackamas/gladstone
+    zones: [R7.2, R10]
+    max_in: 12
+    quote: "or/clackamas/gladstone/17.10/17.10.060.txt#L94,L98,L102"
+    basement: "or/clackamas/gladstone/17.10/17.10.060.txt#L106"
+  - section: "GMC 17.12.060(5)"
+    place: or/clackamas/gladstone
+    zones: [R5]
+    max_in: 12
+    quote: "or/clackamas/gladstone/17.12/17.12.060.txt#L94,L98,L102"
+    basement: "or/clackamas/gladstone/17.12/17.12.060.txt#L106"
+level_within_in: 2
+cut_bank_max_ft: 4

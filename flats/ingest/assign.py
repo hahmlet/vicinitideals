@@ -204,6 +204,10 @@ ROW_COLUMNS = (
     "forms",
     "foundation_cap",
     "flag_shape",
+    # The screen's public sewer reading (flats.geom.sewer.ROW_*), for the lot page.
+    "sewer_service",
+    "sewer_service_main_ft",
+    "sewer_service_why",
 )
 
 #: The flag type each gate raises on a lot the bridge never measured

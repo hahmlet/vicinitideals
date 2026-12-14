@@ -3071,6 +3071,8 @@ _REASON_WORDS = {
     "DRIVE_CROSS_SLOPE": "drive: the ground falls across the drive more steeply than the city lets the drive fall along it; the city caps only the fall along it, so a retaining wall or a cut beside the drive is a cost, not a failure (a note; the colour does not move)",
     "FOUNDATION_PILES": "foundation: soft or swelling ground, so the building needs screw piles, which stand the doors about 25 in higher; piles are a foundation cost, not a failure, so the steps and the six-step cap are judged as on ordinary ground (a note; the colour does not move)",
     "FOUNDATION_PILES_UNREAD": "foundation: the lot's soil class is not read, so the ground may need screw piles, which stand the doors about 25 in higher; the steps and the six-step cap are judged as on ordinary ground (a note; the colour does not move)",
+    "FOUNDATION_EXPOSED_CUT": "foundation: Gladstone lets no more than 12 in of foundation show above grade on the uphill side; the slab as the screen draws it shows more, so it is set that much into the slope, leaving a bank under 4 ft, which counts as ordinary regrading (a note; the colour does not move)",
+    "FOUNDATION_EXPOSED_HELD": "foundation: Gladstone lets no more than 12 in of foundation show above grade on the uphill side; meeting that here needs the building cut 4 ft or more into the slope, which the screen does not draw, so it is yellow until a foundation design shows it",
     "FOUNDATION_STAIR_ROOM": "foundation: no room for the steps -- the precast steps at a door land on the parking court's stalls, on the drive lane or past the lot line, even with the building stood again to leave them room, so it is red (the flag names the door, so the lot can come back if the parking, the steps or the front doors change)",
     "FOUNDATION_STAIR_MOVED": "foundation: the building was stood again to leave the steps room and reads a different colour there than where it was first placed: where it reads better it is held yellow rather than turned green, and where it reads worse the new colour stands, and where it reads the same yellow for a different reason that reason is the new placement's",
     "SEWER_UNMEASURED": "whether public sewer serves the lot is not mapped for this place, so it was not checked",
@@ -3175,7 +3177,18 @@ def _slope_words(slope: Mapping[str, Any] | None) -> dict[str, Any] | None:
     }
 
 
-def _said_reason(code: str) -> str:
+#: What a reason says on a GREEN lot where its ordinary words speak of a hold
+#: (fg6 leftovers, 2026-12-12): the unsigned view can carry a reason the
+#: signed colour cleared -- 93 run-144 greens carried FOUNDATION_STAIR_MOVED,
+#: whose words say "held yellow" -- and a green lot never reads as held.
+_GREEN_REASON_WORDS = {
+    "FOUNDATION_STAIR_MOVED": "foundation: the building was stood again to leave the steps room, and the colour shown is the one it reads where it now stands; the first spot's reading is not carried over to it",
+}
+
+
+def _said_reason(code: str, colour: str | None = None) -> str:
+    if colour == "green" and code in _GREEN_REASON_WORDS:
+        return _GREEN_REASON_WORDS[code]
     if code in _REASON_WORDS:
         return _REASON_WORDS[code]
     if code.startswith("quadfit:"):
@@ -3925,8 +3938,8 @@ def _result_card(row: FlatsLotResult, cite_of: CiteOf | None = None) -> dict[str
         "colour": colour,
         "colour_words": words.get(colour, colour),
         "badge": _BADGE.get(colour, "badge-gray"),
-        "reasons": [_said_reason(x) for x in checks.get("reasons") or []],
-        "colour_reasons": [_said_reason(x) for x in checks.get("if_signed_reasons") or []],
+        "reasons": [_said_reason(x, colour) for x in checks.get("reasons") or []],
+        "colour_reasons": [_said_reason(x, colour) for x in checks.get("if_signed_reasons") or []],
         # The colour rule's own reasons (FOLLOWUPS 37): what this design
         # misses and what is still open about the site.
         "ruled": ruled,
@@ -4777,6 +4790,25 @@ def _alley_coverage_rows(facts: dict[str, Any]) -> list[tuple[str, str]]:
     return rows
 
 
+#: The screen's public sewer states (flats.geom.sewer.STATES) in words.
+_SEWER_SERVICE_WORDS = {
+    "served": "served",
+    "outside": "not served (outside every sewer district, no main of its provider in reach)",
+    "street_main": "only another provider's main in its street (needs that provider's agreement)",
+    "unmeasured": "not measured",
+}
+
+
+def _sewer_service_words(service: Any) -> str:
+    """The screen's sewer reading in a line: its state, then why."""
+    if not isinstance(service, dict) or not service.get("state"):
+        return ""
+    state = str(service["state"])
+    said = _SEWER_SERVICE_WORDS.get(state, state.replace("_", " "))
+    why = str(service.get("why") or "")
+    return f"{said}: {why}" if why else said
+
+
 def _fact_rows(facts: dict[str, Any]) -> list[tuple[str, str]]:
     """The facts the screen read, as label / value pairs a person can scan.
     Only what is present is listed; a missing fact is left out rather than
@@ -4846,9 +4878,16 @@ def _fact_rows(facts: dict[str, Any]) -> list[tuple[str, str]]:
             )
             + (f" ({str(slope['source']).replace('_', ' ')})" if slope.get("source") else ""),
         ),
+        # The screen's own sewer reading (flats.geom.sewer), the one the
+        # colour rests on; the two rows after it are quadfit's older proxy,
+        # which pools only some cities' mains (fg6 leftovers, 2026-12-12).
+        ("Public sewer service (what the colour uses)", _sewer_service_words(sewer.get("service"))),
         ("Public sewer", yes(observed.get("public_sewer"))),
         ("In a sewer district", yes(sewer.get("in_district"))),
-        ("Nearest sewer main", ft(sewer.get("main_dist_ft"))),
+        (
+            "Nearest city sewer main (older measure; leaves out Clean Water Services and WES mains)",
+            ft(sewer.get("main_dist_ft")),
+        ),
         ("In a flood hazard area", yes(flood.get("sfha"))),
         ("In a floodway", yes(flood.get("floodway"))),
         # Portland's own flood map beside FEMA's, PCC 24.50.040 E (FOLLOWUPS 202).
