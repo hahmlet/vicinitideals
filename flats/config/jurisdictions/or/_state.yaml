@@ -827,6 +827,37 @@ code:
   start: "R302.1 Exterior walls."
   end: "R302.2.4.1 Porches and decks"
   extraction: plain
+# Oregon's climate-friendly parking reform, from the Secretary of State's own
+# rule pages (FOLLOWUPS 270, 2026-12-13). oregon.public.law served no Division
+# 12 rule text in 2026-08; the SOS division page does. Two slices: the
+# definitions through the effective dates (-0005 "Metropolitan area",
+# -0012(4)(f) and (5)(e)), and the parking rules -0400 through -0450. What
+# they cap, and where, is the note beside `parking_min_per_unit` below.
+# The SOS firewall answers this repo's fetcher (browser headers over httpx)
+# with a "Please Contact Us" page, and serves the same URL to a plain curl
+# request with its own name; the stored bytes are that plain download, put
+# through the normal extractor. A --check sweep will list both slices as
+# needing attention until the fetcher can make that plain request itself.
+- id: oar.660-012-0005-0012
+  url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=3062
+  title: OAR 660-012-0005 through -0012 Definitions, Applicability, Effective Dates (Secretary of State)
+  start: "660-012-0005"
+  end: "Preparation and Coordination of Transportation System Plans"
+  allow_thin: true
+- id: oar.660-012-0400-0450
+  url: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=3062
+  title: OAR 660-012-0400 through -0450 Parking Management (Secretary of State)
+  start: "660-012-0400"
+  nth: 3
+  end: "660-012-0500"
+  allow_thin: true
+# DLCD's own list of the cities and counties the parking rules reach (the
+# "metropolitan area" test of -0005(23) applied by the agency, table as of
+# 2023-07-24). Read for who is NOT on it: Canby, Sandy, Molalla, Estacada.
+- id: dlcd.cfec.where-parking-reforms-apply
+  url: https://www.oregon.gov/lcd/CL/Documents/Where%20Parking%20Reforms%20Apply.pdf
+  title: Where Parking Reforms Apply (DLCD, Climate-Friendly and Equitable Communities, as of 2023-07-24)
+  allow_thin: true
 defaults:
   # Steph 2026-10-15 (FOLLOWUPS 85): inside an urban growth boundary a city
   # or county "may adopt and apply only clear and objective standards,
@@ -882,20 +913,50 @@ defaults:
     retrieved: 2026-08-14
     status: draft
     quote: "or/92/92.031.txt#L7"
-  # NOT ENCODED, and looked for: Oregon's climate-friendly parking reform
-  # (OAR 660-012-0400 through -0450) removes parking mandates near frequent
-  # transit, which is a per-PARCEL question this file cannot answer and the
-  # screen currently never asks. Searched 2026-08-16 -- oregon.public.law
-  # serves no parking rule under Division 12, and four candidate slugs
-  # (-0400, -0430, -0435, -0440, -0445) all return the division landing page
-  # rather than rule text. Whether the rules were amended, renumbered or
-  # repealed is unsettled from here, so nothing is encoded: no citation, no
-  # rule. Encoding it needs (1) the current rule text from a source we trust,
-  # (2) a `near_frequent_transit` site fact in the conditions registry, and
-  # (3) something that measures distance to a stop per parcel -- which does
-  # not exist for ANY site fact yet. Until then the 1.0 stall/unit ceiling
-  # stands everywhere a city has not repealed its own minimum, which fails
-  # lots IN rather than out.
+  # NOT ENCODED, and read (FOLLOWUPS 270, 2026-12-13): Oregon's climate-
+  # friendly parking reform, OAR 660-012-0400 through -0450, from the
+  # Secretary of State's division page (stored 2026-12-13; oregon.public.law
+  # served no Division 12 text in 2026-08).
+  #
+  # What it caps. -0430(2): "Cities and counties may not require more than one
+  # parking space per unit in residential developments with more than one
+  # dwelling unit on a single legally-established property"
+  # (or/oar.660-012-0400-0450.txt#L170,L179) -- a blanket one-a-home cap, not
+  # only near transit, applied to applications submitted after 2022-12-31
+  # (or/oar.660-012-0005-0012.txt#L326,L336). -0440 removes mandates within
+  # 1/2 mile of frequent transit and 3/4 mile of rail
+  # (or/oar.660-012-0400-0450.txt#L235,L244-L246); the pod
+  # keeps four stalls there anyway (ruling 2026-09-30-transit-show-not-screen).
+  #
+  # Where. Only "within metropolitan areas" (or/oar.660-012-0400-0450.txt#L4,
+  # L6; -0430(1)(a) #L173,L175), and
+  # a metropolitan area is the governments planning inside an MPO boundary
+  # (or/oar.660-012-0005-0012.txt#L84). DLCD's own list of where the parking
+  # rules apply names the Metro cities and Clackamas and Washington counties'
+  # urban land, and NOT Canby, Sandy, Molalla or Estacada, nor Multnomah
+  # County (or/dlcd.cfec.where-parking-reforms-apply.txt#L12-L23). Those four
+  # cities are the only cities in this corpus whose own minimum exceeds one a
+  # home (Canby 2, Sandy 2, Molalla 2.5, Estacada 1.5; Multnomah County's own
+  # 1.5 is already clipped by -0220 below on its urban residential land), so
+  # neither this cap nor -0220(2)(e)(B) reaches them: none is a Large City,
+  # and outside Metro under 25,000 the state asks for a duplex only (ORS
+  # 197A.420(3), or/clackamas/johnson-city/ors.197a.420.txt#L72), Division
+  # 46's Medium City parking limit being written for a duplex (2027 text,
+  # or/oar.660-046.adopted-2026-08.txt#L461-L462). Nothing changes on
+  # 2027-01-01: Medium City drops to 2,500 people
+  # (or/oar.660-046.adopted-2026-08.txt#L269-L270) but stays duplex-only
+  # (or/hb.2138.2025.txt#L75-L77), and the SOS history shows no amendment to
+  # -0430 after LCDD 9-2023 (or/oar.660-012-0400-0450.txt#L202). The city
+  # figures stand.
+  #
+  # Why no state value carries it where it does reach: every Metro city and urban
+  # county layer here already states one a home or less (or relies on the
+  # -0220 cap below), so a second cap would move no lot. Encoding it would
+  # also need a "metropolitan area" scope no layer carries (DLCD exempts parts
+  # of it in Durham, Johnson City, King City, Maywood Park and Rivergrove,
+  # or/dlcd.cfec.where-parking-reforms-apply.txt#L31-L34). Revisit if a Metro
+  # layer ever states more than one a home in a zone -0220's residential-use
+  # cap does not reach.
   # OAR 660-046-0220(2)(e)(B) caps quadplex parking as a total per lot, tiered
   # by lot size: 1 space under 3,000 sq ft, then 2, 3, and 4 at 7,000 and up.
   # Encoded as the loosest tier — one space per unit — because that ceiling
