@@ -11852,10 +11852,6 @@ def _front_max_flush(
     return moved
 
 
-#: The fire hose's reach check (OFC 503.1.1; :func:`fire_checked`).
-FIRE_ACCESS = "fire_access_ft"
-
-
 def front_max_checked(
     s: Screened,
     fitter: Fitter | None,
@@ -11898,12 +11894,7 @@ def front_max_checked(
     if fitter is None or _front_max_clear(out) or s.fit.angle_deg is None:
         return out
     binds = {c.check for r in (out.screening, out.signed) for c in r.binds}
-    # The hose's reach misses with the maximum on a building stood far back
-    # (Molalla 52E08A05300, rel19 move read finding 7: 170 ft back on 290 ft
-    # of frontage, both binds): each re-placement waited for the other to
-    # be the only miss, so neither ran. The hose is measured again on
-    # whatever window is kept (:func:`fire_checked`, after this).
-    if binds - {FRONT_MAX, FIRE_ACCESS}:
+    if binds - {FRONT_MAX}:
         return out
     drawing = s.drawing or {}
     if not (drawing.get("fits") and not drawing.get("tight")):

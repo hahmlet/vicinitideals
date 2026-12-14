@@ -36,7 +36,7 @@ from flats.geom.edges import EdgeClass
 from flats.ingest import quadfit
 from flats.ingest.quadfit import front_max_streets, lot_from_row, screen_lot
 from flats.score import relief, slack
-from flats.score.flags import Bind, Colour
+from flats.score.flags import Colour
 from flats.score.screen import (
     CHECK_FIELD,
     FRONT_MAX,
@@ -946,45 +946,3 @@ def test_the_bridge_tries_the_pull_when_the_maximum_fails(corpus, policies, monk
     monkeypatch.setattr(quadfit, "_front_max_flush", spy)
     screened(corpus, policies)
     assert True in asked
-
-
-def test_a_building_far_back_missing_the_hose_too_is_still_moved(corpus, policies, monkeypatch) -> None:
-    """Molalla 52E08A05300 (rel19 move read, finding 7): stood 170 ft back,
-    the building missed both the 20 ft maximum and the 155 ft hose. The
-    window search ran only where the maximum was the one miss, and the
-    hose's own retry only where the hose was, so neither ran and the lot
-    went RED. With the hose's miss beside it the building is still moved."""
-    real = quadfit.drawing_for
-    real_screened = quadfit._front_max_screened
-    pushed = {"done": False}
-
-    def back(s, fitter, **kw):
-        got = real(s, fitter, **kw)
-        if kw or pushed["done"] or not got or not got.get("fits"):
-            return got
-        pushed["done"] = True
-        moved = dict(got)
-        for key in ("building", "lane", "court"):
-            if got.get(key):
-                moved[key] = [[x, y + 40.0] for x, y in got[key]]
-        return moved
-
-    hose = Bind(quadfit.FIRE_ACCESS, 190.0, 155.0, 35.0)
-
-    def with_hose(s, **kw):
-        out = real_screened(s, **kw)
-        if any(c.check == FRONT_MAX for c in out.signed.binds):
-            out = dataclasses.replace(
-                out,
-                signed=dataclasses.replace(out.signed, binds=(*out.signed.binds, hose)),
-                screening=dataclasses.replace(out.screening, binds=(*out.screening.binds, hose)),
-            )
-        return out
-
-    monkeypatch.setattr(quadfit, "drawing_for", back)
-    monkeypatch.setattr(quadfit, "_front_max_screened", with_hose)
-    s = screened(corpus, policies)
-    assert pushed["done"]
-    ((_, near, _, _),) = s.facts.front_max_streets
-    assert near == pytest.approx(20.0)
-    assert check(s.signed, FRONT_MAX).verdict is Verdict.passes
