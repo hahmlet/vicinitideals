@@ -33,12 +33,16 @@ celery_app.conf.update(
     task_queues=(
         Queue("default"),
         Queue("analysis"),
+        # OM reading has its own lane (worker-om, up to 10 at once; Steph
+        # 12-14): a reading mostly waits on Claude, and a batch of OMs must
+        # not hold up scenario computes, imports and exports. FOLLOWUPS 272.
+        Queue("om"),
     ),
     task_routes={
         "app.tasks.scenario.*": {"queue": "analysis"},
         "app.tasks.proforma_parse.*": {"queue": "analysis"},
         "app.tasks.export.*": {"queue": "analysis"},
-        "app.tasks.email_ingest.*": {"queue": "analysis"},
+        "app.tasks.email_ingest.*": {"queue": "om"},
         "app.tasks.document_preview.*": {"queue": "analysis"},
     },
     beat_schedule={

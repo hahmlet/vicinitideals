@@ -53,8 +53,9 @@ all individual jobs, one row per OM?"
 
 ## Open
 
-- The reading queue runs 2 at a time (`worker-analysis -c 2`): ten OMs take
-  roughly 10 minutes. Raise only if Steph finds it slow.
+- Own lane LIVE 12-14 (621d15649; Steph: up to 10 at once): queue `om`, container
+  `worker-om`, `--autoscale=10,1`. Before, OM reading shared the 2-slot
+  analysis lane with scenario computes, imports and exports.
 - A worker that dies mid-read leaves a job "Reading" and its email unanswered.
 
 ## Planned build (as first written)
@@ -65,3 +66,13 @@ all individual jobs, one row per OM?"
 - Splitting an email or drop into one job per property (child rows), each with
   its own read, checks and review page.
 - Tests: tests/api for the board and split; tests/e2e for the board page.
+
+## OM test corpus (12-14)
+
+Steph wants ~100 public OMs as a base of data (collected via the Duet
+session); what to do with them is Steph's call later ("we will test various
+ways"), so nothing is read or spent yet. Drop 1: 23 PDFs (159 MB), copied
+(not moved) from Steph's Downloads to `data/om_corpus/2026-12-14-duet/pdfs/`
+(gitignored) with Duet's `om-index.csv` and `files.csv` (file -> index row;
+the three cityfeet `document*.pdf` are Trymax, The Topanga, Fountain Court).
+All 23 open and have a text layer; Roseland Apartments has a row but no file.
