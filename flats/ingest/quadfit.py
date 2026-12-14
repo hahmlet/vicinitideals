@@ -10452,12 +10452,34 @@ def _screen_lot_once(
     return out
 
 
+#: Whether a stair at a door on a street-facing facade may use its own rows
+#: (a step row's ``leads_to``; Portland, Steph 2026-12-14). Off only inside
+#: :func:`foundation_checked`'s second search, the one the rows had before.
+_STREET_ENTRANCE_ON: contextvars.ContextVar[bool] = contextvars.ContextVar("street_entrance_on", default=True)
+#: Set by :func:`_capped` where a placement's steps stood in a street setback
+#: only as a street-facing entrance's stair; read by :func:`foundation_checked`.
+_STREET_ENTRANCE_USED: contextvars.ContextVar[list[bool] | None] = contextvars.ContextVar(
+    "street_entrance_used", default=None
+)
+
+
 def _capped(s: Screened, terrain: Any) -> Screened:
     """``s`` with the six-step cap worked at the doors of its drawing
     (:func:`flats.ingest.foundation_cap.checked`), framed against the street
     lines of the reading it was screened on."""
     here = s.screened_on or s.lot
     yards = stair_yards_of(s, here)
+    if yards is not None and yards.street is not None and not _STREET_ENTRANCE_ON.get():
+        yards = dataclasses.replace(yards, street=None, key=(*yards.key, "street off"))
+    got = _capped_on(s, here, yards, terrain)
+    used = _STREET_ENTRANCE_USED.get()
+    room = (got.foundation or {}).get("stair_room") if isinstance(got.foundation, Mapping) else None
+    if used is not None and room and room.get(foundation_cap.STREET_ENTRANCE):
+        used.append(True)
+    return got
+
+
+def _capped_on(s: Screened, here: QuadfitLot, yards: StairYards | None, terrain: Any) -> Screened:
     return foundation_cap.checked(
         s, terrain=terrain, lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
         streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
@@ -10525,36 +10547,87 @@ def foundation_checked(
         return got
     out: list[Screened] = []
     for design, s in zip(designs, got):
-        first = _capped(s, terrain)
-
-        def placed(cur: Screened, kept: StairRoom | None) -> Screened:
-            while kept is not None or (foundation_cap.stair_hits(cur) and not (
-                cur.signed.colour is flag_plan.Colour.red and cur.screening.colour is flag_plan.Colour.red
-            )):
-                if kept is None:
-                    kept = foundation_cap.next_room(cur)
-                    if kept is None:
-                        return foundation_cap.no_room(cur)
-                (alt,) = _screen_lot_plain(
-                    lot, [design.reserving(kept)], rules=rules, policy=policy, relief=relief,
-                    step_deg=step_deg, roads=roads, terrain=terrain,
-                )
-                kept = None
-                cur = _capped(alt, terrain)
-                # Red only where the first placement was already red, on the
-                # same checks (a porch the pod lacks at every spot): not the
-                # room's doing, so the room is still widened where the steps
-                # land (foundation_cap.red_anew).
-                if (cur.signed.colour is flag_plan.Colour.red or cur.screening.colour is flag_plan.Colour.red) and (
-                    foundation_cap.red_anew(cur, first)
-                ):
-                    break
-            return cur
-
-        cur = placed(first, None)
-        answer = first if cur is first else foundation_cap.reconciled(first, cur)
-        out.append(_other_stair_fixes(first, cur, answer, placed))
+        used: list[bool] = []
+        token = _STREET_ENTRANCE_USED.set(used)
+        try:
+            answer = _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
+                                     step_deg=step_deg, roads=roads, terrain=terrain)
+        finally:
+            _STREET_ENTRANCE_USED.reset(token)
+        # A street-facing entrance's stair (Portland, Steph 2026-12-14) only
+        # loosens where steps may stand, but a first placement it clears is
+        # kept where the room search would have moved the building to a
+        # better one. Where it was used and the answer is worse than green,
+        # the search as it ran without it, the better colour kept: the rows
+        # never cost a lot its colour.
+        if used and _colour_rank(answer) < _colour_rank_green():
+            token = _STREET_ENTRANCE_ON.set(False)
+            try:
+                before = _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
+                                         step_deg=step_deg, roads=roads, terrain=terrain)
+            finally:
+                _STREET_ENTRANCE_ON.reset(token)
+            if _colour_rank(before) > _colour_rank(answer):
+                answer = before
+        out.append(answer)
     return out
+
+
+def _colour_rank_green() -> int:
+    return _colour_rank_of(flag_plan.Colour.green)
+
+
+def _colour_rank_of(c: Any) -> int:
+    return {flag_plan.Colour.green: 2, flag_plan.Colour.yellow: 1}.get(c, 0)
+
+
+def _colour_rank(x: Screened) -> int:
+    """GREEN 2, YELLOW 1, RED 0, on the colour the lot shows."""
+    return _colour_rank_of(x.signed.colour)
+
+
+def _foundation_one(
+    lot: QuadfitLot,
+    design: Design,
+    s: Screened,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+    terrain: Any,
+) -> Screened:
+    """One design's answer in :func:`foundation_checked`."""
+    first = _capped(s, terrain)
+
+    def placed(cur: Screened, kept: StairRoom | None) -> Screened:
+        while kept is not None or (foundation_cap.stair_hits(cur) and not (
+            cur.signed.colour is flag_plan.Colour.red and cur.screening.colour is flag_plan.Colour.red
+        )):
+            if kept is None:
+                kept = foundation_cap.next_room(cur)
+                if kept is None:
+                    return foundation_cap.no_room(cur)
+            (alt,) = _screen_lot_plain(
+                lot, [design.reserving(kept)], rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, terrain=terrain,
+            )
+            kept = None
+            cur = _capped(alt, terrain)
+            # Red only where the first placement was already red, on the
+            # same checks (a porch the pod lacks at every spot): not the
+            # room's doing, so the room is still widened where the steps
+            # land (foundation_cap.red_anew).
+            if (cur.signed.colour is flag_plan.Colour.red or cur.screening.colour is flag_plan.Colour.red) and (
+                foundation_cap.red_anew(cur, first)
+            ):
+                break
+        return cur
+
+    cur = placed(first, None)
+    answer = first if cur is first else foundation_cap.reconciled(first, cur)
+    return _other_stair_fixes(first, cur, answer, placed)
 
 
 #: Stair-room passes re-run on another court fix, at most, per lot: the

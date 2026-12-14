@@ -626,3 +626,30 @@ def test_the_ground_a_street_facing_entrance_s_unit_may_stand_on(plain_lines) ->
     assert got.ground[FS.handrail_risers].area == pytest.approx(92 * 80, rel=0.01)
     # A city with no such row carries no street ground.
     assert plain_lines.stair_yards_of(_screened("or/clackamas/gladstone", "R-7.2")).street is None
+
+
+def test_a_street_entrance_stair_never_costs_a_lot_its_colour(monkeypatch) -> None:
+    """A first placement the street-entrance row clears is kept; where the
+    room search without it found a better colour (the building moved back to
+    lower doors), that answer stands (pdx-stairs-1214 scan: 1N1E22AB -04800
+    went GREEN to YELLOW before this)."""
+    from flats.ingest import quadfit
+    from flats.score import flags as flag_plan
+
+    def one(lot, design, s, **kw):
+        if quadfit._STREET_ENTRANCE_ON.get():
+            quadfit._STREET_ENTRANCE_USED.get().append(True)
+            return SimpleNamespace(signed=SimpleNamespace(colour=flag_plan.Colour.yellow), tag="with")
+        return SimpleNamespace(signed=SimpleNamespace(colour=flag_plan.Colour.green), tag="without")
+
+    monkeypatch.setattr(quadfit, "_foundation_one", one)
+    got = quadfit.foundation_checked(None, [None], [None], rules=None, policy=None, relief=None, terrain=object())
+    assert [g.tag for g in got] == ["without"]
+
+    def unused(lot, design, s, **kw):
+        return SimpleNamespace(signed=SimpleNamespace(colour=flag_plan.Colour.yellow),
+                               tag="on" if quadfit._STREET_ENTRANCE_ON.get() else "off")
+
+    monkeypatch.setattr(quadfit, "_foundation_one", unused)
+    got = quadfit.foundation_checked(None, [None], [None], rules=None, policy=None, relief=None, terrain=object())
+    assert [g.tag for g in got] == ["on"]  # not used: one search only
