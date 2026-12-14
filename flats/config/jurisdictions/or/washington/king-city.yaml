@@ -2106,10 +2106,31 @@ zones:
       value: false
       cite: King City KCMC 16.84.010 housing types (no triplex or fourplex row; Multi-dwelling N in SF) and 16.88.020 permitted uses (residential home only)
       quote: "or/washington/king-city/16.84/16.84.010.txt#L1-L15"
+      variants:
+        # State law over the city's table (Steph 2026-09-30, rulings.yaml
+        # 2026-09-30-state-middle-housing-path; lane steps-allowance-271,
+        # FOLLOWUPS 271, 2026-12-13, the shape of Happy Valley FU10).
+        # ORS 197A.420(2) has a city over 1,000 inside Metro allow every
+        # middle housing type "on each lot or parcel zoned for residential
+        # use", and SF is that by (1)(j): King City is an incorporated city
+        # inside Metro and its UGB, SF is a residential base zone, and the
+        # housing-type table allows a single dwelling detached in it
+        # (16.84.010 L4-L6). Read against OAR 660-046-0010(3), no exception
+        # reaches the whole zone on what is stored; overlays still screen as
+        # overlays. The city's own code still says no, so it is relief,
+        # never GREEN. Chapter 16.88 states no dimensional standard to read
+        # (16.88.040 prints one sentence of density), so the zone holds no
+        # setback, height or coverage row and its lots stay off GREEN on the
+        # unread standards as well.
+        - value: true
+          when: [state_middle_housing]
+          cite: ORS 197A.420(1)(j) and (2) as amended by HB 2138 (2025) section 1
+          quote: "or/hb.2138.2025.txt#L62-L71"
+          via: "or/washington/king-city/16.84/16.84.010.txt#L4-L6"
     notes: >-
       DRAFT. Refuses: the housing-type table has no triplex or fourplex
-      row, and 16.88.020 permits a residential home only. A question for
-      the owner.
+      row, and 16.88.020 permits a residential home only. The state
+      middle-housing path opens it as relief (2026-12-13), YELLOW at most.
   AT:
     cite_default:
       cite: King City KCMC Chapter 16.92 (AT Apartments and Townhouses), 16.84.010, 16.84.040, 16.84.050 and 16.92.020
