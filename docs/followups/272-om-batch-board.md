@@ -1,6 +1,6 @@
-# 271. OM batch board: send many OMs at once, one row per OM
+# 272. OM batch board: send many OMs at once, one row per OM
 
-[Claude] [Steph] -- asked 2026-12-13; waits on Steph's answers to the batch questions.
+[Claude] -- asked 2026-12-13 (numbered 271 at first; renumbered, another session took 271). Built 12-13.
 
 ## What Steph asked (2026-12-13)
 
@@ -21,7 +21,7 @@ all individual jobs, one row per OM?"
   wrong when they are five different OMs.
 - No upload on the site: email is the only way in.
 
-## Questions put to Steph
+## Questions put to Steph (answered 12-13)
 
 1. How to send a batch: forward one email per OM (works now) / one email with
    several OMs attached / drag many PDFs onto a page on the site.
@@ -30,7 +30,34 @@ all individual jobs, one row per OM?"
 3. "OM read" email in a batch: one per OM (as now) / one summary when the
    batch finishes.
 
-## Planned build (once answered)
+## Steph's answers (12-13)
+
+1. Both: one email with several OMs attached, and dragging PDFs onto the site.
+2. Claude sorts the files by property (one row per property).
+3. One reply per email that came in, sent only when every OM in it is done
+   (a job that fails counts as done). Uploads send no email: they are
+   watched on the board.
+
+## Built (12-13)
+
+- `/ui/email-inbox` is now the "OM Inbox": a drop box (up to 40 files, one
+  request per file, then start) and one row per job, refreshing every 5 s
+  while any is waiting or reading. A split email/upload is not a row.
+- Two or more PDFs: `app/services/om_batch.py` sends each PDF's first two
+  pages (spreadsheets by name) in one low-effort call and groups them; several
+  properties become child `InboundEmail` rows (`parent_id`, migration 0160)
+  each read by its own `read_om_job` task. A failed sorting call = one job per
+  PDF. The email text stays on the parent (it speaks of all of them).
+- `_finish_batch` sends the one reply once (claims `notified_at`), threaded
+  under the forward via the stored `message_id`.
+
+## Open
+
+- The reading queue runs 2 at a time (`worker-analysis -c 2`): ten OMs take
+  roughly 10 minutes. Raise only if Steph finds it slow.
+- A worker that dies mid-read leaves a job "Reading" and its email unanswered.
+
+## Planned build (as first written)
 
 - Board: one row per OM -- address, asking price, status (waiting, reading,
   complete, needs a look, could not read), checks tied (e.g. 4/5), missing

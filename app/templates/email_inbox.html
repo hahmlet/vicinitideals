@@ -1,92 +1,126 @@
 {% extends "base.html" %}
-{% block title %}Email Inbox — Viciniti Deals{% endblock %}
+{% block title %}OM Inbox — Viciniti Deals{% endblock %}
 
 {% block head %}
 <style>
 .inbox-table { width: 100%; border-collapse: collapse; }
 .inbox-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-.inbox-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-light); font-size: 13px; vertical-align: middle; }
+.inbox-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-light); font-size: 13px; vertical-align: top; }
 .inbox-table tr:last-child td { border-bottom: none; }
 .inbox-table tr:hover td { background: var(--surface-hover); }
 .inbox-row { cursor: pointer; }
-.subject-cell { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subject-cell { max-width: 360px; }
+.job-title { font-weight: 600; color: var(--text); text-decoration: none; }
+.job-title:hover { text-decoration: underline; }
+.job-sub { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+.job-files { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+.job-err { color: #b91c1c; font-size: 11px; margin-top: 4px; max-width: 220px; }
+.job-missing { font-size: 12px; color: var(--text-muted); max-width: 200px; }
 .sender-cell { color: var(--text-muted); font-size: 12px; }
 .status-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
-.badge-pending { background: var(--surface-muted); color: var(--text-muted); }
-.badge-processing { background: #dbeafe; color: #1d4ed8; }
-.badge-opportunity_created { background: #dcfce7; color: #15803d; }
-.badge-failed { background: #fee2e2; color: #b91c1c; }
-.badge-spam { background: var(--surface-muted); color: var(--text-muted); }
+.tone-wait, .tone-muted { background: var(--surface-muted); color: var(--text-muted); }
+.tone-busy { background: #dbeafe; color: #1d4ed8; }
+.tone-good, .tone-done { background: #dcfce7; color: #15803d; }
+.tone-look { background: #fef3c7; color: #b45309; }
+.tone-bad { background: #fee2e2; color: #b91c1c; }
+.spin { display: inline-block; animation: om-spin 1.2s linear infinite; }
+@keyframes om-spin { to { transform: rotate(360deg); } }
 .attachment-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--surface-muted); color: var(--text-muted); }
 .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
 .empty-state-icon { font-size: 40px; margin-bottom: 12px; }
 .empty-state-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+#om-drop { border: 2px dashed var(--border); border-radius: 8px; padding: 22px; text-align: center; color: var(--text-muted); cursor: pointer; margin-bottom: 16px; background: var(--surface); }
+#om-drop.over { border-color: var(--accent); background: var(--surface-hover); color: var(--text); }
+#om-drop strong { color: var(--text); }
+#om-drop-status { margin-top: 8px; font-size: 12px; }
+#om-drop-status .err { color: #b91c1c; }
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="topbar">
-  <div class="topbar-title">Email Inbox</div>
+  <div class="topbar-title">OM Inbox</div>
 </div>
 
 <div class="content">
-  <div class="card">
-    {% if emails %}
-    <table class="inbox-table">
-      <thead>
-        <tr>
-          <th>Subject</th>
-          <th>From</th>
-          <th>Received</th>
-          <th>Attachments</th>
-          <th>Status</th>
-          {% if can_view_debug_log %}<th>Log</th>{% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for email in emails %}
-        <tr class="inbox-row" onclick="window.location='/ui/deals/email/{{ email.id }}/review'">
-          <td class="subject-cell">{{ email.subject or "(no subject)" }}</td>
-          <td class="sender-cell">{{ email.sender_email }}</td>
-          <td style="color:var(--text-muted);font-size:12px;white-space:nowrap">
-            {{ email.received_at.strftime("%b %d, %Y %I:%M %p") if email.received_at else "—" }}
-          </td>
-          <td>
-            {% for att in (email.attachments_meta or []) %}
-            <span class="attachment-chip">📎 {{ att.filename or "file" }}</span>
-            {% endfor %}
-          </td>
-          <td>
-            <span class="status-badge badge-{{ email.status }}">
-              {% if email.status == "pending" %}⏳ Pending
-              {% elif email.status == "processing" %}⚙ Processing
-              {% elif email.status == "opportunity_created" %}✓ Opportunity Created
-              {% elif email.status == "failed" %}✗ Failed
-              {% elif email.status == "spam" %}Spam
-              {% else %}{{ email.status }}
-              {% endif %}
-            </span>
-          </td>
-          {% if can_view_debug_log %}
-          <td onclick="event.stopPropagation()">
-            <a href="/ui/email-inbox/{{ email.id }}/debug-log.txt"
-               download
-               style="font-size:11px;color:var(--text-muted);text-decoration:underline">
-              .txt
-            </a>
-          </td>
-          {% endif %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-    <div class="empty-state">
-      <div class="empty-state-icon">📬</div>
-      <div class="empty-state-title">No emails yet</div>
-      <div>Emails sent to deals@viciniti.deals will appear here.</div>
-    </div>
-    {% endif %}
+  <div id="om-drop" tabindex="0">
+    <div><strong>Drop OM PDFs here</strong> or click to choose (up to {{ max_files }} at once).</div>
+    <div style="font-size:12px;margin-top:4px">Files about the same property (OM, T12, rent roll) are kept together; each property becomes its own row.</div>
+    <input type="file" id="om-drop-input" multiple accept=".pdf,.xlsx,.xlsm,.xlsb" style="display:none">
+    <div id="om-drop-status"></div>
   </div>
+
+  {% include "partials/om_board_rows.html" %}
 </div>
+
+<script>
+(function () {
+  var drop = document.getElementById('om-drop');
+  var input = document.getElementById('om-drop-input');
+  var status = document.getElementById('om-drop-status');
+  var MAX = {{ max_files }};
+  var busy = false;
+
+  function token() {
+    try { return JSON.parse(document.body.getAttribute('hx-headers') || '{}')['X-CSRF-Token'] || ''; }
+    catch (e) { return ''; }
+  }
+  function say(text, isErr) {
+    status.innerHTML = '';
+    var span = document.createElement('span');
+    if (isErr) span.className = 'err';
+    span.textContent = text;
+    status.appendChild(span);
+  }
+  async function post(url, body) {
+    var resp = await fetch(url, { method: 'POST', headers: { 'X-CSRF-Token': token() }, body: body, credentials: 'same-origin' });
+    var data = {};
+    try { data = await resp.json(); } catch (e) {}
+    if (!resp.ok) throw new Error(data.detail || ('HTTP ' + resp.status));
+    return data;
+  }
+  function refresh() {
+    if (window.htmx) htmx.ajax('GET', '/ui/email-inbox/rows', { target: '#om-board', swap: 'outerHTML' });
+    else window.location.reload();
+  }
+  async function send(fileList) {
+    if (busy) return;
+    var files = Array.prototype.filter.call(fileList, function (f) { return /\.(pdf|xlsx|xlsm|xlsb)$/i.test(f.name); });
+    if (!files.length) { say('Only PDFs and spreadsheets are read.', true); return; }
+    if (files.length > MAX) { say('At most ' + MAX + ' files at once.', true); return; }
+    busy = true;
+    try {
+      var batch = await post('/ui/om-batch', null);
+      var skipped = [];
+      for (var i = 0; i < files.length; i++) {
+        say('Uploading ' + (i + 1) + ' of ' + files.length + ': ' + files[i].name);
+        var form = new FormData();
+        form.append('file', files[i]);
+        try { await post('/ui/om-batch/' + batch.id + '/file', form); }
+        catch (e) { skipped.push(files[i].name + ' (' + e.message + ')'); }
+      }
+      if (skipped.length === files.length) throw new Error('No file could be uploaded: ' + skipped.join('; '));
+      await post('/ui/om-batch/' + batch.id + '/start', null);
+      say('Sent ' + (files.length - skipped.length) + ' file(s). Sorting them by property, then reading each.' +
+          (skipped.length ? ' Skipped: ' + skipped.join('; ') : ''), skipped.length > 0);
+      refresh();
+    } catch (e) {
+      say('Upload failed: ' + e.message, true);
+    } finally {
+      busy = false;
+      input.value = '';
+    }
+  }
+  drop.addEventListener('click', function (e) { if (e.target !== input) input.click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') input.click(); });
+  input.addEventListener('change', function () { send(input.files); });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) { send(e.dataTransfer.files); });
+})();
+</script>
 {% endblock %}

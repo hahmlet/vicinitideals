@@ -1022,6 +1022,10 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 | preset | str (30) or None | No | `ProjectType` value the address names; NULL = pick on the review page (0156) |
 | reader_notes | JSONB (list) | Yes | Notes from the OM reader shown on the review page (0156). New rows: `{"text", "pins": [{"task_id", "page", "boxes", "quote"} or {"email": true, "quote"}], "decision": "keep"/"dismiss"}`; old rows plain strings. Every note must be kept (copied into `opportunities.notes` with its pages) or dismissed before Create |
 | om_checks | JSONB | No | The reading's arithmetic ties (0158, FOLLOWUPS 267): `{"version", "second_look", "checks": [{"key", "label", "outcome": ties/off/cannot, "severity": ask/note, "detail", "fixed"}], "missing": [labels]}`. `ask` = one table does not add up (Steph decides); `note` = two places disagree, the statement or rent roll is used. NULL = read before the checks. Shown at the head of the review page and in the "OM read" email, which goes only to `settings.om_notify_to`; `scripts/om_check_ledger.py` totals it |
+| parent_id | UUID FK → inbound_emails | Yes | Batches (0160, FOLLOWUPS 272): set on one property's job split out of an email or upload that carried several; the parent's status is `split` and it is not a row on the OM inbox. Each child has its own files (`attachments_meta`, `proforma_task_ids`), reading, checks and review page. Claude sorts the files by property from each PDF's first two pages (`app/services/om_batch.py`) |
+| source | String(20) | No | `email` (forwarded) or `upload` (dropped on `/ui/email-inbox`); uploads send no "OM read" email |
+| notified_at | DateTime(tz) | Yes | When the one reply to a split email went out (after every child is done; claimed once) |
+| message_id | Text | Yes | The forwarded email's Message-ID, so the reply threads under it (raw MIME is dropped after parsing) |
 
 ### 15.2 email_deal_suggestions
 

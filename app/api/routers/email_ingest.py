@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
@@ -231,9 +231,12 @@ async def email_inbox(
     current_user_id: CurrentUserId,
     session: DBSession,
 ) -> HTMLResponse:
-    """Email inbox — lists all inbound emails for the org."""
+    """The OM inbox: one row per OM job, and a drop box for a batch of PDFs.
+
+    A job is a forwarded email, an upload, or one property split out of
+    either (FOLLOWUPS 272); the split email or upload itself is not a row.
+    """
     from app.api.routers.ui_helpers import _base_ctx, _get_counts  # noqa: PLC0415
-    from app.models.email_ingest import InboundEmail
     from app.models.org import User
 
     user = await session.get(User, current_user_id)
@@ -241,22 +244,206 @@ async def email_inbox(
         raise HTTPException(status_code=401, detail="Not authenticated")
 
     dedup_count, conflicts_count = await _get_counts(session)
-
-    result = await session.execute(
-        select(InboundEmail)
-        .where(InboundEmail.org_id == user.org_id)
-        .order_by(InboundEmail.received_at.desc())
-        .limit(100)
-    )
-    emails = result.scalars().all()
+    jobs = await _board_jobs(session, user.org_id)
 
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
-    ctx.update({
-        "emails": emails,
-        "can_view_debug_log": _can_view_debug_log(user.email),
-    })
-
+    ctx.update(_board_ctx(jobs, user.email))
     return templates.TemplateResponse(request, "email_inbox.html", ctx)
+
+
+@ui_router.get("/ui/email-inbox/rows", response_class=HTMLResponse)
+async def email_inbox_rows(
+    request: Request,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """The board's table alone, for its refresh while anything is reading."""
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    jobs = await _board_jobs(session, user.org_id)
+    return templates.TemplateResponse(request, "partials/om_board_rows.html", _board_ctx(jobs, user.email))
+
+
+def _board_ctx(jobs: list[dict], user_email: str | None) -> dict[str, Any]:
+    from app.services.om_batch import MAX_FILES, busy  # noqa: PLC0415
+
+    return {
+        "jobs": jobs,
+        "board_busy": busy([j["status"] for j in jobs]),
+        "max_files": MAX_FILES,
+        "can_view_debug_log": _can_view_debug_log(user_email),
+    }
+
+
+async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]:
+    """One dict per OM job for the board, newest first."""
+    from app.models.email_ingest import EmailDealSuggestion, InboundEmail
+    from app.services.om_batch import job_status  # noqa: PLC0415
+    from app.services.om_checks import summarize  # noqa: PLC0415
+
+    rows = (await session.execute(
+        select(InboundEmail)
+        .where(InboundEmail.org_id == org_id, InboundEmail.status != "split")
+        .order_by(InboundEmail.received_at.desc(), InboundEmail.subject)
+        .limit(limit)
+    )).scalars().all()
+    ids = [r.id for r in rows]
+    parent_ids = {r.parent_id for r in rows if r.parent_id}
+    parents = {}
+    if parent_ids:
+        parents = {p.id: p for p in (await session.execute(
+            select(InboundEmail).where(InboundEmail.id.in_(parent_ids))
+        )).scalars().all()}
+    found: dict[Any, dict[str, str]] = {i: {} for i in ids}
+    if ids:
+        for sug in (await session.execute(
+            select(EmailDealSuggestion).where(
+                EmailDealSuggestion.inbound_email_id.in_(ids),
+                EmailDealSuggestion.field_path.in_(["address", "acquisition_cost"]),
+            )
+        )).scalars().all():
+            value = sug.suggested_value or sug.printed_value
+            if value:
+                found[sug.inbound_email_id].setdefault(sug.field_path, value)
+
+    jobs = []
+    for r in rows:
+        view = summarize(r.om_checks)
+        label, tone = job_status(r.status, view)
+        files = [m.get("filename") or "file" for m in (r.attachments_meta or [])]
+        parent = parents.get(r.parent_id)
+        price = found[r.id].get("acquisition_cost")
+        try:
+            price_text = "${:,.0f}".format(float(price)) if price else ""
+        except ValueError:
+            price_text = price or ""
+        origin = parent or r
+        jobs.append({
+            "id": r.id,
+            "title": found[r.id].get("address") or r.subject or (files[0] if files else "(no subject)"),
+            "subtitle": r.subject if found[r.id].get("address") and r.subject else "",
+            "price": price_text,
+            "status": r.status,
+            "label": label,
+            "tone": tone,
+            "checks": f"{view['tied']}/{view['run']}" if view and view["run"] else "",
+            "missing": (view or {}).get("missing") or [],
+            "error": r.error_message if r.status == "failed" else "",
+            "files": files,
+            "source": origin.source or "email",
+            "batch": (origin.subject or "(no subject)") if parent else "",
+            "sender": r.sender_email,
+            "received_at": r.received_at,
+        })
+    return jobs
+
+
+# --- Batch upload: drop PDFs on the OM inbox (FOLLOWUPS 272) ----------------
+
+#: One file's ceiling; Claude takes 32 MB a request.
+_UPLOAD_MAX_BYTES = 32 * 1024 * 1024
+
+
+async def _upload_row(session: Any, batch_id: uuid.UUID, current_user_id: uuid.UUID) -> Any:
+    from app.models.email_ingest import InboundEmail
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    row = await session.get(InboundEmail, batch_id)
+    if user is None or row is None or row.org_id != user.org_id or row.source != "upload":
+        raise HTTPException(status_code=404, detail="Upload not found")
+    if row.status != "pending":
+        raise HTTPException(status_code=409, detail="This upload has already started")
+    return row
+
+
+@ui_router.post("/ui/om-batch")
+async def om_batch_create(current_user_id: CurrentUserId, session: DBSession) -> dict[str, Any]:
+    """Open an upload; its files follow one request each, then ``start``."""
+    from app.models.email_ingest import InboundEmail, InboundEmailStatus
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    row = InboundEmail(
+        id=uuid.uuid4(), org_id=user.org_id, source="upload",
+        sender_email=user.email or "", sender_name=getattr(user, "name", None),
+        subject="Upload", status=InboundEmailStatus.pending.value,
+        proforma_task_ids=[], attachments_meta=[], reader_notes=[],
+    )
+    session.add(row)
+    await session.commit()
+    return {"id": str(row.id)}
+
+
+@ui_router.post("/ui/om-batch/{batch_id}/file")
+async def om_batch_file(
+    batch_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+    file: UploadFile = File(...),
+) -> dict[str, Any]:
+    """Stage one dropped file (PDF or spreadsheet) on an open upload."""
+    import os
+
+    import redis as _redis  # type: ignore
+
+    from app.services.om_batch import MAX_FILES  # noqa: PLC0415
+    from app.tasks.email_ingest import _PROFORMA_EXTS, stage_file  # noqa: PLC0415
+
+    row = await _upload_row(session, batch_id, current_user_id)
+    name = os.path.basename(file.filename or "file")
+    ext = os.path.splitext(name)[1].lower().lstrip(".")
+    if ext not in _PROFORMA_EXTS:
+        raise HTTPException(status_code=400, detail=f"{name}: only PDFs and spreadsheets are read")
+    if len(row.attachments_meta or []) >= MAX_FILES:
+        raise HTTPException(status_code=400, detail=f"At most {MAX_FILES} files at a time")
+    data = await file.read(_UPLOAD_MAX_BYTES + 1)
+    if len(data) > _UPLOAD_MAX_BYTES:
+        raise HTTPException(status_code=400, detail=f"{name} is over 32 MB")
+    if not data:
+        raise HTTPException(status_code=400, detail=f"{name} is empty")
+    log: list[str] = []
+    r = _redis.from_url(settings.redis_url, decode_responses=False)
+    task_id = stage_file(r, row.org_id, name, data, log)
+    meta = {"filename": name, "content_type": file.content_type, "size_bytes": len(data),
+            "proforma_task_id": task_id}
+    row.attachments_meta = [*(row.attachments_meta or []), meta]
+    await session.commit()
+    return {"ok": True, "filename": name}
+
+
+@ui_router.post("/ui/om-batch/{batch_id}/start")
+async def om_batch_start(
+    request: Request,
+    batch_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> dict[str, Any]:
+    """Queue the upload: sort its files by property, then read each."""
+    from app.api.queue_errors import BROKER_ERRORS, log_queue_unavailable  # noqa: PLC0415
+    from app.tasks.email_ingest import process_om_upload  # noqa: PLC0415
+
+    row = await _upload_row(session, batch_id, current_user_id)
+    files = [m.get("filename") or "file" for m in (row.attachments_meta or [])]
+    if not files:
+        raise HTTPException(status_code=400, detail="No files were uploaded")
+    row.subject = files[0] if len(files) == 1 else f"Upload of {len(files)} files"
+    row.status = "processing"  # closed to more files, and started once only
+    await session.commit()
+    try:
+        process_om_upload.delay(str(row.id))
+    except BROKER_ERRORS as exc:
+        log_queue_unavailable(request, exc)
+        row.status = "failed"
+        row.error_message = "The reading queue is down; upload again in a few minutes."
+        await session.commit()
+        raise HTTPException(status_code=503, detail=row.error_message) from exc
+    return {"ok": True, "files": len(files)}
 
 
 @ui_router.get("/ui/deals/email/{inbound_email_id}/review", response_class=HTMLResponse)
@@ -279,6 +466,11 @@ async def email_deal_review(
     email_row = await session.get(InboundEmail, inbound_email_id)
     if email_row is None or email_row.org_id != user.org_id:
         raise HTTPException(status_code=404, detail="Email not found")
+    if email_row.status == "split":
+        # Several properties: each has its own row and review page.
+        from fastapi.responses import RedirectResponse  # noqa: PLC0415
+
+        return RedirectResponse("/ui/email-inbox", status_code=303)
 
     dedup_count, conflicts_count = await _get_counts(session)
 
@@ -1050,6 +1242,10 @@ async def email_debug_log(
         raise HTTPException(status_code=404, detail="Email not found")
 
     body = email_row.debug_log or "(no debug log captured for this email)"
+    if email_row.parent_id:
+        parent = await session.get(InboundEmail, email_row.parent_id)
+        if parent is not None and parent.debug_log:
+            body += "\n\n# --- the batch it came in (sorting by property) ---\n" + parent.debug_log
     header = (
         f"# Email ingest debug log\n"
         f"# inbound_email_id: {email_row.id}\n"

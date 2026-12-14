@@ -17,6 +17,7 @@ read (it costs an API call and an email, so no test makes one):
 from __future__ import annotations
 
 import os
+import re
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -28,6 +29,15 @@ def test_inbox_loads(logged_in_page: Page) -> None:
     page = logged_in_page
     resp = page.goto("/ui/email-inbox", wait_until="domcontentloaded")
     assert resp is not None and resp.status == 200
+    # The OM board (FOLLOWUPS 272): the drop box, and one row per OM job with
+    # its status badge. Nothing is dropped: an upload costs a reading.
+    expect(page.locator(".topbar-title")).to_have_text("OM Inbox")
+    expect(page.locator("#om-drop")).to_be_visible()
+    expect(page.locator("#om-board")).to_be_visible()
+    rows = page.locator("tr.om-job")
+    if rows.count():
+        expect(rows.first.locator(".status-badge")).to_be_visible()
+        expect(rows.first.locator("a.job-title")).to_have_attribute("href", re.compile(r"/ui/deals/email/.+/review"))
 
 
 def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> None:
