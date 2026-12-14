@@ -66,3 +66,13 @@ all individual jobs, one row per OM?"
 - Splitting an email or drop into one job per property (child rows), each with
   its own read, checks and review page.
 - Tests: tests/api for the board and split; tests/e2e for the board page.
+
+## OM test corpus (12-14)
+
+Steph wants ~100 public OMs as a base of data (collected via the Duet
+session); what to do with them is Steph's call later ("we will test various
+ways"), so nothing is read or spent yet. Drop 1: 23 PDFs (159 MB), copied
+(not moved) from Steph's Downloads to `data/om_corpus/2026-12-14-duet/pdfs/`
+(gitignored) with Duet's `om-index.csv` and `files.csv` (file -> index row;
+the three cityfeet `document*.pdf` are Trymax, The Topanga, Fountain Court).
+All 23 open and have a text layer; Roseland Apartments has a row but no file.

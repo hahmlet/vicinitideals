@@ -88,3 +88,7 @@ data/flats/credit/
 
 # The compute pool writes 137's package list here for its machines (scripts/pool/sync.py --base)
 /.pool-requirements.txt
+
+# OM test corpus (FOLLOWUPS 272): brokers' PDFs collected for testing the
+# OM reader; copied here from Steph's downloads, never committed.
+data/om_corpus/
