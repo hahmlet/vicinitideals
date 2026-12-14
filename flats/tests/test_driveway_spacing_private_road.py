@@ -111,11 +111,15 @@ def test_a_frontage_partly_on_a_public_street_stays_unread() -> None:
     assert answer == ds.UNREAD, why
 
 
-def test_other_cities_keep_a_private_frontage_unread() -> None:
+def test_other_cities_do_not_clear_a_private_frontage_outright() -> None:
+    # 2026-12-13 (lane unread-drive-2): other cities now read the private
+    # frontage as their lowest class and space it as any
+    # (test_driveway_spacing_private_class.py); with no centrelines here it
+    # stays unread, never cleared as Portland clears it.
     assert ds.rules_for(TIGARD).private_roads is None
     answer, why = _read(TIGARD, [(SOUTH_ST, 1700)])
     assert answer != ds.CLEAR, why
-    assert "private road or drive" not in why
+    assert "no driveway cut into a public street" not in why
 
 
 def test_the_lowest_class_is_chosen_among_public_frontages() -> None:

@@ -3182,8 +3182,15 @@ def _sans_row(row: Mapping[str, Any], key: str) -> dict[str, Any] | None:
     def dumped(v: Any) -> str | None:
         return None if v is None else json.dumps(v)
 
+    # The reading's own driveway spacing (:func:`with_driveway_spacing`);
+    # never the first reading's, whose clear may stand on a line this one
+    # drops. Unread where it was not read (None: held, never clear).
+    spacing = (row.get("driveway_spacing_sans") or {}).get(key)
     return {
         **row,
+        "driveway_spacing": spacing[0] if spacing else None,
+        "driveway_spacing_why": spacing[1] if spacing else "",
+        "driveway_spacing_sans": None,
         "tier": alt["tier"],
         "tier_why": alt.get("tier_why", ""),
         "lines_by": alt.get("lines_by", ""),
@@ -4686,30 +4693,58 @@ def with_driveway_spacing(
     for row in reached:
         # A zone whose own code relieves the corner clearance (Beaverton S12).
         spacing = rules[_layer_id(row)].for_zone(row.get("zone"))
-        try:
-            bearings = tuple(float(b) for b in json.loads(row.get("front_bearings_json") or "[]"))
-        except (TypeError, ValueError):
-            bearings = ()
         cmap = driveway_spacing.map_for(spacing, maps.get(spacing.map or ""), row.get("zone"))
-        answer, why = driveway_spacing.read_lot(
-            row.get("edges_json") or "[]",
-            bearings,
-            network,
-            cmap,
-            spacing,
-            driveway_spacing.half_widths_of(row),
-            industrial.get(_layer_id(row)),
-            signals.get(spacing.signals.map) if spacing.signals is not None else None,
-            widths,
-            _county_road_map(spacing, rules, maps),
-            lots,
-            ends,
+
+        def read(edges_json: Any, bearings_json: Any) -> tuple[str, str]:
+            try:
+                bearings = tuple(float(b) for b in json.loads(bearings_json or "[]"))
+            except (TypeError, ValueError):
+                bearings = ()
+            answer, why = driveway_spacing.read_lot(
+                edges_json or "[]",
+                bearings,
+                network,
+                cmap,
+                spacing,
+                driveway_spacing.half_widths_of(row),
+                industrial.get(_layer_id(row)),
+                signals.get(spacing.signals.map) if spacing.signals is not None else None,
+                widths,
+                _county_road_map(spacing, rules, maps),
+                lots,
+                ends,
+            )
+            if maps.get(spacing.map or "") is None and spacing.map:
+                why = f"no {spacing.map} map in the snapshot; " + why
+            return answer, why
+
+        row["driveway_spacing"], row["driveway_spacing_why"] = read(
+            row.get("edges_json"), row.get("front_bearings_json")
         )
-        if maps.get(spacing.map or "") is None and spacing.map:
-            why = f"no {spacing.map} map in the snapshot; " + why
-        row["driveway_spacing"] = answer
-        row["driveway_spacing_why"] = why
+        # Each of s4's second readings (without a drive's or a freeway's
+        # lines, ``sans_drive_json``) is screened as a lot of its own, so it
+        # takes the answer of its own street lines (:func:`_sans_row`): a
+        # frontage that cleared on the dropped line is not there to clear it.
+        row["driveway_spacing_sans"] = {
+            key: read(json.dumps(alt.get("edges") or []), json.dumps(alt.get("front_bearings") or []))
+            for key, alt in _sans_readings(row).items()
+        } or None
     return len(reached)
+
+
+def _sans_readings(row: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    """s4's second readings of the row (``sans_drive_json``) by key, each
+    with ``edges``; empty where it wrote none."""
+    raw = row.get("sans_drive_json")
+    if not raw:
+        return {}
+    try:
+        got = json.loads(raw)
+    except (TypeError, ValueError):
+        return {}
+    if not isinstance(got, dict):
+        return {}
+    return {str(k): v for k, v in got.items() if isinstance(v, dict) and "tier" in v}
 
 
 def _county_road_map(spacing: Any, rules: Mapping[str, Any], maps: Mapping[str, Any]) -> Any:
