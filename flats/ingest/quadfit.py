@@ -12668,16 +12668,40 @@ def _redrawn(
     return _share_redrawn(moved, policy=policy, relief=relief)
 
 
-def _kept_checks(screening: Screening) -> tuple[Any, ...]:
+def _kept_checks(screening: Screening, cleared: frozenset[str] = frozenset()) -> tuple[Any, ...]:
     """``screening``'s checks bar the hose's, as the fire retry compares a
     moved plan with the plan it moves (:func:`fire_checked`): every check as
     it was, but a drawn-plan check (:data:`DRAWN_CHECKS`) by its verdict
     alone -- a building moved stands at another distance, and is held only
-    to standing within the same answer."""
+    to standing within the same answer. ``cleared`` names the drawn-plan
+    checks the move turned from unchecked to passed (:func:`_cleared_drawn`),
+    left out of the comparison."""
     return tuple(
         (c.check, c.verdict) if c.check in DRAWN_CHECKS else c
         for c in screening.checks
-        if c.check != "fire_access_ft"
+        if c.check != "fire_access_ft" and c.check not in cleared
+    )
+
+
+def _cleared_drawn(moved: Screening, was: Screening) -> frozenset[str]:
+    """The drawn-plan checks (:data:`DRAWN_CHECKS`) ``was`` left unchecked
+    and ``moved`` passes: a building moved nearer the street measured within
+    a maximum the first drawing stood beyond on one reading and within on
+    another (FOLLOWUPS 68: Portland RM1/RM2's 20 ft maximum, held only on a
+    transit street, :data:`flats.score.screen.FRONT_MAX_STREET`). The pass is
+    measured where the building now stands (:func:`_redrawn`), so the move
+    answers a question the first drawing raised and trades nothing; refusing
+    it left the drawing deepest on the lot, RED on the hose (1S2E20DB
+    -04000, 1S2E10DA  -03400). A check the first drawing passed or failed,
+    or never raised, is still held to its answer."""
+    checked = {c.check for c in was.checks}
+    return frozenset(
+        c.check
+        for c in moved.checks
+        if c.check in DRAWN_CHECKS
+        and c.verdict is CheckVerdict.passes
+        and c.check in was.unchecked
+        and c.check not in checked
     )
 
 
@@ -13668,11 +13692,9 @@ def _retry_kept(
     candidate = screened(candidate, candidate_route)
     if not fire_passed(candidate.screening) or not fire_passed(candidate.signed):
         return None
-    if (
-        _kept_checks(candidate.screening) != _kept_checks(out.screening)
-        or _kept_checks(candidate.signed) != _kept_checks(out.signed)
-    ):
-        return None
+    for moved, was in ((candidate.screening, out.screening), (candidate.signed, out.signed)):
+        if _kept_checks(moved, _cleared_drawn(moved, was)) != _kept_checks(was):
+            return None
     return candidate
 
 
