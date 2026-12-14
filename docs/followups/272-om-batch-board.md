@@ -53,11 +53,9 @@ all individual jobs, one row per OM?"
 
 ## Open
 
-- The reading queue runs 2 at a time (`worker-analysis -c 2`): ten OMs take
-  roughly 10 minutes. That queue also runs scenario computes, pro forma
-  imports, exports and document previews, so a batch holds those up while it
-  reads. Offered 12-14 (waits on Steph): a separate OM-reading lane (own
-  worker container, ~6 slots; the work is waiting on Claude, not the server).
+- Own lane since 12-14 (Steph: up to 10 at once): queue `om`, container
+  `worker-om`, `--autoscale=10,1`. Before, OM reading shared the 2-slot
+  analysis lane with scenario computes, imports and exports.
 - A worker that dies mid-read leaves a job "Reading" and its email unanswered.
 
 ## Planned build (as first written)

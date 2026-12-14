@@ -156,6 +156,7 @@ Docker services defined in `docker-compose.yml`:
 - `vicinitideals-api` (FastAPI, port 8001→8000)
 - `vicinitideals-worker-default` (Celery, `-Q default -c 2`)
 - `vicinitideals-worker-analysis` (Celery, `-Q analysis -c 2`)
+- `vicinitideals-worker-om` (Celery, `-Q om --autoscale=10,1`): OM email/upload reading only
 - `vicinitideals-beat` (Celery beat scheduler)
 - `vicinitideals-static` (nginx:alpine, port 8002)
 - `re-modeling-postgres` (PostgreSQL 16)
