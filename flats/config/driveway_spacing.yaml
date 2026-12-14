@@ -1475,26 +1475,61 @@ jurisdictions:
     # arterial and collector streets 85 to 275 ft apart by speed limit
     # (#L20-L28), a driveway-to-driveway rule no map can show met.
     #
-    # THE MAP. Forest Grove's TSP Figure 8-1, traced (street_row_forest_grove,
-    # flats/config/areas/or/washington/forest-grove/street-class.geojson):
-    # every line it draws ranks nothing (`classes` empty), so an arterial,
-    # collector or neighborhood route frontage is unread (YELLOW), the colour
-    # the right-of-way width hold already gives it. A street it leaves out
-    # reads local only where Metro and OpenStreetMap both call it residential
-    # (`unlisted`, map_ruling). So this entry only adds C.4's 20 ft from every
-    # intersecting street's right-of-way line on a local frontage (a cross
-    # street read or not); it can hold a lot, never open one.
+    # THE MAP. Forest Grove's TSP Figure 8-1, traced
+    # (flats/config/areas/or/washington/forest-grove/street-class.geojson).
+    # The dedication reads it unranked (street_row_forest_grove); here it is
+    # ranked (street_class_forest_grove, fg-holds-2 2026-12-14, as Canby's
+    # traced Figure 18 is): the figure's red Arterial and blue Collector
+    # lines, and the black Principal Arterial (Highway 47, kept by name and
+    # by the county map), take their class. A frontage on one is barred by D
+    # (BLOCKED, YELLOW with the flag, ruling 2026-11-09). 17.8.135 D's way
+    # out -- "If the Director is satisfied that sufficient attempts to
+    # secure joint access have been made ... driveway access may be granted
+    # with less separation" (17.8/17.8.135.txt#L17-L19) -- is the Director's
+    # call the flag names, never a pass.
+    #
+    # A Neighborhood Route (green) is named nowhere in 17.8.130: C prints
+    # arterial, collector and local street figures, D spaces arterial and
+    # collector curb cuts, and the TSP sets a neighborhood route apart from a
+    # local street ("Any street not designated as either an arterial,
+    # collector, or neighborhood route is considered a local street",
+    # tsp.2014.local-default.txt#L1-L2). Whole-code grep (fgdc.art*.txt,
+    # 2026-12-14): "neighborhood route" appears only in Table 8-7's
+    # right-of-way row (17.8/17.8.610.txt#L73). Neither 20 ft nor a bar is the code's:
+    # left out of `classes`, so such a frontage is unread (YELLOW), as are a
+    # partly drawn line, a Table 3-6 name and a line only the county map
+    # draws. Every such line is also unread for the right-of-way width
+    # (street_row_forest_grove), which holds the lot on its own.
+    #
+    # A street the trace leaves out reads local only where Metro and
+    # OpenStreetMap both call it residential (`unlisted`, map_ruling). On a
+    # local frontage C.4 holds the curb cut 20 ft from EVERY intersecting
+    # street's right-of-way line, whatever that street's class (`cross`
+    # names every class read; an unread cross street takes the same 20).
     #
     # NOT HELD: B.1.c's 30 ft between two curb cuts on one lot (the pod has
     # one); E's discounting of single-family curb cuts (arterial and
-    # collector frontages only, already unread).
-    map: street_row_forest_grove
+    # collector frontages only, barred whatever E discounts: a commercial or
+    # multi-family neighbour's curb cut still counts, and none is mapped).
+    map: street_class_forest_grove
     map_ruling: 2026-10-09-quiet-street-both-agree
-    classes: {}
+    classes:
+      Collector: collector
+      Arterial: arterial
+      Principal Arterial: arterial
     unlisted: local
+    frontage:
+      collector:
+        figure_ft: 275
+        cite: Forest Grove FGDC 17.8.130 D, on arterial and collector streets a minimum distance between adjacent curb cuts on the same side of the street, 85 feet at 20 mph or less up to 275 feet at 50 mph or greater (no speed map held; the largest)
+        quote: or/washington/forest-grove/17.8/17.8.130.txt#L20-L28
+      arterial:
+        figure_ft: 275
+        cite: Forest Grove FGDC 17.8.130 D, on arterial and collector streets a minimum distance between adjacent curb cuts on the same side of the street, 85 feet at 20 mph or less up to 275 feet at 50 mph or greater (no speed map held; the largest)
+        quote: or/washington/forest-grove/17.8/17.8.130.txt#L20-L28
     from_intersections:
       - driveway_on: [local]
-        cross: [local]
+        cross: [local, collector, arterial]
         figure_ft: 20
         basis: right_of_way_line
         cite: Forest Grove FGDC 17.8.130 C.4, no portion of a curb cut closer to an intersecting street right-of-way line than twenty feet on a local street

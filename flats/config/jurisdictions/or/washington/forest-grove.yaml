@@ -1255,6 +1255,18 @@ zones:
     # 10,742 under the minimum. The parts left out are assumed absent; a
     # constrained area would shrink the net site, which helps the minimum
     # and hurts the maximum (the 5,000 sq ft lot already fails the maximum).
+    # RE-READ 2026-12-14 (fg-holds-2): a miss of the minimum is the
+    # DENSITY-MIN flag, severity 2, never a hold (rulings.yaml
+    # 2026-10-02-minimum-density-a-flag); the CC lots that carry it are
+    # YELLOW on other holds. 17.12.210 D4.d rounds "the final number" of a
+    # density calculation half up (17.12/17.12.210.txt#L150), which would let
+    # four homes meet 16.22 on up to about 12,085 sq ft (4.49 units) where
+    # the unrounded figure stops at 10,742: not taken, so the flag can only
+    # show on more lots than the code asks, never fewer. The maximum is
+    # unaffected (four homes on 5,808 sq ft are 30.00 a net acre exactly).
+    # The unit-lot path is not screened here (see the file's foot), so
+    # 17.3.130 A.5's 20 units a net acre for townhouses (17.3/17.3.130.txt
+    # #L18) is not held.
     min_density_du_per_acre:
       value: 16.22
       cite: Forest Grove FGDC 17.3.320 Table 3-8 footnote [2], stand-alone residential projects in CC at a minimum of 16.22 units per net acre

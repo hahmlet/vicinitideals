@@ -655,8 +655,9 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # neighborhood route is considered a local street" (tsp.2014.local-
     # default.txt#L1-L2), but ranks Local only where Metro and OpenStreetMap
     # both call it residential (``unlisted``; 2026-10-09-quiet-street-both-
-    # agree). Every other line is unread. For the dedication only, and the
-    # 17.8.130 C.4 driveway spacing that names it (driveway_spacing.yaml).
+    # agree). Every other line is unread. For the dedication only; the
+    # 17.8.130 driveway spacing reads the same trace ranked
+    # (driveway_spacing.SPACING_MAPS ``street_class_forest_grove``).
     "street_row_forest_grove": ClassSpec(
         field="tsp_class",
         local=frozenset(),

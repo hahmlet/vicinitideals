@@ -147,6 +147,7 @@ def test_a_local_curb_cut_keeps_twenty_feet_from_the_corner() -> None:
     from flats.geom.driveway_spacing import load_rules as spacing
 
     entry = spacing()[FG]
-    assert entry.map == "street_row_forest_grove"
+    # Ranked for the spacing alone since fg-holds-2 (flats/tests/test_fg_holds_2.py).
+    assert entry.map == "street_class_forest_grove"
     (rule,) = entry.intersections
     assert rule.figure_ft == 20 and rule.on == frozenset({"local"}) and rule.basis == "right_of_way_line"
