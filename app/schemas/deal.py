@@ -268,6 +268,15 @@ class OperationalInputsBase(BaseModel):
     # Affordable housing — enables AMI rent tier columns (deal-json-v3).
     affordable_housing_project: bool = False
 
+    # Affordable units for a property tax exemption (FOLLOWUPS 273).
+    npl_enabled: bool = False
+    npl_rule_set: str = "portland_nplte"
+    npl_tenant_utilities: list[str] | None = None
+    npl_ua_override: dict[str, float | None] | None = None
+    npl_required_fees_monthly: Decimal | None = None
+    npl_water_annual: Decimal | None = None
+    npl_sewer_annual: Decimal | None = None
+
 
 class OperationalInputsCreate(OperationalInputsBase):
     project_id: uuid.UUID

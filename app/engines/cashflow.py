@@ -73,6 +73,18 @@ from app.engines.loan_schedule import (
 from app.engines.loan_cost import Payment as _LCPayment, loan_cost_summary as _loan_cost_summary
 from types import SimpleNamespace as _SN
 from app.engines.source_routing import route_use_to_sources as _route_use_to_sources
+from app.engines.affordable import (
+    DealFacts as _AffDealFacts,
+    UnitType as _AffUnitType,
+    analyse as _aff_analyse,
+    beds_for as _aff_beds_for,
+    exemption_start as _aff_exemption_start,
+    is_property_tax_label,
+    period_date as _aff_period_date,
+    periods_between as _aff_periods_between,
+    plan_from_analysis as _aff_plan_from_analysis,
+    stream_matches_row as _aff_stream_matches_row,
+)
 
 # Phase-plan + per-loan windowing + per-period structural helpers extracted
 # to cashflow_compile.py (PR1 slices 1, 2, 3 of compile/evaluate split).
@@ -575,6 +587,15 @@ async def _compute_project_cashflow(
     # Linked loans (FOLLOWUPS 250 E): plan the issue before sizing.
     _linked_loans_overlay(session, capital_modules, phases)
 
+    # Affordable units for a property tax exemption (FOLLOWUPS 273): the
+    # best mix is always computed (reported on the Property tab); it changes
+    # the cash flow only when the project's toggle is on.
+    _aff_analysis, _aff_plan = await _affordable_overlay(
+        session=session, deal_model=deal_model, inputs=inputs, project=project,
+        streams=streams, expense_lines=expense_lines, phases=phases,
+        milestone_dates=milestone_dates,
+    )
+
     # Look up previously computed NOI so auto-sizing uses the accurate value.
     # The estimate from _estimate_stabilized_noi_monthly misses escalation
     # carry-in and capex reserve, causing the DSCR cap to fire at the wrong
@@ -656,6 +677,7 @@ async def _compute_project_cashflow(
         _noi_by_period = _project_noi_by_period(
             deal_uuid=deal_uuid, project_id=project.id, phases=phases, inputs=inputs,
             streams=streams, expense_lines=expense_lines, income_mode=income_mode,
+            affordable=_aff_plan,
         )
 
     # Pre-size any auto_size=True debt modules before computing debt service
@@ -925,6 +947,7 @@ async def _compute_project_cashflow(
                 use_line_spread_months=_ul_spread_months,
                 use_line_spread_last_phase=_ul_spread_last_phase,
                 ir_lease_up_interest=_ir_lease_up_monthly,
+                affordable=_aff_plan,
             )
 
             if phase.period_type == PeriodType.stabilized and stabilized_noi_monthly is None:
@@ -1349,6 +1372,7 @@ async def _compute_project_cashflow(
         project_irr_levered=project_irr_levered,
         project_irr_unlevered=project_irr_unlevered,
         computed_at=datetime.now(timezone.utc),
+        affordable_analysis=_aff_analysis,
     )
 
     summary = {
@@ -3472,7 +3496,7 @@ def _write_coverage_by_year(capital_modules: list, noi_by_period: list[Decimal],
 
 def _project_noi_by_period(
     *, deal_uuid, project_id, phases: list, inputs, streams: list, expense_lines: list,
-    income_mode: str,
+    income_mode: str, affordable: Any = None,
 ) -> list[Decimal]:
     """NOI for every period of the projection, from a debt-free pass of
     ``_compute_period`` (NOI does not depend on debt)."""
@@ -3493,6 +3517,7 @@ def _project_noi_by_period(
                 month_index=month_index, inputs=inputs, streams=streams,
                 expense_lines=expense_lines, use_lines=[], stabilized_noi_monthly=stab_noi,
                 income_mode=income_mode, first_stab_period=first_stab,
+                affordable=affordable,
             )
             if phase.period_type == PeriodType.stabilized and stab_noi is None:
                 stab_noi = res["noi"]
@@ -5421,6 +5446,7 @@ def _compute_period(
     use_line_spread_months: dict | None = None,
     use_line_spread_last_phase: dict | None = None,
     ir_lease_up_interest: Decimal = ZERO,
+    affordable: Any = None,
 ) -> dict[str, Any]:
     gross_revenue = ZERO
     vacancy_loss = ZERO
@@ -5551,6 +5577,10 @@ def _compute_period(
                         _abs_frac = _q(Decimal(min(period + 1, _total_abs)) / Decimal(_total_abs))
                         _abs_frac = _clamp(_abs_frac, ZERO, ONE)
                         escalated_amount = _q(escalated_amount * _abs_frac)
+                _aff_cap = None
+                if affordable is not None:
+                    escalated_amount, _aff_cap = _affordable_rent(
+                        affordable, stream, period, escalated_amount)
                 occupancy_pct = _stream_occupancy_pct(stream, phase, month_index, inputs)
                 after_vacancy = _q(escalated_amount * occupancy_pct)
                 vacancy = _q(escalated_amount - after_vacancy)
@@ -5568,7 +5598,13 @@ def _compute_period(
                     bad_debt = _q(bad_debt * _scale)
                     concessions = after_vacancy - bad_debt
                 net_income = _q(after_vacancy - bad_debt - concessions)
+                if _aff_cap and _aff_cap.get("capped") and escalated_amount > ZERO:
+                    # What the cap cost in collected rent (the same vacancy,
+                    # bad debt and concessions apply to the rent given up).
+                    _aff_cap["net_rent_given_up"] = float(_q(
+                        Decimal(str(_aff_cap["rent_given_up"])) * net_income / escalated_amount))
             else:
+                _aff_cap = None
                 escalated_amount = ZERO
                 occupancy_pct = ZERO
                 net_income = ZERO
@@ -5602,6 +5638,7 @@ def _compute_period(
                             "concessions": concessions,
                             "bad_debt_pct": bad_debt_pct * HUNDRED,
                             "concessions_pct": concessions_pct * HUNDRED,
+                            **({"affordable": _aff_cap} if _aff_cap else {}),
                         }
                     ),
                     net_amount=net_income,
@@ -5612,6 +5649,9 @@ def _compute_period(
         units_operating = _operating_unit_count(inputs, phase.period_type)
 
         property_tax = _monthly_expense(inputs.property_tax_annual, expense_growth)
+        _tax_exempt = affordable is not None and affordable.exempt_at(period)
+        if _tax_exempt:
+            property_tax = _q(property_tax * affordable.taxable_share)
         insurance = _monthly_expense(inputs.insurance_annual, expense_growth)
         operating_expense = (
             _q((_to_decimal(inputs.opex_per_unit_annual) * units_operating / Decimal("12")) * expense_growth)
@@ -5651,6 +5691,13 @@ def _compute_period(
                 line_base = ZERO
                 line_amount = ZERO
                 lease_up_scale = ZERO
+            _line_tax_share = None
+            _line_tax_saved = ZERO
+            if _tax_exempt and line_amount and is_property_tax_label(expense_line.label):
+                _line_tax_share = affordable.taxable_share
+                _before = line_amount
+                line_amount = _q(line_amount * _line_tax_share)
+                _line_tax_saved = _before - line_amount
             itemized_operating_expense += line_amount
             line_items.append(
                 _expense_line_item(
@@ -5666,9 +5713,25 @@ def _compute_period(
                         "escalation_factor": line_growth,
                         "lease_up_scale": float(lease_up_scale) if phase.period_type == PeriodType.lease_up else None,
                         "expense_line_id": str(expense_line.id),
+                        **({"taxable_share": float(_line_tax_share),
+                            "tax_exempt_amount": float(_line_tax_saved)}
+                           if _line_tax_share is not None else {}),
                     },
                 )
             )
+        # RAMP water/sewer credit on the affordable floor area (FOLLOWUPS 273).
+        if _tax_exempt and _phase_is_operational(phase.period_type):
+            _ramp = _q(affordable.ramp_annual() / Decimal("12") * expense_growth)
+            if _ramp > ZERO:
+                itemized_operating_expense -= _ramp
+                line_items.append(_expense_line_item(
+                    deal_model_id, period, LineItemCategory.expense,
+                    "RAMP Water/Sewer Credit", -_ramp,
+                    {"phase": phase.period_type.value, "detail": "ramp_credit",
+                     "low_income_share_pct": float(affordable.low_income_share * HUNDRED),
+                     "water_pct": float(affordable.ramp_water_pct),
+                     "sewer_pct": float(affordable.ramp_sewer_pct)},
+                ))
         management_fee = _q(effective_gross_income * _percent(inputs.mgmt_fee_pct))
         carrying_cost = (
             _q(_to_decimal(inputs.purchase_price) * _percent(inputs.carrying_cost_pct_annual) / Decimal("12"))
@@ -6218,3 +6281,171 @@ def _add_months(base_date: date, months: int) -> date:
 
 
 __all__ = ["compute_cash_flows"]
+
+
+# ── Affordable units for a property tax exemption (FOLLOWUPS 273) ───────────
+
+_AFF_ANCHOR_KEYS = ("pre_construction_start", "acquisition_start",
+                    "construction_start", "lease_up_start")
+
+
+def _affordable_rent(plan: Any, stream: IncomeStream, period: int,
+                     escalated_amount: Decimal) -> tuple[Decimal, dict | None]:
+    """The stream's rent with its affordable units capped at the program's
+    max rent (from the cap start until the program ends)."""
+    cap = plan.caps.get(str(stream.id))
+    if not cap or period < plan.cap_start_period or (
+            plan.end_period is not None and period >= plan.end_period):
+        return escalated_amount, None
+    n, total, beds = cap
+    m = plan.max_rent_at(period, beds)
+    if m is None or total <= 0 or escalated_amount <= ZERO:
+        return escalated_amount, None
+    per_unit = escalated_amount / Decimal(total)
+    if per_unit <= m:
+        return escalated_amount, {"units": n, "max_rent": float(m), "capped": False}
+    n = min(n, total)
+    capped = _q(per_unit * Decimal(total - n) + m * Decimal(n))
+    return capped, {"units": n, "max_rent": float(m), "capped": True,
+                    "rent_given_up": float(_q(escalated_amount - capped))}
+
+
+async def _affordable_overlay(
+    *, session: AsyncSession, deal_model: Scenario, inputs: OperationalInputs,
+    project: Project, streams: list, expense_lines: list, phases: list,
+    milestone_dates: dict,
+) -> tuple[dict | None, Any]:
+    """(analysis for OperationalOutputs.affordable_analysis, plan to apply
+    or None). The analysis is None when there is nothing to decide (no unit
+    mix, no rent lines, or the deal runs in NOI mode)."""
+    from app.models.deal import Deal
+    from app.settings.affordable import load_affordable_config
+
+    def _num(v: Any) -> Decimal:
+        try:
+            return Decimal(str(v)) if v not in (None, "", "None") else ZERO
+        except (InvalidOperation, ValueError):
+            return ZERO
+
+    rows = [r for r in (project.unit_mix or []) if isinstance(r, dict)
+            and _num(r.get("unit_count")) > 0]
+    rent_streams = [s for s in streams if str(getattr(s.stream_type, "value", s.stream_type))
+                    == "residential_rent" and "(renovated)" not in (s.label or "").lower()]
+    if (deal_model.income_mode or "revenue_opex") == "noi" or not rows or not rent_streams:
+        return None, None
+
+    org_id = (await session.execute(
+        select(Deal.org_id).where(Deal.id == deal_model.deal_id))).scalar_one_or_none()
+    rule_sets, bar = await load_affordable_config(session, org_id)
+    rule = rule_sets.get(inputs.npl_rule_set or "") or next(iter(rule_sets.values()))
+
+    warnings: list[str] = []
+    anchor = _first_milestone_date(milestone_dates or {}, _AFF_ANCHOR_KEYS)
+    if anchor is None:
+        today = date.today()
+        anchor = date(today.year, today.month, 1)
+        warnings.append("No start date on the deal's milestones: period 0 is taken "
+                        "as this month.")
+    anchor = date(anchor.year, anchor.month, 1)
+    total_months = sum(p.months for p in phases)
+    first_op = first_stab = None
+    acc = 0
+    for p in phases:
+        if first_op is None and p.period_type in (PeriodType.lease_up, PeriodType.stabilized):
+            first_op = acc
+        if first_stab is None and p.period_type == PeriodType.stabilized:
+            first_stab = acc
+        acc += p.months
+    if first_stab is None:
+        return None, None
+    test_year = int(rule.get("test_operating_year") or 3)
+    test_period = min(first_stab + 12 * (test_year - 1), max(0, total_months - 2))
+    test_date = _aff_period_date(anchor, test_period)
+
+    types: list = []
+    stream_units: dict[str, int] = {}
+    for idx, row in enumerate(rows):
+        beds, source = _aff_beds_for(row)
+        stream = next((s for s in rent_streams
+                       if _aff_stream_matches_row(s.label, str(row.get("label") or ""))), None)
+        count = int(_num(row.get("unit_count")))
+        rent = vacancy = ZERO
+        s_units = 0
+        if stream is not None:
+            s_units = int(stream.unit_count or 0) or count
+            stream_units[str(stream.id)] = s_units
+            per_unit = (_to_decimal(stream.amount_per_unit_monthly)
+                        if _to_decimal(stream.amount_per_unit_monthly) > ZERO
+                        else _stream_base_amount(stream) / Decimal(s_units))
+            rent = _q(per_unit * _growth_factor(stream.escalation_rate_pct_annual, test_period))
+            occ = _percent(getattr(stream, "stabilized_occupancy_pct", None), default=Decimal("95"))
+            vacancy = _clamp(ONE - occ + _percent(getattr(stream, "bad_debt_pct", None))
+                             + _percent(getattr(stream, "concessions_pct", None)), ZERO, ONE)
+            count = min(count, s_units)
+        types.append(_AffUnitType(
+            key=str(row.get("id") or f"row{idx}"), label=str(row.get("label") or f"Type {idx + 1}"),
+            beds=beds, beds_source=source,
+            sqft=_num(row.get("avg_sqft")) or _num(row.get("sqft")),
+            count=count, stream_id=stream.id if stream is not None else None,
+            stream_units=s_units, rent=rent, vacancy=vacancy,
+        ))
+
+    tax_annual = _monthly_expense(
+        inputs.property_tax_annual,
+        _growth_factor(inputs.expense_growth_rate_pct_annual, test_period)) * Decimal("12")
+    for line in expense_lines:
+        if is_property_tax_label(line.label) and _is_expense_line_active(line, PeriodType.stabilized):
+            tax_annual += _monthly_expense(
+                line.annual_amount, _growth_factor(line.escalation_rate_pct_annual, test_period)
+            ) * Decimal("12")
+    exp_growth = _growth_factor(inputs.expense_growth_rate_pct_annual, test_period)
+
+    def _opt(v: Any) -> Decimal | None:
+        return None if v in (None, "") else _to_decimal(v)
+
+    water = _opt(inputs.npl_water_annual)
+    sewer = _opt(inputs.npl_sewer_annual)
+    tenant_utils = inputs.npl_tenant_utilities
+    facts = _AffDealFacts(
+        tax_annual=tax_annual,
+        water_annual=water * exp_growth if water is not None else None,
+        sewer_annual=sewer * exp_growth if sewer is not None else None,
+        test_date=test_date, anchor=anchor,
+        fees_monthly=_to_decimal(inputs.npl_required_fees_monthly),
+        tenant_utilities=list(tenant_utils) if isinstance(tenant_utils, list) else None,
+        ua_override=inputs.npl_ua_override if isinstance(inputs.npl_ua_override, dict) else None,
+    )
+    analysis = _aff_analyse(types, facts, rule, bar)
+    analysis["warnings"] = warnings + analysis["warnings"]
+
+    start = _aff_exemption_start(anchor, rule)
+    exempt_start_period = max(0, _aff_periods_between(anchor, start))
+    is_new_con = "new_construction" in _project_type_name(deal_model.project_type)
+    cap_start = exempt_start_period
+    if is_new_con and first_op is not None:
+        cap_start = min(cap_start, first_op)
+    end_year = rule.get("program_end_year")
+    if end_year:
+        end = date(int(end_year), int(rule.get("year_start_month") or 7), 1)
+        if _aff_periods_between(anchor, end) < total_months:
+            analysis["warnings"].append(
+                f"The program runs to June {int(end_year)}: after that the model charges "
+                "full property tax and lifts the rent caps. A renewal would extend it.")
+    analysis.update({
+        "applied": bool(inputs.npl_enabled), "test_period": test_period,
+        "exempt_start": start.isoformat(), "exempt_start_period": exempt_start_period,
+        "cap_start_period": cap_start,
+        "cap_start": _aff_period_date(anchor, cap_start).isoformat(),
+        "tenant_utilities": facts.tenant_utilities,
+        "fees_monthly": float(facts.fees_monthly),
+    })
+    if not inputs.npl_enabled or not analysis.get("exempt_units"):
+        return analysis, None
+    plan = _aff_plan_from_analysis(
+        analysis, rule, anchor=anchor, cap_start_period=cap_start, facts=facts,
+        stream_units=stream_units)
+    # The plan's water/sewer grow with expense growth from period 0, so it
+    # holds today's dollars.
+    plan.water_annual = water or ZERO
+    plan.sewer_annual = sewer or ZERO
+    return analysis, plan

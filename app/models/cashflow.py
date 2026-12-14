@@ -151,6 +151,11 @@ class OperationalOutputs(Base):
     # "closing_balance": Decimal}], "fully_paid_period": int | None}.
     # None when scenario has no deferred Dev Fee balance > 0.
     dev_fee_balance_series: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Affordable units for a property tax exemption (FOLLOWUPS 273): the
+    # engine's per-unit-type answer (app/engines/affordable.analyse) plus
+    # "applied" (the deal's toggle). None when the project has no unit mix
+    # or rent lines to decide on.
+    affordable_analysis: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     computed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
