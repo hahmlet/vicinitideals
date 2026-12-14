@@ -708,7 +708,7 @@ def no_room(s: Any, *, tried: str | None = None) -> Any:
     unsettled = yard_unsettled(s, hits)
     if unsettled:
         words += (f"; held YELLOW, not RED: the yard the steps land in rests on a figure the code leaves "
-                  f"open here ({', '.join(unsettled)} -- unsigned or tied), and an unanswered rule binds "
+                  f"open here ({', '.join(unsettled)}: two readings tied), and an unanswered rule binds "
                   f"nothing (rel19-fix, Wilsonville 31W24DB00800)")
 
     def one(x: Any) -> Any:
@@ -734,10 +734,12 @@ def no_room(s: Any, *, tried: str | None = None) -> Any:
 
 
 def yard_unsettled(s: Any, hits: Sequence[Mapping[str, Any]]) -> tuple[str, ...]:
-    """The setback standards ``s``'s zone leaves unsigned or tied
-    (``untrusted``, ``ambiguous``), where every door's steps land only in a
-    required yard (:data:`YARD`): that yard's figure is the rule's, and a
-    rule nobody can answer binds nothing (the flag plan, 2026-10-02). Wilsonville
+    """The setback standards ``s``'s zone leaves tied -- two readings the
+    lot's facts cannot choose between (``ambiguous``, RULE-AMBIGUOUS) --
+    where every door's steps land only in a required yard (:data:`YARD`):
+    that yard's figure is the rule's, and a rule nobody can answer binds
+    nothing (the flag plan, 2026-10-02). Merely unsigned figures
+    (``untrusted``, the corpus's ordinary state) still bind. Wilsonville
     PDR3 31W24DB00800 (rel19 move read, finding 5): the street-side yard is
     20% of a lot width nobody measured, RULE-AMBIGUOUS, and the steps sat
     clear of the narrower figure. Empty where a hit lands on the court, the
@@ -747,7 +749,7 @@ def yard_unsettled(s: Any, hits: Sequence[Mapping[str, Any]]) -> tuple[str, ...]
     rules = getattr(s, "rules", None)
     if rules is None:
         return ()
-    names = (*getattr(rules, "ambiguous", ()), *getattr(rules, "untrusted", ()))
+    names = getattr(rules, "ambiguous", ()) or ()
     return tuple(dict.fromkeys(n for n in names if "setback" in n or "yard" in n))
 
 

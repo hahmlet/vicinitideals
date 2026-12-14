@@ -8906,12 +8906,15 @@ def _strip_held_red(s: Screened, lot: QuadfitLot) -> bool:
     strip = lot_line_buffer_ft(s.rules)
     if strip <= 0 or s.rules.get("parking_lot_line_buffer_binds") is True:
         return False
+    # What makes it RED is its binds; a check that fails only as a note (a
+    # near miss, a flag) is not what holds it, and the second reading
+    # answers for itself whatever it finds.
     binds = [b for x in (s.screening, s.signed) for b in x.binds]
-    failed = {b.check for b in binds} | set(_fails(s))
+    failed = {b.check for b in binds}
     if not failed or not failed <= STRIP_PLACED:
         return False
     return not any(
-        b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_REACH * strip
+        b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_HELD_REACH * strip
         for b in binds
     )
 
@@ -10753,6 +10756,14 @@ STRIP_MOVES: frozenset[str] = COURT_SHAPED | {"fire_access_ft", STEEP_GROUND}
 #: a false red, never a false green.
 STRIP_REACH = 3.0
 
+#: How many strip widths a fit may miss by and still be read again by
+#: :func:`strip_held_checked`: wider than :data:`STRIP_REACH`, because there
+#: the plan is screened the whole way, other court shapes and placements
+#: included. In the rel19 bound the 6 ft strip alone made Beaverton fits
+#: miss by up to 32.5 ft (1S127BD04600: an L court fitted without it), 5.4
+#: strip widths; 3 left 11 of the move read's 184 RED.
+STRIP_HELD_REACH = 6.0
+
 #: The checks a plan's PLACEMENT decides -- where the building, its court,
 #: its drive and its steps stand -- which a planted strip held off the lot
 #: lines can push into failing: :data:`STRIP_MOVES` and the checks measured
@@ -11841,6 +11852,10 @@ def _front_max_flush(
     return moved
 
 
+#: The fire hose's reach check (OFC 503.1.1; :func:`fire_checked`).
+FIRE_ACCESS = "fire_access_ft"
+
+
 def front_max_checked(
     s: Screened,
     fitter: Fitter | None,
@@ -11883,7 +11898,12 @@ def front_max_checked(
     if fitter is None or _front_max_clear(out) or s.fit.angle_deg is None:
         return out
     binds = {c.check for r in (out.screening, out.signed) for c in r.binds}
-    if binds - {FRONT_MAX}:
+    # The hose's reach misses with the maximum on a building stood far back
+    # (Molalla 52E08A05300, rel19 move read finding 7: 170 ft back on 290 ft
+    # of frontage, both binds): each re-placement waited for the other to
+    # be the only miss, so neither ran. The hose is measured again on
+    # whatever window is kept (:func:`fire_checked`, after this).
+    if binds - {FRONT_MAX, FIRE_ACCESS}:
         return out
     drawing = s.drawing or {}
     if not (drawing.get("fits") and not drawing.get("tight")):

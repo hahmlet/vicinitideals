@@ -912,5 +912,9 @@ def test_steps_only_in_a_yard_the_code_leaves_open_are_held_not_red(green) -> No
     # Signed setbacks: RED as before.
     signed = dataclasses.replace(green, rules=dataclasses.replace(green.rules, ambiguous=(), untrusted=()))
     assert fc.no_room(_with_hits(signed, hits=yard)).signed.colour is Colour.red
+    # Unsigned is the corpus's ordinary state, not an unanswered rule: RED.
+    unsigned = dataclasses.replace(green, rules=dataclasses.replace(green.rules, ambiguous=(),
+                                                                   untrusted=("setback_side_ft",)))
+    assert fc.no_room(_with_hits(unsigned, hits=yard)).signed.colour is Colour.red
     # A landing past the lot line binds whatever the yard reads.
     assert fc.no_room(_with_hits(tied, hits=[*yard, HITS[1]])).signed.colour is Colour.red

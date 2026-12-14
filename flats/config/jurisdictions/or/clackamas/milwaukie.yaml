@@ -4584,6 +4584,13 @@ zones:
       cite: MMC Table 19.303.2, GMU column -- Duplex, Triplex, Quadplex is CU (the one-lot row); 19.303.2.D
       quote: "or/clackamas/milwaukie/19.303/19.303.2.txt#L21-L22,L69-L73"
       variants:
+        # rel19-fix (move read, Milwaukie GMU): the hearing variant SMU
+        # already carries was missing here, so the CU row read as a
+        # prohibition and 16 lots failed on the use alone.
+        - value: true
+          when: [conditional_use]
+          cite: "MMC Table 19.303.2, GMU column, Duplex, Triplex, Quadplex CU (Section 19.905); ORS 197A.400 reduces the hearing to the clear and objective standards inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)"
+          quote: "or/clackamas/milwaukie/19.303/19.303.2.txt#L69-L73"
         - value: true
           when: [unit_lots]
           cite: MMC Table 19.303.2, Townhouses P in the GMU column, footnote 1 (the four-in-a-row limit of 19.505.5 does not apply in the GMU Zone)

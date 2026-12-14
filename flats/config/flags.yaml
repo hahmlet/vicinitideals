@@ -371,7 +371,7 @@ types:
     approved_on: null
     raised_from: [PARKING_STALLS_ASSIGNED]
   PARKING-STRIP-DRAWN:
-    description: "Where Steph ruled the planted strip designed in, the plan's own sums missed with it but the court and drive as drawn stand clear of it; a note, the colour unchanged"
+    description: "The plan's own sums missed with the planted strip, but the court and drive as drawn stand clear of it: where Steph ruled the strip designed in, and (rel19-fix) where a zone holds the strip unbound and the plan screened without it was RED with it only on where it stood (Beaverton's 6 ft curb, rulings.yaml 2026-12-10-beaverton-parking-curb-owed); a note, the colour unchanged"
     kind: categorical
     risk: unlikely
     # A note only (rulings.yaml 2026-12-05-planted-strip-designed-in-*): below
