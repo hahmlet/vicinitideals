@@ -53,7 +53,7 @@ all individual jobs, one row per OM?"
 
 ## Open
 
-- Own lane since 12-14 (Steph: up to 10 at once): queue `om`, container
+- Own lane LIVE 12-14 (621d15649; Steph: up to 10 at once): queue `om`, container
   `worker-om`, `--autoscale=10,1`. Before, OM reading shared the 2-slot
   analysis lane with scenario computes, imports and exports.
 - A worker that dies mid-read leaves a job "Reading" and its email unanswered.
