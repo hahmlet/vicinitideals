@@ -9556,3 +9556,33 @@
     - flats/rules/fields.py
     - flats/score/screen.py
     - flats/config/flags.yaml
+
+- id: 2026-12-14-steps-inch-not-a-failure
+  kind: ruling
+  date: 2026-12-14
+  scope: {}
+  question: >-
+    The precast steps at a door land on the parking court, the drive lane,
+    past the lot line or in a required yard by a hair (rel19 bound, Portland
+    1S1E24DC07400: the back steps 0.1 ft past the north line). Should the
+    steps get the same allowance the building's own fit has (half a foot,
+    2026-09-25-tight-fit-green), so the lot is not red?
+  ruling: >-
+    "no, missing by about an inch is not a failure"
+  effect: >-
+    Horizontal: a door's steps that land on the court, the lane, past the lot
+    line or in a yard by 0.5 ft or less (the fit's tolerance, slack.yaml
+    fit_ft) pass, with the note FOUNDATION-STAIR-TIGHT (severity 1, below the
+    yellow line, as FIT-TIGHT); no room is kept for them and no RED. Past
+    0.5 ft the stair-room passes and 2026-11-20-stair-no-room-red-flag stand.
+    Vertical: the six-step cap and the entrance height already take the
+    ground model's error (foundation.yaml near_cap_in, 2 in): a door over by
+    that or less is not RED but YELLOW with FOUNDATION-NEAR-CAP or
+    ENTRANCE-GRADE-HELD (2026-11-20-foundation-near-cap-yellow, unchanged;
+    no wider vertical band).
+  source: Steph 2026-12-14 (question tool, relayed by the coordinator; rel19 move reader)
+  encoded_in:
+    - flats/ingest/foundation_cap.py
+    - flats/config/flags.yaml
+    - flats/config/reason_cites.yaml
+    - app/api/routers/ui_flats.py

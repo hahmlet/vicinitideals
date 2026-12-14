@@ -649,3 +649,50 @@ def test_a_share_counted_at_the_minimum_is_held_not_passed() -> None:
         rules(**{**half, "building_frontage_min_pct": 62}),
     )
     assert check(old, BUILDING_SHARE).verdict is Verdict.passes
+
+
+# --- a main street cut in two by a neighbour's notch (rel19-fix) ------------
+
+
+def test_a_street_cut_by_a_notch_lot_is_measured_whole() -> None:
+    """rel19 false GREEN, Gresham 1N3E31DD01800: Burnside meets the lot in
+    two pieces (128.7 and 91.3 ft) either side of a notch lot, and the
+    building's share was read on one piece (62.8%) where GDC 7.0420(J)(1)(a)
+    counts "the site's frontage" (about 36% of 220 ft). On a corner lot
+    :func:`street_chains` keeps the two runs apart; the building's share is
+    summed over both."""
+    from shapely.geometry import Polygon
+
+    from flats.fit.frontage import building_runs_bounded, same_street_groups, street_chains
+
+    ring = [
+        (0, 0, 90, 0, F), (90, 0, 90, 40, S), (90, 40, 130, 40, R), (130, 40, 130, 0, S),
+        (130, 0, 220, 0, F), (220, 0, 220, 150, SS), (220, 150, 0, 150, R), (0, 150, 0, 0, S),
+    ]
+    edges = _edges(ring, [0.0, 90.0])
+    lot = Polygon([(x1, y1) for x1, y1, *_ in ring])
+    chains = street_chains(edges)
+    assert len(chains) == 3  # two pieces of the front street, and the side street
+    groups = same_street_groups(chains)
+    front = [k for k, c in enumerate(chains) if c[0].cls is F]
+    assert sorted(groups[front[0]]) == sorted(front)
+    # The building fills 80 of the second piece's 90 ft: 89% of that piece,
+    # 80 of 180 ft of the street.
+    building = box(135, 6, 215, 31)
+    shares = building_runs_bounded(lot, edges, building, 16.0)
+    for k in front:
+        assert shares[k][0] == pytest.approx(100.0 * 80 / 180, abs=1.5)
+    # The side street stays its own street.
+    (side,) = [k for k in range(len(chains)) if k not in front]
+    assert groups[side] == [side]
+
+
+def test_a_through_lots_two_ends_stay_two_streets() -> None:
+    from flats.fit.frontage import same_street_groups, street_chains
+
+    through = _edges(
+        [(0, 0, 80, 0, F), (80, 0, 80, 120, S), (80, 120, 0, 120, F), (0, 120, 0, 0, S)], [0.0]
+    )
+    chains = street_chains(through)
+    assert len(chains) == 2
+    assert same_street_groups(chains) == [[0], [1]]

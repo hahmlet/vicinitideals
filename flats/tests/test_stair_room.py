@@ -836,3 +836,81 @@ def test_next_room_keeps_the_court_fixes_withheld(green) -> None:
     kept = dataclasses.replace(s, design=s.design.reserving(StairRoom(passes=1, fixes_tried=((6.0, 0.0, 1.0),))))
     got = fc.next_room(kept)
     assert got is not None and got.passes == 2 and got.fixes_tried == ((6.0, 0.0, 1.0),)
+
+
+# --- a hair past clear (Steph 2026-12-14) ---------------------------------------
+
+
+def test_steps_a_tenth_of_a_foot_past_the_lot_line_pass_with_the_tight_note() -> None:
+    """Steph 2026-12-14 (rulings.yaml 2026-12-14-steps-inch-not-a-failure):
+    "no, missing by about an inch is not a failure" (rel19, Portland
+    1S1E24DC07400, back steps 0.1 ft past the north line). Inside the fit's
+    half foot the landing is no hit -- no room kept, no RED -- and is kept
+    to be noted."""
+    s = foundation_settings.load()
+    run = model.unit_run_in(1, s) / 12  # 3.5 ft
+    # The frame sets the drawn wall 0.13 ft off the plan's (the stretch onto
+    # the ring), so the line sits 0.23 ft in from the plan foot: 0.1 ft past.
+    lot = shapely.box(-10, -(run - 0.23), 100, 90)
+    got = _room([_door("front", 10.0, 1)], lot=lot)
+    assert got["hits"] == []
+    assert [(h["hits"], h["by_ft"]) for h in got["tight"]] == [(fc.LOT_LINE, pytest.approx(0.1, abs=0.03))]
+    assert all(v == 0.0 for v in got["need"].values())
+
+
+def test_steps_six_tenths_past_the_lot_line_still_have_no_room() -> None:
+    s = foundation_settings.load()
+    run = model.unit_run_in(1, s) / 12
+    lot = shapely.box(-10, -(run - 0.73), 100, 90)  # 0.6 ft past (see above)
+    got = _room([_door("front", 10.0, 1)], lot=lot)
+    assert [h["hits"] for h in got["hits"]] == [fc.LOT_LINE]
+    assert got["hits"][0]["by_ft"] == pytest.approx(0.6, abs=0.03)
+    assert "tight" not in got
+    assert got["need"]["lot_ft"] == pytest.approx(run, abs=0.01)
+
+
+def test_steps_a_hair_onto_the_court_pass_with_the_tight_note() -> None:
+    s = foundation_settings.load()
+    run = model.unit_run_in(4, s) / 12  # 75 in
+    got = _room([_door("back", 20.0, 4)], lot=shapely.box(-10, -15, 100, 90), standoff=run - 0.3)
+    assert got["hits"] == [] and [h["hits"] for h in got["tight"]] == [fc.COURT]
+
+
+def test_the_tight_note_rides_below_the_yellow_line(green) -> None:
+    from flats.score import flags as flag_plan
+    from flats.score.flags import Colour
+
+    tight = [{"door": "front door 1", "risers": 1, "run_ft": 3.5, "hits": fc.LOT_LINE, "by_ft": 0.1}]
+    facts = {"state": "fits", "words": "foundation: fits", "stair_room": {"hits": [], "tight": tight}}
+    out = fc._apply(green.signed, facts)
+    assert out.colour is Colour.green
+    (flag,) = [f for f in out.flags if f.code == fc.STAIR_TIGHT_FLAG]
+    assert flag_plan.severity_of(flag, flag_plan.registry()) < flag_plan.colour_rules().yellow_at_severity
+    assert "2026-12-14" in flag.source and "front door 1" in flag.source
+    assert fc._apply(out, facts) == out  # idempotent
+
+
+# --- a yard nobody can answer (rel19-fix) -----------------------------------------
+
+
+def test_steps_only_in_a_yard_the_code_leaves_open_are_held_not_red(green) -> None:
+    """Wilsonville PDR3 31W24DB00800 (rel19 move read, finding 5): the
+    street-side yard is 20% of a lot width nobody measured (RULE-AMBIGUOUS
+    setback_street_side_ft) and the steps cleared the narrower figure. A
+    yard-only landing on an unanswered setback is YELLOW with the flag, never
+    RED; on a signed setback, or with a hit off the yard, it is RED."""
+    from flats.score.flags import Colour
+
+    yard = [{"door": "front door 1", "risers": 3, "run_ft": 5.3, "hits": fc.YARD, "by_ft": 4.0}]
+    tied = dataclasses.replace(green, rules=dataclasses.replace(green.rules, ambiguous=("setback_street_side_ft",)))
+    out = fc.no_room(_with_hits(tied, hits=yard))
+    for x in (out.signed, out.screening):
+        assert x.colour is Colour.yellow and not any(b.check == fc.STAIR_CHECK for b in x.binds)
+        (flag,) = [f for f in x.flags if f.code == fc.STAIR_ROOM_FLAG]
+        assert "setback_street_side_ft" in flag.source and "held YELLOW" in flag.source
+    assert fc.yard_unsettled(tied, yard) == ("setback_street_side_ft",)
+    # Signed setbacks: RED as before.
+    signed = dataclasses.replace(green, rules=dataclasses.replace(green.rules, ambiguous=(), untrusted=()))
+    assert fc.no_room(_with_hits(signed, hits=yard)).signed.colour is Colour.red
+    # A landing past the lot line binds whatever the yard reads.
+    assert fc.no_room(_with_hits(tied, hits=[*yard, HITS[1]])).signed.colour is Colour.red

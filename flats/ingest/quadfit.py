@@ -8880,7 +8880,93 @@ def screen_lot(
         )
 
     got = road_range_checked(lot, designs, whole(designs), again=whole)
-    return street_side_drive_checked(lot, designs, got, again=whole)
+    got = street_side_drive_checked(lot, designs, got, again=whole)
+
+    def unstripped(marked: QuadfitLot, some: Sequence[Design]) -> list[Screened]:
+        return screen_lot(
+            marked, some, rules=_Waived(rules, (STRIP_FIELD,)),  # type: ignore[arg-type]
+            policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
+        )
+
+    return strip_held_checked(lot, designs, got, again=unstripped)
+
+
+def _strip_held_red(s: Screened, lot: QuadfitLot) -> bool:
+    """Whether ``s`` is RED only on checks its placement decides
+    (:data:`STRIP_PLACED`), in a zone that holds a planted strip off the lot
+    lines it has not bound (``parking_lot_line_buffer_binds`` unset: Steph
+    2026-10-04, "Let's have strips be a flag for yellow at this time";
+    Beaverton's 6 ft curb, rulings.yaml 2026-12-10-beaverton-parking-curb-owed,
+    "never RED")."""
+    if not _red(s) or s.rules is None:
+        return False
+    facts = lot.facts
+    if facts.strip_waived or facts.strip_drawn or facts.stalls_assigned:
+        return False
+    strip = lot_line_buffer_ft(s.rules)
+    if strip <= 0 or s.rules.get("parking_lot_line_buffer_binds") is True:
+        return False
+    binds = [b for x in (s.screening, s.signed) for b in x.binds]
+    failed = {b.check for b in binds} | set(_fails(s))
+    if not failed or not failed <= STRIP_PLACED:
+        return False
+    return not any(
+        b.check in ("fit_ft", "fit_across_ft", STEEP_GROUND) and (b.shortfall or 0.0) > STRIP_REACH * strip
+        for b in binds
+    )
+
+
+def strip_held_checked(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    got: list[Screened],
+    *,
+    again: Callable[[QuadfitLot, Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """``got`` with each plan RED only where it stands
+    (:func:`_strip_held_red`) screened once more, the whole way -- the fit,
+    every re-placement, the six-step cap and the room for the steps -- on
+    rules that state no strip (rel19-fix, Beaverton's 6 ft curb).
+
+    :func:`strip_waived` reads the plan again without the strip inside the
+    chain, so it reaches only a miss the fit's sums make; a placement the
+    strip pushed onto steeper ground, against a lot line or out of room for
+    its steps fails after it, on checks it never saw (rel19 bound: 184
+    Beaverton lots RED where the ruling says YELLOW), and on a roomy lot the
+    strip moved a building that stood clear of it to a spot that fails (29
+    lots). So, once, on the answer every search kept:
+
+    1. The plan without the strip, marked drawn
+       (:attr:`LotFacts.strip_drawn`). Kept where it is not RED and its
+       drawn court (and lane, where the strip reaches it) stands the
+       strip's width off every lot line that is not a street
+       (:func:`strip_drawn_clear`): the strip is kept as drawn, a note
+       below the yellow line (PARKING-STRIP-DRAWN). Measured, not assumed.
+    2. Else the plan without the strip, marked waived
+       (:attr:`LotFacts.strip_waived`). Kept where it is not RED: YELLOW
+       with PARKING-STRIP-UNCONFIRMED, never GREEN.
+    3. Else the RED stands.
+
+    Only ever RED -> YELLOW, or RED -> the colour of a drawn plan that keeps
+    the strip."""
+    todo = [i for i, s in enumerate(got) if _strip_held_red(s, lot)]
+    if not todo:
+        return got
+    out = list(got)
+    drawn = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, strip_drawn=True))
+    left: list[int] = []
+    for i, a in zip(todo, again(drawn, [designs[i] for i in todo])):
+        if not _red(a) and strip_drawn_clear(a, lot, got[i].rules):
+            out[i] = a
+        else:
+            left.append(i)
+    if not left:
+        return out
+    waived = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, strip_waived=True))
+    for i, a in zip(left, again(waived, [designs[i] for i in left])):
+        if not _red(a):
+            out[i] = a
+    return out
 
 
 def _screen_lot_whole(
@@ -10666,6 +10752,26 @@ STRIP_MOVES: frozenset[str] = COURT_SHAPED | {"fire_access_ft", STEEP_GROUND}
 #: lot cut here stays RED where a reading might have made it a question --
 #: a false red, never a false green.
 STRIP_REACH = 3.0
+
+#: The checks a plan's PLACEMENT decides -- where the building, its court,
+#: its drive and its steps stand -- which a planted strip held off the lot
+#: lines can push into failing: :data:`STRIP_MOVES` and the checks measured
+#: on the drawn plan after the fit (the steps at the doors, the drive's gap
+#: to a lot line and its way to a street, the frontage shares, the wall
+#: openings and the maximum front setback). A RED on any other check (a
+#: height, a lot size, the use) is the strip's whatever it does.
+STRIP_PLACED: frozenset[str] = STRIP_MOVES | {
+    foundation_cap.CHECK,
+    foundation_cap.STAIR_CHECK,
+    screen_mod.DRIVEWAY_LOT_LINE,
+    screen_mod.DRIVE_NO_STREET_CHECK,
+    "parking_frontage_share",
+    "parking_frontage_width",
+    "driveway_frontage_share",
+    "building_frontage_min_pct",
+    "wall_opening_gap_ft",
+    "front_setback_max_ft",
+}
 
 
 def strip_waived(
