@@ -1516,7 +1516,8 @@ def test_wilsonville_greenway_is_the_city_layer_and_the_state_line_together() ->
     """WDC 4.504: the greenway boundary is the state's, "defined on the City
     of Wilsonville Zoning and Comprehensive Plan Maps" (FOLLOWUPS 232). The
     file is the city's adopted layer (its one hole filled) unioned with the
-    faces where the state's 1976 line runs upland of it, EDGE_FT 0, and it
+    faces where the state's 1976 line runs upland of it, EDGE_FT 0, plus
+    what the city's June 2023 greenway map adds (traced, EDGE_FT 22), and it
     says so. No ruling makes it RED."""
     import json
 
@@ -1536,8 +1537,15 @@ def test_wilsonville_greenway_is_the_city_layer_and_the_state_line_together() ->
     assert "Map___Landuse_Dataset/FeatureServer/2" in src["city"]
     assert "AD_Willamette_River_Greenway" in src["line"]
     feats = doc["features"]
-    assert {f["properties"]["EDGE_FT"] for f in feats} == {0.0}
-    assert sorted({f["properties"]["HOW"] for f in feats}) == ["city", "lens"]
+    # The city's June 2023 map (FOLLOWUPS 263 D15, 2026-12-13): the one traced
+    # piece, its edge the drawn line's half-width plus the fit's residual.
+    assert {f["properties"]["EDGE_FT"] for f in feats if f["properties"]["HOW"] != "map2023"} == {0.0}
+    assert sorted({f["properties"]["HOW"] for f in feats}) == ["city", "lens", "map2023"]
+    [drawn] = [f for f in feats if f["properties"]["HOW"] == "map2023"]
+    assert drawn["properties"]["EDGE_FT"] == 22.0 and drawn["properties"]["FIT_P80_FT"] < 10
+    assert 14 < shape(drawn["geometry"]).area / 43560 < 16
+    assert "willamette-river-greenway-2023-06.map-only.pdf" in src["map2023"]
+    assert "4.500 - 4.515" in src["map2023"]
     city = [shape(f["geometry"]) for f in feats if f["properties"]["HOW"] == "city"]
     assert len(city) == 2 and all(not g.interiors for g in city)
     for f in feats:
@@ -1582,7 +1590,14 @@ def test_a_wilsonville_lot_in_the_greenway_is_a_closer_look_and_never_green() ->
     lens = max((shape(f["geometry"]) for f in doc["features"] if f["properties"]["HOW"] == "lens"),
                key=lambda g: g.area)
     assert lens.area / 43560 > 18
-    for inside in (square_at(city), square_at(lens)):
+    drawn = max((shape(f["geometry"]) for f in doc["features"] if f["properties"]["HOW"] == "map2023"),
+                key=lambda g: g.area)
+    # a lot just outside the drawn piece, inside its 22 ft line, is reached too
+    outside = drawn.buffer(15).difference(whole)
+    near = square_at(max(getattr(outside, "geoms", [outside]), key=lambda g: g.area)).intersection(
+        outside
+    )
+    for inside in (square_at(city), square_at(lens), square_at(drawn), near):
         on = lot(inside)
         assert traced_permits_on(on) == key and open_space_on(on) == ()
         assert traced_permits_on(lot(inside, jurisdiction="milwaukie")) == ()
