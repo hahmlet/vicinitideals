@@ -531,3 +531,31 @@ def test_a_court_fed_at_its_end_the_car_cannot_use_is_red(
     result = run(facts(fire_route_ft=140.0, fire_route_tried=True, **lot), rules(**values))
     assert "court_turns" in result.unchecked and FACT_UNOBSERVED in result.reasons
     assert result.triage is not Triage.green
+
+
+def test_sandy_s_one_row_court_is_driven_at_its_printed_22_ft() -> None:
+    """Sandy SDC 17.98.60 (C) prints 22 ft for a single-sided two-way aisle
+    at 90 degrees, 25 only where stalls face across it; the pod draws one row.
+    Held at 25 until the car had been asked the 22 ft courts (sandy-aisle,
+    2026-12-13): every Sandy court is searched there, and the 25 ft court's
+    own dead-end and deeper-aisle fixes stay offered -- the 22 ft court 3 ft
+    deeper IS that court -- so a lot it fit is not lost."""
+    from flats.designs.model import load_catalog
+    from flats.rules.loader import load_rules
+    from flats.rules.resolver import RuleSet
+
+    rules = RuleSet(load_rules()).resolve("or/clackamas/sandy", "R-3")
+    assert rules.get("parking_aisle_two_way_ft") == 22
+    drawn = [court_shape(d, rules) for d in load_catalog().active()]
+    assert any(s is not None and s.aisle_ft == 22.0 for s in drawn)
+    for shape in drawn:
+        if shape is not None:
+            assert not isinstance(turns.fixes(shape), turns.Unsearched), shape.key
+    narrow, wide = turns.parse("8|9|18|22|0|0"), turns.parse("8|9|18|25|0|0")
+    offered = turns.fixes(narrow)
+    assert isinstance(offered, tuple) and offered
+    for fix in turns.fixes(wide):  # type: ignore[union-attr]
+        if fix.stall_ft:
+            continue
+        same = fix._replace(aisle_ft=fix.aisle_ft + 3.0)
+        assert any(all(a <= b for a, b in zip(g, same)) for g in offered), same

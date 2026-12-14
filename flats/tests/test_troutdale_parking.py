@@ -149,10 +149,10 @@ def test_twenty_five_feet_is_the_widest_aisle_in_the_corpus() -> None:
 
     assert widest[TROUTDALE] == 25
     assert max(widest.values()) == 25
-    # Sandy (FOLLOWUPS 53, 2026-10-07) joins at 25: 17.98.60 C prints 25 feet
-    # double sided, held for both directions.
+    # Sandy (FOLLOWUPS 53, 2026-10-07) joined at 25 (17.98.60 C's double-sided
+    # figure, held for both directions) and left on 2026-12-13 (sandy-aisle):
+    # the pod draws one row, so its single-sided 22 two-way is the court's.
     assert sorted(k for k, v in widest.items() if v == 25) == [
-        "or/clackamas/sandy",
         "or/multnomah/_unincorporated",
         TROUTDALE,
     ]
