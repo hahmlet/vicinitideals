@@ -992,12 +992,11 @@ datasets:
       list, and since FOLLOWUPS 229 for ZDO 1007's road dedication, as
       flats/geom/street_class.py's street_row_clackamas (dedication only,
       access false), whose Metro streets also give the county layer's
-      half-widths. Read a third way since 2026-11-30 (lane
-      dedicate-sandy-glad) as street_row_clackamas_city, for Gladstone's and
-      Sandy's dedications: it ranks nothing it draws, so only a street it
-      leaves out that Metro and OpenStreetMap both call local reads. serves
-      stays the county's: listing the cities would bring the county's access
-      spacing to them. No corner-lot or access reading moves with it.
+      half-widths. Read for Gladstone's and Sandy's dedications from
+      2026-11-30 (lane dedicate-sandy-glad) until their own TSP figures were
+      traced (FOLLOWUPS 263 D9, 2026-12-13); still read for county roads in
+      Canby, Gladstone, Sandy and Molalla by the driveway spacing's
+      county_roads. serves stays the county's.
 
   street_class_tualatin:
     kind: arcgis
@@ -1054,10 +1053,14 @@ datasets:
       2026-12-12; 775 lines, every one classed). class, by owner: Local 429
       City, 61 Private, 2 County, 2 State; Neighborhood Collector 179 City,
       2 County; Collector 56 County, 1 State; Arterial 31 County, 4 State;
-      Major Arterial 6 State, 2 County. The classes are the 2014 TSP's
-      (Figure 4-6). Read only for driveway spacing (TSP Table 4-8;
-      flats/config/driveway_spacing.yaml, FOLLOWUPS 263); positional
-      matching, as the names carry their own spacing ("NW  257TH AVE").
+      Major Arterial 6 State, 2 County. The classes are the TSP's (Figure
+      4-6). Since 2026-12-13 (FOLLOWUPS 263 D9) the screen reads a copy of
+      this layer held in the repository, checked against the 2022-amended
+      TSP's Figure 4-6 and corrected where its colour differs
+      (flats/config/areas/or/multnomah/troutdale/street-class.geojson,
+      driveway_spacing.SPACING_MAPS street_class_troutdale ``traced``), so
+      the snapshot's copy is no longer read; kept registered as the copy's
+      source. Read only for driveway spacing (TSP Table 4-8).
 
   street_class_gresham:
     kind: arcgis

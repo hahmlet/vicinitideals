@@ -89,6 +89,9 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # flats/roof-rereads; added at rel8 assembly 2026-11-12).
         "hillsboro_downtown_plan_district",
         "inside_mapped_use_area",
+        # Gresham's Urban Services Boundary, Comprehensive Plan Vol. 2 App. B Map AB-1,
+        # for Multnomah County's LR5/LR7/MR4 state lot-size cap (FOLLOWUPS 257, 2026-12-13).
+        "inside_urban_service_district",
         # King City's Kingston Terrace Regulating Plan reserves, Figure 16.114-9
         # traced (wash-gaps-2, 2026-12-05).
         "king_city_regulating_plan_reserved",

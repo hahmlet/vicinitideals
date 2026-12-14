@@ -1,0 +1,7 @@
+{
+  "url": "https://www.woodvillageor.gov/wp-content/uploads/2017-06-27_WV-TSP_Final.pdf",
+  "retrieved": "2026-12-13",
+  "sha256": "7d163fc7501d516e9ac40fc0d2e3bf59bb5fada6b2691372af5742a5508f5d53",
+  "extractor": "flats-html-text/9",
+  "note": "Single targeted download, no challenge served. The host robots.txt disallows /wp-content/uploads/; coordinator ruled 2026-12-13 that one targeted download of an official public document is not crawling."
+}

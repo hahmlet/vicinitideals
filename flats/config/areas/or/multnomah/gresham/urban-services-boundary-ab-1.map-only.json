@@ -1,0 +1,13 @@
+{
+  "status": "map only, needs tracing",
+  "source_url": "https://greshamoregon.gov/globalassets/government/city-codes-and-policies/comprehensive-plan/comprehensive-plan---volume-2---appendix-a-i.pdf",
+  "retrieved": "2026-12-13",
+  "sha256": "1b2e1e8f9a803d7ee525296e992183553f34d7c9f51db31974b332ea60e8962d",
+  "sha256_scope": "whole source file as downloaded",
+  "source_pages": "AB-1",
+  "pages_in_file": 1,
+  "source_pdf_pages": [
+    3
+  ],
+  "note": "Gresham Community Development Plan Vol 2 Appendix B, Urban Services Boundary Map AB-1, rev 04/2025 (Ord. 1605 eff 2005-06-02; Ord. 1855 eff 2025-04-17). Table 1 (AB-2) is in the stored text cp.vol2.appendices-a-i.txt."
+}

@@ -163,3 +163,8 @@ def test_municode_answers_cannot_tell_rather_than_guessing() -> None:
     # because the wrong answer sends somebody re-fetching a stored chapter.
     assert document_key("https://library.municode.com/or/troutdale/codes?nodeId=CH3ZODI") is None
     assert document_key("https://api.municode.com/PublicationPdfDownload/1813") is None
+
+
+def test_molalla_publishing_its_own_tsp_is_official() -> None:
+    url = "https://www.cityofmolalla.com/files/sharedassets/public/v/1/transportation-system-master-plan-september-2018.pdf"
+    assert authority_for(url) is Authority.official

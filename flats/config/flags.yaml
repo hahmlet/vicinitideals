@@ -2891,6 +2891,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-INSIDE-URBAN-SERVICE-DISTRICT:
+    description: "Whether this unincorporated lot lies inside an urban service district boundary, where state law caps a fourplex's minimum lot size at 7,000 sq ft (OAR 660-046-0020(8), 660-046-0220(2)(a)(B))"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Gresham's Urban Services Boundary map (Comprehensive Plan Vol. 2, Appendix B); a lot the traced line cuts is read by hand"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
   FACT-LOCAL-STREET:
     description: "Whether the lot's street is classed a local street"
     kind: categorical
