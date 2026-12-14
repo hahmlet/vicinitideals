@@ -411,7 +411,7 @@ types:
     absorbs: parking
     resolution: measurement
     scope: per_lot
-    key: [lot, design]
+    key: [lot]
     path: "Survey the lot lines beside the drive and court; at the site plan keep the strip planted between the paving and the neighbours' lines, or move the building to make room"
     priority: next
     status: pending

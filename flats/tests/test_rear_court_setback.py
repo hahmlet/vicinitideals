@@ -198,6 +198,9 @@ def screen_lot(
     return screen(
         rules,
         LotFacts(
+            # 2026-12-14 (rel20 pack): read clear of Troutdale's new driveway
+            # spacing (drive-spacing-3); the court is what is tested here.
+            driveway_spacing="clear",
             lot_sqft=20_000,
             frontage_ft=100,
             lot_width_ft=100,
@@ -844,7 +847,12 @@ def _screened_for(lot: QuadfitLot, rules, *, court, facts: LotFacts):
     ), policy
 
 
-GOOD_FACTS = dict(lot_sqft=20_000, frontage_ft=100, lot_width_ft=100, lot_depth_ft=200)
+# 2026-12-14 (rel20 pack): drive-spacing-3 gave Troutdale (these stub rules'
+# place) a driveway-spacing rule; these lots are read clear of it, the
+# court being what is tested here.
+GOOD_FACTS = dict(
+    lot_sqft=20_000, frontage_ft=100, lot_width_ft=100, lot_depth_ft=200, driveway_spacing="clear"
+)
 
 
 def test_the_final_drawing_takes_a_short_troutdale_court_out_of_green() -> None:
