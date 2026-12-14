@@ -987,6 +987,10 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # Washington County's Goal 5 Historic/Cultural layer description (holds-hist,
         # 2026-12-05), kept for what the layer holds: a GIS description, no sections.
         "or/washington/_unincorporated/goal5-cultural-resources.layer-description.txt",
+        # DLCD's "Where Parking Reforms Apply" (parking-cap-270, FOLLOWUPS 270,
+        # 2026-12-13), kept for which cities the climate-friendly parking rules
+        # reach: an agency's list of places, no section numbers.
+        "or/dlcd.cfec.where-parking-reforms-apply.txt",
     }
     assert _doc_ids(["or/clackamas/_unincorporated/roadway.320.txt"]) == {"320"}
 
