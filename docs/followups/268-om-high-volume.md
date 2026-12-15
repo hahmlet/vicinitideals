@@ -43,3 +43,48 @@ review page: `app/templates/email_deal_review.html`; create path:
 Evidence so far: one real OM (Fran-Mar, 22 units) -- 20/20 fields boxed, 12 rent-roll
 lines, 6 expenses summing to the OM's total to the cent; one real internal
 disagreement (taxes). One OM is not a measurement.
+
+## Steph's review of Willamette Pointe (12-14, email 906f3e7b, upload batch)
+
+1. "Currently 100% occupied" vs a 95% occupancy on the summary is NOT a
+   conflict: a point-in-time occupancy vs the underwriting vacancy. Steph's
+   model: income at 100% of rent, then the org's vacancy rate (set per
+   organization, changeable per deal) -- an org default does not exist yet
+   (the wizard takes stabilized occupancy from market data or 100%).
+2. Building SF vs the rent roll's unit SF: call it out only when more than
+   20% apart (gross vs rentable is expected).
+3. RUBS $33,780 is printed apart from Other Income $2,160; the reader has one
+   other_income field, took $2,160, and RUBS reached nothing. Fix: copy each
+   income line other than rent (RUBS, laundry, parking, pet, other) as its own
+   line, like expense lines.
+4. The rent roll x 12 ($479,451) equals the statement's Gross Potential Income
+   ($443,508 rent + $33,780 RUBS + $2,160 other = $479,448): the rent roll's
+   "current rent" carries RUBS and other income (Steph's read; confirmed).
+   Taking the rent roll as rent AND RUBS as income counts RUBS twice.
+5. Unit 1590B (no current rent, market $1,499): Steph reads it as leased, the
+   data not in yet; the unit should count (24 units, not 23).
+
+Steph's answers (12-14): 4 = statement rent, RUBS apart, unit rents scaled
+(`app/services/om_rent.py`); 5 = the statement's remainder after the listed
+units, shared evenly, else market rent, else the type's average; vacancy =
+the org's existing "Stabilized Occupancy" setting, which deal setup and the
+import step now use (they used a market estimate / a fixed 95%).
+
+## Steph's review of Churchill Village + Preble Way (12-14)
+
+- Churchill (c2aae889): the only statement is a pro forma, so the reader
+  skipped it, and wrote no unit lines for a unit-by-unit rent roll. Rule now:
+  read a pro-forma-only statement (one note), always write unit lines.
+- Property tax: take the assessor's / tax statement's figure; note only when
+  the other tax is more than 5% off.
+- No notes on comps, a year-built span ending in the printed year, where the
+  ZIP appears, or values read from an image.
+- "If Claude read it, write it in": every value read is filled in now; the
+  ones not found as text on the page are marked (Preble's page 6 is a picture).
+- $ and commas on money; zoom on the OM pages; the cited-passage panel shows
+  only for the email; the deal-name step drops the "pages" boxes when the OM
+  lines are used (the lines ARE the import -- nothing is read again).
+- OPEN (asked Steph): cleaning addresses ("BAILEY HILL ROAD BETWEEN ...",
+  missing ZIPs). Oregon's address locator (`app/utils/geocoder.py`) does not
+  answer from VM 114 today (connection fails through the GIS proxy); the tax
+  lot / R number route needs each county's records.

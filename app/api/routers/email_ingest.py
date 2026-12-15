@@ -509,6 +509,8 @@ async def email_deal_review(
         "om_checks": summarize_checks(email_row.om_checks),
         "om_units": om_lines["unit"],
         "om_expenses": om_lines["expense"],
+        "om_income": om_lines["income"],
+        "om_income_types": _OM_INCOME_TYPES,
         "opex_categories": _opex_categories(),
         "om_ticked_of": sum(1 for f in all_fields if f["value"]),
         "first_source": first_source,
@@ -604,7 +606,7 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "label": spec.label,
             "kind": spec.kind,
             "id": str(s.id) if s is not None else None,
-            "value": (s.suggested_value or "") if s is not None else "",
+            "value": _shown(spec.kind, s.suggested_value) if s is not None else "",
             "printed": (s.printed_value or "") if s is not None else "",
             "state": (s.source_state or "unsourced") if s is not None else "missing",
             "page": s.source_page if s is not None else None,
@@ -614,6 +616,33 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "accepted": s.accepted if s is not None else None,
         })
     return rows
+
+
+def _shown(kind: str, value: str | None) -> str:
+    """A stored value as the review page shows it: $ and commas on money,
+    commas on areas (Steph 12-14). The create route reads either form."""
+    if not value:
+        return ""
+    if kind not in ("money", "area", "lot"):
+        return value
+    number = _form_decimal(value)
+    if number is None:
+        return value
+    text = "{:,.0f}".format(number)
+    if kind == "money":
+        return text.replace("-", "-$") if number < 0 else f"${text}"
+    return text
+
+
+def money_text(value: Any) -> str:
+    """$ and commas for a line amount on the review page (Jinja filter)."""
+    try:
+        return "${:,.0f}".format(float(value))
+    except (TypeError, ValueError):
+        return ""
+
+
+templates.env.filters["money"] = money_text
 
 
 def _opex_categories() -> tuple[str, ...]:
@@ -632,11 +661,11 @@ def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
 
     from app.services.om_pages import Box  # noqa: PLC0415
 
-    out: dict[str, list[dict]] = {"unit": [], "expense": []}
+    out: dict[str, list[dict]] = {"unit": [], "expense": [], "income": []}
     for s in suggestions:
-        if s.source_type != "om_reader" or not s.field_path.startswith(("om_unit_", "om_expense_")):
+        if s.source_type != "om_reader" or not s.field_path.startswith(_OM_LINE_PREFIXES):
             continue
-        kind = "unit" if s.field_path.startswith("om_unit_") else "expense"
+        kind = s.field_path.split("_")[1]
         try:
             values = _json.loads(s.printed_value or "{}")
         except ValueError:
@@ -657,6 +686,13 @@ def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
     return out
 
 
+#: The reader's line rows on the review page (FOLLOWUPS 264 / 268).
+_OM_LINE_PREFIXES = ("om_unit_", "om_expense_", "om_income_")
+
+#: Other-income line types offered on the review page -> label.
+_OM_INCOME_TYPES = {"other": "Other / RUBS", "parking": "Parking", "laundry": "Laundry"}
+
+
 def _om_line_result(form: Any) -> dict | None:
     """The ticked unit-mix and expense lines as a pro forma import result.
 
@@ -665,7 +701,7 @@ def _om_line_result(form: Any) -> dict | None:
     checked OM lines and the local model never runs. None when the review
     page carried no lines.
     """
-    paths = {k.split("__", 1)[0] for k in form if k.startswith(("om_unit_", "om_expense_"))}
+    paths = {k.split("__", 1)[0] for k in form if k.startswith(_OM_LINE_PREFIXES)}
     if not paths:
         return None
     units: list[dict] = []
@@ -690,6 +726,19 @@ def _om_line_result(form: Any) -> dict | None:
                 "name": name[:120], "count": int(num(f"{path}__count")),
                 "avg_sqft": num(f"{path}__sqft"), "avg_monthly_rent": num(f"{path}__rent"),
                 "confidence": 1.0,
+            })
+        elif path.startswith("om_income_"):
+            # RUBS, laundry, parking...: a flat monthly income line in the
+            # builder's import step (FOLLOWUPS 268), not a unit type.
+            label = str(form.get(f"{path}__label") or "").strip()
+            amount = num(f"{path}__amount")
+            if not label or amount <= 0:
+                continue
+            stype = str(form.get(f"{path}__type") or "other")
+            units.append({
+                "name": label[:120], "count": 0, "avg_sqft": 0.0,
+                "avg_monthly_rent": round(amount / 12, 2), "confidence": 1.0,
+                "mode": "flat", "stream_type": stype if stype in _OM_INCOME_TYPES else "other",
             })
         else:
             label = str(form.get(f"{path}__label") or "").strip()
@@ -1214,11 +1263,16 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
     for row in rows:
         if row.field_path in checked:
             row.accepted = True
-            if row.field_path.startswith(("om_unit_", "om_expense_")):
+            if row.field_path.startswith(_OM_LINE_PREFIXES):
                 continue
             typed = str(form.get(f"field_{row.field_path}") or "").strip()
-            if typed and typed != (row.suggested_value or ""):
-                row.suggested_value = typed
+            if not typed or typed == (row.suggested_value or ""):
+                continue
+            # The page shows "$4,699,000" for a stored "4699000": not a change.
+            old_n, new_n = _form_decimal(row.suggested_value or ""), _form_decimal(typed)
+            if old_n is not None and new_n is not None and old_n == new_n:
+                continue
+            row.suggested_value = str(new_n) if new_n is not None and old_n is not None else typed
 
 
 @ui_router.get("/ui/email-inbox/{inbound_email_id}/debug-log.txt")

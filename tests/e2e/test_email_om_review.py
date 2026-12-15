@@ -118,3 +118,23 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
     if checks.count():
         expect(checks.locator(".om-checks-head")).to_contain_text("checks tie")
         expect(checks.locator("li.om-check").first).to_be_visible()
+
+
+def test_review_page_zooms_the_om_only(logged_in_page: Page) -> None:
+    """Steph 12-14: zoom the OM pages without scaling the whole browser."""
+    email_id = os.environ.get("E2E_OM_EMAIL_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_EMAIL_ID not set (needs an email the OM reader has read)")
+    page = logged_in_page
+    page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
+    first = page.locator(".om-page").first
+    expect(first).to_be_visible(timeout=15_000)
+    before = first.bounding_box()["width"]
+    form_width = page.locator("#om-form").bounding_box()["width"]
+    page.locator(".om-zoom button[title='Zoom in']").click()
+    page.locator(".om-zoom button[title='Zoom in']").click()
+    expect(page.locator("#om-zoom-pct")).to_have_text("150%")
+    assert first.bounding_box()["width"] > before * 1.4
+    assert abs(page.locator("#om-form").bounding_box()["width"] - form_width) < 2  # the rest stays put
+    page.locator(".om-zoom button[title='Fit the page to the pane']").click()
+    expect(page.locator("#om-zoom-pct")).to_have_text("100%")

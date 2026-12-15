@@ -74,7 +74,8 @@ async def test_reader_success_logs_each_field():
 
 
 @pytest.mark.asyncio
-async def test_persist_om_fields_only_found_values_prefill(session):
+async def test_persist_om_fields_fills_in_every_value_read(session):
+    """Steph 12-14: a value not boxed on its page is filled in all the same."""
     org, _user = await seed_org(session)
     row = InboundEmail(id=uuid.uuid4(), org_id=org.id, sender_email="s@x.com",
                        status="processing", proforma_task_ids=[], attachments_meta=[])
@@ -94,14 +95,15 @@ async def test_persist_om_fields_only_found_values_prefill(session):
     assert price.suggested_value == "1000000"
     assert price.source_state == "boxed" and price.source_page == 2 and price.source_task_id == "t1"
     assert price.source_boxes == [{"x0": 0.1, "y0": 0.2, "x1": 0.3, "y1": 0.25}]
-    assert rows["noi"].suggested_value is None  # cited but not found on the page
+    assert rows["noi"].suggested_value == "80000"  # cited, not found on the page: still filled in
+    assert rows["noi"].source_state == "quoted"
     assert rows["noi"].printed_value == "$80,000"
 
 
 @pytest.mark.asyncio
-async def test_persist_om_lines_numbers_each_kind_and_prefills_found_ones(session):
+async def test_persist_om_lines_numbers_each_kind_and_fills_them_in(session):
     """FOLLOWUPS 264: each unit-mix and expense line is stored with its page;
-    only a line whose amount was found carries suggested_value."""
+    every readable line carries suggested_value (Steph 12-14), found or not."""
     import json
 
     from app.services.om_reader import OmLine
@@ -130,7 +132,8 @@ async def test_persist_om_lines_numbers_each_kind_and_prefills_found_ones(sessio
     assert json.loads(unit.suggested_value) == {"name": "2BR/1BA", "count": 20, "sqft": 890.0, "rent": 1550.0}
     assert unit.source_page == 4 and unit.source_boxes
     assert json.loads(rows["om_expense_1"].suggested_value)["amount"] == 30398.0
-    assert rows["om_expense_2"].suggested_value is None
+    assert json.loads(rows["om_expense_2"].suggested_value)["amount"] == 5400.0
+    assert rows["om_expense_2"].source_state == "quoted"
     assert json.loads(rows["om_expense_2"].printed_value)["label"] == "Reserves"
 
 
@@ -242,3 +245,30 @@ async def test_sent_in_by_anyone_else_goes_only_to_steph(monkeypatch):
 
 async def test_no_address_set_sends_nothing(monkeypatch):
     assert await _send(monkeypatch, _email_row(checks=_CHECKS_OK), to="") == []
+
+
+async def test_address_is_cleaned_only_on_a_site_match(monkeypatch):
+    """Steph 12-14: OM addresses are loose; Oregon's locator writes them out."""
+    from app.services.om_reader import OmField
+    from app.utils import geocoder
+
+    hits = {
+        "51376 Preble Way , La Pine, OR": {"match_addr": "51376 Preble Way, La Pine, OR, 97739",
+                                           "addr_type": "PointAddress", "score": 100},
+        "Bailey Hill Rd between W 18th & Village": {"match_addr": "Bailey Hill Road & West 18th Avenue",
+                                                    "addr_type": "StreetInt", "score": 100},
+    }
+
+    async def _geo(q, **kw):
+        assert kw.get("use_proxy") is False
+        return hits.get(q)
+
+    monkeypatch.setattr(geocoder, "geocode_oregon_address", _geo)
+    for printed, want in (("51376 Preble Way | La Pine, OR", "51376 Preble Way, La Pine, OR, 97739"),
+                          ("Bailey Hill Rd between W 18th & Village", "Bailey Hill Rd between W 18th & Village")):
+        f = OmField(key="address", printed=printed, normalized=printed, state="boxed")
+        reading = SimpleNamespace(fields=[f])
+        log: list[str] = []
+        await task._clean_address(reading, log)
+        assert f.normalized == want
+        assert log

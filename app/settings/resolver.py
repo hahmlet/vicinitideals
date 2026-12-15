@@ -20,6 +20,7 @@ All other fields:
 from __future__ import annotations
 
 import uuid
+from decimal import Decimal, InvalidOperation
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -237,3 +238,24 @@ async def resolve_timeline_defaults(
             }
 
     return result
+
+
+async def stabilized_occupancy(user: object | None, session: AsyncSession) -> Decimal:
+    """The Stabilized Occupancy (%) a new deal's rent starts with.
+
+    The organization's setting (user override where allowed), else the
+    system's 95; changeable on each deal afterwards. Steph 12-14: income is
+    the full rent, less the organization's vacancy -- not the OM's, and not
+    a market estimate.
+    """
+
+    value = None
+    if user is not None and getattr(user, "org_id", None) is not None:
+        value = await resolve_default(
+            "stabilized_occupancy_pct", user.id, user.org_id, session,  # type: ignore[attr-defined]
+        )
+    try:
+        occ = Decimal(str(value)) if value not in (None, "") else Decimal("95")
+    except InvalidOperation:
+        occ = Decimal("95")
+    return occ if Decimal(0) < occ <= Decimal(100) else Decimal("95")

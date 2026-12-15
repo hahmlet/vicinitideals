@@ -1,0 +1,111 @@
+"""The deal's rent per unit (FOLLOWUPS 268, Steph 12-14, Willamette Pointe).
+
+- a rent roll whose rents carry RUBS and other income is scaled to the
+  statement's rent; RUBS stays its own line
+- a unit with no current rent gets the statement's remainder, else its market
+  rent, else its type's average
+- the checks judge the printed rent roll: one that carries RUBS ties to rent
+  plus other income, and units with no rent still count
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+from app.services import om_checks
+from app.services.om_reader import OmField, OmLine
+from app.services.om_rent import settle_rents
+
+
+def _f(key, printed):
+    return OmField(key=key, printed=printed)
+
+
+def _unit(name, count, rent, market=""):
+    return OmLine(kind="unit", parts=[name, str(count), "931", rent, market])
+
+
+def _income(label, amount):
+    return OmLine(kind="income", parts=[label, amount])
+
+
+def _willamette(blank_market="$1,499"):
+    # 23 rent-paying units adding to $39,954.26 a month (rents incl. RUBS),
+    # and 1590B with no current rent.
+    units = [_unit("2/1.5", 22, "$1,737.00"), _unit("2/1.5", 1, "$1,740.26"),
+             _unit("2/1.5", 1, "", blank_market)]
+    fields = [_f("gross_rent", "$443,508"), _f("other_income", "$2,160"), _f("unit_count", "24")]
+    lines = [*units, _income("RUBS", "$33,780"), _income("Other Income", "$2,160")]
+    return fields, lines, units
+
+
+def test_a_rent_roll_carrying_rubs_is_scaled_to_the_statements_rent():
+    fields, lines, units = _willamette()
+    notes = settle_rents(fields, lines)
+    listed = units[:2]
+    year = sum(Decimal(str(u.values()["rent"])) * u.values()["count"] for u in listed) * 12
+    assert abs(year - Decimal("443508")) < 5
+    assert listed[0].values()["printed_rent"] == 1737.0
+    assert "share of RUBS and other income" in listed[0].values()["basis"]
+    assert any("include RUBS and other income" in n for n in notes)
+
+
+def test_a_blank_unit_gets_its_market_rent_when_the_statement_leaves_nothing():
+    fields, lines, units = _willamette()
+    notes = settle_rents(fields, lines)
+    blank = units[2].values()
+    assert blank["rent"] == 1499.0
+    assert blank["basis"] == "no current rent printed: its market rent"
+    assert units[2].prefill  # counted: Steph reads it as leased
+    assert any("Unit 2/1.5 has no current rent" in n and "leaves nothing for it" in n for n in notes)
+
+
+def test_a_blank_unit_gets_the_remainder_when_the_statement_counts_it():
+    units = [_unit("1BR", 9, "$1,000"), _unit("1BR", 1, "")]
+    fields = [_f("gross_rent", "$121,200")]  # 10,100 a month
+    settle_rents(fields, units)
+    assert units[1].values()["rent"] == 1100.0  # 10,100 - 9,000 a month
+    assert "statement's rent less the listed units" in units[1].values()["basis"]
+
+
+def test_an_unbelievable_remainder_falls_back():
+    units = [_unit("1BR", 9, "$1,000"), _unit("1BR", 1, "", "$1,050")]
+    notes = settle_rents([_f("gross_rent", "$129,600")], units)  # leaves 1,800: too much
+    assert units[1].values()["rent"] == 1050.0
+    assert any("not believable" in n for n in notes)
+
+
+def test_several_blank_units_share_the_remainder_evenly():
+    units = [_unit("1BR", 8, "$1,000"), _unit("1BR", 1, ""), _unit("1BR", 1, "")]
+    settle_rents([_f("gross_rent", "$120,000")], units)  # 10,000 a month
+    assert units[1].values()["rent"] == units[2].values()["rent"] == 1000.0
+    assert "shared evenly" in units[1].values()["basis"]
+
+
+def test_no_statement_and_no_market_rent_means_its_types_average():
+    units = [_unit("1BR", 2, "$1,000"), _unit("2BR", 1, "$2,000"), _unit("2BR", 1, "")]
+    settle_rents([], units)
+    assert units[2].values()["rent"] == 2000.0
+    assert units[2].values()["basis"] == "no current rent printed: the average of its unit type"
+
+
+def test_a_rent_roll_that_matches_gross_rent_is_left_alone():
+    units = [_unit("1BR", 10, "$1,000")]
+    assert settle_rents([_f("gross_rent", "$120,000"), _f("other_income", "$5,000")], units) == []
+    assert "basis" not in units[0].values() and units[0].values()["rent"] == 1000.0
+
+
+def test_checks_see_the_printed_rent_roll_and_count_the_blank_unit():
+    fields, lines, _units = _willamette()
+    checks = {c.key: c for c in om_checks.run_checks(fields, lines)}
+    assert checks["units"].outcome == "ties"  # 24, the blank unit counted
+    rr = checks["rent_roll"]
+    assert rr.outcome == "ties"
+    assert "include RUBS and other income" in rr.detail
+    assert "with no current rent left out" in rr.detail
+
+
+def test_income_lines_are_read_with_a_type():
+    assert _income("RUBS", "$33,780").values() == {"label": "RUBS", "amount": 33780.0, "type": "other"}
+    assert _income("Covered Parking", "$1,200").values()["type"] == "parking"
+    assert _income("Laundry Income", "$900").values()["type"] == "laundry"

@@ -121,10 +121,10 @@ async def test_review_page_shows_sources_and_prefills(session):
     resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", store)
     assert resp.status_code == 200, resp.text
     html = resp.text
-    # Found numbers are pre-filled; the unsourced NOI is not.
-    assert 'name="field_acquisition_cost" value="2450000"' in html
+    # Found numbers are pre-filled ($ and commas, Steph 12-14). This NOI was
+    # stored before every value read was filled in, so it stays blank.
+    assert 'name="field_acquisition_cost" value="$2,450,000"' in html
     assert 'name="field_noi" value=""' in html
-    assert "Claude read “$153,125”" in html
     # Source buttons carry the page; the page count comes from the PDF.
     assert "p. 2 ✓" in html
     # The whole OM is on the page, every page labelled with its number.
@@ -140,10 +140,12 @@ async def test_review_page_shows_sources_and_prefills(session):
     assert 'name="note_1" value="dismiss" required' in html
     assert "The name is spelled two ways." in html
     assert 'onclick="omFromButton(this)">p. 3</button>' in html
-    # Preset pre-selected, deal name and rent-roll pages pre-filled.
+    # Preset pre-selected, deal name pre-filled; no pages boxes, since the
+    # OM's own lines are the import (Steph 12-14).
     assert '<option value="value_add" selected>' in html
     assert 'value="Brittany Place Apartments"' in html
-    assert 'name="rev_pages_0" value="3"' in html
+    assert 'name="deal_name_0"' in html
+    assert 'name="rev_pages_0"' not in html
     assert "Pro forma NOI on p.5 differs" in html
 
 
@@ -240,7 +242,7 @@ async def test_create_deal_uses_preset_and_checked_numbers(session):
         select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id)
     )).scalars()}
     assert rows["acquisition_cost"].accepted is True
-    assert rows["acquisition_cost"].suggested_value == "$2,400,000"
+    assert rows["acquisition_cost"].suggested_value == "2400000"
     assert rows["unit_count"].accepted is True
     assert rows["noi"].accepted is None
     email_after = await session.get(InboundEmail, row.id)
@@ -353,7 +355,7 @@ async def test_review_page_lists_unit_and_expense_lines(session):
     assert "Rent roll and expenses" in body
     assert 'name="om_unit_1__name" value="2BR/1BA"' in body
     assert 'name="om_unit_1__on" value="1" checked' in body
-    assert 'name="om_expense_1__amount" value="30398"' in body
+    assert 'name="om_expense_1__amount" value="$30,398"' in body
     # Amount not found on its page: shown, but unticked.
     assert 'name="om_expense_2__on" value="1" >' in body
     assert 'id="om-exp-total"' in body

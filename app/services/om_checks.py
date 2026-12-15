@@ -22,7 +22,7 @@ from decimal import Decimal
 from typing import Any
 
 #: Bump when a check is added or its tolerance changes (the ledger groups by it).
-CHECKS_VERSION = 1
+CHECKS_VERSION = 2  # 2: rent roll carrying RUBS / other income ties; blank units count
 
 #: Fields the checks read; the second look re-copies the ones a failed check names.
 CHECK_FIELDS: tuple[str, ...] = (
@@ -114,6 +114,11 @@ def _lines(lines: Sequence[Any], kind: str) -> list[dict[str, Any]]:
     return [v for ln in lines if ln.kind == kind and (v := ln.values()) is not None]
 
 
+def _printed(unit: dict[str, Any]) -> float | None:
+    """A unit line's rent as printed (``rent`` may be a worked-out one)."""
+    return unit["printed_rent"] if "printed_rent" in unit else unit.get("rent")
+
+
 def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
     v = field_values(fields)
     expenses = _lines(lines, "expense")
@@ -145,7 +150,10 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
         vac = v.get("vacancy_loss")
         if vac is None and "vacancy_pct" in v:
             vac = gross * v["vacancy_pct"] / 100
-        income = gross + v.get("other_income", Decimal(0)) - abs(vac or Decimal(0))
+        from app.services.om_rent import other_income_total  # noqa: PLC0415
+
+        other = other_income_total(fields, lines) or Decimal(0)
+        income = gross + other - abs(vac or Decimal(0))
     noi_fields = ("noi", "operating_expenses", "effective_gross_income", "gross_rent",
                   "other_income", "vacancy_loss")
     if noi is not None and opex is not None and income is not None:
@@ -190,16 +198,36 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
                          "No rent roll with unit counts." if count is not None or not units
                          else "No unit count.", fields=("unit_count",), kinds=("unit",)))
 
-    # 5. The rent roll times twelve is the gross rent.
+    # 5. The rent roll times twelve is the gross rent. A rent roll whose rents
+    # carry RUBS and other income ties to rent plus other income (Steph 12-14;
+    # om_rent then takes those out of the unit rents). Units with no current
+    # rent are left out of the sum.
     label = "Rent roll × 12 matches gross rent"
     gross = v.get("gross_rent")
-    if counted and len(counted) == len(units) and gross:
-        year = sum((Decimal(str(u["rent"])) * u["count"] for u in units), Decimal(0)) * 12
-        ok = abs(year - gross) <= gross * Decimal("0.005")
-        detail = (f"The rent roll comes to {money(year)} a year; gross rent is {money(gross)}."
-                  + ("" if ok else " The deal's rent lines come from the rent roll."))
-        out.append(Check("rent_roll", label, "ties" if ok else "off", "note", detail,
-                         fields=("gross_rent",), kinds=("unit",)))
+    rented = [u for u in units if _printed(u) is not None]
+    if counted and len(counted) == len(units) and rented and gross:
+        from app.services.om_rent import other_income_total  # noqa: PLC0415
+
+        year = sum((Decimal(str(_printed(u))) * u["count"] for u in rented), Decimal(0)) * 12
+        tol = gross * Decimal("0.005")
+        other = other_income_total(fields, lines) or Decimal(0)
+        blank = len(units) - len(rented)
+        left = f" ({blank} unit type{'s' if blank > 1 else ''} with no current rent left out)" if blank else ""
+        if abs(year - gross) <= tol:
+            out.append(Check("rent_roll", label, "ties", "note",
+                             f"The rent roll comes to {money(year)} a year{left}; gross rent is "
+                             f"{money(gross)}.", fields=("gross_rent",), kinds=("unit",)))
+        elif other and abs(year - (gross + other)) <= max(tol, Decimal(50)):
+            out.append(Check("rent_roll", label, "ties", "note",
+                             f"The rent roll comes to {money(year)} a year{left}: gross rent "
+                             f"{money(gross)} plus other income {money(other)}, so its rents "
+                             "include RUBS and other income. The deal's unit rents are lowered "
+                             "to the statement's rent.", fields=("gross_rent",), kinds=("unit",)))
+        else:
+            out.append(Check("rent_roll", label, "off", "note",
+                             f"The rent roll comes to {money(year)} a year{left}; gross rent is "
+                             f"{money(gross)}. The deal's rent lines come from the rent roll.",
+                             fields=("gross_rent",), kinds=("unit",)))
     else:
         out.append(Check("rent_roll", label, "cannot", "note",
                          "No rent roll with unit counts, or no gross rent.",

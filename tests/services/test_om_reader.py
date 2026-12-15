@@ -152,21 +152,24 @@ def test_value_on_cited_page_is_boxed_and_prefilled(om_pdf):
     assert 0.2 < box.x0 < 0.3 and 0.1 < box.y0 < 0.15
 
 
-def test_value_not_on_cited_page_is_not_prefilled(om_pdf):
-    """Claude says p.3 but the price is printed on p.2: no silent number."""
+def test_value_not_on_cited_page_is_still_filled_in(om_pdf):
+    """Claude says p.3 but the price is printed on p.2: not boxed, filled in.
+
+    Steph 12-14: "if Claude read it, write it in" (the review page marks it).
+    """
     docs = [OmDocument(title="om.pdf", pdf=om_pdf)]
     f = _field("asking_price", "$2,450,000", _src("Asking Price: $2,450,000", 3))
     verify([f], docs)
     assert f.state == "quoted"
-    assert not f.prefill
+    assert f.prefill
 
 
-def test_value_claude_made_up_is_unsourced(om_pdf):
+def test_value_with_no_holding_citation_is_unsourced_but_filled_in(om_pdf):
     docs = [OmDocument(title="om.pdf", pdf=om_pdf)]
     f = _field("noi", "$153,125", _src("Cap Rate: 6.25%", 2))
     verify([f], docs)
     assert f.state == "unsourced"
-    assert not f.prefill
+    assert f.prefill
 
 
 def test_note_cites_become_page_pins_boxed_where_found(om_pdf):
@@ -408,7 +411,7 @@ def test_line_items_are_parsed_checked_and_read(om_pdf):
     assert unit.boxes and unit.prefill
     assert unit.values() == {"name": "2BR", "count": 1, "sqft": 0.0, "rent": 1450.0}
     # $30,398 is not printed on page 3: cited but not found, not pre-filled.
-    assert taxes.state == "quoted" and not taxes.prefill
+    assert taxes.state == "quoted" and taxes.prefill  # not boxed, still filled in
     assert taxes.values() == {"label": "Real Estate Taxes", "amount": 30398.0,
                               "category": "Real Estate Taxes"}
     # No amount at all: nothing to store.

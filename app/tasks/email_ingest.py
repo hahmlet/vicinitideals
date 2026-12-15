@@ -473,6 +473,39 @@ async def _read_om_for_email(
     return reading
 
 
+#: Oregon locator matches that are a real site address (not a street or an
+#: intersection, which is all a "between X and Y" OM address gives).
+_SITE_MATCHES = {"PointAddress", "StreetAddress", "StreetAddressExt", "Subaddress"}
+
+
+async def _clean_address(reading: Any, debug_log: list[str]) -> None:
+    """The OM's address as Oregon's address locator writes it (Steph 12-14).
+
+    OMs print addresses loosely ("51376 Preble Way | La Pine, OR", no ZIP).
+    A site-level match at score 90+ replaces the value the deal gets, ZIP
+    included; anything less leaves the OM's text alone (it is still boxed on
+    its page). Never fails the reading.
+    """
+    from app.utils.geocoder import geocode_oregon_address  # noqa: PLC0415
+
+    f = next((x for x in reading.fields if x.key == "address" and x.normalized), None)
+    if f is None:
+        return
+    query = " ".join(f.normalized.replace("|", ",").split())
+    try:
+        hit = await geocode_oregon_address(query, min_score=90, timeout=10.0, use_proxy=False)
+    except Exception as exc:  # pragma: no cover - the helper already swallows errors
+        debug_log.append(f"Address locator failed: {exc}")
+        return
+    if hit and hit.get("addr_type") in _SITE_MATCHES and hit.get("match_addr"):
+        debug_log.append(f"Address cleaned: {f.normalized!r} -> {hit['match_addr']!r} "
+                         f"({hit['addr_type']}, score {hit['score']})")
+        f.normalized = str(hit["match_addr"])
+    else:
+        debug_log.append(f"Address left as printed: {f.normalized!r} (locator: "
+                         f"{(hit or {}).get('addr_type') or 'no match'})")
+
+
 def _info_from_reading(reading: Any) -> ExtractedDealInfo:
     """The few fields the ready email and old callers use, from pre-filled ones only."""
     vals = {f.key: f.normalized for f in reading.fields if f.prefill}
@@ -531,7 +564,7 @@ def _persist_om_lines(session: Any, email_row: Any, reading: Any) -> int:
     from app.models.email_ingest import EmailDealSuggestion, SuggestionSourceType
 
     n = 0
-    counters = {"unit": 0, "expense": 0}
+    counters = {"unit": 0, "expense": 0, "income": 0}
     for item in getattr(reading, "lines", None) or []:
         values = item.values()
         if values is None:
@@ -811,6 +844,7 @@ async def _read_job(
             email_row, body_text, attachments_meta, r, debug_log
         )
     if om_reading is not None:
+        await _clean_address(om_reading, debug_log)
         info = _info_from_reading(om_reading)
     elif settings.anthropic_api_key:
         info = ExtractedDealInfo()
