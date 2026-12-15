@@ -129,3 +129,37 @@ def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
             notes.append(f"Unit {name} has no current rent on the rent roll and is taken as "
                          f"leased at {_money(rent)} a month: {ln.basis.split(': ', 1)[1]}{why}.")
     return notes
+
+
+#: The assessor's tax and the statement's differ "enough to ask" past 5%.
+TAX_ASK = Decimal("0.05")
+
+
+def settle_taxes(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
+    """The deal's property tax is the assessor's (Steph 12-14).
+
+    The statement's tax line keeps its printed amount (so its column still
+    adds up in the checks); the deal takes the assessor's figure. Only a gap
+    of more than 5% becomes a note -- Steph still wants to be asked then.
+    """
+    from app.services.om_reader import _money as parse_money  # noqa: PLC0415
+
+    assessor = next((parse_money(f.printed or "") for f in fields if f.key == "assessor_tax"), None)
+    if not assessor:
+        return []
+    taxes = [ln for ln in lines if ln.kind == "expense" and (v := ln.values())
+             and v["category"] == "Real Estate Taxes"]
+    if len(taxes) != 1:
+        return []  # none to replace, or split in parts: leave as printed
+    line = taxes[0]
+    printed = Decimal(str(line.values()["amount"]))
+    if printed == assessor:
+        return []
+    line.amount_set = float(assessor)
+    line.basis = f"the assessor's tax; the statement prints {_money(printed)}"
+    gap = abs(printed - assessor) / assessor
+    if gap > TAX_ASK:
+        return [f"Property tax: the assessor's page shows {_money(assessor)} a year and the "
+                f"statement {_money(printed)} ({gap * 100:.0f}% apart). The deal uses the "
+                "assessor's figure."]
+    return []

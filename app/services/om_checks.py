@@ -22,7 +22,7 @@ from decimal import Decimal
 from typing import Any
 
 #: Bump when a check is added or its tolerance changes (the ledger groups by it).
-CHECKS_VERSION = 2  # 2: rent roll carrying RUBS / other income ties; blank units count
+CHECKS_VERSION = 3  # 3: vacant units filled from gross rent tie; 2: rent roll carrying RUBS / other income ties; blank units count
 
 #: Fields the checks read; the second look re-copies the ones a failed check names.
 CHECK_FIELDS: tuple[str, ...] = (
@@ -114,6 +114,22 @@ def _lines(lines: Sequence[Any], kind: str) -> list[dict[str, Any]]:
     return [v for ln in lines if ln.kind == kind and (v := ln.values()) is not None]
 
 
+def _vacant_fill(units: Sequence[dict[str, Any]], rented: Sequence[dict[str, Any]],
+                 gross: Decimal, year: Decimal) -> Decimal | None:
+    """What gross rent leaves each unit with no current rent, when believable.
+
+    Half to one and a half times the rented units' average (as om_rent fills
+    them); None otherwise.
+    """
+    n_blank = sum(u["count"] for u in units if _printed(u) is None)
+    n_rented = sum(u["count"] for u in rented)
+    if not n_blank or not n_rented or gross <= year:
+        return None
+    each = (gross - year) / 12 / n_blank
+    avg = year / 12 / n_rented
+    return each if avg / 2 <= each <= avg * Decimal("1.5") else None
+
+
 def _printed(unit: dict[str, Any]) -> float | None:
     """A unit line's rent as printed (``rent`` may be a worked-out one)."""
     return unit["printed_rent"] if "printed_rent" in unit else unit.get("rent")
@@ -129,7 +145,7 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
     label = "Expense lines add up to total expenses"
     total = v.get("operating_expenses")
     if expenses and total is not None:
-        s = sum((Decimal(str(e["amount"])) for e in expenses), Decimal(0))
+        s = sum((Decimal(str(e.get("printed_amount", e["amount"]))) for e in expenses), Decimal(0))
         gap = abs(s - total)
         ok = gap <= len(expenses) + 1
         detail = (f"{len(expenses)} lines add to {money(s)}; the total is {money(total)}"
@@ -223,6 +239,14 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
                              f"{money(gross)} plus other income {money(other)}, so its rents "
                              "include RUBS and other income. The deal's unit rents are lowered "
                              "to the statement's rent.", fields=("gross_rent",), kinds=("unit",)))
+        elif blank and _vacant_fill(units, rented, gross, year):
+            each = _vacant_fill(units, rented, gross, year)
+            n_blank = sum(u["count"] for u in units if _printed(u) is None)
+            out.append(Check("rent_roll", label, "ties", "note",
+                             f"The rent roll comes to {money(year)} a year for the units with rent; "
+                             f"gross rent {money(gross)} leaves {money(each)} a month for each of the "
+                             f"{n_blank} units with no current rent, in line with the others.",
+                             fields=("gross_rent",), kinds=("unit",)))
         else:
             out.append(Check("rent_roll", label, "off", "note",
                              f"The rent roll comes to {money(year)} a year{left}; gross rent is "

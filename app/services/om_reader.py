@@ -66,6 +66,8 @@ FIELDS: tuple[FieldSpec, ...] = (
     FieldSpec("effective_gross_income", "Effective gross income", "money",
               "current annual effective gross income (EGI): income after vacancy, before expenses"),
     FieldSpec("operating_expenses", "Operating expenses", "money", "current annual total operating expenses"),
+    FieldSpec("assessor_tax", "Property tax (assessor)", "money",
+              "the annual property tax from the assessor's or tax statement's page, if the OM prints one"),
     FieldSpec("zoning", "Zoning", "text", "zoning designation"),
     FieldSpec("apn", "APN / tax lot", "text", "assessor parcel number(s) / tax lot ID"),
     FieldSpec("broker_name", "Broker", "text", "the first listing broker's name"),
@@ -158,10 +160,9 @@ def instructions() -> str:
         "current/in-place one. When the only operating statement is a pro forma, "
         "read it anyway -- its income, expense, NOI and expense lines -- and add one "
         "note saying the statement is a pro forma.\n"
-        "- Property taxes: when the OM prints the assessor's or tax statement's "
-        "figure, the Real Estate Taxes expense line takes that figure. Write a "
-        "note about a different tax elsewhere only when the two are more than 5% "
-        "apart.\n"
+        "- Property taxes: copy the statement's tax line as printed, and give the "
+        "assessor's or tax statement's figure as assessor_tax. Never write a note "
+        "about the two differing (that is checked in code).\n"
         "- Where the summary or marketing pages and the operating statement or rent "
         "roll give different figures for the same thing, give the statement's (or "
         "rent roll's) figure and add a note naming both.\n"
@@ -279,6 +280,9 @@ class OmLine:
     task_id: str | None = None
     rent_set: float | None = None
     basis: str = ""
+    #: An expense amount the deal takes instead of the printed one (the
+    #: assessor's tax, ``om_rent.settle_taxes``), with ``basis`` saying so.
+    amount_set: float | None = None
 
     def _part(self, i: int) -> str:
         return self.parts[i].strip() if len(self.parts) > i else ""
@@ -339,8 +343,12 @@ class OmLine:
         if self.kind == "income":
             return {"label": label[:120], "amount": float(abs(amount)),
                     "type": income_type(label)}
-        return {"label": label[:120], "amount": float(abs(amount)),
-                "category": _category(p[2])}
+        out = {"label": label[:120], "amount": float(abs(amount)), "category": _category(p[2])}
+        if self.amount_set is not None:
+            out["printed_amount"] = out["amount"]
+            out["amount"] = self.amount_set
+            out["basis"] = self.basis
+        return out
 
 
 def income_type(label: str) -> str:
@@ -815,9 +823,9 @@ def read_om(
     # The deal's rent per unit (Steph 12-14): RUBS taken out of a rent roll
     # that carries it, units with no current rent given one. After the checks,
     # which judge the numbers as printed.
-    from app.services.om_rent import settle_rents  # noqa: PLC0415
+    from app.services.om_rent import settle_rents, settle_taxes  # noqa: PLC0415
 
-    notes = notes + [OmNote(text=t) for t in settle_rents(fields, items)]
+    notes = notes + [OmNote(text=t) for t in settle_rents(fields, items) + settle_taxes(fields, items)]
 
     return OmReading(fields=fields, notes=notes, usage=use,
                      model=str(getattr(message, "model", model)), raw_text=raw, lines=items,

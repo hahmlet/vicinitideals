@@ -109,3 +109,39 @@ def test_income_lines_are_read_with_a_type():
     assert _income("RUBS", "$33,780").values() == {"label": "RUBS", "amount": 33780.0, "type": "other"}
     assert _income("Covered Parking", "$1,200").values()["type"] == "parking"
     assert _income("Laundry Income", "$900").values()["type"] == "laundry"
+
+
+def _expense(label, amount, category):
+    return OmLine(kind="expense", parts=[label, amount, category])
+
+
+def test_the_deal_takes_the_assessors_tax_and_asks_only_past_five_percent():
+    from app.services.om_rent import settle_taxes
+
+    tax = _expense("Tax", "$204,124", "Real Estate Taxes")
+    notes = settle_taxes([_f("assessor_tax", "$200,095.45")], [tax, _expense("Ins", "$9,000", "Insurance")])
+    assert tax.values()["amount"] == 200095.45 and tax.values()["printed_amount"] == 204124.0
+    assert "assessor" in tax.values()["basis"]
+    assert notes == []  # 2% apart: no question
+
+    far = _expense("Tax", "$150,000", "Real Estate Taxes")
+    notes = settle_taxes([_f("assessor_tax", "$200,000")], [far])
+    assert far.values()["amount"] == 200000.0
+    assert len(notes) == 1 and "25% apart" in notes[0]
+
+
+def test_the_expense_check_still_adds_the_printed_tax():
+    from app.services.om_rent import settle_taxes
+
+    lines = [_expense("Tax", "$204,124", "Real Estate Taxes"), _expense("Ins", "$9,000", "Insurance")]
+    fields = [_f("assessor_tax", "$200,095"), _f("operating_expenses", "$213,124")]
+    settle_taxes(fields, lines)
+    exp = {c.key: c for c in om_checks.run_checks(fields, lines)}["expenses"]
+    assert exp.outcome == "ties"
+
+
+def test_vacant_units_filled_from_gross_rent_tie():
+    units = [_unit("1BR", 9, "$1,000"), _unit("1BR", 1, "")]
+    fields = [_f("gross_rent", "$121,200")]
+    rr = {c.key: c for c in om_checks.run_checks(fields, units)}["rent_roll"]
+    assert rr.outcome == "ties" and "leaves $1,100 a month" in rr.detail
