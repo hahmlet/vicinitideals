@@ -88,3 +88,12 @@ import step now use (they used a market estimate / a fixed 95%).
   missing ZIPs). Oregon's address locator (`app/utils/geocoder.py`) does not
   answer from VM 114 today (connection fails through the GIS proxy); the tax
   lot / R number route needs each county's records.
+- Addresses, Steph 12-14 "yes, county records": no statewide searchable
+  tax-lot service exists (Forestry's 36-county layer is display-only), so
+  `app/services/om_taxlot.py` asks Lane (address points), Marion (parcels)
+  and the Water Resources tax lots (13 counties: Baker, Benton, Clackamas,
+  Curry, Grant, Harney, Jackson, Jefferson, Klamath, Lake, Lincoln, Tillamook,
+  Wheeler) at once, when the locator finds no street address and the OM
+  prints a tax lot. Churchill -> 1700 Bailey Hill Rd, Eugene 97402. NEXT:
+  add counties as OMs from them arrive (Multnomah, Washington, Deschutes,
+  Linn, Polk, Yamhill... each has its own service).

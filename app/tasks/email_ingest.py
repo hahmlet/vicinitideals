@@ -483,8 +483,9 @@ async def _clean_address(reading: Any, debug_log: list[str]) -> None:
 
     OMs print addresses loosely ("51376 Preble Way | La Pine, OR", no ZIP).
     A site-level match at score 90+ replaces the value the deal gets, ZIP
-    included; anything less leaves the OM's text alone (it is still boxed on
-    its page). Never fails the reading.
+    included. Otherwise, when the OM prints a tax lot number, the county's
+    records give the site address (``om_taxlot``). Anything less leaves the
+    OM's text alone (it is still boxed on its page). Never fails the reading.
     """
     from app.utils.geocoder import geocode_oregon_address  # noqa: PLC0415
 
@@ -501,9 +502,26 @@ async def _clean_address(reading: Any, debug_log: list[str]) -> None:
         debug_log.append(f"Address cleaned: {f.normalized!r} -> {hit['match_addr']!r} "
                          f"({hit['addr_type']}, score {hit['score']})")
         f.normalized = str(hit["match_addr"])
-    else:
-        debug_log.append(f"Address left as printed: {f.normalized!r} (locator: "
-                         f"{(hit or {}).get('addr_type') or 'no match'})")
+        return
+    # No street address to look up ("X Road between Y and Z"): the county's
+    # records, by the tax lot number the OM prints (Steph 12-14).
+    apn = next((x for x in reading.fields if x.key == "apn" and (x.normalized or x.printed)), None)
+    if apn is not None:
+        from app.services.om_taxlot import site_address  # noqa: PLC0415
+
+        lot = (apn.normalized or apn.printed).split("|")[0].split(",")[0]
+        found = await site_address(lot, f.printed or f.normalized)
+        if found:
+            address, where = found
+            std = await geocode_oregon_address(address, min_score=90, timeout=10.0, use_proxy=False)
+            if std and std.get("addr_type") in _SITE_MATCHES and std.get("match_addr"):
+                address = str(std["match_addr"])
+            debug_log.append(f"Address from tax lot {lot!r} ({where}): {f.normalized!r} -> {address!r}")
+            f.normalized = address
+            return
+        debug_log.append(f"Tax lot {lot!r}: no county record found")
+    debug_log.append(f"Address left as printed: {f.normalized!r} (locator: "
+                     f"{(hit or {}).get('addr_type') or 'no match'})")
 
 
 def _info_from_reading(reading: Any) -> ExtractedDealInfo:
