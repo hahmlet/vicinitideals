@@ -7,6 +7,10 @@ pull the real address from county records.
 There is no statewide tax-lot service that can be searched (the Forestry
 layer covers all 36 counties but is display-only), so this asks, at once:
 
+- Portland Maps' Regional Taxlots: Multnomah, Washington and Clackamas, by
+  the "R number" those counties print (Multnomah's PROPERTYID R508369,
+  Washington's RNO R589651) or the map-taxlot (Multnomah
+  ``1N1E08AC  -04401``, Washington ``1N1070000100``),
 - Lane County's address points (one per unit, by map-taxlot),
 - Marion County's parcels (a SITUS field, by taxlot),
 - the Water Resources Department's tax lots, which carry a site address for
@@ -32,6 +36,8 @@ from typing import Any
 
 GetJson = Callable[[str, dict[str, str]], Awaitable[dict[str, Any] | None]]
 
+METRO = ("Portland Maps regional taxlots (Multnomah, Washington, Clackamas)",
+         "https://www.portlandmaps.com/arcgis/rest/services/Public/Taxlots/MapServer/0/query")
 LANE = ("Lane", "https://lcmaps.lanecounty.org/arcgis/rest/services/LaneCountyMaps/AddressParcel/MapServer/0/query")
 MARION = ("Marion", "https://gis.co.marion.or.us/arcgis/rest/services/Public/Parcels/MapServer/0/query")
 OWRD = ("OWRD tax lots",
@@ -39,6 +45,22 @@ OWRD = ("OWRD tax lots",
 
 _UNIT = re.compile(r"\s+(APT|UNIT|STE|SUITE|BLDG|#)\s*\S*$", re.IGNORECASE)
 _SAFE = re.compile(r"^[A-Za-z0-9-]{4,40}$")
+
+
+_MAPLOT = re.compile(r"^(\d{1,2}[NS]\d{1,2}[EW]\d{2}[A-D]{0,2})(\d{1,5})$")
+_RNO = re.compile(r"^[RW]\d{4,10}$")
+
+
+def metro_keys(key: str) -> tuple[list[str], list[str]]:
+    """(R numbers, map-taxlot spellings) to ask the regional service for."""
+    if _RNO.match(key):
+        return [key], []
+    spellings = {key}
+    m = _MAPLOT.match(key)
+    if m:
+        mp, lot = m.group(1), int(m.group(2))
+        spellings |= {f"{mp:<10}-{lot:05d}", f"{mp:<10}{lot}", f"{mp}{lot:05d}"}
+    return [], sorted(spellings)
 
 
 def taxlot_key(printed: str) -> str:
@@ -52,6 +74,18 @@ def _params(where: str, fields: str) -> dict[str, str]:
 
 def _rows(payload: dict[str, Any] | None) -> list[dict[str, Any]]:
     return [f.get("attributes") or {} for f in (payload or {}).get("features") or []]
+
+
+async def _metro(get: GetJson, key: str, _printed: str) -> list[str]:
+    rnos, lots = metro_keys(key)
+    parts = [f"PROPERTYID='{r}' OR RNO='{r}'" for r in rnos]
+    parts += [f"TLID='{t}' OR STATE_ID='{t}'" for t in lots]
+    if not parts:
+        return []
+    rows = _rows(await get(METRO[1], _params(" OR ".join(parts), "SITEADDR,SITECITY,SITEZIP")))
+    return [f"{str(r['SITEADDR']).strip()}, {str(r.get('SITECITY') or '').strip()}, OR "
+            f"{str(r.get('SITEZIP') or '').strip()}"
+            for r in rows if str(r.get("SITEADDR") or "").strip()]
 
 
 async def _lane(get: GetJson, key: str, _printed: str) -> list[str]:
@@ -83,7 +117,7 @@ async def _owrd(get: GetJson, key: str, printed: str) -> list[str]:
 
 
 ADAPTERS: tuple[tuple[str, Callable[[GetJson, str, str], Awaitable[list[str]]]], ...] = (
-    (LANE[0], _lane), (MARION[0], _marion), (OWRD[0], _owrd),
+    (METRO[0], _metro), (LANE[0], _lane), (MARION[0], _marion), (OWRD[0], _owrd),
 )
 
 
@@ -106,6 +140,12 @@ def pick(addresses: Sequence[str], om_text: str) -> str | None:
     named = [t for t in named if t[0] is not None]
     if named:
         return min(named)[2]
+    # No street named: the city the OM names (an R number can mean a lot in
+    # Multnomah and another in Washington).
+    in_city = [a for a in counts if len(a.split(",")) > 1
+               and a.split(",")[1].strip().upper() and a.split(",")[1].strip().upper() in text]
+    if in_city:
+        return max(in_city, key=lambda a: counts[a])
     return counts.most_common(1)[0][0]
 
 

@@ -50,7 +50,7 @@ async def test_lane_unit_points_become_one_address():
     })
     got = await om_taxlot.site_address("17-04-34-40-00500", "Bailey Hill Road", get=get)
     assert got == ("1700 BAILEY HILL RD, Eugene, OR 97402", "Lane")
-    assert len(calls) == 3  # every county service asked at once
+    assert len(calls) == 4  # every county service asked at once
 
 
 @pytest.mark.asyncio
@@ -61,3 +61,24 @@ async def test_marion_situs_and_unknown_numbers():
         "1570 JAMES ST, WOODBURN, OR, 97071", "Marion")
     assert await om_taxlot.site_address("99X99", get=get) is None
     assert await om_taxlot.site_address("'; drop--", get=get) is None
+
+
+def test_metro_keys_spell_the_number_every_way_the_counties_store_it():
+    assert om_taxlot.metro_keys("R508369") == (["R508369"], [])
+    _r, lots = om_taxlot.metro_keys(om_taxlot.taxlot_key("1N1E08AC-04401"))
+    assert {"1N1E08AC  -04401", "1N1E08AC  4401"} <= set(lots)  # Multnomah TLID / STATE_ID
+    assert om_taxlot.metro_keys("1N1070000100") == ([], ["1N1070000100"])  # Washington
+
+
+@pytest.mark.asyncio
+async def test_multnomah_r_number_gives_the_site_address():
+    get, calls = _fake({("portlandmaps", "PROPERTYID='R508369'"): {"features": [
+        _feat(SITEADDR="8838 N DANA AVE ", SITECITY="PORTLAND", SITEZIP="97203")]}})
+    got = await om_taxlot.site_address("R508369", "Dana Ave", get=get)
+    assert got[0] == "8838 N DANA AVE, PORTLAND, OR 97203"
+    assert "Multnomah" in got[1]
+
+
+def test_an_r_number_in_two_counties_takes_the_city_the_om_names():
+    addrs = ["100 MAIN ST, GRESHAM, OR 97030", "200 ELM ST, HILLSBORO, OR 97123"]
+    assert om_taxlot.pick(addrs, "Offering: 24 units, Hillsboro, Oregon") == addrs[1]

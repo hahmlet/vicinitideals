@@ -93,7 +93,9 @@ import step now use (they used a market estimate / a fixed 95%).
   `app/services/om_taxlot.py` asks Lane (address points), Marion (parcels)
   and the Water Resources tax lots (13 counties: Baker, Benton, Clackamas,
   Curry, Grant, Harney, Jackson, Jefferson, Klamath, Lake, Lincoln, Tillamook,
-  Wheeler) at once, when the locator finds no street address and the OM
+  Wheeler) at once, plus Portland Maps regional taxlots (Multnomah,
+  Washington, Clackamas by R number or map-taxlot; 12-14 Steph: most
+  important), when the locator finds no street address and the OM
   prints a tax lot. Churchill -> 1700 Bailey Hill Rd, Eugene 97402. NEXT:
   add counties as OMs from them arrive (Multnomah, Washington, Deschutes,
   Linn, Polk, Yamhill... each has its own service).
