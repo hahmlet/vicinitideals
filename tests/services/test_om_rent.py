@@ -57,7 +57,8 @@ def test_a_blank_unit_gets_its_market_rent_when_the_statement_leaves_nothing():
     assert blank["rent"] == 1499.0
     assert blank["basis"] == "no current rent printed: its market rent"
     assert units[2].prefill  # counted: Steph reads it as leased
-    assert any("Unit 2/1.5 has no current rent" in n and "leaves nothing for it" in n for n in notes)
+    assert any("1 unit with no current rent on the rent roll (2/1.5)" in n
+               and "leaves nothing for them" in n for n in notes)
 
 
 def test_a_blank_unit_gets_the_remainder_when_the_statement_counts_it():
@@ -145,3 +146,10 @@ def test_vacant_units_filled_from_gross_rent_tie():
     fields = [_f("gross_rent", "$121,200")]
     rr = {c.key: c for c in om_checks.run_checks(fields, units)}["rent_roll"]
     assert rr.outcome == "ties" and "leaves $1,100 a month" in rr.detail
+
+
+def test_many_vacant_units_make_one_note():
+    units = [_unit("Studio", 8, "$1,000"), _unit("Studio", 1, ""), _unit("2BR", 1, ""), _unit("2BR", 1, "")]
+    notes = settle_rents([_f("gross_rent", "$128,400")], units)  # 10,700 a month: 900 each
+    assert len(notes) == 1
+    assert notes[0].startswith("3 units with no current rent on the rent roll (2 × 2BR, Studio)")

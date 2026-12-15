@@ -20,6 +20,7 @@ printed rents, before this.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
@@ -102,6 +103,7 @@ def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
         each = remainder / blank_units if remainder is not None and blank_units else None
         use_remainder = (each is not None and average is not None
                          and average * _LOW <= each <= average * _HIGH)
+        given: dict[tuple[str, str], list[str]] = {}
         for ln in blank:
             name = (ln.values() or {}).get("name") or "unit"
             if use_remainder:
@@ -121,13 +123,19 @@ def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
                 ln.basis = ("no current rent printed: the average of its unit type" if same
                             else "no current rent printed: the average listed rent")
             ln.rent_set = float(rent)
-            why = ""
-            if not use_remainder and remainder is not None:
-                why = (" (the statement's rent leaves nothing for it)" if remainder < 1
-                       else f" (the statement's rent leaves {_money(remainder)} a month, "
-                            "not believable for it)")
-            notes.append(f"Unit {name} has no current rent on the rent roll and is taken as "
-                         f"leased at {_money(rent)} a month: {ln.basis.split(': ', 1)[1]}{why}.")
+            given.setdefault((_money(rent), ln.basis.split(": ", 1)[1]), []).extend(
+                [name] * _count(ln))
+        why = ""
+        if not use_remainder and remainder is not None:
+            why = (" The statement's rent leaves nothing for them." if remainder < 1
+                   else f" The statement's rent leaves {_money(remainder)} a month, not "
+                        "believable for them.")
+        for (rent_text, how), names in given.items():
+            counted = ", ".join(f"{n} × {k}" if n > 1 else k
+                                for k, n in sorted(Counter(names).items()))
+            notes.append(f"{len(names)} unit{'s' if len(names) > 1 else ''} with no current rent "
+                         f"on the rent roll ({counted}) taken as leased at {rent_text} a month: "
+                         f"{how}.{why}")
     return notes
 
 
