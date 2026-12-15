@@ -9593,10 +9593,40 @@
     under the stair room's `street_entrance`. Toward GREEN only, on lots held
     by the stair-room check. Commercial zones (33.130) print no such sentence
     and are unchanged; Multnomah County's pockets, which apply the same
-    33.110 text, are not reached by this ruling.
+    33.110 text, are not reached by this ruling (the coordinator's call
+    2026-12-14-multco-pockets-stairs-each-entrance carries it there).
   source: Steph 2026-12-14 (asked directly; FOLLOWUPS 271 wrong-RED sample, lane steps-allowance-271 sweep)
   encoded_in:
     - flats/config/step_projections.yaml
     - flats/rules/step_projections.py
     - flats/ingest/quadfit.py
     - flats/ingest/foundation_cap.py
+# --- COORDINATOR CALL 2026-12-14 (lane pdx-stairs-1214; not a Steph ruling) ---
+- id: 2026-12-14-multco-pockets-stairs-each-entrance
+  kind: ruling
+  date: 2026-12-14
+  scope: {county: multnomah, city: _unincorporated, zones: [RF, R20, R10, R7, R5]}
+  question: >-
+    The Portland-administered unincorporated pockets apply Portland's 33.110
+    word for word, including "stairways and wheelchair ramps that lead to one
+    entrance on the street-facing façade of a building are allowed to extend
+    into the required setback from a street lot line regardless of height
+    above ground" (or/multnomah/_unincorporated/33.110.txt#L636-L638). Does
+    Steph's reading for Portland (2026-12-14-pdx-stairs-each-entrance: each
+    home's own steps) hold there too?
+  ruling: >-
+    COORDINATOR CALL, by analogy to 2026-12-14-pdx-stairs-each-entrance (not a
+    Steph ruling): the same sentence takes the same reading, each home's own
+    steps, one stair per entrance.
+  effect: >-
+    step_projections.yaml row mult-33.110-street-entrance (RF, R20, R10, R7,
+    R5), encoded as pdx-33.110-street-entrance: a door's precast unit may
+    stand anywhere in the front and street-side setbacks, at any height, where
+    the door's wall is a street-facing facade (Title 33's own term, 33.910,
+    adopted with Title 33 for the pockets; MCC 39.2000 does not define it).
+    Every other unit keeps the rows it kept before; the easement floors stand.
+    Toward GREEN only, on lots held by the stair-room check. Zone CI
+    (33.150) is left out.
+  source: FLATS coordinator 2026-12-14 (call made in the coordinator's lane brief to pdx-stairs-1214; not asked of Steph)
+  encoded_in:
+    - flats/config/step_projections.yaml

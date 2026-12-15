@@ -537,6 +537,25 @@ def test_a_street_facing_entrance_s_stair_takes_the_whole_street_yard_at_any_hei
     assert cm.yard_ft("front", 10.0) == _kept("or/multnomah/portland", "CM2", [tall]).yard_ft("front", 10.0) > 0
 
 
+def test_the_county_pockets_read_portland_s_sentence_the_same_way() -> None:
+    """Coordinator call 2026-12-14 (rulings.yaml
+    2026-12-14-multco-pockets-stairs-each-entrance): the pockets' 33.110 is
+    Portland's word for word, so a street-facing entrance's unit takes the
+    street yards there too; the county's own zones are not reached."""
+    tall = FS.handrail_risers + 2
+    j = "or/multnomah/_unincorporated"
+    for zone in ("RF", "R20", "R10", "R7", "R5"):
+        plain = _kept(j, zone, [tall])
+        facing = sp.kept(j, zone, [tall], riser_in=FS.riser_in, handrail_risers=FS.handrail_risers,
+                         street_facing=True)
+        assert plain.yard_ft("front", 10.0) == pytest.approx(8.0)
+        assert facing.yard_ft("front", 10.0) == 0.0 and facing.yard_ft("street_side", 10.0) == 0.0
+        assert facing.yard_ft("rear", 15.0) == plain.yard_ft("rear", 15.0)
+        assert "mult-33.110-street-entrance" in facing.rows
+    for zone in ("LR7", "MR4", "UF20"):
+        assert not sp.street_facing_rows(j, zone)
+
+
 def test_a_street_entrance_row_names_only_the_street_yards() -> None:
     with pytest.raises(ValueError):
         sp._row("or/x", {"id": "x", "zones": "all", "leads_to": "street_facing_entrance",
