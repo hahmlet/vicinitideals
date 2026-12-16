@@ -16,20 +16,25 @@ for memory. With this in place the caps can go up to about the core count and me
 - 2026-12-15, pool-laptop2 at 6 slots: 13.04 of 13.65 GB used; the six workers held 4.59, 2.90, 1.59,
   1.26, 0.92 and 0.84 GB, and Ray killed the 1.59 GB one. One big lot beside five others was enough.
 
-**Build:**
-1. In the driver, time how long each machine has been under its reserve (from `meter`). A dip shorter
-   than a set time (start at 30 s) does nothing; below a hard floor (about 1 GB, above Ray's line) act at once.
-2. Then ask ONE slot on that machine to stop between lots, hand back its finished lots, and requeue the
-   rest. A lot that is itself the problem must be stopped mid-lot: end that worker and requeue the lot alone.
-   Which slot: the one that frees enough for the least lost work; never the only one running.
-3. Start nothing new there until the machine is back above the reserve, so it cannot thrash.
-4. Log and count each set-aside (`pool.jsonl`, the report), apart from deaths.
-5. Then raise the caps toward the core count, one machine at a time, and watch deaths and set-asides.
+**Status 2026-12-16: BUILT 8f14c4c93 on `flats/pool-reserve-277`** (on top of rel20 43beaada; Steph: build
+it, then check whether it would have changed the next big scan). `test_pool.py` 45/45 on the ci-runner with
+the real-Ray tests on. Not in the rel20 scan, which keeps the code it started with. The rule itself is
+rule 6 of `docs/ops/compute-pool.md` on the branch.
+
+**Left, in order:**
+1. **Read the rel20 scan.** Unit `flats-memlog` on all four machines (started 2026-12-16 09:09Z, before the scan)
+   writes `/root/pool_mem/<host>.jsonl` every 5 s. When `/root/rel20_full/bridge.done` exists: copy the helpers'
+   files to 137 and run `scripts/pool/replay_memory.py` from the branch, with `--since` the bridge's start and
+   `--cores` per machine. It says: dips let pass, dips acted in, how long before Ray's kill line, kills, the
+   fastest fall, and how many more workers would have fitted. Compare with `worker_deaths` in `new/meta.json`.
+2. **Tune** the numbers from that (30 s, 2 GB, the floor of about 1 GB). Known weak spot: memory is read every 5 s,
+   so a machine falling faster than about 0.07 GB/s from the floor reaches Ray's line first; the replay's
+   `fastest_fall_gb_per_s` says whether real lots do that. If so, raise the floor or act on the trend.
+3. **Prove** answers with the rule firing: a scope already screened, on the pool with a high reserve so that it
+   fires often, must come back SAME (`proof.py`).
+4. Full gate, merge, then raise the slot caps toward the core count one machine at a time. Stop the recorder
+   (`systemctl stop flats-memlog`) when it is no longer wanted.
 
 **Must not change:** answers, or the rule that a lot which fails alone stops the run loudly.
 
-**Tests:** `flats/tests/test_pool.py` with `MeteredPool`: a short dip does nothing; a long one sets aside
-exactly one chunk and keeps its finished lots; no restart until above the reserve; records identical to
-an unconstrained run. Plus the real-Ray tests (`FLATS_POOL_RAY_TEST=1`).
-
-**When:** between scans. The rel20 full re-screen keeps the code it starts with.
+**When:** steps 2 to 4 between scans.
