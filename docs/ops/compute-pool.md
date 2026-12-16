@@ -16,6 +16,7 @@ Code: `flats/ingest/pool.py` (scheduling + Ray backend), the `--pool` switch of
 | 137 lot-analysis | 192.168.1.50 | 14 | head + driver + slots | head up (systemd flats-pool), lends 14 |
 | pool-laptop (i7-13620H, 16 GB) | 192.168.1.61 | low 8 / spike 14 | slots | joined; proof SAME 600/600 (2026-12-05) |
 | pool-laptop2 (Acer Predator, i7-12700H, 16 GB; WSL2) | 192.168.1.51 | 6 | slots | joined 2026-12-13 mid-rel19; proof SAME 600/600 (local, no Ray) |
+| treehouse (mini-PC, i5-8500T, 16 GB; native Debian 12) | 192.168.1.52 | 4 | slots | joined 2026-12-16; proof SAME 600/600 (local, no Ray, 64 min) |
 | micro PC (i7-8700T, 16 GB) | - | - | head later, or the ci-runner job | not set up |
 | Steph's PC (i7-11700F, 32 GB) | - | - | slots in compute mode (WSL2) | not set up; has AVX-512, needs the numpy pin |
 
