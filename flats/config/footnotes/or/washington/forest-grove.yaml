@@ -747,8 +747,8 @@ notes:
     digest: "b320cd58a1db"
     state: encoded
     encoded_as: >-
-      TCT min_density_du_per_acre and max_density_du_per_acre, measured_on
-      net_developable_area (cited in both quotes).
+      TCT min_density_du_per_acre and max_density_du_per_acre, measured on the
+      net developable area (cited in both quotes).
   - quote: "or/washington/forest-grove/17.3/17.3.430.txt#L35"
     digest: "ebb5d2d50518"
     state: encoded

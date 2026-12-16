@@ -205,8 +205,11 @@ def test_the_register_and_the_ledger_agree_on_how_many_are_encoded(rows) -> None
     L58/L59/L85, 17.3.320 L100/L101, 17.3.330 L29/L31, 17.3.420 L98), and the
     same "lot width is measured at the front building line" sentence reprinted
     in Ordinance 2022-01 (L887, L946) is found there too, as `elsewhere`.
+    144 -> 153 on 2026-12-16 (rel20 pack, fg-tct): Forest Grove's Town Center
+    Transition table notes [1]-[7] (17.3.430 L31-L46) confirm on TCT, and the
+    ordinance's copies of [1] and [4] (L1414, L1425) are found as `elsewhere`.
     """
-    assert len(rows) == 144
+    assert len(rows) == 153
 
 
 def test_no_ruling_is_pure_prose(rows) -> None:
@@ -230,9 +233,11 @@ def test_a_ruling_found_outside_its_own_region_is_reported_not_hidden(rows) -> N
     # 2026-12-12 (rel19 pack): Forest Grove's Ordinance 2022-01 reprints Table
     # 3-3/3-4 note [1] (L887, L946); the values quote the code, not the
     # ordinance, so the ordinance's two copies are found outside their region.
+    # 2026-12-16 (rel20 pack): and of 17.3.430's notes [1] and [4] (L1414, L1425).
     assert sorted(r.note.layer for r in elsewhere) == [
-        "or/clackamas/happy-valley", "or/washington/forest-grove", "or/washington/forest-grove"]
-    assert sorted(r.note.line for r in elsewhere if r.note.layer.endswith("forest-grove")) == [887, 946]
+        "or/clackamas/happy-valley", *["or/washington/forest-grove"] * 4]
+    assert sorted(r.note.line for r in elsewhere if r.note.layer.endswith("forest-grove")) == [
+        887, 946, 1414, 1425]
     tigard = [r for r in rows if r.note.layer == "or/washington/tigard" and r.note.mark == "2"
               and r.note.doc.endswith("18.110.040.txt")]
     assert tigard and all(r.state != "elsewhere" for r in tigard)
@@ -249,6 +254,8 @@ def test_a_ruling_found_outside_its_own_region_is_reported_not_hidden(rows) -> N
         ("LR 7.5 and LR 12, the unit_lots band", ("LR 7.5", "LR 12"), "12"),
         ("none of it appears in Table 210-3 itself", (), "210"),
         ("Pursuant to Section 16.42.030", (), "16.42.030"),
+        ("under ruling 2026-12-13-forest-grove-tct-buffer-by-review.", (), "13"),
+        ("read on 2026-12-13", (), "2026"),
     ],
 )
 def test_a_name_is_never_read_as_a_figure(text, zones, gone) -> None:
