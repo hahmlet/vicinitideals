@@ -444,6 +444,7 @@ class Comparison:
     totals: list[dict] = field(default_factory=list)  # for the page's running totals
     from_om: bool = True  # an earlier OM is behind this deal
     income_mode: str = "revenue_opex"
+    after: list[Callable[[], Any]] = field(default_factory=list)  # once any change is written
 
     @property
     def fingerprint(self) -> str:
@@ -493,11 +494,11 @@ def _like(line: Line, others: Sequence[Line], keys: Sequence[Callable[[Any], Any
 
 
 async def compare(session: Any, job: Any, opportunity: Any, project: Any,
-                  *, occupancy: Any = 95) -> Comparison:
+                  *, occupancy: Any = 95, management_pct: Any = 0) -> Comparison:
     """Every number of ``job``'s reading that differs from the deal's."""
     from sqlalchemy import select
 
-    from app.models.deal import IncomeStream, OperatingExpenseLine, Scenario, UseLine
+    from app.models.deal import IncomeStream, OperatingExpenseLine, Scenario, UseLine, is_percent_of_income
     from app.models.email_ingest import InboundEmail
 
     reading = await _reading(session, job.id)
@@ -523,7 +524,9 @@ async def compare(session: Any, job: Any, opportunity: Any, project: Any,
         select(OperatingExpenseLine).where(OperatingExpenseLine.project_id == project.id)
         .order_by(OperatingExpenseLine.label)
     )).scalars().all()
-    book = _Book(session, project, occupancy, empty=not streams and not expenses)
+    book = _Book(session, project, occupancy,
+                 empty=not streams and all(is_percent_of_income(e) for e in expenses),
+                 management_pct=management_pct)
     units = [s for s in streams if _is_unit(s)]
     _compare_units(out, book, [_stream_line(s) for s in units], reading, before)
     _compare_amounts(out, book, "income", [_stream_line(s) for s in streams if not _is_unit(s)], reading, before)
@@ -661,8 +664,9 @@ class _Book:
 
     phases = ("lease_up", "stabilized")
 
-    def __init__(self, session: Any, project: Any, occupancy: Any, *, empty: bool):
+    def __init__(self, session: Any, project: Any, occupancy: Any, *, empty: bool, management_pct: Any = 0):
         self.session, self.project, self.occupancy = session, project, occupancy
+        self.management_pct = Decimal(str(management_pct or 0))
         #: The first OM's lines were never imported: none was "left out".
         self.empty = empty
 
@@ -690,12 +694,24 @@ class _Book:
         self._set_mix(deal.name, unit_count=om.count)
 
     def set_amount(self, kind: str, deal: Line, om: Line) -> None:
+        from app.models.deal import is_percent_of_income
+
         if kind == "expense":
             deal.ref.annual_amount = om.amount
+            if is_percent_of_income(deal.ref):
+                # The OM's own fee takes over from the standard percent.
+                deal.ref.escalation_rate_pct_annual = Decimal("3")
+                deal.ref.notes = om.name if om.name != deal.ref.label else None
             deal.ref.per_value = deal.ref.per_type = None
         else:
             deal.ref.amount_fixed_monthly = round(om.amount / 12, 2)
             deal.ref.amount_per_unit_monthly = deal.ref.unit_count = None
+
+    async def settle_management(self) -> None:
+        """An empty deal's first expenses: its own fee, or the standard percent."""
+        from app.services.management_fee import settle
+
+        await settle(self.session, self.project.id, self.management_pct)
 
     async def remove(self, kind: str, deal: Line) -> None:
         from sqlalchemy import delete
@@ -797,6 +813,35 @@ def _compare_units(out: Comparison, book: _Book, deal: list[Line],
         out.totals.append(total)
 
 
+def _percent(d: Line) -> Decimal | None:
+    """The percent of a deal line charged on income; None for a dollar line."""
+    from app.models.deal import is_percent_of_income
+
+    return Decimal(str(d.ref.per_value or 0)) if is_percent_of_income(d.ref) else None
+
+
+def _offer_standard_management(out: Comparison, book: _Book, new: Sequence[Line]) -> None:
+    """The deal's first expenses carry no management fee: add the standard one."""
+    from app.services.management_fee import is_management
+
+    if any(is_management(line.kind) or is_management(line.name) for line in new):
+        out.after.append(book.settle_management)  # and drop the old hidden percent
+        return
+    if not book.management_pct:
+        return
+    rent = sum((Decimal(str(t["om"][0])) * Decimal(str(t["om"][1])) * 12
+                for t in out.totals if t["section"] == "rents" and t["om"]), Decimal(0))
+    other = sum((Decimal(str(t["om"][1])) for t in out.totals if t["section"] == "income" and t["om"]), Decimal(0))
+    amount = (rent * Decimal(str(book.occupancy)) / 100 + other) * book.management_pct / 100
+    key = "expense:management"
+    out.changes.append(Change(
+        key, "expenses", "Property Management", "", _money(amount), ticked=True,
+        note=f"the OM has no fee: {book.management_pct.normalize():f}% of income, your standard",
+        apply=book.settle_management,
+    ))
+    out.totals.append({"section": "expenses", "deal": None, "om": [1, float(amount)], "line": key})
+
+
 def _hand_line(d: Line, past: Sequence[Line], keys: Sequence[Callable[[Any], Any]], *, unit: bool = False) -> bool:
     """True when no earlier OM had this whole line as the deal has it."""
     return not any(
@@ -815,6 +860,8 @@ def _compare_amounts(out: Comparison, book: _Book, kind: str, deal: list[Line],
     # price flyer with neither says nothing.
     speaks = bool(new) or (kind == "income" and bool(om_lines(reading, "expense")) and bool(past))
     pairs = pair(deal, new, _OTHER_KEYS) if speaks else [(d, None) for d in deal]
+    if kind == "expense" and new and not deal:
+        _offer_standard_management(out, book, new)
     for d, o in pairs:
         total: dict[str, Any] = {
             "section": section,
@@ -824,6 +871,9 @@ def _compare_amounts(out: Comparison, book: _Book, kind: str, deal: list[Line],
             out.same += 1
         elif d and o:
             by_hand = _hand_line(d, past, _OTHER_KEYS)
+            if _percent(d) is not None:
+                # The standard percent only stood in for a fee the OM now gives.
+                by_hand = bool(book.management_pct) and _percent(d) != book.management_pct
             said = [p.amount for p in _like(d, past, _OTHER_KEYS)]
             total["rent"] = f"{kind}:{d.ref.id}"
             out.changes.append(Change(
@@ -831,7 +881,7 @@ def _compare_amounts(out: Comparison, book: _Book, kind: str, deal: list[Line],
                 by_hand=by_hand, note=_first_said(by_hand, said, _money),
                 apply=lambda d=d, o=o: book.set_amount(kind, d, o),
             ))
-        elif d and speaks:
+        elif d and speaks and _percent(d) is None:
             by_hand = _hand_line(d, past, _OTHER_KEYS)
             total["line"] = f"{kind}:{d.ref.id}:gone"
             out.changes.append(Change(
@@ -857,6 +907,9 @@ async def apply(comparison: Comparison, ticked: set[str]) -> list[Change]:
         result = c.apply()
         if inspect.isawaitable(result):
             await result
+    if any(c.section == "expenses" for c in taken):
+        for step in comparison.after:
+            await step()
     return taken
 
 

@@ -39,7 +39,14 @@ from app.models.cashflow import (
 )
 from app.models.capital import CapitalModule, CapitalModuleProject
 from app.models.capital_draw_event import CapitalDrawEvent, DrawAllocationReason
-from app.models.deal import IncomeStream, OperatingExpenseLine, OperationalInputs, Scenario, UseLine
+from app.models.deal import (
+    IncomeStream,
+    OperatingExpenseLine,
+    OperationalInputs,
+    Scenario,
+    UseLine,
+    is_percent_of_income,
+)
 from app.models.milestone import Milestone, MilestoneType
 from app.models.project import Project
 from app.models.manifest import WorkflowRunManifest
@@ -518,6 +525,7 @@ async def _compute_project_cashflow(
     inputs = project.operational_inputs
     streams = sorted(project.income_streams, key=lambda stream: stream.label.lower())
     expense_lines = sorted(project.expense_lines, key=lambda line: line.label.lower())
+    refresh_percent_lines(streams, expense_lines)
     use_lines = list(project.use_lines)
 
     capital_modules = await _per_project_capital_modules(
@@ -3180,14 +3188,9 @@ def _pv_from_pmt(monthly_pmt: Decimal, rate_pct: float | None, amort_years: int)
     return _q(monthly_pmt * pv_factor)
 
 
-def _estimate_stabilized_noi_monthly(
-    streams: list,
-    expense_lines: list,
-    inputs: "OperationalInputs",
-) -> Decimal:
-    """Estimate stabilized monthly NOI from line items — used for debt sizing pre-pass."""
+def _stabilized_income_monthly(streams: list) -> Decimal:
+    """Income collected in a stabilized month, before growth."""
     stabilized = PeriodType.stabilized
-
     gross_revenue = ZERO
     for stream in streams:
         if not _is_stream_active(stream, stabilized):
@@ -3197,6 +3200,33 @@ def _estimate_stabilized_noi_monthly(
         bad_debt_pct = _percent(getattr(stream, "bad_debt_pct", None))
         concessions_pct = _percent(getattr(stream, "concessions_pct", None))
         gross_revenue += _q(base * occupancy * (ONE - bad_debt_pct - concessions_pct))
+    return gross_revenue
+
+
+def refresh_percent_lines(streams: list, expense_lines: list) -> None:
+    """Set each percent-of-income line's ``annual_amount`` from today's income.
+
+    The monthly run charges the percent on each month's own income; this yearly
+    figure is what the builder shows and what loan and reserve sizing read.
+    """
+    percent_lines = [line for line in expense_lines if is_percent_of_income(line)]
+    if not percent_lines:
+        return
+    income = _stabilized_income_monthly(streams) * Decimal("12")
+    for line in percent_lines:
+        amount = _q(max(income, ZERO) * _percent(line.per_value))
+        if _to_decimal(line.annual_amount) != amount:
+            line.annual_amount = amount
+
+
+def _estimate_stabilized_noi_monthly(
+    streams: list,
+    expense_lines: list,
+    inputs: "OperationalInputs",
+) -> Decimal:
+    """Estimate stabilized monthly NOI from line items — used for debt sizing pre-pass."""
+    stabilized = PeriodType.stabilized
+    gross_revenue = _stabilized_income_monthly(streams)
 
     operating_expenses = ZERO
     for line in expense_lines:
@@ -3256,8 +3286,12 @@ def _odr_pool(
         stream_inputs.append((base, occ_target, net_factor))
 
     expense_inputs: list[tuple[Decimal, bool, Decimal]] = []
+    income_share = ZERO
     for line in expense_lines:
         if not _is_expense_line_active(line, PeriodType.lease_up):
+            continue
+        if is_percent_of_income(line):
+            income_share += _percent(line.per_value)
             continue
         monthly = _q(_to_decimal(line.annual_amount) / Decimal("12"))
         scale_with_ramp = bool(getattr(line, "scale_with_lease_up", False))
@@ -3290,7 +3324,7 @@ def _odr_pool(
             )
             income_k += _q(base * stream_occ * net_factor)
 
-        opex_k = ZERO
+        opex_k = _q(income_k * income_share)
         for monthly, scale_with_ramp, floor_pct in expense_inputs:
             scale = ONE
             if scale_with_ramp:
@@ -5662,7 +5696,13 @@ def _compute_period(
         for expense_line in expense_lines:
             line_growth = _growth_factor(expense_line.escalation_rate_pct_annual, period)
             line_active = _is_expense_line_active(expense_line, phase.period_type)
-            if line_active:
+            if line_active and is_percent_of_income(expense_line):
+                # A share of this month's income: it already carries the
+                # rent's own growth and lease-up.
+                line_growth = lease_up_scale = ONE
+                line_base = line_amount = _q(
+                    max(effective_gross_income, ZERO) * _percent(expense_line.per_value))
+            elif line_active:
                 line_base = _monthly_expense(expense_line.annual_amount, line_growth)
                 # During lease-up, scale occupancy-sensitive lines by the same ramp used for revenue
                 lease_up_scale = ONE
@@ -5713,6 +5753,8 @@ def _compute_period(
                         "escalation_factor": line_growth,
                         "lease_up_scale": float(lease_up_scale) if phase.period_type == PeriodType.lease_up else None,
                         "expense_line_id": str(expense_line.id),
+                        **({"pct_of_income": expense_line.per_value}
+                           if is_percent_of_income(expense_line) else {}),
                         **({"taxable_share": float(_line_tax_share),
                             "tax_exempt_amount": float(_line_tax_saved)}
                            if _line_tax_share is not None else {}),

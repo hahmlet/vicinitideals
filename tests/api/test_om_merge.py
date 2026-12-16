@@ -16,10 +16,11 @@ import pytest
 from sqlalchemy import select
 
 from app.exporters.snapshot import revert_to_snapshot
-from app.models.deal import IncomeStream, OperatingExpenseLine, ScenarioSnapshot, UseLine
+from app.models.deal import IncomeStream, OperatingExpenseLine, OperationalInputs, ScenarioSnapshot, UseLine
 from app.models.email_ingest import EmailDealSuggestion, InboundEmail
 from app.models.opportunity import Opportunity
 from app.models.project import Project
+from app.services.management_fee import percent_line
 from tests.api.test_email_om_review import _call
 from tests.conftest import seed_deal_model_with_financials, seed_opportunity, seed_org
 
@@ -298,3 +299,72 @@ async def test_another_org_cannot_merge(session):
     for method, path in (("GET", "merge"), ("POST", "merge"), ("POST", "merge-row"), ("POST", "unmerge-row")):
         resp = await _call(session, stranger, method, f"/ui/deals/email/{new.id}/{path}", {})
         assert resp.status_code == 404, path
+
+
+# --- property management (FOLLOWUPS 280) ------------------------------------
+
+async def _management(session, project_id):
+    return [(e.label, e.per_type, e.annual_amount) for e in (await session.execute(
+        select(OperatingExpenseLine).where(OperatingExpenseLine.project_id == project_id)
+        .order_by(OperatingExpenseLine.label))).scalars() if "Management" in f"{e.label} {e.notes}"]
+
+
+async def _merge_as_shown(session, user, opp, project, new):
+    url = f"/ui/deals/email/{new.id}/merge"
+    page = await _call(session, user, "GET", url, {})
+    assert page.status_code == 200, page.text
+    ticks = _ticks(page.text)
+    done = await _call(session, user, "POST", url, {}, data={
+        "opp": str(opp.id), "project": str(project.id), "seen": _seen(page.text),
+        "take": [k for k, on in ticks.items() if on]})
+    assert done.status_code == 303, done.text
+    session.expire_all()
+    return page.text, ticks
+
+
+@pytest.mark.parametrize("fee", [None, 15000.0])
+async def test_an_empty_deals_first_om_settles_management(session, fee):
+    """Fran-Mar: a deal with no rents or expenses, carrying the old hidden percent."""
+    org, user, opp, _scen, project, _first = await _deal(session)
+    pid = project.id
+    for model in (IncomeStream, OperatingExpenseLine):
+        for line in (await session.execute(select(model).where(model.project_id == pid))).scalars():
+            await session.delete(line)
+    expenses = [("Insurance", 11000.0, "Insurance")]
+    if fee:
+        expenses.append(("Management Fee", fee, "Property Management"))
+    new = await _new_om(session, org, units=[("2BR/1BA", 20, 1500.0)], expenses=expenses)
+    text, ticks = await _merge_as_shown(session, user, opp, project, new)
+    assert ticks.get("expense:management") is (None if fee else True)
+    assert ("your standard" in text) is (not fee)
+    if fee:
+        assert await _management(session, pid) == [("Property Management", None, Decimal(15000))]
+    else:  # 20 x $1,500 x 12 x 95% x 5%
+        assert await _management(session, pid) == [("Property Management", "pct_egi", Decimal(17100))]
+    hidden = (await session.execute(select(OperationalInputs.mgmt_fee_pct).where(
+        OperationalInputs.project_id == pid))).scalar_one()
+    assert hidden == 0
+
+
+@pytest.mark.parametrize("pct, replaced", [(5, True), (6, False)])  # 6 = changed by hand
+async def test_the_oms_fee_takes_over_from_the_standard_percent(session, pct, replaced):
+    org, user, opp, _scen, project, _first = await _deal(session)
+    pid = project.id
+    session.add(percent_line(pid, pct))
+    new = await _new_om(session, org, expenses=[
+        ("Insurance", 9000.0, "Insurance"), ("Management Fee", 15000.0, "Property Management")])
+    await _merge_as_shown(session, user, opp, project, new)
+    lines = await _management(session, pid)
+    assert [line[:2] for line in lines] == [("Property Management", None if replaced else "pct_egi")]
+    if replaced:
+        assert lines[0][2] == Decimal(15000)
+
+
+async def test_an_om_without_a_fee_leaves_the_standard_line_alone(session):
+    org, user, opp, _scen, project, _first = await _deal(session)
+    pid = project.id
+    session.add(percent_line(pid, 5))
+    new = await _new_om(session, org)
+    _text, ticks = await _merge_as_shown(session, user, opp, project, new)
+    assert "expense:management" not in ticks
+    assert [line[1] for line in await _management(session, pid)] == ["pct_egi"]

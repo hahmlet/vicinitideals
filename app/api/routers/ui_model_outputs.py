@@ -1399,6 +1399,12 @@ async def proforma_confirm(
                 ))
             except Exception:
                 pass
+        # No property management fee among them: the standard percent, as a line.
+        from app.services.management_fee import settle, standard_pct  # noqa: PLC0415
+
+        _who = await _get_user(session, request)
+        await settle(session, project_id, await standard_pct(
+            session, _who.id if _who else None, _who.org_id if _who else None))
 
     await session.commit()
 

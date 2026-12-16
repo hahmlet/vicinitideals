@@ -729,8 +729,8 @@ function ulTimingChanged(val) {
   <div class="form-row">
     <div class="form-field">
       <label class="form-label">Amount</label>
-      <input class="form-input" type="number" name="per_value" step="1" min="0" required
-             value="{{ _opex_per_val | int if _opex_per_val else '' }}" placeholder="0"
+      <input class="form-input" type="number" name="per_value" step="any" min="0" required
+             value="{% if _opex_per_type == 'pct_egi' %}{{ '%g' | format(_opex_per_val | float) if _opex_per_val else '' }}{% else %}{{ _opex_per_val | int if _opex_per_val else '' }}{% endif %}" placeholder="0"
              id="opex-per-value">
     </div>
     <div class="form-field">
@@ -740,7 +740,9 @@ function ulTimingChanged(val) {
         <option value="per_unit" {% if _opex_per_type == 'per_unit' %}selected{% endif %}>$ / unit / year</option>
         <option value="per_sqft_residential" {% if _opex_per_type == 'per_sqft_residential' %}selected{% endif %}>$ / sqft residential / year</option>
         <option value="per_sqft_commercial" {% if _opex_per_type == 'per_sqft_commercial' %}selected{% endif %}>$ / sqft commercial / year</option>
+        <option value="pct_egi" {% if _opex_per_type == 'pct_egi' %}selected{% endif %}>% of income collected</option>
       </select>
+      {% if _opex_per_type == 'pct_egi' %}<div class="form-hint">Moves with the rent each month; escalation and lease-up do not apply.</div>{% endif %}
     </div>
   </div>
 

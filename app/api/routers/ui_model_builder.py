@@ -2076,6 +2076,10 @@ async def create_deal_project(
             deal_setup_complete=_default_inputs.deal_setup_complete,
         ))
         await session.flush()
+    from app.services.management_fee import settle, standard_pct
+    _pm_user = await _get_user(session, request)
+    await settle(session, new_proj.id, await standard_pct(
+        session, _pm_user.id if _pm_user else None, opp.org_id))
 
     # ── Source share / clone decisions ────────────────────────────────────
     # Default: each project gets its OWN copy of every existing CapitalModule

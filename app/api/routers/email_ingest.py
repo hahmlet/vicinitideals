@@ -528,6 +528,19 @@ async def _merge_target(
     return opportunity, chosen, versions
 
 
+async def _om_comparison(session: Any, user: Any, row: Any, opportunity: Any, project: Any) -> Any:
+    """The OM beside the deal, at the organization's occupancy and management fee."""
+    from app.services.management_fee import standard_pct  # noqa: PLC0415
+    from app.services.om_merge import compare  # noqa: PLC0415
+    from app.settings.resolver import stabilized_occupancy  # noqa: PLC0415
+
+    return await compare(
+        session, row, opportunity, project,
+        occupancy=await stabilized_occupancy(user, session),
+        management_pct=await standard_pct(session, user.id, user.org_id),
+    )
+
+
 async def _merge_page(
     request: Request, session: Any, user: Any, row: Any, opp: str | None, project: str | None,
     *, moved: bool = False,
@@ -537,7 +550,7 @@ async def _merge_page(
     from app.services.om_batch import sent_on  # noqa: PLC0415
 
     opportunity, chosen, versions = await _merge_target(session, user, row, opp, project)
-    comparison = await om_merge.compare(session, row, opportunity, chosen)
+    comparison = await _om_comparison(session, user, row, opportunity, chosen)
     dedup_count, conflicts_count = await _get_counts(session)
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
     ctx.update({
@@ -594,14 +607,12 @@ async def om_merge_apply(
     from app.exporters.snapshot import capture_snapshot
     from app.services import om_merge  # noqa: PLC0415
     from app.services.om_batch import sent_on  # noqa: PLC0415
-    from app.settings.resolver import stabilized_occupancy  # noqa: PLC0415
 
     user, row = await _om_job(session, inbound_email_id, current_user_id)
     form = await request.form()
     opp, project = str(form.get("opp") or ""), str(form.get("project") or "")
     opportunity, chosen, _versions = await _merge_target(session, user, row, opp, project)
-    occupancy = await stabilized_occupancy(user, session)
-    comparison = await om_merge.compare(session, row, opportunity, chosen, occupancy=occupancy)
+    comparison = await _om_comparison(session, user, row, opportunity, chosen)
     if str(form.get("seen") or "") != comparison.fingerprint:
         # The deal was edited after the page was opened: show it again.
         return await _merge_page(request, session, user, row, opp, project, moved=True)

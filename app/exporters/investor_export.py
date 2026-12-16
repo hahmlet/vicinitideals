@@ -95,6 +95,7 @@ from app.models.deal import (
     OperatingExpenseLine,
     OperationalInputs,
     UseLine,
+    is_percent_of_income,
     normalize_opex_label,
 )
 
@@ -819,7 +820,8 @@ def _build_cover(ws, registry: CellRegistry, ctx: dict) -> None:
         ("=IFERROR(s_combined_noi/s_su_uses_total,\"\")" if _has_uw_summary else cap_rate_pct),
         name="s_cover_cap_rate", registry=registry, fmt=PCT,
     ); row += 1
-    kv_row(ws, row, "DSCR (combined)", combined_dscr,
+    kv_row(ws, row, "DSCR (combined)",
+           "=s_combined_dscr" if _has_uw_summary else combined_dscr,
            name="s_cover_dscr", registry=registry, fmt="0.000")
     row += 1
     kv_row(
@@ -2423,6 +2425,31 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
     # as extra rows inside the bullet SUM ranges so the totals stay formulas.
     _affordable = _affordable_adjustments_annual(cash_flow_items)
 
+    _noi_mode = getattr(ctx.get("scenario"), "income_mode", None) == "noi"
+    _rev_rows_by_project: dict = {}
+
+    def _share_of_income(project, pct: str):
+        """``pct`` (a cell name or number) of one project's collected income."""
+        def formula(col: str) -> str:
+            egi = f"{col}{field_row['effective_gross_income']}"
+            if len(_rev_rows_by_project) < 2 or project.id not in _rev_rows_by_project:
+                return f"={pct}*{egi}"
+            # Several projects share one vacancy row: each takes its share of rent.
+            first, last = _rev_rows_by_project[project.id]
+            gross = f"{col}{field_row['gross_revenue']}"
+            return f"=IFERROR({pct}*{egi}*SUM({col}{first}:{col}{last})/{gross},0)"
+        return formula
+
+    def _hidden_management_rows(project) -> list:
+        """Deals from before 2026-12-16 carry the percent as a setting, not a line."""
+        inputs = (ctx.get("operational_inputs") or {}).get(project.id)
+        pct = _coerce_decimal(getattr(inputs, "mgmt_fee_pct", None) or 0)
+        if _noi_mode or pct <= 0:
+            return []
+        idx = _projects_list.index(project) + 1
+        return [("Property Management (% of income, deal setting)",
+                 _share_of_income(project, f"s_opex_deal_mgmt_p{idx}_pct"))]
+
     def _emit_affordable_rows(specs) -> None:
         nonlocal cur_row
         for key, adj_label in specs:
@@ -2437,22 +2464,31 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
 
     def _emit_project_bullet_rows(slug_map: dict, items_by_project: dict,
                                    get_label, get_y1_formula, get_yn_formula, *,
-                                   filter_fn=None) -> None:
+                                   filter_fn=None, every_year_fn=None,
+                                   extra_fn=None, rows_out: dict | None = None) -> None:
         """Emit per-project grouped bullet rows; merge col A with project name.
         filter_fn(item) -> bool: skip item when returns False (used to hide zero rows).
+        every_year_fn(project, item) -> a fn(col letter) giving the same formula
+        from Y1 on (no growth chain), or None for the usual pair.
+        extra_fn(project) -> [(label, fn(col letter))]: rows with no item of their own.
+        rows_out: filled with each project's (first, last) bullet row.
         """
         nonlocal cur_row
         for project in _projects_list:
             proj_items = [
-                (slug_map.get(item.id), get_label(item))
+                (slug_map.get(item.id), get_label(item),
+                 every_year_fn(project, item) if every_year_fn else None)
                 for item in items_by_project.get(project.id, [])
                 if slug_map.get(item.id) is not None
                 and (filter_fn is None or filter_fn(item))
             ]
+            proj_items += [(None, lbl, fn) for lbl, fn in (extra_fn(project) if extra_fn else [])]
             if not proj_items:
                 continue
             proj_first_row = cur_row + 1
-            for slug, item_label in proj_items:
+            if rows_out is not None:
+                rows_out[project.id] = (proj_first_row, cur_row + len(proj_items))
+            for slug, item_label, every_year in proj_items:
                 cur_row += 1
                 ws.cell(row=cur_row, column=2,
                         value=f"   • {item_label}").font = FONT_HINT
@@ -2460,6 +2496,9 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                     ci = 3 + co
                     if co == 0:
                         cell = ws.cell(row=cur_row, column=ci, value=None)
+                    elif every_year is not None:
+                        cell = ws.cell(row=cur_row, column=ci,
+                                       value=every_year(get_column_letter(ci)))
                     elif co == 1:
                         cell = ws.cell(row=cur_row, column=ci,
                                        value=get_y1_formula(slug))
@@ -2490,7 +2529,14 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 get_label=lambda ln: ln.label or "Operating Expense",
                 get_y1_formula=lambda slug: f"=s_opex_{slug}_annual",
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_opex_{slug}_escalation_pct)",
-                filter_fn=lambda ln: _coerce_decimal(ln.annual_amount or 0) > 0,
+                # Negative lines count too (a Gap Adjustment lowers expenses).
+                # The engine ignores expense lines when the NOI is typed in.
+                filter_fn=lambda ln: not _noi_mode and (
+                    is_percent_of_income(ln) or _coerce_decimal(ln.annual_amount or 0) != 0),
+                every_year_fn=lambda project, ln: (
+                    _share_of_income(project, f"s_opex_{opex_slug_map[ln.id]}_pct")
+                    if is_percent_of_income(ln) else None),
+                extra_fn=_hidden_management_rows,
             )
             if cur_row >= first_opex_bullet:
                 _emit_affordable_rows(_AFF_OPEX_ROWS)
@@ -2530,9 +2576,10 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 get_y1_formula=lambda slug: f"=s_rev_{slug}_y1_monthly*12",
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_rev_{slug}_escalation_pct)",
                 filter_fn=lambda s: (
-                    _coerce_decimal(s.amount_per_unit_monthly or 0) > 0
-                    or _coerce_decimal(s.amount_fixed_monthly or 0) > 0
+                    _coerce_decimal(s.amount_per_unit_monthly or 0) != 0
+                    or _coerce_decimal(s.amount_fixed_monthly or 0) != 0
                 ),
+                rows_out=_rev_rows_by_project,
             )
             if cur_row >= first_rev_bullet:
                 _emit_affordable_rows(_AFF_REVENUE_ROWS)
@@ -2651,6 +2698,7 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
             col=3, end_col=2 + len(year_cols),
         )
     cur_row += 1
+    cur_row = _write_noi_check(ws, cur_row, cash_flows, annual, year_cols, field_row.get("noi"))
 
     by_category = _aggregate_scenario_line_items_by_category(cash_flow_items)
 
@@ -2675,6 +2723,44 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
 
     freeze_top(ws, row=3)
     print_landscape(ws)
+
+
+#: This sheet grows once a year, the app every month: about 1.6% apart at 3% growth.
+_NOI_CHECK_TOLERANCE = 0.03
+
+
+def _write_noi_check(ws, row: int, cash_flows: dict, annual: dict, year_cols: list[int],
+                     noi_row: int | None) -> int:
+    """The app's own NOI under the sheet's, and whether they agree (FOLLOWUPS 280).
+
+    Judged only in years every project is stabilized all twelve months: in a
+    construction, lease-up or sale year the sheet shows a full year on purpose.
+    """
+    from openpyxl.utils import get_column_letter
+
+    if noi_row is None:
+        return row
+    full: set[int] = set()
+    for year in year_cols:
+        months = [[cf for cf in rows if _period_to_year(cf.period) == year] for rows in cash_flows.values() if rows]
+        if year and months and all(
+            len(m) == 12 and all(str(getattr(cf.period_type, "value", cf.period_type)) == "stabilized" for cf in m)
+            for m in months
+        ):
+            full.add(year)
+    ws.cell(row=row, column=2, value="NOI in the app").font = FONT_HINT
+    ws.cell(row=row + 1, column=2, value="Check: sheet matches the app").font = FONT_LABEL
+    for col_offset, year in enumerate(year_cols):
+        col = get_column_letter(3 + col_offset)
+        cell = ws.cell(row=row, column=3 + col_offset,
+                       value=_to_excel_number(annual.get(year, {}).get("noi", Decimal(0))))
+        cell.number_format, cell.font, cell.alignment = ACCOUNTING, FONT_HINT, ALIGN_RIGHT
+        cell = ws.cell(
+            row=row + 1, column=3 + col_offset,
+            value=(f'=IF(ABS({col}{noi_row}-{col}{row})<={_NOI_CHECK_TOLERANCE}*ABS({col}{row}),"OK","CHECK")'
+                   if year in full else _DASH))
+        cell.font, cell.alignment = FONT_VALUE, ALIGN_RIGHT
+    return row + 2
 
 
 # ── Affordable units for a property tax exemption (FOLLOWUPS 273) ───────────
@@ -7513,7 +7599,14 @@ def _build_assumptions_opex_block(
     for idx, project in enumerate(projects, start=1):
         for line in lines_by_project.get(project.id, []):
             all_lines.append((idx, line))
-    if not all_lines:
+    # Deals from before 2026-12-16 also carry a management percent as a setting.
+    hidden_fees = [
+        (idx, pct) for idx, project in enumerate(projects, start=1)
+        if (pct := _coerce_pct(getattr(
+            (ctx.get("operational_inputs") or {}).get(project.id), "mgmt_fee_pct", None)))
+        and pct > 0 and getattr(ctx.get("scenario"), "income_mode", None) != "noi"
+    ]
+    if not all_lines and not hidden_fees:
         return start_row
 
     section_label(ws, start_row, "G. Operating Expense Inputs (per line)", span_cols=5)
@@ -7529,6 +7622,18 @@ def _build_assumptions_opex_block(
         slug = slug_by_id[line.id]
         ws.cell(row=row, column=1, value=f"P{project_idx}").font = FONT_VALUE
         ws.cell(row=row, column=2, value=line.label or "(unnamed)").font = FONT_VALUE
+
+        if is_percent_of_income(line):
+            ws.cell(row=row, column=2, value=f"{line.label} (% of income collected)").font = FONT_VALUE
+            registry.write(
+                ws, row, 3, _coerce_pct(line.per_value) or Decimal(0),
+                name=f"s_opex_{slug}_pct", fmt=PCT,
+                font=FONT_INPUT, align=ALIGN_RIGHT,
+            )
+            for col in (4, 5):
+                ws.cell(row=row, column=col, value=_DASH).alignment = ALIGN_RIGHT
+            row += 1
+            continue
 
         annual = _coerce_decimal(line.annual_amount) or Decimal(0)
         esc = _coerce_pct(line.escalation_rate_pct_annual) or Decimal(0)
@@ -7549,6 +7654,17 @@ def _build_assumptions_opex_block(
             name=f"s_opex_{slug}_monthly", fmt=ACCOUNTING,
             font=FONT_VALUE, align=ALIGN_RIGHT,
         )
+        row += 1
+    for idx, pct in hidden_fees:
+        ws.cell(row=row, column=1, value=f"P{idx}").font = FONT_VALUE
+        ws.cell(row=row, column=2,
+                value="Property Management (% of income, deal setting)").font = FONT_VALUE
+        registry.write(
+            ws, row, 3, pct, name=f"s_opex_deal_mgmt_p{idx}_pct", fmt=PCT,
+            font=FONT_INPUT, align=ALIGN_RIGHT,
+        )
+        for col in (4, 5):
+            ws.cell(row=row, column=col, value=_DASH).alignment = ALIGN_RIGHT
         row += 1
     return row
 

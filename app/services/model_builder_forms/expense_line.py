@@ -6,7 +6,8 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.deal import OperatingExpenseLine
+from app.models.deal import PERCENT_OF_INCOME, OperatingExpenseLine
+from app.services.management_fee import is_management, refresh_estimates, use_own_fee
 from app.utils.form_helpers import _fd, _fp
 
 
@@ -27,6 +28,9 @@ async def save_expense_line(
         annual_amt = per_value_val
     else:
         annual_amt = _fd(form.get("annual_amount")) or Decimal("0")
+    if per_type_val == PERCENT_OF_INCOME:
+        per_value_val = min(max(per_value_val or Decimal("0"), Decimal("0")), Decimal("100"))
+        annual_amt = Decimal("0")  # worked out from the income just below
     data = {
         "label": form.get("label", ""),
         "annual_amount": annual_amt,
@@ -38,6 +42,7 @@ async def save_expense_line(
         "active_in_phases": active_phases,
         "notes": form.get("notes") or None,
     }
+    row = None
     if item_id:
         row = await session.get(OperatingExpenseLine, UUID(item_id))
         if row:
@@ -45,3 +50,11 @@ async def save_expense_line(
                 setattr(row, k, v)
     elif project_id:
         session.add(OperatingExpenseLine(project_id=project_id, **data))
+        if is_management(data["label"]):
+            await use_own_fee(session, project_id)
+    if per_type_val == PERCENT_OF_INCOME:
+        await session.flush()
+        if item_id and row:
+            project_id = row.project_id
+        if project_id:
+            await refresh_estimates(session, project_id)

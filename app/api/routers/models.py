@@ -33,7 +33,7 @@ from app.exporters import (
 )
 from app.exporters.investor_export import export_investor_workbook, make_investor_filename
 from app.models.cashflow import CashFlow, CashFlowLineItem, OperationalOutputs
-from app.models.deal import Deal, IncomeStream, OperatingExpenseLine, OperationalInputs, Scenario, UseLine, resolve_opex_annual_amount
+from app.models.deal import Deal, IncomeStream, OperatingExpenseLine, OperationalInputs, Scenario, UseLine, is_percent_of_income, resolve_opex_annual_amount
 from app.models.manifest import WorkflowRunManifest
 from app.models.project import Opportunity, Project
 from app.observability import (
@@ -480,6 +480,18 @@ async def list_expense_lines(model_id: UUID, session: DBSession) -> list[Operati
     return list(result.scalars())
 
 
+async def _settle_percent_lines(session: DBSession, line: OperatingExpenseLine) -> None:
+    """Work out a percent-of-income line; let a real management fee replace the standard one."""
+    from app.services.management_fee import is_management, refresh_estimates, use_own_fee
+
+    if is_percent_of_income(line):
+        line.per_value = min(max(Decimal(str(line.per_value or 0)), Decimal(0)), Decimal(100))
+        await session.flush()
+        await refresh_estimates(session, line.project_id)
+    elif is_management(line.label):
+        await use_own_fee(session, line.project_id)
+
+
 @router.post(
     "/models/{model_id}/expense-lines",
     response_model=OperatingExpenseLineRead,
@@ -505,6 +517,7 @@ async def create_expense_line(
     )
     expense_line = OperatingExpenseLine(project_id=project.id, **data)
     session.add(expense_line)
+    await _settle_percent_lines(session, expense_line)
     await session.flush()
     await session.refresh(expense_line)
     return expense_line
@@ -533,6 +546,7 @@ async def update_expense_line(
         expense_line.per_value,
         expense_line.annual_amount,
     )
+    await _settle_percent_lines(session, expense_line)
 
     await session.flush()
     await session.refresh(expense_line)

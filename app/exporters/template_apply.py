@@ -39,6 +39,7 @@ from app.services.deal_restore import (
     restore_use_lines,
     restore_waterfall_tiers,
 )
+from app.services.management_fee import is_management
 
 logger = logging.getLogger(__name__)
 
@@ -79,6 +80,8 @@ async def apply_template_to_project(
 
     for e in template_json.get("expense_lines") or []:
         label = e.get("label") or "Expense"
+        if is_management(label):
+            continue  # a new deal already has its line (FOLLOWUPS 280)
         try:
             esc = Decimal(str(e.get("escalation_rate_pct_annual") or 3))
         except Exception:

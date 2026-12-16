@@ -886,6 +886,8 @@ Complete valid values for all enums in the financial data model.
 
 ### 13.8 STANDARD_OPEX_CATEGORIES
 
+`OperatingExpenseLine.per_type`: `flat`, `per_unit`, `per_sqft_residential`, `per_sqft_commercial`, or `pct_egi` (`per_value` = percent of income collected; `annual_amount` = its last worked-out yearly dollars). New deals get a `pct_egi` "Property Management" line unless they have a real fee; see FINANCIAL_MODEL.md, Operating Expenses.
+
 Defined in `app/models/deal.py`. The investor export groups `OperatingExpenseLine` rows by exact category string. The pro forma import parser maps arbitrary source labels to this vocabulary via LLM confidence scoring.
 
 | Category | Notes |

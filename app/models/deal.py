@@ -585,6 +585,16 @@ def _project_total_sqft(project: object | None) -> Decimal:
     return total_sqft
 
 
+#: ``OperatingExpenseLine.per_type`` for a line that is a share of the income
+#: collected (EGI); ``per_value`` holds the percent, ``annual_amount`` what it
+#: came to at stabilized income when last worked out (FOLLOWUPS 280).
+PERCENT_OF_INCOME = "pct_egi"
+
+
+def is_percent_of_income(line: object) -> bool:
+    return getattr(line, "per_type", None) == PERCENT_OF_INCOME
+
+
 def resolve_opex_annual_amount(
     project: object | None,
     per_type: str | None,
@@ -600,6 +610,9 @@ def resolve_opex_annual_amount(
         return Decimal(str(annual_amount or 0))
 
     per_type_normalized = (per_type or "flat").strip()
+    if per_type_normalized == PERCENT_OF_INCOME:
+        # A percent is not dollars; the engine works the dollars out.
+        return Decimal(str(annual_amount or 0))
     per_value_decimal = Decimal(str(per_value))
     if per_type_normalized == "flat":
         return per_value_decimal

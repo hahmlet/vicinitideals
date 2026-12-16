@@ -51,3 +51,19 @@ saving, formulas evaluated. Year 1:
 input; keep negative lines; Cover and Summary DSCR from one source; a check row in
 the workbook comparing Pro Forma NOI with the engine's; parity tests at the
 default 5% and with a negative line.
+
+## Decided and built 12-16 (migration 0164)
+
+Steph: new deals only, existing ones stay as they are. A real property management
+fee is used when the deal has one; otherwise the standard percent is created as a
+real expense line. Rockwood CDC's standard is now 4% (migration 0164).
+
+- Rule: `app/services/management_fee.py`. Line type `pct_egi` (percent of income).
+- A deal made before this whose expenses are written afresh (import, or a first OM
+  merged into an empty deal, like Fran-Mar) moves to the new rule then.
+- Excel: the fee, the old hidden percent and negative lines are all in the Pro
+  Forma; Cover DSCR follows the Summary; a check row compares NOI with the app.
+- `tests/exporters/_parity_helpers.py::evaluate_cell` works the sheet's formulas
+  out in Python, so these checks run without LibreOffice (ci-runner has none).
+
+Left: construction-year deals still show stabilized revenue (item 19 (c)).

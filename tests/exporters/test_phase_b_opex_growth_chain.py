@@ -184,6 +184,8 @@ async def test_uw_proforma_opex_grows_via_chain(session: AsyncSession):
         )
     # Bullet rows carry the growth chain via per-line escalation.
     for br in range(first, last + 1):
+        if "_pct*" in str(ws.cell(row=br, column=y1_col).value):
+            continue  # a share of income grows with the rent, not on its own
         _assert_growth_chain(ws, br, "_escalation_pct")
 
 
