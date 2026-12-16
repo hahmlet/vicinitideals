@@ -199,14 +199,20 @@ def test_a_lot_that_clears_at_its_deepest_reading_is_no_longer_held_for_depth(co
 
 
 def test_a_lot_that_misses_at_its_deepest_reading_is_never_green(corpus) -> None:
-    # 100 x 90 ft is GREEN measured; unmeasured, its 134.5 ft diameter puts a
+    # 85 x 86 ft is GREEN measured; unmeasured, its 120.9 ft diameter puts a
     # quarter of that behind the building and the fit misses, so it is held.
+    # (2026-12-16, rel21: was 100 x 90 ft, which now clears at its deepest --
+    # the court takes 1,210 of the 1,682 sq ft its yard gives vehicles, and the
+    # drawing charges it by the lot's width as the fit already did.)
     # (A lot that misses past a band and clears short of it keeps
     # RULE-AMBIGUOUS: test_portland_map_120, 60 x 166 ft.)
     from flats.tests.test_portland_map_120 import _screen
 
-    got = _screen(corpus, _undepthed_rm1(corpus, 100, 90))
-    assert got.colour is flag_plan.Colour.yellow
+    lot = _undepthed_rm1(corpus, 85, 86)
+    deepest = dataclasses.replace(lot.facts, lot_depth_ft=depth_bound_ft(lot))
+    missed = _screen(corpus, dataclasses.replace(lot, tlid="1N2E21AD  -99001", facts=deepest))
+    assert missed.colour is flag_plan.Colour.red
+    assert _screen(corpus, lot).colour is flag_plan.Colour.yellow
 
 
 # --- 3. Washington County's Local Street Connectivity -------------------------

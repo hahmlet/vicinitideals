@@ -207,7 +207,7 @@ UNMEASURED = "unmeasured"
 
 _CACHE: dict[Any, dict[str, Any]] = {}
 _CACHE_MAX = 512
-_DEMS: dict[int, Any] = {}
+_DEMS: dict[int, tuple[Any, Any]] = {}
 
 
 # --- the ground classes -------------------------------------------------------
@@ -262,10 +262,12 @@ def dem_of(terrain: Any) -> Any:
 
     if terrain is None:
         return None
+    # The terrain is kept with its reader: let go, its id could be handed to
+    # the next one, which would then be read on this one's ground.
     got = _DEMS.get(id(terrain))
     if got is None:
-        got = _DEMS[id(terrain)] = Dem.sharing(terrain)
-    return got
+        got = _DEMS[id(terrain)] = (terrain, Dem.sharing(terrain))
+    return got[1]
 
 
 def _ring_of(drawing: Mapping[str, Any] | None) -> list[list[float]] | None:

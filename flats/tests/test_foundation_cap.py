@@ -35,6 +35,9 @@ class _Plane:
         return (lambda pts: 100.0 + self.rise * (np.asarray(pts, dtype=float).reshape(-1, 2)[:, 1] - 680000.0)), "dem_1m", 1.0
 
 
+_dem_of = fc.dem_of  # the real one: the fixture below stands in for it
+
+
 @pytest.fixture(autouse=True)
 def _fresh(monkeypatch):
     fc._CACHE.clear()
@@ -287,3 +290,22 @@ def test_a_door_an_inch_over_the_cap_is_held_not_red() -> None:
     for over, state in ((1.0, fcap.NEAR), (2.0, fcap.NEAR), (2.5, fcap.RED)):
         methods = {name: door(over) for name in fcap.CAP_OPEN[support.ORDINARY]}
         assert fcap.cap_of(methods, support.ORDINARY, s).state == state, over
+
+
+def test_the_next_terrain_is_never_read_on_the_last_one_s_ground() -> None:
+    """The reader is kept by the terrain's id, which Python hands on once the
+    terrain is let go: the terrain is kept with it (rel21 2026-12-16, a lot
+    read on another test's ground on the Linux runner)."""
+    import gc
+    import weakref
+
+    class Ground:
+        tiles, coarse, _fwd = (), None, None
+
+    first = Ground()
+    first.tiles = ("a",)
+    assert _dem_of(first).tiles == ["a"]
+    held = weakref.ref(first)
+    del first
+    gc.collect()
+    assert held() is not None
