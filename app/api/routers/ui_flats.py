@@ -4686,7 +4686,7 @@ def _outline(geojson: str | None) -> dict[str, Any] | None:
 
 
 #: The layers of a design's plan, drawn in this order (last on top).
-_PLAN_LAYERS = ("envelope", "court", "lane", "room", "building")
+_PLAN_LAYERS = ("envelope", "court", "lane", "drive", "room", "building")
 
 
 def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -4704,7 +4704,9 @@ def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any]
         return None
     lot = [[(float(x), float(y)) for x, y in ring] for ring in lot]
     layers: dict[str, list[list[list[float]]]] = {"envelope": [r for r in drawing.get("envelope") or [] if len(r) >= 3]}
-    for name in ("court", "lane", "room", "building"):
+    # ``drive``: the drive off the side street, where one was proven
+    # (:mod:`flats.ingest.side_drive`).
+    for name in ("court", "lane", "drive", "room", "building"):
         ring = drawing.get(name)
         layers[name] = [ring] if ring and len(ring) >= 3 else []
     if not layers["building"]:
