@@ -46,3 +46,16 @@
 - A new broker named in the newer OM is not added to the deal.
 - Loans with a typed-in amount do not change when the price does.
 - Dates on the OM Inbox are UTC (an evening email shows the next day).
+
+## Live 12-16 (5f8d2bf72), and one question
+
+- Smoke and the live E2E passed (`E2E_OM_MERGE_ID=4d26df96-3dd0-4f04-a263-1033eddfd5c5`,
+  Fran-Mar; looks, never merges). That deal holds no rents or expenses, so the
+  merge would add all 22 units and 6 expense lines.
+- **Steph to decide:** a unit the rent roll PRINTS at $0 (Fran-Mar: one vacant,
+  asking $1,550; one manager's, $1,515) stays at $0. The 12-14 rule fills only a
+  unit whose rent is blank (`om_rent.settle_rents`, `printed_rent is None`).
+  Options: fill the vacant one only (recommended; the manager's rent is given
+  away), fill both, or leave both at $0.
+- Review-page parser limit (e7648c8ba): a typed "1e999999" can no longer slow the
+  merge page; a typed non-number no longer replaces the OM's figure.

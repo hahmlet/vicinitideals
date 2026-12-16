@@ -281,6 +281,21 @@ def test_form_decimal_refuses_silly_numbers(typed):
     assert _form_decimal(typed) is None
 
 
+async def test_a_typed_non_number_never_replaces_what_the_om_said(session):
+    from app.api.routers.email_ingest import _record_checks
+
+    _org, _user, row = await _seed(session)
+    where = (EmailDealSuggestion.inbound_email_id == row.id, EmailDealSuggestion.field_path == "acquisition_cost")
+    said = (await session.execute(select(EmailDealSuggestion).where(*where))).scalar_one()
+    before = said.suggested_value
+    for typed in ("1e999999", "call broker"):
+        await _record_checks(session, row.id, {
+            "checked_acquisition_cost": "1", "field_acquisition_cost": typed,
+        })
+        assert said.accepted is True
+        assert said.suggested_value == before
+
+
 def test_out_of_range_whole_numbers_are_left_unset():
     from types import SimpleNamespace
 

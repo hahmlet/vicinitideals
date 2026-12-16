@@ -326,14 +326,32 @@ async def unmerge_row(session: Any, keep: Any) -> Any | None:
 # OM into a deal
 # ---------------------------------------------------------------------------
 
-def _dec(value: Any) -> Decimal | None:
+def plain_number(value: Any) -> Decimal | None:
+    """A printed or typed number as a Decimal, or None.
+
+    Refuses anything that is not a sane-sized number ("1e999999", "NaN",
+    40-digit strings): writing "1e999999" out with commas takes a million
+    characters. A stored Decimal may carry many digits, so only text is
+    limited by length.
+    """
     if value is None:
         return None
+    if not isinstance(value, Decimal):
+        value = str(value).replace("$", "").replace(",", "").replace("%", "").strip()
+        if not value or len(value) > 30:
+            return None
     try:
-        out = Decimal(str(value).replace("$", "").replace(",", "").replace("%", "").strip())
+        out = Decimal(value)
     except InvalidOperation:
         return None
-    return out if out.is_finite() else None
+    if not out.is_finite():
+        return None
+    if not out:
+        return Decimal(0)
+    return out if abs(out.adjusted()) <= 15 else None
+
+
+_dec = plain_number
 
 
 def _near(a: Any, b: Any, tol: str = "0.5") -> bool:

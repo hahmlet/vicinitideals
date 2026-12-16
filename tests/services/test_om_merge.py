@@ -7,7 +7,7 @@ from decimal import Decimal
 import pytest
 
 from app.services.om_merge import Line, Place, beds_baths, pair, parse_address, same_address, tax_lots
-from app.services.om_merge import _UNIT_KEYS
+from app.services.om_merge import _UNIT_KEYS, _figure, _money, plain_number
 
 
 @pytest.mark.parametrize("a, b", [
@@ -66,3 +66,17 @@ def test_lines_pair_by_name_then_by_beds_when_only_one_fits():
     # Two kinds of two-bedroom: which is which cannot be told, so neither pairs.
     loose = pair([u("2 Bed 1 Bath A", 1), u("2 Bed 1 Bath B", 2)], [u("2x1", 3)], _UNIT_KEYS)
     assert [bool(a and b) for a, b in loose] == [False, False, False]
+
+
+@pytest.mark.parametrize("said", ["1e999999", "1e-999999", "NaN", "9" * 40, "", None, "call broker"])
+def test_a_silly_number_is_no_number_and_never_written_out(said):
+    assert plain_number(said) is None
+    assert len(_money(said)) < 50 and len(_figure(said)) < 50
+
+
+def test_ordinary_numbers_still_read():
+    assert plain_number("$2,400,000") == 2_400_000
+    assert plain_number("6.25%") == Decimal("6.25")
+    assert plain_number("0e999999") == 0 and plain_number("0.00") == 0
+    # A worked-out number carries more digits than anyone would type.
+    assert plain_number(Decimal(1) / Decimal(30)) is not None

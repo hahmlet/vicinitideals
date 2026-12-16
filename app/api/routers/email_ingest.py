@@ -1292,10 +1292,7 @@ async def email_create_deals(
     acq_suggestion = acq_result.scalar_one_or_none()
     acq_cost = Decimal("0")
     if acq_suggestion and acq_suggestion.suggested_value:
-        try:
-            acq_cost = Decimal(str(acq_suggestion.suggested_value))
-        except InvalidOperation:
-            pass
+        acq_cost = _form_decimal(str(acq_suggestion.suggested_value)) or Decimal("0")
 
     # Checked fields from the OM review form (FOLLOWUPS 258): what Steph
     # left or typed in each box wins over the stored suggestion.
@@ -1481,20 +1478,9 @@ def _om_form_values(form: Any) -> dict[str, str]:
 
 
 def _form_decimal(text: str) -> Any:
-    from decimal import Decimal, InvalidOperation  # noqa: PLC0415
+    from app.services.om_merge import plain_number  # noqa: PLC0415
 
-    cleaned = (text or "").replace("$", "").replace(",", "").replace("%", "").strip()
-    # Typed text: refuse anything that is not a plain, sane-sized number
-    # ("1e999999", "NaN", 40-digit strings) before it reaches a column.
-    if not cleaned or len(cleaned) > 30:
-        return None
-    try:
-        value = Decimal(cleaned)
-    except InvalidOperation:
-        return None
-    if not value.is_finite() or abs(value.adjusted()) > 15:
-        return None
-    return value
+    return plain_number(text or "")
 
 
 def _apply_om_values(opportunity: Any, values: dict[str, str]) -> None:
@@ -1565,6 +1551,7 @@ def _kept_notes_text(reader_notes: list[Any], decisions: dict[int, str]) -> str:
 async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -> None:
     """Mark each OM suggestion Steph ticked as accepted, and keep a typed fix."""
     from app.models.email_ingest import EmailDealSuggestion  # noqa: PLC0415
+    from app.services.om_merge import OPPORTUNITY_FIELDS  # noqa: PLC0415
 
     checked = {k[len("checked_"):] for k in form if k.startswith("checked_")}
     checked |= {k[: -len("__on")] for k in form if k.startswith("om_") and k.endswith("__on")}
@@ -1586,6 +1573,9 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
             # The page shows "$4,699,000" for a stored "4699000": not a change.
             old_n, new_n = _form_decimal(row.suggested_value or ""), _form_decimal(typed)
             if old_n is not None and new_n is not None and old_n == new_n:
+                continue
+            # A number field keeps what the OM said rather than a typed non-number.
+            if new_n is None and OPPORTUNITY_FIELDS.get(row.field_path, ("", "text"))[1] != "text":
                 continue
             row.suggested_value = str(new_n) if new_n is not None and old_n is not None else typed
 
