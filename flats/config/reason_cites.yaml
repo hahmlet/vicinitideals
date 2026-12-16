@@ -58,7 +58,7 @@ flags:
   PARKING-REAR-COURT-SHORT: {fields: [setback_rear_ft, parking_required_yard_prohibited], measure: "the drawn court stands inside the rear yard as measured from the line the city calls the rear, or that line could not be read"}
   PARKING-COURT-FRONT-YARD: {ruling: ["2026-11-08-no-front-yard-parking-silent-codes"], measure: "the drawn court stands between the building and a front lot line in every placement tried"}
   ACCESS-VEHICLE-TO-DOORS: {doc: ["or/clackamas/canby/cmc.16.10.070.txt#L120"], fields: [vehicle_access_to_entrance_max_ft], measure: "straight-line distance from the drawn door faces to the drawn drive and court (the street is not counted), or nothing was drawn", design: "front doors along the pod's 80 ft face"}
-  PARKING-ALLEY-COURT-OFF-STRETCH: {ruling: ["2026-09-28-partial-alley"], measure: "the drawn court stands off the stretch of rear line that the partial alley covers"}
+  PARKING-ALLEY-COURT-OFF-STRETCH: {ruling: ["2026-09-28-partial-alley"], measure: "the drawn court does not back onto the alley that serves as its aisle"}
   PARKING-COURT-IN-DRIVE-THROAT: {ruling: ["2026-12-08-wilsonville-drive-throat-no-stalls"], doc: ["or/clackamas/wilsonville/pws.201.2.23.txt#L87-L91"], fields: [parking_drive_clear_ft], measure: "the drawn court runs alongside the drawn drive lane within the stall-free length of the street line the lane lies nearest (or meets the street with no lane drawn), or no fitting drawing showed the court"}
   PARKING-COURT-GROUND-UNREAD: {measure: "the envelope is quadfit's and the yards were not named, so the court's allowed ground was read as the whole lot less the carve"}
   SIGHT-CORNER-CURB: {ruling: ["2026-11-09-curb-position-middle-way", "2026-11-09-sight-triangle-corner-check"], measure: "curb position not mapped; the building is blocked with the curb at the lot line and clear with a generous offset"}
@@ -141,7 +141,7 @@ flags:
   EDGE-SAG: {measure: "the lot's own line bows inside the traced edge; the yard strips were widened by that bow"}
   DEDICATION-JOG: {measure: "a street line's half-width was read from the street across it, where the centre line jogs onto the lot's side but off the lot"}
   ACCESS-DRIVE-TOUCH: {measure: "the lot's longest street line is shorter than the narrowest driveway the code allows here"}
-  ACCESS-COURT-END: {measure: "where the court is fed straight off the side street or alley, the drawn court touches that street's lot line along less than the narrowest driveway allowed here"}
+  ACCESS-COURT-END: {measure: "where the court is fed straight off the side street or an alley, the drawn court reaches that line along less than the narrowest driveway allowed here"}
   ACCESS-DRIVE-NO-STREET: {measure: "no drive as wide as the plan's lane runs from the drawn parking to a street, alley or private road line over the lot, clear of the building (the lane run on straight, else the cheapest route the lot leaves)"}
   PLAN-L-COURT-UNDRAWN: {measure: "the fit holds the parking court only as an L, and the plan kept for the lot draws none"}
   ACCESS-STREET-SETBACK: {doc: ["or/multnomah/portland/33.130/33.130.215.txt#L19-L24"], measure: "the drawn drive lane runs through the 5 ft street setback facing an RF-RM2 or RMP zone on a lot with more than one street; the street's TSP class and being within 100 ft of a transit street are not read"}

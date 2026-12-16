@@ -1287,6 +1287,10 @@ def test_an_alley_behind_the_lot_reaches_the_court_with_its_measured_width(corpu
         (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
         return next(c for c in s.screening.checks if c.check == "fit_ft").threshold
 
+    def missed(lot) -> float:
+        (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
+        return -next(c for c in s.screening.checks if c.check == "fit_ft").slack
+
     wide = lot_from_row(
         cut_row(zone="R5", edges_json=json.dumps(BEHIND), alley_width_ft=20.0, alley_cover_json=BEHIND_WHOLE),
         corpus.layers,
@@ -1300,7 +1304,8 @@ def test_an_alley_behind_the_lot_reaches_the_court_with_its_measured_width(corpu
     # 9 ft, 36 ft. BEHIND_STUB covers the eastern 27.5 ft, 22.5 of it past
     # the 5 ft side yard -- too short, and a record with no cover is no
     # stretch at all: the court keeps its own aisle, and the lot asks what
-    # the same lot with no alley asks.
+    # the same lot with no alley asks. The whole alley serves the pod turned
+    # end-on, its court to the alley (2026-12-15): deeper, but nearer fitting.
     plain = lot_from_row(cut_row(zone="R5"), corpus.layers)
     for cover in (BEHIND_STUB, None):
         stub = lot_from_row(
@@ -1309,7 +1314,7 @@ def test_an_alley_behind_the_lot_reaches_the_court_with_its_measured_width(corpu
         )
         assert stub.facts.alley_at_rear is True and stub.facts.alley_rear_whole is False
         assert asked(stub) == pytest.approx(asked(plain))
-        assert asked(stub) > asked(fed)
+        assert missed(stub) > missed(fed)
     # Nine rays of ten: the alley runs 42.5 ft from the east corner, 37
     # of it with the envelope behind -- long enough for a row of four at
     # 9 ft (the pod at one stall a home, the catalog's floor), which backs

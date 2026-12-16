@@ -494,7 +494,7 @@ types:
     approved_on: null
     raised_from: [COURT_IN_DRIVE_THROAT]
   PARKING-ALLEY-COURT-OFF-STRETCH:
-    description: "The court backs out into a rear alley that runs only part of the rear line, and the drawn court stands off the stretch the alley covers"
+    description: "The court is let off its own aisle because the cars back out into the alley, and the drawn court does not back onto the alley (it faces a neighbour, or stands off the stretch a partial alley covers)"
     kind: categorical
     risk: likely
     severity: 5
@@ -502,7 +502,7 @@ types:
     resolution: per_lot_review
     scope: per_lot
     key: [lot, design]
-    path: "Stand the court against the covered stretch, or give it its own aisle; Steph 2026-09-28: the alley is the travel lane only where it abuts the court and is long enough"
+    path: "Stand the court with its back to the alley, or give it its own aisle; Steph 2026-09-28: the alley is the travel lane only where it abuts the court and is long enough"
     priority: next
     status: pending
     approved_by: null

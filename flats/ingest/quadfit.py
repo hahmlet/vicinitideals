@@ -1881,10 +1881,11 @@ class QuadfitLot:
     #: carve, but not off the yard an outdoor area may use -- a code's open
     #: space may slope. None where nothing measured it or none is steep.
     steep: Any = None
-    #: Where a rear alley that runs only PART of the rear line runs, per rear
-    #: line (:func:`flats.geom.alley.rear_cover_runs`); empty where the alley
-    #: runs the whole line, is not at the rear, or nothing measured it.
-    #: :func:`screen_lot` measures the run behind each envelope from it.
+    #: Where a rear alley runs, per rear line
+    #: (:func:`flats.geom.alley.rear_cover_runs`); empty where the alley is
+    #: not at the rear or nothing measured it. :func:`screen_lot` measures
+    #: the run behind each envelope from it where the alley runs only PART of
+    #: the line, and reads it for which way the court faces on every one.
     rear_runs: tuple[Any, ...] = ()
     #: The zones quadfit read across each line; None marks a street edge.
     #: Empty where no line-by-line zoning record was available.
@@ -3575,7 +3576,7 @@ def lot_from_row(
                 json.loads(row.get("front_bearings_json") or "[]"),
                 _cover(row, raw_edges),
             )
-            if facts.alley_at_rear and not facts.alley_rear_whole
+            if facts.alley_at_rear
             else ()
         ),
         second=second,
@@ -4462,6 +4463,12 @@ def drawn_door_turned(s: "Screened", drawing: Mapping[str, Any] | None = None) -
     return not (runs and _doors_face_a_street(ring, width, (), ENTRANCE_TURN_DEG, runs))
 
 
+#: How far out behind its court a WHOLE rear alley (or a side alley, beside a
+#: column) is looked for: past any lot's depth. What lies between is the
+#: lot's own ground (:func:`flats.fit.draw.court_on_stretch` ``ground``).
+ALLEY_OUT_FT = 10_000.0
+
+
 def alley_stretch(
     lot: QuadfitLot,
     design: Design,
@@ -4469,11 +4476,19 @@ def alley_stretch(
     envelope: "Envelope | None",
     fit: Fit,
 ) -> AlleyStretch | None:
-    """Where this plan's court has to stand when a rear alley that runs only
-    PART of the rear line is its aisle (Steph 2026-09-28, rulings.yaml
-    ``2026-09-28-partial-alley``; FOLLOWUPS 3(c)); None where it is not --
-    no partial alley, a column or beside court, or a court that keeps its own
-    aisle (:func:`flats.score.paper.court_depth` charged no back-out).
+    """Where this plan's court has to stand when a rear alley is its aisle
+    (Steph 2026-09-28, rulings.yaml ``2026-09-28-partial-alley``; FOLLOWUPS
+    3(c)); None where it is not -- no rear alley, a column or beside court,
+    or a court that keeps its own aisle
+    (:func:`flats.score.paper.court_depth` charged no back-out).
+
+    An alley along PART of the line serves only against the covered run. One
+    along the WHOLE line serves a court anywhere along it, but only one that
+    FACES it: straight out behind the court's far edge over the lot's own
+    ground (``out_ft``). A corner lot's building can face the side street,
+    its court backing onto the neighbour with the alley at its end only, and
+    until 2026-12-15 such a court was let off its aisle too (fg7 read W1:
+    149 Portland GREENs, 102 of them too shallow for a court of their own).
 
     The row is the charged floor (:func:`flats.score.paper._row_ft`), as the
     depth is charged. The court's far edge may stand off the alley by the
@@ -4481,7 +4496,7 @@ def alley_stretch(
     line, where that is wider -- and the probe's foot, as
     :func:`flats.geom.alley.usable_run_ft` measured the run."""
     alley = lot.facts.alley
-    if alley is None or not alley.at_rear or alley.rear_whole or not lot.rear_runs:
+    if alley is None or not alley.at_rear or not lot.rear_runs:
         return None
     if fit.column or fit.beside:
         return None
@@ -4490,7 +4505,12 @@ def alley_stretch(
         return None
     rear = 0.0 if envelope is None else _rear_ft(envelope, rules)
     reach = max(rear, lot_line_buffer_ft(rules)) + RUN_PROBE_FT
-    return AlleyStretch.of(lot.rear_runs, _row_ft(design, rules, alley, None), reach)
+    return AlleyStretch.of(
+        lot.rear_runs,
+        _row_ft(design, rules, alley, None),
+        reach,
+        out_ft=ALLEY_OUT_FT if alley.rear_whole else 0.0,
+    )
 
 
 def _court_reaches_stretch(
@@ -4501,10 +4521,11 @@ def _court_reaches_stretch(
     fit: Fit,
     fitter: Fitter,
     stretch: AlleyStretch,
+    short_ft: float = 0.0,
 ) -> bool:
     """Whether any window ``fitter`` holds stands this plan's court -- the
-    shallow one the partial alley's back-out allows -- against the covered
-    stretch (:func:`flats.fit.draw.stretch_window`): the court the fit
+    shallow one the alley's back-out allows -- against the stretch of alley
+    it backs into (:func:`flats.fit.draw.stretch_window`): the court the fit
     charged, drawn as :func:`drawing_for` draws it."""
     alley, corner = lot.facts.alley, lot.facts.corner
     court = court_depth(design, rules, alley, corner=corner, fix=_fix(fit))[0]
@@ -4523,20 +4544,43 @@ def _court_reaches_stretch(
         court_overlap_ft=side_yard_court_overlap_ft(
             rules, across.width_ft, lane_ft=across.lane_ft, corner=corner
         ),
+        short_ft=short_ft,
+    )
+
+
+def _column_off_alley(s: "Screened", ring: Any, court: Any) -> bool:
+    """Whether a column of stalls along a side alley
+    (:attr:`flats.fit.rectangle.Fit.column`) is drawn where it does not back
+    onto that alley: the side alley's line has to lie straight out beside
+    the column, over the lot's own ground, along every stall of it. A
+    building turned to the other street turns its column with it."""
+    from shapely.geometry import Polygon
+
+    edges = s.lot.edges.edges if s.lot.edges is not None else ()
+    lines = _side_alley_lines(s.lot) or tuple((e.x1, e.y1, e.x2, e.y2) for e in edges if e.alley)
+    stretch = AlleyStretch.of(
+        (lines,), _row_ft(s.design, s.rules, s.lot.facts.alley, None), RUN_PROBE_FT, out_ft=ALLEY_OUT_FT
+    )
+    if stretch is None:
+        return True
+    return not court_on_stretch(
+        Polygon(ring), Polygon(court), stretch, ground=s.lot.lot_geom, beside=True
     )
 
 
 def court_off_stretch(s: "Screened", drawing: Mapping[str, Any] | None = None) -> bool:
     """Whether ``drawing`` (``s``'s own where omitted) stands a court the
-    partial rear alley feeds anywhere but against the covered stretch
-    (:func:`alley_stretch`, :func:`flats.fit.draw.court_on_stretch`). False
+    rear alley serves as the aisle of anywhere but against that alley
+    (:func:`alley_stretch`, :func:`flats.fit.draw.court_on_stretch`), or a
+    column of stalls anywhere but along its side alley
+    (:func:`_column_off_alley`). False
     where the alley is not this plan's aisle. A plan that needs the stretch
     and shows no fitting drawing is read as off it: nothing showed where
     the court would stand."""
     from shapely.geometry import Polygon
 
     stretch = alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit)
-    if stretch is None:
+    if stretch is None and not s.fit.column:
         return False
     drawing = s.drawing if drawing is None else drawing
     if not drawing or not drawing.get("fits"):
@@ -4544,7 +4588,11 @@ def court_off_stretch(s: "Screened", drawing: Mapping[str, Any] | None = None) -
     ring, court = drawing.get("building"), drawing.get("court")
     if not (ring and len(ring) >= 4 and court and len(court) >= 4):
         return True
-    return not court_on_stretch(Polygon(ring), Polygon(court), stretch)
+    if stretch is None:
+        return _column_off_alley(s, ring, court)
+    return not court_on_stretch(
+        Polygon(ring), Polygon(court), stretch, ground=s.lot.lot_geom if stretch.out_ft else None
+    )
 
 
 #: The field holding a code's stall-free drive throat, in feet from the
@@ -6196,11 +6244,12 @@ def alley_court_checked(
     s: Screened, *, policy: SlackPolicy, relief: ReliefPolicy
 ) -> Screened:
     """``s`` answered on whether the court it finally drew stands against
-    the stretch of rear alley that serves as its aisle (Steph 2026-09-28,
-    rulings.yaml ``2026-09-28-partial-alley``; FOLLOWUPS 3(c)).
+    the stretch of alley that serves as its aisle (Steph 2026-09-28,
+    rulings.yaml ``2026-09-28-partial-alley``; FOLLOWUPS 3(c)), the whole
+    rear line or part of it, or a side alley a column of stalls backs into.
 
-    The fit takes the partial alley as the aisle only where some window
-    stands the court against the covered stretch (:func:`_screen_on`), and
+    The fit takes the rear alley as the aisle only where some window at its
+    angle stands the court against it (:func:`_screen_on`), and
     every drawing step prefers such a window (:func:`drawing_for`); the
     fire, flatter and front-maximum steps can still stand the plan where no
     window at that angle does. Where the drawing kept stands the court off
@@ -6213,6 +6262,10 @@ def alley_court_checked(
     if s.facts is None:
         return s
     if s.signed.triage is Triage.red and s.screening.triage is Triage.red and not _map_green(s):
+        return s
+    if (s.lot.facts.alley_rear_whole or s.fit.column) and s.signed.colour is flag_plan.Colour.red:
+        # Read since 2026-12-15: a plan the map shows RED on something else
+        # gains nothing by the note.
         return s
     held = court_off_stretch(s)
     if held == s.facts.alley_court_off_stretch:
@@ -6459,8 +6512,97 @@ def _screen_on(
     plan: Any = None,
     streets: LotEdges | None = None,
 ) -> tuple[Screened, Fitter]:
+    """:func:`_screen_aisle`, with the rear alley taken as the court's aisle
+    only where the court backs onto it.
+
+    The fit measures how deep the court is and not which way it faces, so on
+    a corner lot it can stand the building to the side street with its court
+    against the neighbour and still charge the shallow court the alley's
+    back-out allows (fg7 read W1). Where no window at the angle the plan was
+    fitted at stands its court against the alley (:func:`alley_stretch`),
+    that reading is thrown out and two others are tried: the plan confined
+    to the angles that can turn the court to the alley (within 45 degrees of
+    a line it runs along),
+    and the court with an aisle of its own, at any angle. The better colour
+    is kept, then the better stall band, then the one on the alley. A lot
+    neither stands on fails on its own depth."""
+    kw: dict[str, Any] = dict(policy=policy, relief=relief, plan=plan, streets=streets)
+    args = (here, design, config, got, env, front, angles, fitters, step_deg)
+    first = _screen_aisle(*args, **kw)
+    if _backs_onto_alley(*first):
+        return first
+    tried = [_screen_aisle(*args, **kw, aisle=0.0)]
+    bearings = [
+        bearing_deg(*line) for run in here.rear_runs for line in run if line[:2] != line[2:]
+    ]
+    pool = [
+        g.angle_deg
+        for g in first[1].grids
+        if any(bearing_delta(g.angle_deg, b) <= 45.0 for b in bearings)
+        and not math.isclose(g.angle_deg, first[0].fit.angle_deg, abs_tol=1e-6)
+    ]
+    while pool:
+        against = _screen_aisle(*args, **kw, facing=tuple(pool))
+        if _backs_onto_alley(*against):
+            tried.insert(0, against)
+            break
+        pool = [
+            a for a in pool if not math.isclose(a, against[0].fit.angle_deg, abs_tol=1e-6)
+        ]
+
+    def rank(s: Screened) -> tuple[float, ...]:
+        # Between two misses, the nearer one; between two plans that stand
+        # alike, the one on the alley (first in the list).
+        return _front_rank(s) if _red(s) else _front_rank(s)[:4]
+
+    return min(tried, key=lambda t: rank(t[0]))
+
+
+def _backs_onto_alley(s: Screened, fitter: Fitter) -> bool:
+    """Whether the plan ``s`` fitted may lean on the rear alley as its
+    court's aisle: some window at its own angle stands the court against it.
+    True where it does not lean on it, or stands nowhere."""
+    if s.fit.angle_deg is None or not (s.fit.fits or s.screening.tight_fit or s.signed.tight_fit):
+        return True
+    stretch = alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit)
+    if stretch is None:
+        return True
+    at = fitter.only((s.fit.angle_deg,))
+    short = _tight_ft(s)
+    if stretch.out_ft > 0 and s.screening.fit_slack_ft is not None and -s.screening.fit_slack_ft > short:
+        # A plan that misses its depth is RED wherever it stands; it is read
+        # for which way it faces, its court hanging over by the miss, so its
+        # shortfall stays the one on the alley.
+        short = -s.screening.fit_slack_ft
+        stretch = dataclasses.replace(stretch, reach_ft=stretch.reach_ft + short)
+    return _court_reaches_stretch(
+        s.lot, s.design, s.rules, s.envelope, s.fit, at, stretch, short
+    )
+
+
+def _screen_aisle(
+    here: QuadfitLot,
+    design: Design,
+    config: Configuration,
+    got: ZoneResolution,
+    env: Envelope,
+    front: float | None,
+    angles: Sequence[float],
+    fitters: dict[Any, Fitter],
+    step_deg: float,
+    *,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    plan: Any = None,
+    streets: LotEdges | None = None,
+    aisle: float | None = None,
+    facing: tuple[float, ...] | None = None,
+) -> tuple[Screened, Fitter]:
     """One design screened on one envelope and one named front, for
-    :func:`screen_lot` to rank against the others it tries. ``plan`` names
+    :func:`_screen_on` to rank against the others it tries. ``aisle`` names
+    the run of rear alley a court may back into instead of measuring it (0.0:
+    none, the court keeps its own aisle); ``facing`` confines every fit to
+    those angles. ``plan`` names
     the reading of a through lot's ends (FOLLOWUPS 6(i)); the search itself
     is shared by the ground it stands on (:func:`_search_key`). ``streets``
     is the lot's edges as the streets lie, before ``plan`` renamed any
@@ -6483,7 +6625,14 @@ def _screen_on(
         # the searches after it, stands the door face along a street the
         # lot abuts (rel4 move-read finding 2).
         fitter = fitter.facing(door_bearings(here, streets), limit)
-    if here.facts.alley_at_rear and not here.facts.alley_rear_whole:
+    whole = fitter
+    if facing is not None:
+        fitter = fitter.only(facing)
+    if aisle is not None:
+        here = dataclasses.replace(
+            here, facts=dataclasses.replace(here.facts, alley_rear_run_ft=aisle)
+        )
+    elif here.facts.alley_at_rear and not here.facts.alley_rear_whole:
         # A rear alley along PART of the rear line is the court's
         # aisle only where the stretch it runs, with this envelope
         # behind it, is as long as the row (Steph 2026-09-28).
@@ -6538,19 +6687,6 @@ def _screen_on(
         return fit
 
     fit = fitted(facts)
-    stretch = alley_stretch(here, design, got, env, fit) if fit.fits else None
-    if stretch is not None and not _court_reaches_stretch(
-        here, design, got, env, fit, fitter, stretch
-    ):
-        # The covered stretch is long enough, but no window at any angle
-        # stands the court against it (FOLLOWUPS 3(c)): the alley is no
-        # aisle for this plan, and its court keeps its own -- the run a court
-        # can stand behind is none.
-        here = dataclasses.replace(
-            here, facts=dataclasses.replace(here.facts, alley_rear_run_ft=0.0)
-        )
-        facts = dataclasses.replace(facts, alley_rear_run_ft=0.0)
-        fit = fitted(facts)
     base = facts
 
     def screened(fit: Fit) -> tuple[LotFacts, Screening, Screening]:
@@ -6726,7 +6862,7 @@ def _screen_on(
             )
             if turned is not None and _shown(turned) < _shown(chosen):
                 chosen = turned
-    return chosen, fitter
+    return chosen, whole
 
 
 #: The checks a parking-frontage cap fails on (:func:`flats.score.screen`):
@@ -8139,16 +8275,29 @@ def court_end_feed(
     ``("alley", lines)`` for one whose aisle runs out into a side alley
     (:func:`flats.score.paper.alley_fed`). None where the court has a lane
     from the front (the lane is drawn and measured), a rear alley is the
-    aisle, the stalls stand in a column along the side alley (their own
+    aisle (:func:`court_off_stretch` reads where it stands), the stalls stand in a column along the side alley (their own
     drive) or beside the building, or the plan parks nothing.
 
     The street lines are the corner's ``street_side`` runs; with no front
     named (every street a front) any street the court's end meets serves,
     as :func:`flats.fit.frontage.side_street_takes_drive` reads it. Empty
-    where the lot has no edges: nothing measured a line to meet."""
+    where the lot has no edges: nothing measured a line to meet.
+
+    A court with its own aisle on a lot the code sends to a REAR alley has
+    to reach that alley too (``("rear alley", lines)``, the runs measured
+    along it): out its far edge, or, where the building faces the side
+    street, off its aisle's end."""
     facts = s.lot.facts
-    if s.fit.beside or s.fit.column or facts.alley_at_rear:
+    if s.fit.beside or s.fit.column:
         return None
+    if facts.alley_at_rear:
+        if (
+            not alley_fed(s.rules, facts.alley)
+            or not s.lot.rear_runs
+            or alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit) is not None
+        ):
+            return None
+        return "rear alley", tuple(line for run in s.lot.rear_runs for line in run)
     alley, corner = facts.alley, facts.corner
     across = court_across(s.design, s.rules, alley, corner=corner, fix=_fix(s.fit))
     if not (s.design.parking.parks and across.stalls) or across.lane_ft:
@@ -8282,7 +8431,7 @@ def court_end_checked(s: Screened) -> Screened:
     plan = s.drawing or {}
     ring, court = plan.get("building"), plan.get("court")
     ground = s.lot.lot_geom
-    what = "side street" if kind == "street" else "side alley"
+    what = {"street": "side street", "alley": "side alley"}.get(kind, kind)
     if not (ring and len(ring) >= 4 and court and len(court) >= 4):
         source = f"the court is fed off the {what} and no court is drawn to measure"
     elif ground is None or ground.is_empty:
@@ -8306,6 +8455,13 @@ def court_end_checked(s: Screened) -> Screened:
         opening = opening_on(lines)
         if lines and opening + COURT_END_TOL_FT >= width:
             return s
+        if kind == "rear alley":
+            # Straight out the court's far edge, over the lot's own ground.
+            behind = AlleyStretch.of(s.lot.rear_runs, width, RUN_PROBE_FT, out_ft=ALLEY_OUT_FT)
+            if behind is not None and court_on_stretch(
+                Polygon(ring), Polygon(court), behind, ground=ground
+            ):
+                return s
         source = (
             f"the court is fed off the {what}; its drawn aisle meets that line along "
             f"{opening:.1f} ft; the narrowest drive allowed here is {width:g} ft"
@@ -9329,22 +9485,36 @@ def screen_lot(
             policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )
 
-    return strip_held_checked(lot, designs, got, again=unstripped)
+    def stated(s: Screened) -> float:
+        here = s.screened_on or lot
+        config = configure(here.facts, s.design, observed=here.observed)
+        layer_id = here.layer_id or f"or/?/{here.jurisdiction}"
+        return lot_line_buffer_ft(rules.resolve(layer_id, here.zone, config.conditions, lot=config.measures))
+
+    return strip_held_checked(lot, designs, got, again=unstripped, stated=stated)
 
 
-def _strip_held_red(s: Screened, lot: QuadfitLot) -> bool:
+def _read_waived(s: Screened) -> bool:
+    """Whether ``s`` was already read on rules that state no strip
+    (:func:`strip_waived`), so its own rules say 0 ft."""
+    facts = getattr(s, "facts", None)
+    return facts is not None and bool(facts.strip_waived)
+
+
+def _strip_held_red(s: Screened, lot: QuadfitLot, strip_ft: float | None = None) -> bool:
     """Whether ``s`` is RED only on checks its placement decides
     (:data:`STRIP_PLACED`), in a zone that holds a planted strip off the lot
     lines it has not bound (``parking_lot_line_buffer_binds`` unset: Steph
     2026-10-04, "Let's have strips be a flag for yellow at this time";
     Beaverton's 6 ft curb, rulings.yaml 2026-12-10-beaverton-parking-curb-owed,
-    "never RED")."""
+    "never RED"). ``strip_ft`` is the width the code states, where ``s``'s
+    own rules no longer do (:func:`_read_waived`); None reads them."""
     if not _red(s) or s.rules is None:
         return False
     facts = lot.facts
     if facts.strip_waived or facts.strip_drawn or facts.stalls_assigned:
         return False
-    strip = lot_line_buffer_ft(s.rules)
+    strip = lot_line_buffer_ft(s.rules) if strip_ft is None else strip_ft
     if strip <= 0 or s.rules.get("parking_lot_line_buffer_binds") is True:
         return False
     # What makes it RED is its binds; a check that fails only as a note (a
@@ -9366,6 +9536,7 @@ def strip_held_checked(
     got: list[Screened],
     *,
     again: Callable[[QuadfitLot, Sequence[Design]], list[Screened]],
+    stated: Callable[[Screened], float],
 ) -> list[Screened]:
     """``got`` with each plan RED only where it stands
     (:func:`_strip_held_red`) screened once more, the whole way -- the fit,
@@ -9391,21 +9562,32 @@ def strip_held_checked(
        with PARKING-STRIP-UNCONFIRMED, never GREEN.
     3. Else the RED stands.
 
+    A plan :func:`strip_waived` had already read without the strip, RED
+    since on its steps or its cap (rel19-fix move read, finding 2: 324 lots,
+    1S102CC02700), starts at step 2: its own rules say 0 ft, so the width is
+    read off the zone's (``stated``) and it is never measured against its
+    own (:func:`strip_drawn_clear` calls any plan clear of 0 ft).
+
     Only ever RED -> YELLOW, or RED -> the colour of a drawn plan that keeps
     the strip."""
-    todo = [i for i, s in enumerate(got) if _strip_held_red(s, lot)]
+    todo = [
+        i for i, s in enumerate(got)
+        if _red(s) and _strip_held_red(s, lot, stated(s) if _read_waived(s) else None)
+    ]
     if not todo:
         return got
     out = list(got)
     drawn = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, strip_drawn=True))
-    left: list[int] = []
-    for i, a in zip(todo, again(drawn, [designs[i] for i in todo])):
+    left = [i for i in todo if _read_waived(got[i])]
+    fresh = [i for i in todo if i not in left]
+    for i, a in zip(fresh, again(drawn, [designs[i] for i in fresh]) if fresh else ()):
         if not _red(a) and strip_drawn_clear(a, lot, got[i].rules):
             out[i] = a
         else:
             left.append(i)
     if not left:
         return out
+    left.sort()
     waived = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, strip_waived=True))
     for i, a in zip(left, again(waived, [designs[i] for i in left])):
         if not _red(a):
@@ -11232,7 +11414,10 @@ def foundation_checked(
     widened, up to :data:`flats.ingest.foundation_cap.STAIR_PASSES`
     placements. No room at the end: RED with the flag naming the door
     (:func:`flats.ingest.foundation_cap.no_room`). A lot already red is left
-    alone. A placement that reads another colour than the first carries
+    alone. A plan whose steps pass only on their half foot, and that is not
+    GREEN there or draws them past the lot line, is stood again the same way
+    and the new placement kept where it reads better
+    (:func:`flats.ingest.foundation_cap.moved_reads_better`). A placement that reads another colour than the first carries
     FOUNDATION-STAIR-MOVED either way: a better one held at the first's
     colour, a worse one as it reads (:func:`flats.ingest.foundation_cap.
     reconciled`).
@@ -11366,6 +11551,14 @@ def _foundation_one(
         return cur
 
     cur = placed(first, None)
+    if cur is first and foundation_cap.worth_moving(first):
+        # The steps pass where they stand only on their half foot: the plan
+        # with room for them is kept where it reads better there.
+        strict = foundation_cap.unforgiven(first)
+        if strict is not None:
+            moved = foundation_cap.reconciled(strict, placed(strict, None))
+            if foundation_cap.moved_reads_better(first, moved):
+                return moved
     answer = first if cur is first else foundation_cap.reconciled(first, cur)
     return _other_stair_fixes(first, cur, answer, placed)
 

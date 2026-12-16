@@ -48,11 +48,11 @@ STREET = ((-50.0, -20.0, 150.0, -20.0),)
 COURT = [[0.0, 25.0], [92.0, 25.0], [92.0, 72.0], [0.0, 72.0], [0.0, 25.0]]
 
 
-def _room(doors, *, lot, court=COURT, lane=None, standoff=5.0, beside=False):
+def _room(doors, *, lot, court=COURT, lane=None, standoff=5.0, beside=False, fit_miss=0.0):
     s = foundation_settings.load()
     fr = frame(RING, STREET)
     return fc.stair_room_of(fr, SimpleNamespace(doors=doors), s, lot=lot, court=court, lane=lane,
-                            standoff_ft=standoff, beside=beside)
+                            standoff_ft=standoff, beside=beside, fit_miss_ft=fit_miss)
 
 
 def test_steps_inside_the_standoff_have_room() -> None:
@@ -905,6 +905,111 @@ def test_the_tight_note_rides_below_the_yellow_line(green) -> None:
 # --- a yard nobody can answer (rel19-fix) -----------------------------------------
 
 
+def test_steps_on_the_court_share_the_half_foot_with_a_tight_fit() -> None:
+    """1S110AA03700 and 1S2E18AD03900 (rel19-fix move read, finding 1): the
+    fit misses by 0.5 ft and the steps land 0.2 ft on the court -- 0.7 ft of
+    the same ground, past the half foot (coordinator 2026-12-15, Steph to
+    confirm). A landing in a yard or past the lot line is other ground."""
+    run = model.unit_run_in(1, foundation_settings.load()) / 12.0
+    kw = dict(lot=shapely.box(-10, -30, 100, 90), standoff=run - 0.2)
+    for miss, passes in ((0.0, True), (0.25, True), (0.5, False)):
+        got = _room([_door("back", 10.0, 1)], fit_miss=miss, **kw)
+        assert (got["hits"] == []) is passes, miss
+        assert ("tight" in got) is passes
+    assert got["need"]["court_ft"] == pytest.approx(run, abs=0.01)
+    past = shapely.box(-10, -run + 0.2, 100, 90)
+    assert _room([_door("front", 10.0, 1)], lot=past, fit_miss=0.5)["hits"] == []
+
+
+def test_the_fits_own_miss_counts_only_inside_its_half_foot() -> None:
+    def s(*checks, beside=False):
+        view = SimpleNamespace(checks=tuple(SimpleNamespace(check=c, slack=v, tolerance=0.5) for c, v in checks))
+        return SimpleNamespace(screening=view, signed=view, fit=SimpleNamespace(beside=beside))
+
+    assert fc.fit_miss_of(s(("fit_ft", -0.5))) == 0.5
+    assert fc.fit_miss_of(s(("fit_ft", 3.0))) == 0.0
+    assert fc.fit_miss_of(s(("fit_ft", -14.0))) == 0.0  # RED on the fit itself
+    assert fc.fit_miss_of(s(("fit_ft", 3.0), ("fit_across_ft", -0.4))) == 0.0
+    assert fc.fit_miss_of(s(("fit_ft", 3.0), ("fit_across_ft", -0.4), beside=True)) == 0.4
+
+
+def _tight(s, kind=fc.COURT, by=0.1):
+    hit = {"door": "back door 1", "risers": 2, "run_ft": 4.42, "hits": kind, "by_ft": by}
+    room = {"hits": [], "tight": [hit], "need": {}}
+    return dataclasses.replace(s, foundation={"state": "fits", "stair_room": room})
+
+
+def _tight_loop(monkeypatch, first, alt, kind=fc.COURT):
+    """``foundation_checked`` on ``first``, its steps passing on their half
+    foot (``kind``), the placement with room for them answering ``alt``."""
+    from flats.ingest import quadfit
+
+    seen = []
+
+    def plain(lot, designs, **kw):
+        seen.append(designs[0].stairs)
+        return [dataclasses.replace(alt, design=designs[0])]
+
+    def cap(s, **kw):
+        clear = {"state": "fits", "stair_room": {"hits": [], "need": {}}}
+        return _tight(s, kind) if s.design.stairs is None else dataclasses.replace(s, foundation=clear)
+
+    monkeypatch.setattr(quadfit, "_screen_lot_plain", plain)
+    monkeypatch.setattr(fc, "checked", cap)
+    (out,) = quadfit.foundation_checked(first.lot, [first.design], [first], rules=None, policy=None, relief=None,
+                                        step_deg=30.0, roads=None, terrain=object())
+    return out, seen
+
+
+def test_a_tight_first_spot_held_yellow_gives_way_to_a_clean_green_one(green, monkeypatch) -> None:
+    """1N2E19BC10600, 1N2E25CD04200, 22E09BC02200 (rel19-fix move read,
+    finding 4): YELLOW where the steps pass on their half foot, GREEN one
+    placement on with the steps clear."""
+    from flats.score.flags import Colour
+
+    out, seen = _tight_loop(monkeypatch, _yellow(green), green)
+    assert seen == [StairRoom(court_ft=4.42, passes=1)]
+    assert out.signed.colour is Colour.green and out.foundation["stair_room"]["state"] == "moved"
+    # No better there: the first spot and its note stand.
+    out, seen = _tight_loop(monkeypatch, _yellow(green), _yellow(green))
+    assert len(seen) == 1 and out.signed.colour is Colour.yellow and out.foundation["stair_room"]["tight"]
+
+
+def test_a_green_drawn_with_steps_past_the_lot_line_takes_the_spot_that_keeps_them_on(green, monkeypatch) -> None:
+    """1S1E29AA01100 (finding 6): GREEN either way, the steps drawn 0.5 ft
+    past the lot line with 26 ft to spare. A GREEN whose steps only touch
+    the court is not stood again, and a worse spot never replaces it."""
+    out, seen = _tight_loop(monkeypatch, green, green, kind=fc.LOT_LINE)
+    assert seen == [StairRoom(lot_ft=4.42, passes=1)] and not out.foundation["stair_room"].get("tight")
+    out, seen = _tight_loop(monkeypatch, green, _yellow(green), kind=fc.LOT_LINE)
+    assert out.foundation["stair_room"]["tight"] and out.signed.colour is green.signed.colour
+    _out, seen = _tight_loop(monkeypatch, green, green)
+    assert seen == []
+
+
+def test_a_building_that_misses_the_smaller_yard_is_not_held_for_it(green) -> None:
+    """Wilsonville 31W24DB00900 (finding 5): the open street-side yard is
+    charged at its ten-foot floor and the building still misses by 22.5 ft.
+    The yard left open is not what stops it: RED."""
+    from types import SimpleNamespace
+
+    from flats.score.flags import Colour
+
+    yard = [{"door": "front door 1", "risers": 3, "run_ft": 5.3, "hits": fc.YARD, "by_ft": 4.0}]
+    tied = dataclasses.replace(green, rules=dataclasses.replace(green.rules, ambiguous=("setback_street_side_ft",)))
+
+    def with_fit(slack):
+        check = SimpleNamespace(check="fit_ft", slack=slack, tolerance=0.5)
+        rest = tuple(c for c in tied.signed.checks if c.check not in ("fit_ft", "fit_across_ft"))
+        v = dataclasses.replace(tied.signed, checks=(*rest, check))
+        return dataclasses.replace(tied, signed=v, screening=v)
+
+    assert fc.yard_unsettled(with_fit(-22.5), yard) == ()
+    assert fc.yard_unsettled(with_fit(-0.5), yard) == ("setback_street_side_ft",)
+    assert fc.yard_unsettled(with_fit(3.0), yard) == ("setback_street_side_ft",)
+    assert fc.no_room(_with_hits(with_fit(-22.5), hits=yard)).signed.colour is Colour.red
+
+
 def test_steps_only_in_a_yard_the_code_leaves_open_are_held_not_red(green) -> None:
     """Wilsonville PDR3 31W24DB00800 (rel19 move read, finding 5): the
     street-side yard is 20% of a lot width nobody measured (RULE-AMBIGUOUS
@@ -914,6 +1019,9 @@ def test_steps_only_in_a_yard_the_code_leaves_open_are_held_not_red(green) -> No
     from flats.score.flags import Colour
 
     yard = [{"door": "front door 1", "risers": 3, "run_ft": 5.3, "hits": fc.YARD, "by_ft": 4.0}]
+    # The fixture's own fit misses; the lot read here fits under the open yard.
+    fits = dataclasses.replace(green.signed, checks=())
+    green = dataclasses.replace(green, signed=fits, screening=fits)
     tied = dataclasses.replace(green, rules=dataclasses.replace(green.rules, ambiguous=("setback_street_side_ft",)))
     out = fc.no_room(_with_hits(tied, hits=yard))
     for x in (out.signed, out.screening):

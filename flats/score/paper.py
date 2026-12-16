@@ -592,18 +592,24 @@ class Alley:
     #: use the portion the alley abuts for our travel lane only if the lane
     #: is actually long enough to accommodate"* -- a row of stalls no wider
     #: than this may back out into it (:meth:`rear_aisle_for`). ``None``
-    #: where nothing measured it: no stretch, no aisle.
+    #: where nothing measured it: no stretch, no aisle. Where it is named it
+    #: governs a WHOLE line too: 0.0 is the bridge's word that this plan's
+    #: court does not back onto the alley, whole or part, and keeps its own
+    #: aisle (:func:`flats.ingest.quadfit._screen_on`; fg7 read W1).
     rear_run_ft: float | None = None
 
     def rear_aisle_for(self, row_ft: float) -> bool:
         """Whether a row of stalls ``row_ft`` wide may back out into the rear
         alley: the alley runs the whole rear line, or the stretch it runs
-        behind the envelope is at least as long as the row."""
+        behind the envelope is at least as long as the row. Length alone:
+        whether the court faces the alley at all is the plan's, not the
+        lot's, and the bridge answers it with a run of 0.0 where it does
+        not."""
         if not self.at_rear:
             return False
-        if self.rear_whole:
-            return True
-        return self.rear_run_ft is not None and self.rear_run_ft >= row_ft
+        if self.rear_run_ft is not None:
+            return self.rear_run_ft >= row_ft
+        return self.rear_whole
 
 
 def alley_fed(rules: "ZoneResolution", alley: Alley | None) -> bool:

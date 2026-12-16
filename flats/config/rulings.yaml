@@ -192,6 +192,11 @@
     for a court that stands against that covered run (FOLLOWUPS 3(c),
     2026-11-08): where no window does, the court keeps its own aisle, and a
     final drawing with the court off the stretch is held out of GREEN.
+    Coordinator call 2026-12-15 (not Steph's words; fg7 read W1): the same
+    reading holds for an alley along the WHOLE rear line, and for a side
+    alley a column of stalls backs into -- the alley is the aisle only for a
+    court whose back faces it. A corner building turned to the side street,
+    its court backing onto the neighbour, needs its own aisle.
   source: Steph 2026-09-28 (memory feedback_partial_alley_ruling.md), commit 59533da1
   encoded_in: [flats/geom/alley.py, flats/score/paper.py, flats/fit/draw.py, flats/ingest/quadfit.py]
 
@@ -10432,3 +10437,30 @@
   source: FLATS coordinator 2026-12-14 (call made in the coordinator's lane brief to pdx-stairs-1214; not asked of Steph)
   encoded_in:
     - flats/config/step_projections.yaml
+
+- id: 2026-12-15-steps-and-fit-share-the-half-foot
+  kind: ruling
+  date: 2026-12-15
+  scope: {}
+  question: >-
+    A building may miss its fit by up to half a foot and still be GREEN
+    (2026-09-25-tight-fit-green), and a door's steps may miss by up to half a
+    foot and still pass (2026-12-14-steps-inch-not-a-failure). Where one plan
+    uses both at once on the same ground -- the fit already short and the
+    steps on the parking court, 8 to 10 inches in all (Washington County
+    1S110AA03700, Portland 1S2E18AD03900) -- is it GREEN or YELLOW?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; pending Steph's confirmation.
+    YELLOW until answered: the two misses share one half foot. Neither
+    ruling covers the two together, and about 10 inches is not "about an
+    inch".
+  effect: >-
+    Steps landing on the parking court pass on their half foot only where
+    the landing plus what the fit misses by is 0.5 ft or less; past that the
+    plan is stood again keeping the steps' room, as any landing over half a
+    foot is. Landings on the lane, past the lot line or in a yard are
+    unchanged. If Steph answers GREEN, drop the fit's miss from
+    flats.ingest.foundation_cap.stair_room_of.
+  source: coordinator call 2026-12-15 (rel19-fix move reader, finding 1)
+  encoded_in:
+    - flats/ingest/foundation_cap.py
