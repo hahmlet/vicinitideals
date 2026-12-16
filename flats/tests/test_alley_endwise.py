@@ -24,7 +24,7 @@ from flats.fit.rectangle import Fit
 from flats.ingest import quadfit as q
 from flats.score import relief, slack
 from flats.score.flags import Colour
-from flats.score.paper import Alley, endwise_yard_ft, paved, side_column
+from flats.score.paper import Alley, endwise_turned_only, endwise_yard_ft, paved, side_column
 from flats.tests.test_quadfit_bridge import X0, Y0, row
 
 pytestmark = pytest.mark.unit
@@ -86,6 +86,19 @@ def test_the_stalls_stand_along_the_rear_alley_beside_an_endwise_building(corpus
     assert not q.court_off_stretch(s, s.drawing)
 
 
+@pytest.mark.parametrize("zone", ["R5", "RM1"])
+def test_a_ten_foot_alley_takes_more_of_the_lot_behind_the_stalls(corpus, design, zone) -> None:
+    """1N1E13CB09400's shape: on a 10 ft alley the stalls need 10 ft of the
+    lot's own to back out, 28 ft with their depth -- longer than the
+    building's 25 ft end, and run back along its 80 ft side. In RM1, whose
+    code lets the building turn, it is not turned for this plan."""
+    s = _screen(corpus, design, _lot(corpus, 82, 100, zone=zone, alley_ft=10.0))
+    assert s.signed.colour is not Colour.red and q._alley_kind(s) == q.ALLEY_ENDWISE
+    building, court = _box(s.drawing["building"]), _box(s.drawing["court"])
+    assert building[3] - building[1] == 80.0 and court[3] - court[1] == 28.0
+    assert court[0] >= 0.0 and court[2] == building[0] and court[3] == building[3]
+
+
 def test_a_lot_without_the_room_stays_red(corpus, design) -> None:
     """72 ft across: the column runs off the lot in either stall width."""
     s = _screen(corpus, design, _lot(corpus, 72, 100))
@@ -138,8 +151,13 @@ def test_the_column_takes_its_stall_and_back_out_from_the_zone(corpus, design) -
     assert q.side_column_across(design, other, wide) == 18.5 + 23.0 - 20.0
     assert side_column(design, other, wide)[0] == design.parking.building_gap_ft + 4 * 10.0
     assert endwise_yard_ft(other, wide) == 0.0  # the lane may use the side yard, the court not
-    # Past the 25 ft of the building it would stand behind, there is none.
-    assert q.side_column_across(design, other, alley) is None
+    # Longer than the building's 25 ft end: only with its doors side along
+    # the front, where the crossing has 80 ft to run back along. A SIDE
+    # alley's column is searched both ways round, and is not offered there.
+    assert q.side_column_across(design, other, alley) == 18.5 + 23.0 - 14.0
+    assert endwise_turned_only(design, other, alley) and not endwise_turned_only(design, other, wide)
+    beside = Alley(width_ft=14.0, at_rear=False, at_side=True)
+    assert side_column(design, other, beside) is None and not endwise_turned_only(design, other, beside)
     assert gre.get("parking_alley_backout_ft") == 23.0 and side_column(design, gre, wide) is None
 
 

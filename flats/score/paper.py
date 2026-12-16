@@ -940,8 +940,11 @@ def side_column(
     side, so it stands inside the fit rectangle in either orientation
     without the rectangle being searched wider; a narrow alley whose
     shortfall pushes the column wider than that is not offered it -- the
-    conservative side. ``None`` where the alley is not at a side, is not the
-    aisle here, or the design has no court.
+    conservative side. A building stood endwise to a REAR alley
+    (:attr:`Alley.endwise`) has its whole doors side for the crossing to run
+    along, and is searched only that way round where the crossing needs it
+    (:func:`endwise_turned_only`). ``None`` where the alley is not at a side,
+    is not the aisle here, or the design has no court.
 
     ``stalls`` is the count to stand in the column; the charged floor
     (:func:`court_across`) when omitted.
@@ -1002,10 +1005,32 @@ def _column_frame(
     if (stated := _number(rules, "parking_stall_depth_ft")) is not None:
         used.append("parking_stall_depth_ft")
         stall = max(stall, stated)
-    narrow = min(design.footprint.width_ft, design.footprint.depth_ft)
-    if stall + shortfall > narrow:
+    crossing = stall + shortfall
+    if crossing > (
+        # Endwise, the crossing runs back along the building's doors side, and
+        # where it is longer than the short side only that way round is
+        # searched (:func:`endwise_turned_only`).
+        design.footprint.width_ft if alley.endwise else _narrow_ft(design)
+    ):
         return None
-    return gap, stall + shortfall, used
+    return gap, crossing, used
+
+
+def _narrow_ft(design: Design) -> float:
+    """The building's shorter side."""
+    return min(design.footprint.width_ft, design.footprint.depth_ft)
+
+
+def endwise_turned_only(design: Design, rules: "ZoneResolution", alley: Alley | None) -> bool:
+    """Whether an endwise plan's column (:func:`side_column`) stands inside
+    the fit rectangle only with the building the way round it is drawn, doors
+    side along the front: where a narrow alley's back-out makes the crossing
+    (18 ft of stall and 10 of own ground on a 10 ft alley) longer than the
+    building's short side."""
+    if alley is None or not alley.endwise:
+        return False
+    frame = _column_frame(design, rules, alley)
+    return frame is not None and frame[1] > _narrow_ft(design)
 
 
 def endwise_yard_ft(rules: "ZoneResolution", alley: Alley | None) -> float | None:

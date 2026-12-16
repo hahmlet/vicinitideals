@@ -100,6 +100,7 @@ from flats.score.paper import (
     drive_in_side_street_yard,
     door_limit,
     door_turned,
+    endwise_turned_only,
     endwise_yard_ft,
     entrance_street_named,
     entrance_unsettled,
@@ -4931,6 +4932,7 @@ def fit_for(
     # endwise`) is searched for its column alone: the row behind the building
     # is the bridge's other tries.
     endwise = column and alley is not None and alley.endwise
+    axis_required = axis_required or endwise_turned_only(design, rules, alley)
     options = menu if menu is not None else (across.fixes or (across.fix,))
     for option in () if endwise else options:
         court = court_across(design, rules, alley, corner=corner, fix=option)
