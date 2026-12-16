@@ -11130,7 +11130,8 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
         lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
         streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
         yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
-        yard_rule=None if yards is None else yards.rule, drive=drive, drive_key=drive_key,
+        yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
+        drive=drive, drive_key=drive_key,
     )
 
 
@@ -11183,35 +11184,36 @@ def foundation_checked(
         return got
     out: list[Screened] = []
     for design, s in zip(designs, got):
-        first = _capped(s, terrain)
+        def run(rows: str) -> Screened:
+            token = _STEP_ROWS.set(rows)
+            try:
+                return _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
+                                       step_deg=step_deg, roads=roads, terrain=terrain)
+            finally:
+                _STEP_ROWS.reset(token)
 
-        def placed(cur: Screened, kept: StairRoom | None) -> Screened:
-            while kept is not None or (foundation_cap.stair_hits(cur) and not (
-                cur.signed.colour is flag_plan.Colour.red and cur.screening.colour is flag_plan.Colour.red
-            )):
-                if kept is None:
-                    kept = foundation_cap.next_room(cur)
-                    if kept is None:
-                        return foundation_cap.no_room(cur)
-                (alt,) = _screen_lot_plain(
-                    lot, [design.reserving(kept)], rules=rules, policy=policy, relief=relief,
-                    step_deg=step_deg, roads=roads, terrain=terrain,
-                )
-                kept = None
-                cur = _capped(alt, terrain)
-                # Red only where the first placement was already red, on the
-                # same checks (a porch the pod lacks at every spot): not the
-                # room's doing, so the room is still widened where the steps
-                # land (foundation_cap.red_anew).
-                if (cur.signed.colour is flag_plan.Colour.red or cur.screening.colour is flag_plan.Colour.red) and (
-                    foundation_cap.red_anew(cur, first)
-                ):
-                    break
-            return cur
-
-        cur = placed(first, None)
-        answer = first if cur is first else foundation_cap.reconciled(first, cur)
-        answer = _other_stair_fixes(first, cur, answer, placed)
+        # The objective rows first. Where the answer is worse than green and
+        # the steps landed somewhere, the same search with every setback
+        # whole (what a place with no row reads), the better colour kept: a
+        # row added never loses a placement the whole yards find. A row that
+        # turns on a judgement only where the steps still have no room.
+        rows = "objective"
+        answer = run(rows)
+        if (
+            _colour_rank(answer) < _GREEN_RANK
+            and _steps_landed(answer)
+            # Red on a check the first placement already read red (no stair
+            # reason): the same at every placement, whatever the rows.
+            and (answer.signed.colour is not flag_plan.Colour.red or _stair_red(answer))
+            and step_projections.rows_for(s.rules.jurisdiction, s.rules.zone, (s.screened_on or s.lot).observed)
+        ):
+            whole = run("none")
+            if _colour_rank(whole) > _colour_rank(answer):
+                answer, rows = whole, "none"
+        if _stair_red(answer) and stair_judged(s):
+            judged = run("judged")
+            if judged.signed.colour is not flag_plan.Colour.red:
+                answer, rows = judged, "judged"
 
         def again(d: Design) -> Screened:
             (got,) = _screen_lot_plain(
@@ -11222,9 +11224,73 @@ def foundation_checked(
 
         # A plan YELLOW only on its doors' spot: another spot that passes
         # every check wins (FOLLOWUPS 267; Steph 2026-11-03, rulings.yaml
-        # 2026-11-03-green-plan-beats-yellow-preferred).
-        out.append(passing_plan.passing_spot(answer, again=again, cap=lambda x: _capped(x, terrain)))
+        # 2026-11-03-green-plan-beats-yellow-preferred), its steps read by
+        # the rows the answer was read by.
+        token = _STEP_ROWS.set(rows)
+        try:
+            out.append(passing_plan.passing_spot(answer, again=again, cap=lambda x: _capped(x, terrain)))
+        finally:
+            _STEP_ROWS.reset(token)
     return out
+
+
+_GREEN_RANK = 2
+
+
+def _colour_rank(x: Screened) -> int:
+    """GREEN 2, YELLOW 1, RED 0, on the colour the lot shows."""
+    return {flag_plan.Colour.green: 2, flag_plan.Colour.yellow: 1}.get(x.signed.colour, 0)
+
+
+def _steps_landed(x: Screened) -> bool:
+    """Whether any placement of ``x``'s steps landed on something (the
+    room search ran)."""
+    room = (getattr(x, "foundation", None) or {}).get("stair_room") or {}
+    return bool(room.get("hits") or room.get("first_hits"))
+
+
+def _foundation_one(
+    lot: QuadfitLot,
+    design: Design,
+    s: Screened,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+    terrain: Any,
+) -> Screened:
+    """One design's answer in :func:`foundation_checked`."""
+    first = _capped(s, terrain)
+
+    def placed(cur: Screened, kept: StairRoom | None) -> Screened:
+        while kept is not None or (foundation_cap.stair_hits(cur) and not (
+            cur.signed.colour is flag_plan.Colour.red and cur.screening.colour is flag_plan.Colour.red
+        )):
+            if kept is None:
+                kept = foundation_cap.next_room(cur)
+                if kept is None:
+                    return foundation_cap.no_room(cur)
+            (alt,) = _screen_lot_plain(
+                lot, [design.reserving(kept)], rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, terrain=terrain,
+            )
+            kept = None
+            cur = _capped(alt, terrain)
+            # Red only where the first placement was already red, on the
+            # same checks (a porch the pod lacks at every spot): not the
+            # room's doing, so the room is still widened where the steps
+            # land (foundation_cap.red_anew).
+            if (cur.signed.colour is flag_plan.Colour.red or cur.screening.colour is flag_plan.Colour.red) and (
+                foundation_cap.red_anew(cur, first)
+            ):
+                break
+        return cur
+
+    cur = placed(first, None)
+    answer = first if cur is first else foundation_cap.reconciled(first, cur)
+    return _other_stair_fixes(first, cur, answer, placed)
 
 
 #: Stair-room passes re-run on another court fix, at most, per lot: the
@@ -15155,20 +15221,63 @@ class StairYards:
     ground: Mapping[int, Any]
     key: Any
     rule: str
+    #: The ground with no row that turns on a judgement (Sherwood 16.60.030.A),
+    #: where such a row was read: a unit on ``ground`` but off this one has
+    #: room only by the judgement and carries CLEAR-OBJECTIVE
+    #: (:func:`flats.ingest.foundation_cap.stair_room_of`). None where no
+    #: judgement row was read: ``ground`` is already the strict reading.
+    strict: Mapping[int, Any] | None = None
 
 
-def _stair_setbacks(s: Screened, here: QuadfitLot, risers: Iterable[int]) -> tuple[Setbacks, tuple[str, ...]] | None:
+#: Which step rows the placement reads (:func:`foundation_checked`):
+#: ``judged`` every row, a row that turns on a judgement where
+#: :func:`stair_judged` says so; ``objective`` no judgement row; ``none`` no
+#: row at all, every setback whole (the steps outside every required yard,
+#: which no code needs an allowance for). A looser row never costs a lot its
+#: colour: the objective rows are read first, the whole yards where those end
+#: worse on a lot whose steps landed, the judgement last and only where both
+#: leave the steps no room (steps-allowance-271 scan: 2S131BB05500 GREEN ->
+#: YELLOW with the judgement read first; 1N436DB02300 YELLOW -> RED once
+#: Forest Grove's row opened the rear, the three-pass room search widening in
+#: another order).
+_STEP_ROWS: contextvars.ContextVar[str] = contextvars.ContextVar("flats_step_rows", default="judged")
+
+
+def stair_judged(s: Screened, here: QuadfitLot | None = None) -> bool:
+    """Whether a step row that turns on a judgement may be read on ``s``:
+    only where ORS 197A.400 holds the city to clear and objective standards
+    for housing on the lot (:func:`flats.score.screen.clear_objective_reaches`;
+    coordinator call 2026-12-13-steps-judgement-clear-objective, by analogy to
+    Steph's 2026-10-15-clear-objective-green-flag). Elsewhere the yard the
+    row would open stays whole. False where no such row reaches the place."""
+    if _STEP_ROWS.get() != "judged":
+        return False
+    here = here or s.screened_on or s.lot
+    if not step_projections.judged_rows(s.rules.jurisdiction, s.rules.zone, here.observed):
+        return False
+    facts = getattr(s, "facts", None) or getattr(here, "facts", None)
+    return facts is not None and screen_mod.clear_objective_reaches(s.rules, facts)
+
+
+def _stair_setbacks(
+    s: Screened, here: QuadfitLot, risers: Iterable[int], *, judged: bool | None = None,
+) -> tuple[Setbacks, tuple[str, ...]] | None:
     """The setbacks a unit of every count in ``risers`` keeps
     (:func:`flats.rules.step_projections.setbacks_kept`), and the rows read;
-    None where the envelope was not cut from the resolved setbacks."""
+    None where the envelope was not cut from the resolved setbacks.
+    ``judged`` reads the rows that turn on a judgement (None: where
+    :func:`stair_judged` says so)."""
     env = s.envelope
     if env is None or env.setbacks is None:
         return None
     fs = foundation_settings.load()
-    k = step_projections.kept(
-        s.rules.jurisdiction, s.rules.zone, risers, riser_in=fs.riser_in, handrail_risers=fs.handrail_risers,
-        observed=here.observed,
-    )
+    if _STEP_ROWS.get() == "none":
+        k = step_projections.Kept({}, ())
+    else:
+        k = step_projections.kept(
+            s.rules.jurisdiction, s.rules.zone, risers, riser_in=fs.riser_in, handrail_risers=fs.handrail_risers,
+            observed=here.observed, judged=stair_judged(s, here) if judged is None else judged,
+        )
     got = step_projections.setbacks_kept(
         env.setbacks, k, sidewalk_ft=here.sidewalk_easement_ft, easement_ft=here.facts.easement_street_ft,
     )
@@ -15206,21 +15315,36 @@ def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | 
         if env.geom is None:
             return None
         return StairYards({0: env.geom}, ("quadfit", env.geom.wkb), "none (quadfit envelope)")
+    judged = stair_judged(s, here)
     cut: dict[str, Any] = {}
-    ground: dict[int, Any] = {}
-    names: list[str] = []
-    for n in range(STAIR_YARD_RISERS + 1):
-        got = _stair_setbacks(s, here, [n] if n else [])
-        if got is None:
+
+    def grounds(read_judged: bool) -> tuple[dict[int, Any], list[str]] | None:
+        ground: dict[int, Any] = {}
+        names: list[str] = []
+        for n in range(STAIR_YARD_RISERS + 1):
+            got = _stair_setbacks(s, here, [n] if n else [], judged=read_judged)
+            if got is None:
+                return None
+            sb, rows = got
+            names.extend(rows)
+            key = repr(sb)
+            if key not in cut:
+                cut[key] = _stair_ground(s, here, sb)
+            ground[n] = cut[key]
+        return ground, names
+
+    wide = grounds(judged)
+    if wide is None:
+        return None
+    ground, names = wide
+    strict = None
+    if judged:
+        narrow = grounds(False)
+        if narrow is None:
             return None
-        sb, rows = got
-        names.extend(rows)
-        key = repr(sb)
-        if key not in cut:
-            cut[key] = _stair_ground(s, here, sb)
-        ground[n] = cut[key]
+        strict = narrow[0]
     rule = ", ".join(dict.fromkeys(names)) or "none"
-    return StairYards(ground, (s.rules.jurisdiction, s.rules.zone, tuple(sorted(cut))), rule)
+    return StairYards(ground, (s.rules.jurisdiction, s.rules.zone, tuple(sorted(cut))), rule, strict)
 
 
 def stair_lot_of(s: Screened) -> StairLot | None:

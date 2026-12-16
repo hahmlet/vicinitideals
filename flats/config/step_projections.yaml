@@ -614,9 +614,27 @@ jurisdictions:
         - "A vertical transition shall be an uncovered flight of stairs that leads to the front door or front porch of the dwelling. The stairs shall rise at least eighteen inches, and not more than eight feet,"
         - "from grade. The flight of stairs may encroach into the required front yard, and the bottom step shall be at least four feet from the front lot line."
   or/washington/sherwood:
-    # 16.60.030.A lets "open stairways" into a yard "when so placed as not to
-    # obstruct light and ventilation": a condition nothing measures, left
-    # out (cautious). The deck sentence is encoded.
+    # 16.60.030.A lets "open stairways" into every part of a required yard
+    # (no distance printed: entire) "when so placed as not to obstruct light
+    # and ventilation": a judgement left to the city, which nothing measures.
+    # Coordinator call 2026-12-13 (rulings.yaml
+    # 2026-12-13-steps-judgement-clear-objective, by analogy to Steph's
+    # 2026-10-15-clear-objective-green-flag; FOLLOWUPS 271): read only where
+    # ORS 197A.400 reaches the lot, and a unit with room only by it carries
+    # CLEAR-OBJECTIVE (GREEN with the flag). Was left out (step-setbacks,
+    # 2026-11-27); the wrong-RED sample found 2S132AB00801 red on it alone.
+    - id: sher-16.60.030.A
+      zones: all
+      judgement: "when so placed as not to obstruct light and ventilation"
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+        side: {into: entire}
+        rear: {into: entire}
+      cite: "or/washington/sherwood/sdc.16.60.yards.txt#L22-L27"
+      quote:
+        - "Except for landscaping, every part of a required yard (also referred to as minimum setback) shall be open and unobstructed from its lowest point to the sky, except that architectural features such as awnings, fire escapes, open stairways, chimneys, or accessory structures permitted in accordance with Chapter 16.50 (Accessory Structures) may be permitted when so placed as not to obstruct light and ventilation."
+    # The deck sentence (16.50.060.A), no judgement: read everywhere.
     - id: sher-16.50.060.A
       kind: porch
       zones: all
@@ -627,6 +645,24 @@ jurisdictions:
       quote:
         - "Uncovered decks which are no more than 30 inches above grade may project into the required rear yard, but shall not be closer than five feet from the property line."
         - "Decks shall not be allowed in the required front or side yard setbacks."
+  # FDC 17.7.050.C, General Exceptions (every zone). Forest Grove was encoded
+  # 2026-12-09, after the step sweep, and had no row: its steps kept every
+  # setback whole (FOLLOWUPS 271 sweep, read 2026-12-13). C.2 names the
+  # stairs, front and rear, no distance: entire. C.1 (terraces and decks
+  # under three feet, side or rear) is the general feature and is not
+  # encoded (the specific governs, as Troutdale 5.020.B.2 over B.1). C.5's
+  # utility easement is the screen's assumed street-yard easement, applied
+  # after.
+  or/washington/forest-grove:
+    - id: fg-17.7.050.C.2
+      zones: all
+      yards:
+        front: {into: entire}
+        rear: {into: entire}
+      cite: "or/washington/forest-grove/17.7/17.7.050.txt#L11-L12,L14"
+      quote:
+        - "The following structures may project into required yards :"
+        - "Unroofed landings and stairs may project into required front or rear yards ;"
   or/clackamas/_unincorporated:
     # 903.01 leaves out HDR, RCHDR, SHD, BP, LI and GI. Every road lot line is
     # a front lot line (zdo.202 definitions#L285), so the street side reads
@@ -821,3 +857,23 @@ jurisdictions:
         - "The following architectural features may project into a required front or rear yard setback area not"
         - "more than three feet, and into a required side yard not more than two feet: cornices, eaves, canopies,"
         - "decks, sun-shades, gutters, chimneys, flues, belt courses, leaders, sills, pilasters, lintels, ornamen-"
+  # MDC 17-2.2.050.A.2, Setback Yards Exceptions (Chapter 17-2.2, every
+  # zone's lot and development standards, 17-2.2.010). Molalla was encoded
+  # 2026-12-09, after the step sweep, and had no row (FOLLOWUPS 271 sweep,
+  # read 2026-12-13). The steps are named; the condition is measured: a unit
+  # up to 30 inches (a railed unit reads as taller, file header) anywhere in
+  # any setback that leaves 36 inches to the line. "All applicable building
+  # codes are met" is the vendor unit's own (foundation.yaml doors), as
+  # Gresham 9.0901.A.1's building-code proviso is read.
+  or/clackamas/molalla:
+    - id: mol-17-2.2.050.A.2
+      zones: all
+      up_to: "30 inches"
+      yards:
+        front: {into: entire, from_line: "36 inches"}
+        street_side: {into: entire, from_line: "36 inches"}
+        side: {into: entire, from_line: "36 inches"}
+        rear: {into: entire, from_line: "36 inches"}
+      cite: "or/clackamas/molalla/17-2.2/17-2.2.050.txt#L13"
+      quote:
+        - "Porches, decks, patios, steps and similar features not exceeding 30 inches in height may encroach into setbacks, provided a minimum setback of not less than 36 inches is maintained and all applicable building codes are met."

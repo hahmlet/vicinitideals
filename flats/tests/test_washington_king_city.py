@@ -116,8 +116,10 @@ def test_the_older_districts_refuse_on_the_housing_type_table(
 
     The fourplex on one lot. Five of the six open as townhouses on unit lots
     since 2026-10-28 (test_king_city_townhouses.py); SF holds the refusal
-    alone."""
+    alone, with the state middle-housing path as relief since 2026-12-13."""
     assert set(king_city.zones["SF"].values) == {"quadplex_allowed"}
+    sf = king_city.zones["SF"].values["quadplex_allowed"]
+    assert [v.when for v in sf.variants] == [("state_middle_housing",)]
     for zone in OLDER_RESIDENTIAL:
         held = king_city.zones[zone]
         use = held.values["quadplex_allowed"]
