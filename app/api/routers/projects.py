@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import CurrentUserId, DBSession, VerifiedUserId
+from app.api.deps import CurrentUserId, DBSession, VerifiedUserId, require_own_deal
 from app.models.capital import CapitalModule
 from app.models.cashflow import OperationalOutputs
 from app.models.deal import Scenario, IncomeStream, OperatingExpenseLine
@@ -19,7 +19,7 @@ from app.models.project import Opportunity, Project
 from app.schemas.org import ProjectVisibilityRead
 from app.schemas.project import ProjectCreate, ProjectRead
 
-router = APIRouter(tags=["projects"])
+router = APIRouter(tags=["projects"], dependencies=[Depends(require_own_deal)])
 
 
 class ProjectVisibilityUpdate(BaseModel):

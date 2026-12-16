@@ -14,13 +14,13 @@ import uuid as _uuid_mod
 from decimal import Decimal
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import and_, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, require_own_deal
 from app.config import settings
 from app.models.capital import CapitalModule, DrawSource, WaterfallTier
 from app.models.deal import (
@@ -54,7 +54,7 @@ from app.services.milestones import (
     create_milestone_chain,
 )
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
 @router.post("/ui/projects/{project_id}/timeline-wizard", response_class=HTMLResponse)
 async def timeline_wizard_submit(

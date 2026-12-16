@@ -11,12 +11,12 @@ from decimal import Decimal
 from typing import Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import CurrentUserId, DBSession, VerifiedUserId
+from app.api.deps import CurrentUserId, DBSession, VerifiedUserId, require_own_deal
 from app.models.deal import Deal, Scenario as FinancialScenario  # financial plan
 from app.models.org import User
 from app.models.project import Opportunity, Project
@@ -38,7 +38,7 @@ from app.schemas.scenario import (
 )
 from app.tasks.scenario import SCENARIO_VARIABLES, _dispatch_scenario_sweep, sweep_variable
 
-router = APIRouter(tags=["scenarios"])
+router = APIRouter(tags=["scenarios"], dependencies=[Depends(require_own_deal)])
 logger = logging.getLogger(__name__)
 
 COMPARE_METRIC_FIELDS = (

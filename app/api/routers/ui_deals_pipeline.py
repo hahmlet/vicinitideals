@@ -10,13 +10,13 @@ from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from uuid import UUID
 
-from fastapi import APIRouter, Form, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, require_own_deal
 from app.config import settings
 from app.models.broker import Broker, OpportunityBroker
 from app.models.capital import CapitalModule
@@ -57,7 +57,7 @@ from app.api.routers.ui_helpers import (
     templates,
 )
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
 # ---------------------------------------------------------------------------
 # Helpers

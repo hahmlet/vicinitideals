@@ -1,0 +1,147 @@
+"""A signed-in user reaches only their own org's deals.
+
+``app.api.deps.require_own_deal`` sits on every router that takes a deal id in
+its path, so one org's deal id is worth nothing to another org. The builder's
+edit and delete forms also take a row id; a row from another scenario must not
+be changed through a scenario the caller does own.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+import pytest
+from fastapi.routing import APIRoute
+from httpx import AsyncClient
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.deps import require_own_deal
+from app.api.main import create_app
+from app.models.deal import OperatingExpenseLine, UseLine, UseLinePhase
+from app.models.project import Project
+from tests.conftest import (
+    seed_deal_model_with_financials,
+    seed_opportunity,
+    seed_org,
+    set_client_auth,
+)
+
+_HX = {"hx-request": "true"}
+
+# Routers whose ids are checked another way, with what checks them.
+_CHECKED_ELSEWHERE = (
+    "/portfolios/",  # no org column of its own; scoped by its queries
+    "/ui/portfolios/",
+    "/ui/portfolio",
+)
+
+
+async def _two_deals(session: AsyncSession) -> dict:
+    """Org A and org B, each with one scenario that has a financial model."""
+    out = {}
+    for key in ("a", "b"):
+        org, user = await seed_org(session)
+        opp = await seed_opportunity(session, org, user)
+        scen, _i, _s, opex = await seed_deal_model_with_financials(session, opp, user)
+        project = (
+            await session.execute(select(Project).where(Project.scenario_id == scen.id))
+        ).scalar_one()
+        use = UseLine(project_id=project.id, label=f"Use {key}", amount=Decimal("1000"),
+                      phase=UseLinePhase.acquisition, timing_type="first_day")
+        session.add(use)
+        await session.flush()
+        out[key] = {"model": scen.id, "user": user.id, "opp": opp.id,
+                    "project": project.id, "opex": opex.id, "use": use.id}
+    await session.commit()
+    return out
+
+
+def test_every_route_with_a_deal_id_carries_the_guard() -> None:
+    """A new route is covered by its router; one on an unguarded router fails here."""
+    bare = []
+    for route in create_app().routes:
+        if not isinstance(route, APIRoute):
+            continue
+        if not any(f"{{{n}}}" in route.path for n in ("model_id", "deal_id", "opportunity_id")):
+            continue
+        if any(part in route.path for part in _CHECKED_ELSEWHERE):
+            continue
+        if not any(d.call is require_own_deal for d in route.dependant.dependencies):
+            bare.append(route.path)
+    assert bare == []
+
+
+@pytest.mark.parametrize("path", [
+    "/ui/models/{model}/investor-export/preflight",
+    "/ui/models/{model}/line-form?type=expense-lines",
+    "/api/models/{model}/expense-lines",
+    "/api/models/{model}/export/json",
+    "/api/models/{model}/milestones",
+    "/api/models/{model}/capital-modules",
+    "/api/opportunities/{opp}/models",
+    "/api/projects/{opp}/models",
+    "/api/projects/{opp}/summary",
+])
+async def test_reading_another_orgs_deal_is_404(
+    client: AsyncClient, session: AsyncSession, path: str
+) -> None:
+    deals = await _two_deals(session)
+    url = path.format(**deals["a"])
+    set_client_auth(client, deals["a"]["user"])
+    assert (await client.get(url, headers=_HX)).status_code != 404
+    set_client_auth(client, deals["b"]["user"])
+    assert (await client.get(url, headers=_HX)).status_code == 404
+
+
+async def test_the_operators_key_still_reaches_every_org(
+    client: AsyncClient, session: AsyncSession, auth_headers: dict
+) -> None:
+    deals = await _two_deals(session)
+    resp = await client.get(f"/api/models/{deals['a']['model']}/expense-lines", headers=auth_headers)
+    assert resp.status_code == 200
+
+
+async def test_a_line_from_another_scenario_is_not_edited_or_deleted(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """B goes through B's own model, but names A's rows."""
+    deals = await _two_deals(session)
+    own, theirs = deals["b"], deals["a"]
+    set_client_auth(client, own["user"])
+    for kind, row in (("expense-lines", theirs["opex"]), ("use-lines", theirs["use"])):
+        url = f"/ui/forms/{own['model']}/{kind}/{row}"
+        data = {"label": "Taken", "per_type": "pct_egi", "per_value": "50", "amount": "1"}
+        assert (await client.put(url, data=data, headers=_HX)).status_code == 404
+        assert (await client.delete(url, headers=_HX)).status_code == 404
+    # The other org's model in the URL is refused as well, for delete too.
+    url = f"/ui/forms/{theirs['model']}/expense-lines/{theirs['opex']}"
+    assert (await client.delete(url, headers=_HX)).status_code == 404
+
+    session.expire_all()
+    line = await session.get(OperatingExpenseLine, theirs["opex"])
+    assert line is not None and line.label != "Taken"
+    use = await session.get(UseLine, theirs["use"])
+    assert use is not None and use.label == "Use a"
+
+    # A user's own line still edits and deletes.
+    url = f"/ui/forms/{own['model']}/expense-lines/{own['opex']}"
+    data = {"label": "Mine", "per_type": "flat", "per_value": "500"}
+    assert (await client.put(url, data=data, headers=_HX)).status_code == 200
+    assert (await client.delete(url, headers=_HX)).status_code == 200
+
+
+async def test_adding_a_project_needs_ones_own_deal_and_opportunity(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    deals = await _two_deals(session)
+    set_client_auth(client, deals["b"]["user"])
+    for model, opp in ((deals["a"]["model"], deals["b"]["opp"]),
+                       (deals["b"]["model"], deals["a"]["opp"])):
+        resp = await client.post(
+            f"/ui/deals/{model}/new-project",
+            data={"opportunity_id": str(opp), "acquisition_cost": "100000"}, headers=_HX,
+        )
+        assert resp.status_code == 404
+    count = (await session.execute(select(func.count()).select_from(Project))).scalar_one()
+    assert count == 2

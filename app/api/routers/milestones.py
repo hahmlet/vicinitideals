@@ -17,10 +17,10 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import Response
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, require_own_deal
 from app.api.routers.models import _get_deal_or_404, _get_default_project_for_deal
 from app.models.capital import DrawSource
 from app.models.milestone import Milestone
@@ -30,7 +30,7 @@ from app.services import draw_sources as draw_source_service
 from app.services import milestones as milestone_service
 from app.services.milestones import MilestoneTriggerError
 
-router = APIRouter(tags=["models"])
+router = APIRouter(tags=["models"], dependencies=[Depends(require_own_deal)])
 
 
 # ---------------------------------------------------------------------------

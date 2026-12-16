@@ -7,13 +7,13 @@ from decimal import Decimal
 from typing import Any, get_args
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import Response
 from pydantic import BaseModel, create_model, model_validator
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import DBSession, VerifiedUserId
+from app.api.deps import DBSession, VerifiedUserId, require_own_deal
 from app.engines.cashflow import compute_cash_flows
 from app.schemas.gap_adjustment import SliderRequest, SliderResponse
 from app.schemas.gap_adjustment_names import (
@@ -63,7 +63,7 @@ from app.schemas.deal import (
     WorkflowRunManifestRead,
 )
 
-router = APIRouter(tags=["models"])
+router = APIRouter(tags=["models"], dependencies=[Depends(require_own_deal)])
 logger = logging.getLogger(__name__)
 
 
