@@ -4719,7 +4719,7 @@ def _plan(geojson: str | None, drawing: dict[str, Any] | None) -> dict[str, Any]
 
     return {
         "lot": [points(r) for r in lot],
-        **{name: [points(r) for r in normalized_layers[name]] for name in _PLAN_LAYERS},
+        **{name: [points(r) for r in normalized_layers[name]] for name in _PLAN_LAYERS if name != "drive" or layers[name]},
         "fits": bool(drawing.get("fits")),
         "tight": bool(drawing.get("tight")),
         # FOLLOWUPS 92: the stalls stand parallel along the back of the court
