@@ -288,3 +288,22 @@ def test_the_sweep_lists_a_building_at_every_cell_across_the_slack() -> None:
     wests = {round(b[0], 1) for b in swept}
     assert {0.0, 0.5, 3.0, 8.0, 12.0, 20.0} <= wests
     assert all(b[1] == pytest.approx(1.5) for b in swept)
+
+
+def test_the_boxes_near_enough_are_the_ones_measured_one_by_one():
+    """:func:`flats.fit.draw._within_ft` drops whole squares of boxes too far
+    off; what it keeps, and how far each is, is what measuring every one says."""
+    import numpy as np
+
+    from flats.fit.draw import _box_distance, _within_ft
+
+    rng = np.random.default_rng(7)
+    x0, y0 = rng.uniform(-90, 400, 5000), rng.uniform(-90, 400, 5000)
+    street = np.column_stack((np.linspace(-50, 350, 200), np.linspace(-20, 60, 200)))
+    far = _box_distance(x0, y0, x0 + 76, y0 + 35, street)
+    for limit in (0.0, 10.0, 62.5, None):
+        at, got = _within_ft(x0, y0, x0 + 76, y0 + 35, street, limit)
+        want = np.arange(5000) if limit is None else np.nonzero(far <= limit)[0]
+        assert at.tolist() == want.tolist()
+        assert (got == far[want]).all()
+    assert 0 < len(_within_ft(x0, y0, x0 + 76, y0 + 35, street, 10.0)[0]) < 5000

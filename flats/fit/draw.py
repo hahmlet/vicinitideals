@@ -313,6 +313,33 @@ def _box_distance(
     return out
 
 
+#: Side of the square :func:`_within_ft` reads one box for, in feet.
+NEAR_TILE_FT = 8.0
+
+
+def _within_ft(
+    x0: np.ndarray, y0: np.ndarray, x1: np.ndarray, y1: np.ndarray, pts: np.ndarray, limit_ft: float | None
+) -> tuple[np.ndarray, np.ndarray]:
+    """Which of these boxes, all one size, stand within ``limit_ft`` of
+    ``pts`` (every one where it is None), and how far each of those is.
+
+    A box moved a foot is at most a foot nearer, so one box is measured for
+    each :data:`NEAR_TILE_FT` square and a square too far for any box in it is
+    dropped whole: a corner lot of some acres lists hundreds of thousands of
+    windows and a maximum front setback keeps the few along the street."""
+    idx = np.arange(len(x0))
+    if limit_ft is not None and len(x0):
+        tiles = np.column_stack((np.floor(x0 / NEAR_TILE_FT), np.floor(y0 / NEAR_TILE_FT)))
+        _, first, where = np.unique(tiles, axis=0, return_index=True, return_inverse=True)
+        near = _box_distance(x0[first], y0[first], x1[first], y1[first], pts)
+        idx = idx[near[where.reshape(-1)] <= limit_ft + NEAR_TILE_FT * math.sqrt(2) + 1e-6]
+    far = _box_distance(x0[idx], y0[idx], x1[idx], y1[idx], pts)
+    if limit_ft is None:
+        return idx, far
+    keep = far <= limit_ft
+    return idx[keep], far[keep]
+
+
 #: Feet the court must come nearer a yard line than the building, over a
 #: stretch of that line at least this long, before it is read as standing
 #: between them (:func:`court_between`): drawings round to 0.1 ft, and a
@@ -1457,16 +1484,25 @@ def _options(
             pts = _local(street, grid)
             gpts = [_local(g, grid) for g in groups]
             res = grid.res
-            wx0 = grid.minx + all_hits[:, 1] * res
-            wy0 = grid.miny + all_hits[:, 0] * res
-            wx1 = wx0 + w_cells * res
-            wy1 = wy0 + d_cells * res
             for low in (True, False):
-                by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
                 for left in (True, False):
                     way = ways[(low, left and not lane_outside)][all_hits[:, 0], all_hits[:, 1]]
                     if not way.any():
                         continue
+                    hits = all_hits[way]
+                    wx0 = grid.minx + hits[:, 1] * res
+                    wy0 = grid.miny + hits[:, 0] * res
+                    wx1 = wx0 + w_cells * res
+                    wy1 = wy0 + d_cells * res
+                    by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
+                    bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
+                    # The few near enough the street first: the rest is costly.
+                    near, building = _within_ft(bx0, by0, bx1, by1, pts, max_front_ft)
+                    if not len(near):
+                        continue
+                    hits = hits[near]
+                    wx0, wy0, wx1, wy1 = (a[near] for a in (wx0, wy0, wx1, wy1))
+                    bx0, by0, bx1, by1 = (a[near] for a in (bx0, by0, bx1, by1))
                     court = _box_distance(
                         *_court_box(
                             wx0, wy0, wx1, wy1, low=low, left=left and not lane_outside,
@@ -1474,12 +1510,8 @@ def _options(
                         ),
                         pts,
                     )
-                    bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
-                    building = _box_distance(bx0, by0, bx1, by1, pts)
                     valid = (
-                        way
-                        & (building < court)
-                        & (building <= max_front_ft)
+                        (building < court)
                         & ~_yard_bad(
                             wx0, wy0, wy1, low=low, left=left and not lane_outside,
                             across_b=across_b, deep_b=deep_b, court=spec, yard=yard_local,
@@ -1502,7 +1534,7 @@ def _options(
                         np.lexsort((spread, _near_tie(building[candidates], grid.res)))[0]
                     )
                     i = candidates[j]
-                    hit = all_hits[i]
+                    hit = hits[i]
                     placed = _Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left)
                     fronts.append((float(building[i]), float(spread[j]), placed))
         if across_sweep:

@@ -256,8 +256,9 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import load_rows, passing_plan, porch
+from flats.ingest import load_rows, passing_plan, porch, side_drive
 from flats.ingest.normalize import zone_for
+from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
     ACROSS_STREET_CONDITIONS,
@@ -1920,6 +1921,11 @@ class QuadfitLot:
     #: other lot.
     access: tuple[tuple[float, float, float, float], ...] = ()
     access_bearings: tuple[float, ...] = ()
+    #: Each street frontage's own driveway spacing
+    #: (:data:`flats.geom.driveway_spacing.FrontageAt`,
+    #: :func:`with_driveway_spacing`): what a drive drawn at a known spot is
+    #: read on (:mod:`flats.ingest.side_drive`). Empty where nothing read it.
+    driveway_spacing_at: tuple[Any, ...] = ()
     #: How far inside the street lot lines a sidewalk easement is taken to
     #: reach, at its worst (:func:`with_sidewalk_easement`): every street
     #: setback is measured from there. None where the code asks nothing of
@@ -3249,6 +3255,7 @@ def _sans_row(row: Mapping[str, Any], key: str) -> dict[str, Any] | None:
         **row,
         "driveway_spacing": spacing[0] if spacing else None,
         "driveway_spacing_why": spacing[1] if spacing else "",
+        "driveway_spacing_at": spacing[2] if spacing and len(spacing) > 2 else None,
         "driveway_spacing_sans": None,
         "tier": alt["tier"],
         "tier_why": alt.get("tier_why", ""),
@@ -3575,6 +3582,7 @@ def lot_from_row(
     carve_wkb = row.get("carve_wkb")
     return QuadfitLot(
         tlid=str(row["TLID"]),
+        driveway_spacing_at=tuple(row.get("driveway_spacing_at") or ()),
         jurisdiction=juris,
         zone=screened_zone(row, layers),
         layer_id=layer_id,
@@ -5086,16 +5094,19 @@ def with_driveway_spacing(
 
             widths = load_street_edges(sources)
 
-    def answers(row: dict[str, Any]) -> tuple[tuple[str, str], dict[str, tuple[str, str]] | None]:
+    def answers(
+        row: dict[str, Any],
+    ) -> tuple[tuple[str, str, tuple[Any, ...]], dict[str, tuple[str, str, tuple[Any, ...]]] | None]:
         # A zone whose own code relieves the corner clearance (Beaverton S12).
         spacing = rules[_layer_id(row)].for_zone(row.get("zone"))
         cmap = driveway_spacing.map_for(spacing, maps.get(spacing.map or ""), row.get("zone"))
 
-        def read(edges_json: Any, bearings_json: Any) -> tuple[str, str]:
+        def read(edges_json: Any, bearings_json: Any) -> tuple[str, str, tuple[Any, ...]]:
             try:
                 bearings = tuple(float(b) for b in json.loads(bearings_json or "[]"))
             except (TypeError, ValueError):
                 bearings = ()
+            each: list[driveway_spacing.FrontageAt] = []
             answer, why = driveway_spacing.read_lot(
                 edges_json or "[]",
                 bearings,
@@ -5109,11 +5120,15 @@ def with_driveway_spacing(
                 _county_road_map(spacing, rules, maps),
                 lots,
                 ends,
+                each,
             )
             if maps.get(spacing.map or "") is None and spacing.map:
                 why = f"no {spacing.map} map in the snapshot; " + why
-            return answer, why
+            return answer, why, tuple(each)
 
+        # The last of the three, ``driveway_spacing_at``: each street frontage's
+        # own answer, and the distances a drive on it keeps, for a plan whose
+        # drive has a place (:mod:`flats.ingest.side_drive`).
         own = read(row.get("edges_json"), row.get("front_bearings_json"))
         # Each of s4's second readings (without a drive's or a freeway's
         # lines, ``sans_drive_json``) is screened as a lot of its own, so it
@@ -5126,7 +5141,7 @@ def with_driveway_spacing(
 
     got = load_rows.each(reached, answers, label="driveway spacing", log=log)
     for row, (own, sans) in zip(reached, got, strict=True):
-        row["driveway_spacing"], row["driveway_spacing_why"] = own
+        row["driveway_spacing"], row["driveway_spacing_why"], row["driveway_spacing_at"] = own
         row["driveway_spacing_sans"] = sans
     return len(reached)
 
@@ -6183,9 +6198,13 @@ def sight_driveway_checked(
         return s
     drawing = s.drawing or {}
     lane, ring = drawing.get("lane"), drawing.get("building")
+    # A moved side-street drive is drawn, its end on the street line
+    # (:mod:`flats.ingest.side_drive`): read as the lane is.
+    side = None if lane else drawing.get("drive")
+    lane = lane or side
     if not (drawing.get("fits") and lane and len(lane) >= 4 and ring and len(ring) >= 4):
         return s
-    if not _lane_in_from_street(s):
+    if not (side or _lane_in_from_street(s)):
         return s
     building = Polygon(ring)
     mouth = sight.drive_mouth(Polygon(lane), lot.lot_geom, lot.edges)
@@ -6273,7 +6292,7 @@ def sight_corner_court_checked(
         if rule.vehicles:
             rings.append(drawing.get("court"))
         if rule.driveways:
-            rings.append(drawing.get("lane"))
+            rings.extend((drawing.get("lane"), drawing.get("drive")))
         for ring in rings:
             if ring and len(ring) >= 4 and sight.reaches(areas.high, Polygon(ring), lot.lot_geom):
                 held = True
@@ -8812,6 +8831,11 @@ def court_end_checked(s: Screened) -> Screened:
                 if held is None:
                     return s
                 source = held
+    return court_end_held(s, source)
+
+
+def court_end_held(s: Screened, source: str) -> Screened:
+    """``s`` held YELLOW with ACCESS-COURT-END for ``source``, where GREEN."""
     flag = flag_plan.Flag(COURT_END, flag_plan.LOT, CLOSER_LOOK_COURT_END, source=source)
 
     def ask(x: Screening) -> Screening:
@@ -9801,7 +9825,38 @@ def screen_lot(
 
     And where the lot's code prints a street's right-of-way as a range, a
     plan RED at the widest is all of that once more at the narrowest
-    (:func:`road_range_checked`)."""
+    (:func:`road_range_checked`).
+
+    Last of all, a plan RED only on where it stands is all of that once more
+    with the building turned the other way round, kept where its colour is the
+    better (:func:`flats.ingest.turned.turned_checked`)."""
+    def full(some: Sequence[Design]) -> list[Screened]:
+        return _screen_lot_full(
+            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    def plain(some: Sequence[Design]) -> list[Screened]:
+        return _screen_lot_plain(
+            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    return turned_checked(lot, designs, full(designs), again=full, first=plain)
+
+
+def _screen_lot_full(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float = DEFAULT_STEP_DEG,
+    roads: Any = None,
+    terrain: Any = None,
+) -> list[Screened]:
+    """:func:`screen_lot` with the building whichever way round the fit stands it."""
     def whole(some: Sequence[Design]) -> list[Screened]:
         return _screen_lot_whole(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -9812,7 +9867,7 @@ def screen_lot(
     got = street_side_drive_checked(lot, designs, got, again=whole)
 
     def unstripped(marked: QuadfitLot, some: Sequence[Design]) -> list[Screened]:
-        return screen_lot(
+        return _screen_lot_full(
             marked, some, rules=_Waived(rules, (STRIP_FIELD,)),  # type: ignore[arg-type]
             policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )
@@ -11577,6 +11632,8 @@ def _screen_lot_once(
         won = court_yard_checked(won, policy=policy, relief=relief)
         won = alley_court_checked(won, policy=policy, relief=relief)
         won = drive_throat_checked(won, policy=policy, relief=relief)
+        # A moved side-street court's drive, proven again on the plan kept.
+        won = side_drive.settled(won)
         won = sight_driveway_checked(won, lot, roads, policy=policy, relief=relief)
         won = sight_corner_court_checked(won, lot, policy=policy, relief=relief)
         won = entrance_drawn_checked(won, policy=policy, relief=relief)
@@ -11649,6 +11706,10 @@ def _screen_lot_once(
         # both-fronts through lot, or an end whose class is unread, is held.
         if drive_read and through_drive_held(lot.edges, both_rule, lowest, won.drawing):
             ask_back = True
+        # A moved drive onto "the lowest class street" of a lot with a street
+        # of no class is yellow, then measured (Steph 2026-10-09).
+        if won.facts is not None and won.facts.side_court_moved and side_drive.rank_unread(won):
+            ask_rank = True
         won = _rank_unknown(won) if ask_rank else won
         out.append(_back_street(won) if ask_back else won)
     return out
@@ -11706,6 +11767,7 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
         drive_key = (
             how["lines"], how["streets"], how["width_ft"], s.fit.angle_deg, lot_line_buffer_ft(s.rules),
             s.rules.get("parking_lot_line_buffer_binds") is True, strip_reaches_lane(s.rules),
+            tuple(map(tuple, (s.drawing or {}).get("drive") or ())),
         )
     return dict(
         lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
@@ -12431,6 +12493,17 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
     return dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
 
 
+def _proven_drive(s: Screened, plan: dict[str, Any]) -> tuple[Any, float]:
+    """The plan's proven side-street drive outside its court, and its width."""
+    from flats.score.paper import drive_width
+
+    ring, court = _ring_poly(plan["drive"]), _ring_poly(plan.get("court"))
+    return (
+        ring if court is None else ring.difference(court),
+        float(drive_width(s.rules, s.design.parking.lane_width_ft)),
+    )
+
+
 def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
     """For :func:`flats.ingest.foundation_cap.stair_room_of`: given the
     precast steps at the doors (one shape), the drive the plan must pave to
@@ -12449,6 +12522,10 @@ def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
     plan = s.drawing
     if not plan or not plan.get("fits"):
         return None
+    if not plan.get("lane") and _ring_poly(plan.get("drive")) is not None:
+        # A corner's drive proven off the side street and drawn
+        # (:mod:`flats.ingest.side_drive`): the drive, with no other sought.
+        return lambda avoid: _proven_drive(s, plan)
 
     def drive(avoid: Any) -> Any:
         import shapely
@@ -13516,7 +13593,12 @@ def front_max_checked(
                 and _no_worse_but_front(out, cand, question=True)
             ):
                 fallback = cand
-    if not (drawing.get("lane") and _lane_in_from_street(s)):
+    # A court off a corner's side street too, where the plan fails the maximum
+    # as it stands: each spot on a drive proven to the street the code names
+    # (:mod:`flats.ingest.side_drive`).
+    if not drawing.get("lane") and not _front_max_failed(out):
+        return fallback
+    if not side_drive.moves(s):
         return fallback
     street = _street_lines(s.lot)
     cap = s.rules.get("setback_front_max_ft")
@@ -13545,11 +13627,12 @@ def front_max_checked(
             drawn = drawing_for(at, fitter, where=where)
             if not drawn or not drawn.get("fits") or drawn.get("tight"):
                 continue
-            if not _drive_clear(drawn, at, street):
+            sound = side_drive.with_way_in(drawn, at, street)
+            if sound is None:
                 continue
-            cand = _redrawn(s, drawn, policy=policy, relief=relief)
+            cand = _redrawn(s, sound, policy=policy, relief=relief)
             if _front_max_clear(cand) and _no_worse_but_front(out, cand):
-                return cand
+                return side_drive.marked(cand) if side_drive.KEY in sound else cand
     return fallback
 
 
@@ -14932,7 +15015,7 @@ def _fit_missed(s: Screened) -> bool:
     )
 
 
-def _drive_ground(lane: Any, court: Any, lot: QuadfitLot, terrain: Any) -> dict[str, Any]:
+def _drive_ground(lane: Any, court: Any, lot: QuadfitLot, terrain: Any, *, side: bool = False) -> dict[str, Any]:
     """What the ground along the drawn drive says (screen._drive_grade; lane
     drive-grade 2026-12-10, after oldcards-hbt 2026-12-04, which graded the
     lane alone): the drive's centreline from the lot's street line to the
@@ -14942,7 +15025,9 @@ def _drive_ground(lane: Any, court: Any, lot: QuadfitLot, terrain: Any) -> dict[
     misses the drive, the plane under it off the 10 m model alone
     (rulings.yaml 2026-09-03-coarse-elevation-may-grade-green); a plane the
     1 m model answered while its profile could not be read, or a drive whose
-    line cannot be drawn, is tried and unread (held)."""
+    line cannot be drawn, is tried and unread (held). ``side``: ``lane`` is a
+    moved side-street drive, which says its own line
+    (:func:`flats.ingest.side_drive.centreline`)."""
     from shapely.geometry import Polygon
 
     from flats.fit import drive_grade as dg
@@ -14952,9 +15037,11 @@ def _drive_ground(lane: Any, court: Any, lot: QuadfitLot, terrain: Any) -> dict[
     out: dict[str, Any] = {
         "drive_grade_pct": None, "drive_grade_tried": True, "drive_profile": None, "drive_cross_pct": None,
     }
-    lane_poly = Polygon(lane)
-    court_poly = Polygon(court) if court and len(court) >= 4 else None
-    got = dg.drive_line(lane_poly, court_poly, lot.lot_geom)
+    if side:
+        got = side_drive.centreline(lane)
+    else:
+        court_poly = Polygon(court) if court and len(court) >= 4 else None
+        got = dg.drive_line(Polygon(lane), court_poly, lot.lot_geom)
     if got is None:
         return out
     line, width = got
@@ -15045,9 +15132,9 @@ def slope_checked(
             site_grade_source=None if got is None else got.source,
             site_grade_tried=True,
         )
-        lane = drawing.get("lane")
+        lane = drawing.get("lane") or drawing.get("drive")
         if lane and len(lane) >= 4:
-            facts = dataclasses.replace(facts, **_drive_ground(lane, court, lot, terrain))
+            facts = dataclasses.replace(facts, **_drive_ground(lane, court, lot, terrain, side=not drawing.get("lane")))
     if facts is s.facts:
         return s
     result = screen(s.rules, facts, s.design, s.fit, policy=policy, relief=relief, config=s.config)

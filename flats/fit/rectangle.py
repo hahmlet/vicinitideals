@@ -20,10 +20,12 @@ a fit inside it, either way, GREEN with a ``tight_fit`` flag.
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import dataclasses
 import math
 from dataclasses import dataclass, field as _dc_field
-from typing import Callable, Collection, Iterable, Sequence
+from typing import Callable, Collection, Iterable, Iterator, Sequence
 
 import numpy as np
 from shapely.geometry.base import BaseGeometry
@@ -42,6 +44,33 @@ from flats.fit.raster import (
     l_windows,
     rasterize,
 )
+
+#: The one way round a fit may stand the building, while a plan is screened
+#: turned (:mod:`flats.ingest.turned`); None searches both.
+_ONLY: contextvars.ContextVar[Orientation | None] = contextvars.ContextVar("only_orientation", default=None)
+
+
+@contextlib.contextmanager
+def only_orientation(way: Orientation) -> Iterator[None]:
+    """Fit every building ``way`` round alone. A footprint the code lets stand
+    only the other way is still searched that way: the caller reads
+    :attr:`Fit.orientation`."""
+    token = _ONLY.set(way)
+    try:
+        yield
+    finally:
+        _ONLY.reset(token)
+
+
+def orientation_held() -> Orientation | None:
+    """The way round :func:`only_orientation` holds, None where both are open."""
+    return _ONLY.get()
+
+
+def _held_only(options: list[tuple[Orientation, float, float]]) -> list[tuple[Orientation, float, float]]:
+    """``options`` the way round being screened, all where none is held."""
+    way = _ONLY.get()
+    return options if way is None else [o for o in options if o[0] is way]
 
 
 @dataclass(frozen=True, slots=True)
@@ -502,6 +531,7 @@ class Fitter:
             options.append(
                 (Orientation.depth_facing, max(depth_ft + lane_ft, court_width_ft), width_ft)
             )
+        options = _held_only(options) or options[:1]
 
         best: Fit | None = None
         best_grid: Grid | None = None
@@ -607,6 +637,7 @@ class Fitter:
         ]
         if allow_flip and width_ft != depth_ft:
             options.append((Orientation.depth_facing, depth_ft, width_ft))
+        options = _held_only(options)
         best: tuple[float, Fit, Grid | None, float, float, float] | None = None
         for orientation, side, deep in options:
             extra = beyond(deep)
@@ -754,6 +785,7 @@ class Fitter:
         ]
         if allow_flip and width_ft != depth_ft:
             options.append((Orientation.depth_facing, depth_ft, width_ft))
+        options = _held_only(options)
         if self.doors is not None:
             options = [o for o in options if self.door_angles(o[0])]
         if skip:
