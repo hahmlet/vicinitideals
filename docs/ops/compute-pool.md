@@ -42,13 +42,24 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
    what it holds of its own, what its machine has free and how many lots of its chunk
    are done. A running chunk counts only what it may still grow into, so a laptop is
    not held to half its memory by counting its running chunks twice.
-6. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
+6. **A machine that stays short of memory sets one piece of work aside** (FOLLOWUPS 277).
+   2 GB is kept free on each machine when work starts; lots that outgrow their estimate
+   can still eat into it. Under 2 GB free for 30 s, or under about 1 GB at all (higher on
+   a big machine: clear of the 95% where Ray kills), its idle workers are closed and, if
+   that is not enough, one busy worker is stopped: the one that loses least time and frees
+   enough. Its finished lots are kept; the lot it was on runs again, weighed at what it held,
+   and is never set aside twice. The last chunk running on a machine is never stopped.
+   `parts/pool_memory.jsonl` has a line for each, `meta.json` `batch.pool` the counts.
+   `scripts/pool/memlog.py` records each machine's memory during a scan (unit
+   `flats-memlog`, `/root/pool_mem/<host>.jsonl`) and `replay_memory.py` plays it through
+   the rule: run it before changing the numbers or the slot caps.
+7. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
    booked cost (and 2+ minutes) is started again on an idle machine; the first
    copy is kept, the second compared, and any difference fails the run.
-7. **A new machine is proven before it is used**: a scope 137 already screened,
+8. **A new machine is proven before it is used**: a scope 137 already screened,
    screened again on that machine alone, must come back SAME (`proof.py`).
    Again after any OS, Python or hardware change.
-8. **Ray is LAN-only with its sign-in token on** (`RAY_AUTH_MODE=token`,
+9. **Ray is LAN-only with its sign-in token on** (`RAY_AUTH_MODE=token`,
    `~/.ray/auth_token` copied from the head by `sync.py --base`). No router ports.
 
 ## The laptop under Windows (WSL2)

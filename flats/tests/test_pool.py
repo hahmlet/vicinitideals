@@ -687,11 +687,13 @@ def test_a_screener_says_how_far_its_chunk_has_got(monkeypatch):
     monkeypatch.setattr(pool, "_import", lambda name: (lambda *a: None) if "init" in name else
                         (lambda i, row: (answer(i, row), {"TLID": row["TLID"]})))
     screener = pool._Screener("x:init", (), {}, {"dem": None})
-    assert screener.meter()[2:] == (None, 0)
+    assert screener.meter()[2:] == (None, 0, 0.0)
+    assert screener.so_far() == (None, [])
     rows = rows_of(3)
     done, _, held = screener.screen(7, list(enumerate(rows)))
     assert len(done) == 3 and held >= 0.0
-    assert screener.meter()[2:] == (7, 3)
+    assert screener.meter()[2:] == (7, 3, 0.0)
+    assert screener.so_far() == (7, done)
 
 
 @pytest.mark.slow
@@ -726,5 +728,267 @@ def test_a_busy_screener_says_what_it_holds_before_its_chunk_ends(tmp_path):
         assert [ev.kind for ev in seen] == ["memory", "done"]
         assert seen[0].chunk_n == 42 and seen[0].finished < 3 and seen[0].rss is not None
         assert len(seen[1].done) == 3
+    finally:
+        backend.close()
+
+
+# --- a machine short of memory (FOLLOWUPS 277) ---------------------------------------
+
+
+def test_a_short_dip_is_let_be_and_a_long_one_is_not():
+    watch = pool.MemoryWatch(total_gb=13.65)
+    assert [watch.see(gb, t) for t, gb in ((0, 5.0), (5, 1.5), (30, 1.5), (34, 2.5), (40, 1.5), (65, 1.5))] == [False] * 6
+    assert watch.see(1.5, 70)  # thirty seconds since 40, not since 5
+    watch.acted(70)
+    assert not watch.see(1.5, 75)  # the memory takes a moment to show
+    assert not watch.see(1.5, 99)
+    assert watch.see(1.5, 100)
+    assert watch.lowest_gb == 1.5
+
+
+def test_nearly_out_of_memory_does_not_wait():
+    watch = pool.MemoryWatch(total_gb=13.65)
+    assert watch.see(0.9, 0)
+    # A big machine's floor stands clear of where Ray kills on it (5% of 32 GB).
+    assert pool.floor_gb(32.0) > 0.05 * 32.0
+    assert pool.MemoryWatch(total_gb=32.0).see(1.8, 0)
+    assert not pool.MemoryWatch(total_gb=13.65).see(1.8, 0)
+
+
+class GrowingPool(FakePool):
+    """Machines whose workers hold what their current lot takes: 0.5 GB, and
+    the row's ``gb`` once ``after`` of its ``secs`` seconds are spent, at once
+    or climbing to it ``over`` some seconds. Ray's
+    part is played too: under 5% free it kills the worker that started last."""
+
+    def __init__(self, machines: dict, *, can_set_aside: bool = True):
+        super().__init__(machines)
+        self.asked: list[tuple[str, Slot]] = []
+        self.ray_kills = 0
+        self.lowest = {m: spec["total"] for m, spec in machines.items()}
+        self.begun: dict[str, float] = {}
+        self.most_busy = 0
+        self.screened: list[int] = []
+        if not can_set_aside:
+            self.so_far = None
+
+    def submit(self, slot: Slot, chunk) -> None:
+        self.work[slot.key] = (0.0, chunk)
+        self.begun[slot.key] = self.now
+        self.submitted.append((slot.node, chunk.n))
+        self.most_busy = max(self.most_busy, len(self.work))
+
+    def meter(self, slot: Slot) -> None:
+        self.asked.append(("memory", slot))
+
+    def so_far(self, slot: Slot) -> None:
+        self.asked.append(("so_far", slot))
+
+    def at(self, key: str) -> tuple[int, float, float]:
+        """Lots finished, seconds on the current one, and GB held."""
+        ran = self.now - self.begun[key]
+        for n, (_, row) in enumerate(self.work[key][1].items):
+            if ran < row["secs"]:
+                climbed = min(1.0, max(0.0, ran - row["after"]) / row["over"]) if row["over"] else float(ran >= row["after"])
+                return n, ran, 0.5 + (row["gb"] - 0.5) * climbed
+            ran -= row["secs"]
+        return len(self.work[key][1].items), 0.0, 0.5
+
+    def free(self, node: str) -> float:
+        held = sum(self.at(s.key)[2] if s.key in self.work else 0.5 for s in self.slots.values() if s.node == node)
+        return self.machines[node]["total"] - held
+
+    def lots(self, key: str, upto: int) -> list:
+        return [(i, answer(i, row), {"TLID": row["TLID"], "acres": 0.1, "seconds": row["secs"], "peak_mb": 100.0})
+                for i, row in self.work[key][1].items[:upto]]
+
+    def events(self, timeout: float) -> list[Event]:
+        self.now += timeout
+        out: list[Event] = []
+        for slot in self.fresh:
+            theirs = {**STAMP, "machine": slot.node, "memory_gb": self.machines[slot.node]["total"]}
+            out.append(Event("ready", slot, stamp=theirs, free_gb=self.free(slot.node)))
+        self.fresh = []
+        for node, spec in self.machines.items():
+            self.lowest[node] = min(self.lowest[node], self.free(node))
+            while self.free(node) < 0.05 * spec["total"]:
+                key = max((k for k in self.work if self.slots[k].node == node), key=lambda k: self.begun[k])
+                out.append(Event("died", self.slots[key], text="killed"))
+                self.ray_kills += 1
+                self.kill(self.slots[key])
+        for key in list(self.work):
+            _, chunk = self.work[key]
+            finished, _, _ = self.at(key)
+            if finished == len(chunk.items):
+                done = self.lots(key, finished)
+                del self.work[key]
+                out.append(Event("done", self.slots[key], done=done, free_gb=self.free(self.slots[key].node), rss=0.5))
+        for what, slot in self.asked:
+            if slot.key not in self.slots:
+                continue
+            finished, on_lot, held = self.at(slot.key) if slot.key in self.work else (0, 0.0, 0.5)
+            n = self.work[slot.key][1].n if slot.key in self.work else None
+            if what == "memory":
+                out.append(Event("memory", slot, free_gb=self.free(slot.node), rss=held, chunk_n=n,
+                                 finished=finished, lot_seconds=on_lot))
+            else:
+                out.append(Event("so_far", slot, chunk_n=n, done=self.lots(slot.key, finished) if n is not None else []))
+        self.asked = []
+        return out
+
+
+def _grow_run(fake: GrowingPool, rows: list[dict], chunks: list[list[int]], tmp_path: Path, *, need: float = 1.0):
+    """Every lot is booked at ``need`` GB, whatever it goes on to take."""
+    from dataclasses import replace
+
+    parts: dict[int, list] = {}
+
+    def chunk_of(n, indices, solo=False):
+        return replace(batch.make_chunk(n, indices, rows, None, solo), need=need, needs=[])
+
+    def keep(n, _need, done):
+        assert n not in parts
+        parts[n] = done
+
+    b = batch.Batch(lots=len(rows))
+    report = pool.run_pool([chunk_of(n, c) for n, c in enumerate(chunks)], rows, fake, STAMP, keep, chunk_of,
+                           iter(range(len(chunks), 10**9)), b, where=tmp_path, clock=fake.clock, poll=1.0,
+                           grow_every=5.0, meter_every=5.0, tail_min=1e9, log=lambda *_: None)
+    records = {i: recs for done in parts.values() for i, recs, _ in done}
+    assert sum(len(done) for done in parts.values()) == len(records) == len(rows)  # each lot kept once
+    assert records == {i: answer(i, row) for i, row in enumerate(rows)}  # and the answers are the lot's own
+    return report, parts, b
+
+
+def lot(i: int, gb: float, secs: float, after: float = 0.0, over: float = 0.0) -> dict:
+    return {"TLID": f"T{i}", "Shape_Area": 4000.0, "gb": gb, "secs": secs, "after": after, "over": over}
+
+
+def test_a_burst_sets_nothing_aside(tmp_path):
+    # Two grow to 5.2 GB each for the last 15 s of their lot: 1.6 GB free of 12, then back.
+    rows = [lot(0, 5.2, 60.0, 45.0), lot(1, 5.2, 60.0, 45.0)] + [lot(i, 0.5, 10.0) for i in range(2, 12)]
+    fake = GrowingPool({"laptop": {"slots": 2, "total": 12.0}})
+    report, _, _ = _grow_run(fake, rows, [[0], [1], list(range(2, 7)), list(range(7, 12))], tmp_path)
+    assert 1.0 < fake.lowest["laptop"] < pool.MACHINE_RESERVE_GB
+    assert report.set_aside == report.idle_closed == 0
+
+
+def test_a_long_dip_sets_one_chunk_aside_and_keeps_its_finished_lots(tmp_path):
+    import json
+
+    rows = [lot(0, 5.0, 600.0, 60.0), lot(1, 5.0, 600.0, 60.0)] + [lot(i, 0.5, 20.0) for i in range(2, 6)] + [
+        lot(6, 1.0, 200.0)]
+    fake = GrowingPool({"laptop": {"slots": 3, "total": 12.0}})
+    report, parts, b = _grow_run(fake, rows, [[0], [1], [2, 3, 4, 5, 6]], tmp_path)
+    assert report.set_aside == 1 and report.died == 0 and fake.ray_kills == 0 and b.deaths == []
+    [line] = [json.loads(x) for x in (tmp_path / "pool_memory.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert line["machine"] == "laptop" and line["free_gb"] < pool.MACHINE_RESERVE_GB
+    # Lot 6 had run least of the three: it is the one put back, its chunk's four finished lots kept.
+    assert line["lot"] == "T6" and line["kept"] == report.set_aside_kept == 4
+    assert sorted(len(p) for p in parts.values()) == [1, 1, 1, 4]
+
+
+def test_no_worker_comes_back_until_the_memory_does(tmp_path):
+    rows = [lot(0, 5.0, 600.0, 60.0), lot(1, 5.0, 600.0, 60.0), lot(2, 0.5, 10.0), lot(3, 1.0, 700.0)]
+    fake = GrowingPool({"laptop": {"slots": 3, "total": 12.0}})
+    started: list[tuple[float, int]] = []
+    grow = fake.grow
+
+    def noting(refused):
+        out = grow(refused)
+        started.extend((fake.now, len(fake.slots)) for _ in out)
+        return out
+
+    fake.grow = noting
+    report, _, _ = _grow_run(fake, rows, [[0], [1], [2, 3]], tmp_path)
+    assert report.set_aside == 1
+    again = [t for t, _ in started if t > 10.0]
+    assert again and min(again) >= 600.0  # when the two giants are through, not before
+
+
+def test_memory_running_out_is_met_before_ray_kills(tmp_path):
+    # Three lots climb past the machine's end together, 15 MB a second each.
+    rows = [lot(i, 5.0, 500.0, 40.0 + 12.0 * i, 300.0) for i in range(3)] + [lot(i, 0.5, 5.0) for i in range(3, 9)]
+    chunks = [[0], [1], [2], [3, 4, 5, 6, 7, 8]]
+    spec = {"laptop": {"slots": 4, "total": 13.65}}
+    with_rule = GrowingPool(spec)
+    report, _, _ = _grow_run(with_rule, rows, chunks, tmp_path)
+    without = GrowingPool(spec, can_set_aside=False)
+    (tmp_path / "without").mkdir()
+    blunt, _, _ = _grow_run(without, rows, chunks, tmp_path / "without")
+    assert without.ray_kills >= 1 and blunt.set_aside == 0
+    assert with_rule.ray_kills == 0 and report.died == 0 and report.set_aside + report.idle_closed >= 1
+
+
+def test_the_last_chunk_running_is_never_set_aside(tmp_path):
+    rows = [lot(0, 10.5, 400.0, 10.0)]
+    fake = GrowingPool({"laptop": {"slots": 1, "total": 12.0}})
+    report, _, _ = _grow_run(fake, rows, [[0]], tmp_path)
+    assert report.set_aside == 0 and fake.lowest["laptop"] < pool.MACHINE_RESERVE_GB
+
+
+def test_a_lot_is_set_aside_once_at_most(tmp_path):
+    import json
+    from collections import Counter
+
+    rows = [lot(i, 4.5, 500.0, 60.0, 300.0) for i in range(12)]
+    fake = GrowingPool({"laptop": {"slots": 5, "total": 13.65}, "137": {"slots": 4, "total": 16.0}})
+    report, _, _ = _grow_run(fake, rows, [[i] for i in range(12)], tmp_path)
+    lines = [json.loads(x) for x in (tmp_path / "pool_memory.jsonl").read_text(encoding="utf-8").splitlines()]
+    asides = Counter(x["lot"] for x in lines if "lot" in x)
+    assert asides and max(asides.values()) == 1
+    assert report.set_aside == sum(asides.values())
+
+
+def test_a_machine_with_an_idle_worker_closes_it_first(tmp_path):
+    # 12 GB less 5.0, 4.8 and the idle 0.5: 1.7 free, and 2.2 once it is closed.
+    rows = [lot(0, 5.0, 300.0, 60.0), lot(1, 4.8, 300.0, 60.0)]
+    fake = GrowingPool({"laptop": {"slots": 3, "total": 12.0}})
+    report, _, _ = _grow_run(fake, rows, [[0], [1]], tmp_path)
+    assert report.idle_closed == 1 and report.set_aside == 0
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not os.environ.get("FLATS_POOL_RAY_TEST"),
+                    reason="starts a real Ray cluster (~1 min); set FLATS_POOL_RAY_TEST=1 to run it")
+def test_a_busy_screener_hands_over_its_finished_lots_on_real_ray(tmp_path):
+    """``so_far`` answers while ``screen`` works on, and the worker can then be stopped."""
+    pytest.importorskip("ray")
+    import time
+
+    shipped = tmp_path / "fire_roads.parquet"
+    shipped.write_text("roads-v1", encoding="utf-8")
+    backend = pool.RayBackend(
+        "local", "flats.tests.test_pool:fake_init", (shipped, tmp_path), {"dem": None}, shipped=(0,), max_slots=1,
+        screen="flats.tests.test_pool:fake_screen",
+        ray_init={"num_cpus": 1, "include_dashboard": False,
+                  "runtime_env": {"env_vars": {"PYTHONPATH": str(Path(__file__).resolve().parents[2])}}},
+    )
+    try:
+        [slot] = backend.grow(set())
+        assert any(ev.kind == "ready" for ev in backend.events(120.0))
+        rows = [{"TLID": f"T{i}", "Shape_Area": 4000.0, "sleep": 2.0} for i in range(4)]
+        backend.submit(slot, batch.make_chunk(42, [0, 1, 2, 3], rows, None))
+        time.sleep(3.0)
+        backend.meter(slot)
+        backend.so_far(slot)
+        seen: list[Event] = []
+        deadline = time.monotonic() + 30.0
+        while len(seen) < 2 and time.monotonic() < deadline:
+            seen += backend.events(0.5)
+        got = {ev.kind: ev for ev in seen}
+        assert set(got) == {"memory", "so_far"}
+        assert got["memory"].lot_seconds > 0.0
+        assert got["so_far"].chunk_n == 42 and 1 <= len(got["so_far"].done) < 4
+        backend.kill(slot)
+        assert backend.events(0.5) == []
+        deadline = time.monotonic() + 60.0  # and its place can be taken by a new worker
+        fresh: list[Slot] = []
+        while not fresh and time.monotonic() < deadline:
+            fresh = backend.grow(set())
+        ready: list[Event] = []
+        while not ready and time.monotonic() < deadline:
+            ready = backend.events(1.0)
+        assert [ev.kind for ev in ready] == ["ready"]
     finally:
         backend.close()
