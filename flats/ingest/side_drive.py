@@ -222,6 +222,7 @@ def proved(s: Any, drawn: dict[str, Any] | None) -> dict[str, Any] | None:
     cb, bb = c.bounds, b.bounds
     up = cb[1] + cb[3] >= bb[1] + bb[3]
     near = cb[1] if up else cb[3]
+    frame = _turned(turn, streets, ground)
 
     def world(geom: Any) -> Any:
         return affinity.rotate(geom, -turn, origin=(0.0, 0.0))
@@ -235,7 +236,7 @@ def proved(s: Any, drawn: dict[str, Any] | None) -> dict[str, Any] | None:
         starts = [lo + i * STEP_FT for i in range(steps + 1)] + [hi - width]
         for start in starts:
             for end, way in ((cb[2], 1.0), (cb[0], -1.0)):
-                got = _run(world, end, way, start, width, named, streets, ground)
+                got = _run(world, end, way, start, width, named, frame)
                 if got is None:
                     continue
                 length, drive, mouth, street = got
@@ -306,6 +307,39 @@ def _frame(court: Any, building: Any) -> tuple[float, Any, Any]:
     return turn, c, b
 
 
+@dataclasses.dataclass(frozen=True)
+class _Turned:
+    """The lot in the court's frame, where a drive off the court's end runs
+    along x: each street line with its street and the line it is, and the
+    lot's boundary, as plain segments (a spot is asked for hundreds of lines
+    of travel, and a search for hundreds of spots)."""
+
+    streets: list[tuple[Line, tuple[Line, ...], Line]]
+    ground: list[Line]
+
+
+def _turned(turn: float, streets: Sequence[tuple[Line, ...]], ground: Any) -> _Turned:
+    c, n = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+
+    def at(x1: float, y1: float, x2: float, y2: float) -> Line:
+        return (c * x1 - n * y1, n * x1 + c * y1, c * x2 - n * y2, n * x2 + c * y2)
+
+    rings = [r for part in shapely.get_parts(ground) for r in (part.exterior, *part.interiors)]
+    walls = [at(*a[:2], *b[:2]) for r in rings for a, b in zip(r.coords[:-1], r.coords[1:])]
+    return _Turned([(at(*line), street, line) for street in streets for line in street], walls)
+
+
+def _leaves(walls: Sequence[Line], end: float, way: float, y: float) -> float:
+    """How far past the court's end, at ``y``, the lot runs on before it
+    first ends; 0.0 where it has no ground there."""
+    cuts = sorted(
+        way * (x1 + (y - y1) / (y2 - y1) * (x2 - x1) - end)
+        for x1, y1, x2, y2 in walls
+        if (y1 <= y) != (y2 <= y)
+    )
+    return max((hi for lo, hi in zip(cuts[::2], cuts[1::2]) if hi > 0.0 and lo <= TOL_FT), default=0.0)
+
+
 def _run(
     world: Any,
     end: float,
@@ -313,8 +347,7 @@ def _run(
     start: float,
     width: float,
     named: set[Line],
-    streets: Sequence[tuple[Line, ...]],
-    ground: Any,
+    lot: _Turned,
 ) -> tuple[float, Any, Any, tuple[Line, ...]] | None:
     """The drive off the court's end at ``x = end`` going ``way``, over the
     band ``start .. start + width``: ``(length, drive, mouth, street)``, or
@@ -327,23 +360,22 @@ def _run(
     # The two edges first: where one is no way out, the rest are not asked.
     for i in (0, n - 1, *range(1, n - 1)):
         y = start + width * i / (n - 1)
-        ray = world(LineString([(end, y), (end + way * REACH_FT, y)]))
-        foot = Point(ray.coords[0])
-        # Where the lot first ends along this line of travel.
-        held = [p for p in shapely.get_parts(ray.intersection(ground)) if p.distance(foot) <= TOL_FT]
-        leaves = max((Point(xy).distance(foot) for p in held for xy in p.coords), default=0.0)
         hit: tuple[float, tuple[Line, ...], Line] | None = None
-        for street in streets:
-            for line in street:
-                cross = ray.intersection(LineString([line[:2], line[2:]]).buffer(1e-6))
-                if cross.is_empty:
-                    continue
-                d = foot.distance(cross)
-                if hit is None or d < hit[0]:
-                    hit = (d, street, line)
-        if hit is None or hit[2] not in named or hit[0] > leaves + LINE_FT:
+        for (x1, y1, x2, y2), street, line in lot.streets:
+            if min(y1, y2) > y or max(y1, y2) < y:
+                continue
+            if y1 == y2:  # along the drive's own line: its nearer end
+                ahead = [d for d in (way * (x1 - end), way * (x2 - end)) if d >= -1e-6]
+            else:
+                d = way * (x1 + (y - y1) / (y2 - y1) * (x2 - x1) - end)
+                ahead = [d] if d >= -1e-6 else []
+            if ahead and (hit is None or min(ahead) < hit[0]):
+                hit = (max(0.0, min(ahead)), street, line)
+        if hit is None or hit[2] not in named:
             return None
         if at is not None and hit[1] is not at:
+            return None
+        if hit[0] > _leaves(lot.ground, end, way, y) + LINE_FT:
             return None
         at = hit[1]
         longest = max(longest, hit[0])

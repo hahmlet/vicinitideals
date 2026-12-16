@@ -243,7 +243,7 @@ def approach_held(s: Any, lot: Any) -> Any | None:
 
 def _unpaved(s: Any, source: str) -> Any:
     """``s`` held YELLOW with MEASURE-PAVEMENT for ``source``."""
-    flag = flag_plan.Flag(PAVEMENT, flag_plan.LOT, REASON, source=source)
+    flag = flag_plan.make(PAVEMENT, REASON, {"lot": flag_plan.LOT, "design": s.design.key}, source=source)
 
     def ask(x: Any) -> Any:
         reasons = x.reasons if REASON in x.reasons else (*x.reasons, REASON)

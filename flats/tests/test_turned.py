@@ -204,6 +204,7 @@ def test_a_building_stood_back_pays_for_its_longer_drive(green, back, name) -> N
     out = tn.turned_kept(red, short, DEEP, green.lot)
     assert out.signed.colour is Colour.yellow and out.screening.triage is Triage.yellow
     assert tn.PAVEMENT in {f.code for f in out.signed.flags}
+    flag_plan.validate(out.signed.flags)  # the write gate takes it
     room = _stood(_with(green, _check(name, (extra + 5.0) / unit)), back)
     assert tn.turned_kept(red, room, DEEP, green.lot).signed.colour is Colour.green
 
