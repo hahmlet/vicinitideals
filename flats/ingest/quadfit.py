@@ -112,6 +112,7 @@ from flats.geom.alley import (
     registry_alley,
     side_alley_along,
     usable_run_ft,
+    whole,
 )
 from flats.geom.bearing import true_north_deg
 from flats.geom.corridor import (
@@ -252,7 +253,7 @@ from flats.ingest.flatter import (
 )
 from flats.ingest import porch
 from flats.ingest.normalize import zone_for
-from flats.ingest.wall_openings import wall_openings_checked
+from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
     ACROSS_STREET_CONDITIONS,
     CONDITIONS,
@@ -283,6 +284,7 @@ from flats.score.room import Room, room_for
 from flats.score.paper import (
     ENTRANCE_TURN_DEG,
     _number,
+    _backout_shortfall,
     _row_ft,
     alley_fed,
     court_across,
@@ -2383,6 +2385,13 @@ class Envelope:
     #: lot out of GREEN on it (:attr:`flats.score.screen.LotFacts.
     #: court_ground_unread`).
     yards_read: bool = True
+    #: :attr:`ground` with the SIDE yards open to the court too, less the
+    #: planted strip: where the column of a plan stood endwise to the rear
+    #: alley may stand (:func:`_endwise_plan`), its court running toward a
+    #: side line. Only where the code lets parking and its court into a side
+    #: yard (``parking_side_yard_allowed`` ``lane_and_court``) on a lot with
+    #: a rear alley whose back-out it states; None anywhere else.
+    side_ground: Any = None
 
     @property
     def court_in_unread_yards(self) -> bool:
@@ -2794,7 +2803,18 @@ def envelope_for(
     # `behind_wall_ft`, so cutting it off the ground too charged the overlap
     # twice (held bound pdx_map_120c, 1S2E21CB -00600, 2026-11-05).
     ground = buildable(lot.lot_geom, edges, _open_rear(setbacks, strip), less=taken)
-    return Envelope(geom, cut, "flats", setbacks, ground)
+    side_ground = None
+    if (
+        strips
+        and lot.facts.alley_at_rear
+        and side_yard_mode(rules) == "lane_and_court"
+        and rules.get("parking_alley_backout_ft") is not None
+    ):
+        opened = dataclasses.replace(
+            _open_rear(setbacks, strip), side_ft=strip, side_larger_ft=None, larger_side=None
+        )
+        side_ground = buildable(lot.lot_geom, edges, opened, less=taken)
+    return Envelope(geom, cut, "flats", setbacks, ground, side_ground=side_ground)
 
 
 def _open_rear(setbacks: Setbacks, strip: float) -> Setbacks:
@@ -3692,17 +3712,47 @@ def _side_alley_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float
     )
 
 
+def _aisle_runs(lot: QuadfitLot) -> tuple[Any, ...]:
+    """The stretches of alley a row of stalls may back into on a lot with a
+    rear alley: the rear line's (:attr:`QuadfitLot.rear_runs`), and, where
+    an alley runs the whole of a side line too, that line's
+    (:attr:`flats.score.screen.LotFacts.alley_at_side`). Without the second
+    a court backing straight into the side alley read as off every alley
+    (1N1E08AC 06100, 60 x 100 with an alley on two sides). Only side lines
+    the alley was found along at every point; none where the rear alley runs
+    part of its line, whose court is kept to that part."""
+    facts = lot.facts
+    if not (facts.alley_at_side and facts.alley_rear_whole) or lot.edges is None:
+        return lot.rear_runs
+    side = tuple(
+        (e.x1, e.y1, e.x2, e.y2)
+        for e in lot.edges.of_class(EdgeClass.side)
+        if e.alley and whole(e.cover)
+    )
+    return (*lot.rear_runs, side) if side else lot.rear_runs
+
+
+def _column_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...]:
+    """The alley lines this plan's column of stalls stands along: the side
+    alley's, or, for a plan stood endwise to the REAR alley
+    (:attr:`flats.score.screen.LotFacts.alley_endwise`), the stretches of the
+    rear line that alley covers (:attr:`QuadfitLot.rear_runs`)."""
+    if lot.facts.alley_endwise:
+        return tuple(line for run in lot.rear_runs for line in run)
+    return _side_alley_lines(lot)
+
+
 def _column_draw(
     design: Design, got: ZoneResolution, alley: Any, fit: Fit, lot: QuadfitLot
 ) -> dict[str, Any]:
     """The column keywords :func:`flats.fit.draw.draw` takes for ``fit``:
-    nothing unless the fit stood its stalls in a column along a side alley."""
+    nothing unless the fit stood its stalls in a column along an alley."""
     if not fit.column:
         return {}
     across = side_column_across(design, got, alley)
     if across is None:
         return {}
-    return {"column_across_ft": across, "alley_lines": _side_alley_lines(lot)}
+    return {"column_across_ft": across, "alley_lines": _column_lines(lot)}
 
 
 def _street_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...]:
@@ -4245,7 +4295,7 @@ def alley_stretch(
     rear = 0.0 if envelope is None else _rear_ft(envelope, rules)
     reach = max(rear, lot_line_buffer_ft(rules)) + RUN_PROBE_FT
     return AlleyStretch.of(
-        lot.rear_runs,
+        _aisle_runs(lot),
         _row_ft(design, rules, alley, None),
         reach,
         out_ft=ALLEY_OUT_FT if alley.rear_whole else 0.0,
@@ -4292,13 +4342,21 @@ def _column_off_alley(s: "Screened", ring: Any, court: Any) -> bool:
     (:attr:`flats.fit.rectangle.Fit.column`) is drawn where it does not back
     onto that alley: the side alley's line has to lie straight out beside
     the column, over the lot's own ground, along every stall of it. A
-    building turned to the other street turns its column with it."""
+    building turned to the other street turns its column with it. A plan
+    stood endwise to the rear alley (:func:`_column_lines`) is read against
+    that alley, the same way."""
     from shapely.geometry import Polygon
 
     edges = s.lot.edges.edges if s.lot.edges is not None else ()
-    lines = _side_alley_lines(s.lot) or tuple((e.x1, e.y1, e.x2, e.y2) for e in edges if e.alley)
+    if s.lot.facts.alley_endwise:
+        # The rear alley, along the stretches it covers: a run shorter than
+        # the column backs the end stalls into a neighbour's yard (Steph
+        # 2026-09-28, rulings.yaml 2026-09-28-partial-alley).
+        runs = s.lot.rear_runs
+    else:
+        runs = (_side_alley_lines(s.lot) or tuple((e.x1, e.y1, e.x2, e.y2) for e in edges if e.alley),)
     stretch = AlleyStretch.of(
-        (lines,), _row_ft(s.design, s.rules, s.lot.facts.alley, None), RUN_PROBE_FT, out_ft=ALLEY_OUT_FT
+        runs, _row_ft(s.design, s.rules, s.lot.facts.alley, None), RUN_PROBE_FT, out_ft=ALLEY_OUT_FT
     )
     if stretch is None:
         return True
@@ -6139,23 +6197,34 @@ def _screen_on(
     a line it runs along),
     and the court with an aisle of its own, at any angle. The better colour
     is kept, then the better stall band, then the one on the alley. A lot
-    neither stands on fails on its own depth."""
+    neither stands on fails on its own depth.
+
+    Where every one of those is RED, the building is stood ENDWISE to the
+    rear alley -- on a corner lot, facing the side street -- with its stalls
+    in a column along it, nosed in and backing straight out
+    (:func:`_endwise_plan`; second read of 5a6cd0709, 2026-12-16: 85 of 95
+    Portland corner lots had that plan and the screen never tried it). Kept
+    only where it is not RED.
+
+    :func:`alley_next_checked` screens the lot again with the kinds of plan
+    that failed a later check held back (:data:`_ALLEY_HELD`)."""
+    held = _ALLEY_HELD.get()
     kw: dict[str, Any] = dict(policy=policy, relief=relief, plan=plan, streets=streets)
     args = (here, design, config, got, env, front, angles, fitters, step_deg)
     first = _screen_aisle(*args, **kw)
-    if _backs_onto_alley(*first):
-        return first
-    tried = [_screen_aisle(*args, **kw, aisle=0.0)]
+    if _backs_onto_alley(*first) and not (held and _alley_kind(first[0]) in held):
+        return _endwise_or(first, here, args, kw, held)
+    tried = [] if ALLEY_OWN in held else [_screen_aisle(*args, **kw, aisle=0.0)]
     bearings = [
-        bearing_deg(*line) for run in here.rear_runs for line in run if line[:2] != line[2:]
+        bearing_deg(*line) for run in _aisle_runs(here) for line in run if line[:2] != line[2:]
     ]
     pool = [
         g.angle_deg
         for g in first[1].grids
         if any(bearing_delta(g.angle_deg, b) <= 45.0 for b in bearings)
-        and not math.isclose(g.angle_deg, first[0].fit.angle_deg, abs_tol=1e-6)
+        and not math.isclose(g.angle_deg, first[0].fit.angle_deg or 0.0, abs_tol=1e-6)
     ]
-    while pool:
+    while pool and ALLEY_ROW not in held:
         against = _screen_aisle(*args, **kw, facing=tuple(pool))
         if _backs_onto_alley(*against):
             tried.insert(0, against)
@@ -6169,7 +6238,223 @@ def _screen_on(
         # alike, the one on the alley (first in the list).
         return _front_rank(s) if _red(s) else _front_rank(s)[:4]
 
-    return min(tried, key=lambda t: rank(t[0]))
+    return _endwise_or(
+        min(tried, key=lambda t: rank(t[0])) if tried else first, here, args, kw, held
+    )
+
+
+#: The kinds of plan a lot on a rear alley is tried in, where the code lets
+#: the alley be the aisle: the row behind the building backing into it, the
+#: court with an aisle of its own, and the column along it beside a building
+#: stood endwise to it.
+ALLEY_ROW = "row"
+ALLEY_OWN = "own"
+ALLEY_ENDWISE = "endwise"
+
+#: The kinds :func:`_screen_on` holds back, and the kinds it handed on not
+#: RED, for one lot's screen (:func:`alley_next_checked`).
+_ALLEY_HELD: contextvars.ContextVar[frozenset[str]] = contextvars.ContextVar(
+    "alley_held", default=frozenset()
+)
+_ALLEY_TAKEN: contextvars.ContextVar[list[str] | None] = contextvars.ContextVar(
+    "alley_taken", default=None
+)
+
+
+def _alley_kind(s: Screened) -> str | None:
+    """Which of the rear alley's plans ``s`` stands on; None where the code
+    does not let a rear alley be the aisle here, so there is only one."""
+    facts = s.lot.facts
+    if not facts.alley_at_rear or not s.lot.rear_runs or s.fit.beside:
+        return None
+    if _backout_shortfall(s.rules, facts.alley) is None:
+        return None
+    if facts.alley_endwise:
+        return ALLEY_ENDWISE
+    if s.fit.column:
+        return None  # a side alley's, on a lot with both
+    if alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit) is not None:
+        return ALLEY_ROW
+    return ALLEY_OWN
+
+
+def _endwise_or(
+    best: tuple[Screened, Fitter],
+    here: QuadfitLot,
+    args: tuple[Any, ...],
+    kw: dict[str, Any],
+    held: frozenset[str],
+) -> tuple[Screened, Fitter]:
+    """``best``, or the plan stood endwise to the rear alley where ``best``
+    is RED (or of a kind held back) and that plan is not."""
+    s = best[0]
+    kind = _alley_kind(s)
+    if kind is not None and (_red(s) or kind in held) and ALLEY_ENDWISE not in held:
+        got = _endwise_plan(best[1], here, args, kw)
+        if got is not None:
+            best, kind = got, ALLEY_ENDWISE
+    taken = _ALLEY_TAKEN.get()
+    if taken is not None and kind is not None and kind not in taken and not _red(best[0]):
+        taken.append(kind)
+    return best
+
+
+def _endwise_plan(
+    fitter: Fitter, here: QuadfitLot, args: tuple[Any, ...], kw: dict[str, Any]
+) -> tuple[Screened, Fitter] | None:
+    """The plan with the building endwise to the rear alley and its stalls
+    in a column along it (:func:`flats.score.paper.side_column`), screened
+    like any other; None where none stands, or where it is RED.
+
+    Searched only at the angles more than 45 degrees off every line the
+    alley covers (the rest are the row's), and kept only where the column as
+    drawn backs onto the alley: a stretch at least as long as the column
+    straight out beside it, over the lot's own ground
+    (:func:`_column_off_alley`). An angle whose column does not is dropped
+    and the next is tried."""
+    design, rules = args[1], args[3]
+    alley = dataclasses.replace(here.facts, alley_endwise=True).alley
+    if side_column(design, rules, alley) is None:
+        return None
+    bearings = [
+        bearing_deg(*line) for run in here.rear_runs for line in run if line[:2] != line[2:]
+    ]
+    if not bearings or AlleyStretch.of(
+        here.rear_runs, _row_ft(design, rules, alley, None), RUN_PROBE_FT, out_ft=ALLEY_OUT_FT
+    ) is None:
+        return None
+    pool = [
+        g.angle_deg
+        for g in fitter.grids
+        if all(bearing_delta(g.angle_deg, b) > 45.0 for b in bearings)
+    ]
+    while pool:
+        got = _screen_aisle(*args, **kw, aisle=0.0, facing=tuple(pool), endwise=True)
+        s = got[0]
+        if s.fit.angle_deg is None or not s.fit.column or _red(s):
+            return None
+        drawn = drawing_for(s, got[1].only((s.fit.angle_deg,)))
+        if not court_off_stretch(s, drawn or {}):
+            return _off_the_line(got, drawn, args, kw)
+        pool = [a for a in pool if not math.isclose(a, s.fit.angle_deg, abs_tol=1e-6)]
+    return None
+
+
+def _off_the_line(
+    got: tuple[Screened, Fitter], drawn: Mapping[str, Any] | None, args: tuple[Any, ...], kw: dict[str, Any]
+) -> tuple[Screened, Fitter]:
+    """``got`` -- an endwise plan -- stood with its long walls the distance
+    off the side line at which the code lets a wall have doors and windows
+    (``wall_opening_min_ft``), where it is drawn nearer and the lot has the
+    room; else as it was, for the check to answer (:mod:`flats.ingest.
+    wall_openings`, which moves only plans with a lane beside the building:
+    1S2E16CC12600, a zone with no side setback and 13 ft to spare, stood on
+    its side line). Kept through the steps' room
+    (:attr:`flats.designs.model.StairRoom.lot_ft`), which every later
+    placement only widens."""
+    s, fitter = got
+    floor = screen_mod.wall_opening_floor(s.rules)
+    room = args[1].stairs or StairRoom()
+    if floor is None or room.lot_ft >= floor:
+        return got
+
+    def gap(x: Screened, at: Mapping[str, Any] | None) -> float | None:
+        return wall_opening_gap(dataclasses.replace(x, drawing=dict(at or {})))
+
+    near = gap(s, drawn)
+    if near is None or near >= floor:
+        return got
+    kept = args[1].reserving(room.model_copy(update={"lot_ft": floor}))
+    alt = _screen_aisle(
+        args[0], kept, *args[2:], **kw, aisle=0.0, facing=(s.fit.angle_deg,), endwise=True
+    )
+    if _red(alt[0]) or not alt[0].fit.column or alt[0].fit.angle_deg is None:
+        return got
+    at = drawing_for(alt[0], alt[1].only((alt[0].fit.angle_deg,)))
+    clear = gap(alt[0], at)
+    if clear is None or clear < floor or court_off_stretch(alt[0], at or {}):
+        return got
+    return alt
+
+
+def alley_next_checked(
+    designs: Sequence[Design],
+    got: list[Screened],
+    taken: Sequence[str],
+    *,
+    again: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """``got`` -- the whole screen's answers on a lot with a rear alley --
+    with each plan RED on where it stands screened again on the alley's other
+    plans (second read of 5a6cd0709, 2026-12-16).
+
+    :func:`_screen_on` chooses between the row on the alley, the court with
+    its own aisle and the column beside a building stood endwise on their own
+    colours, before the steps, the six-step cap, the fire hose and the
+    placement checks are worked. Where the plan it handed on then fails one
+    of those (:data:`STRIP_PLACED`), the lot is screened the whole way again
+    with the kinds it had handed on held back, one at a time and then all of
+    them, and the best answer kept, never one that is RED. ``taken`` is the
+    kinds handed on not RED: none, and no plan stood to begin with, so there
+    is nothing to go on to. Every check runs on the plan kept exactly as on
+    any other; nothing is carried over from the one that failed. Last, for a
+    column whose steps find no room, the townhouse form (:func:`_other_form`)."""
+    if not taken:
+        return got
+    out = list(got)
+    for i, (design, s) in enumerate(zip(designs, got)):
+        if not _red(s):
+            continue
+        failed = {b.check for x in (s.screening, s.signed) for b in x.binds}
+        if not failed or not failed <= STRIP_PLACED:
+            continue
+        seen: list[str] = list(taken)
+        done: set[frozenset[str]] = set()
+        best: Screened | None = None
+        while best is None or best.signed.colour is not flag_plan.Colour.green:
+            sets = [frozenset({k}) for k in seen] + [frozenset(seen)]
+            left = [h for h in sets if h not in done and len(h) < 3]
+            if not left:
+                break
+            done.add(left[0])
+            held = _ALLEY_HELD.set(left[0])
+            log = _ALLEY_TAKEN.set(seen)
+            try:
+                (alt,) = again([design])
+            finally:
+                _ALLEY_HELD.reset(held)
+                _ALLEY_TAKEN.reset(log)
+            if not _red(alt) and (best is None or _front_rank(alt)[:3] < _front_rank(best)[:3]):
+                best = alt
+        if best is None and ALLEY_ENDWISE in seen:
+            best = _other_form(design, s, again)
+        if best is not None:
+            out[i] = best
+    return out
+
+
+def _other_form(
+    design: Design, s: Screened, again: Callable[[Sequence[Design]], list[Screened]]
+) -> Screened | None:
+    """The townhouse form's answer on a lot whose apartment form, kept on a
+    tie before the steps were worked (:func:`townhouse_checked`), came out
+    RED for want of room for them; None where it is RED too, or was not in
+    question. Where the code lets a townhouse's stalls be narrower (Portland,
+    8.5 ft for 9) the column beside an endwise building is that much shorter,
+    and the difference is room for the steps (1N1E24BC21300: 3.7 ft wanted,
+    3.5 ft to spare, 5.5 ft as townhouses)."""
+    forms = s.forms or {}
+    if (
+        not _stair_red(s)
+        or design.plat is not Plat.one_lot
+        or forms.get("kept") != APARTMENT
+        or (forms.get(TOWNHOMES) or {}).get("colour") in (None, flag_plan.Colour.red.value)
+    ):
+        return None
+    (alt,) = again([townhouse(design)])
+    if _red(alt):
+        return None
+    return dataclasses.replace(land_division_flagged(alt), forms=forms_record(s, alt, kept=TOWNHOMES))
 
 
 def _backs_onto_alley(s: Screened, fitter: Fitter) -> bool:
@@ -6211,18 +6496,22 @@ def _screen_aisle(
     streets: LotEdges | None = None,
     aisle: float | None = None,
     facing: tuple[float, ...] | None = None,
+    endwise: bool = False,
 ) -> tuple[Screened, Fitter]:
     """One design screened on one envelope and one named front, for
     :func:`_screen_on` to rank against the others it tries. ``aisle`` names
     the run of rear alley a court may back into instead of measuring it (0.0:
     none, the court keeps its own aisle); ``facing`` confines every fit to
-    those angles. ``plan`` names
+    those angles; ``endwise`` stands the stalls in a column along the rear
+    alley (:func:`_endwise_plan`). ``plan`` names
     the reading of a through lot's ends (FOLLOWUPS 6(i)); the search itself
     is shared by the ground it stands on (:func:`_search_key`). ``streets``
     is the lot's edges as the streets lie, before ``plan`` renamed any
     (:func:`parking_frontage`); ``here.edges`` where not given."""
     if streets is None:
         streets = here.edges
+    if endwise and env.side_ground is not None:
+        env = dataclasses.replace(env, ground=env.side_ground)
     key = _search_key(env)
     if key not in fitters:
         fitters[key] = Fitter(env.geom, angles, ground=env.ground)
@@ -6244,7 +6533,10 @@ def _screen_aisle(
         fitter = fitter.only(facing)
     if aisle is not None:
         here = dataclasses.replace(
-            here, facts=dataclasses.replace(here.facts, alley_rear_run_ft=aisle)
+            here,
+            facts=dataclasses.replace(
+                here.facts, alley_rear_run_ft=aisle, alley_endwise=endwise
+            ),
         )
     elif here.facts.alley_at_rear and not here.facts.alley_rear_whole:
         # A rear alley along PART of the rear line is the court's
@@ -7856,7 +8148,7 @@ def court_end_feed(
             or alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit) is not None
         ):
             return None
-        return "rear alley", tuple(line for run in s.lot.rear_runs for line in run)
+        return "rear alley", tuple(line for run in _aisle_runs(s.lot) for line in run)
     alley, corner = facts.alley, facts.corner
     across = court_across(s.design, s.rules, alley, corner=corner, fix=_fix(s.fit))
     if not (s.design.parking.parks and across.stalls) or across.lane_ft:
@@ -8016,7 +8308,7 @@ def court_end_checked(s: Screened) -> Screened:
             return s
         if kind == "rear alley":
             # Straight out the court's far edge, over the lot's own ground.
-            behind = AlleyStretch.of(s.lot.rear_runs, width, RUN_PROBE_FT, out_ft=ALLEY_OUT_FT)
+            behind = AlleyStretch.of(_aisle_runs(s.lot), width, RUN_PROBE_FT, out_ft=ALLEY_OUT_FT)
             if behind is not None and court_on_stretch(
                 Polygon(ring), Polygon(court), behind, ground=ground
             ):
@@ -9270,7 +9562,13 @@ def _screen_lot_whole_once(
 
     # The rectangle first, whole; the L only for a plan that still misses
     # on its court, and kept only where it does better (FOLLOWUPS 4(a)).
-    rect = once()
+    kinds: list[str] = []
+    log = _ALLEY_TAKEN.set(kinds)
+    try:
+        rect = once()
+    finally:
+        _ALLEY_TAKEN.reset(log)
+    rect = alley_next_checked(designs, rect, tuple(kinds), again=once)
     if not screen_mod.L_COURT or not any(court_short(s) for s in rect):
         return rect
     taken: set[screen_mod.LKey] = set()
@@ -10831,8 +11129,14 @@ STAIR_FIX_TRIES = 6
 
 
 def _stair_red(x: Screened) -> bool:
-    """Whether ``x`` ends RED on its steps' room."""
-    return foundation_cap.STAIR_ROOM in x.signed.reasons or foundation_cap.STAIR_ROOM in x.screening.reasons
+    """Whether ``x`` ends on its steps' room: RED, or held YELLOW where they
+    miss only by what the fit does (:func:`flats.ingest.foundation_cap.
+    shared_only`), which another court fix may still clear."""
+    return any(
+        r in v.reasons
+        for v in (x.signed, x.screening)
+        for r in (foundation_cap.STAIR_ROOM, foundation_cap.STAIR_SHARED)
+    )
 
 
 def _fix_taken(s: Screened) -> Fix | None:
@@ -10885,6 +11189,8 @@ def _other_stair_fixes(
         got = foundation_cap.reconciled(first, last)
         if not _stair_red(got):
             return _fixes_noted(got, tried)
+        if _red(answer) and not _red(got):
+            answer = got  # held YELLOW (foundation_cap.shared_only), not RED
     return _fixes_noted(answer, tried)
 
 
@@ -13784,9 +14090,54 @@ def outdoor_square(
     # does, and whatever they overhang is taken off the ground all the same.
     # The column's side of the room is not drawn: the whole court band goes.
     plans = [(drawn.building, p) for p in drawn.paved] or [
-        (drawn.building, drawn.lane, drawn.court)
+        (drawn.building, drawn.lane, drawn.court, _column_way(here, fit, drawn.court))
     ]
     return _largest_left(here, got, side, street, front_ft, fit, plans)
+
+
+def _column_way(here: QuadfitLot, fit: Fit, court: Any) -> Any:
+    """The ground the cars of a column along the REAR alley cross from their
+    stalls to it: the drawn column swept straight out to the alley, past the
+    lot line (the lot clips it). Vehicle area like the stalls, so no outdoor
+    square stands on it. None for any other plan."""
+    if not (fit.column and here.facts.alley_endwise) or court is None or court.is_empty:
+        return None
+    import shapely
+    from shapely import affinity
+
+    lines = shapely.MultiLineString(
+        [((x1, y1), (x2, y2)) for x1, y1, x2, y2 in _column_lines(here)]
+    )
+    ring = list(court.exterior.coords)
+    mid = court.centroid
+    best = None
+    for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+        # Straight out of each side in turn: the side whose own middle lies
+        # nearest the alley is the one the cars leave by.
+        side = shapely.Point((ax + bx) / 2, (ay + by) / 2)
+        out = math.hypot(side.x - mid.x, side.y - mid.y)
+        if out <= 1e-6 or math.hypot(bx - ax, by - ay) <= 1e-6:
+            continue
+        dx, dy = (side.x - mid.x) / out, (side.y - mid.y) / out
+        hits = shapely.LineString(
+            [(side.x, side.y), (side.x + dx * COLUMN_WAY_FT, side.y + dy * COLUMN_WAY_FT)]
+        ).intersection(lines)
+        far = side.distance(hits) if not hits.is_empty else math.inf
+        if best is None or far < best[0]:
+            best = (far, dx, dy)
+    if best is None:
+        return None
+    if math.isinf(best[0]):
+        # No side of it faces the alley: the way out is anyone's guess, so
+        # nothing within reach of the column is called garden.
+        return court.buffer(COLUMN_WAY_FT)
+    _, dx, dy = best
+    reach = affinity.translate(court, dx * COLUMN_WAY_FT, dy * COLUMN_WAY_FT)
+    return shapely.unary_union([court, reach]).convex_hull
+
+
+#: How far a column's way out is swept toward its alley: past any lot line.
+COLUMN_WAY_FT = 400.0
 
 
 def _court_drawn(
