@@ -104,6 +104,10 @@ PILES_RULING = "Steph 2026-12-04, rulings.yaml 2026-12-04-pile-ground-green-with
 STAIR_CHECK = "foundation_stair_room"
 STAIR_ROOM = "FOUNDATION_STAIR_ROOM"
 STAIR_ROOM_FLAG = "FOUNDATION-STAIR-ROOM"
+#: A note below the yellow line, as FIT-TIGHT is: a door's steps land within
+#: :data:`STAIR_TIGHT_FT` of clear; the survey decides it.
+STAIR_TIGHT = "FOUNDATION_STAIR_TIGHT"
+STAIR_TIGHT_FLAG = "FOUNDATION-STAIR-TIGHT"
 #: The plan stood again with room for the steps reads another colour than the
 #: first placement did: better, held at the first one's colour (YELLOW); worse,
 #: the new colour with this flag naming why.
@@ -125,12 +129,13 @@ EXPOSED_HELD = exposure_rules.HELD_REASON
 EXPOSED_HELD_FLAG = exposure_rules.HELD_FLAG
 REASONS: tuple[str, ...] = (
     FOUNDATION_STEPS_CAP, NEAR_REASON, CLASS_UNREAD_REASON, UNMEASURED_REASON, CLOSE_REASON, STAIR_ROOM,
-    STAIR_MOVED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON, *exposure_rules.REASONS,
+    STAIR_MOVED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON, STAIR_TIGHT,
+    *exposure_rules.REASONS,
 )
 #: The flags that hold a GREEN lot YELLOW, and the notes that do not.
 YELLOW_FLAGS = (NEAR_FLAG, CLASS_UNREAD_FLAG, UNMEASURED_FLAG, STAIR_MOVED_FLAG, ENTRANCE_HELD_FLAG,
                 EXPOSED_HELD_FLAG)
-NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG, EXPOSED_CUT_FLAG)
+NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG, STAIR_TIGHT_FLAG, EXPOSED_CUT_FLAG)
 #: Rides with the stair-room bind on a red lot.
 RED_FLAGS = (STAIR_ROOM_FLAG,)
 
@@ -144,6 +149,14 @@ STAIR_PASSES = 3
 #: Feet a stair may touch the paving or cross the lot line by and still count
 #: as clear: the drawing's coordinates are stored to a tenth of a foot.
 STAIR_TOL_FT = 0.05
+#: Feet a stair may land on the paving, past the lot line or in a yard by
+#: and still pass, noted: the fit's own tolerance either way
+#: (flats/config/slack.yaml ``fit_ft`` 0.5; rulings.yaml 2026-09-25-tight-fit-green).
+#: Steph 2026-12-14 (rulings.yaml 2026-12-14-steps-inch-not-a-failure): "no,
+#: missing by about an inch is not a failure" -- the steps get the
+#: building's half foot, with :data:`STAIR_TIGHT_FLAG`, never a silent pass.
+STAIR_TIGHT_FT = 0.5
+TIGHT_RULING = "Steph 2026-12-14, rulings.yaml 2026-12-14-steps-inch-not-a-failure"
 #: Every precast unit on the price list is 4 ft wide (flats/config/
 #: foundation.yaml#L465, "a precast unit of 1 riser, 4 ft wide, 42 in
 #: platform", and every row after it).
@@ -339,6 +352,13 @@ def stair_room_of(
     out: dict[str, Any] = {k: round(v, 2) for k, v in need.items()}
     if yard_risers:
         out[YARD_RISERS] = yard_risers
+    tight = [h for h in hits if h["by_ft"] <= STAIR_TIGHT_FT]
+    if tight and len(tight) == len(hits):
+        # Every landing within the building's half foot (Steph 2026-12-14):
+        # no hit, so no room is kept and no RED; the landings are kept to
+        # be noted (:data:`STAIR_TIGHT_FLAG`).
+        return {"hits": [], "tight": tight, "need": {k: 0.0 for k in out if k != YARD_RISERS},
+                "standoff_ft": standoff_ft}
     return {"hits": hits, "need": out, "standoff_ft": standoff_ft}
 
 
@@ -576,6 +596,10 @@ def _apply_cap(x: Any, facts: Mapping[str, Any]) -> Any:
             out = dataclasses.replace(out, triage=triage, flags=(*out.flags, _flag(code, reason, source)),
                                       reasons=tuple(reasons))
     notes = []
+    tight = ((facts.get("stair_room") or {}).get("tight")) or ()
+    if tight:
+        notes.append((STAIR_TIGHT_FLAG, STAIR_TIGHT,
+                      "foundation: steps within half a foot of clear -- " + _hit_words(tight) + f" -- {TIGHT_RULING}"))
     if state == caps.CLOSE:
         notes.append((CLOSE_FLAG, CLOSE_REASON, str(facts.get("words"))))
     piles = facts.get("piles")
@@ -792,12 +816,23 @@ def no_room(s: Any, *, tried: str | None = None) -> Any:
     if tried:
         words += f"; {tried}"
     worst = max(float(h["by_ft"]) for h in hits)
+    unsettled = yard_unsettled(s, hits)
+    if unsettled:
+        words += (f"; held YELLOW, not RED: the yard the steps land in rests on a figure the code leaves "
+                  f"open here ({', '.join(unsettled)}: two readings tied), and an unanswered rule binds "
+                  f"nothing (rel19-fix, Wilsonville 31W24DB00800)")
 
     def one(x: Any) -> Any:
         from flats.score.screen import Triage
 
         if _red(x) or any(b.check == STAIR_CHECK for b in x.binds):
             return x
+        if unsettled:
+            reasons = x.reasons if STAIR_ROOM in x.reasons else (*x.reasons, STAIR_ROOM)
+            flags = x.flags if any(f.code == STAIR_ROOM_FLAG for f in x.flags) else (
+                *x.flags, _flag(STAIR_ROOM_FLAG, STAIR_ROOM, words))
+            triage = Triage.yellow if x.triage is Triage.green else x.triage
+            return dataclasses.replace(x, triage=triage, flags=flags, reasons=tuple(reasons))
         bind = flag_plan.Bind(STAIR_CHECK, worst, 0.0, worst, source=f"{words} -- {ROOM_RULING}")
         reasons = x.reasons if STAIR_ROOM in x.reasons else (*x.reasons, STAIR_ROOM)
         flags = x.flags if any(f.code == STAIR_ROOM_FLAG for f in x.flags) else (
@@ -807,6 +842,26 @@ def no_room(s: Any, *, tried: str | None = None) -> Any:
     room = {**s.foundation["stair_room"], "state": "no_room", "words": words}
     return dataclasses.replace(s, foundation={**s.foundation, "stair_room": room},
                                screening=one(s.screening), signed=one(s.signed))
+
+
+def yard_unsettled(s: Any, hits: Sequence[Mapping[str, Any]]) -> tuple[str, ...]:
+    """The setback standards ``s``'s zone leaves tied -- two readings the
+    lot's facts cannot choose between (``ambiguous``, RULE-AMBIGUOUS) --
+    where every door's steps land only in a required yard (:data:`YARD`):
+    that yard's figure is the rule's, and a rule nobody can answer binds
+    nothing (the flag plan, 2026-10-02). Merely unsigned figures
+    (``untrusted``, the corpus's ordinary state) still bind. Wilsonville
+    PDR3 31W24DB00800 (rel19 move read, finding 5): the street-side yard is
+    20% of a lot width nobody measured, RULE-AMBIGUOUS, and the steps sat
+    clear of the narrower figure. Empty where a hit lands on the court, the
+    lane or past the lot line, or every setback is signed."""
+    if not hits or any(h["hits"] != YARD for h in hits):
+        return ()
+    rules = getattr(s, "rules", None)
+    if rules is None:
+        return ()
+    names = getattr(rules, "ambiguous", ()) or ()
+    return tuple(dict.fromkeys(n for n in names if "setback" in n or "yard" in n))
 
 
 _RANK = {"green": 0, "yellow": 1, "red": 2}
@@ -992,6 +1047,7 @@ __all__ = [
     "reconciled",
     "stair_hits",
     "stair_room_of",
+    "yard_unsettled",
     "standoff_of",
     "with_classes",
 ]

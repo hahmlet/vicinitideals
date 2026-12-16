@@ -98,11 +98,16 @@ def test_gmu_is_by_right_only_as_townhouses_on_unit_lots(
 ) -> None:
     held = _value(milwaukie, "GMU", "quadplex_allowed")
     assert held.value is False
-    assert {v.when for v in held.variants} == {("unit_lots",)}
+    assert {v.when for v in held.variants} == {("unit_lots",), ("conditional_use",)}
     assert _use(rules, "GMU").value is False
     assert _use(rules, "GMU", "unit_lots").value is True
-    # Never a conditional-use path: that is a hearing.
-    assert _use(rules, "GMU", "conditional_use").value is False
+    # The one-lot quadplex is CU in the GMU column (Table 19.303.2, L69-L73),
+    # as in NMU and SMU: a hearing ORS 197A.400 reduces to the clear and
+    # objective standards, so the conditional-use reading opens it (rulings.yaml
+    # 2026-10-15-clear-objective-green-flag; rel19-fix, the move read's 16 lots).
+    door = next(v for v in held.variants if v.when == ("conditional_use",))
+    assert "ORS 197A.400" in door.prov.cite
+    assert _use(rules, "GMU", "conditional_use").value is True
     # The greenway makes every development a conditional use; since Steph
     # 2026-12-12 ("both yellow", rulings.yaml
     # 2026-12-12-greenway-permit-yellow-milwaukie) that is the RESOURCE-PERMIT

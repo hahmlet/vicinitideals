@@ -386,7 +386,7 @@ types:
     approved_on: null
     raised_from: [PARKING_STALLS_ASSIGNED]
   PARKING-STRIP-DRAWN:
-    description: "Where Steph ruled the planted strip designed in, the plan's own sums missed with it but the court and drive as drawn stand clear of it; a note, the colour unchanged"
+    description: "The plan's own sums missed with the planted strip, but the court and drive as drawn stand clear of it: where Steph ruled the strip designed in, and (rel19-fix) where a zone holds the strip unbound and the plan screened without it was RED with it only on where it stood (Beaverton's 6 ft curb, rulings.yaml 2026-12-10-beaverton-parking-curb-owed); a note, the colour unchanged"
     kind: categorical
     risk: unlikely
     # A note only (rulings.yaml 2026-12-05-planted-strip-designed-in-*): below
@@ -2140,6 +2140,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FOUNDATION_CAP_CLOSE]
+  FOUNDATION-STAIR-TIGHT:
+    description: "A door's precast steps land on the parking court, the drive lane, past the lot line or in a required yard by half a foot or less: inside the tolerance the building's own fit has, so not a failure (Steph 2026-12-14, rulings.yaml 2026-12-14-steps-inch-not-a-failure, \"no, missing by about an inch is not a failure\"). A note only, as FIT-TIGHT is: the colour does not move; the survey decides it."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Survey the ground at the named door before design; the steps or the court shift a few inches"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_STAIR_TIGHT]
   FOUNDATION-PILES:
     description: "The lot's ground class (from the soil survey) is soft or swelling, so the building needs screw piles (B+P), which stand the floors about 25 in higher than a slab. Steph 2026-12-04 (rulings.yaml 2026-12-04-pile-ground-green-with-flag): needing piles is a foundation cost, not a screen failure, so the six-step cap and the steps' room are judged on A or B door heights as on ordinary ground, and the lot keeps its colour with this note giving the B+P floor at the worst door. A note only: the colour does not move."
     kind: categorical

@@ -781,38 +781,123 @@ def building_runs_bounded(
     """
     minx, miny, maxx, maxy = lot.bounds
     reach = math.hypot(maxx - minx, maxy - miny) + 1.0
+    # Counted per street line first, then summed over the pieces of one
+    # street (:func:`same_street_groups`): "the site's frontage" on a street
+    # split by a neighbour's notch is the whole of it (rel19 1N3E31DD01800).
+    counts: list[tuple[int, int, int, int, int, float] | None] = []
+    chains = street_chains(edges)
+    for chain in chains:
+        counts.append(_building_count(lot, chain, building, band_ft, reach, lane))
     out: list[tuple[float, float, float]] = []
-    for chain in street_chains(edges):
-        frontage = sum(math.hypot(e.x2 - e.x1, e.y2 - e.y1) for e in chain)
-        if frontage <= 0:
+    groups = same_street_groups(chains)
+    for k, got in enumerate(counts):
+        if got is None:
             continue
-        pts, lines, _ = _looks(lot, chain, reach)
-        if not len(pts):
-            continue
-        built = _first_seen(pts, lines, building)
-        held = built <= band_ft + BAND_TOL_FT
-        # Counted in looks, as :func:`street_runs` counts its share: each
-        # look stands for an equal piece of the line, and feet over feet put
-        # float dust on a share that is exactly the minimum.
-        looked = len(pts)
-        kept = looked
-        cross_edges = 0
-        if lane is not None and not lane.is_empty:
-            drive = _first_seen(pts, lines, lane)
-            crossing = (drive <= DRIVE_AT_LINE_FT) & (drive < built)
-            kept = looked - int(crossing.sum())
-            cross_edges = int(np.count_nonzero(crossing[1:] != crossing[:-1]))
-        net = frontage * kept / looked
-        count = min(int(held.sum()), kept)
+        members = [counts[j] for j in groups[k] if counts[j] is not None]
+        count = sum(m[0] for m in members)  # type: ignore[index]
+        kept = sum(m[1] for m in members)  # type: ignore[index]
+        fewest = sum(m[2] for m in members)  # type: ignore[index]
+        widest = sum(m[3] for m in members)  # type: ignore[index]
+        net = got[5]
         share = 100.0 * count / kept if kept > 0 else 100.0
-        # One look of doubt at each place the building starts or stops along
-        # the line, and at each end of the driveway crossing (the docstring).
-        held_edges = int(np.count_nonzero(held[1:] != held[:-1]))
-        fewest = max(0, count - held_edges)
-        widest = min(looked, kept + cross_edges)
         least = 100.0 * fewest / widest if widest > 0 else share
         out.append((share, net, min(share, least)))
     return tuple(out)
+
+
+#: How far apart, feet, two street lines along one direction may stand across
+#: that direction and still be pieces of one street: under the through-lot
+#: test's own separation (:data:`flats.geom.corner.THROUGH_MIN_FT`), so the
+#: two ends of a through lot, or the far sides of a lot wrapping a block end,
+#: stay two streets.
+SAME_STREET_OFFSET_FT = THROUGH_MIN_FT
+
+
+def _chain_axis(chain: Sequence[Edge]) -> tuple[float, float, float, float] | None:
+    """``(mid x, mid y, unit dx, unit dy)`` of a street line run: its
+    length-weighted middle and its overall heading."""
+    total = sum(e.length_ft for e in chain)
+    dx = sum(e.x2 - e.x1 for e in chain)
+    dy = sum(e.y2 - e.y1 for e in chain)
+    norm = math.hypot(dx, dy)
+    if total <= 0 or norm <= 0:
+        return None
+    mx = sum((e.x1 + e.x2) / 2.0 * e.length_ft for e in chain) / total
+    my = sum((e.y1 + e.y2) / 2.0 * e.length_ft for e in chain) / total
+    return mx, my, dx / norm, dy / norm
+
+
+def same_street_groups(chains: Sequence[Sequence[Edge]]) -> list[list[int]]:
+    """For each of ``chains`` (:func:`street_chains`), the indices of every
+    chain that is a piece of the same street: along one direction (within
+    s4's :data:`~flats.geom.edges.BEARING_CLUSTER_TOL_DEG`) and on one line
+    across it (each piece's middle within :data:`SAME_STREET_OFFSET_FT` of
+    the other's line). A frontage a neighbour's notch lot cuts in two is one
+    street's frontage (Gresham 7.0420(J)(1)(a), "the site's frontage"); on a
+    lot with one street direction :func:`street_chains` already joins the
+    pieces, but on a corner lot it keeps each run apart.
+
+    Used where joining the pieces is the stricter reading -- a minimum share
+    of the frontage the building fills, whose denominator grows -- never for
+    a cap on parking, whose share it would dilute."""
+    axes = [_chain_axis(c) for c in chains]
+
+    def one(i: int, j: int) -> bool:
+        a, b = axes[i], axes[j]
+        if a is None or b is None:
+            return False
+        ba = math.degrees(math.atan2(a[3], a[2]))
+        bb = math.degrees(math.atan2(b[3], b[2]))
+        if bearing_delta(ba, bb) > BEARING_CLUSTER_TOL_DEG:
+            return False
+        off_b = abs((b[0] - a[0]) * a[3] - (b[1] - a[1]) * a[2])
+        off_a = abs((a[0] - b[0]) * b[3] - (a[1] - b[1]) * b[2])
+        return max(off_a, off_b) < SAME_STREET_OFFSET_FT
+
+    groups: list[list[int]] = []
+    for i in range(len(chains)):
+        groups.append([j for j in range(len(chains)) if j == i or one(i, j)])
+    return groups
+
+
+def _building_count(
+    lot: BaseGeometry,
+    chain: Sequence[Edge],
+    building: BaseGeometry,
+    band_ft: float,
+    reach: float,
+    lane: BaseGeometry | None,
+) -> tuple[int, int, int, int, int, float] | None:
+    """One street line run's looks for :func:`building_runs_bounded`:
+    ``(building looks, looks kept, fewest building looks, widest looks kept,
+    looks, net frontage ft)``, or None where the line has no looks."""
+    frontage = sum(math.hypot(e.x2 - e.x1, e.y2 - e.y1) for e in chain)
+    if frontage <= 0:
+        return None
+    pts, lines, _ = _looks(lot, chain, reach)
+    if not len(pts):
+        return None
+    built = _first_seen(pts, lines, building)
+    held = built <= band_ft + BAND_TOL_FT
+    # Counted in looks, as :func:`street_runs` counts its share: each
+    # look stands for an equal piece of the line, and feet over feet put
+    # float dust on a share that is exactly the minimum.
+    looked = len(pts)
+    kept = looked
+    cross_edges = 0
+    if lane is not None and not lane.is_empty:
+        drive = _first_seen(pts, lines, lane)
+        crossing = (drive <= DRIVE_AT_LINE_FT) & (drive < built)
+        kept = looked - int(crossing.sum())
+        cross_edges = int(np.count_nonzero(crossing[1:] != crossing[:-1]))
+    net = frontage * kept / looked
+    count = min(int(held.sum()), kept)
+    # One look of doubt at each place the building starts or stops along
+    # the line, and at each end of the driveway crossing (the docstring).
+    held_edges = int(np.count_nonzero(held[1:] != held[:-1]))
+    fewest = max(0, count - held_edges)
+    widest = min(looked, kept + cross_edges)
+    return count, kept, fewest, widest, looked, net
 
 
 __all__ = [
@@ -825,6 +910,7 @@ __all__ = [
     "along",
     "building_runs",
     "building_runs_bounded",
+    "same_street_groups",
     "drive_street_crossed",
     "parking_share",
     "parking_share_bounded",

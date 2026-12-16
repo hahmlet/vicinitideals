@@ -4597,6 +4597,13 @@ zones:
         # 2026-12-12-greenway-permit-yellow-milwaukie, coordinator reading of
         # "both yellow") the greenway is the RESOURCE-PERMIT milwaukie_greenway
         # flag, YELLOW, not a closed use.
+        # rel19-fix (move read, Milwaukie GMU): the hearing variant SMU
+        # already carries was missing here, so the CU row read as a
+        # prohibition and 16 lots failed on the use alone.
+        - value: true
+          when: [conditional_use]
+          cite: "MMC Table 19.303.2, GMU column, Duplex, Triplex, Quadplex CU (Section 19.905); ORS 197A.400 reduces the hearing to the clear and objective standards inside a UGB (Steph 2026-10-15, FOLLOWUPS 85)"
+          quote: "or/clackamas/milwaukie/19.303/19.303.2.txt#L69-L73"
     min_lot_sqft:
       value: 1500
       quote: "or/clackamas/milwaukie/19.303/19.303.3.txt#L28-L29"
