@@ -22,13 +22,16 @@ round (``orientation_constraint``, doors that face a street) is asked as ever.
 The turned plan answers two things the first plan is not asked:
 
 * **its drive**. A lane is drawn beside the building and stops at its front
-  wall. Where none runs on from there to a street the plan is not kept; and a
-  building stood back from the front setback line needs more paving than the
-  screen charged (:func:`flats.score.paper.paved` counts the drive as deep as
-  the setback), so the leftover checks and the outdoor square are read again
-  with that stretch paved (:func:`approach_held`). Where they no longer
-  hold, YELLOW with MEASURE-PAVEMENT. (Held back in wrong-red round 2:
-  1S2E12AB 06900, 57 ft from the street, and 1S2E20CB 06700, 18 ft.)
+  wall. Where no drive reaches a street from there the plan is not kept, and
+  where only one that bends round the lot does it is YELLOW (1S2E12AB 06900:
+  the lane's mouth faces a neighbour's lot, and the drive would turn twice
+  round the building). A building stood back from the front setback line
+  needs more paving than the screen charged (:func:`flats.score.paper.paved`
+  counts the drive as deep as the setback), so the leftover checks and the
+  outdoor square are read again with that stretch paved
+  (:func:`approach_held`); where they no longer hold, YELLOW with
+  MEASURE-PAVEMENT. (Held back in wrong-red round 2 with the stretch
+  unmeasured: 1S2E12AB 06900, 57 ft, and 1S2E20CB 06700, 18 ft.)
 * **a corner's drive off the side street** is proven and drawn, or the plan
   is YELLOW (:func:`flats.ingest.side_drive.settled`).
 """
@@ -155,13 +158,15 @@ def turned_kept(plan: Any, alt: Any, way: Orientation, lot: Any) -> Any:
 
 
 def _approach(s: Any, lot: Any) -> tuple[bool | None, Any, float]:
-    """Whether a drive runs from ``s``'s lane to a street, the stretch of it
-    past the lane and the court (the one that paves least), and its width."""
-    from flats.fit.front_drive import DRIVE_FT, _drives, _poly, _width
+    """Whether any drive runs from ``s``'s lane to a street; the stretch past
+    the lane and the court of the one that runs straight on (the least paving,
+    None where none does); and its width."""
+    from flats.fit.front_drive import DRIVE_FT, _poly, _width, reaches_street, straight
     from flats.ingest.quadfit import _drive_lines
 
     lines = _drive_lines(s, lot)
-    runs, reaches = _drives(s.drawing, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
+    runs = straight(s.drawing, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
+    reaches = True if runs else reaches_street(s.drawing, lot.lot_geom, angle_deg=s.fit.angle_deg, **lines)
     lane, court = (_poly(s.drawing.get(k)) for k in ("lane", "court"))
     wide = _width(lane, _poly(s.drawing.get("building"))) or lines["width_ft"] or DRIVE_FT
     drawn = shapely.union_all([g for g in (lane, court) if g is not None])
@@ -187,8 +192,14 @@ def approach_held(s: Any, lot: Any) -> Any | None:
         s.signed.colour,
     ):
         return s
-    if reaches is None or gap is None:
+    if reaches is None:
         return _unpaved(s, "no street line is known for the turned building's drive to reach")
+    if gap is None:
+        return _unpaved(
+            s,
+            "the turned building's lane does not run straight on to a street: only a drive that bends "
+            "round the lot reaches one, and nobody has drawn or driven it",
+        )
     barred = [g for g in (s.lot.carve, s.lot.steep) if g is not None and not g.is_empty]
     if any(gap.intersection(g).area > GRAZE_SQFT for g in barred):
         return _unpaved(s, "the turned building's drive to the street crosses ground an overlay or a slope takes")
