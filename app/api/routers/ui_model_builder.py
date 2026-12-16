@@ -16,7 +16,7 @@ from urllib.parse import quote_plus, urlencode
 from uuid import UUID
 
 import httpx
-from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import and_, func, literal, or_, select
@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 import app as _pkg
-from app.api.deps import DBSession
+from app.api.deps import DBSession, require_own_deal
 from app.config import settings
 from app.models.broker import Broker, Brokerage
 from app.models.deal import Scenario, STANDARD_OPEX_CATEGORIES, USE_CATEGORY_LABELS, USE_CATEGORY_PRESETS, USE_COST_CATEGORIES, Deal, Scenario, DealOpportunity, DealStatus, IncomeStream, IncomeStreamType, OperatingExpenseLine, OperationalInputs, ProjectType, UnitMix, UseLine, UseLinePhase
@@ -73,7 +73,7 @@ from app.api.routers.ui_model_outputs import (
 from app.api.routers.ui_wizards import _wizard_phases_present
 
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
 
 def _ensure_unit_mix_ids(project) -> bool:
@@ -1195,6 +1195,35 @@ def _apply_reserve_settings(inputs, form) -> None:
             rate if rate is not None and 0 < rate <= 20 else None
         )
 
+
+_ITEM_TYPE_TO_ROW = {
+    "use-lines": UseLine,
+    "income-streams": IncomeStream,
+    "expense-lines": OperatingExpenseLine,
+    "capital-modules": CapitalModule,
+    "waterfall-tiers": WaterfallTier,
+    "milestones": Milestone,
+}
+
+
+async def _item_outside_model(
+    session: AsyncSession, model_id: UUID, item_type: str, item_id: UUID
+) -> bool:
+    """True when the row exists but belongs to another scenario.
+
+    The model in the URL is the one the caller was checked against, so a row
+    from elsewhere must not be edited or deleted through it.
+    """
+    row_type = _ITEM_TYPE_TO_ROW.get(item_type)
+    row = await session.get(row_type, item_id) if row_type is not None else None
+    if row is None:
+        return False
+    if hasattr(row, "scenario_id"):
+        return row.scenario_id != model_id
+    project = await session.get(Project, row.project_id) if row.project_id else None
+    return project is None or project.scenario_id != model_id
+
+
 @router.post("/ui/forms/{model_id}/{item_type}", response_class=HTMLResponse)
 @router.put("/ui/forms/{model_id}/{item_type}/{item_id}", response_class=HTMLResponse)
 async def handle_form_create_or_update(
@@ -1215,6 +1244,14 @@ async def handle_form_create_or_update(
         _wdeal = await session.get(Deal, model.deal_id) if model.deal_id else None
         if _wuser_org is None or _wdeal is None or _wdeal.org_id != _wuser_org:
             return HTMLResponse("<p class='text-muted'>Model not found.</p>", status_code=404)
+
+    if item_id and item_type != "unit-mix":
+        try:
+            _item_uuid = UUID(item_id)
+        except ValueError:
+            return HTMLResponse("<p class='text-muted'>Invalid item id.</p>", status_code=400)
+        if await _item_outside_model(session, model_id, item_type, _item_uuid):
+            return HTMLResponse("<p class='text-muted'>Line not found.</p>", status_code=404)
 
     # Resolve active Project for line items that belong to Project level.
     # Multi-project deals: prefer the project from the form's active URL
@@ -1353,6 +1390,9 @@ async def handle_form_delete(
             panel_data = await _load_builder_data(session, model_id, project_id=_active_proj_id)
             return await _builder_panel_oob_response(request, model, module, panel_data, _active_proj_id, session)
         return HTMLResponse("<p class='text-muted'>Invalid item id.</p>", status_code=400)
+
+    if await _item_outside_model(session, model_id, item_type, uid):
+        return HTMLResponse("<p class='text-muted'>Line not found.</p>", status_code=404)
 
     row = None
     if item_type == "use-lines":
@@ -1992,7 +2032,13 @@ async def create_deal_project(
         )
 
     opp = await session.get(Opportunity, _opp_id)
-    if opp is None:
+    # The scenario in the URL is checked by require_own_deal; the opportunity
+    # comes from the form, so it is checked here.
+    if opp is None or (
+        settings.org_isolation_enabled
+        and opp.org_id is not None
+        and opp.org_id != getattr(await _get_user(session, request), "org_id", None)
+    ):
         return HTMLResponse(
             "<p class='text-muted'>Opportunity not found.</p>", status_code=404,
         )
@@ -2076,6 +2122,10 @@ async def create_deal_project(
             deal_setup_complete=_default_inputs.deal_setup_complete,
         ))
         await session.flush()
+    from app.services.management_fee import settle, standard_pct
+    _pm_user = await _get_user(session, request)
+    await settle(session, new_proj.id, await standard_pct(
+        session, _pm_user.id if _pm_user else None, opp.org_id))
 
     # ── Source share / clone decisions ────────────────────────────────────
     # Default: each project gets its OWN copy of every existing CapitalModule
@@ -2373,7 +2423,8 @@ async def delete_scenario_variant(
         sibling_ids_result = await session.execute(
             select(Scenario.id)
             .join(Project, Project.scenario_id == Scenario.id)
-            .where(Project.opportunity_id == opp.id)
+            .join(Deal, Deal.id == Scenario.deal_id)
+            .where(Project.opportunity_id == opp.id, Deal.org_id == owning_deal.org_id)
             .where(Scenario.id != deal_id)
             .order_by(Scenario.created_at)
             .limit(1)
@@ -2899,7 +2950,12 @@ async def model_builder(
         _dv_result = await session.execute(
             select(Scenario)
             .join(Project, Project.scenario_id == Scenario.id)
-            .where(Project.opportunity_id == opportunity.id)
+            .join(Deal, Deal.id == Scenario.deal_id)
+            .where(
+                Project.opportunity_id == opportunity.id,
+                # a shared listing can carry another org's deal as well
+                Deal.org_id == select(Deal.org_id).where(Deal.id == model.deal_id).scalar_subquery(),
+            )
             .order_by(Scenario.created_at)
         )
         deal_variants = list(_dv_result.scalars().unique())

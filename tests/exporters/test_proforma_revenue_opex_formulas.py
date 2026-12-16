@@ -147,8 +147,8 @@ async def test_y1_opex_is_sum_of_block_g_annual_cells(
         assert "s_opex_" in bullet_y1, (
             f"bullet Y1 must reference Block G: {bullet_y1}"
         )
-        assert "_annual" in bullet_y1, (
-            f"bullet Y1 must use _annual cells: {bullet_y1}"
+        assert "_annual" in bullet_y1 or "_pct*" in bullet_y1, (
+            f"bullet Y1 must use _annual cells, or a percent of income: {bullet_y1}"
         )
 
 

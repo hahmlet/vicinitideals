@@ -2187,6 +2187,19 @@ opex_period = property_tax + insurance + opex_per_unit
 Itemized rows live in `OperatingExpenseLine` and are summed in the engine's
 per-period loop.
 
+**Property management** (Steph 2026-12-16, FOLLOWUPS 280). A deal uses the fee it
+has (an OM's, a pro forma's, or one typed in). Without one it carries a
+"Property Management" line at the organization's `management_fee_pct`, charged on
+income collected: `per_type = "pct_egi"`, `per_value` = the percent. Each month it
+is that percent of the month's EGI, with no escalation or lease-up scaling of its
+own; `annual_amount` holds what it comes to at stabilized income
+(`refresh_percent_lines`), which the builder shows and sizing reads.
+`app/services/management_fee.py` decides when a deal's expenses are first written:
+creation, the import step, a project added to a deal, the first OM merged into an
+empty deal. `management_fee` in the formula above is the old hidden
+`OperationalInputs.mgmt_fee_pct`: 0 on new deals, and still charged, on top of any
+line, by deals made before that date.
+
 **Notes / edge cases.** OpEx differs from CapEx Reserve: OpEx hits the P&L
 NOI line (DSCR uses NOI ÷ DS), CapEx is a below-NOI cash deduction (cash-on-
 cash includes CapEx, DSCR doesn't). OpEx scales with occupancy when
@@ -3595,6 +3608,17 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Excel Formula** | Y1 = `=s_opex_<slug>_annual`; Y2+ = `={col-1}{row}*(1+s_opex_<slug>_escalation_pct)` |
 | **Excel Notes** | Labels start with the ``   •`` indent marker so the LP visually parses them as a sub-list of the Operating Expenses total. Hint font (italic, muted color) reinforces "transparency, not a primary KPI". |
 | **Refs** | [OpEx Y1 Sum (Block G chain seed)](#opex-y1-sum-block-g-chain-seed), [OpEx Annual](#opex-annual) |
+
+##### Percent-of-Income Expense Rows and the NOI Check (Pro Forma, FOLLOWUPS 280)
+
+| Field | Value |
+|---|---|
+| **Definition** | An expense line charged on income (`per_type = "pct_egi"`) is the percent times that year's EGI, Y1 on; with several projects, each takes its share of EGI by its revenue rows. Deals still carrying the hidden `mgmt_fee_pct` show it as "Property Management (% of income, deal setting)". Negative lines (an OpEx Gap Adjustment) are included; in typed-NOI mode no expense line is, as in the engine. Below OER, "NOI in the app" gives the engine's NOI and "Check: sheet matches the app" reads OK or CHECK. |
+| **Named Range** | `s_opex_<slug>_pct`, `s_opex_deal_mgmt_p<n>_pct` (Assumptions Block G) |
+| **App Calc/Use** | `_share_of_income`, `_hidden_management_rows`, `_write_noi_check`. |
+| **App Notes** | The check runs only in years every project is stabilized all twelve months, within 3%: the sheet grows yearly and the engine monthly, about 1.6% apart at 3% growth. |
+| **Excel Formula** | `=s_opex_<slug>_pct*{EGI}`; `=IF(ABS({NOI}-{app})<=0.03*ABS({app}),"OK","CHECK")` |
+| **Refs** | [OpEx Annual](#opex-annual), `s_opex_<slug>_pct` (its own Assumptions input) |
 
 ##### Affordable Units Adjustment Rows (Pro Forma, FOLLOWUPS 273)
 

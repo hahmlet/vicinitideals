@@ -142,3 +142,69 @@ async def test_another_orgs_upload_is_not_found(client: AsyncClient, session: As
                              files={"file": ("a.pdf", b"%PDF", "application/pdf")})
     assert resp.status_code == 404
     assert (await client.post(f"/ui/om-batch/{theirs.id}/start")).status_code == 404
+
+
+async def test_a_repeat_links_to_the_first_and_can_be_read_anyway(
+    client: AsyncClient, session: AsyncSession, monkeypatch
+):
+    import redis
+
+    from app.tasks import email_ingest as task
+
+    org, user = await seed_org(session)
+    set_client_auth(client, user.id)
+    first = _row(org, "Fwd: OM", "pending_review", om_checks=_OK)
+    session.add(first)
+    await session.flush()
+    session.add(EmailDealSuggestion(inbound_email_id=first.id, field_path="address",
+                                    suggested_value="110 NW 15th Ave, Gresham", source_type="om_reader"))
+    again = _row(org, "Fwd: OM again", "duplicate", duplicate_of_id=first.id,
+                 meta=[{"filename": "OM.pdf", "proforma_task_id": "t1", "sha256": "aa"}])
+    again.proforma_task_ids = ["t1"]
+    session.add(again)
+    await session.commit()
+
+    html = (await client.get("/ui/email-inbox/rows")).text
+    assert "Already sent" in html and "open that one" in html
+    assert html.count("110 NW 15th Ave, Gresham") == 2  # the repeat shows what the first one read
+    assert "every 5s" not in html
+
+    resp = await client.get(f"/ui/deals/email/{again.id}/review", follow_redirects=False)
+    assert resp.status_code == 303
+    assert resp.headers["location"] == f"/ui/deals/email/{first.id}/review"
+
+    r = _R()
+    monkeypatch.setattr(redis, "from_url", lambda *a, **k: r)
+    queued: list[str] = []
+    monkeypatch.setattr(task.read_om_job, "delay", queued.append)
+    gone = await client.post(f"/ui/deals/email/{again.id}/read-anyway")
+    assert "no longer held" in gone.text and queued == []
+
+    r.set("proforma:t1:filename", b"OM.pdf")
+    read = await client.post(f"/ui/deals/email/{again.id}/read-anyway")
+    assert read.status_code == 200 and "Waiting" in read.text
+    await client.post(f"/ui/deals/email/{again.id}/read-anyway")  # a second click
+    assert queued == [str(again.id)]
+
+    _org_b, user_b = await seed_org(session)
+    await session.commit()
+    set_client_auth(client, user_b.id)
+    assert (await client.post(f"/ui/deals/email/{again.id}/read-anyway")).status_code == 404
+
+
+async def test_the_same_file_dropped_twice_is_kept_once(
+    client: AsyncClient, session: AsyncSession, monkeypatch
+):
+    import redis
+
+    org, user = await seed_org(session)
+    set_client_auth(client, user.id)
+    monkeypatch.setattr(redis, "from_url", lambda *a, **k: _R())
+    bid = (await client.post("/ui/om-batch")).json()["id"]
+    for name in ("OM.pdf", "OM (1).pdf"):
+        resp = await client.post(f"/ui/om-batch/{bid}/file",
+                                 files={"file": (name, b"%PDF same", "application/pdf")})
+        assert resp.status_code == 200
+    row = await session.get(InboundEmail, uuid.UUID(bid))
+    await session.refresh(row)
+    assert [m["filename"] for m in row.attachments_meta] == ["OM.pdf"]

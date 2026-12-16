@@ -6,6 +6,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import time
 import uuid
 from pathlib import Path
@@ -18,6 +19,8 @@ from sqlalchemy import select
 
 from app.api.deps import DBSession, CurrentUserId
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 # Reject webhooks with timestamps more than 5 minutes off (Svix default)
 _WEBHOOK_TOLERANCE_SECONDS = 300
@@ -281,12 +284,14 @@ def _board_ctx(jobs: list[dict], user_email: str | None) -> dict[str, Any]:
 async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]:
     """One dict per OM job for the board, newest first."""
     from app.models.email_ingest import EmailDealSuggestion, InboundEmail
-    from app.services.om_batch import job_status  # noqa: PLC0415
+    from app.services.om_batch import job_status, sent_on  # noqa: PLC0415
     from app.services.om_checks import summarize  # noqa: PLC0415
+    from app.services.om_duplicates import older_files  # noqa: PLC0415
+    from app.services.om_merge import find_seen  # noqa: PLC0415
 
     rows = (await session.execute(
         select(InboundEmail)
-        .where(InboundEmail.org_id == org_id, InboundEmail.status != "split")
+        .where(InboundEmail.org_id == org_id, InboundEmail.status.not_in(["split", "merged"]))
         .order_by(InboundEmail.received_at.desc(), InboundEmail.subject)
         .limit(limit)
     )).scalars().all()
@@ -297,6 +302,14 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
         parents = {p.id: p for p in (await session.execute(
             select(InboundEmail).where(InboundEmail.id.in_(parent_ids))
         )).scalars().all()}
+    # A repeat shows what the first one read (FOLLOWUPS 275).
+    first_ids = {r.duplicate_of_id for r in rows if r.status == "duplicate" and r.duplicate_of_id}
+    firsts = {}
+    if first_ids:
+        firsts = {f.id: f for f in (await session.execute(
+            select(InboundEmail).where(InboundEmail.id.in_(first_ids))
+        )).scalars().all()}
+        ids = list({*ids, *first_ids})
     found: dict[Any, dict[str, str]] = {i: {} for i in ids}
     if ids:
         for sug in (await session.execute(
@@ -309,13 +322,17 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
             if value:
                 found[sug.inbound_email_id].setdefault(sug.field_path, value)
 
+    matches = await find_seen(session, org_id, rows)
     jobs = []
     for r in rows:
+        first = firsts.get(r.duplicate_of_id) if r.status == "duplicate" else None
+        seen = found[first.id if first is not None else r.id]
         view = summarize(r.om_checks)
         label, tone = job_status(r.status, view)
-        files = [m.get("filename") or "file" for m in (r.attachments_meta or [])]
+        files = [m.get("filename") or "file" for m in (r.attachments_meta or [])
+                 if not m.get("superseded") and not m.get("from_merge")]
         parent = parents.get(r.parent_id)
-        price = found[r.id].get("acquisition_cost")
+        price = seen.get("acquisition_cost")
         try:
             price_text = "${:,.0f}".format(float(price)) if price else ""
         except ValueError:
@@ -323,22 +340,318 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
         origin = parent or r
         jobs.append({
             "id": r.id,
-            "title": found[r.id].get("address") or r.subject or (files[0] if files else "(no subject)"),
-            "subtitle": r.subject if found[r.id].get("address") and r.subject else "",
+            "title": seen.get("address") or r.subject or (files[0] if files else "(no subject)"),
+            "subtitle": r.subject if seen.get("address") and r.subject else "",
             "price": price_text,
             "status": r.status,
             "label": label,
             "tone": tone,
             "checks": f"{view['tied']}/{view['run']}" if view and view["run"] else "",
             "missing": (view or {}).get("missing") or [],
-            "error": r.error_message if r.status == "failed" else "",
+            "error": r.error_message if r.status in ("failed", "duplicate") else "",
             "files": files,
+            "older": older_files(r.attachments_meta),
+            "first_sent": sent_on(first) if first is not None else "",
+            "seen": _seen_view(matches.get(r.id)),
+            "merged_rows": [_merged_view(m) for m in (r.merge_info or {}).get("rows") or []],
+            "merged_deal": bool((r.merge_info or {}).get("deal")),
+            "first_is_deal": first is not None and first.opportunity_id is not None,
+            "first_url": (
+                "" if first is None
+                else f"/opportunities/{first.opportunity_id}" if first.opportunity_id
+                else f"/ui/deals/email/{first.id}/review"
+            ),
             "source": origin.source or "email",
             "batch": (origin.subject or "(no subject)") if parent else "",
             "sender": r.sender_email,
             "received_at": r.received_at,
         })
     return jobs
+
+
+def _seen_view(seen: Any) -> dict | None:
+    """The "Seen before" line of a row, or None (``om_merge.find_seen``)."""
+    from app.services.om_merge import _money  # noqa: PLC0415
+
+    if seen is None:
+        return None
+    return {
+        "kind": seen.kind,
+        "when": f"{seen.when:%b} {seen.when.day}" if seen.when else "earlier",
+        "price": _money(seen.price) if seen.price else "",
+        "id": seen.id,
+    }
+
+
+def _merged_view(entry: dict) -> dict:
+    from datetime import datetime
+
+    sent = entry.get("sent")
+    at = datetime.fromisoformat(sent) if sent else None
+    return {"when": f"{at:%b} {at.day}" if at else "earlier", "what": entry.get("what") or []}
+
+
+@ui_router.post("/ui/deals/email/{inbound_email_id}/read-anyway", response_class=HTMLResponse)
+async def om_read_anyway(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """Read an OM that was set aside as already sent (FOLLOWUPS 275)."""
+    import redis as _redis  # type: ignore
+
+    from app.api.queue_errors import BROKER_ERRORS, log_queue_unavailable  # noqa: PLC0415
+    from app.models.email_ingest import InboundEmail
+    from app.models.org import User
+    from app.tasks.email_ingest import read_om_job  # noqa: PLC0415
+
+    user = await session.get(User, current_user_id)
+    row = await session.get(InboundEmail, inbound_email_id, with_for_update=True)
+    if user is None or row is None or row.org_id != user.org_id:
+        raise HTTPException(status_code=404, detail="Email not found")
+    if row.status == "duplicate":  # a second click finds it already queued
+        r = _redis.from_url(settings.redis_url, decode_responses=False)
+        if all(r.get(f"proforma:{t}:filename") for t in row.proforma_task_ids or []):
+            row.status, row.error_message = "pending", None
+            await session.commit()
+            try:
+                read_om_job.delay(str(row.id))
+            except BROKER_ERRORS as exc:
+                log_queue_unavailable(request, exc)
+                row.status = "duplicate"
+                row.error_message = "The reading queue is down; try again in a few minutes."
+                await session.commit()
+        else:
+            row.error_message = "The file is no longer held here. Send it again, then press Read anyway."
+            await session.commit()
+    jobs = await _board_jobs(session, user.org_id)
+    return templates.TemplateResponse(request, "partials/om_board_rows.html", _board_ctx(jobs, user.email))
+
+
+async def _om_job(session: Any, job_id: uuid.UUID, current_user_id: uuid.UUID) -> tuple[Any, Any]:
+    """(user, job) for a merge route, the job locked; 404 outside the org."""
+    from app.models.email_ingest import InboundEmail
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    row = await session.get(InboundEmail, job_id, with_for_update=True)
+    if user is None or row is None or row.org_id != user.org_id:
+        raise HTTPException(status_code=404, detail="Email not found")
+    return user, row
+
+
+async def _board_response(request: Request, session: Any, user: Any) -> HTMLResponse:
+    jobs = await _board_jobs(session, user.org_id)
+    return templates.TemplateResponse(request, "partials/om_board_rows.html", _board_ctx(jobs, user.email))
+
+
+@ui_router.post("/ui/deals/email/{inbound_email_id}/merge-row", response_class=HTMLResponse)
+async def om_merge_row(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """Fold the earlier row of the same property under this newer one."""
+    from app.models.email_ingest import InboundEmail
+    from app.services import om_merge  # noqa: PLC0415
+
+    user, row = await _om_job(session, inbound_email_id, current_user_id)
+    # Looked up again, not taken from the page: it may have become a deal.
+    seen = (await om_merge.find_seen(session, user.org_id, [row])).get(row.id)
+    if seen is not None and seen.kind == "row":
+        older = await session.get(InboundEmail, seen.id, with_for_update=True)
+        if older is not None and older.status == "pending_review":
+            await om_merge.merge_row(session, row, older)
+            await session.commit()
+    return await _board_response(request, session, user)
+
+
+@ui_router.post("/ui/deals/email/{inbound_email_id}/unmerge-row", response_class=HTMLResponse)
+async def om_unmerge_row(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """Put the last row folded under this one back on the board."""
+    from app.services import om_merge  # noqa: PLC0415
+
+    user, row = await _om_job(session, inbound_email_id, current_user_id)
+    if row.status == "pending_review":
+        await om_merge.unmerge_row(session, row)
+        await session.commit()
+    return await _board_response(request, session, user)
+
+
+async def _merge_target(
+    session: Any, user: Any, row: Any, opp: str | None, project: str | None,
+) -> tuple[Any, Any, list[dict]]:
+    """(opportunity, chosen project, every version of the deal) to merge into.
+
+    The deal is the one asked for, else the one this OM's property matched;
+    the version is the one asked for, else the first made.
+    """
+    from app.models.deal import Scenario
+    from app.models.opportunity import Opportunity
+    from app.models.project import Project
+    from app.services import om_merge  # noqa: PLC0415
+
+    def _uuid(text: str | None) -> uuid.UUID | None:
+        try:
+            return uuid.UUID(str(text)) if text else None
+        except ValueError:
+            return None
+
+    opp_id = _uuid(opp)
+    if opp_id is None and row.status == "opportunity_created":
+        opp_id = row.opportunity_id
+    if opp_id is None:
+        seen = (await om_merge.find_seen(session, user.org_id, [row])).get(row.id)
+        opp_id = seen.id if seen is not None and seen.kind == "deal" else None
+    opportunity = await session.get(Opportunity, opp_id) if opp_id else None
+    if opportunity is None or opportunity.org_id != user.org_id:
+        raise HTTPException(status_code=404, detail="No deal found for this property")
+    merged_here = (row.merge_info or {}).get("deal") and row.opportunity_id == opportunity.id
+    if row.status != "pending_review" and not merged_here:
+        raise HTTPException(status_code=409, detail="This OM is not waiting to be merged")
+    found = (await session.execute(
+        select(Project, Scenario).join(Scenario, Scenario.id == Project.scenario_id)
+        .where(Project.opportunity_id == opportunity.id).order_by(Project.created_at)
+    )).all()
+    if not found:
+        raise HTTPException(status_code=404, detail="That deal has no model to merge into")
+    want = _uuid(project)
+    chosen = next((p for p, _ in found if p.id == want), found[0][0])
+    versions = [{"project_id": p.id, "name": s.name, "current": p.id == chosen.id} for p, s in found]
+    return opportunity, chosen, versions
+
+
+async def _om_comparison(session: Any, user: Any, row: Any, opportunity: Any, project: Any) -> Any:
+    """The OM beside the deal, at the organization's occupancy and management fee."""
+    from app.services.management_fee import standard_pct  # noqa: PLC0415
+    from app.services.om_merge import compare  # noqa: PLC0415
+    from app.settings.resolver import stabilized_occupancy  # noqa: PLC0415
+
+    return await compare(
+        session, row, opportunity, project,
+        occupancy=await stabilized_occupancy(user, session),
+        management_pct=await standard_pct(session, user.id, user.org_id),
+    )
+
+
+async def _merge_page(
+    request: Request, session: Any, user: Any, row: Any, opp: str | None, project: str | None,
+    *, moved: bool = False,
+) -> HTMLResponse:
+    from app.api.routers.ui_helpers import _base_ctx, _get_counts  # noqa: PLC0415
+    from app.services import om_merge  # noqa: PLC0415
+    from app.services.om_batch import sent_on  # noqa: PLC0415
+
+    opportunity, chosen, versions = await _merge_target(session, user, row, opp, project)
+    comparison = await _om_comparison(session, user, row, opportunity, chosen)
+    dedup_count, conflicts_count = await _get_counts(session)
+    ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
+    ctx.update({
+        "email": row,
+        "sent": sent_on(row),
+        "opportunity": opportunity,
+        "project": chosen,
+        "versions": versions,
+        "cmp": comparison,
+        "sections": [(key, title, comparison.section(key)) for key, title in _MERGE_SECTIONS],
+        "notes": _om_review_notes(row.reader_notes or []),
+        "moved": moved,
+    })
+    return templates.TemplateResponse(request, "email_om_merge.html", ctx)
+
+
+_MERGE_SECTIONS = (
+    ("price", "Price"), ("rents", "Rents"), ("income", "Other income (a year)"),
+    ("expenses", "Expenses (a year)"), ("property", "Property facts"),
+)
+
+
+@ui_router.get("/ui/deals/email/{inbound_email_id}/merge", response_class=HTMLResponse)
+async def om_merge_page(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+    opp: str | None = None,
+    project: str | None = None,
+) -> HTMLResponse:
+    """The deal's numbers beside this OM's, to tick which the deal takes."""
+    user, row = await _om_job(session, inbound_email_id, current_user_id)
+    return await _merge_page(request, session, user, row, opp, project)
+
+
+@ui_router.post("/ui/deals/email/{inbound_email_id}/merge", response_class=HTMLResponse)
+async def om_merge_apply(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> Any:
+    """Write the ticked numbers into the deal, then recalculate it.
+
+    The deal as it stood is saved in its History first, so the whole merge can
+    be taken back there.
+    """
+    import redis as _redis  # type: ignore
+    from datetime import UTC, datetime
+
+    from fastapi.responses import RedirectResponse
+
+    from app.exporters.snapshot import capture_snapshot
+    from app.services import om_merge  # noqa: PLC0415
+    from app.services.om_batch import sent_on  # noqa: PLC0415
+
+    user, row = await _om_job(session, inbound_email_id, current_user_id)
+    form = await request.form()
+    opp, project = str(form.get("opp") or ""), str(form.get("project") or "")
+    opportunity, chosen, _versions = await _merge_target(session, user, row, opp, project)
+    comparison = await _om_comparison(session, user, row, opportunity, chosen)
+    if str(form.get("seen") or "") != comparison.fingerprint:
+        # The deal was edited after the page was opened: show it again.
+        return await _merge_page(request, session, user, row, opp, project, moved=True)
+
+    scenario_id, project_id, opportunity_id = chosen.scenario_id, chosen.id, opportunity.id
+    before = await capture_snapshot(session, scenario_id, triggered_by="before_merge")
+    before.label = f"Before merging the OM sent {sent_on(row)}"
+    taken = await om_merge.apply(comparison, set(form.getlist("take")))
+
+    now = datetime.now(UTC)
+    kept = _kept_notes_text(
+        row.reader_notes or [],
+        {i: "keep" if form.get(f"note_{i}") else "dismiss" for i in range(len(row.reader_notes or []))},
+    )
+    opportunity.notes = "\n\n".join(
+        t for t in (opportunity.notes, om_merge.history_line(row, taken, now), kept) if t
+    )
+    row.status = "opportunity_created"
+    row.opportunity_id = opportunity_id
+    row.merge_info = {**(row.merge_info or {}), "deal": {
+        "opportunity_id": str(opportunity_id), "scenario_id": str(scenario_id), "at": now.isoformat(),
+        "taken": [{"label": c.label, "from": c.deal, "to": c.om} for c in taken],
+    }}
+    await session.commit()
+
+    # A setup wizard still waiting on the first OM's lines would overwrite these.
+    try:
+        _redis.from_url(settings.redis_url).delete(f"proforma:scenario:{scenario_id}:email_task_id")
+    except Exception:  # pragma: no cover - Redis down: the wizard just asks
+        logger.warning("Could not clear the first OM's import for %s", scenario_id)
+
+    from app.api.routers.models import compute_model_cashflows  # noqa: PLC0415
+
+    try:
+        await compute_model_cashflows(scenario_id, request, session)
+    except Exception as exc:  # the numbers are saved; Calculate says what is wrong
+        logger.warning("Merged OM %s: recalculation failed: %s", inbound_email_id, exc)
+        await session.rollback()
+    return RedirectResponse(f"/models/{scenario_id}/builder?project={project_id}", status_code=303)
 
 
 # --- Batch upload: drop PDFs on the OM inbox (FOLLOWUPS 272) ----------------
@@ -393,6 +706,7 @@ async def om_batch_file(
     import redis as _redis  # type: ignore
 
     from app.services.om_batch import MAX_FILES  # noqa: PLC0415
+    from app.services.om_duplicates import file_sha  # noqa: PLC0415
     from app.tasks.email_ingest import _PROFORMA_EXTS, stage_file  # noqa: PLC0415
 
     row = await _upload_row(session, batch_id, current_user_id)
@@ -407,11 +721,14 @@ async def om_batch_file(
         raise HTTPException(status_code=400, detail=f"{name} is over 32 MB")
     if not data:
         raise HTTPException(status_code=400, detail=f"{name} is empty")
+    sha = file_sha(data)
+    if any(m.get("sha256") == sha for m in row.attachments_meta or []):
+        return {"ok": True, "filename": name}  # dropped twice: one copy is enough
     log: list[str] = []
     r = _redis.from_url(settings.redis_url, decode_responses=False)
     task_id = stage_file(r, row.org_id, name, data, log)
     meta = {"filename": name, "content_type": file.content_type, "size_bytes": len(data),
-            "proforma_task_id": task_id}
+            "proforma_task_id": task_id, "sha256": sha}
     row.attachments_meta = [*(row.attachments_meta or []), meta]
     await session.commit()
     return {"ok": True, "filename": name}
@@ -471,6 +788,15 @@ async def email_deal_review(
         from fastapi.responses import RedirectResponse  # noqa: PLC0415
 
         return RedirectResponse("/ui/email-inbox", status_code=303)
+    if email_row.status in ("duplicate", "merged"):
+        # The one sent before has the reading; or, merged, the newer one
+        # this was folded under (FOLLOWUPS 275).
+        from fastapi.responses import RedirectResponse  # noqa: PLC0415
+
+        first = email_row.duplicate_of_id
+        return RedirectResponse(
+            f"/ui/deals/email/{first}/review" if first else "/ui/email-inbox", status_code=303
+        )
 
     dedup_count, conflicts_count = await _get_counts(session)
 
@@ -484,9 +810,17 @@ async def email_deal_review(
     # Build attachment config list — one entry per staged proforma file.
     # For xlsx: read bytes from Redis, extract sheet names with openpyxl.
     staged_attachments = _build_staged_attachments(email_row)
+    # An older OM merged in shows beside this one, but makes no deal of its own.
+    merged_in = _build_staged_attachments(email_row, [
+        m["proforma_task_id"] for m in email_row.attachments_meta or [] if m.get("from_merge")
+    ])
+    from app.services.om_merge import find_seen  # noqa: PLC0415
+
+    seen = (await find_seen(session, user.org_id, [email_row])).get(email_row.id)
 
     from app.services.om_presets import PRESET_LABELS  # noqa: PLC0415
 
+    from app.services.om_batch import older_note  # noqa: PLC0415
     from app.services.om_checks import summarize as summarize_checks  # noqa: PLC0415
     from app.services.om_reader import BROKER_KEYS  # noqa: PLC0415
 
@@ -514,17 +848,23 @@ async def email_deal_review(
         "opex_categories": _opex_categories(),
         "om_ticked_of": sum(1 for f in all_fields if f["value"]),
         "first_source": first_source,
+        "older_note": older_note(email_row),
         "preset_options": PRESET_LABELS,
         "staged_attachments": staged_attachments,
-        "pdf_files": [a for a in staged_attachments if a["file_kind"] == "doc"],
+        "pdf_files": [a for a in [*staged_attachments, *merged_in] if a["file_kind"] == "doc"],
+        "seen": _seen_view(seen),
+        "merged_rows": [_merged_view(m) for m in (email_row.merge_info or {}).get("rows") or []],
         "can_view_debug_log": _can_view_debug_log(user.email),
     })
 
     return templates.TemplateResponse(request, "email_deal_review.html", ctx)
 
 
-def _build_staged_attachments(email_row: Any) -> list[dict]:
-    """Return one dict per staged proforma attachment, with sheet names for xlsx files."""
+def _build_staged_attachments(email_row: Any, task_ids: list[str] | None = None) -> list[dict]:
+    """Return one dict per staged proforma attachment, with sheet names for xlsx files.
+
+    ``task_ids`` picks other files than the job's own (``proforma_task_ids``).
+    """
     import io
     import os
 
@@ -542,7 +882,7 @@ def _build_staged_attachments(email_row: Any) -> list[dict]:
             meta_by_task[tid] = m
 
     result = []
-    for task_id in (email_row.proforma_task_ids or []):
+    for task_id in (email_row.proforma_task_ids or []) if task_ids is None else task_ids:
         meta = meta_by_task.get(task_id, {})
         filename = meta.get("filename") or "attachment"
         ext = os.path.splitext(filename)[1].lower().lstrip(".")
@@ -843,7 +1183,10 @@ async def email_om_page(
     user_org = await _get_user_org(session, current_user_id)
     if email_row is None or email_row.org_id != user_org:
         raise HTTPException(status_code=404, detail="Email not found")
-    if task_id not in (email_row.proforma_task_ids or []):
+    if task_id not in {
+        *(email_row.proforma_task_ids or []),
+        *(m.get("proforma_task_id") for m in email_row.attachments_meta or [] if m.get("from_merge")),
+    }:
         raise HTTPException(status_code=404, detail="File not found")
 
     r = _redis.from_url(settings.redis_url, decode_responses=False)
@@ -915,6 +1258,12 @@ async def email_create_deals(
         raise HTTPException(status_code=404, detail="Email not found")
 
     form = await request.form()
+    if (email_row.status == InboundEmailStatus.opportunity_created.value and email_row.opportunity_id
+            and not form.get("second_deal")):
+        # It already made a deal (a second click, or an old tab): open that one.
+        return RedirectResponse(url=f"/opportunities/{email_row.opportunity_id}", status_code=303)
+    if email_row.status in ("merged", "duplicate"):
+        return RedirectResponse(url="/ui/email-inbox", status_code=303)
 
     # Collect rows in submission order
     rows: list[dict] = []
@@ -954,10 +1303,7 @@ async def email_create_deals(
     acq_suggestion = acq_result.scalar_one_or_none()
     acq_cost = Decimal("0")
     if acq_suggestion and acq_suggestion.suggested_value:
-        try:
-            acq_cost = Decimal(str(acq_suggestion.suggested_value))
-        except InvalidOperation:
-            pass
+        acq_cost = _form_decimal(str(acq_suggestion.suggested_value)) or Decimal("0")
 
     # Checked fields from the OM review form (FOLLOWUPS 258): what Steph
     # left or typed in each box wins over the stored suggestion.
@@ -1133,31 +1479,6 @@ async def email_create_deals(
     )
 
 
-#: OM review field path -> (Opportunity attribute, kind).
-_OM_OPPORTUNITY_FIELDS: dict[str, tuple[str, str]] = {
-    "property_name": ("listing_name", "text"),
-    "address": ("address_raw", "text"),
-    "acquisition_cost": ("asking_price", "decimal"),
-    "unit_count": ("units", "int"),
-    "property_type": ("property_type", "text"),
-    "building_sf": ("gba_sqft", "decimal"),
-    "lot_size": ("lot_sqft", "decimal"),
-    "year_built": ("year_built", "int"),
-    "noi": ("noi", "decimal"),
-    "cap_rate": ("cap_rate", "decimal"),
-    "occupancy": ("occupancy_pct", "decimal"),
-    "zoning": ("zoning", "text"),
-    "apn": ("apn", "text"),
-}
-
-
-#: Plausible ranges for whole-number Opportunity fields; outside = left unset.
-_INT_RANGES: dict[str, tuple[int, int]] = {
-    "units": (0, 100_000),
-    "year_built": (1700, 2100),
-}
-
-
 def _om_form_values(form: Any) -> dict[str, str]:
     """``field_<path>`` inputs from the OM review form, trimmed."""
     out: dict[str, str] = {}
@@ -1168,25 +1489,16 @@ def _om_form_values(form: Any) -> dict[str, str]:
 
 
 def _form_decimal(text: str) -> Any:
-    from decimal import Decimal, InvalidOperation  # noqa: PLC0415
+    from app.services.om_merge import plain_number  # noqa: PLC0415
 
-    cleaned = (text or "").replace("$", "").replace(",", "").replace("%", "").strip()
-    # Typed text: refuse anything that is not a plain, sane-sized number
-    # ("1e999999", "NaN", 40-digit strings) before it reaches a column.
-    if not cleaned or len(cleaned) > 30:
-        return None
-    try:
-        value = Decimal(cleaned)
-    except InvalidOperation:
-        return None
-    if not value.is_finite() or abs(value.adjusted()) > 15:
-        return None
-    return value
+    return plain_number(text or "")
 
 
 def _apply_om_values(opportunity: Any, values: dict[str, str]) -> None:
     """Copy the checked OM fields onto the new Opportunity (blank = leave unset)."""
-    for path, (attr, kind) in _OM_OPPORTUNITY_FIELDS.items():
+    from app.services.om_merge import INT_RANGES, OPPORTUNITY_FIELDS  # noqa: PLC0415
+
+    for path, (attr, kind) in OPPORTUNITY_FIELDS.items():
         raw = values.get(path, "")
         if not raw:
             continue
@@ -1197,7 +1509,7 @@ def _apply_om_values(opportunity: Any, values: dict[str, str]) -> None:
         if number is None:
             continue
         if kind == "int":
-            low, high = _INT_RANGES.get(attr, (0, 1_000_000))
+            low, high = INT_RANGES.get(attr, (0, 1_000_000))
             if low <= number <= high:
                 setattr(opportunity, attr, int(number))
         else:
@@ -1250,6 +1562,7 @@ def _kept_notes_text(reader_notes: list[Any], decisions: dict[int, str]) -> str:
 async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -> None:
     """Mark each OM suggestion Steph ticked as accepted, and keep a typed fix."""
     from app.models.email_ingest import EmailDealSuggestion  # noqa: PLC0415
+    from app.services.om_merge import OPPORTUNITY_FIELDS  # noqa: PLC0415
 
     checked = {k[len("checked_"):] for k in form if k.startswith("checked_")}
     checked |= {k[: -len("__on")] for k in form if k.startswith("om_") and k.endswith("__on")}
@@ -1271,6 +1584,9 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
             # The page shows "$4,699,000" for a stored "4699000": not a change.
             old_n, new_n = _form_decimal(row.suggested_value or ""), _form_decimal(typed)
             if old_n is not None and new_n is not None and old_n == new_n:
+                continue
+            # A number field keeps what the OM said rather than a typed non-number.
+            if new_n is None and OPPORTUNITY_FIELDS.get(row.field_path, ("", "text"))[1] != "text":
                 continue
             row.suggested_value = str(new_n) if new_n is not None and old_n is not None else typed
 

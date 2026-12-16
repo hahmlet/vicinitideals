@@ -1116,10 +1116,11 @@
           {% if _opex_gap_active %}style="background:#fef3c7"{% elif _is_opex_gap %}style="background:#f3f4f6"{% endif %}>
         <td>
           <span style="font-weight:500">{{ e.label }}</span>
+          {% if e.per_type == 'pct_egi' %}<div class="text-small text-muted" style="margin-top:2px">{{ '%g' | format(e.per_value | float) }}% of income collected</div>{% endif %}
           {% if e.notes and e.notes != 'None' %}<div class="text-small text-muted" style="margin-top:2px">{{ e.notes }}</div>{% endif %}
         </td>
         <td class="col-right">{{ e.annual_amount | currency }}</td>
-        <td class="col-right">{{ e.escalation_rate_pct_annual | pct }}</td>
+        <td class="col-right">{% if e.per_type == 'pct_egi' %}with rent{% else %}{{ e.escalation_rate_pct_annual | pct }}{% endif %}</td>
         <td style="width:32px;text-align:right">
           <button class="btn btn-sm btn-ghost"
                   hx-delete="/api/models/{{ model.id }}/expense-lines/{{ e.id }}"

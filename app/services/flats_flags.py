@@ -59,22 +59,30 @@ class Synced:
     skipped: str = ""
 
 
+# One row per lot, design, kind and key, as the history keeps it. A screen can
+# raise one kind twice under one key -- two minimum floor area rules on one lot,
+# a house on two historic lists -- so those are joined: every source named, the
+# bounds from the lowest to the highest, the greatest severity (the kind's own
+# when either twin leaves it out). Run 144 was the
+# first with such twins, and the second one broke the unique index of the open
+# rows, so nothing synced (2026-12-16).
 _NOW = text(
     """
     CREATE TEMP TABLE _flag_now AS
     SELECT l.county, l.tlid, r.design_key,
            f->>'code' AS code,
            f->>'key' AS key,
-           COALESCE(f->>'by', '') AS raised_by,
-           (f->'bounds'->>0)::numeric AS bounds_low,
-           (f->'bounds'->>1)::numeric AS bounds_high,
-           COALESCE(f->>'source', '') AS source,
-           (f->>'severity')::int AS severity,
-           r.checks->>'colour' AS colour
+           string_agg(DISTINCT COALESCE(f->>'by', ''), '; ') AS raised_by,
+           min((f->'bounds'->>0)::numeric) AS bounds_low,
+           max((f->'bounds'->>1)::numeric) AS bounds_high,
+           string_agg(DISTINCT COALESCE(f->>'source', ''), '; ') AS source,
+           CASE WHEN bool_and(f->>'severity' IS NOT NULL) THEN max((f->>'severity')::int) END AS severity,
+           min(r.checks->>'colour') AS colour
     FROM flats.lot_results r
     JOIN flats.lots l ON l.id = r.lot_id
     CROSS JOIN LATERAL jsonb_array_elements(COALESCE(r.checks->'flags', '[]'::jsonb)) f
     WHERE r.run_id = :run AND r.checks ? 'colour'
+    GROUP BY l.county, l.tlid, r.design_key, f->>'code', f->>'key'
     """
 )
 

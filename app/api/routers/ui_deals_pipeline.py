@@ -10,13 +10,13 @@ from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from uuid import UUID
 
-from fastapi import APIRouter, Form, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, require_own_deal
 from app.config import settings
 from app.models.broker import Broker, OpportunityBroker
 from app.models.capital import CapitalModule
@@ -57,7 +57,7 @@ from app.api.routers.ui_helpers import (
     templates,
 )
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -616,13 +616,20 @@ async def create_deal(
             org_id = UUID(org_id_raw)
         except ValueError:
             pass
-    if org_id is None and user is not None:
-        org_id = user.org_id
+    if user is not None and (org_id is None or settings.org_isolation_enabled):
+        org_id = user.org_id  # with isolation on, never another org from the form
     if org_id is None:
         return HTMLResponse(
             "<p class='text-muted'>No organization on your account. Complete account setup first.</p>",
             status_code=403,
         )
+
+    if (
+        listing is not None
+        and settings.org_isolation_enabled
+        and listing.org_id not in (None, org_id)
+    ):
+        return HTMLResponse("<p class='text-muted'>Listing not found.</p>", status_code=404)
 
     try:
         deal_type = ProjectType(deal_type_raw)
@@ -639,6 +646,14 @@ async def create_deal(
             opportunity = await session.get(Opportunity, UUID(opp_id_raw))
         except ValueError:
             pass
+        if (
+            opportunity is not None
+            and settings.org_isolation_enabled
+            and opportunity.org_id not in (None, org_id)
+        ):
+            return HTMLResponse(
+                "<p class='text-muted'>Opportunity not found.</p>", status_code=404,
+            )
 
     if opportunity is None and listing is not None:
         # ScrapedListing IS the Opportunity (single-table inheritance) —
@@ -648,7 +663,7 @@ async def create_deal(
             select(Deal)
             .join(Scenario, Scenario.deal_id == Deal.id)
             .join(Project, Project.scenario_id == Scenario.id)
-            .where(Project.opportunity_id == listing.id)
+            .where(Project.opportunity_id == listing.id, Deal.org_id == org_id)
             .limit(1)
         )).scalar_one_or_none()
         if existing_listing_deal is not None:

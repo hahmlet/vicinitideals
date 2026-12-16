@@ -21,6 +21,7 @@ from celery.utils.log import get_task_logger
 from app.db import AsyncSessionLocal
 from app.services.flats_flags import nightly_check, sync_instances
 from app.tasks.celery_app import celery_app
+from app.tasks.fresh_pool import with_fresh_pool
 
 logger = get_task_logger(__name__)
 
@@ -29,7 +30,7 @@ logger = get_task_logger(__name__)
 def flats_flags_nightly_task(self) -> dict[str, Any]:
     """Nightly: sync flag instances against the run in use."""
     del self
-    return asyncio.run(_nightly())
+    return asyncio.run(with_fresh_pool(_nightly()))
 
 
 async def _nightly() -> dict[str, Any]:

@@ -5,21 +5,21 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import CurrentUserId, DBSession, VerifiedUserId
+from app.api.deps import CurrentUserId, DBSession, OrgLimit, VerifiedUserId, require_own_deal
 from app.models.capital import CapitalModule
 from app.models.cashflow import OperationalOutputs
-from app.models.deal import Scenario, IncomeStream, OperatingExpenseLine
+from app.models.deal import Deal, Scenario, IncomeStream, OperatingExpenseLine
 from app.models.org import Organization, ProjectVisibility
 from app.models.project import Opportunity, Project
 from app.schemas.org import ProjectVisibilityRead
 from app.schemas.project import ProjectCreate, ProjectRead
 
-router = APIRouter(tags=["projects"])
+router = APIRouter(tags=["projects"], dependencies=[Depends(require_own_deal)])
 
 
 class ProjectVisibilityUpdate(BaseModel):
@@ -33,15 +33,20 @@ async def _get_project_or_404(session: DBSession, project_id: UUID) -> Opportuni
     return project
 
 
-async def _resolve_project_deal_model(session: DBSession, project_id: UUID) -> Scenario | None:
+async def _resolve_project_deal_model(
+    session: DBSession, project_id: UUID, org_limit: UUID | None = None
+) -> Scenario | None:
     # Find Scenarios via Projects that reference this Opportunity
-    result = await session.execute(
+    stmt = (
         select(Scenario)
         .options(selectinload(Scenario.operational_outputs))
         .join(Project, Project.scenario_id == Scenario.id)
         .where(Project.opportunity_id == project_id)
         .order_by(Scenario.is_active.desc(), Scenario.version.desc(), Scenario.created_at.desc())
     )
+    if org_limit is not None:
+        stmt = stmt.join(Deal, Deal.id == Scenario.deal_id).where(Deal.org_id == org_limit)
+    result = await session.execute(stmt)
     models = list(result.scalars().unique())
     if not models:
         return None
@@ -110,12 +115,15 @@ def _serialize_project_outputs(outputs: OperationalOutputs | None) -> dict[str, 
 async def list_projects(
     session: DBSession,
     current_user_id: CurrentUserId,
+    org_limit: OrgLimit,
     org_id: UUID | None = Query(default=None),
     include_hidden: bool = Query(default=False),
 ) -> list[Opportunity]:
     stmt = select(Opportunity).order_by(Opportunity.last_seen_at.desc())
     if org_id is not None:
         stmt = stmt.where(Opportunity.org_id == org_id)
+    if org_limit is not None:
+        stmt = stmt.where(or_(Opportunity.org_id == org_limit, Opportunity.org_id.is_(None)))
 
     if not include_hidden:
         stmt = (
@@ -154,9 +162,11 @@ async def list_projects(
 
 
 @router.post("/projects", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
-async def create_project(payload: ProjectCreate, session: DBSession) -> Opportunity:
+async def create_project(
+    payload: ProjectCreate, session: DBSession, org_limit: OrgLimit
+) -> Opportunity:
     organization = await session.get(Organization, payload.org_id)
-    if organization is None:
+    if organization is None or org_limit not in (None, organization.id):
         raise HTTPException(status_code=404, detail="Organization not found")
 
     data = payload.model_dump()
@@ -179,9 +189,11 @@ async def get_project(project_id: UUID, session: DBSession) -> Opportunity:
 
 
 @router.get("/projects/{project_id}/summary")
-async def get_project_summary(project_id: UUID, session: DBSession) -> dict[str, Any]:
+async def get_project_summary(
+    project_id: UUID, session: DBSession, org_limit: OrgLimit
+) -> dict[str, Any]:
     project = await _get_project_or_404(session, project_id)
-    deal_model = await _resolve_project_deal_model(session, project_id)
+    deal_model = await _resolve_project_deal_model(session, project_id, org_limit)
 
     income_stream_count = 0
     expense_line_count = 0

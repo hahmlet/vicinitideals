@@ -194,8 +194,11 @@ DEFAULT_REGISTRY: dict[str, DefaultSpec] = {
     ),
     "management_fee_pct": DefaultSpec(
         value="5.0",
-        target="operational_inputs",
-        column="mgmt_fee_pct",  # column on OperationalInputs is mgmt_fee_pct
+        # Lands as a visible "Property Management" expense line on a new deal
+        # (app.services.management_fee, FOLLOWUPS 280). The old hidden
+        # OperationalInputs.mgmt_fee_pct is only kept by deals that have it.
+        target="no_destination",
+        column=None,
         cast=Decimal,
         type=2,
     ),

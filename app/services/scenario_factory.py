@@ -235,6 +235,11 @@ async def create_scenario(
     session.add(inputs)
     await session.flush()
 
+    # Property management is a visible expense line from the start; a real fee
+    # (from an OM, or typed in) replaces it.
+    from app.services.management_fee import settle
+    await settle(session, project.id, resolved.get("management_fee_pct"))
+
     return scenario, project, inputs
 
 
