@@ -96,6 +96,9 @@ KNOWN_PERMISSION_BLOCKED: frozenset[str] = frozenset({
 #: so the lots are measured at all. Only Wilsonville RN is a live question.
 KNOWN_PERMISSION_SPLITS: frozenset[str] = frozenset({
     "happy_valley/FU10",
+    # 2026-12-13 (steps-allowance-271, FOLLOWUPS 271): King City SF, the state
+    # middle housing law over 16.84.010.
+    "king_city/SF",
     "multnomah_unincorporated/LR10",
     "multnomah_unincorporated/LR5",
     "multnomah_unincorporated/LR7",
@@ -646,7 +649,10 @@ def test_nothing_in_the_screen_is_unquoted(audit_scan) -> None:
     # TO:R40-80 and TO:BUS's seven yards (washco-transit-431), Estacada C-1's three
     # (clackamas-small-cards) and Cornelius CMU's three (washington-cities-cards) are read.
     # Left: Milwaukie SMU side and rear, Washington County CBD's three yards.
-    assert len(placeholders) == 5
+    # 5 -> 8 on 2026-12-13 (steps-allowance-271, FOLLOWUPS 271): King City SF opens
+    # on the state middle housing path; chapter 16.88 states no yard, so its three
+    # are placeholders and FLATS answers the lot UNKNOWN on them.
+    assert len(placeholders) == 8
     assert agree > 460, agree
 
 

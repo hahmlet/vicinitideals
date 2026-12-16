@@ -5231,11 +5231,14 @@ jurisdictions:
         confidence: "needs_verification"
         notes: "Ported from the FLATS corpus (or/washington/king-city R-24) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
       - zone: "SF"
-        quadplex_allowed: false
+        quadplex_allowed: true
+        setback_front_ft: 15
+        setback_side_ft: 10
+        setback_rear_ft: 20
         source: "King City KCMC 16.84.010 housing types (no triplex or fourplex row; Multi-dwelling N in SF) and 16.88.020 permitted uses (residential home only)"
         source_url: "https://api.municode.com/PublicationPdfDownload/3913"
         confidence: "needs_verification"
-        notes: "Ported from the FLATS corpus (or/washington/king-city SF) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage."
+        notes: "Ported from the FLATS corpus (or/washington/king-city SF) by port_from_flats.py: larger limb of every setback and minimum, smaller of coverage. PLACEHOLDER setback_front_ft, setback_side_ft, setback_rear_ft: the corpus has not read this yard; held at the largest the layer states anywhere, and FLATS answers the lot UNKNOWN on it."
       - zone: "AT"
         quadplex_allowed: true
         setback_front_ft: 10
