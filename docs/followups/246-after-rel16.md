@@ -65,3 +65,11 @@
   green 6,616; three move reads (../vicinitideals-worktrees/rel19-fix-move-reader.md). Bundle /root/bundle_rel19alley2, assign /root/assign_rel19alley2 on 137.
   FINGERPRINT RECIPE (use the runner's, cmpfull.py): TLID with spaces and hyphen stripped, lines sorted in C locale, md5 over the file WITH its trailing
   newline. "TLIDs as stored, head -c -1" gives another md5 for the same moves and stopped this promotion for a while.
+
+- **rel21 PACKED 2026-12-16**: flats/rel21 105f92aa1 = rel20 43a5feae5 + load-speed bb104a646 + placement-search c8d68f9c1 + red-leftovers c92b3aa5d + origin/main 3ca68b484.
+  Gate passed (flats 13,413 / quadfit 489 / app 3,082). NO merged answer seen on a real lot yet. Hand-off ../vicinitideals-worktrees/rel21.handoff.md, scope script rel21-scope.py.
+  Order once rel20 frees 137: (1) load-speed proof on flats/load-speed; run everything with FLATS_LOAD_JOBS=1 until it passes; (2) /root/ps/serial.sh pointed at rel21 --
+  stop if any hold-back lot reads GREEN; (3) scope from rel20's assign, splice (do not reuse rel20's loaded rows), lots over 3 acres alone (one worker reached 6.9 GB);
+  (4) read every gained and lost GREEN. Read closely: Portland RM lots with no measured depth going YELLOW to GREEN (the test one sits exactly on the half-the-rear-yard limit).
+  Expected: ~55 R>G, ~830 R>Y, ~90 Portland alley R>Y, Portland RM rear yards both ways (not counted), load-speed 0 (any move is a bug).
+  Molalla 52E08A 05300 to check in the run; 52E08A 05600 stays a wrong RED (needs a new search; item 276). gaps.json not regenerated.
