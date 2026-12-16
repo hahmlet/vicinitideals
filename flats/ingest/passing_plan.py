@@ -245,6 +245,7 @@ def spot_checked(
     (:func:`flats.ingest.wall_openings.stood_elsewhere`). Colours nothing:
     the cap is worked on the answer, once, as always."""
     from flats.ingest import quadfit as q
+    from flats.ingest import side_drive
     from flats.ingest.wall_openings import stood_elsewhere
 
     searched = _PASS.get()
@@ -255,7 +256,16 @@ def spot_checked(
     inputs = q.cap_inputs(s)
 
     def keep(at: Any, drawn: dict[str, Any]) -> bool:
-        return fc.clear_of(fc.facts_of(dataclasses.replace(at, drawing=drawn), terrain=terrain, **inputs))
+        stood = dataclasses.replace(at, drawing=drawn)
+        use = inputs
+        if not drawn.get("lane") and drawn.get(side_drive.KEY):
+            # The drive proven at this spot, not one routed for the first.
+            use = {
+                **inputs,
+                "drive": q.steps_drive_of(stood, s.screened_on or s.lot),
+                "drive_key": (side_drive.KEY, tuple(map(tuple, drawn[side_drive.KEY]))),
+            }
+        return fc.clear_of(fc.facts_of(stood, terrain=terrain, **use))
 
     if keep(s, s.drawing):
         return s

@@ -321,10 +321,11 @@ def _run(
     None where any line of travel across its width leaves the lot elsewhere
     than over a named line of one street."""
     n = max(2, int(math.ceil(width / STEP_FT)) + 1)
-    tips: list[tuple[float, float]] = []
+    tips: dict[int, tuple[float, float]] = {}
     at: tuple[Line, ...] | None = None
     longest = 0.0
-    for i in range(n):
+    # The two edges first: where one is no way out, the rest are not asked.
+    for i in (0, n - 1, *range(1, n - 1)):
         y = start + width * i / (n - 1)
         ray = world(LineString([(end, y), (end + way * REACH_FT, y)]))
         foot = Point(ray.coords[0])
@@ -346,13 +347,14 @@ def _run(
             return None
         at = hit[1]
         longest = max(longest, hit[0])
-        tips.append((end + way * hit[0], y))
+        tips[i] = (end + way * hit[0], y)
     assert at is not None
-    drive = world(Polygon([(end, start), *tips, (end, start + width)]))
+    mouth = [tips[i] for i in range(n)]
+    drive = world(Polygon([(end, start), *mouth, (end, start + width)]))
     if drive.is_empty or not drive.is_valid or drive.area < 1.0:
         # The court's end stands on the line itself: no drive to draw.
         return None
-    return longest, drive, world(LineString(tips)), at
+    return longest, drive, world(LineString(mouth)), at
 
 
 def moves(s: Any) -> bool:

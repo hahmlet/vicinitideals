@@ -11421,6 +11421,7 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
         drive_key = (
             how["lines"], how["streets"], how["width_ft"], s.fit.angle_deg, lot_line_buffer_ft(s.rules),
             s.rules.get("parking_lot_line_buffer_binds") is True, strip_reaches_lane(s.rules),
+            tuple(map(tuple, (s.drawing or {}).get("drive") or ())),
         )
     return dict(
         lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
@@ -12135,6 +12136,17 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
     return dataclasses.replace(s, screening=red(s.screening), signed=red(s.signed))
 
 
+def _proven_drive(s: Screened, plan: dict[str, Any]) -> tuple[Any, float]:
+    """The plan's proven side-street drive outside its court, and its width."""
+    from flats.score.paper import drive_width
+
+    ring, court = _ring_poly(plan["drive"]), _ring_poly(plan.get("court"))
+    return (
+        ring if court is None else ring.difference(court),
+        float(drive_width(s.rules, s.design.parking.lane_width_ft)),
+    )
+
+
 def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
     """For :func:`flats.ingest.foundation_cap.stair_room_of`: given the
     precast steps at the doors (one shape), the drive the plan must pave to
@@ -12153,6 +12165,10 @@ def steps_drive_of(s: Screened, lot: QuadfitLot) -> Callable[[Any], Any] | None:
     plan = s.drawing
     if not plan or not plan.get("fits"):
         return None
+    if not plan.get("lane") and _ring_poly(plan.get("drive")) is not None:
+        # A corner's drive proven off the side street and drawn
+        # (:mod:`flats.ingest.side_drive`): the drive, with no other sought.
+        return lambda avoid: _proven_drive(s, plan)
 
     def drive(avoid: Any) -> Any:
         import shapely

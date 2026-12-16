@@ -391,14 +391,19 @@ def _stood_listed(
     for _, _, at, drawn in found:
         if kept >= VERIFY_MAX or (keep_max is not None and asked >= keep_max):
             break
+        # A side street's drive is proven first: quick next to ``keep``, which
+        # then reads the plan with its drive.
+        if not drawn.get("lane"):
+            proven = side_drive.with_way_in(drawn, at, street)
+            if proven is None:
+                continue
+            drawn = proven
         asked += 1
         if not keep(at, drawn):
             continue
         kept += 1
-        sound = side_drive.with_way_in(drawn, at, street)
-        if sound is None:
+        if drawn.get("lane") and side_drive.with_way_in(drawn, at, street) is None:
             continue
-        drawn = sound
         facts = dataclasses.replace(
             s.facts,
             side_court_moved=s.facts.side_court_moved or side_drive.KEY in drawn,
