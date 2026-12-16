@@ -314,3 +314,24 @@ def test_the_long_wall_stands_off_the_side_line_where_the_lot_has_the_room(
     monkeypatch.setattr(q, "_off_the_line", lambda got, *_: got)
     before = _screen(corpus, design, lot)
     assert before.signed.colour is Colour.red
+
+
+@pytest.mark.parametrize("side_cover", ["1" * 20, "1" * 12 + "0" * 8])
+def test_a_row_may_back_into_the_side_alley_of_a_lot_with_two(corpus, design, side_cover) -> None:
+    """1N1E08AC 06100's shape: R5, 60 x 100, an alley along the rear AND the
+    whole east side. The row backs straight into the side alley; read against
+    the rear alley alone it was off every alley, and RED. Where the side
+    alley runs only part of its line it is not relied on."""
+    x, y = X0 + 62, Y0 + 100
+    edges = [[X0, Y0, x, Y0, "F"], [x, Y0, x, y, "A"], [x, y, X0, y, "A"], [X0, y, X0, Y0, "S"]]
+    lot = _lot(
+        corpus, 62, 100, alley_ft=15.0, edges_json=json.dumps(edges),
+        alley_cover_json=json.dumps([None, side_cover, "1" * 12, None]),
+    )
+    s = _screen(corpus, design, lot)
+    if "0" in side_cover:
+        assert s.signed.colour is Colour.red
+        return
+    assert s.signed.colour is Colour.yellow and not s.signed.binds  # doors to the side: a person looks
+    building, court = _box(s.drawing["building"]), _box(s.drawing["court"])
+    assert building[3] - building[1] == 80.0 and court[0] == building[2]  # the row on the alley's side

@@ -112,6 +112,7 @@ from flats.geom.alley import (
     registry_alley,
     side_alley_along,
     usable_run_ft,
+    whole,
 )
 from flats.geom.bearing import true_north_deg
 from flats.geom.corridor import (
@@ -3711,6 +3712,26 @@ def _side_alley_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float
     )
 
 
+def _aisle_runs(lot: QuadfitLot) -> tuple[Any, ...]:
+    """The stretches of alley a row of stalls may back into on a lot with a
+    rear alley: the rear line's (:attr:`QuadfitLot.rear_runs`), and, where
+    an alley runs the whole of a side line too, that line's
+    (:attr:`flats.score.screen.LotFacts.alley_at_side`). Without the second
+    a court backing straight into the side alley read as off every alley
+    (1N1E08AC 06100, 60 x 100 with an alley on two sides). Only side lines
+    the alley was found along at every point; none where the rear alley runs
+    part of its line, whose court is kept to that part."""
+    facts = lot.facts
+    if not (facts.alley_at_side and facts.alley_rear_whole) or lot.edges is None:
+        return lot.rear_runs
+    side = tuple(
+        (e.x1, e.y1, e.x2, e.y2)
+        for e in lot.edges.of_class(EdgeClass.side)
+        if e.alley and whole(e.cover)
+    )
+    return (*lot.rear_runs, side) if side else lot.rear_runs
+
+
 def _column_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...]:
     """The alley lines this plan's column of stalls stands along: the side
     alley's, or, for a plan stood endwise to the REAR alley
@@ -4274,7 +4295,7 @@ def alley_stretch(
     rear = 0.0 if envelope is None else _rear_ft(envelope, rules)
     reach = max(rear, lot_line_buffer_ft(rules)) + RUN_PROBE_FT
     return AlleyStretch.of(
-        lot.rear_runs,
+        _aisle_runs(lot),
         _row_ft(design, rules, alley, None),
         reach,
         out_ft=ALLEY_OUT_FT if alley.rear_whole else 0.0,
@@ -6195,7 +6216,7 @@ def _screen_on(
         return _endwise_or(first, here, args, kw, held)
     tried = [] if ALLEY_OWN in held else [_screen_aisle(*args, **kw, aisle=0.0)]
     bearings = [
-        bearing_deg(*line) for run in here.rear_runs for line in run if line[:2] != line[2:]
+        bearing_deg(*line) for run in _aisle_runs(here) for line in run if line[:2] != line[2:]
     ]
     pool = [
         g.angle_deg
@@ -8127,7 +8148,7 @@ def court_end_feed(
             or alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit) is not None
         ):
             return None
-        return "rear alley", tuple(line for run in s.lot.rear_runs for line in run)
+        return "rear alley", tuple(line for run in _aisle_runs(s.lot) for line in run)
     alley, corner = facts.alley, facts.corner
     across = court_across(s.design, s.rules, alley, corner=corner, fix=_fix(s.fit))
     if not (s.design.parking.parks and across.stalls) or across.lane_ft:
@@ -8287,7 +8308,7 @@ def court_end_checked(s: Screened) -> Screened:
             return s
         if kind == "rear alley":
             # Straight out the court's far edge, over the lot's own ground.
-            behind = AlleyStretch.of(s.lot.rear_runs, width, RUN_PROBE_FT, out_ft=ALLEY_OUT_FT)
+            behind = AlleyStretch.of(_aisle_runs(s.lot), width, RUN_PROBE_FT, out_ft=ALLEY_OUT_FT)
             if behind is not None and court_on_stretch(
                 Polygon(ring), Polygon(court), behind, ground=ground
             ):
