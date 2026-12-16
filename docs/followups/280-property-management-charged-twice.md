@@ -23,3 +23,31 @@ Found 2026-12-16 answering Steph's question about Fran-Mar. Finance engine work.
 Property Management expense line above $0; test in `tests/engines/`; show the
 percentage with the expenses in the builder; FINANCIAL_MODEL.md OpEx section.
 A line at $0 (several noi-mode and wizard deals) must not switch the 5% off.
+
+## The Excel export disagrees with itself (Steph asked 12-16; same as item 19 (d))
+
+Edgemont Base Case (dbf59d85), internal profile, built on production without
+saving, formulas evaluated. Year 1:
+
+| | Expenses | NOI | DSCR |
+|---|---|---|---|
+| App; Underwriting Cash Flow sheet | 476,240 | 1,062,659 | Cover 1.18 (pasted) |
+| Underwriting Pro Forma rows 21-36 (live formulas) | 524,439 | 990,093 | Summary 1.11 |
+
+- The 5% ($76,945) is in no Pro Forma line and is not on Assumptions. The OpEx
+  Breakout lower on the same sheet folds it into Property Management (129,464 =
+  52,519 + 76,945) through `OPEX_SYNONYMS`; the line above says 51,683.
+- The bullets' `filter_fn` keeps only `annual_amount > 0`, so a negative line
+  (Edgemont's Gap Adjustment -- OpEx, -131,500) is dropped from the total too.
+- Cover NOI, Summary NOI and Summary DSCR read the Pro Forma; Cover DSCR and the
+  Cash Flow sheet read the engine.
+- On production: 25 scenarios carry the fee, 14 a negative expense line.
+- Missed because `test_formula_parity_proforma.py` sets `mgmt_fee_pct` to 0 (noted
+  there and in item 19 (d) on 09-29, never fixed), and no test has a negative line.
+  Recalc tests also skip where LibreOffice is missing (this PC, ci-runner);
+  only the daily GitHub run executes them.
+
+**Fix with the rule above:** fee as its own labelled Pro Forma row and Assumptions
+input; keep negative lines; Cover and Summary DSCR from one source; a check row in
+the workbook comparing Pro Forma NOI with the engine's; parity tests at the
+default 5% and with a negative line.
