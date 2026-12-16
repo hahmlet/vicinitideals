@@ -1,0 +1,405 @@
+"""A corner plan whose parking opens off the side street, stood in another
+spot with its drive proven and drawn.
+
+A court fed off the side street (:func:`flats.score.paper.side_street_fed`)
+has no lane beside the building: the fit charges nothing for one, and the
+drawing leaves the drive out. Every search that stands a plan in another spot
+(:mod:`flats.ingest.wall_openings`, :mod:`flats.ingest.passing_plan`, the
+maximum front setback's) therefore left such a plan where it first stood, and
+a lot whose building fits a few feet over read RED. Wrong-red round 2 (cause
+1): about 170 lots that open.
+
+Here the drive is worked out. A spot is taken only where a straight drive, as
+wide as the code's drive for this plan, runs from the court's aisle out
+its end to the street lot line:
+
+* on **the street the code names** (:func:`named_lines`): the side street
+  where ``corner_access_street`` says ``side``; the lowest-classed street
+  where it says ``lowest_class``; either where it says ``any``. The front
+  serves only where :func:`flats.ingest.quadfit.court_front_feed_lines` lets
+  it and its yard holds the drive;
+* over the lot's own ground, clear of the building, of the ground an overlay
+  takes and of ground too steep to pave, the whole way and at its full width;
+* with its mouth :data:`CORNER_CLEAR_FT` off every other street (a chamfered
+  corner's short line is named for one street and stands on the other);
+* with **the court keeping its street yard** off every street line
+  (:func:`street_yard_ft`);
+* where the city spaces drives from intersections, at a spot that keeps every
+  such distance on that street (:func:`flats.geom.driveway_spacing.spot_clear`).
+
+The drive goes into the drawing (``drive``), so the sight-triangle, grade and
+map readers see it. A lot whose code sends the drive to the quietest street
+and whose streets are not all classed is moved but never GREEN
+(:func:`rank_unread`; rulings.yaml 2026-10-09-unranked-corner-yellow).
+
+Only plans RED on a placement check are moved; a plan that already stands is
+left alone. Nothing here makes a first drawing's answer better: without a
+proven drive the plan stays where it was.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import math
+from collections.abc import Sequence
+from typing import Any
+
+import shapely
+from shapely import affinity
+from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
+
+from flats.geom.edges import EdgeClass
+
+Line = tuple[float, float, float, float]
+
+#: The drawing's key for the drive.
+KEY = "drive"
+#: How far off every other street's line the drive's mouth stands, feet. No
+#: code's figure: a caution, so a drive is never proven at the corner itself.
+CORNER_CLEAR_FT = 25.0
+#: The least a moved court stands off any street line, feet, where the zone
+#: keeps no yard there. A caution too: parking drawn on the sidewalk's edge is
+#: left unproven (held back in wrong-red round 2: 1N1E35DB 01100, 2.9 ft).
+COURT_STREET_FT = 5.0
+#: A yard smaller than this is none.
+REAL_YARD_FT = 1.0
+#: Drawn rings are rounded to a tenth of a foot, the raster's cell is half one.
+TOL_FT = 0.6
+#: How far past the lot polygon's edge the street line may be drawn, feet.
+LINE_FT = 1.0
+#: Steps the drive is slid along the court's end in, feet.
+STEP_FT = 1.0
+#: Barred ground a drive may touch, square feet: the drawing's rounding.
+GRAZE_SQFT = 2.0
+REACH_FT = 400.0
+#: The least length of drive its grade is read along, feet (:func:`centreline`).
+GRADE_RUN_FT = 20.0
+
+
+def side_fed(s: Any) -> bool:
+    """Whether ``s``'s court is behind its building and reached off a corner
+    lot's street with no lane charged."""
+    from flats.ingest import quadfit as q
+    from flats.score.paper import side_street_fed
+
+    facts = s.lot.facts
+    if s.lot.edges is None or s.fit.beside or s.fit.column or facts.alley_at_rear:
+        return False
+    if not s.design.parking.parks or not side_street_fed(s.rules, facts.alley, facts.corner):
+        return False
+    across = q.court_across(s.design, s.rules, facts.alley, corner=facts.corner, fix=q._fix(s.fit))
+    return bool(across.stalls) and not across.lane_ft
+
+
+def _chain_lines(chain: Sequence[Any]) -> tuple[Line, ...]:
+    return tuple((e.x1, e.y1, e.x2, e.y2) for e in chain if not e.alley)
+
+
+def _streets(s: Any) -> list[tuple[Line, ...]]:
+    from flats.fit.frontage import street_chains
+
+    return [c for c in (_chain_lines(chain) for chain in street_chains(s.lot.edges)) if c]
+
+
+def rank_unread(s: Any) -> bool:
+    """Whether the code sends the drive to the lowest-classed street and one
+    of the lot's streets carries no class."""
+    from flats.ingest import quadfit as q
+
+    if s.rules.get("corner_access_street") != "lowest_class":
+        return False
+    ranks = q.street_line_ranks(s.lot.edges)
+    return not ranks or None in ranks
+
+
+def named_lines(s: Any) -> tuple[Line, ...]:
+    """The street lot lines the code lets this plan's drive cross (module
+    docstring). With a class unread, every street that could be the lowest:
+    the side street, never GREEN (:func:`rank_unread`)."""
+    from flats.fit.frontage import street_chains
+    from flats.ingest import quadfit as q
+
+    access = s.rules.get("corner_access_street")
+    side = q._side_street_lines(s.lot)
+    if access == "side" or (access == "lowest_class" and rank_unread(s)):
+        return side
+    chains = list(zip(street_chains(s.lot.edges), q.street_line_ranks(s.lot.edges)))
+    if access == "lowest_class":
+        low = min(r for _, r in chains if r is not None)
+        chains = [(c, r) for c, r in chains if r == low]
+    elif access != "any":
+        return ()
+    on = [line for c, _ in chains for line in _chain_lines(c)]
+    if not side:
+        return tuple(on)  # every street a front: no line is the side street's
+    lines = [line for line in on if line in side]
+    front = q.court_front_feed_lines(s)
+    width = _width(s)
+    if front and q.front_feed_yard_held(s, front, width) is None:
+        lines += [line for line in front if line in on]
+    return tuple(lines)
+
+
+def _width(s: Any) -> float:
+    from flats.score.paper import drive_width
+
+    return float(drive_width(s.rules, s.design.parking.lane_width_ft))
+
+
+def _lines(lines: Sequence[Line]) -> Any:
+    return MultiLineString([[(x1, y1), (x2, y2)] for x1, y1, x2, y2 in lines])
+
+
+def street_yard_ft(s: Any, street: Sequence[Line], every: Sequence[Sequence[Line]]) -> float:
+    """How far off ``street``'s line a moved court stands at least: what the
+    zone states for parking (``parking_street_setback_ft``), the yard the
+    buildable ground keeps there, and no less than the smallest real street
+    yard it keeps anywhere on the lot -- a corner the code gives one yard and
+    the other none is not parked up to the second street's line on that
+    reading alone -- nor than :data:`COURT_STREET_FT`."""
+    stated = s.rules.get("parking_street_setback_ft")
+    need = [COURT_STREET_FT]
+    if isinstance(stated, (int, float)) and not isinstance(stated, bool):
+        need.append(float(stated))
+    geom = None if s.envelope is None else s.envelope.geom
+    if geom is None or geom.is_empty:
+        return math.inf
+    need.append(geom.distance(_lines(street)))
+    yards = [geom.distance(_lines(c)) for c in every]
+    need.append(min((y for y in yards if y > REAL_YARD_FT), default=0.0))
+    return max(need)
+
+
+def _aisles(s: Any, depth: float) -> list[tuple[float, float]]:
+    """The depths of the court its aisle may stand at, from its edge by the
+    building: the bands :func:`flats.fit.draw.court_end_opening_ft` reads."""
+
+    def stated(field: str, base: float) -> float:
+        got = s.rules.get(field)
+        return max(base, float(got)) if isinstance(got, (int, float)) and not isinstance(got, bool) else base
+
+    gap = stated("parking_building_buffer_ft", s.design.parking.building_gap_ft)
+    stall = stated("parking_stall_depth_ft", s.design.parking.stall_depth_ft)
+    aisle = depth - gap - stall
+    if 0.0 < aisle < depth - gap:
+        return [(gap, gap + aisle), (depth - aisle, depth)]
+    return [(min(gap, depth), depth)]
+
+
+def proved(s: Any, drawn: dict[str, Any] | None) -> dict[str, Any] | None:
+    """``drawn`` with its drive, or None where none is proven (module
+    docstring). Of the drives found, the shortest."""
+    from flats.geom import driveway_spacing
+
+    if not drawn or not drawn.get("fits") or drawn.get("tight"):
+        return None
+    ring, parked = drawn.get("building"), drawn.get("court")
+    lot = s.lot.lot_geom
+    if not (ring and len(ring) >= 4 and parked and len(parked) >= 4) or lot is None or lot.is_empty:
+        return None
+    if drawn.get("lane"):
+        return None
+    building, court = Polygon(ring), Polygon(parked)
+    named = set(named_lines(s))
+    streets = _streets(s)
+    if not named or not streets:
+        return None
+    for street in streets:
+        if court.distance(_lines(street)) + TOL_FT < street_yard_ft(s, street, streets):
+            return None
+    width = _width(s)
+    spaced = s.rules.jurisdiction in driveway_spacing.load_rules()
+    if spaced and not s.lot.driveway_spacing_at:
+        return None
+
+    ground = lot if lot.is_valid else lot.buffer(0)
+    land = ground.buffer(TOL_FT)
+    barred = [g for g in (s.lot.carve, s.lot.steep) if g is not None and not g.is_empty]
+    street_side = shapely.union_all([_lines(c) for c in streets])
+
+    # The court's frame: its depth, away from the building, up the y axis.
+    turn, c, b = _frame(court, building)
+    cb, bb = c.bounds, b.bounds
+    up = cb[1] + cb[3] >= bb[1] + bb[3]
+    near = cb[1] if up else cb[3]
+
+    def world(geom: Any) -> Any:
+        return affinity.rotate(geom, -turn, origin=(0.0, 0.0))
+
+    best: tuple[float, Any] | None = None
+    for t0, t1 in _aisles(s, cb[3] - cb[1]):
+        lo, hi = sorted((near + t0, near + t1) if up else (near - t0, near - t1))
+        if hi - lo + 1e-6 < width:
+            continue
+        steps = int((hi - lo - width) / STEP_FT)
+        starts = [lo + i * STEP_FT for i in range(steps + 1)] + [hi - width]
+        for start in starts:
+            for end, way in ((cb[2], 1.0), (cb[0], -1.0)):
+                got = _run(world, end, way, start, width, named, streets, ground)
+                if got is None:
+                    continue
+                length, drive, mouth, street = got
+                if best is not None and length >= best[0]:
+                    continue
+                if not land.covers(drive):
+                    continue
+                if drive.intersection(building).area > GRAZE_SQFT:
+                    continue
+                if any(drive.intersection(g).area > GRAZE_SQFT for g in barred):
+                    continue
+                others = [_lines(x) for x in streets if x is not street]
+                if any(mouth.distance(x) < CORNER_CLEAR_FT for x in others):
+                    continue
+                if spaced:
+                    mid = mouth.interpolate(0.5, normalized=True)
+                    if not driveway_spacing.spot_clear(s.lot.driveway_spacing_at, (mid.x, mid.y), mouth.length):
+                        continue
+                best = (length, drive)
+    if best is None or best[1].distance(street_side) > LINE_FT:
+        return None
+    out = dict(drawn)
+    out[KEY] = [[round(x, 1), round(y, 1)] for x, y in best[1].exterior.coords]
+    return out
+
+
+def centreline(ring: Sequence[Sequence[float]]) -> tuple[Any, float] | None:
+    """A drawn drive's centreline, street end first, and its width, for its
+    grade (:func:`flats.ingest.quadfit._drive_ground`). Run on into the court
+    until it is :data:`GRADE_RUN_FT` long: the car climbs the aisle's end too,
+    and a cap read over 10 ft has no reading on a 6 ft drive."""
+    points = [tuple(p[:2]) for p in ring]
+    if len(points) < 4:
+        return None
+    if points[0] == points[-1]:
+        points = points[:-1]
+    # (:func:`_run`): the court's end first and last, the street between.
+    (ax, ay), (bx, by) = points[0], points[-1]
+    tips = LineString(points[1:-1])
+    inner, outer = Point((ax + bx) / 2, (ay + by) / 2), tips.interpolate(0.5, normalized=True)
+    width = math.hypot(bx - ax, by - ay)
+    run = inner.distance(outer)
+    if width <= 0 or run <= 0:
+        return None
+    on = max(GRADE_RUN_FT / run, 1.0)
+    far = (outer.x + (inner.x - outer.x) * on, outer.y + (inner.y - outer.y) * on)
+    return LineString([(outer.x, outer.y), far]), width
+
+
+def _frame(court: Any, building: Any) -> tuple[float, Any, Any]:
+    """The turn (degrees) that stands the court's depth on the y axis, as
+    :func:`flats.fit.draw.court_end_opening_ft` finds it, and both shapes
+    turned."""
+    (ax, ay), (bx, by) = list(court.exterior.coords)[:2]
+    turn = -math.degrees(math.atan2(by - ay, bx - ax))
+
+    def at(deg: float) -> tuple[Any, Any]:
+        return tuple(affinity.rotate(g, deg, origin=(0.0, 0.0)) for g in (court, building))  # type: ignore[return-value]
+
+    c, b = at(turn)
+
+    def overlap(i: int) -> float:
+        return min(c.bounds[i + 2], b.bounds[i + 2]) - max(c.bounds[i], b.bounds[i])
+
+    if overlap(1) > overlap(0):
+        turn += 90.0
+        c, b = at(turn)
+    return turn, c, b
+
+
+def _run(
+    world: Any,
+    end: float,
+    way: float,
+    start: float,
+    width: float,
+    named: set[Line],
+    streets: Sequence[tuple[Line, ...]],
+    ground: Any,
+) -> tuple[float, Any, Any, tuple[Line, ...]] | None:
+    """The drive off the court's end at ``x = end`` going ``way``, over the
+    band ``start .. start + width``: ``(length, drive, mouth, street)``, or
+    None where any line of travel across its width leaves the lot elsewhere
+    than over a named line of one street."""
+    n = max(2, int(math.ceil(width / STEP_FT)) + 1)
+    tips: list[tuple[float, float]] = []
+    at: tuple[Line, ...] | None = None
+    longest = 0.0
+    for i in range(n):
+        y = start + width * i / (n - 1)
+        ray = world(LineString([(end, y), (end + way * REACH_FT, y)]))
+        foot = Point(ray.coords[0])
+        # Where the lot first ends along this line of travel.
+        held = [p for p in shapely.get_parts(ray.intersection(ground)) if p.distance(foot) <= TOL_FT]
+        leaves = max((Point(xy).distance(foot) for p in held for xy in p.coords), default=0.0)
+        hit: tuple[float, tuple[Line, ...], Line] | None = None
+        for street in streets:
+            for line in street:
+                cross = ray.intersection(LineString([line[:2], line[2:]]).buffer(1e-6))
+                if cross.is_empty:
+                    continue
+                d = foot.distance(cross)
+                if hit is None or d < hit[0]:
+                    hit = (d, street, line)
+        if hit is None or hit[2] not in named or hit[0] > leaves + LINE_FT:
+            return None
+        if at is not None and hit[1] is not at:
+            return None
+        at = hit[1]
+        longest = max(longest, hit[0])
+        tips.append((end + way * hit[0], y))
+    assert at is not None
+    drive = world(Polygon([(end, start), *tips, (end, start + width)]))
+    if drive.is_empty or not drive.is_valid or drive.area < 1.0:
+        # The court's end stands on the line itself: no drive to draw.
+        return None
+    return longest, drive, world(LineString(tips)), at
+
+
+def moves(s: Any) -> bool:
+    """Whether a plan RED where it stands may be stood elsewhere by the drive
+    it has: a lane beside the building
+    (:func:`flats.ingest.flatter._lane_in_from_street`), or, off the side
+    street, a named street for its drive to reach."""
+    from flats.ingest import flatter
+
+    if (s.drawing or {}).get("lane"):
+        return flatter._lane_in_from_street(s)
+    return side_fed(s) and bool(named_lines(s))
+
+
+def with_way_in(drawn: dict[str, Any], s: Any, street: Sequence[Line]) -> dict[str, Any] | None:
+    """``drawn`` where its way in is sound -- a lane clear to the street
+    (:func:`flats.ingest.flatter._drive_clear`), or a side-street drive
+    proven, which is then in the drawing -- else None."""
+    from flats.ingest import flatter
+
+    if drawn.get("lane"):
+        return drawn if flatter._drive_clear(drawn, s, tuple(street)) else None
+    return proved(s, drawn) if side_fed(s) else None
+
+
+def marked(s: Any) -> Any:
+    """``s``, a plan stood on a proven drive, marked so the end of the chain
+    proves it again (:func:`settled`)."""
+    return dataclasses.replace(s, facts=dataclasses.replace(s.facts, side_court_moved=True))
+
+
+def settled(s: Any) -> Any:
+    """``s`` with its drive proven on the drawing the chain ended on: a later
+    step (the fire route's, a slide to the street) may have stood the moved
+    court again. Where none is proven there, held YELLOW with
+    ACCESS-COURT-END. A plan never moved by its drive is returned as it
+    came."""
+    from flats.ingest import quadfit as q
+
+    if s.facts is None or not s.facts.side_court_moved:
+        return s
+    drawing = {k: v for k, v in (s.drawing or {}).items() if k != KEY}
+    got = proved(s, drawing)
+    if got is not None:
+        return dataclasses.replace(s, drawing=got)
+    held = dataclasses.replace(s, drawing=drawing)
+    return q.court_end_held(held, "the court was stood clear of the building's checks and no drive is proven to it there")
+
+
+__all__ = ["KEY", "centreline", "marked", "moves", "named_lines", "proved", "rank_unread", "settled", "side_fed", "with_way_in"]

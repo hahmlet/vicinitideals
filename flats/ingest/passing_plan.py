@@ -72,6 +72,9 @@ DOOR_HELD = frozenset({
 #: alongside a door's yellow: the spot searched is graded as any other.
 GRADE_HELD = frozenset({"CLOSER_LOOK_SLOPE", "SLOPE-GRADE"})
 SPOT_HELD = DOOR_HELD | GRADE_HELD
+#: A moved side-street drive on a lot whose streets are not all classed
+#: (:func:`flats.ingest.side_drive.rank_unread`): YELLOW, then measure.
+RANK_HELD = frozenset({"STREET_RANK_UNKNOWN", "ACCESS-STREET-RANK-UNKNOWN"})
 #: The checks a plan's doors fail it on (FOLLOWUPS 267 red extension): the
 #: six-step cap, no room for the steps, the main entrance over its grade
 #: limit. The ruling's effect reads "a yellow or red preferred plan never
@@ -82,7 +85,10 @@ DOOR_CHECKS = frozenset({fc.CHECK, fc.STAIR_CHECK, fc.ENTRANCE_CHECK})
 #: lots drawn at random from run 144's 11,320 RED only on door checks,
 #: stratified by cause and city, screened on rel19 inputs: none opened, to
 #: GREEN or YELLOW; the search added 7.1 s a lot (9.9 s -> 16.9 s, one
-#: process). Hand-off passing-plan-267.handoff.md.
+#: process). Hand-off passing-plan-267.handoff.md. A corner plan whose court
+#: is off the side street is searched all the same (:func:`red_on_doors`):
+#: that sample's plans of the kind could not be moved at all, and wrong-red
+#: round 2 found the fitting spot on them.
 SEARCH_RED = False
 #: Placements whose doors are read, at most, per listing: each read is one
 #: placement of the foundation model on the elevation model.
@@ -96,15 +102,17 @@ class SpotPass:
     """One search: how many plans it stood elsewhere."""
 
     moved: int = 0
+    #: The answer searched from is RED (:func:`red_on_doors`).
+    red: bool = False
 
 
 _PASS: contextvars.ContextVar[SpotPass | None] = contextvars.ContextVar("passing_plan", default=None)
 
 
 @contextlib.contextmanager
-def spot_pass() -> Iterator[SpotPass]:
+def spot_pass(*, red: bool = False) -> Iterator[SpotPass]:
     """Screen with :func:`spot_checked` switched on."""
-    got = SpotPass()
+    got = SpotPass(red=red)
     token = _PASS.set(got)
     try:
         yield got
@@ -136,9 +144,14 @@ def may_clear(s: Any) -> bool:
 def red_on_doors(s: Any) -> bool:
     """Whether ``s``'s map colour (the signed reading) is RED, and every
     bind on either reading is one of its doors' (:data:`DOOR_CHECKS`): the
-    six-step cap, the steps' room, the entrance's grade. Off unless
-    :data:`SEARCH_RED`."""
-    if not SEARCH_RED or not s.drawing or not fc._red(s.signed):
+    six-step cap, the steps' room, the entrance's grade. Only a corner plan
+    whose court is off the side street, its drive to be proven at the new
+    spot (:mod:`flats.ingest.side_drive`), unless :data:`SEARCH_RED`."""
+    from flats.ingest import side_drive
+
+    if not s.drawing or not fc._red(s.signed):
+        return False
+    if not SEARCH_RED and (s.drawing.get("lane") or not side_drive.moves(s)):
         return False
     for x in (s.screening, s.signed):
         if fc._red(x) and not x.binds:
@@ -152,12 +165,13 @@ def opens_yellow(s: Any, first: Any) -> bool:
     """Whether ``s`` -- a RED ``first``'s plan at another spot -- fails
     nothing: neither reading red nor bound, its steps with room, and each
     reading holding nothing ``first``'s did not, besides its spot's own
-    readings (:data:`SPOT_HELD`). A YELLOW, never a GREEN: what it holds is
+    readings (:data:`SPOT_HELD`) and a street whose class is unread
+    (:data:`RANK_HELD`). A YELLOW, never a GREEN: what it holds is
     still open."""
     if fc.stair_hits(s):
         return False
     for x, before in ((s.screening, first.screening), (s.signed, first.signed)):
-        if fc._red(x) or x.binds or not held(x) <= held(before) | SPOT_HELD:
+        if fc._red(x) or x.binds or not held(x) <= held(before) | SPOT_HELD | RANK_HELD:
             return False
     return True
 
@@ -191,7 +205,7 @@ def passing_spot(s: Any, *, again: Callable[[Any], Any], cap: Callable[[Any], An
     red = red_on_doors(s)
     if not (red or may_clear(s)):
         return s
-    with spot_pass() as searched:
+    with spot_pass(red=red) as searched:
         alt = again(s.design)
     if not searched.moved or alt is None:
         return s
@@ -247,7 +261,7 @@ def spot_checked(
         return s
     moved = stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads, keep_max=KEEP_MAX,
+        step_deg=step_deg, roads=roads, keep_max=KEEP_MAX, side_fed=searched.red,
     )
     if moved is None:
         return s

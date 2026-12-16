@@ -1919,6 +1919,10 @@ class LotFacts:
     driveway_spacing: str | None = None
     #: The reading's short account per frontage.
     driveway_spacing_why: str = ""
+    #: The court of a corner plan off the side street was stood in another
+    #: spot on a drive proven to the street (:mod:`flats.ingest.side_drive`):
+    #: that drive is proven again on the plan finally kept. Colours nothing.
+    side_court_moved: bool = False
     #: The roll's account of a lot a housing authority owns bare and untaxed
     #: (:data:`HOUSING_AUTHORITY_LAND`); empty on every other lot.
     owner_hold: str = ""
