@@ -263,6 +263,9 @@ def _mask(text: str, zones: Sequence[str]) -> str:
     """
     for code in sorted(zones, key=len, reverse=True):
         text = re.sub(rf"(?<![\w-]){re.escape(code)}(?![\w-])", " ", text)
+    # A ruling's id ("2026-12-13-forest-grove-tct-buffer-by-review") and a bare
+    # date are names too: no part of one is a standard.
+    text = re.sub(r"\b\d{4}-\d{2}-\d{2}(?:-[\w-]+)?", " ", text)
     text = re.sub(r"\b(?:Table|Figure|Sec(?:tion|\.)?|§)\s*[\w.()-]+", " ", text, flags=re.I)
     return re.sub(r"\b\d+[-\u2013]\d+\b", " ", text)
 

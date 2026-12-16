@@ -1038,3 +1038,53 @@ def test_steps_only_in_a_yard_the_code_leaves_open_are_held_not_red(green) -> No
     assert fc.no_room(_with_hits(unsigned, hits=yard)).signed.colour is Colour.red
     # A landing past the lot line binds whatever the yard reads.
     assert fc.no_room(_with_hits(tied, hits=[*yard, HITS[1]])).signed.colour is Colour.red
+
+
+# --- two half feet on one strip: held, not red (coordinator 2026-12-16) ---------------
+
+
+def _shared(s, by=0.21, miss=0.5):
+    hits = [{"door": "back door 1", "risers": 2, "run_ft": 4.42, "hits": fc.COURT, "by_ft": by}]
+    room = {"hits": hits, "need": {"court_ft": 4.42, "flank_ft": 0.0, "lot_ft": 0.0}, "shared_ft": miss}
+    return dataclasses.replace(s, foundation={"state": "fits", "stair_room": room})
+
+
+def test_the_steps_say_when_only_the_fits_miss_takes_them_past() -> None:
+    run = model.unit_run_in(1, foundation_settings.load()) / 12.0
+    lot = shapely.box(-10, -30, 100, 90)
+    both = _room([_door("back", 10.0, 1)], lot=lot, standoff=run - 0.2, fit_miss=0.5)
+    assert both["hits"] and both["shared_ft"] == 0.5
+    # Past the steps' own half foot it is a landing like any other.
+    far = _room([_door("back", 10.0, 1)], lot=lot, standoff=run - 0.8, fit_miss=0.5)
+    assert far["hits"] and "shared_ft" not in far
+    alone = _room([_door("back", 10.0, 1)], lot=lot, standoff=run - 0.8, fit_miss=0.0)
+    assert alone["hits"] and "shared_ft" not in alone
+
+
+def test_a_lot_using_both_half_feet_is_held_yellow_where_no_other_spot_does_better(green) -> None:
+    """1S2E06AD04200 and 1S212AA03800 read RED beside 1S110AA03700's YELLOW:
+    the moved plan failed another check, and the first placement's steps miss
+    only by what its fit does."""
+    from flats.score.flags import Colour
+
+    first = _shared(green)
+    out = fc.no_room(first)
+    assert out.signed.colour is Colour.yellow and not out.signed.binds
+    assert fc.STAIR_SHARED in out.signed.reasons and fc.STAIR_ROOM not in out.signed.reasons
+    assert [f.code for f in out.signed.flags] == [fc.STAIR_SHARED_FLAG]
+    # The moved plan red on another check, or on its own steps: YELLOW.
+    for alt in (_reds(green, "steep_ground"), fc.no_room(_with_hits(green))):
+        got = fc.reconciled(first, alt)
+        assert got.signed.colour is Colour.yellow and fc.STAIR_SHARED in got.signed.reasons
+    # A first placement whose steps miss by more keeps its RED, and a lot
+    # already red is not lifted.
+    assert fc.reconciled(_with_hits(green), _reds(green, "steep_ground")).signed.colour is Colour.red
+    assert fc.no_room(_shared(_reds(green, "fit_ft"))).signed.colour is Colour.red
+
+
+def _reds(s, check):
+    from flats.score import flags as flag_plan
+    from flats.score.screen import Triage
+
+    v = dataclasses.replace(s.signed, triage=Triage.red, binds=(flag_plan.Bind(check, 1.0, 0.0, 1.0),))
+    return dataclasses.replace(s, signed=v, screening=v)

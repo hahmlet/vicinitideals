@@ -117,7 +117,10 @@ def test_each_row_takes_the_strict_limb_and_names_its_placeholders(layers) -> No
     # TO:BUS read through CDC 431 and the 411 buffer (washco-transit-431, carried by
     # rulings-1210), Estacada C-1 its yards (clackamas-small-cards) and Cornelius CMU
     # its yards (washington-cities-cards). Only CBD's three remain.
-    assert placeholders == 3, "Washington County CBD's unread yards"
+    # 3 -> 6 on 2026-12-16 (rel20 pack): the state middle-housing path
+    # (steps-allowance-271) admits King City SF, whose front, side and rear yards
+    # the code does not state; they stand as named placeholders.
+    assert placeholders == 6, "Washington County CBD's and King City SF's unread yards"
 
 
 #: Rows placed by hand outside the ported region that mirror an adopted

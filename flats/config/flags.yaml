@@ -2245,6 +2245,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FOUNDATION_STAIR_MOVED]
+  FOUNDATION-STAIR-SHARED:
+    description: "The building fits only on its half-foot allowance, and the precast steps land on the parking court only on theirs, so one plan would use both allowances on the same strip of ground: more than half a foot together. No other placement does better. Whether a plan may use both at once is not answered yet (coordinator 2026-12-15, rulings.yaml 2026-12-15-steps-and-fit-share-the-half-foot), so the lot is held yellow, neither green nor red."
+    kind: categorical
+    risk: possible
+    severity: 3
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "A survey that gives the lot a few more inches, or an answer to the open question, settles it"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_STAIR_SHARED]
   HISTORIC-LISTING-UNSETTLED:
     description: "The lot appears on a city's, county's or the state's historic list, but whether that protects a building here is not settled: the state may only have surveyed it, the city's list or the code that says what a listing does is not held, the listing is an object rather than a building, or the address only nearly fixes the lot (FOLLOWUPS 87, flats/config/historic/protection.yaml). A protected building would make the lot red under Steph's 2026-10-14 ruling, so it does not stay green on the doubt."
     kind: categorical

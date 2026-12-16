@@ -31,6 +31,7 @@ Run::
 
 from __future__ import annotations
 
+import argparse
 import ctypes
 import json
 import math
@@ -116,6 +117,10 @@ def _round(c):
 
 
 def main() -> None:
+    # Parsed first, so `--help` prints and stops before the held file is rewritten.
+    argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    ).parse_args()
     held = json.loads(HELD.read_text(encoding="utf-8"))
     held["features"] = [f for f in held["features"] if f["properties"].get("HOW") != HOW]
     city = unary_union([shape(f["geometry"]) for f in held["features"] if f["properties"]["HOW"] == "city"])

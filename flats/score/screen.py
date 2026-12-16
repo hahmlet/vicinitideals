@@ -100,6 +100,8 @@ from flats.score.paper import (
     drive_in_side_street_yard,
     door_limit,
     door_turned,
+    endwise_turned_only,
+    endwise_yard_ft,
     entrance_street_named,
     entrance_unsettled,
     faces_the_street,
@@ -1733,6 +1735,10 @@ class LotFacts:
     alley_at_side: bool = False
     alley_rear_whole: bool = False
     alley_rear_run_ft: float | None = None
+    #: This plan stands endwise to the rear alley, its stalls in a column
+    #: along it (:attr:`flats.score.paper.Alley.endwise`): the bridge's, on
+    #: the one try it makes of that plan, never a fact of the lot.
+    alley_endwise: bool = False
     alley_width_ft: float | None = None
     #: Two streets on the lot that really are two (bearings 45 degrees or
     #: more apart, :func:`flats.geom.corner.is_corner`). Read by the court
@@ -2327,6 +2333,7 @@ class LotFacts:
             at_side=self.alley_at_side,
             rear_whole=self.alley_at_rear and self.alley_rear_whole,
             rear_run_ft=self.alley_rear_run_ft if self.alley_at_rear else None,
+            endwise=self.alley_at_rear and self.alley_endwise,
         )
 
 
@@ -4134,6 +4141,12 @@ def _court_beyond_rear(
         got = side_column(design, rules, alley, stalls)
         assert got is not None, "a column court was charged where no side alley offers one"
         court = got[0]
+        yard = endwise_yard_ft(rules, alley)
+        if yard is not None:
+            # A column along a rear alley runs toward a side line, not the
+            # rear one: the yard it may share is that line's, and the strip
+            # the envelope lost there is the same number.
+            return max(0.0, court + (doubt_buffer_ft or 0.0) - yard)
     else:
         court, _court_from_code = court_depth(
             design, rules, alley, stalls, corner=corner, fix=fix
@@ -4983,7 +4996,14 @@ def fit_for(
         axis_required = True
     fit: Fit | None = None
     best_room = -math.inf
-    for option in menu if menu is not None else (across.fixes or (across.fix,)):
+    column = side_column(design, rules, alley) is not None
+    # A plan stood endwise to the rear alley (:attr:`flats.score.paper.Alley.
+    # endwise`) is searched for its column alone: the row behind the building
+    # is the bridge's other tries.
+    endwise = column and alley is not None and alley.endwise
+    axis_required = axis_required or endwise_turned_only(design, rules, alley)
+    options = menu if menu is not None else (across.fixes or (across.fix,))
+    for option in () if endwise else options:
         court = court_across(design, rules, alley, corner=corner, fix=option)
         got = fitter.fit_design(
             design,
@@ -5023,8 +5043,7 @@ def fit_for(
             fit, best_room = dataclasses.replace(got, court_fix=court.fix), room
         if room >= 0:
             break
-    assert fit is not None
-    if side_column(design, rules, alley) is not None:
+    if column:
         beside = fitter.fit_design(
             design,
             axis_required=axis_required,
@@ -5040,8 +5059,9 @@ def fit_for(
         column_room = beside.slack_ft - _court_beyond_rear(
             design, rules, carved_rear_ft, alley, column=True, lot_width_ft=lot_width_ft
         )
-        if column_room > row_room:
+        if fit is None or column_room > row_room:
             fit = dataclasses.replace(beside, column=True)
+    assert fit is not None
     room = fit.slack_ft - _court_beyond_rear(
         design,
         rules,

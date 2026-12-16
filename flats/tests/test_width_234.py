@@ -163,8 +163,14 @@ def test_every_zone_in_the_table_states_an_average_width_on_its_row() -> None:
     assert {z for (j, z) in ZONE_WIDTH_LINES if j == "tualatin"} == {
         "RL", "RML", "RMH", "RH", "RH/HR", "CO"
     }
-    for (jurisdiction, zone), _spec in ZONE_WIDTH_LINES.items():
-        assert jurisdiction == "tualatin"
+    # Forest Grove CC is the one row outside Tualatin, and it names no line at
+    # all: its table states no measure, so the row only turns the city's
+    # building-line width off and the zone is read on its bounds (2026-12-16).
+    others = {k: v for k, v in ZONE_WIDTH_LINES.items() if k[0] != "tualatin"}
+    assert others == {("forest_grove", "CC"): (None, None, None)}
+    for jurisdiction, zone in ZONE_WIDTH_LINES:
+        if jurisdiction != "tualatin":
+            continue
         held = layer.zones[zone].values.get("min_lot_width_ft")
         assert held is not None, zone
         path, _, spec = held.prov.quote.partition("#")
