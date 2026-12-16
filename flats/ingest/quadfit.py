@@ -5596,6 +5596,21 @@ class Screened:
     #: is framed against its street lines (:func:`foundation_checked`). None
     #: before :func:`_screen_lot_once` sets it.
     screened_on: QuadfitLot | None = None
+    #: On a plan RED for want of room for its steps, the YELLOW the last
+    #: tries for that room found (:func:`_foundation_one`). It stands only
+    #: where every later search, each of which asks a RED plan alone, leaves
+    #: the RED (:func:`spared`): a YELLOW found here never hides a GREEN the
+    #: alley's other plan, the strip read again or the building turned has.
+    spare: "Screened | None" = None
+
+
+def spared(got: Sequence[Screened]) -> list[Screened]:
+    """``got``, done being searched, with each plan still RED read as its
+    :attr:`Screened.spare` where it has one of the better colour."""
+    return [
+        s.spare if s.spare is not None and _red(s) and _colour_rank(s.spare) > _colour_rank(s) else s
+        for s in got
+    ]
 
 
 def _room(s: Screened, fitter: Fitter) -> Room | None:
@@ -9848,7 +9863,9 @@ def screen_lot(
 
     Last of all, a plan RED only on where it stands is all of that once more
     with the building turned the other way round, kept where its colour is the
-    better (:func:`flats.ingest.turned.turned_checked`)."""
+    better (:func:`flats.ingest.turned.turned_checked`). A plan RED through
+    all of it on its steps' room alone takes the YELLOW the last tries for
+    that room found, if any (:func:`spared`)."""
     def full(some: Sequence[Design]) -> list[Screened]:
         return _screen_lot_full(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -9861,7 +9878,9 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )
 
-    return turned_checked(lot, designs, full(designs), again=full, first=plain)
+    return spared(
+        turned_checked(lot, designs, full(designs), again=lambda some: spared(full(some)), first=plain)
+    )
 
 
 def _screen_lot_full(
@@ -9882,14 +9901,17 @@ def _screen_lot_full(
             roads=roads, terrain=terrain,
         )
 
-    got = road_range_checked(lot, designs, whole(designs), again=whole)
-    got = street_side_drive_checked(lot, designs, got, again=whole)
+    def answered(some: Sequence[Design]) -> list[Screened]:
+        return spared(whole(some))
+
+    got = road_range_checked(lot, designs, whole(designs), again=answered)
+    got = street_side_drive_checked(lot, designs, got, again=answered)
 
     def unstripped(marked: QuadfitLot, some: Sequence[Design]) -> list[Screened]:
-        return _screen_lot_full(
+        return spared(_screen_lot_full(
             marked, some, rules=_Waived(rules, (STRIP_FIELD,)),  # type: ignore[arg-type]
             policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
-        )
+        ))
 
     def stated(s: Screened) -> float:
         here = s.screened_on or lot
@@ -10115,6 +10137,9 @@ def _screen_lot_whole_once(
             roads=roads, terrain=terrain,
         )
 
+    def answered(some: Sequence[Design] = designs) -> list[Screened]:
+        return spared(once(some))
+
     # The rectangle first, whole; the L only for a plan that still misses
     # on its court, and kept only where it does better (FOLLOWUPS 4(a)).
     kinds: list[str] = []
@@ -10123,13 +10148,13 @@ def _screen_lot_whole_once(
         rect = once()
     finally:
         _ALLEY_TAKEN.reset(log)
-    rect = alley_next_checked(designs, rect, tuple(kinds), again=once)
+    rect = alley_next_checked(designs, rect, tuple(kinds), again=answered)
     got = rect
     if screen_mod.L_COURT and any(court_short(s) for s in rect):
         taken: set[screen_mod.LKey] = set()
         with screen_mod.l_court_pass(taken=taken):
-            ell = {s.design.id: s for s in once()}
-        got = l_court_next(designs, rect, ell, taken, again=once)
+            ell = {s.design.id: s for s in answered()}
+        got = l_court_next(designs, rect, ell, taken, again=answered)
 
     # Then, for a plan whose court still misses, the stalls turned parallel
     # along the back of the court (FOLLOWUPS 92, Steph 2026-12-13): the
@@ -10140,10 +10165,10 @@ def _screen_lot_whole_once(
             lot, some, rules=prules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
         )
-        return foundation_checked(
+        return spared(foundation_checked(
             lot, some, got, rules=prules, policy=policy, relief=relief, step_deg=step_deg,
             roads=roads, terrain=terrain,
-        )
+        ))
 
     return parallel_court_checked(designs, rect, got, again=parallel)
 
@@ -11844,13 +11869,16 @@ def foundation_checked(
     Last, an answer YELLOW only on its doors' spot is screened once more
     with the passing-plan search on, and the plan at another spot taken
     where it passes every check outright (:func:`flats.ingest.passing_plan.
-    passing_spot`; FOLLOWUPS 267).
+    passing_spot`; FOLLOWUPS 267). A plan still RED for want of room for its
+    steps carries the YELLOW the last tries found (:attr:`Screened.spare`).
     """
     if terrain is None:
         return got
     out: list[Screened] = []
     for design, s in zip(designs, got):
         used: list[bool] = []
+        stood: dict[Any, Screened] = {}
+        spare: tuple[Screened, str, bool] | None = None
 
         @contextlib.contextmanager
         def reading(rows: str, street: bool) -> Iterator[None]:
@@ -11863,9 +11891,13 @@ def foundation_checked(
                 _STREET_ENTRANCE_USED.reset(tokens[2])
 
         def run(rows: str, street: bool = True) -> Screened:
+            nonlocal spare
             with reading(rows, street):
-                return _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
-                                       step_deg=step_deg, roads=roads, terrain=terrain)
+                one = _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
+                                      step_deg=step_deg, roads=roads, terrain=terrain, stood=stood)
+            if one.spare is not None and spare is None:
+                spare = (one.spare, rows, street)
+            return one
 
         # The objective rows first. Where the answer is worse than green and
         # the steps landed somewhere, the same search with every setback
@@ -11913,8 +11945,15 @@ def foundation_checked(
         # every check wins (FOLLOWUPS 267; Steph 2026-11-03, rulings.yaml
         # 2026-11-03-green-plan-beats-yellow-preferred), its steps read by
         # the rows the answer was read by.
-        with reading(rows, street):
-            out.append(passing_plan.passing_spot(answer, again=again, cap=lambda x: _capped(x, terrain)))
+        def passed(x: Screened, rows: str, street: bool) -> Screened:
+            with reading(rows, street):
+                return passing_plan.passing_spot(x, again=again, cap=lambda y: _capped(y, terrain))
+
+        answer = passed(answer, rows, street)
+        if spare is not None and _colour_rank(answer) < _GREEN_RANK:
+            kept = passed(*spare)
+            answer = kept if _colour_rank(kept) == _GREEN_RANK else dataclasses.replace(answer, spare=kept)
+        out.append(answer)
     return out
 
 
@@ -11944,9 +11983,24 @@ def _foundation_one(
     step_deg: float,
     roads: Any,
     terrain: Any,
+    stood: dict[Any, Screened] | None = None,
 ) -> Screened:
-    """One design's answer in :func:`foundation_checked`."""
+    """One design's answer in :func:`foundation_checked`. ``stood`` keeps each
+    placement screened with room kept, so the step rows read one after the
+    other (:data:`_STEP_ROWS`) never screen the same placement twice; only
+    strips standing on the required yards turn on the rows."""
     first = _capped(s, terrain)
+    stood = {} if stood is None else stood
+
+    def stand(kept: StairRoom) -> Screened:
+        on_yards = kept.yard_risers > 0 and kept.lot_ft > 0 and not kept.spot
+        key = (kept, (_STEP_ROWS.get(), _STREET_ENTRANCE_ON.get()) if on_yards else None)
+        if key not in stood:
+            (stood[key],) = _screen_lot_plain(
+                lot, [design.reserving(kept)], rules=rules, policy=policy, relief=relief,
+                step_deg=step_deg, roads=roads, terrain=terrain,
+            )
+        return stood[key]
 
     def placed(cur: Screened, kept: StairRoom | None) -> Screened:
         while kept is not None or (foundation_cap.stair_hits(cur) and not (
@@ -11956,12 +12010,8 @@ def _foundation_one(
                 kept = foundation_cap.next_room(cur)
                 if kept is None:
                     return foundation_cap.no_room(cur)
-            (alt,) = _screen_lot_plain(
-                lot, [design.reserving(kept)], rules=rules, policy=policy, relief=relief,
-                step_deg=step_deg, roads=roads, terrain=terrain,
-            )
+            cur = _capped(stand(kept), terrain)
             kept = None
-            cur = _capped(alt, terrain)
             # Red only where the first placement was already red, on the
             # same checks (a porch the pod lacks at every spot): not the
             # room's doing, so the room is still widened where the steps
@@ -11984,18 +12034,19 @@ def _foundation_one(
     answer = first if cur is first else foundation_cap.reconciled(first, cur)
     answer = _other_stair_fixes(first, cur, answer, placed)
     if _stair_red(answer) and _red(answer):
-        near = foundation_cap.near_room(cur)
-        if near is not None:
-            got = foundation_cap.reconciled(first, placed(first, near))
-            if _colour_rank(got) > _colour_rank(answer):
-                return got
-        slid = stair_slide.slid_room(
+        # The last tries: a GREEN stands; a YELLOW is kept beside the RED, for
+        # the searches still to come (:attr:`Screened.spare`).
+        def better(kept: StairRoom | None) -> Screened | None:
+            if kept is None:
+                return None
+            got = foundation_cap.reconciled(first, placed(first, kept))
+            return got if _colour_rank(got) > _colour_rank(answer) else None
+
+        got = better(foundation_cap.near_room(cur)) or better(stair_slide.slid_room(
             (cur, first), lambda x: foundation_cap.facts_of(x, terrain=terrain, **cap_inputs(x))
-        )
-        if slid is not None:
-            got = foundation_cap.reconciled(first, placed(first, slid))
-            if _colour_rank(got) > _colour_rank(answer):
-                return got
+        ))
+        if got is not None:
+            return got if _colour_rank(got) == _GREEN_RANK else dataclasses.replace(answer, spare=got)
     return answer
 
 

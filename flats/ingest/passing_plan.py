@@ -202,6 +202,8 @@ def passing_spot(s: Any, *, again: Callable[[Any], Any], cap: Callable[[Any], An
     capped (``cap``), where that passes every check outright
     (:func:`passes_outright`) at another spot -- or, for a RED first
     answer, fails nothing there (:func:`opens_yellow`): YELLOW."""
+    if s.design.stairs is not None and s.design.stairs.spot:
+        return s  # stood on one spot read door by door (stair_slide): no other is open to it
     red = red_on_doors(s)
     if not (red or may_clear(s)):
         return s

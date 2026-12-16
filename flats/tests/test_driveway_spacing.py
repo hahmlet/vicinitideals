@@ -571,6 +571,23 @@ def test_the_bridge_reads_beaverton_by_the_lots_zone(tmp_path, monkeypatch) -> N
     assert seen == {"0": 1, "1": 2}
 
 
+def test_the_bridge_hands_on_each_frontages_own_answer(tmp_path, monkeypatch) -> None:
+    """``driveway_spacing_at`` (flats.ingest.side_drive) comes back through the
+    loader with the lot's answer, and with each second reading's."""
+    at = (((0.0, 0.0, 50.0, 0.0),), ds.CLEAR, ((60.0, 25.0),))
+
+    def fake(edges, bearings, network, cmap, rules, *a, **k):
+        a[-1].append(at)
+        return ds.CLEAR, "stub"
+
+    monkeypatch.setattr(ds, "read_lot", fake)
+    sans = json.dumps({"k": {"tier": "clean", "edges": [], "front_bearings": []}})
+    rows = [_row(100.0, 200.0, TLID="A", jurisdiction="beaverton", zone="RMA", sans_drive_json=sans)]
+    assert with_driveway_spacing(rows, None, tmp_path / "none.parquet") == 1
+    assert (rows[0]["driveway_spacing"], rows[0]["driveway_spacing_at"]) == (ds.CLEAR, (at,))
+    assert rows[0]["driveway_spacing_sans"] == {"k": (ds.CLEAR, "stub", (at,))}
+
+
 def test_beaverton_s12_does_not_reach_other_zones() -> None:
     bv = ds.rules_for(BEAVERTON)
     for zone in ("GC", "SC-HDR", "TC-MU", None, ""):

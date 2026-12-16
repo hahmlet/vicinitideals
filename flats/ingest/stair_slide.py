@@ -109,7 +109,9 @@ def _slides(s: Any) -> bool:
     drawing = s.drawing or {}
     if s.fit is None or not s.fit.column or s.envelope is None or s.envelope.geom is None:
         return False
-    if not drawing.get("fits") or drawing.get("tight") or not (drawing.get("building") and drawing.get("room")):
+    if not drawing.get("fits") or drawing.get("tight") or drawing.get("drive"):
+        return False
+    if not (drawing.get("building") and drawing.get("room")):
         return False
     return all(b.check == fc.STAIR_CHECK for x in (s.screening, s.signed) for b in x.binds)
 
