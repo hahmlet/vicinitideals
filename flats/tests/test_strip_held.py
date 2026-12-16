@@ -89,7 +89,7 @@ def test_the_plan_read_without_the_strip_is_kept_as_drawn_else_yellow_never_red(
     the RED stands."""
     got = [SimpleNamespace(name=f"red{i}", held=i > 0, red=True, rules={}) for i in range(4)]
     designs = ["d0", "d1", "d2", "d3"]
-    monkeypatch.setattr(qf, "_strip_held_red", lambda s, lot: s.held)
+    monkeypatch.setattr(qf, "_strip_held_red", lambda s, lot, strip_ft=None: s.held)
     monkeypatch.setattr(qf, "_red", lambda s: s.red)
     monkeypatch.setattr(qf, "strip_drawn_clear", lambda a, lot, rules: a.clear)
     seen: list[tuple[str, list[str]]] = []
@@ -107,16 +107,50 @@ def test_the_plan_read_without_the_strip_is_kept_as_drawn_else_yellow_never_red(
                 out.append(SimpleNamespace(name=f"waived{i}", red=i == 3, clear=False))
         return out
 
-    out = qf.strip_held_checked(_Lot(), designs, got, again=again)
+    out = qf.strip_held_checked(_Lot(), designs, got, again=again, stated=lambda s: 6.0)
     assert [s.name for s in out] == ["red0", "drawn1", "waived2", "red3"]
     assert seen == [("drawn", ["d1", "d2", "d3"]), ("waived", ["d2", "d3"])]
 
 
+def _read_waived(*checks: str) -> SimpleNamespace:
+    """An answer :func:`flats.ingest.quadfit.strip_waived` read without the
+    strip: its own rules state none."""
+    s = _s(*checks, strip=0.0)
+    s.facts = _Facts(strip_waived=True)
+    return s
+
+
+def test_a_red_already_read_without_the_strip_is_read_the_whole_way(monkeypatch) -> None:
+    """1S102CC02700 and 323 more (rel19-fix move read, finding 2): the curb
+    was waived, then the steps found no room. Its rules say 0 ft, so the
+    width comes off the zone's; only the reading without the strip is asked,
+    never the drawn one -- measured against 0 ft any plan is clear, and it
+    would come out GREEN."""
+    stuck = _read_waived(foundation_cap.STAIR_CHECK)
+    lot = _Lot()
+    assert not qf._strip_held_red(stuck, lot)
+    assert qf._strip_held_red(stuck, lot, 6.0)
+    assert not qf._strip_held_red(stuck, lot, 0.0)  # the zone keeps no strip
+    monkeypatch.setattr(qf, "strip_drawn_clear", lambda *a: pytest.fail("measured against a strip of 0 ft"))
+    asked = []
+
+    def again(marked, some):
+        asked.append((marked.facts.strip_drawn, marked.facts.strip_waived, list(some)))
+        return [_s("fit_ft") if d == "still red" else SimpleNamespace(**vars(yellow)) for d in some]
+
+    yellow = _s()
+    yellow.screening = yellow.signed = _view(red=False)
+    out = qf.strip_held_checked(lot, ["d", "still red"], [stuck, stuck], again=again, stated=lambda s: 6.0)
+    assert asked == [(False, True, ["d", "still red"])]
+    assert out[0].signed.colour is fp.Colour.yellow and out[1] is stuck
+
+
 def test_nothing_strip_held_is_never_read_again(monkeypatch) -> None:
-    monkeypatch.setattr(qf, "_strip_held_red", lambda s, lot: False)
+    monkeypatch.setattr(qf, "_strip_held_red", lambda s, lot, strip_ft=None: False)
+    monkeypatch.setattr(qf, "_red", lambda s: True)
 
     def again(marked, some):
         raise AssertionError("read again")
 
     got = [SimpleNamespace(name="x")]
-    assert qf.strip_held_checked(_Lot(), ["d0"], got, again=again) is got
+    assert qf.strip_held_checked(_Lot(), ["d0"], got, again=again, stated=lambda s: 6.0) is got
