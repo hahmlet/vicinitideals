@@ -252,6 +252,33 @@ def test_no_plan_is_tried_where_none_could_help(monkeypatch) -> None:
     assert out is red
 
 
+def test_the_steps_room_is_looked_for_in_the_townhouse_form_too(corpus, design) -> None:
+    """1N1E24BC21300: 3.5 ft to spare as apartments, 5.5 as townhouses, whose
+    stalls Portland lets be 8.5 ft wide; the steps want 3.7."""
+    s = _screen(corpus, design, _lot(corpus, 80, 100, alley_ft=10.0))
+    assert s.forms["kept"] == q.APARTMENT and s.forms["townhomes"]["colour"] != "red"
+    asked = []
+
+    def again(designs):
+        asked.append(designs[0].plat)
+        return [s]
+
+    assert q._other_form(design, s, again) is None and not asked  # its steps have room
+    hit = {"door": "front door 2", "risers": 4, "run_ft": 6.25, "hits": "yard", "by_ft": 3.7}
+    failed = q.foundation_cap.no_room(
+        dataclasses.replace(s, foundation={"stair_room": {"hits": [hit], "need": {}}})
+    )
+    assert q._red(failed) and q._stair_red(failed)
+    got = q._other_form(design, failed, again)
+    assert asked == [q.Plat.unit_lots]
+    assert got is not None and got.forms["kept"] == q.TOWNHOMES
+    assert q.LAND_DIVISION in {f.code for f in got.signed.flags}
+    # RED as townhouses as well, or never in question: the answer stands.
+    assert q._other_form(design, failed, lambda d: [failed]) is None
+    shut = dataclasses.replace(failed, forms={**failed.forms, "townhomes": {"colour": "red"}})
+    assert q._other_form(design, shut, again) is None
+
+
 def test_a_column_the_alley_does_not_reach_is_read_off_it(corpus, design) -> None:
     """The same drawing, on a lot whose alley stops short of the stalls."""
     s = _screen(corpus, design, _lot(corpus, 80, 100))

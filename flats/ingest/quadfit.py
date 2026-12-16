@@ -6339,7 +6339,8 @@ def alley_next_checked(
     them, and the best answer kept, never one that is RED. ``taken`` is the
     kinds handed on not RED: none, and no plan stood to begin with, so there
     is nothing to go on to. Every check runs on the plan kept exactly as on
-    any other; nothing is carried over from the one that failed."""
+    any other; nothing is carried over from the one that failed. Last, for a
+    column whose steps find no room, the townhouse form (:func:`_other_form`)."""
     if not taken:
         return got
     out = list(got)
@@ -6367,9 +6368,35 @@ def alley_next_checked(
                 _ALLEY_TAKEN.reset(log)
             if not _red(alt) and (best is None or _front_rank(alt)[:3] < _front_rank(best)[:3]):
                 best = alt
+        if best is None and ALLEY_ENDWISE in seen:
+            best = _other_form(design, s, again)
         if best is not None:
             out[i] = best
     return out
+
+
+def _other_form(
+    design: Design, s: Screened, again: Callable[[Sequence[Design]], list[Screened]]
+) -> Screened | None:
+    """The townhouse form's answer on a lot whose apartment form, kept on a
+    tie before the steps were worked (:func:`townhouse_checked`), came out
+    RED for want of room for them; None where it is RED too, or was not in
+    question. Where the code lets a townhouse's stalls be narrower (Portland,
+    8.5 ft for 9) the column beside an endwise building is that much shorter,
+    and the difference is room for the steps (1N1E24BC21300: 3.7 ft wanted,
+    3.5 ft to spare, 5.5 ft as townhouses)."""
+    forms = s.forms or {}
+    if (
+        not _stair_red(s)
+        or design.plat is not Plat.one_lot
+        or forms.get("kept") != APARTMENT
+        or (forms.get(TOWNHOMES) or {}).get("colour") in (None, flag_plan.Colour.red.value)
+    ):
+        return None
+    (alt,) = again([townhouse(design)])
+    if _red(alt):
+        return None
+    return dataclasses.replace(land_division_flagged(alt), forms=forms_record(s, alt, kept=TOWNHOMES))
 
 
 def _backs_onto_alley(s: Screened, fitter: Fitter) -> bool:
