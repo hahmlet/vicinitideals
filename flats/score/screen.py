@@ -4329,19 +4329,36 @@ def _l_court(
     stalls, aisle, standoff and room to turn, fix by fix in the menu's
     order (least paving first) -- standing against the lane's outer edge so
     the lane runs onto its aisle, the plan :class:`flats.fit.turning.Court`
-    proves. Only a plan with a lane beside the building: a court fed across
-    a side yard (a side street, a side alley) or from an alley behind has
-    no lane edge to stand against, and those stay the rectangle. Any alley
-    keeps the rectangle too, so the partial-alley stretch and the column
-    (FOLLOWUPS 3(c)) never meet an L.
+    proves. A court fed across a side yard (a side street, a side alley)
+    has no lane edge to stand against, and stays the rectangle.
+
+    A row of stalls backing straight out into a REAR alley has no lane at
+    all, so it needs none to stand against (FOLLOWUPS 281, rear-l-court
+    2026-12-16: 1N1E08CD17500, 1N1E16BB05300): it stands behind either end
+    of the building's strip. That only while the alley is the court's aisle
+    (:func:`flats.score.paper.court_depth` charged the back-out); where the
+    court stands against the alley is the bridge's to read, as for the
+    rectangle (:func:`flats.fit.draw.stretch_window`). A plan stood endwise
+    to the alley has its own column, and no L. An alley the code does not
+    send the driveway to changes nothing: the lane comes in from the
+    street, and so does the L's.
     """
-    if not (l_court_live() and design.parking.parks) or alley is not None:
+    if not (l_court_live() and design.parking.parks):
         return None
+    if alley is not None and alley.endwise:
+        return None
+    fed = alley_fed(rules, alley)
     across = court_across(design, rules, alley, corner=corner)
     withheld = _L_WITHHELD.get()
     for option in menu if menu is not None else (across.fixes or (across.fix,)):
         court = court_across(design, rules, alley, corner=corner, fix=option)
-        if court.lane_ft <= 0 or not court.stalls:
+        if not court.stalls:
+            continue
+        if fed:
+            _, used = court_depth(design, rules, alley, corner=corner, fix=court.fix)
+            if court.lane_ft > 0 or "parking_alley_backout_ft" not in used:
+                continue
+        elif court.lane_ft <= 0:
             continue
         skip = frozenset(o for d, f, o in withheld if d == design.id and f == court.fix)
         lane_ov = side_yard_lane_overlap_ft(rules, court.lane_ft, corner=corner)

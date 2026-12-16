@@ -1110,24 +1110,36 @@ def stretch_window(
     (:func:`flats.ingest.quadfit._screen_on`). ``short_ft`` is
     :func:`draw`'s: the windows a fit that is short by less than the
     tolerance is drawn in."""
-    if fit.across_ft is None or court_depth_ft <= 0 or fit.court_across_ft is not None:
-        # An L court is never fed by an alley (FOLLOWUPS 4(a)).
+    if fit.across_ft is None or court_depth_ft <= 0:
         return False
     if fit.orientation is Orientation.depth_facing:
         deep_b = width_ft
     else:
         deep_b = depth_ft
     over = max(0.0, court_depth_ft - max(court_beyond_ft, 0.0))
+    # An L court (FOLLOWUPS 281) stands behind one end of the building's
+    # strip: the stretch is read behind the COURT, not the whole strip.
+    l_ft = fit.court_across_ft
     for grid in fitter.grids:
         res = grid.res
         w_cells = cells_for(fit.across_ft, res)
-        need = cells_for(max(deep_b + max(court_beyond_ft, 0.0) - max(short_ft, 0.0), res), res)
-        masks = fitter.court_masks(grid, need, w_cells, over)
-        if masks is None:
+        l_cells = None
+        if l_ft is None:
+            need = cells_for(max(deep_b + max(court_beyond_ft, 0.0) - max(short_ft, 0.0), res), res)
+        else:
+            need = cells_for(deep_b, res)
+            l_cells = (
+                cells_for(court_beyond_ft, res) if court_beyond_ft > 1e-9 else 0,
+                cells_for(l_ft, res),
+            )
+        ways = _ways(grid, need, w_cells, fitter, over, l_cells)
+        if ways is None:
             continue
         segs = _lines_local(stretch.lines, grid)
-        for low in (True, False):
-            hits = np.argwhere(masks[0 if low else 1])
+        for (low, left), way in ways.items():
+            if l_ft is None and not left:
+                continue  # the rectangle's court spans the room either side
+            hits = np.argwhere(way)
             if not len(hits):
                 continue
             wx0 = grid.minx + hits[:, 1] * res
@@ -1136,10 +1148,12 @@ def stretch_window(
                 far = wy0 + deep_b + court_depth_ft
             else:
                 far = wy0 + need * res - deep_b - court_depth_ft
-            if _on_stretch(
-                wx0 - court_overlap_ft, wx0 + fit.across_ft, far, stretch, segs,
-                1.0 if low else -1.0,
-            ).any():
+            cx0, cx1 = (
+                (wx0 - court_overlap_ft, wx0 + fit.across_ft)
+                if l_ft is None
+                else _l_span(wx0, fit.across_ft, l_ft, court_overlap_ft, left)
+            )
+            if _on_stretch(cx0, cx1, far, stretch, segs, 1.0 if low else -1.0).any():
                 return True
     return False
 
@@ -1740,12 +1754,16 @@ def draw(
     # THE L (FOLLOWUPS 4(a)): the window is the building's strip and the
     # court stands behind it against the lane's outer edge, as the fit found
     # it (:meth:`Fitter.fit_l`) -- the same masks, so a fit the search passed
-    # is one the drawing places.
+    # is one the drawing places. With no lane, only a court a rear alley
+    # serves as the aisle (``stretch``), behind either end of the strip
+    # (FOLLOWUPS 281).
     l_ft = fit.court_across_ft if fit.court_across_ft is not None else 0.0
     l_cells: tuple[int, int] | None = None
     l_len = 0.0
     if l_ft > 0:
-        if beside_band_ft > 0 or court_depth_ft <= 0 or lane_ft <= 0 or side_drive:
+        if beside_band_ft > 0 or court_depth_ft <= 0 or side_drive:
+            return None
+        if lane_ft <= 0 and stretch is None:
             return None
         c_d = cells_for(court_beyond_ft, res) if court_beyond_ft > 1e-9 else 0
         l_cells = (c_d, cells_for(l_ft, res))

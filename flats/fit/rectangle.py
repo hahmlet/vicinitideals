@@ -760,6 +760,10 @@ class Fitter:
         turning ledger (:class:`flats.fit.turning.Court`) models, and no
         other -- a court centred on the strip, or against the building's
         far end (a T, or a court the lane does not meet), is never tried.
+        With no lane (``lane_ft`` 0: a row of stalls backing straight out
+        into a rear alley, FOLLOWUPS 281) the court stands behind either end
+        of the building; which windows stand it against the alley is the
+        caller's to read (:func:`flats.fit.draw.stretch_window`).
         ``beyond_ft`` is the court's depth the envelope must hold behind
         the strip (:func:`flats.score.screen._court_beyond_rear`) and
         ``over_ft`` its run past that onto the rear-yard ground, as for

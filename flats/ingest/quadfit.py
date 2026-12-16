@@ -15366,6 +15366,11 @@ def outdoor_square(
     plans = [(drawn.building, p) for p in drawn.paved] or [
         (drawn.building, drawn.lane, drawn.court, _column_way(here, fit, drawn.court))
     ]
+    if fit.court_across_ft is not None and alley_stretch(here, design, got, env, fit) is not None:
+        # An L court backing into the rear alley (FOLLOWUPS 281) may stand
+        # well off it: the ground its cars cross is paved like the stalls.
+        way = _swept_out(drawn.court, [line for run in _aisle_runs(here) for line in run])
+        plans = [(*p, way) for p in plans]
     return _largest_left(here, got, side, street, front_ft, fit, plans)
 
 
@@ -15374,14 +15379,20 @@ def _column_way(here: QuadfitLot, fit: Fit, court: Any) -> Any:
     stalls to it: the drawn column swept straight out to the alley, past the
     lot line (the lot clips it). Vehicle area like the stalls, so no outdoor
     square stands on it. None for any other plan."""
-    if not (fit.column and here.facts.alley_endwise) or court is None or court.is_empty:
+    if not (fit.column and here.facts.alley_endwise):
+        return None
+    return _swept_out(court, _column_lines(here))
+
+
+def _swept_out(court: Any, alley: Sequence[tuple[float, float, float, float]]) -> Any:
+    """``court`` and the ground straight out from it to the ``alley`` lines,
+    past the lot line: what its cars drive over. None for no court."""
+    if court is None or court.is_empty:
         return None
     import shapely
     from shapely import affinity
 
-    lines = shapely.MultiLineString(
-        [((x1, y1), (x2, y2)) for x1, y1, x2, y2 in _column_lines(here)]
-    )
+    lines = shapely.MultiLineString([((x1, y1), (x2, y2)) for x1, y1, x2, y2 in alley])
     ring = list(court.exterior.coords)
     mid = court.centroid
     best = None
@@ -15467,6 +15478,10 @@ def _court_drawn(
         gap_ft=gap,
         side_drive=side_drive,
         flank_gap_ft=design.flank_reserve_ft,
+        # An L with no lane stands where its rear alley is (FOLLOWUPS 281).
+        stretch=(
+            alley_stretch(here, design, got, env, fit) if fit.court_across_ft is not None else None
+        ),
         **_column_draw(design, got, alley, fit, here),
     )
 
