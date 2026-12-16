@@ -935,6 +935,31 @@ def test_a_hair_past_the_lot_line_does_not_excuse_a_whole_yard() -> None:
     assert open_["hits"] == [] and [h["hits"] for h in open_["tight"]] == [fc.LOT_LINE]
 
 
+def test_a_wider_yard_row_never_lends_the_court_a_second_half_foot() -> None:
+    """The half foot a tight fit and steps on the court share (coordinator
+    2026-12-15) holds whatever the yards open: a judgement row and a street
+    entrance's whole yard change where steps may stand in a yard, never what
+    the fit already used up behind the wall."""
+    fr, run, front = frame(RING, STREET), _run_ft(2), RING[0][1]
+    back = max(p[1] for p in RING)
+    near = back + run - 0.3  # the back unit runs 0.3 ft onto the stalls
+    court = [[0.0, near], [92.0, near], [92.0, 85.0], [0.0, 85.0], [0.0, near]]
+    strict, opened = shapely.box(-5, front, 95, 90), shapely.box(-5, front - 20, 95, 90)
+    doors = SimpleNamespace(doors=[_door("front", 20.0, 2), _door("back", 20.0, 2)])
+    lot = shapely.box(-10, front - 20, 100, 90)
+    kw = dict(lot=lot, court=court, lane=None, standoff_ft=0.0, beside=False)
+    for reading in (
+        dict(yards={0: opened}, strict_yards={0: strict}),
+        dict(yards={0: strict}, street_yards={0: opened}, street_lines=STREET),
+        dict(yards={0: opened}),
+        dict(yards={0: strict}, street_yards={0: opened}, strict_yards={0: strict}, street_lines=STREET),
+    ):
+        alone = fc.stair_room_of(fr, doors, FS, fit_miss_ft=0.1, **reading, **kw)
+        assert alone["hits"] == [] and [h["hits"] for h in alone["tight"]] == [fc.COURT], reading
+        both = fc.stair_room_of(fr, doors, FS, fit_miss_ft=0.4, **reading, **kw)
+        assert [h["hits"] for h in both["hits"]] == [fc.COURT] and "tight" not in both, reading
+
+
 def test_two_readings_of_one_lot_never_share_a_key(plain_lines) -> None:
     """The key names which setbacks each riser count keeps in each reading:
     the street entrance on, off and no row at all are three keys."""
