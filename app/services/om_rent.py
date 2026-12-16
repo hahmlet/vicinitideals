@@ -7,7 +7,8 @@ Steph's rules (12-14, from Willamette Pointe):
    the deal takes the statement's rent and keeps RUBS and other income as
    their own lines. Each unit's rent is scaled by the same share, so the
    units add up to the statement's rent.
-2. A unit the rent roll lists with no current rent is leased, its rent just
+2. A unit the rent roll lists with no current rent, left blank or printed as
+   $0 (vacant, or the manager's), is leased, its rent just
    not in yet: it gets what the statement's rent leaves after the listed
    units, shared evenly when there are several. When that leaves nothing
    believable (the statement left the unit out too), its printed market rent,
@@ -108,11 +109,11 @@ def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
             name = (ln.values() or {}).get("name") or "unit"
             if use_remainder:
                 rent = _cents(each)
-                ln.basis = (f"no current rent printed: the statement's rent less the listed units"
+                ln.basis = (f"no current rent on the rent roll: the statement's rent less the listed units"
                             f"{', shared evenly' if blank_units > 1 else ''}")
             elif ln.market_rent is not None:
                 rent = ln.market_rent
-                ln.basis = "no current rent printed: its market rent"
+                ln.basis = "no current rent on the rent roll: its market rent"
             else:
                 same = [monthly[id(o)] for o in listed
                         if (o.values() or {}).get("name") == name for _ in range(_count(o))]
@@ -120,8 +121,8 @@ def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
                 if not pool:
                     continue
                 rent = _cents(sum(pool, Decimal(0)) / len(pool))
-                ln.basis = ("no current rent printed: the average of its unit type" if same
-                            else "no current rent printed: the average listed rent")
+                ln.basis = ("no current rent on the rent roll: the average of its unit type" if same
+                            else "no current rent on the rent roll: the average listed rent")
             ln.rent_set = float(rent)
             given.setdefault((_money(rent), ln.basis.split(": ", 1)[1]), []).extend(
                 [name] * _count(ln))

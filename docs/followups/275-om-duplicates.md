@@ -47,16 +47,14 @@
 - Loans with a typed-in amount do not change when the price does.
 - Dates on the OM Inbox are UTC (an evening email shows the next day).
 
-## Live 12-16 (5f8d2bf72), and one question
+## Live 12-16 (5f8d2bf72)
 
 - Smoke and the live E2E passed (`E2E_OM_MERGE_ID=4d26df96-3dd0-4f04-a263-1033eddfd5c5`,
   Fran-Mar; looks, never merges). That deal holds no rents or expenses, so the
   merge would add all 22 units and 6 expense lines.
-- **Steph to decide:** a unit the rent roll PRINTS at $0 (Fran-Mar: one vacant,
-  asking $1,550; one manager's, $1,515) stays at $0. The 12-14 rule fills only a
-  unit whose rent is blank (`om_rent.settle_rents`, `printed_rent is None`).
-  Options: fill both, with the review page saying so (recommended: a vacant or
-  employee unit still has a market rent, and any free rent is a cost of its own),
-  fill the vacant one only, or leave both at $0.
+- **Units printed at $0** (Fran-Mar: one vacant, asking $1,550; the manager's,
+  $1,515): Steph 12-16, already answered by the 12-14 rule for units with no
+  current rent. A printed $0 now counts as no current rent (`OmLine.printed_rent`);
+  an OM read before this needs "Read again" to pick it up. Don't re-ask.
 - Review-page parser limit (e7648c8ba): a typed "1e999999" can no longer slow the
   merge page; a typed non-number no longer replaces the OM's figure.

@@ -122,7 +122,8 @@ LINE_ITEM_INSTRUCTIONS = (
     "prints no rents. "
     "Leave a part empty when the OM does not print it (e.g. "
     "`unit | 2BR/1BA ; 20 ; ; $1,550`). A unit the rent roll lists with no "
-    "current rent (vacant, a model, or left blank) goes on a line of its own "
+    "current rent (vacant, a model, the manager's, printed as $0 or left "
+    "blank) goes on a line of its own "
     "with the rent part empty and its market rent, if printed, as the fifth "
     "part (e.g. `unit | 2/1.5 ; 1 ; 931 ; ; $1,499`); never leave such a unit out.\n"
     "- income | income as printed ; annual amount as printed\n"
@@ -300,11 +301,16 @@ class OmLine:
 
     @property
     def printed_rent(self) -> Decimal | None:
-        return _money(self._part(3)) if self.kind == "unit" else None
+        """The unit's current rent; None when blank or printed as $0.
+
+        A $0 is a unit with no current rent like any other (a vacant unit, the
+        manager's): Steph 12-14 and 12-16, filled by ``om_rent.settle_rents``.
+        """
+        return (_money(self._part(3)) or None) if self.kind == "unit" else None
 
     @property
     def market_rent(self) -> Decimal | None:
-        return _money(self._part(4)) if self.kind == "unit" else None
+        return (_money(self._part(4)) or None) if self.kind == "unit" else None
 
     @property
     def prefill(self) -> bool:
