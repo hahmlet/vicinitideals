@@ -71,8 +71,9 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from dataclasses import field as dataclass_field
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
 
@@ -86,7 +87,10 @@ from flats.geom.corridor import (
     Lines,
     _abreast,
     _dataset_path,
-    _fronted,
+    abreast_of,
+    feet_of,
+    fronted_each,
+    fronts_of,
 )
 from flats.geom.edges import BEARING_CLUSTER_TOL_DEG, EdgeClass, LotEdges, bearing_deg, bearing_delta
 
@@ -894,18 +898,23 @@ _TYPES: dict[str, str] = {
 _DIRECTIONS = frozenset({"N", "S", "E", "W", "NE", "NW", "SE", "SW"})
 
 
-def street_key(label: object) -> str:
-    """A street's name as a code, a city's map and Metro's file can be
-    compared on: upper case, directions dropped, the street type abbreviated,
-    anything in brackets (a code's "(55th Ave. to Stanley Ave.)") left out.
-    ``""`` for no name."""
-    text = re.sub(r"\([^)]*\)", " ", str(label or "")).upper().replace(".", " ")
+@lru_cache(maxsize=65536)
+def _street_key(label: str) -> str:
+    text = re.sub(r"\([^)]*\)", " ", label).upper().replace(".", " ")
     words = [_TYPES.get(w, w) for w in text.split()]
     while words and words[0] in _DIRECTIONS:
         words = words[1:]
     while words and words[-1] in _DIRECTIONS:
         words = words[:-1]
     return " ".join(words)
+
+
+def street_key(label: object) -> str:
+    """A street's name as a code, a city's map and Metro's file can be
+    compared on: upper case, directions dropped, the street type abbreviated,
+    anything in brackets (a code's "(55th Ave. to Stanley Ave.)") left out.
+    ``""`` for no name."""
+    return _street_key(str(label or ""))
 
 
 def _street_label(props: dict[str, Any]) -> str:
@@ -927,12 +936,12 @@ def build(
     lines: Sequence[Any],
     kinds: Sequence[str],
     names: Sequence[object],
-    streets: Sequence[Any],
+    streets: Sequence[Any] | Lines,
     street_names: Sequence[object],
     types: Sequence[int | None],
     ranks: Sequence[int | None] = (),
     unlisted: int | None = None,
-    osm: Sequence[Any] = (),
+    osm: Sequence[Any] | Lines = (),
     osm_classes: Sequence[str] = (),
     key: str = "",
     access: bool = True,
@@ -943,30 +952,140 @@ def build(
 ) -> ClassMap:
     """A class map from its parts (what :func:`load_class_maps` reads, and
     what a test draws). ``ranks`` defaults to none; ``osm`` is
-    OpenStreetMap's roads, each with its ``fclass`` in ``osm_classes``."""
+    OpenStreetMap's roads, each with its ``fclass`` in ``osm_classes``. Either
+    may come already indexed (:class:`~flats.geom.corridor.Lines`, one entry
+    of ``types`` or ``osm_classes`` per line kept), so that the maps reading
+    one whole file share it."""
     keep = [i for i, g in enumerate(lines) if g is not None and not g.is_empty]
     held = Lines.build([lines[i] for i in keep], [names[i] for i in keep])
-    road = [i for i, g in enumerate(streets) if g is not None and not g.is_empty]
-    osm_ix = [i for i, g in enumerate(osm) if g is not None and not g.is_empty]
-    osm_kept = [osm[i] for i in osm_ix]
+    if isinstance(streets, Lines):
+        roads, road_types = streets, tuple(types)
+    else:
+        road = [i for i, g in enumerate(streets) if g is not None and not g.is_empty]
+        roads = Lines.build([streets[i] for i in road], [street_names[i] for i in road])
+        road_types = tuple(types[i] for i in road)
+    osm_roads: Lines | None
+    if isinstance(osm, Lines):
+        osm_roads, kept_classes = (osm if osm.lines else None), tuple(osm_classes)
+    else:
+        osm_ix = [i for i, g in enumerate(osm) if g is not None and not g.is_empty]
+        osm_roads = Lines.build([osm[i] for i in osm_ix]) if osm_ix else None
+        kept_classes = tuple(osm_classes[i] for i in osm_ix)
     ranked = list(ranks) if ranks else [None] * len(lines)
     return ClassMap(
         serves=tuple(serves),
         lines=held,
         kinds=tuple(kinds[i] for i in keep),
-        streets=Lines.build([streets[i] for i in road], [street_names[i] for i in road]),
-        types=tuple(types[i] for i in road),
+        streets=roads,
+        types=road_types,
         ranks=tuple(ranked[i] for i in keep),
         unlisted=unlisted,
         unlisted_osm=unlisted_osm,
-        osm=Lines.build(osm_kept) if osm_kept else None,
-        osm_classes=tuple(osm_classes[i] for i in osm_ix),
+        osm=osm_roads,
+        osm_classes=kept_classes,
         key=key,
         access=access,
         by_name=by_name,
         through_access=through_access,
         untyped=tuple(bool(untyped[i]) for i in keep) if any(untyped) else (),
     )
+
+
+def _stamp(path: Path) -> tuple[int, int]:
+    """A file's size and time, so that a kept reading of it is never an older
+    file's."""
+    got = path.stat()
+    return got.st_size, got.st_mtime_ns
+
+
+@dataclass(frozen=True)
+class _Roads:
+    """Metro's street file, indexed: the lines that have a shape, and each
+    one's label (as the file spells it) and type."""
+
+    lines: Lines
+    labels: tuple[str, ...]
+    types: tuple[int | None, ...]
+
+
+@lru_cache(maxsize=1)
+def _load_roads(path: str, size: int, mtime_ns: int) -> _Roads:
+    """Metro's street file, read once for every map of a run."""
+    from shapely.geometry import shape
+
+    from flats.ingest.delta import iter_features
+
+    geoms: list[Any] = []
+    labels: list[str] = []
+    types: list[int | None] = []
+    for f in iter_features(Path(path)):
+        if not f.get("geometry"):
+            continue
+        g = shape(f["geometry"])
+        if g.is_empty:
+            continue
+        p = f.get("properties") or {}
+        geoms.append(g)
+        labels.append(_street_label(p))
+        types.append(_type_of(p))
+    return _Roads(Lines.build(geoms, labels), tuple(labels), tuple(types))
+
+
+@lru_cache(maxsize=1)
+def _load_osm(path: str, size: int, mtime_ns: int) -> tuple[Lines, tuple[str, ...]]:
+    """OpenStreetMap's roads, indexed, and each one's ``fclass``, read once."""
+    from shapely.geometry import shape
+
+    from flats.ingest.delta import iter_features
+
+    geoms: list[Any] = []
+    classes: list[str] = []
+    for f in iter_features(Path(path)):
+        if not f.get("geometry"):
+            continue
+        g = shape(f["geometry"])
+        if g.is_empty:
+            continue
+        geoms.append(g)
+        classes.append(str((f.get("properties") or {}).get("fclass") or ""))
+    return Lines.build(geoms), tuple(classes)
+
+
+def _roads_near(geoms: Sequence[Any], roads: _Roads, reach: float) -> list[int]:
+    """The streets meeting ``unary_union(geoms).buffer(reach)``, in file order.
+
+    That one shape took minutes to draw for a county's map, and all but a few
+    streets are plainly inside or outside it: a street ``reach`` less
+    :data:`_BUFFER_SLACK_FT` from the lines meets it, one as far beyond it does
+    not. Only the few between are asked, of the buffer of each nearby piece:
+    the whole buffer is those buffers' union."""
+    import numpy as np
+    import shapely
+    from shapely.ops import unary_union
+
+    parts = shapely.get_parts(unary_union(list(geoms)))
+    tree = roads.lines.tree
+    sure = set(tree.query(parts, predicate="dwithin", distance=reach - _BUFFER_SLACK_FT)[1].tolist())
+    part, road = tree.query(parts, predicate="dwithin", distance=reach + _BUFFER_SLACK_FT)
+    unsure: dict[int, list[int]] = {}
+    for p, i in zip(part.tolist(), road.tolist()):
+        if i not in sure:
+            unsure.setdefault(i, []).append(p)
+    drawn: dict[int, Any] = {}
+    for i, near in unsure.items():
+        for p in near:
+            if p not in drawn:
+                drawn[p] = parts[p].buffer(reach)
+            if drawn[p].intersects(roads.lines.lines[i]):
+                sure.add(i)
+                break
+    return np.sort(np.fromiter(sure, dtype=np.int64, count=len(sure))).tolist()
+
+
+#: How far a drawn buffer's edge may sit from the true distance: GEOS cuts its
+#: arcs into chords (a quarter foot at 210 ft) and simplifies the line it
+#: buffers by a hundredth of the distance (2.1 ft).
+_BUFFER_SLACK_FT = 6.0
 
 
 def load_class_maps(
@@ -980,7 +1099,6 @@ def load_class_maps(
     maps, :mod:`flats.geom.driveway_spacing`, which feed no other rule).
     """
     from shapely.geometry import shape
-    from shapely.ops import unary_union
 
     from flats.ingest.delta import iter_features
     from flats.ingest.sources import load_pipeline
@@ -991,8 +1109,7 @@ def load_class_maps(
     roads_path = _dataset_path(sources, manifest, STREETS_KEY)
     if not roads_path.is_file():
         return ()
-    osm_lines: list[Any] | None = None
-    osm_classes: list[str] = []
+    roads: _Roads | None = None
     out: list[ClassMap] = []
     for key, spec in (CLASS_MAPS if specs is None else specs).items():
         if spec.traced:
@@ -1017,41 +1134,36 @@ def load_class_maps(
         props = [f.get("properties") or {} for f in feats]
         if not geoms:
             continue
-        zone = unary_union(geoms).buffer(CORRIDOR_REACH_FT + FRONT_REACH_FT)
-        roads, labels, types = [], [], []
-        for f in iter_features(roads_path):
-            if not f.get("geometry"):
-                continue
-            g = shape(f["geometry"])
+        if roads is None:
+            roads = _load_roads(str(roads_path), *_stamp(roads_path))
+        osm: Lines | Sequence[Any] = ()
+        osm_classes: tuple[str, ...] = ()
+        streets: Lines | Sequence[Any] = roads.lines
+        labels, types = roads.labels, roads.types
+        if spec.unlisted is None:
+            near = _roads_near(geoms, roads, CORRIDOR_REACH_FT + FRONT_REACH_FT)
+            streets = [roads.lines.lines[i] for i in near]
+            labels = tuple(roads.labels[i] for i in near)
+            types = tuple(roads.types[i] for i in near)
+        else:
             # A map that draws only its classified streets ranks the streets
             # it leaves out, and those are the ones far from a classified
             # road, so it keeps Metro's whole file (FOLLOWUPS 60).
-            if spec.unlisted is None and not g.intersects(zone):
-                continue
-            p = f.get("properties") or {}
-            roads.append(g)
-            labels.append(_street_label(p))
-            types.append(_type_of(p))
-        if spec.unlisted is not None and osm_lines is None:
-            osm_lines = []
             osm_path = _dataset_path(sources, manifest, OSM_ROADS_KEY)
             if osm_path.is_file():
-                for f in iter_features(osm_path):
-                    if f.get("geometry"):
-                        osm_lines.append(shape(f["geometry"]))
-                        osm_classes.append(str((f.get("properties") or {}).get("fclass") or ""))
+                osm, osm_classes = _load_osm(str(osm_path), *_stamp(osm_path))
         out.append(
             build(
                 serves,
                 geoms,
                 [class_kind(p.get(spec.field), spec) for p in props],
                 [street_key(p.get(spec.name_field)) if spec.name_field else _street_label(p) for p in props],
-                roads,
+                streets,
                 labels,
                 types,
                 [class_rank(p.get(spec.field), spec) for p in props],
                 spec.unlisted,
-                osm_lines if spec.unlisted is not None and osm_lines else (),
+                osm,
                 osm_classes,
                 key,
                 spec.access,
@@ -1067,25 +1179,39 @@ def load_class_maps(
 def _beside(point: Any, own: float, cmap: ClassMap) -> tuple[int | None, list[int]]:
     """The RLIS street a lot line abuts at ``point`` (None where none runs
     beside it) and the TSP lines on that street abreast of the point."""
+    return _beside_each([point], own, cmap)[0]
+
+
+def _beside_each(
+    points: Sequence[Any], own: float, cmap: ClassMap, fronts: Sequence[int | None] | None = None
+) -> list[tuple[int | None, list[int]]]:
+    """:func:`_beside` at every one of ``points``; ``fronts``, the street each
+    abuts where the caller has read it."""
+    if fronts is None:
+        fronts = fronted_each(points, own, cmap.streets)
     if cmap.by_name:
-        return _beside_named(point, own, cmap)
-    s = _fronted(point, own, cmap.streets)
-    if s is None:
-        return None, []
-    street, name = cmap.streets.lines[s], cmap.streets.names[s]
-    foot = street.interpolate(street.project(point))
-    found: list[int] = []
-    for i in cmap.lines.near(point, CORRIDOR_REACH_FT):
-        line = cmap.lines.lines[i]
-        if not _abreast(line, point, own, CORRIDOR_REACH_FT):
-            continue
-        if (name and name == cmap.lines.names[i]) or line.distance(foot) <= COINCIDE_FT:
-            found.append(i)
-    return s, found
+        return [_beside_named(p, own, cmap, s) for p, s in zip(points, fronts)]
+    out: list[tuple[int | None, list[int]]] = [(s, []) for s in fronts]
+    at = [k for k, s in enumerate(fronts) if s is not None]
+    if not at:
+        return out
+    here = [points[k] for k in at]
+    beside = abreast_of(here, own, cmap.lines, CORRIDOR_REACH_FT)
+    if not any(beside):
+        return out
+    on: list[int] = [fronts[k] for k in at]  # type: ignore[misc]
+    feet = feet_of(here, on, cmap.streets)
+    for n, k in enumerate(at):
+        name = cmap.streets.names[on[n]]
+        for i, _ in beside[n]:
+            if (name and name == cmap.lines.names[i]) or cmap.lines.lines[i].distance(feet[n]) <= COINCIDE_FT:
+                out[k][1].append(i)
+    return out
 
 
-def _beside_named(point: Any, own: float, cmap: ClassMap) -> tuple[int | None, list[int]]:
-    """:func:`_beside` on a map whose lines carry street names.
+def _beside_named(point: Any, own: float, cmap: ClassMap, s: int | None) -> tuple[int | None, list[int]]:
+    """:func:`_beside` on a map whose lines carry street names; ``s``, the
+    street the lot line abuts at ``point``.
 
     The street is Metro's centreline the lot line abuts at ``point``. A TSP
     line is on it where the two carry the same name (:func:`street_key`), the
@@ -1098,7 +1224,6 @@ def _beside_named(point: Any, own: float, cmap: ClassMap) -> tuple[int | None, l
     within :data:`~flats.geom.corridor.COINCIDE_FT`); where the names
     differ, :func:`_named_edge_rank` falls back to position for a street no
     same-named line reads."""
-    s = _fronted(point, own, cmap.streets)
     if s is None:
         return None, []
     street = cmap.streets.lines[s]
@@ -1145,10 +1270,9 @@ def _coincident_rank(at: Sequence[tuple[Any, int]], own: float, cmap: ClassMap) 
     return max(ranks) if ranks else None
 
 
-def _kind_at(point: Any, own: float, cmap: ClassMap) -> str:
-    """The class of the street a lot line abuts at ``point``: ``"local"``,
-    ``"other"`` or ``""`` (unread)."""
-    s, lines = _beside(point, own, cmap)
+def _kind_of(s: int | None, lines: Sequence[int], cmap: ClassMap) -> str:
+    """The class at a point beside street ``s`` with the TSP ``lines`` on it:
+    ``"local"``, ``"other"`` or ``""`` (unread)."""
     found = {cmap.kinds[i] for i in lines}
     if s is None or len(found) != 1:
         return ""
@@ -1158,22 +1282,22 @@ def _kind_at(point: Any, own: float, cmap: ClassMap) -> str:
     return kind
 
 
-def _osm_agrees(point: Any, own: float, s: int, cmap: ClassMap) -> bool:
-    """Whether OpenStreetMap also calls the RLIS street ``s`` residential at
-    ``point``: some OpenStreetMap road runs abreast of the lot line on that
-    street, and every one that does is residential. A busier class there, a
-    street with no OpenStreetMap road, or a snapshot without the roads is not
-    agreement. ``service`` roads are ignored and never agree on their own."""
+def _osm_agrees(points: Sequence[Any], own: float, on: Sequence[int], cmap: ClassMap) -> bool:
+    """Whether OpenStreetMap also calls the RLIS street (``on``) residential at
+    every one of ``points``: some OpenStreetMap road runs abreast of the lot
+    line on that street, and every one that does is residential. A busier
+    class there, a street with no OpenStreetMap road, or a snapshot without
+    the roads is not agreement. ``service`` roads are ignored and never agree
+    on their own."""
     if cmap.osm is None:
         return False
-    foot = cmap.streets.lines[s].interpolate(cmap.streets.lines[s].project(point))
-    found: set[str] = set()
-    for i in cmap.osm.near(point, CORRIDOR_REACH_FT):
-        line = cmap.osm.lines[i]
-        if line.distance(foot) <= COINCIDE_FT and _abreast(line, point, own, CORRIDOR_REACH_FT):
-            found.add(cmap.osm_classes[i])
-    found.discard("service")
-    return bool(found) and found <= OSM_LOCAL
+    feet = feet_of(points, on, cmap.streets)
+    for beside, foot in zip(abreast_of(points, own, cmap.osm, CORRIDOR_REACH_FT), feet):
+        found = {cmap.osm_classes[i] for i, _ in beside if cmap.osm.lines[i].distance(foot) <= COINCIDE_FT}
+        found.discard("service")
+        if not found or not found <= OSM_LOCAL:
+            return False
+    return True
 
 
 def _rank_at(point: Any, own: float, cmap: ClassMap) -> int | None:
@@ -1193,7 +1317,20 @@ def _rank_at(point: Any, own: float, cmap: ClassMap) -> int | None:
     on one street (a class changing at a corner) give the busier one, the
     wider right-of-way; any unranked line there (a Freeway, an "Other")
     leaves the point unread."""
-    s, lines = _beside(point, own, cmap)
+    return _rank_of(point, own, *_beside(point, own, cmap), cmap)
+
+
+def _rank_of(point: Any, own: float, s: int | None, lines: list[int], cmap: ClassMap) -> int | None:
+    """:func:`_rank_at` of a point whose street and TSP lines are read."""
+    rank, quiet = _drawn_rank(s, lines, cmap)
+    if quiet and not _osm_agrees([point], own, [s], cmap):  # type: ignore[list-item]
+        return None
+    return rank
+
+
+def _drawn_rank(s: int | None, lines: list[int], cmap: ClassMap) -> tuple[int | None, bool]:
+    """The rank at a point beside street ``s`` with the TSP ``lines`` on it,
+    and whether it stands only if OpenStreetMap agrees (:func:`_osm_agrees`)."""
     # A street the map draws only with no type (every line abreast untyped)
     # is read as one it leaves out (Steph 2026-12-07, "trust if both agree");
     # a typed line beside it keeps the lines as drawn.
@@ -1202,44 +1339,124 @@ def _rank_at(point: Any, own: float, cmap: ClassMap) -> int | None:
     if cmap.by_name:
         named = [cmap.ranks[i] for i in lines]
         if not named or None in named:
-            return None
-        return max(named)  # type: ignore[type-var]
+            return None, False
+        return max(named), False  # type: ignore[type-var]
     if not lines and s is not None and cmap.unlisted is not None:
-        if cmap.types[s] in RLIS_LOCAL and (not cmap.unlisted_osm or _osm_agrees(point, own, s, cmap)):
-            return cmap.unlisted
-        return None
+        if cmap.types[s] in RLIS_LOCAL:
+            return cmap.unlisted, cmap.unlisted_osm
+        return None, False
     found = {cmap.ranks[i] for i in lines}
     if len(found) != 1:
-        return None
-    return next(iter(found))
+        return None, False
+    return next(iter(found)), False
 
 
-def _samples(edge: Sequence[float]) -> tuple[list[Any], float] | None:
-    from shapely.geometry import Point
+@lru_cache(maxsize=4096)
+def _samples_of(x1: float, y1: float, x2: float, y2: float) -> tuple[tuple[Any, ...], float] | None:
+    import shapely
 
-    x1, y1, x2, y2 = (float(v) for v in edge[:4])
     if x1 == x2 and y1 == y2:
         return None
     k = SAMPLES + 1
-    points = [Point(x1 + (x2 - x1) * i / k, y1 + (y2 - y1) * i / k) for i in range(1, k)]
-    return points, bearing_deg(x1, y1, x2, y2)
+    points = shapely.points([(x1 + (x2 - x1) * i / k, y1 + (y2 - y1) * i / k) for i in range(1, k)])
+    return tuple(points), bearing_deg(x1, y1, x2, y2)
+
+
+def _samples(edge: Sequence[float]) -> tuple[tuple[Any, ...], float] | None:
+    """:data:`~flats.geom.corridor.SAMPLES` points along a lot line, its ends
+    excluded, and its bearing; None for a line of no length."""
+    x1, y1, x2, y2 = (float(v) for v in edge[:4])
+    return _samples_of(x1, y1, x2, y2)
+
+
+class _Read:
+    """What :func:`edge_rank` has read off one map. Beside the map, not on it:
+    a map copied with one field changed must not carry the other's answers."""
+
+    def __init__(self, cmap: ClassMap) -> None:
+        self.cmap = cmap
+        self.ranks: dict[tuple[float, float, float, float], int | None] = {}
+        self.as_drawn: ClassMap | None = None
+
+
+#: :class:`_Read` by the map's identity; the map is held with it, so an
+#: identity is never another map's. Bounded both ways.
+_READ: dict[int, _Read] = {}
+_READ_MAPS = 64
+_READ_EDGES = 50_000
+
+
+def _read_of(cmap: ClassMap) -> _Read:
+    got = _READ.get(id(cmap))
+    if got is None or got.cmap is not cmap:
+        if len(_READ) >= _READ_MAPS:
+            _READ.clear()
+        got = _READ[id(cmap)] = _Read(cmap)
+    return got
+
+
+def forget_maps() -> None:
+    """Let go of the street files and of every map a reading was kept for. The
+    bridge calls it once its lots are loaded: the run screens for hours after,
+    in the memory they would hold."""
+    _READ.clear()
+    _load_roads.cache_clear()
+    _load_osm.cache_clear()
+    _samples_of.cache_clear()
+
+
+def as_drawn(cmap: ClassMap) -> ClassMap:
+    """``cmap`` with every street it omits unread (:attr:`ClassMap.unlisted`
+    None): the same map each time it is asked, so its readings are kept."""
+    if cmap.unlisted is None:
+        return cmap
+    read = _read_of(cmap)
+    if read.as_drawn is None:
+        read.as_drawn = replace(cmap, unlisted=None)
+    return read.as_drawn
 
 
 def edge_rank(edge: Sequence[float], cmap: ClassMap) -> int | None:
     """One street lot line's class rank, where every sample point reads the
     same one; None otherwise. A map matched by name reads the line as
-    :func:`_named_edge_rank` does."""
+    :func:`_named_edge_rank` does. Read once per line and map: the lots round
+    one junction all ask for the same legs of the street they meet."""
+    x1, y1, x2, y2 = (float(v) for v in edge[:4])
+    key = (x1, y1, x2, y2)
+    ranks = _read_of(cmap).ranks
+    if key in ranks:
+        return ranks[key]
+    if len(ranks) >= _READ_EDGES:
+        ranks.clear()
+    got = ranks[key] = _read_edge_rank(key, cmap)
+    return got
+
+
+def _read_edge_rank(edge: tuple[float, float, float, float], cmap: ClassMap) -> int | None:
     got = _samples(edge)
     if got is None:
         return None
     points, own = got
+    fronts = fronts_of(edge, points, own, cmap.streets)
     if cmap.by_name:
-        return _named_edge_rank(edge, points, own, cmap)
-    ranks = {_rank_at(p, own, cmap) for p in points}
-    return ranks.pop() if len(ranks) == 1 else None
+        return _named_edge_rank(edge, points, own, cmap, fronts)
+    ranks: set[int | None] = set()
+    quiet: list[int] = []
+    for k, (s, lines) in enumerate(_beside_each(points, own, cmap, fronts)):
+        rank, if_agreed = _drawn_rank(s, lines, cmap)
+        ranks.add(rank)
+        if rank is None or len(ranks) > 1:
+            return None
+        if if_agreed:
+            quiet.append(k)
+    if quiet and not _osm_agrees([points[k] for k in quiet], own, [fronts[k] for k in quiet], cmap):  # type: ignore[misc]
+        return None
+    return ranks.pop()
 
 
-def _named_edge_rank(edge: Sequence[float], points: Sequence[Any], own: float, cmap: ClassMap) -> int | None:
+def _named_edge_rank(
+    edge: Sequence[float], points: Sequence[Any], own: float, cmap: ClassMap, fronts: Sequence[int | None]
+) -> int | None:
     """One street lot line's rank on a map matched by name.
 
     Each sample point names the street beside it (Metro's centreline) and
@@ -1259,8 +1476,8 @@ def _named_edge_rank(edge: Sequence[float], points: Sequence[Any], own: float, c
 
     streets: dict[str, list[int]] = {}
     at: dict[str, list[tuple[Any, int]]] = {}
-    for p in points:
-        s, lines = _beside_named(p, own, cmap)
+    for p, front in zip(points, fronts):
+        s, lines = _beside_named(p, own, cmap, front)
         if s is None:
             continue
         name = street_key(cmap.streets.names[s])
@@ -1449,16 +1666,12 @@ def access_record(
 def edge_class(edge: Sequence[float], cmap: ClassMap) -> str:
     """One street lot line ``(x1, y1, x2, y2)``: ``"local"`` when every
     sample point is, ``"other"`` when every one is, else ``""``."""
-    from shapely.geometry import LineString, Point
-
-    x1, y1, x2, y2 = (float(v) for v in edge[:4])
-    if LineString([(x1, y1), (x2, y2)]).length <= 0:
+    got = _samples(edge)
+    if got is None:
         return ""
-    own = bearing_deg(x1, y1, x2, y2)
-    kinds = {
-        _kind_at(Point(x1 + (x2 - x1) * k / (SAMPLES + 1), y1 + (y2 - y1) * k / (SAMPLES + 1)), own, cmap)
-        for k in range(1, SAMPLES + 1)
-    }
+    points, own = got
+    fronts = fronts_of(edge, points, own, cmap.streets)
+    kinds = {_kind_of(s, lines, cmap) for s, lines in _beside_each(points, own, cmap, fronts)}
     return kinds.pop() if len(kinds) == 1 else ""
 
 
@@ -1498,6 +1711,7 @@ __all__ = [
     "class_rank",
     "edge_class",
     "edge_rank",
+    "forget_maps",
     "load_class_maps",
     "measured_access",
     "observed_local_street",

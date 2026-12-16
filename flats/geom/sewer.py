@@ -310,12 +310,16 @@ def read_lots(
     return [judge(ft(own[i]), ft(other[i]), bool(in_area[i]), layer_ids[i], spec) for i in range(n)]
 
 
-def with_sewer(rows: Iterable[dict[str, Any]], sources: Path | None, layer_id_of: Any) -> dict[str, int]:
+def with_sewer(
+    rows: Iterable[dict[str, Any]], sources: Path | None, layer_id_of: Any, log: Any = None
+) -> dict[str, int]:
     """Write :data:`ROW_STATE`, :data:`ROW_MAIN_FT` and :data:`ROW_WHY` onto
     every row, in place; the count per state. A row with no shape is
     UNMEASURED (it carries the flag, never a silent "served"). Nothing without
     a snapshot (the bridge refuses one missing a layer)."""
     import shapely
+
+    from flats.ingest import load_rows
 
     counts = dict.fromkeys(STATES, 0)
     if sources is None:
@@ -328,8 +332,13 @@ def with_sewer(rows: Iterable[dict[str, Any]], sources: Path | None, layer_id_of
         return counts
     rows = list(rows)
     shaped = [r for r in rows if r.get("lot_wkb")]
-    readings = read_lots(
-        [shapely.from_wkb(r["lot_wkb"]) for r in shaped], [layer_id_of(r) for r in shaped], maps, spec
+    readings = load_rows.each_run(
+        shaped,
+        lambda run: read_lots(
+            [shapely.from_wkb(r["lot_wkb"]) for r in run], [layer_id_of(r) for r in run], maps, spec
+        ),
+        label="public sewer",
+        log=log,
     )
     for row, got in zip(shaped, readings, strict=True):
         row[ROW_STATE] = got.state
