@@ -252,7 +252,7 @@ from flats.ingest.flatter import (
 )
 from flats.ingest import porch
 from flats.ingest.normalize import zone_for
-from flats.ingest.wall_openings import wall_openings_checked
+from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
     ACROSS_STREET_CONDITIONS,
     CONDITIONS,
@@ -6314,9 +6314,46 @@ def _endwise_plan(
             return None
         drawn = drawing_for(s, got[1].only((s.fit.angle_deg,)))
         if not court_off_stretch(s, drawn or {}):
-            return got
+            return _off_the_line(got, drawn, args, kw)
         pool = [a for a in pool if not math.isclose(a, s.fit.angle_deg, abs_tol=1e-6)]
     return None
+
+
+def _off_the_line(
+    got: tuple[Screened, Fitter], drawn: Mapping[str, Any] | None, args: tuple[Any, ...], kw: dict[str, Any]
+) -> tuple[Screened, Fitter]:
+    """``got`` -- an endwise plan -- stood with its long walls the distance
+    off the side line at which the code lets a wall have doors and windows
+    (``wall_opening_min_ft``), where it is drawn nearer and the lot has the
+    room; else as it was, for the check to answer (:mod:`flats.ingest.
+    wall_openings`, which moves only plans with a lane beside the building:
+    1S2E16CC12600, a zone with no side setback and 13 ft to spare, stood on
+    its side line). Kept through the steps' room
+    (:attr:`flats.designs.model.StairRoom.lot_ft`), which every later
+    placement only widens."""
+    s, fitter = got
+    floor = screen_mod.wall_opening_floor(s.rules)
+    room = args[1].stairs or StairRoom()
+    if floor is None or room.lot_ft >= floor:
+        return got
+
+    def gap(x: Screened, at: Mapping[str, Any] | None) -> float | None:
+        return wall_opening_gap(dataclasses.replace(x, drawing=dict(at or {})))
+
+    near = gap(s, drawn)
+    if near is None or near >= floor:
+        return got
+    kept = args[1].reserving(room.model_copy(update={"lot_ft": floor}))
+    alt = _screen_aisle(
+        args[0], kept, *args[2:], **kw, aisle=0.0, facing=(s.fit.angle_deg,), endwise=True
+    )
+    if _red(alt[0]) or not alt[0].fit.column or alt[0].fit.angle_deg is None:
+        return got
+    at = drawing_for(alt[0], alt[1].only((alt[0].fit.angle_deg,)))
+    clear = gap(alt[0], at)
+    if clear is None or clear < floor or court_off_stretch(alt[0], at or {}):
+        return got
+    return alt
 
 
 def alley_next_checked(

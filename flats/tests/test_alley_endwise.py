@@ -288,3 +288,29 @@ def test_a_column_the_alley_does_not_reach_is_read_off_it(corpus, design) -> Non
         stub, facts=dataclasses.replace(stub.facts, alley_endwise=True, alley_rear_run_ft=0.0)
     )
     assert q.court_off_stretch(dataclasses.replace(s, lot=stub), s.drawing)
+
+
+@pytest.mark.parametrize("zone", ["CE", "CM2"])
+def test_the_long_wall_stands_off_the_side_line_where_the_lot_has_the_room(
+    corpus, design, monkeypatch, zone
+) -> None:
+    """1S2E16CC12600's shape: a lot between two others, no side setback, just
+    too narrow for the 80 ft face to the street, a 10 ft alley. The plan was drawn with the doors' wall on the side
+    line, nearer than a wall with openings may stand, and 13 ft to spare, so
+    the lot was RED."""
+    x, y = X0 + 79, Y0 + 100
+    edges = [[X0, Y0, x, Y0, "F"], [x, Y0, x, y, "S"], [x, y, X0, y, "A"], [X0, y, X0, Y0, "S"]]
+    beside = {"z": [["portland", zone]], "split": 0, "none": 0}
+    lot = _lot(
+        corpus, 79, 100, zone=zone, alley_ft=10.0, edges_json=json.dumps(edges),
+        neighbour_zones_json=json.dumps([None, beside, beside, beside]),
+    )
+    s = _screen(corpus, design, lot)
+    floor = q.screen_mod.wall_opening_floor(s.rules)
+    assert floor is not None
+    assert s.signed.colour is Colour.yellow and not s.signed.binds  # a side door: a person looks
+    assert q._alley_kind(s) == q.ALLEY_ENDWISE
+    assert q.wall_opening_gap(s) >= floor
+    monkeypatch.setattr(q, "_off_the_line", lambda got, *_: got)
+    before = _screen(corpus, design, lot)
+    assert before.signed.colour is Colour.red
