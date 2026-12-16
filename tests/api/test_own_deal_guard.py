@@ -19,6 +19,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import require_own_deal
 from app.api.main import create_app
 from app.models.deal import OperatingExpenseLine, UseLine, UseLinePhase
+from app.models.opportunity import Opportunity
+from app.models.org import User
+from app.models.portfolio import Portfolio
 from app.models.project import Project
 from tests.conftest import (
     seed_deal_model_with_financials,
@@ -29,12 +32,7 @@ from tests.conftest import (
 
 _HX = {"hx-request": "true"}
 
-# Routers whose ids are checked another way, with what checks them.
-_CHECKED_ELSEWHERE = (
-    "/portfolios/",  # no org column of its own; scoped by its queries
-    "/ui/portfolios/",
-    "/ui/portfolio",
-)
+_OWNED = ("model_id", "deal_id", "project_id", "opportunity_id", "portfolio_id", "org_id")
 
 
 async def _two_deals(session: AsyncSession) -> dict:
@@ -63,9 +61,7 @@ def test_every_route_with_a_deal_id_carries_the_guard() -> None:
     for route in create_app().routes:
         if not isinstance(route, APIRoute):
             continue
-        if not any(f"{{{n}}}" in route.path for n in ("model_id", "deal_id", "opportunity_id")):
-            continue
-        if any(part in route.path for part in _CHECKED_ELSEWHERE):
+        if not any(f"{{{n}}}" in route.path for n in _OWNED):
             continue
         if not any(d.call is require_own_deal for d in route.dependant.dependencies):
             bare.append(route.path)
@@ -92,6 +88,45 @@ async def test_reading_another_orgs_deal_is_404(
     assert (await client.get(url, headers=_HX)).status_code != 404
     set_client_auth(client, deals["b"]["user"])
     assert (await client.get(url, headers=_HX)).status_code == 404
+
+
+async def test_a_shared_listing_shows_each_org_only_its_own_deals(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """A market listing nobody owns is open to every org; the deals on it are not."""
+    deals = await _two_deals(session)
+    shared = await session.get(Opportunity, deals["a"]["opp"])
+    shared.org_id = None
+    (await session.get(Project, deals["b"]["project"])).opportunity_id = shared.id
+    await session.commit()
+    for key in ("a", "b"):
+        set_client_auth(client, deals[key]["user"])
+        for path in ("opportunities", "projects"):
+            rows = (await client.get(f"/api/{path}/{shared.id}/models")).json()
+            assert [r["id"] for r in rows] == [str(deals[key]["model"])]
+        summary = (await client.get(f"/api/projects/{shared.id}/summary")).json()
+        assert summary["active_deal_model_id"] == str(deals[key]["model"])
+        other = "b" if key == "a" else "a"
+        page = await client.get(f"/models/{deals[key]['model']}/builder", follow_redirects=True)
+        assert page.status_code == 200
+        assert str(deals[other]["model"]) not in page.text
+
+
+async def test_lists_stop_at_the_callers_org(client: AsyncClient, session: AsyncSession) -> None:
+    deals = await _two_deals(session)
+    a_user = await session.get(User, deals["a"]["user"])
+    theirs = Portfolio(org_id=a_user.org_id, name="A's portfolio")
+    session.add(theirs)
+    await session.commit()
+    a_org = a_user.org_id
+    set_client_auth(client, deals["b"]["user"])
+    assert (await client.get("/api/portfolios", params={"org_id": str(a_org)})).json() == []
+    assert (await client.get(f"/api/portfolios/{theirs.id}/summary")).status_code == 404
+    assert (await client.get("/api/projects", params={"org_id": str(a_org)})).json() == []
+    listed = {r["id"] for r in (await client.get("/api/listings")).json()}
+    assert str(deals["a"]["opp"]) not in listed and str(deals["b"]["opp"]) in listed
+    assert (await client.get(f"/api/orgs/{a_org}/users")).status_code == 404
+    assert [u["id"] for u in (await client.get("/api/users")).json()] == [str(deals["b"]["user"])]
 
 
 async def test_the_operators_key_still_reaches_every_org(

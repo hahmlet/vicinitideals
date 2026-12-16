@@ -616,8 +616,8 @@ async def create_deal(
             org_id = UUID(org_id_raw)
         except ValueError:
             pass
-    if org_id is None and user is not None:
-        org_id = user.org_id
+    if user is not None and (org_id is None or settings.org_isolation_enabled):
+        org_id = user.org_id  # with isolation on, never another org from the form
     if org_id is None:
         return HTMLResponse(
             "<p class='text-muted'>No organization on your account. Complete account setup first.</p>",
@@ -639,6 +639,14 @@ async def create_deal(
             opportunity = await session.get(Opportunity, UUID(opp_id_raw))
         except ValueError:
             pass
+        if (
+            opportunity is not None
+            and settings.org_isolation_enabled
+            and opportunity.org_id not in (None, org_id)
+        ):
+            return HTMLResponse(
+                "<p class='text-muted'>Opportunity not found.</p>", status_code=404,
+            )
 
     if opportunity is None and listing is not None:
         # ScrapedListing IS the Opportunity (single-table inheritance) —
@@ -648,7 +656,7 @@ async def create_deal(
             select(Deal)
             .join(Scenario, Scenario.deal_id == Deal.id)
             .join(Project, Project.scenario_id == Scenario.id)
-            .where(Project.opportunity_id == listing.id)
+            .where(Project.opportunity_id == listing.id, Deal.org_id == org_id)
             .limit(1)
         )).scalar_one_or_none()
         if existing_listing_deal is not None:

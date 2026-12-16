@@ -8,19 +8,19 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, OrgLimit, require_own_deal
 from app.models.cashflow import CashFlow, PeriodType
-from app.models.deal import Scenario, OperationalInputs
+from app.models.deal import Deal, Scenario, OperationalInputs
 from app.models.project import Project
 from app.models.org import Organization
 from app.models.portfolio import GanttEntry, GanttPhase, Portfolio, PortfolioProject
 from app.schemas.portfolio import GanttEntryRead, PortfolioCreate, PortfolioRead
 
-router = APIRouter(tags=["portfolios"])
+router = APIRouter(tags=["portfolios"], dependencies=[Depends(require_own_deal)])
 
 ZERO = Decimal("0")
 PHASE_SEQUENCE: tuple[PeriodType, ...] = (
@@ -54,10 +54,12 @@ PHASE_ORDER = {phase.value: index for index, phase in enumerate(PHASE_SEQUENCE)}
 async def list_portfolios(
     session: DBSession,
     response: Response,
+    org_limit: OrgLimit,
     org_id: UUID | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> list[PortfolioRead]:
+    org_id = org_limit or org_id
     total_stmt = select(func.count()).select_from(Portfolio)
     if org_id is not None:
         total_stmt = total_stmt.where(Portfolio.org_id == org_id)
@@ -104,9 +106,11 @@ async def list_portfolios(
 
 
 @router.post("/portfolios", response_model=PortfolioRead, status_code=status.HTTP_201_CREATED)
-async def create_portfolio(payload: PortfolioCreate, session: DBSession) -> Portfolio:
+async def create_portfolio(
+    payload: PortfolioCreate, session: DBSession, org_limit: OrgLimit
+) -> Portfolio:
     organization = await session.get(Organization, payload.org_id)
-    if organization is None:
+    if organization is None or org_limit not in (None, organization.id):
         raise HTTPException(status_code=404, detail="Organization not found")
 
     portfolio = Portfolio(**payload.model_dump())
@@ -285,7 +289,13 @@ async def _resolve_portfolio_deal_model(
             selectinload(Scenario.operational_outputs),
         )
         .join(Project, Project.scenario_id == Scenario.id)
-        .where(Project.opportunity_id == portfolio_project.project_id)
+        .join(Deal, Deal.id == Scenario.deal_id)
+        .where(
+            Project.opportunity_id == portfolio_project.project_id,
+            # a shared listing can carry another org's deal as well
+            Deal.org_id == select(Portfolio.org_id)
+            .where(Portfolio.id == portfolio_project.portfolio_id).scalar_subquery(),
+        )
         .order_by(Scenario.is_active.desc(), Scenario.version.desc(), Scenario.created_at.desc())
     )
     models = list(result.scalars())

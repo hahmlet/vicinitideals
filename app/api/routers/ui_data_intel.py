@@ -23,7 +23,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, OrgLimit
 from app.models.broker import Broker, Brokerage
 from app.models.deal import Deal, Scenario
 from app.models.project import Project
@@ -497,7 +497,9 @@ async def listing_raw_json(listing_id: UUID, session: DBSession) -> PlainTextRes
 
 
 @router.get("/ui/listings/{listing_id}/detail", response_class=HTMLResponse)
-async def listing_detail(request: Request, listing_id: UUID, session: DBSession) -> HTMLResponse:
+async def listing_detail(
+    request: Request, listing_id: UUID, session: DBSession, org_limit: OrgLimit
+) -> HTMLResponse:
     listing = await session.get(
         ScrapedListing, listing_id,
         options=[
@@ -509,13 +511,16 @@ async def listing_detail(request: Request, listing_id: UUID, session: DBSession)
     l = _build_listing_row(listing)
     # Resolve linked deal — listing IS the opportunity; find deal via Scenario→Project path
     if listing.org_id:
-        deal_row = (await session.execute(
+        deal_stmt = (
             select(Deal.id)
             .join(Scenario, Scenario.deal_id == Deal.id)
             .join(Project, Project.scenario_id == Scenario.id)
             .where(Project.opportunity_id == listing.id)
             .limit(1)
-        )).scalar_one_or_none()
+        )
+        if org_limit is not None:
+            deal_stmt = deal_stmt.where(Deal.org_id == org_limit)
+        deal_row = (await session.execute(deal_stmt)).scalar_one_or_none()
         if deal_row:
             l["linked_deal_id"] = str(deal_row)
     return templates.TemplateResponse(request, "partials/listing_detail.html", {"l": l})

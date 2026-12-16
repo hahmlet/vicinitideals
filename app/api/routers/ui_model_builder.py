@@ -2423,7 +2423,8 @@ async def delete_scenario_variant(
         sibling_ids_result = await session.execute(
             select(Scenario.id)
             .join(Project, Project.scenario_id == Scenario.id)
-            .where(Project.opportunity_id == opp.id)
+            .join(Deal, Deal.id == Scenario.deal_id)
+            .where(Project.opportunity_id == opp.id, Deal.org_id == owning_deal.org_id)
             .where(Scenario.id != deal_id)
             .order_by(Scenario.created_at)
             .limit(1)
@@ -2949,7 +2950,12 @@ async def model_builder(
         _dv_result = await session.execute(
             select(Scenario)
             .join(Project, Project.scenario_id == Scenario.id)
-            .where(Project.opportunity_id == opportunity.id)
+            .join(Deal, Deal.id == Scenario.deal_id)
+            .where(
+                Project.opportunity_id == opportunity.id,
+                # a shared listing can carry another org's deal as well
+                Deal.org_id == select(Deal.org_id).where(Deal.id == model.deal_id).scalar_subquery(),
+            )
             .order_by(Scenario.created_at)
         )
         deal_variants = list(_dv_result.scalars().unique())

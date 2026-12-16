@@ -13,7 +13,7 @@ from pydantic import BaseModel, create_model, model_validator
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import DBSession, VerifiedUserId, require_own_deal
+from app.api.deps import DBSession, OrgLimit, VerifiedUserId, require_own_deal
 from app.engines.cashflow import compute_cash_flows
 from app.schemas.gap_adjustment import SliderRequest, SliderResponse
 from app.schemas.gap_adjustment_names import (
@@ -169,19 +169,24 @@ async def _get_use_line_or_404(
 # ---------------------------------------------------------------------------
 
 @router.get("/opportunities/{opportunity_id}/models", response_model=list[ScenarioRead])
-async def list_opportunity_models(opportunity_id: UUID, session: DBSession) -> list[Scenario]:
+async def list_opportunity_models(
+    opportunity_id: UUID, session: DBSession, org_limit: OrgLimit = None
+) -> list[Scenario]:
     opp = await session.get(Opportunity, opportunity_id)
     if opp is None:
         raise HTTPException(status_code=404, detail="Opportunity not found")
 
     # Scenarios link to Opportunity via Project.  Get all scenarios that have a project
     # referencing this opportunity.
-    result = await session.execute(
+    stmt = (
         select(Scenario)
         .join(Project, Project.scenario_id == Scenario.id)
         .where(Project.opportunity_id == opportunity_id)
         .order_by(Scenario.created_at.desc())
     )
+    if org_limit is not None:
+        stmt = stmt.join(Deal, Deal.id == Scenario.deal_id).where(Deal.org_id == org_limit)
+    result = await session.execute(stmt)
     return list(result.scalars().unique())
 
 
@@ -231,9 +236,13 @@ async def create_opportunity_model(
 
 # Legacy route — kept for backward compat (UI still uses /projects/{id}/models)
 @router.get("/projects/{project_id}/models", response_model=list[ScenarioRead])
-async def list_project_models(project_id: UUID, session: DBSession) -> list[Scenario]:
+async def list_project_models(
+    project_id: UUID, session: DBSession, org_limit: OrgLimit = None
+) -> list[Scenario]:
     """Backward-compat: project_id here is an Opportunity ID."""
-    return await list_opportunity_models(opportunity_id=project_id, session=session)
+    return await list_opportunity_models(
+        opportunity_id=project_id, session=session, org_limit=org_limit
+    )
 
 
 @router.post(
