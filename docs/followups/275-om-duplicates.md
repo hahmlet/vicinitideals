@@ -55,7 +55,8 @@
 - **Steph to decide:** a unit the rent roll PRINTS at $0 (Fran-Mar: one vacant,
   asking $1,550; one manager's, $1,515) stays at $0. The 12-14 rule fills only a
   unit whose rent is blank (`om_rent.settle_rents`, `printed_rent is None`).
-  Options: fill the vacant one only (recommended; the manager's rent is given
-  away), fill both, or leave both at $0.
+  Options: fill both, with the review page saying so (recommended: a vacant or
+  employee unit still has a market rent, and any free rent is a cost of its own),
+  fill the vacant one only, or leave both at $0.
 - Review-page parser limit (e7648c8ba): a typed "1e999999" can no longer slow the
   merge page; a typed non-number no longer replaces the OM's figure.
