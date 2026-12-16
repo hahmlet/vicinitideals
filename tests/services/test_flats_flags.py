@@ -180,6 +180,29 @@ async def test_a_flag_whose_reason_is_a_long_sentence_still_syncs(session: Async
     assert row.raised_by == long_by["by"]
 
 
+async def test_one_kind_raised_twice_under_one_key_is_one_open_row(session: AsyncSession) -> None:
+    # FOLLOWUPS 269: two minimum floor area rules on one lot raise FAR-MIN
+    # twice under one key. Two rows broke the unique index of the open rows,
+    # and no flag of run 144 was synced.
+    w = await _world(session)
+    key = f"{A}|{DESIGN}"
+    base = {"code": "FAR-MIN", "key": key, "by": "CLOSER_LOOK_MIN_FAR", "bounds": [0.07, 1.0], "source": "PCC 33.536.240.C"}
+    overlay = {**base, "bounds": [0.0, 0.5], "source": "PCC 33.415.310.A"}
+    await _run(session, w, 1, {A: ("yellow", [base, overlay, {**THROUGH, "severity": 0}, THROUGH])})
+
+    got = await flats_flags.sync_instances(session)
+    assert got.opened == 2
+    rows = {r.code: r for r in await _rows(session)}
+    far = rows["FAR-MIN"]
+    assert (float(far.bounds_low), float(far.bounds_high)) == (0.0, 1.0)
+    assert far.raised_by == "CLOSER_LOOK_MIN_FAR"
+    assert far.source == "PCC 33.415.310.A; PCC 33.536.240.C"
+    assert rows["FACT-THROUGH-LOT"].severity is None
+
+    again = await flats_flags.sync_instances(session)
+    assert (again.opened, again.updated, again.cleared) == (0, 0, 0)
+
+
 async def test_a_design_the_run_in_use_no_longer_screens_is_cleared(session: AsyncSession) -> None:
     # FOLLOWUPS 80 (e): the clear once looked only at the run's own designs,
     # so every row of a retired design stayed open for good.
