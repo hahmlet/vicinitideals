@@ -220,6 +220,7 @@ _STATUS = {
     "opportunity_created": ("Deal created", "done"),
     "spam": ("Spam", "muted"),
     "duplicate": ("Already sent", "muted"),
+    "merged": ("Merged", "muted"),
 }
 
 

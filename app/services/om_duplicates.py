@@ -29,6 +29,11 @@ def live_files(metas: Sequence[dict] | None) -> list[dict]:
     return [m for m in metas or [] if m.get("proforma_task_id") and not m.get("superseded")]
 
 
+def own_files(metas: Sequence[dict] | None) -> list[dict]:
+    """``live_files`` without the PDF of an older OM merged in (``om_merge``)."""
+    return [m for m in live_files(metas) if not m.get("from_merge")]
+
+
 def older_files(metas: Sequence[dict] | None) -> list[str]:
     """Names of the files set aside as older versions (not read)."""
     return [str(m.get("filename") or "file") for m in metas or [] if m.get("superseded")]
@@ -62,7 +67,7 @@ async def find_earlier(session: Any, row: Any, metas: Sequence[dict]) -> Any | N
                 InboundEmail.status == "processing",
                 # A waiting job of a batch; a bare "pending" upload never started.
                 and_(InboundEmail.status == "pending", InboundEmail.parent_id.is_not(None)),
-                and_(InboundEmail.status == "pending_review", has_reading),
+                and_(InboundEmail.status.in_(["pending_review", "merged"]), has_reading),
                 and_(InboundEmail.status == "opportunity_created",
                      InboundEmail.opportunity_id.is_not(None)),
             ),
@@ -73,6 +78,9 @@ async def find_earlier(session: Any, row: Any, metas: Sequence[dict]) -> Any | N
     for earlier in (await session.execute(stmt)).scalars().all():
         # A file set aside there as an older version was never read.
         if shas <= {m.get("sha256") for m in live_files(earlier.attachments_meta)}:
+            # Folded under a newer OM since: that row is the one to open.
+            while earlier.status == "merged" and earlier.duplicate_of_id:
+                earlier = await session.get(InboundEmail, earlier.duplicate_of_id)
             return earlier
     return None
 

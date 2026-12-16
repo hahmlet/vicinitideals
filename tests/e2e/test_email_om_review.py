@@ -138,3 +138,24 @@ def test_review_page_zooms_the_om_only(logged_in_page: Page) -> None:
     assert abs(page.locator("#om-form").bounding_box()["width"] - form_width) < 2  # the rest stays put
     page.locator(".om-zoom button[title='Fit the page to the pane']").click()
     expect(page.locator("#om-zoom-pct")).to_have_text("100%")
+
+
+def test_merge_page_totals_follow_the_ticks(logged_in_page: Page) -> None:
+    """The OM beside its deal (FOLLOWUPS 275). Looks and ticks; never merges."""
+    email_id = os.environ.get("E2E_OM_MERGE_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_MERGE_ID not set (needs a read OM whose property has a deal)")
+    page = logged_in_page
+    page.goto("/ui/email-inbox", wait_until="domcontentloaded")
+    link = page.locator(f'a[href^="/ui/deals/email/{email_id}/merge?opp="]')
+    expect(link).to_have_text("Merge into its deal")
+    link.click()
+    expect(page.locator(".topbar-title")).to_contain_text("Merge into")
+    expect(page.locator("#mg-go")).to_be_visible()
+    rows = page.locator("#mg-rents tr[data-key], #mg-expenses tr[data-key], #mg-income tr[data-key]")
+    if not rows.count():
+        return
+    expect(page.locator("#mg-t-expenses td").nth(3)).to_contain_text("$")
+    before = page.locator("#mg-totals").inner_text()
+    rows.first.locator('input[name="take"]').click()
+    assert page.locator("#mg-totals").inner_text() != before
