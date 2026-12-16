@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import or_, select
 
-from app.api.deps import CurrentUser, DBSession, OrgLimit
+from app.api.deps import CurrentUser, DBSession, OrgLimit, require_own_deal
 from app.models.opportunity import Opportunity
 from app.models.org import User
 from app.schemas.project import ProjectRead, ScrapedListingRead
 
 ScrapedListing = Opportunity
 
-router = APIRouter(tags=["listings"])
+router = APIRouter(tags=["listings"], dependencies=[Depends(require_own_deal)])
 
 
 class ListingConvertRequest(BaseModel):
@@ -55,7 +55,7 @@ async def convert_listing_to_project(
     org_limit: OrgLimit,
 ) -> Opportunity:
     listing = await session.get(Opportunity, listing_id)
-    if listing is None or (org_limit is not None and listing.org_id not in (None, org_limit)):
+    if listing is None:
         raise HTTPException(status_code=404, detail="Listing not found")
 
     # Listing IS the opportunity — already promoted if org_id is set

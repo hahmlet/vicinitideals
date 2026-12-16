@@ -17,13 +17,13 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Form, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DBSession, OrgLimit
+from app.api.deps import DBSession, OrgLimit, require_own_deal
 from app.models.broker import Broker, Brokerage
 from app.models.deal import Deal, Scenario
 from app.models.project import Project
@@ -39,7 +39,7 @@ from app.api.routers.ui_helpers import (
     templates,
 )
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
 # ---------------------------------------------------------------------------
 # Address helpers
@@ -142,7 +142,15 @@ def _build_listing_row(listing: ScrapedListing) -> dict:
     }
 
 
+def _own_or_unowned(org_limit: UUID | None):
+    """Listings the caller may see: the market's, and those their org promoted."""
+    if org_limit is None:
+        return true()
+    return or_(ScrapedListing.org_id == org_limit, ScrapedListing.org_id.is_(None))
+
+
 def _listings_base_stmt(
+    org_limit: UUID | None,
     q: str,
     source,
     is_new: str,
@@ -157,6 +165,7 @@ def _listings_base_stmt(
         .options(
             selectinload(ScrapedListing.broker).selectinload(Broker.brokerage),
         )
+        .where(_own_or_unowned(org_limit))
         .order_by(ScrapedListing.last_seen_at.desc())
     )
     if q:
@@ -374,7 +383,7 @@ async def listings_page(request: Request) -> Response:
 
 @router.get("/ui/listings/rows", response_class=HTMLResponse)
 async def listings_rows(
-    request: Request, session: DBSession,
+    request: Request, session: DBSession, org_limit: OrgLimit,
     q: str = Query(default=""),
     source: list[str] = Query(default=[]),
     property_type: list[str] = Query(default=[]),
@@ -385,7 +394,7 @@ async def listings_rows(
 ) -> HTMLResponse:
     cities = jurisdiction if jurisdiction else None
     all_listings = list((await session.execute(
-        _listings_base_stmt(q, source, "", property_type, min_units, max_units, priority_bucket, cities=cities)
+        _listings_base_stmt(org_limit, q, source, "", property_type, min_units, max_units, priority_bucket, cities=cities)
     )).scalars())
     new_listings, promoted, archived = _split_listings(all_listings)
     return templates.TemplateResponse(request, "partials/listings_rows.html", {
@@ -398,7 +407,7 @@ async def listings_rows(
 
 @router.get("/ui/listings/export.csv")
 async def listings_export_csv(
-    session: DBSession,
+    session: DBSession, org_limit: OrgLimit,
     q: str = Query(default=""),
     source: list[str] = Query(default=[]),
     property_type: list[str] = Query(default=[]),
@@ -410,7 +419,7 @@ async def listings_export_csv(
     """Export filtered listings as CSV (address, units, asking price, city, county, property type)."""
     cities = jurisdiction if jurisdiction else None
     all_listings = list((await session.execute(
-        _listings_base_stmt(q, source, "", property_type, min_units, max_units, priority_bucket, cities=cities)
+        _listings_base_stmt(org_limit, q, source, "", property_type, min_units, max_units, priority_bucket, cities=cities)
     )).scalars())
 
     import csv as _csv
@@ -434,7 +443,7 @@ async def listings_export_csv(
 
 @router.get("/ui/listings/promoted/rows", response_class=HTMLResponse)
 async def listings_promoted_rows(
-    request: Request, session: DBSession,
+    request: Request, session: DBSession, org_limit: OrgLimit,
     q_promoted: str = Query(default=""),
     promoted_source: str = Query(default=""),
     promoted_property_type: str = Query(default=""),
@@ -446,7 +455,7 @@ async def listings_promoted_rows(
         .options(
             selectinload(ScrapedListing.broker).selectinload(Broker.brokerage),
         )
-        .where(ScrapedListing.org_id.isnot(None))
+        .where(ScrapedListing.org_id.isnot(None), _own_or_unowned(org_limit))
         .order_by(ScrapedListing.last_seen_at.desc())
     )
     if q_promoted:
@@ -531,6 +540,7 @@ async def promote_listing(
     request: Request,
     listing_id: UUID,
     session: DBSession,
+    org_limit: OrgLimit,
 ) -> HTMLResponse:
     """Manually promote a listing to an Opportunity (set org_id on listing row)."""
     from app.tasks.scraper import _promote_listing as _do_promote, _get_default_org_id  # local import avoids circular
@@ -547,7 +557,7 @@ async def promote_listing(
         l = _build_listing_row(listing)
         return templates.TemplateResponse(request, "partials/listings_promoted_row.html", {"l": l})
 
-    org_id = await _get_default_org_id(session)
+    org_id = org_limit or await _get_default_org_id(session)
     opp = await _do_promote(
         listing, session,
         promotion_source="manual",
@@ -568,6 +578,7 @@ async def promote_listing(
 async def promote_listing_redirect(
     listing_id: UUID,
     session: DBSession,
+    org_limit: OrgLimit,
 ) -> RedirectResponse:
     """Promote listing to Opportunity (or reuse existing), then redirect to opportunity detail."""
     from app.tasks.scraper import _promote_listing as _do_promote, _get_default_org_id
@@ -579,7 +590,7 @@ async def promote_listing_redirect(
     if listing.org_id:
         return RedirectResponse(f"/opportunities/{listing.id}", status_code=303)
 
-    org_id = await _get_default_org_id(session)
+    org_id = org_limit or await _get_default_org_id(session)
     opp = await _do_promote(listing, session, promotion_source="manual", ruleset_id=None, org_id=org_id)
     await session.commit()
 

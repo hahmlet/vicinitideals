@@ -90,12 +90,14 @@ async def _owning_org(session: AsyncSession, name: str, record_id: UUID) -> UUID
 
     Some parameter names are historical and stand for either of two tables:
     ``deal_id`` is a Deal or a Scenario, ``project_id`` a Project or an
-    Opportunity. Ids are UUIDs, so at most one of them matches.
+    Opportunity. ``scenario_id`` is a sensitivity sweep; a listing is an
+    Opportunity. Ids are UUIDs, so at most one table matches.
     """
     from app.models.deal import Deal, Scenario
     from app.models.opportunity import Opportunity
     from app.models.portfolio import Portfolio
     from app.models.project import Project
+    from app.models.scenario import Sensitivity
 
     async def deal_org(deal_id: UUID | None) -> UUID | None:
         deal = await session.get(Deal, deal_id) if deal_id else None
@@ -110,6 +112,9 @@ async def _owning_org(session: AsyncSession, name: str, record_id: UUID) -> UUID
     if name == "portfolio_id":
         portfolio = await session.get(Portfolio, record_id)
         return portfolio.org_id if portfolio else None
+    if name == "scenario_id":
+        sweep = await session.get(Sensitivity, record_id)
+        return await scenario_org(sweep.scenario_id) if sweep else None
     if name == "model_id":
         return await scenario_org(record_id)
     if name == "deal_id":
@@ -123,7 +128,8 @@ async def _owning_org(session: AsyncSession, name: str, record_id: UUID) -> UUID
 
 
 _OWNED_PATH_PARAMS = (
-    "model_id", "deal_id", "project_id", "opportunity_id", "portfolio_id", "org_id",
+    "model_id", "deal_id", "project_id", "opportunity_id", "opp_id", "listing_id",
+    "scenario_id", "portfolio_id", "org_id",
 )
 
 

@@ -624,6 +624,13 @@ async def create_deal(
             status_code=403,
         )
 
+    if (
+        listing is not None
+        and settings.org_isolation_enabled
+        and listing.org_id not in (None, org_id)
+    ):
+        return HTMLResponse("<p class='text-muted'>Listing not found.</p>", status_code=404)
+
     try:
         deal_type = ProjectType(deal_type_raw)
     except ValueError:

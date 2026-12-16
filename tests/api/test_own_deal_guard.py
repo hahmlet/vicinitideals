@@ -8,21 +8,25 @@ be changed through a scenario the caller does own.
 
 from __future__ import annotations
 
+import importlib
+import pkgutil
 from decimal import Decimal
 
 import pytest
+from fastapi import APIRouter
 from fastapi.routing import APIRoute
 from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import require_own_deal
-from app.api.main import create_app
-from app.models.deal import OperatingExpenseLine, UseLine, UseLinePhase
+from app.api import routers as routers_package
+from app.api.deps import _OWNED_PATH_PARAMS, require_own_deal
+from app.models.deal import Deal, OperatingExpenseLine, UseLine, UseLinePhase
 from app.models.opportunity import Opportunity
 from app.models.org import User
 from app.models.portfolio import Portfolio
 from app.models.project import Project
+from app.models.scenario import Sensitivity, SensitivityStatus
 from tests.conftest import (
     seed_deal_model_with_financials,
     seed_opportunity,
@@ -31,8 +35,6 @@ from tests.conftest import (
 )
 
 _HX = {"hx-request": "true"}
-
-_OWNED = ("model_id", "deal_id", "project_id", "opportunity_id", "portfolio_id", "org_id")
 
 
 async def _two_deals(session: AsyncSession) -> dict:
@@ -47,25 +49,34 @@ async def _two_deals(session: AsyncSession) -> dict:
         ).scalar_one()
         use = UseLine(project_id=project.id, label=f"Use {key}", amount=Decimal("1000"),
                       phase=UseLinePhase.acquisition, timing_type="first_day")
-        session.add(use)
+        sweep = Sensitivity(opportunity_id=opp.id, scenario_id=scen.id, created_by_user_id=user.id,
+                            variable="operational_inputs.hard_cost_per_unit", range_min=1,
+                            range_max=2, range_steps=2, status=SensitivityStatus.pending)
+        session.add_all([use, sweep])
         await session.flush()
         out[key] = {"model": scen.id, "user": user.id, "opp": opp.id,
-                    "project": project.id, "opex": opex.id, "use": use.id}
+                    "project": project.id, "opex": opex.id, "use": use.id,
+                    "sweep": sweep.id}
     await session.commit()
     return out
 
 
 def test_every_route_with_a_deal_id_carries_the_guard() -> None:
     """A new route is covered by its router; one on an unguarded router fails here."""
-    bare = []
-    for route in create_app().routes:
-        if not isinstance(route, APIRoute):
-            continue
-        if not any(f"{{{n}}}" in route.path for n in _OWNED):
-            continue
-        if not any(d.call is require_own_deal for d in route.dependant.dependencies):
-            bare.append(route.path)
+    checked, bare = 0, []
+    for module in pkgutil.iter_modules(routers_package.__path__):
+        members = vars(importlib.import_module(f"{routers_package.__name__}.{module.name}"))
+        for router in (v for v in members.values() if isinstance(v, APIRouter)):
+            for route in router.routes:
+                if not isinstance(route, APIRoute):
+                    continue
+                if not any(f"{{{name}" in route.path for name in _OWNED_PATH_PARAMS):
+                    continue
+                checked += 1
+                if not any(d.call is require_own_deal for d in route.dependant.dependencies):
+                    bare.append(f"{module.name}: {route.path}")
     assert bare == []
+    assert checked > 100  # the walk above really found the routes
 
 
 @pytest.mark.parametrize("path", [
@@ -78,6 +89,10 @@ def test_every_route_with_a_deal_id_carries_the_guard() -> None:
     "/api/opportunities/{opp}/models",
     "/api/projects/{opp}/models",
     "/api/projects/{opp}/summary",
+    "/ui/listings/{opp}/raw",
+    "/ui/listings/{opp}/detail",
+    "/api/scenarios/{sweep}/compare",
+    "/api/scenarios/{sweep}/status",
 ])
 async def test_reading_another_orgs_deal_is_404(
     client: AsyncClient, session: AsyncSession, path: str
@@ -127,6 +142,29 @@ async def test_lists_stop_at_the_callers_org(client: AsyncClient, session: Async
     assert str(deals["a"]["opp"]) not in listed and str(deals["b"]["opp"]) in listed
     assert (await client.get(f"/api/orgs/{a_org}/users")).status_code == 404
     assert [u["id"] for u in (await client.get("/api/users")).json()] == [str(deals["b"]["user"])]
+
+
+async def test_listing_pages_and_the_new_deal_form_stop_at_the_callers_org(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    deals = await _two_deals(session)
+    theirs = await session.get(Opportunity, deals["a"]["opp"])
+    theirs.address_raw = theirs.address_normalized = "77 Secret Harbor Way"
+    theirs.asking_price = Decimal("500000")
+    await session.commit()
+    for key, sees in (("a", True), ("b", False)):
+        set_client_auth(client, deals[key]["user"])
+        for path in ("rows", "export.csv", "promoted/rows"):
+            page = await client.get(f"/ui/listings/{path}", headers=_HX)
+            assert page.status_code == 200
+            assert ("77 Secret Harbor Way" in page.text) is sees, path
+    before = (await session.execute(select(func.count()).select_from(Deal))).scalar_one()
+    for field in ("listing_id", "opportunity_id"):
+        resp = await client.post("/ui/deals/create", headers=_HX, data={
+            "name": "Mine", "acquisition_cost": "100", field: str(deals["a"]["opp"]),
+        })
+        assert resp.status_code == 404, resp.text[:200]
+    assert (await session.execute(select(func.count()).select_from(Deal))).scalar_one() == before
 
 
 async def test_the_operators_key_still_reaches_every_org(
