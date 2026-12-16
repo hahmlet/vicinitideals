@@ -597,6 +597,14 @@ class Alley:
     #: court does not back onto the alley, whole or part, and keeps its own
     #: aisle (:func:`flats.ingest.quadfit._screen_on`; fg7 read W1).
     rear_run_ft: float | None = None
+    #: This PLAN stands its building endwise to the rear alley -- on a corner
+    #: lot, facing the side street -- so the alley lies at its flank and the
+    #: stalls may stand in a column along it (:func:`side_column`), nose in
+    #: and backing straight out, exactly as along a side alley (rel19-fix
+    #: second read, 2026-12-16: 85 Portland corner lots). The bridge sets it
+    #: for that try alone (:func:`flats.ingest.quadfit._screen_on`) and reads
+    #: the column it draws against the stretch the alley covers.
+    endwise: bool = False
 
     def rear_aisle_for(self, row_ft: float) -> bool:
         """Whether a row of stalls ``row_ft`` wide may back out into the rear
@@ -972,13 +980,18 @@ def _column_frame(
     ``None`` where the alley offers no column."""
     if (
         alley is None
-        or not alley.at_side
+        or not (alley.at_side or (alley.endwise and alley.at_rear))
         or not design.parking.court_depth_ft
         or design.parking.config not in _COURT_CONFIGS
     ):
         return None
     shortfall = _backout_shortfall(rules, alley)
     if shortfall is None:
+        return None
+    if alley.endwise and _number(rules, "parking_rear_yard_max_pct") is not None:
+        # The column and its way out cross the rear yard, of which the code
+        # caps the vehicle share (PCC 33.120.220.B.2.a); the plan is charged
+        # behind the building, not there, so it is not offered.
         return None
     used = ["parking_alley_access_required", "parking_alley_backout_ft"]
     gap = design.parking.building_gap_ft
@@ -993,6 +1006,21 @@ def _column_frame(
     if stall + shortfall > narrow:
         return None
     return gap, stall + shortfall, used
+
+
+def endwise_yard_ft(rules: "ZoneResolution", alley: Alley | None) -> float | None:
+    """The side yard an endwise plan's court may stand in (:attr:`Alley.
+    endwise`), or None for any other plan. Behind a building turned endwise
+    to the rear alley lies a SIDE lot line, not the rear one, so the strip
+    the envelope lost there is the side setback, and the court shares it only
+    where the code lets parking and its court into a side yard
+    (``parking_side_yard_allowed`` ``lane_and_court``, Portland
+    33.266.120.C.1.a(1)); 0 anywhere else."""
+    if alley is None or not alley.endwise:
+        return None
+    if side_yard_mode(rules) != "lane_and_court":
+        return 0.0
+    return _side_yard_clearance_ft(rules)
 
 
 def _row_ft(
@@ -1764,7 +1792,15 @@ def paved(
         # The column stands along the side alley: each stall one cell of the
         # row turned end-on, plus the back-out room paved beside it.
         assert shortfall is not None, "a column court was paved where no side alley offers one"
-        return row * (stall + shortfall)
+        way = 0.0
+        if alley is not None and alley.endwise:
+            # Along a REAR alley the building's end stands the rear yard off
+            # the line, and the cars cross it: paved too.
+            yard = _yard(rules, "setback_rear_ft")
+            if yard is None:
+                return None
+            way = yard
+        return row * (stall + shortfall + way)
     if (
         alley is not None
         and alley.rear_aisle_for(row)

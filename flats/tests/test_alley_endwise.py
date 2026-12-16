@@ -1,0 +1,245 @@
+"""The building endwise to a REAR alley, its stalls in a column along it
+(second read of 5a6cd0709, 2026-12-16).
+
+A building facing a corner lot's side street stands with its end to the rear
+alley. The row behind it cannot back into that alley, and a court with its
+own aisle is too deep for most such lots -- but four stalls side by side
+along the alley, nosed in and backing straight out, need only their own
+depth and what the alley is short of the code's back-out. 85 of the 95
+Portland lots 5a6cd0709 took from GREEN to RED had that plan.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+from types import SimpleNamespace
+
+import pytest
+import shapely
+
+from flats.designs.model import load_catalog
+from flats.encode.load import load_trusted
+from flats.fit.rectangle import Fit
+from flats.ingest import quadfit as q
+from flats.score import relief, slack
+from flats.score.flags import Colour
+from flats.score.paper import Alley, endwise_yard_ft, paved, side_column
+from flats.tests.test_quadfit_bridge import X0, Y0, row
+
+pytestmark = pytest.mark.unit
+
+
+@pytest.fixture(scope="module")
+def corpus():
+    return load_trusted(strict=False).rules
+
+
+@pytest.fixture(scope="module")
+def design():
+    """The live design: 80 x 25 ft."""
+    return next(d for d in load_catalog().active() if d.footprint.width_ft == 80.0)
+
+
+def _lot(corpus, width, depth, *, zone="R5", alley_ft=14.0, cover=None, **over):
+    """A corner lot: the front street south, the side street east, the alley
+    along the north (rear) line, its cover read west from the east corner."""
+    x, y = X0 + width, Y0 + depth
+    edges = [[X0, Y0, x, Y0, "F"], [x, Y0, x, y, "F"], [x, y, X0, y, "A"], [X0, y, X0, Y0, "S"]]
+    fields = dict(
+        zone=zone,
+        area_sqft=width * depth,
+        lot_wkb=shapely.to_wkb(shapely.box(X0, Y0, x, y)),
+        edges_json=json.dumps(edges),
+        alley_width_ft=alley_ft,
+        alley_cover_json=json.dumps([None, None, cover or "1" * int(width // 5), None]),
+    )
+    return q.lot_from_row(row(**(fields | over)), corpus.layers)
+
+
+def _screen(corpus, design, lot):
+    (s,) = q.screen_lot(
+        lot, [design], rules=corpus, policy=slack.load_policy(), relief=relief.load_policy(), step_deg=30.0
+    )
+    return s
+
+
+def _box(ring):
+    a = shapely.Polygon(ring).bounds
+    return tuple(round(v - o, 1) for v, o in zip(a, (X0, Y0, X0, Y0)))
+
+
+@pytest.mark.parametrize("width", [80, 76, 74])
+def test_the_stalls_stand_along_the_rear_alley_beside_an_endwise_building(corpus, design, width) -> None:
+    """1S2E08CB19300's shape: R5, 80 x 100, a 14 ft alley. The building faces
+    the side street; the four stalls stand side by side along the alley, 18
+    ft deep with 6 ft of the lot's own behind them (20 ft less the alley's
+    14), and the court may stand in the side yard (PCC 33.266.120.C.1)."""
+    s = _screen(corpus, design, _lot(corpus, width, 100))
+    assert s.signed.colour is not Colour.red and not s.signed.binds
+    assert q._alley_kind(s) == q.ALLEY_ENDWISE and s.fit.column
+    building, court = _box(s.drawing["building"]), _box(s.drawing["court"])
+    assert building[2] - building[0] == 25.0 and building[3] - building[1] == 80.0
+    assert court[3] - court[1] == 24.0  # 18 ft of stall, 6 ft of back-out
+    assert court[3] == building[3] and court[2] == building[0]  # at the alley end, behind the wall
+    assert court[0] >= 0.0  # on the lot
+    assert not q.court_off_stretch(s, s.drawing)
+
+
+def test_a_lot_without_the_room_stays_red(corpus, design) -> None:
+    """72 ft across: the column runs off the lot in either stall width."""
+    s = _screen(corpus, design, _lot(corpus, 72, 100))
+    assert s.signed.colour is Colour.red and "fit_ft" in {b.check for b in s.signed.binds}
+    assert q._alley_kind(s) != q.ALLEY_ENDWISE
+
+
+def test_the_alley_has_to_cover_the_whole_column(corpus, design) -> None:
+    """Steph 2026-09-28 (rulings.yaml 2026-09-28-partial-alley): the stalls
+    stand west of the building, so the alley has to run behind THEM."""
+    short = _screen(corpus, design, _lot(corpus, 80, 100, cover="1" * 9 + "0" * 7))
+    assert short.signed.colour is Colour.red and q._alley_kind(short) != q.ALLEY_ENDWISE
+    behind = _screen(corpus, design, _lot(corpus, 80, 100, cover="0" * 7 + "1" * 9))
+    assert behind.signed.colour is not Colour.red and q._alley_kind(behind) == q.ALLEY_ENDWISE
+
+
+def test_a_lot_the_row_fits_keeps_the_row(corpus, design) -> None:
+    s = _screen(corpus, design, _lot(corpus, 100, 100))
+    assert q._alley_kind(s) == q.ALLEY_ROW and not s.fit.column
+
+
+# --- the numbers are each city's --------------------------------------------------
+
+
+def _rules(corpus, jurisdiction, zone, *facts):
+    return corpus.resolve(f"or/multnomah/{jurisdiction}", zone, facts, lot={"lot_sqft": 8_000.0})
+
+
+def test_the_column_takes_its_stall_and_back_out_from_the_zone(corpus, design) -> None:
+    """Portland: 9 x 18 ft stalls, 20 ft of back-out, the side yard shared.
+    Another code's figures move the column with them. Gresham keeps parking
+    out of every required yard, so no stall backs across one to the alley."""
+    pdx, gre = _rules(corpus, "portland", "R5"), _rules(corpus, "gresham", "LDR-5")
+    alley = Alley(width_ft=14.0, at_rear=True, at_side=False, rear_whole=True, endwise=True)
+    assert side_column(design, pdx, alley)[0] == design.parking.building_gap_ft + 4 * 9.0
+    assert q.side_column_across(design, pdx, alley) == 18.0 + 20.0 - 14.0
+    assert endwise_yard_ft(pdx, alley) == 5.0
+    plain = dataclasses.replace(alley, endwise=False)
+    assert side_column(design, pdx, plain) is None and endwise_yard_ft(pdx, plain) is None
+
+    def stating(**fields):
+        held = {k: SimpleNamespace(value=v, when=()) for k, v in fields.items()}
+        return dataclasses.replace(pdx, values={**pdx.values, **held})
+
+    other = stating(
+        parking_stall_width_ft=10.0, parking_stall_depth_ft=18.5, parking_alley_backout_ft=23.0,
+        parking_side_yard_allowed="lane",
+    )
+    wide = dataclasses.replace(alley, width_ft=20.0)
+    assert q.side_column_across(design, other, wide) == 18.5 + 23.0 - 20.0
+    assert side_column(design, other, wide)[0] == design.parking.building_gap_ft + 4 * 10.0
+    assert endwise_yard_ft(other, wide) == 0.0  # the lane may use the side yard, the court not
+    # Past the 25 ft of the building it would stand behind, there is none.
+    assert q.side_column_across(design, other, alley) is None
+    assert gre.get("parking_alley_backout_ft") == 23.0 and side_column(design, gre, wide) is None
+
+
+def test_the_ground_the_cars_cross_is_paved(corpus, design) -> None:
+    pdx = _rules(corpus, "portland", "R5")
+    alley = Alley(width_ft=14.0, at_rear=True, at_side=False, rear_whole=True, endwise=True)
+    yard = float(pdx.get("setback_rear_ft") or 0.0)
+    assert paved(design, pdx, alley=alley, column=True, deep_ft=80.0) == 4 * 9.0 * (18.0 + 6.0 + yard)
+
+
+def test_a_capped_rear_yard_is_not_offered_the_column(corpus, design) -> None:
+    """PCC 33.120.220.B.2.a caps the vehicle share of the rear yard the cars
+    would cross; the plan is not charged there, so it is not offered."""
+    pdx = _rules(corpus, "portland", "R5")
+    capped = dataclasses.replace(
+        pdx, values={**pdx.values, "parking_rear_yard_max_pct": SimpleNamespace(value=50.0, when=())}
+    )
+    alley = Alley(width_ft=14.0, at_rear=True, at_side=False, rear_whole=True, endwise=True)
+    assert side_column(design, pdx, alley) is not None
+    assert side_column(design, capped, alley) is None
+
+
+def test_the_way_out_is_no_garden(corpus, design) -> None:
+    """The ground between the column and the alley is driven over."""
+    s = _screen(corpus, design, _lot(corpus, 76, 112))
+    assert q._alley_kind(s) == q.ALLEY_ENDWISE
+    court = shapely.Polygon(s.drawing["court"])
+    way = q._column_way(s.lot, s.fit, court)
+    x1, _, x2, top = court.bounds
+    assert way.covers(shapely.box(x1, top, x2, Y0 + 112))
+    assert q._column_way(s.lot, dataclasses.replace(s.fit, column=False), court) is None
+
+
+# --- on to the next plan when a later check fails -----------------------------------
+
+
+def _answer(colour: Colour, checks=(), fit=None):
+    view = SimpleNamespace(
+        colour=colour,
+        triage={"red": q.Triage.red, "yellow": q.Triage.yellow, "green": q.Triage.green}[colour.value],
+        binds=tuple(SimpleNamespace(check=c) for c in checks),
+    )
+    return SimpleNamespace(signed=view, screening=view, fit=fit)
+
+
+def _next(monkeypatch, answers, taken, got):
+    """``alley_next_checked`` with the screen answered from ``answers`` by
+    the kinds held back; the sets asked for, in order."""
+    asked = []
+
+    def again(designs):
+        held = q._ALLEY_HELD.get()
+        asked.append(set(held))
+        alt, kind = answers.get(frozenset(held), (_answer(Colour.red, ["fit_ft"]), None))
+        if kind is not None:
+            q._ALLEY_TAKEN.get().append(kind)
+        return [alt]
+
+    monkeypatch.setattr(q, "_front_rank", lambda s: ({"green": 0, "yellow": 1, "red": 2}[s.signed.colour.value], 0, 0))
+    (out,) = q.alley_next_checked([object()], [got], taken, again=again)
+    assert q._ALLEY_HELD.get() == frozenset() and q._ALLEY_TAKEN.get() is None
+    return out, asked
+
+
+def test_a_plan_red_on_a_later_check_gives_way_to_the_next(monkeypatch) -> None:
+    green = _answer(Colour.green)
+    red = _answer(Colour.red, ["foundation_steps"] if "foundation_steps" in q.STRIP_PLACED else [q.foundation_cap.CHECK])
+    out, asked = _next(monkeypatch, {frozenset({"row"}): (green, "own")}, ["row"], red)
+    assert out is green and asked == [{"row"}]
+    # The next one fails too: the one after it, with both held back.
+    out, asked = _next(
+        monkeypatch,
+        {frozenset({"row"}): (red, "own"), frozenset({"row", "own"}): (green, "endwise")},
+        ["row"],
+        red,
+    )
+    assert out is green and {"row", "own"} in asked
+
+
+def test_no_plan_is_tried_where_none_could_help(monkeypatch) -> None:
+    red = _answer(Colour.red, [q.foundation_cap.CHECK])
+    # Nothing stood: there is no next plan.
+    assert _next(monkeypatch, {}, [], red) == (red, [])
+    # Red on something no placement moves.
+    use = _answer(Colour.red, ["min_lot_sqft"])
+    assert _next(monkeypatch, {}, ["row"], use) == (use, [])
+    # Not red at all.
+    ok = _answer(Colour.yellow)
+    assert _next(monkeypatch, {}, ["row"], ok) == (ok, [])
+    # Every other plan red: the first answer stands.
+    out, _ = _next(monkeypatch, {}, ["row"], red)
+    assert out is red
+
+
+def test_a_column_the_alley_does_not_reach_is_read_off_it(corpus, design) -> None:
+    """The same drawing, on a lot whose alley stops short of the stalls."""
+    s = _screen(corpus, design, _lot(corpus, 80, 100))
+    assert isinstance(s.fit, Fit) and not q.court_off_stretch(s, s.drawing)
+    stub = _lot(corpus, 80, 100, cover="1" * 9 + "0" * 7)
+    stub = dataclasses.replace(
+        stub, facts=dataclasses.replace(stub.facts, alley_endwise=True, alley_rear_run_ft=0.0)
+    )
+    assert q.court_off_stretch(dataclasses.replace(s, lot=stub), s.drawing)
