@@ -254,6 +254,7 @@ from flats.ingest.flatter import (
 )
 from flats.ingest import passing_plan, porch, side_drive
 from flats.ingest.normalize import zone_for
+from flats.ingest.turned import turned_checked
 from flats.ingest.wall_openings import wall_openings_checked
 from flats.rules.conditions import (
     ACROSS_STREET_CONDITIONS,
@@ -9490,7 +9491,32 @@ def screen_lot(
 
     And where the lot's code prints a street's right-of-way as a range, a
     plan RED at the widest is all of that once more at the narrowest
-    (:func:`road_range_checked`)."""
+    (:func:`road_range_checked`).
+
+    Last of all, a plan RED only on where it stands is all of that once more
+    with the building turned the other way round, kept where its colour is the
+    better (:func:`flats.ingest.turned.turned_checked`)."""
+    def full(some: Sequence[Design]) -> list[Screened]:
+        return _screen_lot_full(
+            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    return turned_checked(lot, designs, full(designs), again=full)
+
+
+def _screen_lot_full(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float = DEFAULT_STEP_DEG,
+    roads: Any = None,
+    terrain: Any = None,
+) -> list[Screened]:
+    """:func:`screen_lot` with the building whichever way round the fit stands it."""
     def whole(some: Sequence[Design]) -> list[Screened]:
         return _screen_lot_whole(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -9501,7 +9527,7 @@ def screen_lot(
     got = street_side_drive_checked(lot, designs, got, again=whole)
 
     def unstripped(marked: QuadfitLot, some: Sequence[Design]) -> list[Screened]:
-        return screen_lot(
+        return _screen_lot_full(
             marked, some, rules=_Waived(rules, (STRIP_FIELD,)),  # type: ignore[arg-type]
             policy=policy, relief=relief, step_deg=step_deg, roads=roads, terrain=terrain,
         )

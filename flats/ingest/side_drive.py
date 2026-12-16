@@ -389,9 +389,13 @@ def settled(s: Any) -> Any:
     step (the fire route's, a slide to the street) may have stood the moved
     court again. Where none is proven there, held YELLOW with
     ACCESS-COURT-END. A plan never moved by its drive is returned as it
-    came."""
+    came. A plan screened turned (:mod:`flats.ingest.turned`) is asked the
+    same: no first drawing stands behind it."""
+    from flats.fit.rectangle import orientation_held
     from flats.ingest import quadfit as q
 
+    if s.facts is not None and orientation_held() is not None and s.fit is not None and s.fit.fits and side_fed(s):
+        s = marked(s)
     if s.facts is None or not s.facts.side_court_moved:
         return s
     drawing = {k: v for k, v in (s.drawing or {}).items() if k != KEY}
