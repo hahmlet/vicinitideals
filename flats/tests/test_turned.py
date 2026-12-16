@@ -150,6 +150,23 @@ def test_the_turned_plan_is_screened_once_and_kept_where_better(green) -> None:
     assert out.signed.colour is Colour.green and out.fit.orientation is DEEP
 
 
+def test_the_whole_turned_screen_runs_only_where_one_pass_of_it_is_not_red(green) -> None:
+    red, good, ran = _red(green, "fire_access_ft"), _stood(green, 10.0), []
+
+    def again(designs):
+        ran.append(orientation_held())
+        return [good]
+
+    def one(plan):
+        return lambda designs: [plan] if orientation_held() is DEEP else []
+
+    miss = _stood(_red(green, "wall_opening_gap_ft"), 10.0)
+    assert tn.turned_checked(green.lot, [green.design], [red], again=again, first=one(miss)) == [red]
+    assert ran == []
+    (out,) = tn.turned_checked(green.lot, [green.design], [red], again=again, first=one(good))
+    assert ran == [DEEP] and out.signed.colour is Colour.green
+
+
 def test_a_turned_plan_no_better_is_not_kept(green) -> None:
     red = _red(green, "fire_access_ft")
     alt = _stood(_red(green, "wall_opening_gap_ft"), 10.0)

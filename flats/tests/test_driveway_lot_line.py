@@ -453,13 +453,30 @@ def test_a_plan_with_another_spot_that_keeps_six_feet_stands_there(corpus) -> No
     assert _drawn_gap(s) + 0.1 >= 6.0
 
 
-def test_a_lot_too_narrow_for_the_drive_either_way_stays_red(corpus) -> None:  # noqa: F811
+def test_a_lot_too_narrow_for_the_drive_either_way_stays_red(corpus, monkeypatch) -> None:  # noqa: F811
     # 99 ft square to the street the whole way: 5 + 80 + 12 leaves 2 ft for the
-    # drive on whichever flank it runs; no placement keeps 3.
+    # drive on whichever flank it runs; no placement keeps 3. (Turned end-on,
+    # the building leaves it room: the test below.)
+    from flats.ingest import turned
+
+    monkeypatch.setattr(turned, "TURNED", False)
     s = _screened(corpus, [(0, 0), (99, 0), (99, 220), (0, 220)], ["F", "S", "R", "S"])
     assert s.signed.colour.value == "red"
     assert DRIVEWAY_LOT_LINE in s.signed.reasons
     assert [b.check for b in s.signed.binds if b.check == DRIVEWAY_LOT_LINE] == [DRIVEWAY_LOT_LINE]
+
+
+def test_that_lot_takes_the_building_turned_end_on(corpus) -> None:  # noqa: F811
+    # FOLLOWUPS 279: the same lot with the building the other way round keeps
+    # its drive 4 ft off the line: past the 3 ft that fails, short of the
+    # 6 ft that is sure, so YELLOW.
+    from flats.designs.model import Orientation
+
+    s = _screened(corpus, [(0, 0), (99, 0), (99, 220), (0, 220)], ["F", "S", "R", "S"])
+    assert s.fit.orientation is Orientation.depth_facing
+    assert s.signed.colour.value == "yellow"
+    assert DRIVEWAY_LOT_LINE not in s.signed.reasons
+    assert 3.0 <= _drawn_gap(s) < 6.0
 
 
 def test_a_sideways_plan_lost_on_its_drive_is_shown_red_on_the_drive(corpus) -> None:  # noqa: F811

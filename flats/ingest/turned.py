@@ -118,9 +118,15 @@ def turned_checked(
     got: list[Any],
     *,
     again: Callable[[Sequence[Design]], list[Any]],
+    first: Callable[[Sequence[Design]], list[Any]] | None = None,
 ) -> list[Any]:
     """``got`` with each plan RED only on where it stands screened the other
-    way round, and kept so where that is the better (module docstring)."""
+    way round, and kept so where that is the better (module docstring).
+
+    ``first`` is the one pass of the screen before the steps at the doors and
+    every second try (the court as an L or parallel, the street strips read
+    again): a plan still RED turned there is left, for the whole of it costs
+    about ten times as much and seldom answers otherwise."""
     if not TURNED or orientation_held() is not None:
         return got
     by_id = {d.id: d for d in designs}
@@ -132,6 +138,11 @@ def turned_checked(
     out = list(got)
     for way, at in ways.items():
         with only_orientation(way):
+            if first is not None:
+                tried = first([by_id[got[i].design.id] for i in at])
+                at = [i for i, t in zip(at, tried) if t.signed.colour is not flag_plan.Colour.red]
+                if not at:
+                    continue
             alt = again([by_id[got[i].design.id] for i in at])
         for i, a in zip(at, alt):
             out[i] = turned_kept(got[i], a, way, lot)

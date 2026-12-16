@@ -9502,7 +9502,13 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )
 
-    return turned_checked(lot, designs, full(designs), again=full)
+    def plain(some: Sequence[Design]) -> list[Screened]:
+        return _screen_lot_plain(
+            lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
+            roads=roads, terrain=terrain,
+        )
+
+    return turned_checked(lot, designs, full(designs), again=full, first=plain)
 
 
 def _screen_lot_full(
