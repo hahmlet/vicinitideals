@@ -958,6 +958,36 @@ def test_a_wider_yard_row_never_lends_the_court_a_second_half_foot() -> None:
         assert alone["hits"] == [] and [h["hits"] for h in alone["tight"]] == [fc.COURT], reading
         both = fc.stair_room_of(fr, doors, FS, fit_miss_ft=0.4, **reading, **kw)
         assert [h["hits"] for h in both["hits"]] == [fc.COURT] and "tight" not in both, reading
+        # Held YELLOW on the two together (foundation_cap.shared_only), and
+        # what else the room rests on still rides with it.
+        assert both["shared_ft"] == 0.4, reading
+        assert {k: both.get(k) for k in (fc.JUDGED, fc.STREET_ENTRANCE)} == {
+            k: alone.get(k) for k in (fc.JUDGED, fc.STREET_ENTRANCE)}, reading
+
+
+def test_a_shared_half_foot_is_not_traded_for_a_judgement(green, monkeypatch) -> None:  # noqa: F811
+    """An answer held YELLOW on the half foot the fit and the steps share is
+    kept over the judgement row's YELLOW; a GREEN there is taken."""
+    import dataclasses
+
+    from flats.ingest import quadfit
+    from flats.score import flags as flag_plan
+
+    for found, wins in ((flag_plan.Colour.yellow, False), (flag_plan.Colour.green, True)):
+        def answer(colour, reasons=()):
+            view = SimpleNamespace(colour=colour, reasons=reasons)
+            return SimpleNamespace(signed=view, screening=view, foundation=None, rules=green.rules)
+
+        held = answer(flag_plan.Colour.yellow, (fc.STAIR_SHARED,))
+        judged = answer(found)
+        monkeypatch.setattr(quadfit, "stair_judged", lambda s, here=None: True)
+        monkeypatch.setattr(quadfit, "_foundation_one",
+                            lambda *a, **k: judged if quadfit._STEP_ROWS.get() == "judged" else held)
+        monkeypatch.setattr(quadfit.passing_plan, "passing_spot", lambda x, **kw: x)
+        (out,) = quadfit.foundation_checked(
+            green.lot, [green.design], [dataclasses.replace(green)], rules=None, policy=None, relief=None,
+            terrain=object())
+        assert out is (judged if wins else held)
 
 
 def test_two_readings_of_one_lot_never_share_a_key(plain_lines) -> None:

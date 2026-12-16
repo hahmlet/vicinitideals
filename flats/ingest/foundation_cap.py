@@ -113,6 +113,13 @@ STAIR_TIGHT_FLAG = "FOUNDATION-STAIR-TIGHT"
 #: the new colour with this flag naming why.
 STAIR_MOVED = "FOUNDATION_STAIR_MOVED"
 STAIR_MOVED_FLAG = "FOUNDATION-STAIR-MOVED"
+#: The steps land on the parking court within their own half foot, and the
+#: fit already misses by some of the same half foot (:func:`shared_only`):
+#: held YELLOW, never RED, where no other placement does better (coordinator
+#: 2026-12-15 and 2026-12-16; :data:`SHARED_RULING`).
+STAIR_SHARED = "FOUNDATION_STAIR_SHARED"
+STAIR_SHARED_FLAG = "FOUNDATION-STAIR-SHARED"
+SHARED_RULING = "coordinator 2026-12-15, rulings.yaml 2026-12-15-steps-and-fit-share-the-half-foot"
 #: The main entrance more than 4 ft from grade (PCC 33.110.230.D,
 #: 33.120.231.D; :mod:`flats.ingest.entrance_grade`, fg5 F3): RED past the
 #: ground model's error with every exemption ruled out, else held YELLOW.
@@ -144,12 +151,12 @@ JUDGED_RULING = ("coordinator call, rulings.yaml 2026-12-13-steps-judgement-clea
 STREET_ENTRANCE = "street_entrance"
 REASONS: tuple[str, ...] = (
     FOUNDATION_STEPS_CAP, NEAR_REASON, CLASS_UNREAD_REASON, UNMEASURED_REASON, CLOSE_REASON, STAIR_ROOM,
-    STAIR_MOVED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON, STAIR_TIGHT,
+    STAIR_MOVED, STAIR_SHARED, ENTRANCE_GRADE, ENTRANCE_HELD, PILES_REASON, PILES_UNREAD_REASON, STAIR_TIGHT,
     *exposure_rules.REASONS,
 )
 #: The flags that hold a GREEN lot YELLOW, and the notes that do not.
-YELLOW_FLAGS = (NEAR_FLAG, CLASS_UNREAD_FLAG, UNMEASURED_FLAG, STAIR_MOVED_FLAG, ENTRANCE_HELD_FLAG,
-                EXPOSED_HELD_FLAG)
+YELLOW_FLAGS = (NEAR_FLAG, CLASS_UNREAD_FLAG, UNMEASURED_FLAG, STAIR_MOVED_FLAG, STAIR_SHARED_FLAG,
+                ENTRANCE_HELD_FLAG, EXPOSED_HELD_FLAG)
 NOTE_FLAGS = (CLOSE_FLAG, PILES_FLAG, PILES_UNREAD_FLAG, STAIR_TIGHT_FLAG, EXPOSED_CUT_FLAG)
 #: Rides with the stair-room bind on a red lot.
 RED_FLAGS = (STAIR_ROOM_FLAG,)
@@ -438,6 +445,10 @@ def stair_room_of(
         # (a judgement, a street entrance) still rides with it.
         room = {"hits": [], "tight": tight, "need": {k: 0.0 for k in out if k != YARD_RISERS},
                 "standoff_ft": standoff_ft}
+    elif hits and fit_miss_ft > 0 and all(h["by_ft"] <= STAIR_TIGHT_FT + 1e-9 for h in hits):
+        # Each landing is inside its own half foot; only what the fit misses
+        # by on the same ground takes it past (:func:`shared_only`).
+        room["shared_ft"] = round(fit_miss_ft, 2)
     if judged:
         room[JUDGED] = judged
     if street_entrance:
@@ -995,11 +1006,24 @@ def _hit_words(hits: Sequence[Mapping[str, Any]]) -> str:
     return "; ".join(said)
 
 
+def shared_only(s: Any) -> bool:
+    """Whether ``s``'s steps have no room only because the fit already misses
+    by part of the half foot both are allowed on the parking court
+    (:func:`stair_room_of` ``shared_ft``): every landing alone would pass.
+    Whether a plan may use both allowances on one strip is Steph's to answer
+    (:data:`SHARED_RULING`), and an unanswered question holds a lot YELLOW,
+    never RED (1S110AA03700, 1S2E06AD04200, 1S212AA03800)."""
+    room = (getattr(s, "foundation", None) or {}).get("stair_room") or {}
+    return bool(room.get("hits")) and bool(room.get("shared_ft"))
+
+
 def no_room(s: Any, *, tried: str | None = None) -> Any:
     """``s`` RED on its steps' room: a bind on :data:`STAIR_CHECK` and
     :data:`STAIR_ROOM_FLAG` naming each door, what it lands on and by how
     much (Steph 2026-11-20, rulings.yaml 2026-11-20-stair-no-room-red-flag).
-    A colour already red is left alone, so it is not attributed."""
+    Held YELLOW, with no bind, where the steps would pass alone
+    (:func:`shared_only`) and where the yard they land in is unsettled
+    (:func:`yard_unsettled`). A colour already red is left alone, so it is not attributed."""
     hits = stair_hits(s)
     if not hits:
         return s
@@ -1017,16 +1041,22 @@ def no_room(s: Any, *, tried: str | None = None) -> Any:
         words += (f"; held YELLOW, not RED: the yard the steps land in rests on a figure the code leaves "
                   f"open here ({', '.join(unsettled)}: two readings tied), and an unanswered rule binds "
                   f"nothing (rel19-fix, Wilsonville 31W24DB00800)")
+    reason, flag = STAIR_ROOM, STAIR_ROOM_FLAG
+    shared = not unsettled and shared_only(s)
+    if shared:
+        reason, flag = STAIR_SHARED, STAIR_SHARED_FLAG
+        words += (f"; held YELLOW, not RED: each landing is inside the steps' own half foot, and only the "
+                  f"{float(s.foundation['stair_room']['shared_ft']):.1f} ft the fit already misses by on the same "
+                  f"ground takes them past it ({SHARED_RULING})")
 
     def one(x: Any) -> Any:
         from flats.score.screen import Triage
 
         if _red(x) or any(b.check == STAIR_CHECK for b in x.binds):
             return x
-        if unsettled:
-            reasons = x.reasons if STAIR_ROOM in x.reasons else (*x.reasons, STAIR_ROOM)
-            flags = x.flags if any(f.code == STAIR_ROOM_FLAG for f in x.flags) else (
-                *x.flags, _flag(STAIR_ROOM_FLAG, STAIR_ROOM, words))
+        if unsettled or shared:
+            reasons = x.reasons if reason in x.reasons else (*x.reasons, reason)
+            flags = x.flags if any(f.code == flag for f in x.flags) else (*x.flags, _flag(flag, reason, words))
             triage = Triage.yellow if x.triage is Triage.green else x.triage
             return dataclasses.replace(x, triage=triage, flags=flags, reasons=tuple(reasons))
         bind = flag_plan.Bind(STAIR_CHECK, worst, 0.0, worst, source=f"{words} -- {ROOM_RULING}")
@@ -1131,6 +1161,8 @@ def reconciled(first: Any, alt: Any) -> Any:
     """The answer once ``alt`` -- ``first``'s plan stood again with room kept
     for the steps, through the whole screen -- is back.
 
+    * ``alt`` red, and ``first``'s steps short only by what its fit misses by
+      on the same ground (:func:`shared_only`): ``first``, held YELLOW.
     * ``alt`` red on its own steps' room: it, with its own flag.
     * ``alt`` red for anything else: ``first`` RED on its steps' room (the plan
       that leaves them room does not pass), the other reasons named -- unless
@@ -1162,7 +1194,9 @@ def reconciled(first: Any, alt: Any) -> Any:
     whose GREEN then stood).
     """
     if red_anew(alt, first):
-        if STAIR_ROOM in alt.signed.reasons or STAIR_ROOM in alt.screening.reasons:
+        if not shared_only(first) and (
+            STAIR_ROOM in alt.signed.reasons or STAIR_ROOM in alt.screening.reasons
+        ):
             return alt
         why = ", ".join(dict.fromkeys(b.check for b in (*alt.signed.binds, *alt.screening.binds))) or "red"
         return no_room(first, tried=f"with room kept for them the plan is red ({why})")
@@ -1235,6 +1269,8 @@ __all__ = [
     "STAIR_MOVED_FLAG",
     "STAIR_ROOM",
     "STAIR_ROOM_FLAG",
+    "STAIR_SHARED",
+    "STAIR_SHARED_FLAG",
     "UNMEASURED_FLAG",
     "checked",
     "classes_of",
@@ -1248,6 +1284,7 @@ __all__ = [
     "red_anew",
     "no_room",
     "reconciled",
+    "shared_only",
     "fit_miss_of",
     "moved_reads_better",
     "stair_hits",

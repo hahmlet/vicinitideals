@@ -10458,7 +10458,10 @@
     Steps landing on the parking court pass on their half foot only where
     the landing plus what the fit misses by is 0.5 ft or less; past that the
     plan is stood again keeping the steps' room, as any landing over half a
-    foot is. Landings on the lane, past the lot line or in a yard are
+    foot is. Where no other placement does better the lot is held YELLOW
+    (FOUNDATION-STAIR-SHARED), never RED, as long as each miss is inside its
+    own half foot (coordinator 2026-12-16: 1S110AA03700, 1S2E06AD04200,
+    1S212AA03800). Landings on the lane, past the lot line or in a yard are
     unchanged. If Steph answers GREEN, drop the fit's miss from
     flats.ingest.foundation_cap.stair_room_of.
   source: coordinator call 2026-12-15 (rel19-fix move reader, finding 1)
