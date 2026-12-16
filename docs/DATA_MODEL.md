@@ -1027,7 +1027,7 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 | subject | Text or None | No | |
 | body_text | Text or None | No | Extracted plain-text body |
 | raw_mime_b64 | Text or None | No | Base64 raw MIME as fetched from the Resend API |
-| status | str (30) | Yes | `InboundEmailStatus`: `pending`, `processing`, `pending_review`, `opportunity_created`, `failed`, `spam`, `split` (0160), `duplicate` (0162) |
+| status | str (30) | Yes | `InboundEmailStatus`: `pending`, `processing`, `pending_review`, `opportunity_created`, `failed`, `spam`, `split` (0160), `duplicate` (0162), `merged` (0163) |
 | opportunity_id | UUID FK to opportunities or None | No | ondelete=SET NULL; set once deal creation runs |
 | proforma_task_ids | JSONB (list) | Yes | Task IDs of Redis-staged proforma attachments |
 | error_message | Text or None | No | |
@@ -1041,7 +1041,8 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 | source | String(20) | No | `email` (forwarded) or `upload` (dropped on `/ui/email-inbox`); uploads send no "OM read" email |
 | notified_at | DateTime(tz) | Yes | When the one reply to a split email went out (after every child is done; claimed once) |
 | message_id | Text | Yes | The forwarded email's Message-ID, so the reply threads under it (raw MIME is dropped after parsing) |
-| duplicate_of_id | UUID FK → inbound_emails | Yes | ondelete=SET NULL (0162, FOLLOWUPS 275). The earlier job that already had every one of these files (`app/services/om_duplicates.py`). Status `duplicate` = not read; "Read anyway" on the OM inbox reads it |
+| duplicate_of_id | UUID FK → inbound_emails | Yes | ondelete=SET NULL (0162, FOLLOWUPS 275). The earlier job that already had every one of these files (`app/services/om_duplicates.py`). Status `duplicate` = not read; "Read anyway" on the OM inbox reads it. On a `merged` row: the newer OM of the same property it is folded under |
+| merge_info | JSONB | Yes | (0163, FOLLOWUPS 275) What was merged (`app/services/om_merge.py`): `rows` = older OMs folded in, with the suggestion ids they filled or added, for Undo; `deal` = the deal this OM was merged into and the numbers taken. "Changed by hand" is not stored: it is a deal number no earlier OM of that deal said |
 
 ### 15.2 email_deal_suggestions
 

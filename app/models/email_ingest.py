@@ -22,6 +22,7 @@ class InboundEmailStatus(str, enum.Enum):
     spam = "spam"
     split = "split"  # carried several properties; each is a child job (FOLLOWUPS 272)
     duplicate = "duplicate"  # the same files were already sent; not read (FOLLOWUPS 275)
+    merged = "merged"  # folded under a newer OM of the same property (duplicate_of_id)
 
 
 class SuggestionSourceType(str, enum.Enum):
@@ -104,6 +105,11 @@ class InboundEmail(Base):
         UUID(as_uuid=True),
         ForeignKey("inbound_emails.id", ondelete="SET NULL"),
         nullable=True,
+    )
+    # What was merged into this row or into a deal, and how to undo it
+    # (``app/services/om_merge.py``, FOLLOWUPS 275).
+    merge_info: Mapped[dict | None] = mapped_column(
+        JSONB().with_variant(JSON(), "sqlite"), nullable=True
     )
 
     # Relationships

@@ -33,6 +33,27 @@
             {% if job.tone == "busy" %}<span class="spin">⟳</span>{% elif job.tone == "good" %}✓{% elif job.tone == "bad" %}✗{% elif job.tone == "look" %}!{% elif job.tone == "wait" %}⏳{% endif %}
             {{ job.label }}
           </span>
+          {% if job.merged_deal %}<div class="job-sub">merged into the deal</div>{% endif %}
+          {% if job.seen %}
+          <div class="job-seen" onclick="event.stopPropagation()">
+            Seen before, {{ job.seen.when }}{% if job.seen.price %}{% if job.price and job.seen.price != job.price %}: {{ job.seen.price }}, now {{ job.price }}{% elif job.seen.price == job.price %}, same price{% endif %}{% endif %}<br>
+            {% if job.seen.kind == "deal" %}
+            <a href="/ui/deals/email/{{ job.id }}/merge?opp={{ job.seen.id }}">Merge into its deal</a>
+            · <a href="/opportunities/{{ job.seen.id }}">open the deal</a>
+            {% else %}
+            <button type="button" class="read-anyway" hx-post="/ui/deals/email/{{ job.id }}/merge-row"
+                    hx-target="#om-board" hx-swap="outerHTML">Merge, keeping this one's numbers</button>
+            {% endif %}
+          </div>
+          {% endif %}
+          {% for m in job.merged_rows %}
+          <div class="job-sub" onclick="event.stopPropagation()">
+            Includes the OM sent {{ m.when }}{% if m.what %} (from it: {{ m.what | join(", ") }}){% endif %}
+            {% if loop.last and job.status == "pending_review" %}·
+            <button type="button" class="read-anyway" hx-post="/ui/deals/email/{{ job.id }}/unmerge-row"
+                    hx-target="#om-board" hx-swap="outerHTML">Undo</button>{% endif %}
+          </div>
+          {% endfor %}
           {% if job.status == "duplicate" %}
           <div class="job-sub" onclick="event.stopPropagation()">
             {% if job.first_url %}<a href="{{ job.first_url }}">{{ job.first_sent }}: open {{ "its deal" if job.first_is_deal else "that one" }}</a> ·{% endif %}

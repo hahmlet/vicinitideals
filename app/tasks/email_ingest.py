@@ -39,7 +39,7 @@ from celery.utils.log import get_task_logger
 from pydantic import BaseModel, Field
 
 from app.config import settings
-from app.services.om_duplicates import file_sha, live_files
+from app.services.om_duplicates import file_sha, live_files, own_files
 from app.tasks.celery_app import celery_app
 
 logger = get_task_logger(__name__)
@@ -391,7 +391,7 @@ _STATE_CONFIDENCE = {"boxed": 1.0, "email": 0.9, "quoted": 0.3, "unsourced": 0.0
 def _staged_pdfs(attachments_meta: list[dict], r: Any) -> list[tuple[str, str, bytes]]:
     """(task_id, filename, bytes) for each staged PDF, biggest first, under the cap."""
     found: list[tuple[str, str, bytes]] = []
-    for meta in live_files(attachments_meta):  # not the older versions set aside
+    for meta in own_files(attachments_meta):  # not the older versions set aside
         tid = meta.get("proforma_task_id")
         name = str(meta.get("filename") or "")
         if not tid or not name.lower().endswith(".pdf"):
@@ -889,7 +889,7 @@ async def _read_job(
     # and file configs in the review page config table, then submits
     # to create deals. proforma_task_ids lets the review route know
     # which Redis keys hold the staged files.
-    all_task_ids = [m["proforma_task_id"] for m in live_files(attachments_meta)]
+    all_task_ids = [m["proforma_task_id"] for m in own_files(attachments_meta)]
 
     # --- Email-level suggestions (context for the review page) ---
     # opportunity_id is nullable — suggestions are email-scoped here;
