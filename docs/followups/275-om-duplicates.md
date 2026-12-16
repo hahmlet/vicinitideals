@@ -55,6 +55,7 @@
 - **Units printed at $0** (Fran-Mar: one vacant, asking $1,550; the manager's,
   $1,515): Steph 12-16, already answered by the 12-14 rule for units with no
   current rent. A printed $0 now counts as no current rent (`OmLine.printed_rent`);
-  an OM read before this needs "Read again" to pick it up. Don't re-ask.
+  an OM read before this needs "Read again" to pick it up. Don't re-ask. Live
+  (f79189886); Fran-Mar re-read 12-16: $1,550 and $1,515, 22 units, 5/5 checks.
 - Review-page parser limit (e7648c8ba): a typed "1e999999" can no longer slow the
   merge page; a typed non-number no longer replaces the OM's figure.
