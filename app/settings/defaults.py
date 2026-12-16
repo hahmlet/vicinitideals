@@ -355,6 +355,17 @@ DEFAULT_REGISTRY: dict[str, DefaultSpec] = {
     "dev_fee_milestone_weights_new_construction": DefaultSpec(
         value="[]", target="no_destination", column=None, cast=str, type=2
     ),
+    # ── Affordable units / property tax exemption (Type 1 — Org-Set) ─────────
+    # FOLLOWUPS 273. The gain ($ per unit per month) a unit must beat to go
+    # affordable, and the org's rule sets (JSON {key: rule set}, the shape of
+    # app/data/affordable_rules.py; "" = the built-in rule sets). Read by
+    # app/settings/affordable.load_affordable_config.
+    "affordable_min_gain_per_unit_monthly": DefaultSpec(
+        value="25", target="no_destination", column=None, cast=float, type=1
+    ),
+    "affordable_rule_sets": DefaultSpec(
+        value="", target="no_destination", column=None, cast=str, type=1
+    ),
     # ── User-Default only (Type 3) ───────────────────────────────────────────
     "lease_up_curve_steepness": DefaultSpec(
         value="5",

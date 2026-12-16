@@ -494,6 +494,116 @@
       </div>
     </details>
 
+    {# ── Affordable units / property tax exemption (FOLLOWUPS 273) ── #}
+    <details id="affordable-settings" data-testid="affordable-settings" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">
+      <summary style="padding:14px 18px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text);list-style:none">Affordable Units (Property Tax Exemption)</summary>
+      <div style="padding:0 18px 18px;display:grid;gap:14px">
+        <div>
+          <label style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;display:block">Minimum gain to go affordable ($ per unit per month)</label>
+          <input class="filter-input settings-field" type="number" step="1" min="0" data-fk="affordable_min_gain_per_unit_monthly" data-testid="affordable-bar"
+                 data-orig="{{ resolved.get('affordable_min_gain_per_unit_monthly', '25') }}" value="{{ resolved.get('affordable_min_gain_per_unit_monthly', '25') }}" style="width:100%">
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px">A unit type is made affordable only when the tax and water/sewer discount it saves, less the rent it gives up, is more than this. Saved with the Save button at the bottom.</div>
+          {{ perm_checkbox("affordable_min_gain_per_unit_monthly", locked=True) }}
+        </div>
+        {% for rkey, rs in affordable_rule_sets.items() %}
+        <div class="aff-rule" data-rule="{{ rkey }}" style="border-top:1px solid var(--border);padding-top:12px">
+          <div style="font-weight:600;font-size:13px">{{ rs.name }}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">
+            {% if affordable_rules_customized %}Your organization's values.{% else %}Built-in values (PHB {{ rs.rent_limits_year }} limits, Home Forward {{ rs.utility_allowance_year }} allowances).{% endif %}
+            Update once a year when PHB and Home Forward publish new tables.</div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;margin:6px 0 4px">Gross rent limit at {{ rs.ami_pct }}% MFI ($ / month, incl. utilities), table year
+            <input class="filter-input aff-f" data-path="rent_limits_year" type="number" value="{{ rs.rent_limits_year }}" style="width:80px"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            {% for b, v in rs.rent_limits.items() %}
+            <label style="font-size:11px">{{ 'Studio' if b == '0' else b ~ ' BR' }}<br>
+              <input class="filter-input aff-f" data-path="rent_limits.{{ b }}" data-testid="aff-limit-{{ b }}" type="number" value="{{ v }}" style="width:80px"></label>
+            {% endfor %}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px">
+            {% for path, label in [
+              ("rent_limit_growth_pct", "Limit growth (% / yr)"),
+              ("utility_allowance_year", "Allowance table year"),
+              ("utility_allowance_growth_pct", "Allowance growth (% / yr)"),
+              ("utility_allowance_growth_until_year", "…through year"),
+              ("utility_allowance_growth_after_pct", "Allowance growth after (% / yr)"),
+              ("fee_growth_pct", "Required fee growth (% / yr)"),
+              ("program_end_year", "Program ends (June of year)"),
+              ("test_operating_year", "Test year (operating year)"),
+            ] %}
+            <label style="font-size:11px">{{ label }}<br>
+              <input class="filter-input aff-f" data-path="{{ path }}" type="number" step="0.1" value="{{ rs.get(path, '') }}" style="width:100%"></label>
+            {% endfor %}
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;margin:10px 0 4px">Water/sewer discount (RAMP)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
+            {% for path, label in [
+              ("ramp.tier_a_min_share_pct", "Tier A from (% of floor area)"),
+              ("ramp.tier_a.sewer_pct", "Tier A sewer off (%)"),
+              ("ramp.tier_a.water_pct", "Tier A water off (%)"),
+              ("ramp.tier_b.sewer_pct", "Tier B sewer off (%)"),
+              ("ramp.tier_b.water_pct", "Tier B water off (%)"),
+            ] %}
+            {% set _parts = path.split('.') %}
+            {% set _v = rs.ramp[_parts[1]] if _parts | length == 2 else rs.ramp[_parts[1]][_parts[2]] %}
+            <label style="font-size:11px">{{ label }}<br>
+              <input class="filter-input aff-f" data-path="{{ path }}" type="number" step="0.1" value="{{ _v }}" style="width:100%"></label>
+            {% endfor %}
+          </div>
+          <details style="margin-top:10px">
+            <summary style="font-size:11px;cursor:pointer;color:var(--text-muted);text-transform:uppercase">Utility allowance schedule ($ / month by bedrooms)</summary>
+            <table style="font-size:11px;margin-top:6px;border-collapse:collapse">
+              <tr><th style="text-align:left">End use</th>{% for b in range(0, 8) %}<th>{{ b }}</th>{% endfor %}</tr>
+              {% for ukey, urow in rs.utility_allowances.items() %}
+              <tr><td style="padding-right:8px">{{ urow.label }}</td>
+                {% for v in urow.by_beds %}<td><input class="filter-input aff-f" data-path="utility_allowances.{{ ukey }}.by_beds.{{ loop.index0 }}" type="number" value="{{ v }}" style="width:52px"></td>{% endfor %}
+              </tr>
+              {% endfor %}
+            </table>
+          </details>
+        </div>
+        {% endfor %}
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn btn-sm btn-primary" onclick="saveAffordableRules()" data-testid="aff-rules-save">Save rule tables</button>
+          {% if affordable_rules_customized %}
+          <button type="button" class="btn btn-sm btn-secondary" onclick="saveAffordableRules(true)">Go back to built-in tables</button>
+          {% endif %}
+          <span id="aff-rules-status" data-testid="aff-rules-status" style="font-size:11px;color:var(--text-muted)"></span>
+        </div>
+        <script>
+        window._affRuleSets = {{ affordable_rule_sets | tojson }};
+        function _affSet(obj, path, value) {
+          const parts = path.split('.');
+          let cur = obj;
+          for (let i = 0; i < parts.length - 1; i++) {
+            const k = /^\d+$/.test(parts[i]) && Array.isArray(cur) ? Number(parts[i]) : parts[i];
+            cur = cur[k];
+          }
+          const last = parts[parts.length - 1];
+          cur[Array.isArray(cur) ? Number(last) : last] = value;
+        }
+        async function saveAffordableRules(reset) {
+          const status = document.getElementById('aff-rules-status');
+          let payload = '';
+          if (!reset) {
+            const sets = JSON.parse(JSON.stringify(window._affRuleSets));
+            document.querySelectorAll('.aff-rule').forEach(function (block) {
+              const rs = sets[block.dataset.rule];
+              block.querySelectorAll('.aff-f').forEach(function (inp) {
+                if (inp.value === '') return;
+                _affSet(rs, inp.dataset.path, Number(inp.value));
+              });
+            });
+            payload = JSON.stringify(sets);
+          }
+          status.textContent = 'Saving…';
+          const r = await fetch('/api/settings/org', {method: 'PUT', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({values: {affordable_rule_sets: payload}})});
+          status.textContent = r.ok ? 'Saved. Deals use the new tables on their next compute.' : 'Save failed (' + r.status + ')';
+        }
+        </script>
+      </div>
+    </details>
+
   </div>
 
   {# ── Deal Type Timeline Templates ──────────────────────────────────────── #}

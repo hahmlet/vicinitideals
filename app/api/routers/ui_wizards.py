@@ -1395,7 +1395,12 @@ async def deal_setup_wizard_complete(
     from app.engines.market import SubjectProperty, get_market_recommendation
 
     _market_rec = None
-    _market_occupancy = Decimal("95")
+    # Rent starts at the organization's Stabilized Occupancy (Steph 12-14:
+    # vacancy is set per organization, changed per deal), not the market
+    # estimate's.
+    from app.settings.resolver import stabilized_occupancy as _org_occupancy
+
+    _market_occupancy = await _org_occupancy(await _get_user(session, request), session)
     if _opp_for_units:
         _subj_units = building_unit_count or int(_opp_for_units.units or 0)
         _subj_year = _opp_for_units.year_built
@@ -1415,9 +1420,6 @@ async def deal_setup_wizard_complete(
                     ),
                     exclude_listing_id=_exclude_listing_id,
                 )
-                if _market_rec and not _market_rec.low_confidence:
-                    if _market_rec.occupancy_pct is not None:
-                        _market_occupancy = Decimal(str(round(_market_rec.occupancy_pct * 100, 1)))
             except Exception:
                 pass  # market recommendation failed; fall back to defaults
 

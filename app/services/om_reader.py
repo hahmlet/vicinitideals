@@ -7,9 +7,10 @@ the PDF(s) and the email text together and returns each deal field as
 
 then checks every one against the PDF itself: the value must be printed on the
 cited page (found with PDFium, which also gives the box drawn on the review
-page). A number whose source cannot be found on the page is kept, so Steph can
-see what Claude said, but it is NOT pre-filled into the deal -- no silent
-numbers (the FLATS cautious rule: a wrong number costs more than a blank).
+page). A number whose source cannot be found on the page (printed inside an
+image, say) was at first left blank; since 2026-12-14 (Steph: "if Claude read
+it, write it in") every value read is filled in, and the review page marks the
+ones it could not box. The arithmetic checks (``om_checks``) still test them.
 
 Why a line-per-field prompt and not structured outputs: citations cannot be
 combined with structured outputs (HTTP 400), so the documented way to get
@@ -65,6 +66,8 @@ FIELDS: tuple[FieldSpec, ...] = (
     FieldSpec("effective_gross_income", "Effective gross income", "money",
               "current annual effective gross income (EGI): income after vacancy, before expenses"),
     FieldSpec("operating_expenses", "Operating expenses", "money", "current annual total operating expenses"),
+    FieldSpec("assessor_tax", "Property tax (assessor)", "money",
+              "the annual property tax from the assessor's or tax statement's page, if the OM prints one"),
     FieldSpec("zoning", "Zoning", "text", "zoning designation"),
     FieldSpec("apn", "APN / tax lot", "text", "assessor parcel number(s) / tax lot ID"),
     FieldSpec("broker_name", "Broker", "text", "the first listing broker's name"),
@@ -111,12 +114,22 @@ OPEX_CATEGORIES: tuple[str, ...] = (
 LINE_ITEM_INSTRUCTIONS = (
     "Then copy the rent roll and the operating statement line by line, each "
     "line cited like the fields:\n"
-    "- unit | unit type ; number of units ; average SF ; monthly rent\n"
+    "- unit | unit type ; number of units ; average SF ; monthly rent ; market rent\n"
     "  One line per unit type, with the current (in-place) rent as printed. "
     "Copy a unit-mix summary if the OM has one. If it lists units one by one, "
-    "write one line per unit type and rent, with the number of such units. "
+    "write one line per unit type and rent, with the number of such units -- "
+    "always, however long the rent roll is, even when the unit-mix summary "
+    "prints no rents. "
     "Leave a part empty when the OM does not print it (e.g. "
-    "`unit | 2BR/1BA ; 20 ; ; $1,550`).\n"
+    "`unit | 2BR/1BA ; 20 ; ; $1,550`). A unit the rent roll lists with no "
+    "current rent (vacant, a model, or left blank) goes on a line of its own "
+    "with the rent part empty and its market rent, if printed, as the fifth "
+    "part (e.g. `unit | 2/1.5 ; 1 ; 931 ; ; $1,499`); never leave such a unit out.\n"
+    "- income | income as printed ; annual amount as printed\n"
+    "  One line per income line of the current operating statement other than "
+    "the rent itself: RUBS or utility reimbursements, laundry, parking, pet, "
+    "storage, fees, other income -- as separate as the OM prints them. Leave out "
+    "rent, gross potential rent or income, vacancy, concessions and totals.\n"
     "- expense | expense as printed ; annual amount as printed ; category\n"
     "  One line per expense line of the current (in-place, not pro forma) "
     "operating statement, as separate as the OM prints them. Leave out totals, "
@@ -144,10 +157,25 @@ def instructions() -> str:
         "round, convert, compute or estimate. Skip any field the documents do not "
         "state outright.\n"
         "- Where a figure appears as both current/in-place and pro forma, give the "
-        "current/in-place one.\n"
+        "current/in-place one. When the only operating statement is a pro forma, "
+        "read it anyway -- its income, expense, NOI and expense lines -- and add one "
+        "note saying the statement is a pro forma.\n"
+        "- Property taxes: copy the statement's tax line as printed, and give the "
+        "assessor's or tax statement's figure as assessor_tax. Never write a note "
+        "about the two differing (that is checked in code).\n"
         "- Where the summary or marketing pages and the operating statement or rent "
         "roll give different figures for the same thing, give the statement's (or "
         "rent roll's) figure and add a note naming both.\n"
+        "- A current occupancy (e.g. '100% occupied today') and the occupancy or "
+        "vacancy the financials underwrite (e.g. 95% occupancy, 5% vacancy) are "
+        "different things, not a conflict: never write a note about the two.\n"
+        "- Building SF and the rent roll's unit SF differ by design (gross vs "
+        "rentable): write a note about it only when they are more than 20% apart.\n"
+        "- Never write a note about: comparable properties (sale or rent comps); "
+        "a year built given as a construction span (e.g. 2023/2024) that ends in "
+        "the year printed elsewhere; where the ZIP code or a part of the address "
+        "appears; income lines having no printed total; anything you only read "
+        "from an image (say nothing about that -- it is shown anyway).\n"
         "- Brokers: give every broker or agent the OM names as a contact for the "
         "sale (cover, contact page, footer), co-listing agents from another firm "
         "included: the first as broker_*, then broker2_*, broker3_*. The email "
@@ -196,8 +224,14 @@ class OmField:
 
     @property
     def prefill(self) -> bool:
-        """Only numbers whose source was found go into the deal unasked."""
-        return self.state in ("boxed", "email") and self.normalized is not None
+        """Every value Claude read goes into the deal (Steph 12-14).
+
+        Steph: "if Claude read it, write it in." Numbers printed only inside
+        an image (or worded differently from the cited passage) cannot be
+        boxed on the page; they are filled in all the same, marked on the
+        review page, and the arithmetic checks still test them.
+        """
+        return self.normalized is not None
 
 
 @dataclass
@@ -220,14 +254,22 @@ class OmNote:
 
 @dataclass
 class OmLine:
-    """One unit-mix or expense line, with where it sits (FOLLOWUPS 264).
+    """One unit-mix, expense or other-income line, with where it sits.
 
-    ``parts`` are the line's pieces as printed: unit type, units, SF, rent
-    for a ``unit`` line; label, annual amount, category for an ``expense``
-    line. Checked like a field: the amount must be on the cited page.
+    ``parts`` are the line's pieces as printed: unit type, units, SF, rent,
+    market rent for a ``unit`` line; label, annual amount, category for an
+    ``expense`` line; label, annual amount for an ``income`` line (RUBS,
+    laundry, parking...). Checked like a field: the amount must be on the
+    cited page. FOLLOWUPS 264 / 268.
+
+    ``rent_set`` and ``basis`` are set by ``om_rent.settle_rents`` when the
+    deal's rent is not the printed one: the rent roll's rents carry RUBS and
+    other income (scaled to the statement's rent), or the unit has no current
+    rent (given the statement's remainder, its market rent, or its type's
+    average). ``basis`` says which, in plain words.
     """
 
-    kind: str  # unit | expense
+    kind: str  # unit | expense | income
     parts: list[str]
     sources: list[Source] = field(default_factory=list)
     state: str = "unsourced"
@@ -236,33 +278,87 @@ class OmLine:
     quote: str = ""
     boxes: list[Box] = field(default_factory=list)
     task_id: str | None = None
+    rent_set: float | None = None
+    basis: str = ""
+    #: An expense amount the deal takes instead of the printed one (the
+    #: assessor's tax, ``om_rent.settle_taxes``), with ``basis`` saying so.
+    amount_set: float | None = None
 
-    @property
-    def amount_printed(self) -> str:
-        """The printed figure that must be on the page: the rent or the amount."""
-        i = 3 if self.kind == "unit" else 1
+    def _part(self, i: int) -> str:
         return self.parts[i].strip() if len(self.parts) > i else ""
 
     @property
+    def amount_printed(self) -> str:
+        """The printed figure that must be on the page.
+
+        The rent or the amount; for a unit with no current rent, its market
+        rent, else its unit type (the unit is still found on the rent roll).
+        """
+        if self.kind != "unit":
+            return self._part(1)
+        return self._part(3) or self._part(4) or self._part(0)
+
+    @property
+    def printed_rent(self) -> Decimal | None:
+        return _money(self._part(3)) if self.kind == "unit" else None
+
+    @property
+    def market_rent(self) -> Decimal | None:
+        return _money(self._part(4)) if self.kind == "unit" else None
+
+    @property
     def prefill(self) -> bool:
-        return self.state in ("boxed", "email") and self.values() is not None
+        v = self.values()
+        return v is not None and not (self.kind == "unit" and v["rent"] is None)
 
     def values(self) -> dict[str, Any] | None:
-        """The line as the deal stores it, or None when it cannot be read."""
-        p = [*self.parts, "", "", "", ""]
+        """The line as the deal stores it, or None when it cannot be read.
+
+        A unit with no rent printed or worked out keeps ``rent`` None (it is
+        shown, not ticked).
+        """
+        p = [*self.parts, "", "", "", "", ""]
         if self.kind == "unit":
-            name, rent = p[0].strip(), _money(p[3])
-            if not name or rent is None:
+            name = p[0].strip()
+            if not name:
                 return None
+            printed = self.printed_rent
+            rent = self.rent_set if self.rent_set is not None else (
+                float(printed) if printed is not None else None)
             count = _number(p[1])
             sqft = _number(p[2])
-            return {"name": name[:120], "count": int(count) if count is not None else 0,
-                    "sqft": float(sqft) if sqft is not None else 0.0, "rent": float(rent)}
+            out: dict[str, Any] = {
+                "name": name[:120], "count": int(count) if count is not None else 0,
+                "sqft": float(sqft) if sqft is not None else 0.0, "rent": rent}
+            if self.basis:
+                out["basis"] = self.basis
+                out["printed_rent"] = float(printed) if printed is not None else None
+            market = self.market_rent
+            if market is not None:
+                out["market"] = float(market)
+            return out
         label, amount = p[0].strip(), _money(p[1])
         if not label or amount is None:
             return None
-        return {"label": label[:120], "amount": float(abs(amount)),
-                "category": _category(p[2])}
+        if self.kind == "income":
+            return {"label": label[:120], "amount": float(abs(amount)),
+                    "type": income_type(label)}
+        out = {"label": label[:120], "amount": float(abs(amount)), "category": _category(p[2])}
+        if self.amount_set is not None:
+            out["printed_amount"] = out["amount"]
+            out["amount"] = self.amount_set
+            out["basis"] = self.basis
+        return out
+
+
+def income_type(label: str) -> str:
+    """The deal's income stream type for an other-income line, by its words."""
+    low = label.lower()
+    if "parking" in low or "garage" in low or "carport" in low:
+        return "parking"
+    if "laundry" in low:
+        return "laundry"
+    return "other"
 
 
 def _category(text: str) -> str:
@@ -376,7 +472,7 @@ def parse_reply(
                             note.cites.append((text[lo:hi].strip(), src))
                 notes.append(note)
             continue
-        if key in ("unit", "expense"):
+        if key in ("unit", "expense", "income"):
             if whole:
                 item = OmLine(kind=key, parts=[x.strip() for x in whole.split(";")])
                 for s0, s1, cits in spans:
@@ -723,6 +819,13 @@ def read_om(
             report.second_look = True
         notes = notes + n2
         raw = raw + "\n\n--- second look ---\n" + raw2
+
+    # The deal's rent per unit (Steph 12-14): RUBS taken out of a rent roll
+    # that carries it, units with no current rent given one. After the checks,
+    # which judge the numbers as printed.
+    from app.services.om_rent import settle_rents, settle_taxes  # noqa: PLC0415
+
+    notes = notes + [OmNote(text=t) for t in settle_rents(fields, items) + settle_taxes(fields, items)]
 
     return OmReading(fields=fields, notes=notes, usage=use,
                      model=str(getattr(message, "model", model)), raw_text=raw, lines=items,

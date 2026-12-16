@@ -1330,6 +1330,11 @@ async def proforma_confirm(
             await session.execute(
                 delete(IncomeStream).where(IncomeStream.project_id == project_id)
             )
+            # Rent starts at the organization's Stabilized Occupancy (Steph
+            # 12-14); other income (flat rows) stays at 100%, as OMs do.
+            from app.settings.resolver import stabilized_occupancy  # noqa: PLC0415
+
+            _occ = await stabilized_occupancy(await _get_user(session, request), session)
             for row in unit_mix_rows:
                 rent = Decimal(str(row.get(rent_field) or 0))
                 count = int(row.get("unit_count") or 0)
@@ -1344,7 +1349,7 @@ async def proforma_confirm(
                     unit_count=count,
                     amount_per_unit_monthly=rent,
                     catchup_target_rent=mkt_rent,
-                    stabilized_occupancy_pct=Decimal("95"),
+                    stabilized_occupancy_pct=_occ,
                     escalation_rate_pct_annual=Decimal("3"),
                     active_in_phases=["lease_up", "stabilized"],
                 ))

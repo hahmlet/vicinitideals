@@ -17,6 +17,7 @@ read (it costs an API call and an email, so no test makes one):
 from __future__ import annotations
 
 import os
+import re
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -28,6 +29,15 @@ def test_inbox_loads(logged_in_page: Page) -> None:
     page = logged_in_page
     resp = page.goto("/ui/email-inbox", wait_until="domcontentloaded")
     assert resp is not None and resp.status == 200
+    # The OM board (FOLLOWUPS 272): the drop box, and one row per OM job with
+    # its status badge. Nothing is dropped: an upload costs a reading.
+    expect(page.locator(".topbar-title")).to_have_text("OM Inbox")
+    expect(page.locator("#om-drop")).to_be_visible()
+    expect(page.locator("#om-board")).to_be_visible()
+    rows = page.locator("tr.om-job")
+    if rows.count():
+        expect(rows.first.locator(".status-badge")).to_be_visible()
+        expect(rows.first.locator("a.job-title")).to_have_attribute("href", re.compile(r"/ui/deals/email/.+/review"))
 
 
 def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> None:
@@ -108,3 +118,23 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
     if checks.count():
         expect(checks.locator(".om-checks-head")).to_contain_text("checks tie")
         expect(checks.locator("li.om-check").first).to_be_visible()
+
+
+def test_review_page_zooms_the_om_only(logged_in_page: Page) -> None:
+    """Steph 12-14: zoom the OM pages without scaling the whole browser."""
+    email_id = os.environ.get("E2E_OM_EMAIL_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_EMAIL_ID not set (needs an email the OM reader has read)")
+    page = logged_in_page
+    page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
+    first = page.locator(".om-page").first
+    expect(first).to_be_visible(timeout=15_000)
+    before = first.bounding_box()["width"]
+    form_width = page.locator("#om-form").bounding_box()["width"]
+    page.locator(".om-zoom button[title='Zoom in']").click()
+    page.locator(".om-zoom button[title='Zoom in']").click()
+    expect(page.locator("#om-zoom-pct")).to_have_text("150%")
+    assert first.bounding_box()["width"] > before * 1.4
+    assert abs(page.locator("#om-form").bounding_box()["width"] - form_width) < 2  # the rest stays put
+    page.locator(".om-zoom button[title='Fit the page to the pane']").click()
+    expect(page.locator("#om-zoom-pct")).to_have_text("100%")

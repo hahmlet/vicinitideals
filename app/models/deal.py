@@ -417,6 +417,23 @@ class OperationalInputs(Base):
         Boolean, nullable=False, default=False, server_default=false()
     )
 
+    # Affordable units for a property tax exemption (FOLLOWUPS 273,
+    # app/engines/affordable.py). Off = the engine only reports its answer.
+    npl_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=false()
+    )
+    npl_rule_set: Mapped[str] = mapped_column(
+        String(60), nullable=False, default="portland_nplte", server_default="portland_nplte"
+    )
+    # Utility-allowance end uses tenants pay (keys of the rule set's
+    # schedule); None = not set (owner pays all utilities).
+    npl_tenant_utilities: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    # Building-specific utility allowance {beds: $/month}; replaces the schedule.
+    npl_ua_override: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    npl_required_fees_monthly: Mapped[object | None] = mapped_column(Numeric(18, 6), nullable=True)
+    npl_water_annual: Mapped[object | None] = mapped_column(Numeric(18, 6), nullable=True)
+    npl_sewer_annual: Mapped[object | None] = mapped_column(Numeric(18, 6), nullable=True)
+
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

@@ -1,0 +1,114 @@
+{# Affordable units for a property tax exemption (FOLLOWUPS 273).
+   Context: model, inputs, default_project_id, affordable_rule (the rule set,
+   "_bar" = org's $/unit/month bar), affordable_analysis (engine answer or None). #}
+{% set _a = affordable_analysis %}
+{% set _rule = affordable_rule %}
+{% set _tenant = (inputs.npl_tenant_utilities or []) if inputs else [] %}
+{% set _ovr = (inputs.npl_ua_override or {}) if inputs else {} %}
+<div id="affordable-panel" data-testid="affordable-panel"
+     style="margin-top:24px;border:1px solid var(--border);border-radius:8px;padding:16px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+    <div>
+      <div style="font-weight:600;font-size:14px">Affordable units — property tax exemption</div>
+      <div class="text-small text-muted">{{ _rule.name }}. A unit type goes affordable when the tax and water/sewer
+        discount it saves, less the rent it gives up, beats ${{ '%.0f' | format(_rule._bar) }} per unit per month
+        (organization setting). Decided on operating year {{ _rule.test_operating_year or 3 }}.</div>
+    </div>
+    {% if _a %}
+    <div class="text-small" style="text-align:right">
+      {% if _a.applied %}
+      <span data-testid="affordable-status" style="font-weight:600;color:var(--success,#16a34a)">Applied to this deal</span>
+      {% else %}
+      <span data-testid="affordable-status" style="font-weight:600;color:var(--text-muted)">Not applied — suggestion only</span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if _a %}
+  <div data-testid="affordable-summary" style="display:flex;gap:24px;flex-wrap:wrap;margin:12px 0;font-size:13px">
+    <div><div class="text-small text-muted">Affordable units</div><strong>{{ _a.exempt_units }} of {{ _a.total_units }}</strong></div>
+    <div><div class="text-small text-muted">Affordable floor area</div><strong>{{ '%.1f' | format(_a.low_income_share_pct) }}%</strong>
+      {% if _a.tier == 'tier_a' %}<span class="text-small text-muted">(RAMP tier A)</span>{% elif _a.tier == 'tier_b' %}<span class="text-small text-muted">(RAMP tier B)</span>{% endif %}</div>
+    <div><div class="text-small text-muted">NOI gain (year {{ _rule.test_operating_year or 3 }})</div><strong data-testid="affordable-gain">{{ _a.annual_gain | currency }}</strong>/yr</div>
+    <div><div class="text-small text-muted">Tax saved</div>{{ _a.tax_saved | currency }}</div>
+    <div><div class="text-small text-muted">Water/sewer credit</div>{{ _a.ramp_credit | currency }}</div>
+    <div><div class="text-small text-muted">Rent given up</div>{{ _a.rent_given_up | currency }}</div>
+    <div><div class="text-small text-muted">Exemption starts</div>{{ _a.exempt_start }}</div>
+  </div>
+  <table class="line-table" data-testid="affordable-table">
+    <thead><tr>
+      <th>Unit Type</th><th class="col-right">Beds</th><th class="col-right">Units</th>
+      <th class="col-right" title="Planned rent in the test year">Rent</th>
+      <th class="col-right" title="Rent limit − utility allowance − required fees, test year">Max Rent</th>
+      <th class="col-right" title="Tax + water/sewer saved − rent given up, per unit per month">Gain / unit / mo</th>
+      <th class="col-right">Affordable</th><th>Note</th>
+    </tr></thead>
+    <tbody>
+      {% for t in _a.types %}
+      <tr>
+        <td style="font-weight:500">{{ t.label }}</td>
+        <td class="col-right">{% if t.beds is not none %}{{ t.beds }}{% if t.beds_source == 'label' %}<span class="text-muted" title="Read from the unit type's name">*</span>{% endif %}{% else %}—{% endif %}</td>
+        <td class="col-right">{{ t.count }}</td>
+        <td class="col-right">{{ t.planned_rent | currency }}</td>
+        <td class="col-right">{{ t.max_rent | currency if t.max_rent is not none else '—' }}</td>
+        <td class="col-right">{{ t.gain_per_unit_mo | currency if t.gain_per_unit_mo is not none else '—' }}</td>
+        <td class="col-right" style="font-weight:600;color:{% if t.exempt_units %}var(--success,#16a34a){% else %}var(--text-muted){% endif %}">{{ t.exempt_units }}</td>
+        <td class="text-small">{{ t.note }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if _a.warnings %}
+  <ul data-testid="affordable-warnings" class="text-small" style="margin:8px 0 0 16px;color:var(--warning,#b45309)">
+    {% for w in _a.warnings %}<li>{{ w }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% else %}
+  <div class="text-small text-muted" style="margin:12px 0">Press ▶ Compute to see which units are worth making affordable. It needs a unit mix with matching rent lines.</div>
+  {% endif %}
+
+  <form hx-post="/ui/models/{{ model.id }}/affordable" hx-target="#module-panel-content" hx-swap="innerHTML"
+        hx-indicator="#affordable-spinner" data-testid="affordable-form" style="margin-top:16px">
+    <input type="hidden" name="project_id" value="{{ default_project_id }}">
+    <input type="hidden" name="utilities_set" value="1">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:12px">
+      <input type="checkbox" name="npl_enabled" value="1" data-testid="affordable-toggle"
+             {% if inputs and inputs.npl_enabled %}checked{% endif %}>
+      Apply to this deal (cap the affordable units' rents, take the exempt tax off, add the water/sewer credit)
+    </label>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px">
+      <label class="text-small">Required fees per unit / month<br>
+        <input type="text" name="npl_required_fees_monthly" placeholder="0" style="width:120px"
+               value="{{ '%.2f' | format(inputs.npl_required_fees_monthly | float) if inputs and inputs.npl_required_fees_monthly is not none else '' }}">
+        <div class="text-muted" style="font-size:11px">RUBS, water/sewer/garbage fee, tech package — they count inside the limit</div></label>
+      <label class="text-small">Water, per year<br>
+        <input type="text" name="npl_water_annual" placeholder="not entered" style="width:120px" data-testid="affordable-water"
+               value="{{ '%.0f' | format(inputs.npl_water_annual | float) if inputs and inputs.npl_water_annual is not none else '' }}"></label>
+      <label class="text-small">Sewer + stormwater, per year<br>
+        <input type="text" name="npl_sewer_annual" placeholder="not entered" style="width:120px" data-testid="affordable-sewer"
+               value="{{ '%.0f' | format(inputs.npl_sewer_annual | float) if inputs and inputs.npl_sewer_annual is not none else '' }}"></label>
+    </div>
+    <details {% if not _tenant %}open{% endif %} style="margin-bottom:12px">
+      <summary class="text-small" style="cursor:pointer;font-weight:600">Utilities the tenant pays (utility allowance)</summary>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 16px;margin-top:8px">
+        {% for key, row in (_rule.utility_allowances or {}).items() %}
+        <label class="text-small" style="display:flex;gap:6px;align-items:center">
+          <input type="checkbox" name="npl_tenant_utilities" value="{{ key }}" {% if key in _tenant %}checked{% endif %}>
+          <span>{{ row.label }} <span class="text-muted">({{ row.group }})</span></span>
+        </label>
+        {% endfor %}
+      </div>
+      <div class="text-small text-muted" style="margin-top:8px">Building-specific allowance ($ / month, replaces the schedule):</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        {% for b in range(0, 6) %}
+        <label class="text-small">{{ 'Studio' if b == 0 else b ~ ' BR' }}<br>
+          <input type="text" name="npl_ua_override_{{ b }}" style="width:70px"
+                 value="{{ _ovr.get(b | string) if _ovr.get(b | string) is not none else '' }}"></label>
+        {% endfor %}
+      </div>
+    </details>
+    <button type="submit" class="btn btn-primary btn-sm" data-testid="affordable-save">Save &amp; Compute</button>
+    <span id="affordable-spinner" class="htmx-indicator text-small text-muted">Computing…</span>
+  </form>
+</div>

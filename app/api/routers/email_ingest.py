@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
@@ -231,9 +231,12 @@ async def email_inbox(
     current_user_id: CurrentUserId,
     session: DBSession,
 ) -> HTMLResponse:
-    """Email inbox — lists all inbound emails for the org."""
+    """The OM inbox: one row per OM job, and a drop box for a batch of PDFs.
+
+    A job is a forwarded email, an upload, or one property split out of
+    either (FOLLOWUPS 272); the split email or upload itself is not a row.
+    """
     from app.api.routers.ui_helpers import _base_ctx, _get_counts  # noqa: PLC0415
-    from app.models.email_ingest import InboundEmail
     from app.models.org import User
 
     user = await session.get(User, current_user_id)
@@ -241,22 +244,206 @@ async def email_inbox(
         raise HTTPException(status_code=401, detail="Not authenticated")
 
     dedup_count, conflicts_count = await _get_counts(session)
-
-    result = await session.execute(
-        select(InboundEmail)
-        .where(InboundEmail.org_id == user.org_id)
-        .order_by(InboundEmail.received_at.desc())
-        .limit(100)
-    )
-    emails = result.scalars().all()
+    jobs = await _board_jobs(session, user.org_id)
 
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
-    ctx.update({
-        "emails": emails,
-        "can_view_debug_log": _can_view_debug_log(user.email),
-    })
-
+    ctx.update(_board_ctx(jobs, user.email))
     return templates.TemplateResponse(request, "email_inbox.html", ctx)
+
+
+@ui_router.get("/ui/email-inbox/rows", response_class=HTMLResponse)
+async def email_inbox_rows(
+    request: Request,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """The board's table alone, for its refresh while anything is reading."""
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    jobs = await _board_jobs(session, user.org_id)
+    return templates.TemplateResponse(request, "partials/om_board_rows.html", _board_ctx(jobs, user.email))
+
+
+def _board_ctx(jobs: list[dict], user_email: str | None) -> dict[str, Any]:
+    from app.services.om_batch import MAX_FILES, busy  # noqa: PLC0415
+
+    return {
+        "jobs": jobs,
+        "board_busy": busy([j["status"] for j in jobs]),
+        "max_files": MAX_FILES,
+        "can_view_debug_log": _can_view_debug_log(user_email),
+    }
+
+
+async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]:
+    """One dict per OM job for the board, newest first."""
+    from app.models.email_ingest import EmailDealSuggestion, InboundEmail
+    from app.services.om_batch import job_status  # noqa: PLC0415
+    from app.services.om_checks import summarize  # noqa: PLC0415
+
+    rows = (await session.execute(
+        select(InboundEmail)
+        .where(InboundEmail.org_id == org_id, InboundEmail.status != "split")
+        .order_by(InboundEmail.received_at.desc(), InboundEmail.subject)
+        .limit(limit)
+    )).scalars().all()
+    ids = [r.id for r in rows]
+    parent_ids = {r.parent_id for r in rows if r.parent_id}
+    parents = {}
+    if parent_ids:
+        parents = {p.id: p for p in (await session.execute(
+            select(InboundEmail).where(InboundEmail.id.in_(parent_ids))
+        )).scalars().all()}
+    found: dict[Any, dict[str, str]] = {i: {} for i in ids}
+    if ids:
+        for sug in (await session.execute(
+            select(EmailDealSuggestion).where(
+                EmailDealSuggestion.inbound_email_id.in_(ids),
+                EmailDealSuggestion.field_path.in_(["address", "acquisition_cost"]),
+            )
+        )).scalars().all():
+            value = sug.suggested_value or sug.printed_value
+            if value:
+                found[sug.inbound_email_id].setdefault(sug.field_path, value)
+
+    jobs = []
+    for r in rows:
+        view = summarize(r.om_checks)
+        label, tone = job_status(r.status, view)
+        files = [m.get("filename") or "file" for m in (r.attachments_meta or [])]
+        parent = parents.get(r.parent_id)
+        price = found[r.id].get("acquisition_cost")
+        try:
+            price_text = "${:,.0f}".format(float(price)) if price else ""
+        except ValueError:
+            price_text = price or ""
+        origin = parent or r
+        jobs.append({
+            "id": r.id,
+            "title": found[r.id].get("address") or r.subject or (files[0] if files else "(no subject)"),
+            "subtitle": r.subject if found[r.id].get("address") and r.subject else "",
+            "price": price_text,
+            "status": r.status,
+            "label": label,
+            "tone": tone,
+            "checks": f"{view['tied']}/{view['run']}" if view and view["run"] else "",
+            "missing": (view or {}).get("missing") or [],
+            "error": r.error_message if r.status == "failed" else "",
+            "files": files,
+            "source": origin.source or "email",
+            "batch": (origin.subject or "(no subject)") if parent else "",
+            "sender": r.sender_email,
+            "received_at": r.received_at,
+        })
+    return jobs
+
+
+# --- Batch upload: drop PDFs on the OM inbox (FOLLOWUPS 272) ----------------
+
+#: One file's ceiling; Claude takes 32 MB a request.
+_UPLOAD_MAX_BYTES = 32 * 1024 * 1024
+
+
+async def _upload_row(session: Any, batch_id: uuid.UUID, current_user_id: uuid.UUID) -> Any:
+    from app.models.email_ingest import InboundEmail
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    row = await session.get(InboundEmail, batch_id)
+    if user is None or row is None or row.org_id != user.org_id or row.source != "upload":
+        raise HTTPException(status_code=404, detail="Upload not found")
+    if row.status != "pending":
+        raise HTTPException(status_code=409, detail="This upload has already started")
+    return row
+
+
+@ui_router.post("/ui/om-batch")
+async def om_batch_create(current_user_id: CurrentUserId, session: DBSession) -> dict[str, Any]:
+    """Open an upload; its files follow one request each, then ``start``."""
+    from app.models.email_ingest import InboundEmail, InboundEmailStatus
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    row = InboundEmail(
+        id=uuid.uuid4(), org_id=user.org_id, source="upload",
+        sender_email=user.email or "", sender_name=getattr(user, "name", None),
+        subject="Upload", status=InboundEmailStatus.pending.value,
+        proforma_task_ids=[], attachments_meta=[], reader_notes=[],
+    )
+    session.add(row)
+    await session.commit()
+    return {"id": str(row.id)}
+
+
+@ui_router.post("/ui/om-batch/{batch_id}/file")
+async def om_batch_file(
+    batch_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+    file: UploadFile = File(...),
+) -> dict[str, Any]:
+    """Stage one dropped file (PDF or spreadsheet) on an open upload."""
+    import os
+
+    import redis as _redis  # type: ignore
+
+    from app.services.om_batch import MAX_FILES  # noqa: PLC0415
+    from app.tasks.email_ingest import _PROFORMA_EXTS, stage_file  # noqa: PLC0415
+
+    row = await _upload_row(session, batch_id, current_user_id)
+    name = os.path.basename(file.filename or "file")
+    ext = os.path.splitext(name)[1].lower().lstrip(".")
+    if ext not in _PROFORMA_EXTS:
+        raise HTTPException(status_code=400, detail=f"{name}: only PDFs and spreadsheets are read")
+    if len(row.attachments_meta or []) >= MAX_FILES:
+        raise HTTPException(status_code=400, detail=f"At most {MAX_FILES} files at a time")
+    data = await file.read(_UPLOAD_MAX_BYTES + 1)
+    if len(data) > _UPLOAD_MAX_BYTES:
+        raise HTTPException(status_code=400, detail=f"{name} is over 32 MB")
+    if not data:
+        raise HTTPException(status_code=400, detail=f"{name} is empty")
+    log: list[str] = []
+    r = _redis.from_url(settings.redis_url, decode_responses=False)
+    task_id = stage_file(r, row.org_id, name, data, log)
+    meta = {"filename": name, "content_type": file.content_type, "size_bytes": len(data),
+            "proforma_task_id": task_id}
+    row.attachments_meta = [*(row.attachments_meta or []), meta]
+    await session.commit()
+    return {"ok": True, "filename": name}
+
+
+@ui_router.post("/ui/om-batch/{batch_id}/start")
+async def om_batch_start(
+    request: Request,
+    batch_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> dict[str, Any]:
+    """Queue the upload: sort its files by property, then read each."""
+    from app.api.queue_errors import BROKER_ERRORS, log_queue_unavailable  # noqa: PLC0415
+    from app.tasks.email_ingest import process_om_upload  # noqa: PLC0415
+
+    row = await _upload_row(session, batch_id, current_user_id)
+    files = [m.get("filename") or "file" for m in (row.attachments_meta or [])]
+    if not files:
+        raise HTTPException(status_code=400, detail="No files were uploaded")
+    row.subject = files[0] if len(files) == 1 else f"Upload of {len(files)} files"
+    row.status = "processing"  # closed to more files, and started once only
+    await session.commit()
+    try:
+        process_om_upload.delay(str(row.id))
+    except BROKER_ERRORS as exc:
+        log_queue_unavailable(request, exc)
+        row.status = "failed"
+        row.error_message = "The reading queue is down; upload again in a few minutes."
+        await session.commit()
+        raise HTTPException(status_code=503, detail=row.error_message) from exc
+    return {"ok": True, "files": len(files)}
 
 
 @ui_router.get("/ui/deals/email/{inbound_email_id}/review", response_class=HTMLResponse)
@@ -279,6 +466,11 @@ async def email_deal_review(
     email_row = await session.get(InboundEmail, inbound_email_id)
     if email_row is None or email_row.org_id != user.org_id:
         raise HTTPException(status_code=404, detail="Email not found")
+    if email_row.status == "split":
+        # Several properties: each has its own row and review page.
+        from fastapi.responses import RedirectResponse  # noqa: PLC0415
+
+        return RedirectResponse("/ui/email-inbox", status_code=303)
 
     dedup_count, conflicts_count = await _get_counts(session)
 
@@ -317,6 +509,8 @@ async def email_deal_review(
         "om_checks": summarize_checks(email_row.om_checks),
         "om_units": om_lines["unit"],
         "om_expenses": om_lines["expense"],
+        "om_income": om_lines["income"],
+        "om_income_types": _OM_INCOME_TYPES,
         "opex_categories": _opex_categories(),
         "om_ticked_of": sum(1 for f in all_fields if f["value"]),
         "first_source": first_source,
@@ -412,7 +606,7 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "label": spec.label,
             "kind": spec.kind,
             "id": str(s.id) if s is not None else None,
-            "value": (s.suggested_value or "") if s is not None else "",
+            "value": _shown(spec.kind, s.suggested_value) if s is not None else "",
             "printed": (s.printed_value or "") if s is not None else "",
             "state": (s.source_state or "unsourced") if s is not None else "missing",
             "page": s.source_page if s is not None else None,
@@ -422,6 +616,33 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "accepted": s.accepted if s is not None else None,
         })
     return rows
+
+
+def _shown(kind: str, value: str | None) -> str:
+    """A stored value as the review page shows it: $ and commas on money,
+    commas on areas (Steph 12-14). The create route reads either form."""
+    if not value:
+        return ""
+    if kind not in ("money", "area", "lot"):
+        return value
+    number = _form_decimal(value)
+    if number is None:
+        return value
+    text = "{:,.0f}".format(number)
+    if kind == "money":
+        return text.replace("-", "-$") if number < 0 else f"${text}"
+    return text
+
+
+def money_text(value: Any) -> str:
+    """$ and commas for a line amount on the review page (Jinja filter)."""
+    try:
+        return "${:,.0f}".format(float(value))
+    except (TypeError, ValueError):
+        return ""
+
+
+templates.env.filters["money"] = money_text
 
 
 def _opex_categories() -> tuple[str, ...]:
@@ -440,11 +661,11 @@ def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
 
     from app.services.om_pages import Box  # noqa: PLC0415
 
-    out: dict[str, list[dict]] = {"unit": [], "expense": []}
+    out: dict[str, list[dict]] = {"unit": [], "expense": [], "income": []}
     for s in suggestions:
-        if s.source_type != "om_reader" or not s.field_path.startswith(("om_unit_", "om_expense_")):
+        if s.source_type != "om_reader" or not s.field_path.startswith(_OM_LINE_PREFIXES):
             continue
-        kind = "unit" if s.field_path.startswith("om_unit_") else "expense"
+        kind = s.field_path.split("_")[1]
         try:
             values = _json.loads(s.printed_value or "{}")
         except ValueError:
@@ -465,6 +686,13 @@ def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
     return out
 
 
+#: The reader's line rows on the review page (FOLLOWUPS 264 / 268).
+_OM_LINE_PREFIXES = ("om_unit_", "om_expense_", "om_income_")
+
+#: Other-income line types offered on the review page -> label.
+_OM_INCOME_TYPES = {"other": "Other / RUBS", "parking": "Parking", "laundry": "Laundry"}
+
+
 def _om_line_result(form: Any) -> dict | None:
     """The ticked unit-mix and expense lines as a pro forma import result.
 
@@ -473,7 +701,7 @@ def _om_line_result(form: Any) -> dict | None:
     checked OM lines and the local model never runs. None when the review
     page carried no lines.
     """
-    paths = {k.split("__", 1)[0] for k in form if k.startswith(("om_unit_", "om_expense_"))}
+    paths = {k.split("__", 1)[0] for k in form if k.startswith(_OM_LINE_PREFIXES)}
     if not paths:
         return None
     units: list[dict] = []
@@ -498,6 +726,19 @@ def _om_line_result(form: Any) -> dict | None:
                 "name": name[:120], "count": int(num(f"{path}__count")),
                 "avg_sqft": num(f"{path}__sqft"), "avg_monthly_rent": num(f"{path}__rent"),
                 "confidence": 1.0,
+            })
+        elif path.startswith("om_income_"):
+            # RUBS, laundry, parking...: a flat monthly income line in the
+            # builder's import step (FOLLOWUPS 268), not a unit type.
+            label = str(form.get(f"{path}__label") or "").strip()
+            amount = num(f"{path}__amount")
+            if not label or amount <= 0:
+                continue
+            stype = str(form.get(f"{path}__type") or "other")
+            units.append({
+                "name": label[:120], "count": 0, "avg_sqft": 0.0,
+                "avg_monthly_rent": round(amount / 12, 2), "confidence": 1.0,
+                "mode": "flat", "stream_type": stype if stype in _OM_INCOME_TYPES else "other",
             })
         else:
             label = str(form.get(f"{path}__label") or "").strip()
@@ -1022,11 +1263,16 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
     for row in rows:
         if row.field_path in checked:
             row.accepted = True
-            if row.field_path.startswith(("om_unit_", "om_expense_")):
+            if row.field_path.startswith(_OM_LINE_PREFIXES):
                 continue
             typed = str(form.get(f"field_{row.field_path}") or "").strip()
-            if typed and typed != (row.suggested_value or ""):
-                row.suggested_value = typed
+            if not typed or typed == (row.suggested_value or ""):
+                continue
+            # The page shows "$4,699,000" for a stored "4699000": not a change.
+            old_n, new_n = _form_decimal(row.suggested_value or ""), _form_decimal(typed)
+            if old_n is not None and new_n is not None and old_n == new_n:
+                continue
+            row.suggested_value = str(new_n) if new_n is not None and old_n is not None else typed
 
 
 @ui_router.get("/ui/email-inbox/{inbound_email_id}/debug-log.txt")
@@ -1050,6 +1296,10 @@ async def email_debug_log(
         raise HTTPException(status_code=404, detail="Email not found")
 
     body = email_row.debug_log or "(no debug log captured for this email)"
+    if email_row.parent_id:
+        parent = await session.get(InboundEmail, email_row.parent_id)
+        if parent is not None and parent.debug_log:
+            body += "\n\n# --- the batch it came in (sorting by property) ---\n" + parent.debug_log
     header = (
         f"# Email ingest debug log\n"
         f"# inbound_email_id: {email_row.id}\n"

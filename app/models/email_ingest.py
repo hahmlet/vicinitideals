@@ -20,6 +20,7 @@ class InboundEmailStatus(str, enum.Enum):
     opportunity_created = "opportunity_created"
     failed = "failed"
     spam = "spam"
+    split = "split"  # carried several properties; each is a child job (FOLLOWUPS 272)
 
 
 class SuggestionSourceType(str, enum.Enum):
@@ -78,6 +79,24 @@ class InboundEmail(Base):
     om_checks: Mapped[dict | None] = mapped_column(
         JSONB().with_variant(JSON(), "sqlite"), nullable=True
     )
+    # Batches (FOLLOWUPS 272): an email or upload carrying several properties
+    # becomes status ``split`` and one child job per property points back
+    # here. ``source`` is email | upload; ``notified_at`` stamps the one reply
+    # sent for a split email once every child is done.
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("inbound_emails.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    source: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="email", server_default="email"
+    )
+    notified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # The forwarded email's Message-ID, so the reply threads under it.
+    message_id: Mapped[str | None] = mapped_column(Text(), nullable=True)
 
     # Relationships
     organization: Mapped["Organization"] = relationship(  # type: ignore[name-defined]
