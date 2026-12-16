@@ -480,7 +480,8 @@ def test_the_ground_each_count_may_stand_on(plain_lines) -> None:
     on the lot, a unit with a railing 20 percent into each yard, a count
     the map does not reach (key 0) kept out of every yard."""
     got = plain_lines.stair_yards_of(_screened("or/multnomah/portland", "R5"))
-    assert got.rule == "pdx-33.110-low, pdx-33.110-high"
+    # The street-entrance row (Steph 2026-12-14) is read for the street-facing ground.
+    assert got.rule == "pdx-33.110-low, pdx-33.110-high, pdx-33.110-street-entrance"
     assert got.ground[0].area == pytest.approx(90 * 75, rel=0.01)
     assert got.ground[1].area == pytest.approx(100 * 100, rel=0.01)
     assert got.ground[FS.handrail_risers].area == pytest.approx(92 * 80, rel=0.01)
@@ -698,3 +699,258 @@ def test_no_rows_keeps_every_setback_whole() -> None:
     opened = sp.kept("or/washington/forest-grove", "R-7", range(1, 4), riser_in=FS.riser_in,
                      handrail_risers=FS.handrail_risers)
     assert opened.yard_ft("rear", 15.0) == 0.0
+
+
+# --- Portland: each entrance's own stair in the street setback (Steph 2026-12-14) ---------------
+
+
+def test_a_street_facing_entrance_s_stair_takes_the_whole_street_yard_at_any_height() -> None:
+    """33.110.220.C.3.e: "stairways ... that lead to one entrance on the
+    street-facing façade ... regardless of height above ground". Only the
+    street yards open, and only for a unit at a street-facing door."""
+    tall = FS.handrail_risers + 2  # over 2-1/2 ft, with a railing
+    plain = _kept("or/multnomah/portland", "R5", [tall])
+    facing = sp.kept("or/multnomah/portland", "R5", [tall], riser_in=FS.riser_in,
+                     handrail_risers=FS.handrail_risers, street_facing=True)
+    assert plain.yard_ft("front", 10.0) == pytest.approx(8.0)
+    assert facing.yard_ft("front", 10.0) == 0.0 and facing.yard_ft("street_side", 10.0) == 0.0
+    # The side and rear yards keep what they kept.
+    for yard, depth in (("side", 5.0), ("rear", 15.0)):
+        assert facing.yard_ft(yard, depth) == plain.yard_ft(yard, depth)
+    assert "pdx-33.110-street-entrance" in facing.rows and "pdx-33.110-street-entrance" not in plain.rows
+    for zone in ("RM2", "EX"):
+        got = sp.kept("or/multnomah/portland", zone, [tall], riser_in=FS.riser_in,
+                      handrail_risers=FS.handrail_risers, street_facing=True)
+        assert got.yard_ft("front", 10.0) == 0.0
+    # The commercial zones print no such sentence.
+    cm = sp.kept("or/multnomah/portland", "CM2", [tall], riser_in=FS.riser_in,
+                 handrail_risers=FS.handrail_risers, street_facing=True)
+    assert cm.yard_ft("front", 10.0) == _kept("or/multnomah/portland", "CM2", [tall]).yard_ft("front", 10.0) > 0
+
+
+def test_the_county_pockets_read_portland_s_sentence_the_same_way() -> None:
+    """Coordinator call 2026-12-14 (rulings.yaml
+    2026-12-14-multco-pockets-stairs-each-entrance): the pockets' 33.110 is
+    Portland's word for word, so a street-facing entrance's unit takes the
+    street yards there too; the county's own zones are not reached."""
+    tall = FS.handrail_risers + 2
+    j = "or/multnomah/_unincorporated"
+    for zone in ("RF", "R20", "R10", "R7", "R5"):
+        plain = _kept(j, zone, [tall])
+        facing = sp.kept(j, zone, [tall], riser_in=FS.riser_in, handrail_risers=FS.handrail_risers,
+                         street_facing=True)
+        assert plain.yard_ft("front", 10.0) == pytest.approx(8.0)
+        assert facing.yard_ft("front", 10.0) == 0.0 and facing.yard_ft("street_side", 10.0) == 0.0
+        assert facing.yard_ft("rear", 15.0) == plain.yard_ft("rear", 15.0)
+        assert "mult-33.110-street-entrance" in facing.rows
+    for zone in ("LR7", "MR4", "UF20"):
+        assert not sp.street_facing_rows(j, zone)
+
+
+def test_a_street_entrance_row_names_only_the_street_yards() -> None:
+    with pytest.raises(ValueError):
+        sp._row("or/x", {"id": "x", "zones": "all", "leads_to": "street_facing_entrance",
+                         "yards": {"rear": {"into": "entire"}}, "cite": "x#L1"})
+    with pytest.raises(ValueError):
+        sp._row("or/x", {"id": "x", "zones": "all", "leads_to": "any_entrance",
+                         "yards": {"front": {"into": "entire"}}, "cite": "x#L1"})
+
+
+@pytest.mark.parametrize(("street", "faces"), [
+    ((-50.0, -20.0, 150.0, -20.0), True),     # in front of the wall, parallel
+    ((-50.0, -60.0, 150.0, -10.0), True),     # in front, about 14 degrees off
+    ((-50.0, -50.0, 50.0, 50.0), False),      # 45 degrees and more off: the line crosses the wall's front
+    ((-20.0, -50.0, -20.0, 100.0), False),    # square to the wall
+    ((-50.0, 120.0, 150.0, 120.0), False),    # behind the wall: it looks away
+])
+def test_a_wall_faces_a_street_it_looks_toward_within_45_degrees(street, faces) -> None:
+    wall, out = (0.0, 0.0, 80.0, 0.0), (0.0, -1.0)
+    assert sp.faces_a_street(wall, out, [street]) is faces
+
+
+def test_the_45_degree_line_is_street_facing() -> None:
+    assert sp.faces_a_street((0.0, 0.0, 10.0, 0.0), (0.0, -1.0), [(0.0, -10.0, 100.0, -110.0)])
+    assert not sp.faces_a_street((0.0, 0.0, 10.0, 0.0), (0.0, -1.0), [(0.0, -10.0, 100.0, -111.0)])
+
+
+#: The building stands on both setback lines: the front yard (y < 0) and the
+#: rear yard (y > 25) are whole for an ordinary unit; a unit at a street-facing
+#: door may use the whole front yard.
+TIGHT = shapely.box(-5, 0, 95, 25)
+WIDE = shapely.box(-5, -15, 95, 25)
+FRONT_DOORS = [7.0, 33.0, 47.0, 73.0]
+
+
+def _street_room(doors, street_lines):
+    fr = frame(RING, STREET)
+    return fc.stair_room_of(fr, SimpleNamespace(doors=doors), FS, lot=LOT, court=None, lane=None, standoff_ft=5.0,
+                            beside=False, yards={0: TIGHT}, street_yards={0: WIDE}, street_lines=street_lines)
+
+
+def test_four_entrance_stairs_stand_in_the_front_setback() -> None:
+    """Each home's own steps (rulings.yaml 2026-12-14-pdx-stairs-each-entrance):
+    the four front doors' units, each taller than 2-1/2 ft, all in the street
+    setback, have room."""
+    tall = FS.handrail_risers + 1
+    got = _street_room([_door("front", x, tall) for x in FRONT_DOORS], STREET)
+    assert got["hits"] == [] and fc.YARD_RISERS not in got["need"]
+    assert [h["door"] for h in got[fc.STREET_ENTRANCE]] == [
+        model.door_name(d, [_door("front", x, tall) for x in FRONT_DOORS])
+        for d in [_door("front", x, tall) for x in FRONT_DOORS]
+    ]
+
+
+def test_a_stair_not_leading_to_a_street_facing_entrance_cannot_project() -> None:
+    """The back doors' units run into the rear yard: no street-facing facade,
+    so they keep the yard whole, while the front doors' units still stand."""
+    doors = [_door("front", 20.0, 3), _door("back", 40.0, 3)]
+    got = _street_room(doors, STREET)
+    assert [(h["door"], h["hits"]) for h in got["hits"]] == [(model.door_name(doors[1], doors), fc.YARD)]
+    assert [h["door"] for h in got[fc.STREET_ENTRANCE]] == [model.door_name(doors[0], doors)]
+
+
+@pytest.mark.parametrize("lines", [
+    (),                                           # no street lot line read
+    ((-20.0, -50.0, -20.0, 100.0),),              # the street runs square to the door's wall
+    ((-50.0, 120.0, 150.0, 120.0),),              # the street is behind the building
+])
+def test_a_front_door_on_a_wall_that_is_not_street_facing_keeps_the_yard(lines) -> None:
+    got = _street_room([_door("front", 20.0, 3)], lines)
+    assert [h["hits"] for h in got["hits"]] == [fc.YARD] and fc.STREET_ENTRANCE not in got
+
+
+def test_a_street_entrance_stair_still_stays_on_the_lot() -> None:
+    fr = frame(RING, STREET)
+    got = fc.stair_room_of(fr, SimpleNamespace(doors=[_door("front", 20.0, 3)]), FS, lot=shapely.box(-10, -1, 100, 90),
+                           court=None, lane=None, standoff_ft=5.0, beside=False, yards={0: TIGHT},
+                           street_yards={0: WIDE}, street_lines=STREET)
+    assert [h["hits"] for h in got["hits"]] == [fc.LOT_LINE]
+
+
+def test_the_ground_a_street_facing_entrance_s_unit_may_stand_on(plain_lines) -> None:
+    """Portland R5, 10/5/15 ft yards: a unit with a railing at a street-facing
+    door takes the whole front yard and keeps the side and rear as before."""
+    got = plain_lines.stair_yards_of(_screened("or/multnomah/portland", "R5"))
+    assert got.street is not None and "pdx-33.110-street-entrance" in got.rule
+    assert got.street[FS.handrail_risers].area == pytest.approx(92 * 88, rel=0.01)
+    assert got.ground[FS.handrail_risers].area == pytest.approx(92 * 80, rel=0.01)
+    # A city with no such row carries no street ground.
+    assert plain_lines.stair_yards_of(_screened("or/clackamas/gladstone", "R-7.2")).street is None
+
+
+def test_a_street_entrance_stair_never_costs_a_lot_its_colour(monkeypatch) -> None:
+    """A first placement the street-entrance row clears is kept; where the
+    room search without it found a better colour (the building moved back to
+    lower doors), that answer stands (pdx-stairs-1214 scan: 1N1E22AB -04800
+    went GREEN to YELLOW before this)."""
+    from flats.ingest import quadfit
+    from flats.score import flags as flag_plan
+
+    def answer(colour, tag):
+        view = SimpleNamespace(colour=colour, reasons=())
+        return SimpleNamespace(signed=view, screening=view, tag=tag)
+
+    def one(lot, design, s, **kw):
+        if quadfit._STREET_ENTRANCE_ON.get():
+            quadfit._STREET_ENTRANCE_USED.get().append(True)
+            return answer(flag_plan.Colour.yellow, "with")
+        return answer(flag_plan.Colour.green, "without")
+
+    # The spot search reads the rows the kept answer was read by.
+    spots: list[bool] = []
+
+    def spot(x, **kw):
+        spots.append(quadfit._STREET_ENTRANCE_ON.get())
+        return x
+
+    monkeypatch.setattr(quadfit.passing_plan, "passing_spot", spot)
+    monkeypatch.setattr(quadfit, "_foundation_one", one)
+    kw = dict(rules=None, policy=None, relief=None, terrain=object())
+    got = quadfit.foundation_checked(None, [None], [None], **kw)
+    assert [g.tag for g in got] == ["without"] and spots == [False]
+
+    def unused(lot, design, s, **kw):
+        return answer(flag_plan.Colour.yellow, "on" if quadfit._STREET_ENTRANCE_ON.get() else "off")
+
+    monkeypatch.setattr(quadfit, "_foundation_one", unused)
+    got = quadfit.foundation_checked(None, [None], [None], **kw)
+    assert [g.tag for g in got] == ["on"] and spots == [False, True]  # not used: one search only
+
+
+# --- the half foot, the street entrance and the judgement together (rel20) ----------------------
+
+
+def _run_ft(risers: int) -> float:
+    return model.unit_run_in(risers, FS) / 12
+
+
+def test_a_street_entrance_stair_a_hair_past_its_ground_is_tight_not_a_miss() -> None:
+    """Both of Steph's rulings of 2026-12-14 at once: a street-facing door's
+    unit 0.3 ft past the ground its own row opens (a utility easement keeps
+    the last of the yard) is within the half foot of it; measured off the
+    ordinary yard it would read as a miss of feet."""
+    fr, run = frame(RING, STREET), _run_ft(3)
+    front = RING[0][1]
+    ordinary = shapely.box(-5, front, 95, 90)
+    opened = shapely.box(-5, front - run + 0.3, 95, 90)
+    kw = dict(lot=LOT, court=None, lane=None, standoff_ft=5.0, beside=False, yards={0: ordinary},
+              street_lines=STREET)
+    doors = SimpleNamespace(doors=[_door("front", 20.0, 3)])
+    got = fc.stair_room_of(fr, doors, FS, street_yards={0: opened}, **kw)
+    assert got["hits"] == [] and [h["hits"] for h in got["tight"]] == [fc.YARD]
+    assert got["tight"][0]["by_ft"] <= fc.STAIR_TIGHT_FT
+    assert [h["door"] for h in got[fc.STREET_ENTRANCE]] == ["front door 1"]
+    # Past the half foot there, the ordinary yard's miss stands unchanged.
+    short = fc.stair_room_of(fr, doors, FS, street_yards={0: shapely.box(-5, front - run + 1.5, 95, 90)}, **kw)
+    plain = fc.stair_room_of(fr, doors, FS, **{**kw, "street_lines": ()})
+    assert short == plain and [h["hits"] for h in short["hits"]] == [fc.YARD]
+
+
+def test_room_within_the_half_foot_by_the_judgement_still_carries_it() -> None:
+    """A landing 0.3 ft off the ground the judgement opens passes as tight,
+    and still rests on the judgement: CLEAR-OBJECTIVE rides with it."""
+    run, front = _run_ft(2), RING[0][1]
+    strict = shapely.box(-5, front, 95, 90)
+    opened = shapely.box(-5, front - run + 0.3, 95, 90)
+    got = _judged_room([_door("front", 20.0, 2)], {0: opened}, {0: strict})
+    assert got["hits"] == [] and [h["hits"] for h in got["tight"]] == [fc.YARD]
+    assert [h["door"] for h in got[fc.JUDGED]] == ["front door 1"]
+    # Tight on the strict ground itself: no judgement needed.
+    same = _judged_room([_door("front", 20.0, 2)], {0: opened}, {0: shapely.box(-5, front - run + 0.4, 95, 90)})
+    assert same["hits"] == [] and fc.JUDGED not in same
+
+
+def test_a_hair_past_the_lot_line_does_not_excuse_a_whole_yard() -> None:
+    """The half foot is past the lot line (Steph 2026-12-14), not through a
+    yard the code keeps: steps 0.3 ft past the line where the setback stands
+    whole land in the yard by feet."""
+    fr, run, front = frame(RING, STREET), _run_ft(3), RING[0][1]
+    lot = shapely.box(-10, front - run + 0.3, 100, 90)
+    kw = dict(lot=lot, court=None, lane=None, standoff_ft=5.0, beside=False)
+    doors = SimpleNamespace(doors=[_door("front", 20.0, 3)])
+    whole = fc.stair_room_of(fr, doors, FS, yards={0: shapely.box(-5, front, 95, 80)}, **kw)
+    assert {h["hits"] for h in whole["hits"]} == {fc.LOT_LINE, fc.YARD} and "tight" not in whole
+    # The code lets steps into all of the yard: the hair past the line passes, listed once.
+    open_ = fc.stair_room_of(fr, doors, FS, yards={0: lot}, **kw)
+    assert open_["hits"] == [] and [h["hits"] for h in open_["tight"]] == [fc.LOT_LINE]
+
+
+def test_two_readings_of_one_lot_never_share_a_key(plain_lines) -> None:
+    """The key names which setbacks each riser count keeps in each reading:
+    the street entrance on, off and no row at all are three keys."""
+    from flats.ingest import quadfit
+
+    s = _screened("or/multnomah/portland", "R5")
+    on = plain_lines.stair_yards_of(s)
+    token = quadfit._STREET_ENTRANCE_ON.set(False)
+    try:
+        off = plain_lines.stair_yards_of(s)
+    finally:
+        quadfit._STREET_ENTRANCE_ON.reset(token)
+    token = quadfit._STEP_ROWS.set("none")
+    try:
+        none = plain_lines.stair_yards_of(s)
+    finally:
+        quadfit._STEP_ROWS.reset(token)
+    assert on.street is not None and off.street is None and none.street is None
+    assert len({on.key, off.key, none.key}) == 3

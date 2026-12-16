@@ -27,6 +27,14 @@ where ORS 197A.400 holds the city to clear and objective standards on the lot
 CLEAR-OBJECTIVE, below the yellow line (coordinator call
 2026-12-13-steps-judgement-clear-objective, by analogy to Steph's
 2026-10-15-clear-objective-green-flag).
+
+A row may hold only for a unit that leads to one entrance on a street-facing
+facade (``leads_to: street_facing_entrance``; Portland 33.110.220.C.3.e,
+33.120.220.D.4.e, 33.140.215.B.4.b(2)). Each door has its own unit, so each
+home's steps are such a stair where its door's wall faces a street (Steph
+2026-12-14, rulings.yaml 2026-12-14-pdx-stairs-each-entrance). Such a row
+names only the street yards and is read only where the caller says the unit's
+door is on a street-facing facade (:func:`kept`'s ``street_facing``).
 """
 
 from __future__ import annotations
@@ -58,6 +66,10 @@ ENTIRE = "entire"
 STEPS, PORCH, SILENT = "steps", "porch", "silent"
 KINDS = (STEPS, PORCH, SILENT)
 SURFACE = "surface"
+#: A row's ``leads_to``: it holds only for a unit leading to one entrance on
+#: a street-facing facade, and only in the street yards.
+STREET_FACING_ENTRANCE = "street_facing_entrance"
+STREET_YARDS = ("front", "street_side")
 
 _WORDS = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
@@ -184,6 +196,9 @@ class Row:
     #: The code's own words for a judgement the row turns on, verbatim: the
     #: row is read only where the caller reads judgement rows (:func:`kept`).
     judgement: str | None = None
+    #: :data:`STREET_FACING_ENTRANCE`: the row holds only for a unit whose
+    #: door is on a street-facing facade (:func:`kept`); None, every unit.
+    leads_to: str | None = None
 
     def reaches(self, zone: str | None, observed: Mapping[str, bool] | None = None) -> bool:
         if not (self.zones is None or (zone is not None and _zone_key(zone) in self.zones)):
@@ -224,6 +239,12 @@ def _row(jurisdiction: str, spec: Mapping[str, Any]) -> Row:
     judgement = spec.get("judgement")
     if judgement is not None and not (isinstance(judgement, str) and judgement.strip()):
         raise ValueError(f"{spec.get('id')}: judgement must be the code's words")
+    leads_to = spec.get("leads_to")
+    if leads_to is not None:
+        if leads_to != STREET_FACING_ENTRANCE:
+            raise ValueError(f"{spec.get('id')}: leads_to must be {STREET_FACING_ENTRANCE!r}")
+        if set(yards) - set(STREET_YARDS):
+            raise ValueError(f"{spec.get('id')}: a {STREET_FACING_ENTRANCE} row names only {STREET_YARDS}")
     return Row(
         id=str(spec["id"]),
         jurisdiction=jurisdiction,
@@ -238,6 +259,7 @@ def _row(jurisdiction: str, spec: Mapping[str, Any]) -> Row:
         when=facts["when"],
         unless=facts["unless"],
         judgement=None if judgement is None else str(judgement),
+        leads_to=None if leads_to is None else str(leads_to),
     )
 
 
@@ -305,13 +327,18 @@ def kept(
     handrail_risers: int,
     observed: Mapping[str, bool] | None = None,
     judged: bool = False,
+    street_facing: bool = False,
 ) -> Kept:
     """What steps of every count in ``risers`` keep of each yard in this
     city and zone -- every reading of every unit, the tightest standing.
     ``observed`` is the lot's measured site facts, for a row's ``when`` and
     ``unless``; ``judged`` reads the rows that turn on a judgement too
-    (only where ORS 197A.400 reaches the lot)."""
-    found = rows_for(jurisdiction, zone, observed, judged=judged)
+    (only where ORS 197A.400 reaches the lot), and ``street_facing`` the rows
+    for a unit leading to one entrance on a street-facing facade
+    (``leads_to``)."""
+    found = tuple(
+        r for r in rows_for(jurisdiction, zone, observed, judged=judged) if street_facing or r.leads_to is None
+    )
     got: dict[str, list[tuple[Allowance, ...]]] = {y: [] for y in YARDS}
     used: list[str] = []
     for k in sorted(set(risers)):
@@ -327,6 +354,54 @@ def kept(
 #: across-the-street numbers): cut as tight as the front or the street side.
 _STREET_EXTRA = ("street_off_corridor_ft", "street_clear_ft")
 _STREET = ("front_ft", "street_side_ft", *_STREET_EXTRA)
+
+
+def street_facing_rows(
+    jurisdiction: str | None, zone: str | None, observed: Mapping[str, bool] | None = None,
+) -> tuple[Row, ...]:
+    """The rows reaching this city, zone and lot that hold only for a unit
+    leading to one entrance on a street-facing facade."""
+    return tuple(r for r in rows_for(jurisdiction, zone, observed) if r.leads_to == STREET_FACING_ENTRANCE)
+
+
+#: Portland 33.910 "Street-facing Facade": "All the wall planes of a
+#: structure as seen from one side or view that are at an angle of 45 degrees
+#: or less from a street lot line."
+STREET_FACING_DEG = 45.0
+
+
+def faces_a_street(
+    wall: tuple[float, float, float, float],
+    outward: tuple[float, float],
+    streets: Iterable[tuple[float, float, float, float]],
+    *,
+    max_deg: float = STREET_FACING_DEG,
+) -> bool:
+    """Whether the wall ``wall`` (x1, y1, x2, y2), looking out along
+    ``outward``, is a street-facing facade: at ``max_deg`` or less from a
+    street lot line in ``streets`` that it looks toward (the line's nearest
+    point to the wall's middle on its outward side). A wall that looks away
+    from every street, or stands more than ``max_deg`` off each, is not."""
+    x1, y1, x2, y2 = (float(v) for v in wall)
+    ux, uy = x2 - x1, y2 - y1
+    lu = math.hypot(ux, uy)
+    nx, ny = (float(v) for v in outward)
+    if lu <= 1e-9 or math.hypot(nx, ny) <= 1e-9:
+        return False
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    cos_max = math.cos(math.radians(max_deg))
+    for a, b, c, d in streets:
+        vx, vy = float(c) - float(a), float(d) - float(b)
+        lv = math.hypot(vx, vy)
+        if lv <= 1e-9:
+            continue
+        if abs(ux * vx + uy * vy) / (lu * lv) < cos_max - 1e-9:
+            continue
+        t = max(0.0, min(1.0, ((mx - a) * vx + (my - b) * vy) / (lv * lv)))
+        px, py = float(a) + t * vx, float(b) + t * vy
+        if (px - mx) * nx + (py - my) * ny > 1e-9:
+            return True
+    return False
 
 
 def setbacks_kept(

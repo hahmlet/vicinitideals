@@ -11134,11 +11134,42 @@ def _screen_lot_once(
     return out
 
 
+#: Whether a stair at a door on a street-facing facade may use its own rows
+#: (a step row's ``leads_to``; Portland, Steph 2026-12-14): read by
+#: :func:`stair_yards_of`. Off only inside :func:`foundation_checked`'s
+#: second search, the one the rows had before.
+_STREET_ENTRANCE_ON: contextvars.ContextVar[bool] = contextvars.ContextVar("street_entrance_on", default=True)
+#: Set by :func:`_capped` where a placement's steps stood in a street setback
+#: only as a street-facing entrance's stair; read by :func:`foundation_checked`.
+_STREET_ENTRANCE_USED: contextvars.ContextVar[list[bool] | None] = contextvars.ContextVar(
+    "street_entrance_used", default=None
+)
+
+
 def _capped(s: Screened, terrain: Any) -> Screened:
     """``s`` with the six-step cap worked at the doors of its drawing
     (:func:`flats.ingest.foundation_cap.checked`), framed against the street
     lines of the reading it was screened on."""
-    return foundation_cap.checked(s, terrain=terrain, **cap_inputs(s))
+    got = foundation_cap.checked(s, terrain=terrain, **cap_inputs(s))
+    used = _STREET_ENTRANCE_USED.get()
+    room = (got.foundation or {}).get("stair_room") if isinstance(got.foundation, Mapping) else None
+    if used is not None and room and room.get(foundation_cap.STREET_ENTRANCE):
+        used.append(True)
+    return got
+
+
+def _street_lot_lines(lot: QuadfitLot) -> tuple[tuple[float, float, float, float], ...]:
+    """The lot's street lot lines -- its front and street-side edges, never
+    an alley nor a private road the yards do not count -- that a wall is
+    read against for a street-facing facade
+    (:func:`flats.rules.step_projections.faces_a_street`)."""
+    if lot.edges is None:
+        return ()
+    return tuple(
+        (e.x1, e.y1, e.x2, e.y2)
+        for e in lot.edges.edges
+        if e.cls in (EdgeClass.front, EdgeClass.street_side) and not e.alley
+    )
 
 
 def cap_inputs(s: Screened) -> dict[str, Any]:
@@ -11161,6 +11192,7 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
         streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
         yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
         yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
+        street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
         drive=drive, drive_key=drive_key,
     )
 
@@ -11214,21 +11246,39 @@ def foundation_checked(
         return got
     out: list[Screened] = []
     for design, s in zip(designs, got):
-        def run(rows: str) -> Screened:
-            token = _STEP_ROWS.set(rows)
+        used: list[bool] = []
+
+        @contextlib.contextmanager
+        def reading(rows: str, street: bool) -> Iterator[None]:
+            tokens = (_STEP_ROWS.set(rows), _STREET_ENTRANCE_ON.set(street), _STREET_ENTRANCE_USED.set(used))
             try:
+                yield
+            finally:
+                _STEP_ROWS.reset(tokens[0])
+                _STREET_ENTRANCE_ON.reset(tokens[1])
+                _STREET_ENTRANCE_USED.reset(tokens[2])
+
+        def run(rows: str, street: bool = True) -> Screened:
+            with reading(rows, street):
                 return _foundation_one(lot, design, s, rules=rules, policy=policy, relief=relief,
                                        step_deg=step_deg, roads=roads, terrain=terrain)
-            finally:
-                _STEP_ROWS.reset(token)
 
         # The objective rows first. Where the answer is worse than green and
         # the steps landed somewhere, the same search with every setback
         # whole (what a place with no row reads), the better colour kept: a
         # row added never loses a placement the whole yards find. A row that
         # turns on a judgement only where the steps still have no room.
-        rows = "objective"
+        rows, street = "objective", True
         answer = run(rows)
+        # A street-facing entrance's stair (Portland, Steph 2026-12-14) only
+        # loosens where steps may stand, but a first placement it clears is
+        # kept where the room search would have moved the building to a
+        # better one. Where it was used and the answer is worse than green,
+        # the search as it ran without it, the better colour kept.
+        if used and _colour_rank(answer) < _GREEN_RANK:
+            before = run(rows, street=False)
+            if _colour_rank(before) > _colour_rank(answer):
+                answer, street = before, False
         if (
             _colour_rank(answer) < _GREEN_RANK
             and _steps_landed(answer)
@@ -11239,11 +11289,11 @@ def foundation_checked(
         ):
             whole = run("none")
             if _colour_rank(whole) > _colour_rank(answer):
-                answer, rows = whole, "none"
+                answer, rows, street = whole, "none", True
         if _stair_red(answer) and stair_judged(s):
             judged = run("judged")
             if judged.signed.colour is not flag_plan.Colour.red:
-                answer, rows = judged, "judged"
+                answer, rows, street = judged, "judged", True
 
         def again(d: Design) -> Screened:
             (got,) = _screen_lot_plain(
@@ -11256,11 +11306,8 @@ def foundation_checked(
         # every check wins (FOLLOWUPS 267; Steph 2026-11-03, rulings.yaml
         # 2026-11-03-green-plan-beats-yellow-preferred), its steps read by
         # the rows the answer was read by.
-        token = _STEP_ROWS.set(rows)
-        try:
+        with reading(rows, street):
             out.append(passing_plan.passing_spot(answer, again=again, cap=lambda x: _capped(x, terrain)))
-        finally:
-            _STEP_ROWS.reset(token)
     return out
 
 
@@ -15257,6 +15304,11 @@ class StairYards:
     #: (:func:`flats.ingest.foundation_cap.stair_room_of`). None where no
     #: judgement row was read: ``ground`` is already the strict reading.
     strict: Mapping[int, Any] | None = None
+    #: The ground for a unit leading to one entrance on a street-facing
+    #: facade (a step row's ``leads_to``; Portland 33.110.220.C.3.e, Steph
+    #: 2026-12-14), by riser count, no judgement row read; None where no such
+    #: row reaches the lot.
+    street: Mapping[int, Any] | None = None
 
 
 #: Which step rows the placement reads (:func:`foundation_checked`):
@@ -15291,12 +15343,14 @@ def stair_judged(s: Screened, here: QuadfitLot | None = None) -> bool:
 
 def _stair_setbacks(
     s: Screened, here: QuadfitLot, risers: Iterable[int], *, judged: bool | None = None,
+    street_facing: bool = False,
 ) -> tuple[Setbacks, tuple[str, ...]] | None:
     """The setbacks a unit of every count in ``risers`` keeps
     (:func:`flats.rules.step_projections.setbacks_kept`), and the rows read;
     None where the envelope was not cut from the resolved setbacks.
     ``judged`` reads the rows that turn on a judgement (None: where
-    :func:`stair_judged` says so)."""
+    :func:`stair_judged` says so); ``street_facing``: the unit leads to one
+    entrance on a street-facing facade (the rows' ``leads_to``)."""
     env = s.envelope
     if env is None or env.setbacks is None:
         return None
@@ -15307,6 +15361,7 @@ def _stair_setbacks(
         k = step_projections.kept(
             s.rules.jurisdiction, s.rules.zone, risers, riser_in=fs.riser_in, handrail_risers=fs.handrail_risers,
             observed=here.observed, judged=stair_judged(s, here) if judged is None else judged,
+            street_facing=street_facing,
         )
     got = step_projections.setbacks_kept(
         env.setbacks, k, sidewalk_ft=here.sidewalk_easement_ft, easement_ft=here.facts.easement_street_ft,
@@ -15348,11 +15403,12 @@ def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | 
     judged = stair_judged(s, here)
     cut: dict[str, Any] = {}
 
-    def grounds(read_judged: bool) -> tuple[dict[int, Any], list[str]] | None:
+    def grounds(read_judged: bool, street_facing: bool = False) -> tuple[dict[int, Any], list[str], tuple] | None:
         ground: dict[int, Any] = {}
         names: list[str] = []
+        read: list[str] = []
         for n in range(STAIR_YARD_RISERS + 1):
-            got = _stair_setbacks(s, here, [n] if n else [], judged=read_judged)
+            got = _stair_setbacks(s, here, [n] if n else [], judged=read_judged, street_facing=street_facing)
             if got is None:
                 return None
             sb, rows = got
@@ -15361,20 +15417,34 @@ def stair_yards_of(s: Screened, here: QuadfitLot | None = None) -> StairYards | 
             if key not in cut:
                 cut[key] = _stair_ground(s, here, sb)
             ground[n] = cut[key]
-        return ground, names
+            read.append(key)
+        return ground, names, tuple(read)
 
     wide = grounds(judged)
     if wide is None:
         return None
-    ground, names = wide
-    strict = None
+    ground, names, wide_key = wide
+    strict = street = None
+    strict_key = street_key = None
     if judged:
         narrow = grounds(False)
         if narrow is None:
             return None
-        strict = narrow[0]
+        strict, _, strict_key = narrow
+    if (
+        _STREET_ENTRANCE_ON.get() and _STEP_ROWS.get() != "none"
+        and step_projections.street_facing_rows(s.rules.jurisdiction, s.rules.zone, here.observed)
+    ):
+        facing = grounds(False, street_facing=True)
+        if facing is None:
+            return None
+        street, more, street_key = facing
+        names = [*names, *more]
     rule = ", ".join(dict.fromkeys(names)) or "none"
-    return StairYards(ground, (s.rules.jurisdiction, s.rules.zone, tuple(sorted(cut))), rule, strict)
+    # Which setbacks each count keeps in each reading: two readings cutting
+    # the same set of grounds for different counts are two keys.
+    key = (s.rules.jurisdiction, s.rules.zone, wide_key, strict_key, street_key)
+    return StairYards(ground, key, rule, strict, street)
 
 
 def stair_lot_of(s: Screened) -> StairLot | None:

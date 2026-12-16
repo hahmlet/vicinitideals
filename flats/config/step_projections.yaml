@@ -45,6 +45,11 @@
 #             on. The row holds only where every `when` fact is measured True
 #             and every `unless` fact measured False; a fact not measured on
 #             the lot holds the row back, and its yards stay whole.
+#   leads_to: street_facing_entrance -- the row holds only for a unit that
+#             leads to one entrance on a street-facing facade, and names only
+#             the street yards (flats/rules/step_projections.py). Each door
+#             has its own unit; whether its wall faces a street is read on the
+#             drawing (flats/ingest/foundation_cap.py stair_room_of).
 #   cite:     the stored text, path under flats/provenance/docs#Lnn.
 #   quote:    the deciding words, verbatim (whitespace aside).
 #
@@ -79,6 +84,23 @@ jurisdictions:
         - "may extend into a required building setback up to 20 percent of the depth of the setback. However, the feature must be at least three feet from a lot line:"
         - "Decks, stairways, wheelchair ramps and uncovered balconies that do not meet the standards of Paragraph C.3"
         - "no more than 2-1/2 feet above the ground"
+    # Each home's own steps (Steph 2026-12-14, rulings.yaml
+    # 2026-12-14-pdx-stairs-each-entrance): "stairways ... that lead to one
+    # entrance on the street-facing facade" is one stair per entrance, so the
+    # unit at each door on a street-facing facade (33.910: a wall at 45
+    # degrees or less from a street lot line) may stand in the street setback
+    # at any height. A unit at a door on any other wall, or in a side or rear
+    # yard, keeps the rows above.
+    - id: pdx-33.110-street-entrance
+      zones: [RF, R20, R10, R7, R5, R2.5]
+      leads_to: street_facing_entrance
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+      cite: "or/multnomah/portland/33.110.txt#L628-L629,L636-L638"
+      quote:
+        - "The following minor features of a building may extend into the entire required building setbacks:"
+        - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing façade of a building are allowed to extend into the required setback from a street lot line regardless of height above ground"
     - id: pdx-33.120-low
       zones: [RM1, RM2, RM3, RM4, RX, RMP]
       up_to: "2-1/2 feet"
@@ -102,6 +124,23 @@ jurisdictions:
         - "may extend into a required building setback up to 20 percent of the depth of the setback, except as indicated. However, the feature must be at least 3 feet from a lot line"
         - "Decks, stairways, and uncovered balconies that do not meet the standard for Paragraph D.4, but only along a street lot line"
         - "no more than 2-1/2 feet above the ground"
+    # Each home's own steps (Steph 2026-12-14, rulings.yaml
+    # 2026-12-14-pdx-stairs-each-entrance): "stairways ... that lead to one
+    # entrance on the street-facing facade" is one stair per entrance, so the
+    # unit at each door on a street-facing facade (33.910: a wall at 45
+    # degrees or less from a street lot line) may stand in the street setback
+    # at any height. A unit at a door on any other wall, or in a side or rear
+    # yard, keeps the rows above (33.120.220.D.4.e).
+    - id: pdx-33.120-street-entrance
+      zones: [RM1, RM2, RM3, RM4, RX, RMP]
+      leads_to: street_facing_entrance
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+      cite: "or/multnomah/portland/33.120.txt#L1215,L1228-L1230"
+      quote:
+        - "The following minor features may extend into entire required building setbacks:"
+        - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing facade of a building are allowed to extend into the required street setbacks regardless of height above ground"
     # 33.130.215.B.3 (re-read 2026-11-30, rel15-stepfix): the 5 ft is owed
     # only "to a lot line abutting an RF - RM4 or RMP zoned lot". A street lot
     # line abuts no lot, so the front and street side take none. On the side
@@ -169,8 +208,11 @@ jurisdictions:
   # zoned lot: 5 ft at the pod's wall height (16 or more), kept here on every
   # side and rear line (no line's neighbour is read). Where the side or rear
   # setback is 0 (a line abutting OS, C, E or I) the floor takes nothing.
-  # B.4.b(2), stairs "to one entrance on the street-facing facade", is not
-  # used: each face has several doors.
+  # B.4.b(2), stairs "to one entrance on the street-facing facade": each
+  # home's own unit (Steph 2026-12-14, rulings.yaml
+  # 2026-12-14-pdx-stairs-each-entrance; was left out 2026-11-29 as one stair
+  # per building), row pdx-33.140-street-entrance. A street setback abuts no
+  # R lot, so the buffer takes nothing there. The precast unit is uncovered.
     - id: pdx-33.140-low
       zones: [EX]
       up_to: "2-1/2 feet"
@@ -198,6 +240,16 @@ jurisdictions:
         - "The following features of a building may extend into a required building setback up to 20 percent of the depth of the setback. However, except for building eaves, they may not project into the landscape buffer required by Paragraph B.2."
         - "Decks, stairways, wheelchair ramps, and uncovered balconies not meeting the standard of subparagraph B.4.b.; and"
         - "no more than 2-1/2 feet above the ground"
+    - id: pdx-33.140-street-entrance
+      zones: [EX]
+      leads_to: street_facing_entrance
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+      cite: "or/multnomah/portland/33.140.txt#L685-L687,L690-L691"
+      quote:
+        - "The following minor features of a building are allowed to extend into required building setbacks but may not project into the landscaped buffer required by Paragraph B.2:"
+        - "Uncovered stairways and wheelchair ramps that lead to one entrance on the street-facing facade of a building may fully extend into a street setback;"
 
   # The Portland pockets: PCC 33.110 as Multnomah County applies it.
   or/multnomah/_unincorporated:
@@ -226,6 +278,22 @@ jurisdictions:
         - "may extend into a required building setback up to 20 percent of the depth of the setback. However, the feature must be at least three feet from a lot line:"
         - "Decks, stairways, wheelchair ramps and uncovered balconies that do not meet the standards of Paragraph C.3"
         - "no more than 2-1/2 feet above the ground"
+    # The same sentence Portland's pdx-33.110-street-entrance reads, applied in
+    # the pockets by the coordinator's call 2026-12-14 (rulings.yaml
+    # 2026-12-14-multco-pockets-stairs-each-entrance, by analogy to Steph's
+    # 2026-12-14-pdx-stairs-each-entrance): each door's own unit. "Street-facing
+    # facade" is Title 33's own term (33.910, adopted with Title 33 for the
+    # pockets; MCC 39.2000 does not define it).
+    - id: mult-33.110-street-entrance
+      zones: [RF, R20, R10, R7, R5]
+      leads_to: street_facing_entrance
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+      cite: "or/multnomah/_unincorporated/33.110.txt#L628-L629,L636-L638"
+      quote:
+        - "The following minor features of a building may extend into the entire required building setbacks:"
+        - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing façade of a building are allowed to extend into the required setback from a street lot line regardless of height above ground"
 
   # CDC 418-1.2 names stairways over 30 in only; a unit at or under 30 in
   # takes nothing here (a question for Steph, in the hand-off). Zones: those
