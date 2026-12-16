@@ -5,7 +5,7 @@ that email's ``om_reader`` suggestions and reader notes and appends the run to
 its debug log; the email must still be awaiting review and its PDF still staged
 in Redis (7 days). One Claude call, about $0.15 for a 10-page OM.
 
-    docker compose exec -T worker-default python scripts/om_reread_email.py <inbound_email_id>
+    docker compose exec -T -e PYTHONPATH=/app worker-default python scripts/om_reread_email.py <inbound_email_id>
 """
 
 from __future__ import annotations
@@ -27,7 +27,12 @@ async def main(email_id: str) -> int:
         InboundEmailStatus,
         SuggestionSourceType,
     )
-    from app.tasks.email_ingest import _persist_om_fields, _read_om_for_email
+    from app.tasks.email_ingest import (
+        _clean_address,
+        _persist_om_fields,
+        _persist_om_lines,
+        _read_om_for_email,
+    )
 
     if not settings.anthropic_api_key:
         print("ANTHROPIC_API_KEY is not set; nothing to do.")
@@ -47,11 +52,12 @@ async def main(email_id: str) -> int:
             print("\n".join(log))
             await session.commit()  # keep the failure note on the row
             return 1
+        await _clean_address(reading, log)  # as the live pipeline does
         await session.execute(delete(EmailDealSuggestion).where(
             EmailDealSuggestion.inbound_email_id == row.id,
             EmailDealSuggestion.source_type == SuggestionSourceType.om_reader.value,
         ))
-        n = _persist_om_fields(session, row, reading)
+        n = _persist_om_fields(session, row, reading) + _persist_om_lines(session, row, reading)
         log.append(f"Suggestions replaced: {n}")
         row.debug_log = ((row.debug_log or "") + "\n" + "\n".join(log)).strip()
         await session.commit()

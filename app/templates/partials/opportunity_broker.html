@@ -1,11 +1,29 @@
 <div id="opp-broker-section">
   <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:16px 0 10px">
-    Broker
+    Brokers
   </div>
   <div class="card" style="padding:14px 16px">
+    {% if deal_brokers %}
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px" id="deal-brokers">
+      {% for b in deal_brokers %}
+      <tr style="border-bottom:1px solid var(--border-light)">
+        <td style="padding:5px 4px;font-weight:600">{{ b.name }}{% if b.firm %} <span style="font-weight:400;color:var(--text-muted)">· {{ b.firm }}</span>{% endif %}</td>
+        <td style="padding:5px 4px">{% if b.email %}<a href="mailto:{{ b.email }}">{{ b.email }}</a>{% endif %}</td>
+        <td style="padding:5px 4px">{{ b.phone }}</td>
+        <td style="padding:5px 4px;color:var(--text-muted);font-size:12px">{{ "Listing" if b.role == "listing" else "Co-listing" }}</td>
+        <td style="padding:5px 4px;text-align:right">
+          <button type="button" class="btn btn-secondary btn-sm" title="Take off this deal"
+                  hx-post="/ui/opportunities/{{ opp.id }}/brokers/{{ b.id }}/remove"
+                  hx-target="#opp-broker-section" hx-swap="outerHTML">✕</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
     <form hx-post="/ui/opportunities/{{ opp.id }}/set-broker"
           hx-target="#opp-broker-section" hx-swap="outerHTML"
           style="display:flex;gap:8px;align-items:center">
+      <span style="font-size:12px;color:var(--text-muted);width:90px">Main broker</span>
       <select name="broker_id" style="flex:1">
         <option value="">— None —</option>
         {% for b in brokers %}
@@ -13,6 +31,22 @@
         {% endfor %}
       </select>
       <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+    </form>
+    <form hx-post="/ui/opportunities/{{ opp.id }}/brokers/add"
+          hx-target="#opp-broker-section" hx-swap="outerHTML"
+          style="display:flex;gap:8px;align-items:center;margin-top:8px">
+      <span style="font-size:12px;color:var(--text-muted);width:90px">Add a broker</span>
+      <select name="broker_id" style="flex:1">
+        <option value="">— pick —</option>
+        {% for b in brokers %}
+        <option value="{{ b.id }}">{{ b.label }}</option>
+        {% endfor %}
+      </select>
+      <select name="role" style="font-size:12px">
+        <option value="co_listing">Co-listing</option>
+        <option value="listing">Listing</option>
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm">Add</button>
     </form>
     {% if broker_saved %}
     <div style="font-size:11px;color:var(--success, #16a34a);margin-top:6px">Saved ✓</div>

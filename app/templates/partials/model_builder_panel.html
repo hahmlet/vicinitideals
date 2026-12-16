@@ -47,6 +47,9 @@
         {% if inputs and inputs.affordable_housing_project %}
         <th class="col-right" title="Lowest AMI tier this rent qualifies at (Portland 2025 PHB limits)">AMI %</th>
         {% endif %}
+        {% if affordable_analysis %}
+        <th class="col-right" title="Units the tax-exemption analysis makes affordable (see below)">Affordable</th>
+        {% endif %}
         <th></th>
       </tr>
     </thead>
@@ -84,6 +87,14 @@
           {% endif %}
         </td>
         {% endif %}
+        {% if affordable_analysis %}
+        {%- set _aff = affordable_by_key.get(u.id | string) -%}
+        <td class="col-right" title="{{ _aff.note if _aff else '' }}" data-testid="unit-affordable">
+          {% if _aff and _aff.exempt_units %}<span style="font-weight:600;color:var(--success,#16a34a)">{{ _aff.exempt_units }} of {{ _aff.count }}</span>
+          {% elif _aff %}<span class="text-muted">{{ 'check' if _aff.verdict == 'unknown' else 'taxable' }}</span>
+          {% else %}<span class="text-muted">—</span>{% endif %}
+        </td>
+        {% endif %}
         <td style="width:32px;text-align:right">
           <button class="btn btn-sm btn-ghost"
                   hx-delete="/ui/forms/{{ model.id }}/unit-mix/{{ u.id }}"
@@ -100,6 +111,9 @@
     <span class="line-total-label">Total Units</span>
     <span class="line-total-amount">{{ total_units or 0 }}</span>
   </div>
+  {% if affordable_rule and model.income_mode != 'noi' %}
+  {% include "partials/affordable_units_panel.html" %}
+  {% endif %}
   {% else %}
   <div class="module-empty">
     <div class="module-empty-icon">🏢</div>

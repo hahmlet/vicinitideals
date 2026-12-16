@@ -50,3 +50,11 @@ def test_the_system_prompt_tells_the_worker_its_budget_and_tools():
     assert "Budget: $7.50" in text and "Bash(uv run pytest:*)" in text
     assert "Harness problems" in text  # the rules ask every worker for the section
     assert "Bash(" not in cw.system_prompt("t2-x", 7.5, read_only=True).split("## This run")[-1]
+
+
+def test_an_absolute_key_file_is_denied_by_its_own_folder(monkeypatch):
+    monkeypatch.setenv("CREDIT_KEY_FILE", "/data/secrets/credit-key")
+    assert cw.key_file() == Path("/data/secrets/credit-key")
+    assert "Read(//data/secrets/**)" in cw.deny_rules()
+    monkeypatch.delenv("CREDIT_KEY_FILE")
+    assert cw.deny_rules() == cw.DENY_ALWAYS

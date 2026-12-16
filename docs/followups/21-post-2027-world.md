@@ -68,3 +68,5 @@
    Where a city prints a stricter rule (Wood Village, Milwaukie DMU, Beaverton
    RC-*, Washington County NMU/CCMU, Tigard), re-read entrance_faces_street on
    the run date the rule takes force; until then the city rule governs.
+
+STEPH 2026-12-12 (Duet question 2.1): **A -- switch on 2027-01-01 and read every new green before it goes live.** This is the worktree go for (a). (c) Oregon Homes stays with HUMAN_TODO 26. Cut-over steps: FOLLOWUPS 249.

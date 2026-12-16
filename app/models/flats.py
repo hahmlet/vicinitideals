@@ -1605,8 +1605,10 @@ class FlatsFlagInstance(Base):
     #: The resolution key, its parts joined by ``|``; a per-lot type's key
     #: carries the taxlot id.
     key: Mapped[str] = mapped_column(Text, nullable=False)
-    #: The screen reason that raised it.
-    raised_by: Mapped[str] = mapped_column(String(80), nullable=False)
+    #: The screen reason that raised it -- a sentence, not a short code
+    #: (SIDE-YARD-PARKING-SILENT's runs to 121 characters), so unbounded:
+    #: a String(80) here failed every nightly sync from run 124 (0158).
+    raised_by: Mapped[str] = mapped_column(Text, nullable=False)
     #: Low and high, for a parametric type, as last seen.
     bounds_low: Mapped[float | None] = mapped_column(Numeric(14, 3))
     bounds_high: Mapped[float | None] = mapped_column(Numeric(14, 3))

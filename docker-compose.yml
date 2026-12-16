@@ -68,6 +68,26 @@ services:
       - vicinitideals-network
     restart: unless-stopped
 
+  worker-om:
+    # OM reading (FOLLOWUPS 272): up to 10 at once, shrinking to 1 process
+    # when idle. A reading is mostly waiting on Claude, not this server.
+    build:
+      context: .
+      target: worker
+    container_name: vicinitideals-worker-om
+    command: celery -A app.tasks.celery_app worker -Q om --autoscale=10,1
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - vicinitideals-network
+    restart: unless-stopped
+
   beat:
     build:
       context: .

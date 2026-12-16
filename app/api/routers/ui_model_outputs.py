@@ -57,6 +57,10 @@ from app.api.routers.ui_helpers import (
 
 router = APIRouter(include_in_schema=False)
 
+# How long a pro forma import may report no progress before the page stops
+# waiting (the task itself keeps running; see proforma_status).
+PROFORMA_STALL_SECONDS = 600
+
 @router.get("/ui/models/{model_id}/investor-export.xlsx")
 async def download_investor_export(
     model_id: UUID,
@@ -649,6 +653,62 @@ async def proforma_from_staged(
     email_config_raw = r_str.get(f"proforma:{task_id}:email_config")
     if email_config_raw:
         cfg = json.loads(email_config_raw)
+        # Lines already checked on the OM review page (FOLLOWUPS 264): open
+        # them for one confirm, no reading by the local model.
+        om_result_raw = r_str.get(f"proforma:{task_id}:om_result")
+        if om_result_raw:
+            try:
+                om_result = json.loads(om_result_raw)
+            except ValueError:
+                om_result = None
+            if om_result is not None:
+                r_str.set(f"proforma:{task_id}:result", om_result_raw, ex=86_400)
+                return templates.TemplateResponse(
+                    request,
+                    "partials/proforma_review.html",
+                    {
+                        "model_id": model_id,
+                        "task_id": task_id,
+                        "unit_types": om_result.get("unit_types", []),
+                        "expense_lines": om_result.get("expense_lines", []),
+                        "warnings": om_result.get("warnings", []),
+                        "STANDARD_OPEX_CATEGORIES": STANDARD_OPEX_CATEGORIES,
+                        "from_om_review": True,
+                    },
+                )
+        # Remember this file for the scenario so a later "Back" or "Check
+        # again" can reopen the finished import instead of starting over.
+        staged_hash = r_str.get(f"proforma:{task_id}:file_hash") or ""
+        staged_name = r_str.get(f"proforma:{task_id}:filename") or ""
+        if staged_hash:
+            r_str.set(f"scenario:{model_id}:last_proforma_hash", staged_hash, ex=7 * 86_400)
+            r_str.set(f"scenario:{model_id}:last_proforma_filename", staged_name, ex=7 * 86_400)
+            # The same file was already read: show that result at once
+            # rather than running the slow local model a second time.
+            cached_raw = r_str.get(f"proforma:filehash:{staged_hash}:result")
+            if cached_raw:
+                try:
+                    cached = json.loads(cached_raw)
+                except Exception:
+                    cached = None
+                if cached is not None:
+                    r_str.set(f"proforma:{task_id}:result", cached_raw, ex=86_400)
+                    return templates.TemplateResponse(
+                        request,
+                        "partials/proforma_review.html",
+                        {
+                            "model_id": model_id,
+                            "task_id": task_id,
+                            "unit_types": cached.get("unit_types", []),
+                            "expense_lines": cached.get("expense_lines", []),
+                            "warnings": cached.get("warnings", []),
+                            "STANDARD_OPEX_CATEGORIES": STANDARD_OPEX_CATEGORIES,
+                            "from_cache": True,
+                            "file_hash": staged_hash,
+                            "filename": staged_name,
+                            "parsed_at": r_str.get(f"proforma:filehash:{staged_hash}:parsed_at") or "",
+                        },
+                    )
         rev_pages_str: str = cfg.get("rev_pages") or ""
         opex_pages_str: str = cfg.get("opex_pages") or ""
 
@@ -1094,14 +1154,22 @@ async def proforma_status(
     if status != "done":
         import time as _time
         updated_at = progress.get("updated_at")
-        if updated_at and (_time.time() - float(updated_at)) > 180:
+        # The local model can sit on one step for several minutes on a long
+        # OM (Fran-Mar took 4.5 min, 2026-12-12), so only give up after a
+        # long silence, and offer "Check again": the work keeps running and
+        # its result shows as soon as it lands.
+        if updated_at and (_time.time() - float(updated_at)) > PROFORMA_STALL_SECONDS:
             return templates.TemplateResponse(
                 request,
                 "partials/proforma_progress.html",
                 {
                     "model_id": model_id,
                     "task_id": task_id,
-                    "error": "Analysis timed out — the AI took too long to respond. Please try again.",
+                    "stalled": True,
+                    "error": (
+                        "This is taking longer than usual. The reading may still finish: "
+                        "press Check again in a minute, or skip the import."
+                    ),
                 },
             )
         return templates.TemplateResponse(
@@ -1262,6 +1330,11 @@ async def proforma_confirm(
             await session.execute(
                 delete(IncomeStream).where(IncomeStream.project_id == project_id)
             )
+            # Rent starts at the organization's Stabilized Occupancy (Steph
+            # 12-14); other income (flat rows) stays at 100%, as OMs do.
+            from app.settings.resolver import stabilized_occupancy  # noqa: PLC0415
+
+            _occ = await stabilized_occupancy(await _get_user(session, request), session)
             for row in unit_mix_rows:
                 rent = Decimal(str(row.get(rent_field) or 0))
                 count = int(row.get("unit_count") or 0)
@@ -1276,7 +1349,7 @@ async def proforma_confirm(
                     unit_count=count,
                     amount_per_unit_monthly=rent,
                     catchup_target_rent=mkt_rent,
-                    stabilized_occupancy_pct=Decimal("95"),
+                    stabilized_occupancy_pct=_occ,
                     escalation_rate_pct_annual=Decimal("3"),
                     active_in_phases=["lease_up", "stabilized"],
                 ))

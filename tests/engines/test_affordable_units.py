@@ -1,0 +1,215 @@
+"""Affordable units for a property tax exemption (FOLLOWUPS 273).
+
+Steph's method (2026-12-13): per unit type, M = 60% MFI gross limit −
+utility allowance − required fees; overage O = planned rent − M; staying
+taxable costs T (tax share) + R (RAMP share); the type goes affordable when
+T + R − max(O, 0)(1 − vacancy) beats the org's bar. The RAMP tier A line
+(70% of floor area) is topped up cheapest-first when that beats tier B.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date
+from decimal import Decimal as D
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.data.affordable_rules import builtin_rule_sets
+from app.engines.affordable import (
+    DealFacts,
+    UnitType,
+    analyse,
+    beds_for,
+    exemption_start,
+    is_property_tax_label,
+    max_rent,
+    stream_matches_row,
+    utility_allowance,
+)
+from app.engines.cashflow import compute_cash_flows
+from app.models.cashflow import CashFlowLineItem, OperationalOutputs
+from app.models.deal import OperatingExpenseLine
+from app.models.project import Project
+from tests.conftest import seed_deal_model_with_financials, seed_opportunity, seed_org
+
+RULE = builtin_rule_sets()["portland_nplte"]
+
+
+def test_max_rent_grows_limits_and_allowance_by_program_year() -> None:
+    # Jan 2029 is in program year 2028 (years start July 1): two years of 3%.
+    d = date(2029, 1, 1)
+    ua = utility_allowance(RULE, 2, d, ["electric_service", "lights_refrig"])
+    # (14 + 43) x 1.05 (2027) x 1.03 (2028)
+    assert ua == (D("57") * D("1.05") * D("1.03")).quantize(D("0.01"))
+    m = max_rent(RULE, 2, d, tenant_utilities=["electric_service", "lights_refrig"],
+                 ua_override=None, fees_monthly=D("25"), fees_year=2026)
+    limit = (D("1732") * D("1.03") ** 2).quantize(D("0.01"))
+    assert m == limit - ua - D("25")
+    # A building-specific allowance replaces the schedule.
+    assert utility_allowance(RULE, 2, date(2026, 8, 1), ["electric_service"], {"2": 20}) == D("20.00")
+
+
+def test_exemption_starts_july_after_the_next_january_deadline() -> None:
+    assert exemption_start(date(2026, 12, 1), RULE) == date(2027, 7, 1)
+    assert exemption_start(date(2027, 1, 1), RULE) == date(2027, 7, 1)
+    assert exemption_start(date(2027, 3, 1), RULE) == date(2028, 7, 1)
+
+
+def test_labels() -> None:
+    assert beds_for({"beds": "2.0", "label": "x"}) == (2, "entered")
+    assert beds_for({"beds": None, "label": "Studio"}) == (0, "label")
+    assert beds_for({"beds": None, "label": "2x1.5"}) == (2, "label")
+    assert beds_for({"beds": None, "label": "1BR Rent"}) == (1, "label")
+    assert beds_for({"beds": None, "label": "Large High"}) == (None, "missing")
+    assert stream_matches_row("1BR Rent", "1br") and stream_matches_row("Studio", "studio")
+    assert not stream_matches_row("1BR Rent (Renovated)", "1BR")
+    assert is_property_tax_label("Real Estate Taxes") and is_property_tax_label("Property Tax")
+    assert not is_property_tax_label("Payroll Taxes & Benefits")
+
+
+def _facts(tax: str, water: str | None = None, sewer: str | None = None) -> DealFacts:
+    return DealFacts(
+        tax_annual=D(tax), water_annual=D(water) if water else None,
+        sewer_annual=D(sewer) if sewer else None, test_date=date(2026, 8, 1),
+        anchor=date(2026, 8, 1), fees_monthly=D("0"), tenant_utilities=[], ua_override=None,
+    )
+
+
+def _t(key, beds, sqft, count, rent, vacancy="0.05") -> UnitType:
+    return UnitType(key=key, label=key, beds=beds, beds_source="entered", sqft=D(sqft),
+                    count=count, stream_id=uuid.uuid4(), stream_units=count, rent=D(rent),
+                    vacancy=D(vacancy))
+
+
+def test_each_verdict() -> None:
+    # 2026 limits, no allowance, no fees: M = 1348 studio, 1444 1BR, 1732 2BR.
+    types = [
+        _t("under", 0, "400", 10, "1200"),      # O < 0 -> exempt as is
+        _t("cut", 1, "600", 10, "1500"),        # O = 56 -> small cut, exempt
+        _t("high", 2, "900", 10, "2600"),       # O = 868 -> stays taxable
+        UnitType(key="nobeds", label="nobeds", beds=None, beds_source="missing",
+                 sqft=D("500"), count=2, stream_id=uuid.uuid4(), stream_units=2,
+                 rent=D("1000"), vacancy=D("0.05")),
+    ]
+    rsf = D("400") * 10 + D("600") * 10 + D("900") * 10 + D("500") * 2  # 20,000
+    a = analyse(types, _facts("120000"), RULE, D("25"))
+    by = {t["key"]: t for t in a["types"]}
+    assert by["under"]["verdict"] == "exempt_as_is" and by["under"]["exempt_units"] == 10
+    assert by["cut"]["verdict"] == "exempt_cut" and by["cut"]["max_rent"] == 1444.0
+    assert by["high"]["verdict"] == "taxable" and by["high"]["exempt_units"] == 0
+    assert by["nobeds"]["verdict"] == "unknown" and by["nobeds"]["note"] == "Bedroom count needed"
+    # T for a 600 sf unit = 120,000 x 600 / 20,000 / 12 = 300; gain = 300 - 56 x 0.95.
+    assert by["cut"]["tax_per_unit_mo"] == float((D("120000") * 600 / rsf / 12).quantize(D("0.01")))
+    assert by["cut"]["gain_per_unit_mo"] == pytest.approx(300 - 56 * 0.95, abs=0.01)
+    assert a["tier"] is None  # no water/sewer entered
+    assert any("Water and sewer" in w for w in a["warnings"])
+    # Tax saved = the exempt floor area's share.
+    assert a["tax_saved"] == pytest.approx(120000 * (4000 + 6000) / 20000, abs=1)
+
+
+def test_bar_keeps_marginal_units_taxable() -> None:
+    types = [_t("cut", 1, "600", 10, "1600")]  # O = 156; T = 1000 x 1/12 = 83
+    a = analyse(types, _facts("10000"), RULE, D("25"))
+    assert a["types"][0]["verdict"] == "taxable"
+    a = analyse(types, _facts("30000"), RULE, D("25"))  # T = 250, gain = 250 - 148.2
+    assert a["types"][0]["verdict"] == "exempt_cut"
+    a = analyse(types, _facts("30000"), RULE, D("150"))  # gain 101.8 < 150 bar
+    assert a["types"][0]["verdict"] == "taxable"
+
+
+def test_ramp_top_up_to_tier_a() -> None:
+    # A: cheap studios (50% of floor area) exempt as is; B: 1BRs a little
+    # over, gain below the bar at tier B and on their own at tier A; topping
+    # up enough of B to reach 70% earns tier A on everything and wins.
+    # Per unit: T = 5, RAMP 183.33 (tier A) / 128.33 (tier B); B gives up
+    # (1655 - 1444) x 0.95 = 200.45, so B alone never pays; 8 of B reach 70%.
+    types = [_t("A", 0, "500", 20, "1200"), _t("B", 1, "500", 20, "1655")]
+    facts = _facts("2400", water="40000", sewer="160000")
+    a = analyse(types, facts, RULE, D("25"))
+    by = {t["key"]: t for t in a["types"]}
+    assert a["tier"] == "tier_a"
+    assert a["low_income_share_pct"] >= 70.0
+    assert by["A"]["exempt_units"] == 20
+    assert by["B"]["verdict"] == "topup" and by["B"]["exempt_units"] == 8
+    # Without water/sewer there is no tier to chase: B stays taxable.
+    a2 = analyse(types, _facts("2400"), RULE, D("25"))
+    assert {t["key"]: t["exempt_units"] for t in a2["types"]}["B"] == 0
+
+
+def test_one_more_unit_to_tier_a_only_when_net_positive() -> None:
+    # 13 of 20 equal units (65% of floor area) pay at tier B; one more unit
+    # crosses 70% and lifts every affordable unit's water/sewer credit to
+    # tier A. Per unit: T = 20, RAMP 91.67 (A) / 64.17 (B).
+    def build(high_rent: str) -> list[UnitType]:
+        return [_t("ok", 0, "500", 13, "1200"), _t("hi", 1, "500", 7, high_rent)]
+    facts = _facts("4800", water="10000", sewer="40000")
+    # Cheap extra unit: gives up (1700 - 1444) x 0.95 = 243.2 a month for
+    # 111.67 of tax + tier A credit, a loss of 131.5; the 13 others gain
+    # 27.5 a month each at tier A (357.5) -> net positive, so it is taken.
+    a = analyse(build("1700"), facts, RULE, D("25"))
+    by = {t["key"]: t for t in a["types"]}
+    assert a["tier"] == "tier_a" and by["hi"]["exempt_units"] == 1
+    assert by["hi"]["verdict"] == "topup"
+    assert a["low_income_share_pct"] == 70.0
+    # Expensive extra unit: gives up (3000 - 1444) x 0.95 = 1478 a month,
+    # more than the 13 units' 357.5 a month of extra credit -> tier B.
+    a = analyse(build("3000"), facts, RULE, D("25"))
+    by = {t["key"]: t for t in a["types"]}
+    assert a["tier"] == "tier_b" and by["hi"]["exempt_units"] == 0
+    assert by["ok"]["exempt_units"] == 13
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_toggle_caps_rent_and_removes_exempt_tax(session: AsyncSession) -> None:
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="Affordable units")
+    dm, inputs, stream, _opex = await seed_deal_model_with_financials(session, opp, user)
+    project = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
+    project.unit_mix = [{"id": "u1", "label": "1BR Units", "beds": 1, "avg_sqft": 650,
+                         "unit_count": 8, "market_rent_per_unit": 1450}]
+    stream.amount_per_unit_monthly = D("1600")  # above the 1BR limit -> a cut
+    session.add(OperatingExpenseLine(
+        project_id=project.id, label="Real Estate Taxes", annual_amount=D("60000"),
+        escalation_rate_pct_annual=D("3"), active_in_phases=["lease_up", "stabilized", "exit"]))
+    await session.flush()
+    dm_id = dm.id
+
+    await compute_cash_flows(dm_id, session)
+    await session.commit()
+    out = (await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == dm_id))).scalar_one()
+    a = out.affordable_analysis
+    assert a is not None and a["applied"] is False
+    assert a["types"][0]["verdict"] == "exempt_cut" and a["exempt_units"] == 8
+    noi_off = D(str(out.noi_stabilized))
+    start = a["exempt_start_period"]
+
+    async def tax_at(period):
+        return D(str((await session.execute(select(CashFlowLineItem.net_amount).where(
+            CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.period == period,
+            CashFlowLineItem.label == "Real Estate Taxes"))).scalar_one()))
+
+    late = start + 6
+    tax_off = await tax_at(late)
+    assert tax_off > 0
+
+    inputs.npl_enabled = True
+    await session.flush()
+    await compute_cash_flows(dm_id, session)
+    await session.commit()
+    out = (await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == dm_id))).scalar_one()
+    assert out.affordable_analysis["applied"] is True
+    assert await tax_at(late) == 0  # every unit exempt
+    if start > 0:
+        assert await tax_at(start - 1) > 0  # taxed until the exemption starts
+    rent = (await session.execute(select(CashFlowLineItem.adjustments).where(
+        CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.period == late,
+        CashFlowLineItem.income_stream_id == stream.id))).scalar_one()
+    assert rent["affordable"]["capped"] is True and rent["affordable"]["units"] == 8
+    # The tax saved outweighs the rent given up.
+    assert D(str(out.noi_stabilized)) >= noi_off or start > 0

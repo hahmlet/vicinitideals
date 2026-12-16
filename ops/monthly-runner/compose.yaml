@@ -1,0 +1,40 @@
+# Monthly API-credit runner on VM 104 (FOLLOWUPS 231). Start it only through
+# host/run-monthly.sh, which puts the firewall in place first; the entrypoint refuses to
+# run if the host or the LAN answers.
+#
+# Sealed: own named volume (no host paths, no /root, no docker socket), its own bridge
+# with no published ports, a non-root user, no Linux capabilities, no privilege gain.
+name: monthly-runner
+
+services:
+  runner:
+    build: .
+    image: monthly-runner:latest
+    user: "10001:10001"
+    environment:
+      REPO_URL: ${REPO_URL:-https://github.com/hahmlet/vicinitideals.git}
+      REPO_REF: ${REPO_REF:-origin/main}
+      MONTHLY_SEAL_PROBE: ${MONTHLY_SEAL_PROBE:-}
+    volumes:
+      - data:/data
+    networks:
+      - egress
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 2048
+    mem_limit: 6g
+    cpus: 4
+    restart: "no"
+
+volumes:
+  data:
+    name: monthly-runner-data
+
+networks:
+  egress:
+    name: monthly-runner-egress
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: br-monthly
+      com.docker.network.bridge.enable_icc: "false"

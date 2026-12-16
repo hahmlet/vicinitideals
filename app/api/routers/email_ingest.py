@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
@@ -231,9 +231,12 @@ async def email_inbox(
     current_user_id: CurrentUserId,
     session: DBSession,
 ) -> HTMLResponse:
-    """Email inbox — lists all inbound emails for the org."""
+    """The OM inbox: one row per OM job, and a drop box for a batch of PDFs.
+
+    A job is a forwarded email, an upload, or one property split out of
+    either (FOLLOWUPS 272); the split email or upload itself is not a row.
+    """
     from app.api.routers.ui_helpers import _base_ctx, _get_counts  # noqa: PLC0415
-    from app.models.email_ingest import InboundEmail
     from app.models.org import User
 
     user = await session.get(User, current_user_id)
@@ -241,22 +244,268 @@ async def email_inbox(
         raise HTTPException(status_code=401, detail="Not authenticated")
 
     dedup_count, conflicts_count = await _get_counts(session)
-
-    result = await session.execute(
-        select(InboundEmail)
-        .where(InboundEmail.org_id == user.org_id)
-        .order_by(InboundEmail.received_at.desc())
-        .limit(100)
-    )
-    emails = result.scalars().all()
+    jobs = await _board_jobs(session, user.org_id)
 
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
-    ctx.update({
-        "emails": emails,
-        "can_view_debug_log": _can_view_debug_log(user.email),
-    })
-
+    ctx.update(_board_ctx(jobs, user.email))
     return templates.TemplateResponse(request, "email_inbox.html", ctx)
+
+
+@ui_router.get("/ui/email-inbox/rows", response_class=HTMLResponse)
+async def email_inbox_rows(
+    request: Request,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """The board's table alone, for its refresh while anything is reading."""
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    jobs = await _board_jobs(session, user.org_id)
+    return templates.TemplateResponse(request, "partials/om_board_rows.html", _board_ctx(jobs, user.email))
+
+
+def _board_ctx(jobs: list[dict], user_email: str | None) -> dict[str, Any]:
+    from app.services.om_batch import MAX_FILES, busy  # noqa: PLC0415
+
+    return {
+        "jobs": jobs,
+        "board_busy": busy([j["status"] for j in jobs]),
+        "max_files": MAX_FILES,
+        "can_view_debug_log": _can_view_debug_log(user_email),
+    }
+
+
+async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]:
+    """One dict per OM job for the board, newest first."""
+    from app.models.email_ingest import EmailDealSuggestion, InboundEmail
+    from app.services.om_batch import job_status, sent_on  # noqa: PLC0415
+    from app.services.om_checks import summarize  # noqa: PLC0415
+    from app.services.om_duplicates import older_files  # noqa: PLC0415
+
+    rows = (await session.execute(
+        select(InboundEmail)
+        .where(InboundEmail.org_id == org_id, InboundEmail.status != "split")
+        .order_by(InboundEmail.received_at.desc(), InboundEmail.subject)
+        .limit(limit)
+    )).scalars().all()
+    ids = [r.id for r in rows]
+    parent_ids = {r.parent_id for r in rows if r.parent_id}
+    parents = {}
+    if parent_ids:
+        parents = {p.id: p for p in (await session.execute(
+            select(InboundEmail).where(InboundEmail.id.in_(parent_ids))
+        )).scalars().all()}
+    # A repeat shows what the first one read (FOLLOWUPS 275).
+    first_ids = {r.duplicate_of_id for r in rows if r.status == "duplicate" and r.duplicate_of_id}
+    firsts = {}
+    if first_ids:
+        firsts = {f.id: f for f in (await session.execute(
+            select(InboundEmail).where(InboundEmail.id.in_(first_ids))
+        )).scalars().all()}
+        ids = list({*ids, *first_ids})
+    found: dict[Any, dict[str, str]] = {i: {} for i in ids}
+    if ids:
+        for sug in (await session.execute(
+            select(EmailDealSuggestion).where(
+                EmailDealSuggestion.inbound_email_id.in_(ids),
+                EmailDealSuggestion.field_path.in_(["address", "acquisition_cost"]),
+            )
+        )).scalars().all():
+            value = sug.suggested_value or sug.printed_value
+            if value:
+                found[sug.inbound_email_id].setdefault(sug.field_path, value)
+
+    jobs = []
+    for r in rows:
+        first = firsts.get(r.duplicate_of_id) if r.status == "duplicate" else None
+        seen = found[first.id if first is not None else r.id]
+        view = summarize(r.om_checks)
+        label, tone = job_status(r.status, view)
+        files = [m.get("filename") or "file" for m in (r.attachments_meta or [])
+                 if not m.get("superseded")]
+        parent = parents.get(r.parent_id)
+        price = seen.get("acquisition_cost")
+        try:
+            price_text = "${:,.0f}".format(float(price)) if price else ""
+        except ValueError:
+            price_text = price or ""
+        origin = parent or r
+        jobs.append({
+            "id": r.id,
+            "title": seen.get("address") or r.subject or (files[0] if files else "(no subject)"),
+            "subtitle": r.subject if seen.get("address") and r.subject else "",
+            "price": price_text,
+            "status": r.status,
+            "label": label,
+            "tone": tone,
+            "checks": f"{view['tied']}/{view['run']}" if view and view["run"] else "",
+            "missing": (view or {}).get("missing") or [],
+            "error": r.error_message if r.status in ("failed", "duplicate") else "",
+            "files": files,
+            "older": older_files(r.attachments_meta),
+            "first_sent": sent_on(first) if first is not None else "",
+            "first_is_deal": first is not None and first.opportunity_id is not None,
+            "first_url": (
+                "" if first is None
+                else f"/opportunities/{first.opportunity_id}" if first.opportunity_id
+                else f"/ui/deals/email/{first.id}/review"
+            ),
+            "source": origin.source or "email",
+            "batch": (origin.subject or "(no subject)") if parent else "",
+            "sender": r.sender_email,
+            "received_at": r.received_at,
+        })
+    return jobs
+
+
+@ui_router.post("/ui/deals/email/{inbound_email_id}/read-anyway", response_class=HTMLResponse)
+async def om_read_anyway(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """Read an OM that was set aside as already sent (FOLLOWUPS 275)."""
+    import redis as _redis  # type: ignore
+
+    from app.api.queue_errors import BROKER_ERRORS, log_queue_unavailable  # noqa: PLC0415
+    from app.models.email_ingest import InboundEmail
+    from app.models.org import User
+    from app.tasks.email_ingest import read_om_job  # noqa: PLC0415
+
+    user = await session.get(User, current_user_id)
+    row = await session.get(InboundEmail, inbound_email_id, with_for_update=True)
+    if user is None or row is None or row.org_id != user.org_id:
+        raise HTTPException(status_code=404, detail="Email not found")
+    if row.status == "duplicate":  # a second click finds it already queued
+        r = _redis.from_url(settings.redis_url, decode_responses=False)
+        if all(r.get(f"proforma:{t}:filename") for t in row.proforma_task_ids or []):
+            row.status, row.error_message = "pending", None
+            await session.commit()
+            try:
+                read_om_job.delay(str(row.id))
+            except BROKER_ERRORS as exc:
+                log_queue_unavailable(request, exc)
+                row.status = "duplicate"
+                row.error_message = "The reading queue is down; try again in a few minutes."
+                await session.commit()
+        else:
+            row.error_message = "The file is no longer held here. Send it again, then press Read anyway."
+            await session.commit()
+    jobs = await _board_jobs(session, user.org_id)
+    return templates.TemplateResponse(request, "partials/om_board_rows.html", _board_ctx(jobs, user.email))
+
+
+# --- Batch upload: drop PDFs on the OM inbox (FOLLOWUPS 272) ----------------
+
+#: One file's ceiling; Claude takes 32 MB a request.
+_UPLOAD_MAX_BYTES = 32 * 1024 * 1024
+
+
+async def _upload_row(session: Any, batch_id: uuid.UUID, current_user_id: uuid.UUID) -> Any:
+    from app.models.email_ingest import InboundEmail
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    row = await session.get(InboundEmail, batch_id)
+    if user is None or row is None or row.org_id != user.org_id or row.source != "upload":
+        raise HTTPException(status_code=404, detail="Upload not found")
+    if row.status != "pending":
+        raise HTTPException(status_code=409, detail="This upload has already started")
+    return row
+
+
+@ui_router.post("/ui/om-batch")
+async def om_batch_create(current_user_id: CurrentUserId, session: DBSession) -> dict[str, Any]:
+    """Open an upload; its files follow one request each, then ``start``."""
+    from app.models.email_ingest import InboundEmail, InboundEmailStatus
+    from app.models.org import User
+
+    user = await session.get(User, current_user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    row = InboundEmail(
+        id=uuid.uuid4(), org_id=user.org_id, source="upload",
+        sender_email=user.email or "", sender_name=getattr(user, "name", None),
+        subject="Upload", status=InboundEmailStatus.pending.value,
+        proforma_task_ids=[], attachments_meta=[], reader_notes=[],
+    )
+    session.add(row)
+    await session.commit()
+    return {"id": str(row.id)}
+
+
+@ui_router.post("/ui/om-batch/{batch_id}/file")
+async def om_batch_file(
+    batch_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+    file: UploadFile = File(...),
+) -> dict[str, Any]:
+    """Stage one dropped file (PDF or spreadsheet) on an open upload."""
+    import os
+
+    import redis as _redis  # type: ignore
+
+    from app.services.om_batch import MAX_FILES  # noqa: PLC0415
+    from app.services.om_duplicates import file_sha  # noqa: PLC0415
+    from app.tasks.email_ingest import _PROFORMA_EXTS, stage_file  # noqa: PLC0415
+
+    row = await _upload_row(session, batch_id, current_user_id)
+    name = os.path.basename(file.filename or "file")
+    ext = os.path.splitext(name)[1].lower().lstrip(".")
+    if ext not in _PROFORMA_EXTS:
+        raise HTTPException(status_code=400, detail=f"{name}: only PDFs and spreadsheets are read")
+    if len(row.attachments_meta or []) >= MAX_FILES:
+        raise HTTPException(status_code=400, detail=f"At most {MAX_FILES} files at a time")
+    data = await file.read(_UPLOAD_MAX_BYTES + 1)
+    if len(data) > _UPLOAD_MAX_BYTES:
+        raise HTTPException(status_code=400, detail=f"{name} is over 32 MB")
+    if not data:
+        raise HTTPException(status_code=400, detail=f"{name} is empty")
+    sha = file_sha(data)
+    if any(m.get("sha256") == sha for m in row.attachments_meta or []):
+        return {"ok": True, "filename": name}  # dropped twice: one copy is enough
+    log: list[str] = []
+    r = _redis.from_url(settings.redis_url, decode_responses=False)
+    task_id = stage_file(r, row.org_id, name, data, log)
+    meta = {"filename": name, "content_type": file.content_type, "size_bytes": len(data),
+            "proforma_task_id": task_id, "sha256": sha}
+    row.attachments_meta = [*(row.attachments_meta or []), meta]
+    await session.commit()
+    return {"ok": True, "filename": name}
+
+
+@ui_router.post("/ui/om-batch/{batch_id}/start")
+async def om_batch_start(
+    request: Request,
+    batch_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> dict[str, Any]:
+    """Queue the upload: sort its files by property, then read each."""
+    from app.api.queue_errors import BROKER_ERRORS, log_queue_unavailable  # noqa: PLC0415
+    from app.tasks.email_ingest import process_om_upload  # noqa: PLC0415
+
+    row = await _upload_row(session, batch_id, current_user_id)
+    files = [m.get("filename") or "file" for m in (row.attachments_meta or [])]
+    if not files:
+        raise HTTPException(status_code=400, detail="No files were uploaded")
+    row.subject = files[0] if len(files) == 1 else f"Upload of {len(files)} files"
+    row.status = "processing"  # closed to more files, and started once only
+    await session.commit()
+    try:
+        process_om_upload.delay(str(row.id))
+    except BROKER_ERRORS as exc:
+        log_queue_unavailable(request, exc)
+        row.status = "failed"
+        row.error_message = "The reading queue is down; upload again in a few minutes."
+        await session.commit()
+        raise HTTPException(status_code=503, detail=row.error_message) from exc
+    return {"ok": True, "files": len(files)}
 
 
 @ui_router.get("/ui/deals/email/{inbound_email_id}/review", response_class=HTMLResponse)
@@ -279,6 +528,19 @@ async def email_deal_review(
     email_row = await session.get(InboundEmail, inbound_email_id)
     if email_row is None or email_row.org_id != user.org_id:
         raise HTTPException(status_code=404, detail="Email not found")
+    if email_row.status == "split":
+        # Several properties: each has its own row and review page.
+        from fastapi.responses import RedirectResponse  # noqa: PLC0415
+
+        return RedirectResponse("/ui/email-inbox", status_code=303)
+    if email_row.status == "duplicate":
+        # Not read: the one sent before has the reading (FOLLOWUPS 275).
+        from fastapi.responses import RedirectResponse  # noqa: PLC0415
+
+        first = email_row.duplicate_of_id
+        return RedirectResponse(
+            f"/ui/deals/email/{first}/review" if first else "/ui/email-inbox", status_code=303
+        )
 
     dedup_count, conflicts_count = await _get_counts(session)
 
@@ -295,7 +557,15 @@ async def email_deal_review(
 
     from app.services.om_presets import PRESET_LABELS  # noqa: PLC0415
 
-    om_fields = _om_review_fields(suggestions)
+    from app.services.om_batch import older_note  # noqa: PLC0415
+    from app.services.om_checks import summarize as summarize_checks  # noqa: PLC0415
+    from app.services.om_reader import BROKER_KEYS  # noqa: PLC0415
+
+    all_fields = _om_review_fields(suggestions)
+    om_fields = [f for f in all_fields if f["path"] not in BROKER_KEYS]
+    om_brokers = _om_broker_slots(all_fields)
+    om_notes = _om_review_notes(email_row.reader_notes or [])
+    om_lines = _om_review_lines(suggestions)
     legacy_suggestions = [s for s in suggestions if s.source_type != "om_reader"]
     _prefill_config_rows(email_row, staged_attachments, om_fields)
     first_source = next((f for f in om_fields if f["state"] == "boxed"), None)
@@ -305,7 +575,17 @@ async def email_deal_review(
         "email": email_row,
         "suggestions": legacy_suggestions,
         "om_fields": om_fields,
+        "om_brokers": om_brokers,
+        "om_notes": om_notes,
+        "om_checks": summarize_checks(email_row.om_checks),
+        "om_units": om_lines["unit"],
+        "om_expenses": om_lines["expense"],
+        "om_income": om_lines["income"],
+        "om_income_types": _OM_INCOME_TYPES,
+        "opex_categories": _opex_categories(),
+        "om_ticked_of": sum(1 for f in all_fields if f["value"]),
         "first_source": first_source,
+        "older_note": older_note(email_row),
         "preset_options": PRESET_LABELS,
         "staged_attachments": staged_attachments,
         "pdf_files": [a for a in staged_attachments if a["file_kind"] == "doc"],
@@ -398,7 +678,7 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "label": spec.label,
             "kind": spec.kind,
             "id": str(s.id) if s is not None else None,
-            "value": (s.suggested_value or "") if s is not None else "",
+            "value": _shown(spec.kind, s.suggested_value) if s is not None else "",
             "printed": (s.printed_value or "") if s is not None else "",
             "state": (s.source_state or "unsourced") if s is not None else "missing",
             "page": s.source_page if s is not None else None,
@@ -408,6 +688,197 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "accepted": s.accepted if s is not None else None,
         })
     return rows
+
+
+def _shown(kind: str, value: str | None) -> str:
+    """A stored value as the review page shows it: $ and commas on money,
+    commas on areas (Steph 12-14). The create route reads either form."""
+    if not value:
+        return ""
+    if kind not in ("money", "area", "lot"):
+        return value
+    number = _form_decimal(value)
+    if number is None:
+        return value
+    text = "{:,.0f}".format(number)
+    if kind == "money":
+        return text.replace("-", "-$") if number < 0 else f"${text}"
+    return text
+
+
+def money_text(value: Any) -> str:
+    """$ and commas for a line amount on the review page (Jinja filter)."""
+    try:
+        return "${:,.0f}".format(float(value))
+    except (TypeError, ValueError):
+        return ""
+
+
+templates.env.filters["money"] = money_text
+
+
+def _opex_categories() -> tuple[str, ...]:
+    from app.models.deal import STANDARD_OPEX_CATEGORIES  # noqa: PLC0415
+
+    return STANDARD_OPEX_CATEGORIES
+
+
+def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
+    """The unit-mix and expense lines the reader copied (FOLLOWUPS 264).
+
+    Each line shows its values whether or not its amount was found on the
+    cited page; only found lines start ticked to go into the deal.
+    """
+    import json as _json  # noqa: PLC0415
+
+    from app.services.om_pages import Box  # noqa: PLC0415
+
+    out: dict[str, list[dict]] = {"unit": [], "expense": [], "income": []}
+    for s in suggestions:
+        if s.source_type != "om_reader" or not s.field_path.startswith(_OM_LINE_PREFIXES):
+            continue
+        kind = s.field_path.split("_")[1]
+        try:
+            values = _json.loads(s.printed_value or "{}")
+        except ValueError:
+            continue
+        out[kind].append({
+            "path": s.field_path,
+            "n": int(s.field_path.rsplit("_", 1)[1]),
+            "values": values,
+            "found": s.suggested_value is not None,
+            "state": s.source_state or "unsourced",
+            "page": s.source_page,
+            "task_id": s.source_task_id,
+            "quote": s.source_quote or "",
+            "boxes": [Box.from_dict(b).css() for b in (s.source_boxes or [])],
+        })
+    for rows in out.values():
+        rows.sort(key=lambda r: r["n"])
+    return out
+
+
+#: The reader's line rows on the review page (FOLLOWUPS 264 / 268).
+_OM_LINE_PREFIXES = ("om_unit_", "om_expense_", "om_income_")
+
+#: Other-income line types offered on the review page -> label.
+_OM_INCOME_TYPES = {"other": "Other / RUBS", "parking": "Parking", "laundry": "Laundry"}
+
+
+def _om_line_result(form: Any) -> dict | None:
+    """The ticked unit-mix and expense lines as a pro forma import result.
+
+    Same shape the builder's import step reads (``unit_types`` /
+    ``expense_lines``), so the deal's income and expense lines come from the
+    checked OM lines and the local model never runs. None when the review
+    page carried no lines.
+    """
+    paths = {k.split("__", 1)[0] for k in form if k.startswith(_OM_LINE_PREFIXES)}
+    if not paths:
+        return None
+    units: list[dict] = []
+    expenses: list[dict] = []
+
+    def num(key: str) -> float:
+        v = _form_decimal(str(form.get(key) or ""))
+        return float(v) if v is not None else 0.0
+
+    def order(p: str) -> tuple[str, int]:
+        head, _, n = p.rpartition("_")
+        return head, int(n) if n.isdigit() else 0
+
+    for path in sorted(paths, key=order):
+        if not form.get(f"{path}__on"):
+            continue
+        if path.startswith("om_unit_"):
+            name = str(form.get(f"{path}__name") or "").strip()
+            if not name:
+                continue
+            units.append({
+                "name": name[:120], "count": int(num(f"{path}__count")),
+                "avg_sqft": num(f"{path}__sqft"), "avg_monthly_rent": num(f"{path}__rent"),
+                "confidence": 1.0,
+            })
+        elif path.startswith("om_income_"):
+            # RUBS, laundry, parking...: a flat monthly income line in the
+            # builder's import step (FOLLOWUPS 268), not a unit type.
+            label = str(form.get(f"{path}__label") or "").strip()
+            amount = num(f"{path}__amount")
+            if not label or amount <= 0:
+                continue
+            stype = str(form.get(f"{path}__type") or "other")
+            units.append({
+                "name": label[:120], "count": 0, "avg_sqft": 0.0,
+                "avg_monthly_rent": round(amount / 12, 2), "confidence": 1.0,
+                "mode": "flat", "stream_type": stype if stype in _OM_INCOME_TYPES else "other",
+            })
+        else:
+            label = str(form.get(f"{path}__label") or "").strip()
+            if not label:
+                continue
+            category = str(form.get(f"{path}__category") or "Other")
+            if category not in _opex_categories():
+                category = "Other"
+            expenses.append({
+                "original_label": label[:120], "annual_amount": num(f"{path}__amount"),
+                "mapped_category": category, "confidence": 1.0, "is_operating_expense": True,
+            })
+    if not units and not expenses:
+        return None
+    return {"unit_types": units, "expense_lines": expenses, "warnings": [], "from_om_review": True}
+
+
+def _om_broker_slots(all_fields: list[dict]) -> list[dict]:
+    """The brokers the OM names, one slot each, for the review page.
+
+    A slot the reader found anything for is shown open and ticked to go on
+    the deal; empty slots are offered for typing a broker in by hand.
+    """
+    from app.services.om_reader import BROKER_SLOTS  # noqa: PLC0415
+
+    by_path = {f["path"]: f for f in all_fields}
+    slots = []
+    for n, *keys in BROKER_SLOTS:
+        rows = [by_path[k] for k in keys if k in by_path]
+        found = any(r["printed"] or r["value"] for r in rows)
+        slots.append({
+            "n": n,
+            "rows": rows,
+            "found": found,
+            "has_email": bool(by_path.get(keys[1], {}).get("value")),
+            "role": "listing" if n == 1 else "co_listing",
+        })
+    return slots
+
+
+def _om_review_notes(reader_notes: list[Any]) -> list[dict]:
+    """The reader's notes with the page buttons each one cites.
+
+    Old rows hold plain strings; new ones ``{"text", "pins", "decision"}``.
+    """
+    from app.services.om_pages import Box  # noqa: PLC0415
+
+    out = []
+    for i, raw in enumerate(reader_notes):
+        note = raw if isinstance(raw, dict) else {"text": str(raw), "pins": []}
+        pins = []
+        for pin in note.get("pins") or []:
+            if pin.get("email"):
+                pins.append({"email": True, "quote": pin.get("quote") or ""})
+            elif pin.get("task_id") and pin.get("page"):
+                pins.append({
+                    "task_id": pin["task_id"],
+                    "page": int(pin["page"]),
+                    "quote": pin.get("quote") or "",
+                    "boxes": [Box.from_dict(b).css() for b in pin.get("boxes") or []],
+                })
+        out.append({
+            "i": i,
+            "text": str(note.get("text") or ""),
+            "pins": pins,
+            "decision": note.get("decision"),
+        })
+    return out
 
 
 def _prefill_config_rows(email_row: Any, staged: list[dict], om_fields: list[dict]) -> None:
@@ -500,6 +971,7 @@ async def email_create_deals(
         _seed_milestones,
     )
     from app.models.deal import Deal, ProjectType, UseLine, UseLinePhase
+    from app.models.broker import OpportunityBroker
     from app.models.email_ingest import EmailDealSuggestion, InboundEmail, InboundEmailStatus
     from app.models.opportunity import Opportunity, OpportunityStatus
     from app.models.org import User
@@ -564,7 +1036,20 @@ async def email_create_deals(
     om_values = _om_form_values(form)
     if "acquisition_cost" in om_values:
         acq_cost = _form_decimal(om_values["acquisition_cost"]) or Decimal("0")
+
+    # Every reader note must be kept (copied onto the deal) or dismissed.
+    note_decisions: dict[int, str] = {}
+    if om_values:
+        for i, _note in enumerate(email_row.reader_notes or []):
+            choice = str(form.get(f"note_{i}") or "")
+            if choice not in ("keep", "dismiss"):
+                return HTMLResponse(
+                    "Keep or dismiss every note on the review page before creating the deal.",
+                    status_code=400,
+                )
+            note_decisions[i] = choice
     await _record_checks(session, inbound_email_id, form)
+    om_line_result = _om_line_result(form)
 
     # Broker suggestions: find-or-create a Broker and link it to each created
     # Opportunity — unless the user explicitly rejected the suggestion
@@ -583,14 +1068,14 @@ async def email_create_deals(
     broker_email_sugg = broker_suggs.get("broker_email")
     broker_name_sugg = broker_suggs.get("broker_name")
 
+    from app.services.om_reader import BROKER_KEYS  # noqa: PLC0415
+
     broker = None
-    if "broker_email" in om_values:
-        if om_values["broker_email"]:
-            broker = await find_or_create_broker_by_email(
-                session,
-                om_values["broker_email"],
-                full_name=om_values.get("broker_name") or None,
-            )
+    deal_brokers: list[tuple[Any, str]] = []
+    if BROKER_KEYS & set(om_values):
+        deal_brokers = await _om_deal_brokers(session, form, om_values)
+        main = next((b for b, role in deal_brokers if role == "listing"), None)
+        broker = main or (deal_brokers[0][0] if deal_brokers else None)
     elif (
         broker_email_sugg is not None
         and broker_email_sugg.accepted is not False
@@ -631,8 +1116,15 @@ async def email_create_deals(
             broker_id=broker.id if broker is not None else None,
         )
         _apply_om_values(opportunity, om_values)
+        kept = _kept_notes_text(email_row.reader_notes or [], note_decisions)
+        if kept:
+            opportunity.notes = kept
         session.add(opportunity)
         await session.flush()
+        for deal_broker, role in deal_brokers:
+            session.add(OpportunityBroker(
+                opportunity_id=opportunity.id, broker_id=deal_broker.id, role=role,
+            ))
 
         top_deal = Deal(
             org_id=org_id,
@@ -682,6 +1174,11 @@ async def email_create_deals(
             }
             r.set(f"proforma:{row['task_id']}:email_config", _json.dumps(config), ex=7 * 86_400)
 
+        # Checked OM lines go straight to the builder's import step.
+        if om_line_result is not None:
+            r.set(f"proforma:{deal_rows[0]['task_id']}:om_result",
+                  _json.dumps(om_line_result), ex=7 * 86_400)
+
         # Stash first file's task_id for wizard auto-load
         r.set(
             f"proforma:scenario:{scenario.id}:email_task_id",
@@ -693,6 +1190,12 @@ async def email_create_deals(
             first_scenario_id = scenario.id
             email_row.opportunity_id = opportunity.id
 
+    if note_decisions:
+        email_row.reader_notes = [
+            {**(n if isinstance(n, dict) else {"text": str(n), "pins": []}),
+             "decision": note_decisions.get(i)}
+            for i, n in enumerate(email_row.reader_notes or [])
+        ]
     email_row.status = InboundEmailStatus.opportunity_created.value
     await session.commit()
 
@@ -773,11 +1276,55 @@ def _apply_om_values(opportunity: Any, values: dict[str, str]) -> None:
             setattr(opportunity, attr, number)
 
 
+async def _om_deal_brokers(session: Any, form: Any, values: dict[str, str]) -> list[tuple[Any, str]]:
+    """(Broker, role) for each broker slot ticked to go on the deal.
+
+    A broker needs an email to be saved (it is the only safe way to tell two
+    brokers apart); a ticked slot without one is skipped. A phone fills an
+    empty phone on an existing broker, never overwrites one.
+    """
+    from app.services.broker_dedup import find_or_create_broker_by_email  # noqa: PLC0415
+    from app.services.om_reader import BROKER_SLOTS  # noqa: PLC0415
+
+    out: list[tuple[Any, str]] = []
+    seen: set[Any] = set()
+    for n, name_key, email_key, phone_key in BROKER_SLOTS:
+        if not form.get(f"broker_on_{n}"):
+            continue
+        email = values.get(email_key, "")
+        if not email or "@" not in email or len(email) > 255:
+            continue
+        b = await find_or_create_broker_by_email(session, email, full_name=values.get(name_key) or None)
+        phone = values.get(phone_key, "")[:50]
+        if phone and not b.phone:
+            b.phone = phone
+        if b.id in seen:
+            continue
+        seen.add(b.id)
+        role = str(form.get(f"broker_role_{n}") or "")
+        out.append((b, role if role in ("listing", "co_listing") else "co_listing"))
+    return out
+
+
+def _kept_notes_text(reader_notes: list[Any], decisions: dict[int, str]) -> str:
+    """The notes Steph kept, as the deal's notes, each with the pages it cites."""
+    lines = []
+    for i, raw in enumerate(reader_notes):
+        if decisions.get(i) != "keep":
+            continue
+        note = raw if isinstance(raw, dict) else {"text": str(raw), "pins": []}
+        pages = sorted({int(p["page"]) for p in note.get("pins") or [] if p.get("page")})
+        where = f" (OM p. {', '.join(str(p) for p in pages)})" if pages else ""
+        lines.append(f"- {note.get('text', '')}{where}")
+    return ("From the OM review:\n" + "\n".join(lines)) if lines else ""
+
+
 async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -> None:
-    """Mark each OM suggestion Steph ticked as accepted, and keep a fix she typed."""
+    """Mark each OM suggestion Steph ticked as accepted, and keep a typed fix."""
     from app.models.email_ingest import EmailDealSuggestion  # noqa: PLC0415
 
     checked = {k[len("checked_"):] for k in form if k.startswith("checked_")}
+    checked |= {k[: -len("__on")] for k in form if k.startswith("om_") and k.endswith("__on")}
     if not checked:
         return
     rows = (await session.execute(
@@ -788,9 +1335,16 @@ async def _record_checks(session: Any, inbound_email_id: uuid.UUID, form: Any) -
     for row in rows:
         if row.field_path in checked:
             row.accepted = True
+            if row.field_path.startswith(_OM_LINE_PREFIXES):
+                continue
             typed = str(form.get(f"field_{row.field_path}") or "").strip()
-            if typed and typed != (row.suggested_value or ""):
-                row.suggested_value = typed
+            if not typed or typed == (row.suggested_value or ""):
+                continue
+            # The page shows "$4,699,000" for a stored "4699000": not a change.
+            old_n, new_n = _form_decimal(row.suggested_value or ""), _form_decimal(typed)
+            if old_n is not None and new_n is not None and old_n == new_n:
+                continue
+            row.suggested_value = str(new_n) if new_n is not None and old_n is not None else typed
 
 
 @ui_router.get("/ui/email-inbox/{inbound_email_id}/debug-log.txt")
@@ -814,6 +1368,10 @@ async def email_debug_log(
         raise HTTPException(status_code=404, detail="Email not found")
 
     body = email_row.debug_log or "(no debug log captured for this email)"
+    if email_row.parent_id:
+        parent = await session.get(InboundEmail, email_row.parent_id)
+        if parent is not None and parent.debug_log:
+            body += "\n\n# --- the batch it came in (sorting by property) ---\n" + parent.debug_log
     header = (
         f"# Email ingest debug log\n"
         f"# inbound_email_id: {email_row.id}\n"

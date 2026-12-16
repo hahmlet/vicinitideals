@@ -43,6 +43,12 @@ if (-not (Get-NetFirewallHyperVRule -Name FlatsPool -ErrorAction SilentlyContinu
         -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -RemoteAddresses 192.168.1.0/24 -Action Allow | Out-Null
 }
 
+# The home network must be Private: on a Public one Windows drops the head's health
+# checks, and the machine leaves the pool within a minute of every rejoin. Windows
+# can file a reconnected Wi-Fi as Public (the Predator, 2026-12-13).
+Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -like '192.168.1.*' } |
+    ForEach-Object { Set-NetConnectionProfile -InterfaceIndex $_.InterfaceIndex -NetworkCategory Private }
+
 # Debian 12, as on 137 (the driver hands out debian:bookworm as bookworm.tar while a machine is set up).
 if (-not ((wsl -l -q) -replace "`0", "" | Where-Object { $_ -eq $Name })) {
     New-Item -ItemType Directory -Force "C:\wsl\$Name" | Out-Null

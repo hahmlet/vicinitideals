@@ -163,6 +163,56 @@ async def test_a_run_that_never_looked_or_nobody_shows_is_refused(session: Async
     assert [r.status for r in await _rows(session)] == ["open"]
 
 
+async def test_a_flag_whose_reason_is_a_long_sentence_still_syncs(session: AsyncSession) -> None:
+    # FOLLOWUPS 80 (e): a reason is a sentence. SIDE-YARD-PARKING-SILENT's
+    # runs to 121 characters; held in a String(80), every nightly sync from
+    # run 124 failed on insert and the history stood still at run 122.
+    from flats.score.screen import SIDE_YARD_PARKING_SILENT
+
+    assert len(SIDE_YARD_PARKING_SILENT) > 80
+    w = await _world(session)
+    long_by = {**CORNER, "by": SIDE_YARD_PARKING_SILENT + " " + "x" * 200}
+    await _run(session, w, 1, {A: ("yellow", [long_by])})
+
+    got = await flats_flags.sync_instances(session)
+    assert got.opened == 1
+    (row,) = await _rows(session)
+    assert row.raised_by == long_by["by"]
+
+
+async def test_a_design_the_run_in_use_no_longer_screens_is_cleared(session: AsyncSession) -> None:
+    # FOLLOWUPS 80 (e): the clear once looked only at the run's own designs,
+    # so every row of a retired design stayed open for good.
+    w = await _world(session)
+    await _run(session, w, 1, {A: ("yellow", [CORNER]), B: ("yellow", [CORNER])})
+    await flats_flags.sync_instances(session)
+    new = "pod80x25@3"
+    session.add(
+        FlatsDesign(
+            key=new, design_id="pod80x25", version=3, label="pod", typology="pod",
+            width_ft=80, depth_ft=25, units=4, stories=2, height_ft=28,
+        )
+    )
+    run = FlatsRun(id=2, status="complete", snapshot_id=w["snap"].id, design_keys=[new], counties=["multnomah"])
+    session.add(run)
+    await session.flush()
+    session.add(FlatsLotResult(lot_id=w["lots"][A].id, design_key=new, run_id=2, tier="review", binding=[],
+                               checks={"verdict": "unknown", "if_signed": "yellow", "colour": "yellow",
+                                       "flags": [CORNER], "binds": []}))
+    await session.flush()
+
+    got = await flats_flags.sync_instances(session)
+    assert (got.run_id, got.opened, got.cleared) == (2, 1, 2)
+    rows = {(r.tlid, r.design_key, r.status): r for r in await _rows(session)}
+    old = rows[(A, DESIGN, "cleared")]
+    assert old.cleared_run_id == 2
+    assert old.resolution_note == f"run 2 does not screen design {DESIGN}"
+    assert rows[(B, DESIGN, "cleared")].resolution_note == f"run 2 does not screen design {DESIGN}"
+    assert rows[(A, new, "open")].opened_run_id == 2
+    again = await flats_flags.sync_instances(session)
+    assert (again.opened, again.updated, again.cleared) == (0, 0, 0)
+
+
 async def test_open_counts_are_lots_by_colour(session: AsyncSession) -> None:
     w = await _world(session)
     await _run(session, w, 1, {A: ("yellow", [CORNER, tight(A)]), B: ("red", [CORNER])})

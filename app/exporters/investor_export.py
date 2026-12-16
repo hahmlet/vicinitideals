@@ -68,8 +68,13 @@ from app.engines.phase_plan import (
 )
 from app.engines.sensitivity_matrix import compute_sensitivity_matrix
 from app.engines.underwriting_rollup import (
+    EquityInputs,
+    equity_by_period,
+    load_equity_inputs,
+    project_equity,
     rollup_summary,
     rollup_waterfall,
+    unlevered_by_period,
 )
 from app.models.capital import (
     CapitalModule,
@@ -558,6 +563,9 @@ async def _load_all(session: AsyncSession, scenario_id: UUID) -> dict | None:
             else await _resolve_discount_rate_default(scenario, deal, session)
         ),
         "milestones": milestones_by_project,
+        # Equity / unlevered series inputs (app/engines/underwriting_rollup):
+        # the levered rows and the IRR-if-exit-at-Y matrix read these, not NCF.
+        "equity_inputs": await load_equity_inputs(scenario_id, session),
     }
 
 
@@ -964,6 +972,53 @@ def _period_to_year(period: int) -> int:
     return (period - 1) // 12 + 1
 
 
+def _by_year(by_period: dict[int, Decimal]) -> dict[int, Decimal]:
+    out: dict[int, Decimal] = {}
+    for period, value in by_period.items():
+        year = _period_to_year(period)
+        out[year] = out.get(year, Decimal(0)) + value
+    return out
+
+
+def _equity_annual(ctx: dict) -> dict[str, dict[int, Decimal]]:
+    """Scenario-wide annual series the levered rows read (cached on ctx):
+    ``equity`` (the levered / equity series the engine prices Levered IRR
+    on, FINANCIAL_MODEL §7.6), its ``drawn`` (loans and grants funding
+    shortfalls) and ``repaid`` (leftover-cash payments, loan payoffs at
+    sale) parts, ``unlevered`` (NCF + DS − loan-driven cash) and that
+    loan-driven ``financing`` cash (refinance proceeds, prepay penalties),
+    and ``found_money`` (interest earned on bond proceeds held during
+    construction; outside NCF, paid to equity at its milestone). Empty
+    dicts when the scenario has not been computed."""
+    cached = ctx.get("_equity_annual")
+    if cached is not None:
+        return cached
+    out: dict[str, dict[int, Decimal]] = {
+        k: {} for k in (
+            "equity", "drawn", "repaid", "unlevered", "financing", "found_money",
+        )
+    }
+    inp: EquityInputs | None = ctx.get("equity_inputs")
+    if inp is not None:
+        parts: dict = {}
+        out["equity"] = _by_year(equity_by_period(inp, parts=parts))
+        out["drawn"] = _by_year({p: v[0] for p, v in parts.items()})
+        out["repaid"] = _by_year({p: v[1] for p, v in parts.items()})
+        out["unlevered"] = _by_year(unlevered_by_period(inp))
+        financing: dict[int, Decimal] = {}
+        for by_period in inp.financing.values():
+            for period, value in by_period.items():
+                financing[period] = financing.get(period, Decimal(0)) + value
+        out["financing"] = _by_year(financing)
+        found: dict[int, Decimal] = {}
+        for by_period in inp.found_money.values():
+            for period, value in by_period.items():
+                found[period] = found.get(period, Decimal(0)) + value
+        out["found_money"] = _by_year(found)
+    ctx["_equity_annual"] = out
+    return out
+
+
 def _ddf_balance_annual(
     outputs_by_project: dict,
     year_cols: list[int],
@@ -1039,36 +1094,6 @@ def _ddf_balance_annual(
     if not found_any:
         return {}, {}
     return closing, recovered
-
-
-def _float_earnings_annual(
-    outputs_by_project: dict,
-    year_cols: list[int],
-) -> dict[int, Decimal]:
-    """Roll per-project ``float_earnings_series.found_money_periods``
-    into per-year totals, summed across projects.
-
-    Found money is the operating-account injection from a float source's
-    accumulated yield. Periods are JSONB-stringified (str keys) so we
-    coerce back to int before bucketing.
-    """
-    out: dict[int, Decimal] = {y: Decimal(0) for y in year_cols}
-    found_any = False
-    for outputs in outputs_by_project.values():
-        series = getattr(outputs, "float_earnings_series", None)
-        if not series:
-            continue
-        for period_str, amount in (series.get("found_money_periods") or {}).items():
-            try:
-                period = int(period_str)
-                amt = Decimal(str(amount or 0))
-            except Exception:
-                continue
-            year = _period_to_year(period)
-            if year in out:
-                out[year] += amt
-                found_any = True
-    return out if found_any else {}
 
 
 def _max_year(rows: list[CashFlow]) -> int:
@@ -1600,7 +1625,7 @@ def _build_uw_summary(ws, registry: CellRegistry, ctx: dict) -> None:
     # summed by period (NCF + DS = NOI − capital_outflows + capital_inflows),
     # then XIRR. Sibling to Combined Levered IRR for the standard
     # leverage-amplification read.
-    unlevered_irr = _combined_unlevered_irr(ctx["cash_flows"])
+    unlevered_irr = _combined_unlevered_irr(ctx.get("equity_inputs"))
     kv_row(
         ws, row, "Combined Unlevered IRR",
         unlevered_irr,
@@ -2152,20 +2177,6 @@ def _build_per_year_returns_matrix(
         getattr(default_inputs, "exit_cap_rate_pct", 0) or 0
     )
 
-    # Period-totals cache for IRR computations (sum across projects per period).
-    period_ncf: dict[int, Decimal] = {}
-    period_ds: dict[int, Decimal] = {}
-    period_noi: dict[int, Decimal] = {}
-    for cf_list in cash_flows.values():
-        for cf in cf_list:
-            p = cf.period
-            period_ncf[p] = period_ncf.get(p, Decimal(0)) + _coerce_decimal(cf.net_cash_flow or 0)
-            period_ds[p] = period_ds.get(p, Decimal(0)) + _coerce_decimal(cf.debt_service or 0)
-            period_noi[p] = period_noi.get(p, Decimal(0)) + _coerce_decimal(cf.noi or 0)
-    # Equity calls (capital_outflow) by period — needed for Cash-on-Cash
-    # denominators. Sum signed capital events per project across periods.
-    period_signed_events = _signed_capital_events_by_year(cash_flow_items)
-
     set_widths(ws, [30, *([14] * len(year_cols))])
     section_label(
         ws, start_row, "Per-Year Returns Matrix (BIW-style)",
@@ -2215,102 +2226,106 @@ def _build_per_year_returns_matrix(
         oer_per_year[y] = (opex / egi) if egi > 0 else None
     write_row("OER (OpEx ÷ EGI)", oer_per_year, "r_uw_matrix_oer", fmt=PCT)
 
+    # Rows 4-8 read the equity (levered) and unlevered series the engine
+    # prices its IRRs on (FINANCIAL_MODEL §7.6), not NCF: NCF carries the
+    # sale gross and no loan draws, so it is neither.
+    eq_annual = _equity_annual(ctx)
+    inp: EquityInputs | None = ctx.get("equity_inputs")
+
     # Row 4: Levered Cash Flow per year
-    levered_per_year = {y: annual.get(y, {}).get("net_cash_flow", Decimal(0)) for y in year_cols}
+    levered_per_year = {y: eq_annual["equity"].get(y, Decimal(0)) for y in year_cols}
     write_row("Levered Cash Flow", levered_per_year, "r_uw_matrix_levered_cf")
 
-    # Row 5: Unlevered CF per year (= NCF + DS)
-    unlevered_per_year = {
-        y: annual.get(y, {}).get("net_cash_flow", Decimal(0))
-           + annual.get(y, {}).get("debt_service", Decimal(0))
-        for y in year_cols
-    }
+    # Row 5: Unlevered CF per year (NCF + DS − refinance / prepay cash)
+    unlevered_per_year = {y: eq_annual["unlevered"].get(y, Decimal(0)) for y in year_cols}
     write_row("Unlevered Cash Flow", unlevered_per_year, "r_uw_matrix_unlevered_cf")
 
-    # Row 6: Cumulative Levered CF through year N
+    # Row 6: Cumulative Levered CF through year N (from Y0, the equity
+    # that goes in at close)
     cumulative_levered = {}
-    running = Decimal(0)
+    running = eq_annual["equity"].get(0, Decimal(0))
     for y in year_cols:
         running += levered_per_year.get(y, Decimal(0))
         cumulative_levered[y] = running
     write_row("Cumulative Levered CF", cumulative_levered, "r_uw_matrix_cumulative_levered")
 
-    # Row 7: Levered IRR-if-exit-at-Y_N
-    # Build once per year: NCF[0..N*12] with the last period augmented by
-    # (NOI[Y_N] * 12 / exit_cap) — a simulated sale at year-N's stabilized
-    # cap value. Engine NCF already nets the actual debt payoff at exit
-    # (when project actually exits at Y_N), but for years before exit we
-    # have to simulate.
-    levered_irr_per_year = _per_year_irr_series(
-        period_ncf, period_noi, year_cols, exit_cap_pct,
+    # Rows 7-8: IRR if the deal sold at the end of year N -- the series to
+    # that year, a sale at year-N NOI ÷ each project's exit cap, and each
+    # loan repaid its balance then. A project whose own sale comes first
+    # runs whole.
+    levered_irr_per_year, unlevered_irr_per_year = _per_year_irr_series(
+        inp, ctx, year_cols, exit_cap_pct,
     )
     write_row("Levered IRR (if exit at Y)", levered_irr_per_year, "r_uw_matrix_levered_irr", fmt=PCT)
-
-    # Row 8: Unlevered IRR-if-exit-at-Y_N — same but using NCF + DS
-    period_unlev = {p: period_ncf.get(p, Decimal(0)) + period_ds.get(p, Decimal(0))
-                    for p in period_ncf}
-    unlevered_irr_per_year = _per_year_irr_series(
-        period_unlev, period_noi, year_cols, exit_cap_pct,
-    )
     write_row("Unlevered IRR (if exit at Y)", unlevered_irr_per_year, "r_uw_matrix_unlevered_irr", fmt=PCT)
-
-    # Suppress an unused-local lint flag while keeping the variable
-    # documented for future Cash-on-Cash extensions.
-    _ = period_signed_events
 
     return cur + 1
 
 
 def _per_year_irr_series(
-    period_cf: dict[int, Decimal],
-    period_noi: dict[int, Decimal],
+    inp: EquityInputs | None,
+    ctx: dict,
     year_cols: list[int],
-    exit_cap_pct: Decimal,
-) -> dict[int, Decimal | None]:
-    """Compute IRR-if-exit-at-Y_N for each year in ``year_cols``.
+    default_exit_cap_pct: Decimal,
+) -> tuple[dict[int, Decimal | None], dict[int, Decimal | None]]:
+    """Levered and unlevered IRR-if-exit-at-Y_N for each year in ``year_cols``.
 
-    For each year N, take the period cash flow series from period 0
-    through period N×12, replace the last period's value with
-    ``cf + simulated_exit`` where ``simulated_exit = NOI(Y_N) ÷ exit_cap``.
-    Returns the IRR as a fraction (PCT-format ready), or None when the
-    series has no sign change / no exit cap configured / pyxirr unavailable.
+    For year N the sale is simulated at the end of period N×12: each
+    project not yet sold by then gets ``sale = its year-N NOI ÷ its exit
+    cap`` in that period, the series stops there, and on the levered side
+    each loan repays its balance at that period
+    (``underwriting_rollup.equity_by_period``). Returns IRRs as fractions
+    (PCT-format ready); None for a year with no sale value (no exit cap,
+    NOI ≤ 0) or no sign change.
     """
     from app.engines.cashflow import _compute_xirr  # late import — keep module imports lean
 
-    out: dict[int, Decimal | None] = {}
-    if exit_cap_pct <= 0:
-        return {y: None for y in year_cols}
+    levered: dict[int, Decimal | None] = {}
+    unlevered: dict[int, Decimal | None] = {}
+    if inp is None:
+        return {y: None for y in year_cols}, {y: None for y in year_cols}
+    noi_by_project: dict = {
+        pid: {cf.period: _coerce_decimal(cf.noi or 0) for cf in cfs}
+        for pid, cfs in (ctx.get("cash_flows") or {}).items()
+    }
+    caps: dict = {}
+    for pid, oi in (ctx.get("operational_inputs") or {}).items():
+        cap = _coerce_decimal(getattr(oi, "exit_cap_rate_pct", 0) or 0)
+        caps[pid] = cap if cap > 0 else default_exit_cap_pct
+
+    def _irr(series: dict[int, Decimal]) -> Decimal | None:
+        values = [series[p] for p in sorted(series)]
+        if not values:
+            return None
+        pct_whole = _compute_xirr(values)
+        return None if pct_whole == 0 else pct_whole / Decimal(100)
 
     for year_n in year_cols:
         max_period = year_n * 12
-        # Year-N annualized NOI: sum of monthly NOI in months (year_n*12 - 11)..year_n*12
-        ytd_noi_annual = sum(
-            (period_noi.get(p, Decimal(0)) for p in range(max_period - 11, max_period + 1)),
-            Decimal(0),
-        )
-        if ytd_noi_annual <= 0:
-            out[year_n] = None
-            continue
-        simulated_exit = ytd_noi_annual * Decimal(100) / exit_cap_pct
-
-        # Build clipped + augmented series
-        series: list[Decimal] = []
-        for p in sorted(period_cf):
-            if p > max_period:
+        sales: dict = {}
+        unsold = False
+        for pid in inp.ncf:
+            actual = inp.exit_period.get(pid)
+            if actual is not None and max_period >= actual:
+                continue  # sold by then: its own sale stands
+            unsold = True
+            noi = noi_by_project.get(pid, {})
+            year_noi = sum(
+                (noi.get(p, Decimal(0)) for p in range(max_period - 11, max_period + 1)),
+                Decimal(0),
+            )
+            cap = caps.get(pid, default_exit_cap_pct)
+            if year_noi <= 0 or cap <= 0:
+                sales = {}
                 break
-            value = period_cf[p]
-            if p == max_period:
-                value = value + simulated_exit
-            series.append(value)
-        if not series:
-            out[year_n] = None
+            sales[pid] = year_noi * Decimal(100) / cap
+        if unsold and not sales:
+            levered[year_n] = None
+            unlevered[year_n] = None
             continue
-        pct_whole = _compute_xirr(series)
-        if pct_whole == 0:
-            out[year_n] = None
-        else:
-            out[year_n] = pct_whole / Decimal(100)
-    return out
+        levered[year_n] = _irr(equity_by_period(inp, exit_period=max_period, sales=sales))
+        unlevered[year_n] = _irr(unlevered_by_period(inp, exit_period=max_period, sales=sales))
+    return levered, unlevered
 
 
 # ── Underwriting Pro Forma sheet ──────────────────────────────────────────────
@@ -2404,6 +2419,21 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
     _projects_list = ctx.get("projects") or []
     _streams_by_project = ctx.get("income_streams") or {}
     _expense_lines_by_project = ctx.get("expense_lines") or {}
+    # Engine effects of an applied affordable plan (FOLLOWUPS 273): written
+    # as extra rows inside the bullet SUM ranges so the totals stay formulas.
+    _affordable = _affordable_adjustments_annual(cash_flow_items)
+
+    def _emit_affordable_rows(specs) -> None:
+        nonlocal cur_row
+        for key, adj_label in specs:
+            series = _affordable.get(key)
+            if not series:
+                continue
+            cur_row += 1
+            _write_affordable_adjustment_row(
+                ws, cur_row, label_col=2, first_col=3, label=adj_label,
+                series=series, year_cols=year_cols,
+            )
 
     def _emit_project_bullet_rows(slug_map: dict, items_by_project: dict,
                                    get_label, get_y1_formula, get_yn_formula, *,
@@ -2462,6 +2492,8 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                 get_yn_formula=lambda slug, pc, r: f"={pc}{r}*(1+s_opex_{slug}_escalation_pct)",
                 filter_fn=lambda ln: _coerce_decimal(ln.annual_amount or 0) > 0,
             )
+            if cur_row >= first_opex_bullet:
+                _emit_affordable_rows(_AFF_OPEX_ROWS)
             last_opex_bullet = cur_row
             cur_row += 1
             ws.cell(row=cur_row, column=2, value=label).font = FONT_LABEL
@@ -2502,6 +2534,8 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
                     or _coerce_decimal(s.amount_fixed_monthly or 0) > 0
                 ),
             )
+            if cur_row >= first_rev_bullet:
+                _emit_affordable_rows(_AFF_REVENUE_ROWS)
             last_rev_bullet = cur_row
             cur_row += 1
             ws.cell(row=cur_row, column=2, value=label).font = FONT_LABEL
@@ -2641,6 +2675,154 @@ def _build_uw_proforma(ws, registry: CellRegistry, ctx: dict) -> None:
 
     freeze_top(ws, row=3)
     print_landscape(ws)
+
+
+# ── Affordable units for a property tax exemption (FOLLOWUPS 273) ───────────
+#
+# When a project's affordable toggle is on, the engine caps the affordable
+# units' rent, takes the exempt share off the property tax and books the RAMP
+# water/sewer credit as a negative expense, from the exemption start (often
+# mid-hold). The Pro Forma's revenue and OpEx rows are formulas grown from
+# the Assumptions Y1 inputs, so they cannot see those effects; these labelled
+# rows carry them in, per year, from the engine's line items.
+
+_AFF_RENT_CAP_LABEL = "Less: Affordable Rent Caps (NPLTE)"
+_AFF_TAX_LABEL = "Less: Property Tax Exemption (NPLTE)"
+_AFF_RAMP_LABEL = "Less: RAMP Water/Sewer Credit"
+_RAMP_LINE_LABEL = "RAMP Water/Sewer Credit"
+_AFF_REVENUE_ROWS: tuple[tuple[str, str], ...] = (("rent_caps", _AFF_RENT_CAP_LABEL),)
+_AFF_OPEX_ROWS: tuple[tuple[str, str], ...] = (
+    ("tax_exemption", _AFF_TAX_LABEL),
+    ("ramp_credit", _AFF_RAMP_LABEL),
+)
+
+
+def _affordable_adjustments_annual(
+    items_by_project: dict[UUID, list[CashFlowLineItem]],
+) -> dict[str, dict[int, Decimal]]:
+    """Per-year, signed (negative) effects of an applied affordable plan:
+
+    - ``rent_caps``: rent the capped units give up, before vacancy (the
+      Pro Forma's Vacancy Loss row already reads the engine's vacancy on
+      the capped rent) and after bad debt and concessions (which the Pro
+      Forma does not show), so the sheet's EGI moves exactly as the
+      engine's: ``-(net_rent_given_up + rent_given_up x vacancy share)``.
+    - ``tax_exemption``: ``-tax_exempt_amount`` on property-tax lines.
+    - ``ramp_credit``: the "RAMP Water/Sewer Credit" expense line (already
+      negative).
+
+    Only keys with a nonzero year are returned, so a deal without the
+    feature gets ``{}`` and its workbook is unchanged.
+    """
+    out: dict[str, dict[int, Decimal]] = {
+        "rent_caps": {}, "tax_exemption": {}, "ramp_credit": {},
+    }
+    for items in items_by_project.values():
+        for li in items:
+            adj = li.adjustments if isinstance(li.adjustments, dict) else {}
+            category = str(getattr(li.category, "value", li.category) or "")
+            year = _period_to_year(li.period)
+            if category == "income":
+                cap = adj.get("affordable")
+                if not isinstance(cap, dict) or not cap.get("capped"):
+                    continue
+                gross = _coerce_decimal(cap.get("rent_given_up")) or Decimal(0)
+                net = _coerce_decimal(cap.get("net_rent_given_up"))
+                if net is None:
+                    amount = gross
+                else:
+                    occ = (_coerce_decimal(adj.get("occupancy_pct")) or Decimal(0)) / Decimal(100)
+                    amount = net + gross * (Decimal(1) - occ)
+                bucket = out["rent_caps"]
+                bucket[year] = bucket.get(year, Decimal(0)) - amount
+            elif category == "expense":
+                saved = _coerce_decimal(adj.get("tax_exempt_amount"))
+                if saved:
+                    bucket = out["tax_exemption"]
+                    bucket[year] = bucket.get(year, Decimal(0)) - saved
+                if (
+                    (li.label or "").strip() == _RAMP_LINE_LABEL
+                    or adj.get("detail") == "ramp_credit"
+                ):
+                    bucket = out["ramp_credit"]
+                    bucket[year] = bucket.get(year, Decimal(0)) + (
+                        _coerce_decimal(li.net_amount) or Decimal(0)
+                    )
+    return {
+        key: series for key, series in out.items()
+        if any(abs(v) >= Decimal("0.005") for v in series.values())
+    }
+
+
+def _write_affordable_adjustment_row(
+    ws, row: int, *, label_col: int, first_col: int, label: str,
+    series: dict[int, Decimal], year_cols: list[int],
+) -> None:
+    """One labelled engine-value row (hint style, like the bullet rows)."""
+    ws.cell(row=row, column=label_col, value=f"   {label}").font = FONT_HINT
+    for col_offset, year in enumerate(year_cols):
+        cell = ws.cell(
+            row=row, column=first_col + col_offset,
+            value=_to_excel_number(series.get(year, Decimal(0))),
+        )
+        cell.number_format = ACCOUNTING
+        cell.font = FONT_HINT
+        cell.alignment = ALIGN_RIGHT
+
+
+def _affordable_analyses(ctx: dict) -> dict[UUID, dict]:
+    """``{project_id: OperationalOutputs.affordable_analysis}`` for the
+    projects that carry one."""
+    out: dict[UUID, dict] = {}
+    for pid, outputs in (ctx.get("outputs") or {}).items():
+        analysis = getattr(outputs, "affordable_analysis", None)
+        if isinstance(analysis, dict) and analysis:
+            out[pid] = analysis
+    return out
+
+
+def _fmt_long_date(iso: object) -> str | None:
+    try:
+        d = _date.fromisoformat(str(iso))
+    except (TypeError, ValueError):
+        return None
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def _affordable_notes(analysis: dict) -> list[str]:
+    """Plain-English lines for the Unit Mix sheet's affordable notes block."""
+    def money(v: object) -> str:
+        return f"${float(_coerce_decimal(v) or 0):,.0f}"
+
+    lines: list[str] = []
+    lines.append(f"Program: {analysis.get('rule_name') or 'Property tax exemption'}")
+    if analysis.get("applied"):
+        lines.append("Applied to this pro forma: affordable rents are capped and the "
+                     "exempt share of property tax is removed from the cash flow.")
+    else:
+        lines.append("Not applied (suggestion only): the pro forma charges full rent "
+                     "and full property tax. Turn on the affordable toggle to apply it.")
+    lines.append(f"Affordable units: {int(analysis.get('exempt_units') or 0)} of "
+                 f"{int(analysis.get('total_units') or 0)}")
+    tier = {"tier_a": "RAMP tier A", "tier_b": "RAMP tier B"}.get(
+        analysis.get("tier") or "", "no RAMP tier")
+    share = float(_coerce_decimal(analysis.get("low_income_share_pct")) or 0)
+    lines.append(f"Low-income share of floor area: {share:.1f}% ({tier})")
+    lines.append(
+        f"Test year: annual gain {money(analysis.get('annual_gain'))} = tax saved "
+        f"{money(analysis.get('tax_saved'))} + RAMP credit "
+        f"{money(analysis.get('ramp_credit'))} - rent given up "
+        f"{money(analysis.get('rent_given_up'))}"
+    )
+    start = _fmt_long_date(analysis.get("exempt_start"))
+    if start:
+        lines.append(f"Exemption starts: {start}")
+    cap_start = _fmt_long_date(analysis.get("cap_start"))
+    if cap_start and cap_start != start:
+        lines.append(f"Rent caps start: {cap_start}")
+    for warning in analysis.get("warnings") or []:
+        lines.append(f"• {warning}")
+    return lines
 
 
 def _write_breakout_table(
@@ -2797,23 +2979,35 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
         "r_uw_cf_capital_events", series_key="capital_events",
     )
 
-    # Debt proceeds drawn at acquisition close (Y0) — show as explicit inflow so
-    # the LP can see: Acquisition Cost − Debt Proceeds = Net Equity Deployed.
-    _junc_dp: dict = {}
-    for _j in ctx.get("junctions", []):
-        _junc_dp[_j.capital_module_id] = _junc_dp.get(
-            _j.capital_module_id, Decimal(0)
-        ) + _coerce_decimal(_j.amount or 0)
-    _debt_y0 = Decimal(0)
-    for _m in ctx.get("capital_modules", []):
-        if _funder_class(_m) == "Debt":
-            _debt_y0 += _junc_dp.get(_m.id) or _coerce_decimal(
-                (_m.source or {}).get("amount") or 0
-            )
-    if _debt_y0 > Decimal(1):
+    # Loans and grants as the equity series books them (FINANCIAL_MODEL
+    # §7.6): what they fund of each year's shortfall (inflow), and what
+    # loans take back -- leftover-cash payments and the payoff balances at
+    # sale (outflow). With these the Levered row is the equity series the
+    # engine prices Levered IRR on, not NCF (whose sale is gross).
+    _eq_annual = _equity_annual(ctx)
+    if any(abs(v) > Decimal(1) for v in _eq_annual["drawn"].values()):
         write_series(
-            "Debt Proceeds (Y0 draws)", {0: _debt_y0},
+            "Loan & Grant Draws", _eq_annual["drawn"],
             "r_uw_cf_debt_proceeds", series_key="debt_proceeds",
+        )
+    if any(abs(v) > Decimal(1) for v in _eq_annual["repaid"].values()):
+        write_series(
+            "Loan Repayments (leftover cash + payoff at sale)",
+            {y: -v for y, v in _eq_annual["repaid"].items()},
+            "r_uw_cf_loan_repayments", series_key="loan_repayments",
+        )
+    # Interest earned on bond proceeds held during construction: below
+    # NOI, outside NCF, paid to equity at its waterfall milestone.
+    if any(abs(v) > Decimal(1) for v in _eq_annual["found_money"].values()):
+        write_series(
+            "Construction Fund Interest Earned (Found Money)",
+            _eq_annual["found_money"],
+            "r_uw_cf_float_earnings", series_key="float_earnings",
+        )
+    if any(abs(v) > Decimal(1) for v in _eq_annual["financing"].values()):
+        write_series(
+            "Of Capital Events: Refinance / Prepay Cash", _eq_annual["financing"],
+            "r_uw_cf_financing", series_key="financing",
         )
 
     write_series(
@@ -2826,19 +3020,27 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
     # rows written above. Wire them as formulas so an LP edit to NOI
     # propagates through the deal-level cash flow downstream.
     #
-    # Levered CF = NOI + Capital Events [+ Debt Proceeds] - Debt Service.
+    # Levered CF = NOI + Capital Events [+ Draws + Repayments + Found
+    # Money] - Debt Service (the equity series, FINANCIAL_MODEL §7.6).
     # Engine writes this as net_cash_flow already; building it from the
     # other rows here means an LP can see the arithmetic and edit any
     # operand to recompute.
     noi_row = series_row["noi"]
     capevt_row = series_row["capital_events"]
     debt_proceeds_row = series_row.get("debt_proceeds")
+    repay_row = series_row.get("loan_repayments")
+    found_row = series_row.get("float_earnings")
+    financing_row = series_row.get("financing")
     ds_row = series_row["debt_service"]
 
     def _levered_formula(col_letter: str) -> str:
         terms = [f"{col_letter}{noi_row}", f"+{col_letter}{capevt_row}"]
         if debt_proceeds_row is not None:
             terms.append(f"+{col_letter}{debt_proceeds_row}")
+        if repay_row is not None:
+            terms.append(f"+{col_letter}{repay_row}")
+        if found_row is not None:
+            terms.append(f"+{col_letter}{found_row}")
         terms.append(f"-{col_letter}{ds_row}")
         return "=" + "".join(terms)
 
@@ -2847,12 +3049,16 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
         series_key="levered",
     )
 
-    # Unlevered = Levered + Debt Service. Matches the engine path used by
-    # _combined_unlevered_irr (NCF + DS). Reads as "cash flow before debt".
+    # Unlevered = NOI + Capital Events − refinance / prepay cash (= NCF +
+    # DS − loan-driven cash, the engine's unlevered series). Reads as
+    # "cash flow before debt".
     lev_row = series_row["levered"]
 
     def _unlevered_formula(col_letter: str) -> str:
-        return f"={col_letter}{lev_row}+{col_letter}{ds_row}"
+        formula = f"={col_letter}{noi_row}+{col_letter}{capevt_row}"
+        if financing_row is not None:
+            formula += f"-{col_letter}{financing_row}"
+        return formula
 
     write_formula_series(
         "Unlevered Cash Flow", _unlevered_formula, "r_uw_cf_unlevered",
@@ -2880,7 +3086,7 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
         "Cumulative Cash Flow", _cumulative_formula, "r_uw_cf_cumulative",
     )
 
-    # ── Slice 2 (Export v3): Deferred Dev Fee + Float Earnings rows ───
+    # ── Slice 2 (Export v3): Deferred Dev Fee rows ───
     # Only render when at least one project carries the corresponding
     # OperationalOutputs JSONB series. Skipping cleanly on legacy /
     # pre-Phase-B deals keeps the sheet structure stable.
@@ -2896,12 +3102,6 @@ def _build_uw_cashflow(ws, registry: CellRegistry, ctx: dict) -> None:
         write_series(
             "Deferred Dev Fee Recovered", ddf_recovered,
             "r_uw_cf_ddf_recovered", series_key="ddf_recovered",
-        )
-    float_money = _float_earnings_annual(outputs_by_project, year_cols)
-    if float_money:
-        write_series(
-            "Float Earnings (Found Money)", float_money,
-            "r_uw_cf_float_earnings", series_key="float_earnings",
         )
 
     freeze_top(ws, row=3)
@@ -3951,8 +4151,14 @@ def _build_unit_mix_sheet(ws, registry: CellRegistry, ctx: dict) -> None:
     """Unit Mix — per-project breakdown of unit types, rents, and gap."""
     projects: list[Project] = ctx["projects"]
     unit_mix_by_project: dict[UUID, list] = ctx.get("unit_mix") or {}
+    # Affordable units for a property tax exemption (FOLLOWUPS 273): a
+    # 13th column with each type's verdict and a notes block per project,
+    # only when some project carries an analysis.
+    analyses = _affordable_analyses(ctx)
+    n_cols = 13 if analyses else 12
 
-    set_widths(ws, [28, 7, 7, 10, 8, 16, 16, 16, 10, 22, 18, 18])
+    set_widths(ws, [28, 7, 7, 10, 8, 16, 16, 16, 10, 22, 18, 18,
+                    *([48] if analyses else [])])
     print_landscape(ws)
 
     has_any = any(unit_mix_by_project.get(p.id) for p in projects)
@@ -3970,15 +4176,23 @@ def _build_unit_mix_sheet(ws, registry: CellRegistry, ctx: dict) -> None:
         if not units:
             continue
 
-        section_label(ws, row, project.name or "Project", span_cols=12)
+        section_label(ws, row, project.name or "Project", span_cols=n_cols)
         row += 1
         header_row(
             ws, row,
             ["Unit Type", "Beds", "Baths", "Avg SF", "Count",
              "In-Place Rent", "Market Rent", "Rent Gap ($)", "L-t-L %",
-             "Strategy", "Monthly Rev (In-Place)", "Monthly Rev (Market)"],
+             "Strategy", "Monthly Rev (In-Place)", "Monthly Rev (Market)",
+             *(["Affordable (tax exemption)"] if analyses else [])],
         )
         row += 1
+        analysis = analyses.get(project.id)
+        aff_types = (analysis or {}).get("types") or []
+        aff_by_key = {str(t.get("key")): t for t in aff_types if isinstance(t, dict)}
+        aff_by_label = {
+            str(t.get("label") or "").strip().lower(): t
+            for t in aff_types if isinstance(t, dict)
+        }
 
         proj_ip_total = Decimal(0)
         proj_mkt_total = Decimal(0)
@@ -4048,6 +4262,16 @@ def _build_unit_mix_sheet(ws, registry: CellRegistry, ctx: dict) -> None:
 
             ws.cell(row=row, column=10, value=strategy).font = FONT_VALUE
             ws.cell(row=row, column=10).alignment = ALIGN_LEFT
+            if analysis is not None:
+                aff = aff_by_key.get(str(um.id)) if um.id is not None else None
+                if aff is None:
+                    aff = aff_by_label.get(str(um.label or "").strip().lower())
+                aff_c = ws.cell(
+                    row=row, column=13,
+                    value=(aff or {}).get("note") or _DASH,
+                )
+                aff_c.font = FONT_VALUE
+                aff_c.alignment = ALIGN_WRAP
             row += 1
 
         ws.cell(row=row, column=1, value=f"Total — {project.name or 'Project'}").font = FONT_LABEL
@@ -4063,6 +4287,24 @@ def _build_unit_mix_sheet(ws, registry: CellRegistry, ctx: dict) -> None:
             if fmt:
                 c.number_format = fmt
         row += 2
+
+        if analysis is not None:
+            title = "Affordable units — property tax exemption"
+            if len(projects) > 1:
+                title += f" — {project.name or 'Project'}"
+            section_label(ws, row, title, span_cols=n_cols)
+            row += 1
+            for note in _affordable_notes(analysis):
+                cell = ws.cell(row=row, column=1, value=note)
+                cell.font = FONT_HINT
+                cell.alignment = ALIGN_WRAP
+                ws.merge_cells(
+                    start_row=row, start_column=1, end_row=row, end_column=n_cols,
+                )
+                if len(note) > 160:
+                    ws.row_dimensions[row].height = 30
+                row += 1
+            row += 1
 
     freeze_top(ws, row=3)
     _ = registry  # reserved for future per-row named ranges
@@ -4264,9 +4506,28 @@ def _build_project_sheet(
         "Capital Events", capital_events_by_year, f"r_p{project_idx}_cf_capital_events"
     )
     write_proj_series("Debt Service", debt_series, f"r_p{project_idx}_cf_debt_service")
-    write_proj_series("Levered Cash Flow", ncf_series, f"r_p{project_idx}_cf_levered")
+    # Levered = the project's equity series, Unlevered = NCF + DS − loan-
+    # driven cash (FINANCIAL_MODEL §7.6); NCF is neither. Falls back to
+    # NCF only when the scenario has no stored compute to build them from.
+    _inp: EquityInputs | None = ctx.get("equity_inputs")
+    if _inp is not None and project.id in _inp.ncf:
+        levered_series = _by_year(dict(project_equity(_inp, project.id)))
+        _fin = _inp.financing.get(project.id, {})
+        _ds = _inp.debt_service.get(project.id, {})
+        unlevered_series = _by_year({
+            p: v + _ds.get(p, Decimal(0)) - _fin.get(p, Decimal(0))
+            for p, v in _inp.ncf[project.id]
+        })
+    else:
+        levered_series = ncf_series
+        unlevered_series = {
+            y: ncf_series.get(y, Decimal(0)) + debt_series.get(y, Decimal(0))
+            for y in year_cols
+        }
+    write_proj_series("Levered Cash Flow", levered_series, f"r_p{project_idx}_cf_levered")
 
-    # Float earnings: T-Bond / money-market yield on reserve balances
+    # Found Money: interest earned on bond proceeds held during
+    # construction (already inside the Levered row above).
     _fe_raw = getattr(outputs, "float_earnings_series", None) if outputs else None
     _float_series: dict[int, Decimal] = {}
     if _fe_raw:
@@ -4280,15 +4541,11 @@ def _build_project_sheet(
             except Exception:
                 pass
     if _float_series:
-        write_proj_series("Float Earnings", _float_series, f"r_p{project_idx}_cf_float_earnings")
+        write_proj_series(
+            "Of Levered: Construction Fund Interest Earned", _float_series,
+            f"r_p{project_idx}_cf_float_earnings",
+        )
 
-    # V2-B: Unlevered = engine NCF + DS (matches IRR helper path).
-    # Cumulative = running sum of NCF (capital events already inside NCF
-    # via engine invariant; adding them separately would double-count).
-    unlevered_series = {
-        y: ncf_series.get(y, Decimal(0)) + debt_series.get(y, Decimal(0))
-        for y in year_cols
-    }
     write_proj_series(
         "Unlevered Cash Flow", unlevered_series, f"r_p{project_idx}_cf_unlevered"
     )
@@ -4296,7 +4553,7 @@ def _build_project_sheet(
     cumulative: dict[int, Decimal] = {}
     running = Decimal(0)
     for y in year_cols:
-        running += ncf_series.get(y, Decimal(0))
+        running += levered_series.get(y, Decimal(0))
         cumulative[y] = running
     write_proj_series("Cumulative Cash Flow", cumulative, f"r_p{project_idx}_cf_cumulative")
 
@@ -4503,6 +4760,10 @@ def _signed_capital_events_by_year_for_project(
             continue
         amount = _coerce_decimal(li.net_amount or 0)
         adjustments = li.adjustments or {}
+        if adjustments.get("direction") == "informational":
+            # "Loan Payoff Balance — Acquisition Loan" names a prefix but is
+            # not cash in NCF (the levered rows repay it).
+            continue
         if adjustments.get("direction") == "outflow":
             amount = -amount
         year = _period_to_year(li.period)
@@ -4613,30 +4874,20 @@ def _combined_dscr(per_project: list[dict]) -> Decimal | None:
     return (total_noi / total_ds) if total_ds > 0 else None
 
 
-def _combined_unlevered_irr(
-    cash_flows_by_project: dict[UUID, list[CashFlow]],
-) -> Decimal | None:
-    """Combined unlevered IRR — XIRR over per-period unlevered CF totals.
-
-    Sums each project's unlevered cash flow (NCF + DS) per period, then
-    runs the engine's pyxirr helper. Mirrors the rollup engine's path
-    for the levered version (``rollup_irr``) but reverses out debt
-    service so the result represents the asset-level return.
-    Returns None on the typical no-pyxirr / no-sign-change cases.
+def _combined_unlevered_irr(inp: EquityInputs | None) -> Decimal | None:
+    """Combined unlevered IRR — XIRR over the summed unlevered series
+    (NCF + DS − refinance / prepay cash, ``underwriting_rollup.
+    unlevered_by_period``), the asset-level return. None when not computed
+    or no sign change.
     """
     from app.engines.cashflow import _compute_xirr  # late import — keep this module's imports lean
 
-    period_totals: dict[int, Decimal] = {}
-    for cf_list in cash_flows_by_project.values():
-        for cf in cf_list:
-            ncf = _coerce_decimal(cf.net_cash_flow or 0)
-            ds = _coerce_decimal(cf.debt_service or 0)
-            unlevered = ncf + ds
-            period_totals[cf.period] = period_totals.get(cf.period, Decimal(0)) + unlevered
-    if not period_totals:
+    if inp is None:
         return None
-    series = [period_totals[p] for p in sorted(period_totals)]
-    pct_whole = _compute_xirr(series)
+    totals = unlevered_by_period(inp)
+    if not totals:
+        return None
+    pct_whole = _compute_xirr([totals[p] for p in sorted(totals)])
     if pct_whole == 0:
         return None
     # _compute_xirr returns percent as whole number (e.g. 12.34 = 12.34%);
@@ -7401,15 +7652,68 @@ def _write_pf_table(
     }
     field_row: dict[str, int] = {}
 
+    # Applied affordable plan (FOLLOWUPS 273): Y0/Y1 here are engine values
+    # (already capped / exempt) and Y2+ grow from Y1, which would miss an
+    # exemption that starts mid-hold. So the total row becomes a formula
+    # over a "before" row (engine Y0/Y1 with the effect added back, then the
+    # usual growth chain) plus labelled engine-value adjustment rows.
+    _affordable = _affordable_adjustments_annual(cash_flow_items_for_scope)
+    _aff_split: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
+        "gross_revenue": (
+            "Gross Revenue (before affordable rent caps)", _AFF_REVENUE_ROWS),
+        "operating_expenses": (
+            "Operating Expenses (before tax exemption)", _AFF_OPEX_ROWS),
+    }
+    sum_rows: dict[str, list[int]] = {}
+
     cur_row = start_row
     for label, field in _PF_ROWS:
+        split = _aff_split.get(field)
+        adj_specs = (
+            [(key, lbl) for key, lbl in split[1] if _affordable.get(key)]
+            if split else []
+        )
+        if adj_specs:
+            base_row = cur_row
+            ws.cell(row=base_row, column=1, value=split[0]).font = FONT_LABEL
+            base_growth = _GROWTH_CHAIN_FIELDS.get(field)
+            for col_offset, year in enumerate(year_cols):
+                col_idx = 2 + col_offset
+                if base_growth and col_offset >= 2:
+                    prev_col = get_column_letter(col_idx - 1)
+                    value = f"={prev_col}{base_row}*(1+{base_growth})"
+                else:
+                    engine_value = annual.get(year, {}).get(field, Decimal(0))
+                    effect = sum(
+                        (_affordable[key].get(year, Decimal(0)) for key, _ in adj_specs),
+                        Decimal(0),
+                    )
+                    value = _to_excel_number(engine_value - effect)
+                cell = ws.cell(row=base_row, column=col_idx, value=value)
+                cell.number_format = ACCOUNTING
+                cell.font = FONT_VALUE
+                cell.alignment = ALIGN_RIGHT
+            parts = [base_row]
+            for key, adj_label in adj_specs:
+                cur_row += 1
+                _write_affordable_adjustment_row(
+                    ws, cur_row, label_col=1, first_col=2, label=adj_label,
+                    series=_affordable[key], year_cols=year_cols,
+                )
+                parts.append(cur_row)
+            cur_row += 1
+            sum_rows[field] = parts
         ws.cell(row=cur_row, column=1, value=label).font = FONT_LABEL
         field_row[field] = cur_row
         derived = _DERIVED_FORMULA_FIELDS.get(field)
         growth_name = _GROWTH_CHAIN_FIELDS.get(field)
         for col_offset, year in enumerate(year_cols):
             col_idx = 2 + col_offset
-            if derived:
+            if field in sum_rows:
+                col_letter = get_column_letter(col_idx)
+                formula = "=" + "+".join(f"{col_letter}{r}" for r in sum_rows[field])
+                cell = ws.cell(row=cur_row, column=col_idx, value=formula)
+            elif derived:
                 operands: list[str] = []
                 for spec in derived:
                     sign, operand_field = spec[0], spec[1:]
@@ -7448,6 +7752,10 @@ def _write_pf_table(
                 cell = ws.cell(row=cur_row, column=col_idx, value=formula)
             else:
                 value = annual.get(year, {}).get(field, Decimal(0))
+                if field == "vacancy_loss":
+                    # Signed negative, as on the Underwriting Pro Forma
+                    # (commit e7ba809): EGI = GrossRev + Vacancy.
+                    value = -value
                 cell = ws.cell(
                     row=cur_row, column=col_idx,
                     value=_to_excel_number(value),

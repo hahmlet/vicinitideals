@@ -34,8 +34,12 @@ async def geocode_oregon_address(
     *,
     min_score: int = MIN_SCORE,
     timeout: float = 15.0,
+    use_proxy: bool = True,
 ) -> dict[str, Any] | None:
     """Geocode a single address string using Oregon's Navigator geocoder.
+
+    ``use_proxy=False`` goes direct: the state's own service needs no proxy,
+    and the OM reader should not fail when the proxy pool is down.
 
     Returns a dict with keys: lat, lon, score, match_addr, addr_type
     or None if no result meets the minimum score threshold.
@@ -51,7 +55,7 @@ async def geocode_oregon_address(
         async with httpx.AsyncClient(
             timeout=timeout,
             follow_redirects=True,
-            proxy=gis_proxy(),
+            proxy=gis_proxy() if use_proxy else None,
         ) as client:
             response = await client.get(_GEOCODER_URL, params=params)
             response.raise_for_status()

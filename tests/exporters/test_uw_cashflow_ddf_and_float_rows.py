@@ -5,7 +5,9 @@ are populated:
   * Deferred Dev Fee Balance — closing balance per year (forward-fill)
   * Deferred Dev Fee Recovered — paydowns per year (sum of waterfall
     + float topup contributions)
-  * Float Earnings (Found Money) — per-year ``found_money_periods``
+  * Construction Fund Interest Earned (Found Money) — per-year sum of
+    the engine's "Found Money → Waterfall" line items; part of the
+    Levered row's formula (equity receives it at its milestone)
 
 Each row is named so downstream sheets / future formulas can
 reference it: ``r_uw_cf_ddf_balance``, ``r_uw_cf_ddf_recovered``,
@@ -26,7 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.engines.cashflow import compute_cash_flows
 from app.exporters.investor_export import export_investor_workbook
-from app.models.cashflow import OperationalOutputs
+from app.models.cashflow import CashFlowLineItem, OperationalOutputs
 from app.models.project import Project
 from tests.conftest import (
     seed_deal_model_with_financials,
@@ -170,38 +172,40 @@ async def test_ddf_balance_row_emits_year_end_closing_balance(
 async def test_float_earnings_row_aggregates_found_money_periods(
     session: AsyncSession, tmp_path: Path
 ) -> None:
-    series = {
-        "sources": [
-            {
-                "float_source_id": "00000000-0000-0000-0000-000000000001",
-                "parent_module_id": None,
-                "total_earnings": 75000.0,
-                "schedule": [],
-                "warnings": [],
-            }
-        ],
-        # Periods spread across Y1 + Y2.
-        "found_money_periods": {
-            "6":  25000.0,
-            "12": 25000.0,
-            "18": 25000.0,
-        },
-        "warnings": [],
-    }
-    scenario, _ = await _seed_with_series(session, float_series=series)
+    scenario, project = await _seed_with_series(session)
+    # Found money as the engine books it: an informational line item at
+    # the waterfall milestone period. Periods spread across Y1 + Y2.
+    for period in (6, 12, 18):
+        session.add(CashFlowLineItem(
+            scenario_id=scenario.id, project_id=project.id, period=period,
+            category="capital_event", label="Found Money → Waterfall (00000000…)",
+            base_amount=Decimal("25000"), net_amount=Decimal("25000"),
+            adjustments={"direction": "informational", "detail": "found_money"},
+        ))
+    await session.commit()
     blob = await export_investor_workbook(scenario.id, session)
     path = tmp_path / "wb.xlsx"
     path.write_bytes(blob)
     wb = load_workbook(path, data_only=False)
 
     float_row = _row_values(wb, "r_uw_cf_float_earnings")
-    assert float_row, "r_uw_cf_float_earnings must be emitted when series present"
+    assert float_row, "r_uw_cf_float_earnings must be emitted when found money exists"
     # Y0 has no found money.
     assert float(float_row[0]) == pytest.approx(0.0, abs=0.01)
     # Y1 (periods 1-12) gets $50k (6 + 12).
     assert float(float_row[1]) == pytest.approx(50000.0, abs=0.01)
     # Y2 (periods 13-24) gets $25k (period 18).
     assert float(float_row[2]) == pytest.approx(25000.0, abs=0.01)
+
+    # The Levered row adds it (equity receives it at its milestone).
+    _, float_cells = _resolve_named_range(wb, "r_uw_cf_float_earnings")
+    lev_sheet, lev_cells = _resolve_named_range(wb, "r_uw_cf_levered")
+    float_row_no = float_cells[0][0]
+    ws = wb[lev_sheet]
+    first_lev = ws.cell(row=lev_cells[0][0], column=lev_cells[0][1]).value
+    from openpyxl.utils import get_column_letter
+    col = get_column_letter(lev_cells[0][1])
+    assert f"+{col}{float_row_no}" in str(first_lev)
 
 
 async def test_no_series_means_no_rows(

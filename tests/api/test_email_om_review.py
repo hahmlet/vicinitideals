@@ -22,6 +22,7 @@ from sqlalchemy import select
 
 from app.api.deps import get_db
 from app.api.main import app
+from app.models.broker import Broker, OpportunityBroker
 from app.models.deal import ProjectType, Scenario
 from app.models.email_ingest import EmailDealSuggestion, InboundEmail
 from app.models.opportunity import Opportunity
@@ -49,7 +50,14 @@ async def _seed(session, *, preset: str | None = "value_add"):
         status="pending_review",
         to_address="valueadd@viciniti.deals" if preset else "deals@viciniti.deals",
         preset=preset,
-        reader_notes=["Pro forma NOI on p.5 differs from in-place."],
+        reader_notes=[
+            "Pro forma NOI on p.5 differs from in-place.",
+            {"text": "The name is spelled two ways.", "pins": [
+                {"task_id": TASK, "page": 1, "quote": "Brittany Place",
+                 "boxes": [{"x0": 0.1, "y0": 0.08, "x1": 0.4, "y1": 0.1}]},
+                {"task_id": TASK, "page": 3, "quote": "Rent Roll", "boxes": []},
+            ]},
+        ],
         proforma_task_ids=[TASK],
         attachments_meta=[{"proforma_task_id": TASK, "filename": "OM.pdf", "size_bytes": 2048}],
     )
@@ -72,6 +80,16 @@ async def _seed(session, *, preset: str | None = "value_add"):
     sug("noi", None, "unsourced", printed="$153,125")
     sug("broker_email", "jo@brokers.example", "email", quote="Jo jo@brokers.example")
     sug("rent_roll_pages", "3", "boxed", 3, printed="Rent Roll", boxes=box)
+    sug("broker2_name", "Zack Ostrom", "boxed", 1, boxes=box)
+    sug("broker2_email", "zack@brokers.example", "boxed", 1, boxes=box)
+    # Line items (FOLLOWUPS 264): one found unit line, one found and one
+    # not-found expense line.
+    unit = '{"name": "2BR/1BA", "count": 24, "sqft": 890.0, "rent": 1450.0}'
+    taxes = '{"label": "Real Estate Taxes", "amount": 30398.0, "category": "Real Estate Taxes"}'
+    reserves = '{"label": "Reserves", "amount": 5400.0, "category": "CapEx Reserve"}'
+    sug("om_unit_1", unit, "boxed", 3, printed=unit, boxes=box)
+    sug("om_expense_1", taxes, "boxed", 3, printed=taxes, boxes=box)
+    sug("om_expense_2", None, "quoted", 3, printed=reserves)
     await session.commit()
     return org, user, row
 
@@ -103,17 +121,31 @@ async def test_review_page_shows_sources_and_prefills(session):
     resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", store)
     assert resp.status_code == 200, resp.text
     html = resp.text
-    # Found numbers are pre-filled; the unsourced NOI is not.
-    assert 'name="field_acquisition_cost" value="2450000"' in html
+    # Found numbers are pre-filled ($ and commas, Steph 12-14). This NOI was
+    # stored before every value read was filled in, so it stays blank.
+    assert 'name="field_acquisition_cost" value="$2,450,000"' in html
     assert 'name="field_noi" value=""' in html
-    assert "Claude read “$153,125”" in html
     # Source buttons carry the page; the page count comes from the PDF.
     assert "p. 2 ✓" in html
-    assert 'id="om-page-of">3<' in html
-    # Preset pre-selected, deal name and rent-roll pages pre-filled.
+    # The whole OM is on the page, every page labelled with its number.
+    for n in (1, 2, 3):
+        assert f"Page {n} of 3" in html
+        assert f"/om/{TASK}/page/{n}.png" in html
+    # Brokers: the second broker the OM names is offered, ticked to go on.
+    assert 'name="field_broker2_name" value="Zack Ostrom"' in html
+    assert 'name="broker_on_2" value="1"\n                 checked' in html
+    assert "Add a broker by hand" in html  # broker 3 was not found
+    # Notes: each one must be kept or dismissed; cited pages are buttons.
+    assert 'name="note_0" value="keep" required' in html
+    assert 'name="note_1" value="dismiss" required' in html
+    assert "The name is spelled two ways." in html
+    assert 'onclick="omFromButton(this)">p. 3</button>' in html
+    # Preset pre-selected, deal name pre-filled; no pages boxes, since the
+    # OM's own lines are the import (Steph 12-14).
     assert '<option value="value_add" selected>' in html
     assert 'value="Brittany Place Apartments"' in html
-    assert 'name="rev_pages_0" value="3"' in html
+    assert 'name="deal_name_0"' in html
+    assert 'name="rev_pages_0"' not in html
     assert "Pro forma NOI on p.5 differs" in html
 
 
@@ -161,6 +193,16 @@ async def test_create_deal_uses_preset_and_checked_numbers(session):
         "field_cap_rate": "6.25%",
         "field_broker_email": "jo@brokers.example",
         "field_broker_name": "Jo Broker",
+        "field_broker_phone": "503-555-0199",
+        "broker_on_1": "1", "broker_role_1": "listing",
+        "field_broker2_name": "Zack Ostrom",
+        "field_broker2_email": "zack@brokers.example",
+        "broker_on_2": "1", "broker_role_2": "co_listing",
+        "field_broker3_name": "No Email Person",
+        "field_broker3_email": "",
+        "broker_on_3": "1",
+        "note_0": "dismiss",
+        "note_1": "keep",
         "checked_acquisition_cost": "1",
         "checked_unit_count": "1",
         "task_id_0": TASK,
@@ -179,6 +221,17 @@ async def test_create_deal_uses_preset_and_checked_numbers(session):
     assert opp.noi is None  # blank stays blank
     assert Decimal(opp.cap_rate) == Decimal("6.25")
     assert opp.broker_id is not None
+    # Kept note is on the deal with the pages it cites; the dismissed one is not.
+    assert "The name is spelled two ways. (OM p. 1, 3)" in opp.notes
+    assert "Pro forma NOI" not in opp.notes
+    links = (await session.execute(
+        select(OpportunityBroker).where(OpportunityBroker.opportunity_id == opp.id)
+    )).scalars().all()
+    brokers = {b.id: b for b in (await session.execute(select(Broker))).scalars()}
+    on_deal = {(brokers[link.broker_id].email, link.role) for link in links}
+    assert on_deal == {("jo@brokers.example", "listing"), ("zack@brokers.example", "co_listing")}
+    assert brokers[opp.broker_id].email == "jo@brokers.example"
+    assert brokers[opp.broker_id].phone == "503-555-0199"
 
     scenario_id = resp.headers["location"].split("/models/")[1].split("/")[0]
     scenario = await session.get(Scenario, uuid.UUID(scenario_id))
@@ -189,9 +242,24 @@ async def test_create_deal_uses_preset_and_checked_numbers(session):
         select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id)
     )).scalars()}
     assert rows["acquisition_cost"].accepted is True
-    assert rows["acquisition_cost"].suggested_value == "$2,400,000"
+    assert rows["acquisition_cost"].suggested_value == "2400000"
     assert rows["unit_count"].accepted is True
     assert rows["noi"].accepted is None
+    email_after = await session.get(InboundEmail, row.id)
+    assert [n["decision"] for n in email_after.reader_notes] == ["dismiss", "keep"]
+
+
+@pytest.mark.asyncio
+async def test_create_deal_refuses_until_every_note_is_settled(session):
+    org, user, row = await _seed(session)
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {}, data={
+        "field_property_name": "Brittany Place Apartments",
+        "note_0": "keep",  # note_1 left open
+        "task_id_0": TASK, "file_kind_0": "doc", "deal_name_0": "Brittany Place",
+    })
+    assert resp.status_code == 400
+    assert "Keep or dismiss every note" in resp.text
+    assert (await session.execute(select(Opportunity).where(Opportunity.org_id == org.id))).first() is None
 
 
 @pytest.mark.asyncio
@@ -223,3 +291,141 @@ def test_out_of_range_whole_numbers_are_left_unset():
     assert opp.units is None and opp.year_built is None
     _apply_om_values(opp, {"unit_count": "24", "year_built": "1978"})
     assert opp.units == 24 and opp.year_built == 1978
+
+
+async def _create_from_review(session, store):
+    """Press Create on the seeded review and return (user, scenario id)."""
+    org, user, row = await _seed(session)
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", store, data={
+        "field_property_name": "Brittany Place Apartments",
+        "note_0": "keep", "note_1": "keep",
+        "task_id_0": TASK, "file_kind_0": "doc", "deal_name_0": "Brittany Place",
+        "rev_pages_0": "3", "opex_pages_0": "4",
+    })
+    assert resp.status_code == 303, resp.text
+    scenario_id = resp.headers["location"].split("/models/")[1].split("/")[0]
+    store[f"proforma:{TASK}:file"] = b"%PDF-1.4 staged"
+    store[f"proforma:{TASK}:filename"] = b"OM.pdf"
+    store[f"proforma:{TASK}:file_hash"] = b"c" * 64
+    store[f"proforma:{TASK}:org_id"] = str(org.id).encode()
+    return user, scenario_id
+
+
+@pytest.mark.asyncio
+async def test_import_after_create_reuses_a_finished_reading(session):
+    """The same OM already read by the local model opens its result at once
+    instead of a second multi-minute run (Fran-Mar 2026-12-12)."""
+    store: dict = {}
+    user, scenario_id = await _create_from_review(session, store)
+    store["proforma:filehash:" + "c" * 64 + ":result"] = (
+        b'{"unit_types": [{"name": "2BR", "count": 20, "avg_sqft": 890, '
+        b'"avg_monthly_rent": 1550, "confidence": 1.0}], "expense_lines": [], "warnings": []}'
+    )
+    with patch("app.tasks.celery_app.celery_app.send_task") as send:
+        resp = await _call(session, user, "GET",
+                           f"/ui/models/{scenario_id}/proforma-from-staged?task_id={TASK}", store)
+    assert resp.status_code == 200
+    assert "proforma-confirm" in resp.text
+    assert not send.called
+    assert store[f"proforma:{TASK}:result"]
+    assert store[f"scenario:{scenario_id}:last_proforma_hash"] == b"c" * 64
+
+
+@pytest.mark.asyncio
+async def test_import_after_create_runs_and_remembers_the_file(session):
+    store: dict = {}
+    user, scenario_id = await _create_from_review(session, store)
+    with patch("app.tasks.celery_app.celery_app.send_task") as send:
+        resp = await _call(session, user, "GET",
+                           f"/ui/models/{scenario_id}/proforma-from-staged?task_id={TASK}", store)
+    assert resp.status_code == 200
+    assert "proforma-status" in resp.text
+    assert send.call_args.kwargs["kwargs"]["revenue_pages"] == [2]
+    # A later Back reopens this file's result once the reading finishes.
+    assert store[f"scenario:{scenario_id}:last_proforma_hash"] == b"c" * 64
+
+
+
+@pytest.mark.asyncio
+async def test_review_page_lists_unit_and_expense_lines(session):
+    _org, user, row = await _seed(session)
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", {})
+    assert resp.status_code == 200, resp.text
+    body = resp.text
+    assert "Rent roll and expenses" in body
+    assert 'name="om_unit_1__name" value="2BR/1BA"' in body
+    assert 'name="om_unit_1__on" value="1" checked' in body
+    assert 'name="om_expense_1__amount" value="$30,398"' in body
+    # Amount not found on its page: shown, but unticked.
+    assert 'name="om_expense_2__on" value="1" >' in body
+    assert 'id="om-exp-total"' in body
+
+
+@pytest.mark.asyncio
+async def test_ticked_lines_open_in_the_import_step_without_the_local_model(session):
+    store: dict = {}
+    org, user, row = await _seed(session)
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", store, data={
+        "field_property_name": "Brittany Place Apartments",
+        "note_0": "keep", "note_1": "keep",
+        "om_unit_1__on": "1", "om_unit_1__name": "2BR/1BA", "om_unit_1__count": "24",
+        "om_unit_1__sqft": "890", "om_unit_1__rent": "1,475",  # Steph fixed the rent
+        "om_expense_1__on": "1", "om_expense_1__label": "Real Estate Taxes",
+        "om_expense_1__amount": "30398", "om_expense_1__category": "Real Estate Taxes",
+        "om_expense_2__label": "Reserves", "om_expense_2__amount": "5400",  # left unticked
+        "om_expense_2__category": "CapEx Reserve",
+        "task_id_0": TASK, "file_kind_0": "doc", "deal_name_0": "Brittany Place",
+        "rev_pages_0": "3", "opex_pages_0": "3",
+    })
+    assert resp.status_code == 303, resp.text
+    import json
+    result = json.loads(store[f"proforma:{TASK}:om_result"])
+    assert result["unit_types"] == [{"name": "2BR/1BA", "count": 24, "avg_sqft": 890.0,
+                                     "avg_monthly_rent": 1475.0, "confidence": 1.0}]
+    assert [e["original_label"] for e in result["expense_lines"]] == ["Real Estate Taxes"]
+    assert result["expense_lines"][0]["mapped_category"] == "Real Estate Taxes"
+
+    session.expunge_all()
+    rows = {s.field_path: s for s in (await session.execute(
+        select(EmailDealSuggestion).where(EmailDealSuggestion.inbound_email_id == row.id)
+    )).scalars()}
+    assert rows["om_unit_1"].accepted is True
+    assert rows["om_expense_2"].accepted is None
+
+    scenario_id = resp.headers["location"].split("/models/")[1].split("/")[0]
+    store[f"proforma:{TASK}:file"] = b"%PDF-1.4 staged"
+    store[f"proforma:{TASK}:org_id"] = str(org.id).encode()
+    with patch("app.tasks.celery_app.celery_app.send_task") as send:
+        resp = await _call(session, user, "GET",
+                           f"/ui/models/{scenario_id}/proforma-from-staged?task_id={TASK}", store)
+    assert resp.status_code == 200
+    assert "From the OM review" in resp.text
+    assert "proforma-confirm" in resp.text
+    assert "Real Estate Taxes" in resp.text
+    assert not send.called
+    assert store[f"proforma:{TASK}:result"]
+
+
+async def test_review_page_shows_the_checks(session):
+    """FOLLOWUPS 267: the ties head the page; a table that does not add up asks Steph."""
+    _org, user, row = await _seed(session)
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", {})
+    assert 'id="om-checks"' not in resp.text  # read before the checks existed
+    row.om_checks = {
+        "version": 1, "second_look": True, "missing": ["Property taxes"],
+        "checks": [
+            {"key": "expenses", "label": "Expense lines add up to total expenses", "outcome": "off",
+             "severity": "ask", "detail": "5 lines add to $80,000; the total is $85,400 ($5,400 apart).",
+             "fixed": False},
+            {"key": "noi", "label": "Income less expenses equals NOI", "outcome": "ties",
+             "severity": "ask", "detail": "Income $1 less expenses $1 is $0; NOI is $0.", "fixed": True},
+        ],
+    }
+    await session.commit()
+    resp = await _call(session, user, "GET", f"/ui/deals/email/{row.id}/review", {})
+    assert resp.status_code == 200, resp.text
+    assert 'id="om-checks"' in resp.text
+    assert "Needs a look — 1 of 2 checks tie" in resp.text
+    assert "($5,400 apart)" in resp.text and "which figure is right?" in resp.text
+    assert "fixed on the second look" in resp.text
+    assert "Not in the OM: Property taxes" in resp.text

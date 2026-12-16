@@ -64,6 +64,12 @@
 
         {# Cache-hit banner — shown when the upload SHA-256 matched a result
            already in Redis (TTL 7 days). User skipped the LLM call. #}
+        {% if from_om_review %}
+        <div id="from-om-review" style="padding:10px 14px;background:color-mix(in srgb,var(--accent) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:8px;font-size:12px;margin-bottom:16px">
+          <strong style="color:var(--accent)">✓ From the OM review</strong> —
+          these are the unit and expense lines you ticked there, each checked against its page.
+        </div>
+        {% endif %}
         {% if from_cache %}
         <div style="padding:10px 14px;background:color-mix(in srgb,var(--accent) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:8px;font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
           <div style="flex:1;min-width:240px">
@@ -148,6 +154,7 @@
           <tbody id="unit-mix-tbody">
           {% for u in unit_types %}
           {% set conf = u.confidence %}
+          {% set flat = u.mode == 'flat' %}
           {% if conf >= 0.85 %}{% set dot_cls = 'conf-high' %}
           {% elif conf >= 0.60 %}{% set dot_cls = 'conf-mid' %}
           {% else %}{% set dot_cls = 'conf-low' %}{% endif %}
@@ -162,29 +169,28 @@
                      style="width:100%;border:1px solid var(--border);border-radius:6px;padding:5px 8px;background:var(--bg);color:var(--text);font-size:13px">
               <div style="display:flex;margin-top:5px;align-items:center;gap:6px;flex-wrap:wrap">
                 <div>
-                  <button type="button" class="prf-mode-btn active" onclick="prfSetMode(this,'unit')">Unit</button>
-                  <button type="button" class="prf-mode-btn" onclick="prfSetMode(this,'flat')">Flat</button>
+                  <button type="button" class="prf-mode-btn{% if not flat %} active{% endif %}" onclick="prfSetMode(this,'unit')">Unit</button>
+                  <button type="button" class="prf-mode-btn{% if flat %} active{% endif %}" onclick="prfSetMode(this,'flat')">Flat</button>
                 </div>
-                <div class="prf-flat-only" style="display:none">
+                <div class="prf-flat-only"{% if not flat %} style="display:none"{% endif %}>
                   <select name="unit_type_stream_type[]"
                           style="border:1px solid var(--border);border-radius:6px;padding:4px 20px 4px 6px;background:var(--bg);color:var(--text);font-size:12px">
-                    <option value="commercial_rent">Commercial</option>
-                    <option value="parking">Parking</option>
-                    <option value="laundry">Laundry</option>
-                    <option value="other">Other</option>
+                    {% for sv, sl in [("commercial_rent", "Commercial"), ("parking", "Parking"), ("laundry", "Laundry"), ("other", "Other")] %}
+                    <option value="{{ sv }}"{% if u.stream_type == sv %} selected{% endif %}>{{ sl }}</option>
+                    {% endfor %}
                   </select>
                 </div>
               </div>
-              <input type="hidden" name="unit_type_mode[]" value="unit">
+              <input type="hidden" name="unit_type_mode[]" value="{{ 'flat' if flat else 'unit' }}">
             </td>
             <td>
-              <div class="prf-unit-only" style="text-align:right">
+              <div class="prf-unit-only" style="text-align:right{% if flat %};display:none{% endif %}">
                 <input type="number" name="unit_type_count[]" value="{{ u.count }}" min="0"
                        style="width:70px;border:1px solid var(--border);border-radius:6px;padding:5px 8px;background:var(--bg);color:var(--text);font-size:13px;text-align:right">
               </div>
             </td>
             <td style="text-align:right">
-              <div class="prf-unit-only">
+              <div class="prf-unit-only"{% if flat %} style="display:none"{% endif %}>
                 <input type="number" name="unit_type_sqft[]" value="{{ u.avg_sqft|round(0)|int }}" min="0"
                        style="width:80px;border:1px solid var(--border);border-radius:6px;padding:5px 8px;background:var(--bg);color:var(--text);font-size:13px;text-align:right">
               </div>
@@ -197,7 +203,7 @@
               </div>
             </td>
             <td style="text-align:right" class="market-col">
-              <div class="prf-unit-only" style="display:flex;align-items:center;justify-content:flex-end;gap:2px">
+              <div class="prf-unit-only" style="display:{{ 'none' if flat else 'flex' }};align-items:center;justify-content:flex-end;gap:2px">
                 <span style="font-size:13px;color:var(--text-muted)">$</span>
                 <input type="text" name="unit_type_market_rent[]" value="{{ u.avg_monthly_rent|round(0)|int }}" class="amount-input"
                        placeholder="optional"

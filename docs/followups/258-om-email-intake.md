@@ -92,5 +92,17 @@ pick on the review screen.
   scripts/om_reread_email.py: 18/18 fields boxed, ~22k in / 3k out tokens
   (~$0.15). E2E with E2E_OM_EMAIL_ID=72007e6c-... green. Older copy 4d26df96
   still holds the pre-fix reading.
+- 12-12 Steph's review of the first OM -> six fixes, decided 12-12 (building on
+  feature/om-intake): (1) scroll the whole PDF freely (stacked pages); (2) every
+  page labelled "Page N of M" so the pages fields can be checked; (3) DEALS HOLD
+  SEVERAL BROKERS: reader returns up to 3 brokers, review page ticks which go on
+  the deal, new opportunity_brokers link table (listing / co-listing), deal page
+  lists them; (4) never note that the forwarder is not the listing broker;
+  (5)+(6) each yellow note gets page buttons (boxed where it can) and must be
+  KEPT (copied into the deal's notes) or DISMISSED before Create.
+  LIVE 12-12 (9c1259f81 + e3b081acb broker2/3 parse fix; migration 0157).
+  Fran-Mar re-read: 21/21 boxed incl. Zack Ostrom as broker 2; E2E green.
 - Not done: Create still lands in the builder wizard (which imports the
   rent roll / operating statement pages); it does not run compute itself.
+
+**12-13:** 264 (Claude reads the rent roll and expense lines) built and LIVE in 942e713a6, with the import-step stall fix 44e67d097. The review page has a "Rent roll and expenses" section; ticked lines open in the import step without the local model. Fran-Mar copy 2 (4d26df96) re-read: 12 rent-roll lines (22 units) and 6 expense lines, all boxed on pages 4-5; expenses sum to the OM's $110,895.34. "Management Fees: Rent Concession" has no dollar figure and is left out. Two units print $0 rent (likely vacant or the manager's); they come in ticked, so untick if they should not count. Live E2E green with E2E_OM_EMAIL_ID=4d26df96.

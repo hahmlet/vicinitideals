@@ -48,6 +48,7 @@ Physical attributes (units, gba_sqft, year_built, lot_sqft, property_type) live 
 |---|---|---|---|
 | **Opportunity** | `opportunities` | Unified investment target (scraped or manually created); was scraped_listings | `(source, source_id)` unique |
 | **Broker** | `brokers` | Contact from listing source (Crexi/LoopNet) | `crexi_broker_id` (unique) |
+| **OpportunityBroker** | `opportunity_brokers` | Every broker on a deal, with role `listing` / `co_listing` (0157) | `(opportunity_id, broker_id)` unique |
 | **IngestJob** | `ingest_jobs` | Telemetry record for a scrape run | `id` (UUID) |
 | **DedupCandidate** | `dedup_candidates` | Potential duplicate listing pair pending review | `id` (UUID) |
 | **MapPolygon** | `map_polygons` | Named geographic polygon for listing filtering (zone painter) | `slug` (unique) |
@@ -395,7 +396,7 @@ Physical attributes live on `Opportunity` own-columns (broker-reported or user-e
 **Foreign Keys**
 | Column | Target | Notes |
 |---|---|---|
-| `broker_id` | `brokers.id` | Set during Crexi/LoopNet ingest |
+| `broker_id` | `brokers.id` | The main broker. Set during Crexi/LoopNet ingest, the deal page, or the OM review. Every broker on the deal (main included) is also a row in `opportunity_brokers` (0157; existing main brokers back-filled as `listing`) |
 | `org_id` | `organizations.id` | Set on creation |
 | `created_by_user_id` | `users.id` | Set on manual creation |
 
@@ -638,6 +639,21 @@ Per-project phase boundaries are not stored on the Milestone table — they are 
 | Total units | `Σ unit_mix[].unit_count` | Captured per row at pro forma import or in the unit-mix editor |
 | Net rentable sq ft | `Σ (unit_mix[].unit_count × unit_mix[].avg_sqft)` | Computed at read time; no separate column |
 | Gross building sq ft | **stubbed** | No active capture path. Previously collected via the wizard's "Building Data Needed" step (removed 2026-05-12). Re-introduce when a workflow needs it; Excel exports currently leave the cell blank or echo net rentable. |
+
+### 12.4b Affordable units / property tax exemption (FOLLOWUPS 273, migration 0161)
+
+`operational_inputs` (per project; defaults leave every deal as before):
+
+| Column | Type | Meaning |
+|---|---|---|
+| `npl_enabled` | bool, default false | Apply the engine's best mix to the cash flow |
+| `npl_rule_set` | varchar(60), default `portland_nplte` | Which program's rules |
+| `npl_tenant_utilities` | JSON list, null | Utility-allowance end uses tenants pay (keys of the rule set's schedule); null = not set |
+| `npl_ua_override` | JSON `{beds: $}`, null | Building-specific utility allowance |
+| `npl_required_fees_monthly` | numeric, null | Required fees per unit per month (inside the rent limit) |
+| `npl_water_annual` / `npl_sewer_annual` | numeric, null | Water and sewer + stormwater cost a year (RAMP credit) |
+
+`operational_outputs.affordable_analysis` (JSON, null when nothing to decide): the engine's per-unit-type answer -- see FINANCIAL_MODEL §5.4. Org settings `affordable_min_gain_per_unit_monthly` and `affordable_rule_sets` (org_settings rows, Type 1).
 
 ### 12.5 DrawSource
 
@@ -1011,19 +1027,25 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 | subject | Text or None | No | |
 | body_text | Text or None | No | Extracted plain-text body |
 | raw_mime_b64 | Text or None | No | Base64 raw MIME as fetched from the Resend API |
-| status | str (30) | Yes | `InboundEmailStatus`: `pending`, `processing`, `pending_review`, `opportunity_created`, `failed`, `spam` |
+| status | str (30) | Yes | `InboundEmailStatus`: `pending`, `processing`, `pending_review`, `opportunity_created`, `failed`, `spam`, `split` (0160), `duplicate` (0162) |
 | opportunity_id | UUID FK to opportunities or None | No | ondelete=SET NULL; set once deal creation runs |
 | proforma_task_ids | JSONB (list) | Yes | Task IDs of Redis-staged proforma attachments |
 | error_message | Text or None | No | |
 | debug_log | Text or None | No | Extraction trace; download gated to `EMAIL_INGEST_DEBUG_EMAIL` operator |
-| attachments_meta | JSONB (list) | Yes | Attachment metadata (bytes stripped — payload lives in Redis) |
+| attachments_meta | JSONB (list) | Yes | Attachment metadata (bytes stripped — payload lives in Redis). `sha256` = the file's hash, how a repeat is found; `superseded: true` = an older version of another file in the batch, set aside and not read (FOLLOWUPS 275) |
 | to_address | Text or None | No | Address(es) the email was forwarded to (0156) |
 | preset | str (30) or None | No | `ProjectType` value the address names; NULL = pick on the review page (0156) |
-| reader_notes | JSONB (list) | Yes | Notes from the OM reader (conflicting figures, failure) shown on the review page (0156) |
+| reader_notes | JSONB (list) | Yes | Notes from the OM reader shown on the review page (0156). New rows: `{"text", "pins": [{"task_id", "page", "boxes", "quote"} or {"email": true, "quote"}], "decision": "keep"/"dismiss"}`; old rows plain strings. Every note must be kept (copied into `opportunities.notes` with its pages) or dismissed before Create |
+| om_checks | JSONB | No | The reading's arithmetic ties (0158, FOLLOWUPS 267): `{"version", "second_look", "checks": [{"key", "label", "outcome": ties/off/cannot, "severity": ask/note, "detail", "fixed"}], "missing": [labels]}`. `ask` = one table does not add up (Steph decides); `note` = two places disagree, the statement or rent roll is used. NULL = read before the checks. Shown at the head of the review page and in the "OM read" email, which goes only to `settings.om_notify_to`; `scripts/om_check_ledger.py` totals it |
+| parent_id | UUID FK → inbound_emails | Yes | Batches (0160, FOLLOWUPS 272): set on one property's job split out of an email or upload that carried several; the parent's status is `split` and it is not a row on the OM inbox. Each child has its own files (`attachments_meta`, `proforma_task_ids`), reading, checks and review page. Claude sorts the files by property from each PDF's first two pages (`app/services/om_batch.py`) |
+| source | String(20) | No | `email` (forwarded) or `upload` (dropped on `/ui/email-inbox`); uploads send no "OM read" email |
+| notified_at | DateTime(tz) | Yes | When the one reply to a split email went out (after every child is done; claimed once) |
+| message_id | Text | Yes | The forwarded email's Message-ID, so the reply threads under it (raw MIME is dropped after parsing) |
+| duplicate_of_id | UUID FK → inbound_emails | Yes | ondelete=SET NULL (0162, FOLLOWUPS 275). The earlier job that already had every one of these files (`app/services/om_duplicates.py`). Status `duplicate` = not read; "Read anyway" on the OM inbox reads it |
 
 ### 15.2 email_deal_suggestions
 
-One row per extracted field awaiting accept/reject on the review page. Accepted `broker_name` / `broker_email` suggestions resolve to a `Broker` via `find_or_create_broker_by_email` and link the created Opportunity (`broker_id`).
+One row per extracted field awaiting accept/reject on the review page. Accepted `broker_name` / `broker_email` suggestions resolve to a `Broker` via `find_or_create_broker_by_email` and link the created Opportunity (`broker_id`). The OM reader fills up to three broker slots (`broker_*`, `broker2_*`, `broker3_*`); each slot ticked on the review page and holding an email becomes a `Broker` linked through `opportunity_brokers`, and the first `listing` one is the main `broker_id`. The reader also copies the unit mix and each current expense line (FOLLOWUPS 264) as rows with `field_path` `om_unit_<n>` / `om_expense_<n>`: `printed_value` holds the line as JSON (`{name, count, sqft, rent}` / `{label, amount, category}`) always, `suggested_value` the same JSON only when the amount was boxed on its page. Lines ticked on the review page are staged in Redis as `proforma:{task_id}:om_result` and open in the builder's import step instead of the local-model reading.
 
 | Column | Type | Required | Notes |
 |---|---|---|---|

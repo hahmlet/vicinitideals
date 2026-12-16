@@ -17,6 +17,7 @@ read (it costs an API call and an email, so no test makes one):
 from __future__ import annotations
 
 import os
+import re
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -28,6 +29,15 @@ def test_inbox_loads(logged_in_page: Page) -> None:
     page = logged_in_page
     resp = page.goto("/ui/email-inbox", wait_until="domcontentloaded")
     assert resp is not None and resp.status == 200
+    # The OM board (FOLLOWUPS 272): the drop box, and one row per OM job with
+    # its status badge. Nothing is dropped: an upload costs a reading.
+    expect(page.locator(".topbar-title")).to_have_text("OM Inbox")
+    expect(page.locator("#om-drop")).to_be_visible()
+    expect(page.locator("#om-board")).to_be_visible()
+    rows = page.locator("tr.om-job")
+    if rows.count():
+        expect(rows.first.locator(".status-badge")).to_be_visible()
+        expect(rows.first.locator("a.job-title")).to_have_attribute("href", re.compile(r"/ui/deals/email/.+/review"))
 
 
 def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> None:
@@ -37,21 +47,25 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
     page = logged_in_page
     page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
 
-    img = page.locator("#om-img")
-    expect(img).to_be_visible(timeout=15_000)
-    page.wait_for_function(
-        "() => { const i = document.getElementById('om-img'); return i && i.complete && i.naturalWidth > 0; }",
-        timeout=20_000,
-    )
+    # The whole OM is laid out, every page labelled with its number.
+    labels = page.locator(".om-page-label")
+    expect(labels.first).to_be_visible(timeout=15_000)
+    count = labels.count()
+    assert count >= 2
+    expect(labels.nth(count - 1)).to_contain_text(f"Page {count} of {count}")
 
     source = page.locator(".om-src button.boxed").first
     expect(source).to_be_visible()
     source.click()
+    wrap = page.locator(".om-page-wrap.current")
+    expect(wrap).to_have_count(1)
+    img = wrap.locator("img")
     page.wait_for_function(
-        "() => { const i = document.getElementById('om-img'); return i.complete && i.naturalWidth > 0; }",
+        "() => { const i = document.querySelector('.om-page-wrap.current img');"
+        " return i && i.complete && i.naturalWidth > 0; }",
         timeout=20_000,
     )
-    box = page.locator("#om-page .om-box").first
+    box = wrap.locator(".om-box").first
     expect(box).to_be_visible()
     # The box sits on the page image, not off it.
     img_box, mark = img.bounding_box(), box.bounding_box()
@@ -59,8 +73,68 @@ def test_review_page_draws_the_om_and_boxes_a_number(logged_in_page: Page) -> No
     assert img_box["x"] <= mark["x"] <= img_box["x"] + img_box["width"]
     assert img_box["y"] <= mark["y"] <= img_box["y"] + img_box["height"]
 
+    # The OM scrolls freely: the last page draws when scrolled to.
+    last = page.locator(".om-page-wrap").last
+    last.scroll_into_view_if_needed()
+    page.wait_for_function(
+        "() => { const w = document.querySelectorAll('.om-page-wrap');"
+        " const i = w[w.length - 1].querySelector('img'); return i.complete && i.naturalWidth > 0; }",
+        timeout=20_000,
+    )
+
     # Ticking a number moves the counter (nothing is saved until Create).
     before = int(page.locator("#om-ticked").inner_text())
     tick = page.locator('#om-form input[name^="checked_"]:not(:checked)').first
     tick.check()
     expect(page.locator("#om-ticked")).to_have_text(str(before + 1))
+
+    # A note with a page button shows that page; keeping it counts it done.
+    notes = page.locator(".om-note")
+    if notes.count():
+        pin = notes.locator(".om-pin").first
+        if pin.count():
+            pin.click()
+            expect(page.locator(".om-page-wrap.current")).to_have_count(1)
+        done = int(page.locator("#om-notes-done").inner_text())
+        notes.first.locator('input[value="keep"]').check()
+        expect(page.locator("#om-notes-done")).to_have_text(str(done + 1) if done == 0 else str(done))
+
+    # Rent roll and expense lines (FOLLOWUPS 264): a line's source shows its
+    # page, and unticking an expense line takes it out of the total.
+    lines = page.locator("#om-expenses tr[id^='om-row-']")
+    if lines.count():
+        page.locator("#om-units .om-src button, #om-expenses .om-src button").first.click()
+        expect(page.locator(".om-page-wrap.current")).to_have_count(1)
+        total = page.locator("#om-exp-total")
+        ticked = page.locator("#om-expenses input[name$='__on']:checked")
+        if ticked.count():
+            before_total = total.inner_text()
+            ticked.first.uncheck()
+            expect(total).not_to_have_text(before_total)
+
+    # Arithmetic ties (FOLLOWUPS 267): when the email was read with the checks,
+    # the box heads the form with a status line and one row per check.
+    checks = page.locator("#om-checks")
+    if checks.count():
+        expect(checks.locator(".om-checks-head")).to_contain_text("checks tie")
+        expect(checks.locator("li.om-check").first).to_be_visible()
+
+
+def test_review_page_zooms_the_om_only(logged_in_page: Page) -> None:
+    """Steph 12-14: zoom the OM pages without scaling the whole browser."""
+    email_id = os.environ.get("E2E_OM_EMAIL_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_EMAIL_ID not set (needs an email the OM reader has read)")
+    page = logged_in_page
+    page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
+    first = page.locator(".om-page").first
+    expect(first).to_be_visible(timeout=15_000)
+    before = first.bounding_box()["width"]
+    form_width = page.locator("#om-form").bounding_box()["width"]
+    page.locator(".om-zoom button[title='Zoom in']").click()
+    page.locator(".om-zoom button[title='Zoom in']").click()
+    expect(page.locator("#om-zoom-pct")).to_have_text("150%")
+    assert first.bounding_box()["width"] > before * 1.4
+    assert abs(page.locator("#om-form").bounding_box()["width"] - form_width) < 2  # the rest stays put
+    page.locator(".om-zoom button[title='Fit the page to the pane']").click()
+    expect(page.locator("#om-zoom-pct")).to_have_text("100%")

@@ -70,3 +70,5 @@
   rebase flats/pool-65 onto main, worktree /root/wt/<sha8> on 137, `bash /root/pool/proof.sh <sha8>` (flock heavy.lock;
   A = 600 lots of sample16 on 137 alone, B = laptop alone; proof.py SAME), merge if SAME. Release runner told to keep
   rel16_bound/SRC16, quadfit_rel16, quadfit_rel11/raw, foundation/run140_rel16, /root/pool, flats-pool.
+
+- **2026-12-13: pool-laptop2 joined.** Acer Predator (i7-12700H, 16 GB, WSL2 via windows_node.ps1), 192.168.1.51, lends 6. Proof SAME 600/600 run locally (no Ray) because the rel19 scan was running; then rel19 code+inputs synced and `node.sh join 192.168.1.50 6`; the driver picked it up. Steph is preparing a spare PC to wipe for native Debian 12 (137 serves the key at :8765/k until ~15:00Z 12-13). Windows updates on the Predator are paused; do them between scans.

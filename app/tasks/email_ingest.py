@@ -30,7 +30,6 @@ from __future__ import annotations
 import asyncio
 import base64
 import email as email_lib
-import hashlib
 import logging
 from decimal import Decimal
 from typing import Any
@@ -40,6 +39,7 @@ from celery.utils.log import get_task_logger
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.services.om_duplicates import file_sha, live_files
 from app.tasks.celery_app import celery_app
 
 logger = get_task_logger(__name__)
@@ -391,7 +391,7 @@ _STATE_CONFIDENCE = {"boxed": 1.0, "email": 0.9, "quoted": 0.3, "unsourced": 0.0
 def _staged_pdfs(attachments_meta: list[dict], r: Any) -> list[tuple[str, str, bytes]]:
     """(task_id, filename, bytes) for each staged PDF, biggest first, under the cap."""
     found: list[tuple[str, str, bytes]] = []
-    for meta in attachments_meta:
+    for meta in live_files(attachments_meta):  # not the older versions set aside
         tid = meta.get("proforma_task_id")
         name = str(meta.get("filename") or "")
         if not tid or not name.lower().endswith(".pdf"):
@@ -458,8 +458,70 @@ async def _read_om_for_email(
         debug_log.append(
             f"  {f.key}: {f.printed!r} -> {f.normalized!r} [{f.state}] page={f.page}"
         )
-    email_row.reader_notes = list(reading.notes)
+    for item in reading.lines:
+        debug_log.append(f"  {item.kind}: {item.parts!r} [{item.state}] page={item.page}")
+    checks = getattr(reading, "checks", None)
+    if checks is not None:
+        debug_log.append(
+            f"  checks: {checks.tied}/{checks.run} tie, second look={checks.second_look}, "
+            f"missing={checks.missing}"
+        )
+        for c in checks.checks:
+            debug_log.append(f"    {c.key}: {c.outcome}{' (fixed)' if c.fixed else ''} -- {c.detail}")
+        email_row.om_checks = checks.as_dict()
+    email_row.reader_notes = [n.as_dict() for n in reading.notes]
     return reading
+
+
+#: Oregon locator matches that are a real site address (not a street or an
+#: intersection, which is all a "between X and Y" OM address gives).
+_SITE_MATCHES = {"PointAddress", "StreetAddress", "StreetAddressExt", "Subaddress"}
+
+
+async def _clean_address(reading: Any, debug_log: list[str]) -> None:
+    """The OM's address as Oregon's address locator writes it (Steph 12-14).
+
+    OMs print addresses loosely ("51376 Preble Way | La Pine, OR", no ZIP).
+    A site-level match at score 90+ replaces the value the deal gets, ZIP
+    included. Otherwise, when the OM prints a tax lot number, the county's
+    records give the site address (``om_taxlot``). Anything less leaves the
+    OM's text alone (it is still boxed on its page). Never fails the reading.
+    """
+    from app.utils.geocoder import geocode_oregon_address  # noqa: PLC0415
+
+    f = next((x for x in reading.fields if x.key == "address" and x.normalized), None)
+    if f is None:
+        return
+    query = " ".join(f.normalized.replace("|", ",").split())
+    try:
+        hit = await geocode_oregon_address(query, min_score=90, timeout=10.0, use_proxy=False)
+    except Exception as exc:  # pragma: no cover - the helper already swallows errors
+        debug_log.append(f"Address locator failed: {exc}")
+        return
+    if hit and hit.get("addr_type") in _SITE_MATCHES and hit.get("match_addr"):
+        debug_log.append(f"Address cleaned: {f.normalized!r} -> {hit['match_addr']!r} "
+                         f"({hit['addr_type']}, score {hit['score']})")
+        f.normalized = str(hit["match_addr"])
+        return
+    # No street address to look up ("X Road between Y and Z"): the county's
+    # records, by the tax lot number the OM prints (Steph 12-14).
+    apn = next((x for x in reading.fields if x.key == "apn" and (x.normalized or x.printed)), None)
+    if apn is not None:
+        from app.services.om_taxlot import site_address  # noqa: PLC0415
+
+        lot = (apn.normalized or apn.printed).split("|")[0].split(",")[0]
+        found = await site_address(lot, f.printed or f.normalized)
+        if found:
+            address, where = found
+            std = await geocode_oregon_address(address, min_score=90, timeout=10.0, use_proxy=False)
+            if std and std.get("addr_type") in _SITE_MATCHES and std.get("match_addr"):
+                address = str(std["match_addr"])
+            debug_log.append(f"Address from tax lot {lot!r} ({where}): {f.normalized!r} -> {address!r}")
+            f.normalized = address
+            return
+        debug_log.append(f"Tax lot {lot!r}: no county record found")
+    debug_log.append(f"Address left as printed: {f.normalized!r} (locator: "
+                     f"{(hit or {}).get('addr_type') or 'no match'})")
 
 
 def _info_from_reading(reading: Any) -> ExtractedDealInfo:
@@ -502,6 +564,44 @@ def _persist_om_fields(session: Any, email_row: Any, reading: Any) -> int:
             source_page=f.page,
             source_quote=(f.quote or None),
             source_boxes=[b.as_dict() for b in f.boxes] or None,
+        ))
+        n += 1
+    return n
+
+
+def _persist_om_lines(session: Any, email_row: Any, reading: Any) -> int:
+    """One suggestion per unit-mix or expense line (FOLLOWUPS 264).
+
+    ``field_path`` is ``om_unit_<n>`` / ``om_expense_<n>``; ``printed_value``
+    holds the line's values as JSON whether or not its amount was found, and
+    ``suggested_value`` the same JSON only when it was (the review page ticks
+    only those).
+    """
+    import json as _json
+
+    from app.models.email_ingest import EmailDealSuggestion, SuggestionSourceType
+
+    n = 0
+    counters = {"unit": 0, "expense": 0, "income": 0}
+    for item in getattr(reading, "lines", None) or []:
+        values = item.values()
+        if values is None:
+            continue
+        counters[item.kind] += 1
+        as_json = _json.dumps(values)
+        session.add(EmailDealSuggestion(
+            inbound_email_id=email_row.id,
+            opportunity_id=None,
+            field_path=f"om_{item.kind}_{counters[item.kind]}",
+            suggested_value=as_json if item.prefill else None,
+            confidence=_STATE_CONFIDENCE.get(item.state, 0.0),
+            source_type=SuggestionSourceType.om_reader.value,
+            printed_value=as_json,
+            source_state=item.state,
+            source_task_id=item.task_id,
+            source_page=item.page,
+            source_quote=(item.quote or None),
+            source_boxes=[b.as_dict() for b in item.boxes] or None,
         ))
         n += 1
     return n
@@ -640,6 +740,7 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
                     f"FAIL: Resend MIME fetch exceeded {_STEP_TIMEOUT_SECONDS:.0f}s timeout"
                 )
             email_row.raw_mime_b64 = raw_mime_b64
+            email_row.message_id = _message_id(raw_mime_b64)
 
             # --- Parse MIME ---
             body_text, attachments = _parse_mime(raw_mime_b64)
@@ -655,49 +756,43 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
             # it directly from Redis without re-upload (feature parity with
             # manual upload flow). payload_b64 is kept in `attachments` but
             # stripped from attachments_meta stored to the DB.
-            import os as _os
             import redis as _redis  # type: ignore
-            _PROFORMA_TTL = 7 * 86_400  # 7 days, same as manual upload
-            _PROFORMA_EXTS = {"xlsx", "xlsm", "xlsb", "pdf"}
             _r = _redis.from_url(settings.redis_url, decode_responses=False)
 
             attachments_meta: list[dict] = []
+            seen: set[str] = set()
             for att in attachments:
                 meta: dict = {k: v for k, v in att.items() if k != "payload_b64"}
-                ext = _os.path.splitext(att.get("filename") or "")[1].lower().lstrip(".")
-                if ext in _PROFORMA_EXTS and att.get("payload_b64"):
-                    task_id = str(__import__("uuid").uuid4())
-                    file_bytes = base64.b64decode(att["payload_b64"])
-                    file_kind = "xlsx" if ext in {"xlsx", "xlsm", "xlsb"} else "doc"
-                    file_hash = hashlib.sha256(file_bytes).hexdigest()
-                    _r.set(f"proforma:{task_id}:file", file_bytes, ex=_PROFORMA_TTL)
-                    _r.set(f"proforma:{task_id}:filename", att["filename"].encode(), ex=_PROFORMA_TTL)
-                    _r.set(f"proforma:{task_id}:kind", file_kind.encode(), ex=_PROFORMA_TTL)
-                    _r.set(f"proforma:{task_id}:file_hash", file_hash.encode(), ex=_PROFORMA_TTL)
-                    _r.set(f"proforma:{task_id}:org_id", str(email_row.org_id).encode(), ex=_PROFORMA_TTL)
-                    meta["proforma_task_id"] = task_id
-                    debug_log.append(
-                        f"Staged proforma: {att['filename']!r} task_id={task_id} kind={file_kind}"
+                if att.get("payload_b64"):
+                    data = base64.b64decode(att["payload_b64"])
+                    sha = file_sha(data)
+                    if sha in seen:  # attached twice: one copy is enough
+                        debug_log.append(f"Attached twice, one kept: {att.get('filename')!r}")
+                        continue
+                    seen.add(sha)
+                    staged = stage_file(
+                        _r, email_row.org_id, att.get("filename") or "", data, debug_log,
                     )
+                    if staged:
+                        meta["proforma_task_id"] = staged
+                        meta["sha256"] = sha
                 attachments_meta.append(meta)
 
             email_row.attachments_meta = attachments_meta
             await session.commit()
 
-            # --- Reading: Claude reads the OM with page citations when a key
-            # is set (FOLLOWUPS 258); otherwise the old email-text-only path.
-            om_reading = None
-            if settings.anthropic_api_key and (body_text or _staged_pdfs(attachments_meta, _r)):
-                om_reading = await _read_om_for_email(
-                    email_row, body_text, attachments_meta, _r, debug_log
-                )
-            if om_reading is not None:
-                info = _info_from_reading(om_reading)
-            elif settings.anthropic_api_key:
-                info = ExtractedDealInfo()
-            else:
-                # --- LLM extraction (60s timeout + parallel GPU usage check) ---
-                info = await _extract_deal_info(email_row.subject, body_text, log=debug_log)
+            # --- Several properties in one email: one job each (FOLLOWUPS 272)
+            children = await _split(session, email_row, attachments_meta, _r, debug_log)
+            if children is not None:
+                await _start_jobs(email_row, children)
+                return
+            attachments_meta = list(email_row.attachments_meta or [])
+
+            # --- The same files were sent before: not read again (FOLLOWUPS 275)
+            earlier = await _already_sent(session, email_row, attachments_meta, _r, debug_log)
+            if earlier is not None:
+                await _notify_duplicate(session, email_row, earlier)
+                return
 
             # --- Resolve org ---
             from app.models.org import Organization
@@ -705,53 +800,482 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
             if org is None:
                 raise ValueError(f"Org {email_row.org_id} not found")
 
-            # --- Collect staged proforma task IDs ---
-            # Opportunities are NOT created here; the user assigns deal names
-            # and file configs in the review page config table, then submits
-            # to create deals. proforma_task_ids lets the review route know
-            # which Redis keys hold the staged files.
-            all_task_ids = [
-                m["proforma_task_id"]
-                for m in attachments_meta
-                if m.get("proforma_task_id")
-            ]
-
-            # --- Email-level suggestions (context for the review page) ---
-            # opportunity_id is nullable — suggestions are email-scoped here;
-            # they get linked to Opportunities when the user creates deals.
-            # Includes broker_name/broker_email so review-submit can
-            # find-or-create a Broker and link it to the Opportunity.
-            if om_reading is not None:
-                n_suggestions = _persist_om_fields(session, email_row, om_reading)
-            else:
-                n_suggestions = await _persist_suggestions(session, email_row.id, info)
-            debug_log.append(f"Suggestions persisted: {n_suggestions}")
-
-            email_row.proforma_task_ids = all_task_ids
-            await session.flush()
-
-            email_row.status = InboundEmailStatus.pending_review.value
-            debug_log.append(
-                f"OK: staged {len(all_task_ids)} proforma file(s); awaiting user review"
-            )
-            email_row.debug_log = "\n".join(debug_log)[-50000:]
-            await session.commit()
+            info = await _read_job(session, email_row, body_text, attachments_meta, _r, debug_log)
 
             # --- Notification: files ready for review ---
             await _notify_org(org, email_row, info)
 
         except Exception as exc:
-            import traceback
-            logger.exception("process_inbound_email failed for %s", inbound_email_id)
-            debug_log.append(f"FAIL: pipeline exception {type(exc).__name__}: {exc}")
-            debug_log.append(traceback.format_exc())
+            await _mark_failed(session, email_row, exc, debug_log)
+            # Say so, so Steph is not left waiting on a reading that stopped.
+            from types import SimpleNamespace  # noqa: PLC0415
+
+            await _notify_org(SimpleNamespace(id=email_row.org_id), email_row, ExtractedDealInfo())
+
+
+async def _mark_failed(session: Any, row: Any, exc: Exception, debug_log: list[str]) -> None:
+    import traceback
+
+    from app.models.email_ingest import InboundEmailStatus
+
+    logger.exception("OM job failed for %s", getattr(row, "id", "?"))
+    debug_log.append(f"FAIL: pipeline exception {type(exc).__name__}: {exc}")
+    debug_log.append(traceback.format_exc())
+    try:
+        row.status = InboundEmailStatus.failed.value
+        row.error_message = str(exc)[:500]
+        row.debug_log = "\n".join(debug_log)[-50000:]
+        await session.commit()
+    except Exception:
+        pass
+
+
+_PROFORMA_TTL = 7 * 86_400  # 7 days, same as manual upload
+_PROFORMA_EXTS = {"xlsx", "xlsm", "xlsb", "pdf"}
+
+
+def stage_file(r: Any, org_id: Any, filename: str, data: bytes, debug_log: list[str]) -> str | None:
+    """Stage one .xlsx/.pdf in Redis for the review page and the wizard.
+
+    Returns its task id, or None for a file of another kind (left unstaged).
+    """
+    import os
+    import uuid
+
+    ext = os.path.splitext(filename or "")[1].lower().lstrip(".")
+    if ext not in _PROFORMA_EXTS or not data:
+        return None
+    task_id = str(uuid.uuid4())
+    file_kind = "xlsx" if ext in {"xlsx", "xlsm", "xlsb"} else "doc"
+    file_hash = file_sha(data)
+    r.set(f"proforma:{task_id}:file", data, ex=_PROFORMA_TTL)
+    r.set(f"proforma:{task_id}:filename", filename.encode(), ex=_PROFORMA_TTL)
+    r.set(f"proforma:{task_id}:kind", file_kind.encode(), ex=_PROFORMA_TTL)
+    r.set(f"proforma:{task_id}:file_hash", file_hash.encode(), ex=_PROFORMA_TTL)
+    r.set(f"proforma:{task_id}:org_id", str(org_id).encode(), ex=_PROFORMA_TTL)
+    debug_log.append(f"Staged proforma: {filename!r} task_id={task_id} kind={file_kind}")
+    return task_id
+
+
+async def _read_job(
+    session: Any,
+    email_row: Any,
+    body_text: str | None,
+    attachments_meta: list[dict],
+    r: Any,
+    debug_log: list[str],
+) -> "ExtractedDealInfo":
+    """Read one property's files, store the suggestions, park it for review."""
+    from app.models.email_ingest import InboundEmailStatus
+
+    # --- Reading: Claude reads the OM with page citations when a key
+    # is set (FOLLOWUPS 258); otherwise the old email-text-only path.
+    om_reading = None
+    if settings.anthropic_api_key and (body_text or _staged_pdfs(attachments_meta, r)):
+        om_reading = await _read_om_for_email(
+            email_row, body_text, attachments_meta, r, debug_log
+        )
+    if om_reading is not None:
+        await _clean_address(om_reading, debug_log)
+        info = _info_from_reading(om_reading)
+    elif settings.anthropic_api_key:
+        info = ExtractedDealInfo()
+    else:
+        # --- LLM extraction (60s timeout + parallel GPU usage check) ---
+        info = await _extract_deal_info(email_row.subject, body_text, log=debug_log)
+
+    # --- Collect staged proforma task IDs ---
+    # Opportunities are NOT created here; the user assigns deal names
+    # and file configs in the review page config table, then submits
+    # to create deals. proforma_task_ids lets the review route know
+    # which Redis keys hold the staged files.
+    all_task_ids = [m["proforma_task_id"] for m in live_files(attachments_meta)]
+
+    # --- Email-level suggestions (context for the review page) ---
+    # opportunity_id is nullable — suggestions are email-scoped here;
+    # they get linked to Opportunities when the user creates deals.
+    # Includes broker_name/broker_email so review-submit can
+    # find-or-create a Broker and link it to the Opportunity.
+    if om_reading is not None:
+        n_suggestions = _persist_om_fields(session, email_row, om_reading)
+        n_suggestions += _persist_om_lines(session, email_row, om_reading)
+    else:
+        n_suggestions = await _persist_suggestions(session, email_row.id, info)
+    debug_log.append(f"Suggestions persisted: {n_suggestions}")
+
+    email_row.proforma_task_ids = all_task_ids
+    await session.flush()
+
+    email_row.status = InboundEmailStatus.pending_review.value
+    debug_log.append(
+        f"OK: staged {len(all_task_ids)} proforma file(s); awaiting user review"
+    )
+    email_row.debug_log = "\n".join(debug_log)[-50000:]
+    await session.commit()
+    return info
+
+
+# ---------------------------------------------------------------------------
+# Batches: several properties in one email or upload (FOLLOWUPS 272)
+# ---------------------------------------------------------------------------
+
+READ_JOB_TASK = "app.tasks.email_ingest.read_om_job"
+UPLOAD_TASK = "app.tasks.email_ingest.process_om_upload"
+
+
+async def _split(
+    session: Any,
+    email_row: Any,
+    attachments_meta: list[dict],
+    r: Any,
+    debug_log: list[str],
+    *,
+    client: Any = None,
+) -> list[Any] | None:
+    """One child job per property when the files are several; else None.
+
+    Only when two or more PDFs came in: Claude sorts them (and any
+    spreadsheets, by name) by property. One property is read as before, on
+    the row itself. The email text stays on the parent: a batch email's text
+    speaks of all of them, so no single property's reading quotes it.
+    """
+    import uuid
+
+    from app.models.email_ingest import InboundEmail, InboundEmailStatus
+    from app.services import om_batch
+    from app.services.om_duplicates import find_earlier, refresh_files
+
+    staged = [m for m in attachments_meta if m.get("proforma_task_id")]
+    pdfs = [m for m in staged if str(m.get("filename") or "").lower().endswith(".pdf")]
+    if len(pdfs) < 2 or not settings.anthropic_api_key:
+        return None
+    if len(staged) > om_batch.MAX_FILES:
+        debug_log.append(
+            f"Batch: {len(staged)} files; only the first {om_batch.MAX_FILES} are read"
+        )
+        staged = staged[: om_batch.MAX_FILES]
+    files = []
+    for i, m in enumerate(staged, 1):
+        name = str(m.get("filename") or f"file {i}")
+        head, about = None, ""
+        if name.lower().endswith(".pdf"):
+            data = r.get(f"proforma:{m['proforma_task_id']}:file")
+            if data:
+                head, about = om_batch.first_pages(data), om_batch.about_pdf(data)
+        files.append(om_batch.BatchFile(
+            n=i, filename=name, task_id=m["proforma_task_id"], head=head, about=about,
+        ))
+    try:
+        groups, reply = await asyncio.to_thread(
+            om_batch.group_files, files,
+            api_key=settings.anthropic_api_key, model=settings.om_reader_model, client=client,
+        )
+        debug_log.append("Batch grouping reply:\n" + reply.strip())
+    except Exception as exc:
+        groups = om_batch.one_each(files)
+        debug_log.append(
+            f"Batch grouping failed ({type(exc).__name__}: {exc}); one job per PDF"
+        )
+    # Older versions are set aside: kept on the job by name, never read. New
+    # dicts, so the JSON column sees the change.
+    older = {files[n - 1].task_id for g in groups for n in g.older}
+    if older:
+        debug_log.append(
+            f"Older versions, not read: {[f.filename for f in files if f.task_id in older]}"
+        )
+
+    def _marked(m: dict) -> dict:
+        return {**m, "superseded": True} if m.get("proforma_task_id") in older else m
+
+    if len(groups) <= 1:
+        debug_log.append("Batch: one property; read together")
+        if older:
+            email_row.attachments_meta = [_marked(m) for m in attachments_meta]
+            await session.commit()
+        return None
+
+    by_n = {f.n: _marked(m) for f, m in zip(files, staged)}
+    children = []
+    for g in groups:
+        metas = [by_n[n] for n in [*g.members, *g.older]]
+        earlier = await find_earlier(session, email_row, metas)
+        if earlier is not None:
+            refresh_files(r, earlier, metas)
+            debug_log.append(f"Already sent as {earlier.id}; not read again: {g.label!r}")
+        child = InboundEmail(
+            id=uuid.uuid4(),
+            org_id=email_row.org_id,
+            parent_id=email_row.id,
+            source=email_row.source or "email",
+            sender_email=email_row.sender_email,
+            sender_name=email_row.sender_name,
+            subject=g.label or str(metas[0].get("filename") or "") or email_row.subject,
+            to_address=email_row.to_address,
+            preset=email_row.preset,
+            status=(
+                InboundEmailStatus.pending if earlier is None else InboundEmailStatus.duplicate
+            ).value,
+            duplicate_of_id=earlier.id if earlier is not None else None,
+            # The batch's own time: which of two copies came first goes by it.
+            received_at=email_row.received_at,
+            attachments_meta=metas,
+            proforma_task_ids=[m["proforma_task_id"] for m in live_files(metas)],
+            reader_notes=[],
+        )
+        session.add(child)
+        children.append(child)
+        debug_log.append(
+            f"Batch job {child.id}: {child.subject!r} <- {[m.get('filename') for m in metas]}"
+        )
+    email_row.status = InboundEmailStatus.split.value
+    email_row.debug_log = "\n".join(debug_log)[-50000:]
+    await session.commit()
+    return children
+
+
+async def _already_sent(
+    session: Any, row: Any, attachments_meta: list[dict], r: Any, debug_log: list[str],
+) -> Any | None:
+    """Park the row as a duplicate when an earlier job had all its files."""
+    from app.models.email_ingest import InboundEmailStatus
+    from app.services.om_duplicates import find_earlier, refresh_files
+
+    earlier = await find_earlier(session, row, attachments_meta)
+    if earlier is None:
+        return None
+    refresh_files(r, earlier, attachments_meta)
+    debug_log.append(f"Already sent as {earlier.id}; not read again")
+    row.status = InboundEmailStatus.duplicate.value
+    row.duplicate_of_id = earlier.id
+    row.proforma_task_ids = [m["proforma_task_id"] for m in live_files(attachments_meta)]
+    row.debug_log = "\n".join(debug_log)[-50000:]
+    await session.commit()
+    return earlier
+
+
+async def _start_jobs(parent: Any, children: list[Any]) -> None:
+    """Queue the jobs to read; when every one was sent before, close the batch."""
+    todo = [c for c in children if c.status == "pending"]
+    _enqueue_jobs(todo)
+    if not todo:
+        await _finish_batch(parent.id)
+
+
+def _enqueue_jobs(children: list[Any]) -> None:
+    """Queue one reading per child; a queue that is down fails that job."""
+    for child in children:
+        try:
+            read_om_job.delay(str(child.id))
+        except Exception as exc:  # broker down: the board shows it stuck otherwise
+            logger.warning("Could not queue OM job %s: %s", child.id, exc)
+
+
+async def _read_job_async(job_id: str) -> None:
+    import redis as _redis  # type: ignore
+
+    from app.db import AsyncSessionLocal
+    from app.models.email_ingest import InboundEmail, InboundEmailStatus
+
+    parent_id = None
+    async with AsyncSessionLocal() as session:
+        row = await session.get(InboundEmail, UUID(job_id))
+        if row is None:
+            logger.error("OM job %s not found", job_id)
+            return
+        parent_id = row.parent_id
+        debug_log = [f"inbound_email_id={job_id}", f"batch parent={parent_id}"]
+        try:
+            row.status = InboundEmailStatus.processing.value
+            await session.commit()
+            r = _redis.from_url(settings.redis_url, decode_responses=False)
+            await _read_job(session, row, row.body_text, list(row.attachments_meta or []), r, debug_log)
+        except Exception as exc:
+            await _mark_failed(session, row, exc, debug_log)
+    if parent_id is not None:
+        await _finish_batch(parent_id)
+
+
+async def _job_info(session: Any, row_ids: list[Any]) -> dict[Any, "ExtractedDealInfo"]:
+    """Address and price per job, from its pre-filled suggestions."""
+    from sqlalchemy import select
+
+    from app.models.email_ingest import EmailDealSuggestion
+
+    out: dict[Any, ExtractedDealInfo] = {i: ExtractedDealInfo() for i in row_ids}
+    if not row_ids:
+        return out
+    res = await session.execute(
+        select(EmailDealSuggestion).where(
+            EmailDealSuggestion.inbound_email_id.in_(row_ids),
+            EmailDealSuggestion.field_path.in_(["address", "acquisition_cost"]),
+        )
+    )
+    for s in res.scalars().all():
+        info = out[s.inbound_email_id]
+        if s.field_path == "address" and s.suggested_value:
+            info.address = s.suggested_value
+        elif s.field_path == "acquisition_cost" and s.suggested_value:
             try:
-                email_row.status = InboundEmailStatus.failed.value
-                email_row.error_message = str(exc)[:500]
-                email_row.debug_log = "\n".join(debug_log)[-50000:]
-                await session.commit()
-            except Exception:
+                info.asking_price = float(s.suggested_value)
+            except ValueError:
                 pass
+    return out
+
+
+async def _finish_batch(parent_id: Any) -> None:
+    """When every job of a split email is done, send its one reply (once)."""
+    from sqlalchemy import func, select, update
+
+    from app.db import AsyncSessionLocal
+    from app.models.email_ingest import InboundEmail
+    from app.services.om_batch import batch_reply
+
+    async with AsyncSessionLocal() as session:
+        res = await session.execute(
+            select(InboundEmail).where(InboundEmail.parent_id == parent_id)
+            .order_by(InboundEmail.subject)
+        )
+        jobs = list(res.scalars().all())
+        if not jobs or any(j.status in ("pending", "processing") for j in jobs):
+            return
+        claimed = await session.execute(
+            update(InboundEmail)
+            .where(InboundEmail.id == parent_id, InboundEmail.notified_at.is_(None))
+            .values(notified_at=func.now())
+            .returning(InboundEmail.id)
+        )
+        if claimed.first() is None:
+            return
+        await session.commit()
+        parent = await session.get(InboundEmail, parent_id)
+        if parent is None or (parent.source or "email") != "email":
+            return
+        # A repeat is named by what the first one read.
+        repeats = {j.id: j.duplicate_of_id for j in jobs if j.status == "duplicate"}
+        firsts = {e.id: e for e in (await session.execute(
+            select(InboundEmail).where(InboundEmail.id.in_([i for i in repeats.values() if i]))
+        )).scalars().all()}
+        earlier = {j: firsts[first] for j, first in repeats.items() if first in firsts}
+        infos = await _job_info(session, [*(j.id for j in jobs), *firsts])
+        subject, body = batch_reply(
+            parent,
+            [(j, infos[earlier[j.id].id if j.id in earlier else j.id]) for j in jobs],
+            settings.app_base_url,
+            earlier,
+        )
+    await _send_om_email(parent, subject, body)
+
+
+async def _upload_async(parent_id: str) -> None:
+    """An upload from the OM inbox page: sort by property, then read each."""
+    import redis as _redis  # type: ignore
+
+    from app.db import AsyncSessionLocal
+    from app.models.email_ingest import InboundEmail, InboundEmailStatus
+
+    async with AsyncSessionLocal() as session:
+        row = await session.get(InboundEmail, UUID(parent_id))
+        if row is None:
+            logger.error("OM upload %s not found", parent_id)
+            return
+        debug_log = [f"inbound_email_id={parent_id}", "source=upload"]
+        try:
+            row.status = InboundEmailStatus.processing.value
+            await session.commit()
+            r = _redis.from_url(settings.redis_url, decode_responses=False)
+            meta = list(row.attachments_meta or [])
+            children = await _split(session, row, meta, r, debug_log)
+            if children is not None:
+                await _start_jobs(row, children)
+                return
+            meta = list(row.attachments_meta or [])
+            if await _already_sent(session, row, meta, r, debug_log) is not None:
+                return
+            await _read_job(session, row, None, meta, r, debug_log)
+        except Exception as exc:
+            await _mark_failed(session, row, exc, debug_log)
+
+
+def _message_id(raw_mime_b64: str | None) -> str | None:
+    """The forwarded email's Message-ID, so the ready email threads under it."""
+    if not raw_mime_b64:
+        return None
+    try:
+        msg = email_lib.message_from_bytes(base64.b64decode(raw_mime_b64))
+        mid = (msg.get("Message-ID") or "").strip()
+        return mid or None
+    except Exception:
+        return None
+
+
+def ready_email(email_row: Any, info: "ExtractedDealInfo") -> tuple[str, str]:
+    """Subject and body of the ready email: complete, or what is missing or off.
+
+    Brief on purpose (Steph 12-13): the status, the totals that do not add up,
+    what the OM does not print, and the link; the review page does the rest.
+    """
+    from app.services.om_presets import PRESET_LABELS  # noqa: PLC0415
+
+    subject = (email_row.subject or "").strip() or f"Deal from {email_row.sender_email}"
+    if not subject.lower().startswith("re:"):
+        subject = f"Re: {subject}"
+    from app.services.om_checks import summarize  # noqa: PLC0415
+
+    view = summarize(email_row.om_checks)
+    head = []
+    where = info.address or "(address not found)"
+    price = "${:,.0f}".format(info.asking_price) if info.asking_price else "price not found"
+    head.append(f"Read: {where}, asking {price}.")
+    preset = PRESET_LABELS.get(email_row.preset or "", "")
+    if preset:
+        head.append(f"Deal type: {preset}.")
+    lines = [" ".join(head), ""]
+    if getattr(email_row, "status", None) == "failed":
+        lines = [f"Status: could not be read ({email_row.error_message or 'unknown error'}).",
+                 "Open it to see what came in, or forward it again."]
+    elif view is None:
+        lines.append("Status: read, but not checked. Look over the numbers before creating the deal.")
+    elif view["complete"]:
+        lines.append(f"Status: complete. All {view['run']} checks tie.")
+    else:
+        lines.append(f"Status: needs a look ({view['tied']} of {view['run']} checks tie).")
+        if view["asks"]:
+            lines += ["", "Does not add up:"]
+            lines += [f"- {c.get('label')}: {c.get('detail')}" for c in view["asks"]]
+        if view["notes"]:
+            lines += ["", "Two places disagree (the statement or rent roll is used):"]
+            lines += [f"- {c.get('label')}: {c.get('detail')}" for c in view["notes"]]
+        if view["missing"]:
+            lines += ["", "Not in the OM: " + ", ".join(view["missing"]) + "."]
+        if not view["run"]:
+            lines.append("Nothing could be checked against a total.")
+    from app.services.om_batch import older_note  # noqa: PLC0415
+
+    older = older_note(email_row)
+    if older:
+        lines += ["", older]
+    lines += ["", f"{settings.app_base_url}/ui/deals/email/{email_row.id}/review"]
+    return subject, "\n".join(lines)
+
+
+async def _notify_duplicate(session: Any, email_row: Any, earlier: Any) -> None:
+    """Say the OM was already sent, with the first one's link."""
+    from app.services.om_batch import sent_on  # noqa: PLC0415
+
+    if (email_row.source or "email") != "email":
+        return
+    info = (await _job_info(session, [earlier.id]))[earlier.id]
+    subject = (email_row.subject or "").strip() or f"Deal from {email_row.sender_email}"
+    if not subject.lower().startswith("re:"):
+        subject = f"Re: {subject}"
+    where = info.address or earlier.subject or "this OM"
+    await _send_om_email(email_row, subject, "\n".join([
+        f"Already sent {sent_on(earlier)}: {where}. The file is the same, so it was not read again.",
+        "If the email itself says something new (a price change), press Read anyway on the OM Inbox.",
+        "",
+        f"First one: {settings.app_base_url}/ui/deals/email/{earlier.id}/review",
+        f"OM Inbox: {settings.app_base_url}/ui/email-inbox",
+    ]))
 
 
 async def _notify_org(
@@ -759,55 +1283,57 @@ async def _notify_org(
     email_row: Any,
     info: "ExtractedDealInfo",
 ) -> None:
-    """Send notification email to org members when files are staged and ready for review."""
-    if not settings.resend_api_key:
+    """Tell Steph the reading is done, and what it found.
+
+    Only for a forwarded email (an upload is watched on the board); see
+    ``_send_om_email`` for who gets it.
+    """
+    if (getattr(email_row, "source", None) or "email") != "email":
+        return
+    try:
+        subject, body = ready_email(email_row, info)
+    except Exception as exc:
+        logger.warning("Ready email not built: %s", exc)
+        return
+    await _send_om_email(email_row, subject, body)
+
+
+async def _send_om_email(email_row: Any, subject: str, body: str) -> None:
+    """Send the "OM read" email: to ``settings.om_notify_to`` and nobody else.
+
+    Steph 12-13: no notification goes outside. When that address forwarded
+    the email, it is a reply threaded under the forward; when someone else
+    did, it is a separate summary naming who sent it.
+    """
+    to = (settings.om_notify_to or "").strip()
+    if not settings.resend_api_key or not to:
         return
 
     try:
         import httpx
-        from sqlalchemy import select
 
-        from app.db import AsyncSessionLocal
-        from app.models.org import User
-
-        async with AsyncSessionLocal() as session:
-            result = await session.execute(
-                select(User)
-                .where(User.org_id == org.id, User.is_active == True)  # noqa: E712
-                .limit(5)
+        payload: dict[str, Any] = {
+            "from": f"{settings.email_from_name} <{settings.email_from}>",
+            "to": [to],
+            "text": body,
+        }
+        sender = (email_row.sender_email or "").strip()
+        mid = getattr(email_row, "message_id", None) or _message_id(email_row.raw_mime_b64)
+        if sender.lower() == to.lower():
+            payload["subject"] = subject
+            if mid:
+                payload["headers"] = {"In-Reply-To": mid, "References": mid}
+        else:
+            payload["subject"] = f"OM read: {(email_row.subject or '').strip() or '(no subject)'}"
+            payload["text"] = f"Sent in by {sender or 'an unknown sender'}.\n\n{body}"
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.post(
+                "https://api.resend.com/emails",
+                json=payload,
+                headers={"Authorization": f"Bearer {settings.resend_api_key}"},
             )
-            users = result.scalars().all()
-
-        from app.services.om_presets import PRESET_LABELS
-
-        n_files = len(email_row.proforma_task_ids or [])
-        preset = PRESET_LABELS.get(email_row.preset or "", "pick on the review page")
-        for user in users:
-            if not user.email:
-                continue
-            subject = f"Deal ready to check: {info.address or email_row.subject or email_row.sender_email}"
-            body = (
-                f"{n_files} file{'s' if n_files != 1 else ''} read.\n\n"
-                f"From: {email_row.sender_email}\n"
-                f"Subject: {email_row.subject or '(no subject)'}\n"
-                f"Deal type: {preset}\n"
-                f"Address: {info.address or '(not found)'}\n"
-                f"Asking price: {'${:,.0f}'.format(info.asking_price) if info.asking_price else '(not found)'}\n\n"
-                f"Check the numbers against the OM pages and create the deal:\n"
-                f"{settings.app_base_url}/ui/deals/email/{email_row.id}/review"
-            )
-            payload = {
-                "from": f"{settings.email_from_name} <{settings.email_from}>",
-                "to": [user.email],
-                "subject": subject,
-                "text": body,
-            }
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                await client.post(
-                    "https://api.resend.com/emails",
-                    json=payload,
-                    headers={"Authorization": f"Bearer {settings.resend_api_key}"},
-                )
+        if resp.status_code >= 300:
+            logger.warning("Ready email refused (%s): %s", resp.status_code, resp.text[:300])
     except Exception as exc:
         logger.warning("Notification email failed: %s", exc)
 
@@ -837,3 +1363,15 @@ async def _with_fresh_loop(fn, *args):
 def process_inbound_email(self, inbound_email_id: str, resend_email_id: str) -> None:
     """Parse inbound email, extract deal data, create preliminary deal."""
     asyncio.run(_with_fresh_loop(_process_async, inbound_email_id, resend_email_id))
+
+
+@celery_app.task(bind=True, name=READ_JOB_TASK)
+def read_om_job(self, job_id: str) -> None:
+    """Read one property of a batch (FOLLOWUPS 272)."""
+    asyncio.run(_with_fresh_loop(_read_job_async, job_id))
+
+
+@celery_app.task(bind=True, name=UPLOAD_TASK)
+def process_om_upload(self, parent_id: str) -> None:
+    """Sort an upload's files by property and read each (FOLLOWUPS 272)."""
+    asyncio.run(_with_fresh_loop(_upload_async, parent_id))
