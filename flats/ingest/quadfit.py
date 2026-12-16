@@ -538,6 +538,11 @@ ZONE_WIDTH_LINES: dict[
         for zone in ("RML", "RMH", "RH", "RH/HR", "CO")
     },
     ("tualatin", "RL"): (("lot_width_ft", "front_rear_lines"), None, "fronts_cul_de_sac"),
+    # Forest Grove CC: Table 3-9 has no "measured at the front building line"
+    # footnote (17.3.330.txt#L17), so the glossary's average answers it
+    # (17.12/17.12.210.txt#L356-L357) and s4's building-line width does not;
+    # the CC row is read on its bounds (WIDTH_BOUNDS, fg-molalla-width).
+    ("forest_grove", "CC"): (None, None, None),
 }
 
 #: The measure :data:`ZONE_WIDTH_LINES` names for Tualatin's average lot width.
@@ -619,9 +624,21 @@ def lot_widths(row: Mapping[str, Any]) -> tuple[float | None, float | None]:
 #:   (``_unincorporated/392/392-8.txt#L11-L13``) that CDC 106 never defines (106-121 defines plain "Lot Width", midway,
 #:   ``_unincorporated/cdc.106.definitions.txt#L669-L670``); an average of
 #:   widths lies between the least and the most of them.
+#: * Molalla: Table 17-2.2.040.D prints "Minimum Lot Width" and the code
+#:   defines lot width nowhere (``molalla/17-2.2/17-2.2.040.txt#L63``; 17-5.1.030
+#:   defines no width); every reading lies between the least and the most.
+#: * Forest Grove: CC's row (Table 3-9) is the glossary's "average horizontal
+#:   distance between the side lot lines measured within the building
+#:   envelope" (``forest-grove/17.12/17.12.210.txt#L356-L357``), read here
+#:   (:data:`ZONE_WIDTH_LINES` leaves its point unmeasured). R-5, R-7, RM and
+#:   RH read s4's building-line width (Tables 3-3, 3-4 footnote [1]); a lot
+#:   where that was not taken reads these bounds too, which hold the line at
+#:   the front setback between them.
 WIDTH_BOUNDS: dict[str, dict[str, tuple[str, str]]] = {
     "cornelius": {"lot_width_ft": ("band_least", "band_most")},
     "washington_unincorporated": {"avg_lot_width_ft": ("band_least", "band_most")},
+    "molalla": {"lot_width_ft": ("band_least", "band_most")},
+    "forest_grove": {"lot_width_ft": ("band_least", "band_most")},
 }
 
 
@@ -7913,13 +7930,20 @@ def row_width_unread_checked(s: Screened, lot: QuadfitLot) -> Screened:
     strip nothing held measures: a GREEN (on either reading) with one is
     YELLOW with MEASURE-ROW-WIDTH-UNREAD, and so is one whose lines are
     unread. A lot whose every street line is read is untouched; a YELLOW or
-    RED lot is already held; nothing moves toward GREEN."""
+    RED lot is already held; nothing moves toward GREEN.
+
+    Where the widest strip bounds every street the city owns
+    (:func:`flats.geom.dedication.owned_bound`; Forest Grove, fg-street-width
+    2026-12-14), a public line whose class is unread but which the owner map
+    reads as the city's is not held: it already gives up the widest strip
+    (:func:`dedicated`)."""
     held = dedication.widths_unread(lot.layer_id)
     if held is None:
         return s
     if flag_plan.Colour.green not in (s.screening.colour, s.signed.colour):
         return s
     key, words = held
+    owned = dedication.owned_bound(lot.layer_id)
     edges = lot.edges
     if edges is not None:
         lines = [
@@ -7927,7 +7951,13 @@ def row_width_unread_checked(s: Screened, lot: QuadfitLot) -> Screened:
             for e in edges.edges
             if not e.alley
             and e.cls in (EdgeClass.front, EdgeClass.street_side)
-            and (e.road_private or dict(e.road_classes).get(key) is None)
+            and (
+                e.road_private
+                or (
+                    dict(e.road_classes).get(key) is None
+                    and (owned is None or dict(e.road_classes).get(owned[0]) != owned[1])
+                )
+            )
         ]
         if not lines:
             return s

@@ -1245,6 +1245,26 @@ SPACING_MAPS: dict[str, ClassSpec] = {
         traced="or/clackamas/sandy/street-class.geojson",
         serves=("or/clackamas/sandy",),
     ),
+    # Forest Grove's TSP Figure 8-1 (Ord. 2014-03 as Ord. 2022-05 amended
+    # it), the same trace the dedication reads unranked
+    # (``street_row_forest_grove``), ranked here for the driveway spacing
+    # alone, as Canby's traced figure is (fg-holds-2, 2026-12-14). Only a
+    # busier class than local ranks, so a ranked line can only bar a frontage
+    # (17.8.130 D) or be the cross street C measures from; it never reads a
+    # street local. Partly drawn lines, Table 3-6 names and the county map's
+    # own lines (County ...) rank nothing: unread. A street the trace leaves
+    # out reads local only where Metro and OpenStreetMap both say so
+    # (``unlisted``; 2026-10-09-quiet-street-both-agree), as before.
+    "street_class_forest_grove": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Neighborhood Route": 1, "Collector": 2, "Arterial": 3, "Principal Arterial": 4},
+        unlisted=0,
+        access=False,
+        traced="or/washington/forest-grove/street-class.geojson",
+        serves=("or/washington/forest-grove",),
+    ),
 }
 
 
