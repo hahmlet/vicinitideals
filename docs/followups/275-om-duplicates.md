@@ -1,36 +1,45 @@
-# 275. Duplicate OMs: catch the same file, and the same property, before it is read again
+# 275. Duplicate OMs: skip the same file; merge a newer OM into its row or deal
 
-[Claude] [Steph: go/no-go on the proposal] [scan: NO] -- asked 2026-12-15 ("how are we handling duplicate files?").
+[Claude] [Steph: go on the merge, lower priority] [scan: NO] -- asked 2026-12-15 ("how are we handling duplicate files?").
 
-## Today: no handling (read from the code and production 12-15)
+## Steph's answers (12-15)
 
-- Same PDF sent twice (two emails, or email then upload): two rows, two paid
-  reads, and either can become a deal. Happened: "Fw: 3 options" 12-12
-  (4d26df96 and 72007e6c) carry the same Fran Mar PDF (same SHA-256); one is a
-  deal, the other still sits in review.
-- Same PDF twice in ONE batch, or an old and a new version of one OM: the
-  sorting call should put them with one property, and `_read_job` hands every
-  PDF in the group to one read, so two versions' numbers can mix.
-- A repeat webhook for the same email makes a second row (the Resend email id
-  is not stored).
-- `email_create_deals` has no status guard: submitting a review page again
-  after its deal exists makes a second deal.
-- `stage_file` already computes a SHA-256, but keeps it in Redis only (7 days).
-- The 23 corpus PDFs hold no identical files.
+1. Same file again: do not read it. Agreed.
+2. Same property, different file: wants a "merge" -- update the row when no deal
+   exists, put the new numbers into the deal when one does. Lower priority;
+   asked for the lift first.
+3. Two versions in one batch: read the newest, say the other was there. Agreed;
+   "if identical, pick one and I don't care to know".
+4. Second deal from the same OM: covered by the merge (2).
 
-## Proposed
+## Built 12-15 (1 and 3; migration 0162)
 
-1. Identical file (same SHA-256, same org): do not read it. The row says
-   "Already sent <date>" and links to the first row or its deal, with a "Read
-   anyway" button. A failed or spam first read does not count. Store the hash
-   per file in `attachments_meta` (or an indexed column) for new rows. Inside
-   one batch, drop the second copy. The batch reply names what was skipped.
-2. Same property, different file (cleaned address or tax lot matches an earlier
-   job or deal): read it, mark the row "Seen before", link the earlier one, show
-   old vs new price. Never merge or block: it may be a price cut.
-3. Two versions of one OM in one batch: read the newest, note the other.
-4. Guards: store the Resend email id (unique); a review page whose deal exists
-   asks before making another.
+- `app/services/om_duplicates.py`: matched by SHA-256 in `attachments_meta[].sha256`.
+  A job is status `duplicate` only when ONE earlier job had all its files; an OM
+  resent with a new T12 is read. Failed, unread and deleted-deal jobs do not
+  count. Row: "Already sent", link to the first (or its deal), "Read anyway".
+- The email text is NOT read on a repeat; the reply says so (a price change
+  written in the email needs "Read anyway").
+- Same file twice in one email or drop: one copy kept, silently.
+- Versions: the sorting call names the older one (`superseded`); tried on
+  Claude with made-up PDFs 12-15, right twice (kept two years' T12s and a flyer).
+- Rows from before: `scripts/om_backfill_file_hashes.py --apply`.
 
-Tests: tests/tasks/test_email_ingest_batch.py, tests/api/test_om_batch_board.py,
-and the OM inbox E2E for the badge.
+## Open: the merge (2 and 4), in two steps
+
+A. **No deal yet** (small). After a read, match on cleaned address or tax lot
+   against open rows and deals; badge "Seen before", old price -> new price; a
+   Merge button folds the older row under the newer reading. Nothing to lose:
+   review edits are saved only at Create.
+B. **Deal exists** (medium). A side-by-side page, deal now vs new OM (price,
+   unit mix and rents, other income, expenses, taxes), tick what to take, then
+   write and recompute. Pieces that exist: scenario snapshots with revert
+   (`app/exporters/snapshot.py`) for undo; `proforma_confirm` writes lines, but
+   by deleting ALL income and expense lines, so it cannot be reused as is. The
+   hard part is Steph's hand edits: compare three ways (first OM, deal now, new
+   OM) and leave edited lines unticked. Unit types and expense lines need
+   matching by name/category. No engine change. `email_create_deals` gets its
+   "this OM already has a deal" guard here.
+
+Decision pending: hand-edited numbers stay unless ticked (recommended), or the
+new OM wins.

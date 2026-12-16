@@ -281,8 +281,9 @@ def _board_ctx(jobs: list[dict], user_email: str | None) -> dict[str, Any]:
 async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]:
     """One dict per OM job for the board, newest first."""
     from app.models.email_ingest import EmailDealSuggestion, InboundEmail
-    from app.services.om_batch import job_status  # noqa: PLC0415
+    from app.services.om_batch import job_status, sent_on  # noqa: PLC0415
     from app.services.om_checks import summarize  # noqa: PLC0415
+    from app.services.om_duplicates import older_files  # noqa: PLC0415
 
     rows = (await session.execute(
         select(InboundEmail)
@@ -297,6 +298,14 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
         parents = {p.id: p for p in (await session.execute(
             select(InboundEmail).where(InboundEmail.id.in_(parent_ids))
         )).scalars().all()}
+    # A repeat shows what the first one read (FOLLOWUPS 275).
+    first_ids = {r.duplicate_of_id for r in rows if r.status == "duplicate" and r.duplicate_of_id}
+    firsts = {}
+    if first_ids:
+        firsts = {f.id: f for f in (await session.execute(
+            select(InboundEmail).where(InboundEmail.id.in_(first_ids))
+        )).scalars().all()}
+        ids = list({*ids, *first_ids})
     found: dict[Any, dict[str, str]] = {i: {} for i in ids}
     if ids:
         for sug in (await session.execute(
@@ -311,11 +320,14 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
 
     jobs = []
     for r in rows:
+        first = firsts.get(r.duplicate_of_id) if r.status == "duplicate" else None
+        seen = found[first.id if first is not None else r.id]
         view = summarize(r.om_checks)
         label, tone = job_status(r.status, view)
-        files = [m.get("filename") or "file" for m in (r.attachments_meta or [])]
+        files = [m.get("filename") or "file" for m in (r.attachments_meta or [])
+                 if not m.get("superseded")]
         parent = parents.get(r.parent_id)
-        price = found[r.id].get("acquisition_cost")
+        price = seen.get("acquisition_cost")
         try:
             price_text = "${:,.0f}".format(float(price)) if price else ""
         except ValueError:
@@ -323,22 +335,68 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
         origin = parent or r
         jobs.append({
             "id": r.id,
-            "title": found[r.id].get("address") or r.subject or (files[0] if files else "(no subject)"),
-            "subtitle": r.subject if found[r.id].get("address") and r.subject else "",
+            "title": seen.get("address") or r.subject or (files[0] if files else "(no subject)"),
+            "subtitle": r.subject if seen.get("address") and r.subject else "",
             "price": price_text,
             "status": r.status,
             "label": label,
             "tone": tone,
             "checks": f"{view['tied']}/{view['run']}" if view and view["run"] else "",
             "missing": (view or {}).get("missing") or [],
-            "error": r.error_message if r.status == "failed" else "",
+            "error": r.error_message if r.status in ("failed", "duplicate") else "",
             "files": files,
+            "older": older_files(r.attachments_meta),
+            "first_sent": sent_on(first) if first is not None else "",
+            "first_is_deal": first is not None and first.opportunity_id is not None,
+            "first_url": (
+                "" if first is None
+                else f"/opportunities/{first.opportunity_id}" if first.opportunity_id
+                else f"/ui/deals/email/{first.id}/review"
+            ),
             "source": origin.source or "email",
             "batch": (origin.subject or "(no subject)") if parent else "",
             "sender": r.sender_email,
             "received_at": r.received_at,
         })
     return jobs
+
+
+@ui_router.post("/ui/deals/email/{inbound_email_id}/read-anyway", response_class=HTMLResponse)
+async def om_read_anyway(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """Read an OM that was set aside as already sent (FOLLOWUPS 275)."""
+    import redis as _redis  # type: ignore
+
+    from app.api.queue_errors import BROKER_ERRORS, log_queue_unavailable  # noqa: PLC0415
+    from app.models.email_ingest import InboundEmail
+    from app.models.org import User
+    from app.tasks.email_ingest import read_om_job  # noqa: PLC0415
+
+    user = await session.get(User, current_user_id)
+    row = await session.get(InboundEmail, inbound_email_id, with_for_update=True)
+    if user is None or row is None or row.org_id != user.org_id:
+        raise HTTPException(status_code=404, detail="Email not found")
+    if row.status == "duplicate":  # a second click finds it already queued
+        r = _redis.from_url(settings.redis_url, decode_responses=False)
+        if all(r.get(f"proforma:{t}:filename") for t in row.proforma_task_ids or []):
+            row.status, row.error_message = "pending", None
+            await session.commit()
+            try:
+                read_om_job.delay(str(row.id))
+            except BROKER_ERRORS as exc:
+                log_queue_unavailable(request, exc)
+                row.status = "duplicate"
+                row.error_message = "The reading queue is down; try again in a few minutes."
+                await session.commit()
+        else:
+            row.error_message = "The file is no longer held here. Send it again, then press Read anyway."
+            await session.commit()
+    jobs = await _board_jobs(session, user.org_id)
+    return templates.TemplateResponse(request, "partials/om_board_rows.html", _board_ctx(jobs, user.email))
 
 
 # --- Batch upload: drop PDFs on the OM inbox (FOLLOWUPS 272) ----------------
@@ -393,6 +451,7 @@ async def om_batch_file(
     import redis as _redis  # type: ignore
 
     from app.services.om_batch import MAX_FILES  # noqa: PLC0415
+    from app.services.om_duplicates import file_sha  # noqa: PLC0415
     from app.tasks.email_ingest import _PROFORMA_EXTS, stage_file  # noqa: PLC0415
 
     row = await _upload_row(session, batch_id, current_user_id)
@@ -407,11 +466,14 @@ async def om_batch_file(
         raise HTTPException(status_code=400, detail=f"{name} is over 32 MB")
     if not data:
         raise HTTPException(status_code=400, detail=f"{name} is empty")
+    sha = file_sha(data)
+    if any(m.get("sha256") == sha for m in row.attachments_meta or []):
+        return {"ok": True, "filename": name}  # dropped twice: one copy is enough
     log: list[str] = []
     r = _redis.from_url(settings.redis_url, decode_responses=False)
     task_id = stage_file(r, row.org_id, name, data, log)
     meta = {"filename": name, "content_type": file.content_type, "size_bytes": len(data),
-            "proforma_task_id": task_id}
+            "proforma_task_id": task_id, "sha256": sha}
     row.attachments_meta = [*(row.attachments_meta or []), meta]
     await session.commit()
     return {"ok": True, "filename": name}
@@ -471,6 +533,14 @@ async def email_deal_review(
         from fastapi.responses import RedirectResponse  # noqa: PLC0415
 
         return RedirectResponse("/ui/email-inbox", status_code=303)
+    if email_row.status == "duplicate":
+        # Not read: the one sent before has the reading (FOLLOWUPS 275).
+        from fastapi.responses import RedirectResponse  # noqa: PLC0415
+
+        first = email_row.duplicate_of_id
+        return RedirectResponse(
+            f"/ui/deals/email/{first}/review" if first else "/ui/email-inbox", status_code=303
+        )
 
     dedup_count, conflicts_count = await _get_counts(session)
 
@@ -487,6 +557,7 @@ async def email_deal_review(
 
     from app.services.om_presets import PRESET_LABELS  # noqa: PLC0415
 
+    from app.services.om_batch import older_note  # noqa: PLC0415
     from app.services.om_checks import summarize as summarize_checks  # noqa: PLC0415
     from app.services.om_reader import BROKER_KEYS  # noqa: PLC0415
 
@@ -514,6 +585,7 @@ async def email_deal_review(
         "opex_categories": _opex_categories(),
         "om_ticked_of": sum(1 for f in all_fields if f["value"]),
         "first_source": first_source,
+        "older_note": older_note(email_row),
         "preset_options": PRESET_LABELS,
         "staged_attachments": staged_attachments,
         "pdf_files": [a for a in staged_attachments if a["file_kind"] == "doc"],

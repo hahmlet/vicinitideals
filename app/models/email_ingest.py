@@ -21,6 +21,7 @@ class InboundEmailStatus(str, enum.Enum):
     failed = "failed"
     spam = "spam"
     split = "split"  # carried several properties; each is a child job (FOLLOWUPS 272)
+    duplicate = "duplicate"  # the same files were already sent; not read (FOLLOWUPS 275)
 
 
 class SuggestionSourceType(str, enum.Enum):
@@ -97,6 +98,13 @@ class InboundEmail(Base):
     )
     # The forwarded email's Message-ID, so the reply threads under it.
     message_id: Mapped[str | None] = mapped_column(Text(), nullable=True)
+    # The earlier job that already had these files (FOLLOWUPS 275). Status
+    # ``duplicate`` = not read; kept when Steph asks to read it anyway.
+    duplicate_of_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("inbound_emails.id", ondelete="SET NULL"),
+        nullable=True,
+    )
 
     # Relationships
     organization: Mapped["Organization"] = relationship(  # type: ignore[name-defined]

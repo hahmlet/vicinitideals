@@ -1027,12 +1027,12 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 | subject | Text or None | No | |
 | body_text | Text or None | No | Extracted plain-text body |
 | raw_mime_b64 | Text or None | No | Base64 raw MIME as fetched from the Resend API |
-| status | str (30) | Yes | `InboundEmailStatus`: `pending`, `processing`, `pending_review`, `opportunity_created`, `failed`, `spam` |
+| status | str (30) | Yes | `InboundEmailStatus`: `pending`, `processing`, `pending_review`, `opportunity_created`, `failed`, `spam`, `split` (0160), `duplicate` (0162) |
 | opportunity_id | UUID FK to opportunities or None | No | ondelete=SET NULL; set once deal creation runs |
 | proforma_task_ids | JSONB (list) | Yes | Task IDs of Redis-staged proforma attachments |
 | error_message | Text or None | No | |
 | debug_log | Text or None | No | Extraction trace; download gated to `EMAIL_INGEST_DEBUG_EMAIL` operator |
-| attachments_meta | JSONB (list) | Yes | Attachment metadata (bytes stripped — payload lives in Redis) |
+| attachments_meta | JSONB (list) | Yes | Attachment metadata (bytes stripped — payload lives in Redis). `sha256` = the file's hash, how a repeat is found; `superseded: true` = an older version of another file in the batch, set aside and not read (FOLLOWUPS 275) |
 | to_address | Text or None | No | Address(es) the email was forwarded to (0156) |
 | preset | str (30) or None | No | `ProjectType` value the address names; NULL = pick on the review page (0156) |
 | reader_notes | JSONB (list) | Yes | Notes from the OM reader shown on the review page (0156). New rows: `{"text", "pins": [{"task_id", "page", "boxes", "quote"} or {"email": true, "quote"}], "decision": "keep"/"dismiss"}`; old rows plain strings. Every note must be kept (copied into `opportunities.notes` with its pages) or dismissed before Create |
@@ -1041,6 +1041,7 @@ Tables backing the email ingest feature (`app/models/email_ingest.py`; task in `
 | source | String(20) | No | `email` (forwarded) or `upload` (dropped on `/ui/email-inbox`); uploads send no "OM read" email |
 | notified_at | DateTime(tz) | Yes | When the one reply to a split email went out (after every child is done; claimed once) |
 | message_id | Text | Yes | The forwarded email's Message-ID, so the reply threads under it (raw MIME is dropped after parsing) |
+| duplicate_of_id | UUID FK → inbound_emails | Yes | ondelete=SET NULL (0162, FOLLOWUPS 275). The earlier job that already had every one of these files (`app/services/om_duplicates.py`). Status `duplicate` = not read; "Read anyway" on the OM inbox reads it |
 
 ### 15.2 email_deal_suggestions
 
