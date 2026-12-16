@@ -1,4 +1,4 @@
-# 272. Placement leftovers from the rel19 move read
+# 275. (was 272, a number the OM batch board also took) Placement leftovers from the rel19 move read
 
 [Claude] [scan: YES -- toward yellow/green, few lots]
 

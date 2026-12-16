@@ -9,3 +9,5 @@ every night from run 124 (mid-November) to 2026-12-13 -- a String(80) column ove
 Build: a staleness check (last successful flag sync / check report older than ~36 h, or older than the live run) that
 surfaces where the coordinator sees it (SessionStart hook line like the daily CI line, and/or the compute dashboard).
 Test: a stale timestamp raises the warning; a fresh one does not.
+
+2026-12-15: nightly failed again, second cause: 'Future attached to a different loop' -- the Celery worker process had a pooled DB connection from an earlier task. Fix: app/tasks/fresh_pool.py around the nightly and the monthly source probe, regression test tests/tasks/test_flats_tasks_fresh_pool.py.
