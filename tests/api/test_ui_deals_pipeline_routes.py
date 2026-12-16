@@ -78,10 +78,10 @@ async def test_archive_other_orgs_deal_is_refused(client: AsyncClient, session: 
     set_client_auth(client, user_b.id)
 
     resp = await client.post(f"/ui/deals/{deal_a.id}/archive", headers=_HX)
-    assert resp.status_code == 200
+    assert resp.status_code == 404
     await session.refresh(deal_a)
     assert deal_a.status == DealStatus.active
-    # And org B's refreshed rows never show org A's deal.
+    # And the answer never shows org A's deal.
     assert "Alpha Deal" not in resp.text
 
 

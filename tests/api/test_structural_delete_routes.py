@@ -575,7 +575,7 @@ async def test_delete_last_variant_also_deletes_deal(
     assert await session.get(Deal, deal_id) is None
 
 
-async def test_delete_variant_wrong_org_403(
+async def test_delete_variant_wrong_org_404(
     client: AsyncClient, session: AsyncSession
 ) -> None:
     _org, _user, _opp, deal_model, _project = await _seed(session)
@@ -588,6 +588,6 @@ async def test_delete_variant_wrong_org_403(
     resp = await client.post(
         f"/ui/deals/{scenario_id}/delete-variant", follow_redirects=False
     )
-    assert resp.status_code == 403
+    assert resp.status_code == 404
     session.expire_all()
     assert await session.get(Scenario, scenario_id) is not None

@@ -487,7 +487,7 @@ async def test_revert_404_for_unknown_snapshot(
     assert resp.status_code == 404
 
 
-async def test_revert_403_for_foreign_org(
+async def test_revert_404_for_foreign_org(
     client: AsyncClient, session: AsyncSession
 ) -> None:
     model_id, _project_id, _user_id, _inputs_id = await _seed_model(session)
@@ -506,7 +506,7 @@ async def test_revert_403_for_foreign_org(
 
     set_client_auth(client, other_user_id)
     resp = await client.post(f"/ui/models/{model_id}/history/{snap_id}/revert")
-    assert resp.status_code == 403
+    assert resp.status_code == 404
 
 
 async def test_revert_unauthenticated_401(

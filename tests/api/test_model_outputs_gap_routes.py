@@ -707,7 +707,7 @@ async def test_history_export_json_other_org_forbidden(
     set_client_auth(client, other_user.id)
 
     resp = await client.get(f"/ui/models/{model_id}/history/export.json")
-    assert resp.status_code == 403
+    assert resp.status_code == 404
     assert "entries" not in resp.text and "132000" not in resp.text
 
 
@@ -740,5 +740,5 @@ async def test_history_drawer_lists_snapshots_and_guards_org(
 
     set_client_auth(client, other_user_id)
     resp = await client.get(f"/ui/models/{model_id}/history", headers=_HX)
-    assert resp.status_code == 403
+    assert resp.status_code == 404
     assert "Higher cap" not in resp.text
