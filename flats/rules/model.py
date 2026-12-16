@@ -255,6 +255,15 @@ WORD_OUTCOMES: dict[str, dict[str, str]] = {
         "find_glossary": "Nobody has read this city's definitions — go and get them",
         "no_glossary": "This code has no definitions chapter",
     },
+    # A word a section defines again, differently from the main chapter
+    # (FOLLOWUPS 222-28). Its own answers, as every standing has: the question
+    # is whether the section's meaning moves a number we hold.
+    "local": {
+        "local_not_binding": "The local meaning doesn't move a number we hold",
+        "local_same": "The local meaning is what we assumed",
+        "local_differs": "Measured differently in that section — re-read our numbers there",
+        "local_cant_tell": "Turns on a site fact nothing measures",
+    },
 }
 
 WORD_ALL: dict[str, str] = {
@@ -272,6 +281,8 @@ WORD_CLOSED = frozenset(WORD_ALL) - {
     "silent_gap",
     "elsewhere",
     "find_glossary",
+    "local_differs",
+    "local_cant_tell",
 }
 
 #: Ordered by cost of being wrong. ``differs`` is first because it is the only
@@ -285,6 +296,8 @@ WORD_WORK: dict[str, str] = {
     "elsewhere": "Find where this code defines it — the definitions chapter does not",
     "find_glossary": "Fetch this jurisdiction's definitions chapter",
     "cant_tell": "Register the site fact it turns on — nothing measures it yet",
+    "local_differs": "Re-read the numbers that section measures in this word — it defines it its own way",
+    "local_cant_tell": "Register the site fact the local meaning turns on — nothing measures it yet",
 }
 
 
@@ -638,9 +651,12 @@ class SightRule(BaseModel):
     #: case (Oregon City 10.32.020, Hillsboro DCS 230.5.1), and a ruling
     #: makes a lot held by it alone GREEN with a flag: the ruling's id
     #: (rulings.yaml 2026-11-14-oregon-city-/hillsboro-engineer-sight-area-
-    #: green). Only on an ``unsettled`` rule; the area is still drawn at its
-    #: largest plausible size, and a measured rule elsewhere still binds
-    #: (:data:`flats.score.screen.SIGHT_CORNER_ENGINEER`).
+    #: green). Only on an ``unsettled`` rule, or on a read rule for its
+    #: ``unsettled_zones`` alone (Cornelius CMU, 18.150.070 (C): the
+    #: facilities and design review committee, case by case; coordinator call
+    #: 2026-12-09-cornelius-cmu-sight-case-by-case-green); the area is still
+    #: drawn at its largest plausible size, and a measured rule elsewhere
+    #: still binds (:data:`flats.score.screen.SIGHT_CORNER_ENGINEER`).
     engineer_set: str | None = None
     #: Driveways whose code sizes the area by the drive's width (West Linn
     #: CDC 42.040 and 42.050): a drawn drive at least ``wide_from_ft`` wide
@@ -664,8 +680,10 @@ class SightRule(BaseModel):
 
     @model_validator(mode="after")
     def _engineer_set_is_unsettled(self) -> "SightRule":
-        if self.engineer_set and self.status != "unsettled":
-            raise ValueError("engineer_set is only for an unsettled rule (its size is the engineer's)")
+        if self.engineer_set and self.status != "unsettled" and not self.unsettled_zones:
+            raise ValueError(
+                "engineer_set is only for an unsettled rule or its unsettled_zones (its size is the engineer's)"
+            )
         return self
 
 

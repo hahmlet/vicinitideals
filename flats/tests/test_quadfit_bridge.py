@@ -553,7 +553,7 @@ def test_a_width_nobody_measured_is_none_not_zero() -> None:
 
 
 def test_a_jurisdiction_the_port_never_mapped_has_no_layer() -> None:
-    lot = lot_from_row(row(jurisdiction="molalla"))
+    lot = lot_from_row(row(jurisdiction="barlow"))
     assert lot.layer_id is None
 
 
@@ -650,7 +650,7 @@ def test_a_zone_the_corpus_does_not_hold_stays_unknown_signed_or_not(corpus, pol
 
 
 def test_a_jurisdiction_without_a_layer_is_reported_not_raised(corpus, policies) -> None:
-    lot = lot_from_row(row(jurisdiction="molalla"))
+    lot = lot_from_row(row(jurisdiction="barlow"))
     (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
     assert s.rules.verdict.value == "jurisdiction_not_encoded"
     assert s.screening.triage is Triage.unknown
@@ -1287,6 +1287,10 @@ def test_an_alley_behind_the_lot_reaches_the_court_with_its_measured_width(corpu
         (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
         return next(c for c in s.screening.checks if c.check == "fit_ft").threshold
 
+    def missed(lot) -> float:
+        (s,) = screen_lot(lot, [pod()], rules=corpus, policy=policies[0], relief=policies[1], step_deg=30.0)
+        return -next(c for c in s.screening.checks if c.check == "fit_ft").slack
+
     wide = lot_from_row(
         cut_row(zone="R5", edges_json=json.dumps(BEHIND), alley_width_ft=20.0, alley_cover_json=BEHIND_WHOLE),
         corpus.layers,
@@ -1300,7 +1304,8 @@ def test_an_alley_behind_the_lot_reaches_the_court_with_its_measured_width(corpu
     # 9 ft, 36 ft. BEHIND_STUB covers the eastern 27.5 ft, 22.5 of it past
     # the 5 ft side yard -- too short, and a record with no cover is no
     # stretch at all: the court keeps its own aisle, and the lot asks what
-    # the same lot with no alley asks.
+    # the same lot with no alley asks. The whole alley serves the pod turned
+    # end-on, its court to the alley (2026-12-15): deeper, but nearer fitting.
     plain = lot_from_row(cut_row(zone="R5"), corpus.layers)
     for cover in (BEHIND_STUB, None):
         stub = lot_from_row(
@@ -1309,7 +1314,7 @@ def test_an_alley_behind_the_lot_reaches_the_court_with_its_measured_width(corpu
         )
         assert stub.facts.alley_at_rear is True and stub.facts.alley_rear_whole is False
         assert asked(stub) == pytest.approx(asked(plain))
-        assert asked(stub) > asked(fed)
+        assert missed(stub) > missed(fed)
     # Nine rays of ten: the alley runs 42.5 ft from the east corner, 37
     # of it with the envelope behind -- long enough for a row of four at
     # 9 ft (the pod at one stall a home, the catalog's floor), which backs
@@ -1968,7 +1973,10 @@ def test_every_private_drive_ruling_quotes_the_line_it_points_at(layers) -> None
     # 23 the same day: Sandy rules street: true (17.10 Frontage: a public or private street).
     # 24 the same day: Estacada rules street: true (16.08.010 Road: a public or
     # private way).
-    assert len(ruled) == 24
+    # 25 on 2026-12-09: Molalla rules street: true (17-5.1.030 Street: a
+    # right-of-way for motor vehicle, pedestrian or bicycle travel, public
+    # or private not said).
+    assert len(ruled) == 25
     for layer_id, r in ruled.items():
         doc, _, rng = r.quote.partition("#L")
         a, _, b = rng.partition("-L")

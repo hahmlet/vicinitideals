@@ -1,0 +1,128 @@
+# Gaps between our driveway and a neighbour's driveway (Steph 2026-12-10,
+# rulings.yaml 2026-12-10-neighbour-driveway-gap-flag; FOLLOWUPS 245).
+#
+# Read by flats/rules/neighbour_driveways.py; the screen raises
+# NEIGHBOUR-DRIVEWAY-GAP (reason NEIGHBOUR_DRIVEWAY_GAP) on every lot with a
+# street line in a place listed here (and, where `zones` is given, in one of
+# those zones). The neighbours' driveways are not mapped, so the gap is never
+# checked: Steph 2026-12-10, "GREEN + a flag" -- a note to check the
+# neighbour's driveway on site. The flag sits below the yellow line: it moves
+# no colour and never holds a lot YELLOW on its own.
+#
+# One entry per place whose held code requires a gap between a new driveway
+# and a driveway on a NEIGHBOURING property that reaches the pod's one shared
+# driveway on a local street. Every figure is the code's printed one, with
+# the stored line it is printed on (quote, under flats/provenance/docs).
+# On a collector or arterial, driveway_spacing.yaml's `frontage` rules
+# already bar the frontage (YELLOW, ruling 2026-11-09-busy-road-driveway-
+# spacing-yellow); a lot held there carries this note too where the place is
+# listed, which is harmless.
+#
+# READ AND NOT LISTED (lane rulings-1210, 2026-12-10, whole-folder greps):
+#   * busy streets only, the local street printing no driveway-to-driveway
+#     figure: Happy Valley (TSP functional class, Local "530 feet - -"),
+#     Milwaukie (12.16.040, collector 300 / arterial 600), Beaverton (EDM
+#     210.21 E, arterials and collectors), Tigard (18.920.030 I.3), Cornelius
+#     (PWS 2: arterial, collector, industrial streets 100 ft), Washington
+#     County and Sherwood (501-8.5 / 16.106.040: on a local street only
+#     distances from Points A and B, intersection distances; the Neighborhood
+#     Route's 50 ft does not reach middle housing, 501-8.txt#L239-L240);
+#   * the same property only: Tualatin (75.020, 40 ft on a single property),
+#     Gladstone and West Linn's 30 ft between two curb cuts on the same lot,
+#     Sherwood's 20 ft for a wide shared approach (ord.2022-004.16.14.030),
+#     Tigard's rowhouse 18 ft and Hillsboro's townhouse 22 ft (the
+#     development's own driveways), Portland 33.218's 18 ft (attached houses,
+#     community design standards path);
+#   * exempt for the pod: Oregon City 16.12.035 (Local 25 ft "for all uses
+#     other than ... quadplexes and townhouses", 16.12/16.12.035.txt#L18);
+#   * nothing held: Gresham (PWS 6.03 is a lot-line rule), Durham (3.7.1.7
+#     is its own apron check), King City;
+#   * the standard is not held (a cross-reference whose target was not
+#     fetched): Troutdale 8.120 (reaches separated approaches only, which the
+#     pod's one drive is not), Wood Village 350.030 ("City standards"),
+#     Multnomah County (County Road Rules and Design and Construction
+#     Manual). Not flagged; listed in the lane's hand-off.
+
+jurisdictions:
+  or/multnomah/portland:
+    figure: "5 feet"
+    figure_ft: 5
+    streets: every street class
+    measured: straight curb between the two approaches
+    cite: PBOT TRN-10.40, a minimum of 5 feet of straight curb must separate approaches regardless of the type of driveway proposed or property ownership
+    quote: or/multnomah/portland/trn-10.40.txt#L208
+
+  or/clackamas/_unincorporated:
+    figure: "25**"
+    figure_ft: 25
+    streets: Local and Connector, inside the UGB (Table 2-1, full access spacing)
+    measured: centreline of the proposed access to the centreline of an existing access, both sides of the road (220.4)
+    cite: Clackamas County Roadway Standards 220.3 and Table 2-1, minimum access spacing inside the UGB, Local 25 (note **, 100 ft from an arterial intersection); 220.4, spacing from existing accesses on both sides of the roadway, centerline to centerline
+    quote: or/clackamas/_unincorporated/roadway.220.txt#L25-L29,L39
+    note: >-
+      220.3 reaches accesses subject to a land use approval or the Entrance
+      Permit Matrix (not held); 220 lets a parcel's only access comply "to
+      the extent feasible".
+
+  or/clackamas/canby:
+    figure: "10 feet"
+    figure_ft: 10
+    streets: Neighborhood/Local
+    measured: centreline, on both sides of the street
+    cite: Canby CMC 16.46.030, minimum spacing driveway to driveway, Neighborhood/Local 10 feet, measured centerline on both sides of the street (16.10.070(B)(9)(g)'s table prints the same 10')
+    quote: or/clackamas/canby/16.46/16.46.030.txt#L15,L19
+    quote_also: or/clackamas/canby/16.10/16.10.070.txt#L290
+
+  or/clackamas/estacada:
+    figure: "10 ft"
+    figure_ft: 10
+    streets: Local streets
+    measured: not stated
+    cite: Estacada EMC 16.116.030, minimum distance between accesses (private), local streets 10 ft
+    quote: or/clackamas/estacada/16.116/16.116.030.txt#L9,L14
+
+  or/clackamas/sandy:
+    figure: "20 feet"
+    figure_ft: 20
+    streets: Local Street
+    measured: centre to centre of adjacent approaches
+    cite: Sandy SDC 17.98.80 Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway), Local Street 20 feet; all distances measured from center to center of adjacent approaches
+    quote: or/clackamas/sandy/17.98/17.98.80.txt#L10,L13-L14
+
+  or/clackamas/west-linn:
+    figure: "50"
+    figure_ft: 50
+    streets: Local Commercial Street (TSP Table 15; the Local Residential Street prints "NA")
+    measured: between driveways
+    cite: West Linn TSP (2016) Table 15, Local Commercial Street, minimum spacing between driveways 50 feet (Local Residential Street NA, note 3, driveways clustered or spaced); CDC 48.025(B)(6)(a) applies Table 15 to curb cuts
+    quote: or/clackamas/west-linn/tsp.access-spacing.txt#L59-L60,L64
+    quote_also: or/clackamas/west-linn/48/48.025.txt#L37-L42
+    note: >-
+      The street map does not tell a Local Commercial Street from a Local
+      Residential one (driveway_spacing.yaml), so every West Linn lot
+      carries the note.
+
+  or/clackamas/wilsonville:
+    zones: [TC]
+    figure: "100 ft. min"
+    figure_ft: 100
+    streets: Main Street, Local Roads and Collectors in the Town Center
+    measured: not stated
+    cite: Wilsonville WC 4.132 (Town Center Zone) Table 1, Building/Frontage Design Standards, driveway spacing standards 100 ft. min on Main Street, Local Roads and Collectors
+    quote: or/clackamas/wilsonville/4/4.132.txt#L1,L178-L181
+
+  or/multnomah/fairview:
+    figure: "50 feet"
+    figure_ft: 50
+    streets: local streets (streets not designated as collectors or arterials)
+    measured: from the sides of the driveway
+    cite: Fairview FMC 19.162.020(G)(1), driveway accesses separated from other driveways, a minimum of 50 feet separation (as measured from the sides of the driveway/street) on local streets
+    quote: or/multnomah/fairview/19.162/19.162.020.txt#L101,L105
+
+  or/washington/hillsboro:
+    figure: "2 feet"
+    figure_ft: 2
+    streets: Local Road, Neighborhood Route and Alley (Figure 230.6, "See Subsection 230.6.C")
+    measured: length of full-height curb between the two driveways
+    cite: Hillsboro Design and Construction Standards 230.6 C, a minimum 2 feet long full-height curb between adjacent driveways on separate lots
+    quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L6-L7,L49-L52

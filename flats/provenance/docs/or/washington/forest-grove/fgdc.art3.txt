@@ -1,0 +1,1258 @@
+ARTICLE 3: ZONING DISTRICTS
+
+Section
+                                                                           Overview of Article 3
+                              17.3.000   Overview of                                         Article 3
+                                                            Zoning Map
+   17.3.010   Classification of zones
+   Table 3-1   Zoning Districts
+   17.3.020   Of                                        ficial zoning map
+   17.3.030   Zone boundaries
+                                                       Residential Zones
+   17.3.100   Purpose
+   17.3.110   List of residential zones
+   17.3.120   Use regulations
+   Table 3-2   Residential Zones Use                                       Table
+   17.3.130   Residential development standards
+   Table 3-3   Lot Dimensional Requirements (Low Density Residential)
+   Table 3-4   Lot Dimensional Requirements (Moderate to High Density)
+   Table 3-5   Setback Requirements
+   Figure 3-1   Step-Down in Building Height
+   17.3.140   Residential design standards
+                                                       Institutional Zone
+   17.3.200   Purpose
+   17.3.210   Use regulations
+   Table 3-6   Institutional Zone Use                                       Table
+   17.3.220   Institutional zone development standards
+   Table 3-7   Dimensional Requirements
+   17.3.230   Institutional zone design standards
+                                         Commercial and Mixed-Used Zones
+   17.3.300   Purpose
+   17.3.310   List of commercial and mixed-use zones
+   17.3.320   Use regulations
+   Table 3-8   Commercial and Mixed-Use Zones: Use                                       Table
+   17.3.330   Commercial and mixed-use zone development standards
+   Table 3-9   Commercial Zones: Dimensional Requirements
+   17.3.340   Commercial zone design standards and guidelines
+                                                      Town Center Zones
+   17.3.400   Purpose
+   17.3.410   List of town center zones
+   17.3.420   Use regulations
+   Table 3-10                                           Town Center Zones: Use Table
+   17.3.430                                         Town center zone development standards
+   Table 3-11            Town Center Zones: Dimensional Requirements
+   17.3.440                                         Town center zone design standards and guidelines
+                                                        Industrial Zones
+   17.3.500   Purpose
+   17.3.510   List of industrial zones
+   17.3.520   Use regulations
+                             Table 3-12   Industrial Zones: Use                                           Table
+                             17.3.530   Industrial zone development standards
+                             Table 3-13   Industrial Zone Dimensional Requirements
+                             17.3.540                                        Additional industrial zone standards
+
+                                                                   OVERVIEW OF ARTICLE 3
+
+§ 17.3.000 OVERVIEW OF ARTICLE 3.
+
+       This article describes the classification of zones and contains the standards for the different zones in Forest Grove.
+       Article 3 states which uses are permitted in each zone, which uses are allowed in limited situations, which are conditional uses , and
+which are not permitted.
+       The use tables in this article should be read together with the explanation of use categories provided in Article 12 of this Code.
+       The following list summarizes topics covered in this article:
+   ∙   Zoning Map
+   ∙   Residential Zones
+   ∙   Institutional Zone
+   ∙   Commercial Zones
+   ∙       Town Center Zones
+   ∙   Industrial Zones
+       These headings can assist the user in locating information. The table of contents contains a complete list of the material included in
+this article.
+(Ord. 2009-01, passed 3-9-2009)
+
+                                                                              ZONING MAP
+
+§ 17.3.010 CLASSIFICATION OF ZONES.
+
+       All areas within the corporate limits of the City of Forest Grove are divided into the following zones:
+
+                                              TABLE 3-1: Zoning Districts
+
+                               Zoning District                                                    Map Symbol
+
+                                              TABLE 3-1: Zoning Districts
+
+                               Zoning District                                                    Map Symbol
+
+ Residential                                                                        R-5
+ Residential                                                                        R-7
+ Suburban Residential                                                               SR
+ Multi-Unit (Low) Residential                                                       RM
+ Multi-Unit (High) Residential                                                      RH
+ Institutional                                                                      INST
+
+ Community Commercial                                                               CC
+ Commercial – Neighborhood                                                          NC
+ Town Center Core                                                                   TCC
+ Town Center Transition                                                             TCT
+ Light Industrial                                                                   LI
+ General Industrial                                                                 GI
+ Business Industrial Park                                                           BIP
+                       Overlay District (Article 4)                                               Map Symbol
+ Master Plan                                                                      MP
+ Planned Development                                                              PD
+ Mixed Use Planned Development                                                    MUPD
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.020 OFFICIAL ZONING MAP.
+
+       A.   Boundaries of the zoning districts and overlay zones are shown on the “City of Forest Grove Zoning Map,” dated with the
+effective date of this Code and signed by the Mayor and City Recorder. Said map by this reference is made a part of this Code.
+   B.   Each lot , tract and parcel of land or portion thereof as classified on the zoning map is hereby zoned and limited to the uses as
+specified and defined for the applicable zone.
+   C.                       Amendments to the zoning map may be made in accordance with the provisions of this Code. Copies of all zoning map
+amendments shall be identified with the effective date and shall be maintained without charge, together with the adopting documents,
+on file in the Community Development Department. The Director shall maintain in the office and available for public inspection an up-
+to-date copy of the city zoning map. Updated maps shall be available 30 days after approval of the amendment is final.
+(Ord. 2009-01, passed 3-9-2009)
+
+§ 17.3.030 ZONE BOUNDARIES.
+
+   Where there is uncertainty      , contradiction or conflict as to the intended location of zone boundaries due to the lack of scale, lack of
+detail or illegibility of the zoning map, the boundary lines shall be determined by the Director in accordance with the following
+standards:
+       A.   Boundaries indicated as approximately following the centerlines of streets , highways, railroad tracks or alleys shall be construed
+to follow such centerlines;
+   B.   Boundaries indicated as approximately following platted lot lines shall be construed as following such lot lines ;
+   C.   Boundaries indicated as approximately following city limits shall be construed as following city limits;
+   D.   Boundaries indicated as approximately following river                      , stream and/or drainage channels shall be construed as following river,
+stream and/or drainage channels;
+   E.   Whenever any street is lawfully vacated, and when the lands within the boundaries thereof attach to and become a part of lands
+adjoining such street , the lands formerly within the vacated street shall automatically be subject to the same zoning district designation
+that is applicable to lands to which the street attaches; and
+   F      .   Where property is split by two or more boundaries and no dimensions are provided in the adopting ordinance, the area for each
+district shall be compared with the adopting ordinance and the Director shall determine the dimensions.
+(Ord. 2009-01, passed 3-9-2009)
+
+                                                                    RESIDENTIAL ZONES
+
+§ 17.3.100 PURPOSE.
+
+       The City of Forest Grove has established five residential zones to implement the Residential designations of the Comprehensive
+Plan . The zones provide the flexibility for a range of lot sizes and housing types. The five zones are distinguished primarily by the
+housing types allowed. The regulations of the residential zones are intended to encourage a full range of owner-occupied and rental
+housing opportunities.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2019-05, passed 6-24-2019; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.110 LIST OF RESIDENTIAL ZONES.
+
+       A.   Suburban Residential SR. The SR zone is intended for development of housing at a target density of 1.0 dwelling unit per net
+acre . Detached single-family housing will be the predominant housing type in this zone. Accessory dwelling units are also permitted
+subject to the density limitations of the zone. A limited range of compatible non-residential uses such as parks and schools are
+permitted or allowed with conditional use permit approval.
+   B.   Residential R-7. The R-7 zone is intended for development of a variety of housing types including single-unit detached,
+accessory dwelling units , duplexes , threeplexes, quadplexes , townhomes and cottage clusters . Detached single-family housing will
+likely be the predominant housing type in this zone. A limited range of compatible non-residential uses such as parks and schools are
+also permitted or allowed with conditional use permit approval.
+   C.   Residential R-5. The R-5 zone is intended for development of a variety of housing types including single-unit detached,
+accessory dwelling units , duplexes , threeplexes, quadplexes , townhomes and cottage clusters . Detached single-family housing will
+likely be the predominant housing type in this zone. A limited range of compatible non-residential uses such as parks and schools are
+also permitted or allowed with conditional use permit approval.
+   D.   Residential Medium RM. The RM zone is intended for development of single-unit detached, single unit attached and small multi-
+unit dwellings . homes on small lots. A limited range of compatible non-residential uses such as parks and schools are also permitted
+or allowed with conditional use permit approval. The RM zone functions as a transition zone between the lower density residential
+zones and the higher intensity residential and non-residential zones.
+   E.   Residential High RH. The RH zone is intended for development of multi-unit residential buildings. This zone also allows small lot
+single-unit homes. RH zoning is generally applied near transit streets and adjacent to commercial districts. The RH zone also allows a
+limited range of non-residential uses to help provide services for residents and enhance the quality of the higher density neighborhood.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.120 USE REGULATIONS.
+
+   Refer to Article 12 for information on the characteristics of uses included in each of the Use Categories.
+       A.   Permitted uses . Uses allowed in the Residential zones are listed in Table 3-2 with a “P”. These uses are allowed if they comply
+with the development standards and other regulations of this Code.
+   B.   Limited uses. Uses that are allowed subject to specific limitations are listed in Table 3-2 with an “L”. These uses are allowed if
+they comply with the limitations listed in the footnotes to the table and the development standards and other regulations of this Code.
+   C.   Conditional uses . Uses that are allowed if approved through the conditional use process are listed in Table 3-2 with a “C”. These
+uses are allowed provided they comply with the conditional use approval criteria, the development standards, and other regulations of
+this Code. The conditional use process and approval criteria are stated in § 17.2.200.
+   D.   Not permitted uses . Uses listed in Table 3-2 with an “N” are not permitted or prohibited. Existing uses may be subject to the
+regulations of §§ 17.7.100 et seq. Nonconforming  Development .
+   E.   Accessory uses . Uses that are accessory to a primary use are allowed if they comply with specific regulations for accessory
+uses and all development standards.
+
+                                                Table 3-2 Residential Zones: Use Table
+
+                   USE CATEGORY                                     SR               R-7               R-5              RM                RH
+
+                                                Table 3-2 Residential Zones: Use Table
+
+                   USE CATEGORY                                     SR               R-7               R-5              RM                RH
+
+ RESIDENTIAL
+ Household Living                                              P                P                 P                P                P
+ Group Living                                                       L[1]             L[1]              L[1]             L[1]             L[1]
+ Transitional Housing                                                N                 N                N                C                 C
+ Home Occupation                                                    L[2]             L[2]              L[2]             L[2]             L[2]
+ Bed and Breakfast                                                  L[3]             L[3]              L[3]             L[3]             L[3]
+ HOUSING TYPES
+ Single Units, Detached                                              P                 P                P                P               L[4]
+ Single Units, Attached/Townhouses                                   P                 P                P                P                 P
+ Accessory Dwelling Units                                           A[5]             A[5]             A[5]              A[5]             A[5]
+ Duplexes                                                            P                 P                P                P                 P
+ Triplexes                                                           P                 P                P                P                 P
+ Quadplexes                                                          P                 P                P                P                 P
+ Cottages/Cottage Clusters                                           P                 P                P                P                 P
+ Courtyard Dwellings                                                 P                 P                P                P                 P
+ Manufactured Homes on Lots                                         L[6]             L[6]              L[6]             L[6]             L[6]
+ Manufactured Home Park                                              N                 C                C                C                 C
+ Multi-Family Units (five or more units)                             N                 N                N                P                 P
+ CIVIC / INSTITUTIONAL
+ Basic Utilities                                                     P                 P                P                P                 P
+ Major Utility Transmission Facilities                               C                 C                C                C                 C
+ Colleges                                                            C                 C                C                C                 C
+Community Recreation                                       P/C[7]          P/C[7]         P/C[7]          P/C[7]          P/C[7]
+Cultural Institutions                                        C               C               C               C              C
+Day Care                                                    L[8]            L[8]            L[8]           L[8]            L[8]
+Emergency Services                                           C               C               C               C              C
+Postal Services                                              N               N               N               N              N
+Religious Institutions                                       C               C               C               C              C
+Schools                                                      C               C               C               C              C
+Social/ Fraternal Clubs/Lodges                               N               N               N               N              C
+COMMERCIAL
+Commercial Lodging                                           N               N               N               N              N
+Eating and Drinking Establishments                           N               N               N               N              N
+Entertainment-Oriented:
+- Major Event Entertainment                                  N               N               N               N              N
+- Outdoor Entertainment                                      N               N               N               N              N
+- Indoor Entertainment                                       N               N               N               N              N
+General Retail:
+- Sales-Oriented                                             N               N               N               N              N
+- Personal Services                                          N               N               N               N              N
+- Repair-Oriented                                            N               N               N               N              N
+- Bulk Sales                                                 N               N               N               N              N
+- Outdoor Sales                                              N               N               N               N              N
+- Animal-Related                                             N               N               N               N              N
+Medical Centers                                              N               N               N               N              N
+Motor Vehicle Related:
+- Motor Vehicle Sale/Rental                                  N               N               N               N              N
+- Motor Vehicle Servicing/Repair                             N               N               N               N              N
+- Motor Vehicle Fuel Sales                                   N               N               N               N              N
+Non-Accessory Parking                                        N               N               N               N              N
+INDUSTRIAL
+Industrial Services                                          N               N               N               N              N
+Manufacturing and Production:
+- Light Industrial                                           N               N               N               N              N
+- General Industrial                                         N               N               N               N              N
+Call Centers                                                 N               N               N               N              N
+Railroad Yards                                               N               N               N               N              N
+Research and Development                                     N               N               N               N              N
+Warehouse/Freight Movement                                   N               N               N               N              N
+Waste-Related                                                N               N               N               N              N
+Wholesale Sales                                              N               N               N               N              N
+OTHER
+Agriculture/Horticulture                                    L[9]            L[9]            L[9]           L[9]             N
+Cemeteries                                                   P               P               P               N              N
+Detention Facilities                                         N               N               N               N              N
+Mining                                                       N               N               N               N              N
+Wireless Communication Facilities                           L[10]          L[10]           L[10]           L[10]          L[10]
+Self-Service Storage                                         N               N               N               N              N
+Information Centers                                          N               N               N               N              N
+Office                                                       N               N               N               N              N
+P = Permitted L = Limited C = Conditional Use N = Not Permitted
+Footnotes:
+[1] Group living with five or fewer residents permitted by right; group living with six or more residents requires
+conditional use approval.
+ [2] Home occupation permitted as an accessory use in all residential zones, subject to compliance with the home
+ occupation standards in Article 7.
+ [3] Bed & Breakfast Inn limited to five guest rooms in the SR, R-7, R-5 and RM zones and ten guest rooms in the RH
+ zone, subject to compliance with the Bed & Breakfast Inn standards in Article 7.
+ [4] To preserve RH land for development of multi-family housing, new detached single-unit homes (including
+ manufactured homes) shall only be allowed on existing lots of record smaller than 5,000 square feet.
+ [5] Accessory dwelling units - including manufactured homes - are allowed in conjunction with a single-family dwelling
+ in any residential zone, subject to compliance with the accessory dwelling unit standards in Article 7. Manufactured
+ home ADUs are prohibited in historic districts.
+ [6] Manufactured homes on individual lots are permitted except within national historic districts, subject to compliance
+ with the standards in Article 7. Manufactured homes are prohibited within a national historic district.
+ [7] Commercial recreation uses including trails, parks, playgrounds and open space are permitted uses and require a
+ Type II process. Recreation centers and other facilities used by organized team sports require a Conditional Use
+ Permit.
+ [8] A day care facility (care of up to 16 children) is permitted in all residential zones. A day care institution (care of more
+ 16 children) requires approval of a conditional use permit in all residential zones. A non-resident day facility or day
+ care institution requires approval of a conditional use permit in all residential zones.
+ [9] Agriculture uses such as truck farming and horticulture are permitted. Commercial agriculture uses including but not
+ limited to cannabis grow sites for commercial or medical purposes as regulated by the State, and buildings and the
+ keeping of livestock and poultry (other than ordinary household pets) are not permitted.
+ [10] Wireless communication facilities are regulated by the standards in Article 7.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2016-7, passed 3-28-2016; Ord. 2017-12, passed 11-27-2017;
+Ord. 2019-05, passed 6-24-2019; Ord. 2022-01, passed 5-9-2022; Ord. 2022- 03, passed 8-22-2022; Ord. 2023-03, passed 5-22-
+2023)
+
+§ 17.3.130 RESIDENTIAL DEVELOPMENT STANDARDS.
+
+       A.   Residential development intensity/number of units.
+      1.                             The City of Forest Grove regulates residential development primarily by lot coverage based on building setbacks , permissible
+maximum building height and minimum lot size. All residential subdivisions in the SR, R-5 and R-7 zoning districts are required to meet
+the following lot averaging requirements:
+         a.   SR Zone:                                    Average of 43,560 square feet;
+         b.   R-5 Zone:                                    Average of 5,000 square feet;
+         c.   R-7 Zone:                                   Average of 7,000 square feet.
+      2.   Maximum density does not apply to accessory dwelling units , duplexes , triplexes and quadplexes , however                            , the following
+limits apply to the division of a primary lot :
+         a.                                   Accessory dwelling units : maximum of one per single-unit detached dwelling;
+         b.   Duplex : maximum of two units per lot ;
+         c.                                   Triplex : maximum of three units per lot ;
+         d.   Quadplex : maximum of four units per lot .
+      3.   Duplex , triplex , and quadplex units may be placed on an individual secondary lot through a middle housing land division . For
+a middle housing land division only one unit is allowed for each secondary lot .
+      4.   Cottage clusters shall have at least three cottage units per cottage cluster  lot .
+      5.                             Townhouses shall have at least two attached units with individual lots created for each unit. The density for townhouse
+ development shall not exceed 20 units per net acre . No more than six units may be attached in a townhouse  development .
+   B.   Minimum lot size and dimensions (R-7 and R-5 Zone). Varied lot sizes and housing types are permitted and encouraged within
+the R-7 and R-5 Zones.
+       The city has established minimum lot size and dimensional standards to ensure that each lot has enough area for a house, garage ,
+setbacks and private outdoor area. To ensure that development can be built near to and oriented toward the street , a minimum width
+at the front setback line is required.
+       The minimum lot size is the smallest permissible size of a building lot . See Article 6 Land Divisions for additional lot  development
+standards.
+
+                                          Table 3-3: Lot Dimensional Requirements (R-5/R-7 Zones)[2]
+
+           Housing Type                    Minimum Lot Size              Maximum Lot Size                       Minimum Lot Dimensions [1]
+
+                                          Table 3-3: Lot Dimensional Requirements (R-5/R-7 Zones)[2]
+
+           Housing Type                    Minimum Lot Size              Maximum Lot Size                       Minimum Lot Dimensions [1]
+
+ R-5 Zone
+ Single-family detached                  3,500 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ Manufactured home                       3,500 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ Duplex                                  3,500 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ Single-unit                             1,500 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ attached/townhouse
+ Triplex                                 5,000 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ Quadplex                                7,000 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ Cottage cluster                         7,000 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ Courtyard housing                       7,000 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ Other uses                              5,000 square feet             15,000 square feet             Depth: 60 feet                Width: 34 feet
+ R-7 Zone
+ Single-family detached                  4,900 square feet             15,000 square feet             Depth: 75 feet                Width: 50 feet
+ Manufactured home                       4,900 square feet             15,000 square feet             Depth: 75 feet                Width: 50 feet
+ Duplex                                  4,900 square feet             15,000 square feet             Depth: 75 feet                Width: 50 feet
+ Single-family                           1,500 square feet             15,000 square feet             Depth: 75 feet                Width: 25 feet
+ attached/townhouse
+ Triplex                                 5,000 square feet             15,000 square feet             Depth: 75 feet                Width: 50 feet
+ Quadplex                                7,000 square feet             15,000 square feet             Depth: 75 feet                Width: 50 feet
+ Cottage cluster                         7,000 square feet             15,000 square feet             Depth: 75 feet                Width: 50 feet
+ Courtyard housing                       7,000 square feet             15,000 square feet             Depth: 75 feet                Width: 50 feet
+ Other uses                              5,000 square feet             5,000 square feet              Depth: 75 feet                Width: 50 feet
+ Footnotes:
+    [1] Lot width is measured at the front building line.
+    [2] Minimum and maximum         lot sizes apply to land divisions. Parcels larger than the maximum lot sizes shown in Table 3-3 are
+ allowed for purposes of phasing development or reserving land for open space or undevelopable tracts.
+
+   C.   Minimum lot size and dimensions (RM and RH Zones). Varied lot sizes and housing types are permitted and encouraged within
+the density ranges established for the RM and RH Zones. However, construction of new single-family detached units is restricted to
+existing lots smaller than 5,000 square feet in the RH Zone in order to retain land for multi-family housing.
+
+                                         Table 3-4: Lot Dimensional Requirements; RM and RH Zones
+
+                   Housing Type                                Minimum Lot Size                             Minimum Lot Dimensions[1]
+
+                                         Table 3-4: Lot Dimensional Requirements; RM and RH Zones
+
+                   Housing Type                                Minimum Lot Size                             Minimum Lot Dimensions[1]
+
+ Single-family detached                                   3,000 square feet                  Depth: 60 feet                     Width: 35 feet
+ Manufactured home                                        3,000 square feet                  Depth: 60 feet                     Width: 35 feet
+ Duplex                                                   3,000 square feet                  Depth: 60 feet                     Width: 60 feet
+ Single-family attached/townhome                          1,500 square feet                  Depth: 70 feet/65 feet[2]          Width: 20 feet
+ Triplex                                                  5,000 square feet                  Depth: 70 feet                     Width: 50 feet
+ Quadplex                                                 7,000 square feet                  Depth: 70 feet                     Width: 50 feet
+ Cottage cluster                                          5,000 square feet                  Depth: 60 feet                     Width: 35 feet
+ Courtyard housing                                        5,000 square feet                  Depth: 70 feet                     Width: 50 feet
+ Multi-unit                                               7,000 square feet                  Depth: 70 feet                     Width: 100 feet
+ Other uses                                               5,000 square feet                  Depth: 70 feet                     Width: 50 feet
+ Footnotes:
+    [1] Lot width is measured at the front building line.
+    [2] Depth allowed when vehicular           access from a public alley
+
+   D.   Setback standards. Building setbacks have an important relationship to the character of the street . Because varied lot sizes and
+housing types are permitted in the residential zones, uniform setbacks are established to provide a consistent streetscape.
+
+                                                         Table 3-5: Minimum Setback Requirements
+
+            Housing Type                           Front Yard to                   Front Yard to                 Interior Side Yard                    Rear Yard
+                                                      Dwelling                Garage/Parking Area
+
+                                                         Table 3-5: Minimum Setback Requirements
+
+            Housing Type                           Front Yard to                   Front Yard to                 Interior Side Yard                    Rear Yard
+                                                      Dwelling                Garage/Parking Area
+
+ Single-unit detached                        14 feet                          20 feet                          5 feet                          15 feet
+ Duplex                                      14 feet                          20 feet                          5 feet                          15 feet
+                                                                                                               0 feet common wall
+ Single-unit                                 12 feet                          20 feet                          construction                    0 feet adjacent to alley
+ attached/townhouse                                                                                            5 feet exterior wall at         10 feet no alley
+                                                                                                               end of structure
+ Triplex and quadplex                        12 feet                          20 feet                          5 feet                          10 feet
+ Cottage clusters                            12 feet                          20 feet                          5 feet                          10 feet
+ Courtyard housing                           12 feet                          20 feet                          5 feet                          10 feet
+                                                                                                               Buffer yard required            Butter yard required
+ Multi-unit structures                       12 feet                          14 feet                          based on adjacent use           based on adjacent use
+                                                                                                               (§ 17.8.425 (Table 8-           (§ 17.8.425 (Table 8-
+                                                                                                               2))                             2))
+
+ Footnotes:
+ [1]                 The side yard setback for attached single-unit dwellings /townhomes shall be a minimum of zero feet at common walls and five
+ feet or one foot for each three feet of building height at the eave line, from the end of the unit series. Unless approved by the Director
+ , the dwellings shall be arranged on lots in a manner that the non-zero setback portion for one lot shall be adjacent to the non-zero
+ setback portion on the adjoining lot in order to provide greater continuous open space.
+ [2]                Accessory buildings (including accessory dwellings and detached garages) that do not exceed one story in height shall not be
+ located closer than five feet to any side or rear property line.
+ [3]                Attached garages which exit to an alley may have a minimum rear yard setback of five feet.
+ [4]                A larger rear yard setback may be required for multi-family dwellings when the rear yard abuts a lower density residential zone.
+ The need for a larger rear yard setback to provide privacy, access to sunlight and a transition between zones shall be evaluated in
+ the design review process. The screening and buffering standards of Article 8 will be used as guidelines.
+
+   E.   Building height. Building height standards are used to establish a compatible building scale. This can help to create a
+harmonious visual setting and helps to bring about a successful mixing of diverse housing types.
+      1.   Buildings in the SR, R-7, R-5 and RM Zones are limited to a maximum height of two and one-half stories or 35 feet, whichever
+is less. Accessory buildings are limited to a maximum height of one and one-half stories or 25 feet, whichever is less.
+      2.   Buildings in the RH Zone are limited to a maximum height of three stories or 45 feet, whichever is less.                             A step-down in building
+heights may be required for multi-family building(s) that abut a lower density residential zone. The need for a step down in building
+heights to provide privacy, access to sunlight and a transition between zones shall be evaluated in the Design Review Process.
+      3.                            A chimney, radio or television antenna , or device designed for the collection and/or generation of energy from the sun and/or
+wind may exceed the building height limit by a maximum of 15 feet.
+      4.   Church steeples may exceed 35 feet in height through a                             Type II process.
+       The maximum height is 15 feet above the building height limit in any location allowed by other requirements of the zone district.
+   Church steeples may go to a maximum total height of 75 feet provided that setbacks of one foot for each one foot in height from the
+property line are maintained.
+Figure 3-1
+Step-down in Building Height
+(Ord. 2009-0 1, passed 3-9-20 09; Ord. 2013-3, passed 5-22-20 13; Ord. 2017-12, passed 11-27-2017; Ord. 2019-05, passed 6-24-
+2019; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.140 RESIDENTIAL DESIGN STANDARDS.
+
+       All residential development is subject to the design standards found in § 17.8.710.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+                                                                    INSTITUTIONAL ZONE
+
+§ 17.3.200 PURPOSE.
+
+       The City of Forest Grove has established an institutional zone (INST) to implement the Public and Semi-Public/Institutional
+designations of the Comprehensive Plan .
+       The Institutional Zone is intended to serve larger institutional facilities such as campuses, public school  sites and associated
+playgrounds, hospitals, corporation yards , sewer and water treatment facilities and cemeteries.
+       The district is for uses such as governmental services, education facilities, public parks and open space , and other similar activities.
+Smaller facilities can be found within other appropriate zone districts.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+§ 17.3.210 USE REGULATIONS.
+
+   Refer to  Article 12 for information on the characteristics of uses included in each of the Use Categories.
+       A.   Permitted uses. Uses allowed in INST are listed in Table 3-6 with a “P.” These uses are allowed if they comply with the
+development standards and other regulations of this Code.
+   B.   Limited uses. Uses that are allowed subject to specific limitations are listed in Table 3-6 with an “L”. These uses are allowed if
+they comply with the limitations listed in the footnotes to the table and the development standards and other regulations of this Code.
+   C.   Conditional uses. Uses that are allowed if approved through the conditional use process are listed in Table 3-6 with a “C”. These
+uses are allowed provided they comply with the conditional use approval criteria, the development standards, and other regulations of
+this Code. The conditional use process and approval criteria are stated in § 17.2.200.
+   D.   Not permitted uses. Uses listed in Table 3-6 with an “N” are not permitted. Existing uses may be subject to the regulations of §§
+17.7.100 et. seq. Nonconforming  Development .
+   E.   Accessory uses. Uses that are accessory to a primary use are allowed if they comply with specific regulations for accessory uses
+and all development standards.
+                                                     Table 3-6: Institutional Zone Use Table
+
+                                          Use Category                                                                        Inst
+
+                                                     Table 3-6: Institutional Zone Use Table
+
+                                          Use Category                                                                        Inst
+
+RESIDENTIAL
+Household Living                                                                                                                N
+Group Living                                                                                                                    N
+Transitional Housing                                                                                                            C
+Home Occupation                                                                                                                 N
+Bed and Breakfast                                                                                                               N
+CIVIC/INSTITUTIONAL
+Basic Utilities                                                                                                                 P
+Major Utility Transmission Facilities                                                                                           C
+Colleges                                                                                                                        C
+Community Recreation                                                                                                         P/C[1]
+Cultural Institutions                                                                                                           C
+Day Care                                                                                                                        C
+Emergency Services                                                                                                              C
+Postal Services                                                                                                                 C
+Religious Institutions                                                                                                          C
+Schools                                                                                                                         C
+Social/Fraternal Clubs/Lodges                                                                                                   N
+Government Offices                                                                                                              P
+COMMERCIAL
+Commercial Lodging                                                                                                             L[2]
+Eating and Drinking Establishments                                                                                            N[3]
+Entertainment-Oriented: - Major Event Entertainment                                                                             N
+- Outdoor Entertainment                                                                                                         N
+- Indoor Entertainment                                                                                                          N
+General Retail: - Sales-Orientated                                                                                              N
+- Personal Services                                                                                                             N
+- Repair-Oriented                                                                                                               N
+- Bulk Sales                                                                                                                    N
+- Outdoor Sales                                                                                                                 N
+- Animal-Related                                                                                                                N
+Medical Centers                                                                                                               C[4]
+Motor Vehicle Related:
+- Motor Vehicles Sale/Rental                                                                                                    N
+- Motor Vehicle Servicing/Repair                                                                                                N
+- Motor Vehicle Fuel Sales                                                                                                      N
+Non-Accessory Parking                                                                                                           N
+Office                                                                                                                          C
+Self-Service Storage                                                                                                            N
+INDUSTRIAL
+Industrial Services                                                                                                             N
+Manufacturing and Production:
+- Light Industrial                                                                                                              N
+- General Industrial                                                                                                            N
+Call Centers                                                                                                                    N
+Railroad Yards                                                                                                                  N
+ Research and Development                                                                                                                 C
+ Warehouse/Freight Movement                                                                                                               N
+ Waste – Related                                                                                                                          C
+ Wholesale Sales                                                                                                                          N
+ Water Treatment Plants and Government Corporation Yards                                                                                  C
+ OTHER
+ Agriculture/Horticulture                                                                                                                 C
+ Cemeteries                                                                                                                               C
+ Detention Facilities                                                                                                                     C
+ Mining                                                                                                                                   N
+ Wireless Communication Facilities                                                                                                       L[5]
+ Information                                                                                                                              N
+ P = Permitted     L                                                        = Limited        C = Conditional Use       N = Not Permitted
+ Footnotes:
+ [1] Community recreation facilities including trails, parks, playgrounds and open space are permitted uses and require a Type II
+ process. Recreation centers and other facilities used by organized team sports require a Conditional Use Permit.
+ [2] Limited to Recreational Vehicle Parks subject to obtaining a conditional use permit and compliance with the requirements of §§
+ 17.5.500 et seq.
+ [3] All uses listed as N = Not Permitted may be allowed if it is demonstrated by the applicant that these are traditionally permitted as
+ part of the institution and are incidental and accessory to the primary use .
+ [4] Medical cannabis dispensaries are prohibited.
+ [5] Wireless communication facilities are regulated by the standards in Article 7.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2015-2, passed 4-27-2015; Ord. 2022-01, passed 5-9-2022;
+Ord. 2023-03, passed 5-22-2023)
+
+§ 17.3.220 INSTITUTIONAL ZONE DEVELOPMENT STANDARDS.
+
+       A.   Purpose. The development standards for the institutional zone are intended to promote efficient site planning, control the overall
+scale of buildings , and promote streetscapes that are consistent with the desired character of the neighborhood.
+   B.   Development standards. Development standards for the INST are summarized below:
+
+                                    Table 3-7: Dimensional Requirements
+
+               STANDARD
+
+                                    Table 3-7: Dimensional Requirements
+
+               STANDARD
+
+ Minimum Lot Size                                                       10,000 square feet
+ Minimum Lot Width                                                              50 feet
+ Minimum Lot Depth                                                               None
+ Minimum Setbacks [1]
+ - Front                                                                    § 17.3.220 C
+ - Interior Side                                                            § 17.3.220 C
+ - Corner (street side)                                                     § 17.3.220 C
+ - Rear                                                                     § 17.3.220 C
+ Maximum Setback [2]                                                        § 17.3.220 C
+                                                Where adjacent to residential zoned area: 1 foot in height
+ Maximum Building Height                          for every 1 foot from property line; maximum of 75 feet.
+                                                Where adjacent to commercial or industrial zoned area: 4
+                                                                                stories
+ Minimum Landscaped Area                                                   20% of the site
+ Footnotes:
+ [1] Side or rear  yard  setbacks may be required where the INST zone abuts a Residential zone.
+ The need for a side or rear  yard  setback to provide privacy, access to sunlight and a transition
+ between zones shall be evaluated in the Conditional Use and/or Design Review Process.
+ [2] To ensure that new development is oriented to the street , maximum building  setback
+ standards may be established as part of the Conditional Use and or Design Review Process in
+ the INST zone.
+ [3] Height limitations shall not apply to flag poles and field lights provided that the Community
+ Development Director finds that off-site light intrusion is limited to the extent feasible.
+
+   C.   Setbacks . The following setbacks shall be required for the construction of any structure in this zone.
+      1.                             The setback of any respective yard (front , side or rear ) shall be equal to the minimum and maximum required yards for the
+property abutting the respective yards  lot line except as provided below                                                                                                                                                   .
+      2.   In cases where the lot line of the INST                             zoned property abuts properties with two or more different yard requirements the
+required setback for abutting yard shall be equal to the average of the yards required (minimum or maximum) for the abutting
+properties.
+      3.                            Additional setback requirements for any yard may be established for development that is subject to Conditional Use approval.
+      4.                            An increased setback and buffer may be required where an INST boundary abuts a less intensive zone. See screening and
+buffering standards in §§ 17.8.400 et seq.
+   Where conflicts exist,     Article 8 standards shall prevail. When an institutional site is separated from a residential zone by either a
+dedicated public street or a railroad main line or spur track, no setback shall be required in that yard adjacent to the residential zone.
+   D.   Institutional uses. Institutional uses shall comply with the development standards in Article 8 as well as any other applicable
+standards in this Code.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.230 INSTITUTIONAL ZONE DESIGN STANDARDS.
+
+       All institutional development is subject to the design review process in Article 2 and standards provided in § 17.8.885.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+                                                       COMMERCIAL AND MIXED-USE ZONES
+
+§ 17.3.300 PURPOSE.
+
+       The City of Forest Grove has established two commercial zones to implement the Commercial designation of the Comprehensive
+Plan , and one zone to implement the Mixed-Use designation of the Comprehensive Plan .
+       The Neighborhood Commercial zone provides for limited commercial activities at a neighborhood scale.
+       The Community Commercial zone is established to accommodate commercial uses with a community market focus and promote a
+concentration of mixed uses along the regional transit corridor.
+       The Neighborhood Mixed Use zone is established to encourage the development of pedestrian-friendly mixed-use neighborhoods.
+       Additional commercial development opportunities are provided in the Town Center Zones.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.310 LIST OF COMMERCIAL AND MIXED-USE ZONES.
+
+       A.   Neighborhood Commercial (NC). The NC zone is established to provide for small to medium sized shopping and service facilities
+adjacent to residential neighborhoods. The district is intended to meet the convenience shopping and service needs of the immediate
+neighborhood and to have minimal negative impacts on surrounding residential uses. NC zones should be located on arterial or
+collector streets , preferably at an intersection. NC zones should be spaced at approximately one-half mile intervals and each zoned
+area should be limited to a total size of approximately two acres .
+   B.   Community Commercial (CC). The CC zone is established to promote a concentration of mixed uses – including retail, service,
+office and residential uses – along the regional transit corridor. The link between land use and transit is intended to result in an efficient
+development pattern that supports the regional transit system and makes progress in reducing traffic congestion and air pollution. The
+location, mix and configuration of land uses are designed to encourage convenient alternatives to the auto, a safe and attractive
+streetscape, and a more livable community.
+   C.   Neighborhood Mixed Use (NMU). The Neighborhood Mixed Use zone is established to support the development of pedestrian-
+friendly mixed-use neighborhoods with a diversity in the mix of housing types and neighborhood-scale retail sales and service, office,
+civic or recreational uses. Most non-residential uses must be located within a “Village Center .” The Village Center is intended to serve
+as the center of the neighborhood, providing convenient access to goods and services as well as “third places” where residents can
+gather. The NMU Zone implements the Comprehensive Plan ’s Mixed-Use designation. Mixed-Use Planned Development approval is
+required in the NMU Zone in order to ensure that the objectives of the Comprehensive Plan are addressed.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2016-3, passed 3-28-2016; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.320 USE REGULATIONS.
+   Refer to Article 12 for information on the characteristics of uses included in each of the Use Categories.
+       A.   Permitted uses . Uses allowed in the Commercial zones are listed in Table 3-8 with a “P”. These uses are allowed if they comply
+with the development standards and other regulations of this Code.
+   B.   Limited uses. Uses that are allowed subject to specific limitations are listed in Table 3-8 with an “L”. These uses are allowed if
+they comply with the limitations listed in the footnotes to the table and the development standards and other regulations of this Code.
+   C.   Conditional uses . Uses that are allowed if approved through the conditional use process are listed in Table 3-8 with a “C”. These
+uses are allowed provided they comply with the conditional use approval criteria, the development standards, and other regulations of
+this Code. § 17.2.200 contains the conditional use process and approval criteria.
+   D.   Not permitted uses . Uses listed in Table 3-8 with an “N” are not permitted or prohibited. Existing uses may be subject to the
+regulations of §§ 17.7.100 et. seq. Nonconforming  Development .
+   E.   Accessory uses . Uses that are accessory to a primary use are allowed if they comply with specific regulations for accessory
+uses and all development standards.
+
+                                             Table 3-8 Commercial and Mixed-Use Zones Use Table.
+
+                          USE CATEGORY                                                NC                            CC                          NMU
+
+                                             Table 3-8 Commercial and Mixed-Use Zones Use Table.
+
+                          USE CATEGORY                                                NC                            CC                          NMU
+
+ RESIDENTIAL
+ Household Living                                                                     L[1]                         L[2]                        P/L[14]
+ Group Living                                                                          N                             P                            N
+ Transitional Housing                                                                  N                             C                            N
+ Home Occupation                                                                      L[3]                         L[3]                          L[3]
+ Bed and Breakfast                                                                    L[4]                           P                           L[4]
+ HOUSING TYPES
+ Single Units, Detached                                                                N                             N                          L[18]
+ Single Units, Attached/Townhomes                                                      N                             P                            P
+ Accessory Dwelling Units                                                              N                             N                            P
+ Duplexes                                                                              N                             P                            P
+ Triplexes                                                                             N                             P                            P
+ Quadplexes                                                                            N                             P                            P
+ Cottages/Cottage Clusters                                                             N                             P                            P
+ Courtyard Housing                                                                     N                             P                            P
+ Manufactured Dwellings                                                                N                             N                            N
+ Manufactured Dwelling Park                                                            N                             N                            N
+ Multi-Family Units                                                                    P                             P                            P
+ CIVIC / INSTITUTIONAL
+ Basic Utilities                                                                       P                             P                            P
+ Major Utility Transmission Facilities                                                 C                             C                            C
+ Colleges                                                                              N                             C                            N
+ Community Recreation                                                                  N                             P                          L[15]
+ Cultural Institutions                                                                 P                             P                          L[15]
+ Day Care                                                                              P                             P                          L[15]
+ Emergency Services                                                                    C                             C                          L[15]
+ Postal Services                                                                       C                             P                          L[15]
+ Religious Institutions                                                                C                             P                          L[15]
+ Schools                                                                               C                             C                          L[15]
+ Seasonal Shelters                                                                     N                           L[19]                          N
+ Social/Fraternal Clubs/Lodges                                                         C                             P                          L[15]
+ COMMERCIAL
+ Commercial Lodging                                                                    N                         L[5][20]                     L[15][20]
+ Eating and Drinking Establishments                                                   L[6]                           P                          L[15]
+Entertainment – Oriented:
+- Major Event Entertainment                                                             N                             C                              N
+- Outdoor Entertainment                                                                 N                             C                              N
+- Indoor Entertainment                                                                  N                             P                           L[15]
+General Retail:
+- Sales-Oriented                                                                       L[7]                          L[7]                         L[15]
+- Personal Services                                                                     P                             P                           L[15]
+- Repair-Oriented                                                                       P                             P                           L[15]
+- Bulk Sales                                                                            N                             P                              N
+- Outdoor Sales                                                                        L[8]                          L[8]                         L[15]
+- Animal-Related                                                                        N                             P                              N
+Medical Centers                                                                         N                           L[12]                            N
+Motor Vehicle Related:
+- Motor Vehicles Sale/Rental                                                            N                            L[9]                            N
+- Motor Vehicle Servicing/Repair                                                        N                             P                           L[16]
+- Motor Vehicle Fuel Sales                                                            P[10]                           P                              N
+Non-Accessory Parking                                                                   N                             P                              N
+Office                                                                                L[17]                         L[17]                       L[16][17]
+Self-Service Storage                                                                    N                             C                              N
+INDUSTRIAL
+Industrial Services                                                                     N                             N                              N
+Manufacturing and Production:
+- Light Industrial                                                                      N                           C[11]                            N
+- General Industrial                                                                    N                             N                              N
+- Medical and Recreational Cannabis Processors and                                      N                             N                              N
+Production
+Railroad Yards                                                                          N                             N                              N
+Research and Development                                                                N                             N                              N
+Warehouse/Freight Movement                                                              N                             N                              N
+Waste-Related                                                                           N                             N                              N
+Wholesale Sales                                                                         N                             N                              N
+OTHER
+Agriculture/Horticulture                                                                P                             P                              P
+Cemeteries                                                                              N                             N                              N
+Detention Facilities                                                                    N                             N                              N
+Mining                                                                                  N                             N                              N
+Wireless Communication Facilities                                                     L[13]                         L[13]                         L[13]
+P = Permitted    L                                                        = Limited    C = Conditional Use     N = Not Permitted
+Footnotes:
+[1] Residential units are permitted in conjunction with a mixed-use development in the NC zone, at a minimum density of 6.97 and a
+maximum density of 8.71 dwelling units/net acre .
+[2] Residential units are permitted as a stand-alone use or as part of a mixed-use development in the CC zone, at a minimum
+density of 16.22 units/net acre and a maximum density of 30.00 units/net acre . Stand-alone residential projects shall have a
+minimum density of 16.22 units/net acre . There is no minimum density requirement when residential units are constructed over first
+floor commercial uses. Residential density for affordable housing may be increased to 50.00 units/net acre pursuant to §
+17.7.410   Table 7-2 Tier 2.
+[3] Home occupations permitted as an accessory use to residential development , subject to compliance with the home occupation
+standards in Article 7.
+[4] Bed & breakfast inn limited to five guest rooms in the NC zone, subject to compliance with the bed & breakfast inn standards in
+Article 7.
+[5] Recreational Vehicle Parks require obtaining a conditional use permit and compliance with the requirements of §§ 17.5.500 et
+seq. All other commercial lodging uses are permitted.
+[6] Restaurants are permitted in the NC zone (drive-through service is prohibited).
+[7] Cannabis retailers are prohibited in the Neighborhood Commercial zone district and conditionally permitted within the Community
+Commercial zone district, consistent with the locational requirements of State law and compliance with the requirements of §
+17.8.1100.
+[8] Outdoor sales in the NC zone are limited to plants and produce. Outdoor sales areas in the CC zone must be set back at least
+ten feet from street  lot lines and lot lines abutting residential zones and the setback area must be landscaped.
+ [9] Cleaning, sales and repair of motor vehicles and light equipment is permitted outright in the CC zone; sales and rental of heavy
+ vehicles and farm equipment and/or storage of recreational vehicles and boats permitted with conditional use approval.
+ [10] Automobile service station in the NC zone is limited to fuel sales and incidental repair service.
+ [11] As a conditional use pursuant to §§ 17.2.200 et seq., light industrial uses limited within a building no larger than 5,000 square
+ feet in size with no visible emissions or odor outside the building , and with the added criteria that such use does not detract from the
+ commercial viability of the area.
+ [12] Medical cannabis dispensaries must be located consistent with the requirements of state law and comply with the provisions of
+ § 17.8.1100 of this Code. Medical cannabis dispensary are classified as a conditional use .
+ [13] Wireless communication facilities are regulated by the standards in Article 7.
+ [14] Residential and day care uses - Existing uses are permitted outright.
+ [15] Use is only permitted within a Village Center of a Mixed Use Planned Development approved in accordance with § 17.4.300.
+ [16] Restricted to uses existing as of 03/28/2016.
+ [17] Cannabis testing laboratories are prohibited in the NC and NMU and are conditional uses in the CC zone.
+ [18] Lot area per unit shall not exceed 4,000 square feet.
+ [19] Seasonal Shelters must be located consistent with the provisions of §§ 17.2.900 et seq. and §§ 17.5.600 et seq. of this Code.
+ [20] Entertainment-oriented facilities may be permitted as an accessory use. Events of 500 or more spectators shall require a
+ temporary use permit.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2015-2, passed 4-27-2015; Ord. 2016-3, passed 3-28-2016;
+Ord. 2016-7, passed 3-28-2016; Ord. 2017-12, passed 11-27-2017; Ord. 2018-5, passed 9-10-2018; Ord. 2019-05, passed 6-24-2019;
+Ord. 2019-10, passed 9-23-2019; Ord. 2020-05, passed 11-9-2020; Ord. 2022-01, passed 5-9-2022; Ord. 2022-03, passed 8-22-2022;
+Ord. 2023-03, passed 5-22-2023)
+
+§ 17.3.330 COMMERCIAL AND MIXED-USE ZONE DEVELOPMENT STANDARDS.
+
+       A.   Purpose. The development standards for the commercial and mixed use zones are intended to promote efficient site planning,
+control the overall scale of buildings and promote streetscapes that are consistent with the desired character of the zones.
+   B.   Development standards. Development standards for the NC, CC and NMU zones are summarized below:
+
+                                             Table 3-9 Commercial Zones: Dimensional Requirements.
+
+                 STANDARD                                           NC                                    CC                                    NMU
+
+                                             Table 3-9 Commercial Zones: Dimensional Requirements.
+
+                 STANDARD                                           NC                                    CC                                    NMU
+
+ Maximum Use Size                                            FAR of 0.4:1[1]                        No maximum                             No maximum
+ Minimum Lot Size                                          5,000 square feet                      5,000 square feet                       No minimum[5]
+ Minimum Lot Width                                                50 feet                               50 feet                           No minimum[5]
+ Minimum Lot Depth                                               100 feet                                None                             No minimum[5]
+ Minimum Setbacks [2]                                                                                                                     No minimum[5]
+ - Front                                                           None                                  None                             No minimum[5]
+ - Interior Side                                                   None                                  None                             No minimum[5]
+ - Corner (street side)                                            None                                  None                             No minimum[5]
+ - Rear                                                            None                                  None                             No minimum[5]
+ Maximum Setback                                                  14 feet                          See footnote [3]                       No minimum[5]
+ Maximum Building Height [4]                                      35 feet                               45 feet                         35 feet 45 feet[6]
+ Minimum Landscaped Area                                       15% of site                            15% of site                         No minimum[5]
+ Footnotes:
+ [1]   Gross floor area per site is capped at 10,000 square feet.
+ [2]   New   development in the NC and CC zones is subject to Design Review and the Screening & Buffering standards in Article 8.
+ Side or rear  yard  setbacks are required where the NC or CC zone abuts a Residential zone, pursuant to § 17.8.425.
+ [3]                 To ensure that new development is oriented to the street , maximum building  setback standards are established in the CC zone,
+ as follows:
+    a.   For sites with one building , a minimum of twenty feet or 50% of the face of the building , whichever is greater, shall not exceed
+ the maximum front  yard  setback of 30 feet. The primary entrance shall be contained within that portion of the building meeting the
+ maximum setback requirement.
+    b.   For sites with more than one building , the primary entrance of the building with the largest square footage shall be set back no
+ more that 10% of the depth of the average depth of the lot or 50 feet, whichever is lesser. Satellite buildings shall comply with the
+ setback requirement of (a) above.
+    c.                     There is no maximum setback for the area east of Oak Street.
+ [4]                A step-down in building heights may be required when a new commercial building in the CC zone is proposed within 20 feet of a
+ lower density residential zone (SR, R-10, R-7 and R-5). The need for a step-down in building heights to provide privacy, access to
+ sunlight and a transition between zones shall be evaluated in the Design Review Process. The screening and buffering standards in
+ Article 8 will be used as a guideline.
+ [5]   New   development in the NMU Zone requires approval of a Mixed Use Planned Development (MUPD) in accordance with §
+ 17.4.300. Development standards are established through the MUPD process.
+ [6]   Maximum 45-foot       building height allowed only within a Village Center with approved MUPD.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2016-3, passed 3-28-2016; Ord. 2020-05, passed 11-9-2020;
+Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.340 COMMERCIAL ZONE DESIGN STANDARDS AND GUIDELINES.
+
+   Commercial development in the NC and CC zones is subject to the design review process in                          Article 2 and standards in Article 8 .
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+                                                                 TOWN CENTER ZONES
+
+§ 17.3.400 PURPOSE.
+
+       The purpose of the Town Center zones is to implement the Forest Grove Town Center Plan and to reinforce the historic role of the
+downtown as the civic, financial and business center. Two Town Center zones are adopted to reflect the distinctions between different
+areas of the Town Center and to focus pedestrian-oriented retail uses to the traditional downtown core along Main Street. Specific
+development and design standards are adopted for the Town Center zones to reflect the established storefront character of the area
+and to enhance an active and attractive pedestrian environment for shoppers, employees and residents.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+§ 17.3.410 LIST OF TOWN CENTER ZONES.
+
+       A.   Town Center Core (TCC). The Town Center Core zone encompasses the traditional downtown core along Main Street. The
+purpose of this zone is to provide a concentration of retail and office uses in a defined area. Retail, service uses are required on the
+ground floor, with an emphasis on those uses that serve a walk-in clientele. Office and/or residential uses are allowed on upper floors.
+The design standards for this zone require a continuous storefront facade featuring streetscape amenities for the pedestrian.
+   B.   Town Center Transition (TCT). The Town Center Transition zone is established to increase employment and housing
+opportunities in close proximity to the Town Center Core. A mix of retail, office, light industrial and residential uses are allowed in the
+TCT zone, but ground floor retail uses are permitted but not required. Consistent streetscape improvements such as street lighting,
+street  trees and sidewalks will link the Town Center Transition zone with the Town Center Core.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+§ 17.3.420 USE REGULATIONS.
+
+   Refer to Article 12 for characteristics of uses included in each of the Use Categories.
+       A.   Permitted uses . Uses allowed in the Town Center zones are listed in Table 3-10 with a “P”. These uses are allowed if they
+comply with the development standards and other regulations of this Code.
+   B.   Limited uses. Uses that are allowed subject to specific limitations are listed in Table 3-10 with an “L”. These uses are allowed if
+they comply with the limitations listed in the footnotes to the table and the development standards and other regulations of this Code.
+   C.   Conditional uses . Uses that are allowed if approved through the conditional use process are listed in Table 3-10 with a “C”.
+These uses are allowed provided they comply with the conditional use approval criteria, the development standards, and other
+regulations of this Code. The conditional use process and approval criteria are stated in § 17.2.200.
+   D.   Not permitted uses . Uses listed in Table 3-10 with an “N” are not permitted. Existing uses may be subject to §§ 17.7.100 et. seq.
+Nonconforming  Development .
+   E.   Accessory uses . Uses that are accessory to a primary use are allowed if they comply with specific regulations for accessory
+uses and all development standards.
+
+                                                        Table 3-10: Town Center Zones Use Table
+
+                                   USE CATEGORY                                                          TC - Core                        TC - Transition
+
+                                                        Table 3-10: Town Center Zones Use Table
+
+                                   USE CATEGORY                                                          TC - Core                        TC - Transition
+
+ RESIDENTIAL
+Household Living                                                                                    L[1]                              L[1]
+Group Living                                                                                        P[1]                                P
+Transitional Housing                                                                                 N                                 C
+Home Occupation                                                                                     L[2]                              L[2]
+Bed and Breakfast                                                                                  C[2]                                 P
+HOUSING TYPES
+Single Units, Detached                                                                               N                                 N
+Single Units, Attached                                                                               N                                  P
+Accessory Units                                                                                      N                                 N
+Duplexes                                                                                             N                                  P
+Manufactured Dwellings                                                                               N                                 N
+Manufactured Dwelling Park                                                                           N                                 N
+Multi-Family Units                                                                                   P                                  P
+CIVIC/INSTITUTIONAL
+Basic Utilities                                                                                      P                                  P
+Major Utility Transmission Facilities                                                                C                                 C
+Colleges                                                                                             C                                 C
+Community Recreation                                                                                 N                                  P
+Cultural Institutions                                                                                P                                  P
+Day Care                                                                                             P                                  P
+Emergency Services                                                                                   C                                 C
+Postal Services                                                                                      C                                  P
+Religious Institutions                                                                               C                                  P
+Schools                                                                                              C                                 C
+Seasonal Shelters                                                                                  L[16]                             L[16]
+Social/Fraternal Clubs/Lodges                                                                        C                                  P
+COMMERCIAL
+Commercial Lodging                                                                               L[4][17]                           L[4][17]
+Eating and Drinking Establishments                                                                  P[5]                              P[5]
+Entertainment-Oriented:
+- Major Event Entertainment                                                                          N                                 C
+- Outdoor Entertainment                                                                              N                                 C
+- Indoor Entertainment                                                                               P                                  P
+General Retail:
+- Sales-Oriented                                                                                  C/P[7]                             C/P[7]
+- Personal Services                                                                                  P                                  P
+- Repair-Oriented                                                                                    P                                  P
+- Bulk Sales                                                                                        L[6]                              L[6]
+- Outdoor Sales                                                                                      N                                 N
+- Animal-Related                                                                                     N                                 N
+Medical Centers                                                                                      N                               C/P[7]
+Motor Vehicle Related:
+- Motor Vehicles Sale/Rental                                                                         N                               C[13]
+- Motor Vehicle Servicing/Repair                                                                     N                               C[14]
+- Motor Vehicle Fuel Sales                                                                           N                               C[15]
+Non-Accessory Parking                                                                                N                                 C
+Office                                                                                              L[3]                                P
+Self-Service Storage                                                                                 N                                 N
+INDUSTRIAL
+Industrial Services                                                                                  N                                 N
+Manufacturing and Production:
+- Light Industrial                                                                                   N                                 C
+ - General Industrial                                                                                         N                                    N
+ Call Centers                                                                                                L[9]                                 L[9]
+ Railroad Yards                                                                                               N                                    N
+ Research and Development                                                                                     N                                    C
+ Warehouse/Freight Movement                                                                                   N                                    N
+ Waste-Related                                                                                                N                                    N
+ Wholesale Sales                                                                                              N                                    N
+ OTHER
+ Agriculture/Horticulture                                                                                     N                                    N
+ Cemeteries                                                                                                   N                                    N
+ Detention Facilities                                                                                         N                                    N
+ Mining                                                                                                       N                                    N
+ Wireless Communication Facilities                                                                          L[10]                                L[10]
+ Information                                                                                              L[11][12]                              L[11]
+ P = Permitted    L                                                        = Limited       C = Conditional Use      N = Not Permitted
+ Footnotes:
+ [1] New dwellings in the TCC zone are only permitted on or above the 2nd floor. There are no minimum density requirements when
+ housing is part of a mixed-use  building . In the TCT Zone new dwellings are permitted as “stand-alone” developments or as part of
+ mixed-use developments , but must meet density requirements.
+ [2] Home occupations are permitted as an accessory use to residential uses, subject to compliance with the home occupation
+ standards in Article 7.
+ [3] Offices only permitted as part of a ground-floor retail or personal service use or as a stand-alone use above the first floor in the
+ TC-Core zone.
+ [4] Recreational vehicle parks are prohibited in all districts.
+ [5] Drive through service is prohibited from restaurants in the TC-Core and TC-Transition zones.
+ [6] Bulk sales stores with a ground floor building footprint smaller than 10,000 square feet are permitted. All merchandise must be
+ enclosed within a building . All other bulk sales are prohibited.
+ [7] Medical cannabis dispensary and cannabis retailers are conditionally permitted consistent with the locational requirements of
+ state law and in compliance with the requirements of § 17.8.1100 of this Code.
+ [8] Permitted where there are no off-premises impacts and no product is transported from the site . Centers with any offsite impacts
+ or transport products from the site are to be located in either Light or General Industrial districts.
+ [9] Call Centers shall not be allowed on the ground floor in the TC-Core Zone District.
+ [10] Wireless communication facilities are regulated by the standards in Article 7.
+ [11] Permitted where there are no off premise impacts.
+ [12] Information business is not allowed on the ground floor in the TC-Core Zone District.
+ [13] Motor Vehicle Sales/Rental uses may be allowed as a conditional use if conducted entirely indoors.
+ [14] Motor Vehicle Servicing/Repair uses existing as of 03/28/2016 are allowed to continue and may expand within the boundaries of
+ the existing lots 1N4 36B-2900, 1N4 36B- 2901, and 1N4 36B-3000 with conditional use approval. All other Motor Vehicle
+ Servicing/Repair uses are prohibited.
+ [15] Motor Vehicle Fuel Sales uses existing as of 03/28/2016 are allowed to continue and may expand within the boundaries of the
+ existing lot 1S3 6BA-1300 with conditional use approval. All other Motor Vehicle Fuel Sales uses are prohibited.
+ [16] Seasonal Shelters must be located consistent with the provisions of §§ 17.2.900 et seq. and §§ 17.5.600 et seq. of this Code.
+ [17] Entertainment-oriented facilities may be permitted as an accessory use. Events of 500 or more spectators shall require a
+ temporary use permit.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2015-2, passed 4-27-2015; Ord. 2016-7, passed 3-28-2016;
+Ord. 2019-05, passed 6-24-2019; Ord. 2019-10, passed 9-23-2019; Ord. 2022-01, passed 5-9-2022; Ord. 2022-03, passed 8-8-2022)
+
+§ 17.3.430 TOWN CENTER ZONE DEVELOPMENT STANDARDS.
+
+       A.   Purpose. The development standards are intended to promote efficient use of land and more intensive development . The
+standards establish minimum and maximum building heights and maximum building  setbacks to reinforce the scale and storefront
+character of existing historic buildings and to support a pedestrian-oriented environment.
+   B.   Development Standards. Development standards for the Town Center Core (TCC) and Town Center Transition (TCT) zones are
+summarized below.
+
+                      Table 3-11: Town Center Zones Dimensional Requirements
+
+                 STANDARD                                         TCC                                 TCT
+
+                      Table 3-11: Town Center Zones Dimensional Requirements
+
+                 STANDARD                                         TCC                                 TCT
+ Floor Area Ratio [1]
+ - Minimum                                                         1:1                                0.5:1
+ - Maximum                                                         4:1                                 4:1
+ Building Height (all parts)
+ - Minimum                                                      2 stories                            16 feet
+ - Maximum                                                      4 stories                           4 stories
+ Residential Density [2]
+ - Minimum                                                        None                        16.22 units/acre
+ - Maximum                                                 40 units/acre [7]                   40 units/acre [7]
+ Front  Setback [3]
+ - Minimum                                                          0                                   0
+ - Maximum                                                       15 feet                             15 feet
+ Side and Rear Setback [4]                                          0                                   0
+ Parking[5]                                                     Exempt                              Exempt
+ Landscaping[6]                                                5% of lot                           5% of lot
+ Footnotes:
+ [1] Floor area ratio is defined as the ratio of building square footage to site square footage. For
+ example, a 5,000 square foot building is required on a 5,000 square foot site (FAR of 1:1); a
+ 20,000 square foot building is allowed (FAR of 4:1).
+ [2] All densities are based on net acres .
+ [3] A larger front  yard  setback may be approved through Design Review if the setback area
+ incorporates enhanced pedestrian spaces and amenities such as plazas, arcades, courtyards,
+ outdoor cafes, widened sidewalks, benches, shelters, street furniture, public art or kiosks. No
+ parking is allowed between a building and the public right-of-way.
+ [4] Side and rear  yard  setbacks may be required through Design Review when needed to
+ provide a transition between zones or different land uses. The screening and buffering standards
+ in Article 8 will be used as a guideline.
+ [5] Except for multi-family residential uses, off-street parking is not required in the Town Center
+ Zones. When off-street parking is provided, it shall be located to the side or rear of buildings , in
+ shared parking lots or in parking structures . Parking and/or maneuvering areas shall not be
+ located between the front  facade of the building and the street /sidewalk. Parking for multi-
+ family residential uses shall be provided in accordance with Table 8-4 in § 17.8.515.
+ [6] Required landscaping in the Town Center zones may include planters, hanging baskets and
+ architectural features such as benches and water fountains that are supportive of the Town
+ Center pedestrian environment. Jointly improved landscaped areas are encouraged to facilitate
+ continuity of landscape design.
+ [7] Residential density may be increased above the maximum in accordance with the density
+ incentives in § 17.7.400. Minimum density does not apply to projects on sites which are less
+ than one-half-acre in net area or which include a mix of uses.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.440 TOWN CENTER ZONE DESIGN STANDARDS AND GUIDELINES.
+
+   Development in all       Town Center Zones is subject to the design review process provided in Article 2 and standards provided in Article
+8.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+                                                                    INDUSTRIAL ZONES
+
+§ 17.3.500 PURPOSE.
+
+       The City of Forest Grove has established two industrial zones to implement the Industrial designation of the Comprehensive Plan .
+   Non-industrial uses are restricted to protect industrial lands for employment and to minimize land use conflicts.
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+§ 17.3.510 LIST OF INDUSTRIAL ZONES.
+
+       A.   Light Industrial (LI). The LI zone is intended for a wide variety of manufacturing and other industrial uses with controlled external
+impacts. These types of industries are often involved in the secondary processing of materials into components, the assembly of
+components into finished products, transportation, communication and utilities, wholesaling and warehousing. Industrial activities occur
+within enclosed buildings . On a limited basis, supporting commercial and office uses are permitted in the LI zone.
+   B.   General Industrial (GI). The GI zone is intended for industrial uses that are generally not compatible with residential development
+because of their operational characteristics. This district is also intended for uses that may require extensive outdoor areas to conduct
+business activities or for product storage or display. General industrial uses include those involved in the processing of raw materials
+into refined products and/or industrial uses that have external impacts. The purpose of this district is to permit the normal operations of
+any industry that can meet and maintain compliance with established state and federal performance standards. The district is intended
+to contain supportive retail development . Commercial or retail uses that do not primarily serve the needs of people working or living in
+the employment and industrial areas are prohibited in this district. New residential uses are not permitted in the GI zone.
+   C.   Business Industrial Park (BIP). The BIP zone is intended to implement the Campus Employment designation of the Forest Grove
+Comprehensive Plan through the identification of allowed uses and the establishment of development standards. The BIP zone allows
+a mixture of light industrial, employment and office uses, together with some small-scale commercial uses with controlled external
+impacts. The development standards within the zone require well-landscaped, attractive and cohesive developments .
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+
+§ 17.3.520 USE REGULATIONS.
+
+   Refer to Article 12 for information on the characteristics of uses included in each of the Use Categories.
+       A.   Permitted uses . Uses allowed in the Industrial zones are listed in Table 3-12 with a “P”. These uses are allowed if they comply
+with the development standards and other regulations of this Code.
+   B.   Limited uses. Uses that are allowed subject to specific limitations are listed in Table 3-12 with an “L”. These uses are allowed if
+they comply with the limitations listed in the footnotes to the table and the development standards and other regulations of this Code.
+   C.   Conditional uses . Uses that are allowed if approved through the conditional use process are listed in Table 3-12 with a “C”.
+These uses are allowed provided they comply with the conditional use approval criteria, the development standards, and other
+regulations of this Code. § 17.2.200 contains the conditional use process and approval criteria.
+   D.   Prohibited uses. Uses listed in Table 3-12 with an “N” are prohibited. Existing uses may be subject to the regulations of §§
+17.7.100 et. seq. Nonconforming  Development .
+   E.   Accessory uses . Uses that are accessory to a primary use are allowed if they comply with specific regulations for accessory
+uses and all development standards.
+
+                                                          Table 3-12: Industrial Zones Use Table
+
+                      USE CATEGORY                                                LI                                GI                              BIP
+
+                                                          Table 3-12: Industrial Zones Use Table
+
+                      USE CATEGORY                                                LI                                GI                              BIP
+
+ RESIDENTIAL
+ Household Living                                                                L[1]                              L[1]                               N
+ Group Living                                                                     N                                 N                                 N
+ Transitional Housing                                                             N                                 N                                 N
+ Home Occupation                                                                  N                                 N                                 N
+ Bed and Breakfast                                                                N                                 N                                 N
+ CIVIC/INSTITUTIONAL
+ Basic Utilities                                                                   P                                P                                 P
+ Major Utility Transmission Facilities                                            C                                 C                                 C
+ Colleges                                                                         N                                 N                                 N
+ Community Recreation                                                             N                                 N                                 C
+ Cultural Institutions                                                            N                                 N                                 C
+ Day Care                                                                        L[2]                              L[2]                             L[2]
+ Emergency Services                                                               C                                 C                                 C
+ Postal Services                                                                  C                                 N                                 C
+ Religious Institutions                                                           N                                 N                                 N
+ Schools                                                                         L[3]                              L[3]                             L[3]
+ Social/Fraternal Clubs/Lodges                                                    N                                 N                                 N
+ COMMERCIAL
+ Commercial Lodging                                                               N                                 N                                 N
+Eating & Drinking Establishments                                               L[4]                              L[4]                             L[4]
+Entertainment-Oriented:
+- Major Event Entertainment                                                      N                                N                                N
+- Outdoor Entertainment                                                          N                                N                                N
+- Indoor Entertainment                                                           N                                N                                C
+General Retail:
+- Sales-Oriented                                                                 N                               L[4]                             L[4]
+- Personal Services                                                              N                                N                              L[10]
+- Repair-Oriented                                                                N                                N                                 P
+- Bulk Sales                                                                     N                                N                                N
+- Outdoor Sales                                                                  N                                N                                N
+- Animal-Related                                                                 N                                N                                N
+Medical Centers                                                                  N                                N                                C
+Motor Vehicle Related:
+- Motor Vehicles Sale/Rental                                                     N                                N                                N
+- Motor Vehicle Servicing/Repair                                                 N                                N                                N
+- Motor Vehicle Fuel Sales                                                       N                                N                                N
+Non-Accessory Parking                                                            N                                N                                N
+Office                                                                         L[5]                              L[5]                            L[11]
+INDUSTRIAL
+Industrial Services                                                            L[6]                               P                               L[6]
+Manufacturing and Production:
+- Light Industrial                                                            P[7,8]                           P[7,8]                            L[7,8]
+- General Industrial                                                             N                                P                              L[7,8]
+- Medical and Recreational Cannabis Processors                                   N                                C                                N
+Call Centers                                                                     P                                P                                 P
+Railroad Yards                                                                   N                                P                                N
+Research and Development                                                         P                                P                                 P
+Warehouse/Freight Movement                                                   P/C(X)                            P/C(X)                           P/C(X)
+Waste-Related                                                                    C                                C                                C
+Wholesale Sales                                                             P[8]/C(Y)                        P[8]/C(Y)                             C
+OTHER
+Agriculture/Horticulture                                                       P[8]                              P[8]                               P
+- Medical and Recreational Cannabis Producers                                    N                                N                                N
+ (Outdoor)
+- Medical and Recreational Cannabis Producers                                    C                                C                                N
+ (Indoor)
+Cemeteries                                                                       N                                N                                N
+Detention Facilities                                                             C                                P                                C
+Mining                                                                           N                                C                                N
+Wireless Communication Facilities                                              L[9]                              L[9]                             L[9]
+Information                                                                      P                                P                                 P
+P = Permitted    L                                                        = Limited    C = Conditional Use     N = Not Permitted
+X = Cannabis facilities including warehousing requires a conditional use permit
+Y = Wholesale activities for cannabis requires a conditional use permit in the LI and GI zone
+Footnotes:
+[1] One dwelling is permitted for a watchman employed on the premises.
+[2] On-site day care for employees is permitted in the LI and GI zones. Conditional use permit approval is required for a day care
+facility that is intended to serve more than on-site employees .
+[3] Educational uses for high school or college level programs governed by O.R.S. Chapter 335 comprising no more than 20% of the
+floor space of a building owned by a governmental agency shall be permitted provided that the following are met: (1) the use is
+separated from all industrial activities located on the site ; (2) the use is located totally within a building ; and (3) hours of operation
+are limited from 7:00 a.m. to 7:00 p.m.
+[4] Supportive retail or commercial use , such as convenience store, coffee shop, deli or business service, up to 3,000 square feet
+per use , permitted if the Director finds that it primarily serves the needs of the people working or living in the industrial area (drive-
+through prohibited). Employee cafeterias are permitted as an accessory uses .
+ [5] In the LI zone, up to 50% and in the GI zone, up to 20% of the total floor area of the development may consist of executive and
+ administrative offices if the development , in its entirety, is traded sector or other industrial use . Stand-alone offices in association
+ with uses allowed in the LI but are at other locations are allowed in that district. Multiple tenant office buildings are prohibited.
+ [6] Industrial services in the LI and BIP zones must take place within an enclosed building .
+ [7] All processing and manufacturing must take place within a building or enclosed structure . Outdoor storage of raw materials,
+ finished products and vehicles is prohibited.
+ [8] Industrial users may have up to 5,000 square feet but no more than 40% of the total floor area of the operation devoted to selling
+ the product the company manufactures.
+ [9] Wireless communication facilities are regulated by the standards in Article 7.
+ [10] Personal services limited to 3,000 square feet in conjunction with larger uses.
+ [11] Limited to corporate offices where the majority of traffic generated comes from employees and not the general public.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2019-05, passed 6-24-2019; Ord. 2022-01, passed 5-9-2022;
+Ord. 2023-03, passed 5-22-2023)
+
+§ 17.3.530 INDUSTRIAL ZONE DEVELOPMENT STANDARDS.
+
+       The development standards listed below are applicable to all development within the Light Industrial, General Industrial and Business
+Industrial Park zones. Development within these zones shall also comply with all other applicable requirements of this Code, including
+the general development standards in Article 8.
+
+                                                Table 3-13: Industrial Zone Dimensional Requirements
+
+                          STANDARD                                                 LI                                GI                               BIP
+
+                                                Table 3-13: Industrial Zone Dimensional Requirements
+
+                          STANDARD                                                 LI                                GI                               BIP
+
+ Minimum Lot Size                                                       10,000 square feet                10,000 square feet                20,000 square feet
+ Minimum Lot Width                                                             100 feet                          100 feet                          100 feet
+ Minimum Lot Depth                                                               None                              None                              None
+                                                                                                                                               Front : 20 feet
+ Minimum Yard  Setbacks [1]                                                      None                              None                    Interior side: 10 feet
+                                                                                                                                               Rear : 10 feet
+ Maximum Building Height [2]                                                     None                              None                             45 feet
+ Maximum Building Coverage                                                                                                                           50%
+ Minimum Landscaping                                                                                                                                 15%
+ Footnotes:
+ [1] A setback and buffer may be required where a LI or GI boundary abuts a less intensive zone. See screening and buffering
+ standards in Article 8. When an industrial site is separated from a residential zone by either a dedicated public street , or a railroad
+ main line or spur track, no setback shall be required in that yard adjacent to the residential zone.
+ [2] Building height unlimited per the Building Code with the installation of a sprinkler system approved by the Forest Grove Fire
+ Department in all buildings over two stories.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2022-01, passed 5-9-2022)
+
+§ 17.3.540 ADDITIONAL INDUSTRIAL ZONE STANDARDS.
+
+       A.   Site plan review required. Development in the LI, GI and BIP zones is subject to a Type II site plan review process.
+   B.   Parking. Parking, loading and unloading areas shall not be located within a required setback area.
+   No loading or unloading facilities shall be located adjacent to a residential district if there is an alternative location of adequate size
+for loading and unloading facilities that is not adjacent to a residential district.
+   Of      f-street surface parking shall not occupy more than 33% of the public street  frontage . Where a site has frontage along a side
+street , a surface parking lot may occupy more than 33% of the side street  frontage . Parking areas located along a public street
+ frontage shall be screened with any one or combination of the following techniques: solid perimeter wall, earthen berm or evergreen
+hedge with a minimum spacing of three feet and maximum height of five feet. Parking areas shall be landscaped as required in §
+17.8.415.
+   C.   Performance standards. No land or structure in the LI, GI and BIP zones shall be used or occupied unless there is continuing
+compliance with the standards set forth by the Environmental Protection Agency, Oregon Department of Environmental Quality and
+Metro relative to noise, vibration, smoke and particulate matter, odors, heat and glare, and insects and rodents.
+   D.   Solid waste collection areas. Exterior solid waste dumpsters and solid waste collection areas must be screened from the public
+street and any abutting residential, commercial or town center zones.
+   E.   Mechanical equipment. Mechanical equipment located on the ground, such as heating or cooling equipment, pumps or
+generators, must be screened from the street and any abutting residential zones by walls, fences or vegetation tall enough to screen
+the equipment. Mechanical equipment on roofs must be screened from the ground level of any abutting residential zone.
+   F      .   Building  facade and massing.    Where building elevations are oriented to the street , architectural features, such as windows,
+pedestrian entrances, building off-sets, projections, change in materials or change in colors shall be used to break-up building surfaces
+and volumes.
+   Buildings exceeding 100 feet in the horizontal direction facing a public street shall include vertical relief using windows or vertical
+design elements incorporating change in exterior building materials or landscape screening.
+   Recessed entries or canopies shall be used at the entrances of buildings in order to reinforce a pedestrian-scale and to break-up
+large blank walls.
+   G.   Landscaping. Except for driveways and parking areas, the front  setback area along a primary public street  frontage shall be
+landscaped with lawn, trees , hedges or ornamental flowers. Such landscaping shall be maintained in good order.
+   H.   Signage. Pole signs are prohibited within areas zoned as Business Industrial Park. Free standing signs shall be monument -type
+signs no more than five feet in height with a maximum area of 40 square feet including face and pedestal. Multi-tenant complexes shall
+provide unified monument signage for individual tenants near an access point for the complex . Such signs shall comply with the
+requirements of § 17.8.830D. Monument  signs shall be not be placed within any clear vision area required in § 17.8.155.
+   I.   Site circulation. All roadways and drives shall include sidewalks on at least one side of the roadway or drive with the exception of
+vehicle facilities that provide access solely to loading and service areas. All pedestrian connections to the public sidewalk shall include
+canopy  trees spaced at a maximum of 30 feet on-center. Coniferous trees are permitted with approval of the Director . Trees shall be
+placed within planting beds sized appropriately for the tree species using tree planting best practices adopted by the International
+Society of Arboriculture or similar professional organization.
+   J.   Surface water management. When required, on-site surface water management facilities, such as detention ponds and swales,
+shall be incorporated into open space and landscaped areas through the use of unifying landscape elements. The Director shall make
+a determination as to whether the design meets the intent of this standard. The Director ’s determination is appealable to the Planning
+Commission.
+(Ord. 2009-01, passed 3-9-2009)

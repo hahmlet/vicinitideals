@@ -39,6 +39,17 @@ known for certain:
 to a ``nofield`` card, not queues to sort into beforehand. That is why there
 are four and not six.
 
+**Prose cards.** The uncited ledger refuses a long sentence with a measure in it
+and no field behind it, because most such sentences are not standards for us.
+Some are -- West Linn's CDC 38.030.C centreline setback was one -- and
+:mod:`flats.encode.prose_standards` listed them in a ledger no queue read
+(FOLLOWUPS 222-27). They are on cards of their own now: one per section, the
+section's prose lines only, keyed ``<document>#<section>~prose`` so a decision
+already made on the section's other lines neither closes them nor is reopened
+by them. They name no field, so they route like any field-less card --
+``nofield`` in a chapter we quote, ``chapter`` in one we do not -- and are
+ranked with the rest.
+
 Run it::
 
     uv run python -m flats.encode.worklist --counts
@@ -299,6 +310,13 @@ def _num(x: float) -> str:
     return str(int(x)) if float(x).is_integer() else f"{x:g}"
 
 
+#: What a prose card's section carries in its key (FOLLOWUPS 222-27). A
+#: suffix on the section rather than a column: the review inbox and its drain
+#: store a ruling as (path, section) and name it with :func:`card_key`, so the
+#: suffix rides that round trip unchanged.
+PROSE = "~prose"
+
+
 @dataclass(frozen=True, slots=True)
 class Card:
     """One section of code, and the decision it wants."""
@@ -313,15 +331,24 @@ class Card:
     #: across that city, so the city's lots are the lots behind the card.
     lots: int = 0
     ruling: Reading | None = None
+    #: The section's prose lines -- the ones the uncited ledger refuses as
+    #: sentences -- rather than its measured statements. See the module
+    #: docstring.
+    prose: bool = False
+
+    @property
+    def ruling_section(self) -> str:
+        """The section as a ruling names it: a prose card's carries a suffix."""
+        return f"{self.section}{PROSE}" if self.prose else self.section
 
     @property
     def key(self) -> str:
-        return f"{self.layer}|{self.path}#{self.section}"
+        return f"{self.layer}|{self.path}#{self.ruling_section}"
 
     @property
     def card_key(self) -> str:
         """How the rule files name this card: ``<document>#<section>``."""
-        return card_key(self.path, self.section)
+        return card_key(self.path, self.ruling_section)
 
     @property
     def doc(self) -> str:
@@ -534,7 +561,7 @@ def ledger(
     global _LEDGER
     if _LEDGER is None:
         chosen = layers if layers is not None else load_rules()
-        _LEDGER = survey(list(chosen.values()), store or ProvenanceStore())
+        _LEDGER = survey(list(chosen.values()), store or ProvenanceStore(), both=True)
     return _LEDGER
 
 
@@ -560,7 +587,7 @@ def cards(
     """
     store = store or ProvenanceStore()
     if rows is None:
-        rows = survey([layer], store)
+        rows = survey([layer], store, both=True)
     rows = [r for r in rows if r.layer == layer.layer]
     if not rows:
         return []
@@ -570,19 +597,21 @@ def cards(
     by_layer = lots if lots is not None else _lots_by_layer()
     extra = overrides or {}
 
-    grouped: dict[tuple[str, str], list[Uncited]] = defaultdict(list)
+    # A section's prose lines are a card of their own (FOLLOWUPS 222-27).
+    grouped: dict[tuple[str, str, bool], list[Uncited]] = defaultdict(list)
     for row in rows:
-        grouped[(row.path, row.section)].append(row)
+        grouped[(row.path, row.section, row.prose)].append(row)
 
     out: list[Card] = []
-    for (path, section), group in grouped.items():
+    for (path, section, prose), group in grouped.items():
         group = sorted(group, key=lambda r: r.line)
-        name = card_key(path, section)
+        name = card_key(path, f"{section}{PROSE}" if prose else section)
         out.append(
             Card(
                 layer=layer.layer,
                 path=path,
                 section=section,
+                prose=prose,
                 kind=_kind(group, path in quoted_docs),
                 ruling=extra.get(name) or layer.readings.get(name),
                 lines=tuple(
@@ -838,7 +867,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     layers = load_rules()
     store = ProvenanceStore()
-    ledger = survey(list(layers.values()), store)
+    ledger = survey(list(layers.values()), store, both=True)
 
     if "--audit" in args:
         report = audit(layers, store, rows=ledger)

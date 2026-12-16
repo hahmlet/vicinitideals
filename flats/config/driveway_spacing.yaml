@@ -41,7 +41,13 @@
 # West Linn's Local Commercial Street 50 ft, TSP Table 15): the pod has one
 # driveway, and the neighbours' driveways are not mapped. On every class
 # above a local street a printed driveway-to-driveway figure bars the
-# frontage. Durham 3.7.1.7 stays its own check (flats/geom/durham_apron.py).
+# frontage. Steph 2026-12-10 (rulings.yaml
+# 2026-12-10-neighbour-driveway-gap-flag): a gap to a NEIGHBOUR's driveway
+# is GREEN with a flag, never checked as a fail: the places whose code asks
+# one on a local street (Portland TRN-10.40 5 ft, Clackamas County 25,
+# Canby 10, Estacada 10, Sandy 20, West Linn 50, Wilsonville TC 100,
+# Fairview 50, Hillsboro 2 ft of curb) are in neighbour_driveways.yaml and
+# raise NEIGHBOUR-DRIVEWAY-GAP. Tualatin's 40 ft is the same property's. Durham 3.7.1.7 stays its own check (flats/geom/durham_apron.py).
 # Gresham PWS 6.03 A (no new driveway within 30 ft of a commercial or
 # industrial property line) is not held here: it is a lot-line rule, not a
 # street-class one (FOLLOWUPS 178 hand-off).
@@ -78,6 +84,15 @@
 # street may sit at the top of a "T" with a `cross` street, inside the stem's
 # pavement prolonged, in place of that intersection's separation; taken
 # only where every condition is measured (driveway_spacing.t_top_half).
+# `across_t` (Portland, Steph 2026-12-09; Hillsboro, Oregon City and, inside
+# its `zone_relief`, Beaverton's plex zones, coordinator 2026-12-11, codes
+# measuring from a point on the lot's own side; Gresham, West Linn,
+# Gladstone, Fairview and Beaverton's other zones, Steph 2026-12-11, codes
+# measuring from the side street's curb or edge): a junction where every
+# crossing line is proven to run off to the far side of the frontage street
+# (the lot facing the top of a "T") is not spaced from. Codes that count
+# accesses "on both sides of the road" (Clackamas County, Sherwood) carry no
+# `across_t`.
 # `county_roads` (Canby): a county road inside the city is read by the
 # county entry `rules_of` too (its map and rules), and a frontage on one
 # takes the stricter answer of the two (blocked over unread over clear).
@@ -154,6 +169,17 @@ jurisdictions:
     # townhouses through 430-84.4 B(5) (#L876-L878) and which the quadplex
     # sentence prints (430-84.middle-housing.txt#L235-L237). Read as 501-8.5 B.
     # Nothing below encodes the townhouse sentence; this is the citation only.
+    # Not held, checked 2026-12-10 (cards-live-wash, card-readings work
+    # order 7): 501-8.5 B(2)'s Neighborhood Route gate, "Uses with less than
+    # 70 feet of frontage shall not be permitted a permanent single or
+    # separate direct access" (501/501-8.txt#L259-L262), is part of B, which reaches middle housing only through
+    # 430-84.3 B(4); (4)(b) and (c)(iii) give a lot on local streets or
+    # neighborhood routes its approaches outright (cdc.430-84.middle-
+    # housing.txt#L225-L245) and 430-84.4 B(5)(a) the townhouse its own
+    # (#L371-L377). The 2026-10-06 note on corner_access_street in
+    # _unincorporated.yaml read B's use gates as standing; its wording was
+    # reconciled with this reading 2026-12-11 (rel19 pack). It only picks
+    # the lower street of two, the cautious side either way.
     applies:
       cite: CDC 501-8.5, for Middle Housing access spacing applies only to Triplexes, Quadplexes and Townhouses in the circumstances of 430-84.3 B(4); 430-84.3 B(4)(c)(ii), a Quadplex on a lot with more than one street frontage, frontages only on collector and/or arterial roads, meets the access spacing of 501-8.5 B
       quote: or/washington/_unincorporated/cdc.501.public-facilities.txt#L876-L878
@@ -481,6 +507,21 @@ jurisdictions:
           cite: BDC Table 60.05.60.2 S12, notwithstanding the corner clearance for driveway standards in the EDM, driveways may be located as close as 3 or 6 feet from property lines depending on sidewalk type classified by the EDM (Table 60.05.60.3 S12.a the same for townhouses)
           quote: or/washington/beaverton/60.05/60.05.60.txt#L397-L399
           quote_also: or/washington/beaverton/60.05/60.05.60.txt#L874-L876
+      # A lot ACROSS the street from a T's stem is not spaced from it in
+      # these zones (`across_t`, coordinator call 2026-12-11 by analogy with
+      # Steph's Portland ruling 2026-12-09-pdx-t-across-let-through,
+      # rulings.yaml 2026-12-11-beaverton-plex-t-across-let-through): S12
+      # measures "from property lines", and the side street's property lines
+      # all lie on the far side of the frontage street from the lot facing
+      # the top of a T. The EDM's own table (other zones) measures from the
+      # "face of curb of intersecting street", which does lie across the
+      # street within reach: Steph let those through too on 2026-12-11 (the
+      # entry's own `across_t` below).
+      across_t:
+        ruling: 2026-12-11-beaverton-plex-t-across-let-through
+        cite: BDC Table 60.05.60.2 S12, notwithstanding the EDM corner clearance, driveways may be located as close as 3 or 6 feet from property lines; a lot facing the top of a T has no property line of the side street on its side of the street (coordinator call by analogy with Steph 2026-12-09)
+        quote: or/washington/beaverton/60.05/60.05.60.txt#L397-L398
+        words: "as close as 3 or 6 feet from property lines"
     # Coverage wave 1 (cov-wash, 2026-12-05). BDC 60.55.35.3.E: "In the
     # Cooper Mountain Community Plan area, vehicular access to Neighborhood
     # Routes west of SW 175th Avenue shall be limited": none between
@@ -508,6 +549,18 @@ jurisdictions:
       cite: EDM 210.21 Table, minimum distance between face of curb of intersecting street and nearside edge of driveway
       quote: or/washington/beaverton/edm.210.21.driveways.txt#L13-L15
       words: "face of curb of intersecting street"
+    # A lot ACROSS the street from a T's stem is not spaced from it
+    # (`across_t`, Steph 2026-12-11, "Yes, let them through", rulings.yaml
+    # 2026-12-11-beaverton-t-across-let-through), carrying the Portland ruling 2026-12-09-pdx-t-across-let-through
+    # here although the EDM measures from the "face of curb of
+    # intersecting street", a curb that lies across the street (the plex
+    # zones keep their own S12 release, zone_relief.across_t). Taken only where every crossing line is proven
+    # to run off to the far side (driveway_spacing.cross_from_across).
+    across_t:
+      ruling: 2026-12-11-beaverton-t-across-let-through
+      cite: EDM 210.21 C, minimum distance between face of curb of intersecting street and nearside edge of driveway; a lot facing the top of a T is let through (Steph 2026-12-11, carrying the Portland ruling of 2026-12-09)
+      quote: or/washington/beaverton/edm.210.21.driveways.txt#L13-L15
+      words: "FACE OF CURB OF INTERSECTING STREET"
 
   or/multnomah/gresham:
     map: street_class_gresham
@@ -593,6 +646,17 @@ jurisdictions:
       words: "Driveway Centerline to Curb Return"
       quote_also: or/multnomah/gresham/pws.txt#L3470
       words_also: "curb return radii between intersecting streets"
+    # A lot ACROSS the street from a T's stem is not spaced from it
+    # (`across_t`, Steph 2026-12-11, "Yes, let them through", rulings.yaml
+    # 2026-12-11-gresham-t-across-let-through), carrying the Portland ruling 2026-12-09-pdx-t-across-let-through
+    # here although PWS Table 6.03 measures from the
+    # intersecting street's curb return, which lies across the street. Taken only where every crossing line is proven
+    # to run off to the far side (driveway_spacing.cross_from_across).
+    across_t:
+      ruling: 2026-12-11-gresham-t-across-let-through
+      cite: Gresham PWS Table 6.03, minimum distance from driveway centerline to curb return; a lot facing the top of a T is let through (Steph 2026-12-11, carrying the Portland ruling of 2026-12-09)
+      quote: or/multnomah/gresham/pws.6.03-6.04.txt#L37
+      words: "Minimum Distance from Driveway Centerline to Curb Return"
 
   or/clackamas/oregon-city:
     map: street_class_oregon_city
@@ -653,6 +717,19 @@ jurisdictions:
       cite: OCMC 16.12.035 A.3, the distance from a street corner to a driveway is measured along the right-of-way from the edge of the intersection right-of-way
       quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L21-L22
       words: "distance from a street corner to a driveway is measured along the right-of-way"
+    # A lot ACROSS the street from a T's stem is not spaced from it
+    # (`across_t`, coordinator call 2026-12-11 by analogy with Steph's
+    # Portland ruling 2026-12-09-pdx-t-across-let-through, rulings.yaml
+    # 2026-12-11-oregon-city-t-across-let-through): A.3 measures from "the
+    # edge of the intersection (on the same side of the road) right-of-way"
+    # (#L21), and the lot facing the top of a T has no intersection edge on
+    # its side of the road. Taken only where every crossing line is proven to
+    # run off to the far side (driveway_spacing.cross_from_across).
+    across_t:
+      ruling: 2026-12-11-oregon-city-t-across-let-through
+      cite: OCMC 16.12.035 A.3, the distance from a street corner to a driveway is measured along the right-of-way from the edge of the intersection right-of-way on the same side of the road; a lot facing the top of a T has no street corner on its side (coordinator call by analogy with Steph 2026-12-09)
+      quote: or/clackamas/oregon-city/16.12/16.12.035.txt#L21
+      words: "on the same side of the road"
 
   or/clackamas/west-linn:
     map: street_class_west_linn
@@ -721,6 +798,17 @@ jurisdictions:
         quote_also: or/clackamas/west-linn/48/48.060.txt#L8,L20
     street_end:
       cite: CDC 48.060 C, no curb cuts closer to an intersecting street right-of-way line than the following
+      quote: or/clackamas/west-linn/48/48.060.txt#L8
+      words: "closer to an intersecting street right-of-way line"
+    # A lot ACROSS the street from a T's stem is not spaced from it
+    # (`across_t`, Steph 2026-12-11, "Yes, let them through", rulings.yaml
+    # 2026-12-11-west-linn-t-across-let-through), carrying the Portland ruling 2026-12-09-pdx-t-across-let-through
+    # here although CDC 48.060 C measures from the
+    # intersecting street's right-of-way line, which lies across the street. Taken only where every crossing line is proven
+    # to run off to the far side (driveway_spacing.cross_from_across).
+    across_t:
+      ruling: 2026-12-11-west-linn-t-across-let-through
+      cite: CDC 48.060 C, no curb cuts closer to an intersecting street right-of-way line than the figure; a lot facing the top of a T is let through (Steph 2026-12-11, carrying the Portland ruling of 2026-12-09)
       quote: or/clackamas/west-linn/48/48.060.txt#L8
       words: "closer to an intersecting street right-of-way line"
 
@@ -883,6 +971,18 @@ jurisdictions:
       cite: FMC 19.162.020 G, driveway accesses separated from other driveways and street intersections
       quote: or/multnomah/fairview/19.162/19.162.020.txt#L101
       words: "separated from other driveways and street intersections"
+    # A lot ACROSS the street from a T's stem is not spaced from it
+    # (`across_t`, Steph 2026-12-11, "Yes, let them through", rulings.yaml
+    # 2026-12-11-fairview-t-across-let-through), carrying the Portland ruling 2026-12-09-pdx-t-across-let-through
+    # here although FMC 19.162.020(G)(1) measures
+    # "from the sides of the driveway/street", the side street's sides lying
+    # across the street (a corner lot stays held by corner_unread). Taken only where every crossing line is proven
+    # to run off to the far side (driveway_spacing.cross_from_across).
+    across_t:
+      ruling: 2026-12-11-fairview-t-across-let-through
+      cite: FMC 19.162.020(G)(1), 50 feet separation from street intersections as measured from the sides of the driveway/street; a lot facing the top of a T is let through (Steph 2026-12-11, carrying the Portland ruling of 2026-12-09)
+      quote: or/multnomah/fairview/19.162/19.162.020.txt#L105
+      words: "as measured from the sides of the driveway/street"
 
   or/washington/sherwood:
     map: street_class_sherwood
@@ -1109,6 +1209,25 @@ jurisdictions:
         quote_also: or/clackamas/canby/cmc.16.10.070.txt#L215,L267-L271,L279
 
   or/clackamas/estacada:
+    # SCOPE, read 2026-12-09 (lane clackamas-small-cards; coverage triage
+    # 232-8b). 16.116.010 opens as the standards "to which partitions and
+    # subdivisions must conform" (16.116.010.txt#L3), but its access item
+    # (D)(5) is written for any access: "New and modified accesses shall
+    # conform to this and other sections of the code" (#L28). The zones that
+    # admit the pod send their development there: D, NCR, MMU and CMU say
+    # "Vehicle access shall conform to EMC 16.116 Design Standards and
+    # Improvements" (16.26/16.26.040.txt#L59, 16.25/16.25.050.txt#L87,
+    # 16.33/16.33.030.txt#L100, 16.37/16.37.060.txt#L73), and R-2, R-3, C-1
+    # and C-2 that "Sidewalks, driveways and service driveways shall conform
+    # to standards established by this code" (16.20/16.20.040.txt#L56,
+    # 16.24/16.24.040.txt#L65, 16.28/16.28.040.txt#L19,
+    # 16.32/16.32.040.txt#L54), and 16.116.010 (D)(5) is the driveway-location
+    # standard this code establishes. So the rows below reach the pod's new
+    # driveway on an existing lot in every admitting zone, settled by reading,
+    # and are applied to every lot (no change to what was built 2026-11-29).
+    # The estacada.yaml card on 16.116.010 ("not_here") is about the two land
+    # division lines it carded (#L107 dead-end streets, #L120 flag-lot staff).
+    #
     # EMC 16.116.010 (C), read 2026-11-29 (FOLLOWUPS 232, rank18 item 8).
     # (C)(1): the distance from a street intersection to a driveway "shall
     # meet the minimum spacing requirements for the street classification
@@ -1159,17 +1278,28 @@ jurisdictions:
     # or drive, drawn grey or not, is "Private" -- the sentence reaches City
     # streets only. Neither ranks: the frontage is unread and, as a cross
     # street, the strictest class. Each held line says why (`held`).
+    #
+    # TWO COLLECTOR ROWS (2026-12-10, lane cards-live-clack): the table prints
+    # 200 ft between private accesses on a major collector (#L10-L11) and
+    # 100 ft on a minor one (#L12-L13). They were one `collector` class held
+    # at 100, so a major-collector frontage reported half its own citation's
+    # figure. Each is its own class now (both still barred; no colour moves).
     map: street_class_estacada
     classes:
       Local: local
-      Minor Collector: collector
-      Major Collector: collector
+      Minor Collector: minor_collector
+      Major Collector: major_collector
       Arterial: arterial
     frontage:
-      collector:
+      major_collector:
+        figure_ft: 200
+        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 200 feet on a major collector
+        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9-L11
+        quote_also: or/clackamas/estacada/16.116/16.116.010.txt#L30
+      minor_collector:
         figure_ft: 100
-        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 200 feet on a major collector and 100 feet on a minor collector
-        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9-L10,L12
+        cite: EMC 16.116.010 (C)(1) and Table 16.116.030, minimum distance between accesses (private) 100 feet on a minor collector
+        quote: or/clackamas/estacada/16.116/16.116.030.txt#L9,L12-L13
         quote_also: or/clackamas/estacada/16.116/16.116.010.txt#L30
     unread:
       arterial:
@@ -1177,7 +1307,7 @@ jurisdictions:
         quote: or/clackamas/estacada/16.116/16.116.010.txt#L25-L26
     from_intersections:
       - driveway_on: [local]
-        cross: [local, collector, arterial]
+        cross: [local, minor_collector, major_collector, arterial]
         figure_ft: 50
         basis: curb_return
         cite: EMC 16.116.010 (C)(2), new property access shall not be permitted within fifty feet of an intersection unless no other reasonable access is available; (C)(1) and Table 16.116.030, local streets 10 feet
@@ -1255,6 +1385,17 @@ jurisdictions:
       cite: PWDS 5 streets 2, no curb cuts closer to an intersecting street right-of-way line than the following
       quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464
       words: "closer to an intersecting street right-of-way line"
+    # A lot ACROSS the street from a T's stem is not spaced from it
+    # (`across_t`, Steph 2026-12-11, "Yes, let them through", rulings.yaml
+    # 2026-12-11-gladstone-t-across-let-through), carrying the Portland ruling 2026-12-09-pdx-t-across-let-through
+    # here although PWDS 5 measures from the
+    # intersecting street's right-of-way line, which lies across the street. Taken only where every crossing line is proven
+    # to run off to the far side (driveway_spacing.cross_from_across).
+    across_t:
+      ruling: 2026-12-11-gladstone-t-across-let-through
+      cite: PWDS 5 streets 2, no curb cuts closer to an intersecting street right-of-way line than the figure; a lot facing the top of a T is let through (Steph 2026-12-11, carrying the Portland ruling of 2026-12-09)
+      quote: or/clackamas/gladstone/pwds.5.streets.txt#L463-L464
+      words: "closer to an intersecting street right-of-way line"
 
   or/clackamas/sandy:
     # SDC 17.98.80 A (lane clack-gaps-1204, 2026-12-04): spacing "shown in
@@ -1283,9 +1424,10 @@ jurisdictions:
     # (street_row_clackamas_city). Every other line -- a county collector
     # or arterial, Highway 26, a street the sources disagree on -- is unread
     # (YELLOW with the flag), the colour the width hold already gives it.
-    # So this entry only adds the local street's 20 ft, measured centre to
+    # So this entry adds the local street's 20 ft, measured centre to
     # centre from every intersecting street (any side, a cross street read
-    # or not); it can hold a lot, never open one.
+    # or not), and 17.98.100 E's 15 ft past the curb return (below); it can
+    # hold a lot, never open one.
     #
     # NOT HELD: the 20 ft between two driveways on a local street (see NOT
     # HELD above); (B)'s engineer approval and (C)'s one access to an
@@ -1302,10 +1444,65 @@ jurisdictions:
         cite: Sandy SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway) on a local street 20 feet, measured from center to center of adjacent approaches; TSP 2023 Table 5 leaves the local street to the Development Code
         quote: or/clackamas/sandy/17.98/17.98.80.txt#L7,L11,L13-L14
         quote_also: or/clackamas/sandy/tsp.2023.access-spacing.txt#L13,L19-L20,L26-L34,L48-L52
+      # SDC 17.98.100 E (lane drive-grade, 2026-12-10, from the card-readings
+      # work order): "The nearest edge of a driveway approach shall be located
+      # a minimum of 15 feet from the point of curvature or tangency of the
+      # curb return on any street" (17.98/17.98.100.txt#L27). Measured past
+      # the cross street's curb return (`curb_return`: its right-of-way line
+      # plus the 35 ft return allowance; Sandy's own minimum curb corner
+      # radius is 28 ft, 17.84/17.84.50.txt#L225), as Sherwood's Point B rule
+      # is. Stricter than the 20 ft centre to centre above wherever both
+      # apply; can hold a lot, never open one. F's cul-de-sac stem-street
+      # return (L33) is the same 15 ft at the same kind of corner.
+      - driveway_on: [local]
+        cross: [local]
+        figure_ft: 15
+        basis: curb_return
+        cite: Sandy SDC 17.98.100 (E), the nearest edge of a driveway approach a minimum of 15 feet from the point of curvature or tangency of the curb return on any street
+        quote: or/clackamas/sandy/17.98/17.98.100.txt#L27
+        quote_also: or/clackamas/sandy/17.84/17.84.50.txt#L225
     street_end:
       cite: SDC Table 17.98.80.A.1, minimum driveway spacing (public street to driveway and driveway to driveway)
       quote: or/clackamas/sandy/17.98/17.98.80.txt#L13
       words: "public street to driveway"
+
+  or/washington/forest-grove:
+    # FGDC 17.8.130 (lane forest-grove-streets, 2026-12-09). C: "No portion
+    # of a curb cut shall be located closer to an intersecting street
+    # right-of-way line than" 100 ft on an arterial of four or more lanes,
+    # 50 ft on a two- or three-lane arterial or a collector, "Twenty feet on
+    # a local street" (17.8/17.8.130.txt#L14-L19). D spaces curb cuts on
+    # arterial and collector streets 85 to 275 ft apart by speed limit
+    # (#L20-L28), a driveway-to-driveway rule no map can show met.
+    #
+    # THE MAP. Forest Grove's TSP Figure 8-1, traced (street_row_forest_grove,
+    # flats/config/areas/or/washington/forest-grove/street-class.geojson):
+    # every line it draws ranks nothing (`classes` empty), so an arterial,
+    # collector or neighborhood route frontage is unread (YELLOW), the colour
+    # the right-of-way width hold already gives it. A street it leaves out
+    # reads local only where Metro and OpenStreetMap both call it residential
+    # (`unlisted`, map_ruling). So this entry only adds C.4's 20 ft from every
+    # intersecting street's right-of-way line on a local frontage (a cross
+    # street read or not); it can hold a lot, never open one.
+    #
+    # NOT HELD: B.1.c's 30 ft between two curb cuts on one lot (the pod has
+    # one); E's discounting of single-family curb cuts (arterial and
+    # collector frontages only, already unread).
+    map: street_row_forest_grove
+    map_ruling: 2026-10-09-quiet-street-both-agree
+    classes: {}
+    unlisted: local
+    from_intersections:
+      - driveway_on: [local]
+        cross: [local]
+        figure_ft: 20
+        basis: right_of_way_line
+        cite: Forest Grove FGDC 17.8.130 C.4, no portion of a curb cut closer to an intersecting street right-of-way line than twenty feet on a local street
+        quote: or/washington/forest-grove/17.8/17.8.130.txt#L14-L15,L19
+    street_end:
+      cite: FGDC 17.8.130 C, no portion of a curb cut located closer to an intersecting street right-of-way line than the figures printed
+      quote: or/washington/forest-grove/17.8/17.8.130.txt#L15
+      words: "closer to an intersecting street right-of-way line"
 
   or/washington/hillsboro:
     # The city's 2022 TSP Figure 5-1 as the layer TSP Roadway Functional
@@ -1382,6 +1579,23 @@ jurisdictions:
       cite: DCS 230.6, the edge of driveway no less than the figure from the point of intersection of right-of-way lines at an intersection, or from the point of curvature of the curb adjacent to any intersection
       quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L37
       words: "point of intersection (Point A) of right-of-way lines"
+    # A lot ACROSS the street from a T's stem is not spaced from it
+    # (`across_t`, coordinator call 2026-12-11 by analogy with Steph's
+    # Portland ruling 2026-12-09-pdx-t-across-let-through, rulings.yaml
+    # 2026-12-11-hillsboro-t-across-let-through): notes 1 and 2 measure from
+    # Point A, "the point of intersection ... of right-of-way lines" (#L28-
+    # L34), the corner where the lot's own right-of-way line meets the side
+    # street's, and the figure draws Point A, Point B and the driveway on one
+    # side of the street (Figure 230.6, the September 2025 PDF, printed page
+    # 72, a drawing the extracted text does not hold). The lot facing the
+    # top of a T has no such point on its side. Taken only where every
+    # crossing line is proven to run off to the far side
+    # (driveway_spacing.cross_from_across).
+    across_t:
+      ruling: 2026-12-11-hillsboro-t-across-let-through
+      cite: Hillsboro Design and Construction Standards Figure 230.6 notes 1 and 2, the edge of driveway measured from the point of intersection (Point A) of right-of-way lines at the intersection; a lot facing the top of a T has no such point on its side of the street (coordinator call by analogy with Steph 2026-12-09)
+      quote: or/washington/hillsboro/dcs.230.6.driveways.txt#L28-L34
+      words: "point of intersection (Point A) of right-of-way lines"
 
   or/multnomah/portland:
     # PCC 17.28.110 (FOLLOWUPS 222, 227): a driveway that does not conform to
@@ -1439,10 +1653,17 @@ jurisdictions:
     # crosswalks lie in the prolongation of the stem's sidewalks, outside its
     # curbs, so the apron must sit inside the stem's pavement prolonged, less
     # 3 ft for Metro's centreline straying off the pavement's middle.
-    # A lot ACROSS the street from a T's stem stays spaced from it (relieved
-    # only by this window): the exception relieves the top of the T, so the
-    # rule reaches it (rulings.yaml 2026-12-07-t-intersection-across-held,
-    # coordinator call).
+    # A lot ACROSS the street from a T's stem is NOT spaced from it
+    # (`across_t`, Steph 2026-12-09, "Let them through"; rulings.yaml
+    # 2026-12-09-pdx-t-across-let-through, overruling the coordinator's
+    # 2026-12-07-t-intersection-across-held): D.1 measures from "the corner
+    # of a lot where two streets intersect" (#L44), and a lot facing the top
+    # of a T has no corner of its own there. Taken only where every crossing
+    # line at the junction is proven to run off to the far side of the
+    # frontage street and none into the lot's (driveway_spacing.
+    # cross_from_across); a short or oblique line, or one running toward the
+    # lot, keeps the junction spaced from. The window above is now reached
+    # only where that proof fails.
     #
     # NOT TAKEN: D.8's narrow corner lot (#L126-L139), which D.1's second
     # bullet (#L48) keeps to "Narrow corner lots ... with a single house";
@@ -1489,6 +1710,11 @@ jurisdictions:
       cross: [local_service]
       cite: PBOT TRN-10.40 D.1, at a T intersection of two Local Service Traffic streets where separation from the property corner is unachievable, a driveway may be sited at the top of the T aligned with the opposing street, not in the legal crosswalk, with no design exception
       quote: or/multnomah/portland/trn-10.40.txt#L50
+    across_t:
+      ruling: 2026-12-09-pdx-t-across-let-through
+      cite: PBOT TRN-10.40 D.1, separation from property corner, measured from the corner of a lot where two streets intersect; a lot facing the top of a T has no such corner (Steph 2026-12-09)
+      quote: or/multnomah/portland/trn-10.40.txt#L44
+      words: "corner of a lot where two streets intersect"
     frontage: {}
     lowest_only:
       order:

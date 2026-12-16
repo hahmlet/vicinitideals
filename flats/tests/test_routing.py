@@ -237,6 +237,27 @@ def rows() -> list[Routing]:
 #: multi-dwelling standards of 33.120.280. The pod is a primary structure;
 #: the pointer reaches a shed or a garage this screen never places.
 OPEN = {
+    # 2026-12-11 (rel19 pack; clackamas-small-cards encoded C-1 off 16.28.040): 16.28.040(5)(3)
+    # puts fences under "clear vision regulations of EMC 16.60.010" (16.28/16.28.040.txt#L27).
+    # The pod builds no fence, and 16.60.010 itself is held in clear_vision (estacada.yaml).
+    "or/clackamas/estacada 16.28.040 -> 16.60.010",
+    # molalla-encode 2026-12-09: three pointers in sections Molalla's values are read from.
+    # 17-2.2.040's preamble ("Except as provided under Section 17-4.3.050") points at lot
+    # size averaging (A: a 20 percent modification granted in a land division, so no relief
+    # to an existing lot) and flag lots (B, held in flag_lot.yaml) (17-4.3/17-4.3.050.txt#L5,L17-L19).
+    "or/clackamas/molalla 17-2.2.040 -> 17-4.3.050",
+    # 17-2.2.050 sends reverse frontage lots to the fence rules of 17-3.4.040: fences and
+    # walls not part of a building (17-3.4/17-3.4.040.txt#L5,L9). The pod builds none.
+    "or/clackamas/molalla 17-2.2.050 -> 17-3.4.040",
+    # 17-3.2.030's orientation standards apply "pursuant to Section 17-3.2.020": to all new
+    # buildings (17-3.2/17-3.2.020.txt#L3). The pod is one; entrance_faces_street is held
+    # unclear off 17-3.2.030 itself, and nothing here loosens it.
+    "or/clackamas/molalla 17-3.2.030 -> 17-3.2.020",
+    # 2026-12-09 (forest-grove-encode): 17.8.515 B's parking minimum and maximum hold "Except
+    # as ... modified under the variance process outlined in § 17.2.700" (17.8.515.txt#L34).
+    # Read: 17.2.700 is the variance and adjustment procedure (17.2.700.txt#L3-L5). The screen
+    # takes no variance (flag plan rulings, 2026-10-02); nothing for the pod.
+    "or/washington/forest-grove 17.8.515 -> 17.2.700",
     # 2026-12-06 (county-cuts): cutting WashCo 408 makes its pointer countable. 408-9.7 sends
     # trees in the right-of-way to 407-3. Read 12-06 (coordinator): 407-3 is procedure only --
     # applicability/exemptions (407-3.1-3.2), submission and tagging (407-3.3-3.4), and removal
@@ -575,10 +596,18 @@ OPEN = {
     # ft, G.2) is held, and those three streets are not measured.
     "or/washington/tigard 18.140.040 -> 18.140.030",
     "or/washington/tigard 18.280.040 -> 18.920.030",
-    "or/washington/tigard 18.660.040 -> 18.660.090",
     "or/washington/tigard 18.660.070 -> 18.930",
     "or/washington/tigard 18.660.070 -> 18.920",
     "or/washington/tigard 18.660.070 -> 18.920.030",
+    # 2026-12-09 (washington-cities-cards): TMU's right-of-way widths now quote
+    # 18.660.090, so .040 -> .090 is followed and .090's own pointers count.
+    # .090 -> 18.660.9 and -> 18.660.10 are its own Tables 18.660.9 and
+    # 18.660.10 (the section's L133-L149 and L207-L211), read and quoted for the
+    # widths; the parser takes the table numbers for sections. .090 -> 18.930
+    # (L82) SWITCHES OFF vision clearance at TMU intersections, as .070 does.
+    "or/washington/tigard 18.660.090 -> 18.660.9",
+    "or/washington/tigard 18.660.090 -> 18.660.10",
+    "or/washington/tigard 18.660.090 -> 18.930",
     # 2026-10-15 (FOLLOWUPS 81): 18.910 is stored for its right-of-way table,
     # which surfaces TMU's adequate-utilities sentence (tdc.18.660 L208):
     # easements, sanitary sewers and undergrounding of utilities. Read: public
@@ -651,6 +680,14 @@ OPEN = {
 #: are, and encoding them is what closed it: a redirect closes by a citation
 #: landing inside the target, which is the only answer this ledger takes.
 FOLLOWED = {
+    # molalla-encode 2026-12-09: 17-2.2.050 (setback exceptions) points at the vision clearance
+    # of 17-3.3.030 and the lot standards of 17-2.2.040; both are read (clear_vision, zones).
+    "or/clackamas/molalla 17-2.2.050 -> 17-3.3.030",
+    "or/clackamas/molalla 17-2.2.050 -> 17-2.2.040",
+    # 2026-12-09 (forest-grove-encode): 17.8.710 sends new development in a historic district
+    # to the design standards of 17.5.220 (17.8.710.txt#L109), which the layer's
+    # historic_districts area quotes (17.5.220.txt#L4, L8).
+    "or/washington/forest-grove 17.8.710 -> 17.5.220",
     # note-links 2026-12-08: Portland 33.595 (Gateway), cut into sections, prints "See 33.120.210.D.3 or
     # 33.130.205.C.3" in 33.595.210 (FAR transfer limits for receiving sites); the router follows it to
     # 33.120.210, which is read.
@@ -785,6 +822,12 @@ FOLLOWED = {
     # the ledger when Tigard was cut into sections (2026-10-24): the routing
     # words were in another sentence on the same printed line.
     "or/washington/tigard 18.660.060 -> 18.660.040",
+    # 2026-12-09 (washington-cities-cards): TMU's right-of-way widths quote
+    # 18.660.090, which closes these.
+    "or/washington/tigard 18.660.040 -> 18.660.090",
+    "or/washington/tigard 18.660.090 -> 18.660.040",
+    "or/washington/tigard 18.660.090 -> 18.910",
+    "or/washington/tigard 18.660.090 -> 18.910.030",
     # 2026-10-01, later: the same 18.280.020 quote (MUC's exempt yards and
     # height). Its subsection C sends MU-CBD and TMU rowhouses to 18.650 and
     # 18.660, which the layer reads for those two zones' own blocks.

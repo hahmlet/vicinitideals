@@ -112,6 +112,8 @@ _LABELS: dict[str, str] = {
     "setback_rear_doubt_ft": "possible stricter rear setback (single-house figure)",
     "min_frontage_doubt_ft": "possible wider minimum frontage (single-house figure)",
     "front_yard_averaging": "front setback set by the neighbours' front yards",
+    "open_space_set_aside_overridden": "open space set-aside held off by state law",
+    "planned_development_required": "planned development permit required",
     "max_mass_footprint_sqft": "max. footprint under one roof",
     "min_roof_pitch_in_12": "min. roof pitch (rise in 12)",
     "flat_roof_cornice_min_in": "flat roof allowed with a cornice at least (inches)",
@@ -169,6 +171,9 @@ _LABELS: dict[str, str] = {
     "parking_island_sqft_per_space": "min. landscape island per parking space",
     "parking_row_end_island_ft": "min. width of the landscape island at each end of a parking row",
     "driveway_max_grade_pct": "max. driveway grade",
+    "driveway_avg_grade_pct": "max. average driveway grade",
+    "driveway_end_grade_pct": "max. grade of the driveway's last stretch before the parking",
+    "driveway_end_run_ft": "length of the driveway's last stretch the end grade caps",
     "fire_access_max_ft": "max. fire hose route to the farthest wall",
     "facade_glass_other_pct": "min. glass on a facade other than the street facade",
     "window_spacing_ft": "one window at least every so many feet of each floor of each elevation",
@@ -586,14 +591,16 @@ _F: tuple[FieldDef, ...] = (
         "Clackamas County's road inventory for its unincorporated districts, and "
         "Multnomah County's Road Functional Classification for its urban "
         "MR-4 and LR districts, and for Gladstone and Sandy (no class map "
-        "held) the quiet streets Metro and OpenStreetMap both call local. Picks the map "
+        "held) the quiet streets Metro and OpenStreetMap both call local, and for "
+        "Forest Grove the streets its traced TSP Figure 8-1 leaves out that both call "
+        "local. Picks the map "
         "(flats/geom/dedication.py CLASS_BY_MAP); a class no map reads is the "
         "deepest distance the zone states.",
         None,
         choices=(
             "washington_county", "sherwood", "oregon_city", "tigard", "milwaukie",
             "clackamas_county", "multnomah_county", "gresham", "wilsonville",
-            "gladstone", "sandy",
+            "gladstone", "sandy", "forest_grove",
         ),
     ),
     FieldDef(
@@ -709,7 +716,14 @@ _F: tuple[FieldDef, ...] = (
         "(`setback_front_max_ft`) holds the building to, where a corner or "
         "through lot has more than one (FOLLOWUPS 147). `every`: each street "
         "line (Tigard Table 18.280.1, a maximum for both the front and the "
-        "street side). `front`: the front lot line alone. `one`: any one "
+        "street side). `front`: the front lot line alone, as the street "
+        "lines were cut: on a corner every street line is a front there, so "
+        "a corner is read as absent. `named_front`: the front lot line the "
+        "code names on a corner (`front_lot_line_corner`, the narrowest "
+        "frontage or the entrance's street) alone, the second street a "
+        "street side the maximum does not reach (Oregon City 17.04.490; "
+        "front-max-l8); a corner no plan names a front on, a through lot and "
+        "a lot on three streets are read as `front`. `one`: any one "
         "street, the applicant's pick. `corner_every`: both streets of a "
         "corner lot, and on a through lot or a lot on three streets the ones "
         "the code picks by a class FLATS does not hold (Portland "
@@ -740,6 +754,7 @@ _F: tuple[FieldDef, ...] = (
         choices=(
             "every",
             "front",
+            "named_front",
             "one",
             "corner_every",
             "conditional",
@@ -1180,6 +1195,30 @@ _F: tuple[FieldDef, ...] = (
         "yellow line (Steph 2026-11-30, rulings.yaml "
         "2026-11-30-wilsonville-front-yard-averaging-flag). Optional: absent "
         "means no averaging rule was read.",
+    ),
+    FieldDef(
+        "open_space_set_aside_overridden",
+        "bool",
+        "True where the city's open space set-aside reaches the split plat "
+        "and a state middle housing override holds it off: Wilsonville WC "
+        "4.113(.01)C asks 25 percent of the Gross Development Area, which a "
+        "Middle Housing Land Division's Tentative Plat brings, and 4.232(.04)"
+        "(2) with OAR 660-046 keeps the unit lots one lot (coordinator call "
+        "2026-12-11-wilsonville-split-plat-open-space-override, pending "
+        "Steph). Stated on the townhouse plan only (`only_when: [unit_lots]`). "
+        "The lot keeps its colour and carries OPEN-SPACE-SET-ASIDE, below the "
+        "yellow line. Optional: absent means no such set-aside was read.",
+    ),
+    FieldDef(
+        "planned_development_required",
+        "bool",
+        "True where the code requires a planned development permit before any "
+        "building permit on the lot: Wilsonville WC 4.140(.05)A, all parcels "
+        "exceeding two acres used for residential development (a band on "
+        "`lot_sqft`, more than 87,120). The permit brings a Stage II review "
+        "and 4.113's open space, neither measured here, so the lot is held "
+        "YELLOW (CLOSER_LOOK_PLANNED_DEVELOPMENT), never RED. Optional: absent "
+        "means no such rule was read.",
     ),
     FieldDef(
         "roof_design_elements_min",
@@ -2286,16 +2325,49 @@ _F: tuple[FieldDef, ...] = (
     FieldDef(
         "driveway_max_grade_pct",
         "percent",
-        "Steepest longitudinal grade a code allows the private driveway, as a "
-        "percent. Beaverton EDM 210.21.G.1 sends driveway grades to the "
-        "Standard Drawings, and Drawing 211 prints the private driveway at "
-        "\"MAX 15%\" rising and \"MAX 12%\" falling from the right of way: "
-        "held at the stricter 12 whichever way the lot falls. The screen reads "
-        "the fall of the ground under the drawn drive (the plan's ``lane``, "
-        "``LotFacts.drive_grade_pct``); ground over this is held out of GREEN "
-        "(MEASURE-DRIVE-GRADE), never failed -- a finished grade can be cut "
-        "or filled, and ground over 15% is already off the plan "
-        "(flats/config/slope.yaml). Optional: absent means no grade is asked.",
+        "Steepest longitudinal grade a code allows the private driveway at any "
+        "point along it, as a percent. Beaverton EDM 210.21.G.1 sends driveway "
+        "grades to the Standard Drawings, and Drawing 211 prints the private "
+        "driveway at \"MAX 15%\" rising and \"MAX 12%\" falling from the right "
+        "of way: held at the stricter 12 whichever way the lot falls. West Linn "
+        "46.150(A)(15)/48.030(B)(3), Oregon City 16.12.035(K)(3) and Sandy "
+        "17.98.100(D) print 15; Happy Valley 16.41.030(B)(6) 12. The screen "
+        "reads the ground along the whole drawn drive, from the lot's street "
+        "line to the court (``LotFacts.drive_profile``, flats/fit/drive_grade.py), "
+        "steepest over the slope ruling's run (flats/config/slope.yaml run_m); "
+        "ground over this is held out of GREEN (MEASURE-DRIVE-GRADE), never "
+        "failed -- a finished grade can be cut or filled. Optional: absent "
+        "means no grade is asked.",
+        False,
+    ),
+    FieldDef(
+        "driveway_avg_grade_pct",
+        "percent",
+        "Greatest average grade a code allows the private driveway, end to end, "
+        "as a percent (West Linn 48.030(E)(5): \"The grade shall not exceed 10 "
+        "percent on average, with a maximum of 15 percent\"). Read as the "
+        "ground's fall from the lot's street line to the court over the drive's "
+        "length; over it is held out of GREEN (MEASURE-DRIVE-GRADE), never "
+        "failed. Optional: absent means no average is asked.",
+        False,
+    ),
+    FieldDef(
+        "driveway_end_grade_pct",
+        "percent",
+        "Steepest grade a code allows over the last stretch of the driveway "
+        "before the parking (``driveway_end_run_ft`` long), as a percent (West "
+        "Linn 46.150(A)(15) and 48.030(B)(3): \"the last 18 feet in front of the "
+        "garage\" at 12). The pod has no garage; the stretch is read in front of "
+        "the court its cars park in. Over it is held out of GREEN "
+        "(MEASURE-DRIVE-GRADE), never failed. Optional: absent, or no run "
+        "beside it, means no end grade is asked.",
+        False,
+    ),
+    FieldDef(
+        "driveway_end_run_ft",
+        "length_ft",
+        "How long the last stretch of the driveway ``driveway_end_grade_pct`` "
+        "caps is, feet (West Linn: 18). Optional: only beside that cap.",
         False,
     ),
     FieldDef(
@@ -2575,10 +2647,16 @@ _F: tuple[FieldDef, ...] = (
         "other transit, then the highest class but a freeway or principal "
         "arterial), read off `LotFacts.street_line_transit` and "
         "`street_line_ranks` on any lot with two or more streets; held only "
-        "where the order picks one street on what was read. Absent is the "
-        "same as unheld: every "
+        "where the order picks one street on what was read. "
+        "`major_transit_then_class`: the code names one frontage by a major "
+        "transit street, then the higher functional classification, then the "
+        "longest frontage (Clackamas ZDO 1005.02(E)(3)), read off "
+        "`LotFacts.street_line_transit` (the county's Comprehensive Plan Maps "
+        "5-8a/5-8c, traced) and `street_line_ranks` on any lot with two or "
+        "more streets; held only where the order picks one street on what was "
+        "read. Absent is the same as unheld: every "
         "street for GREEN, the best street alone for RED.",
-        choices=("highest_class", "street_type", "transit_then_class"),
+        choices=("highest_class", "street_type", "transit_then_class", "major_transit_then_class"),
     ),
     # --- orientation ----------------------------------------------------
     FieldDef(
@@ -3107,6 +3185,10 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "min_frontage_doubt_ft",
         # Wilsonville's front-yard averaging (4.182), a flag only.
         "front_yard_averaging",
+        # Wilsonville's split-plat open space (4.113) and two-acre planned
+        # development (4.140(.05)A), FOLLOWUPS 260.
+        "open_space_set_aside_overridden",
+        "planned_development_required",
         # Design-district rules on the building itself (FOLLOWUPS 109 chunk
         # 3): a handful of districts state them and most zones state none.
         "max_mass_footprint_sqft",
@@ -3228,6 +3310,9 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         "parking_island_sqft_per_space",
         "parking_row_end_island_ft",
         "driveway_max_grade_pct",
+        "driveway_avg_grade_pct",
+        "driveway_end_grade_pct",
+        "driveway_end_run_ft",
         "open_space_min_pct",
         "open_space_min_sqft",
         # Stated only where a code stacks the share on the area (Beaverton

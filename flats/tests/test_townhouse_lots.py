@@ -308,18 +308,23 @@ def test_the_flag_sits_below_the_yellow_line_and_says_why() -> None:
     assert "TOWNHOUSE_PLAT" in entry.raised_from
 
 
-def test_a_lot_that_misses_a_unit_lot_standard_stays_red(corpus, policies) -> None:
-    """Milwaukie GMU takes the building only as rowhouses (Table 19.303.2), and
-    Table 19.303.3 asks 25 ft of street frontage of every lot (A.2): four unit
-    lots need 100 ft, and this deep lot has 80. Red either way, no flag -- the
-    apartment answer stands."""
+def test_a_lot_that_misses_a_unit_lot_standard_keeps_its_townhomes_red(corpus, policies) -> None:
+    """Milwaukie GMU takes the building by right only as rowhouses (Table
+    19.303.2), and Table 19.303.3 asks 25 ft of street frontage of every lot
+    (A.2): four unit lots need 100 ft, and this deep lot has 80, so the
+    townhomes are red and no land division is offered. The one-lot quadplex
+    is a conditional use there, which ORS 197A.400 reduces to the clear and
+    objective standards (rulings.yaml 2026-10-15-clear-objective-green-flag;
+    rel19-fix): the apartment answer stands, flagged, and never green on this
+    sketch's unobserved facts."""
     one, got = both(corpus, policies, row("milwaukie", "GMU", depth=220.0))
 
-    assert one.signed.colour is Colour.red
-    assert got.signed.colour is Colour.red
+    assert one.signed.colour is Colour.yellow
+    assert "CLEAR-OBJECTIVE" in {f.code for f in one.signed.flags}
+    assert got.signed.colour is Colour.yellow
     assert got.design.plat is Plat.one_lot
     assert not land_division(got)
-    assert got.forms["works_as"] == "neither"
+    assert got.forms["kept"] == "apartment"
     assert got.forms["townhomes"]["colour"] == "red"
 
     lot = lot_from_row(row("milwaukie", "GMU", depth=220.0), corpus.layers)

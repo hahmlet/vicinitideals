@@ -225,10 +225,21 @@ def test_only_seven_reachable_corner_rules_can_move_a_building(corner_variants) 
     # share (which tops out under 20). The street side is a corner lot's yard
     # in any case, so the band is no longer gated `when: [corner_lot]`, and
     # the seven 20%-of-width shares leave this set. Wilsonville stays on RN.
-    assert len(setbacky) == 7, [str(v) for v in setbacky]
+    # 7 -> 14 on 2026-12-12 (rel19 pack; rulings-1209, Steph 2026-12-09 "Use the
+    # gentler side yard"): Wilsonville R and PDR1-6's second street takes
+    # 4.113(.02)'s 10 ft, or 20% of width with a 10 ft floor over 10,000 sq ft and
+    # under 100 ft wide, gated `when: [corner_lot]` again, so the seven shares
+    # rejoin the set. Quadfit still charges a corner's street edges the larger of
+    # front and street side, so it moves no lots.
+    assert len(setbacky) == 14, [str(v) for v in setbacky]
     assert {v.layer for v in setbacky} == {
         "or/multnomah/wood-village", "or/clackamas/wilsonville",
         "or/washington/hillsboro", "or/clackamas/tualatin",
     }, sorted({v.layer for v in setbacky})
     shares = [v for v in setbacky if getattr(v.alt, "pct", None) is not None]
-    assert shares == [], [str(v) for v in shares]
+    # The seven 20%-of-width shares are Wilsonville R and PDR1-6's street side
+    # (rulings-1209, above); no other jurisdiction carries one.
+    assert sorted((v.layer, v.zone, v.field) for v in shares) == [
+        ("or/clackamas/wilsonville", z, "setback_street_side_ft")
+        for z in ("PDR1", "PDR2", "PDR3", "PDR4", "PDR5", "PDR6", "R")
+    ], [str(v) for v in shares]

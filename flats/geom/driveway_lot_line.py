@@ -67,34 +67,55 @@ def _figures(place: str, body: Any) -> tuple[float, ...]:
     return tuple(sorted(offset + w for w in wings))
 
 
+def _place(place: str, body: Any) -> Place:
+    lines = frozenset(str(x) for x in body.get("lines") or LINES)
+    miss = str(body.get("miss") or "red")
+    if not lines <= LINES or not lines:
+        raise ValueError(f"{place}: lines must be among {sorted(LINES)}")
+    if miss not in MISSES:
+        raise ValueError(f"{place}: miss must be one of {sorted(MISSES)}")
+    return Place(
+        zones=frozenset(str(z).upper() for z in body.get("zones") or ()),
+        figures_ft=_figures(place, body),
+        unmeasured=" ".join(str(body.get("unmeasured") or "").split()),
+        quote=str(body["quote"]),
+        lines=lines,
+        miss=miss,
+    )
+
+
 @functools.lru_cache(maxsize=1)
-def load(path: Path = CONFIG) -> dict[str, Place]:
+def load(path: Path = CONFIG) -> dict[str, tuple[Place, ...]]:
+    """Every place's entries, keyed by layer. A place is one entry, or a
+    list of entries where the code prints a different figure by district
+    (Milwaukie 12.16.040.B.4: 5 ft in residential districts, 10 ft in all
+    others): each names its ``zones``, and at most one names none (every
+    other zone)."""
     doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    out: dict[str, Place] = {}
+    out: dict[str, tuple[Place, ...]] = {}
     for place, body in (doc.get("places") or {}).items():
-        lines = frozenset(str(x) for x in body.get("lines") or LINES)
-        miss = str(body.get("miss") or "red")
-        if not lines <= LINES or not lines:
-            raise ValueError(f"{place}: lines must be among {sorted(LINES)}")
-        if miss not in MISSES:
-            raise ValueError(f"{place}: miss must be one of {sorted(MISSES)}")
-        out[str(place)] = Place(
-            zones=frozenset(str(z).upper() for z in body.get("zones") or ()),
-            figures_ft=_figures(str(place), body),
-            unmeasured=" ".join(str(body.get("unmeasured") or "").split()),
-            quote=str(body["quote"]),
-            lines=lines,
-            miss=miss,
-        )
+        bodies = body if isinstance(body, list) else [body]
+        got = tuple(_place(str(place), b) for b in bodies)
+        if sum(1 for g in got if not g.zones) > 1:
+            raise ValueError(f"{place}: at most one entry may name no zones")
+        seen: set[str] = set()
+        for g in got:
+            if g.zones & seen:
+                raise ValueError(f"{place}: a zone is named by two entries")
+            seen |= g.zones
+        out[str(place)] = got
     return out
 
 
 def place_for(layer_id: str | None, zone: str | None) -> Place | None:
-    """The floor that reaches a lot in ``zone`` of ``layer_id``, or None."""
-    got = load().get(str(layer_id or ""))
-    if got is None or (got.zones and str(zone or "").upper() not in got.zones):
-        return None
-    return got
+    """The floor that reaches a lot in ``zone`` of ``layer_id``, or None: the
+    entry naming the zone, else the entry naming no zones."""
+    z = str(zone or "").upper()
+    entries = load().get(str(layer_id or ""), ())
+    named = next((e for e in entries if e.zones and z in e.zones), None)
+    if named is not None:
+        return named
+    return next((e for e in entries if not e.zones), None)
 
 
 @dataclass(frozen=True, slots=True)

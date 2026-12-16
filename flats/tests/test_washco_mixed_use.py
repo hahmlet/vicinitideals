@@ -79,7 +79,9 @@ def test_a_shared_line_settles_the_facts_and_an_unlisted_one_holds_them(corpus) 
         lines = [Line(zones=((J, c),), unresolved=0) for c in codes]
         if unresolved:
             lines.append(Line(zones=(), unresolved=unresolved))
-        return observed_neighbours(lines, n, J)
+        # Only this lane's three facts; the 411-5 column facts are
+        # washco-transit-431's (test_washco_transit_431.py).
+        return {k: v for k, v in observed_neighbours(lines, n, J).items() if k in (RES, LOW, NONRES)}
 
     assert got("NMU", "R-24") == {RES: True, LOW: False, NONRES: False}
     assert got("CCMU", "R-5") == {RES: True, LOW: True, NONRES: False}

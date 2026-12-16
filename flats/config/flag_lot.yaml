@@ -168,6 +168,34 @@ jurisdictions:
   # required for that district" (3/3.0103.txt#L573-L574). The frontage is
   # each zone's interior-lot "All other uses" figure, the larger of the
   # table's two (the townhouse 16 ft would clear more lots).
+  # Molalla (molalla-encode, 2026-12-09). The definition: the pole "provides
+  # the only street frontage for the lot, and at any point is less than the
+  # minimum lot width for the zone" (17-5.1.030.txt#L407), so the width test
+  # reads it, at the multifamily row's 80 ft (the widest the pod's zones
+  # print, which clears the fewest lots). The flag pole is not counted for
+  # density (17-2.2.060 E), and two rules reach a flag lot that no field holds.
+  or/clackamas/molalla:
+    fact: flag_lot_by_code
+    definition:
+      cite: Molalla MDC 17-5.1.030, Flag Lot
+      quote: "or/clackamas/molalla/17-5.1/17-5.1.030.txt#L407"
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    min_lot_width_ft:
+      - zones: {R-2: 80, R-3: 80}
+        cite: Molalla MDC Table 17-2.2.040.D, Minimum Lot Width, Multifamily 80 feet in R-2 and R-3
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L97,L101,L103"
+    held:
+      # 17-2.2.050 C: the Planning Official designates a flag lot's front yard,
+      # parallel to the street or to the pole (#L26-L34).
+      - cite: Molalla MDC 17-2.2.050 C, the Planning Official designates the front yard of a flag lot
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.050.txt#L26,L30,L34"
+      # 17-4.3.050 B: "A flag lot driveway ('flag pole') shall serve not more
+      # than two dwelling units ... The City Engineer may approve additional
+      # units" (#L18-L19); the pod is four.
+      - cite: Molalla MDC 17-4.3.050 B, a flag pole serves not more than two dwelling units unless the City Engineer approves more
+        quote: "or/clackamas/molalla/17-4.3/17-4.3.050.txt#L18-L19"
   or/multnomah/gresham:
     fact: flag_lot_by_code
     definition:
@@ -197,6 +225,22 @@ jurisdictions:
     notch_sqft: 250
     tolerance_ft: 0.5
     zones: [R-7, R-10, A-2, CR]
+  # Forest Grove (forest-grove-encode, 2026-12-09). FGDC 17.12.210 LOT AREA
+  # is the area "exclusive of ... the private driveway area of a flag lot"
+  # (17.12.210.txt#L337-L338), and the minimum lot size each admitting zone
+  # holds a quadplex to is a lot area. The definition prints no width: "A
+  # lot located behind a frontage lot, plus a strip of land out to the
+  # street for an access drive" (#L325), so the outline only, as Cornelius.
+  # SR states no lot size and is left out.
+  or/washington/forest-grove:
+    fact: flag_lot_by_code
+    definition:
+      cite: Forest Grove FGDC 17.12.210 L2.c, Flag Lot
+      quote: "or/washington/forest-grove/17.12/17.12.210.txt#L324-L328"
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    zones: [R-7, R-5, RM, RH, CC]
   # West Linn (cov-clack-a, coverage wave 1, 2026-12-05; FOLLOWUPS 222
   # west-linn finding 3). CDC 02.030 "Lot area" is the land "exclusive of
   # public and private roads, and easements of access to other property or
@@ -381,3 +425,33 @@ jurisdictions:
       # read here and no field holds the strip.
       - cite: Washington County CDC 430-46.1 and 430-46.5 A to C, middle housing on a flag lot keeps a 15 ft strip and a private-street driveway
         quote: "or/washington/_unincorporated/430/430-46.txt#L4-L9,L19-L22"
+  # Clackamas County (lane cards-live-clack, 2026-12-10; card-readings item on
+  # ZDO 1007.03). ZDO 202 defines a flag lot as one with "access to a road by
+  # means of a strip of lot or easement no greater than 25 feet in width"
+  # (zdo.202.definitions.txt#L283), and writes two standards for it that no
+  # field holds: its front lot line is moved inside the lot by the strip's
+  # width (#L287, so the front setback is measured from a line the screen does
+  # not draw), and 1007.03(A)(1) asks the strip at least 20 ft wide unless
+  # the Department of Transportation and Development and the fire marshal
+  # approve less (1007/1007.03.txt#L5), an approval, not a right. Read on
+  # every zone; `pole_max_ft` is the definition's own 25 ft, so a wider strip
+  # is never confirmed. No minimum lot width is listed (the base-zone
+  # sections zdo.315 and zdo.510 print no lot width): the widest-part and
+  # notch tests clear the ordinary lots. The other project measures are the WashCo entry's.
+  or/clackamas/_unincorporated:
+    fact: flag_lot
+    definition:
+      cite: Clackamas ZDO 202, Lot, Flag
+      quote: "or/clackamas/_unincorporated/zdo.202.definitions.txt#L283"
+    all_zones: true
+    confirm: true
+    widest_reaches_street: true
+    reach_ft: 10
+    notch_sqft: 250
+    tolerance_ft: 0.5
+    pole_max_ft: 25
+    held:
+      - cite: Clackamas ZDO 1007.03(A)(1), a flag-pole strip or access easement at least 20 feet wide unless a narrower width is approved by DTD and the fire marshal
+        quote: "or/clackamas/_unincorporated/1007/1007.03.txt#L5"
+      - cite: Clackamas ZDO 202, Lot Line, Front, exception 1, a flag lot's front lot line is inside the lot by the width of the access strip
+        quote: "or/clackamas/_unincorporated/zdo.202.definitions.txt#L285,L287"

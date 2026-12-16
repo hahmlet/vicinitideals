@@ -684,6 +684,27 @@ _C: tuple[ConditionDef, ...] = (
         evidence="the Review Authority's buffer for the North Bethany districts -- not printed in CDC 411-5",
         assume=None,
     ),
+    # washington_to_parking_landscape_unmeasured (CDC 431-6.2 B(4)(b), 10% of the
+    # parking area landscaped) held every TO lot 2026-12-09 to 2026-12-10; Steph
+    # 2026-12-10 ruled it designed into the plan, like the planted strip
+    # (rulings.yaml 2026-12-10-washco-to-parking-landscaping-designed-in), so it
+    # holds nothing and is retired.
+    ConditionDef(
+        "washington_to_parking_street_corner_unmeasured",
+        "site_fact",
+        "Washington County CDC 431-6.1 B(3), in every transit oriented "
+        "district: \"Parking lots, garages, including garages serving "
+        "residential uses, and parking structures shall not be located within "
+        "40 feet of a street corner\" (cdc.431.transit-design.txt#L764-L767). "
+        "The pod's court is a parking lot in the county's words (rulings.yaml "
+        "2026-12-05-washco-parking-lot-definition), and the street corner is "
+        "where the extended road-surface edges of two streets meet (418-3). "
+        "Nothing measures the drawn court from the nearest street corner -- "
+        "on a corner lot, or beside a narrow one -- so the lot is held out of "
+        "GREEN until something does.",
+        evidence="the drawn court against the street corners of the RLIS centrelines -- not measured",
+        assume=None,
+    ),
     ConditionDef(
         "hillsboro_center_core",
         "site_fact",
@@ -1107,6 +1128,79 @@ _C: tuple[ConditionDef, ...] = (
         "and ten beside a commercial one (C.3), so the two neighbours are two "
         "facts. True when ANY line has such a zone across it. Assumed "
         "unknown, which leaves the ten feet binding.",
+        evidence="jurisdiction zoning polygons, adjacency on the shared edge",
+        assume=None,
+    ),
+    # Washington County's Screening and Buffering Matrix (CDC 411-5) splits
+    # the neighbouring districts into six columns, and each subject row
+    # prints its own buffer type per column. The NMU and CCMU rows fit the
+    # three facts above; the TO:R24-40 / TO:BUS row (5 4 4 0 0 1) and the
+    # TO:R40-80 row (6 6 6 5 4 0) do not -- they owe nothing beside their own
+    # column and a buffer beside TO:R40-80 or IND -- so they read the columns
+    # themselves (lane washco-transit-431, 2026-12-09). Each is an any-line
+    # fact: one line with such a district across it settles True.
+    ConditionDef(
+        "washington_411_beside_r5_r6",
+        "site_fact",
+        "A lot line that is not a street lot line has Washington County's "
+        "R-5 or R-6 district across it: the first column of the CDC 411-5 "
+        "Screening and Buffering Matrix, and the \"existing R-5 or R-6 "
+        "neighborhood\" of 431-8.2 B to G, where a transit oriented "
+        "district owes its widest buffer and, in TO:R24-40, keeps new homes "
+        "within 100 feet to 35 feet. True when ANY line has one across it.",
+        evidence="jurisdiction zoning polygons, adjacency on the shared edge",
+        assume=None,
+    ),
+    ConditionDef(
+        "washington_411_beside_residential",
+        "site_fact",
+        "A lot line that is not a street lot line has one of the first three "
+        "columns of Washington County's CDC 411-5 matrix across it: R-5, R-6, "
+        "R-9, R-15, TO:R9-12, R-24, R-25+ or TO:R12-18 -- the residential "
+        "districts the TO:R24-40, TO:BUS and TO:R40-80 rows buffer at type 4 "
+        "or more. Unlike `abuts_residential_zone` it leaves out TO:R18-24, "
+        "TO:R24-40 and TO:R40-80, which the matrix files with the commercial "
+        "and employment districts. True when ANY line has one across it.",
+        evidence="jurisdiction zoning polygons, adjacency on the shared edge",
+        assume=None,
+    ),
+    ConditionDef(
+        "washington_411_beside_column_4",
+        "site_fact",
+        "A lot line that is not a street lot line has the fourth column of "
+        "Washington County's CDC 411-5 matrix across it: NC, OC, TO:R18-24 "
+        "or NMU. True when ANY line has one across it.",
+        evidence="jurisdiction zoning polygons, adjacency on the shared edge",
+        assume=None,
+    ),
+    ConditionDef(
+        "washington_411_beside_column_5",
+        "site_fact",
+        "A lot line that is not a street lot line has the fifth column of "
+        "Washington County's CDC 411-5 matrix across it: CBD, GC, TO:BUS, "
+        "TO:RC, TO:R24-40 or CCMU. True when ANY line has one across it.",
+        evidence="jurisdiction zoning polygons, adjacency on the shared edge",
+        assume=None,
+    ),
+    ConditionDef(
+        "washington_411_beside_column_6",
+        "site_fact",
+        "A lot line that is not a street lot line has the sixth column of "
+        "Washington County's CDC 411-5 matrix across it: IND, TO:EMP or "
+        "TO:R40-80. True when ANY line has one across it.",
+        evidence="jurisdiction zoning polygons, adjacency on the shared edge",
+        assume=None,
+    ),
+    ConditionDef(
+        "abuts_industrial_zone",
+        "site_fact",
+        "A lot line that is not a street lot line abuts an industrial zone. "
+        "Forest Grove's buffer matrix (FGDC 17.8.425, Tables 8-2 and 8-3) "
+        "asks a four-unit project for ten feet beside a commercial or "
+        "institutional zone and twenty-five beside an industrial one, so the "
+        "two neighbours are two facts, the way King City's single-family and "
+        "commercial neighbours are. True when ANY line has such a zone across "
+        "it. Assumed unknown, which leaves the twenty-five feet binding.",
         evidence="jurisdiction zoning polygons, adjacency on the shared edge",
         assume=None,
     ),
@@ -2483,6 +2577,23 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "forest_grove_historic_district",
+        "site_fact",
+        "The parcel is inside one of Forest Grove's four historic districts "
+        "as the city maps them (Clark, Painters Woods, Walker-Naylor and "
+        "Downtown). FGDC 17.5.220 reaches \"New development within a "
+        "district\" and asks a gabled or hipped roof, \"Parapets and "
+        "non-visible roofs are not allowed\"; the pod's roof is flat "
+        "(rulings.yaml 2026-10-21-pod-roof-flat) and a historic district is "
+        "one of the exceptions ORS 197A.400 leaves to the city, so the lot is "
+        "RED. Assumed unknown: it decides the colour.",
+        evidence=(
+            "Forest Grove's HistoricDistrictBoundary feature service, held as "
+            "Forest Grove's drawn_areas"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "clackamas_historic_landmark",
         "site_fact",
         "The parcel is a Historic Landmark site or inside a Historic District "
@@ -2788,6 +2899,12 @@ NEIGHBOUR_ZONE_CONDITIONS: tuple[str, ...] = (
     "abuts_lower_density_zone",
     "abuts_nonresidential_zone",
     "abuts_commercial_zone",
+    "washington_411_beside_r5_r6",
+    "washington_411_beside_residential",
+    "washington_411_beside_column_4",
+    "washington_411_beside_column_5",
+    "washington_411_beside_column_6",
+    "abuts_industrial_zone",
 )
 
 #: The site facts about what open land lies across the lot lines, answered
@@ -2815,6 +2932,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "cooper_mountain_resource_overlay",
     "east_hillsboro_city_standards",
     "fairview_outside_storefront_district",
+    "forest_grove_historic_district",
     "fuller_road_station_community",
     "gladstone_parking_exception_area",
     "gladstone_town_center",

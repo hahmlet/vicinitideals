@@ -228,6 +228,17 @@ def test_no_zone_asks_a_building_to_stand_further_back_than_it_may() -> None:
                 continue
             if floor.value is None or ceiling.value is None:
                 continue
+            # A maximum held only on streets FLATS does not trace
+            # (`setback_front_max_streets: conditional`) may not reach the lot,
+            # so a minimum above it still leaves a legal setback there; the
+            # screen holds a building beyond it out of GREEN, never fails it.
+            # Milwaukie GMU since the rel19 pack, 2026-12-12 (15 ft residential
+            # edge against the 10 ft commercial edge, neither figure traced).
+            reach = zone.values.get("setback_front_max_streets") or layer.defaults.get(
+                "setback_front_max_streets"
+            )
+            if reach is not None and reach.value == "conditional":
+                continue
             if float(floor.value) > float(ceiling.value):
                 over.append(f"{layer_id}/{zone_id}: {floor.value} > {ceiling.value}")
 

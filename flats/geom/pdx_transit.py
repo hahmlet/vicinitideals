@@ -345,6 +345,11 @@ def front_max_reach(
     street frontages (C.1.b), inside one on all street frontages (C.1.c).
     A lot in or touching a district reaches every street; any other lot
     the streets the map does not read CLEAR (a MAYBE street may be one).
+    A street read MAYBE only because a transit street another of the lot's
+    own streets fronts runs within reach of it, with the lot itself between,
+    is CLEAR (:func:`_behind_only`, as :func:`front_max_classes` reads it;
+    pdx-measure-leftovers 2026-12-09): a through lot's far local street does
+    not front the near street's transit line.
     ``(None, False)`` where the maps do not reach the lot: nothing here
     says which street, and every one is held."""
     if tm is None or districts is None or lot is None or lot.is_empty or not tm.covers(lot):
@@ -356,7 +361,17 @@ def front_max_reach(
     )
     if districts.touching(lot):
         return tuple(True for _ in chains), hidden
-    return tuple(any(tm.line(e)[0] != CLEAR for e in chain) for chain in chains), hidden
+    read = [[tm.line(e) for e in chain] for chain in chains]
+    fronted = frozenset(i for got in read for r, hits in got if r == TRANSIT for i in hits)
+    out = []
+    for got, chain in zip(read, chains, strict=True):
+        if all(r == CLEAR for r, _ in got):
+            out.append(False)
+        elif any(r == TRANSIT for r, _ in got):
+            out.append(True)
+        else:
+            out.append(not (fronted and all(_behind_only(tm, e, fronted, lot) for e in chain)))
+    return tuple(out), hidden
 
 
 def front_max_classes(

@@ -161,7 +161,8 @@ def test_other_cities_keep_their_own_facts() -> None:
     """Portland's and the four cities' facts are not the registry's, and no
     other entry confirms True."""
     for layer, rules in load_rules().items():
-        if layer in THREE:
+        # Clackamas County joined the registry readers 2026-12-10 (cards-live-clack).
+        if layer in THREE or layer == "or/clackamas/_unincorporated":
             assert (rules.fact, rules.confirm) == (REGISTRY_FACT, True), layer
         else:
             assert rules.fact != REGISTRY_FACT and not rules.confirm, layer
@@ -268,3 +269,35 @@ def test_the_record_rides_into_lot_results() -> None:
     assert result_checks(row)["flag_shape"] == {"fact": REGISTRY_FACT, "kind": ORDINARY, "by": "width"}
     assert "flag_shape" not in result_checks({"flag_shape": None})
 
+
+
+# --- Clackamas County (cards-live-clack, 2026-12-10): ZDO 202 and 1007.03 ---------------
+CLACKAMAS = "or/clackamas/_unincorporated"
+
+
+def test_clackamas_reads_every_zone_and_holds_a_true_answer() -> None:
+    rules = load_rules()[CLACKAMAS]
+    assert rules.reads("MR1") and rules.reads("ANY-ZONE")
+    assert rules.pole_max_ft == 25.0
+    assert held_on_true(CLACKAMAS) == frozenset({REGISTRY_FACT})
+
+
+def test_clackamas_answers_a_plain_flag_lot_true_and_a_rectangle_false() -> None:
+    assert observed_flag_lot(ring(flag_shape(20, 100, 90, 100), {0}), CLACKAMAS, "MR1") == {
+        REGISTRY_FACT: True
+    }
+    assert observed_flag_lot(rectangle(70, 100), CLACKAMAS, "MR1") == {REGISTRY_FACT: False}
+
+
+def test_clackamas_strip_wider_than_the_definition_is_never_confirmed() -> None:
+    """ZDO 202: a flag lot's strip is no greater than 25 feet."""
+    edges = ring(flag_shape(28, 100, 110, 110), {0})
+    assert observed_flag_lot(edges, CLACKAMAS, "MR1") != {REGISTRY_FACT: True}
+
+
+def test_clackamas_quotes_print_what_they_claim() -> None:
+    body = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))["jurisdictions"][CLACKAMAS]
+    assert "no greater than 25 feet" in _lines(body["definition"]["quote"])
+    held = [_lines(h["quote"]) for h in body["held"]]
+    assert any("minimum width shall be 20 feet" in t for t in held)
+    assert any("front lot line of a flag lot shall be within the boundaries" in t for t in held)

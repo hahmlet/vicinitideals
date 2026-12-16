@@ -632,6 +632,10 @@
       "setback_front_max_ft": [
         "protected_water_feature"
       ],
+      "setback_front_max_streets": [
+        "protected_water_feature",
+        "utility_easement"
+      ],
       "setback_rear_ft": [
         "protected_water_feature"
       ],
@@ -1076,10 +1080,6 @@
         "sidewalk_easement"
       ],
       "setback_rear_ft": [
-        "access_easement",
-        "sidewalk_easement"
-      ],
-      "setback_street_side_ft": [
         "access_easement",
         "sidewalk_easement"
       ]

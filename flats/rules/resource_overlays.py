@@ -423,6 +423,14 @@ PERMITS: tuple[Permit, ...] = (
         "PCC 33.440.310.A (new development needs greenway review) and 33.440.350.A (the "
         "Willamette Greenway design guidelines must be met)",
     ),
+    # Portland's River General and River Recreational overlays (cards-live-clack,
+    # 2026-12-10; quadfit overlays.yaml pdx_river_gr says which layer and why).
+    Permit(
+        "pdx_river_gr",
+        "Portland's River General or River Recreational overlay (g* or r* on the zoning map)",
+        "PCC 33.475.210 (nothing but river-dependent development within 50 ft of the top of "
+        "the bank) and 33.475.200.B (r* admits only river-dependent recreation)",
+    ),
     # Unincorporated Multnomah's own Part 5 maps (FOLLOWUPS 232, read
     # 2026-11-29; quadfit overlays.yaml multco_* says which layer and why).
     # Each asks for a county permit whose criteria nothing here measures.
@@ -758,6 +766,21 @@ PERMITS: tuple[Permit, ...] = (
         "and 16.140.050(1) (no new development inside one)",
     ),
     Permit(
+        "nhd_flowline_molalla",
+        "within 75 ft of a stream on the federal stream map (Molalla's Water Resources overlay, "
+        "50 ft from the top of bank, where no structure may be placed)",
+        "MDC 17-2.4.030 B.2 (50 ft upland from the tops-of-bank of Bear Creek, Creamery Creek "
+        "and the Molalla River tributary) and G.2 (structures prohibited); the bank is not measured",
+    ),
+    Permit(
+        "molalla_wetland_reach",
+        "within 50 ft of a mapped wetland (Molalla's Water Resources overlay, where no "
+        "structure may be placed)",
+        "MDC 17-2.4.030 B (50 ft from the upland edge of a significant wetland in a riparian "
+        "corridor, 25 ft from an isolated one; structures prohibited); the city's wetland "
+        "inventory is not held",
+    ),
+    Permit(
         "nhd_flowline_sandy",
         "within 80 ft of a stream on the federal stream map (Sandy's stream setback, where its "
         "flood-and-slope overlay reaches)",
@@ -789,6 +812,7 @@ PERMITS: tuple[Permit, ...] = (
             ("state_riparian_clackamas_area", "a river's area"),
             ("state_riparian_canby", "a stream"),
             ("state_riparian_sandy", "a stream"),
+            ("state_riparian_molalla", "a stream"),
             ("state_riparian_medium_area", "a river's area"),
         )
     ),

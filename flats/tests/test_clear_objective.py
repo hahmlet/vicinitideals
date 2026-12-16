@@ -180,6 +180,9 @@ def test_the_state_layer_holds_the_statute_and_portland_the_exception(corpus) ->
         ("or/clackamas/gladstone", "C3", "conditional_use"),
         ("or/clackamas/gladstone", "LI", "conditional_use"),
         ("or/clackamas/milwaukie", "NMU", "conditional_use"),
+        # rel19-fix: GMU's CU row had no hearing variant, so it read as a
+        # prohibition (16 lots RED on the use alone).
+        ("or/clackamas/milwaukie", "GMU", "conditional_use"),
         ("or/clackamas/milwaukie", "SMU", "conditional_use"),
         ("or/clackamas/estacada", "R-2", "conditional_use"),
         ("or/clackamas/estacada", "R-3", "conditional_use"),

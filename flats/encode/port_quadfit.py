@@ -60,6 +60,7 @@ COUNTY: dict[str, str] = {
     "canby": "clackamas",
     "sandy": "clackamas",
     "estacada": "clackamas",
+    "molalla": "clackamas",
     "west_linn": "clackamas",
     "tualatin": "clackamas",
     "wilsonville": "clackamas",
@@ -79,6 +80,7 @@ COUNTY: dict[str, str] = {
     "durham": "washington",
     "tigard": "washington",
     "cornelius": "washington",
+    "forest_grove": "washington",
 }
 
 #: Counties whose rules.yaml rows are DERIVED from the corpus rather than the

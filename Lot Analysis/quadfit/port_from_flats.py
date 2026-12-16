@@ -122,12 +122,23 @@ TARGETS: tuple[Target, ...] = (
         "is read off the Clackamas roll.",
     ),
     Target(
+        "molalla", "or/clackamas/molalla", ("MOLALLA",), "zoning_molalla", "ZONE",
+        comment="Molalla Development Code, Title 17 (eCode360); the regional zoning "
+        "fabric's CITY = 'Molalla' polygons. Outside Metro: JURIS_CITY MOLALLA is read "
+        "off the Clackamas roll (molalla-encode, 2026-12-09).",
+    ),
+    Target(
         "tigard", "or/washington/tigard", ("TIGARD",), "zoning_metro", "ZONE",
         comment="Switched on 2026-10-07 (FOLLOWUPS 51); Metro's regional layer, as Durham.",
     ),
     Target(
         "cornelius", "or/washington/cornelius", ("CORNELIUS",), "zoning_metro", "ZONE",
         comment="Switched on 2026-10-07 (FOLLOWUPS 51); Metro's regional layer, as Durham.",
+    ),    Target(
+        "forest_grove", "or/washington/forest-grove", ("FOREST GROVE",), "zoning_forest_grove", "zoning_name",
+        comment="Forest Grove Development Code (parkingreform.org's copy of the American Legal "
+        "text through Ord. 2024-07, with Ord. 2025-02); the city's own zoning layer, field "
+        "zoning_name (forest-grove-encode, 2026-12-09).",
     ),
 )
 

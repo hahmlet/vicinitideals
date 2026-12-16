@@ -72,6 +72,8 @@ def test_every_drawn_condition_is_a_registered_condition() -> None:
         # Fairview TCC outside the Halsey storefront district, Figure 19.65.030(B),
         # the complement of its shading (FOLLOWUPS 52, 2026-11-08).
         "fairview_outside_storefront_district",
+        # Forest Grove's four historic districts, FGDC 17.5.220 (forest-grove-encode, 2026-12-09).
+        "forest_grove_historic_district",
         # The Fuller Road Station Community, ZDO Map 1005-1's Station Area Boundary
         # (FOLLOWUPS 229, clack-dedicate-229, 2026-11-29).
         "fuller_road_station_community",

@@ -782,8 +782,11 @@ def _decimalise(text: str) -> str:
 #:
 #: The inches half is capped at eleven. Twelve or more is not a dimension
 #: written this way, it is two numbers that happen to be adjacent.
+#:
+#: Molalla's Table 17-3.5.030.F (2026-12-09, molalla-encode) prints the stall
+#: as "8′-6″", the prime and double-prime marks with a hyphen between.
 _INCHES = re.compile(
-    r"(\d+)\s*(?:ft\.?|feet|foot|')\s*(\d+)\s*(?:in\.?|inches|inch|\")",
+    r"(\d+)\s*(?:ft\.?|feet|foot|'|′)\s*-?\s*(\d+)\s*(?:in\.?|inches|inch|\"|″)",
     re.I,
 )
 

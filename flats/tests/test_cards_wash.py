@@ -39,8 +39,10 @@ def _value(corpus, layer: str, zone: str, field: str):
 @pytest.mark.parametrize("zone", RC)
 def test_beaverton_downtown_parking_strip_and_residential_buffer(corpus, zone: str) -> None:
     got = _value(corpus, "or/washington/beaverton", zone, "parking_lot_line_buffer_ft")
-    assert got.value == 5
-    assert "70.20.05.txt#" in got.prov.quote
+    # cards-live-wash 2026-12-10: EDM 210.21.N.4's 6 ft curb, city-wide, is
+    # stricter than S5.c's 5 ft (test_cards_live_wash).
+    assert got.value == 6
+    assert "edm.210.21.driveways.txt#L222" in got.prov.quote
     assert [(v.when, v.value) for v in got.variants] == [(("abuts_residential_zone",), 10)]
 
 
@@ -79,7 +81,7 @@ NB = ("R-6 NB", "R-9 NB", "R-15 NB", "R-24 NB")
 def test_north_bethany_springville_takes_the_plan_s_53_ft(corpus, zone: str) -> None:
     got = _value(corpus, "or/washington/_unincorporated", zone, "row_to_centerline_named_ft")
     assert ["NW Springville Road", 53] in [list(x) for x in got.value]
-    assert "north-bethany-subarea.txt#L2263" in got.prov.quote
+    assert "L2263-L2264" in got.prov.quote
 
 
 @pytest.mark.parametrize("zone", RC)

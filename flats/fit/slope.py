@@ -81,6 +81,34 @@ FT_PER_M = 3.280839895013123
 BANK_WALK_M = 6.0
 
 
+#: How often a drive's profile is read along it, metres (:meth:`Terrain.
+#: profile`): the 1 m model's own cell, so no elevation is skipped.
+PROFILE_STEP_M = 1.0
+
+
+def _bilinear(z: Any, tf: Any, xs: Any, ys: Any) -> Any:
+    """``z`` (a north-up grid, transform ``tf``) read bilinearly at the
+    model-CRS points ``xs, ys``; None where any point falls off the grid or
+    on a cell with no elevation."""
+    import numpy as np
+
+    col = (np.asarray(xs) - tf.c) / tf.a - 0.5
+    row = (np.asarray(ys) - tf.f) / tf.e - 0.5
+    c0, r0 = np.floor(col).astype(int), np.floor(row).astype(int)
+    if (c0 < 0).any() or (r0 < 0).any() or (c0 + 1 >= z.shape[1]).any() or (r0 + 1 >= z.shape[0]).any():
+        return None
+    fc, fr = col - c0, row - r0
+    got = (
+        z[r0, c0] * (1 - fc) * (1 - fr)
+        + z[r0, c0 + 1] * fc * (1 - fr)
+        + z[r0 + 1, c0] * (1 - fc) * fr
+        + z[r0 + 1, c0 + 1] * fc * fr
+    )
+    if np.isnan(got).any():
+        return None
+    return got
+
+
 def _cells(geom: Any, shape: tuple[int, int], tf: Any) -> Any:
     """The grid cells whose centres fall inside ``geom``."""
     import numpy as np
@@ -551,6 +579,49 @@ class Terrain:
             [pad_m.__geo_interface__], out_shape=z.shape, transform=tf, invert=True, all_touched=True
         ) & ~np.isnan(z)
         return self._plane(z, tf, inside, source)
+
+    def profile(self, line: Any, width_ft: float) -> tuple[tuple[float, float], ...] | None:
+        """The ground along ``line`` (a working-CRS LineString: a drive's
+        centreline, street end first), as ``(station, elevation)`` pairs in
+        feet every :data:`PROFILE_STEP_M`: at each station, the mean of the
+        1 m model read bilinearly across the drive's width (``width_ft``), so
+        its cross-fall and a curb's lip average out and the fall ALONG the
+        drive is what is left. Fine model only: a 10 m cell is longer than
+        the stretch a code caps (West Linn's last 18 ft), so where the 1 m
+        model misses any of it, None (the caller falls back to the plane)."""
+        import numpy as np
+
+        if self._fwd is None or not self.tiles or line is None or line.is_empty:
+            return None
+        line_m = self._to(line, self._fwd)
+        length = float(line_m.length)
+        if length <= 0:
+            return None
+        half = max(width_ft / FT_PER_M / 2.0 - 0.5, 0.0)
+        b = line_m.buffer(half + 1.0).bounds
+        got = self._fine((b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2))
+        if got is None:
+            return None
+        z, tf = got
+        n = max(int(math.floor(length / PROFILE_STEP_M)), 1)
+        stations = np.linspace(0.0, length, n + 1)
+        offsets = np.arange(-half, half + 1e-9, 1.0) if half > 0 else np.zeros(1)
+        out: list[tuple[float, float]] = []
+        for s in stations:
+            p = line_m.interpolate(float(s))
+            q = line_m.interpolate(float(min(s + 0.5, length)))
+            r = line_m.interpolate(float(max(s - 0.5, 0.0)))
+            dx, dy = q.x - r.x, q.y - r.y
+            norm = math.hypot(dx, dy)
+            if norm == 0:
+                return None
+            nx, ny = -dy / norm, dx / norm
+            xs, ys = p.x + offsets * nx, p.y + offsets * ny
+            got_z = _bilinear(z, tf, xs, ys)
+            if got_z is None:
+                return None
+            out.append((float(s) * FT_PER_M, float(got_z.mean()) * FT_PER_M))
+        return tuple(out)
 
     def surface(self, lot: Any) -> "Surface | None":
         """The elevations under ``lot`` (a working-CRS polygon) read once,

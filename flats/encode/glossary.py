@@ -477,8 +477,44 @@ _LETTERED = re.compile(
 )
 
 
+#: A glossary numbered within each letter with the term in capitals: "A1.   ABUT/
+#: ABUTTING LOTS ..." then "A2.   ACCEPT. To receive ..." (Forest Grove FGDC
+#: 17.12.210). Quoted in place only inside a declared ``definitions_at`` span and
+#: only where at least ten such lines run in order (A1 < A2 < ... < B1), the
+#: shape of a list of terms; a term with no body on its line is read in the
+#: stacked form. Added by the rel19 pack (2026-12-12) for the forest-grove lane.
+_NUMBERED_TERM = re.compile(
+    r"^(?P<mark>[A-Z])(?P<n>\d{1,3})\.\s+(?P<term>[A-Z0-9][A-Z0-9 ,/'’()&\-]*[A-Z0-9)])\.(?:\s+(?P<body>\S.*))?$"
+)
+
+
+def _numbered_terms(lines: list[str]) -> list[str] | None:
+    """``lines`` with a run of :data:`_NUMBERED_TERM` lines quoted, or None."""
+    found = [(i, m) for i, line in enumerate(lines) if (m := _NUMBERED_TERM.match(line.strip()))]
+    keys = [(m.group("mark"), int(m.group("n"))) for _, m in found]
+    in_order = sum(1 for a, b in zip(keys, keys[1:]) if b > a)
+    if len(found) < 10 or in_order < 0.9 * (len(found) - 1):
+        return None
+    out = list(lines)
+    for i, m in found:
+        body = m.group("body")
+        out[i] = f'"{m.group("term")}". {body}' if body else f'"{m.group("term")}".'
+    return out
+
+
 def _quote_lettered(lines: list[str]) -> list[str]:
     """``lines`` with an unbroken A, B, C ... run of lettered terms quoted."""
+    return _lettered(lines)[0]
+
+
+def _lettered(lines: list[str]) -> tuple[list[str], frozenset[int]]:
+    """:func:`_quote_lettered`, and the lines of a two-term span it quoted.
+
+    Those lines are entries on the reader's declaration alone, so the
+    opening-word guard (:data:`NOT_A_DEFINITION`) is not asked of them:
+    Canby's two parking terms open "Except where otherwise specified" and
+    "Where employees are specified" (16.10.020, FOLLOWUPS 232-32b).
+    """
     best: list[tuple[int, re.Match[str]]] = []
     run: list[tuple[int, re.Match[str]]] = []
     for i, line in enumerate(lines):
@@ -491,14 +527,21 @@ def _quote_lettered(lines: list[str]) -> list[str]:
             run = [(i, m)]
         if len(run) > len(best):
             best = list(run)
-    if len(best) < 3:
-        return lines
+    # Two deep is enough where the run is every lettered line the span holds:
+    # Canby 16.10.020 declares two terms, "A. Floor Area." and "B. Employees."
+    # (FOLLOWUPS 232-32b), and the declared span is a reader's word that the
+    # lines are a glossary. A longer span with a stray A., B. sub-list inside
+    # an entry still needs three.
+    marked = sum(1 for line in lines if _LETTERED.match(line.strip()))
+    pair = len(best) == 2 and marked == 2
+    if len(best) < 3 and not pair:
+        return lines, frozenset()
     out = list(lines)
     for i, m in best:
         body = m.group("body")
         # A term alone on its line is set as the stacked form reads it, unlettered.
         out[i] = f'{m.group("mark")}. "{m.group("term")}". {body}' if body else f'"{m.group("term")}".'
-    return out
+    return out, frozenset(i for i, _ in best) if pair else frozenset()
 
 
 #: The ORS pages are stored with every non-ASCII character as U+FFFD: the
@@ -523,8 +566,10 @@ def _unreplace(line: str) -> str:
 
 def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool = False) -> list[Entry]:
     lines = [_PADDED_HYPHEN.sub("-", _unreplace(line)) for line in text.splitlines()]
+    declared: frozenset[int] = frozenset()
     if lettered:
-        lines = _quote_lettered(lines)
+        lines, declared = _lettered(lines)
+        lines = _numbered_terms(lines) or lines
     out: list[Entry] = []
     spoken_for: set[int] = set()
     for i, raw in enumerate(lines):
@@ -563,6 +608,7 @@ def _entries(text: str, *, layer: str, doc: str, offset: int = 0, lettered: bool
                 and (
                     SAYS_IT_IS_A_DEFINITION.search(inline.group("sep"))
                     or not NOT_A_DEFINITION.match(body)
+                    or i in declared
                 )
                 and not APPARATUS.match(inline.group("term"))
                 and not APPARATUS.match(body)

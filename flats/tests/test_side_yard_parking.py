@@ -368,7 +368,9 @@ ROUND_3 = [
      "lane_and_court", "lane_and_court"),
     ("or/multnomah/wood-village", "LR 7.5", ("unit_lots",), "lane_and_court",
      "lane_and_court", None, "lane_and_court", "lane_and_court"),
-    ("or/washington/beaverton", "RMA", (), "lane_and_court", "lane_and_court", None,
+    # Beaverton's buffer None -> 6 on 2026-12-10 (cards-live-wash): EDM 210.21.N.4's
+    # 6 ft curb from the property line, held (parking_lot_line_buffer_binds unset).
+    ("or/washington/beaverton", "RMA", (), "lane_and_court", "lane_and_court", 6,
      "lane_and_court", "lane_and_court"),
     ("or/clackamas/gladstone", "R5", (), "lane_and_court", "lane_and_court", 5,
      "lane_and_court", "lane_and_court"),
@@ -404,7 +406,9 @@ ROUND_3 = [
      "lane", "none"),
     ("or/multnomah/fairview", "R-6", (), "lane", "none", None, "lane", "none"),
     # FORBIDDEN: the code's permission names other zones, or a ban wins.
-    ("or/washington/beaverton", "MR", (), "none", None, None, "none", "none"),
+    # Beaverton's buffer None -> 6 on 2026-12-10 (cards-live-wash): EDM 210.21.N.4's
+    # 6 ft curb from the property line, held (parking_lot_line_buffer_binds unset).
+    ("or/washington/beaverton", "MR", (), "none", None, 6, "none", "none"),
     ("or/clackamas/oregon-city", "R-10", ("unit_lots",), "lane", "none", None, "none", "none"),
     ("or/clackamas/milwaukie", "R-MD", ("unit_lots",), "lane", "lane", None, "none", "none"),
 ]

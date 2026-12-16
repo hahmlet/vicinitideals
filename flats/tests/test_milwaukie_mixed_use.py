@@ -101,11 +101,17 @@ def test_gmu_is_by_right_only_as_townhouses_on_unit_lots(
     assert {v.when for v in held.variants} == {
         ("unit_lots",),
         ("unit_lots", "willamette_greenway_zone"),
+        ("conditional_use",),
     }
     assert _use(rules, "GMU").value is False
     assert _use(rules, "GMU", "unit_lots").value is True
-    # Never a conditional-use path: that is a hearing.
-    assert _use(rules, "GMU", "conditional_use").value is False
+    # The one-lot quadplex is CU in the GMU column (Table 19.303.2, L69-L73),
+    # as in NMU and SMU: a hearing ORS 197A.400 reduces to the clear and
+    # objective standards, so the conditional-use reading opens it (rulings.yaml
+    # 2026-10-15-clear-objective-green-flag; rel19-fix, the move read's 16 lots).
+    door = next(v for v in held.variants if v.when == ("conditional_use",))
+    assert "ORS 197A.400" in door.prov.cite
+    assert _use(rules, "GMU", "conditional_use").value is True
     # The greenway turns every development into a conditional use.
     assert _use(rules, "GMU", "unit_lots", "willamette_greenway_zone").value is False
 
@@ -181,8 +187,14 @@ def test_the_commercial_mixed_use_numbers(milwaukie: Layer) -> None:
     assert _value(milwaukie, "SMU", "setback_front_ft").value == 10
     assert _value(milwaukie, "SMU", "setback_front_max_ft").value == 15
     assert _value(milwaukie, "NMU", "setback_front_max_ft").value == 10
-    assert _value(milwaukie, "GMU", "setback_front_max_ft").value == 20
+    # 2026-12-09 (clackamas-small-cards): 19.303.4.C.2.b(1)'s 10 ft on the mapped
+    # commercial edges, charged on every GMU lot until the edge is traced.
+    assert _value(milwaukie, "GMU", "setback_front_max_ft").value == 10
     assert _value(milwaukie, "GMU", "setback_front_ft").value == 15
+    # rel19 pack 2026-12-12: the two untraced edges, held together, left no
+    # legal setback (15 > 10); the maximum is held conditionally, so a pod
+    # beyond it is held out of GREEN, never failed.
+    assert _value(milwaukie, "GMU", "setback_front_max_streets").value == "conditional"
 
 
 def test_gmu_yards_toward_a_residential_neighbour_are_the_r_md_front_yard(

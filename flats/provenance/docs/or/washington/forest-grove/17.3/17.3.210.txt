@@ -1,0 +1,98 @@
+§ 17.3.210 USE REGULATIONS.
+
+Refer to  Article 12 for information on the characteristics of uses included in each of the Use Categories.
+A.   Permitted uses.
+Uses allowed in INST are listed in Table 3-6 with a “P.” These uses are allowed if they comply with the development standards and other regulations of this Code.
+B.   Limited uses.
+Uses that are allowed subject to specific limitations are listed in Table 3-6 with an “L”.
+These uses are allowed if they comply with the limitations listed in the footnotes to the table and the development standards and other regulations of this Code.
+C.   Conditional uses.
+Uses that are allowed if approved through the conditional use process are listed in Table 3-6 with a “C”.
+These uses are allowed provided they comply with the conditional use approval criteria, the development standards, and other regulations of this Code.
+The conditional use process and approval criteria are stated in § 17.2.200.
+D.   Not permitted uses.
+Uses listed in Table 3-6 with an “N” are not permitted.
+Existing uses may be subject to the regulations of §§
+17.7.100 et. seq.
+Nonconforming  Development .
+E.   Accessory uses.
+Uses that are accessory to a primary use are allowed if they comply with specific regulations for accessory uses and all development standards.
+Table 3-6: Institutional Zone Use Table
+
+Use Category                                                                        Inst
+
+Table 3-6: Institutional Zone Use Table
+
+Use Category                                                                        Inst
+
+RESIDENTIAL
+Household Living                                                                                                                N
+Group Living                                                                                                                    N
+Transitional Housing                                                                                                            C
+Home Occupation                                                                                                                 N
+Bed and Breakfast                                                                                                               N
+CIVIC/INSTITUTIONAL
+Basic Utilities                                                                                                                 P
+Major Utility Transmission Facilities                                                                                           C
+Colleges                                                                                                                        C
+Community Recreation                                                                                                         P/C[1]
+Cultural Institutions                                                                                                           C
+Day Care                                                                                                                        C
+Emergency Services                                                                                                              C
+Postal Services                                                                                                                 C
+Religious Institutions                                                                                                          C
+Schools                                                                                                                         C
+Social/Fraternal Clubs/Lodges                                                                                                   N
+Government Offices                                                                                                              P
+COMMERCIAL
+Commercial Lodging                                                                                                             L[2]
+Eating and Drinking Establishments                                                                                            N[3]
+Entertainment-Oriented: - Major Event Entertainment                                                                             N
+- Outdoor Entertainment                                                                                                         N
+- Indoor Entertainment                                                                                                          N
+General Retail: - Sales-Orientated                                                                                              N
+- Personal Services                                                                                                             N
+- Repair-Oriented                                                                                                               N
+- Bulk Sales                                                                                                                    N
+- Outdoor Sales                                                                                                                 N
+- Animal-Related                                                                                                                N
+Medical Centers                                                                                                               C[4]
+Motor Vehicle Related:
+- Motor Vehicles Sale/Rental                                                                                                    N
+- Motor Vehicle Servicing/Repair                                                                                                N
+- Motor Vehicle Fuel Sales                                                                                                      N
+Non-Accessory Parking                                                                                                           N
+Office                                                                                                                          C
+Self-Service Storage                                                                                                            N
+INDUSTRIAL
+Industrial Services                                                                                                             N
+Manufacturing and Production:
+- Light Industrial                                                                                                              N
+- General Industrial                                                                                                            N
+Call Centers                                                                                                                    N
+Railroad Yards                                                                                                                  N
+Research and Development                                                                                                                 C
+Warehouse/Freight Movement                                                                                                               N
+Waste – Related                                                                                                                          C
+Wholesale Sales                                                                                                                          N
+Water Treatment Plants and Government Corporation Yards                                                                                  C
+OTHER
+Agriculture/Horticulture                                                                                                                 C
+Cemeteries                                                                                                                               C
+Detention Facilities                                                                                                                     C
+Mining                                                                                                                                   N
+Wireless Communication Facilities                                                                                                       L[5]
+Information                                                                                                                              N
+P = Permitted     L                                                        = Limited        C = Conditional Use       N = Not Permitted
+Footnotes:
+[1] Community recreation facilities including trails, parks, playgrounds and open space are permitted uses and require a Type II process.
+Recreation centers and other facilities used by organized team sports require a Conditional Use Permit.
+[2] Limited to Recreational Vehicle Parks subject to obtaining a conditional use permit and compliance with the requirements of §§
+17.5.500 et seq.
+[3] All uses listed as N = Not Permitted may be allowed if it is demonstrated by the applicant that these are traditionally permitted as part of the institution and are incidental and accessory to the primary use .
+[4] Medical cannabis dispensaries are prohibited.
+[5] Wireless communication facilities are regulated by the standards in Article 7.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2015-2, passed 4-27-2015; Ord. 2022-01, passed 5-9-2022;
+Ord. 2023-03, passed 5-22-2023)
+

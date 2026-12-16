@@ -113,7 +113,11 @@ def test_each_row_takes_the_strict_limb_and_names_its_placeholders(layers) -> No
     # three placeholders are read values now.
     # 20 -> 16 on 2026-12-08 (rel18 round 3, washco-mixed-use): Washington County NMU
     # and CCMU read their interior side and rear yards (CDC 392-8 note (3), 411-5/411-6).
-    assert placeholders == 16, "the six Washington rows and the clear-objective rows with an unread yard"
+    # 16 -> 3 on 2026-12-12 (rel19 pack): Washington County TO:R24-40, TO:R40-80 and
+    # TO:BUS read through CDC 431 and the 411 buffer (washco-transit-431, carried by
+    # rulings-1210), Estacada C-1 its yards (clackamas-small-cards) and Cornelius CMU
+    # its yards (washington-cities-cards). Only CBD's three remain.
+    assert placeholders == 3, "Washington County CBD's unread yards"
 
 
 #: Rows placed by hand outside the ported region that mirror an adopted

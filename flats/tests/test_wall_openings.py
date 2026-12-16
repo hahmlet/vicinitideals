@@ -332,7 +332,7 @@ def test_the_building_code_line_is_stated_for_every_zone(corpus) -> None:
 # --- the bridge ---------------------------------------------------------------
 
 
-def _screened(corpus, wide: float, deep: float, zone: str):
+def _screened(corpus, wide: float, deep: float, zone: str, *, through: bool = False):
     import shapely
 
     from flats.designs.model import load_catalog
@@ -344,13 +344,15 @@ def _screened(corpus, wide: float, deep: float, zone: str):
     edges = [
         [X0, Y0, X0 + wide, Y0, "F"],
         [X0 + wide, Y0, X0 + wide, Y0 + deep, "S"],
-        [X0 + wide, Y0 + deep, X0, Y0 + deep, "R"],
+        [X0 + wide, Y0 + deep, X0, Y0 + deep, "F" if through else "R"],
         [X0, Y0 + deep, X0, Y0, "S"],
     ]
     whole = shapely.to_wkb(box(X0, Y0, X0 + wide, Y0 + deep))
+    extra = {"front_bearings_json": "[0.0, 180.0]"} if through else {}
     row = bridge_row(
         TLID="1S3E99AA  -99999", jurisdiction="gresham", zone=zone, area_sqft=wide * deep,
-        lot_depth_ft=deep, frontage_ft=wide, lot_width_ft=wide, edges_json=json.dumps(edges),
+        lot_depth_ft=deep, frontage_ft=wide * (2 if through else 1), lot_width_ft=wide,
+        edges_json=json.dumps(edges), **extra,
         wkb=whole, lot_wkb=whole,
         # 2026-11-13 (drive-spacing, FOLLOWUPS 178): this city now holds a
         # driveway-spacing rule; the lot's frontage is read clear, as it would be
@@ -402,6 +404,32 @@ def test_the_bridge_reads_red_where_no_placement_clears_3_ft(corpus) -> None:
     assert WALL_OPENINGS in {c.check for c in s.signed.binds}
     assert s.signed.colour is Colour.red
     assert s.screening.colour is not Colour.green
+
+
+# FOLLOWUPS 254 (2026-12-10): 1N3E31DC -09200 and -09300, NE Couch, Gresham SC --
+# through lots about 100 ft wide and 205 ft deep, a street at each end. Both ends
+# are fronts, so every placement's court stands in a front yard and the wall
+# openings' search listed none: the pod stayed hugging a side line (0.42 ft) and
+# read RED with 80 ft of slack. The search now tries the yard courts too; the
+# court's own check holds the moved plan out of GREEN.
+def test_a_through_lot_with_room_moves_the_pod_off_the_side_line(corpus) -> None:
+    s = _screened(corpus, 100.0, 205.0, "SC", through=True)
+    assert s.facts.wall_opening_tried
+    assert s.facts.wall_opening_gap_ft is not None and s.facts.wall_opening_gap_ft >= 3.0
+    assert check(s.signed, WALL_OPENINGS).verdict is Verdict.passes
+    assert WALL_OPENINGS not in {c.check for c in s.signed.binds}
+    assert s.signed.colour is Colour.yellow
+    # The court stands in the far front yard: held, never passed.
+    assert s.facts.court_front_yard
+    assert "COURT_FRONT_YARD" in s.signed.reasons
+
+
+def test_a_through_lot_too_narrow_to_keep_3_ft_stays_red(corpus) -> None:
+    # 93 ft: the 80 ft pod and its 12 ft lane leave a foot; no placement clears.
+    s = _screened(corpus, 93.0, 205.0, "SC", through=True)
+    assert s.facts.wall_opening_gap_ft is not None and s.facts.wall_opening_gap_ft < 3.0
+    assert WALL_OPENINGS in {c.check for c in s.signed.binds}
+    assert s.signed.colour is Colour.red
 
 
 def test_a_zone_off_the_list_keeps_its_corner_placement(corpus) -> None:

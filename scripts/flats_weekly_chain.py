@@ -98,10 +98,16 @@ def dedication_keys() -> tuple[str, ...]:
     bicycle maps) are read too, and a map that reads another's layer
     (street_row_milwaukie) names that dataset."""
     from flats.geom import dedication
-    from flats.geom.street_class import CLASS_MAPS, STREETS_KEY
+    from flats.geom.street_class import CLASS_MAPS, OSM_ROADS_KEY, STREETS_KEY
 
     def source(key: str) -> str:
         spec = CLASS_MAPS.get(key)
+        if spec is not None and spec.traced:
+            # A traced map is a committed file, not a snapshot dataset; what it
+            # reads from the snapshot is the centrelines (STREETS_KEY, below)
+            # and OpenStreetMap's roads for the lines it leaves out
+            # (street_row_forest_grove, 2026-12-09).
+            return OSM_ROADS_KEY
         return (spec.dataset or key) if spec is not None else key
 
     keys = (

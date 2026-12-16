@@ -1743,6 +1743,87 @@ readings:
       streets: mount height, davit arm length, replacement pole height. Governs poles in the
       right-of-way, not a dwelling (17.zoning.txt#L19290-L19349).
     fingerprint: a2b80be11d48edfc
+  "16.12.016.txt#16.12.016~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Minimum right-of-way and pavement widths for alleys. This is street/alley design
+      for when an alley is built. The pod uses an existing street or alley and builds none.
+      (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.016.txt#L91 "Alleys shall have a
+      minimum right-of-way width of twenty feet and a minimum pavement width of sixteen feet")
+    fingerprint: 20205e7954b2da56
+  "16.12.018.txt#16.12.018~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Limit on how far a
+      new street's centerline may be offset from an existing one, with the city engineer's
+      mitigation. This is street layout; the pod lays out no street.
+      (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.018.txt#L4 "Offset from the
+      centerline by no more than five feet, provided appropriate mitigation")
+    fingerprint: 62cc1b7040f243a4
+  "16.12.020.txt#16.12.020~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Straight-street length required next to an intersection on an arterial or
+      collector. This is street design at land division and never applies to placing a building on
+      an existing lot. (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.020.txt#L4
+      "shall have at least one hundred feet of tangent adjacent to the intersection")
+    fingerprint: 44be576dae4c1c51
+  "16.12.032.txt#16.12.032~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Hedge or shrub planting in the planter strips of a required public accessway. This
+      is a planting detail of a public improvement; it sets no setback or size for the pod.
+      (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.032.txt#L18 "Either an evergreen
+      hedge screen of thirty to forty-two inches high or shrubs spaced no more than four feet
+      apart")
+    fingerprint: 979e019bf5d7204f
+  "16.12.035.txt#16.12.035~prose":
+    queue: nofield
+    outcome: need_a_field
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: A driveway steeper
+      than 15% needs the city engineer's approval, which the screen does not seek. slope.yaml's
+      15% limit covers the building and its court; unclear whether it also covers the drive from
+      the street. (flats/provenance/docs/or/clackamas/oregon-city/16.12/16.12.035.txt#L65 "No
+      driveway with a slope of greater than fifteen percent shall be permitted without approval";
+      flats/config/slope.yaml#L37-L38) Work: Maximum driveway slope of 15% unless the city
+      engineer approves | the pod's single driveway must climb from the street to the rear court |
+      toward RED/YELLOW on lots where the drive line is steeper than 15%. Held if slope.yaml's
+      ground limit (L37-L43) is applied to the driveway strip as well as the building and court.
+      Checked: slope.yaml takes steep ground off the building and court only (slope.yaml#L32-L43),
+      not the drive; the same missing driveway-grade carrier as West Linn 46.150/48.030 and Sandy
+      17.98.100.
+    fingerprint: 225e3be78fb2bf30
+  "17.zoning.txt#17.16.070~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking callouts in the cottage cluster diagram (clusters of up to 5 spaces, 10 ft
+      from other property lines). Section 17.16.070 governs cottage clusters, which are not the
+      pod. The earlier ruling stands.
+      (flats/provenance/docs/or/clackamas/oregon-city/17.zoning.txt#L5704 "No parking within 10
+      feet from other property lines (except alley).")
+    fingerprint: 1db0bc7000a1171d
+  "historic-preservation.city-page.txt#~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): City web page listing review procedures: new construction in a historic district
+      goes to Type III review by the Historic Review Board. This is procedure, not a measured
+      standard. The historic-district restriction itself is held in historic/protection.yaml.
+      (flats/provenance/docs/or/clackamas/oregon-city/historic-preservation.city-page.txt#L22-L23
+      "New Construction in Historic Districts ... Type III review by HRB w/ appeal to City
+      Commission"; flats/config/historic/protection.yaml#L355)
+    fingerprint: 60b18dc351292b0c
 crossrefs:
   "402.16.7":
     outcome: misread
@@ -2228,6 +2309,23 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1377
     retrieved: '2026-08-27'
     quote: "or/clackamas/oregon-city/16.12/16.12.035.txt#L32"
+  # DRIVEWAY GRADE, 16.12.035.K.3 (lane drive-grade, 2026-12-10): "For all
+  # driveways ... No driveway with a slope of greater than fifteen percent
+  # shall be permitted without approval of the city engineer" (L60, L65).
+  # The city engineer's approval is not counted on (rulings.yaml
+  # 2026-10-02-no-variances: the way round is logged, not taken), so 15 is
+  # held; unlike the engineer-sized corner sight area
+  # (2026-11-14-oregon-city-engineer-sight-area-green) this is a printed
+  # figure the engineer may waive, not a standard only the engineer sizes.
+  # Read on the ground along the drawn drive from the street line to the
+  # court, steepest run (flats/fit/drive_grade.py): over is
+  # MEASURE-DRIVE-GRADE, YELLOW, never RED (the drive may be cut or filled).
+  driveway_max_grade_pct:
+    value: 15
+    cite: OCMC 16.12.035.K.3, no driveway with a slope of greater than fifteen percent without approval of the city engineer
+    url: https://api.municode.com/PublicationPdfDownload/1377
+    retrieved: '2026-08-27'
+    quote: "or/clackamas/oregon-city/16.12/16.12.035.txt#L60,L65"
   # On one lot, OCMC 17.16.060.D, Triplex and quadplex development
   # requirements: "In residential zones, garages on the front facade and
   # off-street parking areas in the front yard, are permitted in compliance
@@ -3631,7 +3729,13 @@ zones:
       value: 20
       quote: "or/clackamas/oregon-city/17.zoning.txt#L4598"
     setback_front_max_streets:
-      value: front
+      # named_front (front-max-l8, 2026-12-10): 17.04.490 names a corner's
+      # front, "the front lot line is that with the narrowest frontage", and
+      # the table holds the maximum on the front yard alone; the other street
+      # takes the corner side yard, a minimum only ("Minimum corner side yard
+      # setback 5 feet", L4605-L4606). Through lots (17.12.040.B, "the
+      # required front yard on each street", L4633-L4636) stay unheld.
+      value: named_front
       cite: OCMC Table 17.12.040, maximum front yard setback; 17.04.490 defines the front lot line
       quote: "or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L4598,L4605"
     setback_side_ft:
@@ -4415,6 +4519,16 @@ zones:
       # So a pod here must stand within five feet of the front lot line.
       value: 5
       quote: "or/clackamas/oregon-city/17.zoning.txt#L7157-L7158"
+    setback_front_max_streets:
+      # named_front (front-max-l8, 2026-12-10): G.1 is the front yard's
+      # five feet and G.3 the corner side yard's twenty
+      # (setback_street_side_max_ft below), so on a corner the five is owed on
+      # the front 17.04.490 names (the narrowest frontage) and the side street
+      # is held to twenty. Until now no front was named: a corner passed only
+      # within five feet of both streets and was held between.
+      value: named_front
+      cite: OCMC 17.29.060.G.1 and G.3, maximum front yard and corner side yard; 17.04.490 defines the front lot line
+      quote: "or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L7157-L7158,L7162"
     setback_street_side_max_ft:
       # 17.29.060.G.3, the same paragraph as the five-foot front, and the same
       # missing exemption (17.29.050.I is MUC-1's). A corner side yard is
@@ -4422,11 +4536,9 @@ zones:
       # street to the main building" (17.04.1530), so the building's nearest
       # point must stand within twenty feet of the side street. Encoded
       # 2026-11-30 (cards-clack-2); until then set aside for want of a field.
-      # The front maximum above, read on every street (no
-      # setback_front_max_streets: unheld), already passed a corner lot only
-      # with the whole building within five feet of both streets, so this
-      # moves no lot today; it keeps the side street held should the front
-      # reading ever narrow to the front lot line alone.
+      # The front maximum above was read on every street (no
+      # setback_front_max_streets: unheld) until front-max-l8 (2026-12-10)
+      # narrowed it to the named front; this now holds the side street.
       value: 20
       cite: OCMC 17.29.060.G.3 (MUC-2, maximum corner side yard abutting street); 17.04.1530 defines the corner side yard's width
       quote: "or/clackamas/oregon-city/17.zoning.txt#L3871-L3875,L7157,L7162"
@@ -4783,8 +4895,12 @@ zones:
       value: 5
       quote: "or/clackamas/oregon-city/17.zoning.txt#L7629-L7630"
     setback_front_max_streets:
-      value: front
-      cite: OCMC 17.32.050.E.1, maximum front yard setback; 17.04.490 defines the front lot line
+      # named_front (front-max-l8, 2026-12-10): 17.04.490 names a corner's
+      # front (the narrowest frontage), and E.3 states the other street's
+      # maximum outright: "Corner side yard setback abutting street: None"
+      # (L7632).
+      value: named_front
+      cite: OCMC 17.32.050.E.1 and E.3, maximum front yard setback and no corner side yard maximum; 17.04.490 defines the front lot line
       quote: "or/clackamas/oregon-city/17.zoning.txt#L1701-L1704,L7629-L7632"
     max_coverage_pct:
       # Building plus parking lot, weakened to building alone -- see MUC-1.

@@ -165,6 +165,10 @@ class Uncited:
     #: linearised table reprints its caption once per column, and counting
     #: those separately would make the ledger mostly furniture.
     repeats: int = 1
+    #: A line the prose test refused: a measure, no field, a long sentence.
+    #: Only set where :func:`uncited` was asked for ``both`` -- the reading
+    #: worklist, which puts these on cards of their own (FOLLOWUPS 222-27).
+    prose: bool = False
 
     @property
     def bucket(self) -> str:
@@ -205,7 +209,11 @@ def _sections(lines: Sequence[str], owns: set[str]) -> list[str]:
 
 
 def uncited(
-    layer: Layer, store: ProvenanceStore | None = None, *, prose_only: bool = False
+    layer: Layer,
+    store: ProvenanceStore | None = None,
+    *,
+    prose_only: bool = False,
+    both: bool = False,
 ) -> list[Uncited]:
     """Every measured statement in this layer's documents that nothing cites.
 
@@ -214,6 +222,10 @@ def uncited(
     of this ledger -- West Linn's 38.030.C, "not be less than 25 feet plus the
     yard required by the zone", is one -- and :mod:`flats.encode.prose_standards`
     writes them to a ledger of their own (FOLLOWUPS 222).
+
+    ``both`` returns the two halves from one pass, each prose row marked
+    ``prose``: the reading worklist reads both, and two passes over the corpus
+    cost twice what one does.
     """
     store = store or ProvenanceStore()
     # A layer owns the documents in its own directory, and no others. This read
@@ -284,9 +296,9 @@ def uncited(
             if near and (not field or field in near or LIKE in near):
                 continue
             refused = not field and _prose(text, wrapped[n - 1] if wrapped else None)
-            if refused != prose_only:
+            if not both and refused != prose_only:
                 continue
-            key = (text, field)
+            key = (text, field, refused)
             seen[key] += 1
             first.setdefault(
                 key,
@@ -297,6 +309,7 @@ def uncited(
                     section=sections[n - 1],
                     field=field,
                     text=text[:200],
+                    prose=refused,
                 ),
             )
         for key, count in seen.items():
@@ -310,6 +323,7 @@ def uncited(
                     field=row.field,
                     text=row.text,
                     repeats=count,
+                    prose=row.prose,
                 )
             )
     rows.sort(key=lambda r: (r.bucket, r.path, r.line))
@@ -317,13 +331,17 @@ def uncited(
 
 
 def survey(
-    layers: Sequence[Layer] | None = None, store: ProvenanceStore | None = None
+    layers: Sequence[Layer] | None = None,
+    store: ProvenanceStore | None = None,
+    *,
+    both: bool = False,
 ) -> list[Uncited]:
+    """The ledger; with ``both``, the prose lines too, each marked ``prose``."""
     store = store or ProvenanceStore()
     chosen = layers if layers is not None else list(load_rules().values())
     rows: list[Uncited] = []
     for layer in chosen:
-        rows.extend(uncited(layer, store))
+        rows.extend(uncited(layer, store, both=both))
     return rows
 
 

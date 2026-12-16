@@ -50,6 +50,7 @@ jurisdictions:
   or/clackamas/canby: true
   or/clackamas/sandy: true
   or/clackamas/estacada: true
+  or/clackamas/molalla: true           # own UGB, outside Metro (molalla-encode 2026-12-09)
   or/clackamas/west-linn: true
   or/clackamas/tualatin: true
   or/clackamas/wilsonville: true
@@ -60,8 +61,8 @@ jurisdictions:
   # Washington County, first mapped 2026-09-30 (FOLLOWUPS 17(d)). The eight
   # layers the corpus holds. Tigard and Cornelius are encoded (item 17) and
   # were switched on 2026-10-07 (item 51); their zoning is Metro's regional
-  # layer. Forest Grove is not encoded yet and stays off (an unknown
-  # jurisdiction is off); Tualatin, Portland, Wilsonville and Lake Oswego lots
+  # layer. Forest Grove was encoded 2026-12-09 (forest-grove-encode) on the
+  # city's own zoning layer; Tualatin, Portland, Wilsonville and Lake Oswego lots
   # in the county reach the layers those cities already have by their
   # JURIS_CITY.
   or/washington/_unincorporated: true
@@ -72,6 +73,7 @@ jurisdictions:
   or/washington/durham: true
   or/washington/tigard: true
   or/washington/cornelius: true
+  or/washington/forest-grove: true    # forest-grove-encode 2026-12-09
 
 datasets:
 
@@ -382,6 +384,21 @@ datasets:
       (R1, R2, R3, C1, C2, RC, HC, OC, M1, AP, OS); the layer's zone_rulings
       alias them.
 
+  zoning_molalla:
+    kind: arcgis
+    label: Molalla zoning
+    provides: zoning
+    url: https://maps.orcity.org/arcgis/rest/services/GLADSTONE/Gladstone_LandUseAndPlanning/MapServer/7
+    zone_field: ZONE
+    fields: [ZONE, CITY]
+    where: CITY = 'Molalla'
+    serves: [or/clackamas/molalla]
+    notes: >-
+      The same regional zoning fabric Gladstone, Canby, Sandy and Estacada
+      read; the where clause keeps Molalla's polygons. Spellings are the
+      fabric's (R1, R2, R-2, R3, C1, C2, M1, M2, PSP, and the county's EFU and
+      RRFF5 on 2026-12-09); the layer's zone_rulings alias them.
+
   zoning_west_linn:
     kind: arcgis
     label: West Linn zoning
@@ -428,6 +445,20 @@ datasets:
       included. Unincorporated lots are routed to it by JURIS_CITY, so the
       city polygons are never read for them. LUD carries the CDC's own
       spellings (R-5, R-6 NB, TO:R9-12, FD-20, EFU).
+
+  zoning_forest_grove:
+    kind: arcgis
+    label: Forest Grove zoning
+    provides: zoning
+    url: https://maps.forestgrove-or.gov/server/rest/services/ForestGrove/Zoning/FeatureServer/16
+    zone_field: zoning_name
+    fields: [zoning_name, zoning_code]
+    serves: [or/washington/forest-grove]
+    notes: >-
+      The city's own zoning layer, 500 polygons on 2026-12-09 (forest-grove-
+      encode). zoning_name is read: three polygons carry zoning_name R-7 with
+      zoning_code R-5, and R-7 is the stricter of the two. R-10 (48 polygons)
+      is a district the code no longer prints (zone_rulings).
 
   zoning_hillsboro:
     kind: arcgis
@@ -557,6 +588,20 @@ datasets:
     url: https://www.portlandmaps.com/arcgis/rest/services/Public/Zoning/MapServer/0
     fields: [ZONE, OVRLY]
     where: "OVRLY LIKE '%n%' OR OVRLY LIKE '%q%' OR OVRLY LIKE '%i%' OR OVRLY IN ('g', 'r') OR OVRLY LIKE 'g,%' OR OVRLY LIKE '%,g' OR OVRLY LIKE '%,g,%' OR OVRLY LIKE 'r,%' OR OVRLY LIKE '%,r' OR OVRLY LIKE '%,r,%'"
+    serves: [or/multnomah/portland]
+
+  # PCC 33.475, the River General (g*) and River Recreational (r*) overlays
+  # (lane cards-live-clack, 2026-12-10): the starred letters on the zoning
+  # map (33.475.030.A, 33.475/33.475.030.txt#L2-L4), the ones overlay_pdx_greenway
+  # leaves out. 303 polygons on 2026-12-10. quadfit flags every lot they
+  # touch (overlays.yaml pdx_river_gr says why).
+  overlay_pdx_river_gr:
+    kind: arcgis
+    label: Portland River General and River Recreational overlay zones (g*, r*)
+    provides: overlay
+    url: https://www.portlandmaps.com/arcgis/rest/services/Public/Zoning/MapServer/0
+    fields: [ZONE, OVRLY]
+    where: "OVRLY LIKE '%g*%' OR OVRLY LIKE '%r*%'"
     serves: [or/multnomah/portland]
 
   # --- mapped corridors (flats/geom/corridor.py) ----------------------------
@@ -1405,13 +1450,15 @@ datasets:
     fields: [SOURCE]
     serves: [or/multnomah, or/clackamas, or/washington]
 
+  # The DSL and DOGAMI boxes reach 45.12 N from 2026-12-09 (molalla-encode):
+  # Molalla sits at 45.136-45.163, south of the 45.15 they stopped at.
   overlay_dsl_lwi_wetlands:
     kind: arcgis
     label: DSL local wetland inventories
     provides: overlay
     url: https://maps.dsl.state.or.us/arcgis/rest/services/LWI2024/FeatureServer/4
     fields: [SITENAME, COWARDIN, HGM, Acres, GOAL_5_17]
-    bbox_4326: [-123.25, 45.15, -122.20, 45.75]
+    bbox_4326: [-123.25, 45.12, -122.20, 45.75]
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
       FOLLOWUPS 42(d). The state's approved local wetland inventories, laid
@@ -1426,7 +1473,7 @@ datasets:
     url: https://maps.dsl.state.or.us/arcgis/rest/services/NWI/FeatureServer/0
     fields: [ATTRIBUTE, WETLAND_TYPE, ACRES]
     where: "WETLAND_TYPE IN ('Freshwater Emergent Wetland', 'Freshwater Forested/Shrub Wetland', 'Freshwater Pond')"
-    bbox_4326: [-123.25, 45.15, -122.20, 45.75]
+    bbox_4326: [-123.25, 45.12, -122.20, 45.75]
     serves: [or/multnomah, or/clackamas, or/washington]
     notes: >-
       FOLLOWUPS 42(d). Everywhere the inventories do not reach. Wetland and
@@ -1478,6 +1525,23 @@ datasets:
       FOLLOWUPS 207 item 2 (2026-11-29). Currin Creek buffered 70 ft for EMC
       16.16.040 M.1 (overlays.yaml estacada_currin_creek); every other stream
       where it crosses or touches the lot (nhd_flowline_estacada).
+
+  overlay_nhd_flowline_molalla:
+    kind: arcgis
+    label: USGS NHD high-resolution flowlines (Molalla)
+    provides: overlay
+    geometry: polyline
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
+    fields: [gnis_name, ftype, fcode]
+    where: "ftype IN (460, 558, 334)"
+    bbox_4326: [-122.62, 45.13, -122.55, 45.17]
+    serves: [or/clackamas/molalla]
+    notes: >-
+      molalla-encode (2026-12-09). The Water Resources overlay's streams (MDC
+      17-2.4.030: Bear Creek, Creamery Creek, the Molalla River tributary,
+      50 ft from the top of bank) and the state's 100 ft riparian setback for
+      a Medium City (overlays.yaml molalla_water_resources,
+      state_riparian_molalla). The city's extent padded about 400 m.
 
   # PCC 24.50.050.I (reread-gaps, 2026-12-08): a watercourse no flood study
   # maps, "generally draining one acre or more", is a flood hazard area with
@@ -1702,7 +1766,8 @@ datasets:
   # The box is the extent of every lot the pdxflood splice holds in Hillsboro,
   # Beaverton, Tigard, Sherwood, King City, Durham, Cornelius and
   # unincorporated Washington County (-123.071..-122.746, 45.342..45.580),
-  # padded about 400 m.
+  # padded about 400 m. West edge -123.160 from 2026-12-09 (forest-grove-
+  # encode): Forest Grove's zoning reaches -123.154.
   overlay_cws_offmap_nhd:
     kind: arcgis
     label: USGS NHD high-resolution flowlines (Clean Water Services cities)
@@ -1711,8 +1776,8 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6
     fields: [gnis_name, ftype, fcode]
     where: "ftype IN (460, 558, 334)"
-    bbox_4326: [-123.077, 45.338, -122.740, 45.584]
-    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius]
+    bbox_4326: [-123.160, 45.338, -122.740, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/forest-grove]
     notes: >-
       cws-buffers. Streams (460), the paths through rivers and ponds (558) and
       their connectors (334); CWS 1.03.65 excludes drainage ditches, so canals
@@ -1725,8 +1790,8 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/9
     fields: [GNIS_NAME, FTYPE, FCODE]
     where: "FTYPE = 460"
-    bbox_4326: [-123.077, 45.338, -122.740, 45.584]
-    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius]
+    bbox_4326: [-123.160, 45.338, -122.740, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/forest-grove]
     notes: >-
       cws-buffers. The Tualatin River and any other river too wide for a line,
       so the 200 ft is measured from the bank at map scale.
@@ -1745,8 +1810,8 @@ datasets:
     url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12
     fields: [GNIS_NAME, FTYPE, FCODE]
     where: "FTYPE IN (390, 436)"
-    bbox_4326: [-123.077, 45.327, -122.717, 45.584]
-    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/_unincorporated, or/clackamas/tualatin]
+    bbox_4326: [-123.160, 45.327, -122.717, 45.584]
+    serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/forest-grove, or/washington/_unincorporated, or/clackamas/tualatin]
     notes: >-
       lakes-drainage. Buffered 200 ft (overlays.yaml cws_offmap_nhd_lake),
       3.02.2(a)'s reach and Table 3-1's widest.
@@ -1964,7 +2029,7 @@ datasets:
     provides: overlay
     url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer/11
     fields: [UNIQUE_ID, TYPE_MOVE, MOVE_CLASS, DEEP_SHAL, CONFIDENCE, AGE, REF_ID_COD]
-    bbox_4326: [-123.25, 45.15, -122.20, 45.75]
+    bbox_4326: [-123.25, 45.12, -122.20, 45.75]
     serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/clackamas/sandy, or/clackamas/estacada, or/washington/_unincorporated]
   overlay_clackamas_landslide_scarp:
     kind: arcgis
@@ -1972,7 +2037,7 @@ datasets:
     provides: overlay
     url: https://gis.dogami.oregon.gov/arcgis/rest/services/Public/SLIDO_Inventory/MapServer/3
     fields: [UNIQUE_ID, REF_ID_COD]
-    bbox_4326: [-123.25, 45.15, -122.20, 45.75]
+    bbox_4326: [-123.25, 45.12, -122.20, 45.75]
     serves: [or/clackamas/_unincorporated, or/clackamas/gladstone, or/clackamas/sandy, or/clackamas/estacada, or/washington/_unincorporated]
 
   # CDC 421 drainage hazard areas (FOLLOWUPS 228): the county publishes no

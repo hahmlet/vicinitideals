@@ -2232,3 +2232,64 @@ def test_which_odd_lots_are_measured_for_width():
     assert measure_tier(dict(rw, pole=True), wide, 40.0) == ("C", False)
     # A labelled lot on per-line yards is measured as odd at its own tier.
     assert measure_tier(dict(rw, tier="B"), wide, 60.0) == ("B", True)
+
+
+# --- a step in one street's line is not a second street (geometry-leftovers) ---
+
+#: 1N129BD14700 (Washington County R-5), moved to the origin: a 55 x 103 ft
+#: lot whose west front steps 2.5 ft. Read as two street directions, the lot
+#: was a corner lot and both long side lines were rear lines.
+_STEPPED = Polygon([
+    (105.61, 54.93), (102.86, 0.0), (0.0, 5.2), (1.75, 40.15),
+    (4.24, 40.03), (5.24, 60.0), (105.61, 54.93),
+])
+
+
+def _stepped_street(dx: float = 0.0) -> list:
+    # The street centreline 30 ft west of the front, running with it.
+    return [LineString([(-28.25 + dx, -40.0), (-24.76 + dx, 100.0)])]
+
+
+def test_a_stepped_front_is_one_street_and_its_sides_are_sides() -> None:
+    r = _classify(_STEPPED, _stepped_street())
+    classes = [e[4] for e in r["edges"]]
+    assert classes.count("F") == 3  # both pieces and the step face the street
+    assert r["tier"] == "A" and len(r["front_bearings"]) == 1
+    # The two long lines are side lines, the east line the rear.
+    longs = [e for e in r["edges"] if math.hypot(e[2] - e[0], e[3] - e[1]) > 90]
+    assert [e[4] for e in longs] == ["S", "S"]
+    east = [e for e in r["edges"] if min(e[0], e[2]) > 100]
+    assert [e[4] for e in east] == ["R"]
+
+
+def test_joined_steps_names_only_the_step() -> None:
+    from s4_edges import joined_steps
+
+    lines = [list(c) for c in zip(_STEPPED.exterior.coords[:-1], _STEPPED.exterior.coords[1:])]
+    lines = [[a[0], a[1], b[0], b[1]] for a, b in lines]
+    street = [False, False, True, True, True, False]
+    assert joined_steps(lines, street) == frozenset({3})
+    # A step longer than 10 ft is a second street line, as before.
+    long_step = [[0, 0, 0, 40], [0, 40, 12, 40], [12, 40, 12, 90], [12, 90, 100, 90], [100, 90, 100, 0],
+                 [100, 0, 0, 0]]
+    assert joined_steps(long_step, [True, True, True, False, False, False]) == frozenset()
+
+
+def test_a_real_corner_keeps_two_streets() -> None:
+    # The square lot with a second street along its east side: a corner lot.
+    lot, streets = _square_lot()
+    r = _classify(lot, [*streets, LineString([(130, -60), (130, 160)])])
+    assert r["tier"] == "B" and len(r["front_bearings"]) == 2
+
+
+def test_without_streets_reads_the_step_as_one_street() -> None:
+    from s4_edges import without_streets
+
+    r = _classify(_STEPPED, _stepped_street())
+    # Read back as the old two-direction record, then a dropped nothing-street:
+    # the re-reading of the lines left keeps the sides as sides.
+    old = dict(r, tier="B", edges=[[*e[:4], "R" if e[4] == "S" else e[4]] for e in r["edges"]])
+    rear = next(i for i, e in enumerate(r["edges"]) if e[4] == "R")
+    alt = without_streets(old, {rear})
+    assert alt["tier"] == "A" and len(alt["front_bearings"]) == 1
+    assert [e[4] for e in alt["edges"]].count("S") >= 2

@@ -338,3 +338,43 @@ def test_a_far_street_near_another_line_is_not_cleared() -> None:
     # A second transit street along the rear: both TRANSIT, a tie to settle.
     both = pt.front_max_classes(_map(DIVISION, (rear, "NE REAR ST", "TA")), LOT, _chains(THROUGH))
     assert both == (pt.TRANSIT, pt.TRANSIT)
+
+
+def test_a_through_lots_far_street_behind_the_lot_is_not_reached() -> None:
+    """pdx-measure-leftovers 2026-12-09: the RM maximum (33.120.220.C.1.b) is
+    met on the transit street frontages. A through lot's far street read
+    MAYBE only because Division, which its near street fronts, runs within
+    reach with the lot itself between is no transit street: the reach is the
+    near street alone, as front_max_classes reads it."""
+    tm = _map(DIVISION)
+    # Before: the far street (150 ft off Division, parallel) read MAYBE.
+    assert pt.front_max_classes(tm, LOT, _chains(THROUGH)) == (pt.TRANSIT, pt.CLEAR)
+    assert pt.front_max_reach(tm, NO_DISTRICT, LOT, _chains(THROUGH), THROUGH) == ((True, False), False)
+    # An unclassified segment along the far street keeps it reached.
+    rear = LineString([(-200, 150), (300, 150)])
+    got = pt.front_max_reach(_map(DIVISION, unclassified=[rear]), NO_DISTRICT, LOT, _chains(THROUGH), THROUGH)
+    assert got == ((True, True), False)
+    # Inside a district every street is reached, as before.
+    assert pt.front_max_reach(tm, DISTRICT, LOT, _chains(THROUGH), THROUGH)[0] == (True, True)
+
+
+def test_in_a_district_a_through_lot_owes_only_its_transit_street(monkeypatch) -> None:
+    """pdx-measure-leftovers 2026-12-09: in a Pedestrian District the RM
+    maximum applies to all street frontages, except that a through lot owes
+    only its street of the highest transit classification (33.120.220.C.1.c(1),
+    #L111-L113). Where the map settles it (one TRANSIT, one CLEAR), only that
+    street is reached; a corner, or a tie, still owes every street."""
+    monkeypatch.setattr(quadfit.pdx, "transit_map", lambda j: _map(DIVISION) if j == "portland" else None)
+    monkeypatch.setattr(pt, "load_districts", lambda: DISTRICT)
+    got, hidden = quadfit.front_max_reach(_cm_screened(THROUGH, rule=RULE))
+    assert not hidden and got is not None and sorted(got) == [False, True]
+    # A corner in the district: every street, as before.
+    assert quadfit.front_max_reach(_cm_screened(CORNER, rule=RULE))[0] == (True, True)
+    # No transit street on the map (a tie the map cannot rank): every street.
+    monkeypatch.setattr(quadfit.pdx, "transit_map", lambda j: _map())
+    assert quadfit.front_max_reach(_cm_screened(THROUGH, rule=RULE))[0] == (True, True)
+    # Outside the district the map's reach stands (Division's street only).
+    monkeypatch.setattr(quadfit.pdx, "transit_map", lambda j: _map(DIVISION) if j == "portland" else None)
+    monkeypatch.setattr(pt, "load_districts", lambda: NO_DISTRICT)
+    got, _ = quadfit.front_max_reach(_cm_screened(THROUGH, rule=RULE))
+    assert sorted(got) == [False, True]

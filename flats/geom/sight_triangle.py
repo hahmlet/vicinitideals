@@ -405,10 +405,12 @@ def corner_areas(
             reason = SIGHT_CORNER_ALLEY
     if high.is_empty or high.area < OVERLAP_SQFT:
         return None
-    if rule.status == "unsettled" and getattr(rule, "engineer_set", None):
+    if unsettled and getattr(rule, "engineer_set", None):
         # The city engineer sizes the whole area, its alley corners too
         # ("street" includes alley): a lot held by it alone is GREEN with a
-        # flag (rulings.yaml 2026-11-14-*-engineer-sight-area-green).
+        # flag (rulings.yaml 2026-11-14-*-engineer-sight-area-green). On a
+        # read rule only in its unsettled_zones (Cornelius CMU, 18.150.070
+        # (C), 2026-12-09-cornelius-cmu-sight-case-by-case-green).
         reason = SIGHT_CORNER_ENGINEER
     return SightAreas(low=low, high=high, reason=reason, cite=rule.cite or "")
 

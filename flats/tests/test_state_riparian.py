@@ -43,6 +43,7 @@ ROWS = {
     "state_riparian_clackamas_area": ("clackamas_wqra_nhd_area", 100, CLACK),
     "state_riparian_canby": ("nhd_flowline_canby", 125, ["canby"]),
     "state_riparian_sandy": ("nhd_flowline_sandy", 125, ["sandy"]),
+    "state_riparian_molalla": ("nhd_flowline_molalla", 125, ["molalla"]),
     "state_riparian_medium_area": ("nhd_river_area", 100, ["canby", "sandy"]),
 }
 

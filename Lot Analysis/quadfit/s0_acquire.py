@@ -128,6 +128,10 @@ ARCGIS_LAYERS: dict[str, tuple[str, list[str]]] = {
         "https://maps.orcity.org/arcgis/rest/services/GLADSTONE/Gladstone_LandUseAndPlanning/MapServer/7",
         ["ZONE"],
     ),
+    "zoning_molalla": (
+        "https://maps.orcity.org/arcgis/rest/services/GLADSTONE/Gladstone_LandUseAndPlanning/MapServer/7",
+        ["ZONE"],
+    ),
     # West Linn: DESIGNATION carries the canonical hyphenated code (R-5, R-10);
     # the sibling ZONE field is a compressed alias.
     "zoning_west_linn": (
@@ -168,6 +172,10 @@ ARCGIS_LAYERS: dict[str, tuple[str, list[str]]] = {
     "zoning_king_city": (
         "https://services8.arcgis.com/NsUn9YuPFCjrkDe3/arcgis/rest/services/King_City_Current_and_Future_Zoning_Map_WFL1/FeatureServer/1",
         ["ZONECLASS"],
+    ),    # Forest Grove's own layer (forest-grove-encode, 2026-12-09).
+    "zoning_forest_grove": (
+        "https://maps.forestgrove-or.gov/server/rest/services/ForestGrove/Zoning/FeatureServer/16",
+        ["zoning_name", "zoning_code"],
     ),
 }
 
@@ -184,8 +192,9 @@ _WV = "https://services7.arcgis.com/5Loh3xXKWLd2M7xA/arcgis/rest/services"
 _METRO = "https://services2.arcgis.com/McQ0OlIABe29rJJy/arcgis/rest/services"
 _HV = "https://services5.arcgis.com/fuVQ9NIPGnPhCBXp/arcgis/rest/services"
 _DSL = "https://maps.dsl.state.or.us/arcgis/rest/services"
-#: The urban three counties, with room: DSL's layers are statewide.
-DSL_BBOX_4326 = (-123.25, 45.15, -122.20, 45.75)
+#: The urban three counties, with room: DSL's layers are statewide. South
+#: edge 45.12 from 2026-12-09 (molalla-encode): Molalla sits at 45.136-45.163.
+DSL_BBOX_4326 = (-123.25, 45.12, -122.20, 45.75)
 _MIL = "https://services6.arcgis.com/8e6aYcxt8yhvXvO9/ArcGIS/rest/services/Milwaukie_Zoning/FeatureServer"
 _TUAL = "https://tualgis.ci.tualatin.or.us/server/rest/services/EnvironmentalExplorer/MapServer"
 _MULTCO = "https://www3.multco.us/gisagspublic/rest/services/LandUsePlanning"
@@ -230,6 +239,13 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "url": f"{_PDX}/Zoning/MapServer/0",
         "fields": ["ZONE", "OVRLY"],
         "where": "OVRLY LIKE '%n%' OR OVRLY LIKE '%q%' OR OVRLY LIKE '%i%' OR OVRLY IN ('g', 'r') OR OVRLY LIKE 'g,%' OR OVRLY LIKE '%,g' OR OVRLY LIKE '%,g,%' OR OVRLY LIKE 'r,%' OR OVRLY LIKE '%,r' OR OVRLY LIKE '%,r,%'"},
+    # PCC 33.475 River General and River Recreational letters (g*, r*) off the
+    # zoning map (cards-live-clack, 2026-12-10): the starred twins the
+    # greenway layer above leaves out.
+    "overlay_pdx_river_gr": {
+        "url": f"{_PDX}/Zoning/MapServer/0",
+        "fields": ["ZONE", "OVRLY"],
+        "where": "OVRLY LIKE '%g*%' OR OVRLY LIKE '%r*%'"},
     # Gresham natural resource / hazard overlays
     "overlay_gresham_wetlands": {
         "url": f"{_GRE}/Environmental/MapServer/15",
@@ -321,6 +337,13 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
         "bbox": (-122.36, 45.275, -122.305, 45.32)},
+    # Molalla (molalla-encode, 2026-12-09): the Water Resources overlay's
+    # streams and the state's riparian setback (overlays.yaml).
+    "overlay_nhd_flowline_molalla": {
+        "url": f"{_NHD}/6",
+        "fields": ["gnis_name", "ftype", "fcode"],
+        "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
+        "bbox": (-122.62, 45.13, -122.55, 45.17)},
     # The rivers too wide for a line (the Willamette, Molalla and Pudding at
     # Canby, the Clackamas at Estacada): their banks, as NHD area polygons of
     # type 460 (StreamRiver). One box over the three cities, 31 polygons.
@@ -417,17 +440,18 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
     # overlays.yaml cws_offmap_*). Fetched by the FLATS acquire for the
     # Washington County run; here so a standalone s0 builds the same tree.
     # One box over every lot the pdxflood splice holds in the CWS cities and
-    # unincorporated Washington County, padded about 400 m.
+    # unincorporated Washington County, padded about 400 m; west edge -123.160
+    # from 2026-12-09 for Forest Grove (forest-grove-encode).
     "overlay_cws_offmap_nhd": {
         "url": f"{_NHD}/6",
         "fields": ["gnis_name", "ftype", "fcode"],
         "where": "ftype IN (460, 558, 334)", "gtype": "polyline",
-        "bbox": (-123.077, 45.338, -122.740, 45.584)},
+        "bbox": (-123.160, 45.338, -122.740, 45.584)},
     "overlay_cws_offmap_nhd_area": {
         "url": f"{_NHD}/9",
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE = 460",
-        "bbox": (-123.077, 45.338, -122.740, 45.584)},
+        "bbox": (-123.160, 45.338, -122.740, 45.584)},
     # CWS 1.03.65 a.3 natural lakes, ponds and in-stream impoundments
     # (lakes-drainage, 2026-12-07; overlays.yaml cws_offmap_nhd_lake).
     # LakePond and Reservoir both: an in-stream impoundment is a Sensitive
@@ -438,7 +462,7 @@ PHASE2_LAYERS: dict[str, dict[str, Any]] = {
         "url": f"{_NHD}/12",
         "fields": ["GNIS_NAME", "FTYPE", "FCODE"],
         "where": "FTYPE IN (390, 436)",
-        "bbox": (-123.077, 45.327, -122.717, 45.584)},
+        "bbox": (-123.160, 45.327, -122.717, 45.584)},
     # ---------------- Hillsboro -------------------------------------------
     # The city's own Goal 5 map (CDC 12.27.205.A), not Metro's: SNR Sites
     # (RES_TYPE Wetland / RipUp / Upland, LEVEL_ 1-4) and their Impact Areas
@@ -892,7 +916,10 @@ DEM10_UTM_DIR_NAME = "dem10_utm"
 DEM10_DATASET = "National Elevation Dataset (NED) 1/3 arc-second"
 DEM10_CRS = "EPSG:26910"          # same as the 3DEP 1 m tiles
 DEM10_RES_M = 10.0
-DEM10_CLIP_4326 = (-122.95, 45.20, -122.18, 45.70)
+# South edge 45.12 from 2026-12-09 (molalla-encode): Molalla, at 45.136-45.163,
+# lies in the same 1-degree tile; the clip's top-left corner, which fixes the
+# warped grid, is unchanged.
+DEM10_CLIP_4326 = (-122.95, 45.12, -122.18, 45.70)
 
 
 def raw_path(key: str) -> Path:

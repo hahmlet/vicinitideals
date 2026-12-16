@@ -1505,6 +1505,8 @@ def test_every_layer_a_dedication_reaches_is_measured(layers) -> None:
         MULTCO, GRESHAM, "or/clackamas/wilsonville",
         # + Gladstone and Sandy, 2026-11-30 (lane dedicate-sandy-glad).
         "or/clackamas/gladstone", "or/clackamas/sandy",
+        # + Forest Grove, 2026-12-09 (lane forest-grove-streets).
+        "or/washington/forest-grove",
     }
     reached = set(stating)
     for lid, layer in layers.items():
@@ -1585,7 +1587,8 @@ def test_the_clackamas_map_is_the_spacing_map_read_for_the_dedication() -> None:
         0: "local", 1: "local", 2: "collector", 3: "minor_arterial", 4: "major_arterial",
     }
     assert dedication.CLASS_BY_MAP["clackamas_county"] == "street_row_clackamas"
-    assert dedication.READS["street_row_clackamas"] == (CLACKAMAS, "or/clackamas/happy-valley")
+    # + Molalla's county pockets, 2026-12-09 (molalla-encode).
+    assert dedication.READS["street_row_clackamas"] == (CLACKAMAS, "or/clackamas/happy-valley", "or/clackamas/molalla")
     # Its streets keep Metro's whole file, so county lots far from Milwaukie
     # (and the Milwaukie R-MD pocket lots) are measured.
     assert dedication.STREETS_FROM[CLACKAMAS] == "street_row_clackamas" and spec.unlisted is not None
@@ -1871,7 +1874,10 @@ def test_every_bracketed_row_reads_as_a_stretch(rules) -> None:
     # 61 -> 64 on 2026-12-04 (cedar-mill-roads, coordinator call
     # 2026-12-04-cedar-mill-asc12-98ft): Cedar Mill ASC 12's Murray, Barnes
     # and Cornell 98 ft rows, read through the drawn-area lever.
-    assert len(got) == 64
+    # 64 -> 65 on 2026-12-10 (cards-live-wash, coordinator call
+    # 2026-12-10-north-bethany-road-a-39ft): North Bethany's NW Shackelford
+    # Road row, read for its compass word as Springville's is.
+    assert len(got) == 65
     for zone, layer in (("R-MD", MILWAUKIE), ("KTTC", KING_CITY)):
         for label, _ in rules.resolve(layer, zone).get(dedication.NAMED_FIELD):
             if "(" in str(label):
@@ -2613,12 +2619,77 @@ def test_gladstone_takes_the_narrowest_width_the_code_permits(rules, layers) -> 
         assert rule.floor_for(_city(None)) == (45.0 if zone.startswith("C") else 38.0), zone
 
 
+# --- Forest Grove FGDC 17.8.610 A.2 and I, Table 8-7's width by the TSP's
+# class, read off quiet streets only (lane forest-grove-streets, 2026-12-09).
+
+FOREST_GROVE = "or/washington/forest-grove"
+FG_ROW = "street_row_forest_grove"
+
+
+def test_the_forest_grove_widths_are_the_stored_ones() -> None:
+    def line(n: int) -> str:
+        return " ".join(
+            _DOCS.parent.joinpath("washington/forest-grove/17.8/17.8.610.txt").read_text(encoding="utf-8")
+            .splitlines()[n - 1].split()
+        )
+
+    assert line(65).startswith("Principal Arterial 90-96 feet")
+    assert line(66).startswith("Arterial 66 feet") and line(67).startswith("Collector 66 feet")
+    assert line(68).startswith("Local Industrial 66 feet") and line(69).startswith("Local Street 58 feet")
+    assert line(73).startswith("Neighborhood Route 54 feet") and line(74).startswith("Cul-de-sac 58 feet")
+    assert "less than standard width" in line(130)
+    assert "Transportation System Plan" in line(42)
+
+
+@pytest.mark.parametrize(
+    "zone, cls, half, due",
+    [
+        # Local Street's widest row, 58 ft: a 50 ft street gives up 4 ft.
+        ("R-7", "local", 25.0, 4.0),
+        ("R-5", "local", 29.0, 0.0),
+        # CC's local street takes the Local Industrial row, 66 ft.
+        ("CC", "local", 25.0, 8.0),
+        # A line the screen cannot class takes the widest, 96.
+        ("R-7", None, 25.0, 23.0),
+        ("SR", None, 30.0, 18.0),
+    ],
+)
+def test_a_forest_grove_lot_gives_up_its_strip(rules, zone, cls, half, due) -> None:
+    assert dedication.applies(FOREST_GROVE)
+    assert strip(rules, FOREST_GROVE, zone, half, classes={FG_ROW: cls}) == pytest.approx(due)
+
+
+def test_forest_grove_every_admitting_zone_reads_the_city_rows(rules, layers) -> None:
+    for zone in ("SR", "R-7", "R-5", "RM", "RH", "CC"):
+        rule = dedication.rule_of(rules.resolve(FOREST_GROVE, zone))
+        assert rule is not None and rule.class_by == "forest_grove", zone
+        assert rule.deepest() == 48.0, zone
+        assert rule.floor_for({FG_ROW: "local"}) == (33.0 if zone == "CC" else 29.0), zone
+        assert rule.floor_for({FG_ROW: None}) == 48.0, zone
+
+
+def test_the_forest_grove_map_ranks_only_a_quiet_street() -> None:
+    spec = CLASS_MAPS[FG_ROW]
+    assert spec.traced == "or/washington/forest-grove/street-class.geojson" and not spec.access
+    assert spec.serves == (FOREST_GROVE,)
+    # Every line the trace keeps is unread; an undrawn street ranks local
+    # only where Metro and OpenStreetMap agree.
+    assert dict(spec.rank) == {} and spec.unlisted == 0 and spec.unlisted_osm and not spec.untyped
+    assert dedication.BUCKETS[FG_ROW] == {0: "local"}
+    assert dedication.READS[FG_ROW] == (FOREST_GROVE,)
+    assert dedication.CLASS_BY_MAP["forest_grove"] == FG_ROW
+    held = dedication.widths_unread(FOREST_GROVE)
+    assert held is not None and held[0] == FG_ROW
+
+
 def test_estacada_shared_drive_may_be_an_easement(rules) -> None:
     """Steph 2026-11-30 (2026-11-30-estacada-shared-drive-easement): the four
     lots' drive may be an easement across them, so it sets no yard; the code
     lets a private road be made "by deed or easement" and asks no tract. The
-    four-lot form keeps the private road's 20 ft and its judgement review,
-    and states nothing more about the drive."""
+    four-lot form keeps its judgement review and states nothing more about
+    the drive. (2026-12-09, clackamas-small-cards: the drive's width is EMC
+    12.12.025's 24 ft on both forms now, above the private road's 20 ft, so
+    the widths no longer differ between them.)"""
     import yaml
 
     from flats.rules.loader import CONFIG_ROOT
@@ -2630,6 +2701,12 @@ def test_estacada_shared_drive_may_be_an_easement(rules) -> None:
     one = rules.resolve("or/clackamas/estacada", "R-1")
     four = rules.resolve("or/clackamas/estacada", "R-1", ("unit_lots",))
     added = {k for k in four.values if four.get(k) != one.get(k)}
+    # 2026-12-11 (rel19 pack): rulings-1211 (2026-12-11-estacada-driveway-12ft-row) set the
+    # drive to 12.12's 12 ft row on one lot and kept the private road's 20 ft on the unit
+    # lots, so the widths differ between the forms again.
     assert added == {
-        "driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft", "review_discretion", "parking_min_per_unit",
+        "review_discretion", "parking_min_per_unit",
+        "driveway_min_width_two_way_ft", "driveway_min_width_one_way_ft",
     }
+    assert one.values["driveway_min_width_two_way_ft"].value == 12
+    assert four.values["driveway_min_width_two_way_ft"].value == 20

@@ -221,6 +221,276 @@ readings:
       sheet size and scale are plan format for a land division, which the pod never makes;
       or/washington/durham/8/8.2.txt#L1-L2,L33
     fingerprint: ce0bd32f421107f1
+  "10.5.txt#10.5~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 10.5 lists what makes a change to an existing approval a major modification
+      (density, dimensions, floor area). That is procedure on a prior approval, and 10.5 exempts
+      middle housing anyway (durham.yaml#L645-L646). (or/washington/durham/10/10.5.txt#L6 "a
+      density increase greater than 10 percent or up to the density limit allowed in the
+      underlying district")
+    fingerprint: 218317f89746ee4f
+  "11.4.txt#11.4~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Performance and maintenance bond amounts (100% and 25%) are a cost of an approval,
+      not a siting standard. The yaml already closes 11.4 this way (durham.yaml#L622-L624).
+      (or/washington/durham/11/11.4.txt#L6 "the applicant shall furnish a maintenance bond in the
+      penal sum of 25 percent of the actual cost")
+    fingerprint: e7f51707a065b896
+  "12.2.txt#12.2~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are definitions only: special flood hazard area, recreational vehicle,
+      substantial improvement of an existing structure. They set no standard on the pod. Flood is
+      handled by ruling 2026-10-06-fema-fringe-stays-yellow. (or/washington/durham/12/12.2.txt#L61
+      "“Recreational Vehicle” means a vehicle that is built on a single chassis")
+    fingerprint: 268f15a332680d5f
+  "2.17.txt#2.17~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lets an accessory shed sit within 5 ft of the rear lot line. Accessory structures
+      are not the pod; the yaml records this as not encoded (durham.yaml#L626-L628).
+      (or/washington/durham/2/2.17.txt#L6 "An accessory use such as a storage shed may be allowed
+      within 5 feet of a rear lot line")
+    fingerprint: aad2d4a4be720f15
+  "3.1.txt#3.1~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fences up to 6 ft are allowed in any setback, outside the vision clearance area.
+      This governs fences only, and the pod builds none. (or/washington/durham/3/3.1.txt#L26
+      "Fences no more than 6 feet high are allowed in any setback so long as the fence does not
+      obstruct")
+    fingerprint: bed1af2b00545f21
+  "3.2.txt#3.2~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The setbacks and the 40% density bonus belong to a Planned Residential Development
+      (3 acres or more). The pod on its existing lot never takes that approval path, and the bonus
+      is an optional relief in any case. (or/washington/durham/3/3.2.txt#L18 "The City shall allow
+      up to a total of 40% additional housing density")
+    fingerprint: 9c41839c467e3223
+  "3.3.txt#3.3~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Pedestrian connections to transit within 2000 ft are a design feature that earns an
+      MDDO bonus. MDDO refuses the pod, and the line is a bonus definition, not a standard.
+      (or/washington/durham/3/3.3.txt#L34 "Pedestrian connections to any major public transit
+      facility that is within 2000 feet")
+    fingerprint: 262c5e85a7916a51
+  "3.4.txt#3.4~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are OP (Office Park) setbacks. OP refuses the pod, and SDR is the only
+      district that admits it (durham.yaml#L641-L643). (or/washington/durham/3/3.4.txt#L6 "The
+      minimum setback from the front and rear property lines ... shall be 20 feet.")
+    fingerprint: 6a37d955ca678a4d
+  "3.6.txt#3.6~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The 20% landscaping and 50% glazing rules apply to developments in the BPO
+      district. Only SDR admits the pod (durham.yaml#L641-L643).
+      (or/washington/durham/3/3.6.txt#L11 "Occupiable buildings within a development in the BPO
+      District shall include glazing")
+    fingerprint: aef100cfa550bf82
+  "3.7.txt#3.7~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 3.7.1.1 (vehicle access within 50 ft of a ground-level entry) was read and
+      deliberately not encoded: the rear court puts the drive within 50 ft of the rear doors
+      (durham.yaml#L467-L473). L22 is IP/OP/BPO only.
+      (flats/config/jurisdictions/or/washington/durham.yaml#L472 "Where the pod's doors are is the
+      design's, not the lot's; a rear court puts the drive within 50 feet")
+    fingerprint: a67ba7b4decdc698
+  "3.9.txt#3.9~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street grade, block length, arterial spacing and BPO/IP/OP alleys all govern
+      streets built in a land division. The pod builds no street on an existing lot.
+      (or/washington/durham/3/3.9.txt#L41 "The maximum length of a block is 1200 feet unless
+      adjacent to an arterial")
+    fingerprint: 30aa7775260cf6da
+  "4.2.txt#4.2~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): These are application submittal contents (contour intervals, natural features to
+      show on plans). Plan content is not a siting standard. (or/washington/durham/4/4.2.txt#L10
+      "Existing contour lines related to an established bench mark ... intervals shown at a
+      minimum of 2 feet")
+    fingerprint: a3ab5ad64e6ce30b
+  "5.3.txt#5.3~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree definitions (multi-trunk counting, tree protection zone). Trees are ignored by
+      ruling 2026-11-01-trees-ignored-entered-per-lot. (or/washington/durham/5/5.3.txt#L51 "Tree
+      Protection Zone: An area around the trunk of each preserved tree")
+    fingerprint: cfa7c034e6b41079
+  "5.5.txt#5.5~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree preservation percentages and how preserved trees are spread over the lot.
+      Trees are ignored by ruling 2026-11-01-trees-ignored-entered-per-lot.
+      (or/washington/durham/5/5.5.txt#L29 "At least 20% of all trees on the subject lot or parcel
+      must be preserved")
+    fingerprint: 0ba3bdafef40b067
+  "5.6.txt#5.6~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Construction fencing around tree protection zones is a construction-stage measure.
+      Trees are ignored by ruling. (or/washington/durham/5/5.6.txt#L6 "Install construction
+      fencing at least four feet (4’) high around each tree protection zone.")
+    fingerprint: 90dd2dae1fae9f56
+  "5.7.txt#5.7~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mitigation-tree canopy, sizes and spacing from foundations and hard surfaces. These
+      are tree rules, ignored by ruling 2026-11-01-trees-ignored-entered-per-lot.
+      (or/washington/durham/5/5.7.txt#L26 "A mitigation tree shall be planted no less than six
+      feet (6’) from any existing hard surface")
+    fingerprint: 57d6338c1e7f506b
+  "6.2.txt#6.2~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sign illumination limit. Signs are not the pod (durham.yaml#L619-L621).
+      (or/washington/durham/6/6.2.txt#L6 "exceeds 1 foot-candle as measured at any boundary of the
+      property on which the sign is located")
+    fingerprint: e929a202cfa698d2
+  "6.6.txt#6.6~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Wall sign size limit. Signs are not the pod. (or/washington/durham/6/6.6.txt#L8
+      "One wall sign for each individual person or entity ... not exceeding 30 square feet")
+    fingerprint: ec9e9aeea04bfaa1
+  "6.7.txt#6.7~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Comprehensive sign program for the OP, IP and BPO districts. Signs in
+      non-residential districts are not the pod. (or/washington/durham/6/6.7.txt#L2 "the City may
+      approve a permit for signage in the OP, IP and BPO Districts")
+    fingerprint: 4dc5c2a6fd0a7fd1
+  "7.10.txt#7.10~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Scope exemption for amateur radio facilities up to 70 ft under the wireless
+      facility rules. Telecom is not the pod. (or/washington/durham/7/7.10.txt#L6 "amateur radio
+      facilities no more than 70 feet high")
+    fingerprint: 06f5754fce067c61
+  "7.11.txt#7.11~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Cottage cluster standards (spacing between cottages, courtyard, parking clusters).
+      A cottage cluster is a different building from the pod. (or/washington/durham/7/7.11.txt#L11
+      "The minimum number of feet between cottages within a cottage cluster shall be 10 feet.")
+    fingerprint: 25641f043c2c2e1c
+  "7.2.txt#7.2~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood-zone crawlspace and flood-vent construction details, plus an insurance
+      advisory. This is building-permit detail; flood is handled by ruling
+      2026-10-06-fema-fringe-stays-yellow. (or/washington/durham/7/7.2.txt#L179 "The interior
+      grade of a crawlspace below the BFE must not be more than two (2) feet below")
+    fingerprint: 411bd3d82f290f20
+  "7.8.txt#7.8~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A density-transfer bonus of up to 40% for preserving resources. It is an optional
+      loosening and is not taken. (or/washington/durham/7/7.8.txt#L8 "the City shall allow up to a
+      total of 40 percent additional density")
+    fingerprint: df69b1079f957914
+  "8.2.txt#8.2~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tentative plan submittal contents for a partition or subdivision (maps, contours,
+      utilities, natural features). This is land-division procedure.
+      (or/washington/durham/8/8.2.txt#L8 "A vicinity map at a scale of 1"= 400' showing the
+      relation of the subject property")
+    fingerprint: dad5d7fe5495f923
+  "8.9.txt#8.9~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Notice radius (100 ft) for a middle housing expedited land division. Notice is
+      procedure. (or/washington/durham/8/8.9.txt#L98 "owners of record within one hundred (100)
+      feet of the perimeter of the subject property")
+    fingerprint: 907c1921067b7ba1
+  "9.6.txt#9.6~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 300 ft notice to property owners. Notice is procedure.
+      (or/washington/durham/9/9.6.txt#L10 "to owners of record of property within 300 feet of any
+      point on the property")
+    fingerprint: 171472574a7dcd10
+  "9.7.txt#9.7~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 300 ft notice for a hearing. Notice is procedure.
+      (or/washington/durham/9/9.7.txt#L10 "to the record owners of property within 300 feet of the
+      property")
+    fingerprint: e0400967f39f294b
+words:
+  "structure @ 5.3.txt#l39":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defined inside the tree chapter. The tree rules are ignored by standing ruling, so
+      no number moves. (or/washington/durham/5/5.3.txt#L41 "Tree: A woody plant having a DBH of
+      six inches (6”) or larger.")
+    fingerprint: 76ddae8f82bf89a0
+
 crossrefs: {}
 code:
 # The whole Development Code is one PDF, revised 11/13/2025. Each chapter

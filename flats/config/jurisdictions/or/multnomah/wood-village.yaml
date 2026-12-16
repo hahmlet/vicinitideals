@@ -466,6 +466,343 @@ readings:
       for the same reason (flats/config/footnotes/or/multnomah/wood-village.yaml, digest
       6a2f01a842eb).
     fingerprint: 83942b434890c520
+  "210.375.txt#210.375~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 20% street-facade glazing and a balcony option from the 'at least four' facade
+      menu: design details the pod adapts to. The flat-roof ban in this section is already encoded
+      and reds LR lots. (or/multnomah/wood-village/210/210.375.txt#L14 "A minimum of twenty (20)
+      percent of the street-facing wall area shall be included as windows")
+    fingerprint: a802e013807fd67a
+  "220.320.txt#220.320~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Table 220-4 rows for
+      7-10 and 11+ unit multi-dwelling structures. The 4-unit pod is governed by Table 220-3,
+      which is held. (or/multnomah/wood-village/220/220.320.txt#L37 "11 and more 30,500 sq ft+
+      2,000 sq ft unit over 11")
+    fingerprint: c2b8853d203da492
+  "220.350.txt#220.350~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 40% hard-surface cap on front/rear yards, for one- and two-family dwellings only.
+      The yaml read it as not reaching a fourplex. In townhouse form, MR lots are already RED on
+      the held 5:12 roof pitch, so it moves no colour.
+      (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L122 "The MR twin, 220.350(B),
+      binds only \"one and two family dwellings\"")
+    fingerprint: 4e489a06945c656d
+  "220.355.txt#220.355~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The MR twin of 210.375: 20% street-facade glazing and a balcony menu option. Design
+      only. The roof-pitch ban is already encoded on MR 2/MR 4.
+      (or/multnomah/wood-village/220/220.355.txt#L20 "A balcony a minimum of three (3) feet in
+      depth and four (4) feet in width")
+    fingerprint: a802e013807fd67a
+  "230.200.txt#230.200~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size limits on manufacturing, wholesale and retail uses in commercial zones. These
+      are non-residential uses the pod does not contain.
+      (or/multnomah/wood-village/230/230.200.txt#L22 "Manufacturing and Production and Wholesale
+      Sales uses in the General Commercial Zone are limited to twelve thousand")
+    fingerprint: 902f712544d0ce8f
+  "230.310.txt#230.310~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Foundation planting bed and shrub spacing in the commercial zone: a planting
+      detail. NC already has quadplex_allowed false.
+      (or/multnomah/wood-village/230/230.310.txt#L40 "a three (3) foot wide bed with one three (3)
+      gallon shrub every three (3) lineal feet")
+    fingerprint: 8b5d3259acc0e932
+  "230.315.txt#230.315~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mixed-use limits for NC (Halsey street-level housing, commercial space, micro
+      retail pods). Held: NC has quadplex_allowed false because residential is allowed only within
+      mixed use. (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L1411-L1413
+      "quadplex_allowed: value: false")
+    fingerprint: 21e951b34cbf12ef
+  "230.330.txt#230.330~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Commercial-zone maximum setback, parking location and nonresidential entrance. NC
+      is the only commercial zone in the layer, and it is held quadplex_allowed false, so the
+      section moves no colour. (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L1406
+      "section: [\"230.200\", \"230.310\", \"230.315\", \"230.330\"")
+    fingerprint: ce19510915756284
+  "230.335.txt#230.335~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Step-down height exemption for short abutting lengths in commercial zones. The
+      step-downs (35/45 ft) are above the pod's ~20 ft, and NC is refused.
+      (or/multnomah/wood-village/230/230.335.txt#L16 "abut residential zones for less than a five
+      (5) foot length are exempt")
+    fingerprint: 6cf33d5cbe263ae4
+  "230.390.txt#230.390~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): NC design standards and the points menu (materials, ground floor, plazas, weather
+      protection, lighting). They are written for NC buildings, and NC is held quadplex_allowed
+      false. (or/multnomah/wood-village/230/230.390.txt#L23 "new development must meet enough of
+      the standards identified in Table 230-6 to total ten (10) points")
+    fingerprint: 82bbd6d2fe9dd81d
+  "235.320.txt#235.320~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Town Center minor projections may extend up to 20% into a setback but not within 3
+      ft of a lot line. This is a loosening, and the step-projection rule already holds it.
+      (flats/config/step_projections.yaml#L526 "cite:
+      \"or/multnomah/wood-village/235.320.txt#L62,L64\"")
+    fingerprint: 80cacb8fa9e32104
+  "235.410.txt#235.410~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Street alignments on the Town Center regulating diagram may shift up to 100 ft.
+      This is street planning for new streets, not a standard on an existing lot.
+      (or/multnomah/wood-village/235/235.410.txt#L6 "their exact alignment may vary by up to one
+      hundred (100) feet")
+    fingerprint: dbf821789bdc33d2
+  "235.420.txt#235.420~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Required intersection locations may vary by 50 or 100 ft. This is street-network
+      planning, a different stage. (or/multnomah/wood-village/235/235.420.txt#L8 "exact street
+      locations of new streets or paths may vary by up to fifty (50) feet")
+    fingerprint: 0a5a500b29b61895
+  "235.430.txt#235.430~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Town Center street cross-sections (right-of-way, pavement, lane, sidewalk widths).
+      These are street construction specs, and an existing lot dedicates nothing.
+      (or/multnomah/wood-village/235/235.430.txt#L28 "Right-of-Way or Easement Width Pavement
+      Width")
+    fingerprint: c04c7a431f90c6b6
+  "235.440.txt#235.440~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Town Center building placement within 20 ft of transit, and weather protection
+      dimensions. The TC zone is already RED on the held 16 ft ground floor, so neither line can
+      move the colour. (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L423
+      "(wood-village/235.440.txt#L70-L141; wood-village.yaml#L1537-L1548)")
+    fingerprint: 9075999a66a7770f
+  "235.450.txt#235.450~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): TC building frontage wrapping 50 ft past a corner, corner entrances, and the
+      transparency band. These bind in TC, but TC is already RED on the held 16 ft ground floor,
+      so they move no colour. (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L423
+      "(wood-village/235.440.txt#L70-L141; wood-village.yaml#L1537-L1548)")
+    fingerprint: 28aa1996ae7b37ac
+  "235.455.txt#235.455~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Size of the Town Center public plaza (14,500 sq ft; phases of at least 4,000 sq
+      ft). It governs the plaza, not a residential lot.
+      (or/multnomah/wood-village/235/235.455.txt#L11 "A plaza should contain a minimum area of
+      fourteen thousand five hundred (14,500) square feet")
+    fingerprint: d59ece05dc4dd058
+  "240.200.txt#240.200~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Retail and office footprint caps in the manufacturing zones. These are
+      non-residential uses in industrial zones. (or/multnomah/wood-village/240/240.200.txt#L43
+      "Retail Sales and Service uses in the Light Manufacturing and General Manufacturing zones
+      are limited to 35%")
+    fingerprint: 55126185fe1c8147
+  "250.200.txt#250.200~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Retail floor-area caps in the industrial and employment overlay areas. Commercial
+      uses only. (or/multnomah/wood-village/250/250.200.txt#L36 "New buildings for retail
+      commercial uses shall not exceed sixty thousand (60,000) square feet")
+    fingerprint: 90c780eddb00c39d
+  "350.045.txt#350.045~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Mixed-function parking, a 25% joint-use reduction (relief, not taken), bicycle
+      parking within 50 ft (design), and retail and warehouse ratios. The pod's 1-per-unit row is
+      already held. (or/multnomah/wood-village/350/350.045.txt#L18 "The number of required stalls
+      per use may be reduced up to 25%.")
+    fingerprint: ae81570c62c92b00
+  "350.055.txt#350.055~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 9 ft minimum private driveway, in a section that applies to houses, attached
+      houses, duplexes and manufactured homes. Even in townhouse form, 9 ft is narrower than the
+      pod's held lane. (or/multnomah/wood-village/350/350.055.txt#L17 "The minimum driveway width
+      on private property is 9 feet for residential uses.")
+    fingerprint: 3ab455b0fd3caec7
+  "350.065.txt#350.065~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Interior parking landscaping applies only to surface lots with more than 10 spaces,
+      and the pod has at most 8. The 2 ft landscaped stall front is optional.
+      (or/multnomah/wood-village/350/350.065.txt#L78 "All surface parking areas with more than 10
+      spaces must provide interior landscaping")
+    fingerprint: 77aaf5d64f0f18a8
+  "410.030.txt#410.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions of the airport imaginary surfaces. The standard that uses them is held
+      as the airport_imaginary_surface_unmeasured qualifier on TC height, and the other zones are
+      red or refused. (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L371
+      "or/multnomah/wood-village/410/410.030.txt#L19-L20,L37-L38)")
+    fingerprint: 4dddd8a4539721b6
+  "430.120.txt#430.120~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Criteria for protecting a wetland (size, vegetation). Mapping criteria; the WQR/HCA
+      overlay is held through the WQ Map overlays in quadfit. (Lot
+      Analysis/quadfit/config/overlays.yaml#L521 "WVDC 430.140.D(1): 'The WQ Map is a general
+      indicator of the location of vegetated corridors.")
+    fingerprint: 4ec5a6bcd8c4d73c
+  "430.130.txt#430.130~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Table 1 vegetated corridor widths (15/50/200 ft) and slope notes. Held in the
+      footnotes file and the overlay reason cites. The 25 ft geotech reduction is relief, not
+      taken. (flats/config/footnotes/or/multnomah/wood-village.yaml#L365 "the table's widest
+      corridor, 430.130.txt#L69, plus 430.140's 100 ft")
+    fingerprint: 1215458cacfc7422
+  "430.140.txt#430.140~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The WQR/HCA rules apply within 100 ft, with a Construction Management Plan above
+      500 sq ft of disturbance. Held in the quadfit overlay; the plan itself is a permit-stage
+      requirement. (Lot Analysis/quadfit/config/overlays.yaml#L494 "WVDC 430.140.A: the
+      regulations 'apply to all properties that contain, or are within 100 ft of a WQR")
+    fingerprint: e2951c5eadf666f4
+  "430.150.txt#430.150~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exemptions from WQR review: tree removal and small outdoor disturbances under 500
+      sq ft. These only loosen; tree rules are ignored, and the overlay itself is held.
+      (or/multnomah/wood-village/430.150.txt#L98 "Additional disturbance for outdoor uses, such as
+      gardens and play areas, where the new disturbance area does not exceed 500 sq ft")
+    fingerprint: f6009a60bf9bc8fa
+  "430.160.txt#430.160~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): HCA exemptions for small encroachments (500 sq ft). An optional loosening; HCA
+      coverage is held in the overlay. (or/multnomah/wood-village/430.160.txt#L68 "Minor
+      encroachments, not to exceed 500 sq ft for residential and nonresidential zones")
+    fingerprint: 41545d6ca5bb43e4
+  "430.180.txt#430.180~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Allowed WQR
+      activities limited to 500 sq ft for landscaping or repair of existing structures. An
+      allowance for existing improvements, not a standard on new placement.
+      (or/multnomah/wood-village/430.180.txt#L94 "total replacement of existing legal buildings or
+      structures that increases the disturbance area by no more than 500 sq ft")
+    fingerprint: 2d68d7438e87ecab
+  "720.030.txt#720.030~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Definitions: building, floor-area exclusion, grade, curved-street corner lot
+      (corner lot quoted at yaml L520), manufactured home park, micro retail pod, cottage garage,
+      sign parcel, utility trailer. None changes a number held for the pod.
+      (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L520 "quote:
+      \"or/multnomah/wood-village/720/720.030.txt#L262-L264\"")
+    fingerprint: 9ffc7923f239be0f
+  "730.020.txt#730.020~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A worked example of rounding up a tree count (trees are ignored). The rounding rule
+      itself was already ruled inert. (or/multnomah/wood-village/730/730.020.txt#L9 "if a minimum
+      requirement of one tree for every 30 feet is applied to a 50 foot strip")
+    fingerprint: 696f0e7f40d86034
+  "730.030.txt#730.030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Setback measurement excludes chimneys, eaves and bay windows up to 12 ft. Read and
+      deliberately not encoded: the pod is drawn to its walls, and stoops are held by the
+      step-projection rule. (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L131-L133
+      "leaves out eaves, chimneys and bay windows up to 12 ft wide (730.030.txt#L32-L36)")
+    fingerprint: 64637e7dada60bae
+  "730.040.txt#730.040~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): How to read zone boundaries that cross lots on the map. A mapping convention; the
+      screen takes zone lines from GIS and handles split lots elsewhere. Nothing here limits the
+      building. (or/multnomah/wood-village/730/730.040.txt#L6 "exact distances are to be
+      determined by scaling the distances from the Official Zoning Maps")
+    fingerprint: 74adb2fcd9864f1e
+  "730.050.txt#730.050~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Height base points 1 and 2. Read and not encoded: on a slope they read less than
+      the design height, never more.
+      (flats/config/jurisdictions/or/multnomah/wood-village.yaml#L133-L135 "730.050 measures
+      height from the highest ground within 5 ft of the wall")
+    fingerprint: fb37fee424854678
 definitions:
   # Captured 2026-08-31, and the reason it was not captured before is that
   # nothing here could see it: WVDC 720.030 was fetched for the parking

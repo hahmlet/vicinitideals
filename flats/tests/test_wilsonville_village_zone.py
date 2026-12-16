@@ -141,12 +141,13 @@ def test_the_front_setback_takes_the_collector_number_as_its_base(village) -> No
     assert front.value == 20
     assert [(v.value, v.when) for v in front.variants] == [(12, ("local_street",))]
 
-    # 15 and 5 on a local street until 2026-11-29: 4.169(.01) puts the front on
-    # both streets of a corner lot, and the stricter of the printed figure and
-    # the front is held (coordinator, flats rel14-b, FOLLOWUPS 232).
+    # 15 and 5 on a local street, as printed. 2026-11-29 to 2026-12-09 the
+    # front (20, 12 local) was held by 4.169(.01) on both streets of a corner
+    # lot (coordinator); Steph 2026-12-09 took the gentler side yard
+    # (rulings.yaml 2026-12-09-wilsonville-corner-side-yard).
     street_side = village.values["setback_street_side_ft"]
-    assert street_side.value == 20
-    assert [(v.value, v.when) for v in street_side.variants] == [(12, ("local_street",))]
+    assert street_side.value == 15
+    assert [(v.value, v.when) for v in street_side.variants] == [(5, ("local_street",))]
 
 
 def test_the_combined_side_yard_bands_at_seventy_feet(village) -> None:
@@ -203,7 +204,11 @@ def test_the_twenty_five_percent_open_space_is_refused_with_its_reason(
     assert "NOT ENCODED: 4.125(.08)(A)" in note
     assert "Specific Area Plan" in note
     assert "Required yard areas shall not be counted" in note
-    assert "open_space_min_pct" not in village.values
+    # 2026-12-11 (rel19 pack, FOLLOWUPS 260): the city's 4.113 25 percent now sits in
+    # `defaults` on the split plat, and V carries the state override on top of it as
+    # an exemption -- still no number in the Village.
+    held = village.values.get("open_space_min_pct")
+    assert held is None or held.exempt
 
     body = store.load(CODE).text
     assert "individual phases are not required to meet the 25 percent standard" in body

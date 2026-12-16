@@ -739,12 +739,22 @@ class AlleyStretch:
     of covered stretch (less :data:`STRETCH_TOL_FT`) along that edge.
     ``lines`` are the covered stretches in the lot's coordinates and
     ``chain`` the run each belongs to: stretches that meet across a bend are
-    one run, as :func:`flats.geom.alley.usable_run_ft` walks them."""
+    one run, as :func:`flats.geom.alley.usable_run_ft` walks them.
+
+    An alley along the WHOLE rear line is read the same way, for which way
+    the court faces (fg7 read W1, 2026-12-15: on a corner lot whose building
+    faces the side street the court backs onto the neighbour and the alley
+    only touches its end). There ``out_ft`` is past any lot's depth: the
+    line has to lie straight out behind the court's far edge, however much
+    of the lot's own ground is between, since a car backs over that ground
+    into the alley. Outward only: a line on the building's side never
+    serves."""
 
     lines: tuple[tuple[float, float, float, float], ...]
     chain: tuple[int, ...]
     row_ft: float
     reach_ft: float
+    out_ft: float = 0.0
 
     @classmethod
     def of(
@@ -753,6 +763,7 @@ class AlleyStretch:
         row_ft: float,
         reach_ft: float,
         join_ft: float = STRETCH_TOL_FT,
+        out_ft: float = 0.0,
     ) -> "AlleyStretch | None":
         """From :func:`flats.geom.alley.rear_cover_runs`; None where no
         stretch is on record."""
@@ -771,7 +782,7 @@ class AlleyStretch:
                 prev = (x2, y2)
         if not lines:
             return None
-        return cls(tuple(lines), tuple(chain), float(row_ft), float(reach_ft))
+        return cls(tuple(lines), tuple(chain), float(row_ft), float(reach_ft), float(out_ft))
 
 
 def _clipped(
@@ -797,16 +808,33 @@ def _clipped(
 
 
 def _on_stretch(
-    cx0: np.ndarray, cx1: np.ndarray, far: np.ndarray, stretch: AlleyStretch, segs: np.ndarray
+    cx0: np.ndarray,
+    cx1: np.ndarray,
+    far: np.ndarray,
+    stretch: AlleyStretch,
+    segs: np.ndarray,
+    out: float = 0.0,
 ) -> np.ndarray:
     """Which courts (``cx0..cx1`` across, far edge at ``far``, in a frame
     where the court's depth runs along ``y``) stand against a covered run
     at least as long as the row (:class:`AlleyStretch`). ``segs`` are the
-    stretch's lines in that frame."""
+    stretch's lines in that frame; ``out`` is the way out from the building
+    past the far edge (``1.0`` or ``-1.0`` along ``y``), the way
+    :attr:`AlleyStretch.out_ft` is looked for the line."""
     lo, hi = far - stretch.reach_ft, far + stretch.reach_ft
+    if out > 0:
+        hi = np.maximum(hi, far + stretch.out_ft)
+    elif out < 0:
+        lo = np.minimum(lo, far - stretch.out_ft)
     runs: dict[int, np.ndarray] = {}
     for k, seg in enumerate(segs):
         got = _clipped(cx0, cx1, lo, hi, seg)
+        if out and stretch.out_ft > 0:
+            # What lies straight out behind the row is measured along the
+            # row: a line running away from it (an alley past the court's
+            # end) is behind none of it.
+            dx, dy = abs(float(seg[2] - seg[0])), abs(float(seg[3] - seg[1]))
+            got = got * (dx / math.hypot(dx, dy) if dx >= dy else 0.0)
         c = stretch.chain[k]
         runs[c] = got if c not in runs else runs[c] + got
     if not runs:
@@ -838,17 +866,50 @@ def _stretch_bad(
     if got is None:
         return np.zeros(len(wx0), dtype=bool)
     cx0, cy0, cx1, cy1 = got[1]
-    return ~_on_stretch(cx0, cx1, cy1 if low else cy0, stretch, segs)
+    return ~_on_stretch(cx0, cx1, cy1 if low else cy0, stretch, segs, 1.0 if low else -1.0)
+
+
+def _off_ground_ft2(
+    box: tuple[float, float, float, float], far: float, segs: np.ndarray, ground: BaseGeometry
+) -> float:
+    """How much of the way from a court's far edge (``box``'s, at ``far``) out
+    to the alley line is not the lot's ground (all in the court's frame)."""
+    x0, x1 = box[0], box[2]
+    bad = 0.0
+    for sx, sy, ex, ey in segs:
+        if abs(ex - sx) < 1e-9:
+            continue
+        a, b = max(min(sx, ex), x0), min(max(sx, ex), x1)
+        if b - a <= 0:
+            continue
+        ya, yb = (sy + (ey - sy) * (x - sx) / (ex - sx) for x in (a, b))
+        way = shapely.Polygon([(a, far), (a, ya), (b, yb), (b, far)]).buffer(0)
+        bad += way.difference(ground).area
+    return bad
+
+
+#: Ground off the lot between a court and its alley that is still drawing
+#: noise: rings rounded to 0.1 ft along a row of stalls.
+OFF_GROUND_SQFT = 4.0
 
 
 def court_on_stretch(
-    building: BaseGeometry, court: BaseGeometry, stretch: AlleyStretch
+    building: BaseGeometry,
+    court: BaseGeometry,
+    stretch: AlleyStretch,
+    *,
+    ground: BaseGeometry | None = None,
+    beside: bool = False,
 ) -> bool:
     """Whether a drawn ``court`` stands against the covered stretch of a
     partial rear alley (:class:`AlleyStretch`), read in the court's own
     frame: the axis that parts it from ``building`` is its depth, and its
     far edge the one away from the building. A court that is not a
-    rectangle is read on its bounds in that frame."""
+    rectangle is read on its bounds in that frame. With ``ground`` (the
+    lot), what lies between the court and the line has to be the lot's own:
+    a car backs over it. ``beside`` reads a column of stalls along a side
+    alley instead (:attr:`flats.fit.rectangle.Fit.column`): either flank of
+    the court may be the one that backs out."""
     ring = list(court.exterior.coords)
     if len(ring) < 4:
         return False
@@ -872,16 +933,37 @@ def court_on_stretch(
     def overlap(i: int) -> float:
         return min(cb[i + 2], bb[i + 2]) - max(cb[i], bb[i])
 
-    if overlap(1) > overlap(0):
+    turned = overlap(1) > overlap(0)
+    if turned:
         # The two stand side by side along x: x is the depth. Swap the axes.
         cb = (cb[1], cb[0], cb[3], cb[2])
         bb = (bb[1], bb[0], bb[3], bb[2])
         segs = segs[:, [1, 0, 3, 2]]
-    far = cb[3] if (cb[1] + cb[3]) >= (bb[1] + bb[3]) else cb[1]
-    got = _on_stretch(
-        np.asarray([cb[0]]), np.asarray([cb[2]]), np.asarray([far]), stretch, segs
-    )
-    return bool(got[0])
+    ends = [1.0 if (cb[1] + cb[3]) >= (bb[1] + bb[3]) else -1.0]
+    if beside:
+        cb = (cb[1], cb[0], cb[3], cb[2])
+        segs = segs[:, [1, 0, 3, 2]]
+        turned = not turned
+        ends = [1.0, -1.0]
+    own = None
+    if ground is not None and not ground.is_empty:
+        own = affinity.rotate(
+            (ground if ground.is_valid else ground.buffer(0)).buffer(0.5), turn, origin=(0.0, 0.0)
+        )
+        if turned:
+            own = shapely.transform(own, lambda p: p[:, ::-1])
+    for out in ends:
+        far = cb[3] if out > 0 else cb[1]
+        got = _on_stretch(
+            np.asarray([cb[0]]), np.asarray([cb[2]]), np.asarray([far]), stretch, segs, out
+        )
+        if not bool(got[0]):
+            continue
+        if own is None or _off_ground_ft2(
+            cb, far, segs[[(s[1] + s[3]) / 2 * out >= far * out for s in segs]], own
+        ) <= OFF_GROUND_SQFT:
+            return True
+    return False
 
 
 #: How far off a drawn shape a lot line may lie and still be met: the page's
@@ -989,15 +1071,18 @@ def stretch_window(
     court_beyond_ft: float,
     stretch: AlleyStretch,
     court_overlap_ft: float = 0.0,
+    short_ft: float = 0.0,
 ) -> bool:
     """Whether any window the fitter holds, at ANY of its angles, stands
     the fit's plan with its court against the covered stretch
     (:class:`AlleyStretch`; FOLLOWUPS 3(c)). The same windows
     :func:`draw` places in -- the room ``fit.across_ft`` wide, the building
     plus the court's charge deep, the court's run past it on the court's
-    ground -- every one of them, not thinned. Where none does, the partial
-    alley is no aisle for this plan and the court keeps its own
-    (:func:`flats.ingest.quadfit._screen_on`)."""
+    ground -- every one of them, not thinned. Where none does, the alley is
+    no aisle for this plan and the court keeps its own
+    (:func:`flats.ingest.quadfit._screen_on`). ``short_ft`` is
+    :func:`draw`'s: the windows a fit that is short by less than the
+    tolerance is drawn in."""
     if fit.across_ft is None or court_depth_ft <= 0 or fit.court_across_ft is not None:
         # An L court is never fed by an alley (FOLLOWUPS 4(a)).
         return False
@@ -1009,7 +1094,7 @@ def stretch_window(
     for grid in fitter.grids:
         res = grid.res
         w_cells = cells_for(fit.across_ft, res)
-        need = cells_for(deep_b + max(court_beyond_ft, 0.0), res)
+        need = cells_for(max(deep_b + max(court_beyond_ft, 0.0) - max(short_ft, 0.0), res), res)
         masks = fitter.court_masks(grid, need, w_cells, over)
         if masks is None:
             continue
@@ -1025,7 +1110,8 @@ def stretch_window(
             else:
                 far = wy0 + need * res - deep_b - court_depth_ft
             if _on_stretch(
-                wx0 - court_overlap_ft, wx0 + fit.across_ft, far, stretch, segs
+                wx0 - court_overlap_ft, wx0 + fit.across_ft, far, stretch, segs,
+                1.0 if low else -1.0,
             ).any():
                 return True
     return False
@@ -1277,6 +1363,7 @@ def _options(
     behind: Iterable[tuple[float, float, float, float]] = (),
     l_cells: tuple[int, int] | None = None,
     l_len_ft: float = 0.0,
+    across_sweep: bool = False,
 ) -> list[_Placed]:
     """Every way the window can stand on the lot with the building toward
     the street and the court behind it, thinned to a lattice
@@ -1298,12 +1385,20 @@ def _options(
     window whose building leaves a long face's stair strip off the lot
     (:class:`StairLot`). ``l_cells`` and ``l_len_ft``: an L court, as
     :func:`_place`.
+
+    ``across_sweep`` adds, after the lattice, the window nearest the street
+    at EVERY cell across the lot (each column of the grid, each end and
+    flank): the lattice's few-foot stride can step over the narrow band of
+    windows that stand a building a few feet off a side line, and the
+    frontmost window alone is the one hugging it (FOLLOWUPS 254). The
+    wall-openings search asks for it only where the lattice found nothing.
     """
     out: list[_Placed] = []
     yard = tuple(yard)
     behind = tuple(behind)
     spec = court
     fronts: list[tuple[float, float, _Placed]] = []
+    swept: list[_Placed] = []
     if not len(street):
         return out
     for grid in grids:
@@ -1410,9 +1505,87 @@ def _options(
                     hit = all_hits[i]
                     placed = _Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left)
                     fronts.append((float(building[i]), float(spread[j]), placed))
+        if across_sweep:
+            swept.extend(
+                _swept(
+                    grid, all_hits, ways, d_cells, w_cells, street=street, across_b=across_b,
+                    deep_b=deep_b, lane_outside=lane_outside, max_front_ft=max_front_ft,
+                    court=spec, yard=yard_local, behind=behind_local, stretch=stretch,
+                    segs=segs, stair_lot=stair_lot, stair_ft=stair_ft, l_cells=l_cells,
+                    l_len_ft=l_len_ft,
+                )
+            )
     frontmost = _pick_near(fronts, max((g.res for g in grids), default=0.0))
     if frontmost is not None:
         out.insert(0, frontmost[2])
+    return out + swept
+
+
+def _swept(
+    grid: Grid,
+    hits: np.ndarray,
+    ways: dict[tuple[bool, bool], np.ndarray],
+    d_cells: int,
+    w_cells: int,
+    *,
+    street: np.ndarray,
+    across_b: float,
+    deep_b: float,
+    lane_outside: bool,
+    max_front_ft: float | None,
+    court: _Court | None,
+    yard: np.ndarray,
+    behind: np.ndarray,
+    stretch: AlleyStretch | None,
+    segs: np.ndarray,
+    stair_lot: BaseGeometry | None,
+    stair_ft: float,
+    l_cells: tuple[int, int] | None,
+    l_len_ft: float,
+) -> list[_Placed]:
+    """:func:`_options`' ``across_sweep``: of ``grid``'s windows ``hits``,
+    for each end and flank, the one nearest the street in every column
+    the same tests :func:`_options` lists by leave standing."""
+    out: list[_Placed] = []
+    pts = _local(street, grid)
+    res = grid.res
+    wx0 = grid.minx + hits[:, 1] * res
+    wy0 = grid.miny + hits[:, 0] * res
+    wx1 = wx0 + w_cells * res
+    wy1 = wy0 + d_cells * res
+    for low in (True, False):
+        by0, by1 = (wy0, wy0 + deep_b) if low else (wy1 - deep_b, wy1)
+        for left in ((False,) if lane_outside else (True, False)):
+            way = ways[(low, left)][hits[:, 0], hits[:, 1]]
+            if not way.any():
+                continue
+            far = _box_distance(
+                *_court_box(
+                    wx0, wy0, wx1, wy1, low=low, left=left, deep_b=deep_b, res=res,
+                    l_cells=l_cells, l_len_ft=l_len_ft,
+                ),
+                pts,
+            )
+            bx0, bx1 = (wx0, wx0 + across_b) if left else (wx1 - across_b, wx1)
+            building = _box_distance(bx0, by0, bx1, by1, pts)
+            ok = way & (building < far) & ~_yard_bad(
+                wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
+                court=court, yard=yard, behind=behind,
+            ) & ~_stretch_bad(
+                wx0, wy0, wy1, low=low, left=left, across_b=across_b, deep_b=deep_b,
+                court=court, stretch=stretch, segs=segs,
+            ) & ~_stairs_bad(bx0, by0, bx1, by1, lot=stair_lot, depth_ft=stair_ft)
+            if max_front_ft is not None:
+                ok &= building <= max_front_ft
+            idx = np.nonzero(ok)[0]
+            if not len(idx):
+                continue
+            # Nearest the street first, then one per column.
+            idx = idx[np.lexsort((hits[idx, 0], building[idx]))]
+            _, first = np.unique(hits[idx, 1], return_index=True)
+            for i in idx[np.sort(first)]:
+                hit = hits[i]
+                out.append(_Placed(grid, int(hit[0]), int(hit[1]), d_cells, low, left))
     return out
 
 
@@ -1447,6 +1620,7 @@ def draw(
     alley_lines: Iterable[tuple[float, float, float, float]] = (),
     flank_gap_ft: float = 0.0,
     stair_lot: StairLot | None = None,
+    across_sweep: bool = False,
 ) -> Drawing | None:
     """The fit drawn: room, building, lane and court, in world coordinates.
 
@@ -1589,6 +1763,7 @@ def draw(
                 behind=behind,
                 l_cells=l_cells,
                 l_len_ft=l_len,
+                across_sweep=across_sweep,
             )
         )
         return None

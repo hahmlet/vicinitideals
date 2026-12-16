@@ -29,6 +29,22 @@ TIGARD = "or/washington/tigard"
 # --- the config ----------------------------------------------------------
 
 
+_ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety"}
+
+
+def _spelled(figure: float) -> str | None:
+    """A whole figure under 100 as a code spells it out (Forest Grove
+    17.8.130 C.4, "Twenty feet on a local street")."""
+    n = int(figure)
+    if n != figure or not 0 <= n < 100:
+        return None
+    if n < 20:
+        return _ONES[n]
+    tens, ones = _TENS[n - n % 10], n % 10
+    return tens if not ones else f"{tens}-{_ONES[ones]}"
+
+
 def test_every_quote_resolves_and_prints_its_figure() -> None:
     store = ProvenanceStore()
     for layer, rules in ds.load_rules().items():
@@ -36,7 +52,8 @@ def test_every_quote_resolves_and_prints_its_figure() -> None:
             text = store.quote(quote)
             assert text.strip(), (layer, quote)
             if figure is not None:
-                assert f"{figure:g}" in text, (layer, quote, figure)
+                words = _spelled(figure)
+                assert f"{figure:g}" in text or (words and words in text.lower()), (layer, quote, figure)
 
 
 def test_every_map_is_registered_and_every_class_is_on_it() -> None:

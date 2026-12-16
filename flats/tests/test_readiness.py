@@ -696,6 +696,8 @@ def test_a_dimension_printed_in_feet_and_inches_still_counts() -> None:
     assert quotes_the_number("Curb length 22 ft. 6 in.", 22.5)
     assert quotes_the_number("9 feet 9 inches", 9.75)
     assert quotes_the_number("8'6\"", 8.5)
+    # Molalla Table 17-3.5.030.F (2026-12-09): primes, and a hyphen between.
+    assert quotes_the_number("8′-6″", 8.5)
     assert quotes_the_number("90 8 ft. 6 in. 20 ft. 16 ft.", 16)
     assert not quotes_the_number("Curb length 22 ft. 6 in.", 22.75)
     # Twelve or more inches is two adjacent numbers, not one dimension.

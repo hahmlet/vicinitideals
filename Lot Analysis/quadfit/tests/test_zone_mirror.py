@@ -638,7 +638,11 @@ def test_nothing_in_the_screen_is_unquoted(audit_scan) -> None:
     # 22 -> 18 on 2026-12-08 (rel18 round 3, lane washco-mixed-use): Washington County
     # NMU and CCMU's interior side and rear yards are read (CDC 392-8 note (3)) and
     # port_from_flats.py re-ported the rows -- four placeholders gone.
-    assert len(placeholders) == 18
+    # 18 -> 5 on 2026-12-11 (rel19 pack, merged re-port): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS's seven yards (washco-transit-431), Estacada C-1's three
+    # (clackamas-small-cards) and Cornelius CMU's three (washington-cities-cards) are read.
+    # Left: Milwaukie SMU side and rear, Washington County CBD's three yards.
+    assert len(placeholders) == 5
     assert agree > 460, agree
 
 
@@ -1075,6 +1079,9 @@ def test_a_conditioned_port_carries_its_larger_limb() -> None:
 #: Grew 2026-10-19 by the townhouse-lots merge (FOLLOWUPS 93, carrying 85): the zones
 #: the ORS 197A.400 lane admits and the townhouse unit-lot rows add front-max, density,
 #: landscaping, garage-entrance, unit-count and review-tier standards.
+#: Grew 2026-12-09 by Molalla (molalla-encode): R-2 and R-3 each add front-max
+#: (and its streets), density, landscaping, open-space dimension, side total,
+#: review tier and the lot-of-record relief and condition (+2 each).
 UNEXPRESSIBLE: dict[str, int] = {
     #: FOLLOWUPS 153 (2026-11-08): the front-door orientation rule per place
     #: (required / alternative / not_required / unclear). quadfit has one
@@ -1088,7 +1095,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # Clackamas SCMU ported.
     # 57 -> 65 on 2026-11-09 (FOLLOWUPS 162, flats/tigard-entrances): Tigard RES-A to
     # RES-E, MUR, MUC (18.280.040.H) and MU-CBD (18.650.080.A) record `required`.
-    "entrance_faces_street": 65,
+    # 65 -> 68 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, 431-5.2 B(2) entrance oriented to the street.
+    "entrance_faces_street": 68,
     #: rel4 move-read finding 2 (2026-11-08): the angle a door face may stand
     #: off the street (`entrance_angle_max_deg`, the printed 45 or 0) -- read
     #: by the FLATS facing fitter alone; quadfit has no angle column.
@@ -1106,7 +1115,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # (RM1's standards); -1 garage for FOLLOWUPS 112 (flats/pagecheck-findings), Wilsonville
     # OTR's garage setback NOT ENCODED (the OTR book measures it from the front building
     # line, which no field holds; 4.138(.04)A puts the book first).
-    "setback_garage_entrance_ft": 125,
+    # 2026-12-09 +5: Forest Grove encoded (forest-grove-encode).
+    "setback_garage_entrance_ft": 130,
     # 61 -> 77 on 2026-11-28 (rel12): flats/credit-clack-1009 gives the ZDO 1009 districts a
     # landscaping minimum and flats/credit-milwaukie-vegetation R-MD / R-HD a vegetation minimum.
     # 77 -> 80 on 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): MR4, LR5 and
@@ -1115,7 +1125,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     # R-9 NB and R-24 NB, 25 percent (CDC 407-1.3); no lane re-counted this test.
     # 82 -> 84 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and
     # CCMU, 25 percent (CDC 407-1.3).
-    "min_landscaped_pct": 84,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 84 -> 87.
+    # 87 -> 88 on 2026-12-11 (rel19 pack, counted at the merged re-port): Estacada C-1's 5% (clackamas-small-cards, via rulings-1211).
+    "min_landscaped_pct": 88,
     # 2026-11-28 (rel12): flats/credit-pdx-narrow-cm, Portland CM2, CM3, CE, CX (33.130.215.B.1.b).
     "driveway_street_setback_barred": 4,
     # 2026-11-28 (rel12): flats/credit-beaverton-cm, Beaverton CM-RM S8 on top of S4.
@@ -1128,7 +1141,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     # DCC and DTM hold Table 4.1130's maximum front.
     # 107 -> 108 on 2026-11-10 (rel7 assembly): flats/drift-wash (FOLLOWUPS 166): Cornelius GMU re-read from Ord. 2026-06.
     # 108 -> 114 on 2026-11-28 (rel12): flats/rm-max-front (FOLLOWUPS 205 item 1): Portland RM1-RM4, RX and CI1 hold Table 120-4's transit-street maximum front.
-    "setback_front_max_ft": 114,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 114 -> 117.
+    # 117 -> 118 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU's 10 ft maximum front (washington-cities-cards).
+    "setback_front_max_ft": 118,
     #: FOLLOWUPS 147 (2026-11-08): which streets a maximum front holds (named
     #: streets, every street, the front) and the share of the facade it binds --
     #: qualifiers of `setback_front_max_ft`, which this pipeline already cannot place.
@@ -1140,11 +1156,20 @@ UNEXPRESSIBLE: dict[str, int] = {
     # transit_else_one (33.130.215.C.2.d).
     # 43 -> 44 on 2026-12-05 (holds-pdx, flats/pdx-plan-measures): Portland EX's
     # transit_or_district (33.140.215).
-    "setback_front_max_streets": 44,
-    "setback_front_max_facade_pct": 16,
+    # 44 -> 56 on 2026-12-10 (flats/front-max-l8, FOLLOWUPS 247): Hillsboro
+    # SCR-LD, SCR-OTC, SCR-DNC, SCC-SC, SCC-MM, MU-VTC (`one`) and MU-C
+    # (`every`); Oregon City MUC-2 and Fairview R-10 and RM (`named_front`),
+    # with the zones that take them by `like`.
+    # 56 -> 58 on 2026-12-11 (rel19 pack): Molalla R-2 and R-3 (molalla-encode, +2 on 44).
+    # 58 -> 59 on 2026-12-12 (rel19 pack): Milwaukie GMU `conditional` (MMC 19.303.4.C.2.b).
+    "setback_front_max_streets": 59,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    "setback_front_max_facade_pct": 17,
     #: FOLLOWUPS 131: Tualatin CO prints no base density (Table 50-2); its 25 is
     #: a Block 1 variant now, so CO leaves the count.
-    "max_density_du_per_acre": 63,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 63 -> 66.
+    "max_density_du_per_acre": 66,
     "min_building_separation_ft": 22,
     "min_density_trigger_lot_sqft": 5,
     "min_units_at_trigger": 5,
@@ -1158,8 +1183,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # three rows read no unit cap.
     "max_units": 11,
     # 25 -> 26 on 2026-11-10 (rel7 assembly): flats/drift-wash (FOLLOWUPS 166): Cornelius GMU re-read from Ord. 2026-06.
-    "max_height_stories": 26,
-    "setback_side_total_ft": 3,
+    # 26 -> 27 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU's three storeys (washington-cities-cards).
+    "max_height_stories": 27,
+    "setback_side_total_ft": 5,
     #: New on 2026-11-18 (FOLLOWUPS 205, flats/gap-fixes): Milwaukie R-MD,
     #: MMC 19.301.5.A -- over 7,000 sq ft one side yard is 5 ft and the other
     #: 10 ft. FLATS cuts its own envelope with the larger on one side; this
@@ -1168,7 +1194,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: 2026-11-08 (FOLLOWUPS 52, flats/dropped-lots-fairview): +1, Clackamas SCMU ported.
     # 18 -> 16 on 2026-11-12 (pod80x25@3, FOLLOWUPS 185): Oregon City MUC-2/MUD hold
     # the "or two stories" limb instead of 25 ft.
-    "min_building_height_ft": 16,
+    # 16 -> 17 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU's 16 ft floor (washington-cities-cards).
+    "min_building_height_ft": 17,
     #: FOLLOWUPS 186 (2026-11-12, flats/gresham-end-glass): Gresham 7.0420(I)(2)
     #: 5% clear glass on each non-street facade, read by the FLATS wall-openings
     #: check alone; quadfit has no facade or lot-line-distance column.
@@ -1219,7 +1246,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     # RC-OT, RC-MU, RC-DT, 5 ft / 10 ft beside residential (BDC 70.20.05 S5.c, S9).
     # 40 -> 41 on 2026-12-04 (flats/new-cards): Portland CI2, Table 150-2's 5 ft L3
     # strip abutting an R zoned lot (homes allowed in CI2 since RICAP 11).
-    "parking_lot_line_buffer_ft": 41,
+    # 41 -> 44 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, 407-6.4's 5 ft strip through 413-4.10.
+    # 2026-12-09 +6: Forest Grove encoded (forest-grove-encode).
+    # 2026-12-11 (rel19 pack): washco-transit-431 +3 and forest-grove +6 on 41 -> 50.
+    "parking_lot_line_buffer_ft": 50,
     # 16 -> 20 on 2026-11-09 (multco-pockets: Multnomah R5/R7/R10/R20 +4).
     # 20 -> 21 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "parking_side_yard_allowed": 21,
@@ -1236,7 +1267,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 660-046-0220(2)(e)(E) cannot reach -- Oregon City MUC-1, MUC-2, MUD, C and Clackamas
     # MR1, MR2, HDR, RCHDR, C3, CC, OC, RCC (coordinator call 2026-12-05-oar-strip-*). quadfit
     # has no strip waiver, so it screens these strips as binding already.
-    "parking_lot_line_buffer_binds": 15,
+    # 2026-12-09 +1: Forest Grove encoded (forest-grove-encode).
+    "parking_lot_line_buffer_binds": 16,
     # 2026-11-30 (rulings-1130b, Steph's 232 answers): Troutdale LDR-1, LDR-2 and MDR hold
     # the single-house table's 20 ft front and rear (3.130.A via 8.120.B.1.a.ii) beside the
     # quadplex yards; FLATS' bridge re-screens a GREEN at them. quadfit screens the quadplex yards.
@@ -1263,7 +1295,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     # restate the field so the townhouse variant cites 4.1152 S14(a)(i).
     # 6 -> 8 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
     # the 411-4 buffer void of parking.
-    "parking_required_yard_prohibited": 8,
+    # 8 -> 11 on 2026-12-09 (flats/washco-transit-431): Washington County TO:R24-40,
+    # TO:R40-80 and TO:BUS, the 411-4 buffer void of parking.
+    "parking_required_yard_prohibited": 11,
     #: FOLLOWUPS 68 (2026-11-01): Portland RM1-RM4 and RX owe 33.120.206's
     #: 90 ft on ONE street, on Map 120-2 only; this pipeline sums frontage.
     # 5 -> 6 on 2026-11-09 (rel6: ci1-quadfit x pdx-map-120): CI1 is `like: RM1`
@@ -1296,7 +1330,7 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: The outdoor square (FOLLOWUPS 7(b)): quadfit charges the open-space
     #: AMOUNT, never its shape; FLATS measures the square on the lot.
     # 10 -> 11 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
-    "open_space_min_dimension_ft": 11,
+    "open_space_min_dimension_ft": 13,
     # 21 -> 22 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
     "driveway_min_width_one_way_ft": 22,
     # 21 -> 22 on 2026-11-10 (rel7 assembly): flats/rf-farm-land (FOLLOWUPS 173): pocket RF takes Title 33's parking card.
@@ -1321,8 +1355,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: 23 -> 27 on 2026-11-29 (rel15 pack, flats/mult-docs-232, FOLLOWUPS 232):
     #: unincorporated Multnomah MR4, LR5, LR7 and LR10 state the street-widening
     #: yard of MCC 39.4910(F) / 39.4782(E) at the DCM's maximum widths.
-    "row_to_centerline_local_ft": 27,
-    "row_to_centerline_neighborhood_route_ft": 13,
+    # 27 -> 28 on 2026-12-11 (rel19 pack, counted at the merged re-port): Tigard TMU 76 ft (washington-cities-cards).
+    "row_to_centerline_local_ft": 28,
+    # 13 -> 14 on 2026-12-11 (rel19 pack, counted at the merged re-port): Tigard TMU 76 ft (washington-cities-cards).
+    "row_to_centerline_neighborhood_route_ft": 14,
     "row_to_centerline_collector_ft": 12,
     "row_to_centerline_arterial_ft": 12,
     "row_to_centerline_neighborhood_collector_ft": 4,
@@ -1346,7 +1382,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: blocks (SHD, RCHDR, RTL, CC, C3, OC, RCC, RCO) admitted by the same rule.
     #: 2026-11-08 (FOLLOWUPS 52, flats/dropped-lots-fairview): +1, Clackamas SCMU ported.
     #: 2026-11-29 (flats/mult-docs-232, FOLLOWUPS 232): +1, MR4 through MCC 39.4960's design review.
-    "review_discretion": 49,
+    # 2026-12-09 +6: Forest Grove encoded (forest-grove-encode).
+    # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 49 -> 57 (+2 +6).
+    "review_discretion": 57,
     "type_i_max_buildable_sqft": 11,
     "type_i_density_escape_du_per_acre": 8,
     "type_i_standard_plat_required": 8,
@@ -1374,9 +1412,13 @@ UNEXPRESSIBLE: dict[str, int] = {
     # 103 -> 104, 14 -> 15 and 52 -> 53 on 2026-12-05 (rel17 coverage pack): Estacada R-2
     # takes R-3's 16.84.040 lot-of-record relief, 5,000 sq ft floor and per-dwelling
     # condition (flats/glad-sight-240), mirrored once the row was re-ported.
-    "lot_of_record_relief": 104,
+    # 2026-12-09 +6: Forest Grove encoded (forest-grove-encode).
+    # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 104 -> 112 (+2 +6).
+    "lot_of_record_relief": 112,
     "lot_of_record_floor_sqft": 15,
-    "lot_of_record_condition": 53,
+    # 2026-12-09 +5: Forest Grove encoded (forest-grove-encode).
+    # 2026-12-11 (rel19 pack): molalla +2 and forest-grove +1 on 53 -> 60 (+2 +5).
+    "lot_of_record_condition": 60,
     #: 2026-11-09 (FOLLOWUPS 167 item 3): Portland RX's relief reaches Table
     #: 120-3's 10 ft only, not 33.120.206's 90 ft variant; quadfit has no
     #: relief to narrow.
@@ -1403,8 +1445,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     # cards-240-work 2026-12-07: Milwaukie DMU (19.508.4, 90 / floor 50), Cornelius
     # GMU (Ord. 2026-06, 50 / floor 0) and CMU (18.60.060, 100 / floor 0): +3 on both.
     # Tigard MUC's Bridgeport share is only_when the plan district and is not counted.
-    "building_frontage_min_pct": 46,
-    "building_frontage_min_pct_least": 8,
+    # 46 -> 47 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU (washington-cities-cards).
+    "building_frontage_min_pct": 47,
+    # 8 -> 9 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU (washington-cities-cards).
+    "building_frontage_min_pct_least": 9,
     # bvt-street-type 2026-11-29: Beaverton Downtown's S1 share row by row,
     # by the street type traced off Figure 70.15.15.1 (four blocks).
     "building_frontage_min_pct_by_street_type": 4,
@@ -1417,11 +1461,14 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: the whole site as the code bases it (Steph 2026-10-21); the pitched roof
     #: Sandy and others require (a flat-roofed pod is RED); and the outdoor
     #: square's newly read districts. Quadfit draws no building and no roof.
-    "building_frontage_basis": 41,  # +13, fg4-fixes 2026-11-10 (1005.02(E))
+    # +13, fg4-fixes 2026-11-10 (1005.02(E))
+    # 41 -> 42 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU (washington-cities-cards).
+    "building_frontage_basis": 42,
     # rel7 add-ons 2026-11-10 (flats/roof-ban): Wood Village LR/MR 5:12, Hillsboro SCR 4/12 -- 11 -> 17;
     # new flat_roof_cornice_min_in (Tigard 18.280.040.J) in 7 zones. Quadfit draws no roof.
     "min_roof_pitch_in_12": 17,
-    "flat_roof_cornice_min_in": 7,
+    # 7 -> 21 on 2026-12-11 (rel19 pack, counted at the merged re-port): Beaverton's fourteen 60.05.15 parapet zones (washington-cities-cards).
+    "flat_roof_cornice_min_in": 21,
     # rel7 add-ons 2026-11-10 (flats/pdx-9ft): the 9 ft drive lane (33.266.120.D.2) in Portland
     # and the four county pocket zones R5, R7, R10, R20. Quadfit keeps the 12 ft reading.
     "driveway_lane_narrow_ft": 4,
@@ -1430,7 +1477,10 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: 2026-12-05 (rel17 second pack, holds-traces): Beaverton's 11 corridor and
     #: centre zones (CM-HDR, NS, CS, CC, GC, RC-E, TC-MU, TC-HDR, SC-MU, SC-HDR, SC-S)
     #: owe the frontage share on the transit-then-class street; quadfit has no column.
-    "building_frontage_corner": 13,
+    # 13 -> 26 on 2026-12-10 (flats/clack-transit-trace): Clackamas ZDO 1005.02(E)(3)'s
+    # one frontage (major transit street, then class, then longest) in PMD, MR1, MR2, VA,
+    # HDR and by like SHD, RCHDR, RTL, CC, C3, OC, RCC, RCO.
+    "building_frontage_corner": 26,
     #: FOLLOWUPS 109 chunk 4 (2026-10-28): King City's five townhouse districts (R-9,
     #: R-12, R-15, R-24, AT) carry 16.84.050's per-lot outdoor area (no dimension under
     #: 10 ft), and with it 16.132's stalls and aisles, 16.136.030 A's 30 ft access strip,
@@ -1438,7 +1488,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: coverage of buildings and paving -- counted on the keys above.
     # 5 -> 7 on 2026-12-08 (flats/washco-mixed-use): Washington County NMU and CCMU,
     # 307-7.2 E's 250 sq ft outdoor area, no dimension under 10 ft.
-    "private_open_space_min_dimension_ft": 7,
+    # 7 -> 8 on 2026-12-09 (flats/washco-reread): Washington County R-24 NB,
+    # 306-7.2 E's outdoor area by 390-11.6.
+    "private_open_space_min_dimension_ft": 8,
     #: FOLLOWUPS 109 chunk 5 (2026-10-29): Estacada D and Canby C-1 measured at last
     #: (ported from a variant). Canby's Downtown Overlay brings the floor-area minimum
     #: and the share counted at the minimum setback; with Estacada's Downtown rows they
@@ -1446,7 +1498,9 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: a parking frontage cap and a height floor -- counted on the keys above.
     #: 14 -> 16 on 2026-12-04 (clack-gaps-1204, rel17 round 3): Milwaukie R-MD and R-HD,
     #: the 19.505.3.D.5 band stored as an offset from the required front setback.
-    "building_frontage_band_ft": 16,  # +13, fg4-fixes 2026-11-10 (1005.02(E))
+    # +13, fg4-fixes 2026-11-10 (1005.02(E))
+    # 16 -> 17 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU's zero-line band (washington-cities-cards).
+    "building_frontage_band_ft": 17,
     # 1 -> 2 on 2026-11-08 (FOLLOWUPS 147, 8adfedd5): Hillsboro MU-VTC's minimum
     # FAR, 0.5 inside the traced Center Cores and 0.4 outside (Table 12.24.360-1).
     # 2 -> 9 on 2026-11-19 (rel11 assembly): flats/commercial-fixes (FOLLOWUPS 203) --
@@ -1482,7 +1536,8 @@ UNEXPRESSIBLE: dict[str, int] = {
     #: building's nearest point to the side street; quadfit has no maximum
     #: street-side column.
     #: flats/oldcards-hbt (2026-12-04) -- Hillsboro SCR-LD 5 ft along a street.
-    "setback_street_side_max_ft": 2,
+    # 2 -> 3 on 2026-12-11 (rel19 pack, counted at the merged re-port): Cornelius CMU's 10 ft street-side maximum (washington-cities-cards).
+    "setback_street_side_max_ft": 3,
     #: New on 2026-11-30 (rel16 pack round 2; the lanes did not re-count this
     #: test). FLATS-only standards with no quadfit column:
     #: flats/cards-wash -- King City KTTC, KTBB, KTC, KTRC walkway beside the drive,
@@ -1506,10 +1561,14 @@ UNEXPRESSIBLE: dict[str, int] = {
     "parking_row_end_island_ft": 4,
     #: flats/cards-wash (coordinator call 2026-11-30-north-bethany-springville-53ft) --
     #: Washington County R-6 NB, R-9 NB, R-15 NB, R-24 NB, NW Springville Road 53 ft.
-    "row_to_centerline_named_ft": 4,
+    # 4 -> 5 on 2026-12-11 (rel19 pack, counted at the merged re-port): Tigard TMU, 72nd Avenue 104 ft (washington-cities-cards).
+    "row_to_centerline_named_ft": 5,
     #: flats/dedicate-sandy-glad -- Gladstone C1, C2, C3 dedication by street width
     #: (GMC 17.50.040, TSP Table 16 "Commercial Zones" rows).
     "row_to_centerline_every_street_width_ft": 3,
+    #: New on 2026-12-09 (lane forest-grove-streets): Forest Grove CC reads a local
+    #: street at Table 8-7's Local Industrial row (66 ft), FGDC 17.8.610.
+    "row_to_centerline_every_street_width_by_class": 1,
 }
 
 
@@ -1644,6 +1703,11 @@ def test_the_inert_standards_are_inert_because_of_their_values() -> None:
 #: 4.169(.01) puts the FRONT setback on both streets of a corner lot, so the
 #: street side is now the front figure in both files, 15 and [[10000, 20]],
 #: held as a band like the front itself.
+#:
+#: The seven came back 2026-12-09 (Steph, ruling
+#: 2026-12-09-wilsonville-corner-side-yard, "Use the gentler side yard"): the
+#: corner lot takes the 4.113(.02) corner side yard, 10 ft or the share, and
+#: the reason above holds again.
 FLAT_BUT_BANDED: frozenset[str] = frozenset({
     "milwaukie/R-MD.min_lot_depth_ft",
     "milwaukie/R-MD.setback_rear_ft",
@@ -1654,6 +1718,13 @@ FLAT_BUT_BANDED: frozenset[str] = frozenset({
     "wilsonville/PDR5.setback_rear_ft",
     "wilsonville/PDR6.setback_rear_ft",
     "wilsonville/R.setback_rear_ft",
+    "wilsonville/PDR1.setback_street_side_ft",
+    "wilsonville/PDR2.setback_street_side_ft",
+    "wilsonville/PDR3.setback_street_side_ft",
+    "wilsonville/PDR4.setback_street_side_ft",
+    "wilsonville/PDR5.setback_street_side_ft",
+    "wilsonville/PDR6.setback_street_side_ft",
+    "wilsonville/R.setback_street_side_ft",
 })
 
 
@@ -1706,24 +1777,42 @@ def test_a_band_that_tightens_with_lot_size_is_carried_as_a_band() -> None:
     assert r.banded("min_lot_width_ft", None) == 30
 
 
-def test_wilsonvilles_corner_side_yard_is_the_front_in_both_bands() -> None:
-    """WDC 4.169(.01): "Buildings on double frontage lots (i.e., through
-    lots) and corner lots must meet the front yard setback for principal
-    buildings on both streets" (flats rel14-b, FOLLOWUPS 232, 2026-11-29).
-    Until then this pinned the reason the 4.113(.02)A.2 share could ride on
-    the ten-foot floor; the street side now IS the front, 15 and 20 over
-    10,000 sq ft, on the seven zones that take their yards from 4.113(.02),
-    and s5's corner edges charge it whether or not they take the larger."""
+def test_wilsonvilles_corner_side_yard_share_never_exceeds_the_front_s5_charges() -> None:
+    """The reason the eight street-side FLAT rows are safe, pinned as a
+    mechanism rather than as a list.
+
+    WDC 4.113(.02)A.2 asks 20 percent of the lot width on a corner lot over
+    10,000 sq ft and under 100 ft wide -- at most 20 ft, just under. The
+    corpus holds that as a share (see `flats/tests/test_lot_width_share.py`);
+    rules.yaml holds the ten-foot floor. That is enough because s5 charges
+    every street edge of a corner lot (tier B) the LARGER of the front and
+    the street-side setback, and the over-10,000 front is 20 in each of these
+    zones. So the share is inside what the envelope already cuts, on every
+    lot the band reaches, and the two encodings grade the same lots. The
+    assertion below is the premise; if it fails, the FLAT rows above are no
+    longer safe and the share has to be carried here too.
+    """
     from common import load_rules
     from s5_envelope import lot_setbacks
 
     wilsonville = load_rules().jurisdictions["wilsonville"]
-    for zone in ("R", "PDR1", "PDR2", "PDR3", "PDR4", "PDR5", "PDR6"):
+    zones = [
+        row.split("/")[1].split(".")[0]
+        for row in FLAT_BUT_BANDED
+        if row.startswith("wilsonville/") and row.endswith(".setback_street_side_ft")
+    ]
+    # 8 -> 7 on 2026-11-01: OTR takes the Old Town Design Book yards, one
+    # figure for every lot (4.138(.04)A), so it is no longer banded.
+    assert len(zones) == 7, zones
+    for zone in zones:
         r = wilsonville.rule_for(zone)
-        assert r.setback_street_side_ft == r.setback_front_ft == 15, zone
+        # The widest lot in the band is just under 100 ft; 20 percent of it
+        # is just under 20 ft.
+        share_at_most = 0.2 * 100
         for area in (10_001, 12_000, 20_000):
             corner = lot_setbacks(r, area, "B")
-            assert corner["F"] >= 20, (zone, area, corner)
+            assert corner["F"] >= share_at_most, (zone, area, corner)
+        assert r.setback_street_side_ft == 10, zone
 
 
 #: Zones where the corpus states a number, rules.yaml has a column for it, and

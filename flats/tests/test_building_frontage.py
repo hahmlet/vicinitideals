@@ -360,10 +360,32 @@ def test_an_unread_street_class_holds_the_lot_on_which_street() -> None:
     # held, ranks or no.
     typed = run(facts(**lot, street_line_ranks=(4, 0)), rules(**{**MAIN, "building_frontage_corner": "street_type"}))
     assert "MEASURE-FRONTAGE-STREET" in codes(typed)
-    # Only on a corner: a through lot's two ends are not named by class here.
-    through = run(facts(street_lines_ft=(80.0, 80.0), building_frontage_pct=(70.0, 24.0),
+    # Only on a corner or a through lot: two streets the lot is not read as
+    # either (a bend, three streets unread) are not named by class.
+    neither = run(facts(street_lines_ft=(80.0, 80.0), building_frontage_pct=(70.0, 24.0),
                         street_line_ranks=(4, 0)), rules(**MAIN))
-    assert check(through, BUILDING_SHARE) is None
+    assert check(neither, BUILDING_SHARE) is None
+
+
+def test_a_through_lot_owes_the_share_on_its_main_street_alone() -> None:
+    """front-max-l8, Steph 2026-12-10 (first a coordinator call), 2026-12-10-gresham-through-frontage-main-street:
+    GDC 3.0100's Primary Street is not a corner rule, so a through lot owes
+    7.0420(J)(1)(a)'s half on its highest-classed end, as Steph's "main
+    street only" has a corner owe it."""
+    lot = dict(street_lines_ft=(80.0, 80.0), through_lot=True)
+    main = run(facts(**lot, building_frontage_pct=(70.0, 24.0), street_line_ranks=(4, 0)), rules(**MAIN))
+    assert check(main, BUILDING_SHARE).verdict is Verdict.passes
+    assert "MEASURE-FRONTAGE-STREET" not in codes(main)
+    # Filled only on the quieter end: not the primary, so no pass.
+    quiet = run(facts(**lot, building_frontage_pct=(24.0, 70.0), street_line_ranks=(4, 0)), rules(**MAIN))
+    assert quiet.colour is not Colour.green
+    # A tie leaves the pick to the applicant: either end filled passes.
+    tie = run(facts(**lot, building_frontage_pct=(24.0, 70.0), street_line_ranks=(2, 2)), rules(**MAIN))
+    assert check(tie, BUILDING_SHARE).verdict is Verdict.passes
+    # An unranked end keeps the lot held, as on a corner.
+    unread = run(facts(**lot, building_frontage_pct=(70.0, 24.0), street_line_ranks=(4, None)), rules(**MAIN))
+    assert check(unread, BUILDING_SHARE) is None
+    assert "MEASURE-FRONTAGE-STREET" in codes(unread)
 
 
 def _ranked(lot, *ranks):
@@ -627,3 +649,50 @@ def test_a_share_counted_at_the_minimum_is_held_not_passed() -> None:
         rules(**{**half, "building_frontage_min_pct": 62}),
     )
     assert check(old, BUILDING_SHARE).verdict is Verdict.passes
+
+
+# --- a main street cut in two by a neighbour's notch (rel19-fix) ------------
+
+
+def test_a_street_cut_by_a_notch_lot_is_measured_whole() -> None:
+    """rel19 false GREEN, Gresham 1N3E31DD01800: Burnside meets the lot in
+    two pieces (128.7 and 91.3 ft) either side of a notch lot, and the
+    building's share was read on one piece (62.8%) where GDC 7.0420(J)(1)(a)
+    counts "the site's frontage" (about 36% of 220 ft). On a corner lot
+    :func:`street_chains` keeps the two runs apart; the building's share is
+    summed over both."""
+    from shapely.geometry import Polygon
+
+    from flats.fit.frontage import building_runs_bounded, same_street_groups, street_chains
+
+    ring = [
+        (0, 0, 90, 0, F), (90, 0, 90, 40, S), (90, 40, 130, 40, R), (130, 40, 130, 0, S),
+        (130, 0, 220, 0, F), (220, 0, 220, 150, SS), (220, 150, 0, 150, R), (0, 150, 0, 0, S),
+    ]
+    edges = _edges(ring, [0.0, 90.0])
+    lot = Polygon([(x1, y1) for x1, y1, *_ in ring])
+    chains = street_chains(edges)
+    assert len(chains) == 3  # two pieces of the front street, and the side street
+    groups = same_street_groups(chains)
+    front = [k for k, c in enumerate(chains) if c[0].cls is F]
+    assert sorted(groups[front[0]]) == sorted(front)
+    # The building fills 80 of the second piece's 90 ft: 89% of that piece,
+    # 80 of 180 ft of the street.
+    building = box(135, 6, 215, 31)
+    shares = building_runs_bounded(lot, edges, building, 16.0)
+    for k in front:
+        assert shares[k][0] == pytest.approx(100.0 * 80 / 180, abs=1.5)
+    # The side street stays its own street.
+    (side,) = [k for k in range(len(chains)) if k not in front]
+    assert groups[side] == [side]
+
+
+def test_a_through_lots_two_ends_stay_two_streets() -> None:
+    from flats.fit.frontage import same_street_groups, street_chains
+
+    through = _edges(
+        [(0, 0, 80, 0, F), (80, 0, 80, 120, S), (80, 120, 0, 120, F), (0, 120, 0, 0, S)], [0.0]
+    )
+    chains = street_chains(through)
+    assert len(chains) == 2
+    assert same_street_groups(chains) == [[0], [1]]

@@ -1,0 +1,218 @@
+§ 17-2.3.180 Wireless Communication Facilities.
+
+Telecommunication facilities are to:
+
+Protect the health and safety of citizens from adverse affects from radio frequency emissions;
+
+Preserve the quality of living in residential areas which are in close proximity to telecommunications facilities and systems;
+
+Preserve the opportunity for continued growth and service from the telecommunications industry.
+
+A.
+
+Development Standards. The following development standards apply to telecommunication facilities:
+
+1.
+
+Support. Support towers shall be self-supporting.
+
+2.
+
+Height Limitation. Support tower and antenna heights shall not exceed the maximum heights provided below.
+
+a.
+
+If the property is zoned M-1 or M-2, and no adjacent parcel is zoned residential, the maximum height of a support tower, including antennas, is 120 feet.
+
+b.
+
+If the property is zoned M-1 or M-2, and an adjacent parcel is zoned residential, the maximum height of a support tower, including antennas, is 100 feet.
+
+c.
+
+For all other zoning districts, the maximum height of a support tower, including antennas, is 75 feet.
+
+3.
+
+Co-Location. New support towers shall be designed to accommodate co-location of additional providers.
+
+a.
+
+New support towers of a height greater than 75 feet shall be designed to accommodate co-location of a minimum of two additional providers either outright or through future modification of the tower.
+
+b.
+
+New support towers of a height between 60 feet and 75 feet shall be designed to accommodate co-location of a minimum of one additional provider either outright or through future modification of the tower.
+
+c.
+
+The applicant shall provide a signed statement to the City, stating that the applicant shall allow co-location with other users, provided that all reasonable safety, structural, technical and monetary requirements are met.
+This agreement shall also state that any future owners or operators of this site shall be required, as a condition of a sale or transfer, to allow such co-location on the tower, and to provide the City with such a co-location statement.
+
+4.
+
+Setbacks. For support towers, auxiliary support equipment, and perimeter fencing shall be measured from property lines, not the lease area.
+The base of a tower must be set back from property lines at a distance equal to or greater than the height of the tower.
+
+5.
+
+Auxiliary Support Equipment. The following standards shall be required:
+
+a.
+
+If the property is zoned C-1, C-2, M-1, or M-2, the auxiliary support equipment footprint shall not exceed an area of 340 square feet and 15 feet in height at the peak.
+
+b.
+
+In all other zoning districts, the auxiliary support equipment shall be located in an underground vault to the maximum extent practicable.
+
+c.
+
+Only one auxiliary accessory cabinet shall be allowed per service provider located on a support structure.
+
+6.
+
+Landscaping. In all zoning districts, existing vegetation shall be preserved to the maximum extent practicable.
+Screening of a site is mandatory.
+
+a.
+
+If the property is zoned M-1 or M-2, and no adjacent parcel is zoned residential, landscaping shall not be required if water quality issues are addressed and appropriate screening around the facility is proposed;
+
+b.
+
+Landscaping shall be placed completely around the perimeter of the telecommunications facility, except as required to gain access.
+The minimum planting height shall be a minimum of six feet at the time of planting, densely placed so as to screen the facility.
+The landscaping shall be compatible with vegetation in the surrounding area, and shall be kept healthy and well maintained as long as the facility is in operation.
+Failure to maintain the site will be grounds to revoke the ability to operate the facility.
+
+7.
+
+Noise Reduction. Noise generating equipment shall be baffled to reduce sound level measured at the property line to the following levels except during short durations for testing and operation of generators in emergency situations:
+
+a.
+
+For any property where no adjacent parcel is zoned residential, the sound level at the property line shall not be greater than 50 decibels.
+
+b.
+
+For all other cases, the sound level shall not be greater than 40 decibels when measured at the nearest residential property line.
+
+8.
+
+Lighting.
+
+a.
+
+Unless required by the Federal Aviation Administration or the Oregon Department of Aviation, artificial lighting of telecommunication towers and antennas shall be prohibited.
+
+b.
+
+Strobe lighting is prohibited unless required by the Federal Aviation Administration.
+Security lighting for equipment shelters or cabinets and other on-the-ground auxiliary equipment shall be initiated by motion detecting lighting.
+The lighting shall be the minimum necessary to secure the site, shall not cause illumination on adjacent properties in excess of a measurement of 0.5 foot candles at the property line, and shall be shielded to keep direct light within the site boundaries.
+
+9.
+
+Color. Unless otherwise required by the Federal Aviation Administration, all support towers and antennas shall have a non-glare finish and blend with the natural background.
+
+10.
+
+Signage. Support towers and antenna(s) shall not be used for signage, symbols, flags, banners, or other devices or objects attached to or painted on any portion of a telecommunication facility.
+
+11.
+
+Access Drives.
+
+a.
+
+On a site with an existing use, access shall be achieved through use of the existing drives to the greatest extent practicable.
+If adequate intersection sight distance is unavailable at the existing access intersection with a City street, an analysis of alternate access sites shall be required.
+
+b.
+
+Sites shall be serviced by an access adequate to ensure fire protection of the site.
+
+c.
+
+New access drives shall be paved a minimum of 20 feet deep from the edge of the right-of-way using materials to be as pervious as practicable to minimize stormwater runoff.
+
+d.
+
+New access drives shall be reviewed for adequate intersection sight distances.
+
+12.
+
+The grouping of towers on a site, and the co-location of facilities on a single tower, is required where technically feasible.
+The applicant shall provide evidence to the City that such grouping or co-location is not technically feasible before any new towers may be approved.
+
+B.
+
+Informing the City. All service providers with facilities within the City shall be required to report in writing to the Planning Official any changes in the status of their operation.
+
+1.
+
+An annual written statement shall be filed with the Planning Official no later than January 15th of each year verifying continued use of each facility in the City's jurisdiction as well as continued compliance with all state and federal agency regulations.
+
+2.
+
+The report shall include any of the following changes:
+
+a.
+
+Changes in or loss of Federal Communication Commission license from the Federal Communication Commission to operate;
+
+b.
+
+Receipt of notice of failure to comply with the regulations of any other authority over the business or facility;
+
+c.
+
+Change in ownership of the company that owns the telecommunication facility or provides telecommunications services;
+
+d.
+
+Loss or termination of lease with the telecommunications facility for a period of six months or longer.
+
+C.
+
+Exemptions. The following are exempt from the requirements of this chapter:
+
+1.
+
+Two-way communication transmitters used on a temporary basis by "911" emergency services, including fire, police, and ambulance service.
+
+2.
+
+Temporary telecommunication facilities of all types that are used by a public agency solely for emergency communications in the event of a disaster, emergency preparedness, or public health or safety purposes.
+
+3.
+
+Telecommunications that were legally established prior to August 2002.
+
+4.
+
+Any maintenance or repair of previously approved telecommunication facilities provided that such activity does not increase the height, width, or mass of the facility.
+
+5.
+
+Dish antennas used for residential purposes.
+
+6.
+
+VHF and UHF receive-only television antennas provided they are 15 feet or less above the existing or proposed roof.
+
+7.
+
+Amateur radio operator antennas located on a licensed amateur radio operator's property.
+
+D.
+
+Removal of Discontinued Service. Any telecommunications facility that has not provided service for six months may, at the Planning Official's discretion, be deemed a nuisance and shall be subject to removal under the nuisance abatement provisions of this Code.
+
+E.
+
+Fees. Notwithstanding any other provisions of this Code, the Planning Official may require, as part of the application fees for land use permits, an amount sufficient to recover all of the City's costs in retaining consultants to verify statements made in conjunction with the permit application, to the extent that verification requires telecommunication experts.
+
+(Ord. 2017-08 §1)
+

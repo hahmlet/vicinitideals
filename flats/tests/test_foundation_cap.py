@@ -16,6 +16,7 @@ import pytest
 
 from flats.foundation import cap as caps
 from flats.ingest import foundation_cap as fc
+from flats.score import flags as flag_plan
 
 pytestmark = pytest.mark.unit
 
@@ -242,5 +243,34 @@ def test_unread_ground_with_b_over_the_cap_is_green_with_the_note(green) -> None
         assert out.foundation["stair_room"]["hits"] == firm.foundation["stair_room"]["hits"]
         assert out.signed.colour is Colour.green and out.screening.colour is Colour.green
         assert fc.CLASS_UNREAD_REASON not in out.signed.reasons
-        assert [f.code for f in out.signed.flags] == [fc.PILES_UNREAD_FLAG]
-        assert "2026-12-04" in out.signed.flags[0].source
+        # Front door 4's steps land 0.15 ft onto the court: inside the half
+        # foot (Steph 2026-12-14), noted, not moved.
+        assert [f.code for f in out.signed.flags] == [fc.STAIR_TIGHT_FLAG, fc.PILES_UNREAD_FLAG]
+        assert "2026-12-04" in out.signed.flags[1].source
+        # The write gate takes every flag the cap adds (rel19-fix: the tight
+        # note was registered with a two-part key and failed every lot).
+        flag_plan.validate(out.signed.flags)
+
+
+def test_a_door_an_inch_over_the_cap_is_held_not_red() -> None:
+    """Steph 2026-12-14 ("missing by about an inch is not a failure") leaves
+    the vertical band where 2026-11-20-foundation-near-cap-yellow put it: a
+    door over the six-step cap by the ground model's error (near_cap_in, 2 in)
+    or less is YELLOW with its flag, not RED; past it, RED. No wider band."""
+    from types import SimpleNamespace
+
+    from flats.foundation import cap as fcap
+    from flats.foundation import settings as foundation_settings
+    from flats.foundation import support
+
+    s = foundation_settings.load()
+    assert s.near_cap_in == 2
+
+    def door(over_in):
+        d = SimpleNamespace(cap_height_in=s.cap_in + over_in, height_in=s.cap_in + over_in, face="front",
+                            x_ft=10.0, units=7)
+        return SimpleNamespace(over_cap=True, worst_door=lambda: d, doors=[d])
+
+    for over, state in ((1.0, fcap.NEAR), (2.0, fcap.NEAR), (2.5, fcap.RED)):
+        methods = {name: door(over) for name in fcap.CAP_OPEN[support.ORDINARY]}
+        assert fcap.cap_of(methods, support.ORDINARY, s).state == state, over

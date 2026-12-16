@@ -291,6 +291,20 @@ def test_the_layers_that_read_their_lot_lines(corpus: dict) -> None:
         ("or/washington/_unincorporated", "abuts_residential_zone"),
         ("or/washington/_unincorporated", "abuts_lower_density_zone"),
         ("or/washington/_unincorporated", "abuts_nonresidential_zone"),
+        # 2026-12-09: TO:R24-40, TO:R40-80 and TO:BUS side and rear yards, read
+        # per 411-5 column (flats/washco-transit-431).
+        ("or/washington/_unincorporated", "washington_411_beside_r5_r6"),
+        ("or/washington/_unincorporated", "washington_411_beside_residential"),
+        ("or/washington/_unincorporated", "washington_411_beside_column_4"),
+        ("or/washington/_unincorporated", "washington_411_beside_column_5"),
+        ("or/washington/_unincorporated", "washington_411_beside_column_6"),
+        # 2026-12-09 (clackamas-small-cards; carried into rel19): Estacada C-1's 10 ft side
+        # and rear yard beside a residential district.
+        ("or/clackamas/estacada", "abuts_residential_zone"),
+        # 2026-12-09: FGDC 17.8.425 Table 8-2, buffer D beside a commercial or
+        # institutional zone and E beside an industrial one (forest-grove-encode).
+        ("or/washington/forest-grove", "abuts_commercial_zone"),
+        ("or/washington/forest-grove", "abuts_industrial_zone"),
     }
 
 

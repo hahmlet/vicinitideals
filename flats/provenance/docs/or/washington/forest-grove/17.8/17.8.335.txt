@@ -1,0 +1,104 @@
+§ 17.8.335 PROVISIONS FOR FLOOD HAZARD REDUCTION.
+
+A.   General standards.
+In all areas of special flood hazards, the following standards are required.
+1.   Anchoring.
+a.                                   All new construction and substantial improvements shall be anchored to prevent flotation, collapse or lateral movement of the structure .
+b.                                   All manufactured homes must likewise be anchored to prevent flotation, collapse or lateral movement, and shall be installed using methods and practices that minimize flood damage.
+Anchoring methods may include, but are not limited to, use of over-the-top or frame ties to ground anchors (Refer to FEMA’s “Manufactured Home Installation in Flood Hazard Areas” guidebook for additional techniques).
+2.   Construction materials and methods.
+a.                                   All new construction and substantial improvements shall be constructed with materials and utility equipment resistant to flood damage.
+b.                                   All new construction and substantial improvements shall be constructed using methods and practices that minimize flood damage.
+c.   Electrical, heating, ventilation, plumbing and air-conditioning equipment and other service facilities shall be designed and/or otherwise elevated or located so as to prevent water from entering or accumulating within the components during conditions of flooding
+.
+3.   Utilities.
+a.                                   All new and replacement water supply systems shall be designed to minimize or eliminate infiltration of flood waters into the system;
+b.   New and replacement sanitary sewage systems shall be designed to minimize or eliminate infiltration of flood waters into the systems and discharge from the systems into flood waters; and
+c.   On-site waste disposal systems shall be located to avoid impairment to them or contamination from them during flooding consistent with the Oregon Department of Environmental Quality.
+4.   Subdivision proposals.
+a.                                   All subdivision proposals shall be consistent with the need to minimize flood damage;
+b.                                   All subdivision proposals shall have public utilities and facilities such as sewer, gas, electrical and water systems located and constructed to minimize or eliminate flood damage;
+c.                                   All subdivision proposals shall have adequate drainage provided to reduce exposure to flood damage; and
+d.   Where base flood elevation data has not been provided or is not available from another authoritative source, it shall be generated for subdivision proposals and other proposed developments which contain at least 50 lots or five acres (whichever is less).
+5.   Review of building permits .
+Where elevation data is not available either through the Flood Insurance Study , FIRM or from another authoritative source (§ 17.8.325C.), applications for building permits shall be reviewed to assure that proposed construction will be reasonably safe from flooding .
+The test of reasonableness is a local judgment and includes use of historical data, high water marks, photographs of past flooding , etc., where available.
+Failure to elevate at least two feet above grade in these zones may result in higher insurance rates.
+B.   Specific standards.
+In all areas of special flood hazards where base flood elevation data has been provided (Zones A1-30, AH and AE) as set forth in § 17.8.315B., Basis for Establishing the Areas of Special Flood Hazard , or § 17.8.325C., Use of Other Base
+Flood Data in “A” Zones, the following provisions are required:
+1.   Residential construction.
+a.   New construction and substantial improvement of any residential structure shall have the lowest floor , including basement , elevated to a minimum of one foot above the base flood elevation.
+b.   Fully enclosed areas below the lowest floor that are subject to flooding are prohibited, or shall be designed to automatically equalize hydrostatic flood forces on exterior walls by allowing for the entry and exit of floodwaters.
+Designs for meeting this requirement must be either be certified by a registered professional engineer or architect or must meet or exceed the following minimum criteria:
+i.                                        A minimum of two openings having a total net area of not less than one square inch for every square foot of enclosed area subject to flooding shall be provided.
+ii.                                          The bottom of all openings shall be no higher than one foot above grade .
+iii.   Openings may be equipped with screens, louvers or other coverings or devices provided that they permit the automatic entry and exit of floodwaters.
+2.   Manufactured dwellings .
+a.   Manufactured dwellings supported on solid foundation walls shall be constructed with flood openings that comply with §
+17.8.335A.1.b. above.
+b.                                    The bottom of the longitudinal chassis frame beam in “A” zones, shall be at or above BFE;
+c.                                   The manufactured dwelling shall be anchored to prevent flotation, collapse and lateral movement during the base flood .
+Anchoring methods may include, but are not limited to, use of over-the-top or frame ties to ground anchors (Refer to FEMA’s
+“Manufactured Home Installation in Flood Hazard Areas” guidebook for additional techniques); and
+d.   Electrical crossover connections shall be a minimum of 12 inches above BFE.
+3.   Nonresidential construction.
+New construction and substantial improvement of any commercial, industrial or other nonresidential structure shall either have the lowest floor , including basement , elevated at or above the base flood elevation; or, together with attendant utility and sanitary facilities, shall:
+a.   Be floodproofed so that below the base flood level the structure is watertight with walls substantially impermeable to the passage of water;
+b.   Have structural components capable of resisting hydrostatic and hydrodynamic loads and ef                                   fects of buoyancy;
+c.   Be certified by a registered professional engineer or architect that the design and methods of construction are in accordance with accepted standards of practice for meeting provisions of this subsection based on their development and/or review of the structural design, specifications and plans.
+Such certifications shall be provided to the official as set forth in § 17.8.320B.3.;
+d.   Nonresidential structures that are elevated, not floodproofed, must meet the same standards for space below the lowest floor as described in § 17.8.335B.1.b.;
+e.                                   Applicants floodproofing nonresidential buildings shall be notified that flood insurance premiums will be based on rates that are one foot below the floodproofed level (e.g., a building floodproofed to the base flood level will be rated as one foot below.
+f.                                 Applicants shall supply a Maintenance Plan for the entire structure to include but not limited to: exterior envelope of structure ;
+all penetrations to the exterior of the structure ; all shields, gates, barriers or components designed to provide floodproofing protection to the structure ; all seals or gaskets for shields, gates, barriers or components; and, the location of all shields, gates, barriers and components as well as all associated hardware, and any materials or specialized tools necessary to seal the structure .
+g.                                   Applicants shall supply an Emergency Action Plan (EAP) for the installation and sealing of the structure prior to a flooding event that clearly identifies what triggers the EAP and who is responsible for enacting the EAP.
+4.   Recreational vehicles .
+Recreational vehicles placed on sites are required to:
+a.   Be on the site for fewer than 180 consecutive days; and
+b.   Be fully licensed and ready for highway use, on its wheels or jacking system, is attached to the site only by quick disconnect type utilities and security devices, and has no permanently attached additions ; or
+c.   Meet the requirements of §           17.8.335B.2. above and the elevation and anchoring requirements for manufactured homes.
+5.   Accessory structures .
+Relief from elevation or floodproofing as required in § 17.8.335B.1. or B.3. above may be granted for accessory structures that are:
+a.   Less than 200 square feet and do not exceed one story;
+b.   Not temperature controlled;
+c.   Not used for human habitation and are used solely for parking of vehicles or storage of items having low damage potential when submerged; not used to store toxic material, oil or gasoline, or any priority persistent pollutant identified by the Oregon
+Department of Environmental Quality unless confined in a tank installed in compliance with this Code or stored at least one foot above
+Base Flood Elevation;
+d.   Located and constructed to have low damage potential;
+e.   Constructed with materials resistant to flood damage;
+f.                                 Anchored to prevent flotation, collapse or lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy, during conditions of the base flood ; and
+g.   Constructed to equalize hydrostatic flood forces on exterior walls by allowing for the automatic entry and exit of floodwater                                   .
+Designs for complying with this requirement must be certified by a licensed professional engineer or architect or:
+i.   Provide a minimum of two openings with a total net area of not less than one square inch for every square foot of enclosed area subject to flooding ;
+ii.                                          The bottom of all openings shall be no higher than one foot above the higher of the exterior or interior grade or floor immediately below the opening;
+iii.                                            The openings may be equipped with screens, louvers, valves or other coverings or devices provided they permit the automatic flow of floodwater in both directions without manual intervention; and iv                           .
+Be constructed with electrical and other service facilities located and installed so as to prevent water from entering or accumulating within the components during conditions of the base flood .
+6.   Below-grade crawl spaces            .
+Below-grade crawlspaces are allowed subject to the following standards as found in FEMA
+Technical Bulletin 11-01 Crawlspace Construction for Buildings Located in Special Flood Hazard Areas:
+a.                                    The building must be designed and adequately anchored to resist flotation, collapse and lateral movement of the structure resulting from hydrodynamic and hydrostatic loads, including the effects of buoyancy.
+Hydrostatic loads and the effects of buoyancy can usually be addressed through the required openings stated in subsection b. below.
+Because of hydrodynamic loads, crawlspace construction is not allowed in areas with flood velocities greater than five feet per second unless the design is reviewed by a qualified design professional, such as a registered architect or professional engineer.
+Other types of foundations are recommended for these areas.
+b.                                    The crawlspace is an enclosed area below the base flood elevation (BFE) and, as such, must have openings that equalize hydrostatic pressures by allowing the automatic entry and exit of floodwaters.
+The bottom of each flood vent opening can be no more than one foot above the lowest adjacent exterior grade .
+c.   Portions of the building below the BFE must be constructed with materials resistant to flood damage.
+This includes not only the foundation walls of the crawlspace used to elevate the building , but also any joists, insulation or other materials that extend below the BFE.
+The recommended construction practice is to elevate the bottom of joists and all insulation above BFE.
+d.                                   Any building utility systems within the crawlspace must be elevated above BFE or designed so that floodwaters cannot enter or accumulate within the system components during flood conditions.
+Ductwork, in particular, must either be placed above the BFE or sealed from floodwaters.
+e.                                    The interior grade of a crawlspace below the BFE must not be more than two feet below the lowest adjacent exterior grade .
+f.                                 The height of the below-grade crawlspace , measured from the interior grade of the crawlspace to the top of the crawlspace foundation wall must not exceed four feet at any point.
+The height limitation is the maximum allowable unsupported wall height according to the engineering analyses and building code requirements for flood hazard areas.
+g.                                    There must be an adequate drainage system that removes floodwaters from the interior area of the crawlspace.
+The enclosed area should be drained within a reasonable time after a flood event.
+The type of drainage system will vary because of the site gradient and other drainage characteristics, such as soil types.
+Possible options include natural drainage through porous, well- drained soils and drainage systems such as perforated pipes, drainage tiles or gravel or crushed stone drainage by gravity or mechanical means.
+h.                                    The velocity of floodwaters at the site should not exceed five feet per second for any crawlspace.
+For velocities in excess of five feet per second, other foundation types should be used.
+For more detailed information, refer to FEMA Technical Bulletin 11-01.
+Figure 8-6: Limitations on Below-Grade Crawlspaces
+Residential structures must be elevated a minimum of one foot above the Base Flood Elevation (BFE).
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013)
+

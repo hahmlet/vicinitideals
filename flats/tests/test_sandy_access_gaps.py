@@ -91,8 +91,11 @@ def test_the_spacing_entry_names_no_county_class() -> None:
     assert g.unlisted == "local"
     assert g.map_ruling == "2026-10-09-quiet-street-both-agree"
     assert not g.frontage
-    (rule,) = g.intersections
+    # + 17.98.100 E's 15 ft past the curb return on 2026-12-10 (drive-grade):
+    # stricter than the 20 ft centre to centre wherever both apply.
+    rule, curb = g.intersections
     assert rule.on == {"local"} and rule.figure_ft == 20 and rule.basis == "centreline"
+    assert curb.on == {"local"} and curb.figure_ft == 15 and curb.basis == "curb_return"
     spec = ds.spec_of(g.map)
     # A county collector or arterial line names no class here: unread.
     for rank in (1, 2, 3, 4):
@@ -103,12 +106,17 @@ def test_the_spacing_entry_names_no_county_class() -> None:
 def test_a_local_frontage_by_an_intersection() -> None:
     g = ds.rules_for(SANDY)
     at = [(0.0, 27.0, "local")]
-    # 20 ft centre to centre, a 20 ft apron, a 5 ft inset: 45 ft clears.
-    assert ds.chain_answer(45.0, at, "local", g) == ds.CLEAR
+    # 20 ft centre to centre, a 20 ft apron, a 5 ft inset: 45 ft cleared that
+    # rule alone. Since 2026-12-10 (drive-grade) 17.98.100 E's 15 ft past the
+    # curb return (the 27 ft half-width, the 35 ft return allowance, 15 ft)
+    # governs: 102 ft clears, 45 ft is unread.
+    assert ds.chain_answer(102.0, at, "local", g) == ds.CLEAR
+    assert ds.chain_answer(101.0, at, "local", g) == ds.UNREAD
+    assert ds.chain_answer(45.0, at, "local", g) == ds.UNREAD
     # Short of 20 ft everywhere: blocked (YELLOW with the flag, never RED).
     assert ds.chain_answer(15.0, at, "local", g) == ds.BLOCKED
     # Between: unread.
     assert ds.chain_answer(30.0, at, "local", g) == ds.UNREAD
     # A cross street read as nothing takes the same 20 ft, for a pass only.
-    assert ds.chain_answer(45.0, [(0.0, 27.0, None)], "local", g) == ds.CLEAR
+    assert ds.chain_answer(102.0, [(0.0, 27.0, None)], "local", g) == ds.CLEAR
     assert ds.chain_answer(15.0, [(0.0, 27.0, None)], "local", g) == ds.UNREAD

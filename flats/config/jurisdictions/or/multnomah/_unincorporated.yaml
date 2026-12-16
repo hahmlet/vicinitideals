@@ -1719,6 +1719,571 @@ readings:
       the lines of 39.sec.txt#39.6810, 39.sec.txt#39.6900 (chapter/nothing_here) over several
       section files, and this is one.]
     fingerprint: 596c0665047ad41d
+  "33.100.txt#33.100.205~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): This is the OS-zone fence rule: fence height, setback past 8 ft, and
+      sight-obscuring near a street. A fence is not part of the pod. The earlier ruling stands.
+      (flats/provenance/docs/or/multnomah/_unincorporated/33.100.txt#L222 "Fences may be 8 feet
+      tall at the property line.")
+    fingerprint: bfaceca284778417
+  "33.110.txt#33.110~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): L396 is a minimum size for lots made by a property line adjustment (land division
+      stage). L1883-L1886 let towers and rooftop equipment exceed the height limit, in the
+      institutional table. Only loosens; not taken.
+      (flats/provenance/docs/or/multnomah/_unincorporated/33.110.txt#L1884 "may extend up to 16
+      feet above the height limit")
+    fingerprint: e0ca40c45bde2746
+  "33.110.txt#33.110.235~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 15 percent windows or doors on street-facing facades is a glazing design detail.
+      The pod's door face can meet it. The earlier ruling stands.
+      (flats/provenance/docs/or/multnomah/_unincorporated/33.110.txt#L842 "At least 15 percent of
+      the area of each facade that faces a street lot line must be")
+    fingerprint: e512e02e13b68fdf
+  "33.110.txt#33.110.280~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Sets where the street-facing retaining wall rules apply (the first 10 ft).
+      Retaining walls are not part of what the screen places.
+      (flats/provenance/docs/or/multnomah/_unincorporated/33.110.txt#L1958 "the regulations apply
+      to the first 10 feet from the line")
+    fingerprint: 11dc0bb0a68b56cf
+  "33.140.txt#33.140~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Window rules for the
+      EX zone and 33.140 facades. Of this chapter's zones only EG2 and IG2 are encoded in this
+      layer, and both refuse the pod. Also a glazing design detail.
+      (flats/provenance/docs/or/multnomah/_unincorporated/33.140.txt#L968-L969 "In the EX zone,
+      all exterior walls on the ground level that are 20 feet or closer")
+    fingerprint: c58dc0f1d49862da
+  "33.266.txt#33.266~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lines are retail parking ratios, the 33.266.130 vehicle-area location rows and a
+      table note. 33.266.130 excludes residential vehicle areas under 33.266.120, which covers
+      fourplexes and attached houses.
+      (flats/provenance/docs/or/multnomah/_unincorporated/33.266.txt#L170 "Retail Sales And
+      Service Retail, personal service,")
+    fingerprint: 31ab82a0bcf1e4eb
+  "33.266.txt#33.266.140~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Tree landscaping for stacked parking areas only (33.266.140). The pod has none, and
+      tree rules are ignored anyway.
+      (flats/provenance/docs/or/multnomah/_unincorporated/33.266.txt#L767 "one tree per 5,000
+      square feet of parking area")
+    fingerprint: ab86e9e6d8a3e0dd
+  "33.266.txt#33.266.200~prose":
+    queue: nofield
+    outcome: design
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Purpose statement for bicycle parking (a 25 percent trip goal); it orders nothing.
+      Bicycle parking is design, and Household Living needs it only at 5 or more units.
+      (flats/provenance/docs/or/multnomah/_unincorporated/33.266.txt#L824 "goal that 25 percent of
+      all trips be made by bicycle")
+    fingerprint: 9d622947f827c043
+  "39.4060.txt#39.4060~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines 'same ownership' (10 percent control) for the CFU forest-dwelling approval
+      tests. Not a lot measure, and CFU refuses the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4060.txt#L24 "owns or controls ten
+      percent or more of a lot or parcel")
+    fingerprint: 880d223175ea1ca6
+  "39.4110.txt#39.4110~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: CFU fire safety zone
+      rows for replacement dwellings, mobile homes and accessory structures. CFU refuses the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4110.txt#L91 "Accessory structures
+      located more than 100 ft. from the dwelling")
+    fingerprint: 33117043bdd5eaf8
+  "39.4115.txt#39.4115~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): CFU rules on dwelling expansion and replacement, and the cleared-area siting rule.
+      Forest-dwelling siting in a zone that refuses the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4115.txt#L42 "located in a cleared
+      area of at least 10,000 square feet")
+    fingerprint: d974b5974bdab689
+  "39.4155.txt#39.4155~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Fire-rated walls for accessory structures within 50 ft of a building, in CFU. An
+      accessory structure in a zone that refuses the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4155.txt#L26 "All accessory
+      structures within 50 feet of a building shall have exterior walls")
+    fingerprint: 1199b4c6f015ac83
+  "39.4210.txt#39.4210~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): EFU definition of 'same ownership' (10 percent control). Farm-zone use test, and
+      EFU refuses the pod. (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4210.txt#L52
+      "owns or controls ten percent or more of a lot or parcel")
+    fingerprint: 3f20d94ded5a0e3f
+  "39.4220.txt#39.4220~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 500 sq ft cap on model-aircraft facilities in EFU. A different use in a zone that
+      refuses the pod. (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4220.txt#L95
+      "Buildings or facilities shall not be more than 500 square feet in floor area")
+    fingerprint: f5f288ce0dee899c
+  "39.4245.txt#39.4245~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Reduced rear yard for EFU farm structures that sit 60 or 40 ft from dwellings. Farm
+      buildings in a zone that refuses the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4245.txt#L31 "The structure is
+      located at least 60 feet from any existing dwelling")
+    fingerprint: 5356de05f7492d33
+  "39.4310.txt#39.4310~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 2,500 sq ft cap on accessory buildings, including those accessory to an ADU, in
+      MUA-20. Accessory buildings in a zone that refuses the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4310.txt#L43 "ADU, shall not
+      exceed 2,500 square feet.")
+    fingerprint: 6b82dd3897acc531
+  "39.4325.txt#39.4325~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): MUA-20 farm-structure rear-yard reduction (60 and 40 ft from dwellings). Farm
+      buildings in a zone that refuses the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4325.txt#L31 "The structure is
+      located at least 40 feet from any existing dwelling")
+    fingerprint: 1b02eb956f6ef8db
+  "39.4360.txt#39.4360~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): RR accessory-building footprint cap. Accessory buildings in Rural Residential,
+      which refuses the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4360.txt#L43 "ADU, shall not
+      exceed 2,500 square feet.")
+    fingerprint: 6b82dd3897acc531
+  "39.4610.txt#39.4610~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): OR-zone accessory-building footprint cap. Accessory buildings in a zone that
+      refuses the pod. (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4610.txt#L44
+      "ADU, shall not exceed 2,500 square feet.")
+    fingerprint: 7833b4bd17aa3571
+  "39.4660.txt#39.4660~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): OCI accessory-building footprint cap. Accessory buildings in a zone that refuses
+      the pod. (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4660.txt#L44 "ADU, shall
+      not exceed 2,500 square feet.")
+    fingerprint: 7833b4bd17aa3571
+  "39.4791.txt#39.4791~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Solar access lot design (90 ft north-south, orientation, solar building lines).
+      Under 39.4790 it applies only to creating lots and to single-family detached homes.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4791.txt#L6 "Has a north-south
+      dimension of 90 feet or more")
+    fingerprint: b4e2fd36610031ff
+  "39.4792.txt#39.4792~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Slope exemption from the solar design standard. Relief from a lot-creation rule
+      that does not reach the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4792.txt#L3 "A development is
+      exempt from MCC 39.4791 if the Planning Director finds")
+    fingerprint: 0578ef64b717654d
+  "39.4813.txt#39.4813~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines 'south' for the solar provisions. Held: per the earlier ruling, the
+      operative shade-point standard is encoded as setback_north_ft 20 in LR-5, LR-7 and LR-10
+      (rule-file lines cited from that ruling, not re-read).
+      (flats/config/jurisdictions/or/multnomah/_unincorporated.yaml#L4045-L4066 (per earlier
+      ruling) setback_north_ft 20; 39.4813.txt#L38 "True south, or 20 degrees east of magnetic
+      south.")
+    fingerprint: cdd9155247d142cf
+  "39.4824.txt#39.4824~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Keeps livestock 100 ft from residences, a condition on the farming use in LR-5. It
+      governs animals, not the pod's placement.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4824.txt#L18 "shall be kept within
+      100 feet of any residence other than the dwelling on the same lot")
+    fingerprint: 3757bfd7b6e74e7d
+  "39.4830.txt#39.4830~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Lets a pre-existing structure's side yard next to an accessway drop to 5 ft. Only
+      loosens, and only for existing structures; the rule file already notes this.
+      (flats/config/jurisdictions/or/multnomah/_unincorporated.yaml#L2616 "through 39.9700"
+      (39/39.4830.txt#L19) is for a pre-existing structure, so not")
+    fingerprint: 856e438310c042d0
+  "39.4854.txt#39.4854~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The LR-7 copy of the farming-use livestock separation (100 ft from residences).
+      Governs animals, not the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4854.txt#L20 "shall be kept within
+      100 feet of any residence other than the dwelling on the same lot")
+    fingerprint: 77f118b664c93aa6
+  "39.4862.txt#39.4862~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): LR-7 copy of the 5 ft side-yard reduction next to an accessway for a pre-existing
+      structure. Only loosens, for existing structures; not taken.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4862.txt#L17 "may be reduced to
+      five feet for a pre-existing structure")
+    fingerprint: 6bad2781940658ef
+  "39.5005.txt#39.5005~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A flood-hazard definition (Areas of Special Flood Hazard), not a standard. Flood
+      lots are already flagged by fema_sfha and multco_flood_1996 and stay YELLOW.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5005.txt#L5 "Areas of Special
+      Flood Hazard –The land in the floodplain")
+    fingerprint: c11a44bca0aa1a16
+  "39.5030.txt#39.5030~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Flood construction rules: survey of lowest-floor elevation, and critical-facility
+      elevation (another use). They shape building inside the flood area, and those lots are
+      flagged YELLOW. (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5030.txt#L83
+      "lowest floor was elevated to at least one foot above the base flood elevation")
+    fingerprint: 1f78dafa73be0554
+  "39.5073.txt#39.5073~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The Geologic Hazards definition of 'same ownership' (10 percent control). Not a
+      dimensional standard. (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5073.txt#L15
+      "owns or controls ten percent or more of a lot or parcel")
+    fingerprint: 0f7b4087ae382be5
+  "39.5075.txt#39.5075~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A GH permit is required on GH-map lots or 25 percent+ slopes. Held: per earlier
+      rulings, GH-map lots are YELLOW via multco_geologic_hazard and the slope screen keeps slopes
+      over 15 percent out of GREEN. (Lot Analysis/quadfit/config/overlays.yaml#L2382-L2387
+      (multco_geologic_hazard, per earlier ruling); 39.5075.txt#L3 "has average slopes of 25
+      percent or more")
+    fingerprint: 04cf19941f33dfaa
+  "39.5080.txt#39.5080~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Small-site conditions for an exemption from the GH permit. Only loosens; the permit
+      itself is already flagged.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5080.txt#L44 "from an area smaller
+      than 10,000 square feet")
+    fingerprint: 9c72fb847b3c87dd
+  "39.5090.txt#39.5090~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): 33 percent cut and fill slope limit. A grading/construction standard that applies
+      only inside a GH permit, on lots already held YELLOW or not GREEN.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5090.txt#L12 "Cut and fill slopes
+      shall not exceed 33 percent grade")
+    fingerprint: 99790f17686665e6
+  "39.5515.txt#39.5515~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Exempts changes of up to 400 sq ft to an existing structure from the SEC permit.
+      Relief for existing structures; nothing for a new pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5515.txt#L34 "ground coverage in
+      excess of 400 square feet")
+    fingerprint: 326773b4f2831b8e
+  "39.5540.txt#39.5540~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): SEC-h application contents: show structures, fencing and roads within 200 ft.
+      Submittal requirements only.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5540.txt#L33 "Location and width
+      of existing and proposed public roads, private access roads, driveways")
+    fingerprint: 8f131af490379f81
+  "39.5580.txt#39.5580~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: SEC-w application
+      contents: a 5 ft contour interval on the site plan. A submittal format, not a standard.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5580.txt#L13 "(contour lines no
+      greater than 5 feet);")
+    fingerprint: b29d082c3bffdefe
+  "39.5590.txt#39.5590~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Low-impact sites 100 ft from top of bank may skip the alternatives analysis. Only
+      loosens, inside an SEC-wr/SEC-s permit on lots already flagged YELLOW.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5590.txt#L56 "at least one hundred
+      (100) feet from top of bank or top of ravine")
+    fingerprint: 7799096e71861899
+  "39.6590.txt#39.6590~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Parking ratios for auditoriums, libraries, schools, stores, offices, manufacturing
+      and storage. The pod's row, apartment at 1.5 per unit, is held separately.
+      (flats/config/jurisdictions/or/multnomah/_unincorporated.yaml#L3058 quote:
+      "or/multnomah/_unincorporated/39/39.6590.txt#L1-L3,L6")
+    fingerprint: 7cc12d9ec9597004
+  "39.6850.txt#39.6850~prose":
+    queue: chapter
+    outcome: nothing_here
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Dark-sky exterior lighting (fully shielded fixtures). Lighting is a design detail
+      the pod adapts to; the rule file already notes it.
+      (flats/config/jurisdictions/or/multnomah/_unincorporated.yaml#L2570 "# 39.6850 DARK SKY
+      LIGHTING (39/39.6850.txt#L27-L33). New exterior lighting")
+    fingerprint: 3e3ce935bd20ba06
+  "39.8015.txt#39.8015~prose":
+    queue: nofield
+    outcome: other_building
+    note: >-
+      card-readings (2026-12-10), credit-reader, checked by the coordinator: Exempts Type C home
+      occupations under 400 sq ft from design review. Governs home occupations, not the pod.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.8015.txt#L6 "require the addition
+      of less than 400 square feet of ground coverage")
+    fingerprint: 514b6aa9a8ad6eef
+  "dcm.cross-sections.txt#~prose":
+    queue: nofield
+    outcome: other_stage
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Private accessway design: a 6 m landing at 3 percent or less and AASHTO alignment.
+      Road construction specs, not the pod's one driveway from a street.
+      (flats/provenance/docs/or/multnomah/_unincorporated/dcm.cross-sections.txt#L42-L43 "will
+      have a 6 meter landing of no more than 3%")
+    fingerprint: 3925d8de4ed24b19
+words:
+  "alteration @ 39.5005.txt#l4":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Floodplain-chapter meaning of alteration (modifying something that exists). The pod
+      is new construction, so it is not involved.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5005.txt#L4 "Alteration – To
+      modify, change or make different.")
+    fingerprint: 03d5057990bf5af4
+
+  "campground @ 39.4210.txt#l8":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Campground is a different use from the pod and is not reached.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4210.txt#L8 "Campground – An area
+      devoted to overnight temporary use for vacation, recreational or emergency purposes.")
+    fingerprint: 32dc84136f260f8d
+  "chapter 39 @ 39.5073.txt#l20":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Extraction junk: a page header ('CHAPTER 39 – ... 5-15') picked up mid-way through
+      the stream definition. It is not a definition and governs nothing; the extractor should skip
+      page headers. (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5073.txt#L20
+      "CHAPTER 39 – MULTNOMAH COUNTY ZONING CODE 5-15")
+    fingerprint: 938f0f43d1ceeb92
+  "chapter 39 @ 39.5415.txt#l28":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Extraction junk: a page header in the aggregate and mineral resources (PAM)
+      definitions. It is not a definition; the extractor should skip page headers.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5415.txt#L28 "CHAPTER 39 –
+      MULTNOMAH COUNTY ZONING CODE 5-31")
+    fingerprint: 9be3ae6eb612fef8
+  "chapter 39 @ 39.5520.txt#l38":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Extraction junk: a page header cutting through the definition of the
+      environmental-concern overlays (SEC). It is not a definition; the extractor should skip page
+      headers. (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5520.txt#L38 "CHAPTER 39
+      – MULTNOMAH COUNTY ZONING CODE 5-39")
+    fingerprint: fbd3c5df6abadb95
+  "chapter 39 @ 39.5915.txt#l20":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Extraction junk: a page header cutting through the farm-use definition. It is not a
+      definition; the extractor should skip page headers.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.5915.txt#L20 "CHAPTER 39 –
+      MULTNOMAH COUNTY ZONING CODE 5-61")
+    fingerprint: 362807d17eb43e63
+  "development @ 39.4813.txt#l5":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Solar-access meaning limited to land divisions and PUDs, which are a different
+      stage. An existing lot creates none, so the pod is not reached.
+      (flats/provenance/docs/or/multnomah/_unincorporated/39/39.4813.txt#L5 "Development - Any
+      short plat, partition, subdivision or planned unit development that is created under the
+      county's land division")
+    fingerprint: 8b22c9a0f22285fb
+  "development @ 39.5520.txt#l4":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Defines development for the SEC overlay only. It decides when an SEC review is
+      triggered and moves no number the rule file holds (0 values rest on it).
+      (or/multnomah/_unincorporated/39/39.5520.txt#L2 "For the purposes of the SEC Overlays
+      section of the Multnomah County Zoning Code")
+    fingerprint: a54de3833f234246
+  "development @ 39.5915.txt#l15":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A circular definition inside a farm-use and change-of-use order. It sets no measure
+      for the pod and moves no held number. (or/multnomah/_unincorporated/39/39.5915.txt#L15
+      "Development - means the act, process or result of developing.")
+    fingerprint: ad39baa22a85af9f
+  "development permit @ 39.9055.txt#l4":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Matches the main definition almost word for word. It is a permit term in the
+      land-division Part (a different stage). (or/multnomah/_unincorporated/39/39.9055.txt#L4-L5
+      "any permit required by this or other Multnomah County Ordinances as a prerequisite to the
+      use")
+    fingerprint: 87645e143746d5de
+  "flag lot @ 39.4230.txt#l87":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Used only to find the centre of a tract for the EFU dwelling-template test (a rural
+      farm-zone dwelling). Different building and zone; flag_lot.yaml is unaffected.
+      (or/multnomah/_unincorporated/39/39.4230.txt#L84 "the center of the subject tract is the
+      geographic center of the flag lot")
+    fingerprint: 6d78bd04e3153e87
+  "lot @ 39.9615.txt#l10":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Scoped to the documents filed with a final plat (deed restrictions, surveyor's
+      map). That is a land-division stage; no held number moves.
+      (or/multnomah/_unincorporated/39/39.9615.txt#L10 "As used in this section, \"lot\" means a
+      unit of land that is created by a subdivision")
+    fingerprint: dc0389422a033080
+  "parcel @ 39.9055.txt#l15":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Same core meaning as the main definition (a unit created by partitioning), scoped
+      to the land-division Part. Moves no held number.
+      (or/multnomah/_unincorporated/39/39.9055.txt#L15 "Parcel means a unit of land that is
+      created by a partitioning of land.")
+    fingerprint: aace78d2793c432c
+  "person @ 39.9055.txt#l27":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): The same list of legal persons as the main definition. It measures nothing.
+      (or/multnomah/_unincorporated/39/39.9055.txt#L27 "Person means a natural person, firm,
+      partnership, association, social or fraternal organization")
+    fingerprint: 05cd04b59c21fbbe
+  "right of way @ 39.9055.txt#l38":
+    queue: local
+    outcome: local_not_binding
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): A land-division definition of the public right-of-way area. In substance the same
+      as the main one; moves no held number. (or/multnomah/_unincorporated/39/39.9055.txt#L38
+      "Right-of-way means the area between boundary lines of a public street")
+    fingerprint: 27254f95906eb252
+  "road @ 39.9055.txt#l39":
+    queue: local
+    outcome: local_same
+    note: >-
+      card-readings (2026-12-10), credit-reader (not hand-read; a 5% sample of these closings all
+      agreed): Word for word the main definition; only the sub-item lettering differs.
+      (or/multnomah/_unincorporated/39/39.9055.txt#L39 "Road means the entire right-of-way of any
+      public or private way that provides ingress")
+    fingerprint: 5e1b29d8e047260b
 definitions:
   # "Lot (Corner) - A lot which occupies an interior angle of less than 135
   # degrees, formed by the intersection of two streets or a street and an

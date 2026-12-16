@@ -180,9 +180,12 @@ def test_only_a_court_backing_out_into_a_partial_alley_needs_the_stretch() -> No
     lot = SimpleNamespace(facts=part, rear_runs=runs)
     got = alley_stretch(lot, DESIGN, rules(**ALLEY_FED), None, fit)
     assert got is not None and got.row_ft == pytest.approx(36.0)
-    # The alley runs the whole line: anywhere along it will do.
+    assert got.out_ft == 0.0
+    # The alley runs the whole line: anywhere along it will do, however far
+    # off, but the court still has to face it.
     whole = SimpleNamespace(facts=ALLEY_LOT, rear_runs=runs)
-    assert alley_stretch(whole, DESIGN, rules(**ALLEY_FED), None, fit) is None
+    got = alley_stretch(whole, DESIGN, rules(**ALLEY_FED), None, fit)
+    assert got is not None and got.out_ft > 1000.0
     # The run too short: the court keeps its own aisle, and needs no stretch.
     short = SimpleNamespace(facts=dataclasses.replace(part, alley_rear_run_ft=20.0), rear_runs=runs)
     assert alley_stretch(short, DESIGN, rules(**ALLEY_FED), None, fit) is None
@@ -190,6 +193,90 @@ def test_only_a_court_backing_out_into_a_partial_alley_needs_the_stretch() -> No
     assert alley_stretch(lot, DESIGN, rules(parking_alley_access_required=True), None, fit) is None
     # A column or beside court is another plan.
     assert alley_stretch(lot, DESIGN, rules(**ALLEY_FED), None, dataclasses.replace(fit, column=True)) is None
+
+
+# --- an alley along the whole rear line ------------------------------------------
+
+
+def test_a_whole_alley_serves_the_court_that_faces_it_and_no_other() -> None:
+    """fg7 read W1. The line has to lie straight out behind the court's far
+    edge over the lot's own ground, however far off."""
+    north = AlleyStretch.of((((0.0, 90.0, 120.0, 90.0),),), 36.0, 1.0, out_ft=10_000.0)
+    lot = shapely.box(0, 0, 120, 90)
+    assert north is not None
+    building = shapely.box(50, 0, 90, 36)
+    facing = shapely.box(50, 36, 90, 54)  # 36 ft of the lot's yard behind it
+    assert court_on_stretch(building, facing, north, ground=lot)
+    # The yard behind it is a neighbour's: a car backs over nobody else's land.
+    assert not court_on_stretch(building, facing, north, ground=shapely.box(0, 0, 120, 60))
+    # The building faces the side street (east), the court the neighbour
+    # (west); the alley only touches the court's end.
+    turned = shapely.box(80, 10, 116, 90)
+    aside = shapely.box(57, 10, 80, 90)
+    assert not court_on_stretch(turned, aside, north, ground=lot)
+    # A court on the street side of the building does not face it either.
+    assert not court_on_stretch(shapely.box(50, 40, 90, 76), shapely.box(50, 20, 90, 40), north, ground=lot)
+
+
+def test_a_column_beside_the_building_backs_onto_its_side_alley_or_not() -> None:
+    """The same for a column of stalls along a side alley: read on its
+    flanks, the building to the south of it."""
+    east = AlleyStretch.of((((60.0, 0.0, 60.0, 90.0),),), 36.0, 1.0, out_ft=10_000.0)
+    lot = shapely.box(0, 0, 60, 90)
+    building, column = shapely.box(5, 10, 55, 46), shapely.box(37, 46, 55, 86)
+    assert east is not None
+    assert court_on_stretch(building, column, east, ground=lot, beside=True)
+    assert not court_on_stretch(building, shapely.box(5, 46, 55, 64), east, ground=lot, beside=True)
+
+
+def _corner(width: float, depth: float, *, alley: bool = True):
+    """A Portland RM1 corner lot: streets south and east, a 20 ft alley along
+    the whole north line, a neighbour west."""
+    import json
+
+    from flats.encode.load import load_trusted
+    from flats.ingest.quadfit import lot_from_row, screen_lot
+    from flats.score import relief, slack
+    from flats.tests.test_quadfit_bridge import X0, Y0, pod, row
+
+    x, y = X0 + width, Y0 + depth
+    edges = [[X0, Y0, x, Y0, "F"], [x, Y0, x, y, "F"], [x, y, X0, y, "A" if alley else "R"], [X0, y, X0, Y0, "S"]]
+    over = dict(
+        zone="RM1", area_sqft=width * depth, lot_wkb=shapely.to_wkb(shapely.box(X0, Y0, x, y)),
+        edges_json=json.dumps(edges),
+    )
+    if alley:
+        over |= dict(alley_width_ft=20.0, alley_cover_json=json.dumps([None, None, "1" * int(width // 5), None]))
+    corpus = load_trusted(strict=False).rules
+    (s,) = screen_lot(
+        lot_from_row(row(**over), corpus.layers), [pod()], rules=corpus, policy=slack.load_policy(),
+        relief=relief.load_policy(), step_deg=30.0,
+    )
+    return s, shapely.Polygon(s.drawing["building"]).bounds, shapely.Polygon(s.drawing["court"]).bounds
+
+
+def test_a_corner_building_facing_the_side_street_needs_its_own_aisle() -> None:
+    """fg7 read W1: 66 ft deep, the pod stands only facing the side street,
+    its court against the neighbour. Until 2026-12-15 the alley along the
+    rear line cut that court to 23 ft, stalls and no room to back out."""
+    from flats.ingest.quadfit import court_off_stretch
+
+    s, building, court = _corner(150.0, 66.0)
+    assert court[2] <= building[0] + 0.1  # the court lies west of the building
+    assert court[2] - court[0] > 40.0  # stalls and a 20 ft aisle
+    assert s.lot.facts.alley_rear_run_ft == 0.0
+    assert not court_off_stretch(s)
+
+
+def test_a_court_that_backs_onto_a_whole_alley_still_takes_it_as_its_aisle() -> None:
+    from flats.ingest.quadfit import alley_stretch, court_off_stretch
+
+    for width in (75.0, 150.0):  # 150: the side street is open to it too
+        s, building, court = _corner(width, 110.0)
+        assert court[1] >= building[3] - 0.1  # the court lies north, to the alley
+        assert court[3] - court[1] < 30.0
+        assert alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit) is not None
+        assert not court_off_stretch(s) and not s.facts.alley_court_off_stretch
 
 
 # --- the net on the final drawing -----------------------------------------------
@@ -351,6 +438,14 @@ def test_no_window_against_the_stretch_and_the_court_keeps_its_own_aisle(monkeyp
     assert s.lot.facts.alley_rear_run_ft == 0.0
     assert quadfit.alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit) is None
     assert not quadfit.court_off_stretch(s)
+
+
+def test_a_run_no_court_can_back_onto_overrides_a_whole_line() -> None:
+    from flats.tests.test_screen import ALLEY_LOT
+
+    alley = ALLEY_LOT.alley
+    assert alley.rear_whole and alley.rear_aisle_for(36.0)
+    assert not dataclasses.replace(alley, rear_run_ft=0.0).rear_aisle_for(36.0)
 
 
 def test_the_reasons_have_words() -> None:

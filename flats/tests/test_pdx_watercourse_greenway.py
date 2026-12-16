@@ -116,3 +116,38 @@ def test_a_lot_touching_either_is_a_closer_look(key) -> None:
     screened = run(lot=replace(LOT, resource_permits=(key,)))
     assert screened.triage is Triage.yellow
     assert CLOSER_LOOK_RESOURCE in screened.reasons
+
+
+# --- 33.475 River General and River Recreational (g*, r*), cards-live-clack 2026-12-10
+RIVER = "pdx_river_gr"
+
+
+@pytest.mark.parametrize(("ref", "said"), [
+    (f"{PDX}/33.475/33.475.210.txt#L10", "50 feet landward of the top of bank"),
+    (f"{PDX}/33.475/33.475.210.txt#L31", "must be river-dependent or river-related"),
+    (f"{PDX}/33.475/33.475.200.txt#L5", "limited to recreational uses that are river-dependent"),
+    (f"{PDX}/33.475/33.475.030.txt#L14-L15", "apply to all sites in the River General and River"),
+])
+def test_the_river_code_says_it(ref, said) -> None:
+    assert said in _quote(ref)
+
+
+def test_the_river_layer_takes_the_starred_letters_only() -> None:
+    held = load_pipeline().datasets["overlay_pdx_river_gr"]
+    assert held.url.endswith("/Public/Zoning/MapServer/0")
+    assert held.where == "OVRLY LIKE '%g*%' OR OVRLY LIKE '%r*%'"
+    assert _s0("overlay_pdx_river_gr")["where"] == held.where
+
+
+def test_the_river_overlay_is_a_flag_on_portland_only(specs) -> None:
+    spec = specs[RIVER]
+    assert spec["action"] == "flag" and spec["jurisdictions"] == ["portland"]
+    assert "33.475.210.txt#L9-L10" in spec["citation"]
+
+
+def test_a_lot_touching_g_or_r_star_is_a_closer_look() -> None:
+    assert BY_KEY[RIVER].red_ruling == ""
+    assert f"ovl_{RIVER}" in S5O_COLUMNS
+    got = row(jurisdiction="portland", **{f"ovl_{RIVER}": True})
+    assert permits_on(got) == (RIVER,) and red_on(got) == ()
+    assert RIVER in lot_from_row(got).facts.resource_permits

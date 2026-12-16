@@ -1,0 +1,160 @@
+§ 17.8.515 OFF-STREET PARKING REQUIREMENTS.
+
+A.   Multiple uses.
+In the event several uses occupy a single building or parcel of land, a reduction of 25% of the total required parking is allowed for projects that utilize shared parking on a blended ratio for complementary uses.
+B.   Location of off-street parking.
+Required parking spaces may be provided off-site, within 2,000 feet pedestrian travel of a site.
+If any non-loading parking is provided on site, all required parking for people with disabilities shall be on site.
+If all parking is off-site, parking for people with disabilities must be located within the shortest possible distance of an accessible entrance via an accessible path and no greater than 200 feet from that entrance.
+C.   Improvements. Required parking spaces shall be improved to the standards as contained in this article and available for use at the time of the final building inspection.
+D.   Carpool and vanpool parking.
+Commercial, industrial and institutional developments (including but not limited to hospitals, nursing and retirement homes, schools , churches, auditoriums and transit park-and-ride facilities) with 20 or more long-term parking spaces shall designate at least 10% of those spaces for carpool and vanpool parking.
+These spaces shall be located closer to the primary public or employee entrance than all other parking spaces with the exception of handicapped parking spaces .
+Carpool and vanpool  parking spaces shall be full-sized and clearly designated for use by carpools or vanpools .
+Designed employee parking areas in new developments with more than 50 parking spaces shall provide preferential parking for carpools and vanpools .
+E.   Minimum/maximum parking.
+Unless specified below or otherwise exempted by this Code, the minimum and maximum number of required parking spaces shall be provided for all uses in accordance with the specifications of Table 8-4.
+F      .   Exemptions from maximum parking standards.
+The following uses shall be exempt from the maximum allowable parking standards of Table 8-4.
+This exemption does not limit any provision or authority to restrict the size, location or design of such uses.
+On sites where the following parking is provided, it shall not be included in the parking count used for determining the maximum allowable number of parking spaces :
+1.   Structured parking;
+2.   V                           alet lots;
+3.   Pay lots;
+4.   Employee carpool parking, when such areas are dedicated by way of on-site reservation;
+5.   Fleet parking;
+6.                            Automobile sales lots; and
+7.   Park-and-ride lots and area-wide public parking facilities.
+G.   Unlisted use .
+Where a use is not specifically listed in Table 8-4, determination of the applicable parking standards shall be made in accordance with the following procedure:
+1.                             The Director shall determine the minimum and maximum parking spaces for all uses not listed in Table 8-4, unless an application is under review by the Planning Commission or Design Review Commission, in which case the Commission shall make the determination.
+2.   In all determinations for unlisted uses, the applicant shall be required to submit studies or technical information about the use , parking demand, vehicle trip generation and/or other information as deemed necessary to make a determination.
+The city may consider testimony and publications of individuals, agencies or institutions experienced in parking and traffic engineering in its determination of parking standards.
+H.   Determination of parking zone classification.
+Except as provided for in this article or as modified under the variance process outlined in § 17.2.700, parking provided shall not be less than the amount specified in the “Minimum Parking Required” column nor greater than the amount specified in the “Maximum Parking Allowed” column of Table 8-4 based on the appropriate Parking Zone
+Classification.
+1.   Parking Zone A. All properties located within the Town Center Core (TC Core) zone, Town Center Transition (TC Transition) zone, and properties one-half mile walking distance of a transit corridor that provides at least 15-minute peak hour service shall be classified as Parking Zone A. This measurement shall be measured from the nearest right-of-way line of the subject corridor to the subject site.
+If a portion of a property is within the one-half mile walking distance, the entire property shall be deemed to fall within
+Parking Zone A.
+2.   Parking Zone B. All properties not located within Parking Zone A shall be classified as Parking Zone B.
+
+Table 8-4: Parking Requirements
+
+Minimum Parking Required                                Maximum Parking Allowed
+Land Use
+Parking Zone A              Parking Zone B             Parking Zone A              Parking Zone B
+
+Table 8-4: Parking Requirements
+
+Minimum Parking Required                                Maximum Parking Allowed
+Land Use
+Parking Zone A              Parking Zone B             Parking Zone A              Parking Zone B
+
+RESIDENTIAL
+Affordable Housing                                     None                        None                       None                        None
+Single Units, Attached/Townhomes                       None                        1.0/DU                     None                        None
+Single Units, Detached                                 None                        1.0/DU                     None                        None
+Accessory Dwelling Units                               None                        None                       None                        None
+Parking Zone A                           Parking Zone B             Parking Zone A                            Parking Zone B
+- Duplexes                                             None                        1.0/DU                     None                        None
+- Triplexes                                            None                        1.0/DU                     None                        None
+- Quadplexes                                           None                        1.0/DU                     None                        None
+- Cottage Clusters                                     None                        1.0/DU                     None                        None
+- Courtyard Housing                                    None                        1.0/DU                     None                        None
+Units smaller than 750 square feet                     None                        None                       None                        None
+- Multi-Family Units                                   None                        1.0/DU                     1.2 per studio/2.0          None per non-studio
+Manufactured Units                                     None                        1.0/DU                     None                        None
+- Mobile Home Parks                                    None                        1.0/DU                     None                        None
+Group Living                                           None                        None                       2.7/1000[2]                 None
+Transitional Housing                                   None                        None                       None                        None
+Home Occupation                                        None                        None                       None                        None
+CIVIC
+Basic Utilities                                        None                        None                       None                        None
+Colleges                                               None                        1.0/5.0                    1.0/3.3                     1.0/3.3
+students/staff             students/staff              students/staff
+Community Recreation                                   None                        2.0/1,000[2]               2.5/1,000[2]                4.0/1,000[2]
+Cultural Institutions                                None                       2.5/1,000[2]               3.5/1,000[2]               4.5/1,000[2]
+Day Care - Home                                      None                       None                       None                       None
+Day Care - Commercial                                None                       None                       2.7/1,000[2]               3.2/1,000[2]
+Emergency Services                                   None                       3.0/1,000[2]               3.5/1,000[2]               4.5/1,000[2]
+Postal Services                                      None                       2.5/1,000[2]               3.0/1,000[2]               4.5/1,000[2]
+1.0/4.0 seats in           1.0/1.7 seats in           1.0/1.3 seats in
+Religious Institutions                               None                       main assembly              main assembly              main assembly
+area                       area                       area
+Parking Zone A                          Parking Zone B             Parking Zone A                          Parking Zone B
+Schools :
+Preschool                                            None                       5.0 + 1/classroom          7.0 + 1/classroom          10.0 + 1/classroom
+Grades K through 8                                   None                       2.0/classroom              2.5/classroom              3.5/classroom
+Grades 9 through 12                                  None                       1.0/5.0                    1.0/3.3                    1.0/3.3
+students/staff             students/staff             students/staff
+10.0/1,000[2] in           12.0/1,000 in main         14.0/1,000[2] in
+Social/Fraternal Clubs/Lodges                        None                       main assembly              assembly area              main assembly area                                                  area
+COMMERCIAL
+Commercial Lodging                                   None                       1.0/room                   1.2/room                   1.4/room
+Fast food:                 Fast food:                 Fast food:
+Eating and Drinking Establishments                   None                       9.9/1,000[2]               12.4/1,000[2]              14.9/1,000[2]
+Other: 15.3/1,000[2]       Other:                     Other: 23.0/1,000[2]
+19.1/1,000[2]
+Multi-Tenant Commercial Buildings or                                                       [2]                        [2]                        [2]
+Commercial Facilities with Shared                    None                       2.5/1,000                  5.0/1,000                  5.0/1,000
+Parking- NC and NMU Zones
+Multi-Tenant Commercial Buildings or                                                       [2]                        [2]                        [2]
+Commercial Facilities with Shared Parking            None                       3.5/1,000                  5.0/1,000                  5.0/1,000
+- CC Zone
+Entertainment:
+Major Event Entertainment                            None                       1.0/3 seats or 1.0/6'      1.0/2.5 seats or           1.0/2 seats or 1.0/4'
+bench                      1.0/5' bench               bench
+Outdoor Entertainment                                None                       4.0/1,000[2]               4.5/1,000[2]               5.0/1,000[2]
+Indoor Entertainment                                 None                       4.3/1,000[2]               5.4/1,000[2]               6.5/1,000[2]
+Theater                                              None                       1.0/3.0 seats              1.0/2.5 seats              1.0/2.0 seats
+General Retail
+Parking Zone A                          Parking Zone B             Parking Zone A                          Parking Zone B
+Sales Oriented                                       None                       3.7/1,000[2]               5.0/1,000[2]               5.0/1,000[2]
+Personal Services                                    None                       2.5/1,000[2]               5.0/1,000[2]               5.0/1,000[2]
+Bank with Drive-in                                   None                       4.3/1,000[2]               5.0/1,000[2]               5.0/1,000[2]
+Repair Oriented                                      None                       3.3/1,000[2]               5.0/1,000[2]               5.0/1,000[2]
+Bulk Sales                                           None                       1.0/1,000[2] but not       5.0/1,000[2]               5.0/1,000[2] less than 10.0
+Outdoor Sales                                        None                       1.0/1,000[2] sales         5.0/1,000[2]               5.0/1,000[2] area
+Animal-Related                                       None                       3.3/1,000[2]               5.0/1,000[2]               5.0/1,000[2]
+Medical Centers                                      None                       2.0/1,000[2][3]            5.0/1,000[2]               5.0/1,000[2]
+Motor Vehicle-Related:
+Motor Vehicle Sales/Rental                           None                       2.0/1,000[2] but no        2.3/1,000[2] but no        2.0/1,000[2] but no
+less than 4.0              less than 4.0              less than 4.0
+Motor Vehicle Servicing/Repair                       None                       2.0/1,000[2] but no        2.3/1,000[2] but no        2.6/1,000[2] but no
+less than 4.0              less than 4.0              less than 4.0
+Vehicle Fuel Sales                                       None                        3.0 + 2.0/service           4.0 + 2.0/service           4.0 + 2.5/service
+bay                         bay                         bay
+General Office                                           None                        2.7/1,000[2]                3.4/1,000[2]                4.1/1,000[2]
+Medical/Dental Office                                    None                        3.9/1,000[2]                4.9/1,000[2]                5.9/1,000[2]
+Self-Service Storage                                     None                        4.0 at office               None                        None
+Non-Accessory Parking                                    None                        None                        None                        None
+INDUSTRIAL
+Industrial Services                                      None                        0.8/1,000[2]                1.2/1,000[2]                1.8/1,000[2]
+Manufacturing and Production:
+Light Industrial                                         None                        1.6/1,000[2]                None                        None
+General Industrial                                       None                        1.6/1,000[2]                None                        None
+Railroad Yards                                           None                        None                        None                        None
+Parking Zone A                            Parking Zone B               Parking Zone A                            Parking Zone B
+Research and Development                                 None                        2.0/1,000[2]                3.0/1,000[2]                3.8/1,000[2]
+<150,000 square
+Warehouse/Freight Movement                               None                        feet: 0.5/1,000[2]          0.8/1,000[2]                1.2/1,000[2]
+>150,000 square             0.4/1,000[2]                0.5/1,000[2]
+feet 0.3/1,000[2]
+Waste-Related                                            None                        5.0                         7.0                         10.0
+Wholesale Sales                                          None                        0.8/1,000[2]                1.2/1,000[2]                1.8/1,000[2]
+Agriculture/                                                                         2.5/1,000[2] sales
+Horticulture                                             None                        area but no less            None                        None than 4.0
+Cemeteries                                               None                        Exempt                      Exempt                      Exempt
+Detention Facilities                                     None                        1.0/2.5 beds                None                        None
+Heliports                                                None                        None                        None                        None
+Mining                                                   None                        <5.0                        None                        None
+Wireless Communication Facilities                        None                        None                        None                        None
+Rail Lines Utility Corridors                             None                        None                        None                        None
+NA: Not Addressed           DU: Dwelling Unit
+[1] To be determined by the City of Forest Grove based on Metro criteria.
+[2] Refers to 1,000 square feet of floor area , unless otherwise stated.
+[3] Does not include outpatient clinics or medical offices; see Medical/Dental Office.
+
+(Ord. 2009-01, passed 3-9-2009; Ord. 2013-3, passed 5-22-2013; Ord. 2016-3, passed 3-28-2016; Ord. 2017-12, passed 11-27-2017;
+Ord. 2022-01, passed 5-9-2022; Ord. 2024-07, passed 11-25-2024)
+

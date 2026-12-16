@@ -44,8 +44,10 @@ def test_half_the_frontage_at_the_minimum_setback(corpus: RuleSet, zone: str, ba
     assert got["building_frontage_band_ft"].value == band
     assert got["setback_front_ft"].value == band  # the band IS the minimum setback
     assert got["building_frontage_basis"].value == "site"
-    # (E)(3)'s one-frontage rule is not held: every street for GREEN.
-    assert "building_frontage_corner" not in got
+    # (E)(3)'s one-frontage rule is held since clack-transit-trace
+    # (2026-12-10, test_clackamas_major_transit.py); where it names no one
+    # street on what was read, every street for GREEN.
+    assert got["building_frontage_corner"].value == "major_transit_then_class"
     assert "building_frontage_through_one" not in got
     text = quoted(got["building_frontage_min_pct"].prov.quote)
     assert "50 percent" in text and "minimum front setback line" in text

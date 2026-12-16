@@ -11,6 +11,8 @@ call).
 
 from __future__ import annotations
 
+import dataclasses
+
 import json
 
 import pytest
@@ -171,9 +173,11 @@ def _drive_scene(drive_type: int, *, name: str = "", with_ends: bool = True, hal
             [X0, Y0 + 150, X0, Y0, "S"],
         ]
     )
-    return ds.read_lot(
-        edges, [0.0], network, cmap, ds.rules_for(PORTLAND), half_widths, ends=ends
-    )
+    # The drive meets the street from ACROSS, a T's stem facing the lot: Steph
+    # 2026-12-09 (2026-12-09-pdx-t-across-let-through) lets that lot through
+    # outright, so the scene reads the drive-width rule with the release off.
+    rules = dataclasses.replace(ds.rules_for(PORTLAND), across_t=None)
+    return ds.read_lot(edges, [0.0], network, cmap, rules, half_widths, ends=ends)
 
 
 @pytest.mark.parametrize("kind", [1700, 1800])
@@ -211,3 +215,30 @@ def test_private_cross_needs_every_line_private() -> None:
     assert not ds.private_cross((1,), ends)
     assert not ds.private_cross((0,), None)
     assert ds.PRIVATE_CROSS_HALF_FT == 10.0
+
+
+def test_with_the_t_top_release_the_drive_across_is_no_corner() -> None:
+    """Steph 2026-12-09: the drive's stem faces the lot from across the
+    street, so the lot has no corner there and is not spaced from it."""
+    from flats.geom.durham_apron import StreetNetwork
+    from flats.geom.street_class import CLASS_MAPS
+
+    front = LineString(((X0 - 600, Y0 - 20), (X0 + 700, Y0 - 20)))
+    drive = LineString(((X0, Y0 - 20), (X0, Y0 - 220)))
+    network = StreetNetwork.build([front, drive], ["SE MAIN ST", "SE MAIN ST"])
+    spec = CLASS_MAPS["street_class_portland"]
+    cmap = build(
+        [PORTLAND], [front], [""], ["SE MAIN ST"], [front, drive], ["SE MAIN ST", "SE MAIN ST"],
+        [PUBLIC, PUBLIC], [spec.rank["LS"]], 0, key="street_class_portland",
+    )
+    edges = json.dumps(
+        [
+            [X0, Y0, X0 + 70, Y0, "F"],
+            [X0 + 70, Y0, X0 + 70, Y0 + 150, "S"],
+            [X0 + 70, Y0 + 150, X0, Y0 + 150, "R"],
+            [X0, Y0 + 150, X0, Y0, "S"],
+        ]
+    )
+    answer, why = ds.read_lot(edges, [0.0], network, cmap, ds.rules_for(PORTLAND))
+    assert answer == ds.CLEAR, why
+    assert "2026-12-09-pdx-t-across-let-through" in why
