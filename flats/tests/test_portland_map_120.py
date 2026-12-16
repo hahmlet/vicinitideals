@@ -284,7 +284,12 @@ def test_a_150_ft_map_120_2_lot_has_no_frontage_exception_flag(corpus) -> None:
 
 
 def test_assumed_corner_is_held_but_measured_noncorner_still_fails(corpus) -> None:
-    lot = _lot(corpus, "RM1", 60, 112)
+    # red-leftovers 2026-12-16: 111 ft deep, was 112. At 112 the court misses by 0.29 ft (74 vs
+    # 74.29), inside the half foot that is GREEN with FIT-TIGHT (rulings.yaml, Steph 2026-09-25):
+    # 36 ft of court on 23.3 ft of the yard is 840 sq ft, the half of 28 x 60 the code gives cars.
+    # The drawing charged the yard by the whole lot's width, 1.4 ft more, and drew no court there,
+    # so the lot was held YELLOW for a fire route and walls nobody could measure.
+    lot = _lot(corpus, "RM1", 60, 111)
     observed = {**lot.observed, FRONTAGE: False, EASTERN: True}
     observed.pop("corner_lot", None)
     assumed = _screen(corpus, dataclasses.replace(lot, observed=observed))
@@ -294,13 +299,21 @@ def test_assumed_corner_is_held_but_measured_noncorner_still_fails(corpus) -> No
     )
     assert assumed.colour is flag_plan.Colour.yellow
     assert fact_code("corner_lot") in {f.code for f in assumed.flags}
-    # rel6 2026-11-09: on flats/pdx-map-120 alone the measured lot missed by 1.67 ft (74 vs
-    # 75.67) and was RED. On rel6 the pod stands depth-facing (inferred cause: flats/rel4-fixes,
-    # doors may face the street with the long face either way round) and misses by 0.29 ft (74 vs
-    # 74.29): inside the drawing slack, so FIT-TIGHT YELLOW. Never GREEN either way.
     assert measured.colour is not flag_plan.Colour.green
     (fit,) = [c for c in measured.checks if c.check == "fit_ft"]
     assert fit.observed < fit.threshold
+    (tight,) = [
+        c
+        for c in _screen(
+            corpus,
+            _answered(
+                _lot(corpus, "RM1", 60, 112),
+                **{FRONTAGE: False, EASTERN: True, "corner_lot": False},
+            ),
+        ).checks
+        if c.check == "fit_ft"
+    ]
+    assert tight.threshold - tight.observed == pytest.approx(0.29, abs=0.01)
 
 
 def test_the_quotes_say_what_the_rules_say() -> None:

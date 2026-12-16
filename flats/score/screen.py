@@ -91,6 +91,7 @@ from flats.score.margins import passing as _passing
 from flats.score.paper import (
     Alley,
     Beside,
+    alley_drive_ft,
     alley_fed,
     behind_wall_ft,
     court_across,
@@ -4133,6 +4134,7 @@ def _court_beyond_rear(
     row (:attr:`flats.fit.rectangle.Fit.court_fix`); a deeper aisle is
     depth (:func:`flats.score.paper.court_depth`, ``corner`` as there).
     """
+    crossing = 0.0  # the drive from the rear alley, where one feeds the court
     if column:
         got = side_column(design, rules, alley, stalls)
         assert got is not None, "a column court was charged where no side alley offers one"
@@ -4144,9 +4146,10 @@ def _court_beyond_rear(
             # the envelope lost there is the same number.
             return max(0.0, court + (doubt_buffer_ft or 0.0) - yard)
     else:
-        court, _court_from_code = court_depth(
+        court, court_from_code = court_depth(
             design, rules, alley, stalls, corner=corner, fix=fix
         )
+        crossing = alley_drive_ft(design, rules, alley, court_from_code)
     rear_held = rules.get("setback_rear_ft")
     rear_ft = float(rear_held) if isinstance(rear_held, (int, float)) else 0.0
     carved = rear_ft if carved_rear_ft is None else float(carved_rear_ft)
@@ -4163,6 +4166,7 @@ def _court_beyond_rear(
             rules,
             court_width_ft=court_width_ft,
             lot_width_ft=lot_width_ft,
+            crossing_ft=crossing,
             lot_line_buffer_override_ft=doubt_buffer_ft,
         )
         - carved,

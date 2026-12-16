@@ -253,7 +253,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import passing_plan, porch
+from flats.ingest import passing_plan, porch, stair_slide
 from flats.ingest.normalize import zone_for
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
@@ -291,6 +291,7 @@ from flats.score.paper import (
     ENTRANCE_TURN_DEG,
     _number,
     _backout_shortfall,
+    backs_out_within_share,
     _row_ft,
     alley_fed,
     court_across,
@@ -4581,7 +4582,8 @@ def _court_reaches_stretch(
     court = court_depth(design, rules, alley, corner=corner, fix=_fix(fit))[0]
     across = court_across(design, rules, alley, corner=corner)
     beyond = _court_beyond_rear(
-        design, rules, envelope.rear_cut_ft, alley, corner=corner, fix=_fix(fit)
+        design, rules, envelope.rear_cut_ft, alley, corner=corner, fix=_fix(fit),
+        lot_width_ft=lot.facts.lot_width_ft,
     )
     return stretch_window(
         fitter,
@@ -4596,6 +4598,16 @@ def _court_reaches_stretch(
         ),
         short_ft=short_ft,
     )
+
+
+def _over_yard_share(s: "Screened") -> bool:
+    """Whether the cars of a row backing into the rear alley take more of
+    the rear yard than the code gives them, wherever the row stands
+    (:func:`flats.score.paper.backs_out_within_share`)."""
+    held = s.rules.get("setback_rear_ft")
+    rear = float(held) if isinstance(held, (int, float)) else 0.0
+    facts = s.lot.facts
+    return not backs_out_within_share(s.design, s.rules, facts.alley, rear, facts.lot_width_ft)
 
 
 def _column_off_alley(s: "Screened", ring: Any, court: Any) -> bool:
@@ -4648,6 +4660,8 @@ def court_off_stretch(s: "Screened", drawing: Mapping[str, Any] | None = None) -
         return True
     if stretch is None:
         return _column_off_alley(s, ring, court)
+    if _over_yard_share(s):
+        return True
     return not court_on_stretch(
         Polygon(ring), Polygon(court), stretch, ground=s.lot.lot_geom if stretch.out_ft else None
     )
@@ -5543,6 +5557,7 @@ def _room(s: Screened, fitter: Fitter) -> Room | None:
         corner=facts.corner,
         frontage_ft=facts.cap_frontage_ft,
         street_deg=_access_deg(s.lot, s.front_deg),
+        lot_width_ft=facts.lot_width_ft,
     )
 
 
@@ -6852,6 +6867,10 @@ def _backs_onto_alley(s: Screened, fitter: Fitter) -> bool:
     stretch = alley_stretch(s.lot, s.design, s.rules, s.envelope, s.fit)
     if stretch is None:
         return True
+    if _over_yard_share(s):
+        # Backing out would take more of the rear yard than cars may have:
+        # the court is tried with an aisle of its own.
+        return False
     at = fitter.only((s.fit.angle_deg,))
     short = _tight_ft(s)
     if stretch.out_ft > 0 and s.screening.fit_slack_ft is not None and -s.screening.fit_slack_ft > short:
@@ -11861,7 +11880,21 @@ def _foundation_one(
             if foundation_cap.moved_reads_better(first, moved):
                 return moved
     answer = first if cur is first else foundation_cap.reconciled(first, cur)
-    return _other_stair_fixes(first, cur, answer, placed)
+    answer = _other_stair_fixes(first, cur, answer, placed)
+    if _stair_red(answer) and _red(answer):
+        near = foundation_cap.near_room(cur)
+        if near is not None:
+            got = foundation_cap.reconciled(first, placed(first, near))
+            if _colour_rank(got) > _colour_rank(answer):
+                return got
+        slid = stair_slide.slid_room(
+            (cur, first), lambda x: foundation_cap.facts_of(x, terrain=terrain, **cap_inputs(x))
+        )
+        if slid is not None:
+            got = foundation_cap.reconciled(first, placed(first, slid))
+            if _colour_rank(got) > _colour_rank(answer):
+                return got
+    return answer
 
 
 #: Stair-room passes re-run on another court fix, at most, per lot: the
@@ -15040,7 +15073,7 @@ def _beside_drawn(
         design, got, facts.alley, corner=facts.corner, frontage_ft=facts.cap_frontage_ft
     )
     beyond = None if beside is None else _beside_beyond(
-        beside, fit.required_ft, got, env.rear_cut_ft
+        beside, fit.required_ft, got, env.rear_cut_ft, lot_width_ft=facts.lot_width_ft
     )
     if beside is None or beyond is None or math.isinf(beyond):
         return None
@@ -15248,6 +15281,7 @@ def _court_drawn(
             column=fit.column and court > 0,
             corner=corner,
             fix=fix,
+            lot_width_ft=facts.lot_width_ft,
         ),
         street=street,
         side_streets=_side_street_lines(here),
@@ -15744,7 +15778,9 @@ def drawing_for(
         beside = side_court(
             s.design, s.rules, alley, corner=corner, frontage_ft=s.lot.facts.cap_frontage_ft
         )
-        beyond = None if beside is None else _beside_beyond(beside, s.fit.required_ft, s.rules, rear)
+        beyond = None if beside is None else _beside_beyond(
+            beside, s.fit.required_ft, s.rules, rear, lot_width_ft=s.lot.facts.lot_width_ft
+        )
         if beside is None or beyond is None or math.isinf(beyond):
             return None
         got = draw(
@@ -15800,6 +15836,11 @@ def drawing_for(
         column=s.fit.column and court > 0,
         corner=corner,
         fix=_fix(s.fit),
+        # The charge the fit was found on: a code that caps the share of the
+        # rear yard cars may use (parking_rear_yard_max_pct) charges by how
+        # wide the lot is, and without it a court the fit passed was drawn
+        # up to half that yard too deep and found no spot (1S1E29BB12300).
+        lot_width_ft=s.lot.facts.lot_width_ft,
     )
     got = draw(
         fitter,
@@ -16003,6 +16044,8 @@ def stair_lot_of(s: Screened) -> StairLot | None:
     that one (FOLLOWUPS 214; :func:`stair_yards_of`), not the lot line."""
     room = s.design.stairs
     lot = s.lot.lot_geom
+    if room is not None and room.spot:
+        return stair_slide.stand_at(room.spot)
     if room is None or room.lot_ft <= 0 or lot is None or lot.is_empty:
         return None
     if room.yard_risers > 0:
