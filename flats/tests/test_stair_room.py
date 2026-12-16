@@ -30,6 +30,7 @@ from flats.foundation import model
 from flats.foundation import settings as foundation_settings
 from flats.foundation.frame import frame
 from flats.ingest import foundation_cap as fc
+from flats.ingest import stair_slide
 
 pytestmark = pytest.mark.unit
 
@@ -652,6 +653,167 @@ def test_a_court_no_fix_passes_on_stays_red(green, monkeypatch) -> None:
     one, seen = _fixes_loop(monkeypatch, green, _yellow(green), passes_on=set(), offered=(AISLE,))
     assert len(seen) == 1 and fc.STAIR_ROOM in one.signed.reasons
     assert "fixes_tried" not in one.foundation["stair_room"]
+
+
+def _roomy(s, spare=5.5):
+    """``s`` with ``spare`` feet of depth to move in."""
+    return dataclasses.replace(s, screening=dataclasses.replace(s.screening, fit_slack_ft=spare))
+
+
+def _near_loop(monkeypatch, green, clears_at, by=1.25):
+    """:func:`_loop` with steps that land until the standoff kept is no more
+    than ``clears_at`` (no spot holds a deeper one, so the plan is drawn
+    where it stood)."""
+    from flats.ingest import quadfit
+
+    seen = []
+
+    def plain(lot, designs, **kw):
+        from flats.ingest import passing_plan
+
+        if passing_plan._PASS.get() is None:
+            seen.append(designs[0].stairs)
+        return [dataclasses.replace(green, design=designs[0])]
+
+    def cap(s, **kw):
+        kept = s.design.stairs
+        hits = [] if kept is not None and kept.court_ft <= clears_at else [{**HITS[0], "by_ft": by}]
+        need = {"court_ft": 6.25, "flank_ft": 0.0, "lot_ft": 0.0}
+        return dataclasses.replace(s, foundation={"state": "fits", "stair_room": {"hits": hits, "need": need}})
+
+    monkeypatch.setattr(quadfit, "_screen_lot_plain", plain)
+    monkeypatch.setattr(fc, "checked", cap)
+    monkeypatch.setattr(quadfit.step_projections, "rows_for", lambda *a, **k: ())
+    kw = dict(rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object())
+    (out,) = quadfit.foundation_checked(green.lot, [green.design], [green], **kw)
+    return out, seen
+
+
+def test_the_last_placement_asks_half_a_foot_less(green, monkeypatch) -> None:
+    """1N1E13CD17500 (red-leftovers, 2026-12-16): the steps wanted a strip no
+    spot held whole, so the plan was never moved and read RED by the whole
+    distance, though a spot inside the steps' own half foot stood open."""
+    out, seen = _near_loop(monkeypatch, _roomy(green), clears_at=5.8)
+    assert [(r.court_ft, r.short_ft) for r in seen] == [(6.25, 0.0), (5.75, 0.5)]
+    assert fc.STAIR_ROOM not in out.signed.reasons and out.design.stairs.short_ft == 0.5
+    assert out.signed.colour is green.signed.colour
+
+
+def test_half_a_foot_less_that_clears_nothing_stays_red(green, monkeypatch) -> None:
+    out, seen = _near_loop(monkeypatch, _roomy(green), clears_at=5.0)
+    assert len(seen) == 2  # one more placement, not the passes over again
+    assert fc.STAIR_ROOM in out.signed.reasons
+
+
+def test_the_last_placement_is_not_tried_past_the_depth_to_spare(green, monkeypatch) -> None:
+    """A landing further out than the plan's whole depth to spare cannot be
+    moved off, so nothing more is screened."""
+    from flats.designs.model import Orientation
+
+    s = dataclasses.replace(
+        green, fit=dataclasses.replace(green.fit, orientation=Orientation.width_facing),
+        screening=dataclasses.replace(green.screening, fit_slack_ft=1.0),
+    )
+    out, seen = _near_loop(monkeypatch, s, clears_at=5.8, by=2.5)
+    assert [r.short_ft for r in seen] == [0.0] and fc.STAIR_ROOM in out.signed.reasons
+
+
+# --- the plan slid to where its steps have room (flats.ingest.stair_slide) ------------
+
+
+def _at(drawn):
+    return shapely.Polygon(drawn["building"]).bounds
+
+
+def _column(green):
+    """``green``'s plan as a column along an alley, in an envelope 4 ft wider
+    and 6 ft longer than its room."""
+    ring = [[0.0, 0.0], [80.0, 0.0], [80.0, 25.0], [0.0, 25.0], [0.0, 0.0]]
+    room = [[0.0, 0.0], [80.0, 0.0], [80.0, 64.0], [0.0, 64.0], [0.0, 0.0]]
+    drawing = {"fits": True, "building": ring, "room": room, "court": None, "lane": None}
+    env = dataclasses.replace(green.envelope, geom=shapely.box(-3, 0, 83, 68))
+    return dataclasses.replace(green, drawing=drawing, envelope=env, fit=dataclasses.replace(green.fit, column=True))
+
+
+def _facts(hits=()):
+    return {"state": "fits", "stair_room": {"hits": list(hits), "need": {"lot_ft": 6.25}}}
+
+
+def test_a_column_is_slid_to_the_nearest_spot_its_steps_have_room(green) -> None:
+    """1N1E13CA01700 (red-leftovers, 2026-12-16): no strip as deep as the
+    worst door's steps fits along both walls, but a few feet along every
+    door reads clear."""
+    s, read = _column(green), []
+
+    def clear_from(x_ft, y_ft):
+        def facts(x):
+            read.append(_at(x.drawing)[:2])
+            return _facts(() if read[-1][0] >= x_ft and read[-1][1] >= y_ft else HITS)
+        return facts
+
+    got = stair_slide.slid_room((s,), clear_from(2.0, 1.0))
+    assert shapely.Polygon(got.spot).bounds == pytest.approx((2.0, 1.0, 82.0, 26.0))
+    assert got.passes == fc.STAIR_PASSES and got.lot_ft == 0.0
+    # Nearest first, and only where the plan's whole room is inside the setbacks.
+    far = [x * x + y * y for x, y in read]
+    assert far == sorted(far) and all(abs(x) <= 3.0 and 0.0 <= y <= 4.0 for x, y in read)
+    assert stair_slide.slid_room((s,), clear_from(3.5, 0.0)) is None
+    assert stair_slide.slid_room((s,), lambda x: None) is None  # unread is not clear
+    over = {**_facts(), "state": "over_cap"}
+    assert stair_slide.slid_room((s,), lambda x: over) is None
+
+
+def test_only_a_column_that_fails_nothing_else_is_slid(green) -> None:
+    s = _column(green)
+    plain = dataclasses.replace(s, fit=dataclasses.replace(s.fit, column=False))
+    tight = dataclasses.replace(s, drawing={**s.drawing, "tight": True})
+    for x in (plain, tight, dataclasses.replace(s, drawing=None)):
+        assert stair_slide.slid_room((x,), lambda _: _facts()) is None
+    assert stair_slide.slid_room((plain, s), lambda _: _facts()) is not None
+
+
+def test_the_drawing_stands_the_plan_on_the_spot_read() -> None:
+    ring = tuple(shapely.box(6.0, 5.0, 56.0, 30.0).exterior.coords)
+    fitter = Fitter(ENVELOPE, angles=(0.0,))
+    fit = fitter.fit(50.0, 25.0, allow_flip=False, placement=False, lane_ft=12.0)
+
+    def drawn(spot):
+        return draw(fitter, fit, width_ft=50.0, depth_ft=25.0, lane_ft=12.0, court_depth_ft=30.0,
+                    court_beyond_ft=10.0, street=SOUTH, stair_lot=stair_slide.stand_at(spot))
+
+    assert drawn(ring).building.bounds == pytest.approx((6.0, 5.0, 56.0, 30.0), abs=stair_slide.SPOT_TOL_FT)
+    # A spot the fit does not hold is not forced: the plan stands where it did.
+    off = tuple((x - 30.0, y) for x, y in ring)
+    assert drawn(off).building.bounds[1] == pytest.approx(0.0, abs=0.51)
+
+
+@pytest.mark.parametrize("holds", [True, False])
+def test_the_slid_plan_is_screened_again_and_its_answer_kept(green, monkeypatch, holds) -> None:
+    """The spot only says where to stand: the whole screen answers there, and
+    a plan whose steps land all the same stays RED."""
+    from flats.ingest import quadfit
+
+    s, kept = _column(green), []
+
+    def plain(lot, designs, **kw):
+        kept.append(designs[0].stairs)
+        spot = designs[0].stairs.spot
+        drawing = {**s.drawing, "building": [list(p) for p in spot]} if spot and holds else s.drawing
+        return [dataclasses.replace(s, design=designs[0], drawing=drawing)]
+
+    def facts(x, **kw):
+        return _facts(() if _at(x.drawing)[0] >= 2.0 else [{**HITS[0], "hits": fc.LOT_LINE}])
+
+    monkeypatch.setattr(quadfit, "_screen_lot_plain", plain)
+    monkeypatch.setattr(quadfit, "cap_inputs", lambda x: {})
+    monkeypatch.setattr(fc, "facts_of", facts)
+    monkeypatch.setattr(fc, "checked", lambda x, **kw: dataclasses.replace(x, foundation=facts(x)))
+    out = quadfit._foundation_one(
+        s.lot, s.design, s, rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object()
+    )
+    assert kept[-1].spot and [bool(k.spot) for k in kept].count(True) == 1
+    assert (fc.STAIR_ROOM in out.signed.reasons) is not holds
+    assert bool(out.design.stairs and out.design.stairs.spot) is holds
 
 
 def test_the_cap_is_never_worked_inside_a_search(green, monkeypatch) -> None:

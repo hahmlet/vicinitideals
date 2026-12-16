@@ -72,7 +72,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from flats.designs.model import StairRoom
+from flats.designs.model import Orientation, StairRoom
 from flats.foundation import cap as caps
 from flats.foundation import doors as door_face
 from flats.foundation import measure, model, place, support
@@ -948,6 +948,41 @@ def next_room(s: Any) -> StairRoom | None:
     return StairRoom(**widened, yard_risers=risers, passes=cur.passes + 1, fixes_tried=cur.fixes_tried)
 
 
+def near_room(s: Any) -> StairRoom | None:
+    """The last room to try before a lot is RED for want of it: what ``s``'s
+    placement kept and still wants, every strip :data:`STAIR_TIGHT_FT` less,
+    for one more placement.
+
+    A strip is kept whole or not at all -- where no spot holds it the plan
+    is drawn where it stood before -- and it was asked for at the steps' full
+    run, though steps within that half foot of clear pass (Steph 2026-12-14,
+    an inch is not a failure). So a plan free to move all but a few inches
+    of what its steps want was never moved, and read RED by the whole
+    distance (red-leftovers 2026-12-16: 1N1E13CD17500, a step 0.64 ft past
+    the lot line with 5.5 ft to spare). The steps are read again where the
+    plan then stands, as anywhere: this only chooses the spot.
+
+    None where nothing was kept, where the plan with room kept is RED on
+    more than its depth or width, or where a landing is further out than the
+    plan's whole depth to spare could move it."""
+    cur = s.design.stairs
+    if cur is None or cur.short_ft > 0:
+        return None
+    hits = stair_hits(s)
+    if not hits and not {b.check for x in (s.signed, s.screening) for b in x.binds} <= {"fit_ft", "fit_across_ft"}:
+        return None
+    spare = s.screening.fit_slack_ft
+    if spare is not None and s.fit is not None and s.fit.orientation is Orientation.width_facing and any(
+        float(h["by_ft"]) > max(spare, 0.0) + 2 * STAIR_TIGHT_FT for h in hits if h["hits"] in (COURT, LOT_LINE, YARD)
+    ):
+        return None
+    need = s.foundation["stair_room"]["need"] if hits else {}
+    kept = {k: max(getattr(cur, k), float(need.get(k) or 0.0)) for k in dict.fromkeys(_KEEP.values())}
+    return StairRoom(**{k: max(v - STAIR_TIGHT_FT, 0.0) for k, v in kept.items()},
+                     yard_risers=max(cur.yard_risers, int(need.get(YARD_RISERS) or 0)),
+                     passes=STAIR_PASSES, short_ft=STAIR_TIGHT_FT)
+
+
 def unforgiven(s: Any) -> Any | None:
     """``s`` with the landings its half foot let pass (``tight``,
     :data:`STAIR_TIGHT_FT`) read as landings, and the room they ask for, so
@@ -1280,6 +1315,7 @@ __all__ = [
     "entrance_of",
     "facts_for",
     "facts_of",
+    "near_room",
     "next_room",
     "red_anew",
     "no_room",
