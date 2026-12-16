@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -40,6 +41,8 @@ _NODE_TOL_FT = 0.5
 _PARALLEL_TOL_DEG = 20.0
 _COLLINEAR_TOL_DEG = 8.0
 _BEARING_HALF_RUN_FT = 3.0
+# Streets whose meetings one network keeps (:meth:`StreetNetwork.meetings`).
+_MEETINGS_KEPT = 50_000
 
 
 @dataclass(frozen=True)
@@ -64,6 +67,60 @@ class StreetNetwork:
             kept_names.append("" if name is None or str(name).lower() in {"nan", "<na>"} else str(name))
         arr = np.asarray(kept, dtype=object)
         return cls(tuple(kept), tuple(kept_names), STRtree(arr) if len(arr) else None)
+
+    @cached_property
+    def array(self) -> Any:
+        """:attr:`geoms` as an array, to ask shapely about many at once."""
+        out = np.empty(len(self.geoms), dtype=object)
+        out[:] = self.geoms
+        return out
+
+    @cached_property
+    def _met(self) -> dict[int, dict[int, tuple[Point, ...]]]:
+        return {}
+
+    def meetings(self, idx: int) -> dict[int, tuple[Point, ...]]:
+        """Every line that meets line ``idx`` at a point where a street meets
+        another, and the points: not where the two run on in one direction,
+        nor where one street only bends (:func:`_bend`). Read once per line:
+        every lot along a street asks for the same street's meetings, and
+        working them out lot by lot was a large part of the driveway-spacing
+        step (2026-12-16)."""
+        got = self._met.get(idx)
+        if got is None:
+            if len(self._met) >= _MEETINGS_KEPT:
+                self._met.clear()
+            got = self._met[idx] = self._read_meetings(idx)
+        return got
+
+    def _read_meetings(self, idx: int) -> dict[int, tuple[Point, ...]]:
+        assert self.tree is not None
+        line = self.geoms[idx]
+        others = self.tree.query(line)
+        others = others[others != idx]
+        out: dict[int, tuple[Point, ...]] = {}
+        hits = shapely.intersection(line, self.array[others])
+        for k in np.flatnonzero(~shapely.is_empty(hits)).tolist():
+            other_idx = int(others[k])
+            other = self.geoms[other_idx]
+            same_name = bool(self.names[idx]) and self.names[idx] == self.names[other_idx]
+            found: list[Point] = []
+            for point in shapely.get_parts(hits[k]):
+                if point.geom_type != "Point" or point.is_empty:
+                    continue
+                theirs, ours = _bearing(other, point), _bearing(line, point)
+                if theirs is None or ours is None or bearing_delta(theirs, ours) <= _COLLINEAR_TOL_DEG:
+                    continue
+                if same_name and _bend(self, line, other, point):
+                    continue
+                found.append(point)
+            if found:
+                out[other_idx] = tuple(found)
+        return out
+
+    def __getstate__(self) -> dict[str, Any]:
+        # The lines alone: what is worked out from them is worked out again.
+        return {"geoms": self.geoms, "names": self.names, "tree": self.tree}
 
 
 def load_street_network(path: Path) -> StreetNetwork | None:
@@ -256,55 +313,52 @@ def chain_junctions(
             (chain[-1].x2 + last_ux * reach, chain[-1].y2 + last_uy * reach),
         ]
     )
+    lines = shapely.linestrings(
+        [((edge.x1, edge.y1), (edge.x2, edge.y2)) for edge in eligible_edges]
+    )
+    middles = shapely.line_interpolate_point(lines, shapely.length(lines) / 2.0)
+    at_edge, at_road = streets.tree.query(
+        middles, predicate="dwithin", distance=FRONT_REACH_FT
+    )
+    beside = streets.array[at_road]
+    away = shapely.distance(beside, middles[at_edge]).tolist()
+    ranked: list[list[tuple[float, int]]] = [[] for _ in eligible_edges]
+    for k, idx, distance, road_bearing in zip(
+        at_edge.tolist(), at_road.tolist(), away, _bearings(beside, middles[at_edge])
+    ):
+        own_bearing = eligible_edges[k].bearing_deg
+        if road_bearing is None or bearing_delta(own_bearing, road_bearing) > _PARALLEL_TOL_DEG:
+            continue
+        ranked[k].append((distance, idx))
     nearest_names: set[str] = set()
-    for edge in eligible_edges:
-        line = LineString(((edge.x1, edge.y1), (edge.x2, edge.y2)))
-        middle = line.interpolate(line.length / 2.0)
-        own_bearing = edge.bearing_deg
-        near = streets.tree.query(
-            middle, predicate="dwithin", distance=FRONT_REACH_FT
-        )
-        ranked: list[tuple[float, int]] = []
-        for idx in near:
-            idx = int(idx)
-            road = streets.geoms[idx]
-            road_bearing = _bearing(road, middle)
-            if road_bearing is None or bearing_delta(own_bearing, road_bearing) > _PARALLEL_TOL_DEG:
-                continue
-            distance = float(road.distance(middle))
-            ranked.append((distance, idx))
-        if not ranked:
+    for found in ranked:
+        if not found:
             return None
-
-        nearest = min(d for d, _ in ranked)
+        nearest = min(d for d, _ in found)
         nearest_names.update(
             streets.names[idx]
-            for distance, idx in ranked
+            for distance, idx in found
             if distance <= nearest + 1e-6 and streets.names[idx]
         )
 
-    parallel: set[int] = set()
     nearby = streets.tree.query(
         chain_line.buffer(FRONT_REACH_FT), predicate="intersects"
     )
-    for idx_raw in nearby:
-        idx = int(idx_raw)
-        road = streets.geoms[idx]
-        for edge in eligible_edges:
-            line = LineString(((edge.x1, edge.y1), (edge.x2, edge.y2)))
-            if road.distance(line) > FRONT_REACH_FT:
-                continue
-            connector = shapely.shortest_line(line, road)
-            coords = shapely.get_coordinates(connector)
-            road_point = Point(float(coords[-1][0]), float(coords[-1][1]))
-            road_bearing = _bearing(road, road_point)
+    roads, edges_of = np.repeat(nearby, len(lines)), np.tile(np.arange(len(lines)), len(nearby))
+    within = shapely.distance(streets.array[roads], lines[edges_of]) <= FRONT_REACH_FT
+    roads, edges_of = roads[within], edges_of[within]
+    parallel: set[int] = set()
+    if len(roads):
+        beside = streets.array[roads]
+        # The road's own end of the shortest line from the lot line to it.
+        feet = shapely.get_point(shapely.shortest_line(lines[edges_of], beside), -1)
+        for idx, k, road_bearing in zip(roads.tolist(), edges_of.tolist(), _bearings(beside, feet)):
             if (
                 road_bearing is not None
-                and bearing_delta(edge.bearing_deg, road_bearing)
+                and bearing_delta(eligible_edges[k].bearing_deg, road_bearing)
                 <= _PARALLEL_TOL_DEG
             ):
                 parallel.add(idx)
-                break
     frontage_segments = [
         idx
         for idx in parallel
@@ -315,34 +369,15 @@ def chain_junctions(
     candidates = streets.tree.query(
         chain_line.buffer(reach), predicate="intersects"
     )
+    candidates = candidates.tolist()
     junctions: dict[tuple[float, float], tuple[float, float, set[int]]] = {}
     for primary_idx in frontage_segments:
-        primary = streets.geoms[primary_idx]
-        for other_idx_raw in candidates:
-            other_idx = int(other_idx_raw)
-            if other_idx == primary_idx:
-                continue
-            other = streets.geoms[other_idx]
-            same_name = bool(streets.names[primary_idx]) and (
-                streets.names[primary_idx] == streets.names[other_idx]
-            )
-            hit = shapely.intersection(primary, other)
-            if hit.is_empty:
-                continue
-            for point in shapely.get_parts(hit):
-                if point.geom_type != "Point" or point.is_empty:
-                    continue
-                other_bearing = _bearing(other, point)
-                primary_bearing = _bearing(primary, point)
-                if (
-                    other_bearing is None
-                    or primary_bearing is None
-                    or bearing_delta(other_bearing, primary_bearing) <= _COLLINEAR_TOL_DEG
-                ):
-                    continue
+        meetings = streets.meetings(primary_idx)
+        if not meetings:
+            continue
+        for other_idx in candidates:
+            for point in meetings.get(other_idx, ()):
                 if point.distance(chain_line) > reach:
-                    continue
-                if same_name and _bend(streets, primary, other, point):
                     continue
                 station = float(
                     shapely.line_locate_point(extended_chain, point) - reach
@@ -452,6 +487,25 @@ def _bend(
     assert streets.tree is not None
     touching = streets.tree.query(point, predicate="dwithin", distance=_NODE_TOL_FT)
     return len(touching) <= 2
+
+
+def _bearings(lines: Any, points: Any) -> list[float | None]:
+    """:func:`_bearing` of each of ``lines`` at the point beside it."""
+    if not len(lines):
+        return []
+    length = shapely.length(lines)
+    at = shapely.line_locate_point(lines, points)
+    a = shapely.line_interpolate_point(lines, np.maximum(at - _BEARING_HALF_RUN_FT, 0.0))
+    b = shapely.line_interpolate_point(lines, np.minimum(at + _BEARING_HALF_RUN_FT, length))
+    out: list[float | None] = []
+    for run, (x1, y1), (x2, y2) in zip(
+        length.tolist(), shapely.get_coordinates(a).tolist(), shapely.get_coordinates(b).tolist()
+    ):
+        if run <= 0 or math.hypot(x2 - x1, y2 - y1) <= 1e-9:
+            out.append(None)
+        else:
+            out.append(bearing_deg(x1, y1, x2, y2))
+    return out
 
 
 def _street_key(name: str) -> str:

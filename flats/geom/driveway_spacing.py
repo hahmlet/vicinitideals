@@ -196,6 +196,7 @@ from flats.geom.street_class import (
     CLASS_MAPS,
     ClassMap,
     ClassSpec,
+    as_drawn,
     edge_rank,
     street_key,
 )
@@ -1302,7 +1303,7 @@ def map_for(rules: SpacingRules, cmap: ClassMap | None, zone: str | None) -> Cla
     q = rules.quiet_unlisted
     if cmap is None or q is None or str(zone or "") not in q.held_zones:
         return cmap
-    return replace(cmap, unlisted=None)
+    return as_drawn(cmap)
 
 
 def wanted_maps(rules: Mapping[str, SpacingRules] | None = None) -> tuple[str, ...]:
@@ -1523,7 +1524,7 @@ def chain_private(chain: Sequence[Edge], cmap: ClassMap | None) -> bool:
     if cmap is None or cmap.by_name or not cmap.types:
         return False
     from flats.geom.dedication import PRIVATE_TYPES
-    from flats.geom.street_class import _beside, _samples
+    from flats.geom.street_class import _beside_each, _samples
 
     corner = corner_pieces(chain)
     read = False
@@ -1534,8 +1535,7 @@ def chain_private(chain: Sequence[Edge], cmap: ClassMap | None) -> bool:
         if got is None:
             return False
         points, own = got
-        for p in points:
-            s, lines = _beside(p, own, cmap)
+        for s, lines in _beside_each(points, own, cmap):
             if s is None or lines or cmap.types[s] not in PRIVATE_TYPES:
                 return False
         read = True
@@ -2159,7 +2159,7 @@ def on_county_road(chain: Sequence[Edge], county_map: ClassMap) -> bool:
     """True where a line of ``chain`` (off its rounded corners) has a line of
     the county's inventory map abreast at any sample point: its street is a
     county road (the map draws county roads only)."""
-    from flats.geom.street_class import _beside, _samples
+    from flats.geom.street_class import _beside_each, _samples
 
     corner = corner_pieces(chain)
     for k, e in enumerate(chain):
@@ -2169,7 +2169,7 @@ def on_county_road(chain: Sequence[Edge], county_map: ClassMap) -> bool:
         if got is None:
             continue
         points, own = got
-        if any(_beside(p, own, county_map)[1] for p in points):
+        if any(lines for _, lines in _beside_each(points, own, county_map)):
             return True
     return False
 
@@ -2211,7 +2211,7 @@ def _with_county_road(
     if not on_county_road(chain, county_map):
         return got, said
     # The county class of the road itself, never the undrawn-street reading.
-    cls = chain_class(chain, replace(county_map, unlisted=None), county_rules)
+    cls = chain_class(chain, as_drawn(county_map), county_rules)
     if cls is None:
         return UNREAD, said + "; county road: class not read"
     c_got, c_said = _chain_reading(chain, cls, network, county_map, county_rules, half_widths, None, None, None, fabric)

@@ -141,7 +141,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from pathlib import Path
 from typing import Any, Iterable, Sequence, Union
 
@@ -296,6 +296,38 @@ class Lines:
 
     def near(self, geom: Any, distance: float) -> list[int]:
         return [int(i) for i in self.tree.query(geom, predicate="dwithin", distance=distance)]
+
+    @cached_property
+    def array(self) -> Any:
+        """:attr:`lines` as an array, for the readings that ask shapely about
+        many points at once (:func:`abreast_of`)."""
+        import numpy as np
+
+        out = np.empty(len(self.lines), dtype=object)
+        out[:] = self.lines
+        return out
+
+    @cached_property
+    def lengths(self) -> Any:
+        """Each line's length, beside :attr:`array`."""
+        import shapely
+
+        return shapely.length(self.array)
+
+    @cached_property
+    def _fronts(self) -> dict[tuple[float, float, float, float, float], tuple[int | None, ...]]:
+        """:func:`fronted_each`'s last readings, by the points' ends."""
+        return {}
+
+    @cached_property
+    def memo(self) -> dict[Any, Any]:
+        """Readings of these lines alone that another module keeps with them
+        (each key starts with the reader's name)."""
+        return {}
+
+    def __getstate__(self) -> dict[str, Any]:
+        # The lines alone: what is worked out from them is worked out again.
+        return {"lines": self.lines, "names": self.names, "tree": self.tree}
 
 
 @dataclass(frozen=True)
@@ -588,6 +620,92 @@ def _fronted(point: Any, own: float, streets: Lines) -> int | None:
             if best is None or d < best[0]:
                 best = (d, i)
     return None if best is None else best[1]
+
+
+def _points_array(points: Sequence[Any]) -> Any:
+    import numpy as np
+
+    out = np.empty(len(points), dtype=object)
+    out[:] = points
+    return out
+
+
+def abreast_of(points: Sequence[Any], own: float, lines: Lines, reach: float) -> list[list[tuple[int, float]]]:
+    """For each point, every line of ``lines`` :func:`_abreast` of it within
+    ``reach``, with its distance, in the order :meth:`Lines.near` finds them.
+
+    The same shapely calls on the same numbers as asking :func:`_abreast` of
+    one line and one point at a time, made once for all the points: the loop
+    over them was most of a full re-screen's two hours of loading
+    (2026-12-16). ``flats/tests/test_load_speed.py`` holds the two equal."""
+    import numpy as np
+    import shapely
+
+    out: list[list[tuple[int, float]]] = [[] for _ in points]
+    if not points or not lines.lines:
+        return out
+    pts = _points_array(points)
+    at_point, at_line = lines.tree.query(pts, predicate="dwithin", distance=reach)
+    if not len(at_point):
+        return out
+    roads, spots = lines.array[at_line], pts[at_point]
+    d = shapely.line_locate_point(roads, spots)
+    length = lines.lengths[at_line]
+    away = shapely.distance(roads, spots)
+    keep = np.flatnonzero(~((d <= 0.0) | (d >= length)) & (away <= reach))
+    if not len(keep):
+        return out
+    roads, d, length = roads[keep], d[keep], length[keep]
+    a = shapely.get_coordinates(shapely.line_interpolate_point(roads, np.maximum(0.0, d - 5.0))).tolist()
+    b = shapely.get_coordinates(shapely.line_interpolate_point(roads, np.minimum(length, d + 5.0))).tolist()
+    for p, i, gap, (ax, ay), (bx, by) in zip(
+        at_point[keep].tolist(), at_line[keep].tolist(), away[keep].tolist(), a, b
+    ):
+        along = 0.0 if ax == bx and ay == by else bearing_deg(ax, ay, bx, by)
+        if bearing_delta(own, along) <= PARALLEL_TOL_DEG:
+            out[p].append((i, gap))
+    return out
+
+
+#: Lot lines whose :func:`fronted_each` reading one :class:`Lines` keeps: one
+#: lot's lines are read several times over (its class on each map, its street's
+#: name, its width), and a neighbour's share the street they cross.
+_FRONTS_KEPT = 20_000
+
+
+def fronts_of(edge: Sequence[float], points: Sequence[Any], own: float, streets: Lines) -> tuple[int | None, ...]:
+    """:func:`fronted_each` at the sample ``points`` of the lot line ``edge``
+    (bearing ``own``), read once per line: the points and the bearing are the
+    line's own, so its ends and their number name the reading."""
+    key = (float(edge[0]), float(edge[1]), float(edge[2]), float(edge[3]), float(len(points)))
+    kept = streets._fronts
+    got = kept.get(key)
+    if got is None:
+        if len(kept) >= _FRONTS_KEPT:
+            kept.clear()
+        got = kept[key] = tuple(fronted_each(points, own, streets))
+    return got
+
+
+def fronted_each(points: Sequence[Any], own: float, streets: Lines) -> list[int | None]:
+    """:func:`_fronted` at every one of ``points``."""
+    out: list[int | None] = []
+    for beside in abreast_of(points, own, streets, FRONT_REACH_FT):
+        best: tuple[float, int] | None = None
+        for i, gap in beside:
+            if best is None or gap < best[0]:
+                best = (gap, i)
+        out.append(None if best is None else best[1])
+    return out
+
+
+def feet_of(points: Sequence[Any], on: Sequence[int], lines: Lines) -> Any:
+    """Where each point's line (``on``, its index in ``lines``) passes nearest
+    it: ``line.interpolate(line.project(point))`` for every pair."""
+    import shapely
+
+    roads = lines.array[list(on)]
+    return shapely.line_interpolate_point(roads, shapely.line_locate_point(roads, _points_array(points)))
 
 
 def _on_at(point: Any, own: float, cmap: CorridorMap, near: list[int], strict: bool = False) -> bool:

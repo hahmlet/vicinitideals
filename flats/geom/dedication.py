@@ -136,7 +136,7 @@ from flats.geom.corridor import (
     STREET_CLASS,
     Lines,
     _abreast,
-    _fronted,
+    fronts_of,
 )
 from flats.geom.street_class import (
     CLASS_MAPS,
@@ -907,6 +907,7 @@ _BETWEEN = re.compile(r"(?:between\s+)?(?P<a>.+?)\s+(?:to|and)\s+(?P<b>.+)", re.
 _SIDE = re.compile(r"(?P<side>north|south|east|west)\s+of\s+(?P<x>.+)", re.IGNORECASE)
 
 
+@lru_cache(maxsize=4096)
 def stretch_of(label: object) -> Stretch | None:
     """The stretch a printed row name limits itself to, or None where it
     holds the whole street or the bracket does not read as one of the two
@@ -928,6 +929,7 @@ def stretch_of(label: object) -> Stretch | None:
     return None
 
 
+@lru_cache(maxsize=65536)
 def _named(name: str, wanted: str) -> bool:
     """Whether a centreline's name is the street ``wanted`` (keyed), allowing
     a code's name that leaves the street type off."""
@@ -940,8 +942,13 @@ def _named(name: str, wanted: str) -> bool:
     return last in _TYPE_WORDS and head == wanted
 
 
-def _pieces(streets: Lines, wanted: str, near: Any) -> list[Any]:
-    return [streets.lines[i] for i in streets.near(near, STRETCH_REACH_FT) if _named(streets.names[i], wanted)]
+def _pieces(streets: Lines, wanted: str, near: Any) -> tuple[int, ...]:
+    """The lines of the street ``wanted`` near a point, by index."""
+    return tuple(i for i in streets.near(near, STRETCH_REACH_FT) if _named(streets.names[i], wanted))
+
+
+#: Readings :attr:`~flats.geom.corridor.Lines.memo` keeps for this module.
+_MEMO_KEPT = 20_000
 
 
 def _crossing(run: Any, cross: Sequence[Any]) -> Any | None:
@@ -964,15 +971,49 @@ def _stretch_reading(stretch: Stretch, points: Sequence[Any], streets: Lines) ->
     where every point is read past an end by more than
     :data:`STRETCH_MARGIN_FT` along one unbroken run of the street, True
     where a point is read inside, None where any point is not read."""
-    from shapely.ops import linemerge, unary_union
-
     own = _pieces(streets, stretch.street, points[0])
     if not own:
         return None
-    joined = unary_union(own)
+    key = ("stretch", stretch, own, tuple(_pieces(streets, end, points[0]) for end in stretch.ends))
+    memo = streets.memo
+    if key not in memo:
+        if len(memo) >= _MEMO_KEPT:
+            memo.clear()
+        memo[key] = _stretch_run(stretch, own, key[3], streets)
+    held = memo[key]
+    if held is None:
+        return None
+    run, at, lo, hi = held
+    got: set[bool] = set()
+    for p in points:
+        if run.distance(p) > FRONT_REACH_FT:
+            return None
+        t = run.project(p)
+        past = t < lo - STRETCH_MARGIN_FT or t > hi + STRETCH_MARGIN_FT
+        if past and stretch.kind != "between":
+            # Off one side only where the compass agrees too.
+            x = at[0]
+            ax = {"north": p.y < x.y - STRETCH_MARGIN_FT, "south": p.y > x.y + STRETCH_MARGIN_FT,
+                  "east": p.x < x.x - STRETCH_MARGIN_FT, "west": p.x > x.x + STRETCH_MARGIN_FT}[stretch.kind]
+            if not ax:
+                return None
+        got.add(not past)
+    return True if True in got else False
+
+
+def _stretch_run(
+    stretch: Stretch, own: tuple[int, ...], ends: tuple[tuple[int, ...], ...], streets: Lines
+) -> tuple[Any, list[Any], float, float] | None:
+    """The one unbroken run of the street that holds ``stretch`` (its lines
+    ``own``), where the end streets (``ends``) meet it, and how far along it
+    the stretch runs; None where the lines do not tell. Worked out once for
+    one set of lines: every lot near them reads the same."""
+    from shapely.ops import linemerge, unary_union
+
+    joined = unary_union([streets.lines[i] for i in own])
     merged = joined if joined.geom_type == "LineString" else linemerge(joined)
     runs = list(getattr(merged, "geoms", [merged]))
-    at = [_crossing(merged, _pieces(streets, end, points[0])) for end in stretch.ends]
+    at = [_crossing(merged, [streets.lines[i] for i in cross]) for cross in ends]
     if any(p is None for p in at):
         return None
     held = [r for r in runs if all(r.distance(p) <= _ONE_CROSSING_FT / 2 for p in at)]
@@ -992,21 +1033,7 @@ def _stretch_reading(stretch: Stretch, points: Sequence[Any], streets: Lines) ->
         if abs(lean) < 1.0:
             return None
         lo, hi = (t0, math.inf) if lean > 0 else (-math.inf, t0)
-    got: set[bool] = set()
-    for p in points:
-        if run.distance(p) > FRONT_REACH_FT:
-            return None
-        t = run.project(p)
-        past = t < lo - STRETCH_MARGIN_FT or t > hi + STRETCH_MARGIN_FT
-        if past and stretch.kind != "between":
-            # Off one side only where the compass agrees too.
-            x = at[0]
-            ax = {"north": p.y < x.y - STRETCH_MARGIN_FT, "south": p.y > x.y + STRETCH_MARGIN_FT,
-                  "east": p.x < x.x - STRETCH_MARGIN_FT, "west": p.x > x.x + STRETCH_MARGIN_FT}[stretch.kind]
-            if not ax:
-                return None
-        got.add(not past)
-    return True if True in got else False
+    return run, at, lo, hi
 
 
 #: The compass words a street name can start with.
@@ -1019,6 +1046,7 @@ _COMPASS = frozenset({"N", "S", "E", "W", "NE", "NW", "SE", "SW"})
 DIRECTION_REACH_FT = 15_840.0
 
 
+@lru_cache(maxsize=4096)
 def printed_direction(label: object) -> str:
     """The compass word a row's printed street name starts with ("SE" of
     "SE 10th Ave (SE Walnut St to SE Oak St)"), or "" for none."""
@@ -1127,6 +1155,24 @@ ON_LOT_TOL_FT = 0.5
 _JOGGED: ContextVar[list[bool] | None] = ContextVar("dedication_jogged", default=None)
 
 
+#: The last lot :func:`_on_lot_shape` drew, with its shape: one lot's points
+#: are read one after another.
+_ON_LOT: tuple[Any, Any] = (None, None)
+
+
+def _on_lot_shape(lot: Any) -> Any:
+    """The tax lot's shape :data:`ON_LOT_TOL_FT` wider, drawn once per lot."""
+    global _ON_LOT
+    held, shape = _ON_LOT
+    if held is not lot:
+        import shapely
+
+        shape = lot.buffer(ON_LOT_TOL_FT)
+        shapely.prepare(shape)
+        _ON_LOT = (lot, shape)
+    return shape
+
+
 def _signed(line: Any, p: Any, inward: tuple[float, float] | None, lot: Any = None) -> float:
     """The distance from lot-line point ``p`` to centreline ``line``, NEGATIVE
     where the centreline lies on the lot's side of the line (the tax lot is
@@ -1142,9 +1188,9 @@ def _signed(line: Any, p: Any, inward: tuple[float, float] | None, lot: Any = No
     if d <= 0.0 or (inward is None and lot is None):
         return d
     c = line.interpolate(line.project(p))
-    on_lot = lot is None or bool(lot.buffer(ON_LOT_TOL_FT).covers(c))
     if inward is not None:
         toward = (c.x - p.x) * inward[0] + (c.y - p.y) * inward[1] > 0
+        on_lot = toward and (lot is None or bool(_on_lot_shape(lot).covers(c)))
         inside = toward and on_lot
         if toward and not on_lot:
             seen = _JOGGED.get()
@@ -1204,8 +1250,7 @@ def read_line(
     widths: list[float] = []
     names: set[str] = set()
     public = True
-    for p in points:
-        s = _fronted(p, own, cmap.streets)
+    for p, s in zip(points, fronts_of(edge, points, own, cmap.streets)):
         if s is None:
             continue
         if cmap.types[s] in PRIVATE_TYPES:
@@ -1350,8 +1395,7 @@ def on_route(edge: Sequence[Any], streets: ClassMap, route: ClassMap, *, some: b
     points, own = got
     off = True
     seen = False
-    for p in points:
-        s = _fronted(p, own, streets.streets)
+    for p, s in zip(points, fronts_of(edge, points, own, streets.streets)):
         if s is None:
             if not some:
                 off = False
@@ -1494,8 +1538,7 @@ def _private_reading(
     points, own = got
     private: list[tuple[Any, str, int | None]] = []
     public_widths: list[float] = []
-    for p in points:
-        s = _fronted(p, own, streets.streets)
+    for p, s in zip(points, fronts_of(edge, points, own, streets.streets)):
         if s is None:
             continue
         if streets.types[s] in PRIVATE_TYPES:

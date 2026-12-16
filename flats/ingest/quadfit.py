@@ -62,9 +62,11 @@ import contextlib
 import contextvars
 import dataclasses
 import functools
+import io
 import itertools
 import json
 import math
+import sys
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -202,6 +204,7 @@ from flats.geom import street_names
 from flats.geom import major_transit, transit_streets
 from flats.geom.street_class import (
     LOCAL_STREET,
+    forget_maps,
     load_class_maps,
     access_record,
     measured_access,
@@ -253,7 +256,7 @@ from flats.ingest.flatter import (
     _no_worse,
     flatter_checked,
 )
-from flats.ingest import passing_plan, porch
+from flats.ingest import load_rows, passing_plan, porch
 from flats.ingest.normalize import zone_for
 from flats.ingest.wall_openings import wall_opening_gap, wall_openings_checked
 from flats.rules.conditions import (
@@ -5032,7 +5035,11 @@ def with_owner_hold(rows: list[dict[str, Any]]) -> int:
 
 
 def with_driveway_spacing(
-    rows: list[dict[str, Any]], sources: Path | None, streets: Path, fabric: Path | None = None
+    rows: list[dict[str, Any]],
+    sources: Path | None,
+    streets: Path,
+    fabric: Path | None = None,
+    log: Any = None,
 ) -> int:
     """Answer driveway spacing (FOLLOWUPS 169) on every row whose layer
     :mod:`flats.geom.driveway_spacing` holds rules for, in place
@@ -5078,7 +5085,8 @@ def with_driveway_spacing(
             from flats.geom.curbs import load as load_street_edges
 
             widths = load_street_edges(sources)
-    for row in reached:
+
+    def answers(row: dict[str, Any]) -> tuple[tuple[str, str], dict[str, tuple[str, str]] | None]:
         # A zone whose own code relieves the corner clearance (Beaverton S12).
         spacing = rules[_layer_id(row)].for_zone(row.get("zone"))
         cmap = driveway_spacing.map_for(spacing, maps.get(spacing.map or ""), row.get("zone"))
@@ -5106,17 +5114,20 @@ def with_driveway_spacing(
                 why = f"no {spacing.map} map in the snapshot; " + why
             return answer, why
 
-        row["driveway_spacing"], row["driveway_spacing_why"] = read(
-            row.get("edges_json"), row.get("front_bearings_json")
-        )
+        own = read(row.get("edges_json"), row.get("front_bearings_json"))
         # Each of s4's second readings (without a drive's or a freeway's
         # lines, ``sans_drive_json``) is screened as a lot of its own, so it
         # takes the answer of its own street lines (:func:`_sans_row`): a
         # frontage that cleared on the dropped line is not there to clear it.
-        row["driveway_spacing_sans"] = {
+        return own, {
             key: read(json.dumps(alt.get("edges") or []), json.dumps(alt.get("front_bearings") or []))
             for key, alt in _sans_readings(row).items()
         } or None
+
+    got = load_rows.each(reached, answers, label="driveway spacing", log=log)
+    for row, (own, sans) in zip(reached, got, strict=True):
+        row["driveway_spacing"], row["driveway_spacing_why"] = own
+        row["driveway_spacing_sans"] = sans
     return len(reached)
 
 
@@ -5216,7 +5227,11 @@ def traced_local_street(
     return True if all(edge_rank(e, m) == 0 for e in street for m in quiet) else None  # type: ignore[arg-type]
 
 
-def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
+#: In :func:`with_local_street`'s answers: a key the row must not hold.
+_GONE = "\0gone"
+
+
+def with_local_street(rows: list[dict[str, Any]], sources: Path | None, log: Any = None) -> int:
     """Answer ``local_street`` on every row a city's TSP map serves, in place
     (``local_street_obs``: True, False, or absent), and say how many. The
     same rows carry each street line's class rank (``street_ranks_json``,
@@ -5235,21 +5250,28 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
     maps = load_class_maps(sources)
     if not maps:
         return 0
-    answered = 0
     import shapely
 
     from flats.geom import pdx_transit
 
-    for row in rows:
+    places = {_layer_id(row) for row in rows}
+    ranked_at = {p for p in places if any(m.access and m.covers(p) for m in maps)}
+    # A map read for a through lot's two ends alone (Clackamas County's
+    # road inventory, ZDO 845.02(C)(3); ClassSpec.through_access).
+    through_at = {p for p in places if any(m.through_access and m.covers(p) for m in maps)}
+    measured_at = {p for p in places if dedication.applies(p) or p == "or/washington/durham"}
+    traced_at = {p for p in places if p in pdx_transit.LOCAL_STREET_MAPS}
+
+    def answers(row: dict[str, Any]) -> tuple[dict[str, Any], int]:
+        """What the row takes (:data:`_GONE`: the key it must not hold), and
+        how many times its street's class was read."""
+        out: dict[str, Any] = {}
+        answered = 0
         layer_id = _layer_id(row)
-        measure_widths = dedication.applies(layer_id) or layer_id == "or/washington/durham"
-        ranked = any(m.access and m.covers(layer_id) for m in maps)
-        # A map read for a through lot's two ends alone (Clackamas County's
-        # road inventory, ZDO 845.02(C)(3); ClassSpec.through_access).
-        through_ranked = any(m.through_access and m.covers(layer_id) for m in maps)
-        traced_local = layer_id in pdx_transit.LOCAL_STREET_MAPS
-        if not measure_widths and not ranked and not through_ranked and not traced_local:
-            continue
+        measure_widths = layer_id in measured_at
+        ranked = layer_id in ranked_at
+        through_ranked = layer_id in through_at
+        traced_local = layer_id in traced_at
         edges = json.loads(row.get("edges_json") or "[]")
         if traced_local:
             lot_wkb = row.get("lot_wkb")
@@ -5257,9 +5279,9 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
                 edges, layer_id, shapely.from_wkb(lot_wkb) if lot_wkb else None, maps
             )
             if local is None:
-                row.pop("local_street_obs", None)
+                out["local_street_obs"] = _GONE
             else:
-                row["local_street_obs"] = local
+                out["local_street_obs"] = local
                 answered += 1
         if through_ranked:
             try:
@@ -5267,9 +5289,9 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
             except (TypeError, ValueError):
                 bearings = []
             if through_lot(edges, bearings):
-                row["through_ranks_json"] = json.dumps(through_ranks(edges, layer_id, maps))
+                out["through_ranks_json"] = json.dumps(through_ranks(edges, layer_id, maps))
             else:
-                row.pop("through_ranks_json", None)
+                out["through_ranks_json"] = _GONE
         if measure_widths:
             # The tax lot's shape tells which side of each street line the
             # centre line is on (FOLLOWUPS 67 (b)); the stretch-limited rows
@@ -5278,23 +5300,36 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
             lot = shapely.from_wkb(lot_wkb) if lot_wkb else None
             stretches = stretch_labels() if dedication.applies(layer_id) else ()
             jogs: list[tuple[float, float, float, float]] = []
-            row["road_widths_json"] = json.dumps(
+            out["road_widths_json"] = json.dumps(
                 dedication.measure(edges, layer_id, maps, lot, stretches, jogs=jogs)
             )
             # The lines the jog reading (FOLLOWUPS 158) read as across the
             # street: a mark for the bound (:func:`marks_checked`).
             if jogs:
-                row["road_jogs_json"] = json.dumps([list(k) for k in jogs])
+                out["road_jogs_json"] = json.dumps([list(k) for k in jogs])
             else:
-                row.pop("road_jogs_json", None)
+                out["road_jogs_json"] = _GONE
         if not ranked:
-            continue
-        row["street_ranks_json"] = json.dumps(street_ranks(edges, layer_id, maps))
+            return out, answered
+        out["street_ranks_json"] = json.dumps(street_ranks(edges, layer_id, maps))
         got = observed_local_street(edges, layer_id, maps)
         if LOCAL_STREET in got:
-            row["local_street_obs"] = got[LOCAL_STREET]
+            out["local_street_obs"] = got[LOCAL_STREET]
             answered += 1
-    return answered
+        return out, answered
+
+    read_at = measured_at | ranked_at | through_at | traced_at
+    asked = [r for r in rows if _layer_id(r) in read_at]
+    total = 0
+    got_each = load_rows.each(asked, answers, label="street class and widths", log=log)
+    for row, (out, answered) in zip(asked, got_each, strict=True):
+        for key, value in out.items():
+            if value == _GONE:
+                row.pop(key, None)
+            else:
+                row[key] = value
+        total += answered
+    return total
 
 
 #: The places whose code holds the parking court behind ONE named street
@@ -5304,7 +5339,7 @@ def with_local_street(rows: list[dict[str, Any]], sources: Path | None) -> int:
 ONE_STREET_NAMED_LAYERS: frozenset[str] = frozenset({"or/clackamas/estacada"})
 
 
-def with_street_names(rows: list[dict[str, Any]], sources: Path | None) -> int:
+def with_street_names(rows: list[dict[str, Any]], sources: Path | None, log: Any = None) -> int:
     """Read the named street each street line lies on, in place
     (``street_names_json``, :mod:`flats.geom.street_names`), and say on how many
     lots. Only where more than one line could be two streets: a single street
@@ -5319,14 +5354,19 @@ def with_street_names(rows: list[dict[str, Any]], sources: Path | None) -> int:
     streets = street_names.load(sources)
     if streets is None:
         return 0
-    read = 0
-    for row in rows:
+
+    def names(row: dict[str, Any]) -> str | None:
         edges = json.loads(row.get("edges_json") or "[]")
         floor = 1 if _layer_id(row) in ONE_STREET_NAMED_LAYERS else 2
         if sum(1 for e in edges if len(e) >= 5 and e[4] == STREET_CLASS) < floor:
-            continue
-        row["street_names_json"] = json.dumps(street_names.read(edges, streets))
-        read += 1
+            return None
+        return json.dumps(street_names.read(edges, streets))
+
+    read = 0
+    for row, got in zip(rows, load_rows.each(rows, names, label="street names", log=log), strict=True):
+        if got is not None:
+            row["street_names_json"] = got
+            read += 1
     return read
 
 
@@ -16865,14 +16905,14 @@ def run(
     skipped = len(rows) - len(kept)
     rows = kept
     log(f"bridge: {skipped:,} institutional lots left out of the scan ({institutional})")
-    classed = with_local_street(rows, sources)
+    classed = with_local_street(rows, sources, log)
     if classed:
         log(f"bridge: street class read on {classed:,} lots")
     if any(_layer_id(row) == "or/washington/durham" for row in rows):
         clearances = _durham_apron_clearance_column(rows, roads)
         for row, clearance in zip(rows, clearances, strict=True):
             row["durham_apron_clearance_ft"] = clearance
-    spaced = with_driveway_spacing(rows, sources, roads, fabric)
+    spaced = with_driveway_spacing(rows, sources, roads, fabric, log)
     if spaced:
         log(f"bridge: driveway spacing read on {spaced:,} lots")
     owned = with_owner_hold(rows)
@@ -16886,7 +16926,7 @@ def run(
         log(f"bridge: a street line on a private lot (a tract) read on {tracted:,} lots")
     if owned:
         log(f"bridge: {owned:,} housing-authority lots held yellow")
-    named = with_street_names(rows, sources)
+    named = with_street_names(rows, sources, log)
     if named:
         log(f"bridge: street names read on {named:,} lots")
     carried = with_street_transit(rows, sources)
@@ -16900,7 +16940,7 @@ def run(
         log(f"bridge: worst-case sidewalk easement taken on {eased:,} lots")
     marked = pdx.with_overlays(rows, sources)
     log(f"bridge: Portland's main street overlay or a protected historic resource on {marked:,} lots")
-    sewered = sewer.with_sewer(rows, sources, _layer_id)
+    sewered = sewer.with_sewer(rows, sources, _layer_id, log)
     log(
         f"bridge: public sewer: {sewered[sewer.OUTSIDE]:,} lots outside it (red), "
         f"{sewered[sewer.STREET_MAIN]:,} with another provider's main in the street (yellow), "
@@ -16932,6 +16972,8 @@ def run(
     split = with_split_zones(rows, s4.parent, corpus)
     if split:
         log(f"bridge: the other districts of {split:,} split-zoned lots read off the zoning maps")
+    # The street maps are read for the last time above.
+    forget_maps()
     # Which streets a fire truck can stand on, read once for the run
     # (FOLLOWUPS 168): too narrow between its lots, or a dead end past 150 ft
     # with no room to turn, and the hose walks from where it can.
@@ -17127,6 +17169,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="HOST=N: at most N workers on that machine (repeatable)",
     )
     args = ap.parse_args(argv)
+    # A log sent to a file is written a line at a time, not when its buffer
+    # fills: the 2026-12-16 run's file showed nothing for two hours.
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(line_buffering=True)
     args.tlid = [*args.tlid, *(_read_tlids(args.tlid_file) if args.tlid_file else [])]
     args.tlid_file = None
     if why := mixed_scope(args.jurisdiction, args.zone, args.tlid):
