@@ -33,6 +33,15 @@ least room lets it -- asked of the parallel row by :func:`flats.fit.
 parallel.usable`. Held in a ledger of its own so the 90-degree ledger's
 searches and this one's never touch (the sandy-aisle lane re-solves that
 one). :func:`flats.score.turns.fixes` hands any parallel shape here.
+
+**What the ledger holds** (parallel-rungs-92, 2026-12-13, solved on 137):
+every court the corpus draws, including the narrower drives' rungs a
+ruling opens (Portland's 9 ft lane, :func:`flats.score.paper.
+narrow_lane_rungs`) and Estacada's six-stall row; every lever asked of
+every court that fails as drawn (the stalls longer and the dead end too,
+not only the aisle deeper). Tandem or nose-to-tail parking is never a
+stall here (rulings.yaml ``2026-12-13-tandem-not-sellable``): each car
+gets in and out of its own stall with every other stall taken.
 """
 
 from __future__ import annotations
@@ -69,10 +78,12 @@ CURB_FT = 26.0
 DEPTH_FT = 9.0
 AISLE_FT = 24.0
 
-#: The longest row the ledger searches. A zone that asks for more than the
-#: pod's four stalls asks for a parallel row 156 ft long or more: never
-#: searched, so never offered (unsearched, the pass keeps today's answer).
-MAX_STALLS = 4
+#: The longest row the ledger searches. Six: the most any place charges
+#: that a real lot could stand in a row (Estacada's six, 156 ft of row, on a
+#: 90-degree court 52 ft deep; parallel-rungs-92, 2026-12-13). Canby and
+#: Sandy charge 8 and Molalla 10, rows of 208 ft and more: never searched, so
+#: never offered (unsearched, the pass keeps today's answer).
+MAX_STALLS = 6
 
 #: The parallel standards a place must state for the court to be read there.
 PARALLEL_FIELDS = (
@@ -186,11 +197,15 @@ def every_stall(shape: Shape, fix: Fix = AS_DRAWN) -> bool:
     return all(usable(court, i) for i in order)
 
 
-def solve(shape: Shape, lever: str, most: float | None = None) -> float | None:
+def solve(
+    shape: Shape, lever: str, most: float | None = None, *, most_passes: bool = False
+) -> float | None:
     """The least ``lever`` that lets the car use every stall of ``shape``: 0
     where the court as drawn does, None where not even the lever's most does.
     Searched by halving, as :func:`flats.score.turns.solve`: a value the
-    lattice misses can only make the answer larger, the conservative side."""
+    lattice misses can only make the answer larger, the conservative side.
+    ``most_passes``: ``most`` is already known to let the car use every stall
+    (:func:`known_aisle`), so it is not driven again."""
     if every_stall(shape):
         return 0.0
     step, top = LEVERS[lever]
@@ -199,7 +214,7 @@ def solve(shape: Shape, lever: str, most: float | None = None) -> float | None:
     def given(v: float) -> Fix:
         return AS_DRAWN._replace(**{lever: v})
 
-    if not every_stall(shape, given(top)):
+    if not most_passes and not every_stall(shape, given(top)):
         return None
     lo, hi = 0, round(top / step)
     while hi - lo > 1:
@@ -245,6 +260,25 @@ def fixes(shape: Shape) -> tuple[Fix, ...] | Unsearched:
         return UNSEARCHED
     kept = {f for f in found if not any(g != f and all(a <= b for a, b in zip(g, f)) for g in found)}
     return tuple(sorted(kept, key=lambda fix: (paving(shape, fix), fix)))
+
+
+def known_aisle(shape: Shape, rows: dict[str, dict[str, Any]] | None = None) -> float | None:
+    """The least whole-foot deepening of ``shape``'s aisle already known to
+    let the car use every stall: the ledger holds the same court with that
+    deeper aisle as usable as drawn. ``shape`` given ``Fix(aisle_ft=k)`` IS
+    that court (:meth:`flats.score.turns.Shape.court`), so the answer is
+    measured, not guessed -- and it bounds the aisle search from above (a
+    Portland 20 ft aisle is the held 22 ft one two feet deeper). None where
+    the ledger holds no such court within the aisle lever's most."""
+    rows = _LEDGER if rows is None else rows
+    step, top = LEVERS["aisle_ft"]
+    k = step
+    while k <= top:
+        held = rows.get(shape._replace(aisle_ft=shape.aisle_ft + k).key)
+        if held is not None and (held.get("as_drawn") or any(held.get(v) == 0.0 for v in LEVERS)):
+            return k
+        k += step
+    return None
 
 
 def corpus_shapes(*, rungs: bool = True) -> set[Shape]:
@@ -306,17 +340,21 @@ def main(argv: list[str] | None = None) -> int:
     """``python -m flats.score.parallel_court [--list] [--levers ...]``:
     every corpus parallel court the ledger does not hold, asked first as
     drawn (a court the car uses as drawn needs nothing more), then, where it
-    fails, each of ``--levers`` (the aisle alone by default: each failing
-    search is minutes, a lever ten of them). The ledger is written after
-    every answer, so a run that dies keeps what it found. One process: the
-    searches are the PC's to share."""
+    fails, each of ``--levers`` (all three by default: on 137 a failing try
+    is about three minutes, a passing one up to half an hour). The aisle
+    search starts below the least deepening the ledger already shows works
+    (:func:`known_aisle`). The ledger is written after every answer, so a
+    run that dies keeps what it found. One process: the searches are the
+    box's to share (``--only`` and ``--shapes`` split the work)."""
     parser = argparse.ArgumentParser(description="Solve the parallel court ledger")
     parser.add_argument("--list", action="store_true", help="print the corpus shapes and stop")
     parser.add_argument("--no-rungs", action="store_true", help="leave out the narrower drives' courts")
-    parser.add_argument("--levers", nargs="*", default=["aisle_ft"], choices=list(LEVERS))
+    parser.add_argument("--levers", nargs="*", default=list(LEVERS), choices=list(LEVERS))
     parser.add_argument("--shapes", nargs="*", default=[], help="shape keys to solve besides the corpus's")
+    parser.add_argument("--only", action="store_true", help="solve the --shapes alone, not the corpus's")
     args = parser.parse_args(argv)
-    shapes = sorted(corpus_shapes(rungs=not args.no_rungs) | {parse(k) for k in args.shapes})
+    asked = {parse(k) for k in args.shapes}
+    shapes = sorted(asked if args.only else corpus_shapes(rungs=not args.no_rungs) | asked)
     rows = dict(_load())
     if args.list:
         for s in shapes:
@@ -341,7 +379,8 @@ def main(argv: list[str] | None = None) -> int:
         for lever in args.levers:
             if lever in row:
                 continue
-            row[lever] = solve(shape, lever)
+            bound = known_aisle(shape, rows) if lever == "aisle_ft" else None
+            row[lever] = solve(shape, lever, bound, most_passes=bound is not None)
             _write(rows)
             print(shape.key, lever, row[lever], flush=True)
     _write(rows)
