@@ -1,4 +1,4 @@
-# 283. Smaller scans every night, 1 am to 11 am
+# 283. Smaller scans, run around the clock (was: every night, 1 am to 11 am)
 
 [Claude] [scan: NO -- scheduling and tooling]
 
@@ -18,3 +18,10 @@ Plan:
    Asked of the pool session 2026-12-16.
 
 Open: which nights the laptops are free (assume every night unless Steph says otherwise).
+
+**Steph 2026-12-16, later the same evening (supersedes the window):** "scanning can run 24/7 ... really it's whatever allows most efficiency in
+scanning without blocking other unrelated work." So: no nightly window. Keep the pool busy around the clock; the goal is that no release waits
+on a scan that has nothing to do with it. Ideas to weigh once 244(b) is in: small scoped scans per package instead of one big chained one;
+build packages off the live run, not off each other, so their scans don't queue behind one another; split the pool so a small urgent scan
+is not stuck behind a long one. Dashboard lot count is LIVE (pool session, flats/dash-lots 22064edee); scope.json format agreed:
+<out>/scope.json {"lots", "kind", "reasons"}.
