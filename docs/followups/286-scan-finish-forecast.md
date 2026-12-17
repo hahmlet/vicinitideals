@@ -21,3 +21,10 @@ range on the dashboard, updated as the run goes. Works for scoped scans too (sam
 previous run's so the bridge's own ordering is right from the first chunk.
 
 **Must not change:** answers, ordering beyond the seed, the pool's memory rules.
+
+**Steph 12-17 follow-up: "Shouldn't each lot carry an estimate for scanning of itself?"** Yes; that is the design. Measured on
+355,309 lots screened by both rel19 and rel20 (/root/eta3.py): a lot's own last-run time predicts this run's time with R2 0.93 (log);
+its size alone only 0.04. Sums from per-lot times, scaled by the code-cost ratio: 500 lots within 7%, 5,000 within 11%, 50,000 within
+2%; 50-lot chunks 22% median error vs 38% from size. Lots over 3 acres are 0.7% of lots but 11% of the time. So: ONE standing per-lot
+time that outlives run folders (today each run's book.parquet starts empty), updated every time a lot is screened, read by every
+forecast and by the bridge's ordering; size is only the fallback for a lot never timed. A scope's estimate = sum over its list.
