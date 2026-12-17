@@ -78,6 +78,11 @@ from app.engines.loan_schedule import (
     linked_principal_plans as _linked_principal_plans,
 )
 from app.engines.loan_cost import Payment as _LCPayment, loan_cost_summary as _loan_cost_summary
+from app.engines.loan_fees import (
+    fees_by_loan_month as _fees_by_loan_month,
+    fees_from_source as _fees_from_source,
+    monthly_rate_per_dollar as _fee_rate_per_dollar,
+)
 from types import SimpleNamespace as _SN
 from app.engines.source_routing import route_use_to_sources as _route_use_to_sources
 from app.engines.affordable import (
@@ -782,6 +787,11 @@ async def _compute_project_cashflow(
             if _ds:
                 _schedule_period_ds[_abs_m] = _schedule_period_ds.get(_abs_m, ZERO) + _ds
 
+    # Annual fees charged on loan balances (FOLLOWUPS 285): paid with debt
+    # service in the months each loan makes payments. Empty for a deal whose
+    # loans carry no fees.
+    _loan_fee_items = _loan_fee_items_by_month(capital_modules, phases, _milestone_month_map)
+
     # ── Refi net proceeds computation ────────────────────────────────────────
     # When a perm module takes out a bridge (construction_retirement tagged),
     # compute net refi proceeds: perm_amount − bridge_balloon − prepay − financing_costs.
@@ -949,6 +959,7 @@ async def _compute_project_cashflow(
                 construction_debt_monthly=construction_debt_monthly,
                 operation_debt_monthly=operation_debt_monthly,
                 schedule_debt_monthly=_schedule_period_ds.get(period, ZERO),
+                loan_fees=_loan_fee_items.get(period, ()),
                 income_mode=income_mode,
                 first_stab_period=_first_stab_period,
                 use_line_phase_overrides=_ul_phase_overrides,
@@ -1317,7 +1328,7 @@ async def _compute_project_cashflow(
     # dual-constraint sizing loop has no cap signal.
     _dscr_op_debt_monthly = operation_debt_monthly + _scheduled_operation_ds(
         capital_modules, _schedule_module_ids
-    )
+    ) + _counted_fees_operation_monthly(capital_modules)
     annual_operation_debt_service = _dscr_op_debt_monthly * Decimal("12")
     dscr = (
         _q(noi_stabilized / annual_operation_debt_service)
@@ -3412,6 +3423,96 @@ def _sum_ir_lease_up_interest(modules: list, phases: list) -> Decimal:
     return total
 
 
+def _loan_fees(module) -> tuple:
+    """The annual fees charged on a scheduled loan's balance
+    (``source.annual_fees``, app/engines/loan_fees.py). () for anything that
+    is not a scheduled loan: not debt, or paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return ()
+    src = getattr(module, "source", None) or {}
+    if not src.get("annual_fees") or _leftover_cash_terms(src) is not None:
+        return ()
+    return _fees_from_source(src)
+
+
+def _fee_factor(module, *, counted_only: bool = True) -> Decimal:
+    """Monthly fee per $1 of the loan before any principal is repaid: the
+    add-on to the monthly payment factor wherever coverage is tested
+    (``counted_only``) . ZERO for a loan with no fees."""
+    fees = _loan_fees(module)
+    return _fee_rate_per_dollar(fees, counted_only=counted_only) if fees else ZERO
+
+
+def _loan_fee_charges(
+    module, phases: list, mm: dict, *, principal: Decimal | None = None,
+    counted_only: bool = False, apply_rounding: bool = True,
+) -> tuple[int, dict[int, list]]:
+    """``(loan start month, {loan month: [(fee, amount), ...]})`` for a loan's
+    annual fees over the projection, on the same balance path the cash flow
+    pays (its payment terms, or the default monthly P&I)."""
+    start_abs = _loan_start_abs_month(module, phases)
+    fees = tuple(f for f in _loan_fees(module) if f.counts_in_coverage or not counted_only)
+    if not fees:
+        return start_abs, {}
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    if principal is None:
+        principal = _to_decimal(src.get("amount") or 0)
+    if principal <= ZERO:
+        return start_abs, {}
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    resolved = _resolve_carry_schedule(schedule, mm, start_abs)
+    sched = _build_loan_schedule(
+        principal=principal, phases=resolved,
+        n_months=max(0, mm.get("_total", 0) - start_abs),
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms(),
+        apply_rounding=apply_rounding,
+    )
+
+    def _carry_type(loan_month: int) -> str:
+        return str(_carry_for_loan_month(resolved, loan_month).get("carry_type") or "none")
+
+    return start_abs, _fees_by_loan_month(sched, _carry_type, principal, fees)
+
+
+def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> dict[int, list[tuple[str, Decimal]]]:
+    """``{absolute month: [(line label, amount), ...]}``: every loan's fee
+    charges, the cash the property pays alongside debt service."""
+    out: dict[int, list[tuple[str, Decimal]]] = {}
+    for m in capital_modules:
+        if not _loan_fees(m):
+            continue
+        start_abs, charges = _loan_fee_charges(m, phases, mm)
+        loan = getattr(m, "label", None) or "Loan"
+        for loan_month, items in charges.items():
+            for fee, amount in items:
+                amount = _q(amount)
+                if amount > ZERO:
+                    out.setdefault(start_abs + loan_month, []).append((f"{loan} — {fee.label}", amount))
+    return out
+
+
+def _counted_fees_operation_monthly(capital_modules: list) -> Decimal:
+    """Monthly fees that count in coverage, on each loan's full balance, for
+    loans that make payments in operation. Added to the operating debt
+    service the DSCR output divides by, so reported coverage is the coverage
+    the loan was sized to."""
+    total = ZERO
+    for m in capital_modules:
+        factor = _fee_factor(m)
+        if factor <= ZERO:
+            continue
+        src = m.source or {}
+        principal = _to_decimal(src.get("amount") or 0)
+        schedule = _effective_carry_schedule(m) or _schedule_from_legacy_carry(m.carry or {}, src)
+        last = str((schedule[-1] if schedule else {}).get("carry_type") or "none")
+        if principal > ZERO and last in ("io_only", "pi"):
+            total += _q(principal * factor)
+    return total
+
+
 def _round_par(principal: Decimal, src: dict) -> Decimal:
     """Round a sized loan DOWN to ``source.par_round_to`` (e.g. $5,000 bond
     denominations). Down, so a DSCR / LTV cap is never exceeded; the few
@@ -3448,6 +3549,14 @@ def _loan_year_ds_per_dollar(module, phases: list) -> list[Decimal]:
         apply_rounding=False,
     )
     by_month = sched.set_aside_by_month()
+    counted = tuple(f for f in _loan_fees(module) if f.counts_in_coverage)
+    if counted:
+        # Fees the lender counts are debt service for the test (FOLLOWUPS 285).
+        charges = _fees_by_loan_month(
+            sched, lambda lm: _carry_for_loan_month(resolved, lm).get("carry_type"), unit, counted,
+        )
+        for lm, items in charges.items():
+            by_month[lm] = by_month.get(lm, ZERO) + sum((a for _f, a in items), ZERO)
     years = []
     for y in range(n_months // 12):
         years.append(sum((by_month.get(m, ZERO) for m in range(y * 12, y * 12 + 12)), ZERO) / unit)
@@ -4441,6 +4550,11 @@ async def _auto_size_debt_modules(
                 pmt_factor = monthly_rate * factor / (factor - ONE)
             else:
                 pmt_factor = ONE / Decimal(n) if n > 0 else ZERO
+            # Annual fees the lender counts in coverage (FOLLOWUPS 285):
+            # debt service for the coverage tests below is
+            # P x (_ds_factor_base + _fee_cov). ZERO = no fees = today.
+            _ds_factor_base = pmt_factor
+            _fee_cov = _fee_factor(module)
 
             # OR basis routing (spec §3.3 / critique #1):
             #   - "ds"          → OR = DS × R; balance-dependent → folded into divisor.
@@ -4549,6 +4663,8 @@ async def _auto_size_debt_modules(
                     _q(principal * _cust_factor) if _cust_factor is not None
                     else _monthly_pmt(principal, rate_pct, amort_years)
                 )
+                if _fee_cov > ZERO:
+                    gf_ds_monthly += _q(principal * _fee_cov)
                 # Combined-stack DSCR: NOI / (fixed_DS + auto_DS) ≥ dscr_min
                 _combined_ds_annual = _fixed_debt_ds_annual + gf_ds_monthly * Decimal("12")
                 gf_dscr = (
@@ -4563,7 +4679,10 @@ async def _auto_size_debt_modules(
                         principal = ZERO
                     else:
                         principal = (
-                            _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
+                            # Fees count: DS is linear in P, closed form.
+                            _q(_noi_for_auto / dscr_min / Decimal("12") / (_ds_factor_base + _fee_cov))
+                            if _fee_cov > ZERO
+                            else _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
                             if _cust_factor
                             else solve_principal_for_dscr(
                                 noi_annual=_noi_for_auto,
@@ -4648,7 +4767,10 @@ async def _auto_size_debt_modules(
                     p_dscr = ZERO
                 else:
                     p_dscr = (
-                        _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
+                        # Fees count: DS is linear in P, closed form.
+                        _q(_noi_for_auto / dscr_min / Decimal("12") / (_ds_factor_base + _fee_cov))
+                        if _fee_cov > ZERO
+                        else _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
                         if _cust_factor
                         else solve_principal_for_dscr(
                             noi_annual=_noi_for_auto,
@@ -5361,6 +5483,7 @@ def _sum_fixed_debt_ds_annual(capital_modules: list) -> Decimal:
         rate, amort = _op_phase_rate_and_amort(m.carry or {}, src)
         if not rate:
             continue
+        total += _q(amt * _fee_factor(m)) * Decimal("12")  # fees that count
         _cf = _custom_ds_factor(m)
         if _cf is not None:
             total += _q(amt * _cf) * Decimal("12")
@@ -5473,6 +5596,7 @@ def _compute_period(
     construction_debt_monthly: Decimal = ZERO,
     operation_debt_monthly: Decimal = ZERO,
     schedule_debt_monthly: Decimal = ZERO,
+    loan_fees: Any = (),
     income_mode: str = "revenue_opex",
     first_stab_period: int = 0,
     project_id: UUID | None = None,
@@ -5911,6 +6035,20 @@ def _compute_period(
             {"phase": phase.period_type.value, "placeholder": True},
         )
     )
+    # Annual fees on loan balances (FOLLOWUPS 285): cash paid with debt
+    # service, each fee its own line. The row's debt service includes them.
+    for _fee_label, _fee_amount in loan_fees:
+        line_items.append(
+            _expense_line_item(
+                deal_model_id,
+                period,
+                LineItemCategory.debt_service,
+                _fee_label,
+                _fee_amount,
+                {"phase": phase.period_type.value, "loan_fee": True},
+            )
+        )
+        debt_service += _fee_amount
 
     noi = _q(effective_gross_income - operating_expenses - capex_reserve)
 
