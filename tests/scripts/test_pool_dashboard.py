@@ -208,3 +208,4 @@ def test_the_page_leads_with_work_done_and_the_finish():
 
 def test_the_finish_reads_on_the_teams_clock():
     assert dash._clock(0.0) in ("Wed 4:00 PM", "Thu 12:00 AM")  # Pacific, or the machine's clock without zone data
+    assert dash._range(-3600.0, 3600.0, 0.0) in ("3:00 PM to 5:00 PM", "Wed 11:00 PM to 1:00 AM")

@@ -102,3 +102,18 @@ def test_lots_never_timed_are_the_first_taken_as_left_out():
     assert got["lots_estimated_from_area"] == 0
     got = fc.estimate(listed, standing, {}, {}, now=NOW, to_screen=5)  # one of them is screened after all
     assert got["lots_left"] == 5 and got["lots_estimated_from_area"] == 1
+
+
+def test_the_ratio_is_read_on_the_lots_done_most_recently():
+    # Early heavy lots took 3x their last time; the cheap ones done lately 1.2x. The lots
+    # left are cheap, so the recent ratio is the one that applies to them.
+    n = fc.RATIO_MIN_LOTS
+    old = [(f"o{i}", 1.0) for i in range(n)]
+    new = [(f"n{i}", 0.1) for i in range(n)]
+    left = [(f"l{i}", 0.1) for i in range(n)]
+    standing = {**{t: (1.0, 100.0) for t, _ in old}, **{t: (0.1, 10.0) for t, _ in new + left}}
+    own = {**{t: (1.0, 300.0) for t, _ in old}, **{t: (0.1, 12.0) for t, _ in new}}
+    done_at = {**{t: NOW - 20_000 for t, _ in old}, **{t: NOW - 1000 for t, _ in new}}
+    got = fc.estimate(old + new + left, standing, own, done_at, now=NOW)
+    assert got["ratio"] == pytest.approx(1.2)
+    assert got["work_left_h"] == pytest.approx(n * 12 / 3600)

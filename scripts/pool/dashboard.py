@@ -432,15 +432,23 @@ def _dur(seconds: float | None) -> str:
     return f"{d}d {h}h" if d else (f"{h}h {m:02d}m" if h else f"{m}m")
 
 
-def _clock(at: float) -> str:
-    """``at`` on the team's clock: ``Thu 4:10 PM``."""
+def _clock(at: float, day: bool = True) -> str:
+    """``at`` on the team's clock: ``Thu 4:10 PM`` (``4:10 PM`` without ``day``)."""
     try:
         from zoneinfo import ZoneInfo
 
         t = datetime.fromtimestamp(at, ZoneInfo(TZ))
     except Exception:  # noqa: BLE001 -- no zone data: the machine's clock
         t = datetime.fromtimestamp(at)
-    return f"{t:%a} {t.hour % 12 or 12}:{t:%M} {'AM' if t.hour < 12 else 'PM'}"
+    when = f"{t.hour % 12 or 12}:{t:%M} {'AM' if t.hour < 12 else 'PM'}"
+    return f"{t:%a} {when}" if day else when
+
+
+def _range(low: float, high: float, mid: float) -> str:
+    """``low`` to ``high``, each named by its day only where that is not ``mid``'s."""
+    def one(at: float) -> str:
+        return _clock(at, day=_clock(at).split()[0] != _clock(mid).split()[0])
+    return f"{one(low)} to {one(high)}"
 
 
 def _work_html(w: dict[str, Any], now: float) -> str:
@@ -454,7 +462,7 @@ def _work_html(w: dict[str, Any], now: float) -> str:
         at = w.get("at") or now
         low, high = at + (w.get("seconds_left_low") or left), at + (w.get("seconds_left_high") or left)
         html_ += (f"<p>Pace: <b>{rate:,.1f}</b> work-hours per hour over the last hour &middot; "
-                  f"estimated finish <b>{_clock(at + left)}</b> <small>({_clock(low)} to {_clock(high)})</small>, "
+                  f"estimated finish <b>{_clock(at + left)}</b> <small>({_range(low, high, at + left)})</small>, "
                   f"about {_dur(max(0.0, at + left - now))} from now</p>")
     else:
         html_ += "<p>Pace: measuring (the finish shows once the scan has run ten minutes)</p>"

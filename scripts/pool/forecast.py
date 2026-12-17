@@ -8,10 +8,16 @@ day too gloomy early on.
 A lot's work is what it cost the last time any run screened it -- the
 standing lot times (``flats.ingest.batch.LotTimes``, one table that outlives
 run folders) -- times the cost ratio: what this run's lots have taken (its
-own book, ``<cache>/book.parquet``) over what the same lots took last time,
-measured once :data:`RATIO_MIN_LOTS` of them are done and 1.0 before. A lot
-the table does not hold is estimated from its area, as the bridge does. A
-lot this run has done counts what it took.
+own book, ``<cache>/book.parquet``) over what the same lots took last time.
+The ratio is read on the lots done most recently (those of the last hour,
+and at least :data:`RATIO_MIN_LOTS`; 1.0 until that many are done): it is
+not one number across a run (rel20 against rel19, 2026-12-17: 2.38 on the
+lots that took over 20 s, 1.4 on those under 5 s, 1.26 on the last 5,000
+done), and the lots left are the cheapest, like the latest done. Read over
+the same lots as the pace, the finish is the work left in last-time seconds
+over the last-time seconds done per hour, whatever this run's clock says. A
+lot the table does not hold is estimated from its area, as the bridge does.
+A lot this run has done counts what it took.
 
 - work total, done and left, in work-hours;
 - the pace: work-hours done per hour over the last hour (and the last
@@ -55,11 +61,14 @@ WINDOW = 3600.0
 SHORT_WINDOW = 1200.0
 #: A pace read over less than this (a run just started) is not given.
 MIN_WINDOW = 600.0
-#: How far a sum of past lot times strays from what the lots then take
-#: (rel19 -> rel20: about 7-11% over 500-5,000 lots, 2% over 50,000).
-WORK_SPREAD_SMALL = 0.10
-WORK_SPREAD_LARGE = 0.03
-LARGE_LEFT_LOTS = 20_000
+#: The finish's range: the work left this much under and over, at the faster
+#: and slower of the two paces. A sum of past lot times strays 7-11% over
+#: 500-5,000 lots and 2% over 50,000 (rel19 -> rel20), but the ratio drifts
+#: as the lots get cheaper, and the last chunks leave slots idle: wider late.
+SPREAD_LOW = 0.10
+SPREAD_HIGH = 0.20
+#: ... and the run's last chunks, which leave slots idle, add up to this, in seconds.
+TAIL_SECONDS = 900.0
 
 Times = Mapping[str, tuple[float, float]]  # TLID -> (acres, seconds)
 
@@ -98,9 +107,11 @@ def estimate(
         past[tlid] = last if last is not None else SECONDS_FLOOR + SECONDS_PER_ACRE * acres
     done = [t for t in past if t in done_at]
     took = {t: _held(own, t, area[t]) for t in done}
-    both = [t for t in done if known[t] and took.get(t) is not None]
+    both = sorted((t for t in done if known[t] and took.get(t) is not None), key=lambda t: done_at[t])
     ratio = 1.0
     if len(both) >= RATIO_MIN_LOTS:
+        recent = sum(1 for t in both if now - done_at[t] <= WINDOW)
+        both = both[-max(RATIO_MIN_LOTS, recent):]
         before = sum(past[t] for t in both)
         if before > 0:
             ratio = sum(took[t] for t in both) / before  # type: ignore[misc]
@@ -156,11 +167,10 @@ def estimate(
         "seconds_left_high": None,
     }
     if rate:
-        spread = WORK_SPREAD_LARGE if left_count >= LARGE_LEFT_LOTS else WORK_SPREAD_SMALL
         rates = [r for r in (rate, short) if r]
         out["seconds_left"] = left_s / rate
-        out["seconds_left_low"] = left_s * (1 - spread) / max(rates)
-        out["seconds_left_high"] = left_s * (1 + spread) / min(rates)
+        out["seconds_left_low"] = left_s * (1 - SPREAD_LOW) / max(rates)
+        out["seconds_left_high"] = left_s * (1 + SPREAD_HIGH) / min(rates) + (TAIL_SECONDS if left_count else 0.0)
     return out
 
 
