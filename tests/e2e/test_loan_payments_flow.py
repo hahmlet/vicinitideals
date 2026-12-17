@@ -202,3 +202,49 @@ def test_debt_drawer_fund_cap_roundtrip(logged_in_page: Page, base_url: str) -> 
     wait_for_htmx(page)
     _open_edit_drawer(page, "Tax-Exempt Bond", ready)
     assert page.locator(ready).input_value() == ""
+
+
+def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285: yearly fees charged on the loan — type a credit
+    enhancement fee that counts in coverage and a servicing fee that does not,
+    save, reopen; blanking a rate removes that fee."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E LoanFees {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Enhanced Bond")
+
+    row = f'{_D} [data-testid="annual-fees-row"]'
+    rate0 = f'{_D} input[name="source_fee_rate_0"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Enhanced Bond", ready)
+    # No fees yet: the block is folded shut.
+    assert page.locator(f"{row} details").get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.fill(f'{_D} input[name="source_fee_label_0"]', "Credit enhancement fee")
+    page.fill(rate0, "0.45")
+    page.fill(f'{_D} input[name="source_fee_label_1"]', "Servicing fee")
+    page.fill(f'{_D} input[name="source_fee_rate_1"]', "0.22")
+    page.select_option(f'{_D} select[name="source_fee_basis_1"]', "original")
+    page.uncheck(f'{_D} input[name="source_fee_counts_1"]')
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Enhanced Bond", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is not None
+    assert "(2)" in page.locator(f"{row} summary").inner_text()
+    assert float(page.locator(rate0).input_value()) == 0.45
+    assert page.locator(f'{_D} input[name="source_fee_label_1"]').input_value() == "Servicing fee"
+    assert page.locator(f'{_D} select[name="source_fee_basis_1"]').input_value() == "original"
+    assert page.locator(f'{_D} input[name="source_fee_counts_0"]').is_checked()
+    assert not page.locator(f'{_D} input[name="source_fee_counts_1"]').is_checked()
+
+    page.fill(f'{_D} input[name="source_fee_rate_1"]', "")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Enhanced Bond", ready)
+    assert "(1)" in page.locator(f"{row} summary").inner_text()
+    assert page.locator(f'{_D} input[name="source_fee_rate_1"]').input_value() == ""

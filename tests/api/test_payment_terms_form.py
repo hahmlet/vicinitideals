@@ -121,3 +121,30 @@ def test_fund_cap_fields() -> None:
                        ("total_finance_costs", "100")):
         assert parse_fund_caps_form(FormData([("source_fund_cap_group", group),
                                               ("source_fund_cap_pct", pct)])) == []
+
+
+def test_annual_fee_rows() -> None:
+    """FOLLOWUPS 285: yearly fees on the balance. A row without a rate is
+    dropped; an unticked box is a fee that does not count in coverage."""
+    from app.engines.loan_fees import fees_from_source
+    from app.services.model_builder_forms.capital_module import parse_annual_fees_form
+
+    form = FormData([
+        ("source_fee_label_0", "Credit enhancement fee"), ("source_fee_rate_0", "0.45"),
+        ("source_fee_basis_0", "outstanding"), ("source_fee_counts_0", "1"),
+        ("source_fee_label_1", ""), ("source_fee_rate_1", "0.22"),
+        ("source_fee_basis_1", "original"),
+        ("source_fee_label_2", "Typed but no rate"), ("source_fee_rate_2", ""),
+        ("source_fee_counts_2", "1"),
+    ])
+    fees = parse_annual_fees_form(form)
+    assert fees == [
+        {"label": "Credit enhancement fee", "rate_pct": 0.45, "basis": "outstanding",
+         "counts_in_coverage": True},
+        {"label": "Annual fee", "rate_pct": 0.22, "basis": "original",
+         "counts_in_coverage": False},
+    ]
+    # What is stored is what the engine reads.
+    assert [f.label for f in fees_from_source({"annual_fees": fees})] == [
+        "Credit enhancement fee", "Annual fee"]
+    assert parse_annual_fees_form(FormData([])) == []

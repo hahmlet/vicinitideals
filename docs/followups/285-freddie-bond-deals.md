@@ -73,7 +73,7 @@ the FLATS Primary Development Agent.
 Worktree `../vicinitideals-worktrees/freddie-fees`, branch `finance/freddie-fees`
 (off main 06c46874a, 12-17). One-click build (268) went live first, as ordered.
 
-### Slice 1 (outline area 4): annual fees on a loan's balance -- DESIGN, not built
+### Slice 1 (outline area 4): annual fees on a loan's balance -- BUILT 12-17, gate + release pending
 
 Setting: `source.annual_fees` = list of `{label, rate_pct, basis:
 "outstanding" | "original", counts_in_coverage: bool}`. Empty / absent =
@@ -101,3 +101,21 @@ coverage = the minimum).
 The same sizer blocks are where slice 2 (lender NOI replaces `noi_annual`
 for sizing only) and slice 3 (value = lesser of appraised and cost; sizing on
 the amortizing payment during IO; sizing-rate add-on) plug in.
+
+Slice 1 as built (12-17): engine `app/engines/loan_fees.py` + hooks in
+`cashflow.py` (`_loan_fees`, `_fee_factor`, `_loan_fee_charges`,
+`_loan_fee_items_by_month`, `_counted_fees_operation_monthly`); loan cost
+summary gains `all_in_with_fees_pct`; debt drawer rows + parser
+(`parse_annual_fees_form`); FINANCIAL_MODEL 2.17. Tests:
+`tests/engines/test_loan_fees.py` (10), `tests/api/test_payment_terms_form.py`,
+E2E `test_debt_drawer_annual_fees_roundtrip`. All 468 engine tests + DBC
+rebuild unchanged. Left out on purpose (see 2.17 "Not included"): fees in
+reserve sizing / lease-up carry / interest reserve; per-fee start and end
+(slice 9). Reserve question for Steph only if a precedent rebuild shows the
+gap matters.
+
+NEXT: slice 2 = lender-underwritten NOI (outline areas 1 + 2). Plug-in point:
+`noi_annual` and `noi_by_period` inside `_auto_size_debt_modules` (the
+dscr_capped / dual_constraint blocks ~4640-4800) -- a per-loan underwriting
+NOI for sizing only. Then slice 3: value = lesser of appraised and cost for
+the LTV test, sizing-rate add-on, amortizing payment during IO.

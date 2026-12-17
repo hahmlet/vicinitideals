@@ -82,6 +82,34 @@ def parse_fund_caps_form(form) -> list[dict]:
     return [{"buckets": [group], "max_pct": float(pct)}]
 
 
+#: Fee rows the debt drawer offers (FOLLOWUPS 285).
+ANNUAL_FEE_ROWS = 5
+
+
+def parse_annual_fees_form(form) -> list[dict]:
+    """``source.annual_fees`` from the drawer (FOLLOWUPS 285): yearly fees
+    charged on the loan's balance. A row without a rate is dropped; [] = none.
+    Normalised by the engine's own reader so the two never disagree."""
+    from app.engines.loan_fees import fees_from_source
+
+    rows = []
+    for i in range(ANNUAL_FEE_ROWS):
+        rate = _fd(form.get(f"source_fee_rate_{i}"))
+        if rate is None:
+            continue
+        rows.append({
+            "label": str(form.get(f"source_fee_label_{i}") or "").strip(),
+            "rate_pct": float(rate),
+            "basis": (form.get(f"source_fee_basis_{i}") or "outstanding").strip(),
+            "counts_in_coverage": form.get(f"source_fee_counts_{i}") in ("1", "on", "true"),
+        })
+    return [
+        {"label": f.label, "rate_pct": float(f.rate_pct), "basis": f.basis,
+         "counts_in_coverage": f.counts_in_coverage}
+        for f in fees_from_source({"annual_fees": rows})
+    ]
+
+
 def parse_payments_form(form) -> dict:
     """``carry.payments`` from the drawer fields; {} when all defaults."""
     out: dict = {}
@@ -258,6 +286,9 @@ async def save_capital_module(
         _caps = parse_fund_caps_form(form)
         if _caps:
             source_d["fund_caps"] = _caps
+        _fees = parse_annual_fees_form(form)
+        if _fees:
+            source_d["annual_fees"] = _fees
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -425,7 +456,7 @@ async def save_capital_module(
             if not _payments_section_present:
                 if (row.carry or {}).get("payments"):
                     carry_d["payments"] = (row.carry or {})["payments"]
-                for _k in ("issue_price_pct", "leftover_cash", "fund_caps") + _COVERAGE_KEYS:
+                for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Engine-written coverage outputs survive an edit until the next compute.

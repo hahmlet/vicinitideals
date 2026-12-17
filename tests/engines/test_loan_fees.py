@@ -269,3 +269,17 @@ async def test_an_empty_fee_list_is_no_fees(session: AsyncSession) -> None:
     empty_id, empty = await _seed(session, {"annual_fees": []})
     assert empty["amount"] == plain["amount"]
     assert await _dscr(session, empty_id) == await _dscr(session, plain_id)
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_loan_cost_summary_reports_the_rate_with_fees(session: AsyncSession) -> None:
+    _id0, plain = await _seed(session, {})
+    _id1, feed = await _seed(session, {"annual_fees": [{**CE, "counts_in_coverage": False}]})
+    assert "all_in_with_fees_pct" not in plain["loan_cost"]
+    cost = feed["loan_cost"]
+    # 0.45% a year on the balance: the all-in rate rises by about that much.
+    lift = D(str(cost["all_in_with_fees_pct"])) - D(str(cost["all_in_tic_pct"]))
+    assert D("0.40") < lift < D("0.50"), cost
+    assert cost["total_annual_fees"] > 0
+    assert cost["all_in_tic_pct"] == plain["loan_cost"]["all_in_tic_pct"]

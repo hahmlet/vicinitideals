@@ -1964,19 +1964,38 @@ def _write_loan_costs(capital_modules: list, use_lines: list, phases: list) -> N
         starts = {m.id: _loan_start_abs_month(m, phases) for m in members}
         first = min(starts.values())
         flows: dict[int, list[Decimal]] = {}
+        fee_flows: dict[int, Decimal] = {}
         par = fc = oid = ZERO
         for m in members:
-            par += _to_decimal((m.source or {}).get("amount"))
+            m_par = _to_decimal((m.source or {}).get("amount"))
+            par += m_par
             f, o = _costs(m)
             fc += f
             oid += o
-            for month, i, p in _full_term_payments(m, phases, mm):
+            payments = _full_term_payments(m, phases, mm)
+            for month, i, p in payments:
                 slot = flows.setdefault(starts[m.id] - first + month, [ZERO, ZERO])
                 slot[0] += i
                 slot[1] += p
+            fees = _loan_fees(m)
+            if fees and payments:
+                # Fees over the same full term, on the balance left after
+                # each principal payment (FOLLOWUPS 285).
+                repaid = {month: p for month, _i, p in payments}
+                balance = m_par
+                for month in range(payments[-1][0] + 1):
+                    charge = sum(
+                        ((m_par if fee.basis == "original" else balance) * fee.monthly_rate
+                         for fee in fees), ZERO,
+                    )
+                    if charge > ZERO:
+                        key = starts[m.id] - first + month
+                        fee_flows[key] = fee_flows.get(key, ZERO) + charge
+                    balance = max(ZERO, balance - repaid.get(month, ZERO))
         summary = _loan_cost_summary(
             [_LCPayment((mo + 1) / 12, i, p) for mo, (i, p) in sorted(flows.items())],
             par=par, issue_discount=oid, other_costs=fc,
+            annual_fees=[((mo + 1) / 12, a) for mo, a in sorted(fee_flows.items())],
         )
         issue = _payment_terms_from_carry(members[0].carry or {}).linked_issue
         for m in members:

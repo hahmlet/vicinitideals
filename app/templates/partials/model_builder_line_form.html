@@ -1158,6 +1158,7 @@ function ulTimingChanged(val) {
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;font-size:13px">
         {%- macro _rate(lbl, v) %}<div>{{ lbl }}: <strong>{{ '%.3f%%' | format(v | float) if v is not none else '—' }}</strong></div>{% endmacro -%}
         {{ _rate('All-in rate (TIC)', _lc_cost.get('all_in_tic_pct')) }}
+        {% if _lc_cost.get('all_in_with_fees_pct') is not none %}{{ _rate('All-in with yearly fees', _lc_cost.get('all_in_with_fees_pct')) }}{% endif %}
         {{ _rate('Yield before finance costs', _lc_cost.get('arbitrage_yield_pct')) }}
         {{ _rate('Net interest cost', _lc_cost.get('nic_pct')) }}
         {{ _rate('Average coupon', _lc_cost.get('average_coupon_pct')) }}
@@ -1168,6 +1169,36 @@ function ulTimingChanged(val) {
     </div>
   </div>
   {% endif %}
+  {# Yearly fees on the balance (FOLLOWUPS 285): credit enhancement, servicing, trustee... #}
+  {%- set _fees = src.get('annual_fees') if src.get('annual_fees') is sequence and src.get('annual_fees') is not string else [] -%}
+  <div class="form-row" data-testid="annual-fees-row">
+    <div class="form-field">
+      <details {% if _fees %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">Yearly fees charged on the loan{% if _fees %} ({{ _fees | length }}){% endif %}</summary>
+        <div style="display:grid;grid-template-columns:minmax(0,2fr) 90px minmax(0,1.3fr) auto;gap:4px 8px;align-items:center;font-size:13px;margin-top:6px">
+          <div class="form-hint" style="margin:0">Fee</div><div class="form-hint" style="margin:0">% a year</div>
+          <div class="form-hint" style="margin:0">Charged on</div><div class="form-hint" style="margin:0">Counts in coverage</div>
+          {% for i in range(5) %}
+          {%- set _f = _fees[i] if i < (_fees | length) else {} -%}
+          <input class="form-input" type="text" name="source_fee_label_{{ i }}" maxlength="80"
+                 data-testid="fee-label-{{ i }}" value="{{ _f.get('label', '') }}"
+                 placeholder="{{ ['Credit enhancement fee', 'Servicing fee', 'Trustee fee', 'Issuer fee', 'Other yearly fee'][i] }}">
+          <input class="form-input" type="number" name="source_fee_rate_{{ i }}" step="0.001" min="0" max="25"
+                 data-testid="fee-rate-{{ i }}" value="{{ _f.get('rate_pct') if _f.get('rate_pct') is not none else '' }}" placeholder="—">
+          <select class="form-select" name="source_fee_basis_{{ i }}" data-testid="fee-basis-{{ i }}">
+            <option value="outstanding" {% if _f.get('basis') != 'original' %}selected{% endif %}>Balance still owed</option>
+            <option value="original" {% if _f.get('basis') == 'original' %}selected{% endif %}>Original loan amount</option>
+          </select>
+          <label style="display:flex;align-items:center;gap:4px;white-space:nowrap">
+            <input type="checkbox" name="source_fee_counts_{{ i }}" value="1" data-testid="fee-counts-{{ i }}"
+                   {% if not _f or _f.get('counts_in_coverage') is not false %}checked{% endif %}> yes
+          </label>
+          {% endfor %}
+        </div>
+        <div class="form-hint">Paid every month the loan makes payments, on top of interest and principal. A fee that counts in coverage is treated as debt service when the loan is sized and tested, so it makes the loan smaller. Leave the rate blank for no fee.</div>
+      </details>
+    </div>
+  </div>
   {# Funding limit (FOLLOWUPS 250 F): the most of one cost group this loan may pay. #}
   {%- set _fc = (src.get('fund_caps') or [{}])[0] if src.get('fund_caps') is sequence else {} -%}
   {%- set _fc_group = (_fc.get('buckets') or [''])[0] if _fc else '' -%}

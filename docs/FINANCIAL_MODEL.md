@@ -1098,6 +1098,68 @@ average life, duration (`app/engines/loan_cost.py`).
   all-in TIC; the issue discount is the loan's OID Use.
 - Not built: an earnings-yield cap on reserve earnings (arbitrage
   restriction feeding §3 reserve earnings).
+- With annual fees (§2.17) the summary adds `all_in_with_fees_pct` (every
+  payment and every fee against the cash received) and `total_annual_fees`.
+
+### 2.17 Annual fees charged on a loan's balance (Dec 2026, FOLLOWUPS 285)
+
+Any scheduled debt Source can carry ongoing fees that are a percent of the
+loan itself: a credit enhancement (guaranty) fee, servicing, a trustee or
+issuer annual fee, a letter-of-credit fee. Generic — nothing is tied to one
+lender, and the rates are settings. Engine `app/engines/loan_fees.py`.
+
+`source.annual_fees` is a list (at most 12) of:
+
+| Key | Values | Default |
+|---|---|---|
+| `label` | text | "Annual fee" |
+| `rate_pct` | percent a year, > 0 (capped at 25) | — (no rate = no fee) |
+| `basis` | `outstanding` (balance at the start of the month), `original` (face amount) | `outstanding` |
+| `counts_in_coverage` | true / false | true |
+
+**Defaults change nothing.** No list, or an empty one, charges nothing and
+never enters the fee math; the DBC rebuild and every engine test pass
+untouched.
+
+**Math.** A fee accrues monthly at `rate / 12` on its basis, in the months
+the loan makes payments (carry `io_only` or `pi`), on the same balance path
+the cash flow pays (`_loan_fee_charges` lays any loan on
+`build_loan_schedule`). Months whose interest is pre-funded (interest
+reserve, capitalized interest) carry no fee. Loans paid from leftover cash
+(§2.13) carry none.
+
+**Cash.** Every fee, counted or not, is paid with debt service: the
+period's `debt_service` includes it, and each fee is its own line item
+(category `debt_service`, label `{loan} — {fee}`, `adjustments.loan_fee`).
+The "Debt Service" placeholder line item holds the rest, so the category
+still sums to the row.
+
+**Coverage (`counts_in_coverage`).** A lender that counts its fees sizes on
+a payment of `P × (payment factor + Σ rate / 12)`:
+
+- stabilized-year cap (`dscr_capped`, `dual_constraint`): closed form
+  `P = NOI / DSCR / 12 / (factor + fee factor)` — debt service is linear in
+  `P`. With no counted fee the existing solve runs, unchanged.
+- every-loan-year test (§2.8.1): each year's fee on that year's balance
+  joins `_loan_year_ds_per_dollar`, so the cap, the binding year and the
+  coverage table all include it.
+- a fixed loan's counted fees join `_sum_fixed_debt_ds_annual` (the debt an
+  auto-sized loan must also cover).
+- the reported DSCR divides by operating debt service plus counted fees on
+  the full balance (`_counted_fees_operation_monthly`), so it reads the
+  coverage the loan was sized to.
+
+An uncounted fee changes none of those; it is only cash paid.
+
+**Not included (deliberately, for now).** Fees do not enter reserve sizing
+(a debt service reserve covers principal and interest), the gap-fill
+lease-up carry, the interest reserve, or the bond cost measures other than
+the two keys above. A fee with its own start or end (a letter-of-credit fee
+that stops when the enhancer changes) waits for the forward-commitment
+slice.
+
+**In the app:** debt drawer → "Yearly fees charged on the loan" (five rows:
+fee, % a year, charged on, counts in coverage).
 
 ---
 
