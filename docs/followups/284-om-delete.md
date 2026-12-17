@@ -1,4 +1,6 @@
-# 283. Delete an OM from the inbox
+# 284. Delete an OM from the inbox
+
+Was numbered 283 until 12-16 (another item took 283 the same day); code comments still say 283.
 
 [Claude] [scan: NO] -- asked 2026-12-16 ("add a "delete" button for OM import so
 we can delete dupes").
