@@ -28,3 +28,8 @@ its size alone only 0.04. Sums from per-lot times, scaled by the code-cost ratio
 2%; 50-lot chunks 22% median error vs 38% from size. Lots over 3 acres are 0.7% of lots but 11% of the time. So: ONE standing per-lot
 time that outlives run folders (today each run's book.parquet starts empty), updated every time a lot is screened, read by every
 forecast and by the bridge's ordering; size is only the fallback for a lot never timed. A scope's estimate = sum over its list.
+
+**Steph 12-17: measure progress in work, not lots.** The dashboard's headline unit becomes estimated machine-hours (sum of each lot's
+standing time x cost ratio): "X of Y work-hours done", with lots as the secondary line. rel20 at ~21:00Z 12-17: 79% of lots done but
+~93% of the work (683 of ~734 CPU-h). Throughput is shown in the same unit (work-hours per hour; rel20 ~15-20 before the laptops
+joined, ~28-30 after), so finish = work left / that rate.
