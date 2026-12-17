@@ -14,6 +14,9 @@ _SPEC = importlib.util.spec_from_file_location(
     "replay_memory", Path(__file__).resolve().parents[2] / "scripts" / "pool" / "replay_memory.py")
 replay_memory = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(replay_memory)
+_MEMLOG = importlib.util.spec_from_file_location("memlog", Path(_SPEC.origin).with_name("memlog.py"))
+memlog = importlib.util.module_from_spec(_MEMLOG)
+_MEMLOG.loader.exec_module(memlog)
 
 TOTAL = 13978  # a laptop's 13.65 GB, in MB
 
@@ -59,3 +62,19 @@ def test_reading_skips_a_cut_line_and_other_scans(tmp_path):
     path.write_text("\n".join([json.dumps(reading(10.0, 5.0)), json.dumps(reading(99.0, 5.0)), '{"t": 1']),
                     encoding="utf-8")
     assert [r["t"] for r in replay_memory.read(path, since=50.0)] == [99.0]
+
+
+def test_a_record_that_took_every_worker_as_idle_can_still_be_played():
+    rows = [reading(5.0 * n, 1.8) for n in range(10)]
+    for r in rows:
+        for w in r["w"]:
+            w[3] = 0
+    assert replay_memory.replay(rows)["dips_the_rule_acts_in"] == 0
+    assert replay_memory.replay(rows, all_working=True)["dips_the_rule_acts_in"] == 1
+
+
+def test_a_worker_is_working_by_the_cpu_it_used():
+    seen: dict = {}
+    assert memlog.working(7, 1000, 0.0, seen)
+    assert memlog.working(7, 1480, 5.0, seen)
+    assert not memlog.working(7, 1490, 10.0, seen)

@@ -45,10 +45,15 @@ def read(path: Path, since: float = 0.0, until: float = float("inf")) -> list[di
 
 
 def replay(readings: Sequence[Mapping[str, Any]], *, cores: int | None = None, reserve: float = MACHINE_RESERVE_GB,
-           patience: float | None = None) -> dict[str, Any]:
-    """What the rule would have done with one machine's readings."""
+           patience: float | None = None, all_working: bool = False) -> dict[str, Any]:
+    """What the rule would have done with one machine's readings.
+
+    ``all_working`` takes every recorded worker as working: records made before
+    2026-12-17 read that off the process title, which says 0 of them."""
     if not readings:
         return {"readings": 0}
+    if all_working:
+        readings = [{**r, "w": [[*w[:3], 1] for w in r["w"]]} for r in readings]
     total = readings[0]["total"] / 1024
     line = RAY_KILL_SHARE * total
     watch = MemoryWatch(total_gb=total, reserve_gb=reserve)
@@ -124,12 +129,14 @@ def main(argv: Iterable[str] | None = None) -> None:
     ap.add_argument("--until", type=datetime.fromisoformat)
     ap.add_argument("--reserve", type=float, default=MACHINE_RESERVE_GB)
     ap.add_argument("--patience", type=float)
+    ap.add_argument("--all-working", action="store_true", help="for records made before 2026-12-17")
     args = ap.parse_args(list(argv) if argv is not None else None)
     cores = {k: int(v) for k, _, v in (x.partition("=") for x in args.cores)}
     since = args.since.timestamp() if args.since else 0.0
     until = args.until.timestamp() if args.until else float("inf")
     for path in sorted(args.where.glob("*.jsonl")):
-        got = replay(read(path, since, until), cores=cores.get(path.stem), reserve=args.reserve, patience=args.patience)
+        got = replay(read(path, since, until), cores=cores.get(path.stem), reserve=args.reserve, patience=args.patience,
+                     all_working=args.all_working)
         print(json.dumps({"machine": path.stem, **got}, indent=1))
 
 
