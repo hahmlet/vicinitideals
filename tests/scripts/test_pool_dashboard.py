@@ -161,3 +161,50 @@ def test_counts_show_under_the_names_on_the_page():
     got = dash._named(scan, {"pool-laptop2": "predator", "lot-analysis": "server"})
     assert got["by_machine"] == {"predator": 3, "server": 2, "stranger": 1}
     assert got["last_hour_by_machine"] == {"predator": 1}
+
+
+def test_a_bridge_is_forecast_from_its_own_files(tmp_path: Path, monkeypatch):
+    ps = (" 5 60 /venv/bin/python -m flats.ingest.quadfit --s4 /d/s4.parquet --out /r/rel21/new --pool auto "
+          "--cache /r/rel21/bridge_cache --lot-times /r/times.parquet --chunk-size 50\n"
+          " 6 60 /venv/bin/python -m flats.ingest.quadfit --s4 /d/s4.parquet --out /r/b/new --tlid-file scan.txt\n"
+          " 7 60 /venv/bin/python -m flats.ingest.quadfit --s4 /d/s4.parquet --out /r/c/new --jurisdiction x\n")
+    full, scoped, cut = dash.parse_ps(ps)
+    assert (full["python"], full["s4"], full["cache"], full["lot_times"]) == (
+        "/venv/bin/python", "/d/s4.parquet", "/r/rel21/bridge_cache", "/r/times.parquet")
+    args = dash.forecast_args(full, 443_786)
+    assert args[:2] == ["/venv/bin/python", str(dash.FORECAST)]
+    assert Path(args[args.index("--lot-times") + 1]) == Path("/r/times.parquet")
+    assert args[args.index("--to-screen") + 1] == "443786" and "--tlid-file" not in args
+    # No --cache: the bridge's default beside --out; no --lot-times: its environment, else the pool's table.
+    monkeypatch.setattr(dash.os, "readlink", lambda p: "/r/b")
+    monkeypatch.setattr(dash, "_environ", lambda pid, name: None)
+    args = dash.forecast_args(scoped, None)
+    assert Path(args[args.index("--cache") + 1]) == Path("/r/b/bridge_cache")
+    assert Path(args[args.index("--lot-times") + 1]) == dash.LOT_TIMES
+    assert Path(args[args.index("--tlid-file") + 1]) == Path("/r/b/scan.txt") and "--to-screen" not in args
+    monkeypatch.setattr(dash, "_environ", lambda pid, name: "/env/times.parquet")
+    args = dash.forecast_args(scoped, None)
+    assert Path(args[args.index("--lot-times") + 1]) == Path("/env/times.parquet")
+    assert dash.forecast_args(cut, None) is None  # a scan cut by place has no list to read
+
+
+def test_the_page_leads_with_work_done_and_the_finish():
+    work = {"at": 0.0, "work_total_h": 734.0, "work_done_h": 683.0, "rate_h_per_h": 29.5, "seconds_left": 6000.0,
+            "seconds_left_low": 5400.0, "seconds_left_high": 7000.0, "ratio": 1.9, "ratio_lots": 352_467}
+    snap = {"updated": 0, "machines": [], "planned": [],
+            "scans": [{"name": "rel20_full", "kind": "full", "pool": True, "elapsed_s": 3600, "chunks_total": 8876,
+                       "chunks_done": 7052, "per_hour": 200.0, "lots_total": 443_786, "lots_done": 352_600,
+                       "by_machine": {}, "last_hour_by_machine": {}, "stages": [], "work": work}]}
+    page = dash.render(snap)
+    assert "<b>683</b> of about 734 work-hours done (93%)" in page
+    assert "<b>29.5</b> work-hours per hour" in page and "estimated finish <b>" in page
+    assert "1h 40m from now" in page and "1.90&times;" in page and "352,467 lots" in page
+    assert "Batches: <b>7,052</b> of 8,876" in page and "<b>352,600</b> of 443,786 screened" in page
+    assert "left at that pace" not in page
+    # A forecast that failed before its first result leaves the batch line as it was.
+    snap["scans"][0]["work"] = {"error": "boom"}
+    assert "left at that pace" in dash.render(snap)
+
+
+def test_the_finish_reads_on_the_teams_clock():
+    assert dash._clock(0.0) in ("Wed 4:00 PM", "Thu 12:00 AM")  # Pacific, or the machine's clock without zone data
