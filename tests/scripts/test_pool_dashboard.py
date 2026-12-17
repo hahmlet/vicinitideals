@@ -53,6 +53,31 @@ def test_the_log_gives_the_last_announced_total_and_stages():
     assert dash.parse_log("bridge: 10 lots in 1 chunks, 1 processes\n")["costliest_first"] is False
 
 
+def test_a_smokes_total_is_not_the_full_scans():
+    smoke = "== smoke start x\nbridge: 26 lots in 8 chunks, 1 processes, costliest first\n== smoke end x\n"
+    assert dash.parse_log(smoke)["chunks_total"] == 8
+    got = dash.parse_log(smoke + "== bridge start x\n== bridge attempt 1 (slots a=7) x\n")
+    assert got["chunks_total"] is None and got["lots_total"] is None and got["costliest_first"] is True
+
+
+def test_an_unannounced_total_is_estimated_from_the_batch_numbers(tmp_path: Path, monkeypatch):
+    parts = tmp_path / "rel" / "new" / "parts"
+    parts.mkdir(parents=True)
+    for n in (3, 8887):
+        (parts / f"{n:05d}.parquet").write_bytes(b"x")
+    log = tmp_path / "run.log"
+    log.write_text("bridge: 26 lots in 8 chunks, 1 processes, costliest first\n== bridge start x\n")
+    monkeypatch.setattr(dash.os, "readlink", lambda _p: str(log))
+    got = dash.scan_status({"pid": 1, "out": str(parts.parent), "pool": True}, (parts / "00003.parquet").stat().st_mtime)
+    assert got["chunks_total"] == 8888 and got["total_is_estimate"] and got["seconds_left"] > 0
+    page = dash.render({"updated": 0, "machines": [], "scans": [got], "planned": []})
+    assert "of about 8,888 batches" in page
+
+
+def test_busy_is_read_from_cpu_use_not_the_process_title():
+    assert "_Screener\\.screen" not in dash.PROBE and "/proc/$p/stat" in dash.PROBE
+
+
 def test_parts_count_by_machine_and_pace(tmp_path: Path):
     parts = tmp_path / "parts"
     parts.mkdir()

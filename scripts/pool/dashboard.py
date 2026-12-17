@@ -47,10 +47,20 @@ PORT = int(os.environ.get("POOL_DASH_PORT", "8766"))
 REFRESH = 15
 PACE_WINDOW = 3600.0
 
+# A screener is busy when it used at least a quarter of a CPU over two seconds. Its process title is
+# no guide: the memory meter's calls reset "ray::_Screener.screen" to "ray::_Screener" mid-batch, and
+# the page then showed 0 busy on machines at full load (2026-12-17).
+_TICKS = ("t() { for p in $(pgrep -f '^ray::_Screener'); do "
+          "awk -v p=$p '{print p, $14+$15}' /proc/$p/stat 2>/dev/null; done; }; ")
+_BUSY = ("a=$(t); sleep 2; b=$(t); printf '%s\\n--\\n%s\\n' \"$a\" \"$b\" | "
+         "awk '$1==\"--\"{n=1;next} !n{x[$1]=$2;next} ($1 in x)&&$2-x[$1]>=50{c++} END{print c+0}'; ")
+
 # One shell line per machine: load, threads, memory, screening slots, the pool service, CPUs lent, uptime.
 PROBE = (
+    _TICKS +
     "cat /proc/loadavg; nproc; free -m | awk 'NR==2{print $2, $7}'; "
-    "ps -eo args | grep -c '^ray::_Screener'; ps -eo args | grep -c '^ray::_Screener\\.screen'; "
+    "ps -eo args | grep -c '^ray::_Screener'; "
+    + _BUSY +
     "systemctl is-active flats-pool 2>/dev/null | head -1; "
     "(grep -s '^CPUS=' /etc/flats-pool.env | cut -d= -f2) || true; echo; cut -d' ' -f1 /proc/uptime"
 )
@@ -152,19 +162,26 @@ def parse_ps(text: str) -> list[dict[str, Any]]:
 
 
 def parse_log(text: str) -> dict[str, Any]:
-    """The chunk total the bridge announced last, and the run's stage lines."""
+    """The chunk total the running step announced, and the run's stage lines.
+
+    One log holds several bridges in turn (a smoke, then the full scan), so a total counts only
+    until the next step or attempt starts: python holds its output back, and the full scan's own
+    line can be hours late.
+    """
     total = lots = None
     costliest = False
     for m in re.finditer(r"bridge: ([\d,]+) lots in ([\d,]+) chunks([^\n]*)", text):
         lots, total = int(m.group(1).replace(",", "")), int(m.group(2).replace(",", ""))
         costliest = "costliest first" in m.group(3)
+        if re.search(r"^== .*\b(start|attempt)\b", text[m.end():], re.MULTILINE):
+            lots = total = None
     stages = [ln.strip() for ln in text.splitlines() if ln.startswith("== ")]
     return {"chunks_total": total, "lots_total": lots, "stages": stages[-6:], "costliest_first": costliest}
 
 
 def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW) -> dict[str, Any]:
     """Chunks written so far, by machine, and the pace over the last ``window`` seconds."""
-    done = recent = 0
+    done = recent = highest = 0
     by_part: dict[int, str] = {}
     pool_file = parts / "pool.jsonl"
     if pool_file.exists():
@@ -183,6 +200,7 @@ def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW) -> dict
             if not (entry.name.endswith(".parquet") and stem.isdigit()):
                 continue
             done += 1
+            highest = max(highest, int(stem) + 1)
             who = by_part.get(int(stem), "137 (local)" if not by_part else "?")
             machines[who] = machines.get(who, 0) + 1
             if now - entry.stat().st_mtime <= window:
@@ -190,7 +208,8 @@ def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW) -> dict
                 recent_by[who] = recent_by.get(who, 0) + 1
     per_hour = recent * 3600.0 / window
     return {"chunks_done": done, "by_machine": dict(sorted(machines.items())),
-            "last_hour_by_machine": dict(sorted(recent_by.items())), "per_hour": per_hour}
+            "last_hour_by_machine": dict(sorted(recent_by.items())), "per_hour": per_hour,
+            "highest": highest}
 
 
 def scan_status(bridge: dict[str, Any], now: float) -> dict[str, Any]:
@@ -207,12 +226,19 @@ def scan_status(bridge: dict[str, Any], now: float) -> dict[str, Any]:
             log = parse_log(fh.read().decode("utf-8", errors="replace"))
     prog = parts_progress(out / "parts", now) if out else {"chunks_done": 0, "by_machine": {}, "per_hour": 0.0,
                                                           "last_hour_by_machine": {}}
+    # Batches run costliest first, not in number order, so the highest number written soon sits close
+    # to the total; it stands in until the scan's own line reaches the log.
+    highest = prog.pop("highest", 0)
+    guessed = log["chunks_total"] is None and log["costliest_first"] and highest > 0
+    if guessed:
+        log["chunks_total"] = highest
     total = log["chunks_total"]
     left = None
     if total is not None and prog["per_hour"] > 0:
         left = max(0, total - prog["chunks_done"]) / prog["per_hour"] * 3600.0
     name = out.parent.name if out and out.name in ("new", "out", "tbase", "base") else (out.name if out else "?")
     return {**bridge, **log, **prog, "name": name, "log": log_path, "seconds_left": left,
+            "total_is_estimate": guessed,
             "kind": "sample" if bridge.get("tlid_file") else "full"}
 
 
@@ -281,7 +307,7 @@ def render(snap: dict[str, Any]) -> str:
         total, done = s.get("chunks_total"), s.get("chunks_done", 0)
         pct = 100.0 * done / total if total else 0.0
         bar = (f'<div class="bar"><div style="width:{min(pct, 100):.1f}%"></div></div>'
-               f"<p><b>{done:,}</b> of {total:,} batches ({pct:.1f}%)" if total else
+               f"<p><b>{done:,}</b> of {'about ' if s.get('total_is_estimate') else ''}{total:,} batches ({pct:.1f}%)" if total else
                f"<p><b>{done:,}</b> batches done (total not announced yet)")
         bar += (f" &middot; {s.get('per_hour', 0):.0f} batches in the last hour"
                 f" &middot; about <b>{_dur(s.get('seconds_left'))}</b> left at that pace"
