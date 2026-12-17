@@ -9,3 +9,6 @@ From the rel19 move read (../vicinitideals-worktrees/rel19-move-reader.md) and l
   rulings-1209 lane (street-side yard). Read whether the RED is right.
 - Someday: 11 named Beaverton lots stay RED (not YELLOW) because rel19-fix kept STRIP_HELD_REACH at 3 (reach 6 cost ~20% run time).
 
+- 2026-12-16: 52E08A05600 DROPPED. A 12 ft lane IS drawn ("no lane" above is wrong); Molalla's 10 stalls need an 85 ft row, the lot is 70 ft wide at the front, so even an L leaves
+  the building ~80 ft back against a 20 ft maximum. Only 20 lots statewide share the shape. Two facing rows (item 282) is the one arrangement that might open it.
+  52E08A05300: rel21's corner search should cover it; check in the run.
