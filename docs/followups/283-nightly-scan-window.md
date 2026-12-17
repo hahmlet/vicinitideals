@@ -31,3 +31,8 @@ is not stuck behind a long one. Dashboard lot count is LIVE (pool session, flats
 `<out>/scope.json` beside `scope.txt` is the dashboard's file (path sent to the pool session). Full re-screen owed when: tool says full;
 a data refresh with no touched-lot list; a failed check; a hand scope since the last full; 14 scoped scans or 14 days. Note
 `splice.MAX_SPLICES` is 10 (raise to 14 or let the days decide). Open: Steph's answers on 244(b).
+
+**Steph 2026-12-17 answers:** (1) main-path packages: hand scope + safety net (green guard, control sample, `reach check`), not a
+full scan; (2) recorder ON for the next full scan; (3) full re-screen stays every two weeks (monthly only after three clean full scans).
+Full gate on 8dc3bf1c3 started 12-17 (`../vicinitideals-worktrees/scope-by-reach-gate.log`). Dashboard reads `<scope dir>/scan.txt`
++ scope.json (pool session, flats/dash-scope 292b6c26d): pass the bridge `<scope dir>/scan.txt` directly.
