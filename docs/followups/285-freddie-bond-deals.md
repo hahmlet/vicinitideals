@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) built 12-17. Next: slice 4, replacement reserve opening deposit + tax escrow. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Next: juniors + the precedent rebuild, waiting on the official statements. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -150,7 +150,7 @@ now stops its after-request event; the browser test removes its presets even
 when a check fails (two leftover "E2E preset ..." rows from the failed runs
 are swept by its next run).
 
-### Slice 3 (outline area 3): the lender's own sizing tests -- BUILT 12-17, gate + release pending
+### Slice 3 (outline area 3): the lender's own sizing tests -- LIVE 12-17 (58e585893; gate app 3,155 / flats 12,935, smoke, prod E2E test_loan_payments_flow 7/7)
 
 Branch `finance/freddie-sizing` (same worktree). Engine
 `app/engines/sizing_tests.py` (`source.sizing_tests` -> `source.sizing_summary`).
@@ -174,7 +174,7 @@ closing costs? Both readings are a pick today. (b) Whether the Freddie sizing
 rate really folds every fee into the rate, or adds some on top. (c) No
 combined senior + junior loan-to-value test yet (slice 5, with the juniors).
 
-### Refinance check (outline area 5, the "new output") -- BUILT 12-17 with slice 3
+### Refinance check (outline area 5, the "new output") -- LIVE 12-17 with slice 3 (58e585893)
 
 Same branch. Engine `app/engines/refi_test.py` (`source.refi_test` ->
 `source.refi_test_result`): balance owed at the end of the lender's

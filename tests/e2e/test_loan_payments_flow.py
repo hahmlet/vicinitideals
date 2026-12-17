@@ -343,9 +343,12 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert page.locator(f'{_D} [data-testid="st-payment"]').input_value() == "amortizing"
     assert page.locator(f'{_D} [data-testid="st-amort_years"]').input_value() == "35"
     assert float(page.locator(f'{_D} [data-testid="st-rate_addon_pct"]').input_value()) == 0.25
-    assert page.locator(f'{_D} [data-testid="st-appraised_value"]').input_value() == "1250000"
+    # Dollar boxes are shown with thousands separators.
+    appraised = page.locator(f'{_D} [data-testid="st-appraised_value"]').input_value()
+    assert appraised.replace(",", "") == "1250000"
     assert page.locator(f'{_D} [data-testid="st-value_cap"]').input_value() == "purchase_price"
     assert page.locator(f"{refi} details").get_attribute("open") is not None
     assert page.locator(f'{_D} [data-testid="rt-at_year"]').input_value() == "10"
     assert float(page.locator(f'{_D} [data-testid="rt-rate_pct"]').input_value()) == 7
-    assert float(page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()) == 18500
+    added_tax = page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()
+    assert float(added_tax.replace(",", "")) == 18500
