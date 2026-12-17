@@ -125,7 +125,10 @@ LINE_ITEM_INSTRUCTIONS = (
     "current rent (vacant, a model, the manager's, printed as $0 or left "
     "blank) goes on a line of its own "
     "with the rent part empty and its market rent, if printed, as the fifth "
-    "part (e.g. `unit | 2/1.5 ; 1 ; 931 ; ; $1,499`); never leave such a unit out.\n"
+    "part (e.g. `unit | 2/1.5 ; 1 ; 931 ; ; $1,499`); never leave such a unit out. "
+    "When the current rent is printed only as a range, copy the range as the rent "
+    "and the line's own current monthly total, if printed, as a sixth part (e.g. "
+    "`unit | Studio ; 3 ; 400 ; $995 - $1,195 ; $1,195 ; $3,285`).\n"
     "- income | income as printed ; annual amount as printed\n"
     "  One line per income line of the current operating statement other than "
     "the rent itself: RUBS or utility reimbursements, laundry, parking, pet, "
@@ -305,8 +308,25 @@ class OmLine:
 
         A $0 is a unit with no current rent like any other (a vacant unit, the
         manager's): Steph 12-14 and 12-16, filled by ``om_rent.settle_rents``.
+        A range printed with the line's monthly total is that total shared over
+        its units: the low end alone would understate the rent.
         """
-        return (_money(self._part(3)) or None) if self.kind == "unit" else None
+        if self.kind != "unit":
+            return None
+        if self.rent_range:
+            return (_money(self._part(5)) / _number(self._part(1))).quantize(Decimal("0.01"))
+        return _money(self._part(3)) or None
+
+    @property
+    def rent_range(self) -> tuple[Decimal, Decimal] | None:
+        """(low, high) when the rent is a range its monthly total can settle."""
+        ends = [abs(Decimal(n.replace(",", ""))) for n in _NUM.findall(self._part(3))]
+        if self.kind != "unit" or len(ends) != 2 or ends[0] >= ends[1]:
+            return None
+        count, total = _number(self._part(1)), _money(self._part(5))
+        if not count or not total or not ends[0] <= total / count <= ends[1]:
+            return None
+        return ends[0], ends[1]
 
     @property
     def market_rent(self) -> Decimal | None:
@@ -643,6 +663,28 @@ def _number(text: str) -> Decimal | None:
         return None
 
 
+_WORDS = {w: i for i, w in enumerate(
+    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+    "fifteen sixteen seventeen eighteen nineteen".split(), 1)}
+_WORDS |= {w: 10 * i for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split(), 2)}
+
+
+def _count_of(text: str) -> Decimal | None:
+    """A count in digits or in words: "22", "six", "Twenty-Four Units"."""
+    n = _number(text)
+    if n is not None:
+        return n
+    total = 0
+    for word in re.findall(r"[a-z]+", text.lower()):
+        if word == "hundred":
+            return None  # rare, and half-read is worse than blank
+        if word in _WORDS:
+            total += _WORDS[word]
+        elif total:
+            break
+    return Decimal(total) if total else None
+
+
 def _money(text: str) -> Decimal | None:
     """"$2,450,000" -> 2450000; "$2.45M" / "$2.45 million" -> 2450000."""
     m = _NUM.search(text)
@@ -679,7 +721,7 @@ def normalize(f: OmField) -> str | None:
         n = _number(text)
         return str(n) if n is not None else None
     if kind == "int":
-        n = _number(text)
+        n = _count_of(text)
         return str(int(n)) if n is not None else None
     if kind == "year":
         m = re.search(r"\b(1[7-9]\d\d|20\d\d)\b", text)

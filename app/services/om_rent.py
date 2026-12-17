@@ -75,6 +75,15 @@ def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
     notes: list[str] = []
 
     monthly = {id(ln): ln.printed_rent for ln in listed}
+    ranged = [ln for ln in listed if ln.rent_range]
+    for ln in ranged:
+        low, high = ln.rent_range
+        ln.rent_set = float(ln.printed_rent)
+        ln.basis = (f"printed {_money(low)} to {_money(high)}: the average, from the line's "
+                    "own monthly total")
+    if ranged:
+        notes.append("The rent roll prints rents as ranges. Each unit type takes its average, "
+                     "from the monthly total printed on its line.")
     roll_year = sum((monthly[id(ln)] * _count(ln) for ln in listed), Decimal(0)) * 12
 
     # Rule 1: the rent roll carries RUBS and other income.

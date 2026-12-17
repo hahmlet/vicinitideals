@@ -25,6 +25,33 @@ def _unit(name, count, rent, market=""):
     return OmLine(kind="unit", parts=[name, str(count), "931", rent, market])
 
 
+def _drake():
+    """The Drake (12-16): rents printed as ranges, with a monthly total a line."""
+    return [OmLine(kind="unit", parts=p.split(" ; ")) for p in (
+        "Studio ; 3 ; 400 ; $995 - $1,195 ; $1,195 ; $3,285",
+        "1/1 ; 4 ; 762 ; $1,350 - $1,595 ; $1,595 ; $5,940",
+        "2/1 ; 3 ; 975 ; $1,495 - $1,795 ; $1,795 ; $4,985",
+        "3/1 ; 2 ; 1,225 ; $1,895 - $1,895 ; $1,895 ; $3,790")]
+
+
+def test_a_rent_range_takes_the_average_its_monthly_total_gives():
+    units, fields = _drake(), [_f("gross_rent", "$216,000"), _f("unit_count", "12")]
+    check = {c.key: c for c in om_checks.run_checks(fields, units)}["rent_roll"]
+    assert check.outcome == "ties"
+    notes = settle_rents(fields, units)
+    assert [u.values()["rent"] for u in units] == [1095.0, 1485.0, 1661.67, 1895.0]
+    assert "printed $995 to $1,195" in units[0].values()["basis"]
+    assert "basis" not in units[3].values()  # no range there
+    assert any("ranges" in n for n in notes)
+
+
+def test_a_range_without_a_believable_total_keeps_its_low_end():
+    for total in ("", "$39,420"):  # not printed; a year's total
+        unit = OmLine(kind="unit", parts=["Studio", "3", "400", "$995 - $1,195", "", total])
+        settle_rents([], [unit])
+        assert unit.values()["rent"] == 995.0
+
+
 def _income(label, amount):
     return OmLine(kind="income", parts=[label, amount])
 

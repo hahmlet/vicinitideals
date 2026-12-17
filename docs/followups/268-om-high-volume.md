@@ -99,3 +99,21 @@ import step now use (they used a market estimate / a fixed 95%).
   prints a tax lot. Churchill -> 1700 Bailey Hill Rd, Eugene 97402. NEXT:
   add counties as OMs from them arrive (Multnomah, Washington, Deschutes,
   Linn, Polk, Yamhill... each has its own service).
+
+## Steph's batch of 23 OMs (12-16, parent 1879e117) -- the ledger is in
+
+- 18 read, 5 already sent; all done in under 6 minutes, 15-60 s each, about
+  $0.31 an OM. Ledger over 24 OMs (with the 6 before): 16 complete; 9 took a
+  second look, which fixed 4.
+- 8 not complete: 3 false alarms (Trymax, Vista Hills, Walnut Manor: utility and
+  fee income printed BELOW the "effective gross income" line); 1 real misread
+  (The Drake: rents printed as ranges, the low end taken, $16,080 a year short);
+  3 with no financials in the PDF at all (Huber Terrace, North Willamette,
+  Duplexes on 119th); 1 with no asking price and only a pro forma (Eastwood).
+- Fixed 12-16, on feature/om-intake: income below the line counts; a range with
+  its monthly total takes the average (new sixth part of a `unit` line); a unit
+  count in words ("six") is read. After deploy, re-read those five with
+  `scripts/om_reread_email.py`: 900b0934 (Trymax), b1216af3
+  (Vista), 8b887b8b (Walnut Manor), 1c09265a (Drake), 64468a71 (119th).
+- ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
+  with the financing template (most OMs are now complete), then 5 (broker note).
