@@ -28,7 +28,7 @@ _DEAL_ONLY_SOURCE = frozenset({
     "amount", "fixed_amount", "maximum", "construction_retirement",
     "coverage_by_year", "dscr_binding_year", "binding_constraint", "fund_cap_excess",
     "loan_cost", "underwriting_noi", "sizing_summary", "refi_test_result",
-    "leftover_cash_fee_paid",
+    "leftover_cash_fee_paid", "stack_test_result",
 })
 #: Dollar figures of one property inside ``source.underwriting``.
 _DEAL_ONLY_UNDERWRITING = frozenset({
@@ -46,6 +46,7 @@ PROGRAM_SOURCE_KEYS = (
     "annual_fees", "underwriting", "sizing_tests", "refi_test", "dscr_test", "dscr_test_from_year",
     "dscr_test_to_year",
     "counts_in_coverage", "par_round_to", "issue_price_pct", "fund_caps", "leftover_cash",
+    "stack_tests", "tax_status", "financing_group",
 )
 
 
@@ -107,6 +108,8 @@ def program_summary(source_config: dict | None) -> list[str]:
         notes.append("lender's sizing tests")
     if isinstance(src.get("refi_test"), dict) and src["refi_test"]:
         notes.append("refinance check")
+    if isinstance(src.get("stack_tests"), dict) and src["stack_tests"]:
+        notes.append("limits across all the loans")
     if src.get("dscr_test") == "every_year":
         notes.append("coverage tested every year")
     return notes

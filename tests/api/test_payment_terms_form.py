@@ -252,3 +252,27 @@ def test_refi_test_fields() -> None:
     # A rate without a year (or the other way round) is no check.
     assert parse_refi_test_form(FormData([("source_rt_rate_pct", "7")])) == {}
     assert parse_refi_test_form(FormData([("source_rt_at_year", "10")])) == {}
+
+
+def test_stack_test_fields() -> None:
+    """FOLLOWUPS 285 slice 6: the limits across all the loans, and the two
+    marks on a loan (tax status, financing name). Set keys only."""
+    from app.engines.stack_tests import read_stack_tests
+    from app.services.model_builder_forms.capital_module import parse_stack_tests_form
+
+    form = FormData([
+        ("source_tax_status", "taxable"), ("source_financing_group", "  Agency "),
+        ("source_sk_taxable_share_max_pct", "25%"), ("source_sk_combined_dscr_min", "1.10"),
+        ("source_sk_combined_ltv_max_pct", ""),
+    ])
+    stored = parse_stack_tests_form(form)
+    assert stored == {
+        "stack_tests": {"taxable_share_max_pct": 25.0, "combined_dscr_min": 1.1},
+        "tax_status": "taxable", "financing_group": "Agency",
+    }
+    assert read_stack_tests(stored).as_dict() == stored["stack_tests"]
+    assert parse_stack_tests_form(FormData([])) == {}
+    # A mark without a limit is kept; an unknown status is not.
+    assert parse_stack_tests_form(FormData([
+        ("source_tax_status", "municipal"), ("source_financing_group", "Agency"),
+    ])) == {"financing_group": "Agency"}

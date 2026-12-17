@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) BUILT 12-17. Next: whole-stack checks (25% taxable, combined coverage / loan-to-value), sponsor earnings. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) + slice 6 (limits across all the loans) BUILT 12-17. Next: a Freddie structure Steph can pick on "Build the deal", sponsor earnings. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -41,12 +41,12 @@ carries property tax at $0 in deal models; Freddie sizes on full assessed tax
 unless the exemption qualifies (Guide 8.19). The lender NOI needs its own
 "tax if not exempt" figure.
 
-## Blocker
+## The Freddie bible
 
-The Freddie bible the outline cites (`freddie-ce-bible/`, repo
-hahmlet/fundingoregon) is not on this PC, and that GitHub repo holds only an
-initial commit (checked 12-17). Every rule is to be checked against it and
-its official statements are the answer key for the precedent rebuild.
+Found 12-17 (see "Answer key found" in the build log): the repo
+hahmlet/fundingoregon now holds `freddie-ce-bible/`, cloned beside this
+repo. Every rule is checked against it; its official statements are the
+answer key.
 
 ## Steph's answers 12-17
 
@@ -248,9 +248,27 @@ maturity is the payoff at sale (set the paying-down term longer than the
 listed installments so the last one is not spread over the last six months
 as debt service).
 
+### Slice 6 (outline areas 6 + 7): limits across all the loans -- BUILT 12-17
+
+FINANCIAL_MODEL 2.22. On the senior loan, `source.stack_tests` =
+`{taxable_share_max_pct, combined_dscr_min, combined_ltv_max_pct}`; two
+marks on any loan, `tax_status` and `financing_group` (loans sharing the
+name are one lender's financing). Output `source.stack_test_result`: the
+table of loans (amount, share of all debt, payment counted) and each
+check's verdict. An output only. Engine `app/engines/stack_tests.py` +
+`_write_stack_tests`; drawer "Limits across all the loans together";
+presets keep limits and marks. Tests: `tests/engines/test_stack_tests.py`;
+the Crenshaw rebuild carries Freddie's limits (taxable loan 4.82% of
+Freddie's financing against 25%).
+
+Placeholders until a lender confirms: 25% (Guide 28.1(e)), 1.10x and 100% /
+90% (28.2(e)). They are typed settings, not code.
+
 NEXT, in order:
-1. Checks across the whole stack as outputs: taxable share (25%), combined
-   senior + junior coverage and loan-to-value (28.1(e), 28.2(e)).
+1. A Freddie structure Steph can pick: a saved lender preset set (senior
+   with fees, lender NOI rules, sizing tests, refinance check, stack limits;
+   the junior pieces) and a Scenario Template, so "Build the deal" on an OM
+   can apply it. Needs the placeholder figures listed for Steph first.
 2. Sponsor earnings and bond structure outputs (outline areas 9-10): what
    the sponsor's affiliate earns from Series C + the administrator fee.
 3. The tender as a real cash event; forward commitment / enhancer change.

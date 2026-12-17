@@ -20,6 +20,8 @@ computed by the real engine and read back against the official statement
 - "Available Cash Flow" = 75% of what is left after the senior obligations;
   from it, in order: B-1 interest, the Project Administrator's $55,000 a
   year growing 3%, then B-2 and C (page 23).
+- The taxable loan is 4.8% of Freddie's financing (Guide limit 25%); the
+  senior bonds are 60% of all the bonds (the precedents run 59% to 67%).
 
 What the official statement does NOT disclose, entered here as labelled
 ASSUMPTIONS (nothing below tests them against the document): the rents and
@@ -114,6 +116,10 @@ async def _seed(session: AsyncSession) -> dict:
 
     senior = _loan(
         dm.id, "Senior Credit Enhanced Bonds", 1, SENIOR, D("3.75"), amort_term_years=4,
+        # Freddie's limits on the whole stack (Guide 28.1(e), 28.2(e)).
+        tax_status="tax_exempt", financing_group="Freddie Mac",
+        stack_tests={"taxable_share_max_pct": 25, "combined_dscr_min": 1.10,
+                     "combined_ltv_max_pct": 100},
         # ASSUMED: Freddie's credit enhancement + servicing 0.67%, issuer 0.05%.
         annual_fees=[
             {"label": "Credit enhancement and servicing", "rate_pct": 0.67,
@@ -140,7 +146,7 @@ async def _seed(session: AsyncSession) -> dict:
     )
     conventional = _loan(
         dm.id, "Conventional Loan (taxable)", 2, CONVENTIONAL, CONV_RATE,
-        amort_term_years=CONV_YEARS,
+        amort_term_years=CONV_YEARS, tax_status="taxable", financing_group="Freddie Mac",
         carry={"schedule": [{"label": "PI", "carry_type": "pi", "duration": {"type": "remainder"},
                              "rate_pct": float(CONV_RATE), "amort_term_years": CONV_YEARS}]},
     )
@@ -231,8 +237,25 @@ async def test_4252_crenshaw_rebuilt_in_the_app(session: AsyncSession) -> None:
     assert sum((D(str(x.amount)) for x in srcs), D("0")) == PAR_TOTAL
 
     # ── Structure checks ────────────────────────────────────────────────────
-    # Freddie Guide 28.1(e): the taxable piece is at most 25% of the financing.
-    assert CONVENTIONAL / PAR_TOTAL < D("0.25")
+    # Freddie Guide 28.1(e): the taxable piece is at most 25% of Freddie's
+    # financing (the senior bonds plus the taxable loan), as the app reports it.
+    senior_mod = await session.get(CapitalModule, ids["senior"])
+    stack = senior_mod.source["stack_test_result"]
+    assert stack["group_amount"] == "22800000" and stack["taxable_amount"] == "1100000"
+    assert stack["taxable_share_pct"] == 4.82 and stack["taxable_ok"] is True
+    # The table of loans: every piece at the document's amount, the three
+    # juniors listed but not tested (they are paid only from leftover cash).
+    assert [(r["label"], r["amount"], r["role"]) for r in stack["rows"]] == [
+        ("Senior Credit Enhanced Bonds", "21700000", "tested"),
+        ("Conventional Loan (taxable)", "1100000", "group"),
+        ("Mezzanine Series B-1", "5715000", "leftover_cash"),
+        ("Mezzanine Series B-2", "2135000", "leftover_cash"),
+        ("Subordinate Series C", "6475000", "leftover_cash"),
+    ]
+    assert stack["all_debt_amount"] == "37125000"
+    # The senior bonds are 60% of all the bonds (precedents: 59% to 67%).
+    bonds = SENIOR + B1 + B2 + SERIES_C
+    assert D("0.59") < SENIOR / bonds < D("0.67")
     # Each junior reserve is one year of interest (what the coupons are inferred from).
     assert B1 * B1_RATE / 100 == D(USES["B-1 Debt Service Reserve Account"])
     assert B2 * B2_RATE / 100 == D(USES["B-2 Debt Service Reserve Account"])

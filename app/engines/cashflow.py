@@ -88,6 +88,17 @@ from app.engines.refi_test import (
     read_refi_test as _read_refi_test,
     run_refi_test as _run_refi_test,
 )
+from app.engines.stack_tests import (
+    ROLE_GROUP as _STACK_GROUP,
+    ROLE_LEFTOVER as _STACK_LEFTOVER,
+    ROLE_SCHEDULED as _STACK_SCHEDULED,
+    ROLE_TESTED as _STACK_TESTED,
+    StackLoan as _StackLoan,
+    read_financing_group as _financing_group,
+    read_stack_tests as _read_stack_tests,
+    read_tax_status as _tax_status,
+    run_stack_tests as _run_stack_tests,
+)
 from app.engines.sizing_tests import (
     level_payment_factor as _level_payment_factor,
     property_value as _st_property_value,
@@ -704,6 +715,7 @@ async def _compute_project_cashflow(
     _noi_by_period: list[Decimal] | None = None
     if any(
         _dscr_test_every_year(m) or _refi_test_for(m) is not None
+        or _stack_tests_for(m) is not None
         for m in capital_modules if _is_debt_cm(m)
     ):
         _noi_by_period = _project_noi_by_period(
@@ -737,6 +749,8 @@ async def _compute_project_cashflow(
         _write_coverage_by_year(capital_modules, _noi_by_period, phases, inputs)
     # Can each loan be refinanced when its lender's commitment ends (FOLLOWUPS 285)?
     _write_refi_tests(capital_modules, _noi_by_period, phases, inputs)
+    # Checks across all the loans together (FOLLOWUPS 285 slice 6).
+    _write_stack_tests(capital_modules, _noi_by_period, phases, inputs, use_lines)
 
     # After debt sizing, auto-size any DDF module with auto_size=True.
     # DDF is always last-resort: fills residual gap after all other sources.
@@ -3928,6 +3942,110 @@ def _write_refi_tests(
         )
         result["noi_from"] = "last_projected_year" if beyond else "year_after"
         src["refi_test_result"] = result
+        m.source = src
+
+
+def _stack_tests_for(module):
+    """The whole-stack checks a scheduled loan's lender sets
+    (``source.stack_tests``, app/engines/stack_tests.py), or None: no
+    settings, not debt, a bridge, or a loan paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if (not src.get("stack_tests") or src.get("is_bridge")
+            or _leftover_cash_terms(src) is not None):
+        return None
+    return _read_stack_tests(src)
+
+
+def _stack_annual_payment(module, phases: list, principal: Decimal) -> Decimal:
+    """The yearly payment a scheduled loan is counted at in a combined
+    coverage check: the lender's paying-down test payment when the loan has
+    one (§2.19, fees inside the rate), otherwise the highest full loan year
+    of what it really pays (counted fees included)."""
+    if principal <= ZERO:
+        return ZERO
+    src = getattr(module, "source", None) or {}
+    rate_pct, amort_years = _op_phase_rate_and_amort(getattr(module, "carry", None) or {}, src)
+    test = _sizing_test_payment(module, _sizing_tests_for(module), _to_decimal(rate_pct), amort_years)
+    if test is not None:
+        return _q(principal * test[0] * Decimal("12"))
+    years = _loan_year_ds_per_dollar(module, phases)
+    return _q(principal * max(years)) if years else ZERO
+
+
+def _write_stack_tests(
+    capital_modules: list, noi_by_period: list[Decimal] | None, phases: list, inputs,
+    use_lines: list,
+) -> None:
+    """Persist the whole-stack checks on each loan that sets them
+    (``source.stack_test_result``). An output only: no cash and no loan size
+    moves.
+
+    NOI is the first twelve stabilized months of the debt-free projection
+    (the last twelve projected months when there are fewer), the lender's
+    NOI when the tested loan has underwriting settings. The value is the
+    tested loan's own (a typed appraisal or a cap at cost, §2.19), else that
+    NOI at the loan's or the deal's cap rate."""
+    debts = [
+        m for m in capital_modules
+        if _is_debt_cm(m) and not (getattr(m, "source", None) or {}).get("is_bridge")
+    ]
+    first_stab = 0
+    for ph in phases:
+        if ph.period_type == PeriodType.stabilized:
+            break
+        first_stab += ph.months
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        src = dict(m.source or {})
+        tests = _stack_tests_for(m)
+        if tests is None or noi_by_period is None or len(noi_by_period) < 12:
+            if "stack_test_result" in src:
+                src.pop("stack_test_result")
+                m.source = src
+            continue
+        _uw_adj = (src.get("underwriting_noi") or {}).get("adjustment_annual")
+        noi_months = _lender_noi_by_period(noi_by_period, _uw_adj, inputs) or noi_by_period
+        first = min(first_stab, len(noi_months) - 12)
+        noi = _q(sum(noi_months[first:first + 12], ZERO))
+
+        group = (_financing_group(src) or "").casefold()
+        loans = []
+        for d in sorted(debts, key=lambda x: (x is not m, getattr(x, "stack_position", 0) or 0)):
+            d_src = getattr(d, "source", None) or {}
+            par = _to_decimal(d_src.get("amount") or 0)
+            if d is m:
+                role = _STACK_TESTED
+            elif _leftover_cash_terms(d_src) is not None:
+                role = _STACK_LEFTOVER
+            elif group and (_financing_group(d_src) or "").casefold() == group:
+                role = _STACK_GROUP
+            else:
+                role = _STACK_SCHEDULED
+            loans.append(_StackLoan(
+                label=str(getattr(d, "label", "") or "Loan"), amount=par, role=role,
+                annual_payment=(ZERO if role == _STACK_LEFTOVER
+                                else _stack_annual_payment(d, phases, par)),
+                rate_pct=_to_decimal(d_src.get("interest_rate_pct")) or None,
+                tax_status=_tax_status(d_src),
+            ))
+
+        cap_rate = _percent(_to_decimal(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
+        all_costs = sum(
+            (_to_decimal(ul.amount) for ul in use_lines
+             if str(getattr(ul.phase, "value", ul.phase)) != "exit"), ZERO,
+        )
+        lender_value = _sizing_value(_sizing_tests_for(m), noi, cap_rate, use_lines, all_costs)
+        if lender_value is not None:
+            value, basis = lender_value
+        else:
+            value = _q(noi / cap_rate) if noi > ZERO and cap_rate > ZERO else None
+            basis = "cap_rate"
+        src["stack_test_result"] = _run_stack_tests(
+            tests, loans=loans, noi=noi, value=value, value_basis=basis,
+        )
         m.source = src
 
 

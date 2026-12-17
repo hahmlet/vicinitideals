@@ -1285,8 +1285,8 @@ does not apply), `binding`, `noi`, `dscr_min`, `value`, `value_basis`
 test `test_rate_pct` and `test_amort_years`.
 
 **Limits, for now.** Only engine-sized (auto-sized) loans are tested. A
-linked issue (§2.14) is not tested as one combination. No test across senior
-and junior debt together (combined loan-to-value) yet.
+linked issue (§2.14) is not sized as one combination. Checks across senior
+and junior debt together are outputs, not sizing limits (§2.22).
 
 **In the app:** debt drawer → "How the lender tests the loan's size" (five
 settings and, after a compute, what each test allowed with the one that set
@@ -1388,6 +1388,63 @@ statement: sources and uses to the cent, the last junior piece sized by the
 engine to the document's amount, the senior bonds' payments by year, and
 the junior payment order. The statement does not disclose rents, Freddie's
 fee rates or the junior coupons; those are labelled assumptions in the test.
+
+### 2.22 Limits across all the loans together (Dec 2026, FOLLOWUPS 285)
+
+A senior lender often limits what may sit beside and behind its loan. Any
+scheduled debt Source can carry those limits on `source.stack_tests` (engine
+`app/engines/stack_tests.py`; generic, every figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `taxable_share_max_pct` | the most of this lender's own financing that may be taxable |
+| `combined_dscr_min` | NOI over the payments of every scheduled loan, at least |
+| `combined_ltv_max_pct` | every scheduled loan over the value, at most |
+
+and two marks any loan may carry: `source.tax_status` (`"taxable"` /
+`"tax_exempt"`) and `source.financing_group` (a name; loans sharing it,
+whatever the case, are one financing from one lender).
+
+**An output only.** No block, or no limit set, and there is no check. With
+one, nothing else moves: not a loan's size, not a payment, not the cash
+flow. `_write_stack_tests` runs after sizing and writes
+`source.stack_test_result` on the loan that carries the limits.
+
+**Which loans count where.** Bridges are left out. The tested loan and the
+scheduled loans in its financing group are "this lender's financing": the
+taxable share is the taxable ones over that total. Every other scheduled
+loan joins them for combined coverage and loan-to-value. Loans paid from
+leftover cash (§2.13, §2.21) have no payment to cover: they are listed, and
+counted only in an all-debt loan-to-value figure that has no limit.
+
+**The figures.** NOI = the first twelve stabilized months of the debt-free
+projection (§2.8.1), the lender's NOI when the tested loan has underwriting
+settings (§2.18). Each scheduled loan's yearly payment = the lender's
+paying-down test payment when the loan has one (§2.19, fees inside the
+rate), otherwise the highest full loan year of what it pays, counted fees
+included (so an interest-only loan is counted at its paying-down years, and
+a balloon inside the hold counts in full). Value = the tested loan's own
+(typed appraisal or cap at cost, §2.19), else that NOI at
+`refi_cap_rate_pct` or the exit cap rate. At a limit exactly passes.
+
+**Result keys.** `noi`, `value`, `value_basis`, `group_amount`,
+`group_dscr`, `group_ltv_pct`, `taxable_amount`, `taxable_share_pct`,
+`taxable_share_max_pct`, `taxable_ok`, `scheduled_amount`,
+`scheduled_payment`, `combined_dscr`, `combined_dscr_min`, `dscr_ok`,
+`combined_ltv_pct`, `combined_ltv_max_pct`, `ltv_ok`,
+`leftover_cash_amount`, `all_debt_amount`, `all_debt_ltv_pct`, `passes`
+(null when no set check could be measured), and `rows`: one per loan in
+lien order after the tested one (`label`, `role`, `amount`, `share_pct` of
+all debt, `rate_pct`, `annual_payment`, `tax_status`), which is the deal's
+loan structure table.
+
+**Not modelled.** The limits do not size anything: a stack that fails is
+shown failing. Maturity and "interest may not accrue" rules for junior
+loans are not checked.
+
+**In the app:** debt drawer → "Limits across all the loans together" (the
+two marks, three limits and, after a compute, the table of loans with each
+check's verdict). Presets keep the limits and marks.
 
 ---
 

@@ -305,9 +305,9 @@ def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) 
 
 
 def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str) -> None:
-    """FOLLOWUPS 285 slice 3: say how the lender tests the loan's size, and
-    ask for the refinance check; save, reopen: the settings are still there
-    and both sections open themselves."""
+    """FOLLOWUPS 285 slices 3 + 6: say how the lender tests the loan's size,
+    ask for the refinance check, and set limits across all the loans; save,
+    reopen: the settings are still there and the sections open themselves."""
     suffix = uuid.uuid4().hex[:6]
     model_id = create_e2e_scenario(
         logged_in_page, deal_name=f"E2E SizingTests {suffix}", deal_type="acquisition"
@@ -332,6 +332,13 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     page.fill(f'{_D} [data-testid="rt-at_year"]', "10")
     page.fill(f'{_D} [data-testid="rt-rate_pct"]', "7")
     page.fill(f'{_D} [data-testid="rt-added_tax_annual"]', "18500")
+    stack = f'{_D} [data-testid="stack-tests-row"]'
+    assert page.locator(f"{stack} details").get_attribute("open") is None
+    page.click(f"{stack} summary")
+    page.select_option(f'{_D} [data-testid="sk-tax-status"]', "tax_exempt")
+    page.fill(f'{_D} [data-testid="sk-group"]', "Agency")
+    page.fill(f'{_D} [data-testid="sk-taxable_share_max_pct"]', "25")
+    page.fill(f'{_D} [data-testid="sk-combined_dscr_min"]', "1.1")
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -352,6 +359,13 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert float(page.locator(f'{_D} [data-testid="rt-rate_pct"]').input_value()) == 7
     added_tax = page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()
     assert float(added_tax.replace(",", "")) == 18500
+    assert "(on)" in page.locator(f"{stack} summary").inner_text().lower()
+    assert page.locator(f"{stack} details").get_attribute("open") is not None
+    assert page.locator(f'{_D} [data-testid="sk-tax-status"]').input_value() == "tax_exempt"
+    assert page.locator(f'{_D} [data-testid="sk-group"]').input_value() == "Agency"
+    assert float(page.locator(f'{_D} [data-testid="sk-taxable_share_max_pct"]').input_value()) == 25
+    assert float(page.locator(f'{_D} [data-testid="sk-combined_dscr_min"]').input_value()) == 1.1
+    assert page.locator(f'{_D} [data-testid="sk-combined_ltv_max_pct"]').input_value() == ""
 
 
 def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url: str) -> None:

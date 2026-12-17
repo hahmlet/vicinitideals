@@ -211,6 +211,30 @@ def parse_refi_test_form(form) -> dict:
     return test.as_dict() if test is not None else {}
 
 
+def parse_stack_tests_form(form) -> dict:
+    """The whole-stack check settings from the drawer (FOLLOWUPS 285 slice
+    6): ``{"stack_tests", "tax_status", "financing_group"}``, set keys only.
+    Normalised by the engine's own readers."""
+    from app.engines.stack_tests import read_financing_group, read_stack_tests, read_tax_status
+
+    raw = {}
+    for key in ("taxable_share_max_pct", "combined_dscr_min", "combined_ltv_max_pct"):
+        value = _fd(str(form.get(f"source_sk_{key}") or "").replace(",", "").replace("%", "").strip())
+        if value is not None:
+            raw[key] = float(value)
+    out: dict = {}
+    tests = read_stack_tests({"stack_tests": raw})
+    if tests is not None:
+        out["stack_tests"] = tests.as_dict()
+    status = read_tax_status({"tax_status": form.get("source_tax_status")})
+    if status:
+        out["tax_status"] = status
+    group = read_financing_group({"financing_group": form.get("source_financing_group")})
+    if group:
+        out["financing_group"] = group
+    return out
+
+
 def parse_payments_form(form) -> dict:
     """``carry.payments`` from the drawer fields; {} when all defaults."""
     out: dict = {}
@@ -399,6 +423,7 @@ async def save_capital_module(
         _rt = parse_refi_test_form(form)
         if _rt:
             source_d["refi_test"] = _rt
+        source_d.update(parse_stack_tests_form(form))
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -567,13 +592,14 @@ async def save_capital_module(
                 if (row.carry or {}).get("payments"):
                     carry_d["payments"] = (row.carry or {})["payments"]
                 for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees",
-                           "underwriting", "sizing_tests", "refi_test") + _COVERAGE_KEYS:
+                           "underwriting", "sizing_tests", "refi_test", "stack_tests",
+                           "tax_status", "financing_group") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Engine-written coverage outputs survive an edit until the next compute.
             for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
                        "underwriting_noi", "sizing_summary", "refi_test_result",
-                       "leftover_cash_fee_paid"):
+                       "leftover_cash_fee_paid", "stack_test_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d

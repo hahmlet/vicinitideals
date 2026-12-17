@@ -665,6 +665,75 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
     assert 'data-testid="refi-test-result"' not in html
 
 
+async def test_debt_edit_form_renders_the_limits_across_all_the_loans(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 6: the whole-stack limits, the loan's two marks
+    and, after a compute, the table of loans with each check's verdict."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    result = {
+        "noi": "1000000", "value": "15000000", "value_basis": "appraised",
+        "group_amount": "10000000", "group_dscr": "1.4706", "taxable_amount": "1000000",
+        "taxable_share_pct": 10.0, "scheduled_amount": "12000000",
+        "scheduled_payment": "800000", "combined_dscr": "1.2500",
+        "leftover_cash_amount": "3000000", "all_debt_amount": "15000000",
+        "rows": [
+            {"label": "Senior", "role": "tested", "amount": "9000000", "share_pct": 60.0,
+             "rate_pct": 4.0, "annual_payment": "600000", "tax_status": "tax_exempt"},
+            {"label": "Taxable piece", "role": "group", "amount": "1000000", "share_pct": 6.67,
+             "rate_pct": 6.5, "annual_payment": "80000", "tax_status": "taxable"},
+            {"label": "Hard second", "role": "scheduled", "amount": "2000000",
+             "share_pct": 13.33, "rate_pct": 5.0, "annual_payment": "120000",
+             "tax_status": None},
+            {"label": "Soft third", "role": "leftover_cash", "amount": "3000000",
+             "share_pct": 20.0, "rate_pct": 3.0, "annual_payment": None, "tax_status": None},
+        ],
+        "group_ltv_pct": 66.67, "combined_ltv_pct": 80.0, "all_debt_ltv_pct": 100.0,
+        "taxable_share_max_pct": 25.0, "taxable_ok": True,
+        "combined_dscr_min": 1.3, "dscr_ok": False,
+        "combined_ltv_max_pct": None, "ltv_ok": None, "passes": False,
+    }
+    tested = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 4.0, "tax_status": "tax_exempt", "financing_group": "Agency",
+        "stack_tests": {"taxable_share_max_pct": 25.0, "combined_dscr_min": 1.3},
+        "stack_test_result": result,
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([tested, plain])
+    await session.commit()
+    ids = {"tested": str(tested.id), "plain": str(plain.id)}
+
+    await _auth(client, user.id)
+
+    async def drawer(key: str) -> str:
+        resp = await client.get(
+            f"/ui/models/{deal_model.id}/line-form",
+            params={"type": "capital_modules", "id": ids[key]},
+        )
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer("tested")
+    assert "Limits across all the loans together (on)" in html
+    assert 'name="source_sk_taxable_share_max_pct"' in html and 'value="25.0"' in html
+    assert 'name="source_financing_group"' in html and 'value="Agency"' in html
+    assert '<option value="tax_exempt" selected>' in html
+    assert 'data-testid="stack-test-result"' in html
+    assert "Taxable piece (taxable)" in html and "same financing" in html
+    assert "paid from leftover cash" in html and "$15,000,000" in html
+    assert "10.00% against 25%" in html and "within the limit" in html
+    assert "1.25x against 1.30x" in html and "below the floor" in html
+    # No loan-to-value limit set: the figure is shown, with no verdict.
+    assert "80.0%" in html and "the appraisal" in html
+    assert ">over the limit</span>" not in html
+    assert "All debt over the value, loans paid from leftover cash included" in html
+
+    html = await drawer("plain")
+    assert 'data-testid="stack-tests-row"' in html
+    assert "Limits across all the loans together</summary>" in html
+    assert 'data-testid="stack-test-result"' not in html
+
+
 async def test_debt_edit_form_renders_junior_bond_terms(
     client: AsyncClient, session: AsyncSession
 ) -> None:
