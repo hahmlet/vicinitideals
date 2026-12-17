@@ -61,6 +61,26 @@ def other_income_total(fields: Sequence[Any], lines: Sequence[Any]) -> Decimal |
     return None
 
 
+def range_factor(fields: Sequence[Any], lines: Sequence[Any]) -> Decimal | None:
+    """What the range-only unit lines are scaled by to add up to the gross rent.
+
+    None when there are none, when a unit has no current rent (its share of
+    the remainder is worked out separately), or when the scale needed is not
+    believable (beyond half or one and a half times the middle of the ranges).
+    """
+    from app.services.om_reader import _money as parse_money  # noqa: PLC0415
+
+    units = [ln for ln in lines if ln.kind == "unit" and ln.values() is not None]
+    loose = [ln for ln in units if ln.rent_range and ln.range_total is None]
+    gross = next((parse_money(f.printed or "") for f in fields if f.key == "gross_rent"), None)
+    if not loose or not gross or any(ln.printed_rent is None for ln in units):
+        return None
+    fixed = sum((ln.printed_rent * _count(ln) for ln in units if ln not in loose), Decimal(0))
+    middle = sum((ln.printed_rent * _count(ln) for ln in loose), Decimal(0))
+    factor = (gross / 12 - fixed) / middle
+    return factor if _LOW <= factor <= _HIGH else None
+
+
 def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
     """Apply the two rules to the unit lines; the notes saying what was done."""
     from app.services.om_reader import _money as parse_money  # noqa: PLC0415
@@ -75,15 +95,29 @@ def settle_rents(fields: Sequence[Any], lines: Sequence[Any]) -> list[str]:
     notes: list[str] = []
 
     monthly = {id(ln): ln.printed_rent for ln in listed}
+
+    # Rents printed as ranges (Steph 12-16, The Drake): the statement's rent is
+    # the truth, the unit types a rough split of it that adds up to it.
     ranged = [ln for ln in listed if ln.rent_range]
+    factor = range_factor(fields, lines)
     for ln in ranged:
         low, high = ln.rent_range
-        ln.rent_set = float(ln.printed_rent)
-        ln.basis = (f"printed {_money(low)} to {_money(high)}: the average, from the line's "
-                    "own monthly total")
+        if ln.range_total is not None:
+            how = "its line's monthly total shared over its units"
+        elif factor is not None:
+            monthly[id(ln)] = _cents(ln.printed_rent * factor)
+            how = "set so the unit types add up to the statement's rent"
+        else:
+            how = "the middle of the range"
+        ln.rent_set = float(monthly[id(ln)])
+        ln.basis = f"printed {_money(low)} to {_money(high)}: {how}"
     if ranged:
-        notes.append("The rent roll prints rents as ranges. Each unit type takes its average, "
-                     "from the monthly total printed on its line.")
+        notes.append("The rent roll prints rents as ranges, so each unit type is one line at an "
+                     "average rent: a rough split of the statement's rent"
+                     + (", which the unit types add up to." if factor is not None or all(
+                         ln.range_total is not None for ln in ranged) else
+                        "; the statement's rent could not be matched, so the middle of each "
+                        "range is used."))
     roll_year = sum((monthly[id(ln)] * _count(ln) for ln in listed), Decimal(0)) * 12
 
     # Rule 1: the rent roll carries RUBS and other income.

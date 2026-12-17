@@ -115,5 +115,9 @@ import step now use (they used a market estimate / a fixed 95%).
   count in words ("six") is read. After deploy, re-read those five with
   `scripts/om_reread_email.py`: 900b0934 (Trymax), b1216af3
   (Vista), 8b887b8b (Walnut Manor), 1c09265a (Drake), 64468a71 (119th).
+- Steph 12-16 on ranges: "We use the income statement as the truth and just map
+  a rough idea of how it breaks down by unit": one line per unit type, its count,
+  an average rent; the types add up to the statement's rent (its line totals when
+  printed, else the middles of the ranges scaled to fit). Built.
 - ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
   with the financing template (most OMs are now complete), then 5 (broker note).

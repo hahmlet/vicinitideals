@@ -308,25 +308,36 @@ class OmLine:
 
         A $0 is a unit with no current rent like any other (a vacant unit, the
         manager's): Steph 12-14 and 12-16, filled by ``om_rent.settle_rents``.
-        A range printed with the line's monthly total is that total shared over
-        its units: the low end alone would understate the rent.
+        A rent printed as a range is the line's monthly total shared over its
+        units when that is printed, else the middle of the range
+        (``om_rent.settle_rents`` then fits the lines to the statement's rent).
         """
         if self.kind != "unit":
             return None
         if self.rent_range:
-            return (_money(self._part(5)) / _number(self._part(1))).quantize(Decimal("0.01"))
+            total = self.range_total
+            if total is not None:
+                return (total / _number(self._part(1))).quantize(Decimal("0.01"))
+            low, high = self.rent_range
+            return (low + high) / 2
         return _money(self._part(3)) or None
 
     @property
     def rent_range(self) -> tuple[Decimal, Decimal] | None:
-        """(low, high) when the rent is a range its monthly total can settle."""
+        """(low, high) when the current rent is printed as a range."""
         ends = [abs(Decimal(n.replace(",", ""))) for n in _NUM.findall(self._part(3))]
-        if self.kind != "unit" or len(ends) != 2 or ends[0] >= ends[1]:
-            return None
-        count, total = _number(self._part(1)), _money(self._part(5))
-        if not count or not total or not ends[0] <= total / count <= ends[1]:
+        if self.kind != "unit" or len(ends) != 2 or not 0 < ends[0] < ends[1]:
             return None
         return ends[0], ends[1]
+
+    @property
+    def range_total(self) -> Decimal | None:
+        """A range line's printed monthly total, when it fits the range."""
+        count, total = _number(self._part(1)), _money(self._part(5))
+        rng = self.rent_range
+        if not rng or not count or not total or not rng[0] <= total / count <= rng[1]:
+            return None
+        return total
 
     @property
     def market_rent(self) -> Decimal | None:

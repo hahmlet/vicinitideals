@@ -39,17 +39,34 @@ def test_a_rent_range_takes_the_average_its_monthly_total_gives():
     check = {c.key: c for c in om_checks.run_checks(fields, units)}["rent_roll"]
     assert check.outcome == "ties"
     notes = settle_rents(fields, units)
-    assert [u.values()["rent"] for u in units] == [1095.0, 1485.0, 1661.67, 1895.0]
-    assert "printed $995 to $1,195" in units[0].values()["basis"]
+    rents = [u.values()["rent"] for u in units]
+    assert rents == [1095.0, 1485.0, 1661.67, 1895.0]
+    assert abs(sum(r * u.values()["count"] for r, u in zip(rents, units)) * 12 - 216000) < 1
+    assert "printed $995 to $1,195: its line's monthly total" in units[0].values()["basis"]
     assert "basis" not in units[3].values()  # no range there
-    assert any("ranges" in n for n in notes)
+    assert any("rough split of the statement's rent" in n for n in notes)
 
 
-def test_a_range_without_a_believable_total_keeps_its_low_end():
-    for total in ("", "$39,420"):  # not printed; a year's total
-        unit = OmLine(kind="unit", parts=["Studio", "3", "400", "$995 - $1,195", "", total])
-        settle_rents([], [unit])
-        assert unit.values()["rent"] == 995.0
+def test_ranges_without_totals_are_fitted_to_the_statements_rent():
+    """Steph 12-16: the statement is the truth; the unit types add up to it."""
+    def units():
+        return [OmLine(kind="unit", parts=["Studio", "3", "400", "$995 - $1,195", "", total])
+                for total in ("", "$39,420")] + [  # none printed; a year's total, not a month's
+            OmLine(kind="unit", parts=["2/1", "2", "900", "$1,600", ""])]
+
+    lines, fields = units(), [_f("gross_rent", "$120,000")]
+    assert {c.key: c for c in om_checks.run_checks(fields, lines)}["rent_roll"].outcome == "ties"
+    settle_rents(fields, lines)
+    got = [u.values() for u in lines]
+    assert abs(sum(v["rent"] * v["count"] for v in got) * 12 - 120000) < 1
+    assert got[0]["rent"] == got[1]["rent"] > 1095  # both studios scaled up alike
+    assert got[2]["rent"] == 1600.0  # a plain rent is left as printed
+    assert "add up to the statement's rent" in got[0]["basis"]
+
+    lines = units()  # no statement rent: the middle of the range
+    settle_rents([], lines)
+    assert lines[0].values()["rent"] == 1095.0
+    assert "the middle of the range" in lines[0].values()["basis"]
 
 
 def _income(label, amount):

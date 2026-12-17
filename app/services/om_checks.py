@@ -230,6 +230,8 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
     gross = v.get("gross_rent")
     rented = [u for u in units if _printed(u) is not None]
     if counted and len(counted) == len(units) and rented and gross:
+        from app.services.om_rent import range_factor  # noqa: PLC0415
+
         year = sum((Decimal(str(_printed(u))) * u["count"] for u in rented), Decimal(0)) * 12
         tol = gross * Decimal("0.005")
         blank = len(units) - len(rented)
@@ -244,6 +246,12 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
                              f"{money(gross)} plus other income {money(other)}, so its rents "
                              "include RUBS and other income. The deal's unit rents are lowered "
                              "to the statement's rent.", fields=("gross_rent",), kinds=("unit",)))
+        elif not blank and range_factor(fields, lines) is not None:
+            out.append(Check("rent_roll", label, "ties", "note",
+                             f"The rent roll prints rents as ranges; their middles come to "
+                             f"{money(year)} a year. The deal splits gross rent {money(gross)} "
+                             "over the unit types so they add up to it.",
+                             fields=("gross_rent",), kinds=("unit",)))
         elif blank and _vacant_fill(units, rented, gross, year):
             each = _vacant_fill(units, rented, gross, year)
             n_blank = sum(u["count"] for u in units if _printed(u) is None)
