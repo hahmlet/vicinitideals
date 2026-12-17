@@ -67,3 +67,37 @@ If it stays silent, fetch them in-session (public sites only).
 Build like item 250: one slice per branch/worktree off main, defaults =
 today, DBC rebuild test and every engine test green, coordinate releases with
 the FLATS Primary Development Agent.
+
+## Build log
+
+Worktree `../vicinitideals-worktrees/freddie-fees`, branch `finance/freddie-fees`
+(off main 06c46874a, 12-17). One-click build (268) went live first, as ordered.
+
+### Slice 1 (outline area 4): annual fees on a loan's balance -- DESIGN, not built
+
+Setting: `source.annual_fees` = list of `{label, rate_pct, basis:
+"outstanding" | "original", counts_in_coverage: bool}`. Empty / absent =
+today, bit for bit.
+
+Engine touchpoints found 12-17 (`app/engines/cashflow.py` unless said):
+- one helper, monthly fee per $1 that counts in coverage (sum rate / 1200);
+- sizer `_auto_size_debt_modules`: gap-fill `pmt_factor` (~4433), the
+  dscr_capped block (~4526) and dual_constraint block (~4620) -- when the
+  factor is non-zero use the closed form `P = NOI / DSCR / 12 / (ds factor +
+  fee factor)` (DS is linear in P), else the existing path untouched;
+- every-year coverage test `_loan_year_ds_per_dollar` (~3429): add each
+  year's fee on that year's balance; `_write_coverage_by_year` follows;
+- `_sum_fixed_debt_ds_annual` (~5340), `_reserve_ds_monthly` (~3614),
+  `_scheduled_operation_ds` (~3113): plus the fee;
+- paying it: fee by absolute month from the loan's own balance path (any loan
+  can be laid on `build_loan_schedule`, as `_loan_payoff_fractions` does);
+  counted fees ride with debt service, uncounted ones are a separate
+  below-the-line cost; a "Loan fees" line item either way;
+- `_write_loan_costs` (2.16): all-in rate including fees.
+Then: loan drawer inputs, export / template round trip, FINANCIAL_MODEL 2.17,
+tests (defaults unchanged, DBC rebuild green, a fee'd loan sized so realised
+coverage = the minimum).
+
+The same sizer blocks are where slice 2 (lender NOI replaces `noi_annual`
+for sizing only) and slice 3 (value = lesser of appraised and cost; sizing on
+the amortizing payment during IO; sizing-rate add-on) plug in.
