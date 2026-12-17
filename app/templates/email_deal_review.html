@@ -332,6 +332,29 @@
       <span style="font-size:11px;color:var(--text-muted)">from the address it was sent to ({{ email.to_address }})</span>
       {% endif %}
 
+      <div class="pane-title" style="margin-top:16px">Financing and offer date
+        <span class="om-sub">— used by Build the deal</span></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+        <label style="font-size:12px;color:var(--text-muted)">Financing template<br>
+          <select name="template_id" id="om-template"
+                  style="padding:6px 8px;border:1px solid var(--border);border-radius:4px;min-width:220px">
+            <option value="">— none: default equity only —</option>
+            {% for t in financing_templates %}
+            <option value="{{ t.id }}"{% if t.id == financing_pick %} selected{% endif %}>{{ t.name }}{% if t.project_type %} · {{ t.project_type|replace('_', ' ') }}{% endif %}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label style="font-size:12px;color:var(--text-muted)">Offer date<br>
+          <input type="date" name="offer_date" id="om-offer-date" value="{{ offer_date_default }}"
+                 style="padding:5px 8px;border:1px solid var(--border);border-radius:4px">
+        </label>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
+        The steps after the offer, and how long each runs, come from this deal type's timeline in
+        Settings.{% if not financing_templates %} No financing template is saved yet: save one from a
+        deal's builder.{% endif %}
+      </div>
+
       <div class="pane-title" style="margin-top:16px">Numbers from the OM
         <span class="om-sub">— click a source to see it on its page; tick when checked
           (<span id="om-ticked">0</span> of {{ om_ticked_of }} ticked)</span>
@@ -440,7 +463,8 @@
         <a class="btn btn-primary" href="/opportunities/{{ email.opportunity_id }}">Open its deal →</a>
         <button type="submit" class="btn btn-secondary" name="second_deal" value="1">Create a second deal</button>
         {% else %}
-        <button type="submit" class="btn btn-primary">Create deal →</button>
+        <button type="submit" class="btn btn-primary" name="build" value="1" id="om-build">Build the deal →</button>
+        <button type="submit" class="btn btn-secondary">Set up step by step</button>
         <span style="font-size:12px;color:var(--text-muted)">Blank boxes stay blank in the deal.</span>
         {% endif %}
       </div>

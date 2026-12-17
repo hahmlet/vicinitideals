@@ -889,9 +889,18 @@ async def email_deal_review(
     _prefill_config_rows(email_row, staged_attachments, om_fields)
     first_source = next((f for f in om_fields if f["state"] == "boxed"), None)
 
+    from datetime import date as _date  # noqa: PLC0415
+
+    from app.services.om_build import templates_for  # noqa: PLC0415
+
+    financing_templates, financing_pick = await templates_for(session, user)
+
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
     ctx.update({
         "email": email_row,
+        "financing_templates": financing_templates,
+        "financing_pick": financing_pick,
+        "offer_date_default": _date.today().isoformat(),
         "suggestions": legacy_suggestions,
         "om_fields": om_fields,
         "om_brokers": om_brokers,
@@ -1324,6 +1333,27 @@ async def email_create_deals(
     if email_row.status in ("merged", "duplicate", "deleted"):
         return RedirectResponse(url="/ui/email-inbox", status_code=303)
 
+    # "Build the deal" (FOLLOWUPS 268, Steph 12-17): the picked financing
+    # template, a timeline from the offer date, the checked lines, setup
+    # finished and calculated -- no wizard.
+    build = str(form.get("build") or "") == "1"
+    template = None
+    offer_date = None
+    if build:
+        from datetime import date as _date  # noqa: PLC0415
+
+        from app.services.om_build import org_template  # noqa: PLC0415
+
+        try:
+            offer_date = _date.fromisoformat(str(form.get("offer_date") or "").strip()[:10])
+        except ValueError:
+            return HTMLResponse("Enter the offer date to build the deal.", status_code=400)
+        template_raw = str(form.get("template_id") or "").strip()
+        if template_raw:
+            template = await org_template(session, user, template_raw)
+            if template is None:
+                return HTMLResponse("That financing template is not available.", status_code=400)
+
     # Collect rows in submission order
     rows: list[dict] = []
     i = 0
@@ -1436,6 +1466,7 @@ async def email_create_deals(
     r = _redis.from_url(settings.redis_url, decode_responses=True)
 
     first_scenario_id: uuid.UUID | None = None
+    built: list[uuid.UUID] = []
 
     for deal_name, deal_rows in deal_groups.items():
         opportunity = Opportunity(
@@ -1477,8 +1508,9 @@ async def email_create_deals(
         )
 
         await _auto_assign_opportunity_to_project(opportunity, dev_project, session)
-        for milestone in _seed_milestones(dev_project, deal_type):
-            session.add(milestone)
+        if not build:  # a build lays its own timeline from the offer date
+            for milestone in _seed_milestones(dev_project, deal_type):
+                session.add(milestone)
 
         session.add(UseLine(
             project_id=dev_project.id,
@@ -1490,7 +1522,40 @@ async def email_create_deals(
             timing_type="first_day",
         ))
 
+        if template is not None:
+            # Before the equity preload, so the template's equity stands in
+            # for the default GP/LP pair.
+            from app.exporters.template_apply import apply_template_to_project  # noqa: PLC0415
+
+            await session.flush()
+            try:
+                async with session.begin_nested():
+                    await apply_template_to_project(session, template.template_json, dev_project.id)
+            except Exception as exc:
+                logger.warning("OM %s: template %s failed: %s", inbound_email_id, template.id, exc)
+                await session.rollback()
+                return HTMLResponse(
+                    f"The financing template \"{template.name}\" could not be applied; "
+                    "nothing was created.", status_code=400,
+                )
+
         await preload_equity_modules(session, scenario.id, org_id, project_id=dev_project.id)
+
+        if build:
+            from app.services.om_build import build_rest  # noqa: PLC0415
+
+            setup_error = await build_rest(
+                session, scenario=scenario, project=dev_project, user=user,
+                deal_type=deal_type.value, offer_date=offer_date, om_result=om_line_result,
+            )
+            if setup_error:
+                await session.rollback()
+                return HTMLResponse(f"The deal could not be set up: {setup_error}", status_code=400)
+            built.append(scenario.id)
+            if first_scenario_id is None:
+                first_scenario_id = scenario.id
+                email_row.opportunity_id = opportunity.id
+            continue
 
         # Store sheet/page config per file so proforma-from-staged skips the picker
         for row in deal_rows:
@@ -1531,6 +1596,17 @@ async def email_create_deals(
         ]
     email_row.status = InboundEmailStatus.opportunity_created.value
     await session.commit()
+
+    if built:
+        from app.api.routers.models import compute_model_cashflows  # noqa: PLC0415
+
+        for scenario_id in built:
+            try:
+                await compute_model_cashflows(scenario_id, request, session)
+            except Exception as exc:  # the deal is saved; Calculate says what is wrong
+                logger.warning("OM %s: calculation of %s failed: %s", inbound_email_id, scenario_id, exc)
+                await session.rollback()
+        return RedirectResponse(url=f"/models/{first_scenario_id}/builder", status_code=303)
 
     return RedirectResponse(
         url=f"/models/{first_scenario_id}/builder?module=timeline&wizard=1",

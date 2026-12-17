@@ -139,5 +139,16 @@ import step now use (they used a market estimate / a fixed 95%).
   ONE template, "RJ Rollup" (06-16, acquisition), carrying repeated pieces (2
   grants, 4 deferred developer fees, 2 float earnings). BUILDING on
   feature/om-intake.
+- Steph 12-17 on the timeline: "have user input an offer date and then have
+  the default settings apply the future steps and their timing".
+- BUILT 12-17 (feature/om-intake): review page has Financing template (user
+  default, else org default, preselected), Offer date (today) and "Build the
+  deal" next to "Set up step by step" (the old wizard path). Build =
+  template applied before the GP/LP preload; timeline from
+  resolve_timeline_defaults anchored on the offer; OM lines written by
+  `app/services/proforma_lines.py` (shared with the import step); Deal Setup
+  finished by `finish_deal_setup` (moved out of the wizard's last step);
+  Calculate; lands on the builder. Templates now carry debt sizing mode.
+  Code: `app/services/om_build.py`; tests `tests/api/test_om_build.py`.
 - (was) ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
   with the financing template (most OMs are now complete), then 5 (broker note).

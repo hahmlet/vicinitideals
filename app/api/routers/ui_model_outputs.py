@@ -1250,7 +1250,7 @@ async def proforma_confirm(
         select(OperationalInputs).where(OperationalInputs.project_id == project_id)
     )).scalar_one_or_none()
 
-    # ---------- Revenue / unit mix (JSONB on Project) ----------
+    # ---------- Revenue / unit mix and OpEx: parse, then write ----------
     names = form.getlist("unit_type_name[]")
     counts = form.getlist("unit_type_count[]")
     sqfts = form.getlist("unit_type_sqft[]")
@@ -1263,148 +1263,41 @@ async def proforma_confirm(
     unit_included_raw = form.getlist("unit_type_include[]")
     unit_included = {int(i) for i in unit_included_raw if str(i).strip().isdigit()}
     unit_filter_enabled = bool(unit_included_raw)
+    _modes = modes if modes else ["unit"] * len(names)
+    _stypes = stream_types if stream_types else ["residential_rent"] * len(names)
+    unit_rows: list[dict] = []
+    for idx, (name, count_s, sqft_s, rent_s, row_mode, row_stype) in enumerate(
+        zip(names, counts, sqfts, rents, _modes, _stypes)
+    ):
+        if unit_filter_enabled and idx not in unit_included:
+            continue
+        unit_rows.append({
+            "name": name, "count": count_s, "sqft": sqft_s, "rent": rent_s,
+            "market_rent": market_rents[idx] if idx < len(market_rents) else "",
+            "mode": row_mode, "stream_type": row_stype,
+        })
 
-    rent_type = (form.get("rent_type") or "in_place").strip().lower()
-    rent_field = "market_rent_per_unit" if rent_type == "market" else "in_place_rent_per_unit"
-
-    if names:
-        proj_result = await session.execute(
-            select(Project).where(Project.id == project_id)
-        )
-        project = proj_result.scalar_one()
-        _modes = modes if modes else ["unit"] * len(names)
-        _stypes = stream_types if stream_types else ["residential_rent"] * len(names)
-        unit_mix_rows = []
-        flat_income_rows: list[dict] = []
-        for idx, (name, count_s, sqft_s, rent_s, row_mode, row_stype) in enumerate(
-            zip(names, counts, sqfts, rents, _modes, _stypes)
-        ):
-            if unit_filter_enabled and idx not in unit_included:
-                continue
-            name = name.strip()
-            if not name:
-                continue
-            if row_mode == "flat":
-                try:
-                    flat_amt = Decimal((rent_s or "0").replace(",", ""))
-                except Exception:
-                    flat_amt = Decimal("0")
-                if flat_amt > 0:
-                    flat_income_rows.append({"label": name, "stream_type": row_stype, "flat_monthly": flat_amt})
-                continue
-            try:
-                row = {
-                    "label": name,
-                    "unit_count": int((count_s or "0").replace(",", "")),
-                    "avg_sqft": float((sqft_s or "0").replace(",", "")),
-                    "beds": None,
-                    "baths": None,
-                    "unit_strategy": "base_escalation",
-                    "notes": None,
-                }
-                row[rent_field] = float((rent_s or "0").replace(",", ""))
-                # If user supplied a Market Rent alongside in-place, capture it
-                # so LTL catchup can be modeled later without re-entry.
-                if rent_type == "in_place" and idx < len(market_rents):
-                    mkt_s = (market_rents[idx] or "").replace(",", "").strip()
-                    if mkt_s:
-                        try:
-                            mkt_v = float(mkt_s)
-                            if mkt_v > 0:
-                                row["market_rent_per_unit"] = mkt_v
-                        except ValueError:
-                            pass
-                unit_mix_rows.append(row)
-            except Exception:
-                pass
-        if unit_mix_rows:
-            from sqlalchemy.orm.attributes import flag_modified
-            project.unit_mix = unit_mix_rows
-            flag_modified(project, "unit_mix")
-            session.add(project)
-
-        if unit_mix_rows or flat_income_rows:
-            # Seed IncomeStream rows so the Revenue tab is populated.
-            # Overwrite semantics: drop existing streams for this project, then
-            # insert one per row (unit or flat) using the submitted amounts.
-            await session.execute(
-                delete(IncomeStream).where(IncomeStream.project_id == project_id)
-            )
-            # Rent starts at the organization's Stabilized Occupancy (Steph
-            # 12-14); other income (flat rows) stays at 100%, as OMs do.
-            from app.settings.resolver import stabilized_occupancy  # noqa: PLC0415
-
-            _occ = await stabilized_occupancy(await _get_user(session, request), session)
-            for row in unit_mix_rows:
-                rent = Decimal(str(row.get(rent_field) or 0))
-                count = int(row.get("unit_count") or 0)
-                if count <= 0:
-                    continue
-                mkt_rent_raw = row.get("market_rent_per_unit")
-                mkt_rent = Decimal(str(mkt_rent_raw)) if mkt_rent_raw else None
-                session.add(IncomeStream(
-                    project_id=project_id,
-                    label=f"{row['label']} Rent",
-                    stream_type=IncomeStreamType.residential_rent,
-                    unit_count=count,
-                    amount_per_unit_monthly=rent,
-                    catchup_target_rent=mkt_rent,
-                    stabilized_occupancy_pct=_occ,
-                    escalation_rate_pct_annual=Decimal("3"),
-                    active_in_phases=["lease_up", "stabilized"],
-                ))
-            for flat in flat_income_rows:
-                try:
-                    stype = IncomeStreamType(flat["stream_type"])
-                except ValueError:
-                    stype = IncomeStreamType.other
-                session.add(IncomeStream(
-                    project_id=project_id,
-                    label=flat["label"],
-                    stream_type=stype,
-                    amount_fixed_monthly=flat["flat_monthly"],
-                    unit_count=None,
-                    amount_per_unit_monthly=None,
-                    stabilized_occupancy_pct=Decimal("100"),
-                    escalation_rate_pct_annual=Decimal("3"),
-                    active_in_phases=["lease_up", "stabilized"],
-                ))
-
-    # ---------- OpEx lines ----------
     # Label field holds the mapped category (investor export groups by label).
-    # Original source label is preserved in notes.
     orig_labels = form.getlist("expense_orig_label[]")
     labels = form.getlist("expense_label[]")
     amounts = form.getlist("expense_amount[]")
     included_indices = {int(i) for i in form.getlist("expense_include[]")}
-
+    expense_rows = None
     if labels:
-        await session.execute(
-            delete(OperatingExpenseLine).where(OperatingExpenseLine.project_id == project_id)
-        )
-        for idx, (orig_label, label, amount_s) in enumerate(zip(orig_labels, labels, amounts)):
-            if idx not in included_indices:
-                continue
-            label = label.strip()
-            if not label:
-                continue
-            try:
-                session.add(OperatingExpenseLine(
-                    project_id=project_id,
-                    label=label,
-                    annual_amount=Decimal((amount_s or "0").replace(",", "")),
-                    escalation_rate_pct_annual=Decimal("3"),
-                    active_in_phases=["lease_up", "stabilized"],
-                    notes=orig_label.strip() if orig_label.strip() != label else None,
-                ))
-            except Exception:
-                pass
-        # No property management fee among them: the standard percent, as a line.
-        from app.services.management_fee import settle, standard_pct  # noqa: PLC0415
+        expense_rows = [
+            {"orig_label": o, "label": lbl, "amount": a}
+            for idx, (o, lbl, a) in enumerate(zip(orig_labels, labels, amounts))
+            if idx in included_indices
+        ]
 
-        _who = await _get_user(session, request)
-        await settle(session, project_id, await standard_pct(
-            session, _who.id if _who else None, _who.org_id if _who else None))
+    from app.services.proforma_lines import write_proforma_lines  # noqa: PLC0415
+
+    await write_proforma_lines(
+        session, project_id, await _get_user(session, request),
+        unit_rows=unit_rows,
+        rent_type=(form.get("rent_type") or "in_place").strip().lower(),
+        expense_rows=expense_rows,
+    )
 
     await session.commit()
 

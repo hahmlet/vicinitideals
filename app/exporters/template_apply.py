@@ -101,11 +101,18 @@ async def apply_template_to_project(
     tmpl_oi = template_json.get("operational_inputs") or {}
     tmpl_debt_types = tmpl_oi.get("debt_types") or []
     tmpl_debt_terms = tmpl_oi.get("debt_terms") or {}
-    if tmpl_debt_types or tmpl_debt_terms:
+    # How the permanent loan is sized is part of the financing model too
+    # (FOLLOWUPS 268): it used to be dropped here.
+    tmpl_sizing = tmpl_oi.get("debt_sizing_mode")
+    if tmpl_sizing not in ("gap_fill", "dscr_capped", "dual_constraint"):
+        tmpl_sizing = None
+    if tmpl_debt_types or tmpl_debt_terms or tmpl_sizing:
         oi = (await session.execute(
             select(OperationalInputs).where(OperationalInputs.project_id == project_id)
         )).scalar_one_or_none()
         if oi is not None:
+            if tmpl_sizing:
+                oi.debt_sizing_mode = tmpl_sizing
             if tmpl_debt_types:
                 oi.debt_types = tmpl_debt_types
             if tmpl_debt_terms:
