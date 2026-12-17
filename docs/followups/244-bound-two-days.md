@@ -41,3 +41,13 @@ end of a run, so a killed run loses the measured costs, and every estimate falls
 - save the book as each chunk finishes;
 - let `choose()`'s reserve shrink when nothing else is in flight;
 - log why a chunk is held ("waiting: need X GB, have Y").
+
+**(b) BUILT 2026-12-16** on `flats/scope-by-reach` 8dc3bf1c3 (91108676c + 8dc3bf1c3, off rel21 151672f2e; hand-off
+`../vicinitideals-worktrees/scope-by-reach.handoff.md`, proof files `scope-by-reach.proof/`). The tool maps a diff of two commits to lots:
+rules and config by place and zone, code by the statements each lot ran (recorder, `FLATS_TRACE=1`, +6% time), inputs by row marks.
+Replay on 712 local lots over three real packages: 0 misses. It does NOT shrink a package that edits the screen's main path (rel19,
+rel20, rel21's placement-search and red-leftovers all do): it says `full`, correctly, since 65.7% of stored rows differed across rel19.
+New for hand-written scopes (`--declared-lots`): every GREEN lot re-screened (6,616), a 3,000/6,000-lot control sample, and
+`reach check` exits 2 "SCOPE MISS" on any control move. Waits on: full gate + merge; on 137 after rel20 a recorder check (2,000 lots
+with/without trace, lots.parquet identical) and one traced full scan with a fresh cache, then `reach collect`. Steph's three answers
+(recorder on, hand scope vs full, two-week full scans) asked 12-16.

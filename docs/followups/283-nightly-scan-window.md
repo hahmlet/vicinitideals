@@ -25,3 +25,9 @@ on a scan that has nothing to do with it. Ideas to weigh once 244(b) is in: smal
 build packages off the live run, not off each other, so their scans don't queue behind one another; split the pool so a small urgent scan
 is not stuck behind a long one. Dashboard lot count is LIVE (pool session, flats/dash-lots 22064edee); scope.json format agreed:
 <out>/scope.json {"lots", "kind", "reasons"}.
+
+**12-16 night: step 1 BUILT (see 244 b).** Flow per package: `reach scope` -> scan `scan.txt` with `FLATS_TRACE=1` -> `reach check`
+-> splice -> `reach collect`. Measured scope where the package allows, else a hand scope with the green guard and control sample.
+`<out>/scope.json` beside `scope.txt` is the dashboard's file (path sent to the pool session). Full re-screen owed when: tool says full;
+a data refresh with no touched-lot list; a failed check; a hand scope since the last full; 14 scoped scans or 14 days. Note
+`splice.MAX_SPLICES` is 10 (raise to 14 or let the days decide). Open: Steph's answers on 244(b).
