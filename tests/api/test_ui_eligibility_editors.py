@@ -542,6 +542,12 @@ async def test_debt_edit_form_renders_lender_noi_settings_and_bridge(
     assert 'name="source_uw_noi_override_annual"' in html
     assert 'data-testid="underwriting-bridge"' in html
     assert "Vacancy raised to 5% of rent" in html and "$560,000" in html
+    # Save-as-preset sits inside the loan form, whose own handler closes the
+    # drawer after any successful request; the button must stop that, or the
+    # drawer shuts before "Saved the preset" can be read.
+    button = html[html.index('data-testid="save-preset-btn"'):]
+    button = button[:button.index("</button>")]
+    assert 'hx-on::after-request="event.stopPropagation()"' in button
 
     resp = await client.get(
         f"/ui/models/{deal_model.id}/line-form",

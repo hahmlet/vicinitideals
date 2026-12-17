@@ -1872,7 +1872,10 @@ function ulTimingChanged(val) {
       (existing.source.get('issue_price_pct') if existing.source and existing.source.get('issue_price_pct') is not none else ''),
       (existing.source or {})
   ) }}
-  {# Save this loan as a reusable lender preset (FOLLOWUPS 285 area 1). #}
+  {# Save this loan as a reusable lender preset (FOLLOWUPS 285 area 1).
+     The button stops its after-request event from reaching the form, whose
+     handler closes the drawer on any successful request inside it; without
+     that the drawer shuts before the confirmation can be read. #}
   <div class="form-section" data-testid="save-preset-row">
     <div class="form-row">
       <div class="form-field">
@@ -1882,7 +1885,8 @@ function ulTimingChanged(val) {
                  data-testid="save-preset-name" placeholder="e.g. Agency bond credit enhancement">
           <button type="button" class="btn btn-secondary" data-testid="save-preset-btn"
                   hx-post="/ui/models/{{ model.id }}/capital-modules/{{ existing.id }}/save-as-preset"
-                  hx-include="#save-preset-name" hx-target="#save-preset-status" hx-swap="innerHTML">Save preset</button>
+                  hx-include="#save-preset-name" hx-target="#save-preset-status" hx-swap="innerHTML"
+                  hx-on::after-request="event.stopPropagation()">Save preset</button>
         </div>
         <div id="save-preset-status" class="form-hint" role="status">Saves the loan as it was last saved: rate, coverage, yearly fees, the lender's NOI floors and payment terms, not the amount or this property's dollar figures. Pick the preset in Deal Setup and a new deal gets the same loan. An existing name is updated.</div>
       </div>

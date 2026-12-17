@@ -274,7 +274,8 @@ def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) 
     wait_for_htmx(page)
 
     _open_edit_drawer(page, "Agency Loan", ready)
-    assert "(on)" in page.locator(f"{row} summary").inner_text()
+    # The label is styled in capitals, and inner_text returns it as shown.
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
     assert float(page.locator(vac).input_value()) == 5
     assert float(page.locator(
         f'{_D} input[name="source_uw_replacement_reserve_per_unit"]').input_value()) == 300
@@ -282,15 +283,22 @@ def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) 
 
     # Save it as a preset (a per-run name: presets outlive the deal).
     name = f"E2E preset {suffix}"
-    page.fill(f'{_D} [data-testid="save-preset-name"]', name)
-    page.click(f'{_D} [data-testid="save-preset-btn"]')
-    done = page.locator(f'{_D} [data-testid="save-preset-done"]')
-    done.wait_for(timeout=10_000)
-    preset_id = done.get_attribute("data-preset-id")
-    scope = done.get_attribute("data-preset-scope")
     try:
+        page.fill(f'{_D} [data-testid="save-preset-name"]', name)
+        page.click(f'{_D} [data-testid="save-preset-btn"]')
+        # The drawer stays open and says what was saved.
+        done = page.locator(f'{_D} [data-testid="save-preset-done"]')
+        done.wait_for(timeout=10_000)
         assert name in done.inner_text() and "lender's own NOI rules" in done.inner_text()
+        assert page.locator(f'{_D} [data-testid="save-preset-name"]').is_visible()
     finally:
-        # Do not leave the test's preset behind.
-        gone = page.request.delete(f"{base_url}/api/settings/source-vehicles/{scope}/{preset_id}")
-        assert gone.status in (200, 204), gone.status
+        # Presets outlive the deal: remove this run's, and any an earlier
+        # failed run left behind, whether or not the checks above passed.
+        listed = page.request.get(f"{base_url}/api/settings/source-vehicles")
+        assert listed.ok, listed.status
+        for preset in listed.json():
+            if str(preset.get("name") or "").startswith("E2E preset "):
+                gone = page.request.delete(
+                    f"{base_url}/api/settings/source-vehicles/{preset['owner']}/{preset['id']}"
+                )
+                assert gone.status in (200, 204), gone.status
