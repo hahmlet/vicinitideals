@@ -33,7 +33,10 @@ entered beneath it -- on any lot, for the worker's whole life -- and every
 file read beneath it. A lot *consumes* a keeper when it enters it or runs a
 statement that names it. A change beneath a keeper reaches every lot that
 consumes it. What ran while the worker was set up (``_init_worker``) is kept
-the same way, as the ``init`` pool, which every lot consumes.
+the same way, as the ``init`` pool, which every lot consumes. What ran while
+the run built the lots' rows (the loaders, before any worker started) is the
+``rows`` pool: a change there reaches a lot only through its row, which
+``rows.parquet`` compares.
 
 **What it cannot see**: code in C extensions (their versions are in the cache
 key), a file read through a C library (pyarrow), a file read while modules
@@ -61,6 +64,9 @@ ENV = "FLATS_TRACE"
 COLUMN, SHARED_COLUMN = "trace", "trace_shared"
 MODULE = "<module>"
 INIT = "init"
+#: What ran, and what was read, while the run built the lots' rows (before any worker started).
+ROWS = "rows"
+ROWS_FILE = "rows_trace.json"
 #: This tooling is not the screen: left out of the table, so a change to it reaches no lot.
 TOOLING = ("ingest/trace.py", "ingest/reach.py")
 
@@ -583,13 +589,15 @@ class Recorder:
         return None
 
     def _audit(self, event: str, args: tuple[Any, ...]) -> None:
-        if event != "open" and event != "os.listdir" and event != "os.scandir":
-            return
-        if self.phase == "off" or not args or not isinstance(args[0], (str, bytes, os.PathLike)):
+        # An audit hook cannot be taken away, and is still called as the interpreter
+        # shuts down: once stopped, and for every other event, it does nothing.
+        if self.phase == "off" or (event != "open" and event != "os.listdir" and event != "os.scandir"):
             return
         try:
+            if not args or not isinstance(args[0], (str, bytes, os.PathLike)):
+                return
             path = os.path.normcase(os.path.abspath(os.fsdecode(args[0])))
-        except (TypeError, ValueError):
+        except Exception:
             return
         if not (path + os.sep).startswith(self._prefix) or path.endswith((".py", ".pyc")) or "__pycache__" in path:
             return
@@ -606,7 +614,7 @@ class Recorder:
         elif self.phase == "lot":
             self._lot_files.add(rel)
         else:
-            self._file(INIT, rel)
+            self._file(ROWS if self.phase == ROWS else INIT, rel)
 
     def _file(self, owner: str, rel: str) -> None:
         held = self._files.setdefault(owner, set())
@@ -646,6 +654,19 @@ class Recorder:
                 if unit is not None:
                     out.add(unit.key)
         return out
+
+    def rows_begin(self) -> None:
+        """The run starts building the lots' rows: what runs until :meth:`rows_end` is the ``rows``
+        pool. A change there moves answers only through the rows, which ``rows.parquet`` compares."""
+        self._lines = {}
+        sys.monitoring.restart_events()
+        self.phase = ROWS
+
+    def rows_end(self) -> dict[str, Any]:
+        self.phase = "idle"
+        lines, self._lines = self._lines, {}
+        return {"t": self.index.digest(), "s": pack(self._gids(lines), self.index.statements),
+                "f": sorted(self._files.get(ROWS, ()))}
 
     def init_begins(self) -> None:
         """The worker starts setting itself up: what runs until the first lot is the ``init`` pool."""

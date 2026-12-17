@@ -62,6 +62,10 @@ def narrow(lot):
     return "red"
 
 
+def rows_of(table):
+    return [dict(r) for r in table]
+
+
 def screen(lot):
     if lot["kind"] == "wide":
         answer = wide(lot)
@@ -428,7 +432,9 @@ def world(tmp_path: Path):
     finally:
         rec.stop()
     store = Store(tmp_path / "store")
-    store.collect(pd.DataFrame(timings), SourceIndex(reach.sources_at(repo, base)), base, "the base run")
+    index = SourceIndex(reach.sources_at(repo, base))
+    store.collect(pd.DataFrame(timings), index, base, "the base run")
+    store.collect_pool(trace.ROWS, trace.pack([index.by_key["screen.py:rows_of"].gid0], index.statements), index.statements)
     lots = pd.DataFrame([{"TLID": lot["TLID"], "place": "or/x/city", "zone": "R5", "colour": answers[lot["TLID"]][0],
                           "screened": True} for lot in LOTS])
     return repo, base, store, lots, answers
@@ -472,6 +478,22 @@ def test_a_change_beneath_a_kept_answer_reaches_every_lot_that_reads_it(world) -
     # Only W1 and N1 ran weights() -- they filled the cache -- but every lot read the kept answer.
     assert _code_reached(got) == {lot["TLID"] for lot in LOTS}
     assert {t for t in before if before[t] != after[t]} == set(before)
+
+
+def test_code_that_builds_the_rows_needs_the_rows_compared(world, tmp_path: Path) -> None:
+    """``rows_of`` runs once for the whole run, in no lot's record. A change to it is a full scan
+    until two ``rows.parquet`` say which rows it moved."""
+    from flats.ingest import batch
+
+    repo, base, store, lots, _ = world
+    new = _commit(repo, BASE.replace("return [dict(r) for r in table]", "return [dict(r, extra=1) for r in table]"))
+    blind = reach.scope(repo, base, new, lots, store=store, prober=_probe, log=lambda *_: None)
+    assert any("rows are built" in why for why in blind.everything)
+    batch.write_row_marks([{"TLID": lot["TLID"], "w": lot["w"]} for lot in LOTS], tmp_path / "a.parquet")
+    batch.write_row_marks([{"TLID": lot["TLID"], "w": lot["w"] + (lot["TLID"] == "N2")} for lot in LOTS], tmp_path / "b.parquet")
+    rows = (pd.read_parquet(tmp_path / "a.parquet"), pd.read_parquet(tmp_path / "b.parquet"))
+    seen = reach.scope(repo, base, new, lots, store=store, prober=_probe, rows=rows, log=lambda *_: None)
+    assert not seen.everything and _code_reached(seen) == {"N2"} and seen.lots["N2"] == ["row"]
 
 
 def test_an_untouched_package_reaches_only_the_green_guard(world) -> None:

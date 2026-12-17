@@ -17099,6 +17099,13 @@ def run(
     parts_dir.mkdir(exist_ok=True)
     for old in parts_dir.glob("*.parquet"):
         old.unlink()
+    from flats.ingest import trace
+
+    # With FLATS_TRACE=1: what runs while the rows are built is noted too (flats.ingest.reach
+    # then knows which code reaches a lot only through its row).
+    recorder = trace.recorder()
+    if recorder is not None:
+        recorder.rows_begin()
 
     zones, tlids = sorted(zones), sorted(tlids)
     rows = list(
@@ -17190,6 +17197,8 @@ def run(
     # The street maps are read for the last time above.
     forget_maps()
     batch.write_row_marks(rows, out / "rows.parquet")
+    if recorder is not None:
+        (out / trace.ROWS_FILE).write_text(json.dumps(recorder.rows_end()), encoding="utf-8")
     if rows_only:
         log(f"bridge: wrote the marks of {len(rows):,} rows to {out / 'rows.parquet'}; nothing screened (--rows-only)")
         return out / "rows.parquet"

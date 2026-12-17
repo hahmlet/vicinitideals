@@ -35,8 +35,10 @@ and ``reach.json`` (every change found and what it was mapped to).
   judged by what it built, as above.
 * *Config read lazily* (a file a kept function reads on first use): the lots
   that consume that function. A file the screen never read reaches no lot.
-* *Inputs* (a refreshed layer, a quadfit re-measure, quadfit's ``rules.yaml``):
-  a lot is reached when its bridge row changed. ``--rows-base`` and
+* *Inputs* (a refreshed layer, a quadfit re-measure, quadfit's ``rules.yaml``),
+  and *the code that builds the rows* (the loaders, which run once for the
+  whole run and so in no lot's record): a lot is reached when its bridge row
+  changed. ``--rows-base`` and
   ``--rows-new`` take the two runs' ``rows.parquet``; a worker-side input (the
   elevation tiles, the street maps) that changed is named with ``--input``
   and reaches every lot unless ``--input-lots`` lists the lots it touches.
@@ -415,11 +417,12 @@ if tracer:
     spec.loader.exec_module(mod)
 from flats.ingest import quadfit
 
-here = (str(package), str(package).replace(os.sep, "/"))
+here = [(str(package), "<flats>"), (str(package).replace(os.sep, "/"), "<flats>"),
+        (str(package.parent), "<repo>"), (str(package.parent).replace(os.sep, "/"), "<repo>")]
 def placed(text):
-    # A path into the package reads the same wherever the package was unpacked.
-    for prefix in here:
-        text = text.replace(prefix, "<flats>")
+    # A path into the package or its checkout reads the same wherever it was unpacked.
+    for prefix, name in here:
+        text = text.replace(prefix, name)
     return text
 
 def dump(x, seen=()):
@@ -445,6 +448,8 @@ def dump(x, seen=()):
         except Exception:
             pass
     if hasattr(x, "tobytes") and hasattr(x, "shape"):
+        if str(getattr(x, "dtype", "")) == "object":  # an array of objects holds addresses, not values
+            return ["<array>", list(x.shape), [dump(v, seen) for v in x.ravel().tolist()]]
         return ["<array>", list(x.shape), hashlib.sha256(x.tobytes()).hexdigest()]
     if id(x) in seen:
         return "<cycle>"
@@ -670,7 +675,7 @@ class Store:
     def __init__(self, root: Path) -> None:
         self.root = Path(root)
         self.meta: dict[str, Any] = {"commit": None, "table": None, "runs": []}
-        self.shared: dict[str, Any] = {"init": [], "beneath": {}, "deps": {}, "files": {}}
+        self.shared: dict[str, Any] = {"init": [], "rows": [], "beneath": {}, "deps": {}, "files": {}}
         self.lots: Any = None
         #: Every lot's row marks as last screened (``rows.parquet`` of each run collected).
         self.rows: Any = None
@@ -731,9 +736,20 @@ class Store:
             self.lots["s"] = [g[0] for g in got]
             self.lots["stale"] = was | np.array([g[1] for g in got], dtype=bool)
             stale = int((self.lots["stale"].to_numpy(dtype=bool) & ~was).sum())
-        if self.shared["init"]:
-            self.shared["init"] = [moved(self.shared["init"][0])[0]]
+        for pool in ("init", "rows"):
+            if self.shared.get(pool):
+                self.shared[pool] = [moved(self.shared[pool][0])[0]]
         return stale
+
+    def collect_pool(self, name: str, packed: str, size: int) -> None:
+        """Add a run's ``init`` or ``rows`` pool to the one held (it only ever grows)."""
+        import numpy as np
+
+        merged = _bits(packed, size // 8 + 1).copy()
+        if self.shared.get(name):
+            merged |= _bits(self.shared[name][0], size // 8 + 1)
+        ran = np.flatnonzero(np.unpackbits(merged, bitorder="little"))
+        self.shared[name] = [trace.pack((int(g) for g in ran), size)]
 
     def collect_rows(self, rows: Any) -> None:
         """Take a run's ``rows.parquet``: its lots' marks replace the ones held."""
@@ -769,13 +785,7 @@ class Store:
         for text in timings[trace.SHARED_COLUMN].dropna():
             news = json.loads(text)
             if news.get("init"):
-                import numpy as np
-
-                merged = _bits(news["init"], index.statements // 8 + 1).copy()
-                if self.shared["init"]:
-                    merged |= _bits(self.shared["init"][0], index.statements // 8 + 1)
-                ran = np.flatnonzero(np.unpackbits(merged, bitorder="little"))
-                self.shared["init"] = [trace.pack((int(g) for g in ran), index.statements)]
+                self.collect_pool("init", news["init"], index.statements)
             for part in ("beneath", "deps", "files"):
                 for owner, items in news.get(part, {}).items():
                     held = set(self.shared[part].get(owner, ()))
@@ -844,6 +854,8 @@ class Runs:
         self.beneath = {k: set(v) for k, v in store.shared["beneath"].items()}
         self.files = {k: set(v) for k, v in store.shared["files"].items()}
         self.init = _bits(store.shared["init"][0], self.size) if store.shared["init"] else _mask((), self.size)
+        #: Statements that ran while a run built its rows; None when no collected run says.
+        self.rows = _bits(store.shared["rows"][0], self.size) if store.shared.get("rows") else None
         keepers = self.keepers = index.keepers()
         self.keeper_names: dict[str, set[str]] = defaultdict(set)
         for key, unit in keepers.items():
@@ -919,7 +931,7 @@ class Runs:
 
 
 def code_reach(diff: CodeDiff, runs: Runs | None, built: Mapping[str, Any] | None, reach: Reach,
-               same: Iterable[str] = (), kept_changed: Iterable[str] = ()) -> None:
+               same: Iterable[str] = (), kept_changed: Iterable[str] = (), rows_compared: bool = False) -> None:
     """Map the code diff to lots through the trace store. ``same`` and ``kept_changed`` are the
     no-argument keepers the probe found holding the same, or another, answer under the new commit."""
     reach.everything += diff.everything
@@ -948,8 +960,13 @@ def code_reach(diff: CodeDiff, runs: Runs | None, built: Mapping[str, Any] | Non
     masks: dict[str, Any] = {}
     keepers: dict[str, set[str]] = {}
     report: dict[str, Any] = {}
+    if not rows_compared and runs.rows is None:
+        reach.everything.append("the store does not say which code builds the lots' rows, and no --rows-new "
+                                "says which rows moved")
     for label, gids in groups.items():
         mask = _mask(gids, runs.size)
+        if not rows_compared and runs.rows is not None and (runs.rows & mask).any():
+            reach.everything.append(f"{label} runs while the lots' rows are built, and no --rows-new says which rows moved")
         at_setup = runs.init & mask
         if at_setup.any() and (probed is None or (at_setup & ~probed).any()):
             reach.everything.append(f"{label} ran while the worker set itself up, where the probe could not follow it")
@@ -980,7 +997,7 @@ def _owners(path: str, files: Mapping[str, set[str]]) -> set[str]:
 
 
 def file_reach(paths: Sequence[tuple[str, str]], runs: Runs | None, base_built: Mapping[str, Any] | None,
-               reach: Reach, same: Iterable[str] = ()) -> None:
+               reach: Reach, same: Iterable[str] = (), rows_compared: bool = False) -> None:
     """Map changed non-code files of the package: by who read them.
 
     A file read while the modules import, or while a worker sets itself up,
@@ -1000,6 +1017,9 @@ def file_reach(paths: Sequence[tuple[str, str]], runs: Runs | None, base_built: 
                 reach.everything.append(f"{rel} changed and there is no trace store to say who reads it")
             continue
         owners = _owners(rel, runs.files)
+        if trace.ROWS in owners and not rows_compared:
+            reach.everything.append(f"{rel} is read while the lots' rows are built, and no --rows-new says which rows moved")
+        owners.discard(trace.ROWS)
         if INIT in owners and not at_setup:
             reach.everything.append(f"{rel} is read while the worker sets itself up, where the probe could not follow it")
         kept = runs.keepers_over(owners - {INIT} - same) if owners - {INIT} - same else set()
@@ -1312,9 +1332,9 @@ def scope(
             if before[key].startswith("<") or after[key].startswith("<"):
                 continue  # the probe could not call it (it wants inputs): neither excused nor blamed
             (same if before[key] == after[key] else kept_changed).add(key)
-    code_reach(diff, runs, built_base, reach, same, kept_changed)
+    code_reach(diff, runs, built_base, reach, same, kept_changed, rows_compared=rows is not None)
     if data:
-        file_reach(data, runs, built_base, reach, same)
+        file_reach(data, runs, built_base, reach, same, rows_compared=rows is not None)
     if declared or declared_lots:
         # A hand-declared reach stands in for the code and files the store could not map.
         reach.everything = [w for w in reach.everything if "no trace store" not in w]
@@ -1420,6 +1440,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                             str(args.bridge))
         if (args.bridge / "rows.parquet").is_file():
             store.collect_rows(pd.read_parquet(args.bridge / "rows.parquet"))
+        if (args.bridge / trace.ROWS_FILE).is_file():
+            pool = json.loads((args.bridge / trace.ROWS_FILE).read_text(encoding="utf-8"))
+            if pool["t"] == index.digest():
+                store.collect_pool(trace.ROWS, pool["s"], index.statements)
+                store.shared["files"][trace.ROWS] = sorted(set(store.shared["files"].get(trace.ROWS, ())) | set(pool["f"]))
         store.save()
         print(f"reach: {got['lots']:,} records taken from {args.bridge}; the store holds {got['held']:,} lots")
         return 0
