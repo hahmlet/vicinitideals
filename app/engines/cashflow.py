@@ -84,6 +84,12 @@ from app.engines.underwriting_noi import (
     terms_from_source as _uw_terms_from_source,
     underwrite as _uw_underwrite,
 )
+from app.engines.sizing_tests import (
+    level_payment_factor as _level_payment_factor,
+    property_value as _st_property_value,
+    sizing_rate_pct as _st_sizing_rate_pct,
+    read_sizing_tests as _st_from_source,
+)
 from app.engines.loan_fees import (
     fees_by_loan_month as _fees_by_loan_month,
     fees_from_source as _fees_from_source,
@@ -3617,6 +3623,88 @@ def _counted_fees_operation_monthly(capital_modules: list) -> Decimal:
     return total
 
 
+def _sizing_tests_for(module):
+    """The lender's own sizing tests on a scheduled loan
+    (``source.sizing_tests``, app/engines/sizing_tests.py), or None: no
+    settings, not debt, or a loan paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if not src.get("sizing_tests") or _leftover_cash_terms(src) is not None:
+        return None
+    return _st_from_source(src)
+
+
+def _sizing_test_payment(module, tests, rate_pct, amort_years) -> tuple[Decimal, Decimal, int] | None:
+    """``(monthly test payment per $1, test rate %, paydown years)`` when the
+    lender tests coverage on a level paying-down payment, else None (the
+    test uses the payment the loan really makes).
+
+    The fees the lender counts are inside the test rate, so the caller must
+    not add them to the payment again."""
+    if tests is None or not tests.amortizing:
+        return None
+    fee_rate = sum((f.rate_pct for f in _loan_fees(module) if f.counts_in_coverage), ZERO)
+    rate = _st_sizing_rate_pct(tests, rate_pct, fee_rate)
+    years = int(tests.amort_years or amort_years or 30)
+    return _level_payment_factor(rate, years), rate, years
+
+
+def _purchase_price(use_lines: list) -> Decimal:
+    """What was paid for the property: the acquisition-category use lines."""
+    return sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if str(getattr(ul, "cost_category", "") or "") == "acquisition"
+         and str(getattr(ul.phase, "value", ul.phase)) != "exit"),
+        ZERO,
+    )
+
+
+def _sizing_value(tests, noi: Decimal, cap_rate: Decimal, use_lines: list, all_costs: Decimal):
+    """``(value, basis)`` for a loan-to-value test whose value the lender
+    sets (a typed appraisal, or a cap at cost), or None: the caller keeps the
+    lender's NOI at the cap rate, exactly as before."""
+    if tests is None or not tests.sets_value:
+        return None
+    by_cap_rate = _q(noi / cap_rate) if noi > ZERO and cap_rate > ZERO else None
+    return _st_property_value(
+        tests, cap_rate_value=by_cap_rate, purchase_price=_purchase_price(use_lines),
+        all_costs=all_costs,
+    )
+
+
+def _sizing_summary(
+    *, gap_fill: Decimal, dscr: Decimal | None, ltv: Decimal | None, principal: Decimal,
+    noi: Decimal, value: Decimal | None, value_basis: str, ltv_pct: object,
+    dscr_min: Decimal, test_payment,
+) -> dict:
+    """What each sizing test allowed and which one set the loan
+    (``source.sizing_summary``), written for a loan with sizing tests."""
+    def money(v: Decimal | None) -> str | None:
+        return None if v is None or v >= _NO_CAP else str(_whole_dollar(v))
+
+    binding = "gap_fill"
+    if ltv is not None and principal == ltv and ltv < gap_fill:
+        binding = "ltv"
+    elif dscr is not None and principal == dscr and dscr < gap_fill:
+        binding = "dscr"
+    out = {
+        "gap_fill": money(gap_fill), "dscr": money(dscr), "ltv": money(ltv),
+        "binding": binding, "noi": str(_whole_dollar(noi)), "dscr_min": float(dscr_min),
+        "value": money(value), "value_basis": value_basis,
+        "ltv_pct": float(ltv_pct) if ltv_pct is not None else None,
+        "test_payment": "amortizing" if test_payment is not None else "as_paid",
+    }
+    if test_payment is not None:
+        out["test_rate_pct"] = float(test_payment[1].quantize(Decimal("0.0001")))
+        out["test_amort_years"] = test_payment[2]
+    return out
+
+
+#: "No limit from this test" inside the sizer.
+_NO_CAP = Decimal("999999999999")
+
+
 def _round_par(principal: Decimal, src: dict) -> Decimal:
     """Round a sized loan DOWN to ``source.par_round_to`` (e.g. $5,000 bond
     denominations). Down, so a DSCR / LTV cap is never exceeded; the few
@@ -3687,7 +3775,7 @@ def _tested_years(module, n_years: int) -> range:
 
 def _principal_for_every_year_dscr(
     module, noi_by_period: list[Decimal], phases: list, dscr_min: Decimal,
-    fixed_ds_annual: Decimal,
+    fixed_ds_annual: Decimal, test_factor: Decimal | None = None,
 ) -> tuple[Decimal | None, int | None]:
     """Largest principal whose debt service clears ``dscr_min`` in every
     tested loan year (FOLLOWUPS 250 C).
@@ -3698,6 +3786,10 @@ def _principal_for_every_year_dscr(
     with no debt service (pre-funded interest) do not constrain. None when no
     full tested year falls inside the projection — the caller keeps the
     stabilized-year cap.
+
+    ``test_factor`` (the lender's monthly test payment per $1, FOLLOWUPS 285
+    slice 3) replaces each paying year's own debt service with twelve of
+    those payments, so an interest-only year is tested as if it paid down.
     """
     per_dollar = _loan_year_ds_per_dollar(module, phases)
     noi_years = _loan_year_noi(module, noi_by_period, phases)
@@ -3708,6 +3800,8 @@ def _principal_for_every_year_dscr(
         d = per_dollar[y - 1]
         if d <= ZERO:
             continue
+        if test_factor is not None:
+            d = test_factor * Decimal("12")
         room = noi_years[y - 1] / dscr_min - fixed_ds_annual
         cap = max(ZERO, room) / d
         if best is None or cap < best:
@@ -4655,6 +4749,12 @@ async def _auto_size_debt_modules(
         # Custom payment terms (carry.payments): one factor shared with
         # cashflow so sized DS == paid DS. None → default monthly P&I.
         _cust_factor = _custom_ds_factor(module)
+        # The lender's own sizing tests (FOLLOWUPS 285 slice 3). None = the
+        # tests below run as they always have. They change the TESTS only:
+        # the cash needs above and the payments the loan makes do not move.
+        _size_tests = _sizing_tests_for(module)
+        _test_pay = _sizing_test_payment(module, _size_tests, rate_pct, amort_years) if rate_pct else None
+        _size_factor = _test_pay[0] if _test_pay is not None else None
         if rate_pct:
             monthly_rate = Decimal(str(rate_pct)) / HUNDRED / Decimal("12")
             n = amort_years * 12
@@ -4789,13 +4889,19 @@ async def _auto_size_debt_modules(
             # + reserve) − P_capped − fixed is a real funding gap the user
             # must resolve via equity/scope.
             p_gapfill_dc = principal
+            _p_dscr_dc: Decimal | None = None
+            _p_ltv_dc: Decimal | None = None
             if rate_pct and principal > ZERO and dscr_min > ZERO:
-                gf_ds_monthly = (
-                    _q(principal * _cust_factor) if _cust_factor is not None
-                    else _monthly_pmt(principal, rate_pct, amort_years)
-                )
-                if _fee_cov > ZERO:
-                    gf_ds_monthly += _q(principal * _fee_cov)
+                if _size_factor is not None:
+                    # The lender's test payment; counted fees are in its rate.
+                    gf_ds_monthly = _q(principal * _size_factor)
+                else:
+                    gf_ds_monthly = (
+                        _q(principal * _cust_factor) if _cust_factor is not None
+                        else _monthly_pmt(principal, rate_pct, amort_years)
+                    )
+                    if _fee_cov > ZERO:
+                        gf_ds_monthly += _q(principal * _fee_cov)
                 # Combined-stack DSCR: NOI / (fixed_DS + auto_DS) ≥ dscr_min
                 _combined_ds_annual = _fixed_debt_ds_annual + gf_ds_monthly * Decimal("12")
                 gf_dscr = (
@@ -4810,8 +4916,10 @@ async def _auto_size_debt_modules(
                         principal = ZERO
                     else:
                         principal = (
+                            _q(_noi_for_auto / dscr_min / Decimal("12") / _size_factor)
+                            if _size_factor is not None
                             # Fees count: DS is linear in P, closed form.
-                            _q(_noi_for_auto / dscr_min / Decimal("12") / (_ds_factor_base + _fee_cov))
+                            else _q(_noi_for_auto / dscr_min / Decimal("12") / (_ds_factor_base + _fee_cov))
                             if _fee_cov > ZERO
                             else _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
                             if _cust_factor
@@ -4825,6 +4933,7 @@ async def _auto_size_debt_modules(
                     # Note: no closing-cost re-inflation here. The lender's cap
                     # is on DS(P), not on P·(1−perm_pct).  Any closing cost
                     # shortfall surfaces as a real Sources gap downstream.
+                    _p_dscr_dc = principal
 
             # Every-loan-year coverage test (250 C) replaces the
             # stabilized-year cap: the gap-fill amount, capped by the worst
@@ -4832,9 +4941,11 @@ async def _auto_size_debt_modules(
             if _dscr_test_every_year(module) and _noi_years is not None and dscr_min > ZERO:
                 _p_years, _bind_year = _principal_for_every_year_dscr(
                     module, _noi_years, phases, dscr_min, _fixed_debt_ds_annual,
+                    test_factor=_size_factor,
                 )
                 if _p_years is not None:
                     src["dscr_binding_year"] = _bind_year
+                    _p_dscr_dc = _p_years
                     if _p_years < p_gapfill_dc:
                         principal = _p_years
                         src["binding_constraint"] = "dscr"
@@ -4842,19 +4953,40 @@ async def _auto_size_debt_modules(
                         principal = p_gapfill_dc
 
             _ltv_raw = src.get("ltv_pct")
+            _value_dc: tuple[Decimal | None, str] | None = None
             if _ltv_raw is not None:
                 _ltv = _percent(Decimal(str(_ltv_raw)))
                 _cap_rate = _percent(
                     Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
                 )
-                if noi_sizing > ZERO and _cap_rate > ZERO and _ltv > ZERO:
-                    _p_ltv = _q((noi_sizing / _cap_rate) * _ltv)
-                    if principal > _p_ltv:
-                        principal = _p_ltv
-                        src["binding_constraint"] = "ltv"
+                _value_dc = _sizing_value(_size_tests, noi_sizing, _cap_rate, use_lines, total_uses)
+                if _value_dc is not None:
+                    # The lender's value: a typed appraisal, or capped at cost.
+                    if _value_dc[0] is not None and _ltv > ZERO:
+                        _p_ltv_dc = _q(_value_dc[0] * _ltv)
+                elif noi_sizing > ZERO and _cap_rate > ZERO and _ltv > ZERO:
+                    _p_ltv_dc = _q((noi_sizing / _cap_rate) * _ltv)
+                    _value_dc = (_q(noi_sizing / _cap_rate), "cap_rate")
+                if _p_ltv_dc is not None and principal > _p_ltv_dc:
+                    principal = _p_ltv_dc
+                    src["binding_constraint"] = "ltv"
 
             if principal < ZERO:
                 principal = ZERO
+            src.pop("sizing_summary", None)
+            if _size_tests is not None:
+                if _p_dscr_dc is None and _size_factor is not None and dscr_min > ZERO:
+                    # Coverage did not bind: still report what it would allow.
+                    _p_dscr_dc = _q(
+                        max(ZERO, noi_sizing - dscr_min * _fixed_debt_ds_annual)
+                        / dscr_min / Decimal("12") / _size_factor
+                    )
+                src["sizing_summary"] = _sizing_summary(
+                    gap_fill=p_gapfill_dc, dscr=_p_dscr_dc, ltv=_p_ltv_dc, principal=principal,
+                    noi=noi_sizing, value=(_value_dc or (None, ""))[0],
+                    value_basis=(_value_dc or (None, ""))[1], ltv_pct=_ltv_raw,
+                    dscr_min=dscr_min, test_payment=_test_pay,
+                )
             src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
                 _constr_ds_reserve += _q(principal * constr_io_factor)
@@ -4886,9 +5018,15 @@ async def _auto_size_debt_modules(
                 Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
             )
             p_ltv = Decimal("999999999999")
-            if noi_sizing > ZERO and cap_for_ltv > ZERO and ltv > ZERO:
+            _value_dual = _sizing_value(_size_tests, noi_sizing, cap_for_ltv, use_lines, total_uses)
+            if _value_dual is not None:
+                # The lender's value: a typed appraisal, or capped at cost.
+                if _value_dual[0] is not None and ltv > ZERO:
+                    p_ltv = _q(_value_dual[0] * ltv)
+            elif noi_sizing > ZERO and cap_for_ltv > ZERO and ltv > ZERO:
                 property_value = _q(noi_sizing / cap_for_ltv)
                 p_ltv = _q(property_value * ltv)
+                _value_dual = (property_value, "cap_rate")
 
             p_dscr = Decimal("999999999999")
             if rate_pct and dscr_min > ZERO:
@@ -4898,8 +5036,11 @@ async def _auto_size_debt_modules(
                     p_dscr = ZERO
                 else:
                     p_dscr = (
+                        # The lender's test payment; counted fees are in its rate.
+                        _q(_noi_for_auto / dscr_min / Decimal("12") / _size_factor)
+                        if _size_factor is not None
                         # Fees count: DS is linear in P, closed form.
-                        _q(_noi_for_auto / dscr_min / Decimal("12") / (_ds_factor_base + _fee_cov))
+                        else _q(_noi_for_auto / dscr_min / Decimal("12") / (_ds_factor_base + _fee_cov))
                         if _fee_cov > ZERO
                         else _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
                         if _cust_factor
@@ -4914,6 +5055,7 @@ async def _auto_size_debt_modules(
             if _dscr_test_every_year(module) and _noi_years is not None and dscr_min > ZERO:
                 _p_years, _bind_year = _principal_for_every_year_dscr(
                     module, _noi_years, phases, dscr_min, _fixed_debt_ds_annual,
+                    test_factor=_size_factor,
                 )
                 if _p_years is not None:
                     p_dscr = _p_years
@@ -4929,6 +5071,14 @@ async def _auto_size_debt_modules(
                 src["binding_constraint"] = "dscr"
             else:
                 src["binding_constraint"] = "gap_fill"
+            src.pop("sizing_summary", None)
+            if _size_tests is not None:
+                src["sizing_summary"] = _sizing_summary(
+                    gap_fill=p_gapfill, dscr=p_dscr, ltv=p_ltv, principal=principal,
+                    noi=noi_sizing, value=(_value_dual or (None, ""))[0],
+                    value_basis=(_value_dual or (None, ""))[1], ltv_pct=ltv_pct_used,
+                    dscr_min=dscr_min, test_payment=_test_pay,
+                )
             src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
                 _constr_ds_reserve += _q(principal * constr_io_factor)
@@ -4940,18 +5090,35 @@ async def _auto_size_debt_modules(
         # gap_fill — principal already computed by _solve_principal_with_reserve above.
         # Apply LTV cap against stabilized value if source.ltv_pct is set.
         _ltv_raw = src.get("ltv_pct")
+        _p_gapfill_gf = principal
+        _p_ltv_gf: Decimal | None = None
+        _value_gf: tuple[Decimal | None, str] | None = None
         if _ltv_raw is not None:
             _ltv = _percent(Decimal(str(_ltv_raw)))
             _cap_rate = _percent(
                 Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
             )
-            if noi_sizing > ZERO and _cap_rate > ZERO and _ltv > ZERO:
-                _p_ltv = _q((noi_sizing / _cap_rate) * _ltv)
-                if principal > _p_ltv:
-                    principal = _p_ltv
-                    src["binding_constraint"] = "ltv"
+            _value_gf = _sizing_value(_size_tests, noi_sizing, _cap_rate, use_lines, total_uses)
+            if _value_gf is not None:
+                # The lender's value: a typed appraisal, or capped at cost.
+                if _value_gf[0] is not None and _ltv > ZERO:
+                    _p_ltv_gf = _q(_value_gf[0] * _ltv)
+            elif noi_sizing > ZERO and _cap_rate > ZERO and _ltv > ZERO:
+                _p_ltv_gf = _q((noi_sizing / _cap_rate) * _ltv)
+                _value_gf = (_q(noi_sizing / _cap_rate), "cap_rate")
+            if _p_ltv_gf is not None and principal > _p_ltv_gf:
+                principal = _p_ltv_gf
+                src["binding_constraint"] = "ltv"
         if principal < ZERO:
             principal = ZERO
+        src.pop("sizing_summary", None)
+        if _size_tests is not None:
+            src["sizing_summary"] = _sizing_summary(
+                gap_fill=_p_gapfill_gf, dscr=None, ltv=_p_ltv_gf, principal=principal,
+                noi=noi_sizing, value=(_value_gf or (None, ""))[0],
+                value_basis=(_value_gf or (None, ""))[1], ltv_pct=_ltv_raw,
+                dscr_min=dscr_min, test_payment=None,
+            )
         src["amount"] = str(_whole_dollar(_round_par(principal, src)))
         if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
             _constr_ds_reserve += _q(principal * constr_io_factor)
