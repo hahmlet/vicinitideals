@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) + slice 6 (limits across all the loans) BUILT 12-17. Next: a Freddie structure Steph can pick on "Build the deal", sponsor earnings. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. Next: a Freddie structure Steph can pick on "Build the deal", sponsor earnings. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -216,7 +216,7 @@ only as a closing deposit. Parked until a precedent shows it matters.
   lender is not governmental or nonprofit), soft junior payments at most 75%
   of surplus cash.
 
-### Slice 5 (juniors) + slice 8 (precedent rebuild) BUILT 12-17
+### Slice 5 (juniors) + slice 8 (precedent rebuild) -- LIVE 12-17 (65b741e18; gate, smoke, prod E2E)
 
 Juniors (FINANCIAL_MODEL 2.21): on a leftover-cash loan, a share of the
 month's WHOLE leftover cash shared between the juniors (`share_of: pool`),
@@ -248,7 +248,7 @@ maturity is the payoff at sale (set the paying-down term longer than the
 listed installments so the last one is not spread over the last six months
 as debt service).
 
-### Slice 6 (outline areas 6 + 7): limits across all the loans -- BUILT 12-17
+### Slice 6 (outline areas 6 + 7): limits across all the loans -- LIVE 12-17 (818bf5007; gate, smoke, prod E2E 8/8)
 
 FINANCIAL_MODEL 2.22. On the senior loan, `source.stack_tests` =
 `{taxable_share_max_pct, combined_dscr_min, combined_ltv_max_pct}`; two
@@ -263,6 +263,13 @@ Freddie's financing against 25%).
 
 Placeholders until a lender confirms: 25% (Guide 28.1(e)), 1.10x and 100% /
 90% (28.2(e)). They are typed settings, not code.
+
+Also LIVE 12-17 (a86a533b2): a saved Scenario Template no longer carries the
+source deal's loan results or one property's own figures (typed appraisal,
+lender tax figure, added tax) to the next deal; lender settings still travel
+(`app/exporters/template_export.py`, `tests/exporters/test_template_loan_settings.py`).
+Templates still blank a loan's rate and amount: a Freddie template needs its
+rates from lender presets (Source Vehicles) or re-typed (part of NEXT 1).
 
 NEXT, in order:
 1. A Freddie structure Steph can pick: a saved lender preset set (senior
