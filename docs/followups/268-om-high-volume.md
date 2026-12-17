@@ -150,5 +150,10 @@ import step now use (they used a market estimate / a fixed 95%).
   finished by `finish_deal_setup` (moved out of the wizard's last step);
   Calculate; lands on the builder. Templates now carry debt sizing mode.
   Code: `app/services/om_build.py`; tests `tests/api/test_om_build.py`.
+  LIVE 12-17 (0fe8fede8, merged 65da8d135; gate + smoke pass; prod E2E
+  test_email_om_review 6/6 and test_deal_lifecycle 8/8). The Build button
+  itself was NOT pressed on production (it makes a real deal from Steph's
+  OM); the first real press is Steph's. NEXT in this item: slice 5, the
+  broker email -- after item 285 (Steph 12-17: Freddie first).
 - (was) ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
   with the financing template (most OMs are now complete), then 5 (broker note).
