@@ -132,5 +132,12 @@ import step now use (they used a market estimate / a fixed 95%).
   rents 1,095 / 1,485 / 1,661.67 / 1,895 = $216,000); 119th still has no
   financials. `om_fill_derived.py --apply` filled 29 fields (Walnut: other
   income $32,840, occupancy 95). Ledger now 20 of 24 complete.
-- ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
+- Steph 12-17 ANSWER: slice 4, one-click create -- "the important part is I
+  need to be able to apply a financing model (pre-saved config) before
+  creation". Pre-saved config = Scenario Templates (Settings; model
+  `scenario_templates`, applied by `app/exporters/template_apply.py`). Live has
+  ONE template, "RJ Rollup" (06-16, acquisition), carrying repeated pieces (2
+  grants, 4 deferred developer fees, 2 float earnings). BUILDING on
+  feature/om-intake.
+- (was) ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
   with the financing template (most OMs are now complete), then 5 (broker note).
