@@ -46,6 +46,7 @@ from app.models.deal import (
     Scenario,
     UseLine,
     is_percent_of_income,
+    normalize_opex_label,
 )
 from app.models.milestone import Milestone, MilestoneType
 from app.models.project import Project
@@ -78,6 +79,11 @@ from app.engines.loan_schedule import (
     linked_principal_plans as _linked_principal_plans,
 )
 from app.engines.loan_cost import Payment as _LCPayment, loan_cost_summary as _loan_cost_summary
+from app.engines.underwriting_noi import (
+    DealFigures as _UWDealFigures,
+    terms_from_source as _uw_terms_from_source,
+    underwrite as _uw_underwrite,
+)
 from app.engines.loan_fees import (
     fees_by_loan_month as _fees_by_loan_month,
     fees_from_source as _fees_from_source,
@@ -715,7 +721,7 @@ async def _compute_project_cashflow(
             noi_by_period=_noi_by_period,
         )
     if _noi_by_period is not None:
-        _write_coverage_by_year(capital_modules, _noi_by_period, phases)
+        _write_coverage_by_year(capital_modules, _noi_by_period, phases, inputs)
 
     # After debt sizing, auto-size any DDF module with auto_size=True.
     # DDF is always last-resort: fills residual gap after all other sources.
@@ -3442,6 +3448,85 @@ def _sum_ir_lease_up_interest(modules: list, phases: list) -> Decimal:
     return total
 
 
+_RENT_STREAM_TYPES = ("residential_rent", "commercial_rent")
+
+
+def _underwriting_figures(
+    streams: list, expense_lines: list, inputs, *, full_noi: bool,
+) -> "_UWDealFigures":
+    """The deal's own stabilized-year figures a lender's underwriting is
+    measured against (annual, today's dollars; app/engines/underwriting_noi.py).
+
+    ``full_noi`` says which NOI the adjustments will be applied to: the
+    previous compute's (True: it already has the replacement reserve and the
+    legacy scalar property tax taken out) or the line-item estimate (False:
+    it has neither)."""
+    stabilized = PeriodType.stabilized
+    potential = collected = other = ZERO
+    for stream in streams:
+        if not _is_stream_active(stream, stabilized):
+            continue
+        base = _stream_base_amount(stream)
+        got = base * _percent(stream.stabilized_occupancy_pct, default=Decimal("95")) * (
+            ONE - _percent(getattr(stream, "bad_debt_pct", None))
+            - _percent(getattr(stream, "concessions_pct", None))
+        )
+        kind = getattr(stream, "stream_type", None)
+        if str(getattr(kind, "value", kind)) in _RENT_STREAM_TYPES:
+            potential += base
+            collected += got
+        else:
+            other += got
+    management = tax = ZERO
+    for line in expense_lines:
+        if not _is_expense_line_active(line, stabilized):
+            continue
+        amount = _to_decimal(line.annual_amount)
+        if normalize_opex_label((getattr(line, "label", "") or "").strip()) == "Property Management":
+            management += amount
+        elif is_property_tax_label(line.label):
+            tax += amount
+    units = _operating_unit_count(inputs, stabilized)
+    reserve = ZERO
+    if full_noi:
+        tax += _to_decimal(getattr(inputs, "property_tax_annual", None) or 0)
+        reserve = _to_decimal(getattr(inputs, "capex_reserve_per_unit_annual", None) or 0) * units
+    twelve = Decimal("12")
+    return _UWDealFigures(
+        rent_potential=potential * twelve, rent_collected=collected * twelve,
+        other_income=other * twelve, management=management, reserve_in_noi=reserve,
+        property_tax=tax, units=units,
+    )
+
+
+def _underwrite_loan(
+    module, noi_annual: Decimal, streams: list, expense_lines: list, inputs,
+    *, full_noi: bool,
+) -> dict | None:
+    """The bridge from the deal's NOI to this loan's lender NOI
+    (``source.underwriting``), or None when the loan has no such settings."""
+    terms = _uw_terms_from_source(getattr(module, "source", None))
+    if terms is None:
+        return None
+    return _uw_underwrite(
+        noi_annual, terms,
+        _underwriting_figures(streams, expense_lines, inputs, full_noi=full_noi),
+    )
+
+
+def _lender_noi_by_period(
+    noi_by_period: list[Decimal] | None, adjustment_annual: object, inputs,
+) -> list[Decimal] | None:
+    """The projected NOI a lender tests: each month moved by its share of
+    the yearly underwriting adjustment, grown like expenses."""
+    adj = _to_decimal(adjustment_annual or 0)
+    if noi_by_period is None or adj == ZERO:
+        return noi_by_period
+    monthly = adj / Decimal("12")
+    rate = getattr(inputs, "expense_growth_rate_pct_annual", None)
+    return [n + monthly * _growth_factor(rate, p) for p, n in enumerate(noi_by_period)]
+
+
 def _loan_fees(module) -> tuple:
     """The annual fees charged on a scheduled loan's balance
     (``source.annual_fees``, app/engines/loan_fees.py). () for anything that
@@ -3630,7 +3715,9 @@ def _principal_for_every_year_dscr(
     return best, best_year
 
 
-def _write_coverage_by_year(capital_modules: list, noi_by_period: list[Decimal], phases: list) -> None:
+def _write_coverage_by_year(
+    capital_modules: list, noi_by_period: list[Decimal], phases: list, inputs=None,
+) -> None:
     """Persist the year-by-year coverage table on each every-year-tested loan
     (``source.coverage_by_year``): loan year, NOI, the loan's debt service,
     coverage, and whether the year was tested."""
@@ -3640,7 +3727,11 @@ def _write_coverage_by_year(capital_modules: list, noi_by_period: list[Decimal],
         src = dict(m.source or {})
         par = _to_decimal(src.get("amount") or 0)
         per_dollar = _loan_year_ds_per_dollar(m, phases)
-        noi_years = _loan_year_noi(m, noi_by_period, phases)
+        # A loan with underwriting settings is tested on the lender's NOI.
+        _uw_adj = (src.get("underwriting_noi") or {}).get("adjustment_annual")
+        noi_years = _loan_year_noi(
+            m, _lender_noi_by_period(noi_by_period, _uw_adj, inputs) or noi_by_period, phases,
+        )
         n = min(len(per_dollar), len(noi_years))
         tested = set(_tested_years(m, n))
         rows = []
@@ -4022,6 +4113,11 @@ async def _auto_size_debt_modules(
     else:
         noi_monthly = _estimate_stabilized_noi_monthly(streams, expense_lines, inputs)
         noi_annual = noi_monthly * Decimal("12")
+    # Only the previous compute's NOI has the replacement reserve (and any
+    # legacy scalar expenses) taken out; the estimate is line items only.
+    _noi_is_full = (
+        income_mode != "noi" and prev_noi_stabilized is not None and prev_noi_stabilized > ZERO
+    )
 
     # Pre-compute opex_monthly — independent of principal, needed for reserve sizing
     opex_monthly_pre = ZERO
@@ -4656,6 +4752,22 @@ async def _auto_size_debt_modules(
             reserve = _q(opex_monthly_pre * Decimal(reserve_months))
             principal = _q((total_uses - fixed + reserve) / divisor) if divisor > ZERO else total_uses - fixed + reserve
 
+        # The lender's own NOI (FOLLOWUPS 285 slice 2): with underwriting
+        # settings on the loan, the coverage and loan-to-value tests below
+        # run on the lender's NOI, not the deal's. No settings = the deal's
+        # NOI, exactly as before. Cash needs above keep the deal's NOI.
+        noi_sizing = noi_annual
+        _noi_years = noi_by_period
+        _uw = _underwrite_loan(
+            module, noi_annual, streams, expense_lines, inputs, full_noi=_noi_is_full,
+        )
+        if _uw is not None:
+            noi_sizing = _to_decimal(_uw["underwritten_noi"])
+            _noi_years = _lender_noi_by_period(noi_by_period, _uw["adjustment_annual"], inputs)
+            src["underwriting_noi"] = _uw
+        else:
+            src.pop("underwriting_noi", None)
+
         if debt_sizing_mode == "dscr_capped":
             # ── DSCR-capped sizing with closing-cost parity ─────────────────
             # Invariant: whether the cap binds or not, P always satisfies two
@@ -4687,13 +4799,13 @@ async def _auto_size_debt_modules(
                 # Combined-stack DSCR: NOI / (fixed_DS + auto_DS) ≥ dscr_min
                 _combined_ds_annual = _fixed_debt_ds_annual + gf_ds_monthly * Decimal("12")
                 gf_dscr = (
-                    noi_annual / _combined_ds_annual
+                    noi_sizing / _combined_ds_annual
                     if _combined_ds_annual > ZERO
                     else Decimal("999")
                 )
                 if gf_dscr < dscr_min:
                     # Hard cap binds: compute P at exactly combined DSCR_min
-                    _noi_for_auto = noi_annual - dscr_min * _fixed_debt_ds_annual
+                    _noi_for_auto = noi_sizing - dscr_min * _fixed_debt_ds_annual
                     if _noi_for_auto <= ZERO:
                         principal = ZERO
                     else:
@@ -4717,9 +4829,9 @@ async def _auto_size_debt_modules(
             # Every-loan-year coverage test (250 C) replaces the
             # stabilized-year cap: the gap-fill amount, capped by the worst
             # tested year.
-            if _dscr_test_every_year(module) and noi_by_period is not None and dscr_min > ZERO:
+            if _dscr_test_every_year(module) and _noi_years is not None and dscr_min > ZERO:
                 _p_years, _bind_year = _principal_for_every_year_dscr(
-                    module, noi_by_period, phases, dscr_min, _fixed_debt_ds_annual,
+                    module, _noi_years, phases, dscr_min, _fixed_debt_ds_annual,
                 )
                 if _p_years is not None:
                     src["dscr_binding_year"] = _bind_year
@@ -4735,8 +4847,8 @@ async def _auto_size_debt_modules(
                 _cap_rate = _percent(
                     Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
                 )
-                if noi_annual > ZERO and _cap_rate > ZERO and _ltv > ZERO:
-                    _p_ltv = _q((noi_annual / _cap_rate) * _ltv)
+                if noi_sizing > ZERO and _cap_rate > ZERO and _ltv > ZERO:
+                    _p_ltv = _q((noi_sizing / _cap_rate) * _ltv)
                     if principal > _p_ltv:
                         principal = _p_ltv
                         src["binding_constraint"] = "ltv"
@@ -4774,14 +4886,14 @@ async def _auto_size_debt_modules(
                 Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
             )
             p_ltv = Decimal("999999999999")
-            if noi_annual > ZERO and cap_for_ltv > ZERO and ltv > ZERO:
-                property_value = _q(noi_annual / cap_for_ltv)
+            if noi_sizing > ZERO and cap_for_ltv > ZERO and ltv > ZERO:
+                property_value = _q(noi_sizing / cap_for_ltv)
                 p_ltv = _q(property_value * ltv)
 
             p_dscr = Decimal("999999999999")
             if rate_pct and dscr_min > ZERO:
                 # Combined-stack DSCR: solve so NOI/(fixed_DS+auto_DS)=dscr_min.
-                _noi_for_auto = noi_annual - dscr_min * _fixed_debt_ds_annual
+                _noi_for_auto = noi_sizing - dscr_min * _fixed_debt_ds_annual
                 if _noi_for_auto <= ZERO:
                     p_dscr = ZERO
                 else:
@@ -4799,9 +4911,9 @@ async def _auto_size_debt_modules(
                         )
                     )
 
-            if _dscr_test_every_year(module) and noi_by_period is not None and dscr_min > ZERO:
+            if _dscr_test_every_year(module) and _noi_years is not None and dscr_min > ZERO:
                 _p_years, _bind_year = _principal_for_every_year_dscr(
-                    module, noi_by_period, phases, dscr_min, _fixed_debt_ds_annual,
+                    module, _noi_years, phases, dscr_min, _fixed_debt_ds_annual,
                 )
                 if _p_years is not None:
                     p_dscr = _p_years
@@ -4833,8 +4945,8 @@ async def _auto_size_debt_modules(
             _cap_rate = _percent(
                 Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
             )
-            if noi_annual > ZERO and _cap_rate > ZERO and _ltv > ZERO:
-                _p_ltv = _q((noi_annual / _cap_rate) * _ltv)
+            if noi_sizing > ZERO and _cap_rate > ZERO and _ltv > ZERO:
+                _p_ltv = _q((noi_sizing / _cap_rate) * _ltv)
                 if principal > _p_ltv:
                     principal = _p_ltv
                     src["binding_constraint"] = "ltv"
