@@ -14,5 +14,4 @@ with Undo above the table until the page is left.
   stays (the copy was never read). Its old links lead to the copy.
 - No Delete while an OM is being read; a row stuck for over an hour has one.
 
-Left: ship it (gate, push, deploy; no OM may be mid-read), then the live E2E
-`test_an_om_can_be_deleted_and_put_back`. Close once live.
+Live 12-16 (8cd149eb4). Left: the live E2E `test_an_om_can_be_deleted_and_put_back`; close once green.
