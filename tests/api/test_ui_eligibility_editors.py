@@ -605,6 +605,66 @@ async def test_debt_edit_form_renders_sizing_tests_and_what_each_allowed(
     assert 'data-testid="sizing-summary"' not in resp.text
 
 
+async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285: the refinance check's settings and, after a compute,
+    whether the balance refinances when the lender's commitment ends."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    result = {
+        "year": 10, "balance": "9000000", "noi": "1000000", "added_tax": "185000",
+        "noi_tested": "815000", "rate_pct": 7.0, "amort_years": 30, "dscr_min": 1.25,
+        "allowed_dscr": "8166800", "allowed_ltv": None, "value": None, "ltv_pct": None,
+        "cap_rate_pct": None, "allowed": "8166800", "shortfall": "833200", "passes": False,
+        "binding": "dscr", "covers_up_to_rate_pct": 5.91, "noi_from": "last_projected_year",
+    }
+    short = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 6.0,
+        "refi_test": {"at_year": 10, "rate_pct": 7.0, "added_tax_annual": 185000.0},
+        "refi_test_result": result,
+    })
+    fine = _debt_module(deal_model.id, label="Fine Loan", source={
+        "interest_rate_pct": 6.0, "refi_test": {"at_year": 10, "rate_pct": 7.0},
+        "refi_test_result": {**result, "added_tax": "0", "allowed_dscr": "10020000",
+                             "allowed": "10020000", "shortfall": "0", "passes": True,
+                             "covers_up_to_rate_pct": 8.1, "noi_from": "year_after"},
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([short, fine, plain])
+    await session.commit()
+    ids = {"short": str(short.id), "fine": str(fine.id), "plain": str(plain.id)}
+
+    await _auth(client, user.id)
+
+    async def drawer(key: str) -> str:
+        resp = await client.get(
+            f"/ui/models/{deal_model.id}/line-form",
+            params={"type": "capital_modules", "id": ids[key]},
+        )
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer("short")
+    assert "Can it be refinanced when the lender&#39;s commitment ends? (on)" in html \
+        or "Can it be refinanced when the lender's commitment ends? (on)" in html
+    assert 'name="source_rt_at_year"' in html and 'name="source_rt_added_tax_annual"' in html
+    assert 'data-testid="refi-test-result"' in html
+    assert "Still owed at the end of loan year 10" in html and "$9,000,000" in html
+    assert "Less property tax added" in html and "$-185,000" in html
+    assert "1.25x at 7% over 30 years" in html and "$8,166,800" in html
+    assert "It does not refinance: short by" in html and "$833,200" in html
+    assert "any rate up to 5.91%" in html
+    assert "its last year of NOI was used" in html
+
+    html = await drawer("fine")
+    assert "It refinances, with this much to spare" in html and "$1,020,000" in html
+    assert "Less property tax added" not in html and "last year of NOI" not in html
+
+    html = await drawer("plain")
+    assert 'data-testid="refi-test-row"' in html
+    assert 'data-testid="refi-test-result"' not in html
+
+
 async def test_use_line_edit_form_renders_source_whitelist_picker(
     client: AsyncClient, session: AsyncSession
 ) -> None:

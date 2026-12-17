@@ -12,7 +12,7 @@ next deal's loan the same way.
 
 Left out of a program: the amount, anything the engine wrote from a compute,
 and the dollar figures of one property (the lender's tax figure, a typed NOI,
-an appraised value).
+an appraised value, the property tax added in a refinance check).
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from app.models.source_vehicle import SourceVehicle
 _DEAL_ONLY_SOURCE = frozenset({
     "amount", "fixed_amount", "maximum", "construction_retirement",
     "coverage_by_year", "dscr_binding_year", "binding_constraint", "fund_cap_excess",
-    "loan_cost", "underwriting_noi", "sizing_summary",
+    "loan_cost", "underwriting_noi", "sizing_summary", "refi_test_result",
 })
 #: Dollar figures of one property inside ``source.underwriting``.
 _DEAL_ONLY_UNDERWRITING = frozenset({
@@ -35,12 +35,14 @@ _DEAL_ONLY_UNDERWRITING = frozenset({
 })
 #: Dollar figures of one property inside ``source.sizing_tests``.
 _DEAL_ONLY_SIZING_TESTS = frozenset({"appraised_value"})
+#: Dollar figures of one property inside ``source.refi_test``.
+_DEAL_ONLY_REFI_TEST = frozenset({"added_tax_annual"})
 #: Engine-written keys inside ``carry.payments``.
 _DEAL_ONLY_PAYMENTS = frozenset({"linked_factor"})
 #: Lender-program keys a Settings edit of the preset must not drop (its form
 #: knows only the basic terms).
 PROGRAM_SOURCE_KEYS = (
-    "annual_fees", "underwriting", "sizing_tests", "dscr_test", "dscr_test_from_year",
+    "annual_fees", "underwriting", "sizing_tests", "refi_test", "dscr_test", "dscr_test_from_year",
     "dscr_test_to_year",
     "counts_in_coverage", "par_round_to", "issue_price_pct", "fund_caps", "leftover_cash",
 )
@@ -63,6 +65,9 @@ def program_from_loan(source: dict | None, carry: dict | None, exit_terms: dict 
             src["sizing_tests"] = tests
         else:
             src.pop("sizing_tests", None)
+    refi = src.get("refi_test")
+    if isinstance(refi, dict):
+        src["refi_test"] = {k: v for k, v in refi.items() if k not in _DEAL_ONLY_REFI_TEST}
     car = dict(carry or {})
     if isinstance(car.get("payments"), dict):
         payments = {k: v for k, v in car["payments"].items() if k not in _DEAL_ONLY_PAYMENTS}
@@ -99,6 +104,8 @@ def program_summary(source_config: dict | None) -> list[str]:
         notes.append("lender's own NOI rules")
     if isinstance(src.get("sizing_tests"), dict) and src["sizing_tests"]:
         notes.append("lender's sizing tests")
+    if isinstance(src.get("refi_test"), dict) and src["refi_test"]:
+        notes.append("refinance check")
     if src.get("dscr_test") == "every_year":
         notes.append("coverage tested every year")
     return notes

@@ -84,6 +84,10 @@ from app.engines.underwriting_noi import (
     terms_from_source as _uw_terms_from_source,
     underwrite as _uw_underwrite,
 )
+from app.engines.refi_test import (
+    read_refi_test as _read_refi_test,
+    run_refi_test as _run_refi_test,
+)
 from app.engines.sizing_tests import (
     level_payment_factor as _level_payment_factor,
     property_value as _st_property_value,
@@ -698,7 +702,10 @@ async def _compute_project_cashflow(
     # depend on debt, so a debt-free pass of the same period function gives
     # the exact NOI the cash flow will show.
     _noi_by_period: list[Decimal] | None = None
-    if any(_dscr_test_every_year(m) for m in capital_modules if _is_debt_cm(m)):
+    if any(
+        _dscr_test_every_year(m) or _refi_test_for(m) is not None
+        for m in capital_modules if _is_debt_cm(m)
+    ):
         _noi_by_period = _project_noi_by_period(
             deal_uuid=deal_uuid, project_id=project.id, phases=phases, inputs=inputs,
             streams=streams, expense_lines=expense_lines, income_mode=income_mode,
@@ -728,6 +735,8 @@ async def _compute_project_cashflow(
         )
     if _noi_by_period is not None:
         _write_coverage_by_year(capital_modules, _noi_by_period, phases, inputs)
+    # Can each loan be refinanced when its lender's commitment ends (FOLLOWUPS 285)?
+    _write_refi_tests(capital_modules, _noi_by_period, phases, inputs)
 
     # After debt sizing, auto-size any DDF module with auto_size=True.
     # DDF is always last-resort: fills residual gap after all other sources.
@@ -3838,6 +3847,85 @@ def _write_coverage_by_year(
                 "tested": y in tested,
             })
         src["coverage_by_year"] = rows
+        m.source = src
+
+
+def _refi_test_for(module):
+    """The refinance test on a scheduled loan (``source.refi_test``,
+    app/engines/refi_test.py), or None: no settings, not debt, or a loan
+    paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if not src.get("refi_test") or _leftover_cash_terms(src) is not None:
+        return None
+    return _read_refi_test(src)
+
+
+def _balance_after_loan_months(module, phases: list, months: int, principal: Decimal) -> Decimal:
+    """What is still owed after ``months`` loan months, on the loan's own
+    payment terms (custom terms, or its default monthly P&I)."""
+    from app.engines.loan_schedule import PaymentTerms as _PT, build_loan_schedule as _bls
+
+    if months <= 0 or principal <= ZERO:
+        return max(ZERO, principal)
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    mm = _build_milestone_month_map(phases)
+    resolved = _resolve_carry_schedule(schedule, mm, _loan_start_abs_month(module, phases))
+    sched = _bls(
+        principal=principal, phases=resolved, n_months=months,
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PT(),
+    )
+    return sched.balance_after(months - 1, principal)
+
+
+def _write_refi_tests(
+    capital_modules: list, noi_by_period: list[Decimal] | None, phases: list, inputs,
+) -> None:
+    """Persist each loan's refinance test (``source.refi_test_result``): the
+    balance owed on the test date against the loan a new lender would make on
+    that year's NOI. An output only: no cash and no loan size moves.
+
+    NOI is the twelve months after the test date (the last twelve projected
+    months when the projection ends first), the lender's NOI when the loan
+    has underwriting settings. The added tax grows like expenses to that
+    year."""
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        src = dict(m.source or {})
+        test = _refi_test_for(m)
+        par = _to_decimal(src.get("amount") or 0)
+        if test is None or noi_by_period is None or par <= ZERO or len(noi_by_period) < 12:
+            if "refi_test_result" in src:
+                src.pop("refi_test_result")
+                m.source = src
+            continue
+        months = test.at_year * 12
+        start_abs = _loan_start_abs_month(m, phases)
+        _uw_adj = (src.get("underwriting_noi") or {}).get("adjustment_annual")
+        noi_months = _lender_noi_by_period(noi_by_period, _uw_adj, inputs) or noi_by_period
+        first = start_abs + months
+        beyond = first + 12 > len(noi_months)
+        if beyond:
+            first = len(noi_months) - 12
+        noi = sum(noi_months[first:first + 12], ZERO)
+        added_tax = (test.added_tax_annual or ZERO) * _growth_factor(
+            getattr(inputs, "expense_growth_rate_pct_annual", None), first,
+        )
+        cap_default = _to_decimal(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0)
+        result = _run_refi_test(
+            test, balance=_balance_after_loan_months(m, phases, months, par),
+            noi=_q(noi), added_tax=_q(added_tax),
+            dscr_default=_to_decimal(src.get("dscr_min") or PLACEHOLDER_DSCR),
+            cap_rate_default=cap_default if cap_default > ZERO else None,
+        )
+        result["noi_from"] = "last_projected_year" if beyond else "year_after"
+        src["refi_test_result"] = result
         m.source = src
 
 

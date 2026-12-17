@@ -1285,6 +1285,53 @@ and junior debt together (combined loan-to-value) yet.
 settings and, after a compute, what each test allowed with the one that set
 the loan in bold).
 
+### 2.20 Refinance check at the end of a lender's commitment (Dec 2026, FOLLOWUPS 285)
+
+Agency bond deals pair long bonds with a shorter lender commitment; when it
+ends the bonds are tendered and the balance must be refinanced. Any debt
+Source can ask the question on `source.refi_test` (engine
+`app/engines/refi_test.py`; generic, every figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `at_year` | loan year the commitment ends (required) |
+| `rate_pct` | the rate a new loan would carry: use a cautious one (required) |
+| `amort_years` | the new loan's paydown term (default 30) |
+| `dscr_min` | its coverage floor (default: this loan's `dscr_min`, else 1.25) |
+| `ltv_pct` | optional: its loan-to-value limit |
+| `cap_rate_pct` | cap rate for that value (default: `refi_cap_rate_pct`, else the exit cap rate) |
+| `added_tax_annual` | property tax added to costs for the test, today's dollars |
+
+**An output only.** No block, or no year and rate, and there is no test.
+With one, nothing else moves: not the loan's size, not a payment, not the
+cash flow. `_write_refi_tests` runs after sizing and writes
+`source.refi_test_result`.
+
+**The test.** Balance = what is still owed after `at_year × 12` loan months
+on the loan's own payment terms (`_balance_after_loan_months`). NOI = the
+twelve months after that date from the debt-free projection (§2.8.1), the
+lender's NOI when the loan has underwriting settings (§2.18); when the
+projection ends first, its last twelve months (`noi_from:
+"last_projected_year"`). The added tax grows at the expense growth rate to
+that year and comes off NOI. New loan by coverage = `NOI tested / DSCR / 12 /
+level payment per $` at the test rate and term; by loan-to-value (when
+`ltv_pct` and a cap rate exist) = `NOI tested / cap rate × LTV`. The balance
+refinances when the lesser is at least the balance. All figures are whole
+dollars so the table adds up.
+
+**Result keys.** `year`, `balance`, `noi`, `added_tax`, `noi_tested`,
+`rate_pct`, `amort_years`, `dscr_min`, `allowed_dscr`, `allowed_ltv`, `value`,
+`ltv_pct`, `cap_rate_pct`, `allowed`, `shortfall`, `passes`, `binding`,
+`covers_up_to_rate_pct` (the highest rate, to 0.01%, at which coverage alone
+still refinances the balance; null when none does), `noi_from`.
+
+**Not modelled.** The tender itself: the cash flow does not replace the loan
+at that date (a real mid-hold refinance is §2.10). The check answers "could
+it", so a deal can be judged before the structure is committed.
+
+**In the app:** debt drawer → "Can it be refinanced when the lender's
+commitment ends?" (seven settings and, after a compute, the answer).
+
 ---
 
 ## 3. Reserves

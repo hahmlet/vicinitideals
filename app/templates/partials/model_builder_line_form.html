@@ -1291,6 +1291,54 @@ function ulTimingChanged(val) {
       </details>
     </div>
   </div>
+  {# Refinance test (FOLLOWUPS 285): can the balance be refinanced when the
+     lender's commitment ends? An output only. #}
+  {%- set _rt = src.get('refi_test') if src.get('refi_test') is mapping else {} -%}
+  {%- set _rtr = src.get('refi_test_result') if src.get('refi_test_result') is mapping else none -%}
+  <div class="form-row" data-testid="refi-test-row">
+    <div class="form-field">
+      <details {% if _rt %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">Can it be refinanced when the lender's commitment ends?{% if _rt %} (on){% endif %}</summary>
+        {%- macro _rt_in(key, lbl, hint, step='0.01') %}
+        <label style="font-size:13px">{{ lbl }}
+          <input class="form-input" type="number" name="source_rt_{{ key }}" step="{{ step }}" min="0"
+                 data-testid="rt-{{ key }}" value="{{ _rt.get(key) if _rt.get(key) is not none else '' }}" placeholder="{{ hint }}">
+        </label>
+        {% endmacro -%}
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          {{ _rt_in('at_year', 'Loan year the commitment ends', 'e.g. 10', '1') }}
+          {{ _rt_in('rate_pct', 'Rate a new loan would carry (%)', 'e.g. 7') }}
+          {{ _rt_in('amort_years', 'Its paydown years', '30', '1') }}
+          {{ _rt_in('dscr_min', 'Its coverage floor', 'blank = this loan\'s') }}
+          {{ _rt_in('ltv_pct', 'Its loan-to-value limit (%)', 'blank = not tested') }}
+          {{ _rt_in('cap_rate_pct', 'Cap rate for its value (%)', 'blank = the deal\'s') }}
+          {{ _rt_in('added_tax_annual', 'Property tax to add ($ a year, today)', 'e.g. full tax', '1') }}
+        </div>
+        <div class="form-hint">A check, not a change: on that date the balance still owed is compared with the loan a new lender would make on that year's NOI. Use a cautious rate, and add the full property tax if an exemption could end. Needs the year and the rate; leave both blank for no check.</div>
+        {% if _rtr %}
+        <table data-testid="refi-test-result" style="font-size:13px;margin-top:6px;border-collapse:collapse">
+          <tr><td style="padding:1px 16px 1px 0">Still owed at the end of loan year {{ _rtr.get('year') }}</td><td style="text-align:right">{{ (_rtr.get('balance') or 0) | float | currency }}</td></tr>
+          <tr><td style="padding:1px 16px 1px 0">NOI in the year after</td><td style="text-align:right">{{ (_rtr.get('noi') or 0) | float | currency }}</td></tr>
+          {% if (_rtr.get('added_tax') or '0') != '0' %}
+          <tr><td style="padding:1px 16px 1px 0">Less property tax added</td><td style="text-align:right">{{ (0 - ((_rtr.get('added_tax') or 0) | float)) | currency }}</td></tr>
+          {% endif %}
+          <tr><td style="padding:1px 16px 1px 0">New loan that coverage allows ({{ '%.2f' | format(_rtr.get('dscr_min') or 0) }}x at {{ '%g' | format(_rtr.get('rate_pct') or 0) }}% over {{ _rtr.get('amort_years') }} years)</td><td style="text-align:right">{{ (_rtr.get('allowed_dscr') or 0) | float | currency }}</td></tr>
+          {% if _rtr.get('allowed_ltv') is not none %}
+          <tr><td style="padding:1px 16px 1px 0">New loan that loan-to-value allows ({{ '%g' | format(_rtr.get('ltv_pct') or 0) }}% of {{ (_rtr.get('value') or 0) | float | currency }})</td><td style="text-align:right">{{ (_rtr.get('allowed_ltv') or 0) | float | currency }}</td></tr>
+          {% endif %}
+          <tr style="font-weight:600;border-top:1px solid var(--border)">
+            {% if _rtr.get('passes') %}
+            <td style="padding:2px 16px 1px 0">It refinances, with this much to spare</td><td style="text-align:right">{{ (((_rtr.get('allowed') or 0) | float) - ((_rtr.get('balance') or 0) | float)) | currency }}</td>
+            {% else %}
+            <td style="padding:2px 16px 1px 0;color:var(--danger, #b91c1c)">It does not refinance: short by</td><td style="text-align:right;color:var(--danger, #b91c1c)">{{ (_rtr.get('shortfall') or 0) | float | currency }}</td>
+            {% endif %}
+          </tr>
+        </table>
+        <div class="form-hint">From the last compute.{% if _rtr.get('covers_up_to_rate_pct') is not none %} On coverage alone the balance refinances at any rate up to {{ '%.2f' | format(_rtr.get('covers_up_to_rate_pct')) }}%.{% else %} On coverage alone the balance would not refinance at any rate.{% endif %}{% if _rtr.get('noi_from') == 'last_projected_year' %} The projection ends before that year, so its last year of NOI was used.{% endif %}</div>
+        {% endif %}
+      </details>
+    </div>
+  </div>
   {# Funding limit (FOLLOWUPS 250 F): the most of one cost group this loan may pay. #}
   {%- set _fc = (src.get('fund_caps') or [{}])[0] if src.get('fund_caps') is sequence else {} -%}
   {%- set _fc_group = (_fc.get('buckets') or [''])[0] if _fc else '' -%}

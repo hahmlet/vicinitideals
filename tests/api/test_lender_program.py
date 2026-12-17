@@ -30,10 +30,12 @@ SOURCE = {
                      "property_tax_annual": 185000.0, "noi_override_annual": 700000.0},
     "sizing_tests": {"payment": "amortizing", "amort_years": 35, "rate_addon_pct": 0.25,
                      "appraised_value": 41500000.0, "value_cap": "purchase_price"},
+    "refi_test": {"at_year": 10, "rate_pct": 7.0, "added_tax_annual": 185000.0},
     # Engine output from this deal's last compute:
     "loan_cost": {"all_in_tic_pct": 5.6}, "coverage_by_year": [{"year": 1}],
     "underwriting_noi": {"underwritten_noi": 1.0}, "binding_constraint": "dscr",
     "dscr_binding_year": 3, "sizing_summary": {"binding": "dscr"},
+    "refi_test_result": {"passes": True},
 }
 CARRY = {"schedule": [{"label": "IO", "carry_type": "io_only",
                        "duration": {"type": "months", "months": 84}, "rate_pct": 5.4},
@@ -55,6 +57,8 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
         # How the lender tests the loan travels; this property's appraisal does not.
         "sizing_tests": {"payment": "amortizing", "amort_years": 35, "rate_addon_pct": 0.25,
                          "value_cap": "purchase_price"},
+        # The refinance check travels; this property's tax figure does not.
+        "refi_test": {"at_year": 10, "rate_pct": 7.0},
     }
     assert carry["schedule"] == CARRY["schedule"]
     assert carry["payments"] == {"interest_every_months": 6, "principal_every_months": 12,
@@ -63,7 +67,7 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
     assert SOURCE["amount"] == "9500000" and "linked_factor" in CARRY["payments"]  # inputs untouched
     assert program_summary(src) == [
         "2 yearly fees (0.67% a year)", "lender's own NOI rules", "lender's sizing tests",
-        "coverage tested every year"]
+        "refinance check", "coverage tested every year"]
     assert program_summary({"interest_rate_pct": 6}) == []
     # A loan whose only sizing setting was the appraisal leaves no block behind.
     only_value, _c, _e = program_from_loan({"sizing_tests": {"appraised_value": 1.0}}, None, None)

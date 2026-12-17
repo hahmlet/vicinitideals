@@ -192,3 +192,23 @@ def test_sizing_tests_fields() -> None:
         ("source_st_rate_addon_pct", "0.25"), ("source_st_value_cap", ""),
     ])) == {}
     assert parse_sizing_tests_form(FormData([("source_st_appraised_value", "0")])) == {}
+
+
+def test_refi_test_fields() -> None:
+    """FOLLOWUPS 285: the refinance check needs the year and the rate; what
+    is stored is what the engine reads."""
+    from app.engines.refi_test import read_refi_test
+    from app.services.model_builder_forms.capital_module import parse_refi_test_form
+
+    form = FormData([
+        ("source_rt_at_year", "10"), ("source_rt_rate_pct", "7"), ("source_rt_amort_years", ""),
+        ("source_rt_dscr_min", "1.25"), ("source_rt_ltv_pct", ""), ("source_rt_cap_rate_pct", ""),
+        ("source_rt_added_tax_annual", "$185,000"),
+    ])
+    stored = parse_refi_test_form(form)
+    assert stored == {"at_year": 10, "rate_pct": 7.0, "dscr_min": 1.25, "added_tax_annual": 185000.0}
+    assert read_refi_test({"refi_test": stored}).as_dict() == stored
+    assert parse_refi_test_form(FormData([])) == {}
+    # A rate without a year (or the other way round) is no check.
+    assert parse_refi_test_form(FormData([("source_rt_rate_pct", "7")])) == {}
+    assert parse_refi_test_form(FormData([("source_rt_at_year", "10")])) == {}

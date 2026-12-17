@@ -174,7 +174,37 @@ closing costs? Both readings are a pick today. (b) Whether the Freddie sizing
 rate really folds every fee into the rate, or adds some on top. (c) No
 combined senior + junior loan-to-value test yet (slice 5, with the juniors).
 
-NEXT: slice 4 (outline area 8) = replacement reserve opening deposit and the
-tax escrow (funded at close, released when the exemption arrives). Builds on
-the reserve settings from 250 B (FINANCIAL_MODEL section 3) and
-`capex_reserve_per_unit_annual`.
+### Refinance check (outline area 5, the "new output") -- BUILT 12-17 with slice 3
+
+Same branch. Engine `app/engines/refi_test.py` (`source.refi_test` ->
+`source.refi_test_result`): balance owed at the end of the lender's
+commitment against the loan a new lender would make on that year's NOI, at a
+typed (stressed) rate, with property tax added. Output only; nothing moves.
+FINANCIAL_MODEL 2.20. Tests: `tests/engines/test_refi_test.py` (6), form /
+preset / drawer render tests, and the slice 3 E2E covers its round trip.
+Not built: the tender as a real cash event (the loan replaced mid-hold).
+
+### Order changed 12-17 (my call, reversible)
+
+Slice 4 as outlined (replacement reserve opening deposit, tax escrow) needs
+almost no engine work for a rebuild: a deposit at closing is a plain Use
+line today, and the yearly replacement reserve is
+`capex_reserve_per_unit_annual` (already inside NOI, so ahead of surplus
+cash). The one new mechanism is an escrow that comes BACK (released when the
+exemption arrives, or applied to prepay the bonds). That means a new use-line
+setting copied through every deal-copy path, and official statements show it
+only as a closing deposit. Parked until a precedent shows it matters.
+
+What the remaining work now waits on: the four official statements (the
+answer key) and the Guide text. Duet stayed offline and a web search did not
+surface the statements; asked Steph 12-17 for the folder or a download OK.
+
+NEXT (needs the answer key to get the order of payments right): slice 5 =
+juniors. Already there: loans paid from a share of leftover cash in lien
+order, interest building up (2.13). Missing: (a) a yearly fee paid from
+leftover cash at a place in that order, growing each year (the sponsor's
+administration fee, after junior Class A) -- the waterfall takes today's
+asset management fee before every debt tier and the levered series does not
+take it at all; (b) a combined senior + junior loan-to-value check; (c) the
+taxable share check (25%). Then slice 8, the precedent rebuild as a test
+like `tests/engines/test_dbc_rebuild.py`.

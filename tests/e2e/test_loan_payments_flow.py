@@ -305,8 +305,9 @@ def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) 
 
 
 def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str) -> None:
-    """FOLLOWUPS 285 slice 3: say how the lender tests the loan's size, save,
-    reopen: the settings are still there and the section opens itself."""
+    """FOLLOWUPS 285 slice 3: say how the lender tests the loan's size, and
+    ask for the refinance check; save, reopen: the settings are still there
+    and both sections open themselves."""
     suffix = uuid.uuid4().hex[:6]
     model_id = create_e2e_scenario(
         logged_in_page, deal_name=f"E2E SizingTests {suffix}", deal_type="acquisition"
@@ -325,6 +326,12 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     page.fill(f'{_D} [data-testid="st-rate_addon_pct"]', "0.25")
     page.fill(f'{_D} [data-testid="st-appraised_value"]', "1250000")
     page.select_option(f'{_D} [data-testid="st-value_cap"]', "purchase_price")
+    refi = f'{_D} [data-testid="refi-test-row"]'
+    assert page.locator(f"{refi} details").get_attribute("open") is None
+    page.click(f"{refi} summary")
+    page.fill(f'{_D} [data-testid="rt-at_year"]', "10")
+    page.fill(f'{_D} [data-testid="rt-rate_pct"]', "7")
+    page.fill(f'{_D} [data-testid="rt-added_tax_annual"]', "18500")
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -338,3 +345,7 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert float(page.locator(f'{_D} [data-testid="st-rate_addon_pct"]').input_value()) == 0.25
     assert page.locator(f'{_D} [data-testid="st-appraised_value"]').input_value() == "1250000"
     assert page.locator(f'{_D} [data-testid="st-value_cap"]').input_value() == "purchase_price"
+    assert page.locator(f"{refi} details").get_attribute("open") is not None
+    assert page.locator(f'{_D} [data-testid="rt-at_year"]').input_value() == "10"
+    assert float(page.locator(f'{_D} [data-testid="rt-rate_pct"]').input_value()) == 7
+    assert float(page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()) == 18500
