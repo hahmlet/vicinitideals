@@ -1199,6 +1199,41 @@ function ulTimingChanged(val) {
       </details>
     </div>
   </div>
+  {# The lender's own NOI (FOLLOWUPS 285 slice 2): this loan is sized on it. #}
+  {%- set _uw = src.get('underwriting') if src.get('underwriting') is mapping else {} -%}
+  {%- set _uwn = src.get('underwriting_noi') if src.get('underwriting_noi') is mapping else none -%}
+  <div class="form-row" data-testid="underwriting-row">
+    <div class="form-field">
+      <details {% if _uw %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">Lender's own NOI for sizing this loan{% if _uw %} (on){% endif %}</summary>
+        {%- macro _uw_in(key, lbl, hint, step='0.01') %}
+        <label style="font-size:13px">{{ lbl }}
+          <input class="form-input" type="number" name="source_uw_{{ key }}" step="{{ step }}" min="0"
+                 data-testid="uw-{{ key }}" value="{{ _uw.get(key) if _uw.get(key) is not none else '' }}" placeholder="{{ hint }}">
+        </label>
+        {% endmacro -%}
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          {{ _uw_in('vacancy_floor_pct', 'Vacancy at least (% of rent)', 'e.g. 5') }}
+          {{ _uw_in('management_fee_floor_pct', 'Management fee at least (% of income)', 'e.g. 3') }}
+          {{ _uw_in('replacement_reserve_per_unit', 'Replacement reserve ($ a unit a year)', 'e.g. 300', '1') }}
+          {{ _uw_in('property_tax_annual', 'Property tax, lender\'s figure ($ a year)', 'blank = the deal\'s', '1') }}
+          {{ _uw_in('other_deduction_annual', 'Other deduction ($ a year)', '—', '1') }}
+          {{ _uw_in('noi_override_annual', 'Or the lender\'s NOI itself ($ a year)', 'replaces the rest', '1') }}
+        </div>
+        <div class="form-hint">Lenders size on their own, more cautious NOI. Anything typed here changes only how big this loan may be (its coverage and loan-to-value tests). The deal's cash flow and returns keep your NOI. Leave all blank to size on the deal's NOI.</div>
+        {% if _uwn %}
+        <table data-testid="underwriting-bridge" style="font-size:13px;margin-top:6px;border-collapse:collapse">
+          <tr><td style="padding:1px 16px 1px 0">Deal's NOI</td><td style="text-align:right">{{ _uwn.get('pro_forma_noi') | float | currency }}</td></tr>
+          {% for r in _uwn.get('rows') or [] %}
+          <tr><td style="padding:1px 16px 1px 0">{{ r.get('label') }}</td><td style="text-align:right">{{ r.get('amount') | float | currency }}</td></tr>
+          {% endfor %}
+          <tr style="font-weight:600;border-top:1px solid var(--border)"><td style="padding:2px 16px 1px 0">Lender's NOI (this loan is sized on it)</td><td style="text-align:right">{{ _uwn.get('underwritten_noi') | float | currency }}</td></tr>
+        </table>
+        <div class="form-hint">From the last compute, a stabilized year.</div>
+        {% endif %}
+      </details>
+    </div>
+  </div>
   {# Funding limit (FOLLOWUPS 250 F): the most of one cost group this loan may pay. #}
   {%- set _fc = (src.get('fund_caps') or [{}])[0] if src.get('fund_caps') is sequence else {} -%}
   {%- set _fc_group = (_fc.get('buckets') or [''])[0] if _fc else '' -%}
@@ -1837,6 +1872,22 @@ function ulTimingChanged(val) {
       (existing.source.get('issue_price_pct') if existing.source and existing.source.get('issue_price_pct') is not none else ''),
       (existing.source or {})
   ) }}
+  {# Save this loan as a reusable lender preset (FOLLOWUPS 285 area 1). #}
+  <div class="form-section" data-testid="save-preset-row">
+    <div class="form-row">
+      <div class="form-field">
+        <label class="form-label">Save this loan's settings as a lender preset</label>
+        <div style="display:flex;gap:6px">
+          <input class="form-input" type="text" id="save-preset-name" name="preset_name" maxlength="200"
+                 data-testid="save-preset-name" placeholder="e.g. Agency bond credit enhancement">
+          <button type="button" class="btn btn-secondary" data-testid="save-preset-btn"
+                  hx-post="/ui/models/{{ model.id }}/capital-modules/{{ existing.id }}/save-as-preset"
+                  hx-include="#save-preset-name" hx-target="#save-preset-status" hx-swap="innerHTML">Save preset</button>
+        </div>
+        <div id="save-preset-status" class="form-hint" role="status">Saves the loan as it was last saved: rate, coverage, yearly fees, the lender's NOI floors and payment terms, not the amount or this property's dollar figures. Pick the preset in Deal Setup and a new deal gets the same loan. An existing name is updated.</div>
+      </div>
+    </div>
+  </div>
   <script>
   (function() {
     var exitSel  = document.querySelector('#line-item-drawer select[name="exit_vehicle"]');

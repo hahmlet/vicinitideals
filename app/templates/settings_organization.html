@@ -961,6 +961,10 @@
     <details style="border-bottom:1px solid var(--border){% if loop.last %};border-bottom:none{% endif %}">
       <summary style="padding:10px 14px;cursor:pointer;font-size:13px;list-style:none;display:flex;align-items:center;gap:8px">
         <span style="font-weight:500;color:var(--text);flex:1">{{ v.name }}</span>
+        {# Lender-program extras saved from a loan (FOLLOWUPS 285). #}
+        {% if sc.get('annual_fees') or sc.get('underwriting') %}
+        <span style="font-size:11px;color:var(--text-muted)" data-testid="preset-program-{{ v.id }}">{% if sc.get('annual_fees') %}{{ sc.get('annual_fees') | length }} yearly fee{{ 's' if (sc.get('annual_fees') | length) != 1 else '' }}{% endif %}{% if sc.get('annual_fees') and sc.get('underwriting') %} · {% endif %}{% if sc.get('underwriting') %}lender NOI rules{% endif %}</span>
+        {% endif %}
         <span style="font-size:11px;color:var(--text-muted)">{{ vt_display_org(v.vehicle_type, v.equity_role) }}</span>
       </summary>
       <div style="padding:0 14px 14px;display:grid;gap:8px">

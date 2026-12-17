@@ -511,6 +511,47 @@ async def test_debt_edit_form_renders_annual_fee_rows(
     assert "All-in with yearly fees" not in resp.text
 
 
+async def test_debt_edit_form_renders_lender_noi_settings_and_bridge(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 2: the lender's NOI settings and, after a compute,
+    the bridge from the deal's NOI to the lender's."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 6.5,
+        "underwriting": {"vacancy_floor_pct": 5.0, "replacement_reserve_per_unit": 300.0},
+        "underwriting_noi": {
+            "pro_forma_noi": 600000.0, "underwritten_noi": 560000.0, "adjustment_annual": -40000.0,
+            "rows": [{"label": "Vacancy raised to 5% of rent", "amount": -20000.0},
+                     {"label": "Replacement reserve at $300 a unit", "amount": -20000.0}],
+        },
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([module, plain])
+    await session.commit()
+
+    await _auth(client, user.id)
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(module.id)},
+    )
+    assert resp.status_code == 200
+    html = resp.text
+    assert "Lender's own NOI for sizing this loan (on)" in html
+    assert 'name="source_uw_vacancy_floor_pct"' in html and 'value="5.0"' in html
+    assert 'name="source_uw_noi_override_annual"' in html
+    assert 'data-testid="underwriting-bridge"' in html
+    assert "Vacancy raised to 5% of rent" in html and "$560,000" in html
+
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(plain.id)},
+    )
+    assert resp.status_code == 200
+    assert "Lender's own NOI for sizing this loan</summary>" in resp.text
+    assert 'data-testid="underwriting-bridge"' not in resp.text
+
+
 async def test_use_line_edit_form_renders_source_whitelist_picker(
     client: AsyncClient, session: AsyncSession
 ) -> None:

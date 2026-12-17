@@ -110,6 +110,27 @@ def parse_annual_fees_form(form) -> list[dict]:
     ]
 
 
+_UNDERWRITING_FIELDS = (
+    "vacancy_floor_pct", "management_fee_floor_pct", "replacement_reserve_per_unit",
+    "property_tax_annual", "other_deduction_annual", "noi_override_annual",
+)
+
+
+def parse_underwriting_form(form) -> dict:
+    """``source.underwriting`` from the drawer (FOLLOWUPS 285): the lender's
+    own NOI settings. Blank boxes store nothing; {} = size on the deal's NOI.
+    Normalised by the engine's own reader so the two never disagree."""
+    from app.engines.underwriting_noi import terms_from_source
+
+    raw = {}
+    for key in _UNDERWRITING_FIELDS:
+        value = _fd(str(form.get(f"source_uw_{key}") or "").replace(",", "").replace("$", "").strip())
+        if value is not None:
+            raw[key] = float(value)
+    terms = terms_from_source({"underwriting": raw})
+    return terms.as_dict() if terms is not None else {}
+
+
 def parse_payments_form(form) -> dict:
     """``carry.payments`` from the drawer fields; {} when all defaults."""
     out: dict = {}
@@ -289,6 +310,9 @@ async def save_capital_module(
         _fees = parse_annual_fees_form(form)
         if _fees:
             source_d["annual_fees"] = _fees
+        _uw = parse_underwriting_form(form)
+        if _uw:
+            source_d["underwriting"] = _uw
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -456,11 +480,13 @@ async def save_capital_module(
             if not _payments_section_present:
                 if (row.carry or {}).get("payments"):
                     carry_d["payments"] = (row.carry or {})["payments"]
-                for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees") + _COVERAGE_KEYS:
+                for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees",
+                           "underwriting") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Engine-written coverage outputs survive an edit until the next compute.
-            for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost"):
+            for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
+                       "underwriting_noi"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d

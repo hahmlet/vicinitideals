@@ -148,3 +148,23 @@ def test_annual_fee_rows() -> None:
     assert [f.label for f in fees_from_source({"annual_fees": fees})] == [
         "Credit enhancement fee", "Annual fee"]
     assert parse_annual_fees_form(FormData([])) == []
+
+
+def test_underwriting_fields() -> None:
+    """FOLLOWUPS 285 slice 2: the lender's own NOI settings. Blank boxes and
+    nonsense store nothing; what is stored is what the engine reads."""
+    from app.engines.underwriting_noi import terms_from_source
+    from app.services.model_builder_forms.capital_module import parse_underwriting_form
+
+    form = FormData([
+        ("source_uw_vacancy_floor_pct", "5"), ("source_uw_management_fee_floor_pct", ""),
+        ("source_uw_replacement_reserve_per_unit", "300"),
+        ("source_uw_property_tax_annual", "$185,000"),
+        ("source_uw_other_deduction_annual", "0"), ("source_uw_noi_override_annual", ""),
+    ])
+    stored = parse_underwriting_form(form)
+    assert stored == {"vacancy_floor_pct": 5.0, "replacement_reserve_per_unit": 300.0,
+                      "property_tax_annual": 185000.0}
+    assert terms_from_source({"underwriting": stored}).as_dict() == stored
+    assert parse_underwriting_form(FormData([])) == {}
+    assert parse_underwriting_form(FormData([("source_uw_vacancy_floor_pct", "150")])) == {}

@@ -2595,6 +2595,45 @@ async def save_stack_order(
     return await _builder_panel_oob_response(request, model, "sources", panel_data, _active_proj_id, session)
 
 
+@router.post("/ui/models/{model_id}/capital-modules/{module_id}/save-as-preset",
+             response_class=HTMLResponse)
+async def save_capital_module_as_preset(
+    request: Request,
+    model_id: UUID,
+    module_id: UUID,
+    session: DBSession,
+) -> HTMLResponse:
+    """Save a loan's settings as a lender preset (FOLLOWUPS 285): rate,
+    coverage, yearly fees, the lender's NOI floors, payment terms. The
+    organization's preset for an org admin, the user's own otherwise. Deal
+    Setup copies a picked preset whole into the loan it creates."""
+    from html import escape  # noqa: PLC0415
+
+    from app.models.capital import CapitalModule as _CM  # noqa: PLC0415
+    from app.services.lender_program import program_summary, save_loan_as_program  # noqa: PLC0415
+
+    user = await _get_user(session, request)
+    module = await session.get(_CM, module_id)
+    if (user is None or user.org_id is None or module is None or module.scenario_id != model_id
+            or not await _model_in_user_org(session, request, model_id)):
+        return HTMLResponse("Not found", status_code=404)
+    name = str((await request.form()).get("preset_name") or "").strip()
+    if not name:
+        return HTMLResponse("Type a name for the preset first.", status_code=200)
+    preset, created = await save_loan_as_program(session, user, module, name)
+    await session.commit()
+    notes = program_summary(preset.source_config)
+    holds = f" It holds: {escape(', '.join(notes))}." if notes else ""
+    verb = "Saved" if created else "Updated"
+    return HTMLResponse(
+        f'<span data-testid="save-preset-done" data-preset-id="{preset.id}" '
+        f'data-preset-scope="{preset.scope}">'
+        f"{verb} the preset &ldquo;{escape(preset.label)}&rdquo; "
+        f"{'for your organization' if preset.scope == 'org' else 'for you'}."
+        f"{holds} Pick it in Deal Setup, or edit it under Settings.</span>"
+    )
+
+
 @router.post("/ui/models/{model_id}/capital-modules/reorder", response_class=HTMLResponse)
 async def reorder_capital_modules(
     request: Request,

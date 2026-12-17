@@ -119,3 +119,31 @@ NEXT: slice 2 = lender-underwritten NOI (outline areas 1 + 2). Plug-in point:
 dscr_capped / dual_constraint blocks ~4640-4800) -- a per-loan underwriting
 NOI for sizing only. Then slice 3: value = lesser of appraised and cost for
 the LTV test, sizing-rate add-on, amortizing payment during IO.
+
+### Slice 2 (outline areas 1 + 2): lender NOI + lender presets -- BUILT 12-17, gate + release pending
+
+Branch `finance/freddie-noi` (same worktree). Engine
+`app/engines/underwriting_noi.py` (`source.underwriting` -> bridge written to
+`source.underwriting_noi`); sizer blocks read `noi_sizing` / `_noi_years`
+instead of the deal's NOI when settings exist. Design choice: formula
+adjustments in today's dollars against the deal's own stabilized figures (not
+a second engine run), so it also works in NOI income mode; the every-year
+test shifts each month by the adjustment grown like expenses. Lender program
+(area 1) = Source Vehicle presets: `app/services/lender_program.py`, drawer
+"Save preset" -> `POST /ui/models/{id}/capital-modules/{cm}/save-as-preset`;
+Settings edits keep the extras (`keep_program_keys`). No seed programs were
+created: Freddie's numbers are not public, so a preset is saved from a loan
+once real or placeholder terms are typed. FINANCIAL_MODEL 2.18. Tests:
+`tests/engines/test_underwriting_noi.py` (10), `tests/api/test_lender_program.py`
+(5), drawer render + parser tests, E2E `test_debt_drawer_lender_noi_and_preset`.
+
+Known gap carried forward: the one-click OM build picks a Scenario Template;
+the loan in a template is rebuilt at Deal Setup from the template's debt
+terms + its Source Vehicle, so a Freddie structure reaches a one-click deal
+only when the template's debt type points at the saved preset (it does when
+the template was saved from a deal set up with that preset).
+
+NEXT: slice 3 = Freddie senior sizing (outline area 3): typed appraised value
+and value = lesser of appraised and total acquisition cost for the LTV test;
+sizing on the amortizing payment during an IO period; optional sizing-rate
+add-on. Same sizer blocks (`noi_sizing / cap rate` is the value today).

@@ -248,3 +248,49 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     _open_edit_drawer(page, "Enhanced Bond", ready)
     assert "(1)" in page.locator(f"{row} summary").inner_text()
     assert page.locator(f'{_D} input[name="source_fee_rate_1"]').input_value() == ""
+
+
+def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 slice 2: type the lender's NOI floors on a loan, save,
+    reopen; then save the loan as a lender preset from the drawer."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E LenderNOI {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Agency Loan")
+
+    row = f'{_D} [data-testid="underwriting-row"]'
+    vac = f'{_D} input[name="source_uw_vacancy_floor_pct"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Agency Loan", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.fill(vac, "5")
+    page.fill(f'{_D} input[name="source_uw_replacement_reserve_per_unit"]', "300")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Agency Loan", ready)
+    assert "(on)" in page.locator(f"{row} summary").inner_text()
+    assert float(page.locator(vac).input_value()) == 5
+    assert float(page.locator(
+        f'{_D} input[name="source_uw_replacement_reserve_per_unit"]').input_value()) == 300
+    assert page.locator(f'{_D} input[name="source_uw_noi_override_annual"]').input_value() == ""
+
+    # Save it as a preset (a per-run name: presets outlive the deal).
+    name = f"E2E preset {suffix}"
+    page.fill(f'{_D} [data-testid="save-preset-name"]', name)
+    page.click(f'{_D} [data-testid="save-preset-btn"]')
+    done = page.locator(f'{_D} [data-testid="save-preset-done"]')
+    done.wait_for(timeout=10_000)
+    preset_id = done.get_attribute("data-preset-id")
+    scope = done.get_attribute("data-preset-scope")
+    try:
+        assert name in done.inner_text() and "lender's own NOI rules" in done.inner_text()
+    finally:
+        # Do not leave the test's preset behind.
+        gone = page.request.delete(f"{base_url}/api/settings/source-vehicles/{scope}/{preset_id}")
+        assert gone.status in (200, 204), gone.status

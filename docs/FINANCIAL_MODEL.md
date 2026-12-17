@@ -1161,6 +1161,68 @@ slice.
 **In the app:** debt drawer → "Yearly fees charged on the loan" (five rows:
 fee, % a year, charged on, counts in coverage).
 
+### 2.18 The lender's own NOI for sizing a loan (Dec 2026, FOLLOWUPS 285)
+
+A lender sizes on its underwriting of the property, not the sponsor's pro
+forma. Any debt Source can carry the lender's adjustments on
+`source.underwriting` (engine `app/engines/underwriting_noi.py`; generic,
+every figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `vacancy_floor_pct` | vacancy of at least this % of potential rent |
+| `management_fee_floor_pct` | management fee of at least this % of underwritten income |
+| `replacement_reserve_per_unit` | at least this many dollars a unit a year taken out |
+| `property_tax_annual` | the lender's tax figure; replaces the deal's (up or down) |
+| `other_deduction_annual` | any other haircut (positive lowers NOI) |
+| `noi_override_annual` | the lender's NOI itself; replaces all of the above |
+
+**Defaults change nothing.** No block, or nothing set, and the loan is sized
+on the deal's NOI exactly as before.
+
+**One NOI for the deal, another for the loan.** The underwritten NOI is used
+only inside `_auto_size_debt_modules` for that loan's tests: the coverage
+cap (`dscr_capped`, `dual_constraint`, stabilized year or every loan year)
+and the loan-to-value value (`NOI / cap rate`). The cash flow, the returns,
+the reported NOI and DSCR, and the sizer's own cash needs (lease-up offset,
+reserves) keep the pro forma NOI.
+
+**The bridge.** Each floor lowers NOI only by what the deal is short of it,
+measured on the deal's stabilized-year figures in today's dollars
+(`_underwriting_figures`): rental streams (residential and commercial rent)
+for vacancy; the Property Management lines for the fee; the property tax
+lines for tax. Which NOI the adjustments apply to decides two of them: the
+previous compute's NOI (the normal case — the app computes more than once)
+already has the deal's replacement reserve and any legacy scalar property
+tax taken out, so only the shortfall is deducted; the first-pass line-item
+estimate has neither. The result is written to `source.underwriting_noi`:
+`pro_forma_noi`, `rows` (label, signed amount), `underwritten_noi`,
+`adjustment_annual`.
+
+**Every-loan-year test.** Each month's projected NOI moves by 1/12 of
+`adjustment_annual`, grown at the expense growth rate
+(`_lender_noi_by_period`); the coverage table shows the NOI tested.
+
+**Limits, for now.** Only engine-sized (auto-sized) loans are underwritten;
+a fixed-amount loan with settings shows no bridge. In NOI income mode there
+are no streams or lines to measure floors against: the reserve, the tax
+figure, the other deduction and the override still apply. Value for the
+loan-to-value test is still `NOI / cap rate` (an appraised value and the
+lesser-of-cost rule are the next slice).
+
+**Lender presets.** A loan's settings — rate, coverage, yearly fees (§2.17),
+these floors, payment terms — can be saved from the debt drawer as a Source
+Vehicle preset (`app/services/lender_program.py`; the organization's for an
+org admin, the user's own otherwise). The amount, engine output and one
+property's dollar figures (the tax figure, the other deduction, a typed NOI)
+are left out. Deal Setup copies a picked preset whole into the loan it
+creates, so the next deal's loan is sized the same way; editing the preset
+in Settings keeps the extras.
+
+**In the app:** debt drawer → "Lender's own NOI for sizing this loan" (six
+boxes and, after a compute, the bridge) and "Save this loan's settings as a
+lender preset".
+
 ---
 
 ## 3. Reserves
