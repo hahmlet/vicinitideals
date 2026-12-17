@@ -90,3 +90,15 @@ def test_the_files_are_read_and_the_parts_kept_between_refreshes(tmp_path: Path)
     pd.DataFrame({"TLID": ["b"]}).to_parquet(parts / "00001.parquet")
     again = fc.forecast(tmp_path / "out", cache, s4, None, times, None, state, now=NOW)
     assert again["lots_listed"] == 3 and again["lots_done"] == 1 and again["lots_left"] == 2
+
+
+def test_lots_never_timed_are_the_first_taken_as_left_out():
+    # Two lots no run has timed (a full scan's list holds lots every scan leaves out)
+    # and four timed; the bridge says it screens four.
+    listed = [("out1", 50.0), ("out2", 50.0)] + [(f"t{i}", 0.1) for i in range(4)]
+    standing = {f"t{i}": (0.1, 36.0) for i in range(4)}
+    got = fc.estimate(listed, standing, {}, {}, now=NOW, to_screen=4)
+    assert got["lots_left"] == 4 and got["work_left_h"] == pytest.approx(4 * 36 / 3600)
+    assert got["lots_estimated_from_area"] == 0
+    got = fc.estimate(listed, standing, {}, {}, now=NOW, to_screen=5)  # one of them is screened after all
+    assert got["lots_left"] == 5 and got["lots_estimated_from_area"] == 1

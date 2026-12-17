@@ -111,18 +111,23 @@ def estimate(
 
     left_lots = [t for t in past if t not in done_at]
     done_s = sum(work(t) for t in done)
-    left_s = sum(past[t] for t in left_lots) * ratio
     # Lots the run will not screen (cache answers, lots the bridge leaves out)
-    # stay in the list: the bridge's own count of what is left wins.
-    if to_screen is not None and left_lots:
-        due = max(0, to_screen - len(done))
-        if due < len(left_lots):
-            left_s *= due / len(left_lots)
-            left_count = due
+    # stay in the list: the bridge's own count of what is left wins. A lot no
+    # run has ever timed goes first -- a lot every scan leaves out (rel20: 12,432
+    # institutional lots of a full scan's list) is never timed -- then the
+    # rest in proportion.
+    due = max(0, to_screen - len(done)) if to_screen is not None else len(left_lots)
+    if due < len(left_lots):
+        timed = [t for t in left_lots if known[t]]
+        if due <= len(timed):
+            left_lots, scale = timed, due / len(timed) if timed else 0.0
         else:
-            left_count = len(left_lots)
+            untimed = [t for t in left_lots if not known[t]]
+            left_lots, scale = timed + untimed[: due - len(timed)], 1.0
     else:
-        left_count = len(left_lots)
+        scale = 1.0
+    left_s = sum(past[t] for t in left_lots) * ratio * scale
+    left_count = min(due, len(left_lots))
 
     first = min(done_at.values()) if done_at else None
 
