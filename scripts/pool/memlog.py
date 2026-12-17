@@ -1,4 +1,4 @@
-"""Writes down, every 5 s, a pool machine's free memory and what each screener holds.
+"""Writes down, every second, a pool machine's free memory and what each screener holds.
 
 Runs on each machine of the pool beside the scan, which knows nothing of it (it
 only reads ``/proc``); a line is written only while screeners are up. The lines
@@ -19,7 +19,7 @@ import os
 import time
 
 OUT = os.environ.get("POOL_MEMLOG_DIR", "/root/pool_mem")
-EVERY = 5.0
+EVERY = 1.0  # memory was seen to fall 2 GB in 5 s (rel20)
 #: Below this share of one CPU since the last reading, a worker is waiting.
 WORKING_SHARE = 0.25
 
