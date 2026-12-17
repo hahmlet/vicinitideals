@@ -119,5 +119,13 @@ import step now use (they used a market estimate / a fixed 95%).
   a rough idea of how it breaks down by unit": one line per unit type, its count,
   an average rent; the types add up to the statement's rent (its line totals when
   printed, else the middles of the ranges scaled to fit). Built.
+- Steph 12-16 (Walnut Apartments 48452bdc): the statement's 5% vacancy and its
+  two other-income lines left Occupancy and Other income blank. Now worked out
+  when blank (`app/services/om_derived.py`, marked "The OM prints no figure:
+  ..."): other income = the sum of its lines; occupancy = 100% less the
+  vacancy, on rent or on rent and other income, whichever gives a round
+  percent. New check: rent + other income - vacancy = EGI. Existing OMs:
+  `scripts/om_fill_derived.py --apply` after deploy (dry run 12-16: 30 fields
+  on 17 OMs).
 - ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
   with the financing template (most OMs are now complete), then 5 (broker note).

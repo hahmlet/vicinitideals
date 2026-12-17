@@ -166,7 +166,10 @@
             {% if f.path == 'address' and f.printed and f.value and f.value != f.printed %}
             <div class="om-basis">Standardized by Oregon's address locator; the OM prints “{{ f.printed }}”.</div>
             {% endif %}
-            {% if f.state in ('quoted', 'unsourced') and f.value %}
+            {% if f.basis %}
+            <div class="om-basis">The OM prints no figure: {{ f.basis }}.</div>
+            {% endif %}
+            {% if f.state in ('quoted', 'unsourced') and f.value and not f.basis %}
             <div class="om-said">Read from the OM but not found as text on the page (often a number inside a picture) — filled in; glance at it.</div>
             {% endif %}
           </td>

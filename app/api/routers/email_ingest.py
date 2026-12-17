@@ -986,6 +986,7 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
     Every field the reader knows about gets a row, found or not, so Steph can
     type in what the OM states and the reader missed.
     """
+    from app.services.om_derived import MARK  # noqa: PLC0415
     from app.services.om_pages import Box  # noqa: PLC0415
     from app.services.om_reader import FIELDS  # noqa: PLC0415
 
@@ -1010,6 +1011,8 @@ def _om_review_fields(suggestions: list[Any]) -> list[dict]:
             "quote": (s.source_quote or "") if s is not None else "",
             "boxes": [b.css() for b in boxes],
             "accepted": s.accepted if s is not None else None,
+            # Worked out, not printed (om_derived): how.
+            "basis": (s.printed_value or "")[len(MARK):] if s is not None and (s.printed_value or "").startswith(MARK) else "",
         })
     return rows
 

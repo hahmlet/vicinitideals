@@ -905,6 +905,10 @@ async def _read_job(
 
     email_row.proforma_task_ids = all_task_ids
     await session.flush()
+    if om_reading is not None:
+        from app.services.om_derived import add_derived  # noqa: PLC0415
+
+        await add_derived(session, email_row.id)  # occupancy, other income (Steph 12-16)
 
     email_row.status = InboundEmailStatus.pending_review.value
     debug_log.append(

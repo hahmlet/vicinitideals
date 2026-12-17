@@ -22,7 +22,7 @@ from decimal import Decimal
 from typing import Any
 
 #: Bump when a check is added or its tolerance changes (the ledger groups by it).
-CHECKS_VERSION = 4  # 4: income printed below "effective gross income" counts; 3: vacant units filled from gross rent tie; 2: rent roll carrying RUBS / other income ties; blank units count
+CHECKS_VERSION = 4  # 4: income printed below "effective gross income" counts, rent + other - vacancy = EGI; 3: vacant units filled from gross rent tie; 2: rent roll carrying RUBS / other income ties; blank units count
 
 #: Fields the checks read; the second look re-copies the ones a failed check names.
 CHECK_FIELDS: tuple[str, ...] = (
@@ -191,6 +191,26 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
         out.append(Check("noi", label, "cannot", "ask",
                          "The OM does not print income, expenses and NOI together.",
                          fields=noi_fields))
+
+    # 2b. Rent plus other income less vacancy is the EGI (Steph 12-16). A
+    # statement that prints its other income below the EGI line ties without it.
+    label = "Rent and other income less vacancy equals EGI"
+    egi, gross, vac = v.get("effective_gross_income"), v.get("gross_rent"), v.get("vacancy_loss")
+    if vac is None and gross is not None and "vacancy_pct" in v:
+        vac = gross * v["vacancy_pct"] / 100
+    egi_fields = ("effective_gross_income", "gross_rent", "other_income", "vacancy_loss")
+    if egi is not None and gross is not None:
+        got = gross + other - abs(vac or Decimal(0))
+        ok = abs(got - egi) <= 3 or (other and abs(got - other - egi) <= 3)
+        detail = (f"Rent {money(gross)}" + (f" plus other income {money(other)}" if other else "")
+                  + (f" less vacancy {money(abs(vac))}" if vac else "") + f" is {money(got)}; EGI is {money(egi)}"
+                  + ("." if abs(got - egi) <= 3 else " without the other income, printed below it." if ok
+                     else f" ({money(abs(got - egi))} apart)."))
+        out.append(Check("egi", label, "ties" if ok else "off", "ask", detail,
+                         fields=egi_fields, kinds=("income",)))
+    else:
+        out.append(Check("egi", label, "cannot", "ask",
+                         "The OM does not print rent and EGI together.", fields=egi_fields))
 
     # 3. NOI over the price is the cap rate.
     label = "NOI ÷ price matches the cap rate"

@@ -61,7 +61,8 @@ def _by_key(checks):
 def test_fran_mar_ties_on_every_check():
     rep = om_checks.report(FRAN_FIELDS, FRAN_UNITS + FRAN_EXPENSES)
     assert {c.key: c.outcome for c in rep.checks} == {
-        "expenses": "ties", "noi": "ties", "cap_rate": "ties", "units": "ties", "rent_roll": "ties"}
+        "expenses": "ties", "noi": "ties", "egi": "cannot", "cap_rate": "ties", "units": "ties",
+        "rent_roll": "ties"}
     assert rep.complete and rep.tied == rep.run == 5
     assert rep.missing == []
     assert "6 lines add to $110,895" in _by_key(rep.checks)["expenses"].detail
