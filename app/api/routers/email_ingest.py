@@ -286,12 +286,13 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
     from app.models.email_ingest import EmailDealSuggestion, InboundEmail
     from app.services.om_batch import job_status, sent_on  # noqa: PLC0415
     from app.services.om_checks import summarize  # noqa: PLC0415
+    from app.services.om_delete import can_delete  # noqa: PLC0415
     from app.services.om_duplicates import older_files  # noqa: PLC0415
     from app.services.om_merge import find_seen  # noqa: PLC0415
 
     rows = (await session.execute(
         select(InboundEmail)
-        .where(InboundEmail.org_id == org_id, InboundEmail.status.not_in(["split", "merged"]))
+        .where(InboundEmail.org_id == org_id, InboundEmail.status.not_in(["split", "merged", "deleted"]))
         .order_by(InboundEmail.received_at.desc(), InboundEmail.subject)
         .limit(limit)
     )).scalars().all()
@@ -357,10 +358,11 @@ async def _board_jobs(session: Any, org_id: Any, limit: int = 200) -> list[dict]
             "merged_deal": bool((r.merge_info or {}).get("deal")),
             "first_is_deal": first is not None and first.opportunity_id is not None,
             "first_url": (
-                "" if first is None
+                "" if first is None or first.status == "deleted"
                 else f"/opportunities/{first.opportunity_id}" if first.opportunity_id
                 else f"/ui/deals/email/{first.id}/review"
             ),
+            "can_delete": can_delete(r),
             "source": origin.source or "email",
             "batch": (origin.subject or "(no subject)") if parent else "",
             "sender": r.sender_email,
@@ -441,9 +443,14 @@ async def _om_job(session: Any, job_id: uuid.UUID, current_user_id: uuid.UUID) -
     return user, row
 
 
-async def _board_response(request: Request, session: Any, user: Any) -> HTMLResponse:
-    jobs = await _board_jobs(session, user.org_id)
-    return templates.TemplateResponse(request, "partials/om_board_rows.html", _board_ctx(jobs, user.email))
+async def _board_response(
+    request: Request, session: Any, user: Any, *, undo: dict | None = None,
+) -> HTMLResponse:
+    """The table; with ``undo``, also the "Deleted ... Undo" line ({} clears it)."""
+    ctx = _board_ctx(await _board_jobs(session, user.org_id), user.email)
+    if undo is not None:
+        ctx["undo"] = undo
+    return templates.TemplateResponse(request, "partials/om_board_rows.html", ctx)
 
 
 @ui_router.post("/ui/deals/email/{inbound_email_id}/merge-row", response_class=HTMLResponse)
@@ -485,6 +492,55 @@ async def om_unmerge_row(
     return await _board_response(request, session, user)
 
 
+@ui_router.post("/ui/deals/email/{inbound_email_id}/delete", response_class=HTMLResponse)
+async def om_delete_row(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """Take an OM off the inbox; the reply offers Undo (FOLLOWUPS 283)."""
+    from app.models.email_ingest import EmailDealSuggestion
+    from app.services import om_delete  # noqa: PLC0415
+
+    user, row = await _om_job(session, inbound_email_id, current_user_id)
+    if not om_delete.can_delete(row):  # a second click, or it is being read
+        return await _board_response(request, session, user)
+    address = (await session.execute(
+        select(EmailDealSuggestion.suggested_value).where(
+            EmailDealSuggestion.inbound_email_id.in_([i for i in (row.id, row.duplicate_of_id) if i]),
+            EmailDealSuggestion.field_path == "address",
+            EmailDealSuggestion.suggested_value.is_not(None),
+        ).limit(1)
+    )).scalar_one_or_none()
+    copy = await om_delete.delete_row(session, row)
+    undo = {
+        "id": row.id,
+        "title": address or row.subject or "(no subject)",
+        "has_copy": copy is not None,
+        "has_deal": row.opportunity_id is not None,
+        "has_merged": bool((row.merge_info or {}).get("rows")),
+    }
+    await session.commit()
+    return await _board_response(request, session, user, undo=undo)
+
+
+@ui_router.post("/ui/deals/email/{inbound_email_id}/restore", response_class=HTMLResponse)
+async def om_restore_row(
+    request: Request,
+    inbound_email_id: uuid.UUID,
+    current_user_id: CurrentUserId,
+    session: DBSession,
+) -> HTMLResponse:
+    """Put a deleted OM back on the inbox."""
+    from app.services import om_delete  # noqa: PLC0415
+
+    user, row = await _om_job(session, inbound_email_id, current_user_id)
+    om_delete.restore_row(row)
+    await session.commit()
+    return await _board_response(request, session, user, undo={})
+
+
 async def _merge_target(
     session: Any, user: Any, row: Any, opp: str | None, project: str | None,
 ) -> tuple[Any, Any, list[dict]]:
@@ -514,7 +570,7 @@ async def _merge_target(
     if opportunity is None or opportunity.org_id != user.org_id:
         raise HTTPException(status_code=404, detail="No deal found for this property")
     merged_here = (row.merge_info or {}).get("deal") and row.opportunity_id == opportunity.id
-    if row.status != "pending_review" and not merged_here:
+    if row.status == "deleted" or (row.status != "pending_review" and not merged_here):
         raise HTTPException(status_code=409, detail="This OM is not waiting to be merged")
     found = (await session.execute(
         select(Project, Scenario).join(Scenario, Scenario.id == Project.scenario_id)
@@ -788,9 +844,9 @@ async def email_deal_review(
         from fastapi.responses import RedirectResponse  # noqa: PLC0415
 
         return RedirectResponse("/ui/email-inbox", status_code=303)
-    if email_row.status in ("duplicate", "merged"):
+    if email_row.status in ("duplicate", "merged", "deleted"):
         # The one sent before has the reading; or, merged, the newer one
-        # this was folded under (FOLLOWUPS 275).
+        # this was folded under (FOLLOWUPS 275); or, deleted, its other copy.
         from fastapi.responses import RedirectResponse  # noqa: PLC0415
 
         first = email_row.duplicate_of_id
@@ -1262,7 +1318,7 @@ async def email_create_deals(
             and not form.get("second_deal")):
         # It already made a deal (a second click, or an old tab): open that one.
         return RedirectResponse(url=f"/opportunities/{email_row.opportunity_id}", status_code=303)
-    if email_row.status in ("merged", "duplicate"):
+    if email_row.status in ("merged", "duplicate", "deleted"):
         return RedirectResponse(url="/ui/email-inbox", status_code=303)
 
     # Collect rows in submission order

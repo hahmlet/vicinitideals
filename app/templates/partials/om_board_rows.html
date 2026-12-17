@@ -13,6 +13,7 @@
         <th>Not in the OM</th>
         <th>Came in</th>
         {% if can_view_debug_log %}<th>Log</th>{% endif %}
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -76,6 +77,13 @@
              style="font-size:11px;color:var(--text-muted);text-decoration:underline">.txt</a>
         </td>
         {% endif %}
+        <td onclick="event.stopPropagation()" style="cursor:default">
+          {% if job.can_delete %}
+          <button type="button" class="read-anyway om-delete" hx-post="/ui/deals/email/{{ job.id }}/delete"
+                  hx-target="#om-board" hx-swap="outerHTML" aria-label="Delete {{ job.title }}"
+                  title="Take this OM off the list. A deal made from it stays.">Delete</button>
+          {% endif %}
+        </td>
       </tr>
       {% endfor %}
     </tbody>
@@ -88,3 +96,16 @@
   </div>
   {% endif %}
 </div>
+{# Sits above the table, outside it, so the 5 s refresh leaves it there. #}
+{% if undo is defined %}
+<div id="om-undo" role="status" hx-swap-oob="true">
+  {%- if undo %}
+  Deleted “{{ undo.title }}”.
+  {%- if undo.has_copy %} The other copy keeps its numbers.{% endif %}
+  {%- if undo.has_merged %} The older OM merged into it went with it.{% endif %}
+  {%- if undo.has_deal %} Its deal is still there.{% endif %}
+  <button type="button" class="read-anyway" hx-post="/ui/deals/email/{{ undo.id }}/restore"
+          hx-target="#om-board" hx-swap="outerHTML">Undo</button>
+  {%- endif -%}
+</div>
+{% endif %}

@@ -159,3 +159,24 @@ def test_merge_page_totals_follow_the_ticks(logged_in_page: Page) -> None:
     before = page.locator("#mg-totals").inner_text()
     rows.first.locator('input[name="take"]').click()
     assert page.locator("#mg-totals").inner_text() != before
+
+
+def test_an_om_can_be_deleted_and_put_back(logged_in_page: Page) -> None:
+    """Delete, then Undo (FOLLOWUPS 283); the row ends as it was."""
+    email_id = os.environ.get("E2E_OM_MERGE_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_MERGE_ID not set (needs an OM on the inbox)")
+    page = logged_in_page
+    page.goto("/ui/email-inbox", wait_until="domcontentloaded")
+    title = page.locator(f'a.job-title[href="/ui/deals/email/{email_id}/review"]')
+    expect(title).to_be_visible()
+    undo = page.locator("#om-undo button")
+    page.locator(f'button.om-delete[hx-post="/ui/deals/email/{email_id}/delete"]').click()
+    try:
+        expect(undo).to_be_visible()
+        expect(title).to_have_count(0)
+        expect(page).to_have_url(re.compile(r"/ui/email-inbox$"))  # the row's own link did not fire
+    finally:
+        undo.click()
+    expect(title).to_be_visible()
+    expect(page.locator("#om-undo")).to_be_empty()

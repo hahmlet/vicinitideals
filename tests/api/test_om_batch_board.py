@@ -166,7 +166,7 @@ async def test_a_repeat_links_to_the_first_and_can_be_read_anyway(
 
     html = (await client.get("/ui/email-inbox/rows")).text
     assert "Already sent" in html and "open that one" in html
-    assert html.count("110 NW 15th Ave, Gresham") == 2  # the repeat shows what the first one read
+    assert html.count(">110 NW 15th Ave, Gresham</a>") == 2  # the repeat shows what the first one read
     assert "every 5s" not in html
 
     resp = await client.get(f"/ui/deals/email/{again.id}/review", follow_redirects=False)
