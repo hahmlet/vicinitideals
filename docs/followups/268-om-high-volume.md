@@ -127,5 +127,10 @@ import step now use (they used a market estimate / a fixed 95%).
   percent. New check: rent + other income - vacancy = EGI. Existing OMs:
   `scripts/om_fill_derived.py --apply` after deploy (dry run 12-16: 30 fields
   on 17 OMs).
+- LIVE 12-16 (b2c7a984d, merged 077121a98, deployed, smoke PASS, prod E2E 5/5):
+  the five re-read -- Trymax, Vista, Walnut Manor, The Drake all 6/6 tie (Drake
+  rents 1,095 / 1,485 / 1,661.67 / 1,895 = $216,000); 119th still has no
+  financials. `om_fill_derived.py --apply` filled 29 fields (Walnut: other
+  income $32,840, occupancy 95). Ledger now 20 of 24 complete.
 - ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
   with the financing template (most OMs are now complete), then 5 (broker note).
