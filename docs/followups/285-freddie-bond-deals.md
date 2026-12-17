@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** NOT STARTED. Three questions asked of Steph 12-17 (below).
+**Status:** GO 12-17 (Steph's three answers below). Starts when item 268's one-click build is live. Not started.
 
 ## Outline checked against the app (12-17)
 
@@ -48,9 +48,22 @@ hahmlet/fundingoregon) is not on this PC, and that GitHub repo holds only an
 initial commit (checked 12-17). Every rule is to be checked against it and
 its official statements are the answer key for the precedent rebuild.
 
-## Asked Steph 12-17
+## Steph's answers 12-17
 
-1. Where the Freddie bible is / how to get it here.
-2. What is needed first (senior size on a real deal / full stack and sponsor
-   earnings / precedent rebuild first).
-3. Whether this goes ahead of the OM broker-email slice (268).
+1. The Freddie bible: **start without it.** Build the pieces that need no
+   Freddie rule from the outline, mark every Freddie number a placeholder,
+   check the rules when the folder (or the public Guide text) arrives.
+2. First result: **prove it on a precedent** -- build until one of the four
+   real Freddie deals (e.g. 4252 Crenshaw) is rebuilt and matched, then show
+   the match. So the order is the outline's slices 1-8; no early stop.
+3. Order: **Freddie first**, ahead of the OM broker-email slice (268).
+
+Answer key without the bible: the four official statements are public.
+Errands F1-F4 queued for the Duet Support Agent 12-17 (statements, Guide ch.
+28/28A + 19.2, 8.19, 10.18, 28.2(e), term sheets, public fee figure); logged
+in `../vicinitideals-worktrees/duet-tracker.md`. Duet was offline at send.
+If it stays silent, fetch them in-session (public sites only).
+
+Build like item 250: one slice per branch/worktree off main, defaults =
+today, DBC rebuild test and every engine test green, coordinate releases with
+the FLATS Primary Development Agent.
