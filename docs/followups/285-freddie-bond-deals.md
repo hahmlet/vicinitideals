@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. Next: a Freddie structure Steph can pick on "Build the deal", sponsor earnings. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". Next: sponsor earnings and bond structure outputs. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -271,7 +271,7 @@ lender tax figure, added tax) to the next deal; lender settings still travel
 Templates still blank a loan's rate and amount: a Freddie template needs its
 rates from lender presets (Source Vehicles) or re-typed.
 
-### The template Steph can pick ("Freddie template", Steph's choice 12-17) -- built, see status line
+### The template Steph can pick ("Freddie template", Steph's choice 12-17) -- LIVE 12-17 (1f991d8fd; gate app 3,184 / flats 12,935, smoke)
 
 FINANCIAL_MODEL 2.23. Steph, asked what to build next after the Crenshaw
 match: "Freddie template (Recommended)".
@@ -307,6 +307,14 @@ leftover cash to the three juniors; administrator fee $55,000 + 3% a year.
 Sources: Crenshaw official statement (shares of price, 75%, fee, B-1/B-2
 inferred rates), the bible's working assumptions (5.25% all-in, refinance
 6.5%), Guide 28.2 / 10.18 / 28.1(e) / 28.2(e).
+
+Installed 12-17 in rockwood-cdc with the one-shot script (template
+567191aa); `--replace` rewrites it after the JSON changes.
+
+Found by the live E2E and fixed (2005ff761): the builder page rounded any
+number box named like money when you clicked away, so a percent of the
+price, an issue price (98.225 -> 98) or a finance cost percent was rounded
+before it was sent. Now whole-dollar boxes only.
 
 Known limits: a template re-saved from a built deal blanks the rates (as
 every saved template does); the hold is the timeline's (5 years by
