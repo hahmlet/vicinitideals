@@ -51,3 +51,8 @@ New for hand-written scopes (`--declared-lots`): every GREEN lot re-screened (6,
 `reach check` exits 2 "SCOPE MISS" on any control move. Waits on: full gate + merge; on 137 after rel20 a recorder check (2,000 lots
 with/without trace, lots.parquet identical) and one traced full scan with a fresh cache, then `reach collect`. Steph's three answers
 (recorder on, hand scope vs full, two-week full scans) asked 12-16.
+
+**Steph 2026-12-17 answers:** (1) main-path packages: hand scope + safety net (green guard, control sample, `reach check`), not a
+full scan; (2) recorder ON for the next full scan; (3) full re-screen stays every two weeks (monthly only after three clean full scans).
+Full gate on 8dc3bf1c3 started 12-17 (`../vicinitideals-worktrees/scope-by-reach-gate.log`). Dashboard reads `<scope dir>/scan.txt`
++ scope.json (pool session, flats/dash-scope 292b6c26d): pass the bridge `<scope dir>/scan.txt` directly.
