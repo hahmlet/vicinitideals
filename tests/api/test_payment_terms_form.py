@@ -276,3 +276,41 @@ def test_stack_test_fields() -> None:
     assert parse_stack_tests_form(FormData([
         ("source_tax_status", "municipal"), ("source_financing_group", "Agency"),
     ])) == {"financing_group": "Agency"}
+
+
+def test_amount_mode_fields() -> None:
+    """FOLLOWUPS 285: how a loan's amount is set. No choice, or a form that
+    still holds what the drawer opened with, changes nothing."""
+    from app.services.model_builder_forms.capital_module import parse_amount_mode_form
+
+    assert parse_amount_mode_form(FormData([])) is None
+    assert parse_amount_mode_form(FormData([("source_amount_mode", "")])) is None
+    assert parse_amount_mode_form(FormData([("source_amount_mode", "auto")])) == {"auto_size": True}
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "fixed"), ("source_set_amount", "$1,100,000.50"),
+    ])) == {"auto_size": False, "amount": 1100000.5}
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "pct_price"), ("source_amount_pct_of_price", "16.5%"),
+    ])) == {"auto_size": False, "amount_pct_of_price": 16.5}
+    # Nothing usable typed: no choice.
+    assert parse_amount_mode_form(FormData([("source_amount_mode", "fixed")])) is None
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "pct_price"), ("source_amount_pct_of_price", "0"),
+    ])) is None
+    # Opened and saved untouched: nothing to write.
+    for fields in (
+        [("source_amount_mode", "auto"), ("source_amount_mode_was", "auto")],
+        [("source_amount_mode", "fixed"), ("source_amount_mode_was", "fixed"),
+         ("source_set_amount", "1100000"), ("source_set_amount_was", "1100000.00")],
+        [("source_amount_mode", "pct_price"), ("source_amount_mode_was", "pct_price"),
+         ("source_amount_pct_of_price", "6"), ("source_amount_pct_of_price_was", "6.0")],
+    ):
+        assert parse_amount_mode_form(FormData(fields)) is None, fields
+    # Changed from what it opened with: written.
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "fixed"), ("source_amount_mode_was", "fixed"),
+        ("source_set_amount", "1200000"), ("source_set_amount_was", "1100000"),
+    ])) == {"auto_size": False, "amount": 1200000.0}
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "auto"), ("source_amount_mode_was", "fixed"),
+    ])) == {"auto_size": True}

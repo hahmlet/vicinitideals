@@ -998,3 +998,81 @@ async def test_vehicle_edit_form_renders_tag_editor(
     assert 'name="eligible_use_tags_section"' in html
     assert 'name="eligible_use_tags"' in html
     assert 'value="hard"' in html
+
+
+async def test_debt_drawer_sets_how_the_amount_is_set_and_keeps_the_placeholder_mark(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285: a loan's amount can be sized by the app, typed, or a
+    percent of the purchase price; a placeholder mark stays until confirmed;
+    a save that leaves the amount alone moves nothing."""
+    from app.models.capital import CapitalModuleProject
+
+    user, deal_model, project, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Mezzanine", source={
+        "interest_rate_pct": 7.5, "amount": "400000.25", "stands_in_for": "permanent_debt",
+        "placeholder_note": "Rate from the precedent.",
+    })
+    session.add(module)
+    session.add(CapitalModuleProject(
+        capital_module_id=module.id, project_id=project.id, amount=400000.25, auto_size=False))
+    await session.commit()
+    module_id, project_id, model_id = module.id, project.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def junction():
+        session.expire_all()
+        return (await session.execute(select(CapitalModuleProject).where(
+            CapitalModuleProject.capital_module_id == module_id,
+            CapitalModuleProject.project_id == project_id))).scalar_one()
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(label="Mezzanine", payments_section="1", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = (await client.get(f"/ui/models/{model_id}/line-form",
+                             params={"type": "capital_modules", "id": str(module_id)})).text
+    assert 'data-testid="placeholder-note"' in html and "Rate from the precedent." in html
+    assert 'data-testid="amount-mode-row"' in html
+    assert '<option value="fixed" selected>' in html and 'value="400000.25"' in html
+    assert 'name="source_amount_mode_was" value="fixed"' in html
+
+    # Saved as it opened: amount, mark and the template link all stay.
+    src = await save(source_amount_mode="fixed", source_amount_mode_was="fixed",
+                     source_set_amount="400000.25", source_set_amount_was="400000.25",
+                     source_placeholder_note="Rate from the precedent.")
+    assert src["amount"] == "400000.25" and src["placeholder_note"] == "Rate from the precedent."
+    assert src["stands_in_for"] == "permanent_debt"
+    assert float((await junction()).amount) == 400000.25
+
+    # A new typed amount reaches the engine's per-project row.
+    src = await save(source_amount_mode="fixed", source_amount_mode_was="fixed",
+                     source_set_amount="450,000", source_set_amount_was="400000.25",
+                     source_placeholder_note="Rate from the precedent.")
+    assert src["amount"] == 450000.0 and src.get("auto_size") is False
+    row = await junction()
+    assert float(row.amount) == 450000.0 and row.auto_size is False
+
+    # A percent of the purchase price: the engine sets the amount.
+    src = await save(source_amount_mode="pct_price", source_amount_pct_of_price="16.5",
+                     source_placeholder_note="Rate from the precedent.")
+    assert src["amount_pct_of_price"] == 16.5 and "amount" not in src
+    html = (await client.get(f"/ui/models/{model_id}/line-form",
+                             params={"type": "capital_modules", "id": str(module_id)})).text
+    assert '<option value="pct_price" selected>' in html and 'value="16.5"' in html
+
+    # Sized by the app, and the lender has confirmed: the mark goes.
+    src = await save(source_amount_mode="auto", source_placeholder_note="Rate from the precedent.",
+                     source_placeholder_confirmed="1")
+    assert src.get("auto_size") is True and "amount_pct_of_price" not in src
+    assert "placeholder_note" not in src and src["stands_in_for"] == "permanent_debt"
+    assert (await junction()).auto_size is True
+    html = (await client.get(f"/ui/models/{model_id}/line-form",
+                             params={"type": "capital_modules", "id": str(module_id)})).text
+    assert 'data-testid="placeholder-note"' not in html
+    assert '<option value="auto" selected>' in html

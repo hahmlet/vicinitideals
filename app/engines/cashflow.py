@@ -724,6 +724,9 @@ async def _compute_project_cashflow(
             affordable=_aff_plan,
         )
 
+    # Fixed loans stated as a percent of the purchase price (FOLLOWUPS 285).
+    _resolve_price_pct_amounts(capital_modules, use_lines)
+
     # Pre-size any auto_size=True debt modules before computing debt service
     await _auto_size_debt_modules(
         capital_modules, inputs, streams, expense_lines, use_lines, phases, session,
@@ -2498,6 +2501,82 @@ def _is_debt_cm(m: object) -> bool:
     """Return True if the capital module is a debt instrument (vehicle_type == "debt")."""
     vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
     return vt == "debt"
+
+def _is_gap_junior(module) -> bool:
+    """An engine-sized loan paid from leftover cash: it has no payment to
+    test, so it is not sized by the debt sizer. It takes what the costs
+    still need after every other source (``_size_gap_juniors``)."""
+    src = getattr(module, "source", None) or {}
+    return (
+        _is_debt_cm(module) and bool(src.get("auto_size")) and not src.get("is_bridge")
+        and _leftover_cash_terms(src) is not None
+    )
+
+
+def _resolve_price_pct_amounts(capital_modules: list, use_lines: list) -> None:
+    """A fixed loan may state its amount as a percent of the purchase price
+    (``source.amount_pct_of_price``): the amount is set here, before sizing,
+    from the acquisition-category use lines, rounded down to the loan's
+    ``par_round_to``. No setting, an engine-sized loan, or anything that is
+    not debt: untouched."""
+    price = None
+    for m in capital_modules:
+        src = getattr(m, "source", None) or {}
+        pct = _to_decimal(src.get("amount_pct_of_price") or 0)
+        if not _is_debt_cm(m) or src.get("auto_size") or pct <= ZERO:
+            continue
+        if price is None:
+            price = _purchase_price(use_lines)
+        amount = _round_par(_q(price * pct / HUNDRED), src)
+        if _to_decimal(src.get("amount") or 0) != amount:
+            new_src = dict(src)
+            new_src["amount"] = float(amount)
+            m.source = new_src
+
+
+def _size_gap_juniors(capital_modules: list, use_lines: list) -> None:
+    """Size the engine-sized loans paid from leftover cash (FOLLOWUPS 285).
+
+    Runs at the end of ``_auto_size_debt_modules``, when every other debt
+    principal and every engine-written Use is final, just before equity. The first such loan in lien order takes
+    ``max(0, all costs - every other source)``, rounded down to its
+    ``par_round_to``; any further one gets nothing. Other sources = every
+    module with an amount except engine-sized equity and deferred fee (they
+    come after), bridges and loans another loan retires (their takeout is
+    already counted), and float earnings."""
+    juniors = sorted(
+        (m for m in capital_modules if _is_gap_junior(m)),
+        key=lambda m: getattr(m, "stack_position", 0) or 0,
+    )
+    if not juniors:
+        return
+    uses = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if str(getattr(ul.phase, "value", ul.phase) or "") != "exit"),
+        ZERO,
+    )
+    others = ZERO
+    for m in capital_modules:
+        if any(m is j for j in juniors):
+            continue
+        src = getattr(m, "source", None) or {}
+        vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
+        if vt == "float_earnings" or src.get("is_bridge"):
+            continue
+        if src.get("auto_size") and not _is_debt_cm(m):
+            continue  # engine-sized equity / deferred fee fill what is left after debt
+        if _is_debt_cm(m) and _resolve_vehicle(m, capital_modules)[0] == "source":
+            continue
+        others += _to_decimal(src.get("amount") or 0)
+    gap = max(ZERO, uses - others)
+    if gap < ONE:
+        gap = ZERO  # the cents a rounded senior loan leaves are not a loan
+    for i, m in enumerate(juniors):
+        src = dict(m.source or {})
+        src["amount"] = float(_round_par(_q(gap), src)) if i == 0 else 0.0
+        src["binding_constraint"] = "gap_fill"
+        m.source = src
+
 
 def _auto_size_ddf_module(
     capital_modules: list,
@@ -4690,6 +4769,10 @@ async def _auto_size_debt_modules(
         for _ccm in capital_modules:
             if not _is_debt_cm(_ccm):
                 continue
+            # A loan that fills the gap from leftover cash is sized after
+            # everything else and carries no finance-cost or discount Use.
+            if _is_gap_junior(_ccm):
+                continue
             # Skip user-entered fixed debt with no auto_size and no pre-sizing.
             _is_auto = id(_ccm) in _auto_mod_ids
             _pre_sized = Decimal(str((_ccm.source or {}).get("amount") or 0)) > ZERO
@@ -4808,6 +4891,8 @@ async def _auto_size_debt_modules(
     _fixed_debt_ds_annual = _sum_fixed_debt_ds_annual(capital_modules)
 
     for module in auto_modules:
+        if _is_gap_junior(module):
+            continue  # no payment to test: sized by _size_gap_juniors, last
         src = dict(module.source or {})
         carry = module.carry or {}
         # Sizer rate MUST match what cashflow pays — see _op_phase_rate_and_amort.
@@ -5922,6 +6007,11 @@ async def _auto_size_debt_modules(
                         UseLine.label != _cc_full_lbl,
                     )
                 )
+
+    # A junior loan paid from leftover cash that the engine sizes takes what
+    # the costs still need after every other source, ahead of equity
+    # (FOLLOWUPS 285). Every Use above is final by now.
+    _size_gap_juniors(capital_modules, use_lines)
 
     # ── Equity auto-size pass ─────────────────────────────────────────────────
     # After all debt is sized, set equity auto-sized modules to fill any remaining

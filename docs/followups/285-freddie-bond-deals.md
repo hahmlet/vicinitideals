@@ -269,16 +269,54 @@ source deal's loan results or one property's own figures (typed appraisal,
 lender tax figure, added tax) to the next deal; lender settings still travel
 (`app/exporters/template_export.py`, `tests/exporters/test_template_loan_settings.py`).
 Templates still blank a loan's rate and amount: a Freddie template needs its
-rates from lender presets (Source Vehicles) or re-typed (part of NEXT 1).
+rates from lender presets (Source Vehicles) or re-typed.
+
+### The template Steph can pick ("Freddie template", Steph's choice 12-17) -- built, see status line
+
+FINANCIAL_MODEL 2.23. Steph, asked what to build next after the Crenshaw
+match: "Freddie template (Recommended)".
+
+- `scripts/templates/agency_bond_deal.json`: the definition (data, not
+  code). `scripts/seed_scenario_template.py --org <slug> --file <json>
+  [--replace]` installs it (one-shot, idempotent by name).
+- Engine: a loan's amount as a percent of the purchase price
+  (`amount_pct_of_price`); an engine-sized loan paid from leftover cash
+  fills the gap ahead of equity (`_size_gap_juniors`). Production had no
+  engine-sized leftover-cash loan, so no live deal moved.
+- Drawer: "Amount" (sized by the app / a set amount / a percent of the
+  purchase price; untouched = nothing changes) and the placeholder note
+  with its "a lender has confirmed" tick; Sources list tag.
+- Deal Setup skips its automatic loan for a debt type a template loan
+  `stands_in_for`; `exit_terms.vehicle` survives templates.
+- Tests: `tests/api/test_bond_template_build.py` (seed, real Build, real
+  Calculate: senior held by coverage, pieces off the price, sponsor piece
+  fills the gap, owner 0, juniors paid, re-save keeps the shape),
+  `tests/engines/test_gap_junior.py`, drawer tests, E2E
+  `test_debt_drawer_amount_mode_roundtrip`.
+
+The template's placeholder figures (all editable on the built deal):
+senior 4.5%, interest only 7 years then a 30-year paydown, payments every
+6 months, yearly fees 0.67% + 0.08% (inside the test rate, so 5.25%),
+coverage 1.25x on a 30-year paying-down test payment, 90% of the lesser of
+value or price + 4%, closing costs 4.5% of the senior, par in $5,000s;
+lender NOI floors: vacancy 5%, management 3%, reserve $300 a unit;
+refinance check at year 10 at 6.5%; limits 25% taxable / 1.10x / 100%;
+taxable loan 3% of price at 6.5%; mezzanine A 16.5% of price at 7.5%;
+mezzanine B 6% of price at 9%; sponsor piece 8%, fills the gap; 75% of
+leftover cash to the three juniors; administrator fee $55,000 + 3% a year.
+Sources: Crenshaw official statement (shares of price, 75%, fee, B-1/B-2
+inferred rates), the bible's working assumptions (5.25% all-in, refinance
+6.5%), Guide 28.2 / 10.18 / 28.1(e) / 28.2(e).
+
+Known limits: a template re-saved from a built deal blanks the rates (as
+every saved template does); the hold is the timeline's (5 years by
+default), so the year-10 refinance check uses the last year it has; the
+lender tax figure is not in the template (property tax is carried at $0).
 
 NEXT, in order:
-1. A Freddie structure Steph can pick: a saved lender preset set (senior
-   with fees, lender NOI rules, sizing tests, refinance check, stack limits;
-   the junior pieces) and a Scenario Template, so "Build the deal" on an OM
-   can apply it. Needs the placeholder figures listed for Steph first.
-2. Sponsor earnings and bond structure outputs (outline areas 9-10): what
+1. Sponsor earnings and bond structure outputs (outline areas 9-10): what
    the sponsor's affiliate earns from Series C + the administrator fee.
-3. The tender as a real cash event; forward commitment / enhancer change.
-4. Several properties in one issue (Paddock Club & Fairways is the
+2. The tender as a real cash event; forward commitment / enhancer change.
+3. Several properties in one issue (Paddock Club & Fairways is the
    precedent); tax flags; variable rate.
-5. Parked: the escrow that is released back.
+4. Parked: the escrow that is released back.

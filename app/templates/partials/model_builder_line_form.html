@@ -1049,8 +1049,53 @@ function ulTimingChanged(val) {
 {%- set _am = pay.get('amortization') or 'level' -%}
 {%- set _freqs = [(1, 'Monthly'), (3, 'Quarterly'), (6, 'Semi-annual'), (12, 'Annual')] -%}
 {%- set _lc = src.get('leftover_cash') if src.get('leftover_cash') is mapping else none -%}
+{# Placeholder mark (FOLLOWUPS 285): numbers a lender has not confirmed. #}
+{%- set _ph = (src.get('placeholder_note') or '') | trim -%}
+{% if _ph %}
+<div data-testid="placeholder-note" style="margin-bottom:12px;padding:8px 10px;border:1px solid #eab308;background:#fef9c3;border-radius:6px;font-size:13px">
+  <strong>Placeholder numbers.</strong> {{ _ph }}
+  <input type="hidden" name="source_placeholder_note" value="{{ _ph }}">
+  <label style="display:block;margin-top:6px;font-size:13px">
+    <input type="checkbox" name="source_placeholder_confirmed" value="1" data-testid="placeholder-confirmed">
+    A lender has confirmed these numbers: remove this mark when I save
+  </label>
+</div>
+{% endif %}
 <div class="form-section" id="payments-section" data-testid="payments-section">
   <input type="hidden" name="payments_section" value="1">
+  {# How the loan's amount is set (FOLLOWUPS 285). "" = leave it as it is. #}
+  {%- set _amt_pct = src.get('amount_pct_of_price') -%}
+  {%- set _amt_mode = 'pct_price' if _amt_pct else ('auto' if src.get('auto_size') else ('fixed' if src.get('amount') else '')) -%}
+  {%- set _amt_num = (src.get('amount') | float) if (_amt_mode == 'fixed') else 0 -%}
+  {%- set _amt_shown = (('%d' % _amt_num) if _amt_num == (_amt_num | int) else ('%.2f' % _amt_num)) if _amt_num else '' -%}
+  {# What the drawer opened with: a save that leaves these alone changes nothing. #}
+  <input type="hidden" name="source_amount_mode_was" value="{{ _amt_mode }}">
+  <input type="hidden" name="source_set_amount_was" value="{{ _amt_shown }}">
+  <input type="hidden" name="source_amount_pct_of_price_was" value="{{ _amt_pct if _amt_pct else '' }}">
+  <div class="form-section-title">Amount</div>
+  <div class="form-row" data-testid="amount-mode-row">
+    <div class="form-field">
+      <label class="form-label">How the amount is set</label>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select class="form-select" name="source_amount_mode" data-testid="amount-mode" style="max-width:290px"
+                onchange="(function(s){var d=document.getElementById('line-item-drawer')||document;d.querySelectorAll('.amount-mode-fixed').forEach(function(r){r.style.display=s.value==='fixed'?'':'none';});d.querySelectorAll('.amount-mode-pct').forEach(function(r){r.style.display=s.value==='pct_price'?'':'none';});})(this)">
+          {% if not _amt_mode %}<option value="" selected>— not set —</option>{% endif %}
+          <option value="auto" {% if _amt_mode == 'auto' %}selected{% endif %}>Sized by the app</option>
+          <option value="fixed" {% if _amt_mode == 'fixed' %}selected{% endif %}>A set amount</option>
+          <option value="pct_price" {% if _amt_mode == 'pct_price' %}selected{% endif %}>A percent of the purchase price</option>
+        </select>
+        <span class="amount-mode-fixed" {% if _amt_mode != 'fixed' %}style="display:none"{% endif %}>
+          $ <input class="form-input" type="number" name="source_set_amount" step="any" min="0" style="width:150px;display:inline-block"
+                   data-testid="amount-set" value="{{ _amt_shown }}" placeholder="0">
+        </span>
+        <span class="amount-mode-pct" {% if _amt_mode != 'pct_price' %}style="display:none"{% endif %}>
+          <input class="form-input" type="number" name="source_amount_pct_of_price" step="0.01" min="0" max="200" style="width:110px;display:inline-block"
+                 data-testid="amount-pct" value="{{ _amt_pct if _amt_pct else '' }}" placeholder="e.g. 15"> %
+        </span>
+      </div>
+      <div class="form-hint">Sized by the app: a loan with scheduled payments is sized by its lender's tests and the funding gap; a loan paid from leftover cash takes whatever the costs still need after every other source. A set amount or a percent of the purchase price is used as it stands.</div>
+    </div>
+  </div>
   <div class="form-section-title">Payments</div>
   {# How the loan is paid (FOLLOWUPS 250 D). Senior / junior = Stack Position. #}
   <div class="form-row">

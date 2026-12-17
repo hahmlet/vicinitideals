@@ -59,7 +59,7 @@ PROGRAM_SOURCE_KEYS = (
     "annual_fees", "underwriting", "sizing_tests", "refi_test", "dscr_test", "dscr_test_from_year",
     "dscr_test_to_year",
     "counts_in_coverage", "par_round_to", "issue_price_pct", "fund_caps", "leftover_cash",
-    "stack_tests", "tax_status", "financing_group",
+    "stack_tests", "tax_status", "financing_group", "placeholder_note", "amount_pct_of_price",
 )
 
 

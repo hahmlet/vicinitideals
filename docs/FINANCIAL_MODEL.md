@@ -1446,6 +1446,53 @@ loans are not checked.
 two marks, three limits and, after a compute, the table of loans with each
 check's verdict). Presets keep the limits and marks.
 
+### 2.23 How a loan's amount is set, and ready-made financing templates (Dec 2026, FOLLOWUPS 285)
+
+Three ways, chosen per loan (debt drawer → "Amount"). None chosen = today:
+the loan is engine-sized only if Deal Setup or a preset made it so.
+
+| Way | Stored on `source` | What the engine does |
+|---|---|---|
+| Sized by the app | `auto_size: true` | A loan with scheduled payments: the sizer (§2.8, §2.19). A loan paid from leftover cash (§2.13): the **gap junior** rule below. |
+| A set amount | `auto_size: false`, `amount` | Used as it stands. |
+| A percent of the purchase price | `auto_size: false`, `amount_pct_of_price` | `amount` = purchase price (the acquisition-category use lines) × percent, rounded down to `par_round_to`. Set before sizing on every compute, so it follows the price. Ignored on an engine-sized loan. |
+
+**Gap junior.** An engine-sized loan paid from leftover cash has no payment
+to test, so the sizer skips it. At the end of debt sizing, when every other
+loan and every engine-written Use is final and before equity is sized, the
+first such loan in lien order takes `max(0, all non-exit costs - every other
+source)`, rounded down to its `par_round_to`; a gap under $1 is nothing; any
+further such loan gets 0. "Every other source" leaves out engine-sized equity
+and deferred fee (they come after), bridges and loans another loan retires,
+and float earnings. It carries no finance-cost or issue-discount Use and no
+capitalized interest. Consequence, cheapest money first: when the senior
+loan's tests do not bind, the senior fills the costs and the gap junior is
+only what par rounding leaves.
+
+**Placeholder mark.** `source.placeholder_note` (free text) marks a loan
+whose numbers no lender has confirmed. The Sources list shows a "placeholder
+numbers" tag and the drawer a note with a "a lender has confirmed these
+numbers" tick that removes it on save. It changes no arithmetic. Presets and
+saved templates keep it.
+
+**A template loan that stands in for Deal Setup's loan.**
+`source.stands_in_for: "<debt type>"` (for example `permanent_debt`) on a
+loan that came with a Scenario Template tells Deal Setup not to create its
+own "(auto)" loan for that debt type. The drawer never writes or clears it.
+A loan's `exit_terms.vehicle` now survives exports, templates and snapshots,
+so a template loan keeps its own way out ("sale") instead of being paired
+with another loan as its takeout.
+
+**Ready-made templates.** A template definition is a JSON file (`name`,
+`description`, `project_type`, `template_json` in the shape "Save as
+template" stores); `scripts/seed_scenario_template.py --org <slug> --file
+<json> [--replace]` puts it into an organization (one-shot, idempotent by
+name). `scripts/templates/agency_bond_deal.json` is the first: senior
+credit-enhanced bonds sized by the lender's tests, a taxable loan and two
+mezzanine pieces as percents of the price, a sponsor piece as the gap
+junior, owner equity as the last resort. Every figure in it is a typed
+setting and marked placeholder; nothing in `app/` names a lender or a deal.
+
 ---
 
 ## 3. Reserves

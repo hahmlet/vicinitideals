@@ -412,3 +412,43 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     assert amount.replace(",", "") == "55000"
     assert float(page.locator(f'{_D} [data-testid="lc-fee-growth"]').input_value()) == 3
     assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()
+
+
+def test_debt_drawer_amount_mode_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285: say how a loan's amount is set - a percent of the
+    purchase price, then a typed amount; each survives save and reopen, and
+    only the box for the chosen way shows."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E AmountMode {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Mezzanine Piece")
+
+    mode = f'{_D} [data-testid="amount-mode"]'
+    pct = f'{_D} [data-testid="amount-pct"]'
+    fixed = f'{_D} [data-testid="amount-set"]'
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert not page.locator(pct).is_visible() and not page.locator(fixed).is_visible()
+    page.select_option(mode, "pct_price")
+    page.locator(pct).wait_for(state="visible", timeout=3_000)
+    assert not page.locator(fixed).is_visible()
+    page.fill(pct, "16.5")
+    page.fill(f'{_D} input[name="hold_term_years"]', "10")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert page.locator(mode).input_value() == "pct_price"
+    assert float(page.locator(pct).input_value()) == 16.5
+    page.select_option(mode, "fixed")
+    page.locator(fixed).wait_for(state="visible", timeout=3_000)
+    assert not page.locator(pct).is_visible()
+    page.fill(fixed, "400000")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert page.locator(mode).input_value() == "fixed"
+    assert float(page.locator(fixed).input_value()) == 400000
