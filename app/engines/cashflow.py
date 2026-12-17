@@ -3685,7 +3685,7 @@ def _sizing_value(tests, noi: Decimal, cap_rate: Decimal, use_lines: list, all_c
 def _sizing_summary(
     *, gap_fill: Decimal, dscr: Decimal | None, ltv: Decimal | None, principal: Decimal,
     noi: Decimal, value: Decimal | None, value_basis: str, ltv_pct: object,
-    dscr_min: Decimal, test_payment,
+    dscr_min: Decimal, test_payment, value_addon_pct: Decimal | None = None,
 ) -> dict:
     """What each sizing test allowed and which one set the loan
     (``source.sizing_summary``), written for a loan with sizing tests."""
@@ -3704,6 +3704,8 @@ def _sizing_summary(
         "ltv_pct": float(ltv_pct) if ltv_pct is not None else None,
         "test_payment": "amortizing" if test_payment is not None else "as_paid",
     }
+    if value_addon_pct is not None and value_basis == "purchase_price":
+        out["value_addon_pct"] = float(value_addon_pct)
     if test_payment is not None:
         out["test_rate_pct"] = float(test_payment[1].quantize(Decimal("0.0001")))
         out["test_amort_years"] = test_payment[2]
@@ -5074,6 +5076,7 @@ async def _auto_size_debt_modules(
                     noi=noi_sizing, value=(_value_dc or (None, ""))[0],
                     value_basis=(_value_dc or (None, ""))[1], ltv_pct=_ltv_raw,
                     dscr_min=dscr_min, test_payment=_test_pay,
+                    value_addon_pct=_size_tests.value_cap_addon_pct,
                 )
             src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
@@ -5166,6 +5169,7 @@ async def _auto_size_debt_modules(
                     noi=noi_sizing, value=(_value_dual or (None, ""))[0],
                     value_basis=(_value_dual or (None, ""))[1], ltv_pct=ltv_pct_used,
                     dscr_min=dscr_min, test_payment=_test_pay,
+                    value_addon_pct=_size_tests.value_cap_addon_pct,
                 )
             src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
@@ -5206,6 +5210,7 @@ async def _auto_size_debt_modules(
                 noi=noi_sizing, value=(_value_gf or (None, ""))[0],
                 value_basis=(_value_gf or (None, ""))[1], ltv_pct=_ltv_raw,
                 dscr_min=dscr_min, test_payment=None,
+                value_addon_pct=_size_tests.value_cap_addon_pct,
             )
         src["amount"] = str(_whole_dollar(_round_par(principal, src)))
         if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
@@ -5345,6 +5350,12 @@ async def _auto_size_debt_modules(
             if not amt3:
                 continue
             p3 = Decimal(str(amt3))
+            # A loan paid from leftover cash has no pre-funded interest: what
+            # it is owed before there is cash builds up and is paid later
+            # (equity_flows / waterfall). Booking a month of capitalized
+            # interest here too would count it twice and leave it unfunded.
+            if _leftover_cash_terms(src3) is not None:
+                continue
             cr3 = _constr_phase_rate_pct(carry3, src3)
             if not cr3:
                 continue

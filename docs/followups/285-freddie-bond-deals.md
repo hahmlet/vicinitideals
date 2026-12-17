@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Next: juniors + the precedent rebuild, waiting on the official statements. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) BUILT 12-17. Next: whole-stack checks (25% taxable, combined coverage / loan-to-value), sponsor earnings. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -195,16 +195,65 @@ exemption arrives, or applied to prepay the bonds). That means a new use-line
 setting copied through every deal-copy path, and official statements show it
 only as a closing deposit. Parked until a precedent shows it matters.
 
-What the remaining work now waits on: the four official statements (the
-answer key) and the Guide text. Duet stayed offline and a web search did not
-surface the statements; asked Steph 12-17 for the folder or a download OK.
+### Answer key found 12-17
 
-NEXT (needs the answer key to get the order of payments right): slice 5 =
-juniors. Already there: loans paid from a share of leftover cash in lien
-order, interest building up (2.13). Missing: (a) a yearly fee paid from
-leftover cash at a place in that order, growing each year (the sponsor's
-administration fee, after junior Class A) -- the waterfall takes today's
-asset management fee before every debt tier and the levered series does not
-take it at all; (b) a combined senior + junior loan-to-value check; (c) the
-taxable share check (25%). Then slice 8, the precedent rebuild as a test
-like `tests/engines/test_dbc_rebuild.py`.
+- Freddie bible: `C:\Users\Steph\Repos\fundingoregon\freddie-ce-bible\`
+  (private repo hahmlet/fundingoregon, cloned with `gh`). Start with
+  `10-official-statements.md`, then `02-bce-rules.md`.
+- The four official statements: `C:\Users\Steph\Downloads\Credit Enhanced\`
+  (130483KH2 = 4252 Crenshaw, 13079PC68 = Evergreen Heights, 74441XJG5 =
+  Elliot Baymeadows, 837031H63 = Paddock Club & Fairways).
+- Official statements do NOT disclose NOI, Freddie's fee rates, the junior
+  coupons or the appraised value. A rebuild can match the closing table, the
+  senior bond's payments and the order juniors are paid in; anything about
+  coverage or value rests on assumptions.
+- Guide points confirmed against the bible: 28.2(a) fees inside the test
+  rate (slice 3 does this); 28.2(c) 30-year paydown test, 1.25x; 10.18 loan
+  on the lesser of value or cost, closing costs counted up to 3% of price +
+  1% acquisition fees (now `value_cap_addon_pct`); 28.1(e) taxable piece at
+  most 25% of the financing; 28.2(e) hard junior debt combined coverage at
+  least 1.10x and combined loan-to-value at most 100% (90% when the junior
+  lender is not governmental or nonprofit), soft junior payments at most 75%
+  of surplus cash.
+
+### Slice 5 (juniors) + slice 8 (precedent rebuild) BUILT 12-17
+
+Juniors (FINANCIAL_MODEL 2.21): on a leftover-cash loan, a share of the
+month's WHOLE leftover cash shared between the juniors (`share_of: pool`),
+interest only from cash, interest that lapses instead of building up, and a
+yearly fee paid right behind the loan (growing each year). Drawer: "Junior
+bond terms". Plus the Guide 10.18 closing-cost add-on on the lesser-of-cost
+value. `tests/engines/test_junior_bonds.py` rebuilds the bible's ten-year
+table to the dollar.
+
+Precedent: `tests/engines/test_crenshaw_rebuild.py` = 4252 Crenshaw (CMFA,
+12/2025), entered with generic settings only. Matches the official
+statement: sources and uses to the cent ($37,023,558.75; par $37,125,000;
+the B-1 discount $101,441.25 written by the app), Series C left to the
+engine and sized at $6,475,000, the senior bonds' payments by year
+(interest-only $813,750; sinking fund years $1,061,500 / $1,061,937.50 /
+$927,093.75; $21,055,000 paid off at sale), and the junior order (B-1
+interest, administrator fee $55,000 + 3%, B-2, C, never more than 75% of
+leftover cash). Assumptions, labelled in the test: rents and costs,
+Freddie's 0.67% fee, junior coupons (7.5% / 9% inferred from the reserves),
+Series C at 8%, the taxable loan's terms.
+
+Found while rebuilding, fixed: an engine-sized loan paid from leftover cash
+was charged a month of capitalized interest as an unfunded Use (no live
+deal had one).
+
+Known differences, not built: the first coupon's short period (the app pays
+a full six months); the app's closing month earns no rent; a bond's final
+maturity is the payoff at sale (set the paying-down term longer than the
+listed installments so the last one is not spread over the last six months
+as debt service).
+
+NEXT, in order:
+1. Checks across the whole stack as outputs: taxable share (25%), combined
+   senior + junior coverage and loan-to-value (28.1(e), 28.2(e)).
+2. Sponsor earnings and bond structure outputs (outline areas 9-10): what
+   the sponsor's affiliate earns from Series C + the administrator fee.
+3. The tender as a real cash event; forward commitment / enhancer change.
+4. Several properties in one issue (Paddock Club & Fairways is the
+   precedent); tax flags; variable rate.
+5. Parked: the escrow that is released back.

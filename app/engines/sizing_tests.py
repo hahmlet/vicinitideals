@@ -13,8 +13,10 @@ lender may test differently, and those choices live on the loan,
                                       # (blank = the loan's own)
       "rate_addon_pct": 0.25,         # added to the rate for the test only
       "appraised_value": 41500000,    # a typed value, replaces NOI / cap rate
-      "value_cap": "purchase_price"   # value no higher than what was paid:
+      "value_cap": "purchase_price",  # value no higher than what was paid:
                                       # "purchase_price" or "all_costs"
+      "value_cap_addon_pct": 4        # with "purchase_price": plus this % of
+                                      # the price for closing costs and fees
     }
 
 Every key is optional; no block (or nothing set) is today's behaviour.
@@ -59,6 +61,7 @@ class SizingTests:
     rate_addon_pct: Decimal | None = None
     appraised_value: Decimal | None = None
     value_cap: str = ""
+    value_cap_addon_pct: Decimal | None = None
 
     @property
     def amortizing(self) -> bool:
@@ -83,6 +86,8 @@ class SizingTests:
             out["appraised_value"] = float(self.appraised_value)
         if self.value_cap:
             out["value_cap"] = self.value_cap
+            if self.value_cap_addon_pct is not None:
+                out["value_cap_addon_pct"] = float(self.value_cap_addon_pct)
         return out
 
 
@@ -90,7 +95,8 @@ def read_sizing_tests(source: dict | None) -> SizingTests | None:
     """Read ``source["sizing_tests"]``; None when nothing usable is set.
 
     The paydown term and the rate add-on belong to the amortizing test
-    payment and are dropped without it."""
+    payment and are dropped without it; the cost add-on belongs to the
+    purchase-price cap."""
     raw = (source or {}).get("sizing_tests")
     if not isinstance(raw, dict):
         return None
@@ -99,6 +105,8 @@ def read_sizing_tests(source: dict | None) -> SizingTests | None:
     addon = _dec(raw.get("rate_addon_pct"))
     value = _dec(raw.get("appraised_value"))
     cap = str(raw.get("value_cap") or "")
+    cap = cap if cap in VALUE_CAPS else ""
+    cost_addon = _dec(raw.get("value_cap_addon_pct"))
     tests = SizingTests(
         payment=AMORTIZING if amortizing else AS_PAID,
         amort_years=(
@@ -109,7 +117,11 @@ def read_sizing_tests(source: dict | None) -> SizingTests | None:
             addon if amortizing and addon is not None and ZERO < addon <= Decimal("10") else None
         ),
         appraised_value=value if value is not None and value > ZERO else None,
-        value_cap=cap if cap in VALUE_CAPS else "",
+        value_cap=cap,
+        value_cap_addon_pct=(
+            cost_addon if cap == "purchase_price" and cost_addon is not None
+            and ZERO < cost_addon <= Decimal("25") else None
+        ),
     )
     return None if tests == SizingTests() else tests
 
@@ -142,7 +154,8 @@ def property_value(
     """``(value, basis)`` for the loan-to-value test.
 
     The value is the typed appraisal when there is one, otherwise the cap-rate
-    value; with a value cap it is the lesser of that and the cost named. The
+    value; with a value cap it is the lesser of that and the cost named (the
+    purchase price plus ``value_cap_addon_pct`` of it, or all costs). The
     basis says which figure won: "appraised", "cap_rate", "purchase_price" or
     "all_costs". ``(None, "")`` when there is nothing to value the property on.
     """
@@ -153,7 +166,10 @@ def property_value(
     else:
         value, basis = None, ""
     if tests.value_cap:
-        cost = purchase_price if tests.value_cap == "purchase_price" else all_costs
+        if tests.value_cap == "purchase_price":
+            cost = purchase_price * (ONE + (tests.value_cap_addon_pct or ZERO) / HUNDRED)
+        else:
+            cost = all_costs
         if cost > ZERO and (value is None or cost < value):
             value, basis = cost, tests.value_cap
     return value, basis

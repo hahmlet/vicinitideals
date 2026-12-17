@@ -150,6 +150,46 @@ def test_annual_fee_rows() -> None:
     assert parse_annual_fees_form(FormData([])) == []
 
 
+def test_junior_bond_terms_on_a_leftover_cash_loan() -> None:
+    """FOLLOWUPS 285 slice 5: the shared slice, interest only, lapsing
+    interest and the fee behind the loan; untouched boxes store nothing."""
+    from decimal import Decimal
+
+    from app.engines.equity_flows import LeftoverFee, leftover_cash_terms
+    from app.services.model_builder_forms.capital_module import parse_leftover_cash_form
+
+    plain = parse_leftover_cash_form(FormData([
+        ("source_payment_type", "leftover_cash"), ("source_leftover_share_pct", "75"),
+        ("source_leftover_share_of", ""), ("source_leftover_fee_label", "Administrator fee"),
+        ("source_leftover_fee_amount", ""), ("source_leftover_fee_growth_pct", "3"),
+    ]))
+    assert plain == {"share_pct": 75.0}
+
+    lc = parse_leftover_cash_form(FormData([
+        ("source_payment_type", "leftover_cash"), ("source_leftover_share_pct", "75"),
+        ("source_leftover_share_of", "pool"), ("source_leftover_interest_only", "1"),
+        ("source_leftover_lapses", "1"), ("source_leftover_fee_label", "Administrator fee"),
+        ("source_leftover_fee_amount", "$55,000"), ("source_leftover_fee_growth_pct", "3"),
+        ("source_leftover_fee_growth_years", "10"), ("source_leftover_fee_cumulative", "1"),
+    ]))
+    assert lc == {
+        "share_pct": 75.0, "share_of": "pool", "pays": "interest", "cumulative": False,
+        "fee_after": {"label": "Administrator fee", "annual_amount": 55000.0, "growth_pct": 3.0,
+                      "growth_years": 10, "cumulative": True},
+    }
+    terms = leftover_cash_terms({"leftover_cash": lc, "interest_rate_pct": 7.5})
+    assert (terms.pool, terms.interest_only, terms.cumulative) == (True, True, False)
+    assert terms.fee == LeftoverFee(
+        annual_amount=Decimal("55000"), growth=Decimal("0.03"), growth_years=10,
+        cumulative=True, label="Administrator fee",
+    )
+    # On a schedule: none of it is kept.
+    assert parse_leftover_cash_form(FormData([
+        ("source_payment_type", "scheduled"), ("source_leftover_share_of", "pool"),
+        ("source_leftover_fee_amount", "55000"),
+    ])) is None
+
+
 def test_underwriting_fields() -> None:
     """FOLLOWUPS 285 slice 2: the lender's own NOI settings. Blank boxes and
     nonsense store nothing; what is stored is what the engine reads."""

@@ -28,6 +28,7 @@ _DEAL_ONLY_SOURCE = frozenset({
     "amount", "fixed_amount", "maximum", "construction_retirement",
     "coverage_by_year", "dscr_binding_year", "binding_constraint", "fund_cap_excess",
     "loan_cost", "underwriting_noi", "sizing_summary", "refi_test_result",
+    "leftover_cash_fee_paid",
 })
 #: Dollar figures of one property inside ``source.underwriting``.
 _DEAL_ONLY_UNDERWRITING = frozenset({

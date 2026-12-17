@@ -54,6 +54,12 @@ def test_settings_are_read_and_nonsense_dropped() -> None:
     }
     assert read_sizing_tests({"sizing_tests": {"appraised_value": 5}}).as_dict() == {
         "appraised_value": 5.0}
+    # The cost add-on belongs to the purchase-price cap.
+    assert read_sizing_tests({"sizing_tests": {
+        "value_cap": "purchase_price", "value_cap_addon_pct": 4}}).as_dict() == {
+        "value_cap": "purchase_price", "value_cap_addon_pct": 4.0}
+    assert read_sizing_tests({"sizing_tests": {
+        "value_cap": "all_costs", "value_cap_addon_pct": 4}}).as_dict() == {"value_cap": "all_costs"}
 
 
 @pytest.mark.unit
@@ -78,6 +84,11 @@ def test_property_value_is_the_appraisal_capped_at_cost() -> None:
     assert property_value(
         SizingTests(appraised_value=D("10000000"), value_cap="purchase_price"), **figures
     ) == (D("9500000"), "purchase_price")
+    # ... plus closing costs and fees counted at 4% of the price.
+    assert property_value(
+        SizingTests(appraised_value=D("10000000"), value_cap="purchase_price",
+                    value_cap_addon_pct=D("4")), **figures
+    ) == (D("9880000"), "purchase_price")
     # The appraisal is already the lower: it stands.
     assert property_value(
         SizingTests(appraised_value=D("9000000"), value_cap="all_costs"), **figures
@@ -214,6 +225,17 @@ async def test_loan_to_value_uses_the_appraisal_capped_at_the_price(session: Asy
     s = capped["sizing_summary"]
     assert (s["value"], s["value_basis"], s["ltv"]) == ("900000", "purchase_price", "630000")
     assert capped["amount"] == "630000" and capped["binding_constraint"] == "ltv"
+    assert "value_addon_pct" not in s
+
+    with_costs = await _seed(session, {
+        "ltv_pct": 70,
+        "sizing_tests": {"appraised_value": 1000000, "value_cap": "purchase_price",
+                         "value_cap_addon_pct": 4},
+    }, purchase="900000")
+    s = with_costs["sizing_summary"]
+    # $900,000 plus 4% for closing costs and fees = $936,000; 70% of it.
+    assert (s["value"], s["value_basis"], s["value_addon_pct"]) == ("936000", "purchase_price", 4.0)
+    assert with_costs["amount"] == "655200"
 
 
 @pytest.mark.asyncio

@@ -65,6 +65,44 @@ def parse_leftover_cash_form(form) -> dict | None:
         out["share_pct"] = float(share)
     if form.get("source_leftover_compounds") in ("1", "on", "true"):
         out["compounds"] = True
+    # Junior bond terms (FOLLOWUPS 285): each absent = the plain rules.
+    if (form.get("source_leftover_share_of") or "").strip() == "pool":
+        out["share_of"] = "pool"
+    if form.get("source_leftover_interest_only") in ("1", "on", "true"):
+        out["pays"] = "interest"
+    if form.get("source_leftover_lapses") in ("1", "on", "true"):
+        out["cumulative"] = False
+    fee = _parse_leftover_fee(form)
+    if fee:
+        out["fee_after"] = fee
+    return out
+
+
+def _parse_leftover_fee(form) -> dict:
+    """``leftover_cash.fee_after`` from the drawer; {} without an amount.
+    Normalised by the engine's own reader so the two never disagree."""
+    from app.engines.equity_flows import leftover_fee
+
+    def number(name: str):
+        return _fd(str(form.get(name) or "").replace(",", "").replace("$", "").strip())
+
+    raw: dict = {
+        "label": str(form.get("source_leftover_fee_label") or "").strip(),
+        "annual_amount": number("source_leftover_fee_amount"),
+        "growth_pct": number("source_leftover_fee_growth_pct"),
+        "growth_years": number("source_leftover_fee_growth_years"),
+        "cumulative": form.get("source_leftover_fee_cumulative") in ("1", "on", "true"),
+    }
+    fee = leftover_fee(raw)
+    if fee is None:
+        return {}
+    out: dict = {"label": fee.label, "annual_amount": float(fee.annual_amount)}
+    if fee.growth > 0:
+        out["growth_pct"] = float(fee.growth * 100)
+    if fee.growth_years is not None:
+        out["growth_years"] = fee.growth_years
+    if fee.cumulative:
+        out["cumulative"] = True
     return out
 
 
@@ -144,7 +182,7 @@ def parse_sizing_tests_form(form) -> dict:
         "payment": str(form.get("source_st_payment") or "").strip(),
         "value_cap": str(form.get("source_st_value_cap") or "").strip(),
     }
-    for key in ("amort_years", "rate_addon_pct", "appraised_value"):
+    for key in ("amort_years", "rate_addon_pct", "appraised_value", "value_cap_addon_pct"):
         value = number(key)
         if value is not None:
             raw[key] = float(value)
@@ -534,7 +572,8 @@ async def save_capital_module(
                         source_d[_k] = (row.source or {})[_k]
             # Engine-written coverage outputs survive an edit until the next compute.
             for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
-                       "underwriting_noi", "sizing_summary", "refi_test_result"):
+                       "underwriting_noi", "sizing_summary", "refi_test_result",
+                       "leftover_cash_fee_paid"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d

@@ -352,3 +352,49 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert float(page.locator(f'{_D} [data-testid="rt-rate_pct"]').input_value()) == 7
     added_tax = page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()
     assert float(added_tax.replace(",", "")) == 18500
+
+
+def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 slice 5: a junior bond paid from a shared 75% of
+    leftover cash, interest only, with an administration fee behind it.
+    The terms show only for a leftover-cash loan; save, reopen: still there."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E Junior {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Junior Class A")
+
+    ready = f'{_D} select[name="source_payment_type"]'
+    terms = f'{_D} [data-testid="junior-terms-row"]'
+    _open_edit_drawer(page, "Junior Class A", ready)
+    assert not page.locator(terms).is_visible()
+    page.select_option(ready, "leftover_cash")
+    page.locator(terms).wait_for(state="visible", timeout=3_000)
+    assert page.locator(f"{terms} details").get_attribute("open") is None
+    page.fill(f'{_D} input[name="source_leftover_share_pct"]', "75")
+    page.click(f"{terms} summary")
+    page.select_option(f'{_D} [data-testid="lc-share-of"]', "pool")
+    page.check(f'{_D} [data-testid="lc-interest-only"]')
+    page.fill(f'{_D} [data-testid="lc-fee-label"]', "Administrator fee")
+    page.fill(f'{_D} [data-testid="lc-fee-amount"]', "55000")
+    page.fill(f'{_D} [data-testid="lc-fee-growth"]', "3")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Junior Class A", ready)
+    assert page.locator(ready).input_value() == "leftover_cash"
+    assert page.locator(f"{terms} details").get_attribute("open") is not None
+    # The label is styled in capitals, and inner_text returns it as shown.
+    assert "(on)" in page.locator(f"{terms} summary").inner_text().lower()
+    assert page.locator(f'{_D} [data-testid="lc-share-of"]').input_value() == "pool"
+    assert page.locator(f'{_D} [data-testid="lc-interest-only"]').is_checked()
+    assert not page.locator(f'{_D} [data-testid="lc-lapses"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="lc-fee-label"]').input_value() == "Administrator fee"
+    # Dollar boxes are shown with thousands separators.
+    amount = page.locator(f'{_D} [data-testid="lc-fee-amount"]').input_value()
+    assert amount.replace(",", "") == "55000"
+    assert float(page.locator(f'{_D} [data-testid="lc-fee-growth"]').input_value()) == 3
+    assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()

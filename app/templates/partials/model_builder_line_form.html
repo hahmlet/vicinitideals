@@ -1057,14 +1057,14 @@ function ulTimingChanged(val) {
     <div class="form-field">
       <label class="form-label">How it's paid</label>
       <select class="form-select" name="source_payment_type" data-testid="payment-type"
-              onchange="(function(s){var r=document.getElementById('leftover-cash-row');if(r)r.style.display=s.value==='leftover_cash'?'':'none';})(this)">
+              onchange="(function(s){document.querySelectorAll('#line-item-drawer .leftover-cash-only').forEach(function(r){r.style.display=s.value==='leftover_cash'?'':'none';});})(this)">
         <option value="scheduled" {% if _lc is none %}selected{% endif %}>On a payment schedule</option>
         <option value="leftover_cash" {% if _lc is not none %}selected{% endif %}>From leftover cash</option>
       </select>
       <div class="form-hint">From leftover cash (e.g. a seller note): no scheduled payments. Interest at the loan's Interest Rate builds up and is paid, with the principal, out of the cash left after the scheduled loans; what is still owed is repaid at sale. Several such loans are paid in Stack Position order. The interest-period, payment and coverage settings don't apply.</div>
     </div>
   </div>
-  <div class="form-row" id="leftover-cash-row" {% if _lc is none %}style="display:none"{% endif %}>
+  <div class="form-row leftover-cash-only" id="leftover-cash-row" {% if _lc is none %}style="display:none"{% endif %}>
     <div class="form-field">
       <label class="form-label">Share of leftover cash (%)</label>
       <input class="form-input" type="number" name="source_leftover_share_pct" step="0.01" min="0" max="100"
@@ -1077,6 +1077,66 @@ function ulTimingChanged(val) {
                {% if _lc and _lc.get('compounds') %}checked{% endif %}>
         Unpaid interest earns interest
       </label>
+    </div>
+  </div>
+  {# Junior bond terms (FOLLOWUPS 285 slice 5): a shared slice of leftover
+     cash, interest only, interest that lapses, and a yearly fee behind the loan. #}
+  {%- set _lcf = _lc.get('fee_after') if _lc and _lc.get('fee_after') is mapping else {} -%}
+  {%- set _lc_junior = _lc and (_lc.get('share_of') == 'pool' or _lc.get('pays') == 'interest' or _lc.get('cumulative') is sameas false or _lcf) -%}
+  {%- set _lcp = src.get('leftover_cash_fee_paid') if src.get('leftover_cash_fee_paid') is mapping else none -%}
+  <div class="form-row leftover-cash-only" data-testid="junior-terms-row" {% if _lc is none %}style="display:none"{% endif %}>
+    <div class="form-field">
+      <details {% if _lc_junior %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">Junior bond terms{% if _lc_junior %} (on){% endif %}</summary>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          <label style="font-size:13px">The share above is a share of
+            <select class="form-select" name="source_leftover_share_of" data-testid="lc-share-of">
+              <option value="" {% if not (_lc and _lc.get('share_of') == 'pool') %}selected{% endif %}>the cash that reaches this loan</option>
+              <option value="pool" {% if _lc and _lc.get('share_of') == 'pool' %}selected{% endif %}>all the month's leftover cash, shared with the loans ahead</option>
+            </select>
+          </label>
+          <div style="font-size:13px;display:flex;flex-direction:column;gap:6px;justify-content:flex-end">
+            <label style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" name="source_leftover_interest_only" value="1" data-testid="lc-interest-only"
+                     {% if _lc and _lc.get('pays') == 'interest' %}checked{% endif %}>
+              Cash pays interest only; principal waits for the sale
+            </label>
+            <label style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" name="source_leftover_lapses" value="1" data-testid="lc-lapses"
+                     {% if _lc and _lc.get('cumulative') is sameas false %}checked{% endif %}>
+              Interest not paid in its month is dropped, not owed later
+            </label>
+          </div>
+        </div>
+        <div style="font-size:13px;font-weight:600;margin-top:10px">A yearly fee paid right behind this loan</div>
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px 10px;margin-top:4px">
+          <label style="font-size:13px">What it is
+            <input class="form-input" type="text" name="source_leftover_fee_label" maxlength="120" data-testid="lc-fee-label"
+                   value="{{ _lcf.get('label') or '' }}" placeholder="e.g. Administrator fee">
+          </label>
+          <label style="font-size:13px">First year ($)
+            <input class="form-input" type="number" name="source_leftover_fee_amount" step="1" min="0" data-testid="lc-fee-amount"
+                   value="{{ _lcf.get('annual_amount') | int if _lcf.get('annual_amount') is not none else '' }}" placeholder="no fee">
+          </label>
+          <label style="font-size:13px">Grows (% a year)
+            <input class="form-input" type="number" name="source_leftover_fee_growth_pct" step="0.01" min="0" max="100" data-testid="lc-fee-growth"
+                   value="{{ _lcf.get('growth_pct') if _lcf.get('growth_pct') is not none else '' }}" placeholder="0">
+          </label>
+          <label style="font-size:13px">For how many years
+            <input class="form-input" type="number" name="source_leftover_fee_growth_years" step="1" min="0" data-testid="lc-fee-growth-years"
+                   value="{{ _lcf.get('growth_years') if _lcf.get('growth_years') is not none else '' }}" placeholder="every year">
+          </label>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
+          <input type="checkbox" name="source_leftover_fee_cumulative" value="1" data-testid="lc-fee-cumulative"
+                 {% if _lcf.get('cumulative') %}checked{% endif %}>
+          A fee not paid in its month is still owed later
+        </label>
+        <div class="form-hint">For junior bonds under their own indenture. Shared: several junior loans and fees draw on one slice (say 75%) of each month's leftover cash, in Stack Position order, and the rest stays with the owner; give each of them the same share. The fee is paid monthly from that same slice, after this loan and before the next (e.g. a sponsor's administration fee payable after the first junior class).</div>
+        {% if _lcp %}
+        <div class="form-hint" data-testid="lc-fee-paid">From the last compute: {{ _lcp.get('label') }} paid {{ (_lcp.get('total') or 0) | float | currency }} in all{% if _lcp.get('by_year') %} (by year: {% for y in _lcp.get('by_year') %}{{ (y or 0) | float | currency }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %}.</div>
+        {% endif %}
+      </details>
     </div>
   </div>
   <div class="form-row">
@@ -1268,6 +1328,10 @@ function ulTimingChanged(val) {
               <option value="all_costs" {% if _st.get('value_cap') == 'all_costs' %}selected{% endif %}>All of the deal's costs</option>
             </select>
           </label>
+          <label style="font-size:13px">Plus closing costs and fees (% of the price)
+            <input class="form-input" type="number" name="source_st_value_cap_addon_pct" step="0.01" min="0" max="25"
+                   data-testid="st-value_cap_addon_pct" value="{{ _st.get('value_cap_addon_pct') if _st.get('value_cap_addon_pct') is not none else '' }}" placeholder="with the purchase price, e.g. 4">
+          </label>
         </div>
         <div class="form-hint">A level paying-down payment: the lender tests coverage as if the loan paid principal from day one, even in interest-only years, at this loan's rate plus the yearly fees that count in coverage plus the added rate. The loan still pays on its own terms. The value is used by the loan-to-value test: a typed appraisal replaces NOI at the cap rate, and a cap keeps it at or under what was paid. Leave all as they are for the usual tests.</div>
         {% if _sts %}
@@ -1284,7 +1348,7 @@ function ulTimingChanged(val) {
           {{ _st_row('gap_fill', 'What the deal needs') }}
           {{ _st_row('dscr', 'Coverage at ' ~ ('%.2f' | format(_sts.get('dscr_min') or 0)) ~ 'x of ' ~ ((_sts.get('noi') or 0) | float | currency) ~ ' NOI allows'
                      ~ (' (tested at ' ~ ('%.2f' | format(_sts.get('test_rate_pct'))) ~ '% over ' ~ _sts.get('test_amort_years') ~ ' years)' if _sts.get('test_payment') == 'amortizing' else '')) }}
-          {{ _st_row('ltv', 'Loan-to-value at ' ~ ('%g' | format(_sts.get('ltv_pct') or 0)) ~ '% of ' ~ ((_sts.get('value') or 0) | float | currency) ~ ' (' ~ _basis_words.get(_sts.get('value_basis'), 'value') ~ ') allows') }}
+          {{ _st_row('ltv', 'Loan-to-value at ' ~ ('%g' | format(_sts.get('ltv_pct') or 0)) ~ '% of ' ~ ((_sts.get('value') or 0) | float | currency) ~ ' (' ~ _basis_words.get(_sts.get('value_basis'), 'value') ~ (' plus ' ~ ('%g' | format(_sts.get('value_addon_pct'))) ~ '%' if _sts.get('value_addon_pct') else '') ~ ') allows') }}
         </table>
         <div class="form-hint">From the last compute. The smallest of these is the loan, before rounding.</div>
         {% endif %}

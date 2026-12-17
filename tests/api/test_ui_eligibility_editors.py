@@ -665,6 +665,67 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
     assert 'data-testid="refi-test-result"' not in html
 
 
+async def test_debt_edit_form_renders_junior_bond_terms(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 5: the junior bond terms on a leftover-cash loan
+    and, after a compute, what the fee behind it was paid."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    junior = _debt_module(deal_model.id, label="Junior Class A", source={
+        "interest_rate_pct": 7.5,
+        "leftover_cash": {
+            "share_pct": 75, "share_of": "pool", "pays": "interest",
+            "fee_after": {"label": "Administrator fee", "annual_amount": 55000.0,
+                          "growth_pct": 3.0, "cumulative": True},
+        },
+        "leftover_cash_fee_paid": {"label": "Administrator fee", "total": "111650",
+                                   "by_year": ["55000", "56650"]},
+    })
+    note = _debt_module(deal_model.id, label="Seller Note", source={
+        "interest_rate_pct": 5.0, "leftover_cash": {"share_pct": 50},
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([junior, note, plain])
+    await session.commit()
+    ids = {"junior": str(junior.id), "note": str(note.id), "plain": str(plain.id)}
+
+    await _auth(client, user.id)
+
+    async def drawer(key: str) -> str:
+        resp = await client.get(
+            f"/ui/models/{deal_model.id}/line-form",
+            params={"type": "capital_modules", "id": ids[key]},
+        )
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer("junior")
+    assert "Junior bond terms (on)" in html
+    assert '<option value="pool" selected>' in html
+    box = html[html.index('data-testid="lc-interest-only"'):]
+    assert "checked" in box[:box.index(">")]
+    box = html[html.index('data-testid="lc-lapses"'):]
+    assert "checked" not in box[:box.index(">")]
+    assert 'name="source_leftover_fee_label"' in html and 'value="Administrator fee"' in html
+    assert 'name="source_leftover_fee_amount"' in html and 'value="55000"' in html
+    box = html[html.index('data-testid="lc-fee-cumulative"'):]
+    assert "checked" in box[:box.index(">")]
+    paid = html[html.index('data-testid="lc-fee-paid"'):]
+    paid = paid[:paid.index("</div>")]
+    assert "Administrator fee paid $111,650 in all" in paid
+    assert "by year: $55,000, $56,650" in paid
+
+    # A plain seller note: the section is there, closed, with nothing set.
+    html = await drawer("note")
+    assert "Junior bond terms</summary>" in html and '<option value="pool" selected>' not in html
+    assert 'data-testid="lc-fee-paid"' not in html
+
+    # A loan on a schedule: the junior terms are in the form but hidden.
+    html = await drawer("plain")
+    row = html[html.index('data-testid="junior-terms-row"'):]
+    assert 'style="display:none"' in row[:row.index(">")]
+
+
 async def test_use_line_edit_form_renders_source_whitelist_picker(
     client: AsyncClient, session: AsyncSession
 ) -> None:

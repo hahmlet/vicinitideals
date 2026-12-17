@@ -1003,6 +1003,11 @@ management fee (the waterfall takes that first). A loan switched to
 leftover cash on a deal with a custom waterfall gets a debt tier right after
 the last debt tier. Tests: `tests/engines/test_leftover_cash_loans.py`.
 
+An engine-sized (gap-fill) leftover-cash loan books no capitalized interest
+Use for the months before operations: that interest builds up on the loan
+and is paid later, like the rest. Junior bond terms (a shared share of the
+cash, interest only, lapsing interest, a fee behind the loan) are §2.21.
+
 ### 2.14 Linked loans — several loans paid as one issue (Dec 2026, FOLLOWUPS 250 E)
 
 Loans whose `carry.payments.linked_issue` names match (case ignored) are
@@ -1239,6 +1244,7 @@ figure a setting):
 | `rate_addon_pct` | added to the rate for that test only |
 | `appraised_value` | a typed value; replaces `NOI / cap rate` |
 | `value_cap` | `"purchase_price"` or `"all_costs"`: the value is no higher than that cost |
+| `value_cap_addon_pct` | with `"purchase_price"` only, 0-25: the cap is the price plus this percent of it (closing and acquisition costs a lender counts, e.g. Freddie Guide 10.18: up to 3% + 1%). Dropped otherwise |
 
 **Defaults change nothing.** No block, or nothing set, and every test runs
 exactly as before. `amort_years` and `rate_addon_pct` mean nothing without
@@ -1265,7 +1271,8 @@ the binding year is the tested year with the lowest NOI. NOI is the lender's
 **The value** (`_sizing_value`). The typed appraisal when there is one,
 otherwise the lender's `NOI / cap rate`; with `value_cap`, the lesser of that
 and the cost named. Purchase price = the use lines in the Acquisition cost
-category. All costs = the sizer's own total of uses. Used wherever the sizer
+category, times `1 + value_cap_addon_pct / 100` when that is set. All costs =
+the sizer's own total of uses. Used wherever the sizer
 tests loan-to-value: always in `dual_constraint`; in `dscr_capped` and
 `gap_fill` when `source.ltv_pct` is set.
 
@@ -1273,9 +1280,9 @@ tests loan-to-value: always in `dual_constraint`; in `dscr_capped` and
 `source.sizing_summary` from every compute: `gap_fill`, `dscr`, `ltv` (the
 loan each test allows, whole dollars, before par rounding; null when a test
 does not apply), `binding`, `noi`, `dscr_min`, `value`, `value_basis`
-(`appraised` / `cap_rate` / `purchase_price` / `all_costs`), `ltv_pct`,
-`test_payment`, and for the paying-down test `test_rate_pct` and
-`test_amort_years`.
+(`appraised` / `cap_rate` / `purchase_price` / `all_costs`), `value_addon_pct`
+(when the add-on applies), `ltv_pct`, `test_payment`, and for the paying-down
+test `test_rate_pct` and `test_amort_years`.
 
 **Limits, for now.** Only engine-sized (auto-sized) loans are tested. A
 linked issue (§2.14) is not tested as one combination. No test across senior
@@ -1331,6 +1338,56 @@ it", so a deal can be judged before the structure is committed.
 
 **In the app:** debt drawer → "Can it be refinanced when the lender's
 commitment ends?" (seven settings and, after a compute, the answer).
+
+### 2.21 Junior bonds paid as bond documents pay them (Dec 2026, FOLLOWUPS 285)
+
+Bond deals stack junior pieces behind the senior loan and pay them from a
+fixed share of what is left each month, in a set order, with a fee slotted
+between them. Four more settings on a leftover-cash loan (§2.13) cover it.
+All default to today's behaviour: a loan without them is paid exactly as
+§2.13 says.
+
+| `source.leftover_cash` key | Meaning |
+|---|---|
+| `share_of: "pool"` | `share_pct` is a share of the month's WHOLE leftover cash, shared with the other pool loans: this loan may take up to `pool × share − what was already paid ahead of it this month`. Default: a share of the cash reaching the loan |
+| `pays: "interest"` | only interest is paid from cash; principal is repaid at sale. Default: interest, then principal |
+| `cumulative: false` | interest not paid in its month lapses. Default true: it builds up and is caught up |
+| `fee_after` | `{label, annual_amount, growth_pct, growth_years, cumulative}`: a yearly fee paid right behind this loan and ahead of the next one. A twelfth of the year's amount is due each month from the month the loan funds; it grows `growth_pct` a year (for `growth_years` years; blank = every year). An unpaid month lapses unless `cumulative` |
+
+**The pool.** The month's leftover cash (after scheduled debt service and,
+in the waterfall, found money) is fixed before any junior is paid. Each pool
+loan in stack order, then its fee, takes what it is owed up to the pool
+share less everything taken before it. Three juniors at 75% therefore share
+75% of the cash between them and the owner keeps 25%; without `pool` each
+would take 75% of what the one before left.
+
+**Order within a month.** Loan (interest, then principal unless
+`pays: "interest"`), then its fee, then the next loan. At sale each loan is
+repaid what it is still owed, and a fee still owed (cumulative, or that
+month's) is paid behind its loan. Lapsing happens after each month that is
+not the sale.
+
+**Outputs.** A loan with a fee gets `source.leftover_cash_fee_paid =
+{label, total, by_year}` from every waterfall run (deal-only: presets and
+edits never carry it). The fee comes out of the cash before the tiers
+below, so it lowers the owner's distributions; it is not a line in NOI.
+
+Same rules in both places (`equity_series` and the waterfall's
+`_pay_leftover_cash_loan` / `_pay_leftover_fee` /
+`_lapse_leftover_obligations`, sharing `leftover_cash_budget` and
+`LeftoverPool`). Tests: `tests/engines/test_junior_bonds.py` (the Freddie
+reference ten-year table to the dollar at 75%, and 85%).
+
+**In the app:** debt drawer, payment type "from leftover cash" → "Junior
+bond terms".
+
+**Validation rebuild.** `tests/engines/test_crenshaw_rebuild.py` enters a
+real Freddie Mac-enhanced 501(c)(3) closing (4252 Crenshaw, Los Angeles,
+12/2025) with these settings and reads it back against the official
+statement: sources and uses to the cent, the last junior piece sized by the
+engine to the document's amount, the senior bonds' payments by year, and
+the junior payment order. The statement does not disclose rents, Freddie's
+fee rates or the junior coupons; those are labelled assumptions in the test.
 
 ---
 
