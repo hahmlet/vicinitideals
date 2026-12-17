@@ -1071,7 +1071,7 @@ function ulTimingChanged(val) {
   {# What the drawer opened with: a save that leaves these alone changes nothing. #}
   <input type="hidden" name="source_amount_mode_was" value="{{ _amt_mode }}">
   <input type="hidden" name="source_set_amount_was" value="{{ _amt_shown }}">
-  <input type="hidden" name="source_amount_pct_of_price_was" value="{{ _amt_pct if _amt_pct else '' }}">
+  <input type="hidden" name="source_share_of_purchase_pct_was" value="{{ _amt_pct if _amt_pct else '' }}">
   <div class="form-section-title">Amount</div>
   <div class="form-row" data-testid="amount-mode-row">
     <div class="form-field">
@@ -1089,7 +1089,7 @@ function ulTimingChanged(val) {
                    data-testid="amount-set" value="{{ _amt_shown }}" placeholder="0">
         </span>
         <span class="amount-mode-pct" {% if _amt_mode != 'pct_price' %}style="display:none"{% endif %}>
-          <input class="form-input" type="number" name="source_amount_pct_of_price" step="0.01" min="0" max="200" style="width:110px;display:inline-block"
+          <input class="form-input" type="number" name="source_share_of_purchase_pct" step="0.01" min="0" max="200" style="width:110px;display:inline-block"
                  data-testid="amount-pct" value="{{ _amt_pct if _amt_pct else '' }}" placeholder="e.g. 15"> %
         </span>
       </div>

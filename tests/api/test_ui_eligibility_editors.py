@@ -1059,7 +1059,7 @@ async def test_debt_drawer_sets_how_the_amount_is_set_and_keeps_the_placeholder_
     assert float(row.amount) == 450000.0 and row.auto_size is False
 
     # A percent of the purchase price: the engine sets the amount.
-    src = await save(source_amount_mode="pct_price", source_amount_pct_of_price="16.5",
+    src = await save(source_amount_mode="pct_price", source_share_of_purchase_pct="16.5",
                      source_placeholder_note="Rate from the precedent.")
     assert src["amount_pct_of_price"] == 16.5 and "amount" not in src
     html = (await client.get(f"/ui/models/{model_id}/line-form",

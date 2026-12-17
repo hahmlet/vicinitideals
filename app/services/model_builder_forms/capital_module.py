@@ -224,11 +224,11 @@ def parse_amount_mode_form(form) -> dict | None:
         return _fd(str(form.get(key) or "").replace(",", "").replace("$", "").replace("%", "").strip())
 
     mode = str(form.get("source_amount_mode") or "").strip()
-    amount, pct = _num("source_set_amount"), _num("source_amount_pct_of_price")
+    amount, pct = _num("source_set_amount"), _num("source_share_of_purchase_pct")
     if mode and mode == str(form.get("source_amount_mode_was") or "").strip() and (
         mode == "auto"
         or (mode == "fixed" and amount == _num("source_set_amount_was"))
-        or (mode == "pct_price" and pct == _num("source_amount_pct_of_price_was"))
+        or (mode == "pct_price" and pct == _num("source_share_of_purchase_pct_was"))
     ):
         return None
     if mode == "auto":

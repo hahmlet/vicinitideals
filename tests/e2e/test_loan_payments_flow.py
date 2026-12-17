@@ -435,13 +435,20 @@ def test_debt_drawer_amount_mode_roundtrip(logged_in_page: Page, base_url: str) 
     page.locator(pct).wait_for(state="visible", timeout=3_000)
     assert not page.locator(fixed).is_visible()
     page.fill(pct, "16.5")
+    # Leaving a percent box must not round it (the page tidies whole-dollar
+    # boxes only): the issue price is a percent with "price" in its name.
+    issue = f'{_D} input[name="source_issue_price_pct"]'
+    page.fill(issue, "98.225")
     page.fill(f'{_D} input[name="hold_term_years"]', "10")
+    assert float(page.locator(pct).input_value()) == 16.5
+    assert float(page.locator(issue).input_value()) == 98.225
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
 
     _open_edit_drawer(page, "Mezzanine Piece", mode)
     assert page.locator(mode).input_value() == "pct_price"
     assert float(page.locator(pct).input_value()) == 16.5
+    assert float(page.locator(issue).input_value()) == 98.225
     page.select_option(mode, "fixed")
     page.locator(fixed).wait_for(state="visible", timeout=3_000)
     assert not page.locator(pct).is_visible()

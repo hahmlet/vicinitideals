@@ -290,12 +290,12 @@ def test_amount_mode_fields() -> None:
         ("source_amount_mode", "fixed"), ("source_set_amount", "$1,100,000.50"),
     ])) == {"auto_size": False, "amount": 1100000.5}
     assert parse_amount_mode_form(FormData([
-        ("source_amount_mode", "pct_price"), ("source_amount_pct_of_price", "16.5%"),
+        ("source_amount_mode", "pct_price"), ("source_share_of_purchase_pct", "16.5%"),
     ])) == {"auto_size": False, "amount_pct_of_price": 16.5}
     # Nothing usable typed: no choice.
     assert parse_amount_mode_form(FormData([("source_amount_mode", "fixed")])) is None
     assert parse_amount_mode_form(FormData([
-        ("source_amount_mode", "pct_price"), ("source_amount_pct_of_price", "0"),
+        ("source_amount_mode", "pct_price"), ("source_share_of_purchase_pct", "0"),
     ])) is None
     # Opened and saved untouched: nothing to write.
     for fields in (
@@ -303,7 +303,7 @@ def test_amount_mode_fields() -> None:
         [("source_amount_mode", "fixed"), ("source_amount_mode_was", "fixed"),
          ("source_set_amount", "1100000"), ("source_set_amount_was", "1100000.00")],
         [("source_amount_mode", "pct_price"), ("source_amount_mode_was", "pct_price"),
-         ("source_amount_pct_of_price", "6"), ("source_amount_pct_of_price_was", "6.0")],
+         ("source_share_of_purchase_pct", "6"), ("source_share_of_purchase_pct_was", "6.0")],
     ):
         assert parse_amount_mode_form(FormData(fields)) is None, fields
     # Changed from what it opened with: written.
