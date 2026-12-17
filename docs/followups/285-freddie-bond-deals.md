@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Starts when item 268's one-click build is live. Not started.
+**Status:** GO 12-17 (Steph's three answers below). Slice 1 (annual fees on a loan's balance) LIVE 12-17. Next: slice 2, the lender's own NOI. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -73,7 +73,7 @@ the FLATS Primary Development Agent.
 Worktree `../vicinitideals-worktrees/freddie-fees`, branch `finance/freddie-fees`
 (off main 06c46874a, 12-17). One-click build (268) went live first, as ordered.
 
-### Slice 1 (outline area 4): annual fees on a loan's balance -- BUILT 12-17, gate + release pending
+### Slice 1 (outline area 4): annual fees on a loan's balance -- LIVE 12-17 (1a17d3286; gate, smoke, prod E2E test_loan_payments_flow 5/5)
 
 Setting: `source.annual_fees` = list of `{label, rate_pct, basis:
 "outstanding" | "original", counts_in_coverage: bool}`. Empty / absent =
