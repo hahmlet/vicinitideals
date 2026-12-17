@@ -467,6 +467,50 @@ async def test_debt_edit_form_renders_dscr_min_and_tag_editor(
     assert 'name="eligible_use_tags"' in html
 
 
+async def test_debt_edit_form_renders_annual_fee_rows(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285: saved yearly fees come back in the drawer's fee rows,
+    with the rate that counts them in the loan cost block."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 6.5,
+        "annual_fees": [
+            {"label": "Credit enhancement fee", "rate_pct": 0.45, "basis": "outstanding",
+             "counts_in_coverage": True},
+            {"label": "Servicing fee", "rate_pct": 0.22, "basis": "original",
+             "counts_in_coverage": False},
+        ],
+        "loan_cost": {"all_in_tic_pct": 6.61, "all_in_with_fees_pct": 7.28,
+                      "arbitrage_yield_pct": 6.5, "nic_pct": 6.5, "average_coupon_pct": 6.5,
+                      "average_life_years": 20.1, "duration_years": 11.2},
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([module, plain])
+    await session.commit()
+
+    await _auth(client, user.id)
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(module.id)},
+    )
+    assert resp.status_code == 200
+    html = resp.text
+    assert "Yearly fees charged on the loan (2)" in html
+    assert 'name="source_fee_label_0"' in html and 'value="Credit enhancement fee"' in html
+    assert 'name="source_fee_rate_1"' in html and 'value="0.22"' in html
+    assert 'name="source_fee_rate_4"' in html  # five rows offered
+    assert "All-in with yearly fees" in html and "7.280%" in html
+
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(plain.id)},
+    )
+    assert resp.status_code == 200
+    assert "Yearly fees charged on the loan</summary>" in resp.text
+    assert "All-in with yearly fees" not in resp.text
+
+
 async def test_use_line_edit_form_renders_source_whitelist_picker(
     client: AsyncClient, session: AsyncSession
 ) -> None:
