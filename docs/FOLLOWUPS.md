@@ -159,6 +159,8 @@ the full one.)
 
 ## 2. Waiting on Steph
 
+285. [Claude] [Steph] [scan: NO] **Model Freddie Mac credit-enhanced 501(c)(3) bond deals** -- Steph's outline 12-17 (12 areas, 10 slices), checked against the app (lender presets and replacement reserve partly exist; lender NOI, balance fees, appraised value are new). BLOCKED: the Freddie bible is not on this PC or GitHub; 3 questions asked 12-17. [file](followups/285-freddie-bond-deals.md)
+
 259. [Claude] [scan: NO] **Claude Duet project, ends 2027-01-07 (credits expire; Steph re-evaluates)** -- the "Claude Duet credits" session is the Duet Support Agent: hands Duet work, tracks it (../vicinitideals-worktrees/duet-tracker.md), takes Duet-shaped tasks from the PDA; send Duet everything it can do. Live: price seed, question batches (triage done), document hunts (public web, contact no one). [file](followups/259-claude-duet-credits.md)
 252. [Claude] [Steph: later] [scan: YES -- toward green] **Fewer or no parking stalls where street parking is freely available** -- Steph 12-09: will consider, highly location-dependent; LATER. Trial 219 ceiling: 2,982 of 4,186 near-miss reds not red with no parking. [file](followups/252-reduced-parking-by-location.md)
 245. [Claude] [Steph] [scan: YES] **Questions from the 12-04 lanes** -- 12-05 and 12-07 batches ANSWERED (27, building on flats/rulings-1207); only q10 LUZ open. [file](followups/245-steph-batch-1204.md)
