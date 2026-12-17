@@ -38,6 +38,19 @@ _DEAL_ONLY_UNDERWRITING = frozenset({
 _DEAL_ONLY_SIZING_TESTS = frozenset({"appraised_value"})
 #: Dollar figures of one property inside ``source.refi_test``.
 _DEAL_ONLY_REFI_TEST = frozenset({"added_tax_annual"})
+#: What the engine writes on a loan at each compute: one deal's results,
+#: never a setting (a saved template drops them too).
+ENGINE_OUTPUT_SOURCE_KEYS = frozenset({
+    "coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
+    "underwriting_noi", "sizing_summary", "refi_test_result", "leftover_cash_fee_paid",
+    "stack_test_result",
+})
+#: One property's dollar figures inside a loan's lender settings, by block.
+PROPERTY_ONLY_SETTINGS = {
+    "underwriting": _DEAL_ONLY_UNDERWRITING,
+    "sizing_tests": _DEAL_ONLY_SIZING_TESTS,
+    "refi_test": _DEAL_ONLY_REFI_TEST,
+}
 #: Engine-written keys inside ``carry.payments``.
 _DEAL_ONLY_PAYMENTS = frozenset({"linked_factor"})
 #: Lender-program keys a Settings edit of the preset must not drop (its form
