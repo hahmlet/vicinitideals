@@ -81,6 +81,29 @@ def test_an_unannounced_total_is_estimated_from_the_batch_numbers(tmp_path: Path
     assert "of about 8,888 batches" in page and "<b>100</b> of about 444,400 screened (every lot)" in page
 
 
+def test_a_scoped_scan_shows_its_list_and_why(tmp_path: Path, monkeypatch):
+    scope = tmp_path / "scope"
+    scope.mkdir()
+    (scope / "scan.txt").write_text("A\nB\n\nC\n", encoding="utf-8")
+    (scope / "scope.json").write_text(json.dumps({"lots": 2, "kind": "scoped", "scope": 1, "new": "x",
+                                                  "reasons": {"zone rules": 1, "control": 1, "odd": "n/a"}}))
+    out = tmp_path / "new"
+    (out / "parts").mkdir(parents=True)
+    log = tmp_path / "run.log"
+    log.write_text("== bridge start x\n")
+    monkeypatch.setattr(dash.os, "readlink", lambda p: str(scope) if p.endswith("/cwd") else str(log))
+    got = dash.scan_status({"pid": 1, "out": str(out), "pool": True, "tlid_file": True, "tlid_path": "scan.txt",
+                            "chunk_size": 50}, 0.0)
+    assert got["kind"] == "scoped" and got["listed"] == 3 and got["lots_total"] == 3
+    assert got["scope"]["reasons"] == {"zone rules": 1, "control": 1}
+    page = dash.render({"updated": 0, "machines": [], "scans": [got], "planned": []})
+    assert "of about 3 screened (a list of lots)" in page and "Why these lots: zone rules 1, control 1" in page
+    log.write_text("== bridge start x\nbridge: 2 lots in 1 chunks, 1 processes\n")
+    assert dash.scan_status({"pid": 1, "out": str(out), "tlid_file": True, "tlid_path": str(scope / "scan.txt")},
+                            0.0)["lots_total"] == 2
+    assert dash.scope_of(tmp_path / "missing.txt") == {"listed": None, "scope": None}
+
+
 def test_busy_is_read_from_cpu_use_not_the_process_title():
     assert "_Screener\\.screen" not in dash.PROBE and "/proc/$p/stat" in dash.PROBE
 

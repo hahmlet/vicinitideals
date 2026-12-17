@@ -10,7 +10,9 @@ seconds a background thread gathers:
   probed locally, every other machine over SSH with the pool key;
 - every bridge running on 137 (``python -m flats.ingest.quadfit``): its run,
   chunks and lots done of the totals its log announces, whether it screens
-  every lot (full) or a list of them (scoped), chunks per machine
+  every lot (full) or a list of them (scoped) and, for a list that
+  ``python -m flats.ingest.reach scope`` wrote, its ``scope.json`` (why the lots
+  are in), chunks per machine
   (``parts/pool.jsonl``), the pace over the last hour and the time left at
   that pace, and the stage lines (``== ...``) of its run log;
 - the scans planned next (``planned.json``, kept by whoever schedules scans).
@@ -158,8 +160,9 @@ def parse_ps(text: str) -> list[dict[str, Any]]:
                 argv = args.split()
             out = argv[argv.index("--out") + 1] if "--out" in argv[:-1] else None
             size = argv[argv.index("--chunk-size") + 1] if "--chunk-size" in argv[:-1] else ""
+            listed = argv[argv.index("--tlid-file") + 1] if "--tlid-file" in argv[:-1] else None
             bridges.append({"pid": pid, "elapsed_s": secs, "out": out, "pool": "--pool" in argv,
-                            "tlid_file": "--tlid-file" in argv,
+                            "tlid_file": "--tlid-file" in argv, "tlid_path": listed,
                             "chunk_size": int(size) if size.isdigit() else None})
     return bridges
 
@@ -222,6 +225,23 @@ def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW,
             "lots_done": lots, "highest": highest}
 
 
+def scope_of(listed: Path) -> dict[str, Any]:
+    """A scoped scan's list: how many lots it names, and the ``scope.json`` beside it, if any."""
+    out: dict[str, Any] = {"listed": None, "scope": None}
+    try:
+        with open(listed, encoding="utf-8", errors="replace") as fh:
+            out["listed"] = sum(1 for line in fh if line.strip())
+    except OSError:
+        pass
+    summary = load_json(listed.with_name("scope.json"), None)
+    if isinstance(summary, dict) and isinstance(summary.get("lots"), int):
+        reasons = summary.get("reasons")
+        out["scope"] = {"lots": summary["lots"], "kind": str(summary.get("kind", "scoped")),
+                        "reasons": {str(k): v for k, v in reasons.items() if isinstance(v, int)}
+                        if isinstance(reasons, dict) else {}}
+    return out
+
+
 def scan_status(bridge: dict[str, Any], now: float) -> dict[str, Any]:
     out = Path(bridge["out"]) if bridge.get("out") else None
     log_path = None
@@ -246,12 +266,24 @@ def scan_status(bridge: dict[str, Any], now: float) -> dict[str, Any]:
         log["chunks_total"] = highest
         if log["lots_total"] is None and size:
             log["lots_total"], lots_guessed = highest * size, True
+    scope: dict[str, Any] = {"listed": None, "scope": None}
+    if bridge.get("tlid_path"):
+        listed = Path(bridge["tlid_path"])
+        if not listed.is_absolute():
+            try:
+                listed = Path(os.readlink(f"/proc/{bridge['pid']}/cwd")) / listed
+            except OSError:
+                pass
+        scope = scope_of(listed)
+        # The list, until the bridge says how many of its lots it found.
+        if scope["listed"] and (log["lots_total"] is None or lots_guessed):
+            log["lots_total"], lots_guessed = scope["listed"], True
     total = log["chunks_total"]
     left = None
     if total is not None and prog["per_hour"] > 0:
         left = max(0, total - prog["chunks_done"]) / prog["per_hour"] * 3600.0
     name = out.parent.name if out and out.name in ("new", "out", "tbase", "base") else (out.name if out else "?")
-    return {**bridge, **log, **prog, "name": name, "log": log_path, "seconds_left": left,
+    return {**bridge, **log, **prog, **scope, "name": name, "log": log_path, "seconds_left": left,
             "total_is_estimate": guessed, "lots_total_is_estimate": lots_guessed,
             "kind": "scoped" if bridge.get("tlid_file") else "full"}
 
@@ -332,6 +364,10 @@ def render(snap: dict[str, Any]) -> str:
         bar += (f"<p>Lots: <b>{lots_done:,}</b> of {'about ' if s.get('lots_total_is_estimate') else ''}"
                 f"{lots_total:,} screened ({what})</p>" if lots_total else
                 f"<p>Lots: <b>{lots_done:,}</b> screened ({what}; total not announced yet)</p>")
+        sc = s.get("scope")
+        if sc:
+            why = ", ".join(f"{_e(k)} {v:,}" for k, v in sc.get("reasons", {}).items()) or "-"
+            bar += f"<p>Why these lots: {why}</p>"
         share = ", ".join(f"{_e(k)} {v:,}" for k, v in s.get("by_machine", {}).items()) or "-"
         recent = ", ".join(f"{_e(k)} {v:,}" for k, v in s.get("last_hour_by_machine", {}).items()) or "-"
         stages = "".join(f"<li><code>{_e(x)}</code></li>" for x in s.get("stages", []))
