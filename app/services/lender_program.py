@@ -4,13 +4,15 @@ A lender program is a Source Vehicle preset (``source_vehicles``) whose
 ``source_config`` / ``carry_config`` / ``exit_config`` hold everything that is
 the lender's and nothing that is one deal's: rate, amortization, coverage
 floor and test, loan-to-value, yearly fees on the balance, the lender's NOI
-floors, payment calendar, issue price, funding limits. Deal Setup already
+floors, the lender's sizing tests, payment calendar, issue price, funding
+limits. Deal Setup already
 copies a picked preset's configs whole into the loan it creates
 (``finish_deal_setup``), so a program saved from one deal's loan sizes the
 next deal's loan the same way.
 
 Left out of a program: the amount, anything the engine wrote from a compute,
-and the dollar figures of one property (the lender's tax figure, a typed NOI).
+and the dollar figures of one property (the lender's tax figure, a typed NOI,
+an appraised value).
 """
 from __future__ import annotations
 
@@ -25,18 +27,21 @@ from app.models.source_vehicle import SourceVehicle
 _DEAL_ONLY_SOURCE = frozenset({
     "amount", "fixed_amount", "maximum", "construction_retirement",
     "coverage_by_year", "dscr_binding_year", "binding_constraint", "fund_cap_excess",
-    "loan_cost", "underwriting_noi",
+    "loan_cost", "underwriting_noi", "sizing_summary",
 })
 #: Dollar figures of one property inside ``source.underwriting``.
 _DEAL_ONLY_UNDERWRITING = frozenset({
     "property_tax_annual", "other_deduction_annual", "noi_override_annual",
 })
+#: Dollar figures of one property inside ``source.sizing_tests``.
+_DEAL_ONLY_SIZING_TESTS = frozenset({"appraised_value"})
 #: Engine-written keys inside ``carry.payments``.
 _DEAL_ONLY_PAYMENTS = frozenset({"linked_factor"})
 #: Lender-program keys a Settings edit of the preset must not drop (its form
 #: knows only the basic terms).
 PROGRAM_SOURCE_KEYS = (
-    "annual_fees", "underwriting", "dscr_test", "dscr_test_from_year", "dscr_test_to_year",
+    "annual_fees", "underwriting", "sizing_tests", "dscr_test", "dscr_test_from_year",
+    "dscr_test_to_year",
     "counts_in_coverage", "par_round_to", "issue_price_pct", "fund_caps", "leftover_cash",
 )
 
@@ -51,6 +56,13 @@ def program_from_loan(source: dict | None, carry: dict | None, exit_terms: dict 
             src["underwriting"] = uw
         else:
             src.pop("underwriting", None)
+    tests = src.get("sizing_tests")
+    if isinstance(tests, dict):
+        tests = {k: v for k, v in tests.items() if k not in _DEAL_ONLY_SIZING_TESTS}
+        if tests:
+            src["sizing_tests"] = tests
+        else:
+            src.pop("sizing_tests", None)
     car = dict(carry or {})
     if isinstance(car.get("payments"), dict):
         payments = {k: v for k, v in car["payments"].items() if k not in _DEAL_ONLY_PAYMENTS}
@@ -85,6 +97,8 @@ def program_summary(source_config: dict | None) -> list[str]:
         notes.append(f"{len(fees)} yearly fee{'s' if len(fees) != 1 else ''} ({total:g}% a year)")
     if isinstance(src.get("underwriting"), dict) and src["underwriting"]:
         notes.append("lender's own NOI rules")
+    if isinstance(src.get("sizing_tests"), dict) and src["sizing_tests"]:
+        notes.append("lender's sizing tests")
     if src.get("dscr_test") == "every_year":
         notes.append("coverage tested every year")
     return notes

@@ -558,6 +558,53 @@ async def test_debt_edit_form_renders_lender_noi_settings_and_bridge(
     assert 'data-testid="underwriting-bridge"' not in resp.text
 
 
+async def test_debt_edit_form_renders_sizing_tests_and_what_each_allowed(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 3: how the lender tests the loan's size and, after
+    a compute, what each test allowed and which one set the loan."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 6.0,
+        "sizing_tests": {"payment": "amortizing", "amort_years": 35, "rate_addon_pct": 0.25,
+                         "appraised_value": 1000000.0, "value_cap": "purchase_price"},
+        "sizing_summary": {
+            "gap_fill": "3000000", "dscr": "1150000", "ltv": "630000", "binding": "ltv",
+            "noi": "95000", "dscr_min": 1.25, "value": "900000", "value_basis": "purchase_price",
+            "ltv_pct": 70.0, "test_payment": "amortizing", "test_rate_pct": 6.75,
+            "test_amort_years": 35,
+        },
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([module, plain])
+    await session.commit()
+
+    await _auth(client, user.id)
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(module.id)},
+    )
+    assert resp.status_code == 200
+    html = resp.text
+    assert "How the lender tests the loan's size (on)" in html
+    assert '<option value="amortizing" selected>' in html
+    assert 'name="source_st_amort_years"' in html and 'value="35"' in html
+    assert 'name="source_st_appraised_value"' in html and 'value="1000000"' in html
+    assert '<option value="purchase_price" selected>' in html
+    assert 'data-testid="sizing-summary"' in html
+    assert "Coverage at 1.25x of $95,000 NOI allows (tested at 6.75% over 35 years)" in html
+    assert "Loan-to-value at 70% of $900,000 (the purchase price) allows — sets the loan" in html
+    assert "$630,000" in html and "$1,150,000" in html
+
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(plain.id)},
+    )
+    assert resp.status_code == 200
+    assert "How the lender tests the loan's size</summary>" in resp.text
+    assert 'data-testid="sizing-summary"' not in resp.text
+
+
 async def test_use_line_edit_form_renders_source_whitelist_picker(
     client: AsyncClient, session: AsyncSession
 ) -> None:

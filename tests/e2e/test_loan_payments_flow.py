@@ -302,3 +302,39 @@ def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) 
                     f"{base_url}/api/settings/source-vehicles/{preset['owner']}/{preset['id']}"
                 )
                 assert gone.status in (200, 204), gone.status
+
+
+def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 slice 3: say how the lender tests the loan's size, save,
+    reopen: the settings are still there and the section opens itself."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E SizingTests {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Agency Loan")
+
+    row = f'{_D} [data-testid="sizing-tests-row"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Agency Loan", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.select_option(f'{_D} [data-testid="st-payment"]', "amortizing")
+    page.fill(f'{_D} [data-testid="st-amort_years"]', "35")
+    page.fill(f'{_D} [data-testid="st-rate_addon_pct"]', "0.25")
+    page.fill(f'{_D} [data-testid="st-appraised_value"]', "1250000")
+    page.select_option(f'{_D} [data-testid="st-value_cap"]', "purchase_price")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Agency Loan", ready)
+    # The label is styled in capitals, and inner_text returns it as shown.
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
+    assert page.locator(f"{row} details").get_attribute("open") is not None
+    assert page.locator(f'{_D} [data-testid="st-payment"]').input_value() == "amortizing"
+    assert page.locator(f'{_D} [data-testid="st-amort_years"]').input_value() == "35"
+    assert float(page.locator(f'{_D} [data-testid="st-rate_addon_pct"]').input_value()) == 0.25
+    assert page.locator(f'{_D} [data-testid="st-appraised_value"]').input_value() == "1250000"
+    assert page.locator(f'{_D} [data-testid="st-value_cap"]').input_value() == "purchase_price"

@@ -168,3 +168,27 @@ def test_underwriting_fields() -> None:
     assert terms_from_source({"underwriting": stored}).as_dict() == stored
     assert parse_underwriting_form(FormData([])) == {}
     assert parse_underwriting_form(FormData([("source_uw_vacancy_floor_pct", "150")])) == {}
+
+
+def test_sizing_tests_fields() -> None:
+    """FOLLOWUPS 285 slice 3: how the lender tests the loan's size. The
+    untouched boxes store nothing; what is stored is what the engine reads."""
+    from app.engines.sizing_tests import read_sizing_tests
+    from app.services.model_builder_forms.capital_module import parse_sizing_tests_form
+
+    form = FormData([
+        ("source_st_payment", "amortizing"), ("source_st_amort_years", "35"),
+        ("source_st_rate_addon_pct", "0.25"), ("source_st_appraised_value", "$41,500,000"),
+        ("source_st_value_cap", "purchase_price"),
+    ])
+    stored = parse_sizing_tests_form(form)
+    assert stored == {"payment": "amortizing", "amort_years": 35, "rate_addon_pct": 0.25,
+                      "appraised_value": 41500000.0, "value_cap": "purchase_price"}
+    assert read_sizing_tests({"sizing_tests": stored}).as_dict() == stored
+    assert parse_sizing_tests_form(FormData([])) == {}
+    # The usual payment: the years and the added rate have nothing to apply to.
+    assert parse_sizing_tests_form(FormData([
+        ("source_st_payment", ""), ("source_st_amort_years", "35"),
+        ("source_st_rate_addon_pct", "0.25"), ("source_st_value_cap", ""),
+    ])) == {}
+    assert parse_sizing_tests_form(FormData([("source_st_appraised_value", "0")])) == {}

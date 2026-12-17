@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slice 1 (annual fees on a loan's balance) LIVE 12-17. Next: slice 2, the lender's own NOI. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) built 12-17. Next: slice 4, replacement reserve opening deposit + tax escrow. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -120,7 +120,7 @@ dscr_capped / dual_constraint blocks ~4640-4800) -- a per-loan underwriting
 NOI for sizing only. Then slice 3: value = lesser of appraised and cost for
 the LTV test, sizing-rate add-on, amortizing payment during IO.
 
-### Slice 2 (outline areas 1 + 2): lender NOI + lender presets -- BUILT 12-17, gate + release pending
+### Slice 2 (outline areas 1 + 2): lender NOI + lender presets -- LIVE 12-17 (d49f47504; drawer fix b566367be)
 
 Branch `finance/freddie-noi` (same worktree). Engine
 `app/engines/underwriting_noi.py` (`source.underwriting` -> bridge written to
@@ -143,7 +143,38 @@ terms + its Source Vehicle, so a Freddie structure reaches a one-click deal
 only when the template's debt type points at the saved preset (it does when
 the template was saved from a deal set up with that preset).
 
-NEXT: slice 3 = Freddie senior sizing (outline area 3): typed appraised value
-and value = lesser of appraised and total acquisition cost for the LTV test;
-sizing on the amortizing payment during an IO period; optional sizing-rate
-add-on. Same sizer blocks (`noi_sizing / cap rate` is the value today).
+Found by the first live browser run (fixed b566367be): the loan form closes
+the drawer after ANY successful request inside it, so "Save preset" saved the
+preset and shut the drawer before its confirmation could be read. The button
+now stops its after-request event; the browser test removes its presets even
+when a check fails (two leftover "E2E preset ..." rows from the failed runs
+are swept by its next run).
+
+### Slice 3 (outline area 3): the lender's own sizing tests -- BUILT 12-17, gate + release pending
+
+Branch `finance/freddie-sizing` (same worktree). Engine
+`app/engines/sizing_tests.py` (`source.sizing_tests` -> `source.sizing_summary`).
+- Coverage on a level paying-down payment (`payment: "amortizing"`), at the
+  test rate = loan rate + counted yearly fees + `rate_addon_pct`, over
+  `amort_years`. Fees go INSIDE the rate here (the outline's "sizing rate"),
+  not on top of the payment as in the as-paid test. With the every-year test,
+  each paying year is tested on twelve test payments.
+- Value for loan-to-value: `appraised_value` replaces NOI / cap rate;
+  `value_cap` = `purchase_price` (Acquisition-category use lines) or
+  `all_costs` (the sizer's total uses) makes it a lesser-of.
+- Summary of what each test allowed and which one set the loan, shown in the
+  drawer ("How the lender tests the loan's size").
+FINANCIAL_MODEL 2.19. Tests: `tests/engines/test_sizing_tests.py` (12),
+form / preset / drawer render tests, E2E `test_debt_drawer_sizing_tests_roundtrip`.
+A preset keeps the tests but not the appraised value.
+
+To check when the Guide text arrives (placeholders until then, all settings):
+(a) Guide 10.18 "total acquisition cost" -- purchase price only, or price plus
+closing costs? Both readings are a pick today. (b) Whether the Freddie sizing
+rate really folds every fee into the rate, or adds some on top. (c) No
+combined senior + junior loan-to-value test yet (slice 5, with the juniors).
+
+NEXT: slice 4 (outline area 8) = replacement reserve opening deposit and the
+tax escrow (funded at close, released when the exemption arrives). Builds on
+the reserve settings from 250 B (FINANCIAL_MODEL section 3) and
+`capex_reserve_per_unit_annual`.

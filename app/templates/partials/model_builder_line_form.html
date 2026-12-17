@@ -1234,6 +1234,63 @@ function ulTimingChanged(val) {
       </details>
     </div>
   </div>
+  {# The lender's own sizing tests (FOLLOWUPS 285 slice 3): how coverage and
+     loan-to-value are tested. They move the tests, never the payments. #}
+  {%- set _st = src.get('sizing_tests') if src.get('sizing_tests') is mapping else {} -%}
+  {%- set _sts = src.get('sizing_summary') if src.get('sizing_summary') is mapping else none -%}
+  <div class="form-row" data-testid="sizing-tests-row">
+    <div class="form-field">
+      <details {% if _st %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">How the lender tests the loan's size{% if _st %} (on){% endif %}</summary>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          <label style="font-size:13px">Coverage is tested on
+            <select class="form-select" name="source_st_payment" data-testid="st-payment">
+              <option value="" {% if _st.get('payment') != 'amortizing' %}selected{% endif %}>The payment the loan makes</option>
+              <option value="amortizing" {% if _st.get('payment') == 'amortizing' %}selected{% endif %}>A level paying-down payment</option>
+            </select>
+          </label>
+          <label style="font-size:13px">Paydown years for that test
+            <input class="form-input" type="number" name="source_st_amort_years" step="1" min="1" max="60"
+                   data-testid="st-amort_years" value="{{ _st.get('amort_years') or '' }}" placeholder="blank = the loan's">
+          </label>
+          <label style="font-size:13px">Rate added for that test (%)
+            <input class="form-input" type="number" name="source_st_rate_addon_pct" step="0.01" min="0" max="10"
+                   data-testid="st-rate_addon_pct" value="{{ _st.get('rate_addon_pct') if _st.get('rate_addon_pct') is not none else '' }}" placeholder="e.g. 0.25">
+          </label>
+          <label style="font-size:13px">Appraised value ($)
+            <input class="form-input" type="number" name="source_st_appraised_value" step="1" min="0"
+                   data-testid="st-appraised_value" value="{{ _st.get('appraised_value') | int if _st.get('appraised_value') is not none else '' }}" placeholder="blank = NOI at the cap rate">
+          </label>
+          <label style="font-size:13px">Value no higher than
+            <select class="form-select" name="source_st_value_cap" data-testid="st-value_cap">
+              <option value="" {% if not _st.get('value_cap') %}selected{% endif %}>— no cap —</option>
+              <option value="purchase_price" {% if _st.get('value_cap') == 'purchase_price' %}selected{% endif %}>The purchase price</option>
+              <option value="all_costs" {% if _st.get('value_cap') == 'all_costs' %}selected{% endif %}>All of the deal's costs</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-hint">A level paying-down payment: the lender tests coverage as if the loan paid principal from day one, even in interest-only years, at this loan's rate plus the yearly fees that count in coverage plus the added rate. The loan still pays on its own terms. The value is used by the loan-to-value test: a typed appraisal replaces NOI at the cap rate, and a cap keeps it at or under what was paid. Leave all as they are for the usual tests.</div>
+        {% if _sts %}
+        {%- set _basis_words = {'appraised': 'the appraised value', 'cap_rate': 'NOI at the cap rate', 'purchase_price': 'the purchase price', 'all_costs': "all of the deal's costs"} -%}
+        {%- macro _st_row(key, lbl) %}
+        {% if _sts.get(key) is not none %}
+        <tr {% if _sts.get('binding') == key %}style="font-weight:600"{% endif %}>
+          <td style="padding:1px 16px 1px 0">{{ lbl }}{% if _sts.get('binding') == key %} — sets the loan{% endif %}</td>
+          <td style="text-align:right">{{ _sts.get(key) | float | currency }}</td>
+        </tr>
+        {% endif %}
+        {% endmacro -%}
+        <table data-testid="sizing-summary" style="font-size:13px;margin-top:6px;border-collapse:collapse">
+          {{ _st_row('gap_fill', 'What the deal needs') }}
+          {{ _st_row('dscr', 'Coverage at ' ~ ('%.2f' | format(_sts.get('dscr_min') or 0)) ~ 'x of ' ~ ((_sts.get('noi') or 0) | float | currency) ~ ' NOI allows'
+                     ~ (' (tested at ' ~ ('%.2f' | format(_sts.get('test_rate_pct'))) ~ '% over ' ~ _sts.get('test_amort_years') ~ ' years)' if _sts.get('test_payment') == 'amortizing' else '')) }}
+          {{ _st_row('ltv', 'Loan-to-value at ' ~ ('%g' | format(_sts.get('ltv_pct') or 0)) ~ '% of ' ~ ((_sts.get('value') or 0) | float | currency) ~ ' (' ~ _basis_words.get(_sts.get('value_basis'), 'value') ~ ') allows') }}
+        </table>
+        <div class="form-hint">From the last compute. The smallest of these is the loan, before rounding.</div>
+        {% endif %}
+      </details>
+    </div>
+  </div>
   {# Funding limit (FOLLOWUPS 250 F): the most of one cost group this loan may pay. #}
   {%- set _fc = (src.get('fund_caps') or [{}])[0] if src.get('fund_caps') is sequence else {} -%}
   {%- set _fc_group = (_fc.get('buckets') or [''])[0] if _fc else '' -%}
@@ -1888,7 +1945,7 @@ function ulTimingChanged(val) {
                   hx-include="#save-preset-name" hx-target="#save-preset-status" hx-swap="innerHTML"
                   hx-on::after-request="event.stopPropagation()">Save preset</button>
         </div>
-        <div id="save-preset-status" class="form-hint" role="status">Saves the loan as it was last saved: rate, coverage, yearly fees, the lender's NOI floors and payment terms, not the amount or this property's dollar figures. Pick the preset in Deal Setup and a new deal gets the same loan. An existing name is updated.</div>
+        <div id="save-preset-status" class="form-hint" role="status">Saves the loan as it was last saved: rate, coverage and how the lender tests it, yearly fees, the lender's NOI floors and payment terms, not the amount or this property's dollar figures. Pick the preset in Deal Setup and a new deal gets the same loan. An existing name is updated.</div>
       </div>
     </div>
   </div>

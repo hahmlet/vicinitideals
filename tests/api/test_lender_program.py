@@ -28,10 +28,12 @@ SOURCE = {
     "annual_fees": FEES,
     "underwriting": {"vacancy_floor_pct": 5.0, "replacement_reserve_per_unit": 300.0,
                      "property_tax_annual": 185000.0, "noi_override_annual": 700000.0},
+    "sizing_tests": {"payment": "amortizing", "amort_years": 35, "rate_addon_pct": 0.25,
+                     "appraised_value": 41500000.0, "value_cap": "purchase_price"},
     # Engine output from this deal's last compute:
     "loan_cost": {"all_in_tic_pct": 5.6}, "coverage_by_year": [{"year": 1}],
     "underwriting_noi": {"underwritten_noi": 1.0}, "binding_constraint": "dscr",
-    "dscr_binding_year": 3,
+    "dscr_binding_year": 3, "sizing_summary": {"binding": "dscr"},
 }
 CARRY = {"schedule": [{"label": "IO", "carry_type": "io_only",
                        "duration": {"type": "months", "months": 84}, "rate_pct": 5.4},
@@ -50,6 +52,9 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
         "interest_rate_pct": 5.4, "amort_term_years": 35, "dscr_min": 1.25, "ltv_pct": 80,
         "auto_size": True, "dscr_test": "every_year", "par_round_to": 5000, "annual_fees": FEES,
         "underwriting": {"vacancy_floor_pct": 5.0, "replacement_reserve_per_unit": 300.0},
+        # How the lender tests the loan travels; this property's appraisal does not.
+        "sizing_tests": {"payment": "amortizing", "amort_years": 35, "rate_addon_pct": 0.25,
+                         "value_cap": "purchase_price"},
     }
     assert carry["schedule"] == CARRY["schedule"]
     assert carry["payments"] == {"interest_every_months": 6, "principal_every_months": 12,
@@ -57,17 +62,23 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
     assert exit_cfg == {"exit_type": "full_payoff"}
     assert SOURCE["amount"] == "9500000" and "linked_factor" in CARRY["payments"]  # inputs untouched
     assert program_summary(src) == [
-        "2 yearly fees (0.67% a year)", "lender's own NOI rules", "coverage tested every year"]
+        "2 yearly fees (0.67% a year)", "lender's own NOI rules", "lender's sizing tests",
+        "coverage tested every year"]
     assert program_summary({"interest_rate_pct": 6}) == []
+    # A loan whose only sizing setting was the appraisal leaves no block behind.
+    only_value, _c, _e = program_from_loan({"sizing_tests": {"appraised_value": 1.0}}, None, None)
+    assert only_value == {}
 
 
 @pytest.mark.unit
 def test_a_settings_edit_keeps_the_program_extras() -> None:
     existing = {"interest_rate_pct": 5.4, "dscr_min": 1.25, "annual_fees": FEES,
-                "underwriting": {"vacancy_floor_pct": 5.0}}
+                "underwriting": {"vacancy_floor_pct": 5.0},
+                "sizing_tests": {"payment": "amortizing"}}
     edited = keep_program_keys({"interest_rate_pct": 5.9, "dscr_min": 1.3, "auto_size": True}, existing)
     assert edited == {"interest_rate_pct": 5.9, "dscr_min": 1.3, "auto_size": True,
-                      "annual_fees": FEES, "underwriting": {"vacancy_floor_pct": 5.0}}
+                      "annual_fees": FEES, "underwriting": {"vacancy_floor_pct": 5.0},
+                      "sizing_tests": {"payment": "amortizing"}}
     assert keep_program_keys({"interest_rate_pct": 6}, {"interest_rate_pct": 5}) == {"interest_rate_pct": 6}
     assert keep_program_keys(None, None) is None
 

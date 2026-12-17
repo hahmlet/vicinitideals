@@ -1207,21 +1207,83 @@ estimate has neither. The result is written to `source.underwriting_noi`:
 a fixed-amount loan with settings shows no bridge. In NOI income mode there
 are no streams or lines to measure floors against: the reserve, the tax
 figure, the other deduction and the override still apply. Value for the
-loan-to-value test is still `NOI / cap rate` (an appraised value and the
-lesser-of-cost rule are the next slice).
+loan-to-value test is the lender's `NOI / cap rate` unless the loan sets its
+own (§2.19).
 
 **Lender presets.** A loan's settings — rate, coverage, yearly fees (§2.17),
-these floors, payment terms — can be saved from the debt drawer as a Source
+these floors, the sizing tests (§2.19), payment terms — can be saved from the debt drawer as a Source
 Vehicle preset (`app/services/lender_program.py`; the organization's for an
 org admin, the user's own otherwise). The amount, engine output and one
-property's dollar figures (the tax figure, the other deduction, a typed NOI)
-are left out. Deal Setup copies a picked preset whole into the loan it
+property's dollar figures (the tax figure, the other deduction, a typed NOI,
+an appraised value) are left out. Deal Setup copies a picked preset whole into the loan it
 creates, so the next deal's loan is sized the same way; editing the preset
 in Settings keeps the extras.
 
 **In the app:** debt drawer → "Lender's own NOI for sizing this loan" (six
 boxes and, after a compute, the bridge) and "Save this loan's settings as a
 lender preset".
+
+### 2.19 The lender's own sizing tests (Dec 2026, FOLLOWUPS 285)
+
+The sizer takes the lesser of the funding gap, a coverage test and a
+loan-to-value test (§2.7, §2.8). By default coverage is tested on the payment
+the loan really makes and the value is the lender's NOI at the cap rate. A
+lender may test differently; any debt Source can say how on
+`source.sizing_tests` (engine `app/engines/sizing_tests.py`; generic, every
+figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `payment` | `"amortizing"`: test coverage on a level paying-down payment, even while the loan pays interest only or on a custom calendar. Absent: the payment the loan makes |
+| `amort_years` | paydown term of that test payment (absent: the loan's own, else 30) |
+| `rate_addon_pct` | added to the rate for that test only |
+| `appraised_value` | a typed value; replaces `NOI / cap rate` |
+| `value_cap` | `"purchase_price"` or `"all_costs"`: the value is no higher than that cost |
+
+**Defaults change nothing.** No block, or nothing set, and every test runs
+exactly as before. `amort_years` and `rate_addon_pct` mean nothing without
+`payment: "amortizing"` and are dropped.
+
+**The tests move; the payments do not.** These settings are read only inside
+`_auto_size_debt_modules`. The loan's schedule, its cash debt service, its
+yearly fees, the reserves the sizer funds and the reported DSCR are untouched,
+so a loan sized on a paying-down test while it pays interest only reports
+coverage above its floor in those years.
+
+**The test payment** (`_sizing_test_payment`). Test rate = the loan's
+operating rate + the yearly fees that count in coverage (§2.17,
+`counts_in_coverage`) + `rate_addon_pct`. Test payment = the level monthly
+payment at that rate over the paydown term. The fees are INSIDE the rate (the
+agency "sizing rate" method), so they are not added to the payment again as
+they are for an as-paid test. The coverage cap is then closed-form,
+`P = (NOI / DSCR − fixed debt service) / (12 × test payment per $)`, in
+`dscr_capped` and `dual_constraint`. With the every-loan-year test (§2.8.1)
+each paying year's own debt service is replaced by twelve test payments, so
+the binding year is the tested year with the lowest NOI. NOI is the lender's
+(§2.18) when the loan has underwriting settings.
+
+**The value** (`_sizing_value`). The typed appraisal when there is one,
+otherwise the lender's `NOI / cap rate`; with `value_cap`, the lesser of that
+and the cost named. Purchase price = the use lines in the Acquisition cost
+category. All costs = the sizer's own total of uses. Used wherever the sizer
+tests loan-to-value: always in `dual_constraint`; in `dscr_capped` and
+`gap_fill` when `source.ltv_pct` is set.
+
+**What each test allowed.** A loan with sizing tests gets
+`source.sizing_summary` from every compute: `gap_fill`, `dscr`, `ltv` (the
+loan each test allows, whole dollars, before par rounding; null when a test
+does not apply), `binding`, `noi`, `dscr_min`, `value`, `value_basis`
+(`appraised` / `cap_rate` / `purchase_price` / `all_costs`), `ltv_pct`,
+`test_payment`, and for the paying-down test `test_rate_pct` and
+`test_amort_years`.
+
+**Limits, for now.** Only engine-sized (auto-sized) loans are tested. A
+linked issue (§2.14) is not tested as one combination. No test across senior
+and junior debt together (combined loan-to-value) yet.
+
+**In the app:** debt drawer → "How the lender tests the loan's size" (five
+settings and, after a compute, what each test allowed with the one that set
+the loan in bold).
 
 ---
 
