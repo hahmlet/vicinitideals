@@ -630,9 +630,20 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
                              "covers_up_to_rate_pct": 8.1, "noi_from": "year_after"},
     })
     plain = _debt_module(deal_model.id, label="Plain Loan")
-    session.add_all([short, fine, plain])
+    ticked = {"at_year": 10, "rate_pct": 7.0, "replace": True, "cost_pct": 1.0}
+    replaced = _debt_module(deal_model.id, label="Replaced Loan", source={
+        "interest_rate_pct": 6.0, "refi_test": ticked,
+        "refi_test_result": {**result, "replaced": {
+            "loan_month": 120, "new_loan": "8166800", "paid_down": "833200", "cost": "81668",
+            "rate_pct": 7.0, "amort_years": 30}},
+    })
+    late = _debt_module(deal_model.id, label="Late Loan", source={
+        "interest_rate_pct": 6.0, "refi_test": ticked, "refi_test_result": result,
+    })
+    session.add_all([short, fine, plain, replaced, late])
     await session.commit()
-    ids = {"short": str(short.id), "fine": str(fine.id), "plain": str(plain.id)}
+    ids = {"short": str(short.id), "fine": str(fine.id), "plain": str(plain.id),
+           "replaced": str(replaced.id), "late": str(late.id)}
 
     await _auth(client, user.id)
 
@@ -656,6 +667,10 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
     assert "any rate up to 5.91%" in html
     assert "its last year of NOI was used" in html
 
+    assert 'name="source_rt_replace"' in html and 'name="source_rt_cost_pct"' in html
+    assert 'data-testid="rt-replace" checked' not in html
+    assert 'data-testid="refi-replaced"' not in html and 'data-testid="refi-not-replaced"' not in html
+
     html = await drawer("fine")
     assert "It refinances, with this much to spare" in html and "$1,020,000" in html
     assert "Less property tax added" not in html and "last year of NOI" not in html
@@ -663,6 +678,17 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
     html = await drawer("plain")
     assert 'data-testid="refi-test-row"' in html
     assert 'data-testid="refi-test-result"' not in html
+
+    # Ticked to replace the loan on that date: the drawer says what the cash
+    # flow did, or that the date fell at or after the sale.
+    html = await drawer("replaced")
+    assert 'data-testid="rt-replace" checked' in html
+    assert 'data-testid="refi-replaced"' in html
+    assert "replaced after loan year 10 by a new loan of $8,166,800 at 7% over 30 years" in html
+    assert "$833,200 paid down in cash that month" in html
+    assert "$81,668 for the cost of the new loan" in html
+    html = await drawer("late")
+    assert 'data-testid="refi-not-replaced"' in html and 'data-testid="refi-replaced"' not in html
 
 
 async def test_debt_edit_form_renders_the_limits_across_all_the_loans(

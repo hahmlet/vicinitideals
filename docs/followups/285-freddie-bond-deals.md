@@ -474,7 +474,25 @@ AFTER THAT, in order:
    On the template deal the all-debt row runs under 1.00x in every year
    (the sponsor piece's interest is not covered by the cash): that is the
    structure, the sponsor piece is paid at the sale.
-2. The tender as a real cash event; forward commitment / enhancer change.
+2. The tender as a real cash event: BUILT 12-18 (not yet released). A tick
+   on the refinance check, "Also replace this loan with that new loan in
+   the cash flow on that date", plus the new loan's cost as a percent
+   (`refi_test.replace`, `refi_test.cost_pct`; default off, nothing moves).
+   When the date falls before the sale the loan is laid out month by month
+   and replaced: level monthly payments at the check's rate and years, the
+   shortfall paid down in cash when the check fails, the cost out that
+   month, the old loan's yearly fees ended, the reserves held with it handed
+   back that month, the sale repaying the new loan. FINANCIAL_MODEL 2.30.
+   Tests: `tests/engines/test_loan_replaced.py`, the pooled case in
+   `test_pooled_issue.py`, the template deal in
+   `tests/api/test_bond_template_build.py`, form / drawer tests, and the
+   slice 3 E2E ticks it. The template is NOT ticked (its hold is ten years,
+   the same as the commitment, and a build's sale date comes from the
+   timeline): Steph's call whether it should be. Limits: no cash-out; not
+   on a linked issue; the workbook's Loan Summary sheet still lists the
+   loan as issued.
+   STILL OPEN in this item: forward commitment / enhancer change (fees that
+   change at a milestone; check in with Steph first: outline slice 9).
 3. Several properties in one issue (Paddock Club & Fairways is the
    precedent); tax flags; variable rate.
 4. Parked: the escrow that is released back.

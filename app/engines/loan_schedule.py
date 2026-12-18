@@ -42,6 +42,12 @@ Conventions (match the rest of the engine):
   with the final scheduled interval (a balloon).
 * Pre-funded carry phases (interest reserve, capitalized interest) produce no
   payments here — their interest is funded up front exactly as today.
+* A phase may replace the loan (FOLLOWUPS 285, the loan refinanced when its
+  lender's commitment ends). ``pay_down_to`` on a resolved phase pays the
+  balance down to that figure in the phase's first month, outside debt
+  service (``ScheduleRow.paid_down``); ``plain_payments`` pays that phase as
+  a plain monthly mortgage whatever the loan's own payment terms are. No
+  phase carries either key unless the cash flow engine adds it.
 """
 
 from __future__ import annotations
@@ -166,6 +172,9 @@ class ScheduleRow:
     # principal payment. Sums to the payments over the loan's life.
     interest_accrued: Decimal = ZERO
     principal_set_aside: Decimal = ZERO
+    # Principal repaid in one sum when a phase replaces the loan with a
+    # smaller one. Not debt service: a capital event in that month.
+    paid_down: Decimal = ZERO
 
     @property
     def debt_service(self) -> Decimal:
@@ -269,8 +278,8 @@ def build_loan_schedule(
     pi_plan: list[Decimal] = []      # exact (unrounded) principal per installment
     pi_cum_exact = ZERO
     pi_cum_paid = ZERO
-    p_every = terms.principal_every_months
-    i_every = terms.interest_every_months
+    loan_terms = terms
+    plain_terms = PaymentTerms()
 
     def _phase_for(m: int) -> dict:
         for ph in phases:
@@ -284,6 +293,14 @@ def build_loan_schedule(
         ph = _phase_for(m)
         ct = str(ph.get("carry_type") or "none")
         rate = _dec(ph.get("rate_pct")) or _dec(base_rate_pct)
+        terms = plain_terms if ph.get("plain_payments") else loan_terms
+        p_every = terms.principal_every_months
+        i_every = terms.interest_every_months
+        if ph.get("pay_down_to") is not None and m == ph.get("start_loan_month"):
+            target = max(ZERO, _dec(ph.get("pay_down_to")))
+            if balance > target:
+                row.paid_down = _q(balance - target)
+                balance = target
 
         if ct in _PAYING_CARRY and balance > ZERO and rate > ZERO:
             _month_interest = balance * rate / HUNDRED / TWELVE

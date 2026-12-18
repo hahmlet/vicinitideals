@@ -375,3 +375,89 @@ async def test_the_workbook_carries_the_financing_tables(session):
     await session.flush()
     plain = load_workbook(BytesIO(await export_investor_workbook(sid, session)))
     assert financing_tables.SHEET_NAME not in plain.sheetnames
+
+
+@pytest.mark.asyncio
+async def test_the_senior_bonds_can_be_replaced_when_the_lenders_commitment_ends(session):
+    """FOLLOWUPS 285, the tender as a real cash event. Ticked on the senior
+    bonds with a date before the sale: from that month the cash flow pays the
+    new loan, the lender's yearly fees end, the reserve held with the bonds
+    comes back, the juniors are still paid from what is left, and the sale
+    repays what the new loan owes. The year-by-year table still adds up."""
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+
+    from app.engines.cashflow import compute_cash_flows
+    from app.engines.waterfall import compute_waterfall
+    from app.exporters import financing_tables
+    from app.exporters.investor_export import export_investor_workbook
+    from app.models.cashflow import CashFlow, CashFlowLineItem
+
+    _org, _user, project = await _build(session)
+    sid = project.scenario_id
+    label = "Senior bonds (credit enhanced)"
+
+    async def senior():
+        return (await session.execute(select(CapitalModule).where(
+            CapitalModule.scenario_id == sid, CapitalModule.label == label))).scalar_one()
+
+    async def rows():
+        return list((await session.execute(
+            select(CashFlow).where(CashFlow.scenario_id == sid).order_by(CashFlow.period))).scalars())
+
+    before = [Decimal(str(r.debt_service)) for r in await rows()]
+    loan = await senior()
+    # As built the date (year 10) is past this deal's sale: nothing is replaced.
+    assert "replaced" not in loan.source["refi_test_result"]
+    loan.source = {**loan.source, "refi_test": {**loan.source["refi_test"], "at_year": 4,
+                                                "replace": True, "cost_pct": 1}}
+    await session.flush()
+    for _ in range(2):
+        await compute_cash_flows(sid, session)
+    await compute_waterfall(session=session, deal_model_id=sid)
+    await session.commit()
+    session.expire_all()
+
+    loan = await senior()
+    replaced = loan.source["refi_test_result"]["replaced"]
+    par = Decimal(str(loan.source["amount"]))
+    # Still interest-only in year 4, so the new loan is the whole par.
+    assert replaced["loan_month"] == 48 and Decimal(replaced["new_loan"]) == par
+    assert replaced["paid_down"] == "0" and Decimal(replaced["cost"]) == (par / 100).quantize(Decimal("1"))
+
+    after = await rows()
+    sale = after[-1].period
+    paid = [Decimal(str(r.debt_service)) for r in after]
+    assert paid[:48] == before[:48]
+    assert all(p > b for p, b in zip(paid[48:sale], before[48:sale]))      # paying down at 6.5% now
+
+    items: dict[str, list] = {}
+    for li in (await session.execute(select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == sid))).scalars():
+        items.setdefault(li.label, []).append((li.period, Decimal(str(li.net_amount))))
+    assert items[f"{label} — replaced by a new loan"] == [(48, par)]
+    assert items[f"{label} — cost of the new loan"] == [(48, Decimal(replaced["cost"]))]
+    assert [p for p, _ in items["Operating Reserve — handed back"]] == [48]
+    assert max(p for p, _ in items[f"{label} — Credit enhancement and servicing"]) == 47
+    payoff = items[f"Loan Payoff Balance — {label}"][0][1]
+    assert Decimal("0") < payoff < par                                    # the new loan has paid down
+
+    # The juniors are still paid, and every dollar of each year is accounted for.
+    mods = {m.id: m.label for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == sid))).scalars()}
+    got: dict[str, Decimal] = {}
+    for r in (await session.execute(select(WaterfallResult).where(WaterfallResult.scenario_id == sid))).scalars():
+        name = mods.get(r.capital_module_id)
+        if name:
+            got[name] = got.get(name, Decimal("0")) + Decimal(str(r.cash_distributed or 0))
+    assert got.get("Mezzanine bonds A", 0) > 0, got
+    assert got.get("Subordinate bonds (sponsor's affiliate)", 0) > 0, got
+    assert abs(got.get(label, Decimal("0")) - payoff) < 1, got       # the sale repays the new loan
+    out = (await session.execute(
+        select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
+    assert out.yearly_cash["left_total"] == "0"
+
+    ws = load_workbook(BytesIO(await export_investor_workbook(sid, session)))[financing_tables.SHEET_NAME]
+    sheet = {str(r[0].value): r[1].value for r in ws.iter_rows() if r[0].value}
+    assert sheet["In the cash flow the loan is replaced that year by a new loan of"] == float(par)
+    assert sheet["Cost of the new loan"] == float(replaced["cost"])

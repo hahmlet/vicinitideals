@@ -85,7 +85,9 @@ from app.engines.underwriting_noi import (
     underwrite as _uw_underwrite,
 )
 from app.engines.refi_test import (
+    plan_replacement as _plan_replacement,
     read_refi_test as _read_refi_test,
+    read_replacement as _read_replacement,
     run_refi_test as _run_refi_test,
 )
 from app.engines import issue_summary as _issue_summary
@@ -821,7 +823,9 @@ async def _compute_project_cashflow(
     # two-phase DS constants and handled per-period instead.
     _schedule_module_ids: set = set()
     for _scm in capital_modules:
-        if _is_debt_cm(_scm) and _effective_carry_schedule(_scm):
+        if _is_debt_cm(_scm) and (
+            _effective_carry_schedule(_scm) or _replacement_for(_scm) is not None
+        ):
             _schedule_module_ids.add(_scm.id)
 
     construction_debt_monthly = _sum_debt_service(
@@ -837,9 +841,10 @@ async def _compute_project_cashflow(
     for _scm in capital_modules:
         if _scm.id not in _schedule_module_ids:
             continue
-        if _has_custom_payments(_scm.carry or {}):
-            # Custom payment calendar / amortization shape: lay the loan out
-            # month by month (lumpy payments, rounded principal, payoff).
+        if _has_custom_payments(_scm.carry or {}) or _replacement_for(_scm) is not None:
+            # Custom payment calendar / amortization shape, or a loan replaced
+            # when its lender's commitment ends: lay the loan out month by
+            # month (lumpy payments, rounded principal, the new loan, payoff).
             for _abs_m, _ds in _custom_payment_schedule_ds(
                 _scm, phases, _milestone_month_map, _total_months
             ).items():
@@ -1153,6 +1158,8 @@ async def _compute_project_cashflow(
                     _pp_pct = _to_decimal(_pp_src.get("prepay_penalty_pct"))
                     if _pp_pct <= ZERO or _pp_src.get("is_bridge"):
                         continue
+                    if _replacement_for(_pp_cm) is not None:
+                        continue  # the loan this penalty belonged to is gone by the sale
                     _pp_amt = _to_decimal(_pp_src.get("amount"))
                     # Voluntary float-earnings paydowns reduce the effective
                     # principal driving the balloon and prepay calc. The cash
@@ -1341,6 +1348,11 @@ async def _compute_project_cashflow(
     _release_reserve_funds(
         deal_uuid, capital_modules, use_lines, cash_flow_rows,
         net_cash_flow_series, line_item_rows, phases,
+    )
+    # A loan replaced when its lender's commitment ends (FOLLOWUPS 285): what
+    # is paid down and what the new loan costs go out in that month.
+    _book_loan_replacements(
+        deal_uuid, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows, phases,
     )
     # The replacement reserve as an account: planned capital items are paid
     # from its balance and what is left returns with the sale (FOLLOWUPS 290).
@@ -2606,9 +2618,14 @@ def _reserve_holding_loan(capital_modules: list):
 
 
 def _payoff_row(module, capital_modules: list, cash_flow_rows: list, phases: list | None):
-    """The month a loan is paid off: the first month of the loan that
+    """The month a loan is paid off: the month it is replaced when its
+    lender's commitment ends, else the first month of the loan that
     refinances it, else the sale month, else the last month."""
     sale = next((r for r in cash_flow_rows if r.period_type == PeriodType.exit), cash_flow_rows[-1])
+    rep = _replacement_for(module)
+    if rep is not None and phases is not None:
+        at = _loan_start_abs_month(module, phases) + rep.loan_month
+        return next((r for r in cash_flow_rows if r.period >= at), sale)
     vehicle, retirer = _resolve_vehicle(module, capital_modules)
     if vehicle == "source" and retirer is not None and phases is not None:
         at = _loan_start_abs_month(retirer, phases)
@@ -3551,26 +3568,123 @@ def _custom_ds_factor(module) -> Decimal | None:
     return ZERO
 
 
+def _replacement_for(module):
+    """The new loan that takes this loan's place when its lender's commitment
+    ends (``source.refi_test_result.replaced``, written after sizing by
+    ``_write_refi_tests``), or None: the default."""
+    if not _is_debt_cm(module):
+        return None
+    return _read_replacement(getattr(module, "source", None))
+
+
+def _with_replacement(resolved: list[dict], module) -> list[dict]:
+    """A resolved carry schedule with the loan replaced from its month on:
+    the phases before that month as they are, then one phase of plain level
+    monthly payments at the new loan's rate and term (paid down first when
+    the new loan is smaller). Unchanged for a loan that is not replaced."""
+    rep = _replacement_for(module)
+    if rep is None:
+        return resolved
+    kept: list[dict] = []
+    for p in resolved:
+        if int(p.get("start_loan_month") or 0) >= rep.loan_month:
+            break
+        kept.append(dict(p))
+    if kept:
+        kept[-1]["end_loan_month"] = rep.loan_month
+    else:
+        kept.append({"start_loan_month": 0, "end_loan_month": rep.loan_month,
+                     "carry_type": "none", "rate_pct": None, "amort_term_years": None, "label": ""})
+    kept.append({
+        "start_loan_month": rep.loan_month, "end_loan_month": None, "carry_type": "pi",
+        "rate_pct": float(rep.rate_pct), "amort_term_years": rep.amort_years,
+        "label": "New loan", "plain_payments": True, "pay_down_to": rep.pay_down_to,
+    })
+    return kept
+
+
+def _paid_schedule(module, phases: list, mm: dict, n_months: int, principal: Decimal | None = None):
+    """The loan laid out month by month as the cash flow pays it: on its own
+    payment terms (the default monthly P&I when it has none), and replaced
+    by the new loan when its lender's commitment ends."""
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    if principal is None:
+        principal = _to_decimal(src.get("amount") or 0)
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    resolved = _with_replacement(
+        _resolve_carry_schedule(schedule, mm, _loan_start_abs_month(module, phases)), module,
+    )
+    return _build_loan_schedule(
+        principal=principal, phases=resolved, n_months=max(0, n_months),
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms(),
+    )
+
+
+def _book_loan_replacements(
+    deal_uuid, capital_modules: list, cash_flow_rows: list, net_cash_flow_series: list,
+    line_item_rows: list, phases: list,
+) -> None:
+    """Book each replaced loan's refinance in its month: the new loan (for
+    the record), and as cash out what was paid down because the new loan is
+    smaller and what the new loan cost to arrange. The payments themselves
+    already follow the new loan. Mutates the rows."""
+    if not cash_flow_rows:
+        return
+    mm = _build_milestone_month_map(phases)
+    for m in capital_modules:
+        rep = _replacement_for(m)
+        if rep is None:
+            continue
+        at = _loan_start_abs_month(m, phases) + rep.loan_month
+        row = next((r for r in cash_flow_rows if r.period == at), None)
+        principal = _to_decimal((getattr(m, "source", None) or {}).get("amount") or 0)
+        if row is None or principal <= ZERO:
+            continue
+        sched = _paid_schedule(m, phases, mm, rep.loan_month + 1, principal)
+        if len(sched.rows) <= rep.loan_month:
+            continue
+        owed = sched.balance_after(rep.loan_month - 1, principal)
+        paid_down = sched.rows[rep.loan_month].paid_down
+        loan = getattr(m, "label", "") or "Loan"
+        base = {"phase": row.period_type.value, "capital_module_id": str(getattr(m, "id", ""))}
+        line_item_rows.append(_expense_line_item(
+            deal_uuid, row.period, LineItemCategory.capital_event,
+            f"{loan} — replaced by a new loan", _q(owed - paid_down),
+            {**base, "direction": "informational", "detail": "loan_replaced",
+             "balance_repaid": float(owed), "rate_pct": float(rep.rate_pct),
+             "amort_years": rep.amort_years},
+        ))
+        for label, amount, detail in (
+            (f"{loan} — paid down when it was replaced", paid_down, "loan_replaced_paid_down"),
+            (f"{loan} — cost of the new loan", rep.cost, "loan_replaced_cost"),
+        ):
+            amount = _q(amount)
+            if amount < ONE:
+                continue
+            row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) - amount)
+            idx = cash_flow_rows.index(row)
+            net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) - amount)
+            line_item_rows.append(_expense_line_item(
+                deal_uuid, row.period, LineItemCategory.capital_event, label, amount,
+                {**base, "direction": "outflow", "detail": detail},
+            ))
+
+
 def _custom_payment_schedule_ds(
     module, phases: list, milestone_month_map: dict[str, int], total_months: int,
 ) -> dict[int, Decimal]:
-    """Absolute-month debt service for a loan with custom payment terms."""
+    """Absolute-month debt service for a loan laid out month by month:
+    custom payment terms, or a loan replaced when its lender's commitment
+    ends."""
     src = getattr(module, "source", None) or {}
     principal = Decimal(str(src.get("amount") or 0))
     if principal <= ZERO:
         return {}
     start_abs = _loan_start_abs_month(module, phases)
-    resolved = _resolve_carry_schedule(
-        _effective_carry_schedule(module), milestone_month_map, start_abs
-    )
-    sched = _build_loan_schedule(
-        principal=principal,
-        phases=resolved,
-        n_months=max(0, total_months - start_abs),
-        base_rate_pct=src.get("interest_rate_pct") or (getattr(module, "carry", None) or {}).get("io_rate_pct"),
-        base_amort_years=src.get("amort_term_years"),
-        terms=_payment_terms_from_carry(getattr(module, "carry", None) or {}),
-    )
+    sched = _paid_schedule(module, phases, milestone_month_map, total_months - start_abs, principal)
     # The cash flow books the monthly set-aside toward each payment (bond-fund
     # deposits), not the lumpy payment on its due date: the engine treats a
     # month's positive cash flow as distributable, so a coupon month must not
@@ -3627,22 +3741,13 @@ def _loan_payoff_fractions(module, phases: list) -> tuple[Decimal, dict[str, flo
     principal = _to_decimal(src.get("amount"))
     if principal <= ZERO:
         return None
-    carry = getattr(module, "carry", None) or {}
     hold_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
     start_abs = _loan_start_abs_month(module, phases)
     months = max(0, hold_months - start_abs)
     year_ends = range(12, hold_months, 12)
     if months == 0:
         return Decimal("1"), {str(p): 1.0 for p in year_ends}
-    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
-    resolved = _resolve_carry_schedule(schedule, _build_milestone_month_map(phases), start_abs)
-    terms = _payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms()
-    sched = _build_loan_schedule(
-        principal=principal, phases=resolved, n_months=months,
-        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
-        base_amort_years=src.get("amort_term_years"),
-        terms=terms,
-    )
+    sched = _paid_schedule(module, phases, _build_milestone_month_map(phases), months, principal)
     bal = sched.balance_after(months - 1, principal)
     # Period p is absolute month p (0-based); a sale at its end repays the
     # balance after loan month p - start (the whole principal before the
@@ -3689,6 +3794,10 @@ def _scheduled_operation_ds(
             total += _period_ds_from_schedule_phase(
                 operation_phase, principal, base_rate, base_amort
             )
+        elif not carry.get("schedule"):
+            # A loan set up in the simple form that is laid out month by
+            # month only because it is replaced later: its own operating payment.
+            total += _sum_debt_service([module], is_construction=False)
     return total
 
 
@@ -4098,7 +4207,10 @@ def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> d
             continue
         start_abs, charges = _loan_fee_charges(m, phases, mm)
         loan = getattr(m, "label", None) or "Loan"
+        rep = _replacement_for(m)
         for loan_month, items in charges.items():
+            if rep is not None and loan_month >= rep.loan_month:
+                continue  # the yearly fees end with the loan they were charged on
             for fee, amount in items:
                 amount = _q(amount)
                 if amount > ZERO:
@@ -4420,6 +4532,17 @@ def _write_refi_tests(
             cap_rate_default=cap_default if cap_default > ZERO else None,
         )
         result["noi_from"] = "last_projected_year" if beyond else "year_after"
+        # The loan replaced in the cash flow on that date, when asked for and
+        # the date falls before the sale (the sale repays the loan otherwise).
+        replaced = _plan_replacement(test, result)
+        _payments = (getattr(m, "carry", None) or {}).get("payments") or {}
+        if (
+            replaced is not None
+            and start_abs + months < sum(p.months for p in phases if p.period_type != PeriodType.exit)
+            and not src.get("is_bridge")
+            and not (_payments.get("linked_issue") or _payments.get("linked_factor"))
+        ):
+            result["replaced"] = replaced
         src["refi_test_result"] = result
         m.source = src
 

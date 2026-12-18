@@ -332,6 +332,10 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     page.fill(f'{_D} [data-testid="rt-at_year"]', "10")
     page.fill(f'{_D} [data-testid="rt-rate_pct"]', "7")
     page.fill(f'{_D} [data-testid="rt-added_tax_annual"]', "18500")
+    # ... and to replace the loan in the cash flow on that date, at a cost.
+    assert not page.locator(f'{_D} [data-testid="rt-replace"]').is_checked()
+    page.check(f'{_D} [data-testid="rt-replace"]')
+    page.fill(f'{_D} [data-testid="rt-cost_pct"]', "1.5")
     stack = f'{_D} [data-testid="stack-tests-row"]'
     assert page.locator(f"{stack} details").get_attribute("open") is None
     page.click(f"{stack} summary")
@@ -359,6 +363,8 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert float(page.locator(f'{_D} [data-testid="rt-rate_pct"]').input_value()) == 7
     added_tax = page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()
     assert float(added_tax.replace(",", "")) == 18500
+    assert page.locator(f'{_D} [data-testid="rt-replace"]').is_checked()
+    assert float(page.locator(f'{_D} [data-testid="rt-cost_pct"]').input_value()) == 1.5
     assert "(on)" in page.locator(f"{stack} summary").inner_text().lower()
     assert page.locator(f"{stack} details").get_attribute("open") is not None
     assert page.locator(f'{_D} [data-testid="sk-tax-status"]').input_value() == "tax_exempt"

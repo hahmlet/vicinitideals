@@ -1490,6 +1490,14 @@ function ulTimingChanged(val) {
           {{ _rt_in('added_tax_annual', 'Property tax to add ($ a year, today)', 'e.g. full tax', '1') }}
         </div>
         <div class="form-hint">A check, not a change: on that date the balance still owed is compared with the loan a new lender would make on that year's NOI. Use a cautious rate, and add the full property tax if an exemption could end. Needs the year and the rate; leave both blank for no check.</div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px 10px;margin-top:8px;align-items:end">
+          <label style="font-size:13px;display:flex;gap:6px;align-items:center">
+            <input type="checkbox" name="source_rt_replace" value="1" data-testid="rt-replace" {% if _rt.get('replace') %}checked{% endif %}>
+            Also replace this loan with that new loan in the cash flow on that date
+          </label>
+          {{ _rt_in('cost_pct', 'Cost of the new loan (% of it)', 'blank = none') }}
+        </div>
+        <div class="form-hint">Ticked, and when that date falls before the sale: from then on the cash flow pays the new loan (level monthly payments at the rate and years above) in place of this one. The new loan is the balance still owed, or the most the check allows when that is less; the rest is paid down in cash that month. This loan's yearly fees end, and a reserve held with it comes back that month. Unticked, this loan runs unchanged to the sale.</div>
         {% if _rtr %}
         <table data-testid="refi-test-result" style="font-size:13px;margin-top:6px;border-collapse:collapse">
           <tr><td style="padding:1px 16px 1px 0">Still owed at the end of loan year {{ _rtr.get('year') }}</td><td style="text-align:right">{{ (_rtr.get('balance') or 0) | float | currency }}</td></tr>
@@ -1509,6 +1517,12 @@ function ulTimingChanged(val) {
             {% endif %}
           </tr>
         </table>
+        {% set _rpl = _rtr.get('replaced') if _rtr.get('replaced') is mapping else none %}
+        {% if _rpl %}
+        <div class="form-hint" data-testid="refi-replaced" style="color:var(--text, inherit)">In the cash flow this loan is replaced after loan year {{ ((_rpl.get('loan_month') or 0) | int) // 12 }} by a new loan of {{ (_rpl.get('new_loan') or 0) | float | currency }} at {{ '%g' | format(_rpl.get('rate_pct') or 0) }}% over {{ _rpl.get('amort_years') }} years{% if ((_rpl.get('paid_down') or 0) | float) > 0 %}, with {{ (_rpl.get('paid_down') or 0) | float | currency }} paid down in cash that month{% endif %}{% if ((_rpl.get('cost') or 0) | float) > 0 %}, and {{ (_rpl.get('cost') or 0) | float | currency }} for the cost of the new loan{% endif %}.</div>
+        {% elif _rt.get('replace') %}
+        <div class="form-hint" data-testid="refi-not-replaced">This loan is not replaced in the cash flow: that date is at or after the sale, so the sale repays it.</div>
+        {% endif %}
         <div class="form-hint">From the last compute.{% if _rtr.get('covers_up_to_rate_pct') is not none %} On coverage alone the balance refinances at any rate up to {{ '%.2f' | format(_rtr.get('covers_up_to_rate_pct')) }}%.{% else %} On coverage alone the balance would not refinance at any rate.{% endif %}{% if _rtr.get('noi_from') == 'last_projected_year' %} The projection ends before that year, so its last year of NOI was used.{% endif %}</div>
         {% endif %}
       </details>

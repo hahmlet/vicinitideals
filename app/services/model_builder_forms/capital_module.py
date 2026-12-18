@@ -195,7 +195,7 @@ def parse_sizing_tests_form(form) -> dict:
 
 _REFI_TEST_FIELDS = (
     "at_year", "rate_pct", "amort_years", "dscr_min", "ltv_pct", "cap_rate_pct",
-    "added_tax_annual",
+    "added_tax_annual", "cost_pct",
 )
 
 
@@ -210,6 +210,8 @@ def parse_refi_test_form(form) -> dict:
         value = _fd(str(form.get(f"source_rt_{key}") or "").replace(",", "").replace("$", "").strip())
         if value is not None:
             raw[key] = float(value)
+    if str(form.get("source_rt_replace") or "").strip().lower() in ("1", "true", "on", "yes"):
+        raw["replace"] = True
     test = read_refi_test({"refi_test": raw})
     return test.as_dict() if test is not None else {}
 

@@ -252,6 +252,12 @@ def test_refi_test_fields() -> None:
     # A rate without a year (or the other way round) is no check.
     assert parse_refi_test_form(FormData([("source_rt_rate_pct", "7")])) == {}
     assert parse_refi_test_form(FormData([("source_rt_at_year", "10")])) == {}
+    # Replacing the loan on that date is a tick; its cost only counts when ticked.
+    base = [("source_rt_at_year", "10"), ("source_rt_rate_pct", "7"), ("source_rt_cost_pct", "1.5")]
+    assert parse_refi_test_form(FormData(base)) == {"at_year": 10, "rate_pct": 7.0}
+    ticked = parse_refi_test_form(FormData(base + [("source_rt_replace", "1")]))
+    assert ticked == {"at_year": 10, "rate_pct": 7.0, "replace": True, "cost_pct": 1.5}
+    assert read_refi_test({"refi_test": ticked}).as_dict() == ticked
 
 
 def test_stack_test_fields() -> None:

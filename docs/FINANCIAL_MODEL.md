@@ -1332,12 +1332,13 @@ dollars so the table adds up.
 `covers_up_to_rate_pct` (the highest rate, to 0.01%, at which coverage alone
 still refinances the balance; null when none does), `noi_from`.
 
-**Not modelled.** The tender itself: the cash flow does not replace the loan
-at that date (a real mid-hold refinance is §2.10). The check answers "could
-it", so a deal can be judged before the structure is committed.
+**The check alone moves nothing.** It answers "could it", so a deal can be
+judged before the structure is committed. Replacing the loan in the cash flow
+on that date is a separate tick on the same block: §2.30.
 
 **In the app:** debt drawer → "Can it be refinanced when the lender's
-commitment ends?" (seven settings and, after a compute, the answer).
+commitment ends?" (seven settings and, after a compute, the answer; the tick
+and the cost of the new loan sit under them).
 
 ### 2.21 Junior bonds paid as bond documents pay them (Dec 2026, FOLLOWUPS 285)
 
@@ -1857,6 +1858,71 @@ dollars (no escalation).
 **In the app:** Operating Expenses tab → "Replacement reserve account"
 (opening deposit, a row per planned item); the account table shows there
 after a Calculate. Per property.
+
+---
+
+### 2.30 A loan replaced when its lender's commitment ends (Dec 2026, FOLLOWUPS 285)
+
+The tender as a real cash event. Two more keys on `source.refi_test` (§2.20):
+
+| Key | Meaning |
+|---|---|
+| `replace` | `true`: on the test date the loan the test describes takes this loan's place in the cash flow. Default false: the test stays an output and nothing moves. |
+| `cost_pct` | what the new loan costs to arrange, percent of its amount (read only with `replace`; default none). |
+
+**When it applies.** `_write_refi_tests` adds `replaced` to
+`source.refi_test_result` when `replace` is set, something is owed on the
+date, and the date (loan start + `at_year × 12` months) falls **before** the
+sale month. At or after the sale the sale repays the loan and nothing is
+replaced. Not applied to a bridge, a loan paid from leftover cash, or a
+member of a linked issue (§2.14).
+
+```
+new loan   = min(balance owed on the date, what the test allows)     # whole dollars
+paid down  = balance owed − new loan                                  # 0 when the test passes
+cost       = new loan × cost_pct
+replaced   = {loan_month, new_loan, paid_down, cost, rate_pct, amort_years}
+```
+
+**What the cash flow does with it** (`_replacement_for`, `_with_replacement`,
+`_paid_schedule`, `_book_loan_replacements` in `app/engines/cashflow.py`;
+schedule support in `app/engines/loan_schedule.py`: a resolved phase with
+`pay_down_to` and `plain_payments`):
+
+- **Payments.** The loan is laid out month by month. Before the date it pays
+  exactly as it did. From the date it pays a plain level monthly payment on
+  the new loan at the test's `rate_pct` over `amort_years`, whatever the old
+  loan's payment calendar was.
+- **That month's one-time items** (capital events, booked after total project
+  cost so neither counts as a project cost): `<loan> — replaced by a new loan`
+  (informational, the new loan's amount), `<loan> — paid down when it was
+  replaced` (outflow, only when the new loan is smaller), `<loan> — cost of
+  the new loan` (outflow, only with a cost).
+- **Yearly fees** (§2.17) charged on the old loan end with it.
+- **Reserves.** The loan counts as paid off that month: the operating reserve
+  held with it (§2.27) and its own reserve fund (§2.28) come back then.
+- **At the sale** the payoff is what the new loan still owes
+  (`_loan_payoff_fractions`), and the old loan's prepayment penalty is not
+  charged.
+
+**What does not move.** Sizing, the coverage the loan was sized to, the
+loan cost summary (§2.16, the loan as issued) and the limits across the loans
+(§2.22) all still describe the loan as it closes, and so does the reported
+DSCR.
+
+**Several properties under one loan (§2.26).** Each property's share is
+replaced on its own answer; the issue's `replaced` record is their sum
+(`issue_summary._issue_refi`).
+
+**Limits.** No cash-out: the new loan is never larger than the balance owed.
+The workbook's Loan Summary sheet still lists the loan as issued; the
+Financing Tables sheet states the replacement.
+
+**In the app:** debt drawer → "Can it be refinanced when the lender's
+commitment ends?" → "Also replace this loan with that new loan in the cash
+flow on that date" and "Cost of the new loan (% of it)"; after a compute the
+drawer says what the cash flow did, or that the date fell at or after the
+sale.
 
 ---
 

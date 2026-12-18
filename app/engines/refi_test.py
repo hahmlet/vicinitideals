@@ -15,13 +15,26 @@ Settings live on the loan, ``CapitalModule.source["refi_test"]``:
       "ltv_pct": 75,             # optional: its loan-to-value limit ...
       "cap_rate_pct": 6.0,       # ... on NOI at this cap rate (default: the
                                  #     loan's or the deal's exit cap rate)
-      "added_tax_annual": 185000 # property tax to add to costs for the test,
+      "added_tax_annual": 185000,# property tax to add to costs for the test,
                                  # today's dollars (e.g. full tax if an
                                  # exemption could end)
+      "replace": true,           # also replace the loan in the cash flow on
+                                 #     that date (below); default false
+      "cost_pct": 1.0            # what the new loan costs to arrange, percent
+                                 #     of its amount (only with "replace")
     }
 
 ``at_year`` and ``rate_pct`` switch the test on; everything else is optional.
 No block = no test, and nothing else changes either way.
+
+**The loan replaced in the cash flow.** With ``replace`` set, and when the
+date falls before the sale, the test's answer also carries ``replaced``: the
+loan the test describes takes the old one's place from that month on. The new
+loan is the balance owed, or the most the test allows when that is less (the
+rest is paid down in cash that month). It pays level monthly payments at the
+test's rate and term, the old loan's yearly fees end, and the sale repays
+what the new loan still owes. ``plan_replacement`` builds that record and
+``read_replacement`` reads it back; the cash flow engine does the rest.
 
 Nothing here is specific to one lender.
 """
@@ -37,6 +50,8 @@ ZERO = Decimal("0")
 HUNDRED = Decimal("100")
 TWELVE = Decimal("12")
 _CENT = Decimal("0.01")
+#: Guard rail on the typed cost of arranging the new loan.
+MAX_COST_PCT = Decimal("20")
 
 
 def _dec(value: object) -> Decimal | None:
@@ -58,6 +73,8 @@ class RefiTest:
     ltv_pct: Decimal | None = None
     cap_rate_pct: Decimal | None = None
     added_tax_annual: Decimal | None = None
+    replace: bool = False
+    cost_pct: Decimal | None = None
 
     def as_dict(self) -> dict:
         """The set keys only, as plain numbers (what the loan stores)."""
@@ -68,6 +85,10 @@ class RefiTest:
             value = getattr(self, key)
             if value is not None:
                 out[key] = float(value)
+        if self.replace:
+            out["replace"] = True
+            if self.cost_pct is not None:
+                out["cost_pct"] = float(self.cost_pct)
         return out
 
 
@@ -87,6 +108,7 @@ def read_refi_test(source: dict | None) -> RefiTest | None:
 
     amort = _dec(raw.get("amort_years"))
     tax = _dec(raw.get("added_tax_annual"))
+    replace = raw.get("replace") is True or str(raw.get("replace") or "").lower() in ("1", "true", "on", "yes")
     return RefiTest(
         at_year=int(year), rate_pct=rate,
         amort_years=int(amort) if amort is not None and 1 <= amort <= 60 else 30,
@@ -94,6 +116,67 @@ def read_refi_test(source: dict | None) -> RefiTest | None:
         ltv_pct=within("ltv_pct", ZERO, HUNDRED),
         cap_rate_pct=within("cap_rate_pct", ZERO, Decimal("50")),
         added_tax_annual=tax if tax is not None and tax > ZERO else None,
+        replace=replace,
+        cost_pct=within("cost_pct", ZERO, MAX_COST_PCT) if replace else None,
+    )
+
+
+@dataclass(frozen=True)
+class Replacement:
+    """The new loan that takes a loan's place when its lender's commitment
+    ends. ``loan_month`` is the old loan's month the new one starts in
+    (0-based, so 120 after ten years). ``pay_down_to`` is set only when the
+    new loan is smaller than the balance: the balance is paid down to it in
+    cash that month."""
+
+    loan_month: int
+    new_loan: Decimal
+    rate_pct: Decimal
+    amort_years: int
+    pay_down_to: Decimal | None = None
+    cost: Decimal = ZERO
+
+
+def plan_replacement(test: RefiTest, result: dict) -> dict | None:
+    """The ``replaced`` record for a test's answer, or None when the loan is
+    not replaced (not asked for, or nothing is owed on that date). Whole
+    dollars, as the answer itself."""
+    if not test.replace:
+        return None
+    balance = _dec(result.get("balance"))
+    allowed = _dec(result.get("allowed"))
+    if balance is None or allowed is None or balance <= ZERO:
+        return None
+    new_loan = min(balance, max(ZERO, allowed))
+    cost = (new_loan * (test.cost_pct or ZERO) / HUNDRED).quantize(Decimal("1"))
+    return {
+        "loan_month": test.at_year * 12,
+        "new_loan": str(new_loan),
+        "paid_down": str(balance - new_loan),
+        "cost": str(cost),
+        "rate_pct": float(test.rate_pct),
+        "amort_years": test.amort_years,
+    }
+
+
+def read_replacement(source: dict | None) -> Replacement | None:
+    """Read ``source["refi_test_result"]["replaced"]`` (written by the cash
+    flow engine after sizing); None when the loan is not replaced."""
+    raw = ((source or {}).get("refi_test_result") or {}).get("replaced")
+    if not isinstance(raw, dict):
+        return None
+    month = _dec(raw.get("loan_month"))
+    new_loan = _dec(raw.get("new_loan"))
+    rate = _dec(raw.get("rate_pct"))
+    amort = _dec(raw.get("amort_years"))
+    if month is None or month < 1 or new_loan is None or rate is None or rate <= ZERO:
+        return None
+    paid_down = _dec(raw.get("paid_down")) or ZERO
+    return Replacement(
+        loan_month=int(month), new_loan=max(ZERO, new_loan), rate_pct=rate,
+        amort_years=int(amort) if amort is not None and amort >= 1 else 30,
+        pay_down_to=max(ZERO, new_loan) if paid_down > ZERO else None,
+        cost=max(ZERO, _dec(raw.get("cost")) or ZERO),
     )
 
 

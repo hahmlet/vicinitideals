@@ -537,3 +537,31 @@ async def test_a_reserve_fund_on_a_loan_two_properties_share(session: AsyncSessi
     share = fixed["junction"][("Senior", 0)] / fixed["amount"]["Senior"]
     assert _close(first, D("300000") * share, "2")
     assert first < second                                            # the bigger property holds more
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_loan_two_properties_share_is_replaced_as_the_two_apart_added_up(session: AsyncSession) -> None:
+    """FOLLOWUPS 285, the loan replaced when its lender's commitment ends:
+    each property's share is replaced on its own answer, so the issue's new
+    loan, its cost and what the sale repays are the two financed apart."""
+    refi = {"refi_test": {"at_year": 2, "rate_pct": 4.0, "dscr_min": 0.5, "replace": True, "cost_pct": 1}}
+    a = await _deal(session, [FIRST], senior=refi)
+    b = await _deal(session, [SECOND], senior=refi)
+    pooled = await _deal(session, [FIRST, SECOND], senior=refi)
+
+    def replaced(deal) -> dict:
+        return deal["source"]["Senior"]["refi_test_result"]["replaced"]
+
+    for deal in (a, b, pooled):
+        assert replaced(deal)["loan_month"] == 24 and replaced(deal)["paid_down"] == "0"
+    for key in ("new_loan", "cost"):
+        assert _close(D(replaced(pooled)[key]), D(replaced(a)[key]) + D(replaced(b)[key]), "3"), key
+    assert D(replaced(pooled)["new_loan"]) < pooled["amount"]["Senior"]       # two years paid down
+    # The sale repays what the new loans still owe.
+    assert _close(pooled["paid"]["Senior"], a["paid"]["Senior"] + b["paid"]["Senior"], "5")
+    assert pooled["paid"]["Senior"] < D(replaced(pooled)["new_loan"])
+    # Each property keeps its own record.
+    by_project = pooled["source"]["Senior"]["results_by_project"]
+    own = sorted(D(r["refi_test_result"]["replaced"]["new_loan"]) for r in by_project.values())
+    assert _close(sum(own), D(replaced(pooled)["new_loan"]), "2") and own[0] < own[1]

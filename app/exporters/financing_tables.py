@@ -280,6 +280,11 @@ def _refinance(w: _Writer, loan: Any) -> None:
     w.line("Result", ["It could be refinanced" if t.get("passes") else "It could not be refinanced in full"], bold=True)
     if t.get("covers_up_to_rate_pct") is not None:
         w.line("It would still work up to a rate of", [_num(t.get("covers_up_to_rate_pct"))], fmt=_PCT)
+    rep = t.get("replaced")
+    if isinstance(rep, dict):
+        w.line("In the cash flow the loan is replaced that year by a new loan of", [_num(rep.get("new_loan"))], bold=True)
+        w.line("Paid down in cash when it is replaced", [_num(rep.get("paid_down"))])
+        w.line("Cost of the new loan", [_num(rep.get("cost"))])
 
 
 def _yearly_cash(w: _Writer, table: dict) -> None:

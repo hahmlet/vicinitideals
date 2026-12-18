@@ -142,6 +142,16 @@ def _issue_refi(parts: list[dict | None]) -> dict | None:
     rates = [p.get("covers_up_to_rate_pct") for p in parts]
     out["covers_up_to_rate_pct"] = None if any(r is None for r in rates) else min(rates)
     out["noi_from"] = _same([p.get("noi_from") for p in parts], "last_projected_year")
+    # The loan replaced on that date: each property's share is replaced on
+    # its own answer, so the issue's record is their sum.
+    replaced = [p.get("replaced") for p in parts]
+    out.pop("replaced", None)
+    if all(isinstance(r, dict) for r in replaced):
+        rep = dict(replaced[0])
+        for key in ("new_loan", "paid_down", "cost"):
+            rep[key] = _added([r.get(key) for r in replaced])
+        if None not in (rep["new_loan"], rep["paid_down"], rep["cost"]):
+            out["replaced"] = rep
     return out
 
 

@@ -81,3 +81,24 @@ def test_clear_drops_only_the_by_property_keys():
     assert issue_summary.clear({"amount": "1"}) is None
     assert issue_summary.clear(None) is None
     assert issue_summary.clear({"amount": "1", "issue_summary": {}, "results_by_project": {}}) == {"amount": "1"}
+
+
+def test_a_loan_replaced_on_each_property_is_added_up_for_the_issue():
+    """FOLLOWUPS 285: each property's share is replaced on its own answer;
+    the issue shows their sum, and nothing when one property's is not."""
+    def part(balance: str, allowed: str, replaced: dict | None) -> dict:
+        out = {"year": 10, "balance": balance, "noi": "100000", "added_tax": "0", "noi_tested": "100000",
+               "allowed_dscr": allowed, "allowed_ltv": None, "value": None, "allowed": allowed,
+               "binding": "dscr", "covers_up_to_rate_pct": 7.0, "noi_from": "year_after"}
+        if replaced is not None:
+            out["replaced"] = {"loan_month": 120, "rate_pct": 6.5, "amort_years": 30, **replaced}
+        return out
+
+    a = part("1000000", "1200000", {"new_loan": "1000000", "paid_down": "0", "cost": "10000"})
+    b = part("3000000", "2500000", {"new_loan": "2500000", "paid_down": "500000", "cost": "25000"})
+    pooled = issue_summary._issue_refi([a, b])
+    assert pooled["replaced"] == {"loan_month": 120, "rate_pct": 6.5, "amort_years": 30,
+                                  "new_loan": "3500000", "paid_down": "500000", "cost": "35000"}
+    assert (pooled["balance"], pooled["allowed"], pooled["shortfall"]) == ("4000000", "3700000", "300000")
+    assert a["replaced"]["new_loan"] == "1000000"          # the properties' own records are untouched
+    assert "replaced" not in issue_summary._issue_refi([a, part("3000000", "2500000", None)])
