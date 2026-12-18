@@ -2,7 +2,7 @@
 
 **Tags:** [Claude] [scan: NO -- speed and robustness only; answers unchanged] (offered 2026-12-18, Steph's idea)
 
-**Status:** APPROVED (Steph 2026-12-18: go if Primary agrees; Primary agreed 12-18). Build after rel21b's
+**Status:** BUILT on flats/pool-heavy-292 (2026-12-18): `pool.HOG_GB` 3.5, `--pool-hogs` (default the driver), and the pool's chunks cut for its offered slots (rel21b's 23-h first chunk; relaunched with --processes 29 at 13:56Z). Next: gate, merge, then raise the laptops' slots at launch. Was: APPROVED (Steph 2026-12-18: go if Primary agrees; Primary agreed 12-18). Build after rel21b's
 first hours under 287. Version: memory-heavy lots (last peak > ~3 GB, or area estimate when unbooked) ONLY on
 the main server (137, lends 7 -- Steph's standing number, unchanged); 137 joins the small lots when they
 are done; then raise the laptops' slots.

@@ -728,3 +728,117 @@ def test_a_busy_screener_says_what_it_holds_before_its_chunk_ends(tmp_path):
         assert len(seen[1].done) == 3
     finally:
         backend.close()
+
+
+# --- memory hogs to the main server (FOLLOWUPS 292) -------------------------------------
+
+
+class WatchedPool(FakePool):
+    """A fake pool that remembers which lots each machine was given."""
+
+    def __init__(self, machines: dict, **kw):
+        super().__init__(machines, **kw)
+        self.given: list[tuple[str, list[int]]] = []
+
+    def submit(self, slot: Slot, chunk) -> None:
+        super().submit(slot, chunk)
+        self.given.append((slot.node, [i for i, _ in chunk.items]))
+
+
+#: About 40 acres: a lot the area estimate puts past :data:`pool.HOG_GB`.
+HOG_AREA = 40 * 43560.0
+
+
+def hogs_and_small(hogs: int, small: int) -> list[dict]:
+    return ([{"TLID": f"H{i}", "area_sqft": HOG_AREA} for i in range(hogs)]
+            + [{"TLID": f"S{i}", "area_sqft": 4000.0} for i in range(small)])
+
+
+def test_a_forty_acre_lot_is_a_memory_hog_and_a_small_one_is_not():
+    rows = hogs_and_small(1, 1)
+    assert batch.make_chunk(0, [0], rows).need >= pool.HOG_GB > batch.make_chunk(1, [1], rows).need
+
+
+def test_memory_hogs_go_only_to_the_machines_named_for_them(tmp_path):
+    rows = hogs_and_small(4, 40)
+    fake = WatchedPool({"137": {"slots": 1, "speed": 1.0}, "laptop": {"slots": 3, "speed": 1.0}})
+    report, order, _, _ = run(fake, rows, tmp_path, chunk_size=2, hogs=("137",))
+    assert sorted(order) == list(range(len(rows)))  # every lot kept once
+    hog_lots = {i for i, r in enumerate(rows) if r["TLID"].startswith("H")}
+    assert {node for node, lots in fake.given if hog_lots & set(lots)} == {"137"}
+    # the laptop was kept busy on the small lots meanwhile ...
+    assert any(node == "laptop" for node, _ in fake.given)
+    # ... and the server joined them once its hogs were done
+    assert any(node == "137" and not hog_lots & set(lots) for node, lots in fake.given)
+
+
+def test_without_a_hog_machine_in_the_pool_any_machine_takes_the_hogs(tmp_path):
+    rows = hogs_and_small(2, 6)
+    fake = WatchedPool({"laptop": {"slots": 2, "speed": 1.0}})
+    _, order, _, _ = run(fake, rows, tmp_path, chunk_size=2, hogs=("137",))
+    assert sorted(order) == list(range(len(rows)))
+
+
+def test_with_no_hog_machines_named_any_machine_takes_the_hogs(tmp_path):
+    rows = hogs_and_small(3, 0)
+    fake = WatchedPool({"137": {"slots": 1, "speed": 50.0}, "laptop": {"slots": 3, "speed": 1.0}})
+    run(fake, rows, tmp_path, chunk_size=1)
+    assert any(node == "laptop" for node, _ in fake.given)
+
+
+def test_a_slow_hog_is_not_copied_to_a_machine_that_may_not_take_it(tmp_path):
+    rows = hogs_and_small(1, 0)
+    fake = WatchedPool({"137": {"slots": 1, "speed": 1000.0}, "laptop": {"slots": 2, "speed": 1.0}})
+    report, order, _, _ = run(fake, rows, tmp_path, chunk_size=1, hogs=("137",), tail_min=1.0)
+    assert order == [0]
+    assert report.tail_copies == 0
+    assert [node for node, _ in fake.given] == ["137"]
+
+
+def test_screen_rows_cuts_the_chunks_for_the_slots_the_pool_offers(tmp_path):
+    # rel21b (2026-12-18): planned for one process, its costliest fifty lots
+    # were one chunk of 23 hours on one worker.
+    rows = rows_of(200)
+    seen: list[int] = []
+    fake = FakePool({"137": {"slots": 4, "speed": 1.0}})
+
+    def hook(chunks, rows_, keep, chunk_of, numbers, b, book):
+        seen.append(len(chunks))
+        return pool.run_pool(chunks, rows_, fake, STAMP, keep, chunk_of, numbers, b, where=tmp_path,
+                             clock=fake.clock, poll=1.0, log=lambda *_: None)
+
+    hook.slots = lambda: 16
+    parts = tmp_path / "parts"
+    parts.mkdir()
+    frame, _, _ = batch.screen_rows(rows, parts, processes=1, chunk_size=50, init=lambda: None, initargs=(),
+                                    pool=hook, log=lambda *_: None)
+    assert len(frame) == 200
+    assert seen == [len(batch.plan(rows, processes=16, chunk_size=50))]
+    assert seen[0] > len(batch.plan(rows, processes=1, chunk_size=50))
+
+
+def test_the_ray_backend_counts_the_slots_its_machines_offer(monkeypatch):
+    backend, _, _, ray = _ray_backend(monkeypatch)
+    ray.nodes = lambda: [
+        {"NodeID": "a", "Alive": True, "NodeManagerHostname": "lot-analysis", "Resources": {"CPU": 14.0}},
+        {"NodeID": "b", "Alive": True, "NodeManagerHostname": "pool-laptop", "Resources": {"CPU": 14.0}},
+        {"NodeID": "c", "Alive": False, "NodeManagerHostname": "treehouse", "Resources": {"CPU": 6.0}},
+    ]
+    backend._caps = {"lot-analysis": 7}
+    assert backend.offered() == 7 + 14
+    backend._max = 10
+    assert backend.offered() == 10
+
+
+@pytest.mark.parametrize("argv, hogs", [
+    ([], None),  # the driver's own machine
+    (["--pool-hogs", "lot-analysis", "--pool-hogs", "r720"], ["lot-analysis", "r720"]),
+    (["--pool-hogs", "any"], []),  # every machine
+])
+def test_the_bridge_names_the_machines_the_memory_hogs_go_to(tmp_path, monkeypatch, argv, hogs):
+    from flats.ingest import quadfit
+
+    seen: dict = {}
+    monkeypatch.setattr(quadfit, "run", lambda out, **kw: seen.update(kw))
+    assert quadfit.main(["--out", str(tmp_path / "new"), "--pool", "auto", "--no-cache", *argv]) == 0
+    assert seen["pool_hogs"] == hogs
