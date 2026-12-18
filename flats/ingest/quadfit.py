@@ -4001,13 +4001,19 @@ def court_setback_lines(
                 break
     out: list[tuple[float, float, float, float, float]] = []
     seen: set[tuple[float, float, float, float]] = set()
-    if s.lot.edges is not None:
-        for e in s.lot.edges.edges:
+    # A corner the plan named a front on (Portland 33.910: the shortest
+    # street line) has one front; the other street is its side street.
+    lot_edges = s.lot.edges
+    named = getattr(s, "front_deg", None)
+    if lot_edges is not None and named is not None and is_corner(lot_edges):
+        lot_edges = name_front(lot_edges, float(named))
+    if lot_edges is not None:
+        for e in lot_edges.edges:
             line = (e.x1, e.y1, e.x2, e.y2)
             if e.cls is EdgeClass.front and not e.alley and line not in seen:
                 seen.add(line)
                 out.append((*line, front))
-    for edges in (s.lot.edges, getattr(s, "street_edges", None)):
+    for edges in (lot_edges, getattr(s, "street_edges", None)):
         if edges is None:
             continue
         for e in edges.edges:
@@ -4015,7 +4021,7 @@ def court_setback_lines(
             if e.cls not in (EdgeClass.front, EdgeClass.street_side) or e.alley or line in seen:
                 continue
             seen.add(line)
-            need = cut.for_edge(e) if cut is not None and edges is s.lot.edges else side
+            need = cut.for_edge(e) if cut is not None and edges is lot_edges else side
             if need > 0:
                 out.append((*line, float(need)))
     return tuple(out)

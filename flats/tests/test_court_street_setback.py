@@ -222,6 +222,39 @@ def test_the_side_street_takes_the_envelope_cut_where_one_was_made() -> None:
     s.envelope = SimpleNamespace(setbacks=Setbacks(street_side_ft=5.0))
     assert court_setback_lines(s) == ((*NORTH, 15.0), (*EAST, 15.0))
 
+
+def test_a_corner_the_plan_named_a_front_on_has_one_front() -> None:
+    """Both street lines read as fronts until the plan names one
+    (``Screened.front_deg``; Portland 33.910, the shortest street line):
+    then the other is the side street, held to its own setback under a
+    front-only number."""
+    both = LotEdges(
+        Tier.corner,
+        (
+            Edge(*NORTH, 76.0, 0.0, F),
+            Edge(*EAST, 115.0, 90.0, F),
+            Edge(76.0, 0.0, 0.0, 0.0, 76.0, 0.0, R),
+            Edge(0.0, 0.0, 0.0, 115.0, 115.0, 90.0, S),
+        ),
+        (0.0, 90.0),
+        191.0,
+        1.0,
+    )
+    front = _Rules(
+        {
+            "parking_street_setback_ft": 10,
+            "parking_street_setback_front_only": True,
+            "setback_street_side_ft": 0,
+        }
+    )
+    s = _plan(front, _court(20), edges=both)
+    s.front_deg = None
+    assert court_setback_lines(s) == ((*NORTH, 10.0), (*EAST, 10.0))
+    s.front_deg = 0.0
+    assert court_setback_lines(s) == ((*NORTH, 10.0),)
+    s.front_deg = 90.0
+    assert court_setback_lines(s) == ((*EAST, 10.0),)
+
 def test_alleys_are_not_streets() -> None:
     alley = LotEdges(
         Tier.corner,

@@ -1601,6 +1601,11 @@ UNEXPRESSIBLE: dict[str, int] = {
     "parking_parallel_aisle_two_way_ft": 21,
     "parking_parallel_stall_length_ft": 22,
     "parking_parallel_stall_width_ft": 22,
+    # New on 2026-12-17 (lane court-setback, rel20 move-read 1S2E17BD08000): the parking
+    # setback stated of the front lot line only (PCC 33.266.120.C.2, Canby 16.41.050), read
+    # by the FLATS bridge's drawn-court hold (quadfit.court_setback_lines). quadfit has no
+    # column for it.
+    "parking_street_setback_front_only": 6,
 }
 
 
