@@ -407,8 +407,22 @@ the session; verify before relying on it):
   junction row with amount 0; check its `auto_size` default (true) does not
   turn a percent-of-price piece into an engine-sized one.
 
-Build order: (1) a two-property engine test with the bond template's
-shape, through cash flow + waterfall, to prove or kill each point above;
+DONE 12-17 (step 1 + the waterfall fixes; FINANCIAL_MODEL 2.26;
+`tests/engines/test_pooled_issue.py`): sizing was already right (pooled =
+the two properties apart, added up; the summed amount does survive). The
+waterfall was wrong for any deal with 2+ properties and is fixed: interest
+/ fees / preferred return built up once per ROW (N times a month), the
+payoff share at sale was re-applied to what an earlier sale row left
+unpaid, and found money was read from one arbitrary property and added
+once per row. Live effect: no live deal has a leftover-cash loan or
+pref-bearing equity; the one live deal with a shared loan ("Combined
+Pool", 8 properties, Raymond James Bond) repays it in full at sale so its
+payoff is unchanged; but its found money (two properties: $92,891 in month
+13, $271,509 in month 19) will be counted once each from the next
+Calculate, where before it was one property's amount once per row. Told
+Steph.
+
+Build order: (1) DONE, above;
 (2) fix what it shows, smallest change first; (3) per-property results +
 whole-issue summary on the loan; (4) the add-a-property path and Build
 for a second OM; (5) docs, gate, deploy.

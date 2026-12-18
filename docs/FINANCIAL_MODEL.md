@@ -1568,6 +1568,53 @@ handed out less paid (zero when the last tier takes the remainder).
 
 **In the app:** Owner's profit panel → "Where each year's cash goes".
 
+### 2.26 Several properties under one issue (Dec 2026, FOLLOWUPS 285)
+
+One deal, several properties (Projects), one shared set of loans. The
+sizing side is the "Shared Sources" design at the top of this document:
+each property sizes its own share of every shared loan on its own numbers,
+and the loan is the sum. That holds for all three ways a loan's amount is
+set (§2.23): the senior by each property's own lender tests, a percent of
+each property's own purchase price, the gap junior by each property's own
+costs. Proven by `tests/engines/test_pooled_issue.py`: a deal over two
+properties equals the two financed apart, added up.
+
+**The waterfall, a month at a time (changed Dec 2026).** A deal with N
+properties has N cash flow rows a month. Per month, in this order:
+
+1. The month's money is put in for every row that ran short (capital
+   calls), in row order.
+2. Interest on loans paid from leftover cash, the fee behind such a loan
+   and preferred return on equity build up **once** (before: once per row,
+   so N times a month).
+3. Found money: every property's `found_money_periods` for the month is
+   added up and released once, with the month's first row (before: one
+   arbitrary property's amount, once per row).
+4. Each row's cash goes through the tiers. Loan and equity balances are
+   shared, so what one row leaves unpaid the next row meets: a loan's
+   share of leftover cash over the month's rows equals its share of the
+   month's cash.
+5. What lapses (non-cumulative interest and fees) does so after the
+   month's last row, and not in a month with a sale row.
+
+**Payoff at sale.** A scheduled loan's payoff (`payoff_fraction` of what
+it funded) is worked out the first time a sale row reaches it and paid
+down by each sale row (`ModuleState.exit_due`). Before, the fraction was
+applied again to whatever an earlier sale row left unpaid, which overpaid
+an amortizing shared loan. One sale row (every single-property deal): the
+same number as before.
+
+**What one issue has only one of.** The fee behind a junior loan (§2.21)
+is one fee for the issue, where two separate deals would each pay one.
+
+**Limits.** Properties that sell in different months: the whole shared
+loan is still due at the first sale (no release price per property yet).
+A row's leftover cash is not netted against another property's shortfall
+in the same month. A loan's result keys (`sizing_summary`,
+`coverage_by_year`, `underwriting_noi`, `refi_test_result`,
+`stack_test_result`, `loan_cost`) hold the last property computed.
+`total_project_cost` in the waterfall reads one property's outputs row.
+
 ---
 
 ## 3. Reserves
