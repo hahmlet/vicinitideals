@@ -554,3 +554,12 @@ AFTER THAT, in order:
    template; the junior piece has no reserve fund of its own.
 4. Still open from the outline: tax flags and variable rate (slice 10).
 5. Parked: the escrow that is released back.
+6. Offered to Steph 12-18 (third question), not started: the outline's second
+   proof, rebuilding the CDC of Oregon working structure as a test deal
+   (`freddie-ce-bible/11-cdco-v6-financing-sketch.md`: senior about $9.5M on
+   the Alcoves, Tower forward about $4.35M, junior about $4.0M, one issue
+   over three properties; then `12-cdco-v6-plus-p4.md`). Every piece it needs
+   is live (several properties under one issue, the forward, juniors,
+   reserves). A test in `tests/`, like the Crenshaw rebuild; nothing on
+   production. Operating numbers come from the v6 pro forma named in the
+   sketch.
