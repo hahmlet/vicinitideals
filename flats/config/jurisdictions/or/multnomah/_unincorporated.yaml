@@ -5466,6 +5466,15 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -5889,6 +5898,15 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -6253,6 +6271,15 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -6601,6 +6628,15 @@ zones:
     parking_street_setback_ft:
       value: 10
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
@@ -7071,6 +7107,15 @@ zones:
     parking_street_setback_ft:
       value: 10
       cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"

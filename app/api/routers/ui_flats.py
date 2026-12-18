@@ -3036,7 +3036,7 @@ _REASON_WORDS = {
     "DRIVEWAY_SPACING_UNREAD": "the city keeps new driveways a set distance from corners by street type, and the street types or corners here could not be read to show the driveway clears",
     "PARKING_SETBACK_DOUBT": "fits the neighbour district's quadplex setback but the parking court may also owe the larger single-house setback, a question still open",
     "REAR_COURT_SHORT": "the parking court as drawn stands closer to the line opposite the front than the rear yard the city keeps parking out of",
-    "COURT_FRONT_YARD": "the parking court as drawn stands in a front yard, between the building and the street, and no other spot tried keeps it out",
+    "COURT_FRONT_YARD": "the parking court as drawn stands in a front yard (between the building and the street, or nearer a street than the code lets parking stand), and no other spot tried keeps it out",
     "VEHICLE_FAR_FROM_DOORS": "the city wants the driveway or parking brought within a set distance of the front doors (Canby: 50 ft), and as drawn some of the doors may be further than that",
     "CLOSER_LOOK_ALLEY_DRIVEWAY": "closer look: the lot is on an alley the parking may use, and the city keeps a driveway on an alley a set distance from the street corner (Canby: 50 ft), which no map shows",
     "CLOSER_LOOK_PLAN_DENSITY": "closer look: as four townhouses, the homes may sit in an existing planned development whose approved density caps how many townhouses the lot may hold (Wilsonville), and no map shows those plans",

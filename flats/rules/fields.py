@@ -208,6 +208,7 @@ _LABELS: dict[str, str] = {
     "parking_max_per_unit": "max. parking per unit",
     "parking_min_per_unit": "min. parking per unit",
     "parking_street_setback_ft": "min. parking setback from street",
+    "parking_street_setback_front_only": "parking setback from the front lot line only",
     "quadplex_allowed": "fourplex allowed",
     "type_i_max_buildable_sqft": "largest buildable area on the quick (Type I) review",
     "type_i_density_escape_du_per_acre": "density that keeps a bigger lot on the quick (Type I) review",
@@ -2243,8 +2244,25 @@ _F: tuple[FieldDef, ...] = (
         "parking rather than trimming it. That is the field carried with "
         "`same_as` rather than a typed number -- see Value.same_as. The "
         "driveway reaching a rear court is not a parking area and is not "
-        "caught by this.",
+        "caught by this. The drawn court is held to it off every front lot "
+        "line and, unless `parking_street_setback_front_only` says otherwise "
+        "or the value is `same_as` a building setback, off a corner's side "
+        "street too (`flats.ingest.quadfit.court_setback_lines`).",
         False,
+    ),
+    FieldDef(
+        "parking_street_setback_front_only",
+        "bool",
+        "True where the code states `parking_street_setback_ft` of the FRONT "
+        "lot line only: Portland 33.266.120.C.2 (\"within the first 10 feet "
+        "from a front lot line, and on corner lots ... within the side street "
+        "setback\"), Canby 16.41.050 (A)(4)(b)(1) (\"from the front lot "
+        "line\"). A corner's side street is then held to its own building "
+        "setback on that line (the envelope's cut, else "
+        "`setback_street_side_ft`, else `setback_front_ft`), as Portland's "
+        "sentence asks. Absent: the number reaches every street lot line, as "
+        "the field says.",
+        None,
     ),
     FieldDef(
         "parking_building_buffer_ft",
@@ -3364,6 +3382,7 @@ OPTIONAL_FIELDS: frozenset[str] = frozenset(
         # A definition too: unread is the line opposite the front.
         "rear_lot_line_corner",
         "parking_street_setback_ft",
+        "parking_street_setback_front_only",
         "parking_building_buffer_ft",
         "parking_lot_line_buffer_ft",
         "parking_lot_line_buffer_doubt_ft",

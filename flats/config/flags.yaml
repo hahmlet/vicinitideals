@@ -449,7 +449,7 @@ types:
     approved_on: null
     raised_from: [REAR_COURT_SHORT]
   PARKING-COURT-FRONT-YARD:
-    description: "The drawn parking court stands between the building and a street the code makes a front, and no placement tried kept it out of the front yard"
+    description: "The drawn parking court stands between the building and a street the code makes a front, or nearer a street lot line than the code's parking setback (parking_street_setback_ft), and no placement tried kept it out of the front yard"
     kind: categorical
     risk: likely
     severity: 5
