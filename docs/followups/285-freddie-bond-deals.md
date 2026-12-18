@@ -598,7 +598,30 @@ AFTER THAT, in order:
    of their own interest (a placeholder); the existing-building template
    is left as it is (it matches the Crenshaw closing). BUILT 12-18, not
    yet released; the template must be re-seeded on the server with
-   --replace after the deploy. And "Add the fourth building": next.
+   --replace after the deploy. And "Add the fourth building": BUILT
+   12-18, not yet released - `12-cdco-v6-plus-p4.md` as the fourth test
+   of `tests/engines/test_cdco_rebuild.py` (P4 from the rev24 workbook's
+   own page, on a second forward). It matches the sketch: P4 senior
+   $9,874,821 with 80% of value binding (sketch $9.9M; coverage would
+   allow $10,047,769 against $10.05M), junior $8,102,525 ($8.05M), all
+   sources $32,132,244 ($32.1M), closing costs $1,066,848 ($1,070,000),
+   a year of junior interest $567,177 ($565,000), year 3 leftover cash
+   $509,556 ($506K), year 3 coverage on all debt 1.28x (1.28x), ten
+   years $6.71M ($6.5M). No engine change was needed.
+   FOUND, NOT FIXED (f): year 2 leftover cash is $263,504 against the
+   sketch's $133K. In the months a property in lease-up cannot cover its
+   senior payment (P4 $161,317 in year 2; the Tower about $142,000 in
+   year 1) the engine meets the shortfall from bond money not yet drawn:
+   `_set_aside_prefunded_interest` holds back that much of the interest
+   raised (its `room`), so sources still equal uses, but no cost line is
+   sized for those months (the Operating Deficit Reserve is operating
+   costs less rent, not the loan payment), and the deal is quietly short
+   by the shortfall. A lender would want it reserved. The fix on offer:
+   with a loan marked as issued at closing, size the lease-up reserve to
+   include the loan payments rent cannot cover, and set the whole
+   pre-funded interest aside. It applies to the live new-construction
+   template too (one property: the shortfall has no other cash to come
+   from). Offered to Steph 12-18.
    STILL OPEN: (c) The
    site sizes on income at closing; the sketch sized the Alcoves on next
    year's (about 4% more senior): which year the lender uses is a lender

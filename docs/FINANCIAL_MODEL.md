@@ -1812,6 +1812,19 @@ working structure of `freddie-ce-bible/11-cdco-v6-financing-sketch.md`
 commitment, one junior loan across all three, a grant) with generic
 settings and reads the engine's sizing, closing costs and yearly cash back
 against the sketch. Its module note lists what matches and what differs.
+Its last test adds the fourth building of `12-cdco-v6-plus-p4.md` (68 new
+units on a second forward commitment) and matches that sketch too.
+
+**Known gap: lease-up months a loan payment is not covered.** When a loan's
+interest is paid from the budget only until lease-up starts, the first
+lease-up months can earn less than the payment. The cash flow shows the
+shortfall and the waterfall draws it from sources not yet drawn in full;
+`_set_aside_prefunded_interest` leaves that much of the pre-funded interest
+un-set-aside (its `room`) so the sources still equal the uses. No cost line
+is sized for those months (the Operating Deficit Reserve is operating costs
+less rent, without the loan payment), so the deal is short by the shortfall
+without saying so: about $142,000 on the Tower and $161,000 on P4 in the
+rebuild. Not fixed yet (FOLLOWUPS 285).
 
 **In the app:** debt drawer → Amount → "This loan is issued in full at
 closing (bonds)...". Presets and templates keep it; the bond templates
