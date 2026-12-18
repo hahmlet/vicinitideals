@@ -10,8 +10,11 @@ city's code on 2026-07-27 and after:
   envelope (``carve_wkb``), and FLATS places the building on what is left.
 * ``kill`` -- the code makes everything there a hearing. Portland's
   environmental zones are the z overlay's triggers (``constrained_sites_overlay``,
-  33.418.030) and Milwaukie's Willamette Greenway is ``willamette_greenway_zone``;
-  both are use rules in the corpus.
+  33.418.030), a use rule in the corpus. Milwaukie's and Oregon City's
+  Willamette Greenways were kills until 2026-12-12, when Steph ruled a lot
+  needing the greenway permit YELLOW in both (rulings.yaml
+  2026-12-12-greenway-permit-yellow-*): they are flags now, below, and
+  Milwaukie's use rule on ``willamette_greenway_zone`` stays.
 * ``flag`` -- the code lets a house go up there, with a permit, a report,
   mitigation planting or a raised floor. Nothing is taken off the lot.
 
@@ -729,7 +732,7 @@ PERMITS: tuple[Permit, ...] = (
             f"within 200 ft of {source} (Clean Water Services' corridor reaches up to 200 ft "
             "from a stream or wetland on steep ground, and any one within 200 ft of the site, "
             "mapped or not, needs a site assessment: its Service Provider Letter decides it)",
-            "Clean Water Services Design and Construction Standards 1.03.65 (a Sensitive Area is "
+            "Clean Water Services Design and Construction Standards 1.03.68 (a Sensitive Area is "
             "any wetland, river, stream, spring, lake or pond), 3.02.2(a) ('If Water Quality "
             "Sensitive Areas appear on or within 200 feet of a site, a Simplified or Standard "
             "Site Assessment is required'), Table 3-1 (a corridor of 0 to 125 ft on ground under "
@@ -816,6 +819,16 @@ PERMITS: tuple[Permit, ...] = (
             ("state_riparian_medium_area", "a river's area"),
         )
     ),
+    # The same 100 ft along a lake, pond or reservoir: OAR 660-023-0090(1)'s
+    # riparian corridor holds a lake's water area (nhd-streams-207, 2026-12-13).
+    Permit(
+        "state_riparian_nhd_lake",
+        "within 100 ft of a lake, pond or reservoir on the federal water map (the state's "
+        "riparian setback where no riparian corridor programme is held)",
+        "OAR 660-046-0010(3)(a)(A)(iii) (100 ft along a riparian corridor where the city has "
+        "adopted no OAR 660-023-0090 regulations), and 660-023-0090(1) (a lake or pond's water "
+        "area is part of the corridor); the shore is not measured",
+    ),
     Permit(
         "estacada_currin_creek",
         "within 95 ft of Currin Creek's line on the federal stream map, its 70 ft from the "
@@ -834,6 +847,32 @@ PERMITS: tuple[Permit, ...] = (
         "a river's area on the federal stream map",
         "Estacada states no width outside Currin Creek; work in the channel is state "
         "removal-fill (ORS 196.810)",
+    ),
+    # The two city Willamette Greenways quadfit measures off each city's own
+    # map (FOLLOWUPS 42, 204 item 3). Steph 2026-12-12 (Duet batch 1, Q1.2,
+    # answer B): "both yellow for a closer look, matching the Clackamas
+    # greenway answer" (2026-11-28-clackamas-greenway-yellow-within-100ft).
+    # Oregon City's WRG closed the use until then and closes nothing now
+    # (oregon-city.yaml); Milwaukie's WG still makes the fourplex a
+    # conditional use (milwaukie.yaml, MMC 19.401.3), opened GREEN with
+    # CLEAR-OBJECTIVE inside the UGB, and this flag holds those lots YELLOW.
+    # A lot RED for anything else stays RED.
+    Permit(
+        "oregon_city_greenway",
+        "Oregon City's Willamette River Greenway overlay district reaches this lot: any new "
+        "building needs a greenway permit, decided on the city's considerations, and within "
+        "150 ft of low water on Planning Commission findings (Steph 2026-12-12: a closer look)",
+        "OCMC 17.48.050 (a Willamette River Greenway permit for all developments); 17.48.080 "
+        "(the considerations); 17.48.100 (compatibility review within 150 ft of low water); "
+        "ruling 2026-12-12-greenway-permit-yellow-oregon-city",
+    ),
+    Permit(
+        "milwaukie_greenway",
+        "Milwaukie's Willamette Greenway Zone reaches this lot: any new building is a greenway "
+        "conditional use (Steph 2026-12-12: a closer look)",
+        "MMC 19.401.3 (all development in the Willamette Greenway Zone is a conditional use); "
+        "19.401.5.D (a greenway conditional use for all development); ruling "
+        "2026-12-12-greenway-permit-yellow-milwaukie",
     ),
 )
 
@@ -1069,7 +1108,13 @@ TRACED: tuple[Traced, ...] = (
     # lot the greenway touches is the closer look: YELLOW, never GREEN, and
     # never RED (no ruling makes it so). The file is the city's adopted layer
     # unioned with the faces where the state's 1976 line runs upland of it;
-    # it says how.
+    # it says how. Since 2026-12-13 (FOLLOWUPS 263 D15) it also holds what the
+    # city's June 2023 greenway map, drawn "for use with" 4.500-4.515, puts in
+    # and the layer leaves out: 14.9 ac south of the river from Curry Dr to
+    # Illahee Ct (HOW map2023, EDGE_FT 22, scripts/flats_wilsonville_greenway_2023.py).
+    # Coordinator call 2026-12-13 (rulings.yaml
+    # 2026-12-13-wilsonville-greenway-yellow): YELLOW, as Steph's
+    # 2026-12-12 Oregon City and Milwaukie greenway rulings.
     Traced(
         "wilsonville_greenway",
         "Wilsonville's Willamette River Greenway reaches this lot: building here needs the "
@@ -1078,7 +1123,9 @@ TRACED: tuple[Traced, ...] = (
         "WDC 4.504 (the greenway boundary, the state's as defined on the city's zoning and "
         "comprehensive plan maps); 4.506 (uses permitted outright, no housing); 4.508 "
         "(all other underlying-zone uses by Greenway Conditional Use Permit); 4.510 (findings); "
-        "4.514(.04) (development set back at least 75 ft upland from the top of each bank)",
+        "4.514(.04) (development set back at least 75 ft upland from the top of each bank); "
+        "the city's Willamette River Greenway map, June 2023; ruling "
+        "2026-12-13-wilsonville-greenway-yellow (coordinator call)",
         jurisdiction="wilsonville",
         file="or/clackamas/wilsonville/willamette-river-greenway.geojson",
     ),
@@ -1255,13 +1302,23 @@ TRACED: tuple[Traced, ...] = (
     # there are HCAs on the lot or parcel, a Willamette and Tualatin River
     # Protection Area permit shall be required" (28.river-protection.txt#L75),
     # a quasi-judicial review (28.060, #L175) whose criteria are judgement
-    # (28.110.A.2 "avoided to the greatest degree possible") with one measured
-    # rule the screen does not measure: once on HCA land the house and its
-    # impermeable surfaces may total 5,000 sq ft (28.110.B.1-2). The judgement
-    # path alone would be GREEN with a flag inside the UGB
-    # (2026-10-15-clear-objective-green-flag); the unmeasured 5,000 sq ft cap
-    # makes it the closer look the other river greenways are: YELLOW, never
-    # GREEN, never RED. A lot in the protection area with no HCA on it needs
+    # (28.110.A.2 "avoided to the greatest degree possible") with measured
+    # rules the screen does not measure: the house kept off HCA land wherever
+    # 5,000 sq ft of non-HCA land exists for it and its paving (28.110.B.1,
+    # #L258), 15 ft back from the edge of the non-HCA land (28.110.C.1-3,
+    # #L284-L288), and, once on HCA land, "no more than 5,000 square feet of
+    # impervious surface" (28.110.B.4, #L266). That cap does not bind the
+    # pod (read 2026-12-13, FOLLOWUPS 105): its building is 80 x 30 ft,
+    # 2,400 sq ft (flats/config/pods/pod80x30.yaml#L18), and "Driveways,
+    # paths, patios, etc., that are constructed of approved water-permeable
+    # materials will not count" (#L266, B.5 #L270), which 28.110.N requires on
+    # moderate and high HCA land anyway (#L405). So it is no RED; a permit and
+    # porous paving relieve it. The judgement path alone would be GREEN with
+    # a flag inside the UGB (2026-10-15-clear-objective-green-flag); the
+    # unmeasured placement and 15 ft rules make it the closer look the other
+    # river greenways are: YELLOW, never GREEN, never RED (coordinator call
+    # 2026-12-13-west-linn-greenway-yellow, as Steph's 2026-12-12
+    # Oregon City and Milwaukie greenway rulings). A lot in the protection area with no HCA on it needs
     # no permit (28.040.S, T), so the file is the protection area intersected
     # with the HCAs: on the city's taxlots every lot holding both holds them
     # together (scripts/flats_west_linn_river_protection.py says how).
@@ -1269,13 +1326,17 @@ TRACED: tuple[Traced, ...] = (
         "west_linn_river_protection",
         "West Linn's Willamette and Tualatin River Protection Area reaches this lot where it "
         "holds habitat Metro maps for conservation, so building here needs the city's river "
-        "protection permit, a hearing that steers the house off the habitat and caps the house "
-        "and its paving on habitat land at 5,000 sq ft, which nobody has measured for this lot",
+        "protection permit, a hearing that steers the building off the habitat and 15 ft back "
+        "from it, which nobody has measured for this lot; on habitat land the building and any "
+        "solid paving may total 5,000 sq ft, which the fourplex's 2,400 sq ft meets if its "
+        "parking court and driveway are porous paving",
         "WLCDC 28.030.A.3 (a protection area permit where any part of the lot is in the Willamette "
         "Greenway and Tualatin River Protection Area boundaries and there are HCAs on the lot); "
         "28.040.S-T (no permit where development keeps out of the HCAs); 28.060 (quasi-judicial, "
         "Chapter 99); 28.110.A-B (HCAs avoided; on HCA land the home and its impermeable surfaces "
-        "total at most 5,000 sq ft)",
+        "total at most 5,000 sq ft, water-permeable driveways and patios not counted); 28.110.C "
+        "(15 ft structural setback from the non-HCA land's edge); ruling "
+        "2026-12-13-west-linn-greenway-yellow (coordinator call)",
         jurisdiction="west_linn",
         file="or/clackamas/west-linn/ch28-river-protection-hca.geojson",
     ),

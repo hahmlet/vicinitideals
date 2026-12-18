@@ -3458,6 +3458,19 @@ code:
   end: "2.2.3 Variance from Preferred Standards"
   extraction: plain
   allow_thin: true
+# Design and Construction Manual 1.2.4 Private Access Driveway Requirements,
+# with Table 1.2.5's driveway spacing and intersection setbacks in metres
+# (flats/config/driveway_spacing.yaml; FOLLOWUPS 263, 2026-12-12). The
+# contents list the heading first, so its second occurrence. allow_thin: a
+# design manual, not code.
+- id: "dcm.1.2.4.access"
+  url: https://multco.us/file/119688/download
+  title: Multnomah County Design and Construction Manual, Part I Section 1.2.4 Private Access Driveway Requirements (Table 1.2.5)
+  start: "Private Access Driveway Requirements"
+  nth: 2
+  end: "1.2.5 Pedestrian Crosswalk Spacing"
+  extraction: plain
+  allow_thin: true
 - id: "39.lr-5"
   url: https://multco.us/file/chapter_39_-_zoning_code/download
   title: MCC 39.4818-39.4830 Urban Low Density Residential - 5 (LR-5)
@@ -3656,6 +3669,34 @@ defaults:
     url: https://multco.us/file/chapter_39_-_zoning_code/download
     retrieved: '2026-08-30'
     quote: "or/multnomah/_unincorporated/39/39.6565.txt#L1,L7-L8"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # 39.6565(A)(3) prints the parallel length, "For parallel parking, the length
+  # of the parking space shall be 23 feet" (#L5); the width is (A)(1)'s nine
+  # feet, the only full-size width the section prints (#L3), and (B)(3) the
+  # aisle, "12 feet for parallel parking" (#L7,L10), one figure not split by
+  # direction, held for both as the 90-degree row is. Backing: 39.6555 bars
+  # backing into a public street right-of-way only, which a court whose cars
+  # turn on the lot and leave nose first meets.
+  parking_parallel_stall_length_ft:
+    value: 23
+    cite: MCC 39.6565(A)(3), "For parallel parking, the length of the parking space shall be 23 feet"
+    url: https://multco.us/file/chapter_39_-_zoning_code/download
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/_unincorporated/39/39.6565.txt#L1-L2,L5"
+  parking_parallel_stall_width_ft:
+    value: 9
+    cite: MCC 39.6565(A)(1), minimum width of nine feet
+    url: https://multco.us/file/chapter_39_-_zoning_code/download
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/_unincorporated/39/39.6565.txt#L1-L3"
+  parking_parallel_aisle_two_way_ft:
+    value: 12
+    cite: MCC 39.6565(B)(3), aisle width "12 feet for parallel parking"
+    url: https://multco.us/file/chapter_39_-_zoning_code/download
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/_unincorporated/39/39.6565.txt#L1,L7,L10"
   # 39.6560(A), and it is written for exactly the case this pod is: "Where a
   # parking or loading area does not abut directly on a public street or private
   # street approved under Part 9 of this Chapter, there shall be provided an
@@ -4303,6 +4344,21 @@ zones:
       cite: MCC 39.4990(C)
       quote: "or/multnomah/_unincorporated/39/39.4990.txt#L6"
       via: "or/multnomah/_unincorporated/39.mr-4.txt#L8-L11"
+      variants:
+        # FOLLOWUPS 257 (2026-12-13): inside an urban service district boundary
+        # the county is a Large City (OAR 660-046-0020(8)), and 660-046-0220
+        # (2)(a)(B)(i) holds a quadplex to no more than 7,000 sq ft where the
+        # detached house's minimum is 7,000 or less -- 4,500 here, MCC
+        # 39.4990(A) (39/39.4990.txt#L3-L4). Steph 2026-12-11 (rulings.yaml
+        # 2026-12-11-multnomah-urban-service-district-map-first): find the map
+        # first. Held: drawn_areas.urban_service_district (Gresham's Appendix B
+        # map, traced to the inside edge of its line). Unknown or outside keeps
+        # the county's per-unit figure above.
+        - value: 7000
+          when: [inside_urban_service_district]
+          cite: OAR 660-046-0220(2)(a)(B)(i), reaching unincorporated county land inside an urban service district boundary by OAR 660-046-0020(8); MCC 39.4990(A) detached minimum 4,500 sq ft
+          quote: "or/660/660-046-0220.txt#L22-L26"
+          via: "or/660/660-046-0020.txt#L56-L58"
     lot_of_record_relief:
       # MCC 39.3140: a Lot of Record here is one recorded before July 26, 1979 (A),
       # and may have less area, down to 3,000 sq ft, for a house or approved use
@@ -4657,6 +4713,21 @@ zones:
       cite: MCC 39.4830(C)
       quote: "or/multnomah/_unincorporated/39/39.4830.txt#L8"
       via: "or/multnomah/_unincorporated/39.lr-5.txt#L9-L12"
+      variants:
+        # FOLLOWUPS 257 (2026-12-13): inside an urban service district boundary
+        # the county is a Large City (OAR 660-046-0020(8)), and 660-046-0220
+        # (2)(a)(B)(i) holds a quadplex to no more than 7,000 sq ft where the
+        # detached house's minimum is 7,000 or less -- 5,000 here, MCC
+        # 39.4830(A) (39/39.4830.txt#L5-L6). Steph 2026-12-11 (rulings.yaml
+        # 2026-12-11-multnomah-urban-service-district-map-first): find the map
+        # first. Held: drawn_areas.urban_service_district (Gresham's Appendix B
+        # map, traced to the inside edge of its line). Unknown or outside keeps
+        # the county's per-unit figure above.
+        - value: 7000
+          when: [inside_urban_service_district]
+          cite: OAR 660-046-0220(2)(a)(B)(i), reaching unincorporated county land inside an urban service district boundary by OAR 660-046-0020(8); MCC 39.4830(A) detached minimum 5,000 sq ft
+          quote: "or/660/660-046-0220.txt#L22-L26"
+          via: "or/660/660-046-0020.txt#L56-L58"
     lot_of_record_relief:
       # MCC 39.3140: a Lot of Record here is one recorded before July 26, 1979 (A),
       # and may have less area, down to 3,000 sq ft, for a house or approved use
@@ -5395,6 +5466,15 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -5448,6 +5528,34 @@ zones:
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
+    # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
+    # the aisle; nothing in .120 bans a parallel space or asks for forward motion.
+    # The aisle is Table 266-4's 0-degree row, 20 ft two-way (#L535), the table
+    # the pocket ruling 2026-11-09-multco-pockets-portland-parking adopts for
+    # these zones. Overrides 39.6565's 23 / 9 / 12 in `defaults:`.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     driveway_min_width_one_way_ft:
       value: 9
@@ -5790,6 +5898,15 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -5843,6 +5960,34 @@ zones:
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
+    # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
+    # the aisle; nothing in .120 bans a parallel space or asks for forward motion.
+    # The aisle is Table 266-4's 0-degree row, 20 ft two-way (#L535), the table
+    # the pocket ruling 2026-11-09-multco-pockets-portland-parking adopts for
+    # these zones. Overrides 39.6565's 23 / 9 / 12 in `defaults:`.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     driveway_min_width_one_way_ft:
       value: 9
@@ -6126,6 +6271,15 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -6175,6 +6329,34 @@ zones:
       cite: PCC 33.266.120 states no aisle for this building; 33.266.130.B excludes it from Table 266-4
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330-L332,L398-L399"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall). The space is .120.D.1's 9 by
+    # 18, laid along the aisle. NO AISLE, as for the 90-degree court above: .120
+    # states none, .130.B excludes this building from Table 266-4, and the pocket
+    # ruling (2026-11-09) does not name RF. Held exempt so `defaults:`' 39.6565
+    # 12 ft does not reach this Title 33 zone; the parallel court stays flagged
+    # PARKING-PARALLEL-UNREAD here.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      exempt: true
+      cite: PCC 33.266.120 states no aisle for this building; 33.266.130.B excludes it from Table 266-4
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L330-L332,L398-L399"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # D.2: one figure for both directions.
@@ -6450,6 +6632,15 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -6503,6 +6694,34 @@ zones:
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
+    # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
+    # the aisle; nothing in .120 bans a parallel space or asks for forward motion.
+    # The aisle is Table 266-4's 0-degree row, 20 ft two-way (#L535), the table
+    # the pocket ruling 2026-11-09-multco-pockets-portland-parking adopts for
+    # these zones. Overrides 39.6565's 23 / 9 / 12 in `defaults:`.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     driveway_min_width_one_way_ft:
       value: 9
@@ -6892,6 +7111,15 @@ zones:
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # Stated of the front lot line; a corner's side street is held to "the
+    # side street setback" (2026-12-17, the court-setback hold; as portland.yaml).
+    parking_street_setback_front_only:
+      value: true
+      cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback (Title 33 as the county adopted it for the Portland-administered pockets)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-09-01'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L309-L311"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     # TITLE 33 PARKING FOR THIS POCKET (2026-11-09; see `notes:` for whose code
     # this is). Every field `defaults:` takes from MCC 39.6500-39.6600 is
     # overridden here with the PCC 33.266.120 answer, from this layer's own
@@ -6945,6 +7173,34 @@ zones:
       url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
       retrieved: '2026-09-01'
       quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L532,L539"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+    # 2026-12-13-parallel-stalls-along-back-wall), as the Portland layer reads it:
+    # 33.266.120.D.1 prints one space size for every angle, 9 by 18, laid along
+    # the aisle; nothing in .120 bans a parallel space or asks for forward motion.
+    # The aisle is Table 266-4's 0-degree row, 20 ft two-way (#L535), the table
+    # the pocket ruling 2026-11-09-multco-pockets-portland-parking adopts for
+    # these zones. Overrides 39.6565's 23 / 9 / 12 in `defaults:`.
+    parking_parallel_stall_length_ft:
+      value: 18
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet" (laid along the aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: PCC 33.266.120.D.1, "A parking space must be at least 9 feet by 18 feet"
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L272,L275-L277,L331"
+      via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
+    parking_parallel_aisle_two_way_ft:
+      value: 20
+      cite: PCC Table 266-4 (33.266.130), 0 degrees (Parallel), 2-way aisle "20 ft."; adopted for the fourplex in the Portland-administered pockets by Steph 2026-11-09 (33.266.120 states no aisle)
+      url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+      retrieved: '2026-12-13'
+      quote: "or/multnomah/_unincorporated/33.266.txt#L398-L399,L508-L509,L530-L535"
       via: "or/multnomah/_unincorporated/33.110.txt#L79-L83,L2001-L2003"
     driveway_min_width_one_way_ft:
       value: 9
@@ -7389,6 +7645,21 @@ zones:
       per_dwelling: 5000
       quote: "or/multnomah/_unincorporated/39/39.4862.txt#L7"
       via: "or/multnomah/_unincorporated/39.lr-7.txt#L9-L12"
+      variants:
+        # FOLLOWUPS 257 (2026-12-13): inside an urban service district boundary
+        # the county is a Large City (OAR 660-046-0020(8)), and 660-046-0220
+        # (2)(a)(B)(i) holds a quadplex to no more than 7,000 sq ft where the
+        # detached house's minimum is 7,000 or less -- 7,000 here, MCC
+        # 39.4862(A) (39/39.4862.txt#L4-L5). Steph 2026-12-11 (rulings.yaml
+        # 2026-12-11-multnomah-urban-service-district-map-first): find the map
+        # first. Held: drawn_areas.urban_service_district (Gresham's Appendix B
+        # map, traced to the inside edge of its line). Unknown or outside keeps
+        # the county's per-unit figure above.
+        - value: 7000
+          when: [inside_urban_service_district]
+          cite: OAR 660-046-0220(2)(a)(B)(i), reaching unincorporated county land inside an urban service district boundary by OAR 660-046-0020(8); MCC 39.4862(A) detached minimum 7,000 sq ft
+          quote: "or/660/660-046-0220.txt#L22-L26"
+          via: "or/660/660-046-0020.txt#L56-L58"
     lot_of_record_relief:
       # MCC 39.3140: a Lot of Record here is one recorded before July 26, 1979 (A),
       # and may have less area, down to 3,000 sq ft, for a house or approved use
@@ -7789,6 +8060,44 @@ drawn_areas:
       outline reaches is held: at least nine tenths inside is held, one the
       line cuts is unanswered and held, and only a lot at most a tenth inside
       is answered out. Pleasant Valley's chapter is not in this corpus at all.
+  # The urban service district boundary OAR 660-046-0020(8) turns on, for the
+  # state's quadplex lot-size cap in LR5, LR7 and MR4 (FOLLOWUPS 257, Steph
+  # 2026-12-11 "find the map first"; traced 2026-12-13).
+  urban_service_district:
+    condition: inside_urban_service_district
+    zones: [LR5, LR7, MR4]
+    file: or/multnomah/gresham/urban-services-boundary.geojson
+    source: >-
+      Gresham Community Development Plan Volume 2, Appendix B, Urban Services
+      Boundary Map AB-1 (rev. 04/2025; Ord. 1605, Ord. 1855), held as
+      or/multnomah/gresham/urban-services-boundary-ab-1.map-only.pdf; the
+      page's one raster registered to Multnomah County's hosted copy of the
+      city's boundary polygon (68.15 ft per pixel, red line a median 20 ft
+      and at worst 79 ft off that polygon) and traced to the INSIDE edge of
+      the drawn red line; plus Appendix B Table 1's two MR4 tax lots, added
+      to the boundary in 1983, held whole from their printed numbers.
+    quote: "or/multnomah/gresham/cp.vol2.appendices-a-i.txt#L50-L55,L60-L68"
+    cite: Gresham Community Development Plan Vol. 2 Appendix B (Map AB-1 and Table 1); OAR 660-046-0020(8)
+    note: >-
+      OAR 660-046-0020(8) counts unincorporated county land inside a
+      metropolitan service district as part of a Large City only where it is
+      "provided with sufficient urban services", which "means areas that are
+      within an urban service district boundary" (or/660/660-046-0020.txt#L57-L58).
+      No layer is named an urban service district; the one boundary drawn
+      over the county's own urban zones is Gresham's Urban Services Boundary
+      (Portland's Urban Services Boundary does not reach the county's LR or
+      MR land, scout 2026-12-11). Reading Gresham's adopted boundary as the
+      urban service district boundary the rule names is a judgement, and it
+      can only relieve: the area turns on the state's 7,000 sq ft quadplex
+      cap in LR5, LR7 and MR4 and nothing else. Drawn cautiously: the line's
+      own width and a band beside it are outside, so the tracing can leave a
+      lot out but never let one in, and a lot the inside edge cuts is
+      unanswered and keeps the county's per-unit minimum. On run 144 it
+      answers 163 lots: the two Table 1 MR4 lots on 162nd Ave inside, and
+      every Interlachen LR5 and LR7 lot outside -- the map draws Interlachen,
+      between Blue Lake and Fairview Lake, east of the line, the nearest lot
+      255 ft past the traced edge. Whether Interlachen lies inside Fairview's
+      urban service area instead is not answered here: no such map is held.
 
 # Whether a slip road of the street grid is a street here (FOLLOWUPS 220,
 # 2026-11-27, ../slip-road-readings.md).

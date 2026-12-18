@@ -482,7 +482,9 @@ def test_wood_village_sections_hold_no_site_menu_and_keep_header_margins() -> No
     # document of its own, not a section of this cut.
     manifest = json.loads((root / "sections.json").read_text(encoding="utf-8"))
     files = sorted(root / s[3] for d in manifest["documents"].values() for s in d["sections"])
-    assert len(files) == 73
+    # 75 since 2026-12-13 (FOLLOWUPS 80(c)): 235.400 and 235.490, stored from Steph's browser
+    # copies (PDF prints, so the publisher's closing note is in them; no site menu).
+    assert len(files) == 75
     for f in files:
         text = f.read_text(encoding="utf-8")
         assert "Privacy Policy" not in text and "What’s Nearby" not in text, f.name

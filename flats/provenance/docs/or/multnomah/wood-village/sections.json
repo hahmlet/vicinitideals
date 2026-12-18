@@ -151,6 +151,12 @@
         ["235.390", 56, 65, "235/235.390.txt", "cdff98608f0221a239bc357b8e3d521ae881b71e3b36ff2b5b0f4dd4076a62ad", []]
       ]
     },
+    "235.400.txt": {
+      "sha256": "cedae14206ba79d031b9c71ee14657bf525278abd5827d299a424700195fe4a0",
+      "sections": [
+        ["235.400", 3, 43, "235/235.400.txt", "c43bcb20edeb634e67387d09fd04c68891a69b8e6e1e81aafb7e71c6806dca12", []]
+      ]
+    },
     "235.410.txt": {
       "sha256": "6fbe2661fefc3df783de6b61b5196dfd210ab715330e287c5c6da2d58ee0fc9b",
       "sections": [
@@ -197,6 +203,12 @@
       "sha256": "92cafea44c3f72443eeb00b0ff71e878d0c7e5a8a962f97c0714d6bc2920ebf0",
       "sections": [
         ["235.470", 56, 102, "235/235.470.txt", "341682792d382cbd561ec5d46d7ce4083eb7da4fe873b589e4829da051118650", []]
+      ]
+    },
+    "235.490.txt": {
+      "sha256": "ceaa85ee3c26600bce11042beef99d853dcc859b422dd896951bad7ba19c4131",
+      "sections": [
+        ["235.490", 3, 237, "235/235.490.txt", "0feb467c77e2e42b5539fa6a86adbb1c2a40b6ce69620e13598550795f3bc84c", []]
       ]
     },
     "240.200.txt": {

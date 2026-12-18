@@ -417,7 +417,13 @@ def _loop(monkeypatch, first, alt_of):
     seen = []
 
     def plain(lot, designs, **kw):
-        seen.append(designs[0])
+        from flats.ingest import passing_plan
+
+        # The passing-plan search's screen of a RED answer (FOLLOWUPS 267)
+        # is not a stair-room pass; here it moves nothing, so it changes
+        # nothing.
+        if passing_plan._PASS.get() is None:
+            seen.append(designs[0])
         return [dataclasses.replace(alt_of(designs[0]), design=designs[0])]
 
     def cap(s, **kw):
@@ -426,6 +432,9 @@ def _loop(monkeypatch, first, alt_of):
 
     monkeypatch.setattr(quadfit, "_screen_lot_plain", plain)
     monkeypatch.setattr(fc, "checked", cap)
+    # A place with no step row: the loop alone. The readings of the rows
+    # (objective, whole yards, judgement) are test_step_projections.py's.
+    monkeypatch.setattr(quadfit.step_projections, "rows_for", lambda *a, **k: ())
     kw = dict(rules=None, policy=None, relief=None, step_deg=30.0, roads=None, terrain=object())
     (out,) = quadfit.foundation_checked(first.lot, [first.design], [first], **kw)
     return out, seen
@@ -582,6 +591,9 @@ def _fixes_loop(monkeypatch, green, first, passes_on, offered=(AISLE, DEAD)):
         return tuple(f for f in offered if f not in tried)
 
     monkeypatch.setattr(quadfit, "court_across", lambda design, *a, **kw: NS(fixes=left(design)))
+    # A place with no step row: the loop alone. The readings of the rows
+    # (objective, whole yards, judgement) are test_step_projections.py's.
+    monkeypatch.setattr(quadfit.step_projections, "rows_for", lambda *a, **k: ())
 
     def alt_of(design):
         got = left(design)

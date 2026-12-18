@@ -657,7 +657,8 @@ readings:
       ft accessory) in 17.20.050.C, another building type. L11807 is a Willamette Greenway
       exemption for landscaping/parking changes on existing developed commercial, multi-family or
       industrial land more than 100 ft from the low-water line (17.48.050.M); the pod is new
-      construction and the greenway kills the lot anyway (yaml greenway variant false). L16829,
+      construction and the greenway holds the lot anyway (YELLOW since 2026-12-12, RESOURCE-PERMIT
+      oregon_city_greenway; it was a use-closing variant before). L16829,
       L16836, L16841 and L16932 are the Type I / Type II minor site plan review thresholds (200 /
       1,000 sq ft additions, 35 percent addition), a procedure choice. None sets a fit standard.
     fingerprint: 12f1d9f3e6f56cad
@@ -1504,16 +1505,18 @@ readings:
     outcome: other_stage
     note: >-
       new-cards (2026-12-04): Willamette Greenway permit considerations; greenway setback set per
-      application within the 150 ft compatibility boundary. Screen kills every WRG lot
-      (willamette_greenway_zone false) (17.zoning.txt#L11863-L11875).
+      application within the 150 ft compatibility boundary. Screen holds every WRG lot YELLOW
+      (RESOURCE-PERMIT oregon_city_greenway, Steph 2026-12-12; until then willamette_greenway_zone
+      closed the use) (17.zoning.txt#L11863-L11875).
     fingerprint: 9d5d53f968902da1
   "17.zoning.txt#17.48.100":
     queue: nofield
     outcome: other_stage
     note: >-
       new-cards (2026-12-04): Greenway compatibility review: within 150 ft of low-water line, Type
-      III Planning Commission findings. Held: oregon-city.yaml closes the use on
-      willamette_greenway_zone, quoting L11890-L11897 (17.zoning.txt#L11884-L11898).
+      III Planning Commission findings. Held: every WRG lot is YELLOW (RESOURCE-PERMIT
+      oregon_city_greenway, rulings.yaml 2026-12-12-greenway-permit-yellow-oregon-city); until
+      2026-12-12 oregon-city.yaml closed the use on willamette_greenway_zone (17.zoning.txt#L11884-L11898).
     fingerprint: b0f7d59f31dad82d
   "17.zoning.txt#17.48.120":
     queue: nofield
@@ -1521,7 +1524,8 @@ readings:
     note: >-
       new-cards (2026-12-04): Line sits in 17.48.110 B (page header 17.48.120): greenway
       prohibition on subsurface sewage drainfields within 100 ft of low water; a septic facility,
-      and WRG lots are killed anyway (17.zoning.txt#L11916-L11918).
+      not the pod's sewer; WRG lots are held YELLOW anyway (RESOURCE-PERMIT oregon_city_greenway,
+      since 2026-12-12) (17.zoning.txt#L11916-L11918).
     fingerprint: 29283cf1ddbb6764
   "17.zoning.txt#17.49.030":
     queue: nofield
@@ -2214,6 +2218,20 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1377
     retrieved: '2026-08-27'
     quote: "or/clackamas/oregon-city/17.zoning.txt#L15070-L15131"
+  # THE PARALLEL ROW: READ, NOT ENCODED (2026-12-13, FOLLOWUPS 92,
+  # parallel-read-92; rulings.yaml 2026-12-13-parallel-stalls-along-back-wall).
+  # The same unnumbered 17.52.030.D.1 table opens on a "0 degrees" row, stored
+  # as OCR "0 d eg r ees 8 . 5 9 . 0 1 2 20 0" (L15122): read by eye as B
+  # stall width 8.5, C stall to curb 9.0, D aisle 12, E curb length 20, F
+  # overhang 0. The scan has run the aisle's digits apart ("1 2") with no
+  # foot marks between the cells, so the stored text cannot carry the aisle
+  # or the curb length to a reviewer (the misquote check reads the row as one
+  # run of digits). Left unencoded: the parallel court stays flagged
+  # PARKING-PARALLEL-UNREAD here until a clean copy of the table is stored.
+  # Maneuvering was read and bars nothing: 17.52.030.A bars backing within a
+  # street only for groups of more than four spaces, and 16.12.035.G (no
+  # backing onto a collector or arterial) is met by a court whose cars turn on
+  # the lot.
   #
   # NOT ENCODED: how many spaces. This is a refusal about a unit, not about a
   # number, and it is the sharpest one in the corpus so far. Table 17.52.020
@@ -2710,19 +2728,14 @@ zones:
           via: "or/clackamas/oregon-city/17.zoning.txt#L3942-L3944"
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     max_mass_footprint_sqft:
       # FOLLOWUPS 109 chunk 3. Only the two concept plan chapters cap the
       # footprint under one roofline, and each reaches only its mapped area
@@ -2937,19 +2950,14 @@ zones:
           via: "or/clackamas/oregon-city/17.zoning.txt#L3942-L3944"
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     max_mass_footprint_sqft:
       # FOLLOWUPS 109 chunk 3. Only the two concept plan chapters cap the
       # footprint under one roofline, and each reaches only its mapped area
@@ -3157,19 +3165,14 @@ zones:
           via: "or/clackamas/oregon-city/17.zoning.txt#L3942-L3944"
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     max_mass_footprint_sqft:
       # FOLLOWUPS 109 chunk 3. Only the two concept plan chapters cap the
       # footprint under one roofline, and each reaches only its mapped area
@@ -3365,19 +3368,14 @@ zones:
       variants:
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     max_mass_footprint_sqft:
       # FOLLOWUPS 109 chunk 3. Only the two concept plan chapters cap the
       # footprint under one roofline, and each reaches only its mapped area
@@ -3613,19 +3611,14 @@ zones:
           via: "or/clackamas/oregon-city/17.zoning.txt#L3942-L3944"
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     max_mass_footprint_sqft:
       # FOLLOWUPS 109 chunk 3. Only the two concept plan chapters cap the
       # footprint under one roofline, and each reaches only its mapped area
@@ -3996,19 +3989,14 @@ zones:
           via: "or/clackamas/oregon-city/17.zoning.txt#L3942-L3944"
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     max_mass_footprint_sqft:
       # FOLLOWUPS 109 chunk 3. Only the two concept plan chapters cap the
       # footprint under one roofline, and each reaches only its mapped area
@@ -4279,19 +4267,14 @@ zones:
           via: "or/clackamas/oregon-city/17.zoning.txt#L3942-L3944"
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     min_lot_sqft:
       # 17.29.050.A: "Minimum lot areas: None." The safe use of `exempt` --
       # the paragraph is printed and states no standard, rather than being
@@ -4443,19 +4426,14 @@ zones:
       variants:
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
         # FOLLOWUPS 222 item 2. Inside the Thimble Creek Concept Plan Area
         # 17.29.080 supersedes the MUC-2 standards (A, B), and E limits "All
         # residential uses, except live/work units" to "upper stories only",
@@ -4677,19 +4655,14 @@ zones:
           via: "or/clackamas/oregon-city/17.zoning.txt#L3942-L3944"
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     min_lot_sqft:
       exempt: true
       quote: "or/clackamas/oregon-city/17.zoning.txt#L7853"
@@ -4852,19 +4825,14 @@ zones:
       variants:
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     min_lot_sqft:
       exempt: true
       quote: "or/clackamas/oregon-city/17.zoning.txt#L7620-L7621"
@@ -4986,19 +4954,14 @@ zones:
       variants:
         # OCMC 17.48 (FOLLOWUPS 204 item 3, chapter read whole 2026-11-18): in
         # the Willamette River Greenway overlay district "A Willamette River
-        # Greenway permit shall be required for all developments" (17.48.050;
-        # none of its exceptions A to O is a new dwelling), decided on the
-        # considerations of 17.48.080 -- "to the maximum extent practicable",
-        # "to the greatest possible degree" -- and within 150 ft of low water
-        # on Planning Commission findings (17.48.100). Held as Milwaukie's
-        # greenway is (MMC 19.401.3): the fact closes the use, and Goal 15 is
-        # what the overlay implements (ORS 197A.420(5)(b)). No way in is
-        # encoded here.
-        - value: false
-          when: [willamette_greenway_zone]
-          cite: OCMC 17.48.050 (greenway permit for all developments), 17.48.080 (considerations) and 17.48.100 (compatibility review)
-          quote: "or/clackamas/oregon-city/17.zoning.txt#L11763-L11766,L11845-L11848,L11890-L11897"
-          via: "or/clackamas/oregon-city/17.zoning.txt#L11755-L11761"
+        # Greenway permit shall be required for all developments" (17.48.050),
+        # decided on the considerations of 17.48.080 and within 150 ft of low
+        # water on Planning Commission findings (17.48.100). Until 2026-12-12
+        # it closed the use here; Steph 2026-12-12 (rulings.yaml
+        # 2026-12-12-greenway-permit-yellow-oregon-city): a lot needing the
+        # permit is YELLOW for a closer look, not RED. So no variant: the
+        # greenway is a permit flag (RESOURCE-PERMIT oregon_city_greenway,
+        # flats/rules/resource_overlays.py).
     min_lot_sqft:
       exempt: true
       quote: "or/clackamas/oregon-city/17.zoning.txt#L8188-L8190"

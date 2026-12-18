@@ -127,7 +127,7 @@ def test_each_place_sends_the_drive_to_the_lowest_class(corpus, layer_id) -> Non
 
 
 THROUGH_MAPS = {
-    "street_through_clackamas_cities": ("street_class_clackamas", ("or/clackamas/canby", "or/clackamas/sandy")),
+    "street_through_clackamas_cities": ("street_class_clackamas", ("or/clackamas/canby",)),
     "street_through_washington": ("street_class_washington", ("or/washington/hillsboro", "or/washington/sherwood")),
 }
 

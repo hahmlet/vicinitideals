@@ -65,6 +65,19 @@ def test_no_elevation_model_leaves_the_lot_alone(green) -> None:
     assert out is green
 
 
+def test_everything_the_screen_hands_the_cap_reaches_it(green) -> None:
+    """The screen's own inputs (``quadfit.cap_inputs``) through ``checked`` and
+    ``facts_of``: the rel20 merge once left an argument off ``facts_of``, and
+    only a run that measures ground sees it."""
+    from flats.ingest import quadfit
+
+    inputs = quadfit.cap_inputs(green)
+    assert {"strict_yards", "street_yards", "street_lines", "drive"} <= set(inputs)
+    out = fc.checked(green, terrain=_Plane(0.0), **inputs)
+    assert out.foundation["state"] in (caps.FITS, caps.CLOSE) and "hits" in out.foundation["stair_room"]
+    assert fc.facts_of(green, terrain=_Plane(0.0), **inputs) == out.foundation
+
+
 def test_flat_ground_fits_and_keeps_green(green) -> None:
     from flats.score.flags import Colour
 

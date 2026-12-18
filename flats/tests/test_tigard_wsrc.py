@@ -81,6 +81,9 @@ def test_each_area_answers_its_lever_for_its_zone_only(corpus) -> None:
         (MAPPED, APT): {"MUR"},
         (MAPPED, WSRC): {"MUC"},
         (BV, BRIDGEPORT): {"MUC"},
+        # 2026-12-14 (rel20 pack): leads-263-rest traced Tigard Map 18.650.B
+        # (the downtown sub-areas) for MU-CBD (423dad7c1).
+        (MAPPED, "or/washington/tigard/downtown-main-center-99w-hall.geojson"): {"MU-CBD"},
     }
 
 

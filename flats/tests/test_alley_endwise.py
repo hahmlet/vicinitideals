@@ -335,3 +335,51 @@ def test_a_row_may_back_into_the_side_alley_of_a_lot_with_two(corpus, design, si
     assert s.signed.colour is Colour.yellow and not s.signed.binds  # doors to the side: a person looks
     building, court = _box(s.drawing["building"]), _box(s.drawing["court"])
     assert building[3] - building[1] == 80.0 and court[0] == building[2]  # the row on the alley's side
+
+
+# --- the steps at its doors, on real ground readings (rel20) --------------------------
+
+
+def _on_ground(corpus, design, tmp_path, width, pct):
+    """The 100 ft deep lot on ground rising ``pct`` percent eastward, toward
+    the side street, through the whole screen and the foundation."""
+    pytest.importorskip("rasterio")
+    from flats.fit.slope import Terrain
+    from flats.tests.dem import plane, write_dem
+
+    lot = _lot(corpus, width, 100)
+    dem = write_dem(tmp_path / "dem" / "tile.tif", lot.lot_geom.bounds, plane(pct))
+    terrain = Terrain(dem.parent, None)
+    (s,) = q.screen_lot(
+        q.with_steep(lot, terrain), [design], rules=corpus, policy=slack.load_policy(),
+        relief=relief.load_policy(), step_deg=30.0, terrain=terrain,
+    )
+    assert q._alley_kind(s) == q.ALLEY_ENDWISE and s.foundation["state"] == "fits"
+    return s, s.foundation["stair_room"]
+
+
+def test_each_home_s_front_steps_may_stand_in_the_side_street_yard(corpus, design, tmp_path) -> None:
+    """Portland, Steph 2026-12-14 (2026-12-14-pdx-stairs-each-entrance): the
+    endwise building's doors face the side street, so each one's 4-riser unit
+    takes that street's 10 ft yard."""
+    s, room = _on_ground(corpus, design, tmp_path, 80, -7.0)
+    assert s.signed.colour is not Colour.red and room["hits"] == []
+    units = room[q.foundation_cap.STREET_ENTRANCE]
+    assert [h["door"] for h in units] == [f"front door {n}" for n in (1, 2, 3, 4)]
+    assert {h["risers"] for h in units} == {4}
+
+
+@pytest.mark.parametrize("width, shared", [(74, False), (73.7, True)])
+def test_the_row_and_the_steps_share_one_half_foot(corpus, design, tmp_path, width, shared) -> None:
+    """Coordinator 2026-12-15 (steps-and-fit-share-the-half-foot): back steps
+    0.21 ft onto the stalls pass alone as tight; where the row already stands
+    0.3 ft past the lot line and is let fit, the two together are held
+    YELLOW, never GREEN and never RED."""
+    s, room = _on_ground(corpus, design, tmp_path, width, 4.0)
+    cap = q.foundation_cap
+    codes = {f.code for f in s.signed.flags}
+    landed = room["hits"] if shared else room["tight"]
+    assert [h["hits"] for h in landed] == [cap.COURT] and landed[0]["by_ft"] <= cap.STAIR_TIGHT_FT
+    assert s.signed.colour is Colour.yellow and not s.signed.binds
+    assert ("shared_ft" in room) is shared
+    assert (cap.STAIR_SHARED_FLAG in codes) is shared and (cap.STAIR_TIGHT_FLAG in codes) is not shared

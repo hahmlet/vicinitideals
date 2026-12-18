@@ -450,6 +450,15 @@ CLOSER_LOOK_ROW_WIDTH_UNREAD = "CLOSER_LOOK_ROW_WIDTH_UNREAD"
 #: Which width the street takes is the engineer's call: never GREEN, never
 #: RED on the range alone.
 CLOSER_LOOK_ROW_WIDTH_RANGE = "CLOSER_LOOK_ROW_WIDTH_RANGE"
+#: The plan parks its stalls parallel along the back of the court, like
+#: street parking (:func:`flats.ingest.quadfit.parallel_court_checked`;
+#: Steph 2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall),
+#: in a place whose code states no parallel stall size or aisle the screen
+#: has read: never GREEN on it.
+CLOSER_LOOK_PARALLEL_UNREAD = "CLOSER_LOOK_PARALLEL_UNREAD"
+#: A record below the yellow line: the plan kept parks its stalls parallel
+#: along the back of the court, sized to the code's parallel stall and aisle.
+PARALLEL_COURT_READ = "PARALLEL_COURT_READ"
 #: Records beside the colour, below the yellow line, for a bound to name the
 #: lane a move came from (rel11 move read G1,
 #: :func:`flats.ingest.quadfit.marks_checked`): the lot's yard strips were
@@ -510,6 +519,19 @@ DRIVEWAY_LOT_LINE = "DRIVEWAY_LOT_LINE"
 #: ``2026-12-07-no-drive-as-placed-red``) made the 2026-12-06 hold
 #: (:data:`CLOSER_LOOK_DRIVE_NO_STREET`) this failing check.
 DRIVE_NO_STREET_CHECK = "DRIVE_NO_STREET"
+#: Where the planted strip is designed into the plan (Steph 2026-12-05,
+#: ``parking_lot_line_buffer_binds``; Washington County CDC 407-6.4 "along any
+#: parking lot boundary, including access roads"), the kept plan's drawn
+#: court, its lane and the drive to the street stand less than the strip's
+#: width off a lot line that is not a street, by more than the fit's
+#: tolerance, and no drive routed over the lot keeps it
+#: (:func:`flats.ingest.quadfit.strip_drive_checked`, drive-strip-firsttry
+#: 2026-12-12): the strip stops the plan fitting, and the rule fails.
+DRIVE_STRIP_CHECK = "DRIVE_STRIP"
+#: The same, short of the strip by no more than the fit's tolerance, or not
+#: measured (no lot lines or no court drawn to measure): a closer look, never
+#: GREEN on it.
+CLOSER_LOOK_DRIVE_STRIP = "CLOSER_LOOK_DRIVE_STRIP"
 #: Gateway (PCC 33.526.340.C.1), East Corridor (33.521.290.C.1) or Hollywood
 #: (33.536.300.C): a drawn vehicle area stands between the building and the
 #: lot's only street, in front or past the building's side (Steph 2026-12-05,
@@ -829,6 +851,15 @@ DRIVEWAY_SPACING_UNREAD = "DRIVEWAY_SPACING_UNREAD"
 #: its own (Steph 2026-11-18, rulings.yaml
 #: 2026-11-18-housing-authority-land-yellow).
 HOUSING_AUTHORITY_LAND = "HOUSING_AUTHORITY_LAND"
+#: Gresham: the lot's only street may be a Minor Access Street, a dead end
+#: no more than 250 ft long that "No more than ten residential units can
+#: have frontage and/or access to" (A5.501(F)1,
+#: or/multnomah/gresham/a5.000.public-facilities.txt#L793-L794), and nothing
+#: counts the homes already on it (:func:`flats.geom.minor_access.dead_end_only`).
+#: YELLOW until a person counts them (Steph 2026-12-12, rulings.yaml
+#: 2026-12-12-gresham-dead-end-ten-homes-yellow); a lot with another street
+#: is not held.
+MINOR_ACCESS_HOMES_UNCOUNTED = "MINOR_ACCESS_HOMES_UNCOUNTED"
 #: A line the geometry called a street line faces a freeway, a freeway or
 #: highway ramp, or a street on the far side of a railroad
 #: (:func:`flats.ingest.quadfit.limited_reading`). No driveway, no frontage
@@ -924,6 +955,16 @@ SIGHT_CORNER_PARKING = "SIGHT_CORNER_PARKING"
 #: as for other judgement-only rules. Set only by an ``engineer_set`` rule;
 #: every other sight rule (a drive's, another city's) still holds.
 SIGHT_CORNER_ENGINEER = "SIGHT_CORNER_ENGINEER"
+#: The drawn building stands where the drive's clear-vision area might
+#: reach, and the code leaves that area's size to the city engineer case by
+#: case (Hillsboro DCS 230.5.1(A), "the design of new streets and
+#: driveways"). GREEN with a flag below the yellow line, as for the corner
+#: (Steph 2026-12-13, rulings.yaml
+#: 2026-12-13-hillsboro-driveway-engineer-sight-green: "match the corner
+#: ruling; green with a flag"). Set only by an ``engineer_set`` driveway
+#: rule (:attr:`LotFacts.sight_driveway_engineer`); every other drive's
+#: area still holds (:data:`SIGHT_DRIVEWAY`).
+SIGHT_DRIVEWAY_ENGINEER = "SIGHT_DRIVEWAY_ENGINEER"
 SIGHT_RULINGS = {
     SIGHT_CORNER_ALLEY: "2026-11-09-sight-triangle-corner-check",
     SIGHT_CORNER_PARKING: "2026-11-09-sight-triangle-corner-check",
@@ -931,6 +972,7 @@ SIGHT_RULINGS = {
     SIGHT_CORNER_UNSETTLED: "2026-11-09-sight-triangle-corner-check",
     SIGHT_CORNER_ENGINEER: "2026-11-14-oregon-city-engineer-sight-area-green",
     SIGHT_DRIVEWAY: "2026-11-09-curb-position-middle-way",
+    SIGHT_DRIVEWAY_ENGINEER: "2026-12-13-hillsboro-driveway-engineer-sight-green",
     SIGHT_DRIVEWAY_NOTE: "2026-11-09-portland-driveway-clear-zone-note",
 }
 #: The drawn court stands closer to the line opposite the front than the rear
@@ -1886,6 +1928,10 @@ class LotFacts:
     #: The roll's account of a lot a housing authority owns bare and untaxed
     #: (:data:`HOUSING_AUTHORITY_LAND`); empty on every other lot.
     owner_hold: str = ""
+    #: Gresham: the lot's only street may be a Minor Access Street, whose
+    #: homes nothing counts (:data:`MINOR_ACCESS_HOMES_UNCOUNTED`); False on
+    #: every other lot.
+    minor_access_only: bool = False
     #: Which of the lot's street lines faces a freeway, a ramp or a railroad,
     #: in words (:data:`STREET_LINE_LIMITED_WAY`); empty on every other lot.
     limited_way: str = ""
@@ -2213,6 +2259,10 @@ class LotFacts:
     #: :attr:`sight_driveway_note` (:data:`SIGHT_DRIVEWAY_NOTE`).
     sight_driveway_doubt: bool = False
     sight_driveway_note: bool = False
+    #: The drive's clear-vision area, one the city engineer sizes case by
+    #: case (an ``engineer_set`` driveway rule), reaches the drawn building:
+    #: flagged on a GREEN, never held (:data:`SIGHT_DRIVEWAY_ENGINEER`).
+    sight_driveway_engineer: bool = False
     #: The drawn court (a rule with ``vehicles``) or lane (``driveways``)
     #: reaches the corner clear-vision area at its largest
     #: (:data:`SIGHT_CORNER_PARKING`).
@@ -3693,6 +3743,21 @@ def cornice_owed(rules: ZoneResolution, design: Design) -> float | None:
     if pitch is not None and pitch > 0:
         return None
     return float(need)
+
+
+def parapet_owed(rules: ZoneResolution, design: Design) -> bool:
+    """Whether a flat roof here needs a parapet of no printed height
+    (``flat_roof_parapet_required``: Washington County 431-5.3 B(11)(e),
+    Wilsonville 4.125(.14) Table V-3) that the pod does not show; False where
+    the code asks none, the pod's roof is pitched, or a parapet with a figure
+    (``flat_roof_cornice_min_in``) already holds the lot. A design that states
+    no roof owes it too: nothing shows the roof is not flat."""
+    if rules.get("flat_roof_parapet_required") is not True:
+        return False
+    if cornice_owed(rules, design) is not None:
+        return False
+    pitch = design.roof_pitch_in_12
+    return not (pitch is not None and pitch > 0)
 
 
 def height_floor_unshown(rules: ZoneResolution, design: Design) -> float | None:
@@ -5448,6 +5513,8 @@ def screen(
         reasons.append(spacing)
     if lot.owner_hold:
         reasons.append(HOUSING_AUTHORITY_LAND)
+    if lot.minor_access_only:
+        reasons.append(MINOR_ACCESS_HOMES_UNCOUNTED)
     if lot.limited_way:
         reasons.append(STREET_LINE_LIMITED_WAY)
     if lot.strip_waived:
@@ -5514,7 +5581,7 @@ def screen(
         closer = (*closer, CLOSER_LOOK_REVIEW_CONDITIONS)
     if approaches_missing(rules, design):
         closer = (*closer, CLOSER_LOOK_SECOND_APPROACH)
-    if cornice_owed(rules, design) is not None:
+    if cornice_owed(rules, design) is not None or parapet_owed(rules, design):
         closer = (*closer, CLOSER_LOOK_ROOF_CORNICE)
     if height_floor_unshown(rules, design) is not None:
         closer = (*closer, CLOSER_LOOK_HEIGHT_AS_MEASURED)
@@ -7022,6 +7089,12 @@ def _account(
         flag("ACCESS-DRIVEWAY-SPACING-UNREAD", spacing, source=lot.driveway_spacing_why)
     if lot.owner_hold:
         flag("OWNER-HOUSING-AUTHORITY", HOUSING_AUTHORITY_LAND, source=lot.owner_hold)
+    if lot.minor_access_only:
+        flag(
+            "ACCESS-MINOR-STREET-HOMES",
+            MINOR_ACCESS_HOMES_UNCOUNTED,
+            source="Gresham A5.501(F)1: no more than ten homes on a Minor Access Street; the homes are not counted",
+        )
     if lot.limited_way:
         flag("ACCESS-LIMITED-WAY", STREET_LINE_LIMITED_WAY, source=lot.limited_way)
     if lot.strip_waived:
@@ -7069,6 +7142,12 @@ def _account(
         )
     if lot.sight_driveway_doubt:
         flag("SIGHT-DRIVEWAY", SIGHT_DRIVEWAY, source=lot.sight_cite or SIGHT_RULINGS[SIGHT_DRIVEWAY])
+    if lot.sight_driveway_engineer:
+        # Below the yellow line (Steph 2026-12-13): a flag, not a hold.
+        flag(
+            "SIGHT-DRIVEWAY-ENGINEER", SIGHT_DRIVEWAY_ENGINEER,
+            source=lot.sight_cite or SIGHT_RULINGS[SIGHT_DRIVEWAY_ENGINEER],
+        )
     if lot.sight_driveway_note:
         flag("SIGHT-DRIVEWAY-NOTE", SIGHT_DRIVEWAY_NOTE, source=SIGHT_RULINGS[SIGHT_DRIVEWAY_NOTE])
     if lot.sight_corner_parking:
@@ -7300,6 +7379,14 @@ def _account(
             bounds=(0.0, cornice),
             source=_cite(rules, "flat_roof_cornice_min_in"),
         )
+    if parapet_owed(rules, design):
+        # A parapet the code prints no height for (2026-12-12 coordinator
+        # calls, by analogy with 2026-12-09-beaverton-parapet-yellow).
+        flag(
+            "ROOF-PARAPET",
+            CLOSER_LOOK_ROOF_CORNICE,
+            source=_cite(rules, "flat_roof_parapet_required"),
+        )
     floor_unshown = height_floor_unshown(rules, design)
     if floor_unshown is not None:
         flag(
@@ -7479,6 +7566,7 @@ __all__ = [
     "SIGHT_CORNER_UNSETTLED",
     "SIGHT_DRIVEWAY",
     "SIGHT_DRIVEWAY_NOTE",
+    "SIGHT_DRIVEWAY_ENGINEER",
     "SIGHT_CORNER_ALLEY",
     "SIGHT_CORNER_PARKING",
     "SIGHT_CORNER_ENGINEER",
@@ -7515,6 +7603,8 @@ __all__ = [
     "CLOSER_LOOK_STREET_THROUGH_LOT",
     "CLOSER_LOOK_ROW_WIDTH_UNREAD",
     "CLOSER_LOOK_ROW_WIDTH_RANGE",
+    "CLOSER_LOOK_PARALLEL_UNREAD",
+    "PARALLEL_COURT_READ",
     "EDGE_SAG_READ",
     "DEDICATION_JOG_READ",
     "CLOSER_LOOK_DRIVE_TOUCH",
@@ -7536,6 +7626,8 @@ __all__ = [
     "DRIVEWAY_LOT_LINE",
     "PDX_PLAN_VEHICLE_AREA",
     "DRIVE_NO_STREET_CHECK",
+    "DRIVE_STRIP_CHECK",
+    "CLOSER_LOOK_DRIVE_STRIP",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",
@@ -7576,6 +7668,7 @@ __all__ = [
     "DRIVEWAY_SPACING_BLOCKED",
     "DRIVEWAY_SPACING_UNREAD",
     "HOUSING_AUTHORITY_LAND",
+    "MINOR_ACCESS_HOMES_UNCOUNTED",
     "STREET_LINE_LIMITED_WAY",
     "STRIP_FIELD",
     "USE_NOT_ENCODED",

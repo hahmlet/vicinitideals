@@ -248,6 +248,32 @@ defaults:
     url: https://ecode360.com/43127062
     retrieved: '2026-12-09'
     quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L216,L220,L225"
+  # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall; read 2026-12-13, FOLLOWUPS
+  # 92). Table 17-3.5.030.F's 0 degree row (L256-L264): curb length 22',
+  # stall depth single 8'-6" (double 17'), aisle one way 12', two way 18',
+  # bay width 29' / 35' (double depth plus aisle, the check on the reading),
+  # stripe 8'-6". Maneuvering: 17-3.5.030 states no backing or forward-exit
+  # rule (the word "backing" is not in it; G lets the Planning Official
+  # adjust dimensions, L272-L273), and nothing bars a parallel space.
+  parking_parallel_stall_length_ft:
+    value: 22
+    cite: "Molalla MDC Table 17-3.5.030.F, 0-degree parking, curb length 22'"
+    url: https://ecode360.com/43127062
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L202-L203,L211-L212,L256-L257"
+  parking_parallel_stall_width_ft:
+    value: 8.5
+    cite: "Molalla MDC Table 17-3.5.030.F, 0-degree parking, stall depth single 8'-6\""
+    url: https://ecode360.com/43127062
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L202,L204,L211,L213,L256,L258"
+  parking_parallel_aisle_two_way_ft:
+    value: 18
+    cite: "Molalla MDC Table 17-3.5.030.F, 0-degree parking, aisle width two way 18'"
+    url: https://ecode360.com/43127062
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/molalla/17-3.5/17-3.5.030.txt#L202,L207,L211,L216,L256,L261"
   front_lot_line_corner:
     value: shortest
     cite: "Molalla MDC 17-5.1.030, Front Lot Line, on a corner lot the shortest of the lot lines that abut a street"

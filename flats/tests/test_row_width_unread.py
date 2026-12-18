@@ -131,18 +131,16 @@ def test_a_lot_whose_lines_are_unread_is_held(corpus, policies) -> None:  # noqa
     assert got.signed.triage is Triage.yellow
 
 
-# --- Gladstone and Sandy (lane dedicate-sandy-glad, 2026-11-30): only a quiet
-# street reads a class; every other line holds the lot.
-
-CITY_ROW = "street_row_clackamas_city"
+# --- Gladstone and Sandy (lane dedicate-sandy-glad, 2026-11-30): a line the
+# traced TSP figure (FOLLOWUPS 263 D9) does not class holds the lot.
 
 
-@pytest.mark.parametrize(("jurisdiction", "zone", "layer", "words"), [
-    ("gladstone", "R7.2", "or/clackamas/gladstone", "GMC 17.50.040(1)(a)"),
-    ("sandy", "R-1", "or/clackamas/sandy", "SDC 17.84.50 F.7.f"),
+@pytest.mark.parametrize(("jurisdiction", "zone", "layer", "words", "CITY_ROW"), [
+    ("gladstone", "R7.2", "or/clackamas/gladstone", "GMC 17.50.040(1)(a)", "street_row_gladstone"),
+    ("sandy", "R-1", "or/clackamas/sandy", "SDC 17.84.50 F.7.f", "street_row_sandy"),
 ])
 def test_a_gladstone_or_sandy_green_off_a_quiet_street_is_held(
-    corpus, policies, jurisdiction, zone, layer, words  # noqa: F811
+    corpus, policies, jurisdiction, zone, layer, words, CITY_ROW  # noqa: F811, N803
 ) -> None:
     lot, s = _screened(corpus, policies, jurisdiction, zone)
     assert lot.layer_id == layer

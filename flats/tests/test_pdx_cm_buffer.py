@@ -37,6 +37,11 @@ FACT = "abuts_nonresidential_zone"
 #: zone (FOLLOWUPS 222). This corner's streets were never read across, so the
 #: bar holds it; the controls below lift it to isolate the strip.
 BAR = "driveway_street_setback_barred"
+#: PCC 33.266.120.C.2's ten feet off a front lot line (court-setback lane,
+#: 2026-12-17). The fixture is rated tier A, so both street lines are read as
+#: fronts and the drawn court, 5 ft off the long one, is held by it: the
+#: controls lift it with the strip so the strip alone is what they compare.
+COURT_SETBACK = "parking_street_setback_ft"
 COMMERCIAL = ("CR", "CM1", "CM2", "CM3", "CE", "CX")
 TLID = "1S1E26AB  -01200"
 
@@ -185,7 +190,7 @@ def test_the_corner_lot_backing_onto_rm1_is_not_green(trusted) -> None:
     assert s.signed.colour is not flag_plan.Colour.green
     # The control: the same lot with the planted strip lifted is the GREEN
     # the live map showed, so the strip is what moves it.
-    assert _screen(lot, trusted, without=(FIELD, BAR)).signed.colour is flag_plan.Colour.green
+    assert _screen(lot, trusted, without=(FIELD, BAR, COURT_SETBACK)).signed.colour is flag_plan.Colour.green
 
 
 def test_an_unread_rear_line_keeps_the_strip(trusted) -> None:
@@ -201,10 +206,15 @@ def test_the_same_lot_among_commercial_lots_owes_no_strip(trusted) -> None:
     from flats.score import flags as flag_plan
 
     lot = _corner("CM2", trusted.layers)
-    s = _screen(lot, trusted, without=(BAR,))
+    s = _screen(lot, trusted, without=(BAR, COURT_SETBACK))
     assert s.lot.observed.get(FACT) is True
     assert not s.rules.get(FIELD)
     assert s.signed.colour is flag_plan.Colour.green
+    # The court setback in force: the court 5 ft off a street line read as
+    # a front is held for a closer look, never more.
+    kept = _screen(lot, trusted, without=(BAR,))
+    assert "COURT_FRONT_YARD" in kept.signed.reasons
+    assert kept.signed.colour is flag_plan.Colour.yellow
     # With the bar in force the same corner is held: two streets, neither read
     # clear across, and which one the drive crosses is not drawn.
     held = _screen(lot, trusted)

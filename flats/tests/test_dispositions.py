@@ -499,13 +499,20 @@ def test_the_county_pockets_carry_portland_s_rulings() -> None:
     are not subject to these regulations." as a numbered item, ruled
     dismissed against `or/multnomah/portland` the same day -- a shed is not
     the pod.
+
+    Seventy-one on 2026-12-14 (rel20 pack): drive-spacing-3 stored the
+    county's own Design and Construction Manual 1.2.4 for driveway spacing,
+    and its Table 1.2.5 note (1) is the first note this layer rules itself.
     """
     rows = notes("or/multnomah/_unincorporated")
     docs = {row.doc.rsplit("/", 1)[-1] for row in rows}
 
-    assert len(rows) == 70
-    assert docs == {"33.100.txt", "33.110.txt", "33.140.txt", "33.266.txt"}
+    assert len(rows) == 71
+    assert docs == {"33.100.txt", "33.110.txt", "33.140.txt", "33.266.txt", "dcm.1.2.4.access.txt"}
     assert not any(row.blocking for row in rows)
     assert not [row for row in rows if row.state == "unread"]
     # The whole point of the adoption: nothing in this layer was ruled locally.
-    assert {row.ruled_in for row in rows} == {"or/multnomah/portland"}
+    # Except the county's own manual (rel20 pack, 2026-12-14).
+    assert {row.ruled_in for row in rows if not row.doc.endswith("dcm.1.2.4.access.txt")} == {
+        "or/multnomah/portland"
+    }

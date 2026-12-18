@@ -992,12 +992,11 @@ datasets:
       list, and since FOLLOWUPS 229 for ZDO 1007's road dedication, as
       flats/geom/street_class.py's street_row_clackamas (dedication only,
       access false), whose Metro streets also give the county layer's
-      half-widths. Read a third way since 2026-11-30 (lane
-      dedicate-sandy-glad) as street_row_clackamas_city, for Gladstone's and
-      Sandy's dedications: it ranks nothing it draws, so only a street it
-      leaves out that Metro and OpenStreetMap both call local reads. serves
-      stays the county's: listing the cities would bring the county's access
-      spacing to them. No corner-lot or access reading moves with it.
+      half-widths. Read for Gladstone's and Sandy's dedications from
+      2026-11-30 (lane dedicate-sandy-glad) until their own TSP figures were
+      traced (FOLLOWUPS 263 D9, 2026-12-13); still read for county roads in
+      Canby, Gladstone, Sandy and Molalla by the driveway spacing's
+      county_roads. serves stays the county's.
 
   street_class_tualatin:
     kind: arcgis
@@ -1034,7 +1033,34 @@ datasets:
       39.4782(E) against the Design and Construction Manual's urban cross
       sections (flats/geom/dedication.py, FOLLOWUPS 232); the rural classes
       rank nothing. A street it does not draw (a city or state road, a
-      private one) is unread, and the lot stays held.
+      private one) is unread, and the lot stays held. Also read for the
+      county's driveway spacing, Design and Construction Manual Table 1.2.5,
+      on county roads here and inside Troutdale and Wood Village
+      (flats/config/driveway_spacing.yaml, FOLLOWUPS 263).
+
+  street_class_troutdale:
+    kind: arcgis
+    label: Troutdale street centrelines with TSP functional class (Street Labels)
+    provides: streets
+    url: https://maps.troutdaleoregon.gov/server/rest/services/Public_Web/City_GIS/MapServer/43
+    geometry: polyline
+    fields: [name, class, owner]
+    serves: [or/multnomah/troutdale]
+    notes: >-
+      The city's street centreline layer ("Record of street centerlines
+      within the City of Troutdale. Based on the right of way. This file is
+      maintained and used regularly by the City of Troutdale.", read
+      2026-12-12; 775 lines, every one classed). class, by owner: Local 429
+      City, 61 Private, 2 County, 2 State; Neighborhood Collector 179 City,
+      2 County; Collector 56 County, 1 State; Arterial 31 County, 4 State;
+      Major Arterial 6 State, 2 County. The classes are the TSP's (Figure
+      4-6). Since 2026-12-13 (FOLLOWUPS 263 D9) the screen reads a copy of
+      this layer held in the repository, checked against the 2022-amended
+      TSP's Figure 4-6 and corrected where its colour differs
+      (flats/config/areas/or/multnomah/troutdale/street-class.geojson,
+      driveway_spacing.SPACING_MAPS street_class_troutdale ``traced``), so
+      the snapshot's copy is no longer read; kept registered as the copy's
+      source. Read only for driveway spacing (TSP Table 4-8).
 
   street_class_gresham:
     kind: arcgis
@@ -1638,6 +1664,36 @@ datasets:
       Lane state-gaps 2026-12-08. The Willamette, Columbia and Sandy as area
       polygons, so the 100 ft is measured from the bank at map scale.
 
+  # The same state setback along lakes and ponds (nhd-streams-207,
+  # 2026-12-13). OAR 660-023-0090(1) makes a riparian corridor include the
+  # "water areas" and the riparian area beside "a river, lake, or stream",
+  # and a water area is between "the banks of a lake, pond, river ...,
+  # excluding man-made farm ponds" (or/660/660-023-0090.txt#L11,L14,L29).
+  # The state_riparian_* rows held streams and river areas only, so a lot on
+  # a pond's shore in Portland, Gresham, the Multnomah pockets, Oregon City,
+  # Wilsonville, Canby, Sandy or Molalla screened with no water check but
+  # the NWI touch. LakePond and Reservoir both: only a farm pond is left out,
+  # and NHD does not say which reservoir is one (as overlay_cws_offmap_nhd_lake).
+  # One box over every place the 100 ft reaches: the Multnomah and Clackamas
+  # UGB boxes above joined with the Canby, Sandy and Molalla city boxes.
+  overlay_state_riparian_nhd_lake:
+    kind: arcgis
+    label: USGS NHD high-resolution lakes, ponds and reservoirs (state riparian setback places)
+    provides: overlay
+    url: https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/12
+    fields: [GNIS_NAME, FTYPE, FCODE]
+    where: "FTYPE IN (390, 436)"
+    bbox_4326: [-122.845, 45.13, -122.22, 45.655]
+    serves: [or/multnomah/portland, or/multnomah/gresham, or/multnomah/fairview, or/multnomah/wood-village, or/multnomah/troutdale, or/multnomah/_unincorporated, or/clackamas/oregon-city, or/clackamas/wilsonville, or/clackamas/west-linn, or/clackamas/gladstone, or/clackamas/happy-valley, or/clackamas/milwaukie, or/clackamas/_unincorporated, or/clackamas/canby, or/clackamas/sandy, or/clackamas/molalla]
+    notes: >-
+      nhd-streams-207 (FOLLOWUPS 207 item 2). Buffered 100 ft from the
+      polygon's edge, the shore at map scale (overlays.yaml
+      state_riparian_nhd_lake). Where a lake flag of 200 ft already stands
+      (Gladstone, Happy Valley, Milwaukie, Troutdale, Wood Village,
+      unincorporated Clackamas) it adds the reservoirs those leave out.
+      No river area lies in the Molalla box (queried 2026-12-13), so
+      Molalla needs no river-area row.
+
   overlay_clackamas_wqra_nhd_area:
     kind: arcgis
     label: USGS NHD high-resolution river areas (urban unincorporated Clackamas County)
@@ -1758,11 +1814,11 @@ datasets:
       area polygons, so the 200 ft is measured from the bank at map scale.
 
   # Clean Water Services' corridor off every map (cws-buffers, 2026-11-30).
-  # CWS Design and Construction Standards 1.03.65 makes any wetland, stream,
+  # CWS Design and Construction Standards 1.03.68 makes any wetland, stream,
   # spring, lake or pond a Sensitive Area by what it is, 3.02.2(a) asks for a
   # site assessment whenever one appears within 200 ft of the site, and Table
   # 3-1 runs the corridor to 200 ft beside steep ground (or/cws.dc-standards.
-  # ch3.txt#L200, #L253-L284). The screen held only Metro's Title 3 for it.
+  # ch3.txt#L186, #L237-L269). The screen held only Metro's Title 3 for it.
   # The box is the extent of every lot the pdxflood splice holds in Hillsboro,
   # Beaverton, Tigard, Sherwood, King City, Durham, Cornelius and
   # unincorporated Washington County (-123.071..-122.746, 45.342..45.580),
@@ -1780,7 +1836,7 @@ datasets:
     serves: [or/washington/hillsboro, or/washington/beaverton, or/washington/tigard, or/washington/sherwood, or/washington/king-city, or/washington/durham, or/washington/cornelius, or/washington/forest-grove]
     notes: >-
       cws-buffers. Streams (460), the paths through rivers and ponds (558) and
-      their connectors (334); CWS 1.03.65 excludes drainage ditches, so canals
+      their connectors (334); CWS 1.03.68 excludes drainage ditches, so canals
       and ditches (336) are not asked for. Buffered 200 ft, Table 3-1's widest.
 
   overlay_cws_offmap_nhd_area:
@@ -1796,10 +1852,10 @@ datasets:
       cws-buffers. The Tualatin River and any other river too wide for a line,
       so the 200 ft is measured from the bank at map scale.
 
-  # CWS 1.03.65 a.3 makes natural lakes, ponds and in-stream impoundments
+  # CWS 1.03.68 a.3 makes natural lakes, ponds and in-stream impoundments
   # Sensitive Areas (lakes-drainage, 2026-12-07). DSL's NWI as served holds
   # pond types but not lakes (overlay_dsl_nwi_wetlands). LakePond and Reservoir both:
-  # 1.03.65 b.3 leaves out only an off-stream reservoir, and NHD does not
+  # 1.03.68 b.3 leaves out only an off-stream reservoir, and NHD does not
   # say which reservoirs sit on a stream. The box is the CWS one widened to
   # Tualatin's lots (-122.816..-122.723, 45.333..45.403), padded about
   # 400 m. Counted 2026-12-07: 633 lakes and ponds, 47 reservoirs.

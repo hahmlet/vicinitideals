@@ -1,0 +1,284 @@
+{
+ "rule": "Steph 2026-10-02: THREE POINT is acceptable for now; Steph 2026-12-13: parallel stalls along the back wall, each car on its own",
+ "ruling": "2026-12-13-parallel-stalls-along-back-wall",
+ "turn_ft": 24.0,
+ "fields": [
+  "stalls",
+  "stall_w_ft",
+  "stall_d_ft",
+  "aisle_ft",
+  "lane_ft",
+  "gap_ft"
+ ],
+ "levers": [
+  "aisle_ft",
+  "stall_ft",
+  "dead_end_ft"
+ ],
+ "shapes": [
+  {
+   "shape": "2|26|9|20|0|0",
+   "as_drawn": false,
+   "aisle_ft": 1.0,
+   "stall_ft": null,
+   "searched": {
+    "stall_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)",
+    "dead_end_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   },
+   "dead_end_ft": null
+  },
+  {
+   "shape": "2|26|9|20|9|5",
+   "as_drawn": false,
+   "aisle_ft": 5.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged); as drawn and the aisle 1-4 ft deeper not driven: the 12 ft lane's court (2|26|9|20|12|5) fails 4 ft deeper, and a narrower lane is no easier; held unusable as drawn"
+   }
+  },
+  {
+   "shape": "2|26|9|20|12|5",
+   "as_drawn": false,
+   "aisle_ft": 5.0,
+   "stall_ft": 5.0,
+   "searched": {
+    "stall_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)",
+    "dead_end_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   },
+   "dead_end_ft": 5.0
+  },
+  {
+   "shape": "4|26|9|12|0|0",
+   "as_drawn": false,
+   "aisle_ft": 10.0,
+   "dead_end_ft": null,
+   "searched": {
+    "dead_end_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)",
+    "stall_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   },
+   "stall_ft": null
+  },
+  {
+   "shape": "4|26|9|12|20|5",
+   "as_drawn": false,
+   "aisle_ft": 5.0,
+   "dead_end_ft": null,
+   "searched": {
+    "dead_end_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)",
+    "stall_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   },
+   "stall_ft": null
+  },
+  {
+   "shape": "4|26|9|20|0|0",
+   "aisle_ft": 2.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since",
+   "as_drawn": false,
+   "aisle_seeded_ft": 4.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged); the aisle 2 ft deeper is a held court usable as drawn (known_aisle), not driven again",
+    "dead_end_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)",
+    "stall_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   },
+   "dead_end_ft": null,
+   "stall_ft": null
+  },
+  {
+   "shape": "4|26|9|20|9|5",
+   "as_drawn": false,
+   "aisle_ft": 5.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged); as drawn and the aisle 1-4 ft deeper not driven: flats/fit/parallel.py's docstring measured a 9 ft lane failing the far stall on a 24 ft aisle (this court 4 ft deeper), and a shallower aisle is no easier; held unusable as drawn"
+   }
+  },
+  {
+   "shape": "4|26|9|20|12|5",
+   "aisle_ft": 2.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since",
+   "as_drawn": false,
+   "aisle_seeded_ft": 4.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged); the aisle 2 ft deeper is a held court usable as drawn (known_aisle), not driven again",
+    "dead_end_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)",
+    "stall_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   },
+   "dead_end_ft": null,
+   "stall_ft": 3.0
+  },
+  {
+   "shape": "4|26|9|20|12|7.17",
+   "aisle_ft": 1.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since",
+   "as_drawn": false,
+   "aisle_seeded_ft": 4.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   }
+  },
+  {
+   "shape": "4|26|9|20|12|8.08",
+   "aisle_ft": 3.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since",
+   "as_drawn": false,
+   "aisle_seeded_ft": 4.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   }
+  },
+  {
+   "shape": "4|26|9|20|12|9",
+   "aisle_ft": 2.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since",
+   "as_drawn": false,
+   "aisle_seeded_ft": 4.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   }
+  },
+  {
+   "shape": "4|26|9|20|20|5",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "4|26|9|22|0|0",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "4|26|9|22|12|5",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "4|26|9|22|22|5",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "4|26|9|24|0|0",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|24|10|5",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "4|26|9|24|12|5",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|24|12|5.33",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|24|12|6.25",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|24|12|7",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "4|26|9|24|12|7.17",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|24|12|8.08",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|24|12|9",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|24|20|5",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "4|26|9|24|24|5",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "4|26|9|24|30|5",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|24|30|7.17",
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "seeded": "measured 2026-12-08 by the FOLLOWUPS 219 trial (origin/flats/parking-trial-219 0c9096fd6, flats/config/parking_trial_turns.json) with the same search: flats/fit/turning.py unchanged since"
+  },
+  {
+   "shape": "4|26|9|25|0|0",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0
+  },
+  {
+   "shape": "6|26|9|24|0|0",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   }
+  },
+  {
+   "shape": "6|26|9|24|12|5",
+   "as_drawn": true,
+   "aisle_ft": 0.0,
+   "stall_ft": 0.0,
+   "dead_end_ft": 0.0,
+   "searched": {
+    "aisle_ft": "solved 2026-12-14 on 137 by parallel-rungs-92 (flats/fit/turning.py and flats/fit/parallel.py unchanged)"
+   }
+  }
+ ]
+}

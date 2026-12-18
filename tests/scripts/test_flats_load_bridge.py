@@ -287,6 +287,26 @@ def test_a_lot_screened_from_a_sidewalk_easement_carries_its_depth(tmp_path: Pat
     assert "sidewalk_easement_ft" not in lots[LOT_B], "no code asked: nothing assumed, nothing said"
 
 
+def test_a_lot_carries_the_screens_own_sewer_reading(tmp_path: Path) -> None:
+    """The lot page shows the sewer reading the colour rests on (flats.geom.sewer),
+    beside quadfit's pooled city-main distance, which holds no Clean Water
+    Services or WES mains (fg6 leftovers, 2026-12-12)."""
+    run_dir, s4, s5o, results = _make_run(tmp_path)
+    frame = pd.read_parquet(run_dir / "lots.parquet")
+    frame["sewer_service"] = ["served" if t == LOT_A else None for t in frame["TLID"]]
+    frame["sewer_service_main_ft"] = [20.6 if t == LOT_A else None for t in frame["TLID"]]
+    frame["sewer_service_why"] = ["a public main within 800 ft (21 ft)" if t == LOT_A else None for t in frame["TLID"]]
+    frame.to_parquet(run_dir / "lots.parquet", index=False)
+
+    export(run_dir, tmp_path / "bundle", s4=s4, s5o=s5o, quadfit_results=results, code_version="abc1234")
+
+    lots = {r["tlid"]: json.loads(r["facts"]) for r in _read(tmp_path / "bundle" / LOTS_FILE)}
+    assert lots[LOT_A]["sewer"]["service"] == {
+        "state": "served", "main_ft": 20.6, "why": "a public main within 800 ft (21 ft)",
+    }
+    assert "service" not in (lots[LOT_B].get("sewer") or {}), "nothing read: nothing said"
+
+
 def test_the_binding_list_is_the_head_first_and_each_check_once() -> None:
     assert result_binding({"head": "fit_ft", "failing": "lot_width_ft,fit_ft"}) == ["fit_ft", "lot_width_ft"]
     assert result_binding({"head": None, "failing": ""}) == []

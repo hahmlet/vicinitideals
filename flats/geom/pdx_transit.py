@@ -92,7 +92,7 @@ from functools import lru_cache
 from typing import Any
 
 from flats.geom.corridor import CORRIDOR_REACH_FT, FRONT_REACH_FT, MIN_SHARE, SAMPLES, Lines, _along, _fronted
-from flats.geom.edges import bearing_delta
+from flats.geom.edges import bearing_deg, bearing_delta
 from flats.rules.loader import AREAS_ROOT
 
 #: The held layer, under ``flats/config/areas``.
@@ -485,11 +485,71 @@ def read(tm: TransitMap | None, lot: Any, edges: Any, building: Any | None = Non
     return Frontage(fronts, tuple(streets), near, names)
 
 
+#: Places whose code widens a yard on a "collector or arterial street" and
+#: whose traced TSP map is the one read for it (the ``local_street`` fact,
+#: :func:`flats.ingest.quadfit.with_local_street`): Sandy SDC 17.80.20, "a
+#: minimum setback of 20 ft from the property line on a collector or arterial
+#: street" (or/clackamas/sandy/17.80/17.80.20.txt#L4-L5), with the zone's 10 ft
+#: front and street-side yards on every other street. The same traced Figure
+#: 13 the 17.82 transit-street rule reads (FOLLOWUPS 53(f), 2026-12-13).
+LOCAL_STREET_MAPS: dict[str, tuple[str, str]] = {
+    "or/clackamas/sandy": (SANDY_TRACED, SANDY_UNCLASSIFIED),
+}
+
+
+@dataclass(frozen=True)
+class _Line:
+    """A lot line as :meth:`TransitMap.line` reads it."""
+
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+    bearing_deg: float
+
+
+def street_lines_read(
+    layer_id: str | None,
+    lot: Any,
+    edges: Sequence[Sequence[object]],
+    street_class: str,
+) -> tuple[str, ...] | None:
+    """How the place's traced TSP map (:data:`LOCAL_STREET_MAPS`) reads each
+    street line of one lot, from s4's ``edges_json`` (``[x1, y1, x2, y2,
+    cls]``, a street line's ``cls`` being ``street_class``): :data:`TRANSIT`
+    (a drawn collector or arterial), :data:`CLEAR` (no drawn, partly drawn or
+    bus-route line near it) or :data:`MAYBE`, in edge order.
+
+    None where no map serves the place, the lot lies off the map's extent,
+    the lot has no street line, or a line nothing calls a street line has a
+    drawn line abreast of it (a street nothing measured may run there)."""
+    files = LOCAL_STREET_MAPS.get(str(layer_id or ""))
+    if files is None or lot is None or lot.is_empty:
+        return None
+    tm = load(*files)
+    if not tm.covers(lot):
+        return None
+    streets: list[_Line] = []
+    others: list[_Line] = []
+    for e in edges:
+        if len(e) < 5:
+            continue
+        x1, y1, x2, y2 = (float(v) for v in e[:4])  # type: ignore[arg-type]
+        line = _Line(x1, y1, x2, y2, bearing_deg(x1, y1, x2, y2))
+        (streets if e[4] == street_class else others).append(line)
+    if not streets:
+        return None
+    if any(tm.line(o, street=False)[0] != CLEAR for o in others):
+        return None
+    return tuple(tm.line(s)[0] for s in streets)
+
+
 __all__ = [
     "BAN_CLEAR_FT",
     "CLEAR",
     "CLEAR_FT",
     "CROSS_DEG",
+    "LOCAL_STREET_MAPS",
     "Districts",
     "Frontage",
     "MAYBE",
@@ -510,4 +570,5 @@ __all__ = [
     "load",
     "load_districts",
     "read",
+    "street_lines_read",
 ]

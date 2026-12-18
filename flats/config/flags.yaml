@@ -291,6 +291,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [HOUSING_AUTHORITY_LAND]
+  ACCESS-MINOR-STREET-HOMES:
+    description: "Gresham: the lot's only street may be a Minor Access Street (a dead end of 250 ft or less), which no more than ten homes may front or take access from (A5.501(F)1); nobody has counted the homes already on it (Steph 2026-12-12: yellow until counted)"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "A person counts the homes fronting or reached from the dead-end street; ten or more already there closes the lot (rulings.yaml 2026-12-12-gresham-dead-end-ten-homes-yellow)"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [MINOR_ACCESS_HOMES_UNCOUNTED]
   ACCESS-LIMITED-WAY:
     description: "One of this lot's street lines faces a freeway, a freeway or highway ramp, or a street on the far side of a railroad: no driveway, frontage or fire engine comes off it, and outside Portland no code read here says whether the line is still a street lot line for the yards"
     kind: categorical
@@ -388,6 +403,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PARKING_STRIP_DRAWN]
+  PARKING-STRIP-DRIVE:
+    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street stands inside the strip by no more than the fit's half-foot tolerance, or could not be measured against it (the lot's lines or the court not held); a closer look, never GREEN on it (drive-strip-firsttry 2026-12-12)"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: parking
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Survey the lot lines beside the drive and court; at the site plan keep the strip planted between the paving and the neighbours' lines, or move the building to make room"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_DRIVE_STRIP]
   PARKING-SETBACK-DOUBT:
     description: "The court clears the encoded building setback but the code may mean the single-house figure (Steph's ruling 2026-11-05-troutdale-parking-abutting-setback)"
     kind: categorical
@@ -419,7 +449,7 @@ types:
     approved_on: null
     raised_from: [REAR_COURT_SHORT]
   PARKING-COURT-FRONT-YARD:
-    description: "The drawn parking court stands between the building and a street the code makes a front, and no placement tried kept it out of the front yard"
+    description: "The drawn parking court stands between the building and a street the code makes a front, or nearer a street lot line than the code's parking setback (parking_street_setback_ft), and no placement tried kept it out of the front yard"
     kind: categorical
     risk: likely
     severity: 5
@@ -493,6 +523,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [COURT_GROUND_UNREAD]
+  PARKING-PARALLEL-UNREAD:
+    description: "The plan parks its four stalls parallel along the back of the court, like street parking (Steph 2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall), and this place's code has no parallel stall size or parallel aisle the screen has read, so the court was drawn to the car's own figures (26 ft stalls, 9 ft deep, 24 ft aisle; flats/score/parallel_court.py): never GREEN on it"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "Read the place's parking-space dimension standard for parallel stalls (curb length, width, aisle) and check the drawn court meets it (FOLLOWUPS 92)"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_PARALLEL_UNREAD]
+  PARKING-PARALLEL:
+    description: "A record below the yellow line: the plan kept parks its four stalls parallel along the back of the court, like street parking (Steph 2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall), sized to the code's parallel stall and aisle, each car in and out in four moves with every other stall taken"
+    kind: categorical
+    risk: unlikely
+    severity: 2
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Nothing to answer: the code's parallel stall and aisle are read and the car's paths were searched"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [PARALLEL_COURT_READ]
   SIGHT-CORNER-CURB:
     description: "Check where the curb is: the building clears the corner clear-vision area only if the curb stands back from the lot line, and the code measures that area from the curb, which the maps do not hold (FOLLOWUPS 161; middle way, Steph 2026-11-09)"
     kind: categorical
@@ -538,6 +598,25 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [SIGHT_DRIVEWAY]
+  SIGHT-DRIVEWAY-ENGINEER:
+    description: "The drawn building stands where the clear-vision area at the drive's mouth might reach; the city engineer sets that area's size case by case (Hillsboro DCS 230.5.1(A), the design of new streets and driveways), so it was drawn at its largest plausible size. Steph 2026-12-13: GREEN with this flag, as for the corner area"
+    kind: categorical
+    risk: unlikely
+    # Steph 2026-12-13 ("match the corner ruling; green with a flag",
+    # rulings.yaml 2026-12-13-hillsboro-driveway-engineer-sight-green): below
+    # the yellow line, like SIGHT-CORNER-ENGINEER, so a lot otherwise GREEN
+    # stays GREEN with the flag beside it.
+    severity: 2
+    absorbs: null
+    resolution: external_inquiry
+    scope: per_lot
+    key: [lot, design]
+    path: "At permit: the city engineer sets the drive's clear-vision area from the street's speed; place the drive so its area misses the building"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [SIGHT_DRIVEWAY_ENGINEER]
   SIGHT-DRIVEWAY-NOTE:
     description: "Portland's driveway clear zone (PBOT TRN-10.40, 15 ft by 15 ft from the pavement edge) may reach the drawn building; a note for the street permit, the colour unchanged (Steph 2026-11-09)"
     kind: categorical
@@ -1514,6 +1593,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FACT_UNOBSERVED]
+  PRIVATE-STREET-HOMES:
+    description: "Every street line of the lot is private: a private road or drive, or a street run on a private lot of the taxlot fabric (a tract the map draws as an ordinary street). West Linn CDC 48.030(D): \"Access to five or more single-family homes shall be by a street built to City of West Linn standards ... All streets shall be public. This full street provision may only be waived by variance.\" The pod's four homes plus any one home already on the street reach five. How many homes the street serves is not measured, and whether the rule reaches a street already platted turns on the land division chapter (CDC 85, 48.020(A)-(B)), which is not stored (fg6 leftovers, 2026-12-12)."
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: per_lot_review
+    scope: per_lot
+    key: [lot]
+    path: "Count the homes the private street already serves, and read CDC 85 on a street already platted: four or fewer others and a reading that 48.030(D) does not reach it opens the lot; otherwise it needs a public street or a variance"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED]
   LEVEE-REVIEW-ZONE:
     description: "The drawn building stands within the drainage districts' 100 ft levee review area along a Columbia River or Columbia Slough levee (Portland Maps PPD_Flood_and_Natural_Resources/13, measured from the levee toe), or no fitting building was drawn on a lot that area reaches: the district (MCDD, now the Urban Flood Safety and Water Quality District) must review development there, and its rules were not read (Steph 2026-11-28, rulings.yaml 2026-11-28-levee-review-zone-yellow)"
     kind: categorical
@@ -1590,7 +1684,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_STREET_THROUGH_LOT]
   MEASURE-ROW-WIDTH-UNREAD:
-    description: "The lot's code takes a right-of-way dedication on its street lines at building permit, and one of the lot's street lines has a width no held text or drawing sets: Wilsonville 4.177(.02)C.1 dedicates 'in accordance with the Transportation System Plan', whose Chapter 3 drawings are encoded by class for the city's own streets (drawn: true). A line the city's class map does not read, or on a state (ODOT), county or private road, has an unknown strip, and so is the arterial special setback of (.02)C.3 that turns on it, so the lot is never GREEN (lane pws-gw, coordinator 2026-11-29). Gladstone GMC 17.50.040(1)(a) and Sandy SDC 17.84.50 F.7.f dedicate to the TSP's width by class (Table 16, Table 4) and publish no class map: only a street Metro and OpenStreetMap both call local reads the Local row, and any other line -- a county road, a state highway, a collector or arterial, a private road -- is held the same way (lane dedicate-sandy-glad, 2026-11-30)"
+    description: "The lot's code takes a right-of-way dedication on its street lines at building permit, and one of the lot's street lines has a width no held text or drawing sets: Wilsonville 4.177(.02)C.1 dedicates 'in accordance with the Transportation System Plan', whose Chapter 3 drawings are encoded by class for the city's own streets (drawn: true). A line the city's class map does not read, or on a state (ODOT), county or private road, has an unknown strip, and so is the arterial special setback of (.02)C.3 that turns on it, so the lot is never GREEN (lane pws-gw, coordinator 2026-11-29). Gladstone GMC 17.50.040(1)(a) and Sandy SDC 17.84.50 F.7.f dedicate to the TSP's width by class (Table 16, Table 4) and publish no class map: only a street Metro and OpenStreetMap both call local reads the Local row, and any other line -- a county road, a state highway, a collector or arterial, a private road -- is held the same way (lane dedicate-sandy-glad, 2026-11-30). Forest Grove FGDC 17.8.610 I dedicates to Table 8-7's width by the TSP's class; a line whose class is unread takes the widest, 96 ft, which bounds every street the City owns (Washington County's road-owner layers), so only a county, state, private or unverified road, a street that map does not draw, or the 19th Avenue / Pacific Avenue boulevard couplet holds the lot (fg-street-width, 2026-12-14)"
     kind: categorical
     risk: possible
     severity: 4
@@ -2091,6 +2185,36 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [FOUNDATION_PILES_UNREAD]
+  FOUNDATION-EXPOSED-CUT:
+    description: "Gladstone (GMC 17.10.060(5), 17.12.060(5)) lets no more than 12 in of foundation show above grade, on the uphill side where the site slopes and all round where it is level. The screen's slab stands 8 in above the highest ground and is filled under on the low side, so on sloping ground it shows more than 12 in along the uphill wall; set that much into the slope (the code's own 'excavated, backfilled foundation') it meets the limit and leaves a bank under 4 ft, which the screen takes as regrading (rulings.yaml 2026-10-04-ignore-short-banks, read across to a foundation cut by the fg6-leftovers lane 2026-12-12, put to Steph). A note only: the colour does not move."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Design the slab cut into the slope on the uphill side by the inches named, and check the bank and drainage it leaves"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_EXPOSED_CUT]
+  FOUNDATION-EXPOSED-HELD:
+    description: "Gladstone (GMC 17.10.060(5), 17.12.060(5)) lets no more than 12 in of foundation show above grade, on the uphill side where the site slopes and all round where it is level. On the foundation the screen stands the building on, the uphill side shows so much more that meeting the limit needs a cut of 4 ft or more into the slope, which the screen does not draw. Yellow, never green (fg6-leftovers lane 2026-12-12); never red, because excavation is the code's own method."
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Design the foundation into the slope (a cut of the inches named, or a basement, which the code exempts) and check the retaining it needs"
+    priority: next
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FOUNDATION_EXPOSED_HELD]
   FOUNDATION-STAIR-ROOM:
     description: "No placement found leaves the precast steps at a door room: the unit, 4 ft wide and as deep as its risers need, lands on the drawn parking court's stalls, on the drive lane, or past the lot line, even with the plan stood again keeping that much room (FOLLOWUPS 213). Steph 2026-11-20 (rulings.yaml 2026-11-20-stair-room-reserved, 2026-11-20-stair-no-room-red-flag): red, with this flag naming the door, what it lands on and by how much, so the lot can be found and screened again if the parking layout, the steps or the front-door orientation change."
     kind: categorical
@@ -2320,6 +2444,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_ROOF_CORNICE]
+  ROOF-PARAPET:
+    description: "The code allows a flat roof only with a parapet and prints no height for it: Washington County CDC 431-5.3 B(11)(e) on townhouses in TO:R24-40 and TO:R40-80 ('Flat roofs with a parapet and cornice are allowed in all transit oriented residential districts except the TO:R 9-12 District'; TO:BUS held the same while its reach is unread), and Wilsonville 4.125(.14) Table V-3 on middle housing in the Village zone ('Flat roofs shall be enclosed by parapets'). The pod's roof is flat with no parapet (rulings.yaml 2026-11-12-pod-height-19ft-1in-no-parapet). YELLOW with this flag, never RED on it and never GREEN, by coordinator calls 2026-12-12-washco-transit-parapet-yellow and 2026-12-12-villebois-parapet-yellow (by analogy with 2026-12-09-beaverton-parapet-yellow); Steph may overrule"
+    kind: categorical
+    risk: possible
+    severity: 4
+    absorbs: null
+    resolution: document_review
+    scope: shared
+    key: [jurisdiction, design]
+    path: "Confirm the pod's flat roof can carry a parapet (and, in Washington County's transit districts, a cornice) and add it to the design catalog"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CLOSER_LOOK_ROOF_CORNICE]
   HEIGHT-AS-MEASURED:
     description: "The code sets a MINIMUM building height the pod meets only on its overall 20 ft: its structure is 18 ft 4 in above the slab (two 8 ft walls, two 14 in trusses), and the slab's rise above grade, the roofing and any parapet are unstated, while each city measures from its own grade to its own top (Tigard 18.40.040 to the top of the parapet from the highest adjoining ground; Washington County 106-101.1 to the roof surface from the curb or the average grade; Tualatin states no method). Steph 2026-11-12 (rulings.yaml 2026-11-12-height-measured-per-city): not shown met until each definition is read and the slab, roofing and parapet are known. YELLOW with this flag, not RED (the bounds are the structure the pod shows and the floor asked, feet). Since the same day's 2026-11-12-pod-height-19ft-1in-no-parapet a design that states its measured height (pod80x25@3: 19 ft 1 in) is tested on it directly, a floor above it a miss; this flag reaches only a design that states none"
     kind: parametric
@@ -2397,7 +2536,7 @@ types:
     approved_on: null
     raised_from: [CLOSER_LOOK_REVIEW_CONDITIONS]
   CLEAR-OBJECTIVE:
-    description: "State law voids the judgement test; the city may refuse at first and an appeal may be needed. The pod's path here was a conditional use, a review decided on judgement words, or a review that may add conditions -- the fact says which (`conditional_use`, `judgement_review`, `conditions`, `judgement`, or Washington County's `buildable_area` / `standard_plat`). ORS 197A.400 lets a city or county apply only clear and objective standards to housing inside an urban growth boundary (East Park v. Salem, LUBA 2022), so the lot is judged on its measured standards alone, and any condition the review adds must itself be clear and objective. Steph 2026-10-15 (FOLLOWUPS 85): GREEN with this flag. Not raised outside a UGB, in the statute's own exceptions (Portland's central city and Gateway, historic areas), for a use the code does not list, or where a measured standard is missed."
+    description: "State law voids the judgement test; the city may refuse at first and an appeal may be needed. The pod's path here was a conditional use, a review decided on judgement words, or a review that may add conditions -- the fact says which (`conditional_use`, `judgement_review`, `conditions`, `judgement`, Washington County's `buildable_area` / `standard_plat`, or `steps_judgement`: a door's steps stand in a required yard only as a code sentence allows on a judgement left to the city, Sherwood 16.60.030.A's open stairways 'when so placed as not to obstruct light and ventilation' -- coordinator call 2026-12-13-steps-judgement-clear-objective, by analogy). ORS 197A.400 lets a city or county apply only clear and objective standards to housing inside an urban growth boundary (East Park v. Salem, LUBA 2022), so the lot is judged on its measured standards alone, and any condition the review adds must itself be clear and objective. Steph 2026-10-15 (FOLLOWUPS 85): GREEN with this flag. Not raised outside a UGB, in the statute's own exceptions (Portland's central city and Gateway, historic areas), for a use the code does not list, or where a measured standard is missed."
     kind: categorical
     risk: unlikely
     # Steph 2026-10-15: "the flag sits below the yellow line" -- severity 2,
@@ -2867,6 +3006,21 @@ types:
     scope: shared
     key: [jurisdiction, fact]
     path: "The map the code cites"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [FACT_UNOBSERVED, FACT_ASSUMED]
+  FACT-INSIDE-URBAN-SERVICE-DISTRICT:
+    description: "Whether this unincorporated lot lies inside an urban service district boundary, where state law caps a fourplex's minimum lot size at 7,000 sq ft (OAR 660-046-0020(8), 660-046-0220(2)(a)(B))"
+    kind: categorical
+    risk: possible
+    severity: 5
+    absorbs: null
+    resolution: measurement
+    scope: shared
+    key: [jurisdiction, fact]
+    path: "Gresham's Urban Services Boundary map (Comprehensive Plan Vol. 2, Appendix B); a lot the traced line cuts is read by hand"
     priority: later
     status: pending
     approved_by: null

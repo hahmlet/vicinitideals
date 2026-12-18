@@ -172,6 +172,7 @@ import json  # noqa: E402
 from flats.ingest.quadfit import DRIVE_NO_STREET_RULING, drive_street_checked, lot_from_row, screen_lot  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_DRIVE_NO_STREET, DRIVE_NO_STREET_CHECK, Triage  # noqa: E402
 from flats.tests.test_quadfit_bridge import X0, Y0, corpus, pod, policies, row  # noqa: E402,F401
+from flats.tests.test_shown_green_gates import held_on_its_own, triage_only_yellow  # noqa: E402
 
 
 def _flag_lot(corpus, policies, pole_ft: float):  # noqa: F811
@@ -252,14 +253,25 @@ def test_one_green_reading_fails_both(corpus, policies) -> None:  # noqa: F811
 
 
 def test_a_yellow_or_red_lot_is_left_as_it_is(corpus, policies) -> None:  # noqa: F811
+    from flats.ingest.quadfit import PLAN_UNDRAWN
+    from flats.score.screen import CLOSER_LOOK_PLAN_UNDRAWN
+
     lot, s = _flag_lot(corpus, policies, 10.0)
     for colour in (Triage.yellow, Triage.red):
-        held = dataclasses.replace(
-            s,
-            screening=dataclasses.replace(s.screening, triage=colour),
-            signed=dataclasses.replace(s.signed, triage=colour),
-        )
+        held = held_on_its_own(s, colour, PLAN_UNDRAWN, CLOSER_LOOK_PLAN_UNDRAWN)
         assert drive_street_checked(held, lot) is held
+
+
+def test_a_map_green_lot_whose_triage_is_not_green_is_measured(corpus, policies) -> None:  # noqa: F811
+    """GREEN on the map, its triage not: measured now (court-setback lane
+    2026-12-17; the lost-green-fix read's never-measured gates)."""
+    from flats.score.flags import Colour
+
+    lot, s = _flag_lot(corpus, policies, 10.0)
+    got = drive_street_checked(triage_only_yellow(s), lot)
+    for x in (got.screening, got.signed):
+        assert x.colour is Colour.red
+        assert DRIVE_NO_STREET_CHECK in [b.check for b in x.binds]
 
 
 def test_no_street_line_known_asks_nothing(corpus, policies) -> None:  # noqa: F811

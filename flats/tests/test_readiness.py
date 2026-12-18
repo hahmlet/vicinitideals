@@ -729,6 +729,19 @@ def test_a_spelled_number_restated_in_brackets_still_finds_its_unit() -> None:
     assert not quotes_the_number("seven and one-half (7 1/2) reasons", 7.5)
 
 
+def test_a_slash_fraction_with_its_unit_is_read_as_a_decimal() -> None:
+    """Beaverton BDC 60.30.10.7 types its fractions with a slash, "not less
+    than 8 1/2 feet wide and 18 1/2 feet long" (parallel-read-92,
+    2026-12-13). With a unit of length behind it the mixed number is read;
+    without one, or as a date, it is not."""
+    from flats.encode.readiness import quotes_the_number
+
+    line = "any provided parking space shall not be less than 8 1/2\nfeet wide and 18 1/2 feet long"
+    assert quotes_the_number(line, 8.5)
+    assert quotes_the_number(line, 18.5)
+    assert not quotes_the_number("[ORD 4312; 6/24/2025]", 6.25)
+
+
 def test_a_density_band_in_prose_and_a_glued_or_are_both_read() -> None:
     """Sandy prints "not less than five or more than eight units per net
     acre" (the unit sits behind the second number); Canby's scan runs "or"

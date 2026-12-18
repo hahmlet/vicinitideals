@@ -1008,6 +1008,20 @@ definitions:
     cite: "TDC 1.020, Lot, Corner"
 
 code:
+  # TSP 2014 Chapter 4, Access Management and Table 4-8 (driveway spacing,
+  # flats/config/driveway_spacing.yaml; FOLLOWUPS 263, 2026-12-12). The ODOT
+  # TSP library's copy of the plan adopted 2014-04-08 (Ord. 820): the city's
+  # 2022-amended copy no longer downloads from its site. The contents list
+  # the heading too, so the second occurrence of the opening sentence.
+  - id: "tsp.2014.access-management"
+    url: https://www.oregon.gov/ODOT/Planning/TPOD/tsp/city/city_of_troutdale_tsp_2014.pdf
+    title: "Troutdale TSP 2014, Chapter 4 Access Management (Table 4-8 Access Spacing Standards for City Street Facilities)"
+    start: "Access Management is a broad set of"
+    nth: 2
+    end: "Local Street Connectivity"
+    extraction: plain
+    # A slice of a plan, not code: the thinness guard would read it as a landing page.
+    allow_thin: true
   - id: "5.350.nonconforming-lot"
     url: https://api.municode.com/PublicationPdfDownload/1813
     title: "TDC 5.350 Nonconforming Lot"
@@ -1343,6 +1357,35 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/1813
     retrieved: '2026-08-29'
     quote: "or/multnomah/troutdale/9/9.115.txt#L1,L3,L15,L17"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # 9.115(A)(4): "For parallel parking, the length of the parking space shall
+  # be increased to twenty-two (22) feet" (#L13), the standard space of (A)(1),
+  # nine feet wide (#L7), lengthened. (B)(4): "Twelve (12) feet in width for
+  # parallel parking on one (1) side" (#L22); the court draws its one row
+  # along the back wall, so the one-side figure is the court's own (16 ft,
+  # (B)(5), is for both sides), one figure not split by direction. Forward
+  # motion and no backing into the street (9.085) are met: each car turns on
+  # the lot and leaves nose first.
+  parking_parallel_stall_length_ft:
+    value: 22
+    cite: TDC 9.115(A)(4), "For parallel parking, the length of the parking space shall be increased to twenty-two (22) feet"
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/troutdale/9/9.115.txt#L1,L3,L5,L7,L13"
+  parking_parallel_stall_width_ft:
+    value: 9
+    cite: TDC 9.115(A)(1), standard parking space nine (9) feet wide, the space (A)(4) lengthens for parallel parking
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/troutdale/9/9.115.txt#L1,L3,L5,L7,L13"
+  parking_parallel_aisle_two_way_ft:
+    value: 12
+    cite: TDC 9.115(B)(4), aisles "Twelve (12) feet in width for parallel parking on one (1) side"
+    url: https://api.municode.com/PublicationPdfDownload/1813
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/troutdale/9/9.115.txt#L1,L3,L15,L22"
   # HOW THE CARS GET THERE. 9.080(A): a driveway to an off-street parking
   # area is improved from the public roadway at 20 feet for a two-way drive
   # and 12 for a one-way. (B) drops it to 10 for "a single-family or
@@ -1681,14 +1724,14 @@ defaults:
   # setback, so a rear court clears it on every lot in the city. It is here
   # because it is the law and because the check it feeds is general.
   #
-  # NOT ENCODED: 9.095(A), "Parking areas which abut a residential zoning
-  # district shall meet the building setback of the most restrictive
-  # adjoining residential zoning district." That is the NEIGHBOUR's standard
-  # applying to our lot; `same_as` reaches another field in the same zone,
-  # not another zone's field, and what would answer it is the zoning of the
-  # parcel next door. Third instance of this exact shape -- Happy Valley
-  # 16.43.030.E.3 and Portland's commercial front setback are the others.
-  # (or/multnomah/troutdale/9/9.095.txt#L1,L3)
+  # 9.095(A), "Parking areas which abut a residential zoning district shall
+  # meet the building setback of the most restrictive adjoining residential
+  # zoning district", the NEIGHBOUR's standard on our lot: ENCODED since
+  # FOLLOWUPS 150 (7bb194870) off per-line neighbour zoning -- see the
+  # `parking_required_yard_prohibited` note above, LDR-2/MDR
+  # `parking_lot_line_buffer_ft` on `abuts_lower_density_zone`, the
+  # `parking_lot_line_buffer_doubt_ft` hold (2026-11-05 ruling). Happy Valley
+  # 16.43.030.E.3 is gone (Ord. 603). (or/multnomah/troutdale/9/9.095.txt#L1,L3)
   #
   # NOT ENCODED: the CFEC waiver's frequent-transit half. 9.005 and 9.035
   # both say it: "no off-street parking is required for developments on a

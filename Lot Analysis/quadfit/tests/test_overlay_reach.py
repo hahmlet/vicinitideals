@@ -383,7 +383,12 @@ def test_a_no_build_area_is_carved_and_its_paperwork_still_flagged() -> None:
 
 
 def test_one_chapter_can_hold_a_kill_and_a_flag_at_the_same_time() -> None:
-    """Milwaukie's MMC 19.400 gives two answers and both of them are right.
+    """Milwaukie's MMC 19.400 gave two answers and both of them were right.
+
+    Since 2026-12-12 it gives one: Steph ruled a lot needing the greenway
+    conditional use YELLOW, a closer look (FLATS rulings.yaml
+    2026-12-12-greenway-permit-yellow-milwaukie), so the greenway is a FLAG
+    beside the resource layers. The reading below is kept for its lesson.
 
     Every other jurisdiction in this corpus reads as a single legal weight per
     chapter. Milwaukie does not. 19.401.3 makes every land use action and all
@@ -410,7 +415,7 @@ def test_one_chapter_can_hold_a_kill_and_a_flag_at_the_same_time() -> None:
     specs = {s.key: s for s in _overlays().overlays}
 
     greenway = specs["milwaukie_greenway"]
-    assert greenway.action == "kill"
+    assert greenway.action == "flag"  # a kill until Steph 2026-12-12
     assert "19.401.3" in greenway.citation and "19.905" in greenway.citation
     assert greenway.applies_to("milwaukie")
 

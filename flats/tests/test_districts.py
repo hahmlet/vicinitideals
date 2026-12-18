@@ -372,6 +372,29 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/clackamas/molalla": {
+        # 2026-12-13 (street-class-figs), surfaced by the 2018 Transportation
+        # System Plan the duet-leads fetch stored: five abbreviations the plan
+        # defines in its prose, none of them a zoning district.
+        "CBD": (
+            "not-a-zone: Central Business District, the TSP's name for the "
+            "downtown in its street-design prose (tsp.2018.txt#L4152)."
+        ),
+        "MRSD": (
+            "not-a-zone: the Molalla River School District, an agency "
+            "(tsp.2018.txt#L1017)."
+        ),
+        "STA": (
+            "not-a-zone: Special Transportation Area, an ODOT highway "
+            "designation (tsp.2018.txt#L2356)."
+        ),
+        "TAZ": (
+            "not-a-zone: Transportation Analysis Zone, a traffic-model unit "
+            "(tsp.2018.txt#L498)."
+        ),
+        "URD": (
+            "not-a-zone: Urban Renewal District, a tax-funded financing area "
+            "(tsp.2018.txt#L4022)."
+        ),
         # 2026-12-09 (molalla-encode): R-1, R-2, R-3, R-5, C-1, C-2, M-1, M-2
         # and PSP are zone blocks. What the harvest prints besides is two
         # overlays, a use-table cell and two agency names.
@@ -836,6 +859,16 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/multnomah/troutdale": {
+        # 2026-12-13 (street-class-figs), surfaced by the 2014 TSP as amended
+        # in 2022, which the duet-leads fetch stored.
+        "CBD": (
+            "not-a-zone: Central Business District, a heading in the TSP's "
+            "parking prose (tsp.2014-amended-2022.txt#L3196)."
+        ),
+        "URD": (
+            "not-a-zone: Urban Renewal District, a tax-funded financing area "
+            "(tsp.2014-amended-2022.txt#L5690)."
+        ),
         # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
         # the reader's next-sentence rule, which gives back the paragraph a cut
         # split.
@@ -860,6 +893,12 @@ RULINGS: dict[str, dict[str, str]] = {
         ),
     },
     "or/multnomah/wood-village": {
+        # 2026-12-13 (street-class-figs), surfaced by the 2017 TSP the
+        # duet-leads fetch stored.
+        "TIF": (
+            "not-a-zone: Tax Increment Financing, a funding source "
+            "(tsp.2017.txt#L3599)."
+        ),
         # 2026-12-05 (rel17 coverage pack), surfaced when Wood Village was cut into
         # sections (library-242a): the section file prints the wrapped "GLA" of
         # Table 350-1A on a line of its own.
@@ -897,6 +936,15 @@ RULINGS: dict[str, dict[str, str]] = {
         "19.105 definition.",
     },
     "or/multnomah/gresham": {
+        # 2026-12-13 (street-class-figs), surfaced by the Community
+        # Development Plan appendices the duet-leads fetch stored.
+        "HPCD": (
+            "overlay: the Hillside Physical Constraint District, a special "
+            "purpose (overlay) district the plan appendix applies to annexed "
+            "slopes (cp.vol2.appendices-a-i.txt#L86). The stored development "
+            "code no longer prints the name (store-wide grep, 2026-12-13); its "
+            "hillside overlay is the HGRO, carved and flagged as gresham_hgro."
+        ),
         # 2026-12-06 (rel17 suite fix), surfaced by the code-library cuts and by
         # the reader's next-sentence rule, which gives back the paragraph a cut
         # split.
@@ -1594,7 +1642,7 @@ RULINGS: dict[str, dict[str, str]] = {
         "IGA": (
             "not-a-zone: Inter-Governmental Agreement, the District/City "
             "agreement under which a city runs CWS's program "
-            "(cws.dc-standards.ch1.txt#L176)."
+            "(cws.dc-standards.ch1.txt#L174)."
         ),
     },
 }

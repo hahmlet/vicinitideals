@@ -733,3 +733,55 @@ notes:
       Neighborhood Commercial District (security bars, motion lighting,
       plazas, gated car parks). NC is refused, and none of it reaches the
       quadplex standards of 17.8.710 F.5 the layer holds.
+  # Table 3-11, the Town Center dimensional table (17.3.430). Ruled in the
+  # rel20 pack, 2026-12-14: lane fg-tct (89ff487ed) read each note in the TCT
+  # block of the layer (forest-grove.yaml, TCT comments) without writing the
+  # dispositions down. Each is ruled here as the layer encodes it.
+  - quote: "or/washington/forest-grove/17.3/17.3.430.txt#L31"
+    digest: "60b29ff363f0"
+    state: encoded
+    encoded_as: >-
+      TCT min_far and max_far, building square footage over site square
+      footage (cited in min_far's quote).
+  - quote: "or/washington/forest-grove/17.3/17.3.430.txt#L34"
+    digest: "b320cd58a1db"
+    state: encoded
+    encoded_as: >-
+      TCT min_density_du_per_acre and max_density_du_per_acre, measured on the
+      net developable area (cited in both quotes).
+  - quote: "or/washington/forest-grove/17.3/17.3.430.txt#L35"
+    digest: "ebb5d2d50518"
+    state: encoded
+    encoded_as: >-
+      TCT setback_front_max_ft 15, the larger setback through Design Review
+      not taken; and its second sentence, no parking between a building and
+      the public right-of-way, as TCT parking_front_prohibited.
+  - quote: "or/washington/forest-grove/17.3/17.3.430.txt#L37"
+    digest: "27a21a987285"
+    state: encoded
+    encoded_as: >-
+      TCT setback_side_ft, setback_rear_ft and parking_lot_line_buffer_ft
+      held at the printed 0, the review's possible buffer flagged
+      (rulings.yaml 2026-12-13-forest-grove-tct-buffer-by-review).
+  - quote: "or/washington/forest-grove/17.3/17.3.430.txt#L39"
+    digest: "7ce226fdc0b2"
+    state: encoded
+    encoded_as: >-
+      TCT parking_min_per_unit 0 (townhomes are not multi-family; Table 8-4
+      asks none) and parking_front_prohibited (parking to the side or rear,
+      none between the front facade and the street).
+  - quote: "or/washington/forest-grove/17.3/17.3.430.txt#L43"
+    digest: "e85e4c9f4c09"
+    state: encoded
+    encoded_as: >-
+      TCT min_landscaped_pct 5, held as planted ground: the note lets
+      planters, baskets, benches and fountains count, a credit the screen
+      does not take (the safe side).
+  - quote: "or/washington/forest-grove/17.3/17.3.430.txt#L46"
+    digest: "295525fb3ae1"
+    state: encoded
+    encoded_as: >-
+      TCT max_density_du_per_acre 40, the 17.7.400 density incentives not
+      taken; and min_density_du_per_acre, exempt under one-half acre of net
+      site (banded at 21,780 sq ft of the gross lot), the mixed-use exception
+      not taken (the floor kept, the safe side).

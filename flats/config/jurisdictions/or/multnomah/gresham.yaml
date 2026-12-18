@@ -3188,6 +3188,37 @@ defaults:
     url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-9.0800.pdf
     retrieved: '2026-08-24'
     quote: "or/multnomah/gresham/9.0800.parking.txt#L66-L70,L302,L319-L327,L340-L343"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # Reached as the 90-degree court is, 9.0802(F)'s shared parking area
+  # (#L66-L70): 9.0825.D, "All parallel parking spaces will have a minimum
+  # measurement of 8 feet in width and 24 feet in length whether marked or
+  # unmarked" (#L315-L316); the Manager's reduction to 20 ft is discretionary
+  # and not taken. The townhouse standard prints the same space, 7.0431.B.5.b
+  # "8 feet wide by 24 feet long for parallel parking spaces" (7/7.0431.txt#L50).
+  # Table 9.0825A note 1: "The minimum aisle width for two-way traffic and for
+  # emergency vehicle operations area is 24 feet" (#L345-L347), an aisle rule
+  # for every angle. Forward motion (9.0822) is met: each car turns on the lot
+  # and leaves nose first.
+  parking_parallel_stall_length_ft:
+    value: 24
+    cite: GDC 9.0825.D, parallel parking space "8 feet in width and 24 feet in length", reached via 9.0802(F) shared parking area
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-9.0800.pdf
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/gresham/9.0800.parking.txt#L66-L70,L302,L315-L316"
+  parking_parallel_stall_width_ft:
+    value: 8
+    cite: GDC 9.0825.D, parallel parking space "8 feet in width and 24 feet in length", reached via 9.0802(F) shared parking area
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-9.0800.pdf
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/gresham/9.0800.parking.txt#L66-L70,L302,L315-L316"
+  parking_parallel_aisle_two_way_ft:
+    value: 24
+    cite: GDC Table 9.0825A note 1, "The minimum aisle width for two-way traffic ... is 24 feet", reached via 9.0802(F) shared parking area
+    url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-9.0800.pdf
+    retrieved: '2026-12-13'
+    quote: "or/multnomah/gresham/9.0800.parking.txt#L66-L70,L302,L345-L347"
 
   # DRIVEWAY, APPROACH AND OPEN SPACE, read 2026-08-27. These are the numbers
   # the site plan generator has been applying to every city in the corpus
@@ -11331,6 +11362,21 @@ zones:
       cite: Gresham Development Code Tables 4.1507/4.1508 (Springwater)
       url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-4.1500.pdf
       retrieved: '2026-07-24'
+    facade_glass_other_pct:
+      # 2026-12-12 (catalog-findings, FOLLOWUPS 20 finding 4). 4.1510(B)
+      # applies 7.0431 to townhouses here, and 7.0431 names THR-SW (L3-L4);
+      # its (I)(2) asks "Clear glass in windows and/or doors shall occupy a
+      # minimum of 5 percent of all other facades", the 7.0420(I)(2) words,
+      # read as EACH facade (Steph 2026-11-12, rulings.yaml
+      # 2026-11-12-gresham-glass-each-facade). The pod's end walls must then
+      # stand where a wall may have windows (wall_opening_min_ft), as in
+      # LDR-SW and VLDR-SW. The zone takes the pod only as townhouses.
+      value: 5
+      cite: "Gresham GDC 7.0431(I)(2) Transparency, applied to THR-SW townhouses by 4.1510(B): clear glass on a minimum of 5 percent of all other facades (each facade)"
+      url: https://www.greshamoregon.gov/globalassets/government/city-codes-and-policies/development-code/dc-section-7.0400.pdf
+      retrieved: '2026-08-27'
+      quote: "or/multnomah/gresham/7/7.0431.txt#L1,L3-L4,L115"
+      via: "or/multnomah/gresham/4/4.1510.txt#L1,L3"
     quadplex_allowed:
       # Table 4.1507, Quadplex row: NP in the THR-SW column (L145); Townhouse
       # P (L146). Detached single dwellings read NP too, so the state mandate

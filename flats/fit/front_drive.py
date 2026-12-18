@@ -267,6 +267,83 @@ def _drives(
     return tuple(runs), False
 
 
+def straight(
+    plan: Mapping[str, Any] | None,
+    lot: BaseGeometry | None,
+    *,
+    angle_deg: float | None = None,
+    lines: Iterable[Line] = (),
+    streets: Iterable[Line] = (),
+    width_ft: float | None = None,
+) -> tuple[BaseGeometry, ...]:
+    """The straight runs :func:`corridors` keeps because their whole width
+    meets a street line (the lane, or the court's band, run on); empty where
+    none does, so the drive is routed (or reaches nothing), or nothing is
+    drawn or classified. These are drawn exactly; a route is a raster's."""
+    lines = tuple(lines)
+    street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
+    if not plan or not plan.get("fits") or not street_lines:
+        return ()
+    building = _poly(plan.get("building"))
+    if building is None:
+        return ()
+    lane, court, room = (_poly(plan.get(k)) for k in ("lane", "court", "room"))
+    if lane is None and court is None:
+        return ()
+    land = ground(lot, lines)
+    if land is None or land.is_empty:
+        return ()
+    wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
+    street = shapely.union_all(street_lines)
+    runs = _straight(building, lane, court, room, land, angle_deg)
+    return tuple(r for r in runs if street.intersection(r.buffer(LINE_FT)).length >= wide - TOL_FT)
+
+
+def routed(
+    plan: Mapping[str, Any] | None,
+    lot: BaseGeometry | None,
+    *,
+    lines: Iterable[Line] = (),
+    streets: Iterable[Line] = (),
+    width_ft: float | None = None,
+    keep_ft: float = 0.0,
+    avoid: BaseGeometry | None = None,
+    shift: float = 0.0,
+) -> BaseGeometry | None:
+    """A drive routed as :func:`_route` routes one (drive-strip-firsttry,
+    2026-12-12), held harder: its centre kept half its width off the
+    building with none of the raster's slack (the screen's route may graze
+    the wall by :data:`TOL_FT`, so a gap a foot short of the drive still
+    passes there), half its width plus ``keep_ft`` off every lot line that
+    is not a street (a planted strip the plan draws in, Washington County
+    CDC 407-6.4), and half its width off ``avoid`` (the precast steps at the
+    doors) outside the parking. None
+    where no such route reaches a street line, nothing fitting is drawn, or
+    no street line is known. The answer is a candidate: the caller measures
+    the shape it gets (the raster is half a foot a cell, or coarser on a
+    big lot), never trusts it. ``shift`` moves the raster that fraction of a
+    cell along both axes: a band narrower than a cell that one raster steps
+    over, the other lands in."""
+    lines = tuple(lines)
+    street_lines = [LineString(((x1, y1), (x2, y2))) for x1, y1, x2, y2 in streets]
+    if not plan or not plan.get("fits") or not street_lines:
+        return None
+    building = _poly(plan.get("building"))
+    if building is None:
+        return None
+    lane, court = (_poly(plan.get(k)) for k in ("lane", "court"))
+    if lane is None and court is None:
+        return None
+    land = ground(lot, lines)
+    if land is None or land.is_empty:
+        return None
+    wide = _width(lane, building) or (width_ft if width_ft and width_ft > 0 else DRIVE_FT)
+    parking = shapely.union_all([g for g in (lane, court) if g is not None])
+    return _route(
+        parking, building, land, street_lines, wide, keep_ft=keep_ft, avoid=avoid, strict=True, shift=shift
+    )
+
+
 def _width(lane: BaseGeometry | None, building: BaseGeometry) -> float | None:
     """The drawn lane's width: its narrower side in the building's frame."""
     if lane is None:
@@ -343,9 +420,18 @@ def _route(
     land: BaseGeometry,
     streets: Sequence[LineString],
     wide: float,
+    *,
+    keep_ft: float = 0.0,
+    avoid: BaseGeometry | None = None,
+    strict: bool = False,
+    shift: float = 0.0,
 ) -> BaseGeometry | None:
     """The drive, ``wide`` across, from ``parking`` to a street line over
-    ``land``, or None where none fits.
+    ``land``, or None where none fits. ``keep_ft``, ``avoid`` and ``strict``
+    hold it harder (:func:`routed`): its centre that much further off the
+    lot lines that are not streets, half its width off ``avoid`` outside the
+    parking, and (``strict``) none of :data:`TOL_FT`'s slack off the lines
+    or the building.
 
     A raster of the lot (a foot a cell, coarser on a big lot): a cell may
     carry the drive's centre where it is on the lot and half the drive's width
@@ -361,9 +447,16 @@ def _route(
 
     half = wide / 2.0
     x0, y0, x1, y1 = land.bounds
-    res = max(1.0, max(x1 - x0, y1 - y0) / ROUTE_CELLS)
-    xs = np.arange(x0 + res / 2.0, x1, res)
-    ys = np.arange(y0 + res / 2.0, y1, res)
+    # Strict routes measure a strip to the inch it is printed in: half-foot
+    # cells (twice as many along the longer side).
+    res = (
+        max(0.5, max(x1 - x0, y1 - y0) / (2 * ROUTE_CELLS))
+        if strict
+        else max(1.0, max(x1 - x0, y1 - y0) / ROUTE_CELLS)
+    )
+    start = res * ((0.5 + shift) % 1.0)
+    xs = np.arange(x0 + start, x1, res)
+    ys = np.arange(y0 + start, y1, res)
     if not len(xs) or not len(ys):
         return None
     gx, gy = np.meshgrid(xs, ys)
@@ -377,7 +470,10 @@ def _route(
     clear = np.full(len(flat_x), np.inf) if walls.is_empty else shapely.distance(pts, walls)
     shapely.prepare(parking)
     inside = shapely.contains_xy(parking, flat_x, flat_y) & on
-    ok = on & (clear >= half - TOL_FT) & (off_building >= half - TOL_FT)
+    slack = 0.0 if strict else TOL_FT
+    ok = on & (clear >= half + keep_ft - slack) & (off_building >= half - slack)
+    if avoid is not None and not avoid.is_empty:
+        ok &= inside | (shapely.distance(pts, avoid) >= half)
     # The drive leaves from where the parking holds its whole width; a lane
     # drawn narrower than the drive, or hard on a line, still starts it.
     paved = inside & ok
@@ -429,6 +525,12 @@ def _route(
         cells.append((float(flat_x[i]), float(flat_y[i])))
         i = int(prev[i])
     cells.reverse()
-    path = shapely.Point(cells[0]) if len(cells) < 2 else LineString(cells).simplify(res / 2.0)
+    # Strict (:func:`routed`): the cells' own path, uncut, so no corner is
+    # shaved closer to the building than the cells were held.
+    path = (
+        shapely.Point(cells[0])
+        if len(cells) < 2
+        else LineString(cells) if strict else LineString(cells).simplify(res / 2.0)
+    )
     drive = path.buffer(half).intersection(land)
     return None if drive.is_empty else drive

@@ -34,11 +34,16 @@ _TENS = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: 
 
 
 def _spelled(figure: float) -> str | None:
-    """A whole figure under 100 as a code spells it out (Forest Grove
-    17.8.130 C.4, "Twenty feet on a local street")."""
+    """A whole figure under 1,000 as a code spells it out (Forest Grove
+    17.8.130 C.4, "Twenty feet on a local street"; D.7, "Two hundred
+    seventy-five feet")."""
     n = int(figure)
-    if n != figure or not 0 <= n < 100:
+    if n != figure or not 0 <= n < 1000:
         return None
+    if n >= 100:
+        rest = n % 100
+        head = f"{_ONES[n // 100]} hundred"
+        return head if not rest else f"{head} {_spelled(rest)}"
     if n < 20:
         return _ONES[n]
     tens, ones = _TENS[n - n % 10], n % 10

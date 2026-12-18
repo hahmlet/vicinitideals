@@ -401,8 +401,10 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # roads only: a city or state road, and every street the map does not
     # draw, is unread (the widest width, and the lot is held by
     # multco_street_widening_unmeasured). The rural classes (RA, RC, RL) are
-    # Table 2.2.5's, which is not read: they rank nothing. For the
-    # dedication only (``access``): no county driveway rule reads a class.
+    # Table 2.2.5's, which is not read: they rank nothing. ``access``
+    # False: no lowest-class, corner or local-street rule reads it. The
+    # county's driveway spacing (DCM Table 1.2.5) reads it in
+    # flats/geom/driveway_spacing.py (driveway_spacing.yaml, FOLLOWUPS 263).
     "street_class_multco": ClassSpec(
         field="FUNCT_CLASS",
         local=frozenset(),
@@ -555,11 +557,12 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         dataset="street_class_clackamas",
         through_access=True,
     ),
-    # The same county inventory for a THROUGH lot's two ends in Canby and
-    # Sandy (lane through-drive-8). Sandy publishes no class map of its own;
-    # Canby's 2026 TSP Figure 18 is traced since FOLLOWUPS 247(c), but read
-    # only for driveway spacing (driveway_spacing.SPACING_MAPS) -- through
-    # lots still read the county inventory here.
+    # The same county inventory for a THROUGH lot's two ends in Canby
+    # (lane through-drive-8; Sandy's own figure is read since FOLLOWUPS 263
+    # D9, street_through_sandy below). Canby's 2026 TSP Figure 18 is traced
+    # since FOLLOWUPS 247(c), but read only for driveway spacing
+    # (driveway_spacing.SPACING_MAPS) -- through lots still read the county
+    # inventory here.
     # Canby CMC 16.10.070(B)(9)(c): "Double frontage lots and corner lots may
     # be limited to access from a single street, usually the lower
     # classification street" (canby/cmc.16.10.070.txt#L219); Sandy SDC
@@ -578,7 +581,26 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         access=False,
         dataset="street_class_clackamas",
         through_access=True,
-        serves=("or/clackamas/canby", "or/clackamas/sandy"),
+        serves=("or/clackamas/canby",),
+    ),
+    # Sandy's 2023 TSP Figure 13 (the trace driveway_spacing.SPACING_MAPS
+    # street_class_sandy reads; FOLLOWUPS 263 D9) for a THROUGH lot's two
+    # ends: SDC 17.100.220(D), "Lots shall not take access from major
+    # arterials, minor arterials, or collector streets if access to a local
+    # street exists" (sandy/17.100/17.100.220.txt#L18). The figure colours
+    # the busier classes only: a street it leaves out ranks LOCAL only where
+    # Metro and OpenStreetMap both call it local (``unlisted``); "Undrawn"
+    # ranks nothing (unread, held).
+    "street_through_sandy": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Collector": 1, "Minor Arterial": 2, "Principal Arterial": 3},
+        unlisted=0,
+        access=False,
+        through_access=True,
+        traced="or/clackamas/sandy/street-class.geojson",
+        serves=("or/clackamas/sandy",),
     ),
     # Washington County's TSP map (street_class_washington) for a THROUGH
     # lot's two ends in Hillsboro and Sherwood (lane through-drive-8): CDC
@@ -620,26 +642,43 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         traced="or/clackamas/estacada/street-class.geojson",
         serves=("or/clackamas/estacada",),
     ),
-    # Gladstone GMC 17.50.040(1)(a) and (6) and Sandy SDC 17.84.50 F.7.f and
-    # 17.84.90 E dedicate to the city TSP's width "consistent with a street's
-    # functional classification"; neither city publishes its class map as
-    # data (Gladstone TSP Figure 9 and Sandy TSP Figure 13 are pictures, not
-    # traced). The same county inventory, read a third way, ranks NOTHING it
-    # draws: a county road inside either city is classed by the city's plan,
-    # not by the county's inventory, so it stays unread (the widest, held
-    # YELLOW: quadfit.row_width_unread_checked). A street it does not draw
-    # (every city street) ranks local only where Metro and OpenStreetMap both
-    # call it local (2026-10-09-quiet-street-both-agree, ``unlisted``); any
-    # other -- a state highway, a city collector or arterial, a disagreement
-    # -- stays unread. For the dedication only (``access``).
-    "street_row_clackamas_city": ClassSpec(
-        field="Class",
+    # Gladstone GMC 17.50.040(1)(a) and (6) dedicates to the city TSP's
+    # width "consistent with a street's functional classification" (Table
+    # 16: Arterial, Collector, Local). The TSP's Figure 9 is traced since
+    # FOLLOWUPS 263 D9 (the file driveway_spacing.SPACING_MAPS
+    # street_class_gladstone reads; until then the county inventory read
+    # only quiet streets). Each class its own rank; the two highways
+    # (I-205, 99E), "Undrawn" and "Private" rank nothing: unread, the
+    # widest, held YELLOW (quadfit.row_width_unread_checked). A street the
+    # figure leaves out entirely ranks local only where Metro and
+    # OpenStreetMap both call it local (2026-10-09-quiet-street-both-agree,
+    # ``unlisted``). For the dedication only (``access``).
+    "street_row_gladstone": ClassSpec(
+        field="tsp_class",
         local=frozenset(),
         other=frozenset(),
-        rank={},
+        rank={"Local": 0, "Collector": 1, "Arterial": 2},
         unlisted=0,
         access=False,
-        dataset="street_class_clackamas",
+        traced="or/clackamas/gladstone/street-class.geojson",
+        serves=("or/clackamas/gladstone",),
+    ),
+    # Sandy SDC 17.84.50 F.7.f and 17.84.90 E dedicate to the 2023 TSP's
+    # width by class (Table 4: Minor Arterial, Collector, Local). The TSP's
+    # Figure 13 as traced (street_class_sandy; FOLLOWUPS 263 D9): Collector
+    # and Minor Arterial rank; the Principal Arterial (US 26) has no Table 4
+    # row, and "Undrawn" ranks nothing: unread, the widest, held. A street
+    # the figure leaves out ranks local only where Metro and OpenStreetMap
+    # both call it local (``unlisted``). For the dedication only.
+    "street_row_sandy": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Collector": 1, "Minor Arterial": 2},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/sandy/street-class.geojson",
+        serves=("or/clackamas/sandy",),
     ),
     # Forest Grove FGDC 17.8.610 A.2 and I dedicate a street to Table 8-7's
     # right-of-way for "the type, design and location of the road as set
@@ -655,8 +694,9 @@ CLASS_MAPS: dict[str, ClassSpec] = {
     # neighborhood route is considered a local street" (tsp.2014.local-
     # default.txt#L1-L2), but ranks Local only where Metro and OpenStreetMap
     # both call it residential (``unlisted``; 2026-10-09-quiet-street-both-
-    # agree). Every other line is unread. For the dedication only, and the
-    # 17.8.130 C.4 driveway spacing that names it (driveway_spacing.yaml).
+    # agree). Every other line is unread. For the dedication only; the
+    # 17.8.130 driveway spacing reads the same trace ranked
+    # (driveway_spacing.SPACING_MAPS ``street_class_forest_grove``).
     "street_row_forest_grove": ClassSpec(
         field="tsp_class",
         local=frozenset(),
@@ -665,6 +705,25 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         unlisted=0,
         access=False,
         traced="or/washington/forest-grove/street-class.geojson",
+        serves=("or/washington/forest-grove",),
+    ),
+    # Who owns each Forest Grove street, for the dedication's hold alone
+    # (flats/geom/dedication.py OWNED_BOUND; fg-street-width, 2026-12-14).
+    # Washington County's road maintenance jurisdiction layers (RdOwner per
+    # line), kept as the county serves them in a file (``owner_read`` derived
+    # there: a built street the City owns, off the 19th Avenue / Pacific
+    # Avenue couplet). A line the City owns ranks 0; a county, state, private
+    # or unverified line, a City alley, private road or unimproved strip, the
+    # couplet, and a street the file does not draw rank nothing. Matched by
+    # position (the file carries no PREFIX / STREETNAME / FTYPE), every sample
+    # point of a lot line reading the same.
+    "street_owner_forest_grove": ClassSpec(
+        field="owner_read",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Forest Grove street": 0},
+        access=False,
+        traced="or/washington/forest-grove/road-owner.geojson",
         serves=("or/washington/forest-grove",),
     ),
     # Gresham GDC A5.401 ("Abutting streets shall be dedicated and improved

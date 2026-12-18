@@ -2444,13 +2444,14 @@ def _parse_sight_rule(raw: object, *, at: str, which: str, problems: list[str]) 
         extras["class_map"], extras["class_rank_min"] = cmap, cmin
     engineer = raw.get("engineer_set")
     if engineer is not None:
-        # The ruling that makes the engineer-set area a flag (Steph 2026-11-14).
-        # On a read rule it reaches only the rule's unsettled_zones (Cornelius
-        # CMU, coordinator call 2026-12-09-cornelius-cmu-sight-case-by-case-green).
+        # The ruling that makes the engineer-set area a flag (Steph 2026-11-14,
+        # corners; 2026-12-13, Hillsboro's driveway area). On a read rule it
+        # reaches only the rule's unsettled_zones (Cornelius CMU, coordinator
+        # call 2026-12-09-cornelius-cmu-sight-case-by-case-green).
         unsettled = status == "unsettled" or bool(zones["unsettled_zones"])
-        if which != "corner" or not unsettled or not isinstance(engineer, str) or not engineer.strip():
+        if not unsettled or not isinstance(engineer, str) or not engineer.strip():
             problems.append(
-                f"{at}.engineer_set: a ruling id, on an unsettled corner rule (or one with unsettled_zones) only"
+                f"{at}.engineer_set: a ruling id, on an unsettled rule (or one with unsettled_zones) only"
             )
             return None
         extras["engineer_set"] = engineer.strip()

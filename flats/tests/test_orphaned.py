@@ -79,7 +79,19 @@ def _on_proof(cite: str, store: ProvenanceStore) -> str:
 #: yards; and" asks the applicant for a figure; it states none. Nothing was lost.
 KNOWN_ASKS_A_FIGURE = "or/washington/_unincorporated/cdc.410.grading-drainage.txt#L95"
 
-PINNED = [KNOWN_TABLE_LEAD_IN, KNOWN_ORPHAN, KNOWN_LEAD_IN, KNOWN_MISPLACED, KNOWN_ASKS_A_FIGURE]
+#: Wood Village 2017 TSP (stored 2026-12-13, duet-leads-fetch): a table cell wraps
+#: "Must have at least 6 / feet of space"; the numeral ends one row and the unit
+#: starts the next (the wrapped-column case below). Nothing was lost.
+KNOWN_WRAPPED_CELL = "or/multnomah/wood-village/tsp.2017.txt#L2167"
+
+PINNED = [
+    KNOWN_TABLE_LEAD_IN,
+    KNOWN_ORPHAN,
+    KNOWN_LEAD_IN,
+    KNOWN_MISPLACED,
+    KNOWN_ASKS_A_FIGURE,
+    KNOWN_WRAPPED_CELL,
+]
 
 
 def test_exactly_one_stored_sentence_lost_its_number() -> None:

@@ -237,6 +237,13 @@ def rows() -> list[Routing]:
 #: multi-dwelling standards of 33.120.280. The pod is a primary structure;
 #: the pointer reaches a shed or a garage this screen never places.
 OPEN = {
+    # 2026-12-14 (rel20 pack; parking-chapters-36b stored 16.90.020): 16.14.010 holds
+    # "Multi-Family Housing that is Subject to the Provisions of Chapter 16.90 Site Planning"
+    # out of its design standards, and "Multi-family development is subject to the
+    # provisions of Chapter 16.90" (sdc.16.14.residential-design.txt#L10,L38-L39). A
+    # quadplex is middle housing, not multi-family (16.10.020), and 16.90.020 B.1 exempts
+    # middle housing from Site Plan Review (sdc.16.90.020.site-plan-review.txt#L46-L51).
+    "or/washington/sherwood 16.14.010 -> 16.90",
     # 2026-12-11 (rel19 pack; clackamas-small-cards encoded C-1 off 16.28.040): 16.28.040(5)(3)
     # puts fences under "clear vision regulations of EMC 16.60.010" (16.28/16.28.040.txt#L27).
     # The pod builds no fence, and 16.60.010 itself is held in clear_vision (estacada.yaml).
@@ -959,6 +966,10 @@ def test_the_ledger_speaks_on_the_state_the_corpus_was_actually_in() -> None:
     stall = layer.defaults["parking_stall_width_ft"]
     for field in ("parking_stall_depth_ft", "parking_aisle_one_way_ft",
                   "parking_aisle_two_way_ft", "parking_alley_backout_ft"):
+        layer.defaults.pop(field, None)
+    # 2026-12-14 (rel20 pack): parallel-read-92 read the parallel row of Table
+    # 266-4 (33.266.130) into its own fields; they are stripped with the rest.
+    for field in [f for f in layer.defaults if f.startswith("parking_parallel_")]:
         layer.defaults.pop(field, None)
     layer.defaults["parking_stall_width_ft"] = stall.model_copy(
         update={

@@ -38,13 +38,18 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
 4. **Every part is attributable**: `parts/pool.jsonl` (part, machine, code, inputs)
    and the `machine` column of `timings.parquet`; `meta.json` `batch.pool` counts
    lots per machine.
-5. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
+5. **A machine's memory is weighed as the local loop weighs it** (FOLLOWUPS 265).
+   Every 5 s each slot says, beside its running chunk (its `meter` concurrency group),
+   what it holds of its own, what its machine has free and how many lots of its chunk
+   are done. A running chunk counts only what it may still grow into, so a laptop is
+   not held to half its memory by counting its running chunks twice.
+6. **Tail copies are cross-checks.** At the end of a run a chunk running 3x its
    booked cost (and 2+ minutes) is started again on an idle machine; the first
    copy is kept, the second compared, and any difference fails the run.
-6. **A new machine is proven before it is used**: a scope 137 already screened,
+7. **A new machine is proven before it is used**: a scope 137 already screened,
    screened again on that machine alone, must come back SAME (`proof.py`).
    Again after any OS, Python or hardware change.
-7. **Ray is LAN-only with its sign-in token on** (`RAY_AUTH_MODE=token`,
+8. **Ray is LAN-only with its sign-in token on** (`RAY_AUTH_MODE=token`,
    `~/.ray/auth_token` copied from the head by `sync.py --base`). No router ports.
 
 ## The laptop under Windows (WSL2)

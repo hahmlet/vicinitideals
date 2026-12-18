@@ -279,6 +279,7 @@ def stood_elsewhere(
     step_deg: float,
     roads: Any,
     court_anywhere: bool = False,
+    keep_max: int | None = None,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
@@ -299,12 +300,18 @@ def stood_elsewhere(
     street at every cell across the lot (``across_sweep``: the lattice can
     step over the band a few feet off a side line), and then with the
     placements whose court stands in a yard too. The court finally drawn is
-    read by :func:`flats.ingest.quadfit.court_yard_checked` either way."""
+    read by :func:`flats.ingest.quadfit.court_yard_checked` either way.
+
+    ``keep`` is asked nearest the street first, only as far down the listing
+    as the verifying needs; ``keep_max`` bounds how many placements it is
+    asked of in a listing, for a ``keep`` that reads the ground
+    (:mod:`flats.ingest.passing_plan`). None asks every one."""
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
     for anywhere, sweep in passes:
         got = _stood_listed(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
+            keep_max=keep_max,
         )
         if got is not None:
             return got
@@ -325,6 +332,7 @@ def _stood_listed(
     roads: Any,
     court_anywhere: bool,
     across_sweep: bool,
+    keep_max: int | None = None,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -364,7 +372,7 @@ def _stood_listed(
             if not drawn or not drawn.get("fits") or drawn.get("tight"):
                 continue
             ring = drawn.get("building")
-            if not ring or not keep(at, drawn):
+            if not ring:
                 continue
             front = Polygon(ring).distance(lines)
             if cap is not None and front > cap + flatter.FRONT_TOL_FT:
@@ -372,7 +380,16 @@ def _stood_listed(
             found.append((front, angle, at, drawn))
     found.sort(key=lambda r: (r[0], r[1]))
 
-    for _, _, at, drawn in found[:VERIFY_MAX]:
+    # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
+    # the same placements, in the same order, as asking it of every one.
+    asked = kept = 0
+    for _, _, at, drawn in found:
+        if kept >= VERIFY_MAX or (keep_max is not None and asked >= keep_max):
+            break
+        asked += 1
+        if not keep(at, drawn):
+            continue
+        kept += 1
         if not flatter._drive_clear(drawn, at, street):
             continue
         facts = dataclasses.replace(

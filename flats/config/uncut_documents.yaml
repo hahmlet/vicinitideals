@@ -152,6 +152,8 @@ or/washington/forest-grove/ord.2022-01.txt: whole
 or/washington/forest-grove/ord.2022-05.txt: whole
 or/washington/forest-grove/ord.2025-02.txt: whole
 or/washington/forest-grove/tsp.2014.classes.txt: whole
+or/washington/forest-grove/tsp.2014.cross-sections.txt: whole
+or/washington/forest-grove/tsp.2014.jurisdiction.txt: whole
 or/washington/forest-grove/tsp.2014.local-default.txt: whole
 or/washington/hillsboro/dcs.230.6.driveways.txt: whole
 or/washington/king-city/kcc.16.212.neighborhood-circulation.txt: whole
@@ -164,3 +166,16 @@ or/washington/sherwood/sdc.16.14.residential-design.txt: whole
 or/washington/sherwood/sdc.16.60.yards.txt: whole
 or/washington/tigard/tsp.2040.4.7.motor-vehicle.txt: whole
 or/washington/tigard/tsp.2040.8.1.code-changes.txt: whole
+or/clackamas/molalla/tsp.2018.txt: whole
+or/multnomah/gresham/cp.vol2.appendices-a-i.txt: whole
+or/multnomah/troutdale/tsp.2014-amended-2022.txt: whole
+or/multnomah/wood-village/tsp.2017.txt: whole
+# 2026-12-14 (rel20 pack): stored by parking-cap-270, drive-spacing-3 and
+# parking-chapters-36b before this intake gate reached their branches.
+or/dlcd.cfec.where-parking-reforms-apply.txt: whole
+or/multnomah/_unincorporated/dcm.1.2.4.access.txt: whole
+or/multnomah/troutdale/tsp.2014.access-management.txt: whole
+or/oar.660-012-0005-0012.txt: backlog-242
+or/oar.660-012-0400-0450.txt: backlog-242
+or/washington/sherwood/sdc.16.90.020.site-plan-review.txt: whole
+or/washington/sherwood/sdc.16.92.landscaping.txt: backlog-242

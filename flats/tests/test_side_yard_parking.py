@@ -364,7 +364,10 @@ ROUND_3 = [
     # STATED: the code names the side yard or states the parking's own setback.
     ("or/clackamas/milwaukie", "R-MD", (), "lane_and_court", "lane_and_court", None,
      "lane_and_court", "lane_and_court"),
-    ("or/multnomah/wood-village", "LR 7.5", (), "lane_and_court", "lane_and_court", 5,
+    # Wood Village buffer 5 -> None on 2026-12-13 (parking-strips-36): the OAR
+    # 660-046-0220(2)(e)(E) override strikes Table 350-2's strip in the house zones
+    # (coordinator call 2026-12-13-oar-strip-same-as-house-wood-village).
+    ("or/multnomah/wood-village", "LR 7.5", (), "lane_and_court", "lane_and_court", None,
      "lane_and_court", "lane_and_court"),
     ("or/multnomah/wood-village", "LR 7.5", ("unit_lots",), "lane_and_court",
      "lane_and_court", None, "lane_and_court", "lane_and_court"),

@@ -1,0 +1,13 @@
+{
+  "status": "map only, needs tracing",
+  "source_url": "https://www.wilsonvilleoregon.gov/DocumentCenter/View/9507/Greenway-2023",
+  "retrieved": "2026-12-13",
+  "sha256": "298c1f21408ade5f3176bd493f578577478e2d540987e53b6ec32b70b3b4aabb",
+  "sha256_scope": "whole source file as downloaded",
+  "source_pages": "all",
+  "pages_in_file": 1,
+  "source_pdf_pages": [
+    1
+  ],
+  "note": "Wilsonville Willamette River Greenway map, June 2023, for use with Planning and Land Development Ordinance 4.500-4.515. City states it is a representation of the official zone map, general location only. Same file as sites/default/files/fileattachments/planning/page/83561/greenway_2023.pdf. State layer AD_Willamette_River_Greenway (maps.prd.state.or.us) answered HTTP 503 on 2026-12-13."
+}
