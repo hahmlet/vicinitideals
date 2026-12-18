@@ -265,6 +265,10 @@ class OperationalInputsBase(BaseModel):
     # public inputs upsert route strips it (see models.py).
     noi_auto_seeded: bool = False
 
+    # The replacement reserve as an account (FOLLOWUPS 290): an opening
+    # deposit and planned capital items by year. None = not tracked.
+    replacement_reserve_plan: dict | None = None
+
     # Affordable housing — enables AMI rent tier columns (deal-json-v3).
     affordable_housing_project: bool = False
 

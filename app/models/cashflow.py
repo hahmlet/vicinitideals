@@ -163,6 +163,11 @@ class OperationalOutputs(Base):
     # Where each projection year's cash goes, from NOI down to who was paid
     # (FOLLOWUPS 285; app/engines/yearly_cash.py). Written by the waterfall.
     yearly_cash: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # The replacement reserve account by year: paid in, spent on capital
+    # items, paid beyond the reserve, returned at the sale (FOLLOWUPS 290;
+    # app/engines/reserve_account.py). Written by the cash flow engine when
+    # the property's plan has capital items; None otherwise.
+    replacement_reserve_account: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     computed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

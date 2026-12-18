@@ -1768,6 +1768,58 @@ loan" (months, or a set amount). Presets and templates keep the months and
 drop the dollar amount (one deal's figure). The bond template gives each
 mezzanine series a year of interest, as a placeholder.
 
+### 2.29 The replacement reserve as an account (Dec 2026, FOLLOWUPS 290)
+
+**Without a plan (the default), unchanged.** The replacement reserve is the
+per-unit amount of section 5 ("CapEx Reserve"): set aside every month,
+below NOI, and treated as spent on the building. Steph 12-17: "assume it
+is all spent on the building unless capital items are entered". Nothing is
+tracked and nothing comes back.
+
+**A plan** lives on the property, `OperationalInputs.replacement_reserve_plan`
+(`app/engines/reserve_account.py`, pure):
+
+```jsonc
+{"opening_deposit": 50000,
+ "items": [{"label": "Roofs", "year": 3, "amount": 120000}]}   // up to 12, years 1..50
+```
+
+**Opening deposit.** `_write_reserve_opening_line` keeps one cost line,
+"Replacement Reserve — opening deposit", at closing: a real outflow the
+sources are sized to raise (the building is bought with no reserves, so a
+reserve "must be built out of debt proceeds"). On its own it is only that
+cost.
+
+**With at least one capital item the reserve is an account.**
+`_run_replacement_reserve` runs it over the property's months once the
+monthly rows exist (years are projection years: months 0-11 are year 1; an
+item is due in its year's first month):
+
+```
+balance += opening deposit (month 0) + that month's reserve deposit
+for each item due this month:
+    from the reserve = min(balance, item)        -> informational line, no cash moves
+    beyond the reserve = item - from the reserve -> outflow that month
+balance at the end                                -> inflow in the sale month
+```
+
+The monthly deposit is already cash out of operations (section 6), so an
+item paid from the balance costs the deal nothing more; only the part
+beyond the balance is new cash out, and whatever is left returns with the
+sale (the last month when there is no sale). NOI, loan sizing and coverage
+do not move. Items in a year after the last month are listed, not counted.
+The account by year (start, paid in, spent, paid beyond, end, returned) is
+stored on `OperationalOutputs.replacement_reserve_account`.
+
+**Not modelled.** The account earns nothing and never covers an operating
+shortfall. No lender approval lag on draws. The balance is returned at the
+sale even when a refinance comes first. A capital item is in that year's
+dollars (no escalation).
+
+**In the app:** Operating Expenses tab → "Replacement reserve account"
+(opening deposit, a row per planned item); the account table shows there
+after a Calculate. Per property.
+
 ---
 
 ## 3. Reserves
@@ -2914,10 +2966,11 @@ stayed 0 and the reserve (and every other per-unit figure) was $0 on those
 deals. Now writing a unit mix sets `unit_count_new` to its total, and an OM
 merge that changes the rent roll, takes the reserve, or finds the count at
 0 does the same. Deals built before are corrected only by a new import, a
-merge, or the one-shot `app/scripts/backfill_unit_counts.py`. The reserve money is still not tracked as
-a balance: the building is bought with none, and nothing is returned at the
-sale unless capital items are entered (not built yet). Cloning a deal resets
-the per-unit figure to the organization's standard (`force_type1_on_existing`).
+merge, or the one-shot `app/scripts/backfill_unit_counts.py`. The reserve money is not tracked as
+a balance unless the property has a plan with capital items: the building
+is bought with none, and nothing is returned at the sale (section 2.29).
+Cloning a deal resets the per-unit figure to the organization's standard
+(`force_type1_on_existing`).
 
 ---
 

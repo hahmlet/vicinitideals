@@ -101,7 +101,8 @@ async def _second_property(session, dm, opp, units: int) -> Project:
 
 async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
                 found_money: dict[int, str] | None = None, reserve_back: bool = False,
-                senior: dict | None = None, funds: dict | None = None, computes: int = 2) -> dict:
+                senior: dict | None = None, funds: dict | None = None, computes: int = 2,
+                reserve_per_unit: int = 0, plan: dict | None = None) -> dict:
     """A deal with the given properties under one set of loans, computed
     twice and run through the waterfall. Returns what the loans came to."""
     org, user = await seed_org(session)
@@ -109,6 +110,9 @@ async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
     dm, inputs, income, opex = await seed_deal_model_with_financials(session, opp, user)
     first = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
     _plain_costs(inputs)
+    # The first property's replacement reserve: per unit a year, and its plan.
+    inputs.capex_reserve_per_unit_annual = D(reserve_per_unit)
+    inputs.replacement_reserve_plan = plan
     units, _price = properties[0]
     inputs.unit_count_new = units
     income.unit_count = units
@@ -150,8 +154,11 @@ async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
     await compute_waterfall(session=session, deal_model_id=dm_id)
     await session.commit()
     session.expire_all()
-    yearly = next((row.yearly_cash for row in (await session.execute(select(OperationalOutputs).where(
-        OperationalOutputs.scenario_id == dm_id))).scalars() if row.yearly_cash), None)
+    outputs = list((await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == dm_id))).scalars())
+    yearly = next((row.yearly_cash for row in outputs if row.yearly_cash), None)
+    account = next((row.replacement_reserve_account for row in outputs
+                    if row.project_id == project_ids[0]), None)
 
     mods = {label: await session.get(CapitalModule, i) for label, i in ids.items()}
     junctions = {}
@@ -176,13 +183,19 @@ async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
             lines[-1][u.label] = D(str(u.amount))
     exit_months = {r.period for r in (await session.execute(select(CashFlow).where(
         CashFlow.scenario_id == dm_id, CashFlow.period_type == "exit"))).scalars()}
+    items = list((await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == dm_id).order_by(CashFlowLineItem.period))).scalars())
     released = [
         {"label": i.label, "amount": D(str(i.net_amount)), "at_sale": i.period in exit_months}
-        for i in (await session.execute(select(CashFlowLineItem).where(
-            CashFlowLineItem.scenario_id == dm_id))).scalars()
-        if (i.adjustments or {}).get("detail") == "reserve_fund_released"
+        for i in items if (i.adjustments or {}).get("detail") == "reserve_fund_released"
+    ]
+    reserve_events = [
+        {"label": i.label, "amount": D(str(i.net_amount)), "month": i.period,
+         "direction": i.adjustments["direction"], "at_sale": i.period in exit_months}
+        for i in items if str((i.adjustments or {}).get("detail") or "").startswith("reserve_account")
     ]
     return {
+        "account": account, "reserve_events": reserve_events,
         "lines": lines, "released": released,
         "more_passes": [bool(p.get("needs_recompute")) for p in passes],
         "amount": {k: D(str(m.source.get("amount") or 0)) for k, m in mods.items()},

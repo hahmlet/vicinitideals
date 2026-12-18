@@ -2516,6 +2516,41 @@ async def save_capital_module_as_preset(
     )
 
 
+@router.post("/ui/models/{model_id}/replacement-reserve", response_class=HTMLResponse)
+async def save_replacement_reserve_plan(
+    request: Request,
+    model_id: UUID,
+    session: DBSession,
+) -> HTMLResponse:
+    """Save the active property's replacement reserve plan (an opening
+    deposit and planned capital items by year; FOLLOWUPS 290) and return the
+    Operating Expenses panel. Empty form = no plan."""
+    from app.engines.reserve_account import read_plan
+
+    if not await _model_in_user_org(session, request, model_id):
+        return HTMLResponse("Not found", status_code=404)
+    form = await request.form()
+    labels, years, amounts = (form.getlist(k) for k in ("rr_label", "rr_year", "rr_amount"))
+    plan = read_plan({
+        "opening_deposit": form.get("rr_opening_deposit"),
+        "items": [
+            {"label": label, "year": year, "amount": amount}
+            for label, year, amount in zip(labels, years, amounts)
+        ],
+    })
+    _active_proj_id = await _active_project_from_request(request, session, model_id)
+    panel_data = await _load_builder_data(session, model_id, project_id=_active_proj_id)
+    inputs = panel_data.get("inputs")
+    if inputs is not None:
+        inputs.replacement_reserve_plan = plan.as_dict() if plan is not None else None
+        session.add(inputs)
+        await session.flush()
+    model = await session.get(Scenario, model_id)
+    ctx = {"model": model, "active_module": "opex",
+           "active_project_id": str(_active_proj_id) if _active_proj_id else None, **panel_data}
+    return templates.TemplateResponse(request, "partials/model_builder_panel.html", ctx)
+
+
 @router.post("/ui/models/{model_id}/capital-modules/reorder", response_class=HTMLResponse)
 async def reorder_capital_modules(
     request: Request,

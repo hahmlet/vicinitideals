@@ -2,8 +2,7 @@
 
 [Claude] -- finance; Steph asked 2026-12-17 for a design, then ruled the same
 day (see "Steph's rulings"). Part of the Freddie work (item 285). Steps 1
-and 2 of the build order are built; steps 3 and 4 are open and wait on
-nothing.
+to 3 of the build order are built; step 4 is open and waits on nothing.
 
 ## Steph's model (their words, 12-17)
 
@@ -149,8 +148,24 @@ Engine
    say if wanted); it never covers a shortfall; not reduced as the loan
    pays down; "funded from that loan's proceeds" is by sizing, not by
    routing (the whole stack pays every cost, as everywhere in the engine).
-3. OPEN: replacement reserve balance (proposal 4), opening balance $0;
-   capital items drawn from it; nothing returned unless items are entered.
+3. BUILT 12-17 (not yet released): the replacement reserve as an account
+   (proposal 4). Per property: an opening deposit at closing (a cost the
+   financing raises; $0 by default) and planned capital items by year.
+   With no items nothing changes (treated as spent). With items: each is
+   paid from the balance, the part the balance cannot cover comes out of
+   that month's cash, and what is left returns with the sale.
+   `app/engines/reserve_account.py` + `cashflow.py`
+   (`_write_reserve_opening_line`, `_run_replacement_reserve`); migration
+   0167 (`operational_inputs.replacement_reserve_plan`,
+   `operational_outputs.replacement_reserve_account`); Operating Expenses
+   tab, "Replacement reserve account". FINANCIAL_MODEL 2.29. Tests:
+   `tests/engines/test_reserve_account.py`,
+   `test_reserve_account_engine.py`, `tests/api/test_reserve_plan_panel.py`,
+   `tests/e2e/test_reserve_account_flow.py`.
+   Limits: earns nothing; returned at the sale even if a refinance comes
+   first; no approval lag; items are not escalated; a reserve account an OM
+   says transfers with the purchase is typed in as the opening deposit by
+   hand until step 4 reads it.
 4. OPEN, small: OM reading captures the three reserve facts (proposal 1)
    and the NOI-basis flag on the review page (proposal 3). A reserve account
    that transfers with the purchase would be read here.

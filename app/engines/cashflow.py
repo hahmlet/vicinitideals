@@ -89,6 +89,12 @@ from app.engines.refi_test import (
     run_refi_test as _run_refi_test,
 )
 from app.engines import issue_summary as _issue_summary
+from app.engines.reserve_account import (
+    OPENING_LABEL as _RESERVE_OPENING_LABEL,
+    RETURNED_LABEL as _RESERVE_RETURNED_LABEL,
+    read_plan as _read_reserve_plan,
+    run_account as _run_reserve_account,
+)
 from app.engines.reserve_fund import (
     LABEL_SUFFIX as _RESERVE_FUND_SUFFIX,
     RELEASE_SUFFIX as _RESERVE_FUND_RELEASE_SUFFIX,
@@ -756,6 +762,8 @@ async def _compute_project_cashflow(
     session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
     session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
+    # The replacement reserve's opening deposit, a cost at closing.
+    await _write_reserve_opening_line(session, inputs, use_lines, project.id)
 
     # Pre-size any auto_size=True debt modules before computing debt service
     await _auto_size_debt_modules(
@@ -1334,6 +1342,11 @@ async def _compute_project_cashflow(
         deal_uuid, capital_modules, use_lines, cash_flow_rows,
         net_cash_flow_series, line_item_rows, phases,
     )
+    # The replacement reserve as an account: planned capital items are paid
+    # from its balance and what is left returns with the sale (FOLLOWUPS 290).
+    _reserve_account_table = _run_replacement_reserve(
+        deal_uuid, inputs, cash_flow_rows, net_cash_flow_series, line_item_rows,
+    )
     # equity_required = the funding gap this project's equity must fill =
     # max(0, Σ UseLine.amount (excluding exit phase) − Σ debt module
     # principal via junction overlay). Uses Σ Uses, NOT TPC: the S&U panel
@@ -1473,6 +1486,7 @@ async def _compute_project_cashflow(
         project_irr_unlevered=project_irr_unlevered,
         computed_at=datetime.now(timezone.utc),
         affordable_analysis=_aff_analysis,
+        replacement_reserve_account=_reserve_account_table,
     )
 
     summary = {
@@ -2644,6 +2658,85 @@ def _hold_reserve_until_payoff(
             {"phase": row.period_type.value, "direction": direction, "detail": "reserve_held"},
         ))
     return held
+
+
+#: How the engine's own opening-deposit line is told from a typed one.
+_RESERVE_OPENING_NOTE = "Auto-computed: the replacement reserve's opening deposit"
+
+
+async def _write_reserve_opening_line(session: AsyncSession, inputs, use_lines: list, project_id) -> None:
+    """Keep the "Replacement Reserve — opening deposit" cost line in step
+    with the property's plan (app/engines/reserve_account.py): a real cost
+    at closing that the sources are sized to raise. No plan, or no opening
+    deposit: the engine's own line goes; one someone typed stays."""
+    if not project_id:
+        return
+    plan = _read_reserve_plan(getattr(inputs, "replacement_reserve_plan", None))
+    amount = _whole_dollar(plan.opening_deposit) if plan is not None else ZERO
+    existing = next((
+        ul for ul in use_lines
+        if (getattr(ul, "label", "") or "") == _RESERVE_OPENING_LABEL
+        and (getattr(ul, "notes", "") or "").startswith(_RESERVE_OPENING_NOTE)
+    ), None)
+    if amount <= ZERO:
+        if existing is not None:
+            use_lines.remove(existing)
+            await session.delete(existing)
+        return
+    if existing is not None:
+        existing.amount = amount
+        session.add(existing)
+        return
+    row = UseLine(
+        project_id=project_id,
+        label=_RESERVE_OPENING_LABEL,
+        phase="acquisition",
+        amount=amount,
+        timing_type="first_day",
+        cost_category="soft",
+        dev_fee_basis_bucket="operating_reserve",
+        notes=f"{_RESERVE_OPENING_NOTE}, paid in at closing. Change it under Operating Expenses.",
+    )
+    session.add(row)
+    use_lines.append(row)
+
+
+def _run_replacement_reserve(
+    deal_uuid, inputs, cash_flow_rows: list, net_cash_flow_series: list, line_item_rows: list,
+) -> dict | None:
+    """Run the replacement reserve as an account when the property's plan
+    has capital items (app/engines/reserve_account.py). Each item is paid
+    from the balance; the part the balance cannot cover goes out of that
+    month's cash; what is left comes back in the sale month (the last month
+    when there is no sale). Mutates the rows; returns the account by year,
+    or None when there is nothing to track (the reserve is treated as spent)."""
+    plan = _read_reserve_plan(getattr(inputs, "replacement_reserve_plan", None))
+    if plan is None or not plan.items or not cash_flow_rows:
+        return None
+    run = _run_reserve_account(plan, [_to_decimal(r.capex_reserve) for r in cash_flow_rows])
+
+    def book(row, label: str, amount: Decimal, direction: str, detail: str) -> None:
+        amount = _q(amount)
+        sign = {"inflow": ONE, "outflow": -ONE}.get(direction, ZERO)
+        if sign != ZERO:
+            row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + sign * amount)
+            idx = cash_flow_rows.index(row)
+            net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) + sign * amount)
+        line_item_rows.append(_expense_line_item(
+            deal_uuid, row.period, LineItemCategory.capital_event, label, amount,
+            {"phase": row.period_type.value, "direction": direction, "detail": detail},
+        ))
+
+    for month, label, amount in run.from_reserve:
+        book(cash_flow_rows[month], f"{label} — from the replacement reserve", amount,
+             "informational", "reserve_account_item")
+    for month, label, amount in run.beyond:
+        book(cash_flow_rows[month], f"{label} — beyond the replacement reserve", amount,
+             "outflow", "reserve_account_beyond")
+    if run.returned >= ONE:
+        sale = next((r for r in cash_flow_rows if r.period_type == PeriodType.exit), cash_flow_rows[-1])
+        book(sale, _RESERVE_RETURNED_LABEL, run.returned, "inflow", "reserve_account_returned")
+    return run.table
 
 
 def _is_reserve_fund_row(ul, module_id) -> bool:
