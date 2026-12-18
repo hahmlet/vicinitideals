@@ -592,12 +592,13 @@ AFTER THAT, in order:
    rebuild's year 2 leftover cash is $378,894 against the sketch's $379K
    (was $327K), and year 1 is $302K against $233K (property tax at $0
    adds about $150,000; the Tower's interest comes from rent once
-   lease-up starts). FINANCIAL_MODEL 2.27, 2.28. NOT CHANGED: both bond
-   templates. Their junior bonds are not marked and carry no fund that
-   pays interest, so a new-construction deal made from the template
-   still charges its junior as it is drawn (a question for Steph:
-   should the templates' junior bonds be issued at closing with their
-   construction-period interest raised up front?).
+   lease-up starts). FINANCIAL_MODEL 2.27, 2.28. STEPH 12-18 (fifth
+   question): "Yes, new-construction only" - the new-construction
+   template's junior bonds are now issued at closing and raise 24 months
+   of their own interest (a placeholder); the existing-building template
+   is left as it is (it matches the Crenshaw closing). BUILT 12-18, not
+   yet released; the template must be re-seeded on the server with
+   --replace after the deploy. And "Add the fourth building": next.
    STILL OPEN: (c) The
    site sizes on income at closing; the sketch sized the Alcoves on next
    year's (about 4% more senior): which year the lender uses is a lender

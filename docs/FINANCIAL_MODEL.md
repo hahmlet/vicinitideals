@@ -1500,7 +1500,12 @@ lease-up starts, interest only until lease-up ends, then paying down), a
 letter of credit fee charged until it converts at `operation_stabilized`,
 the conversion tested at the coverage and loan-to-value it was sized on with
 the pay-down ticked, the value capped at all costs, and a junior bond piece
-as the gap. Tests: `tests/api/test_bond_construction_template.py`.
+as the gap. The junior piece is issued at closing as well (charged interest
+on its whole amount from the first month, 2.27) and raises 24 months of its
+own interest, which pays it while the building goes up and leases (2.28;
+Steph 12-18: the new-construction template only; the months are a
+placeholder to set to the deal's schedule). Tests:
+`tests/api/test_bond_construction_template.py`.
 
 **A template on the New Deal form.** `POST /ui/deals/create` applies the
 picked template before the default GP/LP equity is added (a template with
@@ -1810,7 +1815,7 @@ against the sketch. Its module note lists what matches and what differs.
 
 **In the app:** debt drawer → Amount → "This loan is issued in full at
 closing (bonds)...". Presets and templates keep it; the bond templates
-mark their senior bonds only.
+mark their senior bonds; the new-construction one its junior bonds too.
 
 ### 2.28 A reserve fund held for one loan (Dec 2026, FOLLOWUPS 290)
 

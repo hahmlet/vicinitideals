@@ -136,7 +136,12 @@
             "share_pct": 75,
             "share_of": "pool"
           },
-          "placeholder_note": "The rate and the 75% share of leftover cash are placeholders. The amount is whatever the costs still need after the senior bonds."
+          "reserve_returned_at_payoff": true,
+          "reserve_fund": {
+            "months": 24,
+            "pays_interest": true
+          },
+          "placeholder_note": "The rate, the 75% share of leftover cash and the 24 months of interest raised up front are placeholders. These bonds are issued in full at closing and charged interest from the first month; the interest raised with them pays it while the building goes up and leases (set the months to the deal's schedule). The amount is whatever the costs still need after the senior bonds."
         },
         "carry": {
           "carry_type": "io_only"
