@@ -250,6 +250,63 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     assert page.locator(f'{_D} input[name="source_fee_rate_1"]').input_value() == ""
 
 
+def test_debt_drawer_conversion_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 area 10: a loan that converts part-way. Say when it
+    converts, give a letter of credit fee that stops then, tick the
+    pay-down, save, reopen; choosing "It does not convert" turns it off."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E Converts {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Construction Bond")
+
+    row = f'{_D} [data-testid="conversion-row"]'
+    when = f'{_D} [data-testid="cv-when"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Construction Bond", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is None     # off by default
+    assert page.locator(when).input_value() == ""
+    page.click(f'{_D} [data-testid="annual-fees-row"] summary')
+    page.fill(f'{_D} input[name="source_fee_label_0"]', "Letter of credit fee")
+    page.fill(f'{_D} input[name="source_fee_rate_0"]', "1.5")
+    page.select_option(f'{_D} [data-testid="fee-applies-0"]', "until_conversion")
+    page.click(f"{row} summary")
+    page.select_option(when, "operation_stabilized")
+    page.fill(f'{_D} [data-testid="cv-dscr_min"]', "1.25")
+    page.fill(f'{_D} [data-testid="cv-ltv_pct"]', "80")
+    page.check(f'{_D} [data-testid="cv-pay_down"]')
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Construction Bond", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is not None
+    assert "(on)" in page.locator(f"{row} summary").inner_text()
+    assert page.locator(when).input_value() == "operation_stabilized"
+    assert float(page.locator(f'{_D} [data-testid="cv-dscr_min"]').input_value()) == 1.25
+    assert float(page.locator(f'{_D} [data-testid="cv-ltv_pct"]').input_value()) == 80
+    assert page.locator(f'{_D} [data-testid="cv-pay_down"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="fee-applies-0"]').input_value() == "until_conversion"
+
+    # A set number of months instead of a milestone.
+    page.select_option(when, "months")
+    page.fill(f'{_D} [data-testid="cv-after_months"]', "30")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Construction Bond", ready)
+    assert page.locator(when).input_value() == "months"
+    assert float(page.locator(f'{_D} [data-testid="cv-after_months"]').input_value()) == 30
+
+    page.select_option(when, "")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Construction Bond", ready)
+    assert "(on)" not in page.locator(f"{row} summary").inner_text()
+    assert page.locator(when).input_value() == ""
+
+
 def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) -> None:
     """FOLLOWUPS 285 slice 2: type the lender's NOI floors on a loan, save,
     reopen; then save the loan as a lender preset from the drawer."""

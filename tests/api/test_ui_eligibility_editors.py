@@ -1264,3 +1264,74 @@ async def test_debt_edit_form_shows_a_shared_loan_by_property(
     assert resp.status_code == 200
     assert 'data-testid="issue-by-property"' not in resp.text
     assert "sets the loan" in resp.text
+
+
+async def test_debt_edit_form_renders_the_conversion_and_its_answer(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 area 10: when the loan converts, the permanent lender's
+    test, and each yearly fee's own start or end."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    result = {
+        "loan_month": 24, "balance": "4000000", "noi": "300000", "payment_annual": "280000",
+        "coverage": 1.07, "dscr_min": 1.25, "allowed_dscr": "3428571", "allowed_ltv": None,
+        "value": None, "ltv_pct": None, "cap_rate_pct": None, "allowed": "3428571",
+        "shortfall": "571429", "passes": False, "binding": "dscr", "noi_from": "year_after",
+    }
+    settings = {"at": "operation_stabilized", "dscr_min": 1.25, "pay_down": True}
+    fees = [{"label": "Letter of credit", "rate_pct": 1.5, "applies": "until_conversion"}]
+    paid = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 6.0, "annual_fees": fees, "conversion": settings,
+        "conversion_result": {**result, "paid_down": "571429"},
+    })
+    late = _debt_module(deal_model.id, label="Late Loan", source={
+        "interest_rate_pct": 6.0, "conversion": {"after_months": 200, "pay_down": True},
+        "conversion_result": result,
+    })
+    fine = _debt_module(deal_model.id, label="Fine Loan", source={
+        "interest_rate_pct": 6.0, "conversion": {"at": "operation_lease_up"},
+        "conversion_result": {**result, "allowed_dscr": "4571429", "allowed": "4571429",
+                              "shortfall": "0", "passes": True, "noi_from": "last_projected_year"},
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([paid, late, fine, plain])
+    await session.commit()
+    ids = {"paid": str(paid.id), "late": str(late.id), "fine": str(fine.id), "plain": str(plain.id)}
+
+    await _auth(client, user.id)
+
+    async def drawer(key: str) -> str:
+        resp = await client.get(
+            f"/ui/models/{deal_model.id}/line-form",
+            params={"type": "capital_modules", "id": ids[key]},
+        )
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer("paid")
+    assert "Does this loan convert part-way (construction backing to permanent)? (on)" in html
+    assert '<option value="operation_stabilized" selected>' in html
+    assert 'data-testid="cv-pay_down" checked' in html
+    assert '<option value="until_conversion" selected>Until it converts</option>' in html
+    assert 'data-testid="conversion-result"' in html
+    assert "Owed when it converts (loan month 25)" in html and "$4,000,000" in html
+    assert "(coverage 1.07x)" in html and "Loan that coverage allows (at 1.25x)" in html
+    assert "It is too large to convert in full: short by" in html and "$571,429" in html
+    assert 'data-testid="conversion-paid-down"' in html
+    assert "the loan runs on at $3,428,571" in html
+
+    html = await drawer("late")
+    assert '<option value="months" selected>' in html and 'data-testid="cv-after_months" value="200"' in html
+    assert 'data-testid="conversion-not-paid-down"' in html
+    assert 'data-testid="conversion-paid-down"' not in html
+
+    html = await drawer("fine")
+    assert '<option value="operation_lease_up" selected>' in html
+    assert "It converts in full, with this much to spare" in html and "$571,429" in html
+    assert "its last year of NOI was used" in html
+    assert 'data-testid="cv-pay_down" checked' not in html
+
+    html = await drawer("plain")
+    assert 'data-testid="conversion-row"' in html and 'name="source_fee_applies_0"' in html
+    assert 'data-testid="conversion-result"' not in html
+    assert "Does this loan convert part-way (construction backing to permanent)?</summary>" in html

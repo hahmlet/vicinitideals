@@ -337,3 +337,47 @@ def test_a_fee_behind_a_loan_can_be_marked_as_the_sponsors() -> None:
     assert leftover_fee(marked) == leftover_fee(plain)
     # No fee amount: no fee, whatever is ticked.
     assert _parse_leftover_fee(FormData([("source_leftover_fee_to_sponsor", "1")])) == {}
+
+
+def test_conversion_fields_and_a_fees_own_start_or_end() -> None:
+    """FOLLOWUPS 285 area 10: a loan converts when the form says when; a
+    fee's own start or end is stored only when it has one. What is stored is
+    what the engine reads."""
+    from app.engines.conversion import read_conversion
+    from app.services.model_builder_forms.capital_module import (
+        parse_annual_fees_form,
+        parse_conversion_form,
+    )
+
+    assert parse_conversion_form(FormData([])) == {}
+    # The test settings alone, with no "when", are no conversion.
+    assert parse_conversion_form(FormData([
+        ("source_cv_when", ""), ("source_cv_dscr_min", "1.25"), ("source_cv_pay_down", "1"),
+    ])) == {}
+    stored = parse_conversion_form(FormData([
+        ("source_cv_when", "operation_stabilized"), ("source_cv_after_months", "30"),
+        ("source_cv_dscr_min", "1.25"), ("source_cv_ltv_pct", "80%"), ("source_cv_cap_rate_pct", ""),
+        ("source_cv_pay_down", "1"),
+    ]))
+    assert stored == {"at": "operation_stabilized", "dscr_min": 1.25, "ltv_pct": 80.0, "pay_down": True}
+    assert read_conversion({"conversion": stored}).as_dict() == stored
+    # A set number of months needs the number.
+    assert parse_conversion_form(FormData([("source_cv_when", "months")])) == {}
+    assert parse_conversion_form(FormData([
+        ("source_cv_when", "months"), ("source_cv_after_months", "30"),
+    ])) == {"after_months": 30}
+
+    fees = parse_annual_fees_form(FormData([
+        ("source_fee_label_0", "Letter of credit"), ("source_fee_rate_0", "1.5"),
+        ("source_fee_basis_0", "original"), ("source_fee_applies_0", "until_conversion"),
+        ("source_fee_label_1", "Guaranty"), ("source_fee_rate_1", "0.5"),
+        ("source_fee_counts_1", "1"), ("source_fee_applies_1", "always"),
+        ("source_fee_label_2", "Servicing"), ("source_fee_rate_2", "0.2"),
+        ("source_fee_counts_2", "1"), ("source_fee_applies_2", "nonsense"),
+    ]))
+    assert fees == [
+        {"label": "Letter of credit", "rate_pct": 1.5, "basis": "original",
+         "counts_in_coverage": False, "applies": "until_conversion"},
+        {"label": "Guaranty", "rate_pct": 0.5, "basis": "outstanding", "counts_in_coverage": True},
+        {"label": "Servicing", "rate_pct": 0.2, "basis": "outstanding", "counts_in_coverage": True},
+    ]

@@ -8,8 +8,9 @@ trustee or issuer annual fee, a letter-of-credit fee. They live on
     [
       {"label": "Credit enhancement fee", "rate_pct": 0.45,
        "basis": "outstanding",            # or "original" (the face amount)
-       "counts_in_coverage": true},       # default true
-      ...
+       "counts_in_coverage": true,        # default true
+       "applies": "always"},              # or "until_conversion" /
+      ...                                 #    "from_conversion" (below)
     ]
 
 No list (or an empty one) is today's behaviour: nothing is charged and the
@@ -27,6 +28,15 @@ Conventions (the loan schedule's, ``app/engines/loan_schedule.py``):
   service when it tests coverage and sizes the loan. Either way the fee is
   cash the property pays.
 
+**A fee with its own start or end** (FOLLOWUPS 285 area 10). On a loan that
+converts (``source["conversion"]``, app/engines/conversion.py) a fee can be
+charged only until that month (a letter-of-credit fee, a standby fee) or
+only from it (the permanent lender's fee): ``applies``. Such a loan also owes
+its fees from its first day: the ones that fall in months whose interest is
+pre-funded are added up by ``prefunded_fees`` and the cash flow engine books
+them as a cost at closing, beside the interest. On a loan with no conversion
+``applies`` means nothing and every fee is charged as before.
+
 Nothing here is specific to one lender: the rates are whatever the loan's
 settings say.
 """
@@ -41,10 +51,13 @@ from app.engines.loan_schedule import LoanSchedule
 ZERO = Decimal("0")
 TWELVE_HUNDRED = Decimal("1200")
 BASES = ("outstanding", "original")
+APPLIES = ("always", "until_conversion", "from_conversion")
 #: Guard rails on user-entered fees.
 MAX_FEES = 12
 MAX_RATE_PCT = Decimal("25")
 PAYING_CARRY = ("io_only", "pi")
+#: Months whose interest is paid from money set aside at closing.
+PREFUNDED_CARRY = ("interest_reserve", "capitalized_interest")
 
 
 @dataclass(frozen=True)
@@ -53,11 +66,21 @@ class LoanFee:
     rate_pct: Decimal
     basis: str = "outstanding"
     counts_in_coverage: bool = True
+    applies: str = "always"
 
     @property
     def monthly_rate(self) -> Decimal:
         """Fee per $1 of basis per month."""
         return self.rate_pct / TWELVE_HUNDRED
+
+    def charged_in(self, loan_month: int, conversion_month: int | None) -> bool:
+        """Is the fee charged in this loan month? Always, on a loan that
+        does not convert."""
+        if conversion_month is None or self.applies == "always":
+            return True
+        if self.applies == "until_conversion":
+            return loan_month < conversion_month
+        return loan_month >= conversion_month
 
 
 def _dec(value: object) -> Decimal:
@@ -80,13 +103,21 @@ def fees_from_source(source: dict | None) -> tuple[LoanFee, ...]:
         if not rate.is_finite() or rate <= ZERO:
             continue
         basis = str(item.get("basis") or "outstanding")
+        applies = str(item.get("applies") or "always")
         out.append(LoanFee(
             label=(str(item.get("label") or "").strip() or "Annual fee")[:80],
             rate_pct=min(rate, MAX_RATE_PCT),
             basis=basis if basis in BASES else "outstanding",
             counts_in_coverage=item.get("counts_in_coverage") is not False,
+            applies=applies if applies in APPLIES else "always",
         ))
     return tuple(out)
+
+
+def permanent(fees: tuple[LoanFee, ...]) -> tuple[LoanFee, ...]:
+    """The fees a converting loan still carries once it has converted: what
+    its permanent lender sizes and tests it on."""
+    return tuple(f for f in fees if f.applies != "until_conversion")
 
 
 def monthly_rate_per_dollar(fees: tuple[LoanFee, ...], *, counted_only: bool) -> Decimal:
@@ -103,22 +134,53 @@ def fees_by_loan_month(
     carry_type_for_month,
     principal: Decimal,
     fees: tuple[LoanFee, ...],
+    *,
+    conversion_month: int | None = None,
+    carry_types: tuple[str, ...] = PAYING_CARRY,
 ) -> dict[int, list[tuple[LoanFee, Decimal]]]:
     """Each fee's charge per loan month, on the loan's own balance path.
 
     ``carry_type_for_month(m)`` is the loan's carry type in loan month ``m``;
-    only paying months are charged. Amounts are unrounded.
+    only months of ``carry_types`` are charged (the paying months, unless the
+    caller asks for others). ``conversion_month`` is the loan month a
+    converting loan converts in: a fee with its own start or end follows it.
+    Amounts are unrounded.
     """
     out: dict[int, list[tuple[LoanFee, Decimal]]] = {}
     if not fees or principal <= ZERO:
         return out
     balance = principal
     for row in schedule.rows:
-        if str(carry_type_for_month(row.loan_month)) in PAYING_CARRY and balance > ZERO:
+        # A lump sum paid down this month comes off before the month's fee,
+        # as it does before the month's interest.
+        balance = max(ZERO, balance - row.paid_down)
+        if str(carry_type_for_month(row.loan_month)) in carry_types and balance > ZERO:
             charges = [
                 (f, (principal if f.basis == "original" else balance) * f.monthly_rate)
-                for f in fees
+                for f in fees if f.charged_in(row.loan_month, conversion_month)
             ]
-            out[row.loan_month] = [(f, amt) for f, amt in charges if amt > ZERO]
+            charges = [(f, amt) for f, amt in charges if amt > ZERO]
+            if charges:
+                out[row.loan_month] = charges
         balance = row.balance_end
     return out
+
+
+def prefunded_fees(
+    schedule: LoanSchedule,
+    carry_type_for_month,
+    principal: Decimal,
+    fees: tuple[LoanFee, ...],
+    conversion_month: int | None,
+) -> Decimal:
+    """The fees a converting loan owes in the months whose interest is
+    pre-funded (interest reserve, capitalized interest), added up: a cost at
+    closing, like the interest itself. Zero for a loan that does not convert
+    (its fees start with its payments, as they always have). Unrounded."""
+    if conversion_month is None:
+        return ZERO
+    charges = fees_by_loan_month(
+        schedule, carry_type_for_month, principal, fees,
+        conversion_month=conversion_month, carry_types=PREFUNDED_CARRY,
+    )
+    return sum((amt for items in charges.values() for _f, amt in items), ZERO)

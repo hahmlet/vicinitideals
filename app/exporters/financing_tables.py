@@ -54,8 +54,11 @@ _BOLD = Font(name="Calibri", size=10, bold=True)
 #: Result keys on a loan that only a lender program or a bond structure writes.
 _LOAN_RESULT_KEYS = (
     "sizing_summary", "coverage_by_year", "stack_test_result", "refi_test_result", "issue_summary",
+    "conversion_result",
 )
-_LOAN_SETTING_KEYS = ("leftover_cash", "reserve_fund", "annual_fees", "stack_tests", "refi_test")
+_LOAN_SETTING_KEYS = (
+    "leftover_cash", "reserve_fund", "annual_fees", "stack_tests", "refi_test", "conversion",
+)
 _BINDS = {
     "dscr": "Coverage", "ltv": "Loan to value", "gap_fill": "What the costs need",
     "by_property": "Differs by property",
@@ -287,6 +290,23 @@ def _refinance(w: _Writer, loan: Any) -> None:
         w.line("Cost of the new loan", [_num(rep.get("cost"))])
 
 
+def _conversion(w: _Writer, loan: Any) -> None:
+    t = (loan.source or {}).get("conversion_result")
+    if not isinstance(t, dict):
+        return
+    w.section(f"{loan.label}: does it convert in full (loan month {int(t.get('loan_month') or 0) + 1})?", 3)
+    w.line("Owed when it converts", [_num(t.get("balance"))])
+    w.line("NOI in the twelve months after", [_num(t.get("noi"))])
+    w.line("A year of its payments as the lender counts them", [_num(t.get("payment_annual"))])
+    if t.get("coverage") is not None:
+        w.line("Coverage", [_num(t.get("coverage"))], fmt=MULTIPLE)
+    w.line("The lender allows a loan of", [_num(t.get("allowed"))])
+    w.line("Short by", [_num(t.get("shortfall"))])
+    w.line("Result", ["It converts in full" if t.get("passes") else "It is too large to convert in full"], bold=True)
+    if _num(t.get("paid_down")):
+        w.line("Paid down in cash that month, in the cash flow", [_num(t.get("paid_down"))], bold=True)
+
+
 def _yearly_cash(w: _Writer, table: dict) -> None:
     years = int(table.get("years") or 0)
     span = years + 2
@@ -376,6 +396,7 @@ def build_financing_tables(ws: Worksheet, ctx: dict) -> None:
         _by_property(w, loan)
         _limits(w, loan)
         _refinance(w, loan)
+        _conversion(w, loan)
     if yearly:
         _yearly_cash(w, yearly)
     if sponsor:

@@ -1032,26 +1032,49 @@ async def _apply_levered_metrics(
 
 async def _load_payoff_fractions(session: AsyncSession, deal_model_id: UUID) -> dict[UUID, Decimal]:
     """Module id → payoff balance at sale ÷ principal, from the cash flow
-    engine's informational exit items."""
+    engine's informational exit items.
+
+    A loan several properties share has one item per property. Their shares
+    can owe different fractions (one share paid down when the loan converted
+    or was replaced, another not), so the loan's fraction is what all the
+    shares owe over what all of them borrowed."""
     from app.models.cashflow import CashFlowLineItem
 
     rows = (
         await session.execute(
-            select(CashFlowLineItem.adjustments).where(
+            select(CashFlowLineItem.adjustments, CashFlowLineItem.net_amount).where(
                 CashFlowLineItem.scenario_id == deal_model_id,
                 CashFlowLineItem.label.like("Loan Payoff Balance — %"),
             )
         )
-    ).scalars().all()
+    ).all()
     out: dict[UUID, Decimal] = {}
-    for adj in rows:
+    owed: dict[UUID, Decimal] = {}
+    borrowed: dict[UUID, Decimal] = {}
+    shares: dict[UUID, int] = {}
+    unknown: set[UUID] = set()      # a share with no principal on record
+    for adj, net_amount in rows:
         adj = adj or {}
         if adj.get("detail") != "loan_payoff_balance":
             continue
         try:
-            out[UUID(str(adj["capital_module_id"]))] = Decimal(str(adj["payoff_fraction"]))
+            module_id = UUID(str(adj["capital_module_id"]))
+            out[module_id] = Decimal(str(adj["payoff_fraction"]))
         except (KeyError, ValueError, ArithmeticError):
             continue
+        shares[module_id] = shares.get(module_id, 0) + 1
+        try:
+            principal = Decimal(str(adj["principal"]))
+        except (KeyError, ValueError, ArithmeticError):
+            principal = ZERO
+        if principal <= ZERO:
+            unknown.add(module_id)
+            continue
+        owed[module_id] = owed.get(module_id, ZERO) + Decimal(str(net_amount or 0))
+        borrowed[module_id] = borrowed.get(module_id, ZERO) + principal
+    for module_id, count in shares.items():
+        if count > 1 and module_id not in unknown:
+            out[module_id] = owed[module_id] / borrowed[module_id]
     return out
 
 

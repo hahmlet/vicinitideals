@@ -90,6 +90,13 @@ from app.engines.refi_test import (
     read_replacement as _read_replacement,
     run_refi_test as _run_refi_test,
 )
+from app.engines.conversion import (
+    conversion_loan_month as _conversion_loan_month,
+    plan_pay_down as _plan_pay_down,
+    read_conversion as _read_conversion,
+    read_pay_down as _read_pay_down,
+    run_conversion_test as _run_conversion_test,
+)
 from app.engines import issue_summary as _issue_summary
 from app.engines.reserve_account import (
     OPENING_LABEL as _RESERVE_OPENING_LABEL,
@@ -123,6 +130,8 @@ from app.engines.loan_fees import (
     fees_by_loan_month as _fees_by_loan_month,
     fees_from_source as _fees_from_source,
     monthly_rate_per_dollar as _fee_rate_per_dollar,
+    permanent as _permanent_fees,
+    prefunded_fees as _prefunded_fees,
 )
 from types import SimpleNamespace as _SN
 from app.engines.source_routing import route_use_to_sources as _route_use_to_sources
@@ -748,7 +757,7 @@ async def _compute_project_cashflow(
     _noi_by_period: list[Decimal] | None = None
     if any(
         _dscr_test_every_year(m) or _refi_test_for(m) is not None
-        or _stack_tests_for(m) is not None
+        or _stack_tests_for(m) is not None or _conversion_for(m) is not None
         for m in capital_modules if _is_debt_cm(m)
     ):
         _noi_by_period = _project_noi_by_period(
@@ -763,6 +772,9 @@ async def _compute_project_cashflow(
     # (FOLLOWUPS 290). Written again inside the sizer once the loans are sized.
     session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
+    # A converting loan's fees for its pre-funded months, a cost at closing
+    # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
+    await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
     session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
     # The replacement reserve's opening deposit, a cost at closing.
     await _write_reserve_opening_line(session, inputs, use_lines, project.id)
@@ -792,6 +804,8 @@ async def _compute_project_cashflow(
         _write_coverage_by_year(capital_modules, _noi_by_period, phases, inputs)
     # Can each loan be refinanced when its lender's commitment ends (FOLLOWUPS 285)?
     _write_refi_tests(capital_modules, _noi_by_period, phases, inputs)
+    # Does each converting loan pass its permanent lender's test (area 10)?
+    _write_conversion_tests(capital_modules, _noi_by_period, phases, inputs)
     # Checks across all the loans together (FOLLOWUPS 285 slice 6).
     _write_stack_tests(capital_modules, _noi_by_period, phases, inputs, use_lines)
 
@@ -824,7 +838,7 @@ async def _compute_project_cashflow(
     _schedule_module_ids: set = set()
     for _scm in capital_modules:
         if _is_debt_cm(_scm) and (
-            _effective_carry_schedule(_scm) or _replacement_for(_scm) is not None
+            _effective_carry_schedule(_scm) or _changes_part_way(_scm)
         ):
             _schedule_module_ids.add(_scm.id)
 
@@ -841,10 +855,11 @@ async def _compute_project_cashflow(
     for _scm in capital_modules:
         if _scm.id not in _schedule_module_ids:
             continue
-        if _has_custom_payments(_scm.carry or {}) or _replacement_for(_scm) is not None:
-            # Custom payment calendar / amortization shape, or a loan replaced
-            # when its lender's commitment ends: lay the loan out month by
-            # month (lumpy payments, rounded principal, the new loan, payoff).
+        if _has_custom_payments(_scm.carry or {}) or _changes_part_way(_scm):
+            # Custom payment calendar / amortization shape, a loan replaced
+            # when its lender's commitment ends, or one paid down when it
+            # converts: lay the loan out month by month (lumpy payments,
+            # rounded principal, the pay-down, the new loan, payoff).
             for _abs_m, _ds in _custom_payment_schedule_ds(
                 _scm, phases, _milestone_month_map, _total_months
             ).items():
@@ -1210,6 +1225,7 @@ async def _compute_project_cashflow(
                         {"phase": "exit", "direction": "informational",
                          "detail": "loan_payoff_balance",
                          "capital_module_id": str(_po_cm.id),
+                         "principal": str(_po_amt),
                          "payoff_fraction": float(_po_frac),
                          "payoff_fraction_by_period": _po_by_period},
                     ))
@@ -1352,6 +1368,11 @@ async def _compute_project_cashflow(
     # A loan replaced when its lender's commitment ends (FOLLOWUPS 285): what
     # is paid down and what the new loan costs go out in that month.
     _book_loan_replacements(
+        deal_uuid, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows, phases,
+    )
+    # A loan paid down when it converts (FOLLOWUPS 285 area 10): the cash
+    # goes out in that month.
+    _book_conversion_pay_downs(
         deal_uuid, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows, phases,
     )
     # The replacement reserve as an account: planned capital items are paid
@@ -2128,10 +2149,11 @@ def _write_loan_costs(capital_modules: list, use_lines: list, phases: list) -> N
                 # each principal payment (FOLLOWUPS 285).
                 repaid = {month: p for month, _i, p in payments}
                 balance = m_par
+                _conv_m = _conversion_month(m, phases, mm)
                 for month in range(payments[-1][0] + 1):
                     charge = sum(
                         ((m_par if fee.basis == "original" else balance) * fee.monthly_rate
-                         for fee in fees), ZERO,
+                         for fee in fees if fee.charged_in(month, _conv_m)), ZERO,
                     )
                     if charge > ZERO:
                         key = starts[m.id] - first + month
@@ -2883,6 +2905,108 @@ async def _write_reserve_fund_lines(
         use_lines.append(row)
 
 
+#: A converting loan's fees for its pre-funded months, as a cost line.
+_PREFUNDED_FEES_SUFFIX = " — Fees During Construction"
+_PREFUNDED_FEES_NOTE = "Auto-computed: this loan's yearly fees for the months its interest is pre-funded"
+
+
+def _prefunded_fee_amount(module, phases: list) -> Decimal:
+    """What a converting loan owes in yearly fees over the months its
+    interest is pre-funded, on its amount as it stands (FOLLOWUPS 285 area
+    10). Zero for a loan that does not convert, has no fees, or has no
+    pre-funded months."""
+    fees = _loan_fees(module)
+    if not fees:
+        return ZERO
+    mm = _build_milestone_month_map(phases)
+    conv_month = _conversion_month(module, phases, mm)
+    if conv_month is None:
+        return ZERO
+    src = getattr(module, "source", None) or {}
+    carry = getattr(module, "carry", None) or {}
+    principal = _to_decimal(src.get("amount") or 0)
+    if principal <= ZERO:
+        return ZERO
+    start_abs = _loan_start_abs_month(module, phases)
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    resolved = _resolve_carry_schedule(schedule, mm, start_abs)
+    sched = _build_loan_schedule(
+        principal=principal, phases=resolved,
+        n_months=max(0, mm.get("_total", 0) - start_abs),
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms(),
+    )
+    return _whole_dollar(_prefunded_fees(
+        sched, lambda lm: str(_carry_for_loan_month(resolved, lm).get("carry_type") or "none"),
+        principal, fees, conv_month,
+    ))
+
+
+async def _write_prefunded_fee_lines(
+    session: AsyncSession, capital_modules: list, use_lines: list, project_id, phases: list,
+) -> None:
+    """Create, update or remove each converting loan's "<loan> — Fees
+    During Construction" cost line: the yearly fees it owes in the months
+    its interest is pre-funded, paid at closing so the sources raise them.
+    Called before sizing (on the amounts as they stand) and again when every
+    scheduled loan is sized. A change of more than a dollar on that second
+    call asks Calculate for another pass (the reserve fund's own flag)."""
+    if not project_id:
+        return
+
+    def is_mine(ul, module_id=None) -> bool:
+        return (
+            (getattr(ul, "label", "") or "").endswith(_PREFUNDED_FEES_SUFFIX)
+            and (getattr(ul, "notes", "") or "").startswith(_PREFUNDED_FEES_NOTE)
+            and (module_id is None or getattr(ul, "source_capital_module_id", None) == module_id)
+        )
+
+    live = {getattr(m, "id", None) for m in capital_modules if _is_debt_cm(m)}
+    for ul in list(use_lines):
+        if is_mine(ul) and getattr(ul, "source_capital_module_id", None) not in live:
+            use_lines.remove(ul)
+            await session.delete(ul)
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        mid = getattr(m, "id", None)
+        amount = _prefunded_fee_amount(m, phases)
+        existing = next((ul for ul in use_lines if is_mine(ul, mid)), None)
+        if amount <= ZERO:
+            if existing is not None:
+                use_lines.remove(existing)
+                await session.delete(existing)
+            continue
+        label = f"{getattr(m, 'label', '') or 'Loan'}{_PREFUNDED_FEES_SUFFIX}"
+        phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
+        from_ms = getattr(m, "active_from_milestone_id", None)
+        notes = f"{_PREFUNDED_FEES_NOTE}, paid at its start. Change the fees on the loan."
+        if existing is not None:
+            if abs(_to_decimal(existing.amount) - amount) > ONE:
+                session.info[_RESERVE_FUND_MOVED_KEY] = True
+            existing.label, existing.amount, existing.phase = label, amount, phase
+            existing.active_from_milestone_id = from_ms
+            existing.notes = notes
+            session.add(existing)
+            continue
+        session.info[_RESERVE_FUND_MOVED_KEY] = True
+        row = UseLine(
+            project_id=project_id,
+            source_capital_module_id=mid,
+            label=label,
+            phase=phase,
+            active_from_milestone_id=from_ms,
+            amount=amount,
+            timing_type="first_day",
+            cost_category="soft",
+            dev_fee_basis_bucket="interest_reserve",
+            notes=notes,
+        )
+        session.add(row)
+        use_lines.append(row)
+
+
 #: Set on the session when a reserve fund line changed during a pass.
 _RESERVE_FUND_MOVED_KEY = "reserve_fund_moved"
 #: How the engine's own reserve fund lines are told from a typed cost line.
@@ -3603,18 +3727,93 @@ def _with_replacement(resolved: list[dict], module) -> list[dict]:
     return kept
 
 
+def _pay_down_for(module):
+    """The cash pay-down planned for the month this loan converts
+    (``source.conversion_result.paid_down``, written after sizing by
+    ``_write_conversion_tests``), or None: the default."""
+    if not _is_debt_cm(module):
+        return None
+    return _read_pay_down(getattr(module, "source", None))
+
+
+def _changes_part_way(module) -> bool:
+    """Is the loan replaced or paid down part-way through? Such a loan is
+    laid out month by month."""
+    return _replacement_for(module) is not None or _pay_down_for(module) is not None
+
+
+def _with_pay_down(resolved: list[dict], module) -> list[dict]:
+    """A resolved carry schedule with the loan paid down in the month it
+    converts: the phase that month falls in is cut there, and its second
+    part starts on the smaller balance (a paying-down phase plans its
+    payments afresh on it). Unchanged for a loan that is not paid down."""
+    pay = _pay_down_for(module)
+    if pay is None:
+        return resolved
+    out: list[dict] = []
+    done = False
+    for p in resolved:
+        start = int(p.get("start_loan_month") or 0)
+        end = p.get("end_loan_month")
+        if done or pay.loan_month < start or (end is not None and pay.loan_month >= end):
+            out.append(dict(p))
+            continue
+        done = True
+        if pay.loan_month > start:
+            out.append({**p, "end_loan_month": pay.loan_month})
+        out.append({**p, "start_loan_month": pay.loan_month, "pay_down_to": pay.pay_down_to})
+    return out
+
+
+def _book_conversion_pay_downs(
+    deal_uuid, capital_modules: list, cash_flow_rows: list, net_cash_flow_series: list,
+    line_item_rows: list, phases: list,
+) -> None:
+    """Book the cash each converting loan is paid down by, in the month it
+    converts. The payments themselves already follow the smaller balance.
+    Mutates the rows."""
+    if not cash_flow_rows:
+        return
+    mm = _build_milestone_month_map(phases)
+    for m in capital_modules:
+        pay = _pay_down_for(m)
+        if pay is None:
+            continue
+        at = _loan_start_abs_month(m, phases) + pay.loan_month
+        row = next((r for r in cash_flow_rows if r.period == at), None)
+        principal = _to_decimal((getattr(m, "source", None) or {}).get("amount") or 0)
+        if row is None or principal <= ZERO:
+            continue
+        sched = _paid_schedule(m, phases, mm, pay.loan_month + 1, principal)
+        if len(sched.rows) <= pay.loan_month:
+            continue
+        amount = _q(sched.rows[pay.loan_month].paid_down)
+        if amount < ONE:
+            continue
+        row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) - amount)
+        idx = cash_flow_rows.index(row)
+        net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) - amount)
+        line_item_rows.append(_expense_line_item(
+            deal_uuid, row.period, LineItemCategory.capital_event,
+            f"{getattr(m, 'label', '') or 'Loan'} — paid down when it converted", amount,
+            {"phase": row.period_type.value, "capital_module_id": str(getattr(m, "id", "")),
+             "direction": "outflow", "detail": "loan_converted_paid_down"},
+        ))
+
+
 def _paid_schedule(module, phases: list, mm: dict, n_months: int, principal: Decimal | None = None):
     """The loan laid out month by month as the cash flow pays it: on its own
-    payment terms (the default monthly P&I when it has none), and replaced
-    by the new loan when its lender's commitment ends."""
+    payment terms (the default monthly P&I when it has none), paid down when
+    it converts, and replaced by the new loan when its lender's commitment
+    ends."""
     carry = getattr(module, "carry", None) or {}
     src = getattr(module, "source", None) or {}
     if principal is None:
         principal = _to_decimal(src.get("amount") or 0)
     schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
-    resolved = _with_replacement(
+    resolved = _with_replacement(_with_pay_down(
         _resolve_carry_schedule(schedule, mm, _loan_start_abs_month(module, phases)), module,
-    )
+    ), module)
     return _build_loan_schedule(
         principal=principal, phases=resolved, n_months=max(0, n_months),
         base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
@@ -4144,33 +4343,62 @@ def _lender_noi_by_period(
     return [n + monthly * _growth_factor(rate, p) for p, n in enumerate(noi_by_period)]
 
 
-def _loan_fees(module) -> tuple:
+def _loan_fees(module, *, permanent: bool = False) -> tuple:
     """The annual fees charged on a scheduled loan's balance
     (``source.annual_fees``, app/engines/loan_fees.py). () for anything that
-    is not a scheduled loan: not debt, or paid from leftover cash."""
+    is not a scheduled loan: not debt, or paid from leftover cash.
+    ``permanent`` leaves out the fees a converting loan stops paying when it
+    converts."""
     if not _is_debt_cm(module):
         return ()
     src = getattr(module, "source", None) or {}
     if not src.get("annual_fees") or _leftover_cash_terms(src) is not None:
         return ()
-    return _fees_from_source(src)
+    fees = _fees_from_source(src)
+    if permanent and _conversion_for(module) is not None:
+        return _permanent_fees(fees)
+    return fees
+
+
+def _conversion_for(module):
+    """The loan's conversion settings (``source.conversion``,
+    app/engines/conversion.py), or None: none set, not debt, a bridge, or a
+    loan paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if not src.get("conversion") or src.get("is_bridge") or _leftover_cash_terms(src) is not None:
+        return None
+    return _read_conversion(src)
+
+
+def _conversion_month(module, phases: list, mm: dict | None = None) -> int | None:
+    """The loan month a converting loan converts in, or None."""
+    conv = _conversion_for(module)
+    if conv is None:
+        return None
+    if mm is None:
+        mm = _build_milestone_month_map(phases)
+    return _conversion_loan_month(conv, mm, _loan_start_abs_month(module, phases))
 
 
 def _fee_factor(module, *, counted_only: bool = True) -> Decimal:
     """Monthly fee per $1 of the loan before any principal is repaid: the
     add-on to the monthly payment factor wherever coverage is tested
-    (``counted_only``) . ZERO for a loan with no fees."""
-    fees = _loan_fees(module)
+    (``counted_only``) . ZERO for a loan with no fees. On a converting loan
+    these are the fees it carries once converted: what it is sized on."""
+    fees = _loan_fees(module, permanent=True)
     return _fee_rate_per_dollar(fees, counted_only=counted_only) if fees else ZERO
 
 
 def _loan_fee_charges(
     module, phases: list, mm: dict, *, principal: Decimal | None = None,
-    counted_only: bool = False, apply_rounding: bool = True,
+    counted_only: bool = False, apply_rounding: bool = True, as_paid: bool = False,
 ) -> tuple[int, dict[int, list]]:
     """``(loan start month, {loan month: [(fee, amount), ...]})`` for a loan's
     annual fees over the projection, on the same balance path the cash flow
-    pays (its payment terms, or the default monthly P&I)."""
+    pays (its payment terms, or the default monthly P&I). ``as_paid`` follows
+    a pay-down at conversion too, so a fee on the balance falls with it."""
     start_abs = _loan_start_abs_month(module, phases)
     fees = tuple(f for f in _loan_fees(module) if f.counts_in_coverage or not counted_only)
     if not fees:
@@ -4183,6 +4411,8 @@ def _loan_fee_charges(
         return start_abs, {}
     schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
     resolved = _resolve_carry_schedule(schedule, mm, start_abs)
+    if as_paid:
+        resolved = _with_pay_down(resolved, module)
     sched = _build_loan_schedule(
         principal=principal, phases=resolved,
         n_months=max(0, mm.get("_total", 0) - start_abs),
@@ -4195,7 +4425,10 @@ def _loan_fee_charges(
     def _carry_type(loan_month: int) -> str:
         return str(_carry_for_loan_month(resolved, loan_month).get("carry_type") or "none")
 
-    return start_abs, _fees_by_loan_month(sched, _carry_type, principal, fees)
+    return start_abs, _fees_by_loan_month(
+        sched, _carry_type, principal, fees,
+        conversion_month=_conversion_month(module, phases, mm),
+    )
 
 
 def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> dict[int, list[tuple[str, Decimal]]]:
@@ -4205,7 +4438,7 @@ def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> d
     for m in capital_modules:
         if not _loan_fees(m):
             continue
-        start_abs, charges = _loan_fee_charges(m, phases, mm)
+        start_abs, charges = _loan_fee_charges(m, phases, mm, as_paid=True)
         loan = getattr(m, "label", None) or "Loan"
         rep = _replacement_for(m)
         for loan_month, items in charges.items():
@@ -4258,7 +4491,9 @@ def _sizing_test_payment(module, tests, rate_pct, amort_years) -> tuple[Decimal,
     not add them to the payment again."""
     if tests is None or not tests.amortizing:
         return None
-    fee_rate = sum((f.rate_pct for f in _loan_fees(module) if f.counts_in_coverage), ZERO)
+    fee_rate = sum(
+        (f.rate_pct for f in _loan_fees(module, permanent=True) if f.counts_in_coverage), ZERO,
+    )
     rate = _st_sizing_rate_pct(tests, rate_pct, fee_rate)
     years = int(tests.amort_years or amort_years or 30)
     return _level_payment_factor(rate, years), rate, years
@@ -4339,6 +4574,17 @@ def _loan_year_ds_per_dollar(module, phases: list) -> list[Decimal]:
     """Debt service per $1 in each loan year (year 1 = the loan's first 12
     months), on the loan's own payment terms — the same schedule the cash
     flow pays (custom terms) or its default monthly P&I."""
+    by_month, n_months, unit = _loan_ds_by_month(module, phases)
+    years = []
+    for y in range(n_months // 12):
+        years.append(sum((by_month.get(m, ZERO) for m in range(y * 12, y * 12 + 12)), ZERO) / unit)
+    return years
+
+
+def _loan_ds_by_month(module, phases: list) -> tuple[dict[int, Decimal], int, Decimal]:
+    """``({loan month: debt service}, months laid out, the principal it was
+    laid out on)``: the loan's payments and the fees its lender counts, month
+    by month, on its own payment terms."""
     from app.engines.loan_schedule import PaymentTerms as _PT, build_loan_schedule as _bls
 
     carry = getattr(module, "carry", None) or {}
@@ -4362,13 +4608,11 @@ def _loan_year_ds_per_dollar(module, phases: list) -> list[Decimal]:
         # Fees the lender counts are debt service for the test (FOLLOWUPS 285).
         charges = _fees_by_loan_month(
             sched, lambda lm: _carry_for_loan_month(resolved, lm).get("carry_type"), unit, counted,
+            conversion_month=_conversion_month(module, phases, mm),
         )
         for lm, items in charges.items():
             by_month[lm] = by_month.get(lm, ZERO) + sum((a for _f, a in items), ZERO)
-    years = []
-    for y in range(n_months // 12):
-        years.append(sum((by_month.get(m, ZERO) for m in range(y * 12, y * 12 + 12)), ZERO) / unit)
-    return years
+    return by_month, n_months, unit
 
 
 def _loan_year_noi(module, noi_by_period: list[Decimal], phases: list) -> list[Decimal]:
@@ -4544,6 +4788,83 @@ def _write_refi_tests(
         ):
             result["replaced"] = replaced
         src["refi_test_result"] = result
+        m.source = src
+
+
+def _conversion_payment_annual(
+    module, phases: list, conv_month: int, balance: Decimal, principal: Decimal,
+) -> Decimal:
+    """A year of the payment the permanent lender counts on what is owed at
+    conversion: its own paying-down test payment when the loan has one
+    (§2.19, fees inside the rate), otherwise the highest full twelve months
+    the loan really pays from that month on (the fees it counts included)."""
+    src = getattr(module, "source", None) or {}
+    rate_pct, amort_years = _op_phase_rate_and_amort(getattr(module, "carry", None) or {}, src)
+    test = _sizing_test_payment(module, _sizing_tests_for(module), _to_decimal(rate_pct), amort_years)
+    if test is not None:
+        return _q(balance * test[0] * Decimal("12"))
+    by_month, n_months, unit = _loan_ds_by_month(module, phases)
+    windows = [
+        sum((by_month.get(m, ZERO) for m in range(first, first + 12)), ZERO)
+        for first in range(conv_month, n_months - 11, 12)
+    ]
+    if not windows:
+        # The projection ends inside the first year after conversion: the
+        # loan's highest full year stands in.
+        windows = [y * unit for y in _loan_year_ds_per_dollar(module, phases)]
+    return _q(principal * max(windows) / unit) if windows else ZERO
+
+
+def _write_conversion_tests(
+    capital_modules: list, noi_by_period: list[Decimal] | None, phases: list, inputs,
+) -> None:
+    """Persist each converting loan's test (``source.conversion_result``):
+    what is owed in the month it converts against the loan its permanent
+    lender allows on the NOI of the twelve months after (the last twelve
+    projected months when the projection ends first; the lender's NOI when
+    the loan has underwriting settings). An output, except that with
+    ``pay_down`` set, and the month before the sale, the shortfall is
+    recorded as ``paid_down`` and the cash flow pays it that month."""
+    mm = _build_milestone_month_map(phases)
+    hold_months = sum(p.months for p in phases if p.period_type != PeriodType.exit)
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        src = dict(m.source or {})
+        conv = _conversion_for(m)
+        par = _to_decimal(src.get("amount") or 0)
+        month = _conversion_month(m, phases, mm)
+        if conv is None or month is None or noi_by_period is None or par <= ZERO or len(noi_by_period) < 12:
+            if "conversion_result" in src:
+                src.pop("conversion_result")
+                m.source = src
+            continue
+        start_abs = _loan_start_abs_month(m, phases)
+        _uw_adj = (src.get("underwriting_noi") or {}).get("adjustment_annual")
+        noi_months = _lender_noi_by_period(noi_by_period, _uw_adj, inputs) or noi_by_period
+        first = start_abs + month
+        beyond = first + 12 > len(noi_months)
+        if beyond:
+            first = len(noi_months) - 12
+        balance = _balance_after_loan_months(m, phases, month, par)
+        cap_default = _to_decimal(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0)
+        result = _run_conversion_test(
+            conv, loan_month=month, balance=balance,
+            noi=_q(sum(noi_months[first:first + 12], ZERO)),
+            payment_annual=_conversion_payment_annual(m, phases, month, balance, par),
+            dscr_default=_to_decimal(src.get("dscr_min") or PLACEHOLDER_DSCR),
+            cap_rate_default=cap_default if cap_default > ZERO else None,
+        )
+        result["noi_from"] = "last_projected_year" if beyond else "year_after"
+        paid = _plan_pay_down(conv, result)
+        _payments = (getattr(m, "carry", None) or {}).get("payments") or {}
+        if (
+            paid is not None
+            and start_abs + month < hold_months
+            and not (_payments.get("linked_issue") or _payments.get("linked_factor"))
+        ):
+            result["paid_down"] = paid
+        src["conversion_result"] = result
         m.source = src
 
 
@@ -6534,6 +6855,8 @@ async def _auto_size_debt_modules(
     # Each loan's own reserve fund on its freshly sized amount (FOLLOWUPS
     # 290), so the loans that fill the gap below and equity see it.
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project_id, phases)
+    # And a converting loan's fees for its pre-funded months (area 10).
+    await _write_prefunded_fee_lines(session, capital_modules, use_lines, project_id, phases)
 
     # A junior loan paid from leftover cash that the engine sizes takes what
     # the costs still need after every other source, ahead of equity
