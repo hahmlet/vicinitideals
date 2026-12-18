@@ -137,6 +137,11 @@ SILENTLY_UNREAD = frozenset(
         # throat (`quadfit.court_in_drive_throat`).
         "parking_behind_building_lines_street",
         "parking_drive_clear_ft",
+        # 2026-12-17 (court-setback, rel20 move-read 1S2E17BD08000): read by
+        # the bridge where the plan is drawn (`quadfit.court_setback_lines`:
+        # Portland 33.266.120.C.2 and Canby 16.41.050 state the parking
+        # setback of the front lot line only), not by a flats/score module.
+        "parking_street_setback_front_only",
     }
 )
 

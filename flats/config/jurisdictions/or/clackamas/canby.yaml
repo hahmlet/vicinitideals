@@ -3999,6 +3999,11 @@ zones:
       value: 15
       cite: Canby CMC 16.41.050 (A)(4)(b)(1), parking and maneuvering areas set back a minimum of 15 feet from the front lot line
       quote: "or/clackamas/canby/16.41/16.41.050.txt#L90-L91,L93"
+    # Stated of the front lot line only (2026-12-17, the court-setback hold).
+    parking_street_setback_front_only:
+      value: true
+      cite: Canby CMC 16.41.050 (A)(4)(b)(1), parking and maneuvering areas set back a minimum of 15 feet from the front lot line
+      quote: "or/clackamas/canby/16.41/16.41.050.txt#L90-L91,L93"
     parking_area_max_frontage_pct:
       value: 40
       cite: Canby CMC 16.41.050 (A)(4)(b)(3), parking and maneuvering areas, including accessways and driveways, must not exceed 40 percent of a lot frontage in the TC and CC subareas

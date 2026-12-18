@@ -619,7 +619,11 @@ def _sv_body_to_jsonb(
     if body.get("exit_type"):
         exit_cfg["exit_type"] = body["exit_type"]
 
-    return source or None, carry or None, exit_cfg or None
+    # A preset saved from a loan carries lender-program settings this form
+    # does not know (yearly fees, the lender's NOI rules...): keep them.
+    from app.services.lender_program import keep_program_keys  # noqa: PLC0415
+
+    return keep_program_keys(source or None, existing_source), carry or None, exit_cfg or None
 
 
 @router.get("/source-vehicles")

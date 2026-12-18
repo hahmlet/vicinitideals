@@ -134,7 +134,7 @@ async def find_seen(session: Any, org_id: Any, rows: Sequence[Any]) -> dict[Any,
     Only rows waiting for review are looked up: a deal outranks a row, since
     that is where the numbers live.
     """
-    from sqlalchemy import select
+    from sqlalchemy import and_, or_, select
 
     from app.models.email_ingest import EmailDealSuggestion, InboundEmail
     from app.models.opportunity import Opportunity
@@ -146,7 +146,9 @@ async def find_seen(session: Any, org_id: Any, rows: Sequence[Any]) -> dict[Any,
     jobs = (await session.execute(
         select(InboundEmail.id, InboundEmail.received_at, InboundEmail.status, InboundEmail.opportunity_id)
         .where(InboundEmail.org_id == org_id,
-               InboundEmail.status.in_(["pending_review", "opportunity_created"]))
+               # A deleted OM still says where the deal made from it stands.
+               or_(InboundEmail.status.in_(["pending_review", "opportunity_created"]),
+                   and_(InboundEmail.status == "deleted", InboundEmail.opportunity_id.is_not(None))))
     )).all()
     facts: dict[Any, dict[str, str]] = {j.id: {} for j in jobs}
     if facts:

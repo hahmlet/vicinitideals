@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.services import om_checks
-from app.services.om_reader import OmDocument, OmField, OmLine, read_om, second_look_text
+from app.services.om_reader import OmDocument, OmField, OmLine, normalize, read_om, second_look_text
 from tests.services.om_fixtures import SAMPLE_OM, make_pdf
 
 pytestmark = pytest.mark.unit
@@ -61,7 +61,8 @@ def _by_key(checks):
 def test_fran_mar_ties_on_every_check():
     rep = om_checks.report(FRAN_FIELDS, FRAN_UNITS + FRAN_EXPENSES)
     assert {c.key: c.outcome for c in rep.checks} == {
-        "expenses": "ties", "noi": "ties", "cap_rate": "ties", "units": "ties", "rent_roll": "ties"}
+        "expenses": "ties", "noi": "ties", "egi": "cannot", "cap_rate": "ties", "units": "ties",
+        "rent_roll": "ties"}
     assert rep.complete and rep.tied == rep.run == 5
     assert rep.missing == []
     assert "6 lines add to $110,895" in _by_key(rep.checks)["expenses"].detail
@@ -222,3 +223,20 @@ def test_ledger_counts_complete_second_looks_and_questions():
     assert "second-look" in out[1] and "off=expenses" in out[1]
     assert out[-1] == ("2 OMs: 1 complete; 1 needed a second look, 0 of them fixed by it; "
                        "1 with a total that does not add up; 0 missing something the deal needs.")
+
+
+def test_income_printed_below_effective_gross_income_counts():
+    """Walnut Manor (12-16): utilities and fees come after the EGI line."""
+    fields = [_f("effective_gross_income", "$201,187"), _f("operating_expenses", "$89,272"),
+              _f("noi", "$126,818")]
+    lines = [OmLine(kind="income", parts=["Utility Income", "$13,703"]),
+             OmLine(kind="income", parts=["Budget Fee Income", "$1,200"])]
+    noi = _by_key(om_checks.run_checks(fields, lines))["noi"]
+    assert noi.outcome == "ties" and "plus other income $14,903" in noi.detail
+    # Not when adding it does not tie either: that is still a question.
+    assert _by_key(om_checks.run_checks(fields, lines[:1]))["noi"].outcome == "off"
+
+
+def test_a_unit_count_in_words_is_read():
+    for text, n in (("six", "6"), ("Twenty-Four Units", "24"), ("22", "22"), ("a community", None)):
+        assert normalize(_f("unit_count", text)) == n

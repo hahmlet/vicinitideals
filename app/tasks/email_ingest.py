@@ -905,6 +905,10 @@ async def _read_job(
 
     email_row.proforma_task_ids = all_task_ids
     await session.flush()
+    if om_reading is not None:
+        from app.services.om_derived import add_derived  # noqa: PLC0415
+
+        await add_derived(session, email_row.id)  # occupancy, other income (Steph 12-16)
 
     email_row.status = InboundEmailStatus.pending_review.value
     debug_log.append(
@@ -1082,6 +1086,8 @@ async def _read_job_async(job_id: str) -> None:
         if row is None:
             logger.error("OM job %s not found", job_id)
             return
+        if row.status == InboundEmailStatus.deleted.value:
+            return  # taken off the inbox while it waited
         parent_id = row.parent_id
         debug_log = [f"inbound_email_id={job_id}", f"batch parent={parent_id}"]
         try:
@@ -1132,7 +1138,8 @@ async def _finish_batch(parent_id: Any) -> None:
 
     async with AsyncSessionLocal() as session:
         res = await session.execute(
-            select(InboundEmail).where(InboundEmail.parent_id == parent_id)
+            select(InboundEmail)
+            .where(InboundEmail.parent_id == parent_id, InboundEmail.status != "deleted")
             .order_by(InboundEmail.subject)
         )
         jobs = list(res.scalars().all())

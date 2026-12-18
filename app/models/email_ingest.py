@@ -23,6 +23,7 @@ class InboundEmailStatus(str, enum.Enum):
     split = "split"  # carried several properties; each is a child job (FOLLOWUPS 272)
     duplicate = "duplicate"  # the same files were already sent; not read (FOLLOWUPS 275)
     merged = "merged"  # folded under a newer OM of the same property (duplicate_of_id)
+    deleted = "deleted"  # taken off the inbox by hand; Undo puts it back (FOLLOWUPS 283)
 
 
 class SuggestionSourceType(str, enum.Enum):

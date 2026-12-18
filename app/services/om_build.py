@@ -1,0 +1,155 @@
+"""One-click deal from a checked OM (FOLLOWUPS 268, Steph 12-17).
+
+The OM review page's "Build the deal" does in one request what the setup
+wizard does over several screens, with the same shared pieces:
+
+1. the picked saved financing template (``scenario_templates``) is applied
+   before anything else, so its equity stands in for the default GP/LP pair;
+2. the timeline starts at the offer date Steph types; every later step, and
+   how long it runs, comes from the deal type's timeline defaults in Settings
+   (user, then organization, then the system's);
+3. the checked OM lines become the unit mix, income and OpEx, exactly as the
+   builder's import step writes them (``app/services/proforma_lines.py``);
+4. Deal Setup is finished as the wizard's last step finishes it
+   (``finish_deal_setup``).
+
+Nothing here commits; the caller commits, then runs Calculate.
+"""
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.milestone import DEFAULT_DURATIONS, MilestoneType
+from app.models.project import Project
+from app.models.scenario_template import ScenarioTemplate
+from app.services.milestones import MilestoneSpec, clear_project_timeline, create_milestone_chain
+
+#: Stabilized runs 30 years when the timeline has no sale (as the timeline step does).
+_STABILIZED_NO_SALE_DAYS = 10950
+
+
+async def templates_for(session: AsyncSession, user: Any) -> tuple[list[ScenarioTemplate], UUID | None]:
+    """The organization's saved templates (newest first) and the one to preselect:
+    the user's default, else the organization's, when it still exists."""
+    from app.models.org import Organization  # noqa: PLC0415
+
+    if user is None or user.org_id is None:
+        return [], None
+    rows = list((await session.execute(
+        select(ScenarioTemplate)
+        .where(ScenarioTemplate.org_id == user.org_id)
+        .order_by(ScenarioTemplate.created_at.desc())
+    )).scalars())
+    ids = {t.id for t in rows}
+    org = await session.get(Organization, user.org_id)
+    for pick in (getattr(user, "default_template_id", None), getattr(org, "default_template_id", None)):
+        if pick in ids:
+            return rows, pick
+    return rows, None
+
+
+async def org_template(session: AsyncSession, user: Any, raw: str) -> ScenarioTemplate | None:
+    """The template named by a form value, if it is one of the user's organization's."""
+    try:
+        template_id = UUID(str(raw).strip())
+    except (ValueError, AttributeError):
+        return None
+    template = await session.get(ScenarioTemplate, template_id)
+    if template is None or user is None or template.org_id != user.org_id:
+        return None
+    return template
+
+
+def timeline_specs(defaults: dict[str, dict], deal_type: str, offer_date: date) -> list[MilestoneSpec]:
+    """The deal type's included steps, in order, anchored on the offer date.
+
+    ``defaults`` is one deal type's slice of ``resolve_timeline_defaults``.
+    The offer is the anchor when it is included, else the first step.
+    """
+    system = DEFAULT_DURATIONS.get(deal_type) or DEFAULT_DURATIONS["acquisition"]
+    types = [mt for mt in MilestoneType if (defaults.get(mt.value) or {}).get("included")]
+    if not types:
+        types = [mt for mt in MilestoneType if mt.value in system]
+    anchor = MilestoneType.offer_made if MilestoneType.offer_made in types else types[0]
+    has_sale = MilestoneType.divestment in types
+    specs = []
+    for mt in types:
+        days = (defaults.get(mt.value) or {}).get("duration_days")
+        if days is None:
+            days = system.get(mt.value, 0)
+        if mt == MilestoneType.operation_stabilized and not has_sale:
+            days = _STABILIZED_NO_SALE_DAYS
+        elif mt == MilestoneType.divestment:
+            days = 1  # a single day: the sale closing
+        specs.append(MilestoneSpec(
+            milestone_type=mt,
+            duration_days=max(0, int(days or 0)),
+            target_date=offer_date if mt == anchor else None,
+        ))
+    return specs
+
+
+async def lay_timeline(
+    session: AsyncSession, project: Project, user: Any, deal_type: str, offer_date: date,
+) -> None:
+    """Replace the project's timeline with the default one from the offer date, approved."""
+    from app.settings.resolver import resolve_timeline_defaults  # noqa: PLC0415
+
+    defaults: dict[str, dict] = {}
+    if user is not None and user.org_id is not None:
+        defaults = (await resolve_timeline_defaults(user.id, user.org_id, session)).get(deal_type, {})
+    await clear_project_timeline(session, project.id)
+    await create_milestone_chain(session, project.id, timeline_specs(defaults, deal_type, offer_date))
+    project.timeline_approved = True
+    session.add(project)
+
+
+def om_rows(om_result: dict | None) -> tuple[list[dict], list[dict] | None]:
+    """The checked OM lines as the import step's kept rows (units, expenses)."""
+    if not om_result:
+        return [], None
+    units = [{
+        "name": u.get("name"),
+        "count": u.get("count") or 0,
+        "sqft": u.get("avg_sqft") or 0,
+        "rent": u.get("avg_monthly_rent") or 0,
+        "market_rent": "",
+        "mode": u.get("mode") or "unit",
+        "stream_type": u.get("stream_type") or "residential_rent",
+    } for u in om_result.get("unit_types") or []]
+    expenses = [{
+        "orig_label": e.get("original_label") or "",
+        "label": e.get("mapped_category") or "Other",
+        "amount": e.get("annual_amount") or 0,
+    } for e in om_result.get("expense_lines") or [] if e.get("is_operating_expense", True)]
+    return units, (expenses if om_result.get("expense_lines") is not None else None)
+
+
+async def build_rest(
+    session: AsyncSession,
+    *,
+    scenario: Any,
+    project: Project,
+    user: Any,
+    deal_type: str,
+    offer_date: date,
+    om_result: dict | None,
+) -> str | None:
+    """Steps 2-4 above, after the template (applied before the equity preload).
+    Returns an error text from Deal Setup, or None."""
+    from app.api.routers.ui_wizards import finish_deal_setup  # noqa: PLC0415
+    from app.services.proforma_lines import write_proforma_lines  # noqa: PLC0415
+
+    await lay_timeline(session, project, user, deal_type, offer_date)
+    units, expenses = om_rows(om_result)
+    if units or expenses is not None:
+        await write_proforma_lines(
+            session, project.id, user, unit_rows=units, rent_type="in_place", expense_rows=expenses,
+        )
+    await session.flush()
+    return await finish_deal_setup(session, scenario, user, {})

@@ -23,6 +23,20 @@ share of each month's leftover cash (interest first) ahead of equity, in
 stack (lien) order, and whatever it is still owed is due at sale. The
 waterfall's debt tier pays it the same way.
 
+Junior bonds under a subordinate indenture (FOLLOWUPS 285) are the same
+kind of loan with four more settings, each off by default:
+
+* **a common pool** (``share_of: "pool"``): the share is of the month's
+  whole leftover cash, and everything paid ahead of this loan that month
+  comes out of it first. Several juniors and fees then share one "75% of
+  surplus cash" instead of each taking 75% of what the last one left;
+* **interest only from cash** (``pays: "interest"``): principal waits for
+  the sale;
+* **unpaid interest lapses** (``cumulative: false``) instead of building up;
+* **a yearly fee paid right behind the loan** (``fee_after``): a fixed
+  amount growing each year, paid monthly from the same share, e.g. a
+  sponsor's administration fee payable after the first junior class.
+
 Pure functions, no ORM: ``cashflow.py`` builds the inputs.
 """
 
@@ -45,26 +59,80 @@ LEFTOVER_REPAID_EXIT_TYPES = {"full_payoff", "tranche_payoff"}
 
 
 @dataclass(frozen=True)
+class LeftoverFee:
+    """A yearly fee paid from leftover cash right behind a loan.
+
+    ``annual_amount`` is the first year's fee; it grows by ``growth`` (a
+    fraction) each year for ``growth_years`` years (None = every year). A
+    twelfth is due each month from the month the loan funds. Unpaid months
+    lapse unless ``cumulative``."""
+
+    annual_amount: Decimal
+    growth: Decimal = ZERO
+    growth_years: int | None = None
+    cumulative: bool = False
+    label: str = "Fee"
+
+    def due_in_month(self, months_since_funded: int) -> Decimal:
+        year = max(0, months_since_funded) // 12
+        if self.growth_years is not None:
+            year = min(year, self.growth_years)
+        return _cents(self.annual_amount * (Decimal("1") + self.growth) ** year / _TWELVE)
+
+
+@dataclass(frozen=True)
 class LeftoverCashTerms:
     """How a loan paid from leftover cash accrues and pays.
 
-    ``annual_rate`` and ``share`` are fractions (0.05 = 5%)."""
+    ``annual_rate`` and ``share`` are fractions (0.05 = 5%). ``pool``: the
+    share is of the month's whole leftover cash, less what was paid ahead of
+    this loan (False: of the cash reaching it). ``interest_only``: principal
+    is repaid at sale, not from cash. ``cumulative`` False: interest not paid
+    in its month lapses. ``fee``: a yearly fee paid right behind the loan."""
 
     annual_rate: Decimal
     share: Decimal = Decimal("1")
     compounds: bool = False
+    pool: bool = False
+    interest_only: bool = False
+    cumulative: bool = True
+    fee: LeftoverFee | None = None
 
 
 def _cents(value: Decimal) -> Decimal:
     return value.quantize(_CENT, rounding=ROUND_HALF_UP)
 
 
+def leftover_fee(raw: object) -> LeftoverFee | None:
+    """Read ``leftover_cash.fee_after`` = ``{"annual_amount", "growth_pct",
+    "growth_years", "cumulative", "label"}``; None without a positive amount."""
+    if not isinstance(raw, dict):
+        return None
+    try:
+        amount = Decimal(str(raw.get("annual_amount") or 0))
+        growth = Decimal(str(raw.get("growth_pct") or 0)) / _HUNDRED
+        years_raw = raw.get("growth_years")
+        years = int(Decimal(str(years_raw))) if years_raw not in (None, "") else None
+    except (ArithmeticError, ValueError):
+        return None
+    if not amount.is_finite() or amount <= ZERO or not growth.is_finite():
+        return None
+    return LeftoverFee(
+        annual_amount=amount, growth=min(max(growth, ZERO), Decimal("1")),
+        growth_years=years if years is not None and years >= 0 else None,
+        cumulative=bool(raw.get("cumulative")),
+        label=str(raw.get("label") or "").strip()[:120] or "Fee",
+    )
+
+
 def leftover_cash_terms(source: dict | None) -> LeftoverCashTerms | None:
     """The loan's leftover-cash terms, or None when it pays on a schedule.
 
     ``source.leftover_cash`` = ``{"share_pct" (default 100), "compounds",
-    "rate_pct" (default: the loan's ``interest_rate_pct``)}``. A bridge is
-    retired at its refinance, so it never pays this way."""
+    "rate_pct" (default: the loan's ``interest_rate_pct``), "share_of"
+    ("pool"), "pays" ("interest"), "cumulative" (default true),
+    "fee_after"}``. A bridge is retired at its refinance, so it never pays
+    this way."""
     src = source or {}
     lc = src.get("leftover_cash")
     if not isinstance(lc, dict) or src.get("is_bridge"):
@@ -82,6 +150,10 @@ def leftover_cash_terms(source: dict | None) -> LeftoverCashTerms | None:
         annual_rate=max(rate, ZERO),
         share=min(max(share, ZERO), Decimal("1")),
         compounds=bool(lc.get("compounds")),
+        pool=str(lc.get("share_of") or "") == "pool",
+        interest_only=str(lc.get("pays") or "") == "interest",
+        cumulative=lc.get("cumulative") is not False,
+        fee=leftover_fee(lc.get("fee_after")),
     )
 
 
@@ -95,16 +167,35 @@ def leftover_cash_accrue(
     return _cents(interest + base * terms.annual_rate / _TWELVE)
 
 
+def leftover_cash_budget(
+    cash: Decimal, terms: LeftoverCashTerms, pool_start: Decimal | None = None,
+    taken: Decimal = ZERO,
+) -> Decimal:
+    """The most this loan (or its fee) may take out of ``cash`` this month.
+
+    By default the loan's share of the cash reaching it. With ``terms.pool``
+    its share of ``pool_start`` (the month's leftover cash before anything
+    was paid from it) less ``taken`` (what was paid from it ahead of this),
+    and never more than the cash that is left."""
+    if cash <= ZERO:
+        return ZERO
+    if terms.pool and pool_start is not None:
+        return max(ZERO, min(cash, _cents(pool_start * terms.share) - taken))
+    return _cents(cash * terms.share)
+
+
 def leftover_cash_payment(
     principal: Decimal, interest: Decimal, cash: Decimal, terms: LeftoverCashTerms,
+    pool_start: Decimal | None = None, taken: Decimal = ZERO,
 ) -> tuple[Decimal, Decimal]:
     """(interest paid, principal paid) out of ``cash`` this month: the
-    loan's share of the leftover cash, interest first."""
-    if cash <= ZERO:
+    loan's share of the leftover cash, interest first; no principal when the
+    loan pays interest only from cash."""
+    budget = leftover_cash_budget(cash, terms, pool_start, taken)
+    if budget <= ZERO:
         return ZERO, ZERO
-    budget = _cents(cash * terms.share)
     to_interest = min(budget, interest)
-    to_principal = min(budget - to_interest, principal)
+    to_principal = ZERO if terms.interest_only else min(budget - to_interest, principal)
     return to_interest, to_principal
 
 
@@ -128,6 +219,12 @@ class Funder:
     leftover: LeftoverCashTerms | None = None
     principal_owed: Decimal = field(default=ZERO)
     interest_owed: Decimal = field(default=ZERO)
+    # The fee behind the loan: unpaid amount, months since the loan funded.
+    fee_owed: Decimal = field(default=ZERO)
+    fee_months: int = 0
+    # Running totals paid from leftover cash before the sale.
+    paid_from_cash: Decimal = field(default=ZERO)
+    fee_paid: Decimal = field(default=ZERO)
 
 
 def equity_series(
@@ -135,6 +232,7 @@ def equity_series(
     equity_first: Decimal = ZERO,
     parts: list[tuple[Decimal, Decimal]] | None = None,
     extra: dict[int, Decimal] | None = None,
+    fees: list[Decimal] | None = None,
 ) -> list[Decimal]:
     """Equity's cash flow by period (negative = equity puts money in).
 
@@ -147,8 +245,10 @@ def equity_series(
     leftover-cash loans first, as the waterfall's debt tiers do.
     ``parts``, when given, receives one ``(drawn, repaid)`` pair per
     period: what loans and grants put in (shortfalls they fund) and what
-    loans take out (leftover-cash payments, payoffs at sale), so equity =
-    NCF + extra + drawn − repaid."""
+    loans take out (leftover-cash payments and the fees behind them, payoffs
+    at sale), so equity = NCF + extra + drawn − repaid. ``fees``, when
+    given, receives each period's fees paid from leftover cash (part of
+    ``repaid``)."""
     out: list[Decimal] = []
     quota = max(ZERO, equity_first)
     for idx, amount in enumerate(ncf):
@@ -177,19 +277,35 @@ def equity_series(
         added = (extra or {}).get(idx, ZERO)
         eq += added
         is_exit = exit_index is not None and idx == exit_index
+        fee_paid = ZERO
         for f in funders:
             if f.leftover is not None:
                 f.interest_owed = leftover_cash_accrue(
                     f.principal_owed, f.interest_owed, f.leftover)
+                if f.leftover.fee is not None and f.funded > ZERO:
+                    f.fee_owed += f.leftover.fee.due_in_month(f.fee_months)
+                    f.fee_months += 1
         if not is_exit and eq > ZERO:
+            # The month's leftover cash, before any loan is paid from it.
+            pool_start, taken = eq, ZERO
             for f in funders:
                 if f.leftover is None or eq <= ZERO:
                     continue
                 paid_i, paid_p = leftover_cash_payment(
-                    f.principal_owed, f.interest_owed, eq, f.leftover)
+                    f.principal_owed, f.interest_owed, eq, f.leftover, pool_start, taken)
                 f.interest_owed -= paid_i
                 f.principal_owed -= paid_p
                 eq -= paid_i + paid_p
+                taken += paid_i + paid_p
+                f.paid_from_cash += paid_i + paid_p
+                if f.fee_owed > ZERO:
+                    paid_f = min(
+                        f.fee_owed, leftover_cash_budget(eq, f.leftover, pool_start, taken))
+                    f.fee_owed -= paid_f
+                    eq -= paid_f
+                    taken += paid_f
+                    fee_paid += paid_f
+                    f.fee_paid += paid_f
         if is_exit:
             for f in funders:
                 if f.kind == "equity":
@@ -198,9 +314,25 @@ def equity_series(
                     eq -= (f.principal_owed + f.interest_owed) * f.payoff_fraction
                     f.principal_owed = ZERO
                     f.interest_owed = ZERO
+                    if f.fee_owed > ZERO and f.leftover.fee is not None:
+                        # Fees still owed are settled at the sale only when
+                        # they build up; this month's is due either way.
+                        eq -= f.fee_owed
+                        fee_paid += f.fee_owed
+                        f.fee_owed = ZERO
                 elif f.funded > ZERO:
                     eq -= f.funded * f.payoff_fraction
+        else:
+            for f in funders:
+                if f.leftover is None:
+                    continue
+                if not f.leftover.cumulative:
+                    f.interest_owed = ZERO   # unpaid interest lapses
+                if f.leftover.fee is not None and not f.leftover.fee.cumulative:
+                    f.fee_owed = ZERO        # unpaid fee lapses
         out.append(eq)
+        if fees is not None:
+            fees.append(fee_paid)
         if parts is not None:
             parts.append((drawn, amount + added + drawn - eq))
     return out

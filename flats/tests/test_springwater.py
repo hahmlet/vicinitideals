@@ -48,6 +48,7 @@ from flats.tests.test_quadfit_bridge import (  # noqa: E402
 )
 from flats.tests.test_round2_rulings import rules, run  # noqa: E402
 from flats.tests.test_split_zone import big_row  # noqa: E402
+from flats.tests.test_shown_green_gates import held_on_its_own, triage_only_yellow  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -242,9 +243,17 @@ def test_a_plan_clear_of_the_strip_and_a_lot_without_one_are_untouched(ended) ->
 def test_a_lot_not_green_is_left_as_it_is(ended) -> None:
     lot, s = ended
 
-    def yellow(x):
-        return dataclasses.replace(x, triage=Triage.yellow)
-
-    held = dataclasses.replace(s, screening=yellow(s.screening), signed=yellow(s.signed))
+    held = held_on_its_own(s, Triage.yellow, SPRINGWATER_STRIP, FACT_UNOBSERVED)
     strip = _building(s).buffer(-2)
     assert springwater_checked(held, dataclasses.replace(lot, corridor_off=strip)) is held
+
+
+def test_a_map_green_lot_whose_triage_is_not_green_is_measured(ended) -> None:
+    """GREEN on the map, its triage not: measured now (court-setback lane
+    2026-12-17; the lost-green-fix read's never-measured gates)."""
+    lot, s = ended
+    strip = _building(s).buffer(-2)
+    got = springwater_checked(triage_only_yellow(s), dataclasses.replace(lot, corridor_off=strip))
+    for x in (got.screening, got.signed):
+        assert any(f.code == SPRINGWATER_STRIP for f in x.flags)
+        assert x.colour is not Colour.green

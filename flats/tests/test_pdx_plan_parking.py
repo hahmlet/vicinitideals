@@ -40,6 +40,7 @@ from flats.tests.test_quadfit_bridge import (  # noqa: E402
     policies,  # noqa: F401  (fixture)
 )
 from flats.tests.test_split_zone import big_row  # noqa: E402
+from flats.tests.test_shown_green_gates import held_on_its_own, triage_only_yellow  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -240,10 +241,17 @@ def test_nothing_drawn_holds_a_green_and_leaves_any_other_lot(ended) -> None:
     assert got.screening.triage is Triage.yellow
     flag = next(f for f in got.screening.flags if f.code == PLAN_PARKING)
     assert "no fitting building and court drawn" in flag.source
-    red = dataclasses.replace(
-        s,
-        drawing=None,
-        screening=dataclasses.replace(s.screening, triage=Triage.red),
-        signed=dataclasses.replace(s.signed, triage=Triage.red),
-    )
+    red = dataclasses.replace(held_on_its_own(s, Triage.red, PLAN_PARKING, FACT_UNOBSERVED), drawing=None)
     assert plan_parking_checked(red, lot) is red
+
+
+def test_a_map_green_lot_whose_triage_is_not_green_is_measured(ended) -> None:
+    """GREEN on the map, its triage not, nothing drawn: held now (court-setback
+    lane 2026-12-17; the lost-green-fix read's never-measured gates)."""
+    from flats.score.flags import Colour
+
+    lot, s = ended
+    got = plan_parking_checked(dataclasses.replace(triage_only_yellow(s), drawing=None), lot)
+    for x in (got.screening, got.signed):
+        assert any(f.code == PLAN_PARKING for f in x.flags)
+        assert x.colour is not Colour.green

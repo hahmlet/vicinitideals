@@ -37,6 +37,7 @@ from flats.ingest.quadfit import (  # noqa: E402
     lot_from_row,
     screen_lot,
 )
+from flats.score.flags import Colour  # noqa: E402
 from flats.score.screen import CLOSER_LOOK_CORNER_RADIUS, Triage  # noqa: E402
 from flats.tests.test_quadfit_bridge import (  # noqa: E402
     X0,
@@ -48,6 +49,7 @@ from flats.tests.test_quadfit_bridge import (  # noqa: E402
 )
 from flats.tests.test_split_zone import D, W  # noqa: E402
 from flats.tests.test_sight_triangle import square  # noqa: E402
+from flats.tests.test_shown_green_gates import held_on_its_own, triage_only_yellow  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -204,6 +206,17 @@ def test_a_building_in_the_arcs_yard_is_held(corpus, policies) -> None:  # noqa:
     assert "building" in flag.source and "35 ft" in flag.source
 
 
+def test_a_map_green_lot_whose_triage_is_not_green_is_measured(corpus, policies) -> None:  # noqa: F811
+    """GREEN on the map, its triage not: measured now (court-setback lane
+    2026-12-17; the lost-green-fix read's never-measured gates)."""
+    lot, s = _screened(corpus, policies)
+    y = _yard(s)
+    held = _with(triage_only_yellow(s), building=_ring(shapely.box(X0 + y, Y0 + y, X0 + y + 80, Y0 + y + 25)))
+    got = corner_radius_checked(held, lot)
+    assert any(f.code == CORNER_RADIUS for f in got.signed.flags)
+    assert got.signed.colour is not Colour.green and got.screening.colour is not Colour.green
+
+
 def test_paving_on_the_dedicated_corner_is_held(corpus, policies) -> None:  # noqa: F811
     lot, s = _screened(corpus, policies)
     got = corner_radius_checked(_with(s, lane=_ring(shapely.box(X0, Y0, X0 + 12, Y0 + 60))), lot)
@@ -230,12 +243,8 @@ def test_only_milwaukie_corner_greens_are_asked(corpus, policies) -> None:  # no
     lot, s = _screened(corpus, policies)
     y = _yard(s)
     held = _with(s, building=_ring(shapely.box(X0 + y, Y0 + y, X0 + y + 80, Y0 + y + 25)))
-    # Not GREEN: untouched.
-    yellow = dataclasses.replace(
-        held,
-        screening=dataclasses.replace(held.screening, triage=Triage.yellow),
-        signed=dataclasses.replace(held.signed, triage=Triage.yellow),
-    )
+    # Not GREEN on its triage or the map: untouched.
+    yellow = held_on_its_own(held, Triage.yellow, CORNER_RADIUS, CLOSER_LOOK_CORNER_RADIUS)
     assert corner_radius_checked(yellow, lot) is yellow
     # One street: no corner.
     inside = [[X0, Y0, X0 + W, Y0, "F"], *CORNER_EDGES[1:3], [X0, Y0 + D, X0, Y0, "S"]]

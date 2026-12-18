@@ -9,7 +9,10 @@ seconds a background thread gathers:
   load, memory, CPUs lent to the pool and screening slots busy -- 137 itself is
   probed locally, every other machine over SSH with the pool key;
 - every bridge running on 137 (``python -m flats.ingest.quadfit``): its run,
-  chunks done of the total its log announces, chunks per machine
+  chunks and lots done of the totals its log announces, whether it screens
+  every lot (full) or a list of them (scoped) and, for a list that
+  ``python -m flats.ingest.reach scope`` wrote, its ``scope.json`` (why the lots
+  are in), chunks per machine
   (``parts/pool.jsonl``), the pace over the last hour and the time left at
   that pace, and the stage lines (``== ...``) of its run log;
 - the scans planned next (``planned.json``, kept by whoever schedules scans).
@@ -47,10 +50,20 @@ PORT = int(os.environ.get("POOL_DASH_PORT", "8766"))
 REFRESH = 15
 PACE_WINDOW = 3600.0
 
+# A screener is busy when it used at least a quarter of a CPU over two seconds. Its process title is
+# no guide: the memory meter's calls reset "ray::_Screener.screen" to "ray::_Screener" mid-batch, and
+# the page then showed 0 busy on machines at full load (2026-12-17).
+_TICKS = ("t() { for p in $(pgrep -f '^ray::_Screener'); do "
+          "awk -v p=$p '{print p, $14+$15}' /proc/$p/stat 2>/dev/null; done; }; ")
+_BUSY = ("a=$(t); sleep 2; b=$(t); printf '%s\\n--\\n%s\\n' \"$a\" \"$b\" | "
+         "awk '$1==\"--\"{n=1;next} !n{x[$1]=$2;next} ($1 in x)&&$2-x[$1]>=50{c++} END{print c+0}'; ")
+
 # One shell line per machine: load, threads, memory, screening slots, the pool service, CPUs lent, uptime.
 PROBE = (
+    _TICKS +
     "cat /proc/loadavg; nproc; free -m | awk 'NR==2{print $2, $7}'; "
-    "ps -eo args | grep -c '^ray::_Screener'; ps -eo args | grep -c '^ray::_Screener\\.screen'; "
+    "ps -eo args | grep -c '^ray::_Screener'; "
+    + _BUSY +
     "systemctl is-active flats-pool 2>/dev/null | head -1; "
     "(grep -s '^CPUS=' /etc/flats-pool.env | cut -d= -f2) || true; echo; cut -d' ' -f1 /proc/uptime"
 )
@@ -146,26 +159,40 @@ def parse_ps(text: str) -> list[dict[str, Any]]:
             except ValueError:
                 argv = args.split()
             out = argv[argv.index("--out") + 1] if "--out" in argv[:-1] else None
+            size = argv[argv.index("--chunk-size") + 1] if "--chunk-size" in argv[:-1] else ""
+            listed = argv[argv.index("--tlid-file") + 1] if "--tlid-file" in argv[:-1] else None
             bridges.append({"pid": pid, "elapsed_s": secs, "out": out, "pool": "--pool" in argv,
-                            "tlid_file": "--tlid-file" in argv})
+                            "tlid_file": "--tlid-file" in argv, "tlid_path": listed,
+                            "chunk_size": int(size) if size.isdigit() else None})
     return bridges
 
 
 def parse_log(text: str) -> dict[str, Any]:
-    """The chunk total the bridge announced last, and the run's stage lines."""
+    """The chunk total the running step announced, and the run's stage lines.
+
+    One log holds several bridges in turn (a smoke, then the full scan), so a total counts only
+    until the next step or attempt starts: python holds its output back, and the full scan's own
+    line can be hours late.
+    """
     total = lots = None
     costliest = False
     for m in re.finditer(r"bridge: ([\d,]+) lots in ([\d,]+) chunks([^\n]*)", text):
         lots, total = int(m.group(1).replace(",", "")), int(m.group(2).replace(",", ""))
         costliest = "costliest first" in m.group(3)
+        if re.search(r"^== .*\b(start|attempt)\b", text[m.end():], re.MULTILINE):
+            lots = total = None
     stages = [ln.strip() for ln in text.splitlines() if ln.startswith("== ")]
     return {"chunks_total": total, "lots_total": lots, "stages": stages[-6:], "costliest_first": costliest}
 
 
-def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW) -> dict[str, Any]:
-    """Chunks written so far, by machine, and the pace over the last ``window`` seconds."""
-    done = recent = 0
+def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW,
+                   chunk_size: int | None = None) -> dict[str, Any]:
+    """Chunks and lots written so far, chunks by machine, and the pace over the last ``window`` seconds.
+
+    A part's lots come from ``pool.jsonl``; a part it does not name counts ``chunk_size``."""
+    done = recent = highest = lots = 0
     by_part: dict[int, str] = {}
+    lots_in: dict[int, int] = {}
     pool_file = parts / "pool.jsonl"
     if pool_file.exists():
         for line in pool_file.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -173,6 +200,8 @@ def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW) -> dict
                 rec = json.loads(line)
                 if isinstance(rec, dict):
                     by_part[int(rec["part"])] = str(rec.get("machine", "?"))
+                    if isinstance(rec.get("lots"), int):
+                        lots_in[int(rec["part"])] = rec["lots"]
             except (ValueError, KeyError, TypeError):
                 continue
     machines: dict[str, int] = {}
@@ -183,6 +212,8 @@ def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW) -> dict
             if not (entry.name.endswith(".parquet") and stem.isdigit()):
                 continue
             done += 1
+            highest = max(highest, int(stem) + 1)
+            lots += lots_in.get(int(stem), chunk_size or 0)
             who = by_part.get(int(stem), "137 (local)" if not by_part else "?")
             machines[who] = machines.get(who, 0) + 1
             if now - entry.stat().st_mtime <= window:
@@ -190,7 +221,25 @@ def parts_progress(parts: Path, now: float, window: float = PACE_WINDOW) -> dict
                 recent_by[who] = recent_by.get(who, 0) + 1
     per_hour = recent * 3600.0 / window
     return {"chunks_done": done, "by_machine": dict(sorted(machines.items())),
-            "last_hour_by_machine": dict(sorted(recent_by.items())), "per_hour": per_hour}
+            "last_hour_by_machine": dict(sorted(recent_by.items())), "per_hour": per_hour,
+            "lots_done": lots, "highest": highest}
+
+
+def scope_of(listed: Path) -> dict[str, Any]:
+    """A scoped scan's list: how many lots it names, and the ``scope.json`` beside it, if any."""
+    out: dict[str, Any] = {"listed": None, "scope": None}
+    try:
+        with open(listed, encoding="utf-8", errors="replace") as fh:
+            out["listed"] = sum(1 for line in fh if line.strip())
+    except OSError:
+        pass
+    summary = load_json(listed.with_name("scope.json"), None)
+    if isinstance(summary, dict) and isinstance(summary.get("lots"), int):
+        reasons = summary.get("reasons")
+        out["scope"] = {"lots": summary["lots"], "kind": str(summary.get("kind", "scoped")),
+                        "reasons": {str(k): v for k, v in reasons.items() if isinstance(v, int)}
+                        if isinstance(reasons, dict) else {}}
+    return out
 
 
 def scan_status(bridge: dict[str, Any], now: float) -> dict[str, Any]:
@@ -205,15 +254,38 @@ def scan_status(bridge: dict[str, Any], now: float) -> dict[str, Any]:
         with open(log_path, "rb") as fh:
             fh.seek(max(0, os.path.getsize(log_path) - 2_000_000))
             log = parse_log(fh.read().decode("utf-8", errors="replace"))
-    prog = parts_progress(out / "parts", now) if out else {"chunks_done": 0, "by_machine": {}, "per_hour": 0.0,
-                                                          "last_hour_by_machine": {}}
+    size = bridge.get("chunk_size")
+    prog = (parts_progress(out / "parts", now, chunk_size=size) if out else
+            {"chunks_done": 0, "lots_done": 0, "by_machine": {}, "per_hour": 0.0, "last_hour_by_machine": {}})
+    # Batches run costliest first, not in number order, so the highest number written soon sits close
+    # to the total; it stands in until the scan's own line reaches the log.
+    highest = prog.pop("highest", 0)
+    guessed = log["chunks_total"] is None and log["costliest_first"] and highest > 0
+    lots_guessed = False
+    if guessed:
+        log["chunks_total"] = highest
+        if log["lots_total"] is None and size:
+            log["lots_total"], lots_guessed = highest * size, True
+    scope: dict[str, Any] = {"listed": None, "scope": None}
+    if bridge.get("tlid_path"):
+        listed = Path(bridge["tlid_path"])
+        if not listed.is_absolute():
+            try:
+                listed = Path(os.readlink(f"/proc/{bridge['pid']}/cwd")) / listed
+            except OSError:
+                pass
+        scope = scope_of(listed)
+        # The list, until the bridge says how many of its lots it found.
+        if scope["listed"] and (log["lots_total"] is None or lots_guessed):
+            log["lots_total"], lots_guessed = scope["listed"], True
     total = log["chunks_total"]
     left = None
     if total is not None and prog["per_hour"] > 0:
         left = max(0, total - prog["chunks_done"]) / prog["per_hour"] * 3600.0
     name = out.parent.name if out and out.name in ("new", "out", "tbase", "base") else (out.name if out else "?")
-    return {**bridge, **log, **prog, "name": name, "log": log_path, "seconds_left": left,
-            "kind": "sample" if bridge.get("tlid_file") else "full"}
+    return {**bridge, **log, **prog, **scope, "name": name, "log": log_path, "seconds_left": left,
+            "total_is_estimate": guessed, "lots_total_is_estimate": lots_guessed,
+            "kind": "scoped" if bridge.get("tlid_file") else "full"}
 
 
 def gather(now: float | None = None) -> dict[str, Any]:
@@ -281,12 +353,21 @@ def render(snap: dict[str, Any]) -> str:
         total, done = s.get("chunks_total"), s.get("chunks_done", 0)
         pct = 100.0 * done / total if total else 0.0
         bar = (f'<div class="bar"><div style="width:{min(pct, 100):.1f}%"></div></div>'
-               f"<p><b>{done:,}</b> of {total:,} batches ({pct:.1f}%)" if total else
+               f"<p><b>{done:,}</b> of {'about ' if s.get('total_is_estimate') else ''}{total:,} batches ({pct:.1f}%)" if total else
                f"<p><b>{done:,}</b> batches done (total not announced yet)")
         bar += (f" &middot; {s.get('per_hour', 0):.0f} batches in the last hour"
                 f" &middot; about <b>{_dur(s.get('seconds_left'))}</b> left at that pace"
                 + (" <small>(the biggest lots go first, so the pace picks up and this shrinks)</small>"
                    if s.get("costliest_first") else "") + "</p>")
+        lots_total, lots_done = s.get("lots_total"), s.get("lots_done") or 0
+        what = "every lot" if s.get("kind") == "full" else "a list of lots"
+        bar += (f"<p>Lots: <b>{lots_done:,}</b> of {'about ' if s.get('lots_total_is_estimate') else ''}"
+                f"{lots_total:,} screened ({what})</p>" if lots_total else
+                f"<p>Lots: <b>{lots_done:,}</b> screened ({what}; total not announced yet)</p>")
+        sc = s.get("scope")
+        if sc:
+            why = ", ".join(f"{_e(k)} {v:,}" for k, v in sc.get("reasons", {}).items()) or "-"
+            bar += f"<p>Why these lots: {why}</p>"
         share = ", ".join(f"{_e(k)} {v:,}" for k, v in s.get("by_machine", {}).items()) or "-"
         recent = ", ".join(f"{_e(k)} {v:,}" for k, v in s.get("last_hour_by_machine", {}).items()) or "-"
         stages = "".join(f"<li><code>{_e(x)}</code></li>" for x in s.get("stages", []))

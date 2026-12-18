@@ -3933,13 +3933,134 @@ def court_behind_lines(s: "Screened") -> tuple[tuple[float, float, float, float]
     return tuple(lines)
 
 
+#: The field holding how far a parking area must stand off a street lot line
+#: (Portland 33.266.120.C.2, "not allowed within the first 10 feet from a
+#: front lot line").
+PARKING_STREET_SETBACK = "parking_street_setback_ft"
+#: The field whose ``True`` says :data:`PARKING_STREET_SETBACK` is stated of
+#: the FRONT lot line only (Portland 33.266.120.C.2, Canby 16.41.050
+#: (A)(4)(b)(1), Forest Grove Table 3-5).
+PARKING_STREET_SETBACK_FRONT_ONLY = "parking_street_setback_front_only"
+#: The side street's own required setback, which a front-only parking
+#: setback, or one stated as "the required building setback", asks of a
+#: corner's side street (Portland 33.266.120.C.2: "on corner lots, parking
+#: spaces are not allowed within the side street setback").
+SIDE_STREET_SETBACK = "setback_street_side_ft"
+#: Feet a drawn court may come nearer a street line than the parking setback
+#: and still be read clear of it: the drawing rounds every corner to 0.1 ft
+#: (:func:`flats.fit.draw._coords`).
+COURT_STREET_SETBACK_TOL_FT = 0.1
+
+
+def court_setback_lines(
+    s: "Screened",
+) -> tuple[tuple[float, float, float, float, float], ...]:
+    """The street lot lines this plan's parking court must stand back from,
+    each with the distance, as ``(x1, y1, x2, y2, feet)`` (the court-setback
+    hold, rel20 move-read 1S2E17BD08000). Empty where the place states no
+    ``parking_street_setback_ft``, or exempts it: the hold never fires there.
+
+    The number is a parking area's distance from a street lot line
+    (:mod:`flats.rules.fields`), so it reaches:
+
+    * every FRONT lot line (:attr:`Screened.lot` edges, as the plan resolved
+      them: a through lot's two fronts, a private road the yards count),
+      at the number;
+    * every other street line -- a corner's side street, and a through lot's
+      far end the owner may name the rear (:attr:`Screened.street_edges`) --
+      at the number too, EXCEPT where the code states it of the front lot
+      line only (``parking_street_setback_front_only``; Portland
+      33.266.120.C.2, whose corner half is "within the side street setback")
+      or as the required building setback (``same_as``; Troutdale 9.095(D)
+      "the same distance as required building setbacks", Multnomah 39.6580
+      "any required yard which abuts upon a street lot line"): there the
+      side street is held to its own setback, as the envelope cut that line
+      (``setback_street_side_ft``, or the front's where the zone states
+      none, or Portland's off-corridor number), the parking number where
+      nothing was read.
+
+    Alley lines are never streets, and a private road the yards do not count
+    (:attr:`QuadfitLot.access`) makes no street lot line (Steph 2026-09-30).
+    The court is measured whole, stalls and aisle: the drawing does not seat
+    the stalls inside it, so a court whose aisle alone stands in the setback
+    is held too (conservative)."""
+    rules = s.rules
+    exempted = set(rules.exempted)
+    if PARKING_STREET_SETBACK in exempted:
+        return ()
+    feet = rules.get(PARKING_STREET_SETBACK)
+    if isinstance(feet, bool) or not isinstance(feet, (int, float)) or feet <= 0:
+        return ()
+    front = float(feet)
+    side = front
+    values = getattr(rules, "values", None)
+    held = values.get(PARKING_STREET_SETBACK) if isinstance(values, Mapping) else None
+    own_yard = rules.get(PARKING_STREET_SETBACK_FRONT_ONLY) is True or (
+        getattr(held, "same_as", None) is not None
+    )
+    # The side street's own setback, line by line, as the envelope cut it
+    # (:meth:`flats.geom.envelope.Setbacks.for_edge`: the street-side
+    # number, or the front's where the zone states none, the Map 130-1
+    # off-corridor number on a line read off it). Without the envelope's
+    # numbers, the street-side number, else the front's, else the parking
+    # number.
+    cut = getattr(getattr(s, "envelope", None), "setbacks", None) if own_yard else None
+    if own_yard:
+        for name in (SIDE_STREET_SETBACK, "setback_front_ft"):
+            own = 0.0 if name in exempted else rules.get(name)
+            if isinstance(own, (int, float)) and not isinstance(own, bool):
+                side = float(own)
+                break
+    out: list[tuple[float, float, float, float, float]] = []
+    seen: set[tuple[float, float, float, float]] = set()
+    # A corner the plan named a front on (Portland 33.910: the shortest
+    # street line) has one front; the other street is its side street.
+    lot_edges = s.lot.edges
+    named = getattr(s, "front_deg", None)
+    if lot_edges is not None and named is not None and is_corner(lot_edges):
+        lot_edges = name_front(lot_edges, float(named))
+    if lot_edges is not None:
+        for e in lot_edges.edges:
+            line = (e.x1, e.y1, e.x2, e.y2)
+            if e.cls is EdgeClass.front and not e.alley and line not in seen:
+                seen.add(line)
+                out.append((*line, front))
+    for edges in (lot_edges, getattr(s, "street_edges", None)):
+        if edges is None:
+            continue
+        for e in edges.edges:
+            line = (e.x1, e.y1, e.x2, e.y2)
+            if e.cls not in (EdgeClass.front, EdgeClass.street_side) or e.alley or line in seen:
+                continue
+            seen.add(line)
+            need = cut.for_edge(e) if cut is not None and edges is lot_edges else side
+            if need > 0:
+                out.append((*line, float(need)))
+    return tuple(out)
+
+
+def court_in_street_setback(s: "Screened", parked: Any) -> bool:
+    """Whether the court ``parked`` stands nearer one of
+    :func:`court_setback_lines` than its distance, past the drawing's
+    rounding (:data:`COURT_STREET_SETBACK_TOL_FT`)."""
+    from shapely.geometry import LineString
+
+    return any(
+        parked.distance(LineString(((x1, y1), (x2, y2)))) < feet - COURT_STREET_SETBACK_TOL_FT
+        for x1, y1, x2, y2, feet in court_setback_lines(s)
+    )
+
+
 def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None) -> bool:
     """Whether ``drawing`` (``s``'s own where omitted) stands its parking
     court between its building and one of :func:`court_yard_lines`, or in
     front of the building line of one of :func:`court_behind_lines`
-    (FOLLOWUPS 223). False where nothing fitting is drawn, or no court: a
-    fit that fell short shows its shortfall, not a place the court would
-    stand."""
+    (FOLLOWUPS 223), or nearer a street lot line than the code lets parking
+    stand (:func:`court_setback_lines`; Portland 33.266.120.C.2, the rel20
+    move-read's 1S2E17BD08000, whose court behind a zero-setback building
+    ran to 0.1 ft of the front lot line). False where nothing fitting is
+    drawn, or no court: a fit that fell short shows its shortfall, not a
+    place the court would stand."""
     from shapely.geometry import Polygon
 
     from flats.fit.draw import court_between
@@ -3951,6 +4072,8 @@ def court_in_front_yard(s: "Screened", drawing: Mapping[str, Any] | None = None)
     if not (ring and len(ring) >= 4 and court and len(court) >= 4):
         return False
     building, parked = Polygon(ring), Polygon(court)
+    if court_in_street_setback(s, parked):
+        return True
     if court_between(building, parked, court_behind_lines(s), building_line=True):
         return True
     lines = court_yard_lines(s)
@@ -7571,7 +7694,7 @@ def plan_on_carve_checked(s: Screened, lot: QuadfitLot) -> Screened:
     uncarved = carve is None or carve.is_empty
     if uncarved and not named:
         return s
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     from shapely.geometry import Polygon
 
@@ -7692,7 +7815,7 @@ def corner_radius_checked(s: Screened, lot: QuadfitLot) -> Screened:
     read, is held too (unmeasured = the conservative answer). A lot whose
     layer states no corner dedication, a lot that is not on a corner, and a
     lot that is not GREEN on either reading are not asked."""
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     rule = corner_radius.rule_for(lot.layer_id)
     if rule is None or lot.lot_geom is None or lot.edges is None:
@@ -7781,7 +7904,7 @@ def springwater_checked(s: Screened, lot: QuadfitLot) -> Screened:
     off = lot.corridor_off
     if off is None or off.is_empty:
         return s
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     from shapely.geometry import Polygon
 
@@ -7942,7 +8065,7 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 building = building.buffer(0)
     on: list[str]
     if building is None or not plan or not plan.get("court") or len(plan["court"]) < 4:
-        if Triage.green not in (s.screening.triage, s.signed.triage):
+        if not _shown_green(s):
             return s
         on = ["no fitting building and court drawn"]
     else:
@@ -8344,7 +8467,7 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
     lot toward GREEN."""
     from flats.fit.front_drive import DRIVE_FT, _poly, _width, reaches_street
 
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     plan = s.drawing
     if not plan or not plan.get("fits"):
@@ -12529,7 +12652,7 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
     strip = lot_line_buffer_ft(s.rules)
     if strip <= 0:
         return s
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     plan = s.drawing
     if not plan or not plan.get("fits"):
@@ -15920,6 +16043,18 @@ def _map_green(s: Screened) -> bool:
     return flag_plan.Colour.green in (s.screening.colour, s.signed.colour)
 
 
+def _shown_green(s: Screened) -> bool:
+    """Whether the lot could be shown GREEN: GREEN on either reading's triage
+    or on the map's colour (:func:`_map_green`). The gate of every
+    end-of-chain check that holds a GREEN (court-setback lane, 2026-12-17,
+    after the lost-green-fix read): a lot GREEN on the map whose triage is
+    not (a corner or flag lot's assumed fact lowered below the line, a
+    minimum density missed) was skipped by checks that read the triage
+    only, and so was never measured -- 1,302 such lots in run 146. Asked
+    of those too, a check can only lower a colour."""
+    return Triage.green in (s.screening.triage, s.signed.triage) or _map_green(s)
+
+
 def drawing_for(
     s: Screened,
     fitter: Fitter,
@@ -15960,6 +16095,7 @@ def drawing_for(
     alley, corner = s.lot.facts.alley, s.lot.facts.corner
     yard = () if court_anywhere else court_yard_lines(s)
     behind = () if court_anywhere else court_behind_lines(s)
+    setback = () if court_anywhere else court_setback_lines(s)
     rear = s.envelope.rear_cut_ft if s.envelope else None
     # A partial rear alley as the aisle: the court against its stretch
     # wherever a window allows (FOLLOWUPS 3(c); :func:`court_off_stretch`).
@@ -15998,6 +16134,7 @@ def drawing_for(
             include_frontmost=include_frontmost,
             yard=yard,
             behind=behind,
+            setback=setback,
             yard_moves=False,
             flank_gap_ft=s.design.flank_reserve_ft,
             stair_lot=stair_lot_of(s),
@@ -16054,6 +16191,7 @@ def drawing_for(
         include_frontmost=include_frontmost,
         yard=yard,
         behind=behind,
+        setback=setback,
         yard_moves=_lane_in_from_street(s),
         stretch=stretch,
         flank_gap_ft=s.design.flank_reserve_ft,

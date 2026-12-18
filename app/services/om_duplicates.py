@@ -81,6 +81,8 @@ async def find_earlier(session: Any, row: Any, metas: Sequence[dict]) -> Any | N
             # Folded under a newer OM since: that row is the one to open.
             while earlier.status == "merged" and earlier.duplicate_of_id:
                 earlier = await session.get(InboundEmail, earlier.duplicate_of_id)
+            if earlier.status == "deleted":
+                continue  # the row it was folded under was deleted: read it again
             return earlier
     return None
 

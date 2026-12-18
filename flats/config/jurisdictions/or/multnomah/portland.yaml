@@ -6936,6 +6936,18 @@ defaults:
     url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
     retrieved: '2026-08-27'
     quote: "or/multnomah/portland/33.266/33.266.120.txt#L25-L26"
+  # The ten is stated of the FRONT lot line; the same sentence holds a corner
+  # lot's side street to "the side street setback", the zone's own
+  # setback_street_side_ft (2026-12-17, the court-setback hold: the drawn
+  # court is kept that far off each line, flats.ingest.quadfit.
+  # court_setback_lines). The front is the shorter street line on a corner
+  # (33.910, front_lot_line_corner).
+  parking_street_setback_front_only:
+    value: true
+    cite: PCC 33.266.120.C.2, parking spaces not allowed within the first 10 feet from a front lot line, and on corner lots not within the side street setback
+    url: https://www.portland.gov/sites/default/files/code/266-parking_2.pdf
+    retrieved: '2026-08-27'
+    quote: "or/multnomah/portland/33.266/33.266.120.txt#L25-L26"
   # The Scenic Resource overlay's scenic corridor setback (FOLLOWUPS 204 item
   # 1, chapter read whole 2026-11-18). 33.480.040.B.2.a: "A scenic corridor
   # setback per Table 480-1 applies along street lot lines that abut the

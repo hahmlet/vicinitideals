@@ -17,6 +17,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.exporters.json_export import export_deal_model_json
+from app.services.lender_program import ENGINE_OUTPUT_SOURCE_KEYS, PROPERTY_ONLY_SETTINGS
 
 
 # ── Field strip rules ─────────────────────────────────────────────────────────
@@ -85,12 +86,31 @@ def _strip_list(rows: list[dict], keys: frozenset[str]) -> list[dict]:
     return [_strip_keys(r, keys) for r in rows]
 
 
+def _strip_loan_source(source: dict[str, Any]) -> dict[str, Any]:
+    """A loan's settings as a template keeps them: amounts and rates blanked
+    (as before), the source deal's computed results dropped, and one
+    property's own dollar figures (its appraisal, its tax) dropped from the
+    lender settings so they cannot follow the template to another property."""
+    out = {
+        k: v for k, v in _strip_keys(source, _CAPITAL_SOURCE_STRIP).items()
+        if k not in ENGINE_OUTPUT_SOURCE_KEYS
+    }
+    for block, property_only in PROPERTY_ONLY_SETTINGS.items():
+        if isinstance(out.get(block), dict):
+            kept = {k: v for k, v in out[block].items() if k not in property_only}
+            if kept:
+                out[block] = kept
+            else:
+                out.pop(block)
+    return out
+
+
 def _strip_capital_modules(modules: list[dict]) -> list[dict]:
     result = []
     for m in modules:
         m = dict(m)
         if isinstance(m.get("source"), dict):
-            m["source"] = _strip_keys(m["source"], _CAPITAL_SOURCE_STRIP)
+            m["source"] = _strip_loan_source(m["source"])
         if isinstance(m.get("carry"), dict):
             m["carry"] = _strip_keys(m["carry"], _CAPITAL_CARRY_STRIP)
         result.append(m)

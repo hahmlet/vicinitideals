@@ -655,6 +655,8 @@ Per-project phase boundaries are not stored on the Milestone table — they are 
 
 `operational_outputs.affordable_analysis` (JSON, null when nothing to decide): the engine's per-unit-type answer -- see FINANCIAL_MODEL §5.4. Org settings `affordable_min_gain_per_unit_monthly` and `affordable_rule_sets` (org_settings rows, Type 1).
 
+`operational_outputs.sponsor_earnings` (JSON, null when nothing to show; migration 0165): what the sponsor's side receives at closing and each year, by source, and what it put in -- written by the waterfall engine, see FINANCIAL_MODEL §2.24.
+
 ### 12.5 DrawSource
 
 One row per source per project. Drives the self-referential draw-schedule engine.
