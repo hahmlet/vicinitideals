@@ -1,0 +1,32 @@
+# 292. Pool: the heaviest lots go to the machines with the most memory
+
+**Tags:** [Claude] [scan: NO -- speed and robustness only; answers unchanged] (offered 2026-12-18, Steph's idea)
+
+**Status:** offered; not started. Wait for rel21b's first hours under 287 (FOLLOWUPS 287) first -- if
+287 alone ends the laptop kills, the case for this is only the extra laptop slots.
+
+**Steph's question (2026-12-18):** big lots are memory-bound and small lots CPU-bound -- should the big
+lots go to the main server and the small machines keep a balance that suits them?
+
+**Today:** `flats/ingest/pool.py` `dispatch()` gives an idle slot on ANY machine the first waiting chunk
+that `batch.choose` says fits that machine's free memory now. A heavy chunk therefore lands on whichever
+idle machine has room at that moment, often a 16 GB laptop. Giants grow after they start, so this is where
+rel20's 7 pool kills came from (all on laptops, early, heavy stretch), and it is why the laptops are lent
+fewer slots than their cores (they must keep room free for a giant).
+
+**Idea:** a soft preference, not a hard split. Chunks whose lots' last peak (287's `peak_mb`) is above a
+threshold are offered first to the machines with the most memory (137, a future R720); a small machine
+takes one only when it has clear room AND the big machines have a queue of heavy work. Then raise the
+laptops' slots toward their core counts for the light lots.
+
+**Why not a hard split:** the slowest ~1% of lots are ~a third of a scan's work (FOLLOWUPS 46). If only 137
+may take them, 137 must do a third of the work; at rel20b's 6 server slots of ~18 it cannot, and the run
+would end waiting on 137 alone.
+
+**Measure before building:** from rel21b's book and the run log -- how many heavy chunks ran on laptops,
+how many kills, and how long the heavy stretch kept laptop cores idle. Pick the threshold from the
+`peak_mb` distribution.
+
+**Test:** a pool test with a fake two-machine backend (one big, one small): heavy chunks start on the big
+machine while it has room; a heavy chunk goes to the small one only when the big one is full and the
+small one has room; light chunks fill the small machine's slots.
