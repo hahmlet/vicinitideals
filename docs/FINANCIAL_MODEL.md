@@ -1607,13 +1607,43 @@ same number as before.
 **What one issue has only one of.** The fee behind a junior loan (§2.21)
 is one fee for the issue, where two separate deals would each pay one.
 
+**Each property's results, and the issue's (Dec 2026).** Every
+property's pass writes the same result keys on a shared loan, so only the
+last property's used to survive. Now, on a loan attached to two or more
+computed properties (`app/engines/issue_summary.py`, called from
+`compute_cash_flows` after the loop):
+
+- `source["results_by_project"]`: per project id, that property's name,
+  share of the loan and every result key as its own pass wrote it
+  (`sizing_summary`, `coverage_by_year`, `dscr_binding_year`,
+  `underwriting_noi`, `refi_test_result`, `stack_test_result`, `loan_cost`,
+  `binding_constraint`).
+- `source["issue_summary"]`: one row per property (share, percent of the
+  loan, which test set it, NOI, value), the totals, and the lender's-NOI
+  bridge added up.
+- The loan's own result keys become the issue's. `sizing_summary`: what
+  each test allows, added up over the properties, with `binding` =
+  `by_property` when the properties' own differ (the loan is the sum of
+  each property's smallest, not the smallest of the sums).
+  `coverage_by_year`: NOI and debt service added up by loan year.
+  `stack_test_result`: the whole-stack checks run again on the added-up
+  loans, NOI and value, against the same limits. `refi_test_result`: the
+  added-up balance against the added-up new loan (each property's own
+  allowed loan, summed: the cautious reading). A table that any one
+  property lacks is not shown for the issue; a missing limit on one
+  property is "no limit" for the sum, never zero.
+- Left as the last pass wrote them: `underwriting_noi` (the engine reads
+  it while sizing), `loan_cost` (rates) and `binding_constraint`.
+
+A loan on one property gets neither key, and its results are exactly as
+before. The loan drawer shows a "By property" table and says its result
+tables are for all the properties together.
+
 **Limits.** Properties that sell in different months: the whole shared
 loan is still due at the first sale (no release price per property yet).
 A row's leftover cash is not netted against another property's shortfall
-in the same month. A loan's result keys (`sizing_summary`,
-`coverage_by_year`, `underwriting_noi`, `refi_test_result`,
-`stack_test_result`, `loan_cost`) hold the last property computed.
-`total_project_cost` in the waterfall reads one property's outputs row.
+in the same month. `total_project_cost` in the waterfall reads one
+property's outputs row.
 
 ### 2.27 A reserve held with a loan and handed back (Dec 2026, FOLLOWUPS 285)
 

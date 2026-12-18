@@ -431,9 +431,17 @@ that retires the marked loan before a sale still returns the reserve at
 the sale.
 
 Build order: (1) DONE, above;
-(2) fix what it shows, smallest change first; (3) per-property results +
-whole-issue summary on the loan; (4) the add-a-property path and Build
-for a second OM; (5) docs, gate, deploy.
+(2) fix what it shows, smallest change first; (3) DONE 12-17, not yet
+released: each property's results kept on a shared loan
+(`results_by_project`), a whole-issue summary (`issue_summary`), the
+loan's own result tables turned into the issue's, and a "By property"
+table in the loan drawer (`app/engines/issue_summary.py`, FINANCIAL_MODEL
+2.26; tests `tests/engines/test_issue_summary.py`, `test_pooled_issue.py`,
+drawer test in `tests/api/test_ui_eligibility_editors.py`);
+(4) NEXT: the add-a-property path and Build for a second OM
+(`create_deal_project` brings no income or expense lines today; a shared
+loan's new junction starts at amount 0 with the loan's `auto_size`);
+(5) docs, gate, deploy.
 
 AFTER THAT, in order:
 1. Remaining outputs from the outline: the coverage table by year for all

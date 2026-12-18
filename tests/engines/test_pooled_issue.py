@@ -35,7 +35,7 @@ FEE = {"label": "Administrator fee", "annual_amount": 12000, "growth_pct": 3}
 FIRST, SECOND = (8, D("2500000")), (16, D("5000000"))
 
 
-def _loans(dm_id, reserve_back: bool = False) -> list[CapitalModule]:
+def _loans(dm_id, reserve_back: bool = False, senior: dict | None = None) -> list[CapitalModule]:
     def debt(label, pos, **source):
         return CapitalModule(
             scenario_id=dm_id, label=label, vehicle_type=VehicleType.debt.value, stack_position=pos,
@@ -46,7 +46,7 @@ def _loans(dm_id, reserve_back: bool = False) -> list[CapitalModule]:
         )
     return [
         debt("Senior", 1, auto_size=True, dscr_min=1.25, ltv_pct=65,
-             **({"reserve_returned_at_payoff": True} if reserve_back else {})),
+             **({"reserve_returned_at_payoff": True} if reserve_back else {}), **(senior or {})),
         debt("Mezzanine", 2, auto_size=False, amount_pct_of_price=15.25, par_round_to=5000,
              finance_cost_pct=0, interest_rate_pct=7.5,
              leftover_cash={**POOL, "pays": "interest", "fee_after": dict(FEE)}),
@@ -95,7 +95,8 @@ async def _second_property(session, dm, opp, units: int) -> Project:
 
 
 async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
-                found_money: dict[int, str] | None = None, reserve_back: bool = False) -> dict:
+                found_money: dict[int, str] | None = None, reserve_back: bool = False,
+                senior: dict | None = None) -> dict:
     """A deal with the given properties under one set of loans, computed
     twice and run through the waterfall. Returns what the loans came to."""
     org, user = await seed_org(session)
@@ -110,7 +111,7 @@ async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
     projects = [first]
     for more_units, _p in properties[1:]:
         projects.append(await _second_property(session, dm, opp, more_units))
-    modules = _loans(dm.id, reserve_back)
+    modules = _loans(dm.id, reserve_back, senior)
     session.add_all(modules)
     for project, (_u, price) in zip(projects, properties):
         session.add(UseLine(project_id=project.id, label="Purchase", amount=price,
@@ -165,7 +166,7 @@ async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
         "amount": {k: D(str(m.source.get("amount") or 0)) for k, m in mods.items()},
         "source": {k: dict(m.source) for k, m in mods.items()},
         "junction": junctions, "paid": paid, "paid_by_period": paid_by_period, "uses": uses,
-        "yearly": yearly,
+        "yearly": yearly, "projects": [str(p) for p in project_ids],
     }
 
 
@@ -273,3 +274,96 @@ async def test_a_reserve_held_with_a_loan_is_borrowed_in_full_and_handed_back(
     assert _close(D(row(pooled, "put_in")["total"]), pooled["uses"], "3")
     for label in ("Senior", "Mezzanine", "Sponsor piece"):
         assert _close(pooled["paid"][label], held["paid"][label] + held_b["paid"][label], "5"), label
+
+
+#: A senior lender with its own tests, so every result table is written.
+TESTED_SENIOR = {
+    "sizing_tests": {"payment": "amortizing"},
+    "dscr_test": "every_year",
+    "underwriting": {"vacancy_floor_pct": 7},
+    "stack_tests": {"combined_dscr_min": 1.0, "combined_ltv_max_pct": 100},
+    "refi_test": {"at_year": 5, "rate_pct": 7},
+}
+
+
+def _money_close(a, b, tolerance: str = "3") -> bool:
+    if a is None or b is None:
+        return a is b
+    return abs(D(str(a)) - D(str(b))) <= D(tolerance)
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_each_propertys_results_are_kept_and_the_issue_adds_up(session: AsyncSession) -> None:
+    """Each property's pass writes the same result keys on a shared loan.
+    All of them are kept (not only the last property's), and the loan's own
+    result tables are the issue's: the properties added up."""
+    alone = [await _deal(session, [FIRST], senior=TESTED_SENIOR),
+             await _deal(session, [SECOND], senior=TESTED_SENIOR)]
+    pooled = await _deal(session, [FIRST, SECOND], senior=TESTED_SENIOR)
+    src = pooled["source"]["Senior"]
+
+    # One property: no by-property view at all.
+    for deal in alone:
+        assert "results_by_project" not in deal["source"]["Senior"]
+        assert "issue_summary" not in deal["source"]["Senior"]
+        assert deal["source"]["Senior"]["sizing_summary"]["binding"] in ("dscr", "ltv", "gap_fill")
+
+    # Each property's results are what it gets financed alone.
+    by = src["results_by_project"]
+    assert list(by) == pooled["projects"]
+    for mine, deal in zip(by.values(), alone):
+        own = deal["source"]["Senior"]
+        assert _money_close(mine["amount"], deal["amount"]["Senior"])
+        for key in ("gap_fill", "dscr", "ltv", "noi", "value"):
+            assert _money_close(mine["sizing_summary"][key], own["sizing_summary"][key]), key
+        assert mine["sizing_summary"]["binding"] == own["sizing_summary"]["binding"]
+        assert len(mine["coverage_by_year"]) == len(own["coverage_by_year"])
+        assert _money_close(mine["coverage_by_year"][0]["noi"], own["coverage_by_year"][0]["noi"])
+        assert _money_close(mine["refi_test_result"]["balance"], own["refi_test_result"]["balance"])
+        assert _money_close(mine["underwriting_noi"]["underwritten_noi"],
+                            own["underwriting_noi"]["underwritten_noi"])
+
+    # The issue: the by-property list and its totals.
+    issue = src["issue_summary"]
+    rows = issue["properties"]
+    assert [r["project_id"] for r in rows] == pooled["projects"]
+    assert rows[1]["name"] == "Second Property"
+    assert D(issue["amount"]) == sum((D(r["amount"]) for r in rows), D("0"))
+    assert _money_close(issue["amount"], pooled["amount"]["Senior"])
+    assert abs(sum(r["share_pct"] for r in rows) - 100) < 0.02
+    assert D(issue["noi"]) == sum((D(r["noi"]) for r in rows), D("0"))
+    assert _money_close(issue["underwriting_noi"]["underwritten_noi"],
+                        sum(d["source"]["Senior"]["underwriting_noi"]["underwritten_noi"] for d in alone))
+
+    # The loan's own tables are the issue's.
+    sizing = src["sizing_summary"]
+    for key in ("gap_fill", "dscr", "ltv", "noi", "value"):
+        parts = [d["source"]["Senior"]["sizing_summary"][key] for d in alone]
+        if any(p is None for p in parts):
+            assert sizing[key] is None, key
+        else:
+            assert _money_close(sizing[key], sum((D(p) for p in parts), D("0")), "6"), key
+    coverage = src["coverage_by_year"]
+    for year, row in enumerate(coverage[:3]):
+        parts = [d["source"]["Senior"]["coverage_by_year"][year] for d in alone]
+        assert _money_close(row["noi"], sum((D(p["noi"]) for p in parts), D("0")), "6")
+        assert _money_close(row["debt_service"], sum((D(p["debt_service"]) for p in parts), D("0")), "6")
+        ratios = sorted(D(p["dscr"]) for p in parts)
+        assert ratios[0] - D("0.01") <= D(row["dscr"]) <= ratios[1] + D("0.01")
+    refi = src["refi_test_result"]
+    assert _money_close(refi["balance"],
+                        sum((D(d["source"]["Senior"]["refi_test_result"]["balance"]) for d in alone), D("0")), "6")
+    assert refi["passes"] == (D(refi["balance"]) <= D(refi["allowed"]))
+    # Whole-stack checks, run again on the added-up loans, NOI and value.
+    stack = src["stack_test_result"]
+    parts = [d["source"]["Senior"]["stack_test_result"] for d in alone]
+    for key in ("noi", "all_debt_amount", "scheduled_payment"):
+        assert _money_close(stack[key], sum((D(p[key]) for p in parts), D("0")), "8"), key
+    ratios = sorted(D(p["combined_dscr"]) for p in parts)
+    assert ratios[0] - D("0.01") <= D(stack["combined_dscr"]) <= ratios[1] + D("0.01")
+    assert [r["label"] for r in stack["rows"]] == [r["label"] for r in parts[0]["rows"]]
+
+    # The other shared loans carry the by-property view too; equity does not.
+    assert len(pooled["source"]["Mezzanine"]["issue_summary"]["properties"]) == 2
+    assert "issue_summary" not in pooled["source"]["Owner"]

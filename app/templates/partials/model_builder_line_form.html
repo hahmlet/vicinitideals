@@ -1049,6 +1049,9 @@ function ulTimingChanged(val) {
 {%- set _am = pay.get('amortization') or 'level' -%}
 {%- set _freqs = [(1, 'Monthly'), (3, 'Quarterly'), (6, 'Semi-annual'), (12, 'Annual')] -%}
 {%- set _lc = src.get('leftover_cash') if src.get('leftover_cash') is mapping else none -%}
+{# One loan over several properties (FOLLOWUPS 285 area 11): the engine's
+   result tables below are then for all the properties together. #}
+{%- set _iss = src.get('issue_summary') if src.get('issue_summary') is mapping and (src.get('issue_summary').get('properties') or []) | length > 1 else none -%}
 {# Placeholder mark (FOLLOWUPS 285): numbers a lender has not confirmed. #}
 {%- set _ph = (src.get('placeholder_note') or '') | trim -%}
 {% if _ph %}
@@ -1322,6 +1325,7 @@ function ulTimingChanged(val) {
   {# The lender's own NOI (FOLLOWUPS 285 slice 2): this loan is sized on it. #}
   {%- set _uw = src.get('underwriting') if src.get('underwriting') is mapping else {} -%}
   {%- set _uwn = src.get('underwriting_noi') if src.get('underwriting_noi') is mapping else none -%}
+  {%- if _iss and _iss.get('underwriting_noi') is mapping %}{% set _uwn = _iss.get('underwriting_noi') %}{% endif -%}
   <div class="form-row" data-testid="underwriting-row">
     <div class="form-field">
       <details {% if _uw %}open{% endif %}>
@@ -1349,11 +1353,42 @@ function ulTimingChanged(val) {
           {% endfor %}
           <tr style="font-weight:600;border-top:1px solid var(--border)"><td style="padding:2px 16px 1px 0">Lender's NOI (this loan is sized on it)</td><td style="text-align:right">{{ _uwn.get('underwritten_noi') | float | currency }}</td></tr>
         </table>
-        <div class="form-hint">From the last compute, a stabilized year.</div>
+        <div class="form-hint">From the last compute, a stabilized year{% if _iss %}, all properties together{% endif %}.</div>
         {% endif %}
       </details>
     </div>
   </div>
+  {% if _iss %}
+  {%- set _set_by = {'dscr': 'Coverage', 'ltv': 'Loan-to-value', 'gap_fill': 'What it needs'} -%}
+  <div class="form-row" data-testid="issue-by-property">
+    <div class="form-field">
+      <label class="form-label">By property (last compute)</label>
+      <table class="data-table" style="font-size:12px;width:100%">
+        <thead><tr><th>Property</th><th style="text-align:right">Its share of this loan</th><th style="text-align:right">%</th><th>Set by</th><th style="text-align:right">NOI</th><th style="text-align:right">Value</th></tr></thead>
+        <tbody>
+        {%- for p in _iss.get('properties') %}
+          <tr data-testid="issue-property-row">
+            <td>{{ p.get('name') }}</td>
+            <td style="text-align:right">{{ (p.get('amount') or 0) | float | currency }}</td>
+            <td style="text-align:right">{{ '%.1f' | format(p.get('share_pct')) if p.get('share_pct') is not none else '—' }}</td>
+            <td>{{ _set_by.get(p.get('binding'), '—') }}</td>
+            <td style="text-align:right">{{ (p.get('noi') | float | currency) if p.get('noi') is not none else '—' }}</td>
+            <td style="text-align:right">{{ (p.get('value') | float | currency) if p.get('value') is not none else '—' }}</td>
+          </tr>
+        {%- endfor %}
+          <tr data-testid="issue-total-row" style="font-weight:600;border-top:1px solid var(--border)">
+            <td>All properties</td>
+            <td style="text-align:right">{{ (_iss.get('amount') or 0) | float | currency }}</td>
+            <td></td><td></td>
+            <td style="text-align:right">{{ (_iss.get('noi') | float | currency) if _iss.get('noi') is not none else '—' }}</td>
+            <td style="text-align:right">{{ (_iss.get('value') | float | currency) if _iss.get('value') is not none else '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="form-hint">One loan over {{ _iss.get('properties') | length }} properties. Each property's share is sized by its own tests, and the loan is their sum. The result tables on this form (sizing, coverage by year, limits across the loans, the refinance check) are for all the properties together.</div>
+    </div>
+  </div>
+  {% endif %}
   {# The lender's own sizing tests (FOLLOWUPS 285 slice 3): how coverage and
      loan-to-value are tested. They move the tests, never the payments. #}
   {%- set _st = src.get('sizing_tests') if src.get('sizing_tests') is mapping else {} -%}
@@ -1410,7 +1445,7 @@ function ulTimingChanged(val) {
                      ~ (' (tested at ' ~ ('%.2f' | format(_sts.get('test_rate_pct'))) ~ '% over ' ~ _sts.get('test_amort_years') ~ ' years)' if _sts.get('test_payment') == 'amortizing' else '')) }}
           {{ _st_row('ltv', 'Loan-to-value at ' ~ ('%g' | format(_sts.get('ltv_pct') or 0)) ~ '% of ' ~ ((_sts.get('value') or 0) | float | currency) ~ ' (' ~ _basis_words.get(_sts.get('value_basis'), 'value') ~ (' plus ' ~ ('%g' | format(_sts.get('value_addon_pct'))) ~ '%' if _sts.get('value_addon_pct') else '') ~ ') allows') }}
         </table>
-        <div class="form-hint">From the last compute. The smallest of these is the loan, before rounding.</div>
+        <div class="form-hint">{% if _iss %}From the last compute, added up over the properties. Each property's share is the smallest of its own three, before rounding (see By property).{% else %}From the last compute. The smallest of these is the loan, before rounding.{% endif %}</div>
         {% endif %}
       </details>
     </div>

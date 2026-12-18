@@ -1128,3 +1128,66 @@ async def test_debt_drawer_marks_a_loan_and_a_fee_as_the_sponsors(
     src = await save()
     assert "held_by_sponsor" not in src and "reserve_returned_at_payoff" not in src
     assert "to_sponsor" not in src["leftover_cash"]["fee_after"]
+
+
+async def test_debt_edit_form_shows_a_shared_loan_by_property(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 area 11: one loan over several properties lists each
+    property's share and says the result tables are for all of them."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    sizing = {"gap_fill": "9000000", "dscr": "4143000", "ltv": "4800000", "binding": "by_property",
+              "noi": "380000", "dscr_min": 1.25, "value": "7400000", "value_basis": "cap_rate",
+              "ltv_pct": 65.0, "test_payment": "as_paid"}
+    module = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 6.0, "amount": "4143000", "sizing_tests": {"value_cap": "all_costs"},
+        "sizing_summary": sizing,
+        "underwriting": {"vacancy_floor_pct": 7.0},
+        "underwriting_noi": {"pro_forma_noi": 250000.0, "underwritten_noi": 240000.0,
+                             "adjustment_annual": -10000.0, "rows": []},
+        "issue_summary": {
+            "properties": [
+                {"project_id": "a", "name": "Alder Court", "amount": "1381000", "share_pct": 33.33,
+                 "binding": "dscr", "noi": "127000", "value": "2460000", "value_basis": "cap_rate"},
+                {"project_id": "b", "name": "Birch Place", "amount": "2762000", "share_pct": 66.67,
+                 "binding": "ltv", "noi": "253000", "value": "4940000", "value_basis": "cap_rate"},
+            ],
+            "amount": "4143000", "noi": "380000", "value": "7400000",
+            "underwriting_noi": {"pro_forma_noi": 395000.0, "underwritten_noi": 380000.0,
+                                 "rows": [{"label": "Vacancy raised to 7% of rent", "amount": -15000.0}]},
+        },
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan", source={
+        "interest_rate_pct": 6.0, "sizing_tests": {"value_cap": "all_costs"},
+        "sizing_summary": {**sizing, "binding": "dscr"},
+    })
+    session.add_all([module, plain])
+    await session.commit()
+
+    await _auth(client, user.id)
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(module.id)},
+    )
+    assert resp.status_code == 200
+    html = resp.text
+    table = html[html.index('data-testid="issue-by-property"'):]
+    table = table[:table.index("</table>")]
+    assert table.count('data-testid="issue-property-row"') == 2
+    assert "Alder Court" in table and "$1,381,000" in table and "33.3" in table and "Coverage" in table
+    assert "Birch Place" in table and "$2,762,000" in table and "Loan-to-value" in table
+    assert "All properties" in table and "$4,143,000" in table and "$7,400,000" in table
+    assert "One loan over 2 properties" in html
+    # No single test "sets the loan" for the issue; the lender's NOI is the issue's.
+    assert "sets the loan" not in html
+    assert "added up over the properties" in html
+    assert "$380,000" in html and "Vacancy raised to 7% of rent" in html
+    assert "all properties together" in html
+
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(plain.id)},
+    )
+    assert resp.status_code == 200
+    assert 'data-testid="issue-by-property"' not in resp.text
+    assert "sets the loan" in resp.text

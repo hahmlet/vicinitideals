@@ -88,6 +88,7 @@ from app.engines.refi_test import (
     read_refi_test as _read_refi_test,
     run_refi_test as _run_refi_test,
 )
+from app.engines import issue_summary as _issue_summary
 from app.engines.stack_tests import (
     ROLE_GROUP as _STACK_GROUP,
     ROLE_LEFTOVER as _STACK_LEFTOVER,
@@ -509,6 +510,9 @@ async def compute_cash_flows(
         raise ValueError(f"Deal {deal_uuid} has no Project with OperationalInputs")
 
     last_summary: dict[str, Any] = {}
+    # Each property's results on every loan, kept as the loop goes: the next
+    # property's pass writes over the same keys (app/engines/issue_summary.py).
+    issue_results: dict[UUID, dict[str, dict]] = {}
     try:
         for project in projects:
             last_summary = await _compute_project_cashflow(
@@ -519,6 +523,8 @@ async def compute_cash_flows(
                 project_start_override=start_overrides.get(project.id),
                 construction_monthly=construction_monthly,
             )
+            if len(projects) > 1:
+                await _capture_issue_results(session, deal_uuid, project, issue_results)
     finally:
         _restore_leftover_cash_carry(session)
 
@@ -528,6 +534,7 @@ async def compute_cash_flows(
     # level record should reflect the total rather than the last project's amount.
     if len(projects) > 1:
         await _reconcile_module_amounts_from_junctions(session, deal_uuid)
+    await _write_issue_results(session, deal_uuid, issue_results)
 
     return last_summary
 
@@ -1816,6 +1823,44 @@ async def _reconcile_module_amounts_from_junctions(
             continue
         src["amount"] = str(total_dec)
         module.source = src
+
+
+async def _capture_issue_results(
+    session: AsyncSession, scenario_id: UUID, project: Project, results: dict[UUID, dict[str, dict]],
+) -> None:
+    """Keep what this property's pass just wrote on each of its loans."""
+    rows = (await session.execute(
+        select(CapitalModule, CapitalModuleProject)
+        .join(CapitalModuleProject, CapitalModuleProject.capital_module_id == CapitalModule.id)
+        .where(CapitalModule.scenario_id == scenario_id, CapitalModuleProject.project_id == project.id)
+    )).all()
+    for module, junction in rows:
+        if not _is_debt_cm(module):
+            continue
+        kept = _issue_summary.capture(module.source, project.name or "Property")
+        if junction.amount is not None:
+            kept["amount"] = str(_whole_dollar(_to_decimal(junction.amount)))
+        results.setdefault(module.id, {})[str(project.id)] = kept
+
+
+async def _write_issue_results(
+    session: AsyncSession, scenario_id: UUID, results: dict[UUID, dict[str, dict]],
+) -> None:
+    """On a loan over two or more properties: each property's results and
+    the issue's own (app/engines/issue_summary.py). Any other loan loses a
+    by-property view left from when it was shared."""
+    modules = (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == scenario_id)
+    )).scalars().all()
+    for module in modules:
+        by_project = results.get(module.id) or {}
+        if len(by_project) >= 2:
+            module.source = _issue_summary.pool(
+                module.source, by_project, stack_tests=_stack_tests_for(module))
+        else:
+            cleared = _issue_summary.clear(module.source)
+            if cleared is not None:
+                module.source = cleared
 
 
 _LC_RESTORE_KEY = "leftover_cash_carry_restore"
