@@ -366,7 +366,54 @@ back at the end. Fixing it = the parked "escrow that is released back"
 item (a reserve that is drawn in full and returned at sale). Options when
 Steph is asked: (a) leave as is, (b) build the released reserve next.
 
-NEXT, in order:
+### Several properties in one issue (outline area 11) -- IN PROGRESS (Steph's pick 12-17)
+
+Steph, asked what comes next: "Several properties, one issue (Recommended)".
+The reserve question is still open: Steph answered with a question ("Do any
+of the freddie mac deals you have describe what happens to the reserves?
+Are they released at X time period?"). Answered 12-17 from the Crenshaw
+statement: reserves are funded from bond proceeds at closing; senior
+indenture 4.11 pays whatever is left in any fund to the borrower after the
+bonds are paid in full (no set date); the tax escrow is released when the
+exemption is granted; the junior reserves sit under the subordinate
+indenture, which is not public. Ask again: (a) return it at sale, as a
+switch, on in the bond template (recommended), (b) leave as is.
+
+How a deal with 2+ properties computes today (mapped 12-17, file:line in
+the session; verify before relying on it):
+- Cash flow: one call per scenario, loop per project; each project loads
+  the shared loans through its junction row (amount + auto_size overlaid),
+  sizes them on its own NOI and costs, and writes its amount back; after
+  the loop the loan's `source.amount` = the sum of the junction amounts.
+  So "senior = sum of each property's own test", percent-of-price pieces
+  and the gap junior per property already fall out of the design. UNTESTED:
+  no test runs a 2+ project deal with a shared loan through the engines.
+- Result keys on a loan (`sizing_summary`, `coverage_by_year`,
+  `underwriting_noi`, `refi_test_result`, `stack_test_result`, `loan_cost`)
+  are last-project-wins. Needs per-property storage and a whole-issue view.
+- Engine-written Use lines (finance costs, reserve, discount) are per
+  project, pro rata to that project's amount.
+- Waterfall: once per scenario, but it walks every CashFlow ROW (N rows a
+  period for N properties). Interest and fees on leftover-cash loans, and
+  preferred return on equity, are accrued once per ROW, so N times a
+  period (read at waterfall.py `_accrue_current_period_obligations`; not
+  yet proven by a run). Each row also gets its own leftover pool. Fix =
+  accrue and lapse once per period. Leftover-cash loans: no live deal has
+  one. Preferred return: check production for a multi-property deal with
+  pref-bearing equity before changing it; if any, tell Steph first.
+- Possibly unsaved: the summed amount may be thrown away when the
+  waterfall reloads the loans (flush before reload?). Prove with a test.
+- Adding a property (`create_deal_project`) shares a loan by adding a
+  junction row with amount 0; check its `auto_size` default (true) does not
+  turn a percent-of-price piece into an engine-sized one.
+
+Build order: (1) a two-property engine test with the bond template's
+shape, through cash flow + waterfall, to prove or kill each point above;
+(2) fix what it shows, smallest change first; (3) per-property results +
+whole-issue summary on the loan; (4) the add-a-property path and Build
+for a second OM; (5) docs, gate, deploy.
+
+AFTER THAT, in order:
 1. Remaining outputs from the outline: the coverage table by year for all
    debt, and an Excel export of the bond tables.
 2. The tender as a real cash event; forward commitment / enhancer change.
