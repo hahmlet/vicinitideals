@@ -87,10 +87,13 @@ the lots done in the last hour (it is not one number across a run: rel20 took 2.
 rel19's time on its heaviest lots and 1.3x on the cheap ones it ended on). A scan cut
 by `--jurisdiction`, `--zone`, `--tlid`, `--sample` or `--limit` has no forecast.
 
-**The standing lot times** (`/root/pool/lot_times.parquet`: TLID, acres, seconds, run,
-at) hold what each lot took the last time any run screened it. A bridge given
-`--lot-times PATH` (or `FLATS_LOT_TIMES`) deals a new run's lots costliest first by it
-where its own book is empty, and folds every lot it timed back in as it ends. Seeded
+**The standing lot times** (`/root/pool/lot_times.parquet`: TLID, acres, seconds, peak_mb,
+run, at) hold what each lot took the last time any run screened it, and the memory its
+worker reached. A bridge given `--lot-times PATH` (or `FLATS_LOT_TIMES`) deals a new run's
+lots costliest first by it and admits its chunks on those peaks (x1.15, FOLLOWUPS 287)
+where its own book is empty, and folds every lot it screened back in as it ends: only
+lots screened whole in a chunk that was kept -- not lots the answer cache gave, not a
+chunk that died or was lost with its machine, not a tail chunk's second copy. Seeded
 2026-12-17 from rel19's book. A run without the flag neither reads nor feeds it: fold
 its book in by hand with `batch.LotTimes(path).absorb({tlid: (acres, seconds)}, run=...)`.
 
