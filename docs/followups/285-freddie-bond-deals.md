@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". Next: sponsor earnings and bond structure outputs. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. Next: the remaining outputs (all-debt coverage by year, 10-year illustration, Excel), then the tender. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -321,7 +321,7 @@ every saved template does); the hold is the timeline's (5 years by
 default), so the year-10 refinance check uses the last year it has; the
 lender tax figure is not in the template (property tax is carried at $0).
 
-### Sponsor earnings (outline area 9 + the "Sponsor earnings" output) -- built, see status line
+### Sponsor earnings (outline area 9 + the "Sponsor earnings" output) -- LIVE 12-17 (447f1d367; gate app 3,191 / flats 12,935, smoke, prod E2E 9/9)
 
 FINANCIAL_MODEL 2.24. Table on the Owner's profit panel, "What the
 sponsor's side receives": closing + each year, by source (developer fee at
