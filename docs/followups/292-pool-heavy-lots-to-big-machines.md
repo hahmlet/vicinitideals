@@ -14,12 +14,20 @@ idle machine has room at that moment, often a 16 GB laptop. Giants grow after th
 rel20's 7 pool kills came from (all on laptops, early, heavy stretch), and it is why the laptops are lent
 fewer slots than their cores (they must keep room free for a giant).
 
-**Idea:** a soft preference, not a hard split. Chunks whose lots' last peak (287's `peak_mb`) is above a
+**Steph's version (2026-12-18):** big lots go ONLY to the main server; once it has finished them it
+joins the small lots. Workable if "big" means memory-heavy, not slow. From the standing table (rel20,
+443,786 lots, 715 work-h; peak includes the worker's ~1 GB base): peak > 2 GB = 1,141 lots, 81 h (11%);
+peak > 3 GB = 247 lots, 42 h (6%); > 4 GB = 68 lots, 25 h (3%). The slowest 1% by time (4,438 lots, 38% of
+work) are mostly NOT memory-heavy (529 over 2 GB), so they need no server. At ~a third of the pool's
+slots the server clears the > 3 GB set early and joins the rest. One lot ran 959 min (16 h) -- it starts
+first wherever it goes. Lots with no history fall back to the area estimate for the same test.
+
+**Earlier sketch:** a soft preference, not a hard split. Chunks whose lots' last peak (287's `peak_mb`) is above a
 threshold are offered first to the machines with the most memory (137, a future R720); a small machine
 takes one only when it has clear room AND the big machines have a queue of heavy work. Then raise the
 laptops' slots toward their core counts for the light lots.
 
-**Why not a hard split:** the slowest ~1% of lots are ~a third of a scan's work (FOLLOWUPS 46). If only 137
+**Why the split must be by memory, not time:** the slowest ~1% of lots are ~a third of a scan's work (FOLLOWUPS 46). If only 137
 may take them, 137 must do a third of the work; at rel20b's 6 server slots of ~18 it cannot, and the run
 would end waiting on 137 alone.
 
