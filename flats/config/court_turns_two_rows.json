@@ -1,0 +1,51 @@
+{
+ "rule": "Steph 2026-10-02: THREE POINT is acceptable for now",
+ "court": "two facing rows on one aisle (FOLLOWUPS 282)",
+ "turn_ft": 24.0,
+ "fields": [
+  "far",
+  "near",
+  "stall_w_ft",
+  "stall_d_ft",
+  "aisle_ft",
+  "lane_ft",
+  "gap_ft"
+ ],
+ "levers": [
+  "aisle_ft",
+  "stall_ft",
+  "dead_end_ft"
+ ],
+ "shapes": [
+  {
+   "shape": "3+1|9.5|18|24|12|5",
+   "aisle_ft": null,
+   "stall_ft": 3.0,
+   "dead_end_ft": 8.0
+  },
+  {
+   "shape": "4+2|8|18|24|12|5",
+   "stall_ft": 3.0,
+   "dead_end_ft": 14.0,
+   "aisle_ft": 8.0
+  },
+  {
+   "shape": "5+3|8.5|18|24|20|5",
+   "stall_ft": 1.0,
+   "dead_end_ft": 8.0,
+   "aisle_ft": 2.0
+  },
+  {
+   "shape": "5+3|9|18|22|20|5",
+   "stall_ft": 0.5,
+   "aisle_ft": 4.0,
+   "dead_end_ft": 7.0
+  },
+  {
+   "shape": "6+4|8.5|18|23|12|5",
+   "stall_ft": 2.0,
+   "aisle_ft": 5.0,
+   "dead_end_ft": 11.0
+  }
+ ]
+}
