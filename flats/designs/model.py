@@ -224,6 +224,12 @@ class Parking(BaseModel):
     #: (``SiteplanSpec.building_parking_gap_ft``). A city's own buffer raises
     #: it; Fairview's 4 ft does not.
     building_gap_ft: float = Field(default=5.0, ge=0)
+    #: Rows of stalls in a rear court. One: the row behind the aisle, as
+    #: every catalog design draws it. Two: TWO FACING ROWS sharing one aisle
+    #: (FOLLOWUPS 282, :mod:`flats.score.two_rows`) -- the far row behind the
+    #: aisle, the near row between the aisle and the building beside the
+    #: lane -- tried only as the screen's last try, never in the catalog.
+    rows: int = Field(default=1, ge=1, le=2)
 
     @field_validator("stalls_per_unit", mode="before")
     @classmethod
@@ -256,7 +262,9 @@ class Parking(BaseModel):
         """
         if self.config is not ParkingConfig.rear_court or not self.parks:
             return 0.0
-        return self.building_gap_ft + self.stall_depth_ft + self.aisle_ft
+        # Two facing rows (:attr:`rows`) stand a second stall's depth
+        # between the standoff and the aisle.
+        return self.building_gap_ft + self.rows * self.stall_depth_ft + self.aisle_ft
 
     @property
     def lane_width_ft(self) -> float:

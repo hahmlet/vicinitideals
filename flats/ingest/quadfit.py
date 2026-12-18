@@ -286,6 +286,7 @@ from flats.score import flags as flag_plan
 from flats.score.parallel_court import MAX_STALLS as PARALLEL_MAX_STALLS
 from flats.score.parallel_court import PARALLEL_FIELDS, ParallelRules, parallel_design
 from flats.score.parallel_court import unread as parallel_unread
+from flats.score.two_rows import TwoShape, two_row_design
 from flats.fit.parallel import is_parallel
 from flats.score import margins as margin_record
 from flats.score import screen as screen_mod
@@ -324,6 +325,7 @@ from flats.score.paper import (
     side_yard_lane_overlap_ft,
     strip_reaches_lane,
     side_street_fed,
+    two_rows_narrower,
 )
 from flats.score.screen import (
     AREA_FLAGS,
@@ -348,6 +350,7 @@ from flats.score.screen import (
     CLOSER_LOOK_ROW_WIDTH_UNREAD,
     CLOSER_LOOK_PARALLEL_UNREAD,
     PARALLEL_COURT_READ,
+    TWO_ROW_COURT,
     DEDICATION_JOG_READ,
     DRIVE_NO_STREET_CHECK,
     DRIVE_STRIP_CHECK,
@@ -9865,7 +9868,12 @@ def screen_lot(
     with the building turned the other way round, kept where its colour is the
     better (:func:`flats.ingest.turned.turned_checked`). A plan RED through
     all of it on its steps' room alone takes the YELLOW the last tries for
-    that room found, if any (:func:`spared`)."""
+    that room found, if any (:func:`spared`).
+
+    And after everything, a plan still RED whose one row of stalls stands
+    wider than two facing rows would is all of that once more with the
+    stalls in two rows on one aisle, kept only where strictly better
+    (:func:`two_rows_checked`, FOLLOWUPS 282)."""
     def full(some: Sequence[Design]) -> list[Screened]:
         return _screen_lot_full(
             lot, some, rules=rules, policy=policy, relief=relief, step_deg=step_deg,
@@ -9878,9 +9886,12 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )
 
-    return spared(
-        turned_checked(lot, designs, full(designs), again=lambda some: spared(full(some)), first=plain)
-    )
+    def whole(some: Sequence[Design]) -> list[Screened]:
+        return spared(
+            turned_checked(lot, some, full(some), again=lambda again: spared(full(again)), first=plain)
+        )
+
+    return two_rows_checked(designs, whole(designs), again=whole)
 
 
 def _screen_lot_full(
@@ -10150,6 +10161,10 @@ def _screen_lot_whole_once(
         _ALLEY_TAKEN.reset(log)
     rect = alley_next_checked(designs, rect, tuple(kinds), again=answered)
     got = rect
+    if any(d.parking.rows != 1 for d in designs):
+        # Two facing rows (FOLLOWUPS 282) are the screen's last try, not a
+        # court to bend into an L or turn parallel in its turn.
+        return got
     if screen_mod.L_COURT and any(court_short(s) for s in rect):
         taken: set[screen_mod.LKey] = set()
         with screen_mod.l_court_pass(taken=taken):
@@ -10641,6 +10656,124 @@ def parallel_court_kept(plan: Screened, alt: Screened) -> Screened:
     (:func:`parallel_court_drawn`) and is the better colour on the map:
     signed strictly better, unsigned no worse, as :func:`l_court_kept`."""
     if not parallel_court_drawn(alt):
+        return plan
+    if _l_colour(alt.signed) >= _l_colour(plan.signed):
+        return plan
+    if _l_colour(alt.screening) > _l_colour(plan.screening):
+        return plan
+    return alt
+
+
+#: Whether :func:`two_rows_checked` runs (FOLLOWUPS 282). Off only for a
+#: test that wants the screen without it.
+TWO_ROWS = True
+TWO_ROWS_READ = "PARKING-TWO-ROWS"
+
+
+def two_rows_wanted(s: Screened, design: Design) -> bool:
+    """Whether the last try is asked of ``s``: a plan RED on the map whose
+    one row of stalls, lane-fed, stands wider than two facing rows would and
+    wider than the building's end and its lane
+    (:func:`flats.score.paper.two_rows_narrower`). Every other plan -- a
+    GREEN, a YELLOW, a court fed from an alley or at its end -- is left as
+    it is."""
+    if s.signed.colour is not flag_plan.Colour.red or s.rules is None:
+        return False
+    facts = s.facts
+    alley = facts.alley if facts is not None else None
+    corner = facts.corner if facts is not None else False
+    return two_rows_narrower(design, s.rules, alley, corner=corner)
+
+
+def two_rows_checked(
+    designs: Sequence[Design],
+    got: list[Screened],
+    *,
+    again: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """Each plan's answer, or its answer with the stalls in TWO FACING ROWS
+    on one aisle where that is strictly better (FOLLOWUPS 282;
+    :mod:`flats.score.two_rows`).
+
+    The screen's last try: asked only of a plan still RED after every other
+    (:func:`two_rows_wanted`), and the design screened again whole -- every
+    try and every check the one-row plan answers, on the court a second
+    stall's depth deeper and about half as wide
+    (:func:`flats.score.two_rows.two_row_design`). Kept by
+    :func:`two_rows_kept`, noted below the yellow line
+    (:func:`two_rows_flagged`). A GREEN is never asked; a plan is never
+    made worse."""
+    if not TWO_ROWS:
+        return got
+    by_id = {d.id: d for d in designs}
+    todo = [
+        i
+        for i, g in enumerate(got)
+        if g.design.id in by_id and two_rows_wanted(g, by_id[g.design.id])
+    ]
+    if not todo:
+        return got
+    alt = again([two_row_design(by_id[got[i].design.id]) for i in todo])
+    out = list(got)
+    for i, a in zip(todo, alt):
+        out[i] = two_rows_kept(got[i], two_rows_flagged(a))
+    return out
+
+
+def two_rows_drawn(s: Screened) -> bool:
+    """Whether ``s``'s plan stands a two-row court the car was searched in:
+    drawn and fitting, a rectangle behind the building (no column, no court
+    beside it, no L), lane-fed, its shape held by the two-row ledger with
+    every stall usable (``court_across(...).turns`` True). A court the car
+    was never asked about is not one the last try may keep: it would lift a
+    RED it never earned."""
+    fit, facts = s.fit, s.facts
+    if fit is None or facts is None or fit.column or fit.beside or fit.court_across_ft is not None:
+        return False
+    if s.design.parking.rows != 2 or s.rules is None:
+        return False
+    drawing = s.drawing or {}
+    court = drawing.get("court")
+    if not drawing.get("fits") or not court or len(court) < 4:
+        return False
+    across = court_across(s.design, s.rules, facts.alley, corner=facts.corner)
+    return (
+        across.rows == 2
+        and bool(across.lane_ft)
+        and isinstance(across.turn_shape, TwoShape)
+        and across.turns is True
+    )
+
+
+def two_rows_flagged(s: Screened) -> Screened:
+    """``s``, a plan with its stalls in two facing rows, noted below the
+    yellow line (PARKING-TWO-ROWS, :data:`flats.score.screen.TWO_ROW_COURT`)
+    and the drawing marked for the lot page. The stalls and aisle are the
+    code's (or the design's where it states none), as the one row's:
+    nothing here is unread that the one row had read, so nothing moves the
+    colour."""
+    flag = flag_plan.Flag(
+        TWO_ROWS_READ,
+        flag_plan.LOT,
+        TWO_ROW_COURT,
+        source="stalls in two facing rows on one aisle behind the building, at the court's own stall and aisle",
+    )
+
+    def ask(x: Screening) -> Screening:
+        reasons = x.reasons if TWO_ROW_COURT in x.reasons else (*x.reasons, TWO_ROW_COURT)
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, reasons=reasons, flags=flags)
+
+    drawing = {**s.drawing, "court_kind": "two_rows"} if s.drawing else s.drawing
+    return dataclasses.replace(s, screening=ask(s.screening), signed=ask(s.signed), drawing=drawing)
+
+
+def two_rows_kept(plan: Screened, alt: Screened) -> Screened:
+    """``plan``, or ``alt`` -- the same lot with its stalls in two facing
+    rows, flagged -- where ``alt`` stands a searched two-row court it draws
+    (:func:`two_rows_drawn`) and is the better colour on the map: signed
+    strictly better, unsigned no worse, as :func:`parallel_court_kept`."""
+    if not two_rows_drawn(alt):
         return plan
     if _l_colour(alt.signed) >= _l_colour(plan.signed):
         return plan
@@ -12739,9 +12872,13 @@ def assigned_adjacent(s: Screened) -> bool:
     holds. Where the stair-room pass keeps room for the steps
     (:meth:`flats.designs.model.Design.reserving` raises the walk to it), the
     walk may be as deep as those steps run out: the unit's own steps stand
-    between it and its stall, no building does."""
+    between it and its stall, no building does. Never for two facing rows
+    (FOLLOWUPS 282): the near row stands between the far row and the
+    units, so the band is not asked of them -- a no, never a pass on a guess."""
     design = s.design
     parking = design.parking
+    if parking.rows != 1:
+        return False
     across = court_across(design, s.rules)
     gap = parking.building_gap_ft
     if (stated := _number(s.rules, "parking_building_buffer_ft")) is not None:

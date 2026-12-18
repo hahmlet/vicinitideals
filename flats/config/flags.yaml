@@ -553,6 +553,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [PARALLEL_COURT_READ]
+  PARKING-TWO-ROWS:
+    description: "A record below the yellow line: the plan kept parks its stalls in two facing rows on one aisle behind the building, the screen's last try where one long row did not fit (FOLLOWUPS 282, flats/score/two_rows.py), at the code's stall and aisle, each car in and out in four moves with every other stall taken"
+    kind: categorical
+    risk: unlikely
+    severity: 2
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Nothing to answer: the stalls and aisle are the code's (or the design's where it states none) and the car's paths were searched"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [TWO_ROW_COURT]
   SIGHT-CORNER-CURB:
     description: "Check where the curb is: the building clears the corner clear-vision area only if the curb stands back from the lot line, and the code measures that area from the curb, which the maps do not hold (FOLLOWUPS 161; middle way, Steph 2026-11-09)"
     kind: categorical
