@@ -40,6 +40,7 @@ ZERO = Decimal("0")
 RESULT_KEYS: tuple[str, ...] = (
     "binding_constraint", "sizing_summary", "underwriting_noi", "coverage_by_year",
     "dscr_binding_year", "refi_test_result", "stack_test_result", "loan_cost", "fund_cap_excess",
+    "conversion_result",
 )
 BY_PROJECT_KEY = "results_by_project"
 SUMMARY_KEY = "issue_summary"
@@ -155,6 +156,37 @@ def _issue_refi(parts: list[dict | None]) -> dict | None:
     return out
 
 
+def _issue_conversion(parts: list[dict | None]) -> dict | None:
+    """The conversion test for the issue: each property's share is tested
+    (and paid down) on its own answer, so the issue's record is their sum.
+    None unless every property converts in the same loan month."""
+    if not parts or any(not isinstance(p, dict) for p in parts):
+        return None
+    if _same([p.get("loan_month") for p in parts], None) is None:
+        return None
+    out = dict(parts[0])
+    for key in ("balance", "noi", "payment_annual", "allowed_dscr", "allowed_ltv", "value", "allowed"):
+        out[key] = _added([p.get(key) for p in parts])
+    balance, allowed = _dec(out.get("balance")), _dec(out.get("allowed"))
+    if balance is None or allowed is None:
+        return None
+    noi, payment = _dec(out.get("noi")), _dec(out.get("payment_annual"))
+    out["coverage"] = (
+        float((max(ZERO, noi) / payment).quantize(Decimal("0.01")))
+        if noi is not None and payment is not None and payment > ZERO else None
+    )
+    paid = [_dec(p.get("paid_down")) or ZERO for p in parts]
+    short = sum((max(ZERO, (_dec(p.get("shortfall")) or ZERO)) for p in parts), ZERO)
+    out["shortfall"] = _whole(short)
+    out["passes"] = short == ZERO
+    out["binding"] = _same([p.get("binding") for p in parts], BY_PROPERTY)
+    out["noi_from"] = _same([p.get("noi_from") for p in parts], "last_projected_year")
+    out.pop("paid_down", None)
+    if sum(paid, ZERO) > ZERO:
+        out["paid_down"] = _whole(sum(paid, ZERO))
+    return out
+
+
 def _issue_underwriting(parts: list[dict | None]) -> dict | None:
     """The lender's-NOI bridge added up, for showing only. The loan's own
     ``underwriting_noi`` is left alone: the engine reads it while sizing."""
@@ -222,6 +254,7 @@ def pool(source: dict | None, by_project: dict[str, dict], *, stack_tests: Stack
         "sizing_summary": _issue_sizing([r.get("sizing_summary") for r in results]),
         "coverage_by_year": _issue_coverage([r.get("coverage_by_year") for r in results]),
         "refi_test_result": _issue_refi([r.get("refi_test_result") for r in results]),
+        "conversion_result": _issue_conversion([r.get("conversion_result") for r in results]),
         "stack_test_result": _issue_stack([r.get("stack_test_result") for r in results], stack_tests),
     }
     for key, value in pooled.items():

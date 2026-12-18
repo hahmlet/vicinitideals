@@ -565,3 +565,73 @@ async def test_a_loan_two_properties_share_is_replaced_as_the_two_apart_added_up
     by_project = pooled["source"]["Senior"]["results_by_project"]
     own = sorted(D(r["refi_test_result"]["replaced"]["new_loan"]) for r in by_project.values())
     assert _close(sum(own), D(replaced(pooled)["new_loan"]), "2") and own[0] < own[1]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_loan_two_properties_share_is_paid_down_at_conversion_as_the_two_apart_added_up(
+    session: AsyncSession,
+) -> None:
+    """FOLLOWUPS 285 area 10: each property's share is tested and paid down
+    on its own answer, so the issue's pay-down and what the sale repays are
+    the two financed apart."""
+    conv = {"conversion": {"after_months": 24, "dscr_min": 2.0, "pay_down": True}}
+    a = await _deal(session, [FIRST], senior=conv)
+    b = await _deal(session, [SECOND], senior=conv)
+    pooled = await _deal(session, [FIRST, SECOND], senior=conv)
+
+    def result(deal) -> dict:
+        return deal["source"]["Senior"]["conversion_result"]
+
+    for deal in (a, b, pooled):
+        assert result(deal)["loan_month"] == 24 and result(deal)["passes"] is False
+        assert D(result(deal)["paid_down"]) > 0
+    for key in ("balance", "paid_down", "allowed"):
+        assert _close(D(result(pooled)[key]), D(result(a)[key]) + D(result(b)[key]), "3"), key
+    # The sale repays what is still owed after the pay-down.
+    assert _close(pooled["paid"]["Senior"], a["paid"]["Senior"] + b["paid"]["Senior"], "5")
+    assert pooled["paid"]["Senior"] < D(result(pooled)["allowed"])
+    by_project = pooled["source"]["Senior"]["results_by_project"]
+    own = sorted(D(r["conversion_result"]["paid_down"]) for r in by_project.values())
+    assert _close(sum(own), D(result(pooled)["paid_down"]), "2") and own[0] < own[1]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_sale_repays_a_shared_loan_on_all_its_shares(session: AsyncSession) -> None:
+    """One share of a loan can owe a different fraction at the sale than
+    another (paid down when the loan converted or was replaced, the other
+    not). The waterfall repays what all the shares owe over what all of them
+    borrowed, not one property's fraction on the whole loan."""
+    from uuid import uuid4
+
+    from app.engines.cashflow import _expense_line_item
+    from app.engines.equity_flows import PAYOFF_LABEL_PREFIX
+    from app.engines.waterfall import _load_payoff_fractions
+    from app.models.cashflow import LineItemCategory
+
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="Shares at the sale")
+    dm, _inputs, _income, _opex = await seed_deal_model_with_financials(session, opp, user)
+    shared, alone, old = uuid4(), uuid4(), uuid4()
+
+    def owed(module_id, amount: str, fraction: float, principal: str | None):
+        adj = {"phase": "exit", "direction": "informational", "detail": "loan_payoff_balance",
+               "capital_module_id": str(module_id), "payoff_fraction": fraction}
+        if principal is not None:
+            adj["principal"] = principal
+        return _expense_line_item(dm.id, 120, LineItemCategory.capital_event,
+                                  f"{PAYOFF_LABEL_PREFIX}Senior", D(amount), adj)
+
+    session.add_all([
+        owed(shared, "600000", 0.6, "1000000"),      # this share was paid down
+        owed(shared, "2700000", 0.9, "3000000"),     # this one was not
+        owed(alone, "450000", 0.9, "500000"),
+        # Items written before the principal was recorded: read as before.
+        owed(old, "600000", 0.6, None), owed(old, "2700000", 0.9, None),
+    ])
+    await session.flush()
+    fractions = await _load_payoff_fractions(session, dm.id)
+    assert fractions[shared] == D("3300000") / D("4000000")
+    assert fractions[alone] == D("0.9")
+    assert fractions[old] in (D("0.6"), D("0.9"))

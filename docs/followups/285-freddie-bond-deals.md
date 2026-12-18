@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. "Where each year's cash goes" table LIVE 12-17 (6bfe70ee8, migration 0166; prod E2E test_loan_payments_flow 9/9, test_deal_lifecycle 9/9). RELEASED 12-18 (9dc11beaf, migration 0167; prod E2E test_loan_payments_flow 10/10, test_deal_lifecycle 9/9, test_reserve_account_flow 1/1, OM review 3/3): several properties under one issue, the reserve handed back at payoff or refinance, a reserve fund per loan, the replacement reserve account, the OM reserve reading (item 290, now closed), coverage for all the debt, the bond tables in the workbook, and the loan replaced when the lender's commitment ends. Template re-installed in rockwood-cdc 12-18. Found by the live tests and fixed, LIVE 12-18 (f2e89ae38; prod E2E 11/11): a source with no exit terms was copied onto a new property as an empty set, which stopped that deal's sources listing and lost each Calculate's snapshot (test deals only; no real deal held one). ASKED STEPH 12-18: what comes next (forward commitment, tax flags + variable rate, the tax escrow, or back to the 268 broker email) and whether the template should have the replacement ticked. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. "Where each year's cash goes" table LIVE 12-17 (6bfe70ee8, migration 0166; prod E2E test_loan_payments_flow 9/9, test_deal_lifecycle 9/9). RELEASED 12-18 (9dc11beaf, migration 0167; prod E2E test_loan_payments_flow 10/10, test_deal_lifecycle 9/9, test_reserve_account_flow 1/1, OM review 3/3): several properties under one issue, the reserve handed back at payoff or refinance, a reserve fund per loan, the replacement reserve account, the OM reserve reading (item 290, now closed), coverage for all the debt, the bond tables in the workbook, and the loan replaced when the lender's commitment ends. Template re-installed in rockwood-cdc 12-18. Found by the live tests and fixed, LIVE 12-18 (f2e89ae38; prod E2E 11/11): a source with no exit terms was copied onto a new property as an empty set, which stopped that deal's sources listing and lost each Calculate's snapshot (test deals only; no real deal held one). STEPH 12-18: next = new-construction bond deals (forward commitment, outline area 10); the template stays with the replacement NOT ticked. Area 10 BUILT 12-18, not yet released (see AFTER THAT item 3). See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -491,8 +491,37 @@ AFTER THAT, in order:
    timeline): Steph's call whether it should be. Limits: no cash-out; not
    on a linked issue; the workbook's Loan Summary sheet still lists the
    loan as issued.
-   STILL OPEN in this item: forward commitment / enhancer change (fees that
-   change at a milestone; check in with Steph first: outline slice 9).
-3. Several properties in one issue (Paddock Club & Fairways is the
-   precedent); tax flags; variable rate.
-4. Parked: the escrow that is released back.
+3. Forward commitment / the enhancer changing at a milestone (outline area
+   10; Steph's pick 12-18): BUILT 12-18, not yet released. One loan that
+   converts part-way, a block on the loan (`source.conversion`, engine
+   `app/engines/conversion.py`, FINANCIAL_MODEL 2.31): when it converts
+   (construction finished, leased up, or a set number of months), a
+   coverage floor, an optional loan-to-value limit, and a pay-down tick.
+   Each yearly fee gets "Charged when": the whole loan, until it
+   converts (letter of credit, standby), or once it has converted (the
+   permanent lender's fee). A converting loan owes its fees from day one:
+   the ones in months whose interest is pre-funded become a cost line
+   "<loan> — Fees During Construction" the sources raise. On the
+   conversion month the balance is tested against what the permanent
+   lender allows on the next twelve months of NOI; ticked, a shortfall is
+   paid in cash that month and the loan runs on smaller. The loan is
+   sized on the fees it keeps after converting. Default off: no block,
+   nothing moves. Tests: `tests/engines/test_loan_conversion.py` (14), `tests/exporters/test_financing_tables_conversion.py`,
+   the pooled case and the shared-loan sale repayment in
+   `test_pooled_issue.py`, `test_issue_summary.py`, form / drawer /
+   preset / template tests, E2E `test_debt_drawer_conversion_roundtrip`.
+   FOUND WHILE BUILDING (in the replacement that went live 12-18): on a
+   loan several properties share, the waterfall repaid the whole loan at
+   one property's fraction; harmless while every share owed the same
+   fraction, wrong once one share is paid down and another is not. Fixed
+   with this slice (`waterfall._load_payoff_fractions`).
+   Limits: no occupancy condition (the milestone stands in); an unfunded
+   forward's standby fee on a loan not yet funded is a hand-entered cost
+   line; a letter of credit larger than the bonds = raise the fee rate;
+   pre-funded fees are paid at closing, not month by month; not on a
+   linked issue (pay-down); the bond template has no conversion (it is
+   an acquisition template).
+   Not built, say if wanted: a ready-made new-construction bond template
+   (bank letter of credit while building, agency after).
+4. Still open from the outline: tax flags and variable rate (slice 10).
+5. Parked: the escrow that is released back.

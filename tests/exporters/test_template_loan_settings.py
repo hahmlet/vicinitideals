@@ -23,7 +23,9 @@ def test_a_template_drops_the_source_deals_results_and_its_propertys_figures() -
             "tax_status": "tax_exempt", "financing_group": "Agency",
             "leftover_cash": {"share_pct": 75, "share_of": "pool",
                               "fee_after": {"annual_amount": 55000, "growth_pct": 3}},
+            "conversion": {"at": "operation_stabilized", "pay_down": True},
             # From the source deal's last compute:
+            "conversion_result": {"passes": False, "paid_down": "571429"},
             "sizing_summary": {"binding": "dscr"}, "refi_test_result": {"passes": True},
             "stack_test_result": {"passes": True}, "loan_cost": {"tic_pct": 5.6},
             "coverage_by_year": [{"year": 1}], "underwriting_noi": {"underwritten_noi": 1.0},
@@ -47,6 +49,7 @@ def test_a_template_drops_the_source_deals_results_and_its_propertys_figures() -
         "tax_status": "tax_exempt", "financing_group": "Agency",
         "leftover_cash": {"share_pct": 75, "share_of": "pool",
                           "fee_after": {"annual_amount": 55000, "growth_pct": 3}},
+        "conversion": {"at": "operation_stabilized", "pay_down": True},
     }
     assert senior["carry"] == {"carry_type": "pi", "io_rate_pct": None}
     assert second["source"] == {}           # nothing but the appraisal: no block left

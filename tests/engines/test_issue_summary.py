@@ -102,3 +102,31 @@ def test_a_loan_replaced_on_each_property_is_added_up_for_the_issue():
     assert (pooled["balance"], pooled["allowed"], pooled["shortfall"]) == ("4000000", "3700000", "300000")
     assert a["replaced"]["new_loan"] == "1000000"          # the properties' own records are untouched
     assert "replaced" not in issue_summary._issue_refi([a, part("3000000", "2500000", None)])
+
+
+def test_a_loan_that_converts_on_each_property_is_added_up_for_the_issue():
+    """FOLLOWUPS 285 area 10: each property's share is tested (and paid down)
+    on its own answer; the issue shows their sum."""
+    def part(balance: str, allowed: str, noi: str, payment: str, paid_down: str | None, month: int = 24) -> dict:
+        short = max(0, int(balance) - int(allowed))
+        out = {"loan_month": month, "balance": balance, "noi": noi, "payment_annual": payment,
+               "coverage": 1.0, "dscr_min": 1.25, "allowed_dscr": allowed, "allowed_ltv": None,
+               "value": None, "allowed": allowed, "shortfall": str(short), "passes": short == 0,
+               "binding": "dscr", "noi_from": "year_after"}
+        if paid_down is not None:
+            out["paid_down"] = paid_down
+        return out
+
+    a = part("1000000", "1200000", "100000", "70000", None)
+    b = part("3000000", "2500000", "200000", "210000", "500000")
+    pooled = issue_summary._issue_conversion([a, b])
+    assert (pooled["balance"], pooled["allowed"], pooled["noi"]) == ("4000000", "3700000", "300000")
+    # Each share stands on its own test: the spare room on one does not cover the other.
+    assert pooled["shortfall"] == "500000" and pooled["passes"] is False and pooled["paid_down"] == "500000"
+    assert pooled["coverage"] == 1.07 and pooled["loan_month"] == 24
+    assert "paid_down" not in a                                    # the properties' own records are untouched
+    fine = issue_summary._issue_conversion([a, part("3000000", "3100000", "200000", "210000", None)])
+    assert fine["passes"] is True and fine["shortfall"] == "0" and "paid_down" not in fine
+    # Properties that convert in different months have no one answer; nor does a missing one.
+    assert issue_summary._issue_conversion([a, part("3000000", "2500000", "200000", "210000", None, month=30)]) is None
+    assert issue_summary._issue_conversion([a, None]) is None

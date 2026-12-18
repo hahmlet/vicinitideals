@@ -1121,6 +1121,7 @@ lender, and the rates are settings. Engine `app/engines/loan_fees.py`.
 | `rate_pct` | percent a year, > 0 (capped at 25) | — (no rate = no fee) |
 | `basis` | `outstanding` (balance at the start of the month), `original` (face amount) | `outstanding` |
 | `counts_in_coverage` | true / false | true |
+| `applies` | `always`, `until_conversion`, `from_conversion`: read only on a loan that converts (§2.31) | `always` |
 
 **Defaults change nothing.** No list, or an empty one, charges nothing and
 never enters the fee math; the DBC rebuild and every engine test pass
@@ -1160,8 +1161,7 @@ An uncounted fee changes none of those; it is only cash paid.
 (a debt service reserve covers principal and interest), the gap-fill
 lease-up carry, the interest reserve, or the bond cost measures other than
 the two keys above. A fee with its own start or end (a letter-of-credit fee
-that stops when the enhancer changes) waits for the forward-commitment
-slice.
+that stops when the enhancer changes) is §2.31.
 
 **In the app:** debt drawer → "Yearly fees charged on the loan" (five rows:
 fee, % a year, charged on, counts in coverage).
@@ -1912,7 +1912,10 @@ DSCR.
 
 **Several properties under one loan (§2.26).** Each property's share is
 replaced on its own answer; the issue's `replaced` record is their sum
-(`issue_summary._issue_refi`).
+(`issue_summary._issue_refi`). At the sale the waterfall repays what all
+the shares still owe over what all of them borrowed
+(`waterfall._load_payoff_fractions`; each property's payoff item carries its
+`principal`), so one share paid down and another not is repaid correctly.
 
 **Limits.** No cash-out: the new loan is never larger than the balance owed.
 The workbook's Loan Summary sheet still lists the loan as issued; the
@@ -1923,6 +1926,107 @@ commitment ends?" → "Also replace this loan with that new loan in the cash
 flow on that date" and "Cost of the new loan (% of it)"; after a compute the
 drawer says what the cash flow did, or that the date fell at or after the
 sale.
+
+### 2.31 A loan that converts part-way (Dec 2026, FOLLOWUPS 285)
+
+Bonds for a building still to be built stay outstanding while what stands
+behind them changes: a bank's letter of credit while it is built and leased,
+the permanent lender's backing after. One loan, with one month in which its
+fees change and its permanent lender tests it. Generic: any scheduled debt
+Source, every figure a setting. Engine `app/engines/conversion.py`.
+
+`source.conversion`:
+
+| Key | Meaning |
+|---|---|
+| `at` | the milestone it converts at: `operation_lease_up` (construction finished) or `operation_stabilized` (leased up) |
+| `after_months` | or: that many loan months after the loan starts (wins over `at`) |
+| `dscr_min` | coverage floor for the test (default: this loan's `dscr_min`, else 1.25) |
+| `ltv_pct` | optional: loan-to-value limit at conversion |
+| `cap_rate_pct` | cap rate for that value (default: `refi_cap_rate_pct`, else the exit cap rate) |
+| `pay_down` | `true`: a shortfall is paid in cash that month. Default false: the test is an output |
+
+**Defaults change nothing.** No block, or neither `at` nor `after_months`,
+and the loan does not convert: no test, no cost line, and a fee's `applies`
+(§2.17) is ignored. Not read on a bridge or a loan paid from leftover cash.
+
+**The month.** `conversion_loan_month`: `after_months`, else the milestone's
+month on the deal's timeline less the loan's start (0 when the loan starts
+at or after it). `operation_lease_up` on a timeline with no lease-up phase is
+the first stabilized month.
+
+**Fees with their own start or end.** On a converting loan a fee marked
+`until_conversion` is charged only in loan months before that month, one
+marked `from_conversion` only from it (`LoanFee.charged_in`). Everything that
+lays fees on the loan's months follows: the cash (`_loan_fee_charges`), the
+every-year coverage test (§2.8.1) and the loan cost summary (§2.16). What
+the loan is **sized** on is the fees it keeps once converted
+(`_loan_fees(permanent=True)`): the stabilized-year cap, the lender's test
+rate (§2.19), the fixed-debt payment another loan must cover and the
+reported DSCR all leave out an `until_conversion` fee.
+
+**Fees in pre-funded months.** A loan with no conversion pays fees only in
+the months it makes payments (§2.17, unchanged). A converting loan owes its
+fees from its first day: the ones that fall in months whose interest is
+pre-funded (carry `interest_reserve` or `capitalized_interest`) are added up
+on the full amount (`loan_fees.prefunded_fees`) and written as a cost line
+`<loan> — Fees During Construction` (`_write_prefunded_fee_lines`: soft
+cost, at the loan's start, basis bucket `interest_reserve`), so the sources
+raise them. The line is written before sizing and again on the sized
+amount; a change of more than a dollar asks Calculate for another pass.
+
+**The test** (`_write_conversion_tests`, after sizing; result on
+`source.conversion_result`). Balance = what is owed in the conversion month
+on the loan's own terms. NOI = the twelve months from that month in the
+debt-free projection (the lender's NOI when the loan has underwriting
+settings, §2.18; the last twelve projected months when the projection ends
+first, `noi_from: "last_projected_year"`). Payment = a year of what the
+lender counts on that balance: its paying-down test payment when the loan
+has one (§2.19), else the highest full twelve months the loan really pays
+from that month on, the fees it counts included
+(`_conversion_payment_annual`).
+
+```
+allowed by coverage = balance × NOI / dscr_min / payment        # payments move with the balance
+allowed by LTV      = NOI / cap rate × ltv_pct                  # only with ltv_pct
+allowed             = the lesser;  shortfall = max(0, balance − allowed)
+```
+
+Result keys: `loan_month`, `balance`, `noi`, `payment_annual`, `coverage`,
+`dscr_min`, `allowed_dscr`, `allowed_ltv`, `value`, `ltv_pct`,
+`cap_rate_pct`, `allowed`, `shortfall`, `passes`, `binding`, `noi_from`, and
+`paid_down` when the cash flow pays the shortfall.
+
+**The pay-down.** With `pay_down` set, a shortfall of a dollar or more, and
+the month before the sale, the result carries `paid_down`. The cash flow
+(`_pay_down_for`, `_with_pay_down`, `_book_conversion_pay_downs`) then lays
+the loan out month by month: unchanged before that month; in it the balance
+drops to `allowed` and a capital event `<loan> — paid down when it
+converted` goes out (after total project cost, so it is not a project cost);
+from it the phase the month falls in runs on the smaller balance (a
+paying-down phase plans its payments afresh on it, over its full term), and
+fees on the balance follow. The sale repays what is then owed. Not applied
+at or after the sale (the sale repays the loan) or to a member of a linked
+issue (§2.14). Sizing, the loan cost summary, the limits across the loans
+and the reported DSCR still describe the loan as it closes.
+
+**Several properties under one loan (§2.26).** Each property's share is
+tested and paid down on its own answer; the issue's record is their sum
+(`issue_summary._issue_conversion`; none when the shares convert in
+different months).
+
+**Not modelled.** An occupancy condition (the timeline's milestone stands in
+for it). A standby or commitment fee on a permanent loan that has not funded
+yet (an unfunded forward: a bank's construction loan retired by the
+permanent loan, §2.10): enter it as a cost line. A letter of credit sized
+above the bonds (principal plus some days of interest): raise the fee's
+rate. Pre-funded fees are a cost at closing, not month by month, and do not
+enter the loan cost summary.
+
+**In the app:** debt drawer → "Does this loan convert part-way (construction
+backing to permanent)?" (when, the test's three settings, the pay-down
+tick, and after a compute the answer), and "Charged when" on each yearly
+fee. The workbook's Financing Tables sheet states the test.
 
 ---
 

@@ -1314,9 +1314,10 @@ function ulTimingChanged(val) {
     <div class="form-field">
       <details {% if _fees %}open{% endif %}>
         <summary class="form-label" style="cursor:pointer">Yearly fees charged on the loan{% if _fees %} ({{ _fees | length }}){% endif %}</summary>
-        <div style="display:grid;grid-template-columns:minmax(0,2fr) 90px minmax(0,1.3fr) auto;gap:4px 8px;align-items:center;font-size:13px;margin-top:6px">
+        <div style="display:grid;grid-template-columns:minmax(0,2fr) 80px minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:4px 8px;align-items:center;font-size:13px;margin-top:6px">
           <div class="form-hint" style="margin:0">Fee</div><div class="form-hint" style="margin:0">% a year</div>
-          <div class="form-hint" style="margin:0">Charged on</div><div class="form-hint" style="margin:0">Counts in coverage</div>
+          <div class="form-hint" style="margin:0">Charged on</div><div class="form-hint" style="margin:0">Charged when</div>
+          <div class="form-hint" style="margin:0">Counts in coverage</div>
           {% for i in range(5) %}
           {%- set _f = _fees[i] if i < (_fees | length) else {} -%}
           <input class="form-input" type="text" name="source_fee_label_{{ i }}" maxlength="80"
@@ -1328,13 +1329,18 @@ function ulTimingChanged(val) {
             <option value="outstanding" {% if _f.get('basis') != 'original' %}selected{% endif %}>Balance still owed</option>
             <option value="original" {% if _f.get('basis') == 'original' %}selected{% endif %}>Original loan amount</option>
           </select>
+          <select class="form-select" name="source_fee_applies_{{ i }}" data-testid="fee-applies-{{ i }}">
+            <option value="always" {% if _f.get('applies') not in ('until_conversion', 'from_conversion') %}selected{% endif %}>The whole loan</option>
+            <option value="until_conversion" {% if _f.get('applies') == 'until_conversion' %}selected{% endif %}>Until it converts</option>
+            <option value="from_conversion" {% if _f.get('applies') == 'from_conversion' %}selected{% endif %}>Once it has converted</option>
+          </select>
           <label style="display:flex;align-items:center;gap:4px;white-space:nowrap">
             <input type="checkbox" name="source_fee_counts_{{ i }}" value="1" data-testid="fee-counts-{{ i }}"
                    {% if not _f or _f.get('counts_in_coverage') is not false %}checked{% endif %}> yes
           </label>
           {% endfor %}
         </div>
-        <div class="form-hint">Paid every month the loan makes payments, on top of interest and principal. A fee that counts in coverage is treated as debt service when the loan is sized and tested, so it makes the loan smaller. Leave the rate blank for no fee.</div>
+        <div class="form-hint">Paid every month the loan makes payments, on top of interest and principal. A fee that counts in coverage is treated as debt service when the loan is sized and tested, so it makes the loan smaller. Leave the rate blank for no fee. "Charged when" matters only on a loan that converts part-way (set that further down): a letter of credit fee stops when it converts, the permanent lender's fee can start then.</div>
       </details>
     </div>
   </div>
@@ -1524,6 +1530,70 @@ function ulTimingChanged(val) {
         <div class="form-hint" data-testid="refi-not-replaced">This loan is not replaced in the cash flow: that date is at or after the sale, so the sale repays it.</div>
         {% endif %}
         <div class="form-hint">From the last compute.{% if _rtr.get('covers_up_to_rate_pct') is not none %} On coverage alone the balance refinances at any rate up to {{ '%.2f' | format(_rtr.get('covers_up_to_rate_pct')) }}%.{% else %} On coverage alone the balance would not refinance at any rate.{% endif %}{% if _rtr.get('noi_from') == 'last_projected_year' %} The projection ends before that year, so its last year of NOI was used.{% endif %}</div>
+        {% endif %}
+      </details>
+    </div>
+  </div>
+  {# A loan that converts part-way (FOLLOWUPS 285 area 10): one loan whose
+     backing changes at a milestone; its fees follow, and the permanent
+     lender tests it then. #}
+  {%- set _cv = src.get('conversion') if src.get('conversion') is mapping else {} -%}
+  {%- set _cvr = src.get('conversion_result') if src.get('conversion_result') is mapping else none -%}
+  {%- set _cv_when = 'months' if _cv.get('after_months') is not none else (_cv.get('at') or '') -%}
+  <div class="form-row" data-testid="conversion-row">
+    <div class="form-field">
+      <details {% if _cv %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">Does this loan convert part-way (construction backing to permanent)?{% if _cv %} (on){% endif %}</summary>
+        {%- macro _cv_in(key, lbl, hint, step='0.01') %}
+        <label style="font-size:13px">{{ lbl }}
+          <input class="form-input" type="number" name="source_cv_{{ key }}" step="{{ step }}" min="0"
+                 data-testid="cv-{{ key }}" value="{{ _cv.get(key) if _cv.get(key) is not none else '' }}" placeholder="{{ hint }}">
+        </label>
+        {% endmacro -%}
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          <label style="font-size:13px">It converts
+            <select class="form-select" name="source_cv_when" data-testid="cv-when">
+              <option value="" {% if not _cv_when %}selected{% endif %}>It does not convert</option>
+              <option value="operation_lease_up" {% if _cv_when == 'operation_lease_up' %}selected{% endif %}>When construction is finished</option>
+              <option value="operation_stabilized" {% if _cv_when == 'operation_stabilized' %}selected{% endif %}>When the property is leased up (stabilized)</option>
+              <option value="months" {% if _cv_when == 'months' %}selected{% endif %}>A set number of months after it starts</option>
+            </select>
+          </label>
+          {{ _cv_in('after_months', 'Months after it starts', 'only for a set number', '1') }}
+          {{ _cv_in('dscr_min', 'Coverage floor at conversion', 'blank = this loan\'s') }}
+          {{ _cv_in('ltv_pct', 'Loan-to-value limit then (%)', 'blank = not tested') }}
+          {{ _cv_in('cap_rate_pct', 'Cap rate for that value (%)', 'blank = the deal\'s') }}
+        </div>
+        <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin-top:8px">
+          <input type="checkbox" name="source_cv_pay_down" value="1" data-testid="cv-pay_down" {% if _cv.get('pay_down') %}checked{% endif %}>
+          If the loan is larger than that test allows, pay it down in cash that month
+        </label>
+        <div class="form-hint">For bonds or a loan that stay in place while the building is built and leased, with a bank standing behind them first and the permanent lender after. Choosing when it converts does three things. A yearly fee above can stop or start that month. The loan's fees run from its first day: the ones that fall while its interest is paid from the budget are added to the budget as "Fees During Construction". And on that month the balance is tested against what the permanent lender allows on the next twelve months of NOI. The test alone moves nothing; ticked, a shortfall is paid in cash that month and the loan runs on smaller.</div>
+        {% if _cvr %}
+        <table data-testid="conversion-result" style="font-size:13px;margin-top:6px;border-collapse:collapse">
+          <tr><td style="padding:1px 16px 1px 0">Owed when it converts (loan month {{ (_cvr.get('loan_month') or 0) | int + 1 }})</td><td style="text-align:right">{{ (_cvr.get('balance') or 0) | float | currency }}</td></tr>
+          <tr><td style="padding:1px 16px 1px 0">NOI in the twelve months after</td><td style="text-align:right">{{ (_cvr.get('noi') or 0) | float | currency }}</td></tr>
+          <tr><td style="padding:1px 16px 1px 0">A year of its payments as the lender counts them{% if _cvr.get('coverage') is not none %} (coverage {{ '%.2f' | format(_cvr.get('coverage')) }}x){% endif %}</td><td style="text-align:right">{{ (_cvr.get('payment_annual') or 0) | float | currency }}</td></tr>
+          {% if _cvr.get('allowed_dscr') is not none %}
+          <tr><td style="padding:1px 16px 1px 0">Loan that coverage allows (at {{ '%.2f' | format(_cvr.get('dscr_min') or 0) }}x)</td><td style="text-align:right">{{ (_cvr.get('allowed_dscr') or 0) | float | currency }}</td></tr>
+          {% endif %}
+          {% if _cvr.get('allowed_ltv') is not none %}
+          <tr><td style="padding:1px 16px 1px 0">Loan that loan-to-value allows ({{ '%g' | format(_cvr.get('ltv_pct') or 0) }}% of {{ (_cvr.get('value') or 0) | float | currency }})</td><td style="text-align:right">{{ (_cvr.get('allowed_ltv') or 0) | float | currency }}</td></tr>
+          {% endif %}
+          <tr style="font-weight:600;border-top:1px solid var(--border)">
+            {% if _cvr.get('passes') %}
+            <td style="padding:2px 16px 1px 0">It converts in full, with this much to spare</td><td style="text-align:right">{{ (((_cvr.get('allowed') or 0) | float) - ((_cvr.get('balance') or 0) | float)) | currency }}</td>
+            {% else %}
+            <td style="padding:2px 16px 1px 0;color:var(--danger, #b91c1c)">It is too large to convert in full: short by</td><td style="text-align:right;color:var(--danger, #b91c1c)">{{ (_cvr.get('shortfall') or 0) | float | currency }}</td>
+            {% endif %}
+          </tr>
+        </table>
+        {% if ((_cvr.get('paid_down') or 0) | float) > 0 %}
+        <div class="form-hint" data-testid="conversion-paid-down" style="color:var(--text, inherit)">In the cash flow {{ (_cvr.get('paid_down') or 0) | float | currency }} is paid down in cash that month and the loan runs on at {{ (((_cvr.get('balance') or 0) | float) - ((_cvr.get('paid_down') or 0) | float)) | currency }}.</div>
+        {% elif _cv.get('pay_down') and not _cvr.get('passes') %}
+        <div class="form-hint" data-testid="conversion-not-paid-down">Nothing is paid down in the cash flow: that month is at or after the sale (the sale repays the loan), or the loan is paid as part of a linked issue.</div>
+        {% endif %}
+        <div class="form-hint">From the last compute{% if _iss %}, all properties together{% endif %}.{% if _cvr.get('noi_from') == 'last_projected_year' %} The projection ends before a full year after that month, so its last year of NOI was used.{% endif %}</div>
         {% endif %}
       </details>
     </div>
