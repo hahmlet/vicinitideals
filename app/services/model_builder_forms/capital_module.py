@@ -472,6 +472,10 @@ async def save_capital_module(
         # the sponsor earnings table. Unticked = not stored.
         if form.get("source_held_by_sponsor") in ("1", "on", "true"):
             source_d["held_by_sponsor"] = True
+        # The operating reserve is borrowed in full and handed back when this
+        # loan is paid off (app/engines/cashflow._hold_reserve_until_payoff).
+        if form.get("source_reserve_returned_at_payoff") in ("1", "on", "true"):
+            source_d["reserve_returned_at_payoff"] = True
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -651,7 +655,7 @@ async def save_capital_module(
                 for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees",
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
                            "tax_status", "financing_group", "placeholder_note",
-                           "held_by_sponsor") + _COVERAGE_KEYS:
+                           "held_by_sponsor", "reserve_returned_at_payoff") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Set when the loan came with a saved template, never by the form.

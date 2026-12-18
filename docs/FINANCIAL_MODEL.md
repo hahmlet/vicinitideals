@@ -1615,6 +1615,42 @@ in the same month. A loan's result keys (`sizing_summary`,
 `stack_test_result`, `loan_cost`) hold the last property computed.
 `total_project_cost` in the waterfall reads one property's outputs row.
 
+### 2.27 A reserve held with a loan and handed back (Dec 2026, FOLLOWUPS 285)
+
+**Today (no loan marked), unchanged.** The Operating Reserve is a cost the
+sources cover, but it is "balance-only": the cash flow never pays it out
+and never returns it. Only the months that run short draw money, so
+sources raised exceed money spent by the unspent reserve, and the
+waterfall leaves the last loan in the stack drawn for that much less (it
+earns no interest on it and is not repaid it).
+
+**With a loan marked `source.reserve_returned_at_payoff: true`** (Steph
+12-17: "Return it at the end of the Term of the bond. This may be sale, may
+be a refinance, we don't care."): after a property's monthly rows are
+built, `_hold_reserve_until_payoff` works out the unspent part,
+
+`held = min(Operating Reserve line, all non-exit costs - sum of the short months)`
+
+and, when it is at least $1, books two capital events: "Operating Reserve
+- deposit held" (outflow) in the first month and "Operating Reserve -
+handed back" (inflow) in the sale month (the last month when there is no
+sale). Net cash flow moves by the same amounts; nothing else does. Every
+source is then drawn in full at closing, as bonds issued at closing are,
+and the reserve reaches the waterfall with the sale proceeds. Total project
+cost is taken before the deposit, so it is not counted as spending. Sizing
+is untouched. One marked loan is enough; it says where the reserve sits,
+not how much. Each property of a multi-property deal holds and returns its
+own.
+
+**Not modelled.** A refinance that retires the marked loan before the
+sale: the reserve still returns in the sale month. Other reserves (lease-up,
+interest, deficit) are not returned. `cumulative_cash_flow` (the capital
+balance) is left as it was.
+
+**In the app:** debt drawer → Amount → "The operating reserve is held with
+this loan...". Presets and templates keep it; the bond template marks its
+senior bonds.
+
 ---
 
 ## 3. Reserves

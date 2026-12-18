@@ -1291,6 +1291,13 @@ async def _compute_project_cashflow(
         session.add_all(draw_event_rows)
 
     total_project_cost = _calculate_total_project_cost(line_item_rows)
+    # A reserve held with a loan and handed back when it is paid off
+    # (FOLLOWUPS 285). After the cost total above, so the deposit is not
+    # counted as spending.
+    _hold_reserve_until_payoff(
+        deal_uuid, capital_modules, use_lines, cash_flow_rows,
+        net_cash_flow_series, line_item_rows,
+    )
     # equity_required = the funding gap this project's equity must fill =
     # max(0, Σ UseLine.amount (excluding exit phase) − Σ debt module
     # principal via junction overlay). Uses Σ Uses, NOT TPC: the S&U panel
@@ -2501,6 +2508,69 @@ def _is_debt_cm(m: object) -> bool:
     """Return True if the capital module is a debt instrument (vehicle_type == "debt")."""
     vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
     return vt == "debt"
+
+def _reserve_holding_loan(capital_modules: list):
+    """The loan the operating reserve is held with, or None (the default)."""
+    for m in capital_modules:
+        if _is_debt_cm(m) and (getattr(m, "source", None) or {}).get("reserve_returned_at_payoff"):
+            return m
+    return None
+
+
+def _hold_reserve_until_payoff(
+    deal_uuid, capital_modules: list, use_lines: list, cash_flow_rows: list,
+    net_cash_flow_series: list, line_item_rows: list,
+) -> Decimal:
+    """Borrow the operating reserve in full and hand it back at the end.
+
+    Today (no loan marked): the Operating Reserve is a cost the sources
+    cover, but the cash flow only spends what the short months need, so the
+    rest is never drawn (the waterfall leaves the last loan under-drawn).
+
+    With a loan marked ``source.reserve_returned_at_payoff``: the part the
+    cash flow never spends - the smaller of the Operating Reserve line and
+    (all non-exit costs less every month's shortfall) - goes out in the
+    first month as a deposit and comes back in the sale month (the last
+    month when there is no sale). Every source is then drawn in full, as
+    bonds issued at closing are. Mutates the rows; returns the amount."""
+    if not cash_flow_rows or _reserve_holding_loan(capital_modules) is None:
+        return ZERO
+    reserve = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if getattr(ul, "label", "") == "Operating Reserve"),
+        ZERO,
+    )
+    costs = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if str(getattr(ul.phase, "value", ul.phase) or "") != "exit"),
+        ZERO,
+    )
+    shortfalls = sum(
+        (-_to_decimal(r.net_cash_flow) for r in cash_flow_rows if _to_decimal(r.net_cash_flow) < ZERO),
+        ZERO,
+    )
+    held = _q(min(reserve, costs - shortfalls))
+    if held < ONE:
+        return ZERO
+    first = cash_flow_rows[0]
+    last = next(
+        (r for r in cash_flow_rows if r.period_type == PeriodType.exit), cash_flow_rows[-1]
+    )
+    if last is first:
+        return ZERO
+    for row, sign, label, direction in (
+        (first, -1, "Operating Reserve — deposit held", "outflow"),
+        (last, 1, "Operating Reserve — handed back", "inflow"),
+    ):
+        row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + sign * held)
+        idx = cash_flow_rows.index(row)
+        net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) + sign * held)
+        line_item_rows.append(_expense_line_item(
+            deal_uuid, row.period, LineItemCategory.capital_event, label, held,
+            {"phase": row.period_type.value, "direction": direction, "detail": "reserve_held"},
+        ))
+    return held
+
 
 def _is_gap_junior(module) -> bool:
     """An engine-sized loan paid from leftover cash: it has no payment to

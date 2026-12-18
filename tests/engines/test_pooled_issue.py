@@ -35,7 +35,7 @@ FEE = {"label": "Administrator fee", "annual_amount": 12000, "growth_pct": 3}
 FIRST, SECOND = (8, D("2500000")), (16, D("5000000"))
 
 
-def _loans(dm_id) -> list[CapitalModule]:
+def _loans(dm_id, reserve_back: bool = False) -> list[CapitalModule]:
     def debt(label, pos, **source):
         return CapitalModule(
             scenario_id=dm_id, label=label, vehicle_type=VehicleType.debt.value, stack_position=pos,
@@ -45,7 +45,8 @@ def _loans(dm_id) -> list[CapitalModule]:
             active_phase_start="acquisition", active_phase_end="exit",
         )
     return [
-        debt("Senior", 1, auto_size=True, dscr_min=1.25, ltv_pct=65),
+        debt("Senior", 1, auto_size=True, dscr_min=1.25, ltv_pct=65,
+             **({"reserve_returned_at_payoff": True} if reserve_back else {})),
         debt("Mezzanine", 2, auto_size=False, amount_pct_of_price=15.25, par_round_to=5000,
              finance_cost_pct=0, interest_rate_pct=7.5,
              leftover_cash={**POOL, "pays": "interest", "fee_after": dict(FEE)}),
@@ -94,7 +95,7 @@ async def _second_property(session, dm, opp, units: int) -> Project:
 
 
 async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
-                found_money: dict[int, str] | None = None) -> dict:
+                found_money: dict[int, str] | None = None, reserve_back: bool = False) -> dict:
     """A deal with the given properties under one set of loans, computed
     twice and run through the waterfall. Returns what the loans came to."""
     org, user = await seed_org(session)
@@ -109,7 +110,7 @@ async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
     projects = [first]
     for more_units, _p in properties[1:]:
         projects.append(await _second_property(session, dm, opp, more_units))
-    modules = _loans(dm.id)
+    modules = _loans(dm.id, reserve_back)
     session.add_all(modules)
     for project, (_u, price) in zip(projects, properties):
         session.add(UseLine(project_id=project.id, label="Purchase", amount=price,
@@ -234,3 +235,41 @@ async def test_found_money_is_counted_once_for_each_property_that_has_it(
     paid_plain = sum((D(r["total"]) for r in plain["yearly"]["paid"]), D("0"))
     assert _close(paid - paid_plain, D("2000"), "12")
     assert abs(D(with_money["yearly"]["left_total"])) <= 12
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_a_reserve_held_with_a_loan_is_borrowed_in_full_and_handed_back(
+    session: AsyncSession,
+) -> None:
+    """Steph 12-17: the unspent reserve comes back when the bond is paid
+    off. Unmarked (the default) nothing changes; marked, every loan is drawn
+    in full at closing and the reserve returns in the sale month - for one
+    property and for two under one issue."""
+    plain = await _deal(session, [FIRST])
+    held = await _deal(session, [FIRST], reserve_back=True)
+    assert held["amount"] == plain["amount"] and held["uses"] == plain["uses"]   # sizes nothing
+
+    def row(deal, kind):
+        return next(r for r in deal["yearly"]["available"] if r["kind"] == kind)
+
+    # Unmarked: less is put in than the costs (the unspent reserve is never
+    # drawn). Marked: every dollar of the costs is put in.
+    assert D(row(plain, "put_in")["total"]) < plain["uses"] - 1000
+    assert _close(D(row(held, "put_in")["total"]), held["uses"], "2")
+    unspent = held["uses"] - D(row(plain, "put_in")["total"])
+    # It goes out in year 1 and comes back in the sale year: nothing net.
+    assert _close(D(row(held, "one_time")["total"]), D(row(plain, "one_time")["total"]), "2")
+    assert _close(D(row(held, "one_time")["by_year"][0]),
+                  D(row(plain, "one_time")["by_year"][0]) - unspent, "2")
+    # The last loan in the stack is now lent in full, so it is repaid more.
+    assert held["paid"]["Sponsor piece"] > plain["paid"]["Sponsor piece"] + 1000
+    assert _close(held["paid"]["Senior"], plain["paid"]["Senior"])
+    assert _close(held["paid"]["Mezzanine"], plain["paid"]["Mezzanine"], "5")
+
+    # Two properties under one issue: each holds and returns its own.
+    held_b = await _deal(session, [SECOND], reserve_back=True)
+    pooled = await _deal(session, [FIRST, SECOND], reserve_back=True)
+    assert _close(D(row(pooled, "put_in")["total"]), pooled["uses"], "3")
+    for label in ("Senior", "Mezzanine", "Sponsor piece"):
+        assert _close(pooled["paid"][label], held["paid"][label] + held_b["paid"][label], "5"), label

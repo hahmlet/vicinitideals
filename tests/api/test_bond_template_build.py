@@ -198,11 +198,12 @@ async def test_the_built_deal_shows_what_the_sponsors_side_receives(session):
 
     lent = {r["label"]: r for r in table["paid_in"]}
     assert set(lent) == {"Lent as Subordinate bonds (sponsor's affiliate)"}   # the owner put in nothing
-    # What the waterfall drew on it: its amount less the part of the operating
-    # reserve the cash flow never spends (said in a note).
+    # The template holds the operating reserve with the senior bonds, so every
+    # loan is drawn in full (bonds are issued in full at closing): the sponsor
+    # piece is lent at its whole amount and nothing is "never drawn".
     drawn = Decimal(lent["Lent as Subordinate bonds (sponsor's affiliate)"]["total"])
-    assert Decimal("0") < drawn < Decimal(str(sponsor_piece.source["amount"]))
-    assert any("treated as never drawn" in n for n in table["notes"])
+    assert abs(drawn - Decimal(str(sponsor_piece.source["amount"]))) <= 1
+    assert not any("treated as never drawn" in n for n in table["notes"])
     assert Decimal(table["net_total"]) == (
         Decimal(table["received_total"]) - Decimal(table["paid_in_total"]))
 
@@ -231,3 +232,41 @@ async def test_the_built_deal_shows_what_the_sponsors_side_receives(session):
     assert Decimal(kinds["scheduled_loans"]["by_year"][2]) < 0       # a mid-hold year pays the senior
     assert Decimal(kinds["one_time"]["by_year"][2]) == 0             # and has nothing one-time
     assert 'data-testid="yearly-cash"' in resp.text and "Cash to hand out" in resp.text
+
+
+@pytest.mark.asyncio
+async def test_the_operating_reserve_is_borrowed_in_full_and_handed_back_at_the_sale(session):
+    """Steph 12-17: "Return it at the end of the Term of the bond. This may be
+    sale, may be a refinance, we don't care." The part of the reserve the cash
+    flow never spends goes out at closing and comes back in the sale month."""
+    from app.models.cashflow import CashFlow, CashFlowLineItem
+
+    _org, _user, project = await _build(session)
+    sid = project.scenario_id
+    items = {li.label: li for li in (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == sid,
+        CashFlowLineItem.label.like("Operating Reserve%")))).scalars()}
+    deposit, back = items["Operating Reserve — deposit held"], items["Operating Reserve — handed back"]
+    held = Decimal(str(deposit.net_amount))
+    assert held > 0 and Decimal(str(back.net_amount)) == held
+    rows = list((await session.execute(
+        select(CashFlow).where(CashFlow.scenario_id == sid).order_by(CashFlow.period))).scalars())
+    assert deposit.period == rows[0].period and back.period == rows[-1].period
+    assert getattr(rows[-1].period_type, "value", rows[-1].period_type) == "exit"
+
+    # Money put in over the life of the deal is now every dollar of the costs.
+    uses = sum((Decimal(str(u.amount or 0)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project.id))).scalars()), Decimal("0"))
+    reserve = next(Decimal(str(u.amount)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project.id))).scalars()
+        if u.label == "Operating Reserve")
+    put_in = sum((-Decimal(str(r.net_cash_flow)) for r in rows if r.net_cash_flow < 0), Decimal("0"))
+    assert abs(put_in - uses) <= 1
+    assert held <= reserve
+    # The cost total the deal reports is unchanged by the deposit.
+    out = (await session.execute(
+        select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
+    spent = sum((Decimal(str(li.net_amount)) for li in (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == sid, CashFlowLineItem.category == "capital_event"))).scalars()
+        if (li.adjustments or {}).get("direction") == "outflow"), Decimal("0"))
+    assert abs(Decimal(str(out.total_project_cost)) - (spent - held)) <= 1

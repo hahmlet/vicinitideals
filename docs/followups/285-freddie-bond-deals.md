@@ -422,6 +422,14 @@ payoff is unchanged; but its found money (two properties: $92,891 in month
 Calculate, where before it was one property's amount once per row. Told
 Steph.
 
+RESERVE RULING, Steph 12-17 (question tool, second ask): "Return it at
+the end of the Term of the bond. This may be sale, may be a refinance, we
+don't care." Built as a tick on a loan (`reserve_returned_at_payoff`), off
+by default, on for the template's senior bonds; FINANCIAL_MODEL 2.27;
+tests in `test_pooled_issue.py` and the Build test. Gap left: a refinance
+that retires the marked loan before a sale still returns the reserve at
+the sale.
+
 Build order: (1) DONE, above;
 (2) fix what it shows, smallest change first; (3) per-property results +
 whole-issue summary on the loan; (4) the add-a-property path and Build

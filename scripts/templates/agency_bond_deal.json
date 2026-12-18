@@ -68,7 +68,8 @@
           },
           "tax_status": "tax_exempt",
           "financing_group": "Senior lender",
-          "placeholder_note": "Rate, yearly fees, the lender's NOI rules, the sizing tests and the limits are placeholders from the 4252 Crenshaw precedent and the Freddie Mac Guide. Replace them when a lender quotes."
+          "placeholder_note": "Rate, yearly fees, the lender's NOI rules, the sizing tests and the limits are placeholders from the 4252 Crenshaw precedent and the Freddie Mac Guide. Replace them when a lender quotes.",
+          "reserve_returned_at_payoff": true
         },
         "carry": {
           "schedule": [

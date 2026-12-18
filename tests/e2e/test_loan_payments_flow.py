@@ -399,6 +399,8 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     assert not page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
     page.check(f'{_D} [data-testid="lc-fee-to-sponsor"]')
     page.check(f'{_D} [data-testid="held-by-sponsor"]')
+    assert not page.locator(f'{_D} [data-testid="reserve-returned"]').is_checked()
+    page.check(f'{_D} [data-testid="reserve-returned"]')
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -419,6 +421,7 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()
     assert page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
     assert page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="reserve-returned"]').is_checked()
 
 
 def test_debt_drawer_amount_mode_roundtrip(logged_in_page: Page, base_url: str) -> None:

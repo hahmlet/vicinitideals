@@ -1113,8 +1113,11 @@ async def test_debt_drawer_marks_a_loan_and_a_fee_as_the_sponsors(
     assert 'data-testid="held-by-sponsor"' in html and 'data-testid="lc-fee-to-sponsor"' in html
     assert 'data-testid="held-by-sponsor"\n               checked' not in html
 
-    src = await save(source_held_by_sponsor="1", source_leftover_fee_to_sponsor="1")
+    assert 'data-testid="reserve-returned"' in html
+    src = await save(source_held_by_sponsor="1", source_leftover_fee_to_sponsor="1",
+                     source_reserve_returned_at_payoff="1")
     assert src["held_by_sponsor"] is True
+    assert src["reserve_returned_at_payoff"] is True
     assert src["leftover_cash"]["fee_after"]["to_sponsor"] is True
     assert src["leftover_cash"]["share_of"] == "pool"
     html = await drawer()
@@ -1123,5 +1126,5 @@ async def test_debt_drawer_marks_a_loan_and_a_fee_as_the_sponsors(
 
     # Unticked on a later save: both marks go.
     src = await save()
-    assert "held_by_sponsor" not in src
+    assert "held_by_sponsor" not in src and "reserve_returned_at_payoff" not in src
     assert "to_sponsor" not in src["leftover_cash"]["fee_after"]
