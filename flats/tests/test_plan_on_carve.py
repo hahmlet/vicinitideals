@@ -46,6 +46,7 @@ from flats.tests.test_quadfit_bridge import (  # noqa: E402
     walled,
 )
 from flats.tests.test_split_zone import D, W, big_row  # noqa: E402
+from flats.tests.test_shown_green_gates import held_on_its_own, triage_only_yellow  # noqa: E402
 
 pytestmark = pytest.mark.unit
 
@@ -160,6 +161,16 @@ def test_a_lane_on_the_carve_holds_the_lot_yellow(corpus, policies) -> None:  # 
     assert CLOSER_LOOK_PLAN_ON_CARVE in got.signed.reasons
 
 
+def test_a_map_green_lot_whose_triage_is_not_green_is_measured(corpus, policies) -> None:  # noqa: F811
+    """GREEN on the map, its triage not: measured now (court-setback lane
+    2026-12-17; the lost-green-fix read's never-measured gates)."""
+    lot, s = _green(corpus, policies, EAST)
+    lane = _box(X0 + W - 14, Y0 + 20, X0 + W - 2, Y0 + 100)
+    got = plan_on_carve_checked(_with(triage_only_yellow(s), lane=lane, court=None, building=None), lot)
+    assert carve_flags(got)
+    assert got.signed.colour is flag_plan.Colour.yellow and got.screening.colour is flag_plan.Colour.yellow
+
+
 def test_a_court_or_building_on_the_carve_is_held_too(corpus, policies) -> None:  # noqa: F811
     lot, s = _green(corpus, policies, EAST)
     for part in ("court", "building"):
@@ -212,11 +223,9 @@ def test_a_lot_no_carve_touches_is_not_asked(corpus, policies) -> None:  # noqa:
 def test_a_lot_that_is_not_green_is_untouched(corpus, policies) -> None:  # noqa: F811
     lot, s = _green(corpus, policies, EAST)
     for colour in (Triage.yellow, Triage.red):
-
-        def held(x):
-            return dataclasses.replace(x, triage=colour)
-
-        x = dataclasses.replace(s, screening=held(s.screening), signed=held(s.signed))
+        # Held on its own, on the map too: a lot only its triage holds is
+        # measured (test_a_map_green_lot_whose_triage_is_not_green_is_measured).
+        x = held_on_its_own(s, colour, PLAN_ON_CARVE, CLOSER_LOOK_PLAN_ON_CARVE)
         x = _with(x, lane=_box(X0 + W - 14, Y0, X0 + W - 2, Y0 + 80))
         assert plan_on_carve_checked(x, lot) is x
         assert plan_on_carve_checked(dataclasses.replace(x, drawing=None), lot).signed.triage is colour
@@ -480,11 +489,8 @@ def test_a_named_carve_touching_with_no_carved_ground_is_held(corpus, policies) 
     assert "no carved ground was measured" in flag.source
     assert CROSSING_BY_KEY["fema_floodway"].words in flag.source
     assert got.signed.triage is Triage.yellow and got.screening.triage is Triage.yellow
-    # A lot that is not GREEN is untouched.
-    def yellow(x):
-        return dataclasses.replace(x, triage=Triage.yellow)
-
-    not_green = dataclasses.replace(plan, screening=yellow(plan.screening), signed=yellow(plan.signed))
+    # A lot that is not GREEN, on its triage or the map, is untouched.
+    not_green = held_on_its_own(plan, Triage.yellow, PLAN_ON_CARVE, CLOSER_LOOK_PLAN_ON_CARVE)
     assert plan_on_carve_checked(not_green, held) is not_green
 
 

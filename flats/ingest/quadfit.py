@@ -7595,7 +7595,7 @@ def plan_on_carve_checked(s: Screened, lot: QuadfitLot) -> Screened:
     uncarved = carve is None or carve.is_empty
     if uncarved and not named:
         return s
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     from shapely.geometry import Polygon
 
@@ -7716,7 +7716,7 @@ def corner_radius_checked(s: Screened, lot: QuadfitLot) -> Screened:
     read, is held too (unmeasured = the conservative answer). A lot whose
     layer states no corner dedication, a lot that is not on a corner, and a
     lot that is not GREEN on either reading are not asked."""
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     rule = corner_radius.rule_for(lot.layer_id)
     if rule is None or lot.lot_geom is None or lot.edges is None:
@@ -7805,7 +7805,7 @@ def springwater_checked(s: Screened, lot: QuadfitLot) -> Screened:
     off = lot.corridor_off
     if off is None or off.is_empty:
         return s
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     from shapely.geometry import Polygon
 
@@ -7966,7 +7966,7 @@ def plan_parking_checked(s: Screened, lot: QuadfitLot) -> Screened:
                 building = building.buffer(0)
     on: list[str]
     if building is None or not plan or not plan.get("court") or len(plan["court"]) < 4:
-        if Triage.green not in (s.screening.triage, s.signed.triage):
+        if not _shown_green(s):
             return s
         on = ["no fitting building and court drawn"]
     else:
@@ -8368,7 +8368,7 @@ def drive_street_checked(s: Screened, lot: QuadfitLot) -> Screened:
     lot toward GREEN."""
     from flats.fit.front_drive import DRIVE_FT, _poly, _width, reaches_street
 
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     plan = s.drawing
     if not plan or not plan.get("fits"):
@@ -12460,7 +12460,7 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
     strip = lot_line_buffer_ft(s.rules)
     if strip <= 0:
         return s
-    if Triage.green not in (s.screening.triage, s.signed.triage):
+    if not _shown_green(s):
         return s
     plan = s.drawing
     if not plan or not plan.get("fits"):
@@ -15808,6 +15808,18 @@ def _map_green(s: Screened) -> bool:
     show green whatever its triage reads (a minimum density missed is a
     flag below the line, not a wall: FOLLOWUPS 49(a))."""
     return flag_plan.Colour.green in (s.screening.colour, s.signed.colour)
+
+
+def _shown_green(s: Screened) -> bool:
+    """Whether the lot could be shown GREEN: GREEN on either reading's triage
+    or on the map's colour (:func:`_map_green`). The gate of every
+    end-of-chain check that holds a GREEN (court-setback lane, 2026-12-17,
+    after the lost-green-fix read): a lot GREEN on the map whose triage is
+    not (a corner or flag lot's assumed fact lowered below the line, a
+    minimum density missed) was skipped by checks that read the triage
+    only, and so was never measured -- 1,302 such lots in run 146. Asked
+    of those too, a check can only lower a colour."""
+    return Triage.green in (s.screening.triage, s.signed.triage) or _map_green(s)
 
 
 def drawing_for(

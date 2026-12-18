@@ -48,8 +48,10 @@ from flats.ingest.quadfit import (
     strip_drawn_reading,
     strip_drive_checked,
 )
+from flats.score import flags as flag_plan
 from flats.score.screen import CLOSER_LOOK_DRIVE_STRIP, DRIVE_STRIP_CHECK, Triage
 from flats.tests.test_quadfit_bridge import X0, Y0, corpus, pod, policies, row  # noqa: F401
+from flats.tests.test_shown_green_gates import held_on_its_own, triage_only_yellow
 
 pytestmark = pytest.mark.unit
 
@@ -184,14 +186,23 @@ def test_a_place_with_no_strip_designed_in_is_not_asked(corpus, policies) -> Non
 
 
 def test_a_yellow_or_red_lot_is_left_as_it_is(corpus, policies) -> None:  # noqa: F811
+    """Held on something of its own (a flag at the yellow line, a bind): not
+    GREEN on its triage or on the map, so not asked."""
     lot, s = _washco(corpus, policies, width=100.0, building_x0=15.9)
     for colour in (Triage.yellow, Triage.red):
-        held = dataclasses.replace(
-            s,
-            screening=dataclasses.replace(s.screening, triage=colour),
-            signed=dataclasses.replace(s.signed, triage=colour),
-        )
+        held = held_on_its_own(s, colour, DRIVE_STRIP_FLAG, CLOSER_LOOK_DRIVE_STRIP)
         assert strip_drive_checked(held, lot, policies[0]) is held
+
+
+def test_a_map_green_lot_whose_triage_is_not_green_is_measured(corpus, policies) -> None:  # noqa: F811
+    """GREEN on the map, its triage not (a lowered fact): measured now
+    (court-setback lane 2026-12-17; the lost-green-fix read's never-measured
+    gates). Before, it stood GREEN with its drive 1.1 ft into the strip."""
+    lot, s = _washco(corpus, policies, width=100.0, building_x0=15.9)
+    out = strip_drive_checked(triage_only_yellow(s), lot, policies[0])
+    for x in (out.screening, out.signed):
+        assert x.colour is flag_plan.Colour.red
+        assert DRIVE_STRIP_CHECK in [b.check for b in x.binds]
 
 
 def test_unmeasurable_is_never_green(corpus, policies) -> None:  # noqa: F811
