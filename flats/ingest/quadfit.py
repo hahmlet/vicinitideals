@@ -10397,8 +10397,10 @@ def l_next_worth(rect: Screened, ell: Screened | None) -> bool:
     (an L the plan does not draw, :func:`l_court_drawn`) or only checks
     where the L stands decides (:data:`L_NEXT_CHECKS`: the hose's route,
     the court's ground and shape, the street frontage, steep ground, the
-    plan drawn there). An L refused on anything else -- a height, the lot's
-    size, the use, a red flag -- is refused on every L."""
+    plan drawn there) -- or nothing but the room its doors' steps have
+    there (:func:`_l_placement_refused`). An L refused on anything else --
+    a height, the lot's size, the use, a red flag -- is refused on every
+    L."""
     if ell is None or ell.fit is None or ell.fit.court_across_ft is None:
         return False
     if not court_short(rect) or l_court_kept(rect, ell) is ell:
@@ -10408,11 +10410,26 @@ def l_next_worth(rect: Screened, ell: Screened | None) -> bool:
 
 def _l_placement_refused(ell: Screened) -> bool:
     """Whether the L ``ell`` stands on was refused only where it stands
-    (:func:`l_next_worth`): undrawn, or failing only :data:`L_NEXT_CHECKS`."""
+    (:func:`l_next_worth`): undrawn, failing only :data:`L_NEXT_CHECKS`, or
+    failing no check and bound only on its steps' room
+    (:data:`flats.ingest.foundation_cap.STAIR_CHECK`).
+
+    The steps' room is a bind the foundation pass adds, not a check
+    (:func:`flats.ingest.foundation_cap.no_room`), so an L RED only there
+    failed nothing, read here as refused on every L, and the rectangle's
+    court miss stood (lost-green-fix 2026-12-17, the rel20 move read's F3:
+    29 lots lost their L court when rel20 began reading the steps against
+    the drive to the street and the required yards; 2S126CA04100's L was
+    RED on a back door's steps 0.7 ft into a yard). Where the steps land is
+    where that L's building and court stand: another court fix or
+    orientation stands them elsewhere."""
     if not l_court_drawn(ell.drawing):
         return True
     fails = _fails(ell)
-    return bool(fails) and fails <= L_NEXT_CHECKS
+    if fails:
+        return fails <= L_NEXT_CHECKS
+    binds = {b.check for x in (ell.screening, ell.signed) for b in x.binds}
+    return bool(binds) and binds <= {foundation_cap.STAIR_CHECK}
 
 
 def l_court_next(
