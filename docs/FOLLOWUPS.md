@@ -163,6 +163,7 @@ the full one.)
 
 ## 2. Waiting on Steph
 
+291. [Claude] [Steph: yes/no] [scan: NO] **Move reads on the API batch tier, paid from the monthly credit** -- offered 12-18: per-lot packets built on 137, Opus batch ~$0.10/lot (~$35 a rel20-sized read); frees subscription usage, adds up to 24 h wait. [file](followups/291-move-read-on-api-batch.md)
 
 259. [Claude] [scan: NO] **Claude Duet project, ends 2027-01-07 (credits expire; Steph re-evaluates)** -- the "Claude Duet credits" session is the Duet Support Agent: hands Duet work, tracks it (../vicinitideals-worktrees/duet-tracker.md), takes Duet-shaped tasks from the PDA; send Duet everything it can do. Live: price seed, question batches (triage done), document hunts (public web, contact no one). [file](followups/259-claude-duet-credits.md)
 252. [Claude] [Steph: later] [scan: YES -- toward green] **Fewer or no parking stalls where street parking is freely available** -- Steph 12-09: will consider, highly location-dependent; LATER. Trial 219 ceiling: 2,982 of 4,186 near-miss reds not red with no parking. [file](followups/252-reduced-parking-by-location.md)
