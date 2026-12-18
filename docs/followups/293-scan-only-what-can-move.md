@@ -31,3 +31,18 @@ Proposal (offered 12-18):
 - (c) An early stop inside the screen for placement-free reds (item 289).
 
 Status: OFFERED; Steph deciding the thresholds.
+
+**STEPH 2026-12-18 DECIDED (question tool, after the data above):**
+1. **Sleeping reds from a fit miss over 10 ft.** A lot that is RED with fit as the deciding reason and fit_slack_ft below -10 sleeps.
+   - It is skipped by full scans and by main-path change scans.
+   - A change that reaches its place or zone (reach scope) wakes it.
+   - A full sweep of every lot runs every 3 months.
+   - Basis: about 42% of scan time; recovery over rel16->rel20 was 0.5-0.8% past 20 ft and about 3.5% at 10-20 ft.
+2. **Current use counts for big lots.** Lots of 1 acre or more whose occupancy label is `larger` (apartments, commercial, church, school...) go GREY: on hold for a future multi-building plan, not scanned, keeping their current colour on the map, marked on hold.
+   - Vacant, teardown, house and unclear big lots keep being scanned.
+   - Measured: 5,365 lots, 12.1% of time, 243 greens.
+3. **Churches are excepted and tagged first.** Big church lots are of interest because churches divest land (Steph 2026-10-06 kept churches screened).
+   - Tag church land from public map data (OSM amenity=place_of_worship, the same >=50% share rule as the institutional layer).
+   - Add a "church land" tag Steph can filter on.
+   - Tagged church lots are never grey. Order: build the tag, then turn on grey.
+Status: BUILDING (lane sleep-grey-293).
