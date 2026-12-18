@@ -1607,6 +1607,32 @@ same number as before.
 **What one issue has only one of.** The fee behind a junior loan (§2.21)
 is one fee for the issue, where two separate deals would each pay one.
 
+**The loan's amount is the sum, and now stays the sum (fixed Dec 2026).**
+After the last property's pass `compute_cash_flows` sets a shared loan's
+`source["amount"]` to the sum of the properties' shares. That write was
+never flushed, the session does not flush on its own, and the waterfall
+(which Calculate runs next, in the same transaction) reloads every loan
+from the database: so in a real Calculate the loan kept the LAST property's
+share as its amount. Every live several-property deal showed it (one bond:
+$5.4M stored against $52.7M of shares). `compute_cash_flows` now flushes
+before it returns. The pooled test runs the two engines in Calculate's
+order (no commit between) so this cannot come back unseen.
+
+**A property joins a deal (Dec 2026).** `app/services/deal_property.py`
+is the one body behind the builder's "Add project" drawer and behind
+"Build the deal" on an OM review page with an existing deal picked. A
+shared source gets a junction row for the new property with amount 0 and
+the source's own `auto_size`; the engine sizes the property's share on its
+own numbers. From an OM the property joins every source the deal has
+(sources attached to no property stay out, as the engine already ignores
+them), takes the first property's deal-wide assumptions, lays its own
+timeline from the offer date and brings its own rent roll and expenses.
+A one-property deal that has never been calculated gets its junction rows
+first (the engine writes them only while a deal has one property). A new
+deal built from a saved template now has the template's sources attached
+to its property at once; before, with an automatic loan beside them, they
+were left out and a stand-in owner took their place.
+
 **Each property's results, and the issue's (Dec 2026).** Every
 property's pass writes the same result keys on a shared loan, so only the
 last property's used to survive. Now, on a loan attached to two or more

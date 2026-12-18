@@ -348,6 +348,22 @@
           <input type="date" name="offer_date" id="om-offer-date" value="{{ offer_date_default }}"
                  style="padding:5px 8px;border:1px solid var(--border);border-radius:4px">
         </label>
+        {% if join_deals %}
+        <label style="font-size:12px;color:var(--text-muted)">Build it as<br>
+          <select name="join_deal_id" id="om-join-deal" data-testid="om-join-deal"
+                  onchange="document.getElementById('om-template').disabled = !!this.value; document.getElementById('om-join-note').hidden = !this.value"
+                  style="padding:6px 8px;border:1px solid var(--border);border-radius:4px;min-width:220px">
+            <option value="">A new deal</option>
+            {% for d in join_deals %}
+            <option value="{{ d.id }}">Another property of: {{ d.name }} ({{ d.properties }} propert{{ 'y' if d.properties == 1 else 'ies' }})</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endif %}
+      </div>
+      <div id="om-join-note" data-testid="om-join-note" hidden style="font-size:11px;color:var(--text-muted);margin-top:4px">
+        This property joins every loan and equity piece of that deal: each is sized on this property's own
+        numbers and added to the deal's. The deal keeps its own financing, so no template is applied.
       </div>
       <div style="font-size:11px;color:var(--text-muted);margin-top:4px">
         The steps after the offer, and how long each runs, come from this deal type's timeline in

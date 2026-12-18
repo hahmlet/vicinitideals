@@ -535,6 +535,13 @@ async def compute_cash_flows(
     if len(projects) > 1:
         await _reconcile_module_amounts_from_junctions(session, deal_uuid)
     await _write_issue_results(session, deal_uuid, issue_results)
+    # The session does not flush on its own (autoflush is off) and the
+    # waterfall, which Calculate runs next in the same transaction, reloads
+    # every loan from the database: without this flush the two writes above
+    # were thrown away there, and a shared loan kept the last property's
+    # share as its amount instead of the sum (true of every live
+    # several-property deal until Dec 2026).
+    await session.flush()
 
     return last_summary
 

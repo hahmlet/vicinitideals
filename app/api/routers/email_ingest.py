@@ -895,9 +895,12 @@ async def email_deal_review(
 
     financing_templates, financing_pick = await templates_for(session, user)
 
+    from app.services.om_build import deals_to_join  # noqa: PLC0415
+
     ctx = _base_ctx(user, dedup_count, "email_inbox", conflicts_count=conflicts_count)
     ctx.update({
         "email": email_row,
+        "join_deals": await deals_to_join(session, user),
         "financing_templates": financing_templates,
         "financing_pick": financing_pick,
         "offer_date_default": _date.today().isoformat(),
@@ -1339,17 +1342,26 @@ async def email_create_deals(
     build = str(form.get("build") or "") == "1"
     template = None
     offer_date = None
+    # An existing deal picked on the review page: the OM joins it as another
+    # property instead of becoming a deal of its own (FOLLOWUPS 285 area 11).
+    join_deal = None
+    joined_project_id: uuid.UUID | None = None
     if build:
         from datetime import date as _date  # noqa: PLC0415
 
-        from app.services.om_build import org_template  # noqa: PLC0415
+        from app.services.om_build import org_deal, org_template  # noqa: PLC0415
 
         try:
             offer_date = _date.fromisoformat(str(form.get("offer_date") or "").strip()[:10])
         except ValueError:
             return HTMLResponse("Enter the offer date to build the deal.", status_code=400)
+        join_raw = str(form.get("join_deal_id") or "").strip()
+        if join_raw:
+            join_deal = await org_deal(session, user, join_raw)
+            if join_deal is None:
+                return HTMLResponse("That deal is not available to add a property to.", status_code=400)
         template_raw = str(form.get("template_id") or "").strip()
-        if template_raw:
+        if template_raw and join_deal is None:  # a joined deal already has its financing
             template = await org_template(session, user, template_raw)
             if template is None:
                 return HTMLResponse("That financing template is not available.", status_code=400)
@@ -1490,6 +1502,25 @@ async def email_create_deals(
                 opportunity_id=opportunity.id, broker_id=deal_broker.id, role=role,
             ))
 
+        if join_deal is not None:
+            from app.services.om_build import add_to_deal  # noqa: PLC0415
+
+            joined = await add_to_deal(
+                session, deal=join_deal, opportunity=opportunity, user=user, name=deal_name,
+                deal_type=deal_type.value, offer_date=offer_date, om_result=om_line_result,
+                acquisition_cost=acq_cost,
+            )
+            if isinstance(joined, str):
+                await session.rollback()
+                return HTMLResponse(joined, status_code=400)
+            if join_deal.id not in built:
+                built.append(join_deal.id)
+            if first_scenario_id is None:
+                first_scenario_id = join_deal.id
+                joined_project_id = joined.id
+                email_row.opportunity_id = opportunity.id
+            continue
+
         top_deal = Deal(
             org_id=org_id,
             name=deal_name,
@@ -1606,7 +1637,8 @@ async def email_create_deals(
             except Exception as exc:  # the deal is saved; Calculate says what is wrong
                 logger.warning("OM %s: calculation of %s failed: %s", inbound_email_id, scenario_id, exc)
                 await session.rollback()
-        return RedirectResponse(url=f"/models/{first_scenario_id}/builder", status_code=303)
+        where = f"?project={joined_project_id}" if joined_project_id is not None else ""
+        return RedirectResponse(url=f"/models/{first_scenario_id}/builder{where}", status_code=303)
 
     return RedirectResponse(
         url=f"/models/{first_scenario_id}/builder?module=timeline&wizard=1",

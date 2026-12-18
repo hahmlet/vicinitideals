@@ -438,10 +438,27 @@ loan's own result tables turned into the issue's, and a "By property"
 table in the loan drawer (`app/engines/issue_summary.py`, FINANCIAL_MODEL
 2.26; tests `tests/engines/test_issue_summary.py`, `test_pooled_issue.py`,
 drawer test in `tests/api/test_ui_eligibility_editors.py`);
-(4) NEXT: the add-a-property path and Build for a second OM
-(`create_deal_project` brings no income or expense lines today; a shared
-loan's new junction starts at amount 0 with the loan's `auto_size`);
-(5) docs, gate, deploy.
+(4) DONE 12-17, not yet released: an OM can be built as another property
+of an existing deal ("Build it as" on the review page;
+`om_build.add_to_deal`, `app/services/deal_property.py` shared with the
+"Add project" drawer; test in `tests/api/test_om_build.py` with a real
+Calculate over both properties).
+FOUND AND FIXED on the way (all in FINANCIAL_MODEL 2.26):
+- In a real Calculate a shared loan's amount was the LAST property's share,
+  not the sum (the summing write was never saved before the waterfall
+  reloaded the loans). All 4 live several-property deals show it: Combined
+  Pool's bond is stored as $5,367,385 against $52,714,516 of shares; the
+  other three $12.0M / $13.6M / $13.6M against $41.7M / $47.1M / $47.1M.
+  Their financing totals, payoff and returns will change at their next
+  Calculate. TELL STEPH (done in the 12-17 report).
+- A saved template's sources were not attached to the property when an
+  automatic loan sat beside them, so the template's equity was ignored and
+  a stand-in owner used. New builds attach them. Deals already built are
+  unchanged.
+(5) NEXT: release (gate, deploy, live browser tests
+`test_loan_payments_flow`, `test_deal_lifecycle`, `test_email_om_review`),
+re-seed the bond template on production (`--replace`, to carry the reserve
+tick). Known limits stay as listed in FINANCIAL_MODEL 2.26.
 
 AFTER THAT, in order:
 1. Remaining outputs from the outline: the coverage table by year for all

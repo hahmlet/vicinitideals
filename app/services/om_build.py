@@ -13,6 +13,12 @@ wizard does over several screens, with the same shared pieces:
 4. Deal Setup is finished as the wizard's last step finishes it
    (``finish_deal_setup``).
 
+With an existing deal picked instead, the OM becomes another property of
+that deal (``add_to_deal``, FOLLOWUPS 285 area 11): it joins every loan and
+equity piece the deal has, so one issue runs over several properties. The
+deal's financing is already there, so no template applies and Deal Setup is
+not run again.
+
 Nothing here commits; the caller commits, then runs Calculate.
 """
 from __future__ import annotations
@@ -130,6 +136,90 @@ def om_rows(om_result: dict | None) -> tuple[list[dict], list[dict] | None]:
     return units, (expenses if om_result.get("expense_lines") is not None else None)
 
 
+async def deals_to_join(session: AsyncSession, user: Any, limit: int = 60) -> list[dict]:
+    """The organization's active deals an OM can join as another property,
+    newest first: ``{"id", "name", "properties"}``."""
+    from sqlalchemy import func  # noqa: PLC0415
+
+    from app.models.deal import Deal, Scenario  # noqa: PLC0415
+
+    if user is None or user.org_id is None:
+        return []
+    rows = (await session.execute(
+        select(Scenario.id, Deal.name, func.count(Project.id))
+        .join(Deal, Deal.id == Scenario.deal_id)
+        .join(Project, Project.scenario_id == Scenario.id)
+        .where(Deal.org_id == user.org_id, Deal.status == "active", Scenario.is_active.is_(True))
+        .group_by(Scenario.id, Deal.name, Scenario.created_at)
+        .order_by(Scenario.created_at.desc())
+        .limit(limit)
+    )).all()
+    return [{"id": sid, "name": name, "properties": int(count)} for sid, name, count in rows]
+
+
+async def org_deal(session: AsyncSession, user: Any, raw: str) -> Any | None:
+    """The deal named by a form value, if it is one of the user's organization's."""
+    from app.models.deal import Deal, Scenario  # noqa: PLC0415
+
+    try:
+        scenario_id = UUID(str(raw).strip())
+    except (ValueError, AttributeError):
+        return None
+    scenario = await session.get(Scenario, scenario_id)
+    if scenario is None or user is None:
+        return None
+    deal = await session.get(Deal, scenario.deal_id)
+    if deal is None or deal.org_id != user.org_id:
+        return None
+    return scenario
+
+
+async def add_to_deal(
+    session: AsyncSession,
+    *,
+    deal: Any,
+    opportunity: Any,
+    user: Any,
+    name: str,
+    deal_type: str,
+    offer_date: date,
+    om_result: dict | None,
+    acquisition_cost: Any,
+) -> Project | str:
+    """The OM as another property of ``deal``, sharing every source the deal
+    has. Returns the new property, or an error text."""
+    from app.api.routers.ui_wizards import ensure_operating_reserve_line, seed_standard_opex  # noqa: PLC0415
+    from app.models.deal import ProjectType  # noqa: PLC0415
+    from app.services import replacement_reserve  # noqa: PLC0415
+    from app.services.deal_property import MAX_PROPERTIES, add_property, property_count  # noqa: PLC0415
+    from app.services.proforma_lines import write_proforma_lines  # noqa: PLC0415
+
+    if await property_count(session, deal.id) >= MAX_PROPERTIES:
+        return f"That deal already has {MAX_PROPERTIES} properties, the most a deal can hold."
+    try:
+        project_type = ProjectType(deal_type)
+    except ValueError:
+        project_type = ProjectType.acquisition
+    project = await add_property(
+        session, deal=deal, opportunity=opportunity, user=user, name=name,
+        project_type=project_type, acquisition_cost=acquisition_cost,
+        shared_ids=None, seed_timeline=False, inherit_assumptions=True,
+    )
+    await lay_timeline(session, project, user, deal_type, offer_date)
+    units, expenses = om_rows(om_result)
+    if units or expenses is not None:
+        await write_proforma_lines(
+            session, project.id, user, unit_rows=units, rent_type="in_place", expense_rows=expenses,
+        )
+    else:
+        # No rent roll in the OM: the unit count it states, so per-unit figures are not zero.
+        await replacement_reserve.set_unit_count(session, project.id, int(getattr(opportunity, "units", 0) or 0))
+    await ensure_operating_reserve_line(session, project.id)
+    await seed_standard_opex(session, project.id)
+    await session.flush()
+    return project
+
+
 async def build_rest(
     session: AsyncSession,
     *,
@@ -152,4 +242,14 @@ async def build_rest(
             session, project.id, user, unit_rows=units, rent_type="in_place", expense_rows=expenses,
         )
     await session.flush()
-    return await finish_deal_setup(session, scenario, user, {})
+    error = await finish_deal_setup(session, scenario, user, {})
+    if error is None:
+        # A saved template's sources come without a junction row, and the
+        # engine only attaches them itself when the property has none at
+        # all. With an automatic loan beside them (which has one) they were
+        # left out of the deal, and a stand-in owner took their place.
+        from app.services.deal_property import attach_unattached  # noqa: PLC0415
+
+        await session.flush()
+        await attach_unattached(session, scenario.id, project.id)
+    return error

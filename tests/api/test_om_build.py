@@ -269,3 +269,138 @@ async def test_an_om_reserve_line_sets_the_per_unit_reserve_and_is_no_expense(se
     )).scalars()}
     assert "CapEx Reserve" not in opex
     assert float(opex["Real Estate Taxes"].annual_amount) == 31200
+
+
+# --- an OM joins an existing deal as another property (FOLLOWUPS 285 area 11) ---
+
+async def _another_om(session, org_id):
+    """A second reviewed OM in the same organization."""
+    import uuid
+
+    from app.models.email_ingest import InboundEmail
+
+    row = InboundEmail(
+        id=uuid.uuid4(), org_id=org_id, sender_email="steph@example.com", subject="Fwd: Alder Court OM",
+        status="pending_review", to_address="valueadd@viciniti.deals", preset="value_add",
+        reader_notes=[], proforma_task_ids=["t-alder"],
+        attachments_meta=[{"proforma_task_id": "t-alder", "filename": "Alder.pdf", "size_bytes": 2048}],
+    )
+    session.add(row)
+    await session.flush()
+    from app.models.email_ingest import EmailDealSuggestion
+
+    for path, value in (("property_name", "Alder Court"), ("acquisition_cost", "1300000")):
+        session.add(EmailDealSuggestion(
+            inbound_email_id=row.id, field_path=path, suggested_value=value, printed_value=value,
+            source_type="om_reader", source_state="quoted", source_task_id="t-alder", source_page=1))
+    await session.commit()
+    return row
+
+
+def _alder_form(**extra) -> dict:
+    return {
+        "field_property_name": "Alder Court",
+        "field_acquisition_cost": "1,300,000",
+        "deal_type": "acquisition",
+        "om_unit_1__on": "1", "om_unit_1__name": "1BR/1BA", "om_unit_1__count": "12",
+        "om_unit_1__sqft": "640", "om_unit_1__rent": "1250",
+        "om_expense_1__on": "1", "om_expense_1__label": "Property Taxes",
+        "om_expense_1__amount": "15,600", "om_expense_1__category": "Real Estate Taxes",
+        "task_id_0": "t-alder", "file_kind_0": "doc", "deal_name_0": "Alder Court",
+        "build": "1", "offer_date": "2027-03-01",
+        **extra,
+    }
+
+
+@pytest.mark.asyncio
+async def test_an_om_joins_an_existing_deal_as_another_property(session, caplog):
+    from app.models.capital import CapitalModuleProject
+    from app.models.cashflow import OperationalOutputs
+    from app.models.deal import UseLine
+
+    org, user, row = await _seed(session)
+    org_id, user_id = org.id, user.id
+    template = await _template(session, org, user)
+    with patch("app.api.routers.models.compute_model_cashflows", AsyncMock()):
+        resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {},
+                           data=_form(build="1", template_id=str(template.id), offer_date=OFFER))
+    assert resp.status_code == 303, resp.text
+    _row, first = await _built(session, row.id)
+    scenario_id, first_id = first.scenario_id, first.id
+    loans_before = sorted((await session.execute(
+        select(CapitalModule.label).where(CapitalModule.scenario_id == scenario_id))).scalars())
+
+    # The review page of the next OM offers that deal.
+    second = await _another_om(session, org_id)
+    second_id = second.id
+    page = await _call(session, user, "GET", f"/ui/deals/email/{second_id}/review", {})
+    assert page.status_code == 200, page.text
+    assert 'data-testid="om-join-deal"' in page.text
+    assert f'<option value="{scenario_id}">Another property of: Brittany Place (1 property)</option>' in page.text
+
+    # Built into it: the real Calculate runs over both properties.
+    with caplog.at_level("WARNING"):
+        resp = await _call(session, user, "POST", f"/ui/deals/email/{second_id}/create-deals", {},
+                           data=_alder_form(join_deal_id=str(scenario_id), template_id=str(template.id)))
+    assert resp.status_code == 303, resp.text
+    assert "calculation of" not in caplog.text
+    session.expire_all()
+    projects = list((await session.execute(
+        select(Project).where(Project.scenario_id == scenario_id).order_by(Project.created_at))).scalars())
+    assert [p.id for p in projects][0] == first_id and len(projects) == 2
+    joined = projects[1]
+    assert joined.name == "Alder Court" and joined.opportunity_id != projects[0].opportunity_id
+    assert resp.headers["location"] == f"/models/{scenario_id}/builder?project={joined.id}"
+    assert joined.timeline_approved is True
+
+    # Its own rent roll, expenses, costs and timeline.
+    rent = (await session.execute(select(IncomeStream).where(IncomeStream.project_id == joined.id))).scalars().all()
+    assert [(s.label, s.unit_count, float(s.amount_per_unit_monthly)) for s in rent] == [("1BR/1BA Rent", 12, 1250.0)]
+    opex = {e.label: float(e.annual_amount) for e in (await session.execute(
+        select(OperatingExpenseLine).where(OperatingExpenseLine.project_id == joined.id))).scalars()}
+    assert opex["Real Estate Taxes"] == 15600 and "Insurance" in opex
+    uses = {u.label: float(u.amount) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == joined.id))).scalars()}
+    assert uses["Alder Court - Acquisition"] == 1_300_000 and "Operating Reserve" in uses
+    offer = (await session.execute(select(Milestone).where(
+        Milestone.project_id == joined.id, Milestone.milestone_type == MilestoneType.offer_made))).scalar_one()
+    assert offer.target_date == dt.date(2027, 3, 1)
+    inputs = {i.project_id: i for i in (await session.execute(select(OperationalInputs).where(
+        OperationalInputs.project_id.in_([first_id, joined.id])))).scalars()}
+    mine, theirs = inputs[joined.id], inputs[first_id]
+    assert mine.unit_count_new == 12 and mine.deal_setup_complete is True
+    assert mine.debt_sizing_mode == theirs.debt_sizing_mode == "dual_constraint"
+    assert mine.exit_cap_rate_pct == theirs.exit_cap_rate_pct
+    assert mine.capex_reserve_per_unit_annual == theirs.capex_reserve_per_unit_annual
+
+    # It joined the deal's financing: no loan was copied, every piece now
+    # spans both properties, and each loan is the two shares added up.
+    modules = list((await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == scenario_id))).scalars())
+    assert sorted(m.label for m in modules) == loans_before
+    shares = list((await session.execute(select(CapitalModuleProject).where(
+        CapitalModuleProject.capital_module_id.in_([m.id for m in modules])))).scalars())
+    for m in modules:
+        assert {s.project_id for s in shares if s.capital_module_id == m.id} == {first_id, joined.id}, m.label
+    loan = next(m for m in modules if "(auto)" in m.label)
+    by_property = loan.source["issue_summary"]["properties"]
+    assert [r["name"] for r in by_property] == [projects[0].name, "Alder Court"]
+    assert all(float(r["amount"]) > 0 for r in by_property)
+    assert abs(float(loan.source["amount"]) - sum(float(r["amount"]) for r in by_property)) <= 2
+    outputs = (await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == scenario_id))).scalars().all()
+    assert {o.project_id for o in outputs} == {first_id, joined.id}
+    assert all(o.noi_stabilized and o.noi_stabilized > 0 for o in outputs)
+
+    # Another organization's deal cannot be joined, and nothing is made.
+    from tests.conftest import seed_org as _seed_org
+
+    _other_org, other_user = await _seed_org(session)
+    third = await _another_om(session, other_user.org_id)
+    third_id = third.id
+    resp = await _call(session, other_user, "POST", f"/ui/deals/email/{third_id}/create-deals", {},
+                       data=_alder_form(join_deal_id=str(scenario_id)))
+    assert resp.status_code == 400 and "not available" in resp.text
+    assert len((await session.execute(
+        select(Project).where(Project.scenario_id == scenario_id))).scalars().all()) == 2
+    assert user_id != other_user.id

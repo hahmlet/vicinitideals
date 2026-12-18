@@ -127,9 +127,11 @@ async def _deal(session: AsyncSession, properties: list[tuple[int, Decimal]],
     ids = {m.label: m.id for m in modules}
     project_ids = [p.id for p in projects]
 
-    for _ in range(2):
-        await compute_cash_flows(dm_id, session)
-        await session.commit()
+    # As Calculate does it: the second pass is not committed before the
+    # waterfall runs, which reloads every loan from the database.
+    await compute_cash_flows(dm_id, session)
+    await session.commit()
+    await compute_cash_flows(dm_id, session)
     if found_money:
         # Released float earnings, as the cash flow engine leaves them: on
         # each property's own outputs row, keyed by month.
