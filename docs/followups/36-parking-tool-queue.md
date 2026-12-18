@@ -1,7 +1,10 @@
 # 36. Parking tool queue (Steph 2026-10-02: "do them in the reverse order you listed them").
 
-36. [Claude] [Steph: the OAR strip question] [scan: YES] **Parking tool queue (Steph 2026-10-02: "do them in the reverse order you listed them").**
-   History (one line): (5) partly, (4), (3) LIVE f7ba7038; (2) turning path LIVE 1723db45 (register `2026-10-02-three-point-turn`; TRAP: a new court shape in the corpus needs `python -m flats.score.turns`, test_turns fails until it is solved); planted strips = YELLOW flag PARKING-STRIP-UNCONFIRMED 1d3c89cb (register `2026-10-04-planted-strips-yellow`). Post-weekly move read (corner lots with `lowest_class`; Tualatin, Gladstone, Multnomah uninc, Hillsboro) was never recorded as done.
-   QUESTION for Steph, still open: OAR 660-046-0220(2)(e)(E) makes large cities apply single-family parking standards to middle housing -- it may cancel the strips single-family homes are not held to (Multnomah, Gladstone, Hillsboro, Wood Village, Oregon City); encoded strict meanwhile. The OAR question decides whether the flag can clear.
-   Left of (5), for Claude: strips not yet encoded -- Wood Village 350.065(C) and Oregon City 17.52.060.C (one-lot projects only), Happy Valley 16.43.030.E.3 and Troutdale 9.095(A) (the neighbour district's setback; needs per-line neighbour zoning), Tigard 18.280.040.D.4 (width in unstored 18.420); unread chapters ZDO 1009, West Linn CDC 54, Washington CDC 407-6, Sherwood 16.92, King City 16.124, Tigard 18.420, Troutdale Ch. 11; Fairview 19.163.030(E) 5% of the parking area.
-   (1) the free-form generator (item 92) -- PARKED by Steph 2026-10-04 ("leave the free form generator for now").
+[Claude] [scan: YES]
+
+DONE (one line): turning path LIVE 1723db45; planted strips YELLOW flag 1d3c89cb; OAR strip question answered (Steph 12-05, strip designed in);
+Wood Village strip struck in LR/MR and kept in TC, Fairview 5% no effect, Troutdale/Happy Valley/OC done: parking-strips-36 5ad51933a; unread chapters
+parking-chapters-36b 1b5630e63 (no moves). Both LIVE rel20b (run 148).
+
+OPEN: Tigard 18.290 (does the house parking buffer apply, so the Tigard strip is struck?) -- Duet errand E9.
+(1) the free-form generator (item 92) -- PARKED by Steph 2026-10-04.
