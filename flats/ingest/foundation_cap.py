@@ -194,6 +194,13 @@ DRIVE = "drive"
 #: drive's width: the face stands that far inside the lot, so the drive has
 #: room beyond the steps.
 _KEEP = {COURT: "court_ft", LANE: "flank_ft", LOT_LINE: "lot_ft", YARD: "lot_ft", DRIVE: "lot_ft"}
+#: What a landing on the plan's paving lands on: the ground the planted strip
+#: squeezes from the other side (:func:`paved_miss_of`).
+PAVED = (COURT, LANE, DRIVE)
+#: The drawing's key for what the kept plan's paving misses its planted strip
+#: by, inside the fit's half foot (:func:`flats.ingest.quadfit.
+#: strip_drive_checked`, PARKING-STRIP-TIGHT; lost-green-fix 2026-12-17).
+STRIP_SHORT_KEY = "strip_short_ft"
 #: The room's other key: the most risers of a unit that landed in a yard, so
 #: the next placement keeps the yards a unit that tall needs.
 YARD_RISERS = "yard_risers"
@@ -291,6 +298,7 @@ def stair_room_of(
     street_yards: Mapping[int, Any] | None = None,
     street_lines: Sequence[tuple[float, float, float, float]] = (),
     fit_miss_ft: float = 0.0,
+    paved_miss_ft: float = 0.0,
 ) -> dict[str, Any]:
     """Where each door's precast unit lands on the drawing (FOLLOWUPS 213).
 
@@ -342,7 +350,13 @@ def stair_room_of(
     foot (:func:`fit_miss_of`). A landing on the court uses the same ground
     up a second time, so it passes only where the two together are within
     :data:`STAIR_TIGHT_FT` (coordinator 2026-12-15, rulings.yaml
-    2026-12-15-steps-and-fit-share-the-half-foot)."""
+    2026-12-15-steps-and-fit-share-the-half-foot).
+
+    ``paved_miss_ft`` is what the plan's paving already misses its planted
+    strip by inside that half foot (:func:`paved_miss_of`). A landing on the
+    court, the lane or the drive squeezes the same paving from the other
+    side, so it shares the half foot the same way (the same call, read for
+    the strip; lost-green-fix 2026-12-17)."""
     import shapely
 
     from flats.rules.step_projections import faces_a_street
@@ -438,8 +452,10 @@ def stair_room_of(
     if yard_risers:
         out[YARD_RISERS] = yard_risers
     room: dict[str, Any] = {"hits": hits, "need": out, "standoff_ft": standoff_ft}
-    tight = [h for h in hits
-             if h["by_ft"] + (fit_miss_ft if h["hits"] == COURT else 0.0) <= STAIR_TIGHT_FT + 1e-9]
+    def leaned(h: Mapping[str, Any]) -> float:
+        return (fit_miss_ft if h["hits"] == COURT else 0.0) + (paved_miss_ft if h["hits"] in PAVED else 0.0)
+
+    tight = [h for h in hits if h["by_ft"] + leaned(h) <= STAIR_TIGHT_FT + 1e-9]
     if tight and len(tight) == len(hits):
         # Every landing within the building's half foot (Steph 2026-12-14):
         # no hit, so no room is kept and no RED; the landings are kept to
@@ -447,10 +463,11 @@ def stair_room_of(
         # (a judgement, a street entrance) still rides with it.
         room = {"hits": [], "tight": tight, "need": {k: 0.0 for k in out if k != YARD_RISERS},
                 "standoff_ft": standoff_ft}
-    elif hits and fit_miss_ft > 0 and all(h["by_ft"] <= STAIR_TIGHT_FT + 1e-9 for h in hits):
-        # Each landing is inside its own half foot; only what the fit misses
-        # by on the same ground takes it past (:func:`shared_only`).
-        room["shared_ft"] = round(fit_miss_ft, 2)
+    elif hits and (fit_miss_ft > 0 or paved_miss_ft > 0) and all(h["by_ft"] <= STAIR_TIGHT_FT + 1e-9 for h in hits):
+        # Each landing is inside its own half foot; only what the fit (or
+        # the paving, against its strip) misses by on the same ground takes
+        # it past (:func:`shared_only`).
+        room["shared_ft"] = round(fit_miss_ft + paved_miss_ft, 2)
     if judged:
         room[JUDGED] = judged
     if street_entrance:
@@ -489,6 +506,7 @@ def facts_for(
     street_yards: Mapping[int, Any] | None = None,
     street_lines: Sequence[tuple[float, float, float, float]] = (),
     fit_miss_ft: float = 0.0,
+    paved_miss_ft: float = 0.0,
 ) -> dict[str, Any] | None:
     """The cap on one drawn building, as plain facts; None where nothing is drawn.
     ``standoff_ft`` is the clear ground the drawn court keeps off the rear
@@ -507,7 +525,7 @@ def facts_for(
     ``exposure`` -- the place's limit on foundation showing above grade
     (:func:`exposure_for`) -- is read on the method the cap stands the
     building on (``facts["exposure"]``). ``fit_miss_ft`` is
-    :func:`stair_room_of`'s."""
+    :func:`stair_room_of`'s, and ``paved_miss_ft``."""
     ring = _ring_of(drawing)
     if ring is None or terrain is None:
         return None
@@ -518,7 +536,7 @@ def facts_for(
            None if drive is None else ("drive", drive_key),
            None if exposure is None else exposure.section,
            None if street_yards is None else tuple(street_lines),
-           round(fit_miss_ft, 3))
+           round(fit_miss_ft, 3), round(paved_miss_ft, 3))
     if key in _CACHE:
         return _CACHE[key]
     s = foundation_settings.load()
@@ -545,7 +563,8 @@ def facts_for(
             c = dataclasses.replace(c, group=group)
         room = stair_room_of(placed.frame, methods[c.best], s, lot=lot, court=court, lane=lane,
                              standoff_ft=standoff_ft, beside=beside, yards=yards, drive=drive, strict_yards=strict_yards,
-                             street_yards=street_yards, street_lines=street_lines, fit_miss_ft=fit_miss_ft)
+                             street_yards=street_yards, street_lines=street_lines, fit_miss_ft=fit_miss_ft,
+                             paved_miss_ft=paved_miss_ft)
         if yards is not None:
             room["yard_rule"] = yard_rule or "none"
         facts = {**base, **c.facts(), "stair_room": room}
@@ -783,6 +802,18 @@ def fit_miss_of(s: Any) -> float:
     return miss if miss <= STAIR_TIGHT_FT else 0.0
 
 
+def paved_miss_of(s: Any) -> float:
+    """Feet ``s``'s drawn paving already misses its planted strip by inside
+    the fit's half foot (:data:`STRIP_SHORT_KEY`, left on the drawing by
+    :func:`flats.ingest.quadfit.strip_drive_checked` with its note). 0 where
+    it clears, where no strip is designed in, and where it misses by more:
+    that plan is not GREEN whatever its steps do."""
+    got = (getattr(s, "drawing", None) or {}).get(STRIP_SHORT_KEY)
+    if not isinstance(got, (int, float)) or isinstance(got, bool):
+        return 0.0
+    return float(got) if 0.0 < got <= STAIR_TIGHT_FT else 0.0
+
+
 def entrance_for(s: Any) -> tuple[entrance_grade.Rule, str | None, bool] | None:
     """What :func:`facts_for` needs to measure the main entrance's distance
     from grade on ``s``, or None where the zone's entrance rule carries no
@@ -871,6 +902,7 @@ def facts_of(
         exposure=exposure_for(s),
         strict_yards=strict_yards, street_yards=street_yards, street_lines=tuple(street_lines),
         fit_miss_ft=fit_miss_of(s),
+        paved_miss_ft=paved_miss_of(s),
     )
 
 
@@ -1324,6 +1356,7 @@ __all__ = [
     "reconciled",
     "shared_only",
     "fit_miss_of",
+    "paved_miss_of",
     "moved_reads_better",
     "stair_hits",
     "stair_room_of",

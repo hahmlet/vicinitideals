@@ -352,6 +352,7 @@ from flats.score.screen import (
     DRIVE_NO_STREET_CHECK,
     DRIVE_STRIP_CHECK,
     CLOSER_LOOK_DRIVE_STRIP,
+    DRIVE_STRIP_TIGHT,
     DRIVEWAY_LOT_LINE,
     PDX_PLAN_VEHICLE_AREA,
     EDGE_SAG_READ,
@@ -10520,8 +10521,10 @@ def l_next_worth(rect: Screened, ell: Screened | None) -> bool:
     (an L the plan does not draw, :func:`l_court_drawn`) or only checks
     where the L stands decides (:data:`L_NEXT_CHECKS`: the hose's route,
     the court's ground and shape, the street frontage, steep ground, the
-    plan drawn there). An L refused on anything else -- a height, the lot's
-    size, the use, a red flag -- is refused on every L."""
+    plan drawn there) -- or nothing but the room its doors' steps have
+    there (:func:`_l_placement_refused`). An L refused on anything else --
+    a height, the lot's size, the use, a red flag -- is refused on every
+    L."""
     if ell is None or ell.fit is None or ell.fit.court_across_ft is None:
         return False
     if not court_short(rect) or l_court_kept(rect, ell) is ell:
@@ -10531,11 +10534,26 @@ def l_next_worth(rect: Screened, ell: Screened | None) -> bool:
 
 def _l_placement_refused(ell: Screened) -> bool:
     """Whether the L ``ell`` stands on was refused only where it stands
-    (:func:`l_next_worth`): undrawn, or failing only :data:`L_NEXT_CHECKS`."""
+    (:func:`l_next_worth`): undrawn, failing only :data:`L_NEXT_CHECKS`, or
+    failing no check and bound only on its steps' room
+    (:data:`flats.ingest.foundation_cap.STAIR_CHECK`).
+
+    The steps' room is a bind the foundation pass adds, not a check
+    (:func:`flats.ingest.foundation_cap.no_room`), so an L RED only there
+    failed nothing, read here as refused on every L, and the rectangle's
+    court miss stood (lost-green-fix 2026-12-17, the rel20 move read's F3:
+    29 lots lost their L court when rel20 began reading the steps against
+    the drive to the street and the required yards; 2S126CA04100's L was
+    RED on a back door's steps 0.7 ft into a yard). Where the steps land is
+    where that L's building and court stand: another court fix or
+    orientation stands them elsewhere."""
     if not l_court_drawn(ell.drawing):
         return True
     fails = _fails(ell)
-    return bool(fails) and fails <= L_NEXT_CHECKS
+    if fails:
+        return fails <= L_NEXT_CHECKS
+    binds = {b.check for x in (ell.screening, ell.signed) for b in x.binds}
+    return bool(binds) and binds <= {foundation_cap.STAIR_CHECK}
 
 
 def l_court_next(
@@ -11738,6 +11756,14 @@ def _screen_lot_once(
             won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads,
         )
+        # The planted strip a zone designs into the plan (Washington County,
+        # Hillsboro, Tualatin, Gladstone): stood elsewhere if the drawn spot's
+        # paving stands inside it and another spot's does not; measured at the
+        # end of the chain (lost-green-fix, 2026-12-17).
+        won = strip_drive_placed(
+            won, lot, fitter, terrain, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
         # Glass on every non-street wall (Gresham 7.0420(I)(2)) and no window
         # within 3 ft of a side or rear line (ORSC R302.1): stood elsewhere if
         # the drawn spot is that near and another is not (FOLLOWUPS 186).
@@ -11926,7 +11952,22 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
     the reading it was screened on, and the ground the steps may use."""
     here = s.screened_on or s.lot
     yards = stair_yards_of(s, here)
-    # The drive to the street, for the steps' room (drive-strip-firsttry).
+    return dict(
+        lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
+        streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
+        yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
+        yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
+        street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
+        **drive_inputs(s),
+    )
+
+
+def drive_inputs(s: Screened) -> dict[str, Any]:
+    """:func:`cap_inputs`'s drive to the street for the steps' room
+    (drive-strip-firsttry), read off ``s``'s own drawing, and what it reads
+    (the cache's key). Asked by itself where a plan is read at another spot
+    (:func:`flats.ingest.passing_plan.spot_checked`)."""
+    here = s.screened_on or s.lot
     drive = steps_drive_of(s, here) if s.fit is not None else None
     drive_key = None
     if drive is not None:
@@ -11936,14 +11977,7 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
             s.rules.get("parking_lot_line_buffer_binds") is True, strip_reaches_lane(s.rules),
             tuple(map(tuple, (s.drawing or {}).get("drive") or ())),
         )
-    return dict(
-        lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
-        streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
-        yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
-        yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
-        street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
-        drive=drive, drive_key=drive_key,
-    )
+    return dict(drive=drive, drive_key=drive_key)
 
 
 def foundation_checked(
@@ -12530,7 +12564,7 @@ class StripDrawn:
 
 
 def strip_drawn_reading(
-    s: Screened, lot: QuadfitLot, rules: ZoneResolution, *, tol_ft: float = 0.0
+    s: Screened, lot: QuadfitLot, rules: ZoneResolution, *, tol_ft: float = 0.0, routes: bool = True
 ) -> StripDrawn | None:
     """How far ``s``'s kept plan stands off the lot lines the planted strip
     ``rules`` state runs along (:class:`StripDrawn`; drive-strip-firsttry,
@@ -12556,6 +12590,14 @@ def strip_drawn_reading(
     The drive need not run straight: the plan paves whichever route keeps
     the strip.
 
+    With ``routes`` off no route is sought (each is a search over the lot's
+    raster, a second or more; the screen's own drives are not drawn either):
+    only what is drawn exactly is measured, and a drive with no straight run
+    reads as keeping no strip (0) -- the quick reading
+    :func:`strip_drive_placed` sorts placements by; never the one a colour
+    rests on. Where the strip does not reach the lane no drive is measured,
+    either way.
+
     None where nothing can be measured: no strip, no fitting drawing, the
     lot's lines not held, or no court drawn on a plan that parks."""
     from flats.fit.front_drive import routed, straight
@@ -12574,6 +12616,11 @@ def strip_drawn_reading(
     lane_ft = _least_ft([lane], lines) if lane is not None else None
     drive_ft: float | None = None
     was_routed = False
+    if reaches and not routes:
+        # The quick reading: the straight run alone (one the screen's own
+        # drives keep, :func:`flats.fit.front_drive.straight`), no route.
+        runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **_drive_lines(s, lot))
+        return StripDrawn(strip, court_ft, lane_ft, _least_ft(runs, sides) if runs else 0.0)
     if reaches and _front_drives(s, lot, plan):
         how = _drive_lines(s, lot)
         runs = straight(plan, lot.lot_geom, angle_deg=s.fit.angle_deg, **how)
@@ -12621,6 +12668,243 @@ STRIP_DESIGNED_IN_RULINGS = (
 )
 #: The flag :data:`CLOSER_LOOK_DRIVE_STRIP` rides with.
 DRIVE_STRIP_FLAG = "PARKING-STRIP-DRIVE"
+#: The note a GREEN plan carries where its paving stands inside the planted
+#: strip by no more than the fit's half foot (lost-green-fix, 2026-12-17,
+#: after the rel20 move read's F1: 24 greens held YELLOW on a miss of half a
+#: foot or less, 12 of them printed "short by 0.0 ft"). Steph's rulings.yaml
+#: ``2026-09-25-tight-fit-green`` (within 6 in either way is GREEN with a
+#: flag) and ``2026-12-14-steps-inch-not-a-failure``; the strip is part of
+#: the fit (``2026-12-05-planted-strip-designed-in-*``). That the 6-inch
+#: tolerance, ruled for the building's fit, covers the planted strip is a
+#: coordinator call (2026-12-17, rulings.yaml
+#: ``2026-12-17-tight-fit-covers-planted-strip``), not a ruling of Steph's;
+#: Steph can overrule it. Below the yellow line, as FIT-TIGHT is: the colour
+#: does not move.
+DRIVE_STRIP_TIGHT_FLAG = "PARKING-STRIP-TIGHT"
+#: Paving that prints at the strip's width meets it: the figures are printed
+#: to a tenth of a foot, and a plan drawn at 5.0 ft off the line meets a 5 ft
+#: strip (the same read: "short by 0.0 ft" is no miss).
+STRIP_PRINT_FT = 0.05
+#: The drawing's key for what the kept plan's paving misses the strip by,
+#: inside the half foot (:data:`DRIVE_STRIP_TIGHT_FLAG`): the steps' room
+#: reads it, for a landing on that paving shares the same half foot
+#: (:func:`flats.ingest.foundation_cap.paved_miss_of`).
+STRIP_SHORT_KEY = foundation_cap.STRIP_SHORT_KEY
+#: Placements whose drive :func:`strip_drive_placed` routes over the lot to
+#: measure (:func:`strip_drawn_reading`, a second or more each), at most,
+#: per lot; placements whose paving is drawn exactly are all measured.
+STRIP_ROUTED_MAX = 4
+#: The lot :func:`strip_drive_placed` last searched (its ground and lines,
+#: and the figures the reading takes from the plan), and what each
+#: placement's drawn paving read: without its routes, and with them. One
+#: lot at a time.
+_STRIP_PLACED: list[tuple[tuple[Any, ...], tuple[Any, ...], dict[Any, Any], dict[Any, Any]]] = []
+#: The last plan :func:`_strip_read` measured, and its reading.
+_STRIP_READ: list[tuple[tuple[Any, ...], tuple[Any, ...], StripDrawn | None]] = []
+
+
+def _strip_read(s: Screened, lot: QuadfitLot, tol: float) -> StripDrawn | None:
+    """:func:`strip_drawn_reading` of ``s``'s kept plan, read once where
+    :func:`strip_drive_placed` and :func:`strip_drive_checked` ask it of the
+    same drawing on the same lot (the same objects, not merely equal ones)."""
+    held = (s.drawing, lot, s.rules, s.design, getattr(s, "street_edges", None))
+    figures = (None if s.fit is None else s.fit.angle_deg, tol)
+    if _STRIP_READ:
+        was, at, got = _STRIP_READ[0]
+        if at == figures and len(was) == len(held) and all(a is b for a, b in zip(was, held)):
+            return got
+    got = strip_drawn_reading(s, lot, s.rules, tol_ft=tol)
+    _STRIP_READ[:] = [(held, figures, got)]
+    return got
+
+
+def _fit_misses_ft(s: Screened) -> float:
+    """Feet ``s``'s fit already misses by, depth or width, on either
+    reading: what else leans on the fit's half foot."""
+    return max(
+        (0.0, *(
+            -float(c.slack)
+            for x in (s.screening, s.signed)
+            for c in x.checks
+            if c.check in ("fit_ft", "fit_across_ft") and c.slack is not None
+        )),
+    )
+
+
+def _steps_lean_ft(s: Screened) -> float:
+    """Feet a door's steps already stand on ``s``'s paving (court, lane or
+    drive to the street) inside their own half foot (the steps' room's
+    ``tight`` landings, :data:`flats.ingest.foundation_cap.PAVED`): that
+    paving has no more than the rest of the half foot to give the strip on
+    its other side. The steps are read before the strip is, so the strip's
+    check counts them here; a reading of the steps taken on a drawing that
+    already carries the strip's miss counts it the other way round
+    (:func:`flats.ingest.foundation_cap.paved_miss_of`)."""
+    room = (s.foundation or {}).get("stair_room") or {}
+    return max(
+        (0.0, *(
+            float(h.get("by_ft") or 0.0)
+            for h in room.get("tight") or ()
+            if h.get("hits") in foundation_cap.PAVED
+        )),
+    )
+
+
+def _green_once_bounded(s: Screened) -> bool:
+    """Whether ``s`` is GREEN on either reading (its triage or the map's
+    colour), or would be on the map once the fact flags :func:`_bounded` may
+    lower are lowered: a corner or flag lot's assumed fact is the only thing
+    holding it. :func:`_bounded` runs after the plan is placed, so a check
+    asked only of a GREEN at the end of the chain has to place for these
+    too."""
+    if Triage.green in (s.screening.triage, s.signed.triage) or _map_green(s):
+        return True
+    x = s.signed
+    if x.binds:
+        return False
+    lowered = tuple(dataclasses.replace(f, severity=0) if f.source in _BOUNDABLE else f for f in x.flags)
+    return flag_plan.colour(x.binds, lowered, reg=flag_plan.registry()) is flag_plan.Colour.green
+
+
+def strip_drive_placed(
+    s: Screened,
+    lot: QuadfitLot,
+    fitter: Fitter | None,
+    terrain: Any,
+    *,
+    rules: RuleSet,
+    policy: SlackPolicy,
+    relief: ReliefPolicy,
+    step_deg: float,
+    roads: Any,
+) -> Screened:
+    """``s``, or the same plan stood where its court, lane and drive to the
+    street keep the planted strip its zone designs in (lost-green-fix,
+    2026-12-17, after the rel20 move read's F2: 7 lots RED on the strip where
+    the drawn plan stood, with tens to hundreds of other placements keeping
+    it; the drive-strip-firsttry hand-off left this open, "revisit if the
+    move-reader finds such lots").
+
+    A coordinator call, not a ruling of Steph's (2026-12-17, rulings.yaml
+    ``2026-12-17-judged-at-a-legal-position``; Steph may overrule): the
+    screen asks whether the
+    fixed building CAN be placed legally on the lot, so any legal position
+    counts, and moving the building to keep the strip is as legitimate as
+    the moves the fire route, the flatter spot and the drive's gap already
+    make.
+
+    Asked where :func:`strip_drive_checked` would read the drawn plan RED:
+    a GREEN (either reading, on its triage or the map's colour, or one only
+    its boundable fact flags hold: :func:`_green_once_bounded`) whose paving
+    stands inside the strip by more than the fit's tolerance. Every
+    placement the fit lists is then tried
+    (:func:`flats.ingest.wall_openings.stood_elsewhere`: each angle the
+    flatter-spot search lists, the lane on either flank, nearest the street
+    first; a plan with no lane drawn is not moved), and the first whose
+    DRAWN paving keeps the whole strip (:func:`strip_drawn_reading`, as
+    printed: first the placements whose drive runs straight to the street,
+    drawn exactly, then up to :data:`STRIP_ROUTED_MAX` a lot whose drive is
+    routed over it) -- else the first of those that keeps it within the
+    tolerance -- and that keeps every other check, through the whole chain
+    again and no worse than ``s`` in anything, replaces it. The drawing kept
+    is the one measured, and the one the row shows. Colours nothing:
+    :func:`strip_drive_checked`, at the end of the chain, measures whatever
+    plan stands then, so a plan no placement rescues is RED as before."""
+    if fitter is None or s.facts is None or s.fit is None:
+        return s
+    if s.rules.get("parking_lot_line_buffer_binds") is not True or lot_line_buffer_ft(s.rules) <= 0:
+        return s
+    if not _green_once_bounded(s):
+        return s
+    plan = s.drawing
+    if not plan or not plan.get("fits"):
+        return s
+    tol = policy.tolerance_for("fit_ft", getattr(s.lot, "layer_id", None))
+    got = _strip_read(s, lot, tol)
+    if got is None or got.short_ft <= tol + 1e-6:
+        return s
+    from flats.ingest.wall_openings import stood_elsewhere
+
+    def elsewhere(keep: Callable[[Screened, dict[str, Any]], bool]) -> Screened | None:
+        return stood_elsewhere(
+            s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
+            step_deg=step_deg, roads=roads,
+        )
+
+    def stood(at: Screened, drawn: dict[str, Any]) -> Screened:
+        # As the plan kept there will be measured at the end of the chain:
+        # on ``s``'s own fit (the shared search keeps it), drawn there.
+        return dataclasses.replace(at, fit=s.fit, drawing=drawn)
+
+    # Each placement is measured once, whichever pass asks and whichever of
+    # the lot's plans asks it (:data:`_STRIP_PLACED`): the reading is of the
+    # drawn paving against the lot's lines and the zone's strip, nothing else.
+    # The lot's own ground and lines (the same objects), and every figure
+    # the reading takes from the plan's rules, design and fit.
+    held = (lot.lot_geom, lot.edges, getattr(s, "street_edges", None), lot.access)
+    figures = (
+        tol, lot_line_buffer_ft(s.rules), strip_reaches_lane(s.rules), s.fit.angle_deg, s.design.parking.parks,
+        drive_width(s.rules, s.design.parking.lane_width_ft),
+    )
+    if not (
+        _STRIP_PLACED
+        and _STRIP_PLACED[0][1] == figures
+        and all(a is b for a, b in zip(_STRIP_PLACED[0][0], held))
+    ):
+        _STRIP_PLACED[:] = [(held, figures, {}, {})]
+    quicks: dict[Any, StripDrawn | None] = _STRIP_PLACED[0][2]
+    wholes: dict[Any, float | None] = _STRIP_PLACED[0][3]
+
+    def key_of(drawn: dict[str, Any]) -> tuple[str, ...]:
+        return tuple(json.dumps(drawn.get(k)) for k in ("building", "court", "lane", "drive"))
+
+    def quick(at: Screened, drawn: dict[str, Any]) -> StripDrawn | None:
+        key = key_of(drawn)
+        if key not in quicks:
+            quicks[key] = strip_drawn_reading(stood(at, drawn), lot, at.rules, tol_ft=tol, routes=False)
+        return quicks[key]
+
+    # First the placements whose court, lane and drive are drawn exactly and
+    # keep the strip: every one the fit lists is asked, for nothing is routed.
+    def exact(at: Screened, drawn: dict[str, Any]) -> bool:
+        there = quick(at, drawn)
+        return there is not None and there.short_ft < STRIP_PRINT_FT
+
+    moved = elsewhere(exact)
+    if moved is not None:
+        return moved
+
+    # Then the ones whose drive has to be routed over the lot (the exact run
+    # stands inside the strip, or there is none); a court or lane inside the
+    # strip is refused before any route is sought.
+    def short_at(at: Screened, drawn: dict[str, Any]) -> float | None:
+        key = key_of(drawn)
+        if key in wholes:
+            return wholes[key]
+        there = quick(at, drawn)
+        paved = [v for v in (() if there is None else (there.court_ft, there.lane_ft)) if v is not None]
+        if there is None or (paved and there.strip_ft - min(paved) > tol + 1e-6):
+            return None
+        if len(wholes) >= STRIP_ROUTED_MAX:
+            return None
+        whole = strip_drawn_reading(stood(at, drawn), lot, at.rules, tol_ft=tol)
+        wholes[key] = None if whole is None else whole.short_ft
+        return wholes[key]
+
+    for most in (STRIP_PRINT_FT, tol + 1e-6):
+        if not any(v is not None and v < most for v in wholes.values()) and len(wholes) >= STRIP_ROUTED_MAX:
+            # Every routed reading the lot is allowed has been taken and none
+            # keeps the strip this closely: nothing left to ask.
+            continue
+
+        def keep(at: Screened, drawn: dict[str, Any], most: float = most) -> bool:
+            there = short_at(at, drawn)
+            return there is not None and there < most
+
+        moved = elsewhere(keep)
+        if moved is not None:
+            return moved
+    return s
 
 
 def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None = None) -> Screened:
@@ -12635,18 +12919,39 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
     the reading :func:`strip_waived` asks of a plan that missed).
 
     The kept plan's court, lane and drive to the street
-    (:func:`strip_drawn_reading`): all clear of the strip, ``s`` unchanged;
-    short by no more than the fit's tolerance (``policy``'s ``fit_ft``: the
-    plan is drawn on the fit's raster), or not measurable (the lot's lines
-    not held, no court drawn), YELLOW with :data:`CLOSER_LOOK_DRIVE_STRIP`;
-    short by more, the bind :data:`DRIVE_STRIP_CHECK` and RED. The bind is
-    one the strip can move (:data:`STRIP_MOVES`), so :func:`strip_waived` and
-    :func:`stalls_assigned`, called after this, still try their readings.
+    (:func:`strip_drawn_reading`):
 
-    Asked only of a GREEN (on either reading), as :func:`drive_street_checked`
-    is. A plan whose own rules state no strip (the waived readings) is not
-    asked: :func:`strip_drawn_clear` measured those. Never moves a lot
-    toward GREEN."""
+    * all clear of the strip as printed (:data:`STRIP_PRINT_FT`), ``s``
+      unchanged;
+    * short by no more than the fit's tolerance (``policy``'s ``fit_ft``:
+      the plan is drawn on the fit's raster), ``s`` keeps its colour and
+      carries the note :data:`DRIVE_STRIP_TIGHT_FLAG` (Steph, rulings.yaml
+      ``2026-09-25-tight-fit-green``: within half a foot either way is GREEN
+      with a flag; lost-green-fix 2026-12-17) -- unless the fit itself
+      already misses by part of that half foot, or a door's steps already
+      stand on that paving inside theirs (:func:`_steps_lean_ft`), and
+      together they pass it
+      (coordinator 2026-12-15, ``2026-12-15-steps-and-fit-share-the-half-
+      foot``, read the same way here): then YELLOW with
+      :data:`CLOSER_LOOK_DRIVE_STRIP`, as before;
+    * not measurable (the lot's lines not held, no court drawn), YELLOW with
+      :data:`CLOSER_LOOK_DRIVE_STRIP`;
+    * short by more, the bind :data:`DRIVE_STRIP_CHECK` and RED
+      (:func:`strip_drive_placed` has by then tried the fit's other
+      placements).
+
+    The bind is one the strip can move (:data:`STRIP_MOVES`), so
+    :func:`strip_waived` and :func:`stalls_assigned`, called after this,
+    still try their readings.
+
+    Asked only of a GREEN on either reading: on its triage, or on the map's
+    colour (:func:`_map_green`; lost-green-fix 2026-12-17: a lot whose only
+    reason rides a flag this lot clears at its worst reading -- a corner or a
+    flag lot's assumed fact, severity 0 -- shows GREEN on the map with a
+    triage that is not green, and was never measured: a 20 ft neck with 12 ft
+    of drive and 4 ft a side stood GREEN). A plan whose own rules state no
+    strip (the waived readings) is not asked: :func:`strip_drawn_clear`
+    measured those. Never moves a lot toward GREEN."""
     if s.rules.get("parking_lot_line_buffer_binds") is not True:
         return s
     strip = lot_line_buffer_ft(s.rules)
@@ -12659,16 +12964,48 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
         return s
     layer = getattr(s.lot, "layer_id", None)
     tol = 0.0 if policy is None else policy.tolerance_for("fit_ft", layer)
-    got = strip_drawn_reading(s, lot, s.rules, tol_ft=tol)
-    if got is not None and got.short_ft <= 1e-6:
+    got = _strip_read(s, lot, tol)
+    if got is not None and got.short_ft < STRIP_PRINT_FT:
         return s
     ruled = ", ".join(STRIP_DESIGNED_IN_RULINGS)
+    fit_miss, steps_lean = (0.0, 0.0) if got is None else (_fit_misses_ft(s), _steps_lean_ft(s))
+    shared = fit_miss + steps_lean
+    if got is not None and got.short_ft + shared <= tol + 1e-6:
+        # Inside the half foot, with nothing else leaning on it: a note, the
+        # colour unmoved. The miss rides on the drawing for the steps' room.
+        note = flag_plan.Flag(
+            DRIVE_STRIP_TIGHT_FLAG,
+            flag_plan.LOT,
+            DRIVE_STRIP_TIGHT,
+            source=(
+                f"{got.words()}: short by {got.short_ft:.1f} ft, inside the fit's {tol:g} ft tolerance "
+                "(coordinator call, rulings.yaml 2026-12-17-tight-fit-covers-planted-strip, on Steph's "
+                f"2026-09-25-tight-fit-green and 2026-12-14-steps-inch-not-a-failure; {ruled})"
+            ),
+        )
+
+        def noted(x: Screening) -> Screening:
+            if any(f.code == note.code for f in x.flags):
+                return x
+            return dataclasses.replace(x, flags=(*x.flags, note))
+
+        return dataclasses.replace(
+            s,
+            screening=noted(s.screening),
+            signed=noted(s.signed),
+            drawing={**plan, STRIP_SHORT_KEY: round(got.short_ft, 2)},
+        )
     if got is None or got.short_ft <= tol + 1e-6:
         said = (
             "the planted strip the plan draws in could not be measured against the drawn plan "
             "(the lot's lines or the court are not held)"
             if got is None
-            else f"{got.words()}: short by {got.short_ft:.1f} ft, inside the fit's {tol:g} ft tolerance; a survey decides"
+            else (
+                f"{got.words()}: short by {got.short_ft:.1f} ft, and the fit already misses by {fit_miss:.1f} ft "
+                f"and the steps already stand {steps_lean:.1f} ft on that paving: "
+                f"together past the fit's {tol:g} ft tolerance, which they share "
+                "(coordinator 2026-12-15, rulings.yaml 2026-12-15-steps-and-fit-share-the-half-foot); a survey decides"
+            )
         ) + f" (Steph, rulings.yaml {ruled})"
         flag = flag_plan.Flag(DRIVE_STRIP_FLAG, flag_plan.LOT, CLOSER_LOOK_DRIVE_STRIP, source=said)
 
@@ -12809,8 +13146,9 @@ def stalls_assigned(
     ``2026-12-06-hillsboro-assigned-stalls``: "Yes, try assigned stalls").
 
     The drawn-strip court (:func:`strip_waived`'s designed-in answer) is the
-    first option and stands wherever it binds nothing. Where it misses only
-    on what the strip and the row's planting islands could move
+    first option and stands wherever it is GREEN on the map (the signed
+    reading's colour, the one a lot's row carries). Where it misses
+    only on what the strip and the row's planting islands could move
     (:data:`STRIP_MOVES`, at any shortfall), the design is screened again
     the whole way on rules without
     either (:data:`ASSIGNED_WAIVES`), and that answer is kept only where it
@@ -12820,11 +13158,23 @@ def stalls_assigned(
     call, the code states no distance). The kept answer carries
     PARKING-STALLS-ASSIGNED, a note below the yellow line. Anything else
     keeps the strip's answer: never a pass the drawing does not show.
+
+    Where the first option binds nothing and is still not GREEN -- held
+    YELLOW on something its own drawing raises -- the assigned plan is tried
+    as well and kept only where it is GREEN (:func:`_assigned_beats`; Steph
+    2026-11-03, rulings.yaml ``2026-11-03-green-plan-beats-yellow-preferred``:
+    a yellow preferred plan never hides a fully passing one; coordinator
+    2026-12-17, rel20 lost-green U3: 1S203BD03100 and 1S205CB03000 stood
+    GREEN on assigned stalls until the strip plan stopped binding and was
+    merely YELLOW on its drawn entrance, and the GREEN plan was never asked).
+    A YELLOW assigned plan does not replace a YELLOW first option.
     """
     if s.rules.get("parking_assigned_stalls_exempt") is not True or not _STRIP_ALTERNATES.get():
         return s
     binds = s.signed.binds
-    if not binds or lot.facts.strip_waived or lot.facts.strip_drawn or lot.facts.stalls_assigned:
+    if lot.facts.strip_waived or lot.facts.strip_drawn or lot.facts.stalls_assigned:
+        return s
+    if not binds and s.signed.colour is flag_plan.Colour.green:
         return s
     strip = lot_line_buffer_ft(s.rules)
     island = _number(s.rules, "parking_row_end_island_ft") or 0.0
@@ -12846,7 +13196,24 @@ def stalls_assigned(
     )
     if alt.signed.binds or not assigned_adjacent(alt):
         return s
+    if not binds and not _assigned_beats(alt, s):
+        return s
     return alt
+
+
+def _assigned_beats(alt: Screened, first: Screened) -> bool:
+    """Whether the assigned-stalls plan ``alt`` is kept over a first option
+    that binds nothing and is not GREEN: ``alt`` binds nothing on either
+    reading, is GREEN on the map (its signed reading's colour, the one the
+    lot's row carries), and neither reading is a worse colour than
+    ``first``'s. A YELLOW for a YELLOW is not a better answer, and the first
+    option is the code's ordinary plan."""
+    if alt.screening.binds or alt.signed.binds or alt.signed.colour is not flag_plan.Colour.green:
+        return False
+    return all(
+        foundation_cap._rank(a) <= foundation_cap._rank(b)
+        for a, b in ((alt.signed, first.signed), (alt.screening, first.screening))
+    )
 
 
 def assigned_adjacent(s: Screened) -> bool:
