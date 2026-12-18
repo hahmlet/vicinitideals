@@ -654,7 +654,17 @@ class UseLineUpdate(BaseModel):
     model_config = _example_config({"amount": "1350000", "notes": "Revised after appraisal"})
 
 
-class UseLineRead(UseLineBase):
+class UseLineStored(UseLineBase):
+    """A cost line as it is stored. The phase may be outside the form's list:
+    the engine writes its lease-up reserve line as ``lease_up``, and older
+    paths stored milestone keys such as ``operation_lease_up``. Reading,
+    exporting and restoring a deal keep such a line as it is; the forms
+    and the write API still take only the listed phases."""
+
+    phase: UseLinePhase | str | None = None
+
+
+class UseLineRead(UseLineStored):
     id: uuid.UUID
     project_id: uuid.UUID
 

@@ -25,7 +25,7 @@ from app.schemas.deal import (
     OperatingExpenseLineBase,
     OperationalInputsBase,
     UnitMixBase,
-    UseLineBase,
+    UseLineStored,
 )
 from app.schemas.project import ProjectRead
 from app.services.deal_restore import (
@@ -116,7 +116,7 @@ class WaterfallTierImportData(WaterfallTierBase):
     id: UUID | None = None
 
 
-class UseLineImportData(UseLineBase):
+class UseLineImportData(UseLineStored):
     id: UUID | None = None
 
 
