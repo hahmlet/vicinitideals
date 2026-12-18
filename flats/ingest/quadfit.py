@@ -12551,8 +12551,10 @@ DRIVE_STRIP_FLAG = "PARKING-STRIP-DRIVE"
 #: foot or less, 12 of them printed "short by 0.0 ft"). Steph's rulings.yaml
 #: ``2026-09-25-tight-fit-green`` (within 6 in either way is GREEN with a
 #: flag) and ``2026-12-14-steps-inch-not-a-failure``; the strip is part of
-#: the fit (``2026-12-05-planted-strip-designed-in-*``). Below the yellow
-#: line, as FIT-TIGHT is: the colour does not move.
+#: the fit (``2026-12-05-planted-strip-designed-in-*``). That the 6-inch
+#: tolerance, ruled for the building's fit, covers the planted strip is a
+#: coordinator call (2026-12-17), not a ruling of Steph's; Steph can overrule
+#: it. Below the yellow line, as FIT-TIGHT is: the colour does not move.
 DRIVE_STRIP_TIGHT_FLAG = "PARKING-STRIP-TIGHT"
 #: Paving that prints at the strip's width meets it: the figures are printed
 #: to a tenth of a foot, and a plan drawn at 5.0 ft off the line meets a 5 ft
@@ -13016,8 +13018,9 @@ def stalls_assigned(
     ``2026-12-06-hillsboro-assigned-stalls``: "Yes, try assigned stalls").
 
     The drawn-strip court (:func:`strip_waived`'s designed-in answer) is the
-    first option and stands wherever it binds nothing. Where it misses only
-    on what the strip and the row's planting islands could move
+    first option and stands wherever it is GREEN on the map (the signed
+    reading's colour, the one a lot's row carries). Where it misses
+    only on what the strip and the row's planting islands could move
     (:data:`STRIP_MOVES`, at any shortfall), the design is screened again
     the whole way on rules without
     either (:data:`ASSIGNED_WAIVES`), and that answer is kept only where it
@@ -13027,11 +13030,23 @@ def stalls_assigned(
     call, the code states no distance). The kept answer carries
     PARKING-STALLS-ASSIGNED, a note below the yellow line. Anything else
     keeps the strip's answer: never a pass the drawing does not show.
+
+    Where the first option binds nothing and is still not GREEN -- held
+    YELLOW on something its own drawing raises -- the assigned plan is tried
+    as well and kept only where it is GREEN (:func:`_assigned_beats`; Steph
+    2026-11-03, rulings.yaml ``2026-11-03-green-plan-beats-yellow-preferred``:
+    a yellow preferred plan never hides a fully passing one; coordinator
+    2026-12-17, rel20 lost-green U3: 1S203BD03100 and 1S205CB03000 stood
+    GREEN on assigned stalls until the strip plan stopped binding and was
+    merely YELLOW on its drawn entrance, and the GREEN plan was never asked).
+    A YELLOW assigned plan does not replace a YELLOW first option.
     """
     if s.rules.get("parking_assigned_stalls_exempt") is not True or not _STRIP_ALTERNATES.get():
         return s
     binds = s.signed.binds
-    if not binds or lot.facts.strip_waived or lot.facts.strip_drawn or lot.facts.stalls_assigned:
+    if lot.facts.strip_waived or lot.facts.strip_drawn or lot.facts.stalls_assigned:
+        return s
+    if not binds and s.signed.colour is flag_plan.Colour.green:
         return s
     strip = lot_line_buffer_ft(s.rules)
     island = _number(s.rules, "parking_row_end_island_ft") or 0.0
@@ -13053,7 +13068,24 @@ def stalls_assigned(
     )
     if alt.signed.binds or not assigned_adjacent(alt):
         return s
+    if not binds and not _assigned_beats(alt, s):
+        return s
     return alt
+
+
+def _assigned_beats(alt: Screened, first: Screened) -> bool:
+    """Whether the assigned-stalls plan ``alt`` is kept over a first option
+    that binds nothing and is not GREEN: ``alt`` binds nothing on either
+    reading, is GREEN on the map (its signed reading's colour, the one the
+    lot's row carries), and neither reading is a worse colour than
+    ``first``'s. A YELLOW for a YELLOW is not a better answer, and the first
+    option is the code's ordinary plan."""
+    if alt.screening.binds or alt.signed.binds or alt.signed.colour is not flag_plan.Colour.green:
+        return False
+    return all(
+        foundation_cap._rank(a) <= foundation_cap._rank(b)
+        for a, b in ((alt.signed, first.signed), (alt.screening, first.screening))
+    )
 
 
 def assigned_adjacent(s: Screened) -> bool:

@@ -22,6 +22,10 @@
 * **U1, steps on the drive to the street.** Such a plan was never stood
   elsewhere; it is now searched (:func:`flats.ingest.passing_plan.
   red_on_doors`), each spot's doors read against the drive drawn from it.
+* **U3, Hillsboro's assigned stalls.** The assigned-stalls plan was tried
+  only where the strip plan bound something. A strip plan merely YELLOW hid
+  a GREEN assigned plan; it is now tried, and kept only where GREEN
+  (:func:`flats.ingest.quadfit.stalls_assigned`).
 * **A hole closed on the way.** A lot GREEN on the map with a triage that is
   not green (its only reason a fact flag at severity 0) was never measured
   against the strip.
@@ -511,3 +515,116 @@ def test_a_drive_landing_stays_red_where_no_spot_clears_it(green) -> None:  # no
     got = pp.passing_spot(red, again=moved_and_clear, cap=lambda x: x)
     assert got.signed.colour is Colour.green and got.drawing == there
     assert got.foundation[pp.KEY]["first_building"] == red.drawing["building"]
+
+
+# --- U3: Hillsboro's assigned stalls behind a YELLOW strip plan -----------------------
+
+HB = {"juris": "hillsboro", "zone": "R-7"}
+
+
+def _coloured(s, colour: Colour, *, binds=()):
+    """``s`` with both readings set to ``colour``: clean GREEN, YELLOW on its
+    drawn entrance (a flag at the yellow line), or RED on ``binds``."""
+    held = flag_plan.Flag("ENTRANCE-DRAWN", flag_plan.LOT, "CLOSER_LOOK_ENTRANCE_DRAWN", source="x")
+
+    def one(x):
+        return dataclasses.replace(
+            x,
+            triage={Colour.green: Triage.green, Colour.yellow: Triage.yellow, Colour.red: Triage.red}[colour],
+            reasons=() if colour is Colour.green else ("X",),
+            flags=(held,) if colour is Colour.yellow else (),
+            binds=tuple(flag_plan.Bind(b, 1.0, 0.0, 1.0, source="x") for b in binds),
+        )
+
+    out = dataclasses.replace(s, screening=one(s.screening), signed=one(s.signed))
+    assert out.signed.colour is colour and out.screening.colour is colour
+    return out
+
+
+@pytest.fixture(scope="module")
+def hillsboro(corpus):  # noqa: F811
+    from flats.score import relief, slack
+    from flats.tests.test_strip_question import row
+
+    lot = lot_from_row(row(120, 170, **HB), corpus.layers)
+    (s,) = screen_lot(
+        lot, [load_catalog().latest("pod80x25")], rules=corpus,
+        policy=slack.load_policy(), relief=relief.load_policy(), step_deg=30.0,
+    )
+    assert s.rules.get("parking_assigned_stalls_exempt") is True
+    plain = dataclasses.replace(lot, facts=dataclasses.replace(lot.facts, stalls_assigned=False))
+    return plain, s, slack.load_policy(), relief.load_policy()
+
+
+def _assigned(monkeypatch, hillsboro, first, alt, *, adjacent=True):
+    """:func:`stalls_assigned` asked of ``first``, the assigned plan's whole
+    screen answering ``alt``; and how many times that screen was run."""
+    lot, _, policy, rel = hillsboro
+    asked = []
+
+    def once(assigned, designs, **k):
+        assert assigned.facts.stalls_assigned
+        asked.append(1)
+        return [alt]
+
+    monkeypatch.setattr(q, "_screen_lot_once", once)
+    monkeypatch.setattr(q, "assigned_adjacent", lambda s: adjacent)
+    out = q.stalls_assigned(first, lot, rules=None, policy=policy, relief=rel, step_deg=30.0, roads=None, bound=True)
+    return out, len(asked)
+
+
+def test_a_green_assigned_plan_beats_a_yellow_strip_plan(hillsboro, monkeypatch) -> None:
+    """1S203BD03100 and 1S205CB03000 (rel20, U3): the strip plan binds
+    nothing and is YELLOW on its drawn entrance; the assigned-stalls plan is
+    GREEN with every stall beside its unit. The GREEN plan is the answer
+    (Steph, rulings.yaml 2026-11-03-green-plan-beats-yellow-preferred)."""
+    _, s, _, _ = hillsboro
+    first, alt = _coloured(s, Colour.yellow), _coloured(s, Colour.green)
+    out, asked = _assigned(monkeypatch, hillsboro, first, alt)
+    assert out is alt and asked == 1
+
+
+def test_a_yellow_strip_plan_stands_unless_the_assigned_plan_is_green_and_drawn(hillsboro, monkeypatch) -> None:
+    """Never a pass the drawing does not show, and never a swap that is not
+    better: the first option stands where the assigned plan is YELLOW too,
+    binds something, or does not draw each stall beside its own unit."""
+    _, s, _, _ = hillsboro
+    first = _coloured(s, Colour.yellow)
+    for alt, adjacent in (
+        (_coloured(s, Colour.yellow), True),
+        (_coloured(s, Colour.red, binds=("fit_ft",)), True),
+        (_coloured(s, Colour.green), False),
+    ):
+        out, asked = _assigned(monkeypatch, hillsboro, first, alt, adjacent=adjacent)
+        assert out is first and asked == 1
+
+
+def test_the_colour_that_counts_is_the_one_the_lots_row_carries(hillsboro, monkeypatch) -> None:
+    """The signed reading's colour is the map's. An assigned plan GREEN only
+    on the other reading is a YELLOW for a YELLOW: the first option stands."""
+    _, s, _, _ = hillsboro
+    first = _coloured(s, Colour.yellow)
+    half = dataclasses.replace(_coloured(s, Colour.green), signed=first.signed)
+    out, asked = _assigned(monkeypatch, hillsboro, first, half)
+    assert out is first and asked == 1
+
+
+def test_a_green_strip_plan_is_never_asked_again(hillsboro, monkeypatch) -> None:
+    _, s, _, _ = hillsboro
+    first = _coloured(s, Colour.green)
+    out, asked = _assigned(monkeypatch, hillsboro, first, _coloured(s, Colour.green))
+    assert out is first and asked == 0
+
+
+def test_a_red_strip_plan_is_tried_as_before(hillsboro, monkeypatch) -> None:
+    """Unchanged: a strip plan RED only on what the strip moves takes the
+    assigned plan wherever that binds nothing, YELLOW or GREEN; RED on
+    anything else it is not asked."""
+    _, s, _, _ = hillsboro
+    first = _coloured(s, Colour.red, binds=("fit_ft",))
+    alt = _coloured(s, Colour.yellow)
+    out, asked = _assigned(monkeypatch, hillsboro, first, alt)
+    assert out is alt and asked == 1
+    other = _coloured(s, Colour.red, binds=("fit_ft", "min_lot_area_sqft"))
+    out, asked = _assigned(monkeypatch, hillsboro, other, alt)
+    assert out is other and asked == 0
