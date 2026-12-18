@@ -246,6 +246,21 @@ async def _wizard_active_from_options(
     return out
 
 
+async def _wizard_stood_in(session: "AsyncSession", model_id: Any) -> dict[str, str]:
+    """``{debt type: loan name}`` for the loans already in the deal that take
+    an automatic loan's place (``source.stands_in_for``, set by a saved
+    template). Deal Setup creates no automatic loan for those types; Step 2
+    says so on the card."""
+    out: dict[str, str] = {}
+    for cm in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == model_id)
+    )).scalars():
+        kind = str((cm.source or {}).get("stands_in_for") or "")
+        if kind and "(auto)" not in (cm.label or ""):
+            out.setdefault(kind, cm.label or "a loan from the template")
+    return out
+
+
 async def _wizard_phases_present(
     session: "AsyncSession",
     default_project: "Project | None",
@@ -409,6 +424,7 @@ async def deal_setup_wizard_get(
         "review_back_step": _review_back_step,
         "phases_present": _wiz_phases_present,
         "proforma_task_id": _email_task_id,
+        "stood_in": await _wizard_stood_in(session, model_id),
     })
 
 
@@ -704,6 +720,7 @@ async def deal_setup_wizard_step(
             "wizard_errors": wizard_errors, "source_vehicles_debt": _post_svd,
             "wizard_active_from_opts": _post_active_from_opts,
             "phases_present": _post_phases_present,
+            "stood_in": await _wizard_stood_in(session, model_id),
         })
 
     session.add(inputs)
@@ -802,6 +819,7 @@ async def deal_setup_wizard_step(
         "wizard_active_from_opts": _next_active_from_opts,
         "review_back_step": review_back_step,
         "phases_present": _next_phases_present,
+        "stood_in": await _wizard_stood_in(session, model_id),
     })
 
 

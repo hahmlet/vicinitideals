@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. "Where each year's cash goes" table LIVE 12-17 (6bfe70ee8, migration 0166; prod E2E test_loan_payments_flow 9/9, test_deal_lifecycle 9/9). RELEASED 12-18 (9dc11beaf, migration 0167; prod E2E test_loan_payments_flow 10/10, test_deal_lifecycle 9/9, test_reserve_account_flow 1/1, OM review 3/3): several properties under one issue, the reserve handed back at payoff or refinance, a reserve fund per loan, the replacement reserve account, the OM reserve reading (item 290, now closed), coverage for all the debt, the bond tables in the workbook, and the loan replaced when the lender's commitment ends. Template re-installed in rockwood-cdc 12-18. Found by the live tests and fixed, LIVE 12-18 (f2e89ae38; prod E2E 11/11): a source with no exit terms was copied onto a new property as an empty set, which stopped that deal's sources listing and lost each Calculate's snapshot (test deals only; no real deal held one). STEPH 12-18: next = new-construction bond deals (forward commitment, outline area 10); the template stays with the replacement NOT ticked. Area 10 BUILT 12-18, not yet released (see AFTER THAT item 3). See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. "Where each year's cash goes" table LIVE 12-17 (6bfe70ee8, migration 0166; prod E2E test_loan_payments_flow 9/9, test_deal_lifecycle 9/9). RELEASED 12-18 (9dc11beaf, migration 0167; prod E2E test_loan_payments_flow 10/10, test_deal_lifecycle 9/9, test_reserve_account_flow 1/1, OM review 3/3): several properties under one issue, the reserve handed back at payoff or refinance, a reserve fund per loan, the replacement reserve account, the OM reserve reading (item 290, now closed), coverage for all the debt, the bond tables in the workbook, and the loan replaced when the lender's commitment ends. Template re-installed in rockwood-cdc 12-18. Found by the live tests and fixed, LIVE 12-18 (f2e89ae38; prod E2E 11/11): a source with no exit terms was copied onto a new property as an empty set, which stopped that deal's sources listing and lost each Calculate's snapshot (test deals only; no real deal held one). STEPH 12-18: next = new-construction bond deals (forward commitment, outline area 10); the template stays with the replacement NOT ticked. Area 10 (a loan that converts part-way) LIVE 12-18 (ef899d3fa; prod E2E test_loan_payments_flow 11/11, test_deal_lifecycle 9/9, test_reserve_account_flow 1/1); see AFTER THAT item 3. STEPH 12-18 (second question): next = a ready-made new-construction template. LIVE 12-18 (22526b26b; installed in rockwood-cdc; prod E2E test_bond_construction_template_flow 1/1, test_loan_payments_flow 11/11, test_deal_lifecycle 9/9, test_unified_wizard_flow passed). See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -492,7 +492,7 @@ AFTER THAT, in order:
    on a linked issue; the workbook's Loan Summary sheet still lists the
    loan as issued.
 3. Forward commitment / the enhancer changing at a milestone (outline area
-   10; Steph's pick 12-18): BUILT 12-18, not yet released. One loan that
+   10; Steph's pick 12-18): LIVE 12-18 (ef899d3fa). One loan that
    converts part-way, a block on the loan (`source.conversion`, engine
    `app/engines/conversion.py`, FINANCIAL_MODEL 2.31): when it converts
    (construction finished, leased up, or a set number of months), a
@@ -521,7 +521,45 @@ AFTER THAT, in order:
    pre-funded fees are paid at closing, not month by month; not on a
    linked issue (pay-down); the bond template has no conversion (it is
    an acquisition template).
-   Not built, say if wanted: a ready-made new-construction bond template
-   (bank letter of credit while building, agency after).
+   THE NEW-CONSTRUCTION TEMPLATE (Steph's pick 12-18, second question):
+   LIVE 12-18 (22526b26b), installed in rockwood-cdc.
+   `scripts/templates/agency_bond_new_construction.json`, "Agency bond
+   deal, new construction (placeholder numbers)": senior bonds standing
+   in for the automatic construction-to-permanent loan (4.5%, 1.25x, 80%
+   of the lesser of value and all costs, par in $5,000s), interest from
+   the budget until lease-up starts, interest only through lease-up, then
+   paying down over 30 years; yearly fees = letter of credit 1.5% until
+   conversion, credit enhancement and servicing 0.67%, issuer and trustee
+   0.08%; converts at the end of lease-up, tested at 1.25x and 80%, with
+   the pay-down ticked; a junior bond piece (7.5%, 75% of leftover cash)
+   fills the gap; owner equity last. All placeholders, none quoted by a
+   lender. Picked on the New Deal form (deal type New Construction), not
+   on an OM (OMs are existing buildings). Installed with:
+   `docker compose exec -T api python scripts/seed_scenario_template.py
+   --org rockwood-cdc --file
+   scripts/templates/agency_bond_new_construction.json`.
+   Found and fixed with it: (a) the New Deal form added the default GP/LP
+   equity before the template and never attached the template's loans to
+   the property, so a template picked there produced a deal the engine
+   could not see the loans of (the OM build was right); (b) the engine's
+   lease-up reserve line is stored with a phase the read-back did not
+   accept, so a deal with one lost its snapshot on every Calculate and
+   could not be exported (no live deal holds such a line today; one holds
+   an old `operation_lease_up` line). Tests:
+   `tests/api/test_bond_construction_template.py` (4).
+   Limits: the first Calculate on a new deal lands within about 0.2% of
+   the settled loan amount and a second press settles it (the loan's size
+   and its own financing costs chase each other; Calculate stops at five
+   passes); no construction-fund interest earned (Found Money) in the
+   template; the junior piece has no reserve fund of its own.
 4. Still open from the outline: tax flags and variable rate (slice 10).
 5. Parked: the escrow that is released back.
+6. Offered to Steph 12-18 (third question), not started: the outline's second
+   proof, rebuilding the CDC of Oregon working structure as a test deal
+   (`freddie-ce-bible/11-cdco-v6-financing-sketch.md`: senior about $9.5M on
+   the Alcoves, Tower forward about $4.35M, junior about $4.0M, one issue
+   over three properties; then `12-cdco-v6-plus-p4.md`). Every piece it needs
+   is live (several properties under one issue, the forward, juniors,
+   reserves). A test in `tests/`, like the Crenshaw rebuild; nothing on
+   production. Operating numbers come from the v6 pro forma named in the
+   sketch.

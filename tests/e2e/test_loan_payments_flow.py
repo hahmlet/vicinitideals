@@ -283,7 +283,7 @@ def test_debt_drawer_conversion_roundtrip(logged_in_page: Page, base_url: str) -
 
     _open_edit_drawer(page, "Construction Bond", ready)
     assert page.locator(f"{row} details").get_attribute("open") is not None
-    assert "(on)" in page.locator(f"{row} summary").inner_text()
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
     assert page.locator(when).input_value() == "operation_stabilized"
     assert float(page.locator(f'{_D} [data-testid="cv-dscr_min"]').input_value()) == 1.25
     assert float(page.locator(f'{_D} [data-testid="cv-ltv_pct"]').input_value()) == 80
@@ -303,7 +303,7 @@ def test_debt_drawer_conversion_roundtrip(logged_in_page: Page, base_url: str) -
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
     _open_edit_drawer(page, "Construction Bond", ready)
-    assert "(on)" not in page.locator(f"{row} summary").inner_text()
+    assert "(on)" not in page.locator(f"{row} summary").inner_text().lower()
     assert page.locator(when).input_value() == ""
 
 

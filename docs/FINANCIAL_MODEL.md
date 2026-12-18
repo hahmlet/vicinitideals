@@ -1493,6 +1493,30 @@ credit-enhanced bonds sized by the lender's tests, a taxable loan and two
 mezzanine pieces as percents of the price, a sponsor piece as the gap
 junior, owner equity as the last resort. Every figure in it is a typed
 setting and marked placeholder; nothing in `app/` names a lender or a deal.
+`scripts/templates/agency_bond_new_construction.json` is the second, for a
+building still to be built (2.31): one senior bond loan that stands in for
+the automatic construction-to-permanent loan (interest from the budget until
+lease-up starts, interest only until lease-up ends, then paying down), a
+letter of credit fee charged until it converts at `operation_stabilized`,
+the conversion tested at the coverage and loan-to-value it was sized on with
+the pay-down ticked, the value capped at all costs, and a junior bond piece
+as the gap. Tests: `tests/api/test_bond_construction_template.py`.
+
+**A template on the New Deal form.** `POST /ui/deals/create` applies the
+picked template before the default GP/LP equity is added (a template with
+its own equity gets no default pair) and then attaches every source of the
+new deal to its property (`deal_property.attach_unattached`), as the OM
+build does. Before Dec 2026 the form added the default pair first and left
+the template's sources attached to no property, so the engine never saw
+them.
+
+**Stored cost lines and their phase.** The engine writes its lease-up
+reserve line ("Operating Deficit Reserve") with `phase="lease_up"`, and
+older paths stored milestone keys; neither is in `UseLinePhase`.
+`UseLineStored` (the base of `UseLineRead`, of the JSON import row and of
+the restore helper) accepts any stored phase, so the cost-line list, the
+JSON export and each Calculate's snapshot work on a deal that has such a
+line. `UseLineCreate` / `UseLineUpdate` still take only the listed phases.
 
 ### 2.24 What the sponsor's side receives (Dec 2026, FOLLOWUPS 285)
 

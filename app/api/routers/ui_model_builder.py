@@ -70,7 +70,7 @@ from app.api.routers.ui_model_outputs import (
     _milestone_label,
     _run_draw_schedule,
 )
-from app.api.routers.ui_wizards import _wizard_phases_present
+from app.api.routers.ui_wizards import _wizard_phases_present, _wizard_stood_in
 
 
 router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
@@ -3169,6 +3169,7 @@ async def model_builder(
         "ddf_balance_by_period": _ddf_balance_by_period,
         "step": wizard_step,
         "phases_present": _wizard_phases_present_bld,
+        "stood_in": (await _wizard_stood_in(session, model_id)) if active_module == "deal_setup" else {},
         "wizard_share_info": wizard_share_info,
         "calc_status_pill_html": calc_status_pill_html,
         **data,

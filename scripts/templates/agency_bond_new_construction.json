@@ -1,0 +1,168 @@
+{
+  "name": "Agency bond deal, new construction (placeholder numbers)",
+  "description": "Credit-enhanced senior bonds on a forward commitment: a bank letter of credit backs them while the building goes up and leases, then the loan converts and is tested by the permanent lender. A junior bond piece fills the rest. Placeholders until a lender quotes.",
+  "project_type": "new_construction",
+  "template_json": {
+    "schema_version": "deal-json-v3",
+    "export_type": "scenario_template",
+    "project_type": "new_construction",
+    "operational_inputs": {
+      "debt_types": [
+        "construction_to_perm"
+      ],
+      "debt_sizing_mode": "dual_constraint"
+    },
+    "income_streams": [],
+    "expense_lines": [],
+    "use_lines": [],
+    "unit_mix": [],
+    "milestones": [],
+    "capital_modules": [
+      {
+        "label": "Senior bonds (credit enhanced, forward)",
+        "vehicle_type": "debt",
+        "stack_position": 1,
+        "source": {
+          "hold_term_years": 12,
+          "auto_size": true,
+          "stands_in_for": "construction_to_perm",
+          "interest_rate_pct": 4.5,
+          "amort_term_years": 30,
+          "dscr_min": 1.25,
+          "ltv_pct": 80,
+          "finance_cost_pct": 4.5,
+          "par_round_to": 5000,
+          "annual_fees": [
+            {
+              "label": "Construction letter of credit",
+              "rate_pct": 1.5,
+              "basis": "outstanding",
+              "counts_in_coverage": true,
+              "applies": "until_conversion"
+            },
+            {
+              "label": "Credit enhancement and servicing",
+              "rate_pct": 0.67,
+              "basis": "outstanding",
+              "counts_in_coverage": true
+            },
+            {
+              "label": "Issuer and trustee",
+              "rate_pct": 0.08,
+              "basis": "outstanding",
+              "counts_in_coverage": true
+            }
+          ],
+          "underwriting": {
+            "vacancy_floor_pct": 5,
+            "management_fee_floor_pct": 3,
+            "replacement_reserve_per_unit": 300
+          },
+          "sizing_tests": {
+            "payment": "amortizing",
+            "amort_years": 30,
+            "value_cap": "all_costs"
+          },
+          "conversion": {
+            "at": "operation_stabilized",
+            "dscr_min": 1.25,
+            "ltv_pct": 80,
+            "pay_down": true
+          },
+          "stack_tests": {
+            "taxable_share_max_pct": 25,
+            "combined_dscr_min": 1.1,
+            "combined_ltv_max_pct": 100
+          },
+          "tax_status": "tax_exempt",
+          "financing_group": "Senior lender",
+          "placeholder_note": "Rate, yearly fees, the lender's NOI rules, the sizing tests, the conversion test and the limits are placeholders from the Freddie Mac Guide's forward commitment chapter and general practice. No lender has quoted them. The letter of credit fee is charged until the loan converts; the conversion is set at the end of lease-up, tested at the same coverage and loan-to-value the loan was sized on, and any shortfall is paid down in cash that month. Replace them when a lender quotes.",
+          "reserve_returned_at_payoff": true
+        },
+        "carry": {
+          "schedule": [
+            {
+              "label": "Interest paid from the budget",
+              "carry_type": "interest_reserve",
+              "duration": {
+                "type": "milestone",
+                "milestone_key": "operation_lease_up"
+              },
+              "rate_pct": 4.5
+            },
+            {
+              "label": "Interest only",
+              "carry_type": "io_only",
+              "duration": {
+                "type": "milestone",
+                "milestone_key": "operation_stabilized"
+              },
+              "rate_pct": 4.5
+            },
+            {
+              "label": "Paying down",
+              "carry_type": "pi",
+              "duration": {
+                "type": "remainder"
+              },
+              "rate_pct": 4.5,
+              "amort_term_years": 30
+            }
+          ],
+          "payments": {
+            "interest_every_months": 6,
+            "principal_every_months": 6
+          }
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Subordinate bonds",
+        "vehicle_type": "debt",
+        "stack_position": 2,
+        "source": {
+          "hold_term_years": 12,
+          "auto_size": true,
+          "interest_rate_pct": 7.5,
+          "finance_cost_pct": 0,
+          "tax_status": "tax_exempt",
+          "leftover_cash": {
+            "share_pct": 75,
+            "share_of": "pool"
+          },
+          "placeholder_note": "The rate and the 75% share of leftover cash are placeholders. The amount is whatever the costs still need after the senior bonds."
+        },
+        "carry": {
+          "carry_type": "io_only"
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Owner Equity",
+        "vehicle_type": "equity",
+        "equity_role": "gp",
+        "stack_position": 90,
+        "source": {
+          "auto_size": true,
+          "is_residual": true
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      }
+    ],
+    "waterfall_tiers": [],
+    "draw_sources": []
+  }
+}

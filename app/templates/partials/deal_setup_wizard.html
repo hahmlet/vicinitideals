@@ -589,6 +589,11 @@
               <div>
                 <div class="option-card-title">{{ _ft_label }}</div>
                 <div class="option-card-desc">{{ _ft_desc }}</div>
+                {% if (stood_in | default({})).get(_ft) %}
+                <div class="option-card-desc" data-testid="stood-in-{{ _ft }}" style="margin-top:4px;color:var(--text)">
+                  Your template's loan "{{ stood_in[_ft] }}" takes this loan's place, so no automatic loan is added. The terms the next steps ask for this type are not used: edit that loan in Sources.
+                </div>
+                {% endif %}
               </div>
             </div>
             {% if _svd %}
