@@ -57,6 +57,9 @@ REFRESH = 15
 FORECAST = Path(os.environ.get("POOL_DASH_FORECAST", str(Path(__file__).resolve().with_name("forecast.py"))))
 FORECAST_DIR = POOL_DIR / "forecast"
 FORECAST_EVERY = 180.0
+#: Work-hours a busy slot does per hour. A lot's own time is a worker's wall time, so a busy
+#: slot does about one (rel20, 2026-12-17: 29.0 work-hours per hour on 29 slots).
+SLOT_RATE = 1.0
 LOT_TIMES = Path(os.environ.get("POOL_DASH_LOT_TIMES", str(POOL_DIR / "lot_times.parquet")))
 #: The page's clock: the team is in Oregon.
 TZ = os.environ.get("POOL_DASH_TZ", "America/Los_Angeles")
@@ -405,8 +408,34 @@ def gather(now: float | None = None) -> dict[str, Any]:
         ps = ""
     names = {str(m["host"]): str(m.get("name", m["host"])) for m in machines if m.get("host")}
     scans = [_named(scan_status(b, now), names) for b in parse_ps(ps)]
+    pooled = [s for s in scans if s.get("pool")]
+    if len(pooled) == 1:  # the slots busy are this scan's
+        busy = sum(int(m.get("busy") or 0) for m in probed if m.get("online"))
+        pooled[0]["work"] = with_slots(pooled[0].get("work"), busy)
     return {"updated": now, "machines": probed, "ray_nodes": ray_nodes(), "scans": scans,
             "planned": load_json(PLANNED, [])}
+
+
+def with_slots(work: dict[str, Any] | None, busy: int) -> dict[str, Any] | None:
+    """The finish from the slots at work, not only from the work finished (FOLLOWUPS 286).
+
+    Work counts when its chunk is written, so early in a scan, with every slot an hour into its
+    first chunk of the biggest lots, the work finished per hour says a fraction of the truth
+    (rel20b, 2026-12-18: 2.4 work-hours per hour on 18 busy slots, "2d 13h"). A busy slot does
+    ``SLOT_RATE`` work-hours an hour; that is the pace. A pace from work finished joins the range
+    once it is at least half of it."""
+    if not work or "work_left_h" not in work or busy <= 0:
+        return work
+    out = dict(work)
+    rate = busy * SLOT_RATE
+    left = out["work_left_h"] * 3600.0
+    finished = [r for r in (work.get("rate_h_per_h"), work.get("rate_short_h_per_h")) if r and r >= rate / 2]
+    rates = [rate, *finished]
+    out.update(slots_busy=busy, rate_finished_h_per_h=work.get("rate_h_per_h"), rate_h_per_h=rate,
+               seconds_left=left / rate,
+               seconds_left_low=left * 0.9 / max(rates),
+               seconds_left_high=left * 1.2 / min(rates) + (900.0 if left > 0 else 0.0))
+    return out
 
 
 def _named(scan: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
@@ -461,7 +490,9 @@ def _work_html(w: dict[str, Any], now: float) -> str:
     if rate and left is not None:
         at = w.get("at") or now
         low, high = at + (w.get("seconds_left_low") or left), at + (w.get("seconds_left_high") or left)
-        html_ += (f"<p>Pace: <b>{rate:,.1f}</b> work-hours per hour over the last hour &middot; "
+        how_fast = (f"about <b>{rate:,.0f}</b> work-hours per hour ({w['slots_busy']} slots working)"
+                    if w.get("slots_busy") else f"<b>{rate:,.1f}</b> work-hours per hour over the last hour")
+        html_ += (f"<p>Pace: {how_fast} &middot; "
                   f"estimated finish <b>{_clock(at + left)}</b> <small>({_range(low, high, at + left)})</small>, "
                   f"about {_dur(max(0.0, at + left - now))} from now</p>")
     else:

@@ -15824,8 +15824,9 @@ def run(
         cache=answers,
         step_deg=step_deg,
         log=log,
-        # What each lot cost in any earlier run (FOLLOWUPS 286): the order lots
-        # are dealt in, and every lot timed here is folded back in at the end.
+        # What each lot cost in any earlier run (FOLLOWUPS 286, 287): the order lots
+        # are dealt in and the memory a chunk is admitted on; every lot timed
+        # here is folded back in at the end.
         lot_times=lot_times,
         # The run lets go of each row once its lot is answered: on a 160k-lot
         # bound the rows were 10 GB the parent held to the end (FOLLOWUPS
@@ -15979,9 +15980,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument(
         "--lot-times",
         type=Path,
-        help="the standing table of what each lot cost in any earlier run (FOLLOWUPS 286): lots are dealt "
-        "costliest first by it where this run's book holds nothing, and every lot timed is folded back in "
-        "as the run ends (default: $FLATS_LOT_TIMES; neither, none)",
+        help="the standing table of what each lot cost in any earlier run (FOLLOWUPS 286, 287): where this "
+        "run's book holds nothing, lots are dealt costliest first by its seconds and chunks admitted on its "
+        "peaks, and every lot timed is folded back in as the run ends (default: $FLATS_LOT_TIMES; neither, none)",
     )
     args = ap.parse_args(argv)
     args.tlid = [*args.tlid, *(_read_tlids(args.tlid_file) if args.tlid_file else [])]

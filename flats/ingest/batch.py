@@ -154,6 +154,11 @@ PEAK_BASIS_COLUMN = "peak_basis"
 #: A booked lot whose area moved by more than this share is a new lot.
 BOOK_AREA_TOLERANCE = 0.02
 
+#: A lot's peak from the standing lot times is taken this much higher: it
+#: was measured under other code (rel19 to rel20: the 99th percentile of the
+#: change was 1.10x on lots over 4 GB, 1.27x under 1 GB; FOLLOWUPS 287).
+STANDING_PEAK_MARGIN = 1.15
+
 #: The environment variable naming the standing lot times (:class:`LotTimes`)
 #: when a run is not given ``lot_times``; unset and not given, there is none.
 LOT_TIMES_ENV = "FLATS_LOT_TIMES"
@@ -248,72 +253,102 @@ def _locked(path: Path) -> Iterator[None]:
 @dataclass
 class LotTimes:
     """What each lot cost the last time any run screened it: one table that
-    outlives run folders (FOLLOWUPS 286, 2026-12-17).
+    outlives run folders (FOLLOWUPS 286 and 287, 2026-12-17).
 
     A run's own :class:`LotBook` starts empty in a new run folder, so a new
     run was dealt by area, which says little of what a lot costs (rel19 to
     rel20, 355,309 lots: a lot's last time explains 93% of the spread of its
     next on a log scale, its area 4%). This table is read where the run's
-    book holds nothing (:meth:`LotBook.seconds`) -- seconds only, for the
-    order the lots are dealt in and the pool's estimate of a chunk; the
-    memory a lot needs is still the run's own book or its area, so what the
-    machines admit is unchanged. Every run folds the lots it timed back in as
-    it ends (:meth:`absorb`), the newest timing of a lot replacing the last.
-    The finish forecast on compute.ketch.media sums it over a scan's list.
-    Nothing here moves an answer: the order lots run in never does.
+    book holds nothing: a lot's seconds (:meth:`LotBook.seconds`), for the
+    order the lots are dealt in and the pool's estimate of a chunk, and its
+    peak (:meth:`LotBook.peak_gb`, FOLLOWUPS 287), for the memory a chunk is
+    admitted on -- times :data:`STANDING_PEAK_MARGIN`, as it was measured
+    under other code. A lot's peak barely moves between versions (rel19 to
+    rel20, 443,002 lots: none grew by half, the 99th percentile 1.1x to
+    1.27x; of the 273 lots that peaked over 3 GB, the last run's peak was
+    within 80% for 99%, the area estimate for 18%) and the first hours of a
+    scan, its biggest lots, are where every pool kill of rel20 fell. Every run
+    folds the lots it timed back in as it ends (:meth:`absorb`), the newest
+    timing of a lot replacing the last. The finish forecast on
+    compute.ketch.media sums the seconds over a scan's list. Nothing here
+    moves an answer: neither the order lots run in nor when they start does.
 
-    On disk: ``TLID``, ``acres``, ``seconds``, ``run`` (the run folder that
-    timed it) and ``at`` (when that run folded it in, Unix seconds).
+    On disk: ``TLID``, ``acres``, ``seconds``, ``peak_mb`` (a worker's own
+    peak in that lot, MB; empty when it was not read), ``run`` (the run
+    folder that timed it) and ``at`` (when that run folded it in, Unix
+    seconds). A table written before peaks were kept reads as holding none.
     """
 
     path: Path
-    #: TLID -> (acres, seconds)
-    entries: dict[str, tuple[float, float]] = field(default_factory=dict)
+    #: TLID -> (acres, seconds, peak MB or None)
+    entries: dict[str, tuple[float, float, float | None]] = field(default_factory=dict)
 
-    COLUMNS = ("TLID", "acres", "seconds", "run", "at")
+    COLUMNS = ("TLID", "acres", "seconds", "peak_mb", "run", "at")
 
     @classmethod
     def open(cls, path: Path | str) -> LotTimes:
         times = cls(Path(path))
-        for tlid, (acres, seconds, _, _) in times._read().items():
-            times.entries[tlid] = (acres, seconds)
+        for tlid, (acres, seconds, peak, _, _) in times._read().items():
+            times.entries[tlid] = (acres, seconds, peak)
         return times
 
-    def _read(self) -> dict[str, tuple[float, float, str, float]]:
+    def _read(self) -> dict[str, tuple[float, float, float | None, str, float]]:
         if not self.path.exists():
             return {}
         import pandas as pd
+        import pyarrow.parquet as pq
 
-        frame = pd.read_parquet(self.path, columns=list(self.COLUMNS))
+        have = set(pq.read_schema(self.path).names)
+        frame = pd.read_parquet(self.path, columns=[c for c in self.COLUMNS if c in have])
+        peaks = frame["peak_mb"] if "peak_mb" in frame.columns else [None] * len(frame)
         return {
-            str(t): (float(a), float(s), str(r), float(at))
-            for t, a, s, r, at in zip(frame["TLID"], frame["acres"], frame["seconds"], frame["run"], frame["at"])
+            str(t): (float(a), float(s), None if p is None or pd.isna(p) else float(p), str(r), float(at))
+            for t, a, s, p, r, at in zip(frame["TLID"], frame["acres"], frame["seconds"], peaks, frame["run"],
+                                         frame["at"])
         }
 
-    def seconds(self, row: Mapping[str, Any]) -> float | None:
+    def _held(self, row: Mapping[str, Any]) -> tuple[float, float, float | None] | None:
         got = self.entries.get(str(row.get("TLID")))
-        return got[1] if got is not None and _same_lot(got[0], _acres(row)) else None
+        return got if got is not None and _same_lot(got[0], _acres(row)) else None
 
-    def absorb(self, timed: Mapping[str, tuple[float, float]], run: str, at: float | None = None) -> int:
-        """Fold ``timed`` (TLID -> (acres, seconds)) into the table on disk,
-        read again under its lock so a run that ended meanwhile keeps its
-        lots; written atomically. Returns how many lots it holds after."""
+    def seconds(self, row: Mapping[str, Any]) -> float | None:
+        got = self._held(row)
+        return got[1] if got is not None else None
+
+    def peak_gb(self, row: Mapping[str, Any]) -> float | None:
+        """The lot's last peak in GB, times :data:`STANDING_PEAK_MARGIN`."""
+        got = self._held(row)
+        return got[2] * STANDING_PEAK_MARGIN / 1024 if got is not None and got[2] is not None else None
+
+    def absorb(
+        self, timed: Mapping[str, tuple[float, float, float | None]], run: str, at: float | None = None
+    ) -> int:
+        """Fold ``timed`` (TLID -> (acres, seconds, peak MB or None)) into the
+        table on disk, read again under its lock so a run that ended meanwhile
+        keeps its lots; written atomically. A lot timed without a peak keeps
+        the peak it had, if its area has not moved. Returns how many lots the
+        table holds after."""
         at = time.time() if at is None else at
         with _locked(self.path):
             held = self._read()
-            for tlid, (acres, seconds) in timed.items():
-                if math.isfinite(seconds) and seconds >= 0:
-                    held[str(tlid)] = (float(acres), float(seconds), run, at)
+            for tlid, (acres, seconds, peak) in timed.items():
+                if not (math.isfinite(seconds) and seconds >= 0):
+                    continue
+                if peak is None or not math.isfinite(peak):
+                    before = held.get(str(tlid))
+                    peak = before[2] if before is not None and _same_lot(before[0], acres) else None
+                held[str(tlid)] = (float(acres), float(seconds), peak, run, at)
             import pandas as pd
 
             frame = pd.DataFrame.from_records(
                 [(tlid, *entry) for tlid, entry in held.items()], columns=list(self.COLUMNS)
             )
+            frame["peak_mb"] = frame["peak_mb"].astype("float64")
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_name(f".{self.path.name}.{uuid.uuid4().hex[:12]}.tmp")
             frame.to_parquet(tmp, index=False)
             os.replace(tmp, self.path)
-        self.entries = {tlid: (e[0], e[1]) for tlid, e in held.items()}
+        self.entries = {tlid: (e[0], e[1], e[2]) for tlid, e in held.items()}
         return len(held)
 
 
@@ -332,16 +367,16 @@ class LotBook:
     seconds, its worker's peak memory, and the acres it had then -- a lot
     whose area has moved is a new lot.
 
-    ``standing``, given, is asked a lot's seconds where the book holds none
-    (FOLLOWUPS 286); its peaks are never read from there."""
+    ``standing``, given, is asked a lot's seconds (FOLLOWUPS 286) and its
+    peak (FOLLOWUPS 287) where the book holds none."""
 
     path: Path | None = None
     #: TLID -> (acres, seconds, peak MB or None)
     entries: dict[str, tuple[float, float, float | None]] = field(default_factory=dict)
     standing: LotTimes | None = None
-    #: TLID -> (acres, seconds) of the lots timed since the book was opened:
-    #: what this run folds into ``standing`` as it ends.
-    fresh: dict[str, tuple[float, float]] = field(default_factory=dict)
+    #: TLID -> (acres, seconds, peak MB or None) of the lots timed since the
+    #: book was opened: what this run folds into ``standing`` as it ends.
+    fresh: dict[str, tuple[float, float, float | None]] = field(default_factory=dict)
 
     @classmethod
     def open(cls, path: Path, standing: LotTimes | None = None) -> LotBook:
@@ -384,7 +419,9 @@ class LotBook:
 
     def peak_gb(self, row: Mapping[str, Any]) -> float | None:
         got = self._entry(row)
-        return got[2] / 1024 if got is not None and got[2] is not None else None
+        if got is not None and got[2] is not None:
+            return got[2] / 1024
+        return self.standing.peak_gb(row) if self.standing is not None else None
 
     def record(self, timings: Iterable[Mapping[str, Any]]) -> None:
         """Book each timed lot, the newest timing of a lot replacing the last.
@@ -404,7 +441,7 @@ class LotBook:
                 same = before is not None and abs(before[0] - acres) <= BOOK_AREA_TOLERANCE * max(before[0], acres)
                 peak = before[2] if same else None
             self.entries[tlid] = (acres, float(t["seconds"]), peak)
-            self.fresh[tlid] = (acres, float(t["seconds"]))
+            self.fresh[tlid] = (acres, float(t["seconds"]), peak)
 
     def save(self) -> None:
         """Write the book, atomically."""
@@ -432,7 +469,8 @@ def cost(row: Mapping[str, Any], book: LotBook | None = None) -> float:
 
 def need_gb(row: Mapping[str, Any], book: LotBook | None = None) -> float:
     """The resident memory a worker may reach screening a lot, in GB: the
-    peak it reached the last time, or an estimate from its area."""
+    peak it reached the last time (the run's book, else the standing lot
+    times with a margin), or an estimate from its area."""
     booked = book.peak_gb(row) if book is not None else None
     if booked is not None:
         return booked
@@ -1267,7 +1305,7 @@ def screen_rows(
     machine's workers, and what it returns is kept as ``batch.pool``.
 
     ``lot_times`` (else :data:`LOT_TIMES_ENV`) names the standing lot times
-    (:class:`LotTimes`): asked a lot's seconds where the book holds none, and
+    (:class:`LotTimes`): asked a lot's seconds and peak where the book holds none, and
     given every lot this run timed as it ends, however it ends.
     """
     import pandas as pd

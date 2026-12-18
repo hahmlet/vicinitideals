@@ -125,9 +125,10 @@ def test_the_book_keeps_the_newest_cost_of_each_lot_across_runs(tmp_path) -> Non
 # --- the standing lot times (FOLLOWUPS 286) ----------------------------------------
 
 
-def _standing(path: Path, *times: tuple[str, float, float], run: str = "earlier") -> batch.LotTimes:
+def _standing(path: Path, *times: tuple, run: str = "earlier") -> batch.LotTimes:
+    """Each of ``times`` is (TLID, acres, seconds) or (TLID, acres, seconds, peak MB)."""
     table = batch.LotTimes.open(path)
-    table.absorb({t: (a, s) for t, a, s in times}, run=run)
+    table.absorb({t[0]: (t[1], t[2], t[3] if len(t) > 3 else None) for t in times}, run=run)
     return batch.LotTimes.open(path)
 
 
@@ -140,7 +141,7 @@ def test_a_new_runs_lots_are_dealt_by_the_standing_lot_times(tmp_path) -> None:
     chunks = batch.plan(rows, processes=1, chunk_size=1, book=book)
     assert [rows[c[0]]["TLID"] for c in chunks] == ["slow", "new", "giant"]
     assert not book.holds(rows[1]) and book.standing_holds(rows[1]) and not book.standing_holds(rows[2])
-    # Memory is never read from it: what a machine admits is unchanged.
+    # A lot timed without a peak is admitted on its area, as before.
     assert batch.need_gb(rows[1], book) == batch.need_gb(rows[1])
     # The run's own book wins where it holds the lot.
     book.record([{"TLID": "slow", "acres": 0.1, "seconds": 1.0, "peak_mb": None}])
@@ -157,9 +158,9 @@ def test_the_standing_lot_times_keep_what_another_run_folded_in_meanwhile(tmp_pa
     path = tmp_path / "times.parquet"
     mine = _standing(path, ("a", 1.0, 50.0), run="first")
     _standing(path, ("b", 0.2, 3.0), run="second")  # another run ends while this one runs
-    assert mine.absorb({"a": (1.0, 70.0)}, run="first", at=5.0) == 2
+    assert mine.absorb({"a": (1.0, 70.0, None)}, run="first", at=5.0) == 2
     table = pd.read_parquet(path).set_index("TLID")
-    assert list(table.columns) == ["acres", "seconds", "run", "at"]
+    assert list(table.columns) == ["acres", "seconds", "peak_mb", "run", "at"]
     assert table.loc["a", "seconds"] == 70.0 and table.loc["a", "at"] == 5.0
     assert table.loc["b", "run"] == "second"
     assert not list(tmp_path.glob(".*.tmp"))
@@ -173,6 +174,7 @@ def test_a_run_folds_the_lots_it_timed_into_the_standing_lot_times(tmp_path, fak
     assert done.standing_lots == 0 and done.meta()["lot_times"] == str(times)
     table = pd.read_parquet(times)
     assert set(table["TLID"]) == {r["TLID"] for r in rows}
+    assert list(table.columns) == ["TLID", "acres", "seconds", "peak_mb", "run", "at"]
     assert set(table["run"]) == {str((tmp_path / "first").resolve())}
     # A new run folder: its own book is empty, every lot is costed from the table,
     # and the answers are the same as a run with neither.
@@ -180,6 +182,53 @@ def test_a_run_folds_the_lots_it_timed_into_the_standing_lot_times(tmp_path, fak
     assert later.booked_lots == 0 and later.standing_lots == len(rows)
     _same(first, plain)
     _same(again, plain)
+
+
+def test_lots_the_cache_answers_are_not_folded_into_the_standing_lot_times(tmp_path, fake_screen) -> None:
+    # A resumed run reads them in no time; their time is the one that screened them.
+    rows = _rows()
+    times, cache = tmp_path / "times.parquet", _cache(tmp_path)
+    _screen(rows, tmp_path, "first", cache=cache, lot_times=times)
+    before = pd.read_parquet(times)
+    _, _, again = _screen(rows, tmp_path, "resumed", cache=cache, lot_times=times)
+    assert again.cached_lots == len(rows) and again.computed_lots == 0
+    pd.testing.assert_frame_equal(pd.read_parquet(times), before)
+
+
+def test_a_new_runs_chunks_are_admitted_on_the_last_runs_peaks(tmp_path) -> None:
+    # FOLLOWUPS 287: a 0.3-acre lot that peaked at 6 GB last time is admitted on
+    # that (with the margin), not on the 1 GB its area suggests.
+    standing = _standing(tmp_path / "times.parquet", ("hungry", 0.3, 40.0, 6144.0), ("plain", 0.3, 2.0, 900.0))
+    book = batch.LotBook.open(tmp_path / "run" / "book.parquet", standing=standing)
+    hungry, plain = _row("hungry", 0.3), _row("plain", 0.3)
+    assert batch.need_gb(hungry) < 1.5
+    assert batch.need_gb(hungry, book) == pytest.approx(6.0 * batch.STANDING_PEAK_MARGIN)
+    assert batch.need_gb(plain, book) == pytest.approx(900.0 / 1024 * batch.STANDING_PEAK_MARGIN)
+    assert batch.make_chunk(0, [0, 1], [plain, hungry], book).need == pytest.approx(6.0 * batch.STANDING_PEAK_MARGIN)
+    # The run's own peak wins, without the margin, once it has one.
+    book.record([{"TLID": "hungry", "acres": 0.3, "seconds": 41.0, "peak_mb": 5120.0}])
+    assert batch.need_gb(hungry, book) == pytest.approx(5.0)
+    # A lot whose area moved is a new lot.
+    assert batch.need_gb(_row("hungry", 0.5), book.standing and batch.LotBook(None, standing=standing)) == (
+        batch.need_gb(_row("hungry", 0.5)))
+
+
+def test_a_lot_timed_without_a_peak_keeps_the_one_it_had(tmp_path) -> None:
+    path = tmp_path / "times.parquet"
+    _standing(path, ("a", 1.0, 50.0, 3000.0))
+    again = _standing(path, ("a", 1.0, 60.0), ("b", 0.2, 1.0))
+    assert again.entries["a"] == (1.0, 60.0, 3000.0) and again.entries["b"] == (0.2, 1.0, None)
+    moved = _standing(path, ("a", 2.0, 80.0))  # its area moved: the old peak is not its
+    assert moved.entries["a"] == (2.0, 80.0, None)
+
+
+def test_a_table_written_before_peaks_were_kept_reads_as_holding_none(tmp_path) -> None:
+    path = tmp_path / "times.parquet"
+    pd.DataFrame({"TLID": ["a"], "acres": [1.0], "seconds": [5.0], "run": ["rel19"], "at": [0.0]}).to_parquet(path)
+    old = batch.LotTimes.open(path)
+    assert old.entries["a"] == (1.0, 5.0, None) and old.peak_gb(_row("a", 1.0)) is None
+    old.absorb({"b": (0.1, 1.0, 800.0)}, run="rel20")
+    assert batch.LotTimes.open(path).entries == {"a": (1.0, 5.0, None), "b": (0.1, 1.0, 800.0)}
 
 
 def test_the_standing_lot_times_are_named_by_the_run_or_the_environment(tmp_path, monkeypatch) -> None:
