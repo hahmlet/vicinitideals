@@ -210,7 +210,7 @@ datasets:
     kind: rlis_zip
     label: OpenStreetMap roads (Geofabrik Oregon extract)
     provides: streets
-    url: https://download.geofabrik.de/north-america/us/oregon-latest-free.shp.zip
+    url: https://download.geofabrik.de/north-america/us/oregon/oregon-latest-free.shp.zip
     member: gis_osm_roads_free_1.shp
     geometry: polyline
     native_srid: 4326
