@@ -555,7 +555,7 @@ AFTER THAT, in order:
 4. Still open from the outline: tax flags and variable rate (slice 10).
 5. Parked: the escrow that is released back.
 6. The outline's second proof, the CDC of Oregon working structure
-   (Steph's pick 12-18, third question): BUILT 12-18, not yet released.
+   (Steph's pick 12-18, third question): LIVE 12-18 (96ba12c12, merged 989e6a7f0).
    `tests/engines/test_cdco_rebuild.py` enters
    `freddie-ce-bible/11-cdco-v6-financing-sketch.md` (v6 operating numbers
    from `Downloads/CDC of Oregon Bond 1 - Investor Pro Forma v6.xlsx`,
