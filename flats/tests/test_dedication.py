@@ -1508,6 +1508,8 @@ def test_every_layer_a_dedication_reaches_is_measured(layers) -> None:
         "or/clackamas/gladstone", "or/clackamas/sandy",
         # + Forest Grove, 2026-12-09 (lane forest-grove-streets).
         "or/washington/forest-grove",
+        # + Molalla, 2026-12-17 (lane molalla-streets): TSP Table 14 by class.
+        "or/clackamas/molalla",
     }
     reached = set(stating)
     for lid, layer in layers.items():
@@ -2603,6 +2605,93 @@ def test_the_city_row_maps_are_the_traced_figures() -> None:
         assert held is not None and held[0] == key
     assert dedication.BUCKETS[GLADSTONE_ROW] == {0: "local", 1: "collector", 2: "arterial"}
     assert dedication.BUCKETS[SANDY_ROW] == {0: "local", 1: "collector", 2: "minor_arterial"}
+
+
+# --- Molalla MDC Table 17-2.2.040.D, the special setback for planned street
+# improvements, measured to TSP Table 14 / PWDS Table 2.1 by the class TSP
+# Figure 8 (traced) gives the street (lane molalla-streets, 2026-12-17).
+
+MOLALLA = "or/clackamas/molalla"
+MOLALLA_ROW = "street_row_molalla"
+
+
+def test_the_molalla_widths_are_the_stored_ones() -> None:
+    tsp, pwds = "molalla/tsp.2018.txt", "molalla/pwds.2020.2.streets.txt"
+    assert _doc_line(tsp, 2711) == "Arterial 60-68 feet"
+    assert _doc_line(tsp, 2713) == "Right-of-way Major Collector 60 feet"
+    assert _doc_line(tsp, 2714) == "Major Collector (Molalla Forest Road) 60 feet"
+    assert _doc_line(tsp, 2715) == "Minor Collector/Neighborhood Route 50 feet"
+    assert _doc_line(tsp, 2716) == "Local Street 50 feet"
+    assert "newly constructed streets shall" in _doc_line(tsp, 2699)
+    assert _doc_line(tsp, 4257).startswith("Neighborhood Route (Street):")
+    assert _doc_line(pwds, 40) == "Table 2.1 STREET AND RIGHT-OF-WAY WIDTHS"
+    assert _doc_line(pwds, 51) == "Arterial OR 213 and OR 211 68 52"
+    assert _doc_line(pwds, 70) == "Local 50 34"
+    assert "using Table 2.1" in _doc_line(pwds, 38)
+    assert "Special Setback for Planned Street Improvements" in _doc_line("molalla/17-2.2/17-2.2.040.txt", 293)
+    assert "Public Works Design Standards and Transportation System Plan" in _doc_line(
+        "molalla/17-3.6/17-3.6.020.txt", 344
+    )
+
+
+@pytest.mark.parametrize(
+    "zone, cls, half, due",
+    [
+        # Local Street 50: a 40 ft street gives up 5 ft, a 50 ft one nothing.
+        ("R-2", "local", 20.0, 5.0),
+        ("R-3", "local", 25.0, 0.0),
+        # A Neighborhood Street is the Minor Collector/Neighborhood Route row, 50.
+        ("R-2", "minor_collector", 22.0, 3.0),
+        # Major Collector 60.
+        ("R-2", "major_collector", 25.0, 5.0),
+        # A line the screen cannot class (an arterial, Undrawn, Private, or
+        # a street the figure leaves out that the two maps do not both call
+        # local) takes the widest, 68.
+        ("R-2", None, 25.0, 9.0),
+        ("R-3", None, 30.0, 4.0),
+    ],
+)
+def test_a_molalla_lot_gives_up_its_strip(rules, zone, cls, half, due) -> None:
+    assert dedication.applies(MOLALLA)
+    assert strip(rules, MOLALLA, zone, half, classes={MOLALLA_ROW: cls}) == pytest.approx(due)
+
+
+def test_a_molalla_line_unmeasured_gives_up_the_whole_distance(rules) -> None:
+    assert strip(rules, MOLALLA, "R-2", None, classes={MOLALLA_ROW: "local"}) == 25.0
+    assert strip(rules, MOLALLA, "R-2", None, classes={MOLALLA_ROW: None}) == 34.0
+
+
+def test_molalla_every_zone_reads_the_city_rows(rules, layers) -> None:
+    for zone in layers[MOLALLA].zones:
+        rule = dedication.rule_of(rules.resolve(MOLALLA, zone))
+        assert rule is not None and rule.class_by == "molalla", zone
+        assert rule.deepest() == 34.0, zone
+
+
+def test_the_molalla_row_map_is_the_traced_figure_with_the_arterial_unread() -> None:
+    spec = CLASS_MAPS[MOLALLA_ROW]
+    assert spec.traced == f"{MOLALLA}/street-class.geojson" and not spec.access
+    assert spec.unlisted == 0 and spec.unlisted_osm
+    # OR 211, OR 213 and Molalla Avenue print by stretch, and the state's
+    # roads are its own: an Arterial line is unread.
+    assert spec.rank == {"Local": 0, "Neighborhood Street": 1, "Minor Collector": 2, "Major Collector": 3}
+    assert dedication.BUCKETS[MOLALLA_ROW] == {
+        0: "local", 1: "minor_collector", 2: "minor_collector", 3: "major_collector",
+    }
+    assert dedication.CLASS_BY_MAP["molalla"] == MOLALLA_ROW
+    assert dedication.READS[MOLALLA_ROW] == (MOLALLA,)
+    # The half-widths are still the county's road map's (its whole street file).
+    assert dedication.STREETS_FROM[MOLALLA] == "street_row_clackamas"
+    held = dedication.widths_unread(MOLALLA)
+    assert held is not None and held[0] == MOLALLA_ROW
+    # No arterial row is read.
+    assert all(not label.startswith("arterial") for label in dedication.WIDTH_ROWS["molalla"])
+
+
+def test_the_county_pockets_in_molalla_keep_the_countys_answer(rules) -> None:
+    for zone in ("EFU", "RRFF5"):
+        rule = dedication.rule_of(rules.resolve(MOLALLA, zone))
+        assert rule is None or rule.class_by != "molalla", zone
 
 
 def test_gladstone_takes_the_narrowest_width_the_code_permits(rules, layers) -> None:

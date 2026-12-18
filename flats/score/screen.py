@@ -2814,7 +2814,14 @@ def _checks(
         span = (
             None
             if net is None
-            else net_span(net, lot.lot_sqft, lot.net_deductions, driveway, floor=not is_maximum)
+            else net_span(
+                net,
+                lot.lot_sqft,
+                lot.net_deductions,
+                driveway,
+                floor=not is_maximum,
+                strip_sqft=lot.dedicated_sqft,
+            )
         )
         if span is not None:
             least, most = (on(area) for area in span)

@@ -1,0 +1,1477 @@
+SECTION 2 – STREET IMPROVEMENT DESIGN & CONSTRUCTION
+                                                     STANDARDS
+
+2.1      ENGINEERING
+2.1.1    Introduction
+         This section outlines design and construction requirements for all public street construction. The
+         provisions and technical specifications herein set forth the requirements of the City of Molalla
+         for roadway construction and improvements. Interpretations of such provisions and their
+         application in specific circumstances shall be made by the City’s authorized representative.
+         Refer to Section 1 for general provisions and requirements. All street designs shall provide for
+         the safe and efficient travel to the motoring public. Streets shall be designed to carry the
+         recommended traffic volumes identified for each street classification. Streets shall be designed to
+         meet or exceed minimum guidelines. These guidelines are set forth in the "AASHTO Policy on
+         Geometric Design of Highways and Streets" (latest edition). Traffic Control Devices shall conform to
+         the "Manual on Uniform Traffic Control Devices for Streets and Highways," Federal Highway
+         Administration, with Oregon Supplements, Oregon Dept. of Transportation's (latest edition)
+2.1.2    Alternative Designs
+         a.   If approved by the Public Works Director, alternative roadway design standards may be
+              substituted for the standards specified herein. Any requests for substitution must be in
+              writing, stamped by a Professional Engineer registered in the State of Oregon at the time of
+              submittal, and submitted as part of the Land Use process.
+         b.   If approved by the Public Works Director, alternative construction standards may be
+              substituted for the standards specified herein. Any requests for substitution must be in
+              writing, stamped by a Professional Engineer registered in the State of Oregon at the time of
+              submittal, and submitted at least three weeks prior to the Engineering Plan Review
+              submittal process.
+         c.   In developing a drainage plan for stormwater management, the design engineer is
+              encouraged to provide, to the extent feasible, on-site Stormwater management through the
+              use of Low Impact Development (LID) principles as provided in Section 3.
+2.1.3    General Requirements
+         a.   Functional Classification:  The functional classification of existing and proposed roads is
+              established by the City of Molalla’s Transportation Systems Plan (TSP). Where the functional
+              classification of a road is not defined by the TSP, the existing land use and existing
+              operational characteristics shall be used by the Public Works authorized representative to
+              determine the functional classification of the road in question.
+         b.   Access:  Access to city, county, and public roads shall conform to the City of Molalla TSP.
+         c.   Width:  The width of the streets shall be in compliance with the City of Molalla TSP and
+              using Table 2.1.
+
+                                   Table 2.1 STREET AND RIGHT-OF-WAY WIDTHS
+
+                                  Type of Street                  Right-of-Way            Roadway
+                         Arterial Molalla Ave (Shirley-                  60                    46
+                                      Toliver)
+
+         Molalla Design Standards                          1                          Adopted February 21, 2020
+                          Arterial Molalla Ave Other                     60                    46
+                            Than Downtown District
+                         Arterial Molalla Ave (Heintz-                   60                    40
+                                         3rd)
+                          Arterial OR 213 and OR 211                     68                    52
+                        Other Than Downtown District
+                            Arterial OR 211 (Fenton-                     60                    38
+                                     Mathias)
+                            Arterial OR 211 (Shaver-                     60                    40
+                                      Fenton)
+                             Arterial at Intersection                    60                    40
+                          Major Collector Toliver (OR                    60                    34
+                                   213-Molalla)
+                             Major Collector Shirley                     60                    46
+                                  (Molalla-Park)
+                        Major Collector at Intersection                  60                    46
+                            Major Collector (Molalla                     60                    34
+                                   Forest Road)
+                                       Minor                             50                    36
+                            Collector/Neighborhood
+                                       Minor
+                          Collector/Neighborhood at                      50                    34
+                                   Intersection
+                                        Local                            50                    34
+                                    Cul-de-sac                           50                    45
+                                        Alley                            24                    20
+
+          d.   Number of Lanes:  The number of lanes for each class of road is defined by the City of
+               Molalla TSP.
+          e.   Sidewalks and Planter Strips:  Streets shall be provided with sidewalks and planter strips as
+               specified in the City of Molalla TSP.
+          f.   Design Speed:  The posted vehicle speed can be 85% of design speed, unless the road
+               improvement will increase the 85% speed. If road improvement is likely to increase the 85%
+               speed, the design speed will be as follows using Table 2.2.
+                                                 Table 2.2 DESIGN SPEED
+
+                                             Type of Street                  Speed (mph)
+                                            Arterial (State)                      Varies
+                                             Arterial (City)                        30
+                                                Collector                           30
+                                                  Local                             25
+                                               Cul-de-sac                           25
+         Molalla Design Standards                          2                          Adopted February 21, 2020
+2.1.4     Transportation Impact Analysis/Transportation Analysis Letter
+          Transportation Impact Analysis (TIA) is required for developments that are expected to have an
+          impact on the transportation system. The analysis shall be based upon the latest edition of the
+          ITE Trip Generation Manual or an agreed-upon alternative methodology where credible data is
+          available to support the alternative methodology. When specific criteria generally associated
+          with small developments are met, a Transportation Analysis Letter (TAL) may be substituted for
+          the required TIA. At the discretion of the City Engineer, a TAL may satisfy the City’s
+          transportation analysis requirements, in lieu of a TIA, when a development meets all the
+          following criteria:
+          a.   The development generates fewer than 25 peak hour trips during either the AM or PM peak
+               hour. (Two examples of common developments generating fewer trips than these threshold
+               levels are: a subdivision containing 25 or fewer single-family residences or a general office
+               building less than 15,000 square feet.).
+          b.   The development is not expected to impact intersections that currently fail to meet the
+               City’s level of service standards or intersections that are operating near the limits of the
+               acceptable level of service thresholds during a peak operating hour.
+          c.   The development is not expected to significantly impact adjacent roadways and
+               intersections that are high accident locations, areas that contain an identified safety
+               concern, or high concentration of pedestrians or bicyclists such as school zones.
+          d.   The development generates an increase in use of adjacent streets by vehicles exceeding the
+               20,000-pound gross vehicle weights by less than 10 vehicles per day.
+          Transportation Analysis Letter Contents. If the City determines based on information provided
+          by the applicant and in accordance with the criteria specified above that a TAL is the appropriate
+          document to submit, the following requirements shall apply.
+          a.   The TAL shall be prepared by or prepared under the direct supervision of a Registered
+               Professional Engineer who shall sign and stamp the TAL.
+          b.   The TAL shall include the following:
+               1)   The expected trip generation of the proposed development including the AM peak hour,
+                    the PM peak hour, daily traffic, and other germane periods as may be appropriate,
+                    together with appropriate documentation and references.
+               2)   Site plan showing the location of all access driveways or private streets where they
+                    intersect with public streets plus driveways of abutting properties and driveways on the
+                    opposite side of the street from the proposed development.
+               3)   Documentation that all site access driveways meet City of Molalla Private Access
+                    Driveway Width Standards.
+               4)   Documentation that all site access driveways meet City of Molalla’s Minimum City Street
+                    Intersection Spacing Standards.
+               5)   Documentation that all new site accesses and/or public street intersections meet
+                    AASHTO intersection sight distance guidelines.
+               6)   Documentation that there are no inherent safety issues associated with the design and
+                    location of the site access driveways.
+               7)   Documentation that the applicant has reviewed the City’s TSP and that proposed streets
+                    and frontage improvements do or will comply with any applicable standards regarding
+                    the functional classification, typical sections, access management, traffic calming and
+                    other attributes as appropriate.
+
+         Molalla Design Standards                          3                          Adopted February 21, 2020
+          Transportation Impact Analysis Contents. The following information shall be included in each
+          TIA submitted to the City. Additional information specified by the City in the scoping summary
+          or through the pre-application meeting or other project meetings shall also be included.
+          a.   Completed TIA checklist signed by the Professional Engineer responsible for the preparation
+               of the TIA.
+          b.   Table of Contents – Listings of all sections, figures, and tables included in the report.
+          c.   Executive Summary – A summary of key points, findings, conclusions, and recommendation
+               including a mitigation plan.
+          d.   Introduction, including:
+               1)   Proposed land use action including site location, zoning, building size, and project scope
+               2)   Map showing the proposed site, building footprint, access driveways, and parking
+                    facilities.
+               3)   Map of the study area that shows site location and surrounding roadway facilities.
+          e.   Existing Conditions:
+               1)   Existing site conditions and adjacent land uses.
+               2)   Roadway characteristics of important transportation facilities and modal opportunities
+                    located within the study area, including roadway functional classifications, street cross-
+                    section, posted speeds, bicycle and pedestrian facilities, on-street parking, and transit
+                    facilities.
+               3)   Existing lane configurations and traffic control devices at the study area intersections.
+               4)   Existing traffic volumes and operational analysis of the study area roadways and
+                    intersections.
+               5)   Roadway and intersection crash history analysis.
+               6)   Intersection and stopping sight distance related to new and impacted driveways and
+                    intersections.
+          f.   Background Conditions (without the proposed land use action):
+               1)   Approved in-process developments and funded transportation improvements in the
+                    study area.
+               2)   Traffic growth assumptions.
+               3)   Addition of traffic from other planned developments.
+               4)   Background traffic volumes and operational analysis.
+          g.   Full Buildout Traffic Conditions (with the proposed land use action):
+               1)   Description of the proposed development plans.
+               2)   Trip generation characteristics of proposed project (including trip reduction
+                    documentation).
+               3)   Trip distribution assumptions.
+               4)   Full buildout traffic volumes and intersection operational analysis.
+               5)   Site circulation and parking. vi. Intersection and site-access driveway queuing analysis.
+               6)   Recommended roadway and intersection mitigation measures (if necessary).
+          h.   Conclusions and recommendations
+          i.   Appendix- With dividers or tabs
+               1)   Traffic count summary sheets.
+               2)   Crash analysis summary sheets.
+               3)   Existing, Background, and Full Buildout traffic operational analysis worksheets with
+                    detail to review capacity calculations.
+               4)   Signal, left-turn, and right-turn lane warrant evaluation calculations.
+               5)   Signal timing sheets depicting the timing and phasing used in analysis.
+               6)   Other analysis summary sheets such as queuing.
+
+          Molalla Design Standards                          4                          Adopted February 21, 2020
+          j.   To present the information required to analyze the transportation impacts of development,
+               the following figures shall be included in the TIS:
+               1)   Vicinity Map
+               2)   Existing Lane Configurations and Traffic Control Devices
+               3)   Existing Traffic Volumes and Levels of Service for each required time period
+               4)   Future Year Background Traffic Volumes and Levels of Service for each required time
+                    period
+               5)   Proposed Site Plan, including access points for abutting parcels and for those across the
+                    street from the proposed development
+               6)   Future Year Assumed Lane Configurations and Traffic Control Devices
+               7)   Estimated Trip Distribution/Assignment Pattern
+               8)   Trip reductions (pass-by trips at site access (es))
+               9)   Site-Generated Traffic Volumes for each required time period
+               10) Full Buildout Traffic Volumes and Levels of Service for each required time period
+2.1.5     Street Plans
+          a.   It is the design engineer’s responsibility to ensure that engineering plans are sufficiently
+               clear and concise to construct the project in proper sequence, using specified methods and
+               materials, with sufficient dimensions to fulfill the intent of the design guidelines in these
+               standards.
+          b.   All elevation on design plans and record drawings shall be based on the applicable datum
+               specified in Section 1.
+          c.   All engineering street plans shall be stamped by a Professional Engineer registered in the
+               State of Oregon. At a minimum the street plan shall contain the following:
+               1.   At least one sheet showing a plan view of the entire project site. If the project site is
+                    sufficiently large that detailed street plans on any given sheet do not encompass the
+                    entire project site, then a sheet showing the plan view of the entire site must serve as
+                    an index to subsequent detailed plans sheets.
+               2.   A topographic map showing existing conditions for the site, including:
+                    (a)  Existing topography for the site.
+                    (b)  Adjacent streets, including street names.
+                    (c)  Existing utilities, including franchised utilities above or below ground and drainage
+                         facilities that transport surface water onto, across, or from the project site. Existing
+                         drainage pipes, culverts, and channels shall include the invert or flow line
+                         elevations.
+                    (d)  Existing sensitive areas (e.g., ravines, swales, steep slopes, wells, springs, wetlands,
+                         creeks, lakes). For natural drainage features, show direction of flow, drainage
+                         hazard areas, and 100-year floodplain boundary (if applicable).
+               3.   Plans for proposed street improvements shall include the following:
+                    (a)  Grading and erosion control plan.
+                    (b)  Finished grades, showing the extent of cut and fill by existing and proposed
+                         contours, profiles, or other designations.
+                    (c)  Curb return elevation data.
+                    (d)  ADA ramp elevation data for the four corners of the ramp; also, for connecting
+                         sidewalks up to a maximum distance of 15 feet out from ramp when running slopes
+                         exceed the general grade established for the adjacent street.
+                    (e)  Proposed structures, including roads and road improvements, parking surfaces,
+                         building footprints, walkways, landscaped areas, street lighting, public and private
+                         utilities, etc.
+                    (f)  Signing and striping plan.
+          Molalla Design Standards                          5                           Adopted February 21, 2020
+                    (g)  Lighting and illumination plan.
+                    (h)  Applicable detail drawings.
+                    (i)  Existing and proposed easements.
+                    (j)  Setbacks from environmentally sensitive areas or wetland.
+                    (k)  Any proposed phasing of construction. (Note: water quality and quantity facilities
+                         must be constructed before completion of any phased construction)
+               4.   Detailed grading and landscape plans will be provided. The plans shall include the
+                    following:
+                    (a)  Existing ground contours (shaded) and proposed ground contours at a minimum of a
+                         1-foot contour interval. Slopes steeper than 6H:1V shall be identified.
+                    (b)  Location of all drainage structures as well as any other piped utilities in vicinity (i.e.,
+                         at 0.1-foot detail).
+                    (c)  Landscape planting plan. Show all sewer laterals, water services, fire hydrants, and
+                         street lighting.
+                    (d)  Irrigation plan to achieve the required plant survival rate.
+                    (e)  Maintenance access, as applicable.
+               5.   Cross-sections shall be provided for at least the following:
+                    (a)  All street sections or amended soil sections, as applicable.
+                    (b)  Proposed ditches and swales, including vegetated swales.
+2.1.6     Surveying
+          a.   The design engineer shall be responsible for establishing the location of the street by means
+               of reference stakes offset along the centerline. No construction shall be allowed to begin
+               before construction staking. All staking shall be performed by or under the direction of a
+               Professional Land Surveyor registered in the State of Oregon.
+          b.   Reference stakes shall be set at 50-foot station intervals along the centerline. Stakes shall, at
+               a minimum, reference the following:
+               1.   Point of Curvature (PC), midpoint, Point of Tangency (PT) for horizontal curves.
+               2.   Begin Vertical Curve (BVC) point, low/high point, End Vertical Curve (EVC) point for
+                    vertical curves.
+               3.   Beginning and ending point of super-elevation.
+               4.   Beginning and ending of full super-elevation.
+               5.   Centerline of intersecting street.
+               6.   PC, midpoint, and PT for curb returns.
+               7.   Centerline of access (wheelchair) ramp.
+               8.   Centerline of driveways.
+               9.   Curb scoring for match into concrete street joints.
+          c.   The design engineer shall also be responsible for identifying easements during construction.
+2.1.7     Streets Adjacent to Railroad Right-of-way
+          Wherever the proposed subdivision contains or is adjacent to a railroad right-of-way, provision
+          may be required for a street approximately parallel to and on each side of such right-of-way at a
+          distance suitable for the appropriate use of the land between the streets and the railroad. The
+          distance shall be determined with due consideration at cross streets of the minimum distance
+          required for approach grades to a future grade separation and to provide sufficient depth to
+          allow screen planting along the railroad right-of-way.
+2.1.8     Streets with Marginal Access
+          Where a subdivision abuts or contains an existing or proposed arterial street, the hearings
+          officer may require marginal access streets, reverse frontage lots with suitable depth, screen
+          planting contained in a non-access reservation along the rear or side property line, or such other
+          Molalla Design Standards                          6                           Adopted February 21, 2020
+          treatment as may be necessary for adequate protection of residential properties to afford
+          separation of through and local traffic.
+2.2       STREET DESIGN
+          Streets shall be designed by a Professional Engineer registered in the State of Oregon. Two
+          copies of the stamped and signed street design calculations shall be provided to the City.
+2.2.1     Subgrade Evaluation
+          a.   Subgrade evaluation and recommendations shall be prepared, stamped and signed by a
+               Professional Engineer registered in the State of Oregon whose area of expertise is
+               geotechnical engineering and shall be summarized in a Geotechnical Report. Two copies of
+               this Geotechnical Report shall be provided to the City.
+          b.   Soil testing to obtain the strength of the soil is required for all roads to analyze and design
+               the road structural section. Soil tests are needed on samples of subgrade materials that are
+               expected to be within 3 feet of the planned subgrade elevation. Samples are needed for
+               each 1,000 feet of roadway and for each visually observed soil type. Soil tests are required
+               for at least two locations.
+          c.   The selected design structural strength of the soil must be consistent with subgrade
+               compaction requirements. That is, the strength and compaction moisture content at
+               optimum to slightly over optimum must be specified. The Geotechnical Report shall address
+               subgrade drainage and groundwater considerations for year-round conditions.
+               Recommendations for both dry-weather and wet-weather construction shall be included.
+          d.   Test the subgrade and determine the modulus of subgrade reaction, k, or the resilient
+               modulus (MR) to design the street structure. The procedure for determining MR is given in
+               AASHTO T-292. Alternately, these soil strength criteria can be based on either the California
+               Bearing Ratio (CBR) or H-veem resistance testing (R-value). The CBR will be determined in
+               accordance with AASHTO T-193, based on the modified proctor (AASHTO T-180). R-values
+               shall be determined at 300-psi exudation pressure in accordance to AASHTO T-190.
+               1.   A correlation of MR to CBR is given by the following relationship (Heukelom and Klomp,
+                    1962):
+                              MR (psi) = 1,500 x CBR
+               2.   A correlation of MR to R-value is given by the following relationship (Asphalt Institute,
+                    1982):
+                              MR (psi) = A + B x (R-value)
+                              Where A = 772 to 1,155, B = 369 to 555
+               3.   A correlation of MR to R-value for fine-grained soils (R-value ≤ 20) is given by the
+                    following correlation (AASHTO, 1993):
+                              MR = 1,000 + 555 x (R-value)
+               4.   A correlation of CBR to k may be made using Table 2.3.
+                                   Table 2.3. RELATIONSHIP BETWEEN CBR AND k
+                                                     Modulus of Subgrade Reaction (k)
+                                   CBR Value                          (psi/in.)
+                                         3                              100
+                                        5.5                             150
+                                        10                              200
+                                        20                              250
+                                        50                              500
+
+         Molalla Design Standards                          7                          Adopted February 21, 2020
+                                        80                              710
+                           SOURCE:  Portland Cement Association (PCA).
+2.2.2     Subsurface Drainage
+          Subsurface street drainage must be considered in the design of each street:
+          a.   Subsurface drains shall be designed and constructed according to the recommendations of
+               the Geotechnical Report. In the event that no subsurface drainage is required based on the
+               Geotechnical Report, a transverse perforated drainpipe with a minimum diameter of 4
+               inches shall be installed below the base rock at the point of each sag vertical curve.
+          b.   The subsurface drains are for the purpose of collecting and conveying subsurface water
+               only, not surface runoff. They are not to be considered part of the storm drainage system
+               for purposes of sizing storm drain pipe.
+          c.   Subsurface drains shall connect and drain into the storm drainage system at catch basins,
+               gutter inlets, manholes, or roadside ditches. Surcharge from the storm drainage system shall
+               not be allowed to back up into the subsurface drains.
+          d.   Alternative subsurface drainage measures may be used if approved by the City’s authorized
+               representative.
+2.2.3     Structural Section
+          a.   Arterial or Collector Streets may be constructed of:
+               1.   AC with crushed aggregate base and/or treated bases and subgrade geotextile fabric, or
+               2.   PCC with crushed aggregate base and subgrade geotextile fabric.
+          b.   Residential Streets may be constructed of:
+               1.   AC with crushed aggregate base and/or treated bases and subgrade geotextile fabric, or
+               2.   PCC with crushed aggregate base and subgrade geotextile fabric, or
+               3.   Standard or permeable segmental concrete pavers with crushed aggregate base and
+                    subgrade geotextile fabric, or
+               4.   A combination of the two methods above, with the concrete pavers separated from the
+                    AC and PCC by a flush curb.
+2.2.4     Crushed Aggregate Design
+          When crushed aggregate is included in the pavement design section, it shall consist of 1½” - 0
+          crushed aggregate. The base rock shall be separated from native subgrade soils using a
+          geotextile fabric to prevent fine material from migrating up into the base rock. Minimum
+          aggregate base thickness shall be a minimum eight (8) inches for Local streets and twelve (12)
+          inches for Collector and Arterial streets.
+2.2.5     Asphalt Pavement Design
+          a.   AC pavement shall be designed using nationally recognized procedures: the AASHTO
+               method or the Asphalt Institute method.
+          b.   The wearing surface of AC pavement shall conform to the Oregon Department of
+               Transportation Standard Specifications for Construction (ODOT SSC) Section 00745, “Hot
+               Mixed Asphalt Concrete,” for either Level 2 or Level 3 HMAC, as determined by the City’s
+               authorized representative. Minimum total thickness of AC on local streets shall be four (4)
+               inches placed in at least two lifts. Minimum total thickness of AC on collector and arterial
+               streets shall be six (6) inches placed in at least two lifts. Minimum lift thickness shall be 2”;
+               maximum lift thickness shall be 3”. The base courses for AC pavement shall conform to
+               ODOT SSC Section 00745, “Hot Mixed Asphalt Concrete,” for either Level 2 or Level 3 HMAC,
+               as determined by the City’s authorized representative.
+
+         Molalla Design Standards                          8                          Adopted February 21, 2020
+         c.   Pavement thickness design criteria shall be accomplished in accordance with the AASHTO
+              method or the Asphalt Institute method, using soil strength criteria based on either the CBR
+              or R-value (see Subsection 2.2.1, “Subgrade Evaluation”).
+         d.   Use a minimum 20-year design period.
+2.2.6    Portland Cement Concrete Pavement Design
+         a.   At the direction of the City's authorized representative, certain streets may be required to
+              be designed and constructed using PCC.
+         b.   PCC pavement shall be designed using nationally recognized procedures: the PCA method or
+              the AASHTO method.
+         c.   Use a minimum 30-year design period.
+         d.   Minimum thickness of PCC shall be seven (7) inches.
+         e.   Minimum thickness of crushed rock base shall be six (6) inches.
+         f.   PCC for pavement construction shall conform to ODOT Class 4350 – 1 ½, Structural Concrete
+              or Structural Concrete Option A.
+         g.   Design of concrete joints shall follow the guidelines and requirements outlined in the
+              American Concrete Pavement Association (ACPA) publication, “Design and Construction of
+              Joints for Concrete Streets,” except for the following:
+              1.   Maximum joint spacing shall be 12 feet.
+              2.   Joints shall be designed to be skewed 6:1 when meeting the edge of pavement.
+              3.   For doweled contraction joints, do not lubricate the dowels.
+              4.   Isolation joints shall be used around manhole covers. Isolation joints shall be circular
+                   with a 3-foot spacing from the manhole cover.
+         h.   All castings for manholes in concrete streets shall be standard type.
+         i.   PCC for curbs, sidewalks, and miscellaneous construction shall conform to ODOT Class 3300
+              – ¾, Commercial Grade Concrete.
+2.2.7    Pavement Transition – Portland Cement Concrete to Asphalt
+         Where PCC paving abuts AC paving, there shall be a lateral transition zone extending 4 feet, with
+         a cross-section designed according City standard details.
+2.2.8    Segmental Concrete Paver Design
+         a.   The City's authorized representative may approve the design and construction segmental
+              concrete paver roadway on local residential streets.
+         b.   Segmental concrete pavement shall be designed using nationally recognized procedures: the
+              ICPI method for municipal streets and roadways.
+         c.   Where segmental concrete pavement transitions to AC or PCC pavement, a lateral concrete
+              band shall be used as an edge restraint.
+2.2.9    Pavement Overlay Design
+              Pavement overlays shall be designed using nationally recognized procedures: The Asphalt
+                   Institute method, PCA method, or AASHTO method.
+2.2.10   Horizontal Alignment
+         Alignments shall meet the following requirements:
+         a.   Centerline alignment of improvements should be parallel to the centerline of the right-of-
+              way. The centerline of a proposed street extension shall be aligned with the existing street
+              centerline
+         b.   Horizontal curves in alignments shall meet the minimum radius requirements as follows:
+              1.   Arterial: 415’ – 600’
+              2.   Collectors: 165’ – 275’
+
+         Molalla Design Standards                          9                         Adopted February 21, 2020
+               3.   Local and Cul-de-sac: 100’
+2.2.11    Vertical Alignment
+          Alignments shall meet the following requirements:
+          a.   Minimum longitudinal street gradients shall be 1% along the crown and curb.
+          b.   Maximum street centerline gradients shall be 6% percent for arterial streets, 8% for
+               collector streets, and 10% for local streets. Grades in excess of 8% but not more than 12%
+               may be permitted for short distances and must be approved by the City’s authorized
+               representative on an individual basis.
+          c.   Local and cul-de-sac streets may exceed 12% with the City’s authorized representatives’
+               approval, but in no case permitted to exceed 16%, and only under the following conditions:
+               1.   Topographic constraints do not allow the development to be served by a street with a
+                    maximum grade of 12% without causing de-stabilization of soils by excessive cuts and
+                    fills.
+               2.   There is no access to the property being developed through adjacent properties at a
+                    maximum 12% grade.
+               3.   The section of Local Street will not exceed a combination of length, horizontal
+                    alignment, and/or grades exceeding 12% which will create hazardous traffic conditions.
+               4.   In no case shall the maximum street grade exceed 16%.
+          d.   Cross-slope of the street section shall be no less than 2% and no greater than 5%.
+          e.   Local streets intersecting with a minor collector or greater functional classification street or
+               streets intended to be posted with a stop sign shall provide a landing that averages 5%
+               gradient or less. Landings are that portion of the street within 20 feet of the edge of the
+               intersecting street at full improvement.
+          f.   Grade changes of more than 1% shall be accomplished with vertical curves.
+          g.   Street grades, intersections, and super-elevation transitions shall be designed not to allow
+               concentrations of storm water to flow over the pavement.
+          h.   Offset crowns may be allowed and must be approved by the City’s authorized
+               representative on an individual basis.
+          i.   Streets intersected by streets not constructed to full urban standards shall be designed to
+               match both present and future vertical alignments of the intersecting street. The
+               requirements of these standards shall be met for both present and future conditions.
+          j.   Vertical curves shall conform to the values listed in Tables 2.4 and 2.5.
+          k.   Slope easements shall be dedicated or obtained for the purposes of grading outside the
+               right-of-way.
+                Table 2.4. DESIGN CONTROLS FOR CREST VERTICAL CURVES BASED ON
+                                              STOPPING SIGHT DISTANCE
+                                           Design Speed                          K
+                                                  25                         20 – 30
+                                                  30                         30 – 40
+                                                  35                         40 – 50
+                                                  40                         60 – 80
+                                                  45                        80 – 120
+                                   Where:      K = L / A = feet / percent.
+                                               L = length of vertical curve (feet).
+                                               A = algebraic difference in grades (percent).
+
+          Molalla Design Standards                         10                          Adopted February 21, 2020
+                  Table 2.5. DESIGN CONTROLS FOR SAG VERTICAL CURVES BASED ON
+                                                STOPPING SIGHT DISTANCE
+                                             Design Speed                           K
+                                                    25                          30 – 40
+                                                    30                          40 – 50
+                                                    35                          50 – 60
+                                                    40                          60 – 70
+                                                    45                          70 – 90
+                                    Where:     K = L / A = feet / percent.
+                                               L = length of vertical curve (feet).
+                                               A = algebraic difference in grades (percent).
+                    Note: Values may be reduced if street lighting is present for sag vertical curves. AASHTO
+                    publication, “An Informational Guide for Roadway Lighting” (1984), shall serve as a guide.
+2.2.12    Transitions
+          The following specify the minimum requirements for street transitions:
+          a.   Street width transitions from a narrower width to a wider width shall be designed with a 5:1
+               taper. Delineators, as approved by the City's authorized representative, shall be installed to
+               define the configuration.
+          b.   For street width transitions from wider to narrower, the length of the transition taper shall
+               be determined as follows:
+                    L = S x W, for S  45 mph
+                    L = W x S2, for S less than 45 mph
+                            60
+                    Where: L = minimum length of taper (feet).
+                               S = design speed (mph).
+                               W = edge of pavement offset (feet).
+          c.   Delineators, as approved by the City's authorized representative, shall be installed to define
+               the configuration. Maximum spacing of delineators shall be the numerical value of the
+               design speed, in feet (i.e., a 35-foot spacing for a 35-mph speed).
+          d.   In situations where a tapered transition cannot be provided, a Type III barricade shall be
+               installed at the end of the wider section of the street and a taper shall be appointed and
+               delineated as approved by the City's authorized representative. The barricade shall conform
+               to City details; diagonal striping shall slope down in the direction of the taper. If the wider
+               section does not provide an additional travel lane, only a barricade is required without the
+               transition.
+2.2.13    Super-elevation Cross-Sections
+          a.   Design elements for super-elevation shall be based on AASHTO design guidelines.
+          b.   Offset crown cross-sections are not acceptable as super-elevation sections.
+2.2.14    Intersections
+          The following specifies the minimum requirements for intersections:
+          a.   Connecting street intersections shall be located to provide for traffic flow, safety and
+               turning movements, as conditions warrant.
+          b.   The interior angle at intersecting streets shall be kept as near 90 degrees as possible, unless
+               existing development or topography make it impracticable. Where intersecting streets
+               cannot be kept at right angles, the interior angle shall in no case be less than 75 degrees,
+               unless approved by the City’s authorized representative after consultation with the Molalla
+
+          Molalla Design Standards                           11                           Adopted February 21, 2020
+               Fire District. A tangent section shall be carried a minimum of 25 feet each side of
+               intersecting right-of-way lines.
+          c.   Opposing intersections shall be designed so that no offset dangerous to the traveling public
+               is created.
+               1.   Intersection distances shall be measured from right-of-way centerline to right-of-way
+                    centerline.
+               2.   Intersections on Molalla Forest Road shall be separated by at least 800 feet
+               3.   Intersections on major collector/arterial streets shall be separated by at least 600 feet.
+               4.   Intersections on local streets shall be separated by at least 300 feet.
+          d.   Curb radii at intersections shall be as shown in Table 2.6 for the various function
+               classifications with exceptions subject to approval by the City’s authorized representative.
+               The right-of-way radii at intersections shall be sufficient to maintain at least the same right-
+               of-way-to-curb spacing as the lower classified street.
+          e.   Sidewalk access ramps shall be in conformance with Subsection 2.2.28, “Sidewalks”
+                 Table 2.6. MINIMUM TURNING RADII FROM EDGE OF PAVEMENT OR
+                                                         CURB (feet)
+
+                                 Street             Arterial         Collector          Residential
+                             Classification
+                                 Arterial              30                30                 20
+                                Collector              30                30                 20
+                              Residential              20                20                 20
+                              Truck Route              30                30                 30
+          Streets serving commercial/industrial properties may be required to install larger curb radius as
+          required for vehicle movements. In the opinion of the Public Works Director, truck turning
+          movements may be required to verify sufficient curb radius. The Public Works Director will
+          determine the size of vehicle used.
+2.2.15    Cul-de-Sacs, Eyebrows, Turnarounds
+          The design engineer’s plans must be approved by Molalla Fire District and the City’s authorized
+          representative. The following specifies the minimum requirements for cul-de-sacs, eyebrows,
+          and turnaround areas. Other turnaround geometrics may be used when conditions warrant and
+          when the City’s authorized representative approves the design and application of its use.
+           a.   Cul-de-sacs and other turnaround areas shall be allowed only on residential streets and
+                commercial/industrial streets that cannot be extended or connected into the street
+                network. Cul-de-sacs shall not be more than 400 feet long, unless approved by the Molalla
+                Fire District and the maximum length shall be 800 feet long. Cul-de-sac are measured from
+                the near side of the intersecting street to the farthest point of the cul-de-sac.
+           b.   The minimum curb radius for cul-de-sac bulbs shall be 45 feet, and the right-of-way radius
+                shall be sufficient to maintain the same right-of-way-to-curb spacing as in the adjacent part
+                of the road. When an island or parking bay is provided, there shall be a fire apparatus land
+                of 20 feet in width along the entire perimeter of the cul-de-sac
+           c.   Cul-de-sacs and other turnaround areas shall have a 10-foot public utility easement
+                extending outside the right-of-way around the cul-de-sac continuously.
+           d.   An eyebrow corner may be used on a local street where expected average daily traffic
+                (ADT) counts will not exceed 500 vehicles.
+
+         Molalla Design Standards                          12                         Adopted February 21, 2020
+2.2.16    Stub Streets
+          Stub streets allow for future extension of the roadway. A reserve strip at the terminus of the
+          right-of-way shall be provided. The reserve strip shall be at least one foot long and extend the
+          full width of the right-of-way and be provided to the City. A Type III Street Barricade conforming
+          to City standards shall be erected at the edge of pavement of the stub street and “No Parking”
+          signs installed on the barricade; a Type II Sidewalk Barricade conforming to City standards shall
+          be erected at the end of any sidewalks on the stub street. Additionally, a sign shall be installed
+          stating the street will be extended in the future and to contact the City of Molalla Public Works
+          Department (503-829-6855) for further information. Streets 50 feet in length or greater shall
+          provide a garbage/recycling vehicle turn around approved by the City’s authorized
+          representative.
+2.2.17    Permanent Dead-End Streets
+          A standard cul-de-sac turnaround shall be provided at the end of a permanent dead-end street
+          that does not provide looped circulation. Permanent dead-end streets shall be limited to serving
+          no more than eighteen dwellings and shall not exceed 450' in length from the point of the
+          nearest centerline/centerline intersection.
+          A permanent dead-end street is measured from the right-of-way line at the nearest intersecting
+          street, which has at least two points of access, to the right of way line at the furthest end of the
+          dead-end street.
+          An existing dead-end street system which is more than 450' long or which serves more than 25
+          dwelling units may be terminated in a cul-de-sac if no Future Street Plan has been adopted and
+          the following criteria are met:
+          a.   Alternative emergency vehicle access or fire protection is provided satisfactory to the local
+               Fire Authority; and,
+          b.   Neighborhood traffic circulation needs are not adversely impacted by the proposed cul-de-
+               sac termination of the street.
+          Temporary dead-end streets more than one-hundred-fifty (150) feet in length shall be provided
+          with an approved turn-around for emergency vehicles.
+2.2.18    Half Streets
+          Street widening construction is generally not acceptable. Where such a Street is justified, the
+          right-of-way and pavement width will be approved by the Public Works Director. In no case shall
+          the pavement width be less than that required to provide two lanes of traffic to pass at a safe
+          distance. Half streets will only be approved when the abutting or opposite frontage property is
+          undeveloped, and the full improvement will be provided with development of the abutting or
+          opposite (upon right-of-way dedication) frontage property. Half street improvements shall
+          include curb, sidewalk and storm drainage on one side of the street. When a half street
+          improvement is required, the entire street shall be designed. A development on an unimproved
+          street shall be responsible for constructing a continuous City standard street to a connection
+          with the nearest standard (publicly-maintained) street.
+          Whenever a half street improvement is approved, it shall conform to the following:
+          a.   Street section design and construction shall be in conformance with these standards.
+          b.   Minimum pavement width shall be 25 feet for arterial and major collector streets, and 20
+               feet for minor collector and local streets.
+          c.   Intersectional improvements shall be adequate to provide turn lanes where required. See
+               Table 2.1.
+          d.   A reserve strip at the limits of the right-of-way shall be provided to the City. The reserve
+               strip shall be at least one foot wide, extend the full width of the right-of-way, and access
+               control shall be governed by the City.
+          Molalla Design Standards                         13                          Adopted February 21, 2020
+2.2.19    Street Widening
+          Where pavement is installed next to existing pavement and at all trench cuts, the existing
+          pavement shall be saw cut a minimum of 1 foot from the edge of pavement. The face of the
+          joint between the new and existing pavement shall be coated with asphalt emulsion and the
+          surface of the joint shall be sand sealed.
+          Where existing pavement is cut for utility or other construction, a permit must be obtained from
+          the City. Backfill shall be Controlled Density Fill (CDF) to pavement thickness requirements in
+          accordance with Subsection 2.2.5, “Asphalt Pavement Design” or Subsection 2.2.6, “Portland
+          Cement Concrete Pavement Design”.
+2.2.20    Shoulders
+          Where sidewalks and pavement end or where there is no curb and sidewalk (such as half-street
+          improvements) shoulder rock shall be provided to grade with the pavement. Shoulder rock shall
+          be a minimum of six (6") inches in depth, thirty-six inches (36") wide and shall be ¾”-0 crushed
+          rock.
+2.2.21    Private Streets
+          Private streets are prohibited unless otherwise approved by the City Council. If approved by City
+          Council, the private street shall meet the following requirements:
+          a.   Private streets shall meet the requirements of the Molalla Fire District.
+          b.   Private streets shall not be used for ingress and egress into mixed use developments.
+          c.   Private streets shall be designed with the same structural section as the adjacent residential
+               street or designed in conformance with these Standards.
+          d.   Storm systems not designated as public and only serving private streets shall be private
+               storm systems.
+          e.   Private streets shall be constructed and inspected in conformance with these Standards.
+          f.   Private streets shall be signed with a blue street name sign in conformance with Subsection
+               2.8.1, “Street Name Signs and Posts”; in addition, all private streets shall be signed with a
+               blue sign stating, “Street not maintained by the City of Molalla.”
+          g.   Maintenance of the private streets and storm drainage systems shall be the responsibility of
+               the Applicant or their successors. The Applicant shall form an association prior to final
+               approval of the improvements. The association shall collect fees for the management and
+               maintenance of the private streets and private storm systems.
+          h.   The Applicant shall sign an irrevocable waiver of remonstrance encompassing the entire
+               development served by the private street. In the event the Applicant or their successors fail
+               to maintain the private street, the City will form a local improvement district. The City will
+               perform repairs or reconstruction of private streets and allocate all costs, including
+               administration, in the form of a lien to all affected properties. All liens not paid in full within
+               30 days will accrue interest at a variable rate not less than the interest rate cost to the City
+               plus City administrative costs. The irrevocable waiver of remonstrance will remain in place
+               and the Applicant or their successors will be required to maintain the private streets.
+          i.   Private streets and the private tracts shall remain private and not be converted into public
+               right-of-way.
+2.2.22    Alleyways
+          Alleyways may be provided in commercial and industrial developments with approval by the
+          City’s authorized representative. When approved, alleyways shall be dedicated to the city. The
+          right of way width shall be 24 feet with a 20-foot pavement width and 2-foot gravel shoulders
+          on both sides.
+
+          Molalla Design Standards                         14                          Adopted February 21, 2020
+          Design for alleyways shall meet the same criteria as other public streets. The exceptions to those
+          criteria may be centerline radius and design speed. Generally, alleyways shall be designed for
+          one-way operations.
+2.2.23    Raised Medians and Traffic Separators
+          The following specify the minimum requirements for raised medians:
+          a.   Raised center medians and landscape medians are allowed and encouraged where feasible
+               on certain arterials and major collector streets as defined in the City of Molalla TSP.
+          b.   Where raised medians are allowed, the following criteria must be met:
+               1.   Objects, such as trees, shrubs, signs, light poles, etc., shall not physically or visually
+                    interfere with vehicle or pedestrian traffic in the travel way.
+               2.   The style and design of the raised median shall be site specific. The raised median shall
+                    be safe for the design speed. Raised medians shall be designed in conformance with
+                    AASHTO guidelines.
+               3.   Design shall be in conformance Curb and Gutter Style as provided in Subsection 2.2.27,
+                    “Curbs and Grading Outside of Street” and consider the use of rolled curbs and
+                    appropriate surface loading for emergency vehicle left-turn access. Raised median
+                    designs shall be subject to City approval.
+          c.   Concrete traffic separators shall be designed where they are needed as determined by the
+               City’s authorized representative; concrete traffic separators shall conform to these design
+               standards.
+2.2.24    Transit Turnout Design
+          The need for and location of transit turnouts shall be determined by Public Works Director.
+          a.   Transit turnouts shall conform to City standards details.
+          b.   Transit pad sections shall be a minimum thickness of 9 inches of PCC over 6 inches of
+               compacted base rock.
+          c.   Transit pad shall be reinforced with No. 4 reinforcement steel bar, placed 1-foot on center
+               each way, 2 inches above base rock.
+          d.   Transit pad shall be doweled into adjacent PCC gutter; dowels spaced 3-feet on center and
+               centered on face of gutter. If adjacent street is PCC, transit pad shall be doweled into the
+               street as shown in the City Standard Details.
+          e.   PCC for transit pad construction shall conform to ODOT Class 4350 – 1½, Structural Concrete
+               or Structural Concrete Option A.
+          f.   Base rock shall be in conformance with Subsection 2.3.1, “Granular Fill.”
+          g.   Design of concrete joints shall follow the guidelines and requirements outlined in the ACPA
+               publication, “Design and Construction of Joints for Concrete Streets,” except for the
+               following:
+               1.   Maximum joint spacing shall be 12 feet.
+               2.   Joints shall be designed to be skewed 6:1 when meeting the edge of pavement.
+               3.   For transit pads adjoining PCC streets, joints shall match street jointing.
+               4.   For doweled contraction joints, do not lubricate the dowels.
+               5.   Isolation joints shall be used around manhole covers. Isolation joints shall be circular
+                    with a 3-foot spacing from the manhole cover.
+2.2.25    Sight Distance
+          A clear vision area shall be maintained on each corner of property at the intersection of any two
+          streets, a street and a railroad, or a driveway and a street. Clear vision area shall be in
+          conformance with City Code and this standard. The following specifies the minimum
+          requirements for sight distance for roads that intersect each other, and for driveways that
+          intersect roads:
+          Molalla Design Standards                         15                          Adopted February 21, 2020
+          a.   The minimum intersectional sight distances shall be based on the posted speed of the road.
+               The intersectional sight distance shall be
+               1.   Based on an eye height of 3.5 feet and an object height of 2.0 feet above the road
+                    surface.
+               2.   Measured at the center of the drive lane 10 feet from the extended curb line or edge of
+                    pavement of the crossroads.
+          b.   No structures, plantings, or other obstructions shall be allowed that would impede visibility
+               between the height of 30 inches and 10 feet, as measured from the top of curb, or in
+               absence of a curb, from the established street centerline elevation.
+          c.   Trees placed in sidewalk planting areas must be located at least 30 feet from the nearest
+               intersection and 10 feet from driveways.
+          d.   Minimum intersectional sight distance for railroad and street intersections shall be in
+               conformance with AASHTO design guidelines.
+          e.   Minimum intersectional sight distance shall be equal to 10 times the posted speed of the
+               road for grades of 3% or less, as shown in Table 2.7. For grades in excess of 3%, sight
+               distances must be adjusted and shall be in conformance with AASHTO design guidelines. For
+               significant road improvement projects, the following intersectional standards shall be met in
+               addition to the AASHTO remaining sight distance standards.
+                                  Table 2.7. INTERSECTIONAL SIGHT DISTANCE
+
+                                                                       Distance Along
+                                      Design Speed (mph)              Crossroads (feet)
+                                                25                            250
+                                                30                            300
+                                                35                            350
+                                                40                            400
+                                                45                            450
+2.2.26    Driveways
+          Access to private property shall be permitted with the use of driveway curb cuts. The access
+          points with the street shall be the minimum necessary to provide access while not inhibiting the
+          safe circulation and carrying capacity of the street.
+          On Collector streets and above, one driveway per site frontage will be the normal maximum
+          number. Double frontage lots and corner lots on these streets may be limited to access from a
+          single street, usually the lower classification street. If additional driveways on a frontage are
+          approved by the City’s authorized representative, a finding shall be made that no eminent traffic
+          hazard would result and impacts on through traffic would be minimal. Restrictions may be
+          imposed on additional driveways, such as limited turn movements, shared access between uses,
+          closure of existing driveways, or other access management actions.
+          Driveway approach types including residential driveway, commercial/industrial driveways, must
+          be approved by the City’s authorized representative.
+          Should the length of a driveway be greater than fifty (50) feet in length and the driveway has
+          only one (1) access to the street or does not loop to the street, a turnaround shall be provided.
+          The minimum inside radius of the turn-around shall be fifteen (15) feet with a width at the
+          turnaround point of thirty (30) feet for maneuvering.
+          The following specifies the minimum requirements for driveways:
+          a.   Driveways shall conform to City standards details.
+
+         Molalla Design Standards                         16                          Adopted February 21, 2020
+          b.   Driveways shall not be permitted on streets with existing non-access reserve strips, or
+               where plat restrictions limit access to the right-of-way, or as set forth in the TSP.
+          c.   For commercial or industrial developments, driveway access shall be a minimum of 100 feet
+               from the nearest intersection (as measured from centerline of driveway to near face of curb
+               at intersection), unless otherwise approved in writing by the City’s authorized
+               representative.
+          d.   For residential developments, driveway access from the nearest intersection shall be a
+               minimum of 50 feet (as measured from centerline of driveway to near face of curb at
+               intersection) unless otherwise approved in writing by the City's authorized representative.
+          e.   Driveway widths to flag lots shall meet requirements of Molalla Fire District.
+          f.   Grading on driveways shall not exceed twelve percent (12%).
+          g.   Concentrated surface runoff shall not be allowed to flow from private commercial/industrial
+               property into the public right-of-way.
+          h.   Driveways intersecting with roads shall meet the minimum sight distance requirements as
+               specified in Subsection 2.2.25, “Sight Distance.”
+          i.   Driveway Widths (Min./Max.) are as follows:
+               1.   Single Family Residential: 12’/24’, one driveway per parcel.
+               2.   Multi-family Residential: 24’/30’, one driveway per parcel or development.
+               3.   Commercial: 30’/40’, one driveway per parcel or per access management requirements                            .
+               4.   Commercial: 30’/40’, one driveway per parcel or per access management requirements.
+2.2.27    Curbs and Grading Outside of Street (Revised 03/12/21)
+          The following specifies the requirements for curbs and cross-slope grading for streets:
+          a.   Location and Design: arterial, collector and residential streets shall include curb and gutters
+               on both sides, except in some situations of interim width improvements. Interim designs shall
+               be reviewed and approved on a case by case basis by the City’s authorized representative.
+               Non-mountable        curb   and   gutters    shall  be  required     on  arterial,   collector   and   residential
+               streets.
+          b.   Curb and Gutter Style:  On edges of streets or where designed to carry water, curb and gutter
+               shall  be designed     in conformance with City           standard details.     At  street medians or where
+               designed     to  spill water,    curb   and   gutter    shall  be   designed     with   reverse    gutter   pan   in
+               conformance with City standard details. In all cases, the gutter shall be a minimum depth of
+               six (6) inches or shall match the design depth of the AC or PCC street pavement section.
+          c.   Curb Joints: Joint spacing in curbs shall be 12-foot maximum for contraction joints and 48-
+               foot maximum for expansion joints. In addition, expansion joints shall be located at all curb
+               return points and at driveway curb drop transition points. A minimum of two drainage block-
+               outs to accommodate 3" drain pipe shall be provided for each lot. Typically, these block-outs
+               are located approximately five feet (5') from each side property line.
+          d.   Shoulders: rural streets or interim width urban streets shall have minimum 6-foot-wide
+               shoulders next to the street, at 2% cross-slope, and roadside ditches on each side of the
+               shoulder, with a maximum side slope of 2H:1V. The 6-foot shoulder area shall consist of a
+               minimum of 4 feet of pavement and 2 feet of crushed aggregate.
+          e.   Gutter Stamping: newly constructed public curb and gutters or replaced curb and gutters
+               shall be stamped on the top of the curb with the capital letters “S” at the location of each
+               sanitary lateral crossing, the capital letters “D” at the location of each storm drain lateral
+               crossing, the capitol letter “W” at the location of each water line crossing, and the capitol
+               letter “C” at the location of each conduit crossing. Letters shall be 3 inches in height and
+               embossed a minimum of ⅛-inch deep.
+          f.   Root Barriers: where trees are located within 8 feet of public curbs, they shall be protected
+               from root intrusion with a root control barrier system designed by a Professional Landscape
+
+          Molalla Design Standards                         17                          Adopted February 21, 2020
+               Architect registered in the State of Oregon; root control barrier shall be approved by the
+               City’s authorized representative before installation. Generally, the root control system
+               should be installed a minimum of 24 inches deep, with a minimum 20-foot length centered
+               on the root source. Installation of such systems shall be done so as to not disturb the curb or
+               base rock previously installed. Provide landscaping plan showing location of root control
+               barrier system.
+          g.   Grading, Collector and Arterial Streets: grading outside the improved areas shall be as
+               follows:  Minor collector or higher functional classification shall have a 2% upward grading
+               to the right-of-way line, a 5H:1V upward or downward grading within the public utility
+               easement, and no steeper than 1½H:1V up or 2H:1V down outside the right-of-way.
+               Retaining walls shall be used if slopes are greater than the 1½H:1V to a height where the
+               slope is no more than 1½H:1V.
+          h.   Grading, Residential and Rural Streets: residential streets and rural roads shall have a 2%
+               upward grading to the right-of-way line, a 5H:1V upward or downward grading within the
+               public utility easement, and no steeper than 1½H:1V up or 2H:1V down, outside the public
+               utility easement. Retaining walls shall be used if slopes are greater than the 1½H:1V to a
+               height where the slope is no more than 1½H:1V.
+2.2.28    Sidewalks
+          The following specifies the requirements for sidewalks:
+          a.   Location and Design:  The location of sidewalks shall be based on the City of Molalla TSP,
+               the City’s Parks and Trails Plan in accordance with this subsection. Sidewalks shall be
+               designed with following minimum widths:
+               1.   Arterial (OR 213 & Other): 6 feet
+               2.   Arterial (Downtown District): 10 feet
+               3.   Arterial (OR 211 Shaver-Mathias): 10 feet
+               4.   Major Collector: 6 feet
+               5.   Major Collector (Molalla Forest Road): 12 feet
+               6.   Minor Collector/Neighborhood: 6 feet
+               7.   Local: 6 feet
+               8.   Cul-de-sac: 6 feet
+               Sidewalk thickness, slope, finish work, and location of expansion and contraction joints shall
+               be as specified in the City detail drawings. Final facility location and design are subject to the
+               approval of the City’s authorized representative.
+          b.   Easements:  All public-owned pedestrian facilities shall be constructed within a public right-
+               of-way or an easement. All new development or redevelopment shall consider access to
+               adjacent properties in their development plans, especially schools, retail, and commercial
+               areas. Easements shall be provided as necessary for compliance with the ADA Standards for
+               Accessible Design.
+          c.   Access Ramps:  Access ramps shall be included in the design of sidewalks at all corners of all
+               intersections, regardless of curb type or terrain. Access ramp design shall be in conformance
+               with the ADA Standards for Accessible Design, as amended in 1994. For areas not fully
+               addressed in these ADA Standards, the ADA Accessibility Guidelines (ADAAG), as amended
+               in 2002, or the 2005 Draft Public Rights-of-Way Accessibility Guidelines will be followed as
+               determined by the Public Works Director. On streets classified as collector or above and at
+               intersections that have a major street classification, double access ramps shall be installed.
+               Ramps shall have a smooth transition at the gutter line.
+          d.   Thickened Design:  At all intersections adjacent to the curb radius, curb-tight sidewalks and
+               sidewalk ramps shall be constructed with a similar section as shown for a residential
+               driveway.
+
+          Molalla Design Standards                         18                          Adopted February 21, 2020
+          e.   Root Barriers:  Where trees are located within 8 feet of public sidewalks, they shall be
+               protected from root intrusion with a root control barrier system designed by a Professional
+               Landscape Architect registered in the state of Oregon; root control barrier shall be approved
+               by the Public Works Department authorized representative before installation. Generally,
+               the root control system should be installed a minimum of 24 inches deep, with a minimum
+               20-foot length centered on the root source. Installation of such systems shall be done so as
+               to not disturb the sidewalk, curb or base rock previously installed. Provide landscaping plan
+               showing location of root control barrier system.
+2.2.29    Bike Lanes
+          The need for bike lanes shall be determined by the City, based on the TSP. Bike lanes, bike
+          paths, and multi-use paths shall meet the requirements of these standards, as described in
+          Section 7, “Bicycle and Pedestrian Facility Standards”.
+                                             Table 2.8. On Street Parking
+             Street/Pathway Class             Minimum Width                        Comments
+                  Arterial (State)               8’ buffered                     Each Direction
+                   Arterial (City)                     6’
+                      Collector                        6’                        Each Direction
+                        Local                        None                              None
+                     Cul-de-sac                      None                              None
+                  Off-Street Path                      6’                       One-way Travel
+                  Off-Street Path                     10’                       Two-way Travel
+             Off-Street Path w/Ped.                    8’                       One-way Travel
+             Off-Street Path w/Ped.                   12”                       Two-way Travel
+          All paths shall be constructed with 2’ gravel shoulders on both sides. All bike ways shall have a
+          minimum cross slope of two percent (2%) and a maximum cross-slope of five percent (5%) On
+          curved alignments, the cross-slope shall be to the inside of the curve. Bikeway curvature will be
+          based on a minimum design speed of 20 mph. Bikeway grades shall be limited to a maximum of
+          five percent (5%). Where topography dictates, grades over five percent (5%) are acceptable
+          when a higher design speed is used, and additional width is provided.
+          Off-street bike ways shall be constructed for two different situations. The two situations are:
+          Where limited maintenance vehicle (City-owned) use will occur, and where heavy maintenance
+          vehicle use will occur. In both cases, sub grade preparation will require removal of existing
+          organic material and compaction. A subgrade geotextile fabric shall be used under base
+          aggregate.
+          Bikeway thicknesses shall meet the following requirements:
+                                              Table 2.9. Bikeway Sections
+                        Use                        Asphalt (Concrete)                     Aggregate
+                      Limited                             2” (4”)                              6”
+                       Heavy                              3” (6”)                              8”
+
+          When drainage, such as side ditches, is required parallel with the bike way, the ditch centerline
+          shall be at least five feet (5') from the edge of the pavement. Ditch side slope adjacent to the
+          bike way shall be no steeper than 2:1 when measuring the horizontal distance to the vertical
+          distance. When culverts cross bike ways, the ends of the pipe shall be no closer than five feet
+          (5') from the edge of the bike way.
+
+         Molalla Design Standards                         19                          Adopted February 21, 2020
+2.2.30    Bike Path Crossings
+          Bike paths intersecting with roadways require physical barriers to deter use by unauthorized
+          motor vehicles. A lockable, removable post(s) may be used to discourage such use and still
+          permit authorized vehicles to access the paths. The post shall be brilliantly colored and
+          permanently reflectorized. If more than one (1) post is required, the spacing shall not exceed a
+          separation of more than five (5) feet. An alternative to deterring the motor vehicles is to design
+          two (2) five (5) foot wide lanes separated by low landscaping at the intersection.
+2.2.31    Parking
+                                              Table 2.9. On Street Parking
+                    Street Class                 Parking Lanes                   Parking Required
+                       Arterial                          2                             Per TSP
+                  Major Collector                        2                             Per TSP
+                        Minor                            2                             Per TSP
+            Collector/Neighborhood
+                         Local                           2                             Per TSP
+                     Cul-de-sac                          2                             Per TSP
+                Note: No parking within 20’ of marked crosswalk.
+          For streets designated collector and below, the Public Works Director may consider design
+          modifications to conserve major trees in the public right-of way. Subject to approval by the
+          Public Works Director, parking lanes may be removed on one or on both sides of a street.
+          Design standards - parking and loading.
+          a.   Scope.
+               1.   These design standards shall apply to all parking, loading and maneuvering areas.
+               2.   All parking and loading areas shall provide for the turning, maneuvering and parking of
+                    all vehicles in the lot.
+          b.   Access.
+               1.   Where a parking or loading area does not abut directly on a public street there shall be
+                    provided an unobstructed drive and not less than 20 feet in width for two-way traffic,
+                    leading to a public street, and traffic directions shall be plainly marked.
+          Parking area improvements.          All public or private parking areas which contain three or more
+          parking spaces and outdoor vehicle areas shall be improved according to the following.
+          a.   All parking areas shall have durable, dust free surfacing of asphaltic concrete, Portland
+               cement concrete or other approved materials. The design section shall conform to the use
+               and the soils report. All parking areas, including those in conjunction with a single family or
+               two-family dwelling, shall be graded so as not to drain excess storm water over the public
+               sidewalk or onto any abutting public or private property.
+          b.   All parking areas, except those required in conjunction with single family or two-family
+               dwellings or vehicle sales areas, which abut a residential district, shall conform to the
+               screening requirements as set forth in the city's site design ordinance.
+          c.   All parking areas, except those required in conjunction with single family or two-family
+               dwellings or vehicle sales areas may contain a maximum of 25% of the parking spaces sized
+               for compact vehicles.
+          d.   All required handicapped parking space shall conform to the Americans with Disabilities Act
+               (ADA), ORS 447.210, and City Parking Standards and shall be a minimum of 14 feet in width.
+          e.   All parking areas, except those required with single family or two-family dwellings or vehicle
+               sales areas, shall have physically marked individual parking spaces such as painted lines,
+               lettering, curbs and landscaping.
+
+          Molalla Design Standards                         20                          Adopted February 21, 2020
+          Table of Standards. The following table provides the minimum dimensions of parking stall,
+          length and width, aisle width and maneuvering space, of public or private parking areas. All
+          parking facilities shall meet these minimum standards. The width of each parking space includes
+          a four inch (4") wide stripe which separates each space. Compact spaces are noted in
+          parenthesis:
+                                         Table 2.10. Parking Stall Dimensions
+         Angel from Curb          Stall Width          Channel Width            Aisle Width        Curb Length per stall
+                                       “A”                   “B”                    “C”                      “D”
+              Parallel            9' 0" (8'6")           9' 0" (8'6")         12' 0" (12' 0")          23" 0" (20' 0")
+                30°               9' 0" (8'6")        16' 10" (14' 10")       12' 0" (12' 0")          18" 0" (17' 0")
+                45°               9' 0" (8'6")         19' 1" (16' 7")        14' 0" (14' 0")          12' 9" (12' 0")
+                60°               9' 0" (8'6")         20' 1" (17' 3")        18' 0" (18' 0")          10' 5" (10' 3")
+                90°               9' 0" (8'6")         18' 0" (15' 0")        24' 0" (24' 0")            9' 0" (8' 6")
+
+2.2.32    Guardrails
+          The following specify the minimum requirements for the location and type of guardrails:
+          a.   The decision whether to install a guardrail shall be based on information in the AASHTO
+               publication, “Guide for Selecting, Locating, and Designing Traffic Barriers,” or most recent
+               edition.
+          b.   Guardrails shall be designed in conformance with AASHTO design guidelines and
+               constructed according to ODOT SSC Section 00810, “Metal Guardrail.”
+2.2.33    Roadside Ditches
+          Roadside ditches shall be designed in conformance with Subsection 3.7.3, “Channel
+          Construction for New Roadside Ditches”.
+2.2.34    Utilities
+          The following specifies the minimum requirements for utilities:
+          a.   Franchised utilities shall be located underground, outside the paved road if possible, to
+               avoid future cuts in pavement.
+          b.   A Public Utility Easement (PUE) shall be required adjacent to rights-of-way on all frontages
+               to public roadways; PUE widths shall be as provided in conformance with Subsection
+               1.17.14, “Easements,” and the City’s detail drawings. PUE’s shall be graded as per
+               Subsection 2.2.27, “Curbs and Grading Outside of Street,” from back of curb or sidewalk
+               unless otherwise approved by the City’s authorized representative. Earthen berms or any
+               other encroachments are not allowed within a PUE.
+          c.   On all phased (interim) road improvements, the necessary utilities shall be stubbed across
+               the interim improvement to assure that cuts are not necessary when the road is expanded
+               to its full width. A 5-year moratorium will prohibit street cuts on all projects. The
+               moratorium begins when a project is complete, and the warranty begins. Check with the
+               Public Works Department for a current list of streets on the 5-year moratorium.
+          d.   Except for sanitary sewers, storm sewers and water mains, underground utilities intended to
+               provide direct service to adjacent properties with future connections shall not be located in
+               the full-width paved section of a street to be constructed.
+          e.   Underground utilities that must cross an existing paved street shall not be installed by any
+               method that cuts the pavement, unless approved by the City’s authorized representative.
+          f.   Underground utilities shall be buried a minimum depth of 36 inches, measured from
+               finished grade to top of utility.
+
+          Molalla Design Standards                          21                          Adopted February 21, 2020
+2.2.35    Mailboxes
+          Joint mailbox facilities shall be provided in all residential developments, with each joint mailbox
+          serving at least two (2) dwelling units.
+               a.   Joint mailbox structures shall be placed adjacent to roadway curbs.
+               b.   Proposed locations of joint mailboxes shall be designated on as part of the development
+                    plan and shall be approved by the City’s authorized representative.
+               c.   Plans for the joint mailbox structure to be used shall be submitted as part of the
+                    development plan for approval by the City’s authorized representative.
+2.2.36    Retaining Walls
+          Private Property Walls – Retaining walls shall be self-supported and not be located within a
+          public easement or public right of way. Retaining walls shall not require anchoring or any other
+          structural support that relies on public right of way or public easement. Retaining walls adjacent
+          to public right of ways or public easements that are greater than four (4) feet in height or
+          support a surcharge shall be designed by a Professional Engineer licensed in the State of Oregon
+          and require a Public Works permit for construction. No retaining wall shall All costs for plan
+          review, permitting, and independent inspection by the City will be at the owner’s expense. Site
+          plans shall include property lines, adjacent streets and easements, property addresses, north
+          arrow, distance between buildings and retaining wall, impervious areas, all engineering
+          calculations and soil reports.
+          Public Retaining Walls – Retaining walls shall be self-supported and designed by a Professional
+          Engineer licensed in the State of Oregon, regardless of wall height, and be incorporated into a
+          City project plan set.
+2.3       MATERIAL SPECIFICATIONS
+2.3.1     Granular Fill
+          a.   Crushed aggregate for base rock, leveling course, and surface replacement shall consist of an
+               aggregate base as specified by the design engineer, with approval of the City’s authorized
+               representative, and shall be in conformance with ODOT SSC Section 02630, “Base Aggregate,”
+               for gradation, fractured faces, and durability. The leveling course shall consist of ¾”-0 grade
+               crushed aggregate material and be a minimum thickness of 2 inches when compacted.
+          b.   The aggregate shall consist of uniform-quality, clean, tough, durable fragments of rock or gravel,
+               free from flat, elongated, soft, or disintegrated pieces, and other objectionable matter occurring
+               either free or as a coating on the stone.
+          c.   Gradation requirements of the crushed aggregate shall be as indicated in Table 2.11. Sieve
+               analysis shall be determined according to AASHTO T-27.
+                     Table 2.11. GRADATION REQUIREMENTS FOR GRANULAR FILL
+
+                                        2 ½” - 0         2” - 0         1 ½” - 0        1” - 0         ¾” - 0
+                      Sieve Size                                  Percent Passing
+                         2 ½”          95 – 100           100
+                          2”               --          95 – 100            100
+                         1 ½”              --              --           95 – 100         100
+                         1 ¼”           55 – 75            --               --             --
+                          1”               --           55 – 75             --         90 – 100         100
+                          ¾“               --              --            55 – 75           --        90 – 100
+
+          Molalla Design Standards                         22                          Adopted February 21, 2020
+                          ½”               --              --               --         55 – 75           --
+                         3/8”              --              --               --            --          55 – 75
+                          ¼”            30 – 45         30 – 45         35 – 50        40 – 55        40 – 60
+                     U.S. No. 10        40 – 60         40 – 60         40 – 60        40 – 60        40 – 60
+                         sieve
+                    Note:  All percentages are by weight. Sieve analysis shall be determined according to AASHTO T 27. The
+                    aggregates shall conform to one of the grading requirements of Table 02630-1. Fracture of rounded rock
+                    shall be determined according to AASHTO T 335.
+2.3.2     Asphaltic Concrete
+          a.   The wearing surface of AC pavement shall conform to ODOT SSC Section 00745, “Hot Mixed
+               Asphalt Concrete” for either Level 2 or Level 3 HMAC, as determined by the City’s
+               authorized representative.  The base courses for AC pavement shall conform to ODOT SSC
+               Section 00745, “Hot Mixed Asphalt Concrete,” for either Level 2 or Level 3 HMAC, as
+               determined by the City’s authorized representative.
+          b.   Asphalt cement shall be 85-100 penetration paving asphalt conforming to ASTM D-946.
+          c.   Liquid asphalt for use as a prime coat under AC shall be RC-70 rapid-curing liquid asphalt
+               conforming to AASHTO M-81, or MC-70 medium-curing liquid asphalt conforming to
+               AASHTO M-82.
+          d.   The temperature of the AC during mixing, placement, or while in storage shall not exceed
+               350F and shall not be less than 240F as per ODOT SSC Section 00745.43, “Drying and
+               Heating Aggregates for HMAC.”  Asphalt storage shall meet requirements of ODOT SSC
+               Section 00745.45, “HMAC Storage.”
+2.3.3     Portland Cement Concrete
+          a.   PCC for concrete pavement shall be in conformance with Subsection 2.2.6, “Portland Cement
+               Concrete Pavement Design”.
+          b.   PCC for curbs, sidewalks, and miscellaneous construction shall be in conformance with
+               Subsection 2.2.6, “Portland Cement Concrete Pavement Design”.
+          c.   All forms for curbs and sidewalks shall be 2-inch dimensioned lumber, plywood, or metal forms.
+               Forms on the face of the curb shall have no horizontal form joints within 7 inches of the top of
+               the curb. All forms shall be approved by the City's authorized representative.
+          d.   Reinforcement steel shall conform to ASTM A-615, Grade 40, deformed bars.
+2.4       CONSTRUCTION SPECIFICATIONS
+2.4.1     General Provisions
+          The specifications in this chapter and any other applicable requirements of the City shall govern
+          the character and quality of material, equipment, installation, and construction procedures for
+          roadway construction or improvements.
+2.4.2     Scheduling
+          The contractor shall plan their construction work in conformance with Subsection 1.17.2,
+          “Scheduling”.
+2.4.3     Environmental Protection, Erosion Prevention, and Sediment Control
+          The contractor shall take all appropriate measures and precautions to minimize their impact on
+          the environment and control erosion, as outlined in Subsection 1.18, “Environmental Protection,
+          Erosion Prevention, and Sediment Control”.
+
+          Molalla Design Standards                         23                          Adopted February 21, 2020
+2.4.4     Interferences and Obstructions
+          Various obstructions may be encountered during the course of the work. The contractor shall
+          follow the guidelines established in Subsection 1.17.5, “Interferences, Obstructions, and
+          Abandoned Utilities”.
+2.4.5     Contaminated Soil or Hazardous Material
+          If during construction contaminated soil or with hazardous materials or chemicals are
+          encountered, the Contractor shall follow the procedures specified in Subsection 1.18.2,
+          “Contaminated Soils or Hazardous Materials”.
+2.4.6     Trench Excavation, Preparation, and Backfill
+          Trench excavation, preparation, and backfill shall conform to the requirements of Section 6,
+          “Trench Excavation and Backfill Standards”.
+2.4.7     Steel Plates
+          Where excavated trenches located in the right-of-way are not backfilled at the end of the
+          construction day, the trench shall be covered with Steel Plates. Use of Steel Plates shall conform
+          to “Progress of Construction” as provided in Subsection 1.17.2, “Scheduling”.
+2.4.8     Preservation, Restoration, and Cleanup
+          Cleanup of all construction debris, excess excavation, and excess materials and complete
+          restoration of all fences, mailboxes, ditches, culverts, signposts, and similar items shall be
+          completed according to Subsection 1.17.16, “Preservation, Restoration, and Cleanup”.
+2.5       WORKMANSHIP
+2.5.1     Demolition
+          Debris from the demolition of pavement, sidewalks, curbs, or gutters shall be hauled off site and
+          disposed of in a manner approved by the City’s authorized representative.
+2.5.2     Clearing and Grubbing
+          a.   Brush shall be cut as near to the ground surface as practicable and removed to a disposal
+               site approved by the City’s authorized representative. Under no condition shall excavated
+               materials be permitted to cover brush before the brush is cleared and disposed of. Ground
+               surface shall be stripped of all organic soil and unsuitable material as recommended in the
+               Geotechnical Report. Stripping operations shall be approved by the City’s authorized
+               representative prior to proceeding with any construction activity.
+          b.   Erosion-prevention and sediment-control measures shall be installed before the start of
+               clearing and grubbing (see Subsection 1.18, “Environmental Protection, Erosion Prevention,
+               and Sediment Control”). The applicant shall call the City's authorized representative for
+               inspection and approval of all erosion-prevention and sediment-control measures before
+               beginning any site clearing, grubbing, or grading.
+2.5.3     Subgrade
+          Subgrade shall be prepared according to the recommendations in the Geotechnical Report and
+          must be approved by the City’s authorized representative. The subgrade shall be compacted to
+          95% of the maximum dry density, as determined by AASHTO T-180. In periods of dry weather, a
+          proof-roll of the subgrade shall be observed by the City's authorized representative. Soft areas
+          shall be repaired or replaced.
+
+         Molalla Design Standards                         24                          Adopted February 21, 2020
+2.5.4     Base and Leveling Course
+          Base and leveling course shall consist of crushed aggregate as specified in Subsection 2.3.1,
+          “Granular Fill.”  Base and leveling aggregate material shall be placed and compacted to the
+          required depth of finished pavement and for proper matching with the adjacent existing
+          pavement. Material shall be compacted to 95% of the maximum dry density, as determined by
+          AASHTO T-180. A proof-roll of the base and leveling course shall be observed by the City’s
+          authorized representative. Soft areas shall be repaired or replaced.
+2.6       CONSTRUCTION PROCEDURE
+          The geotechnical engineer reserves the right to vary the classes of backfill and the type of
+          resurfacing as best serves the interest of the City, with the approval of the City's authorized
+          representative. Base rock shall be approved by the City’s authorized representative prior to
+          placement of asphalt concrete or Portland cement concrete.
+          A state approved mix design for asphalt concrete or Portland cement concrete shall be
+          submitted to the City’s authorized representative for approval a minimum of  seven (7) calendar
+          days prior to placement taking place. PCC for concrete pavement, curbs, sidewalks, driveways
+          and miscellaneous construction shall conform to Subsection 2.2.6, “Portland Cement Concrete
+          Pavement Design”. Testing shall be in conformance with Subsection 2.6.7, “Testing”. Portland
+          cement concrete whose batch time exceeds 90 minutes and has not yet been placed may be
+          refused by the City’s authorized representative.
+          Segmental concrete pavers, bedding sand and joint sand shall conform to Subsection 2.6.4,
+          “Segmental Concrete Pavers”
+2.6.1     Curb and Gutter
+          a.   Curb and gutter shall be installed as per City standard detail. At the direction or approval of the
+               City’s authorized representative, traffic concrete separator curb shall be installed for certain
+               specific applications.
+          b.   When medians are specified, curb and gutter shall be installed as per City standard detail.
+          c.   At no time shall construction equipment or traffic be allowed on the new curb and gutter until
+               laboratory tests indicate that at least 90% specified design strength has been attained; this
+               includes installation of adjacent asphalt pavement.
+          d.   Root Barriers shall be installed in conformance with Subsection 2.2.27, “Curb and Grading
+               Outside of Street”. Generally, the root control system should be installed a minimum of 24
+               inches deep, with a minimum 20-foot length centered on the root source. Installation of such
+               systems shall be done so as to not disturb the sidewalk, curb or base rock previously installed.
+               Provide landscaping plan showing location of root control barrier system.
+2.6.2     Asphalt Pavement
+          a.   After the leveling course is compacted, an asphalt prime coat, specified above, shall be applied
+               to the edges of the existing pavement. Also, curb and gutter, cast iron manhole frames and
+               cleanout frames shall be tack-coated below grade.
+          b.   Asphalt Concrete
+               1.   Thickness:  Minimum total thickness of AC shall be in accordance with Subsection 2.2.5,
+                    “Asphalt Pavement Design”. Place AC after the prime coat has set. If the thickness is six (6)
+                    inches or greater, place the asphalt in three lifts. Maximum lift thickness shall be 3 inches.
+                    Spread and level the AC with use of a self-propelled machine or hand tools, depending on
+                    the area to be paved. Bring the AC to the proper grade and compact by rolling or use hand
+                    tampers where rolling is not possible. Temperature of the AC material shall be in
+                    conformance with Subsection 2.3.2, “Asphaltic Concrete”.
+
+         Molalla Design Standards                         25                          Adopted February 21, 2020
+               2.   Placement:  Lay the AC mixture in strips of such width as to hold to a practical minimum the
+                    number of longitudinal joints required. The longitudinal joints in any layer of pavement shall
+                    be offset from those joints in layers below by not less than 6 inches. Joints shall not be
+                    located in wheel paths.
+               3.   Compaction:  Roll with power rollers capable of providing compression of 350 pounds per
+                    linear inch. Begin rolling from the outside edge of the replacement and progress toward the
+                    existing surfacing, lapping the existing surface at least half the width of the roller. If the
+                    existing surfacing bounds both edges of the replacement, begin rolling at the edges of the
+                    replacement, lapping the existing surface at least half the width of the roller and progressing
+                    toward the center of the replacement area. Overlap each proceeding track by at least half
+                    the width of the roller and make sufficient passes over the entire area to produce the
+                    desired result. AC pavement shall be compacted to a minimum of 92% relative density,
+                    based on the theoretical maximum density determined in accordance with ASTM D-2041,
+                    Rice Gravity.
+               4.   Finished surface:  The finished surface of the new compacted paving shall be flush with the
+                    existing surface and shall conform to the grade and crown of the adjacent pavement.
+2.6.3     Portland Cement Concrete
+          a.   Construction of PCC pavement shall be in conformance with the guidelines in ODOT SSC
+               Section 00756, “Plain Concrete Pavement.”
+          b.   Construction of concrete joints shall follow the guidelines and requirements outlined in the
+               ACPA publication, “Design and Construction of Joints for Concrete Streets,” except for the
+               following:
+               1.   Maximum joint spacing shall be 12 feet.
+               2.   Transverse joints shall be designed to be skewed 6:1 when meeting the edge of
+                    pavement, at the gutter line.
+               3.   For doweled contraction joints, do not lubricate the dowels.
+               4.   Staking of curb joints shall be required and performed by or under the direction of a
+                    Professional Land Surveyor registered in the State of Oregon.
+               5.   Isolation joints shall be used around manhole covers. Isolation joints shall be circular
+                    with a 3-foot spacing from the manhole cover.
+          c.   All joints shall be sealed in conformance with the ACPA publication, “Design and
+               Construction of Joints for Concrete Streets.”
+          d.   The surface finishing and smoothness of PCC surfaces shall follow the guidelines outlined in
+               ODOT SSC Section 00756.49, “Surface Finishing” and Section 00756.55, “Surface Tolerance,
+               Testing, and Correction.”
+          e.   At no time shall construction equipment or traffic be allowed on the new pavement until
+               laboratory tests indicate that at least 90% specified design strength has been attained and
+               the City’s authorized representative and the design engineer agree that the street is ready
+               for traffic and construction loads.
+2.6.4     Segmental Concrete Pavers
+          Construction of segmental concrete paver streets shall be in accordance with Subsection 2.6.4,
+          “Segmental Concrete Paver Design”.
+2.6.5     Driveways
+          a.   Construct driveways in accordance with Subsection 2.2.6, “Portland Cement Concrete
+               Pavement Design” and the City standards details.
+          b.   At no time shall construction equipment or traffic be allowed on the new driveway until
+               laboratory tests indicate that at least 90% specified design strength has been attained; this
+               includes installation of adjacent asphalt or concrete pavement.
+         Molalla Design Standards                         26                          Adopted February 21, 2020
+2.6.6    Sidewalks
+         a.   Construct new sidewalks in conformance with Subsection 2.2.6, “Portland Cement Concrete
+              Pavement Design” and City standard details.
+         b.   Sidewalk repairs, replacement or reconstruction shall be in conformance with Subsection
+              2.2.6, “Portland Cement Concrete Pavement Design” and City standard details. Finish shall
+              match that of adjacent panels or as directed by City’s authorized representative.
+         c.   ADA ramp repairs, replacement or reconstruction shall be in conformance with Subsection
+              2.2.14, “Intersections” and City standard details.
+         c.   Root Barriers shall be installed in conformance with Subsection 2.2.28, “Sidewalks”.
+              Generally, the root control system should be installed a minimum of 24 inches deep, with a
+              minimum 20-foot length centered on the root source. Installation of such systems shall be
+              done so as to not disturb the sidewalk, curb or base rock previously installed. Provide
+              landscaping plan showing location of root control barrier system.
+2.6.7    Testing
+         a.   Asphalt pavement:  asphalt pavement shall have minimum density testing performed every 100
+              feet of each panel installed. The pavement shall be compacted to a minimum of 92% relative
+              density, based on the theoretical maximum density determined in accordance with ASTM D-
+              2041, “Rice Gravity.”
+         b.   PCC pavement:  Portland cement concrete shall be tested a minimum of once per 4 hours of
+              work or 100 cubic yards of concrete installed. Testing shall include temperature, slump, air
+              content, and minimum of four (4) test cylinders. No water or other additives may be added to
+              the concrete load after testing sample has been taken. The 28-day compressive strength shall
+              meet or exceed 4,350 psi; a minimum compressive strength of 3,915 psi is required to allow
+              traffic on the pavement.
+         c.   Curb, gutter, and driveways:  Portland cement concrete shall be tested a minimum of once per
+              4 hours of work. Testing shall include temperature, slump, air content, and minimum of 4 test
+              cylinders. No water or other additives may be added to the concrete load after testing sample
+              has been taken. The 28-day compressive strength shall meet or exceed 3,300 psi. A minimum
+              compressive strength of 2,970 psi is required to allow traffic.
+         d.   Testing Frequency:  City reserves the right to direct testing agency on frequency of testing.
+2.6.8    Weather Conditions
+         a.   AC pavement shall not be placed during periods of rainfall, sand or dust storms, or any imminent
+              storms that might adversely affect the finished pavement quality. AC material shall not be
+              applied over frozen surfaces or standing water. AC shall be placed at temperatures not colder
+              that the minimum atmospheric temperatures specified in Table 2.12. Temperature of the AC
+              material shall be in conformance with Subsection 2.3.2, “Asphaltic Concrete”.
+                           Table 2.12. ATMOSPHERIC TEMPERATURE REQUIREMENTS
+                            Individual Lift Thickness                Atmospheric Temperature
+                                        2” to 2½”                                    50o F
+                                       2½”+ to 3”                                    40o F
+
+         b.   PCC pavement shall not be placed during periods of rain or on frozen bases. Placement shall
+              not occur when descending air temperature falls below 40oF, nor shall it resume until
+              ascending air temperature reaches 35F. The contractor shall protect PCC pavement from
+              weather damage. The contractor shall protect unhardened PCC from precipitation with
+              protective material. If PCC is being placed during cold weather, and the air temperature is
+         Molalla Design Standards                         27                         Adopted February 21, 2020
+               forecast to drop below 35F, the contractor shall prevent the PCC from freezing for at least 7
+               days.
+2.6.9     Protection of Structures
+          a.   Provide whatever protective coverings may be necessary to keep oil or asphalt from
+               splashing on the exposed parts of bridges, culverts, curbs, gutters, posts, guardrails, road
+               signs, and any other structures during paving operations. Remove any oil, asphalt, dirt, or
+               any other undesirable matter from these structures that resulted from the paving
+               operations.
+          b.   Where water valve boxes, manholes, catch basins, or other underground utility
+               appurtenances are situated in the area to be surfaced, the resurfacing shall be level with the
+               top of the existing finished elevation of the appurtenances. If it is evident that an
+               appurtenance does not match the proposed finished grade, notify the proper authority to
+               have the item altered before proceeding with the resurfacing around the obstruction, unless
+               otherwise approved by the City’s authorized representative. Protect all covers during
+               asphalt application.
+2.6.10    Excess Materials and Trench Settlement Repair
+          Contractor shall dispose of excess materials. Contractor shall be responsible for repairing all
+          settlement of pavement over trenches for a 1-year period.
+2.6.11    Rock Surfacing
+          Where gravel shoulders have been disturbed, place ¾”–0” crushed aggregate backfill (see
+          Subsection 2.3.1, “Granular Fill”) as surfacing material for the full width of all streets, driveways,
+          parking areas, street shoulders, and other areas disturbed by the construction. Spread the
+          material by “tailgating” and supplement by hand labor when necessary. Level, grade, and
+          compact the aggregate to conform to existing grades and surfaces.
+2.7       SURFACE RESTORATION
+2.7.1     Scope
+          This section covers the work necessary for all required replacement of pavement, curbs, sidewalks,
+          rock surfacing, and drainage facilities that were removed during construction. Replacement
+          pavement and base course thickness design shall conform to current City standards.
+2.7.2     Asphalt Concrete Replacement
+          a.   Base, sub-base, or subgrade material that has been removed shall be replaced with ¾”–0”
+               crushed aggregate backfill (see Subsection 2.3.1, “Granular Fill”) or control density fill (CDF,
+               minimum 28-day compressive strength shall be 200 psi). Bring the trench or excavation to a
+               smooth, even grade at the correct distance below the top of the existing pavement surface
+               so as to provide adequate space for AC pavement. Crushed aggregate trench backfill placed
+               within 3 feet of finished grade shall be compacted to 95% of the maximum dry density, as
+               determined by AASHTO T-180. Crushed aggregate backfill placed below 3 feet of finished
+               grade shall be compacted to 90% of the maximum dry density. Place the leveling course for
+               the full width of the trench where pavement was disturbed, including bituminous surface
+               shoulders.
+          b.   Compact the base rock and leveling course material to 95% of the maximum dry density, as
+               determined by AASHTO T-180. At the conclusion of each day’s operation, the contractor
+               shall patch all trench or excavation areas. Cold-patch asphalt mix may be used as a
+               temporary patch.
+
+         Molalla Design Standards                         28                          Adopted February 21, 2020
+         c.   The contractor shall make a 1-foot T-cut in the existing pavement surrounding a trench or
+              excavation. Trim existing pavement to a straight line to remove any pavement that has been
+              damaged or that is broken and unsound to create a smooth, sound edge for joining the new
+              pavement.
+         d.   Within five (5) working days, weather permitting, after completion of all paving or utility
+              work, the contractor shall repair all trench or excavation areas with hot-patch asphalt mix
+              and tack and sand all joints and saw-cuts. AC pavement thickness shall be a minimum of 4
+              inches or match existing pavement depth, whichever is greater. AC pavement shall be
+              compacted to a minimum of 92% relative density, based on the theoretical maximum
+              density determined in accordance with ASTM D-2041, “Rice Gravity.”
+              1.   When the pavement surface has been cored, the area shall be repaired as follows: At
+                   the conclusion of each day’s operation, the contractor shall backfill, compact, and patch
+                   all cored areas. Cold-patch asphalt mix may be used as a temporary patch.
+              2.   Within five (5) working days after completion of all paving or utility work, the contractor
+                   shall repair all cored areas with hot-patch asphalt mix.
+2.7.3    Asphalt Restoration for Streets Listed on 5-Year Moratorium
+         When emergencies or special circumstances require access to underground utilities, the City
+         may allow street cuts in streets listed on the 5-year moratorium (see Subsection 2.2.34,
+         “Utilities”). In addition to the repair work outlined in Subsection 2.7.2, “Asphalt Concrete
+         Replacement,” an additional mill and inlay shall be required over the repaired area to a point 1-
+         foot beyond the T-cut perimeter.
+2.7.4    Portland Cement Concrete Replacement
+         a.   Trenching or Excavation in Pavement and Driveways:  The Public Works Director
+              encourages directional boring under existing concrete streets and discourages trenching or
+              excavation work in streets or driveways. When this is unavoidable, the contractor shall
+              remove and replace all panels that have been cut or damaged within five (5) working days,
+              weather permitting, after completion of all paving or utility work. New panels shall be
+              connected with No. 4 reinforcement tie-bars into the adjacent existing panels. Tie-bars shall
+              be epoxied in place using an epoxy bonding agent as provided in the ODOT QPL. Bring the
+              trench to a smooth, even grade at the correct distance below the top of the existing
+              pavement surface so as to provide adequate space for the base, leveling course, and PCC
+              pavement.
+         b.   Coring:  When the pavement surface has been cored, the area shall be repaired as follows:
+              1.   Base or subgrade material that has been removed shall be replaced with ¾”–0” crushed
+                   aggregate backfill (see Subsection 2.3.1, “Granular Fill”) or CDF. Bring to a smooth, even
+                   compacted grade at the correct distance below the top of the existing pavement surface
+                   so as to provide adequate space for PCC pavement.
+              2.   At the conclusion of each day’s operation, the contractor shall patch all cored areas within
+                   roadways with concrete having a minimum 4,350-psi compressive strength at 28 days
+                   (concrete with a minimum 3,300-psi compressive strength may be used in driveways).
+         c.   Surface Smoothness:  The surface smoothness of the replaced pavement shall be such that
+              when a straightedge is laid across the patched area between the edges of the old surfaces and
+              the surface of the new pavement, the new pavement shall not deviate from the straightedge by
+              more than ¼ inch.
+         d.   Curbs and Gutters:  Replace concrete curbs and gutters to the same section, width, depth, line,
+              and grade as that removed or damaged. Cut the ends of existing curb to a vertical plane. Before
+              replacing the sections, properly backfill and compact the trench to prevent subsequent
+              settlement.
+
+         Molalla Design Standards                         29                          Adopted February 21, 2020
+          e.   Catch Basins:  Reinstall catch basins in their original locations and reconnect them to the
+               drainage system in a manner equal to the original. If the existing catch basins are damaged
+               beyond repair by operations, construct new basins of similar size, cross-section, and design
+               as the original.
+2.7.5     Sidewalk Replacement
+          a.   Construct sidewalks in accordance with Subsection 2.2.6, “Portland Cement Concrete
+               Pavement Design” and City standard details.
+          b.   Match finish work to existing panels; re-compact base rock if disturbed.
+          c.   Replacement ADA ramps shall meet current standards as per City detail drawings.
+2.8       STREET NAMES AND TRAFFIC CONTROL SIGNAGE AND STRIPING
+2.8.1     Street Name Signs and Posts
+          All newly platted streets shall be signed with the name as shown on the approved or proposed
+          county plat; proposed county plats shall show street names as approved by the City. Signs are to
+          conform to City standard details, and as follows.
+               a.   Posts
+               1.   Materials:  A minimum of 2 x 2-inch x 10-foot, 14-gauge galvanized “quick-punch” or 12-
+                    gauge perforated posts, or approved equal, shall be used. A 2 x 2-inch x 12-foot, 14-
+                    gauge galvanized “quick-punch” or 12-gauge perforated posts, or approved equal, shall
+                    be used when a combination of signs is more than 36 inches high. Signposts are made of
+                    2-inch square tubing and must be embedded 18 inches into the base.
+               2.   Base:  The breakaway post base shall consist of a 2.25 x 2.25-inch (I.D.) x 36-inch
+                    galvanized base with a 2.5 x 2.5-inch (I.D.) x 18-inch sleeve placed flush with the base.
+                    All sleeves and bases shall be 14-gauge “quick punch” or 12-gauge perforated material,
+                    or approved equivalent.
+               3.   Fastening:  Drive rivets shall be used to fasten signs onto metal signposts, except for
+                    street name signs, which shall be attached by hex nuts. Washers shall be used behind all
+                    drive rivets used to affix signs to posts. Two drive rivets at right angles shall be used to
+                    fasten the post to the base.
+          b.   Street Name Signs
+               In business districts and on principal arterials, street name signs shall be placed in diagonally
+               opposite corners so that they will be on the right-hand side of the intersection for traffic on
+               the major street. To optimize visibility at signaled intersections, street name signs shall be
+               mounted overhead. In residential districts, two street name signs shall be mounted at each
+               intersection on opposing corners. On T-intersections, the street name signs shall be
+               designated at two locations. One street name sign shall be placed at the end of a T-
+               intersection, and the second placed at the right-hand corner of the intersecting street. Signs
+               naming both streets shall be installed at each street sign location.
+               1.   Materials:  On streets with a speed limit of 35 mph or greater, a street name sign shall
+                    consist of 8-inch-high, flat, 0.080-inch thick aluminum. On streets with speed limits of
+                    less than 35 mph, a street name sign shall consist of 6-inch high, flat, 0.080-inch thick
+                    aluminum. The minimum length is 24 inches. The maximum length is 36 inches.
+               2.   Sheeting:  Both sides of street signs shall be coated with green retroreflective sheeting
+                    meeting the current MUTCD standards.
+               3.   Lettering:  Street name signs lettering shall consist of white retroreflective sheeting
+                    meeting the current MUTCD standards. Lettering type shall also meet the current
+                    MUTCD standards.
+               4.   Private Streets/Drives: Signs for private drives shall meet the requirements listed above
+                    with the exception of a background color shall be blue.
+         Molalla Design Standards                          30                          Adopted February 21, 2020
+2.8.2     Traffic Control Signage and Pavement Marking
+          Traffic control signing and striping shall be in conformance with the City detail drawings and the
+          current MUTCD. A signage and striping plan shall be included with plan submittals for new street
+          construction and street improvements.
+2.9       LIGHTING
+          All installation of streetlights shall be done in accordance with City requirements and meet
+          AASHTO illumination standards. In addition to these requirements the air gap between the top
+          of pedestal and bottom of light pole shall be grouted with a high-strength, non-shrinking grout
+          meeting ODOT SSC Section 02440.50(b), “Non-Shrink Grout,” such as Alcrete Twenty Minute
+          Fast Setting Grout® or approved equal. The warranty for public works projects shall include
+          streetlights.
+
+          Street lighting shall be sufficient to provide illumination of the raised median. Streetlights shall
+          also be located as required to provide proper illumination but shall not physically or visually
+          interfere with vehicle or pedestrian traffic.
+
+2.10      STREET ACCEPTANCE POLICY
+          The City of Molalla will accept new public street installations or systems built to these standards,
+          providing that the following conditions are met.
+2.10.1    Legal Recordings
+          All plats are recorded with the County Surveyor, all easements and dedications are recorded
+          with the County Recorder and the Public Works Department receives a reproducible copy of the
+          recorded documents.
+2.10.2    Project Completion
+          After completion of construction of the total project, and after all testing has been satisfactorily
+          completed, project closeout shall proceed as outlined in Subsection 1.17.17, “Project Closeout.”
+2.10.3    Maintenance Period
+          a.   The Contractor or Applicant shall be responsible for providing Maintenance Assurance for
+               Public Improvements as outlined in Subsection 1.17.18, “Maintenance Assurance and
+               Warranty.”  Public street improvements shall be warranted for a minimum of one (1) year;
+               public landscape improvements shall be warranted for a minimum of two (2) years.
+          b.   At any time during the warranty period, the City’s authorized representative has reason to
+               believe the public street improvements have defects that were the result of faulty
+               workmanship or flaws in construction material, the responsible party shall be required, at
+               that party’s own cost, to repair any faults to the public street improvements deemed
+               necessary by the City’s authorized representative.
+          c.   Before the end of the Construction Maintenance period, the City's authorized
+               representative shall inspect the project for any remaining deficiencies. If the deficiencies
+               that remain are determined to be the responsibility of the contractor or the applicant, the
+               contractor or applicant shall then make such repairs.
+          The Landscape Maintenance assurance shall be released two years after acceptance of
+          construction, providing the landscaping meets the 90% survival level (see Subsection 3.13.2,
+          “Landscape Inspection for Warranty”).
+
+         Molalla Design Standards                         31                          Adopted February 21, 2020

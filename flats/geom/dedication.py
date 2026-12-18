@@ -180,8 +180,10 @@ LAYERS: tuple[str, ...] = (
     "or/clackamas/happy-valley",
     # Molalla's map prints the county's EFU and RRFF5 inside the city
     # (zone_rulings pockets, molalla-encode 2026-12-09); those lots take the
-    # county's answer. Its own zones state no distance (the TSP is not held,
-    # :data:`WIDTHS_UNREAD`).
+    # county's answer. Its own zones keep the yard behind the width of TSP
+    # Table 14 and PWDS Table 2.1 by class (MDC Table 17-2.2.040.D; lane
+    # molalla-streets, 2026-12-17), read off the TSP's traced Figure 8
+    # (street_row_molalla).
     "or/clackamas/molalla",
     # GMC 17.50.040(1)(a) and (6), reached for middle housing by Ord. 1545,
     # and SDC 17.84.50 F.7.f / 17.84.90 E: the TSP's width by class (lane
@@ -340,6 +342,7 @@ CLASS_BY_MAP: dict[str, str] = {
     "gladstone": "street_row_gladstone",
     "sandy": "street_row_sandy",
     "forest_grove": "street_row_forest_grove",
+    "molalla": "street_row_molalla",
 }
 
 #: ``row_to_centerline_class_by`` -> each printed row of
@@ -424,6 +427,19 @@ WIDTH_ROWS: dict[str, dict[str, tuple[str, str]]] = {
         "local street": ("street_row_forest_grove", "local"),
         "cul-de-sac": ("street_row_forest_grove", "local"),
         "local industrial": ("street_row_forest_grove", "local"),
+    },
+    # Molalla TSP (2018) Table 14, Right-of-way (tsp.2018.txt#L2711-L2716),
+    # the rows PWDS Table 2.1 repeats by class (pwds.2020.2.streets.txt
+    # #L40-L72), each read off the TSP's Figure 8 as traced
+    # (street_row_molalla). A Neighborhood Street is the "Minor Collector/
+    # Neighborhood Route" row (the TSP's definitions, tsp.2018.txt#L4257).
+    # The Arterial rows are not read: an arterial line is unread and takes
+    # the widest.
+    "molalla": {
+        "major collector": ("street_row_molalla", "major_collector"),
+        "major collector (molalla forest road)": ("street_row_molalla", "major_collector"),
+        "minor collector/neighborhood route": ("street_row_molalla", "minor_collector"),
+        "local street": ("street_row_molalla", "local"),
     },
 }
 
@@ -525,6 +541,11 @@ BUCKETS: dict[str, dict[int, str]] = {
     # that Metro and OpenStreetMap both call local ranking 0 (``unlisted``).
     "street_row_gladstone": {0: "local", 1: "collector", 2: "arterial"},
     "street_row_sandy": {0: "local", 1: "collector", 2: "minor_arterial"},
+    # Molalla TSP Figure 8, traced: Table 14's classes below the arterial;
+    # Neighborhood Street (1) is the Minor Collector/Neighborhood Route row
+    # (2), and a street the figure leaves out that Metro and OpenStreetMap
+    # both call local ranks 0 (``unlisted``).
+    "street_row_molalla": {0: "local", 1: "minor_collector", 2: "minor_collector", 3: "major_collector"},
     # Forest Grove: only a street Figure 8-1 leaves out that Metro and
     # OpenStreetMap both call local ranks (``unlisted`` 0); nothing else.
     "street_row_forest_grove": {0: "local"},
@@ -576,6 +597,7 @@ READS: dict[str, tuple[str, ...]] = {
     "street_row_wilsonville": ("or/clackamas/wilsonville",),
     "street_row_gladstone": ("or/clackamas/gladstone",),
     "street_row_sandy": ("or/clackamas/sandy",),
+    "street_row_molalla": ("or/clackamas/molalla",),
     "street_row_forest_grove": ("or/washington/forest-grove",),
     "street_owner_forest_grove": ("or/washington/forest-grove",),
     # Read for the class alone (FOLLOWUPS 222): West Linn's distance is one
@@ -713,17 +735,22 @@ WIDTHS_UNREAD: dict[str, tuple[str, str]] = {
     # "sufficient to allow for the future widening of the right-of-way, plus
     # the minimum required yard setback" (17-2.2.040.txt#L293-L294), and
     # 17-3.6.020 sends every width to the Public Works Design Standards and
-    # the Transportation System Plan (17-3.6.020.txt#L344). The plan is held
-    # since 2026-12-13 (tsp.2018, with its Figure 8 traced for the driveway
-    # spacing, street_class_molalla), but the Public Works Design Standards
-    # are not, and they may print other widths: no map carries the key, so
-    # every street line is unread (the same standards hold the spacing
-    # entry's local figures from opening a lot; driveway_spacing.yaml).
+    # the Transportation System Plan (17-3.6.020.txt#L344). Both are held
+    # since lane molalla-streets (2026-12-17): TSP Table 14 and PWDS Table
+    # 2.1 print one right-of-way per class below the arterial, read off the
+    # TSP's traced Figure 8 (street_row_molalla). An arterial line (OR 211,
+    # OR 213, Molalla Avenue: widths by stretch, and the state's roadway
+    # authority on its own roads, 17-3.6.020.txt#L465), an "Undrawn" or
+    # "Private" one, a private road, and a street the figure leaves out that
+    # Metro and OpenStreetMap do not both call local, takes the widest and
+    # holds the lot.
     "or/clackamas/molalla": (
         "street_row_molalla",
         "Molalla MDC Table 17-2.2.040.D, Special Setback for Planned Street Improvements: the yard "
-        "is kept behind the width the Public Works Design Standards and the Transportation System "
-        "Plan set for the street, and the standards are not held, so no street line's width is read",
+        "is kept behind the width the Transportation System Plan and Public Works Design Standards "
+        "set for the street's class; a street line on an arterial (OR 211, OR 213, Molalla Avenue) "
+        "or a private road, or one the plan's class map does not clearly class, has a width the "
+        "screen cannot read",
     ),
 }
 

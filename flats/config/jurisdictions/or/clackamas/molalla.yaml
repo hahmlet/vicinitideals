@@ -21,10 +21,12 @@ notes: >-
   historic district asks a front porch of all residential development),
   C-1 and C-2 (no ground-floor residential), M-1, M-2 and PSP (not allowed).
   Molalla keeps its own growth boundary (not Metro's), so a city lot is inside
-  a UGB and ORS 197A.400's clear-and-objective rule reaches it. The
-  Transportation System Plan, which sets the street widths the special setback
-  for planned street improvements is measured to, is not held (the city's
-  site refuses automated fetching): every street line is held
+  a UGB and ORS 197A.400's clear-and-objective rule reaches it. The street
+  widths the special setback for planned street improvements is measured to
+  are read since 2026-12-17 (lane molalla-streets): TSP 2018 Table 14 and the
+  Public Works Design Standards' Table 2.1 by class, off the TSP's traced
+  Figure 8. A line on an arterial (OR 211, OR 213, Molalla Avenue), a private
+  road or a street the figure does not clearly class is held
   (MEASURE-ROW-WIDTH-UNREAD, flats/geom/dedication.py WIDTHS_UNREAD).
 
 ingest:
@@ -294,6 +296,82 @@ defaults:
     url: https://ecode360.com/43126936
     retrieved: '2026-12-09'
     quote: "or/clackamas/molalla/17-3.3/17-3.3.030.txt#L23"
+  # STREET WIDTHS (lane molalla-streets, 2026-12-17). Table 17-2.2.040.D,
+  # Special Setback for Planned Street Improvements: a new structure on a lot
+  # abutting a public street narrower than 17-3.6.020's standard keeps a
+  # setback "sufficient to allow for the future widening of the right-of-way,
+  # plus the minimum required yard setback", and no building permit issues
+  # otherwise (17-2.2.040.txt#L293-L294). 17-3.6.020 C.1 sends the width to
+  # "the current version of the Public Works Design Standards and
+  # Transportation System Plan" (17-3.6.020.txt#L344), E the same for City
+  # streets, the Standards governing on a conflict (#L465-L466). PWDS 2.1.3 a
+  # and c class a street by the TSP and size it by the TSP "and using Table
+  # 2.1" (pwds.2020.2.streets.txt#L30-L38). TSP Table 14 prints one
+  # right-of-way per class below the arterial and Table 2.1 repeats it:
+  # Major Collector 60 (Molalla Forest Road 60), Minor Collector/Neighborhood
+  # Route 50, Local Street 50 (tsp.2018.txt#L2711-L2716; Table 2.1 #L58-L70,
+  # where a Major Collector's every row is 60, a Minor Collector/Neighborhood
+  # one 50 and a Local 50). New streets "shall meet the maximum standards"
+  # (tsp.2018.txt#L2699-L2700), and below the arterial there is one figure.
+  # The class is read off Figure 8 as traced (street_row_molalla,
+  # flats/geom/street_class.py). An Arterial line is not read: Table 14
+  # prints "60-68 feet" and Table 2.1 prints by stretch (Molalla Avenue 60,
+  # OR 213 and OR 211 outside downtown 68, OR 211's Fenton-Mathias and
+  # Shaver-Fenton stretches 60; #L43-L57), and OR 211 and OR 213 are the
+  # state's roads, whose roadway authority sets their design
+  # (17-3.6.020.txt#L465). An arterial, Undrawn or Private line, a private
+  # road, or a street the figure leaves out that Metro and OpenStreetMap do
+  # not both call local, takes the widest, 68, and holds the lot YELLOW
+  # (WIDTHS_UNREAD). Cul-de-sac (50) and Alley (24) rows are not classes the
+  # figure draws: an alley line takes no strip, a cul-de-sac its class's.
+  row_to_centerline_every_street_width_ft:
+    value: 68
+    cite: "Molalla TSP (2018) Table 14, Right-of-way, Arterial '60-68 feet', the widest the table prints, top of range (new streets 'shall meet the maximum standards'); PWDS Table 2.1, Arterial OR 213 and OR 211 Other Than Downtown District, right-of-way 68 (pwds.2020.2.streets.txt#L40,L51-L52); taken by a street line whose class the screen cannot read (MDC Table 17-2.2.040.D, Special Setback for Planned Street Improvements; 17-3.6.020 C.1)"
+    url: https://www.cityofmolalla.com/files/sharedassets/public/v/1/transportation-system-master-plan-september-2018.pdf
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/molalla/tsp.2018.txt#L2699-L2700,L2711"
+    via: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L293-L294"
+  row_to_centerline_every_street_width_by_class:
+    value:
+      - ["Major Collector", 60]
+      - ["Major Collector (Molalla Forest Road)", 60]
+      - ["Minor Collector/Neighborhood Route", 50]
+      - ["Local Street", 50]
+    cite: "Molalla TSP (2018) Table 14, Right-of-way: Major Collector '60 feet', Major Collector (Molalla Forest Road) '60 feet', Minor Collector/Neighborhood Route '50 feet', Local Street '50 feet'; PWDS 2.1.3 c, 'The width of the streets shall be in compliance with the City of Molalla TSP and using Table 2.1', whose right-of-way column prints the same by class (Major Collector rows 60, Minor Collector/Neighborhood 50, Local 50; pwds.2020.2.streets.txt#L37-L38,L40,L58-L70); MDC 17-3.6.020 C.1, 'Street rights-of-way and section widths shall comply with the current version of the Public Works Design Standards and Transportation System Plan'"
+    url: https://www.cityofmolalla.com/files/sharedassets/public/v/1/transportation-system-master-plan-september-2018.pdf
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/molalla/tsp.2018.txt#L2711-L2716"
+    via: "or/clackamas/molalla/17-3.6/17-3.6.020.txt#L344"
+  row_to_centerline_class_by:
+    value: molalla
+    cite: "PWDS 2.1.3 a, 'The functional classification of existing and proposed roads is established by the City of Molalla's Transportation Systems Plan (TSP)'; TSP Figure 8 'illustrates functional classification plan for all existing streets' and Table 13 makes every street it does not name a Local Street. The figure is traced (street_row_molalla, flats/config/areas/or/clackamas/molalla/street-class.geojson): a line it draws Local, Neighborhood Street, Minor or Major Collector takes that row (a Neighborhood Street is the Minor Collector/Neighborhood Route row, the TSP's 'Neighborhood Route (Street)'); a street it leaves out that Metro and OpenStreetMap both call local reads Local (2026-10-09-quiet-street-both-agree); every other line is unread"
+    url: https://www.cityofmolalla.com/files/sharedassets/public/v/1/transportation-system-master-plan-september-2018.pdf
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/molalla/tsp.2018.txt#L2569-L2580,L4257"
+    via: "or/clackamas/molalla/pwds.2020.2.streets.txt#L30-L34"
+  # DRIVEWAY WIDTH (lane molalla-streets). 17-3.6.020 asks a transportation
+  # study to document "that all site access driveways meet City of Molalla
+  # Private Access Driveway Width Standards" (17-3.6.020.txt#L72); TSP Table
+  # 11 prints them, and PWDS 2.2.26 i the same: "Multi-family Residential:
+  # 24'/30', one driveway per parcel or development". The pod's four homes
+  # on one lot are a multifamily development (17-5.1.030: three or more
+  # dwellings on the same lot), so its drive is 24 ft at the least. Table 11
+  # does not split one-way from two-way: both take 24. The 30 ft maximum is
+  # wider than any drive the pod draws.
+  driveway_min_width_two_way_ft:
+    value: 24
+    cite: "Molalla TSP (2018) Table 11, Private Access Driveway Width Standards, Multi-family Residential minimum 24 feet (maximum 30); PWDS 2.2.26 i.2, 'Multi-family Residential: 24'/30', one driveway per parcel or development' (pwds.2020.2.streets.txt#L779-L781)"
+    url: https://www.cityofmolalla.com/files/sharedassets/public/v/1/transportation-system-master-plan-september-2018.pdf
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/molalla/tsp.2018.txt#L2389-L2394"
+    via: "or/clackamas/molalla/17-3.6/17-3.6.020.txt#L72"
+  driveway_min_width_one_way_ft:
+    value: 24
+    cite: "Molalla TSP (2018) Table 11, Private Access Driveway Width Standards, Multi-family Residential minimum 24 feet, one figure for every driveway; PWDS 2.2.26 i.2, 'Multi-family Residential: 24'/30'' (pwds.2020.2.streets.txt#L779-L781)"
+    url: https://www.cityofmolalla.com/files/sharedassets/public/v/1/transportation-system-master-plan-september-2018.pdf
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/molalla/tsp.2018.txt#L2389-L2394"
+    via: "or/clackamas/molalla/17-3.6/17-3.6.020.txt#L72"
 
 zones:
   R-2:
@@ -340,10 +418,10 @@ zones:
     # "all new developments in the residential districts" (17-2.2.060, L3).
     # Net buildable area leaves out street rights-of-way and publicly
     # dedicated parks, open space and stormwater facilities (L21-L22), and
-    # flag poles (L27). The maximum is held on the lot's own area, which is
-    # its net area where nothing is dedicated; a right-of-way strip is the
-    # unread width the street lines are already held on (WIDTHS_UNREAD), and
-    # a flag lot is held on the fact.
+    # flag poles (L27). The maximum is held on the lot less the right-of-way
+    # strip it gives up to the street's planned width (``road_strip``, the
+    # strip the special setback measures; lane molalla-streets, 2026-12-17),
+    # and a flag lot is held on the fact.
     min_density_du_per_acre:
       value: 6
       cite: Molalla MDC Table 17-2.2.040.D and 17-2.2.060, minimum 6 dwelling units per net buildable acre in R-2
@@ -361,6 +439,14 @@ zones:
       value: 12
       cite: Molalla MDC Table 17-2.2.040.D and 17-2.2.060, maximum 12 dwelling units per net buildable acre in R-2
       quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L31,L34"
+      measured_on:
+        fact: net_developable_area
+        cite: Molalla MDC 17-2.2.060 D, net buildable area excludes street rights-of-way and other publicly dedicated improvements such as parks, open space, and stormwater detention and retention facilities; E, flag poles are not counted
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.060.txt#L21-L23,L27"
+        less: [road_strip]
+        assumed_none:
+          - "publicly dedicated parks, open space and stormwater facilities"
+          - "flag lot access (flag poles)"
       qualified_by:
         fact: flag_lot_by_code
         cite: Molalla MDC 17-2.2.060 E, areas reserved for flag lot access (flag poles) are not counted for the purpose of calculating density; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
@@ -486,10 +572,10 @@ zones:
     # "all new developments in the residential districts" (17-2.2.060, L3).
     # Net buildable area leaves out street rights-of-way and publicly
     # dedicated parks, open space and stormwater facilities (L21-L22), and
-    # flag poles (L27). The maximum is held on the lot's own area, which is
-    # its net area where nothing is dedicated; a right-of-way strip is the
-    # unread width the street lines are already held on (WIDTHS_UNREAD), and
-    # a flag lot is held on the fact.
+    # flag poles (L27). The maximum is held on the lot less the right-of-way
+    # strip it gives up to the street's planned width (``road_strip``, the
+    # strip the special setback measures; lane molalla-streets, 2026-12-17),
+    # and a flag lot is held on the fact.
     min_density_du_per_acre:
       value: 8
       cite: Molalla MDC Table 17-2.2.040.D and 17-2.2.060, minimum 8 dwelling units per net buildable acre in R-3
@@ -507,6 +593,14 @@ zones:
       value: 24
       cite: Molalla MDC Table 17-2.2.040.D and 17-2.2.060, maximum 24 dwelling units per net buildable acre in R-3
       quote: "or/clackamas/molalla/17-2.2/17-2.2.040.txt#L31,L35"
+      measured_on:
+        fact: net_developable_area
+        cite: Molalla MDC 17-2.2.060 D, net buildable area excludes street rights-of-way and other publicly dedicated improvements such as parks, open space, and stormwater detention and retention facilities; E, flag poles are not counted
+        quote: "or/clackamas/molalla/17-2.2/17-2.2.060.txt#L21-L23,L27"
+        less: [road_strip]
+        assumed_none:
+          - "publicly dedicated parks, open space and stormwater facilities"
+          - "flag lot access (flag poles)"
       qualified_by:
         fact: flag_lot_by_code
         cite: Molalla MDC 17-2.2.060 E, areas reserved for flag lot access (flag poles) are not counted for the purpose of calculating density; the pole is not a number anything here holds, so a lot not shown to be an ordinary lot is held (flats/config/flag_lot.yaml)
@@ -785,11 +879,18 @@ clear_vision:
 #   - 17-3.2.030 D, four architectural features per home from a menu and
 #     articulation every 40 ft (L72-L145): design details, the same ruling;
 #     the menu accepts a flat roof with a cornice (L120).
-#   - 17-3.3.030 E-F, driveway spacing, and 17-3.6.020, street widths: both
-#     deferred to the Public Works Design Standards and the Transportation
-#     System Plan, neither held. The special setback for planned street
-#     improvements (17-2.2.040.txt#L293-L302) is measured to that width, so
-#     every street line is held (flats/geom/dedication.py WIDTHS_UNREAD).
+#   - PWDS 2.2.26, a turnaround (15 ft inside radius, 30 ft wide) where a
+#     driveway over 50 ft has one access to the street (pwds.2020.2.streets
+#     .txt#L756-L759): the pod's parking court behind the building is the
+#     turnaround a single drive reaches; not checked against the radius.
+#   - PWDS 2.2.31 and Table 2.10, parking stall and aisle sizes (9 ft stalls,
+#     24 ft two-way aisle; pwds.2020.2.streets.txt#L920-L974): the Standards
+#     "Relate only to public facilities constructed in the City and should
+#     not be confused with building codes, zoning ordinances, and other
+#     regulations" (1.3 b, pwds.2020.1.general.txt#L49-L51), and where they
+#     conflict with an ordinance "the laws and ordinances shall prevail"
+#     (1.9, #L106-L108); the stall and aisle sizes held are 17-3.5.030.F's.
+#     A reading, listed for review in the lane's hand-off.
 #   - 17-3.6.020 parkland dedication for multifamily, or a fee in lieu: a cost.
 #   - 17-3.3.040 walkways: built inside the open ground the fit leaves.
 #   - 17-2.4.030, the Water Resources overlay (50 ft from the top of bank of

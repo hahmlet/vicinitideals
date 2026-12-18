@@ -345,13 +345,18 @@ def test_sandy_through_lots_read_its_figure() -> None:
     assert CLASS_MAPS["street_through_clackamas_cities"].serves == ("or/clackamas/canby",)
 
 
-def test_molalla_widths_stay_unread_while_its_standards_are_not_held() -> None:
+def test_molalla_widths_read_once_its_standards_are_held() -> None:
     """MDC 17-3.6.020 and 17-3.3.030 E-F name the Public Works Design
-    Standards beside the TSP. Until they are stored, every Molalla street line
-    stays width-unread, which is what keeps the spacing entry's local figures
-    from opening a lot."""
+    Standards beside the TSP. Stored since lane molalla-streets (2026-12-17),
+    they print no larger figure than the TSP's, so the street lines are read
+    by class (street_row_molalla) and only an unread line stays held."""
     from flats.provenance.store import STORE_ROOT as DOCS_ROOT
 
+    stored = DOCS_ROOT / "or/clackamas/molalla/pwds.2020.2.streets.txt"
+    assert stored.is_file()
     held = dedication.widths_unread(MOLALLA)
-    assert held is not None and "Public Works Design Standards" in held[1]
-    assert not [p for p in (DOCS_ROOT / "or/clackamas/molalla").rglob("*") if "pwds" in p.name.lower()]
+    assert held is not None and held[0] == "street_row_molalla"
+    assert "cannot read" in held[1]
+    assert "street_row_molalla" in CLASS_MAPS
+    # The spacing map and the width map are the same trace.
+    assert CLASS_MAPS["street_row_molalla"].traced == ds.SPACING_MAPS[KEYS[MOLALLA]].traced

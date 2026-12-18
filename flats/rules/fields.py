@@ -604,7 +604,7 @@ _F: tuple[FieldDef, ...] = (
         choices=(
             "washington_county", "sherwood", "oregon_city", "tigard", "milwaukie",
             "clackamas_county", "multnomah_county", "gresham", "wilsonville",
-            "gladstone", "sandy", "forest_grove",
+            "gladstone", "sandy", "forest_grove", "molalla",
         ),
     ),
     FieldDef(

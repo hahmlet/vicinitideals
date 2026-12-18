@@ -1576,12 +1576,20 @@ jurisdictions:
     # OpenStreetMap both say so (`unlisted`); Undrawn and Private lines are
     # unread.
     #
-    # NOT HELD. The Public Works Design Standards E and F name beside the
-    # TSP are not stored: they may print a larger figure. Molalla's every
-    # street line is already held out of GREEN by the right-of-way width
-    # hold (flats/geom/dedication.py WIDTHS_UNREAD, which waits on the same
-    # standards), so this entry can hold a lot, never open one, until they
-    # are read. H's adjustments are the city's call the flag names.
+    # THE STANDARDS. The Public Works Design Standards E and F name beside
+    # the TSP are stored since lane molalla-streets (2026-12-17; 2020 edition
+    # as revised 03/12/21, pwds.2020.2.streets.txt) and print no larger
+    # figure: 2.2.26 d holds a residential drive "a minimum of 50 feet (as
+    # measured from centerline of driveway to near face of curb at
+    # intersection)" (#L770-L772), which the Local Street row above meets
+    # and more (measured past the curb return to the drive's near side, and
+    # the larger row where the cross street is busier); c's 100 ft is for
+    # commercial or industrial developments (#L766-L768). On collector
+    # streets and above "one driveway per site frontage will be the normal
+    # maximum" (#L747): the pod asks one. Molalla's street lines are read
+    # since the same lane (flats/geom/dedication.py WIDTHS_UNREAD holds only
+    # an unread one), so this entry can now open a lot as well as hold one.
+    # H's adjustments are the city's call the flag names.
     map: street_class_molalla
     classes:
       Local: local
