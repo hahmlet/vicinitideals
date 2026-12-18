@@ -164,7 +164,7 @@ the full one.)
 
 ## 2. Waiting on Steph
 
-292. [Claude] [Steph: thresholds] [scan: NO -- scan cost only] **Stop scanning lots that cannot move: big lots on hold, dormant reds** -- 12-18 measured: lots red in every scan since rel16 = 78% of scan time; fit misses over 20 ft = 34%; 3+ acres = 10%; ineligible land already skipped (144k lots). [file](followups/292-scan-only-what-can-move.md)
+293. [Claude] [Steph: thresholds] [scan: NO -- scan cost only] **Stop scanning lots that cannot move: big lots on hold, dormant reds** -- 12-18 measured: lots red in every scan since rel16 = 78% of scan time; fit misses over 20 ft = 34%; 3+ acres = 10%; ineligible land already skipped (144k lots). [file](followups/293-scan-only-what-can-move.md)
 291. [Claude] [Steph: yes/no] [scan: NO] **Move reads on the API batch tier, paid from the monthly credit** -- offered 12-18: per-lot packets built on 137, Opus batch ~$0.10/lot (~$35 a rel20-sized read); frees subscription usage, adds up to 24 h wait. [file](followups/291-move-read-on-api-batch.md)
 
 259. [Claude] [scan: NO] **Claude Duet project, ends 2027-01-07 (credits expire; Steph re-evaluates)** -- the "Claude Duet credits" session is the Duet Support Agent: hands Duet work, tracks it (../vicinitideals-worktrees/duet-tracker.md), takes Duet-shaped tasks from the PDA; send Duet everything it can do. Live: price seed, question batches (triage done), document hunts (public web, contact no one). [file](followups/259-claude-duet-credits.md)

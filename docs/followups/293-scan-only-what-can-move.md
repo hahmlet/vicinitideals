@@ -1,4 +1,4 @@
-# 292. Stop scanning lots that cannot move: big lots on hold, dormant reds
+# 293. Stop scanning lots that cannot move: big lots on hold, dormant reds
 
 Steph 12-18 asked three questions about scan time. Measured on rel20's per-lot times
 (443,786 scanned lots, 715 CPU-h; scripts /root/bigl*.py on 137):
