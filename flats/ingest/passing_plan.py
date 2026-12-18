@@ -88,7 +88,10 @@ DOOR_CHECKS = frozenset({fc.CHECK, fc.STAIR_CHECK, fc.ENTRANCE_CHECK})
 #: process). Hand-off passing-plan-267.handoff.md. A corner plan whose court
 #: is off the side street is searched all the same (:func:`red_on_doors`):
 #: that sample's plans of the kind could not be moved at all, and wrong-red
-#: round 2 found the fitting spot on them.
+#: round 2 found the fitting spot on them. So is a plan whose steps land on
+#: its drive to the street (:func:`drive_landed`): that landing was first
+#: read on 2026-12-12, after the sample was drawn, and the rel20 move read
+#: found other spots clear of it on 8 of the 12 greens it turned RED (U1).
 SEARCH_RED = False
 #: Placements whose doors are read, at most, per listing: each read is one
 #: placement of the foundation model on the elevation model.
@@ -141,17 +144,37 @@ def may_clear(s: Any) -> bool:
     return bool(on & DOOR_HELD) and on <= SPOT_HELD
 
 
+def drive_landed(s: Any) -> bool:
+    """Whether a door's steps on ``s``'s plan land on the drive it paves to
+    the street outside its court and lane (:data:`flats.ingest.
+    foundation_cap.DRIVE`; drive-strip-firsttry, 2026-12-12).
+
+    The room search keeps a strip along both long faces for such a landing
+    (the unit's run and the drive's width inside the lot), which a lot of
+    ordinary width cannot hold, and never slides the building along its own
+    length, where the drive would pass the end wall and miss every door
+    (rel20 move read, U1: 12 greens and about 37 yellows RED; a sideways move
+    clear of the steps found on 8 of the 12). A coordinator call, not a
+    ruling of Steph's (2026-12-17): any legal position on the lot counts, so
+    the fit's other placements are tried before such a plan is RED. Read
+    where the plan stands and where it first stood (``first_hits``): the
+    room search may have moved it off the drive and onto something else."""
+    room = (getattr(s, "foundation", None) or {}).get("stair_room") or {}
+    return any(h.get("hits") == fc.DRIVE for h in (*(room.get("hits") or ()), *(room.get("first_hits") or ())))
+
+
 def red_on_doors(s: Any) -> bool:
     """Whether ``s``'s map colour (the signed reading) is RED, and every
     bind on either reading is one of its doors' (:data:`DOOR_CHECKS`): the
     six-step cap, the steps' room, the entrance's grade. Only a corner plan
     whose court is off the side street, its drive to be proven at the new
-    spot (:mod:`flats.ingest.side_drive`), unless :data:`SEARCH_RED`."""
+    spot (:mod:`flats.ingest.side_drive`), or a plan whose steps land on its
+    drive to the street (:func:`drive_landed`), unless :data:`SEARCH_RED`."""
     from flats.ingest import side_drive
 
     if not s.drawing or not fc._red(s.signed):
         return False
-    if not SEARCH_RED and (s.drawing.get("lane") or not side_drive.moves(s)):
+    if not SEARCH_RED and not drive_landed(s) and (s.drawing.get("lane") or not side_drive.moves(s)):
         return False
     for x in (s.screening, s.signed):
         if fc._red(x) and not x.binds:
@@ -258,8 +281,14 @@ def spot_checked(
     inputs = q.cap_inputs(s)
 
     def keep(at: Any, drawn: dict[str, Any]) -> bool:
-        stood = dataclasses.replace(at, drawing=drawn)
-        use = inputs
+        # The plan as it would be kept there: on ``s``'s own fit (the shared
+        # search keeps it) and with the drive drawn from THAT spot. Read
+        # against the first spot's drive, the facts were cached under the
+        # moved plan's own key (the key holds the drawing and what the drive
+        # reads, not which plan's drive it was), so the moved plan's steps
+        # were never read against its own drive (lost-green-fix 2026-12-17).
+        stood = dataclasses.replace(at, fit=s.fit, drawing=drawn)
+        use = {**inputs, **q.drive_inputs(stood)}
         if not drawn.get("lane") and drawn.get(side_drive.KEY):
             # The drive proven at this spot, not one routed for the first.
             use = {
@@ -281,4 +310,7 @@ def spot_checked(
     return moved
 
 
-__all__ = ["KEY", "RULING", "SPOT_HELD", "may_clear", "passes_outright", "passing_spot", "spot_checked", "spot_pass"]
+__all__ = [
+    "KEY", "RULING", "SPOT_HELD", "drive_landed", "may_clear", "passes_outright", "passing_spot", "spot_checked",
+    "spot_pass",
+]

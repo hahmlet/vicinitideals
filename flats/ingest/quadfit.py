@@ -11820,7 +11820,22 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
     the reading it was screened on, and the ground the steps may use."""
     here = s.screened_on or s.lot
     yards = stair_yards_of(s, here)
-    # The drive to the street, for the steps' room (drive-strip-firsttry).
+    return dict(
+        lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
+        streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
+        yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
+        yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
+        street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
+        **drive_inputs(s),
+    )
+
+
+def drive_inputs(s: Screened) -> dict[str, Any]:
+    """:func:`cap_inputs`'s drive to the street for the steps' room
+    (drive-strip-firsttry), read off ``s``'s own drawing, and what it reads
+    (the cache's key). Asked by itself where a plan is read at another spot
+    (:func:`flats.ingest.passing_plan.spot_checked`)."""
+    here = s.screened_on or s.lot
     drive = steps_drive_of(s, here) if s.fit is not None else None
     drive_key = None
     if drive is not None:
@@ -11830,14 +11845,7 @@ def cap_inputs(s: Screened) -> dict[str, Any]:
             s.rules.get("parking_lot_line_buffer_binds") is True, strip_reaches_lane(s.rules),
             tuple(map(tuple, (s.drawing or {}).get("drive") or ())),
         )
-    return dict(
-        lot_geom=here.lot_geom, classes=here.foundation_classes, tlid=here.tlid,
-        streets=lambda: (*_street_lines(here), *_side_street_lines(here)),
-        yards=None if yards is None else yards.ground, yards_key=None if yards is None else yards.key,
-        yard_rule=None if yards is None else yards.rule, strict_yards=None if yards is None else yards.strict,
-        street_yards=None if yards is None else yards.street, street_lines=_street_lot_lines(here),
-        drive=drive, drive_key=drive_key,
-    )
+    return dict(drive=drive, drive_key=drive_key)
 
 
 def foundation_checked(
