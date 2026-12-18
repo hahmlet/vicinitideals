@@ -6956,9 +6956,11 @@
     the code's figure of the frontage's nearest point while a driveway placed
     farther along the frontage would be clear of it. May these be read?
   ruling: >-
-    LANE PROPOSAL (street-end-247) extending the coordinator call
-    2026-12-05-driveway-spacing-street-end; not a Steph ruling, for the
-    coordinator to confirm and Steph to overrule. (1) An end drawn inside the
+    COORDINATOR CONFIRMED 2026-12-17 (not a Steph ruling; Steph may
+    overrule), on measured distances (the street's own drawn end, class
+    stretches and intersections), extending the coordinator call
+    2026-12-05-driveway-spacing-street-end; first a lane proposal
+    (street-end-247). (1) An end drawn inside the
     lot no deeper than 5 ft (the 5 ft the street-end reading already lets
     the ground between end and frontage cross a lot) is read as on the lot
     line; any deeper stays unread. (2) Where the street's 20-60 ft stretch
@@ -6981,7 +6983,7 @@
     edges), 75 more read clear (16, 25 and 34 by the three readings) and 1
     reads unread that read clear (a second end inside its lot now counted
     fails a guard); none read blocked.
-  source: lane proposal 2026-12-13 (street-end-247, FOLLOWUPS 247 (c)); not a Steph ruling
+  source: lane proposal 2026-12-13 (street-end-247, FOLLOWUPS 247 (c)), coordinator confirmed 2026-12-17; not a Steph ruling
   encoded_in:
     - flats/geom/driveway_spacing.py
 
@@ -6998,9 +7000,10 @@
     driveway goes. May such a frontage be read as the city's lowest street
     class and spaced from the corners near it by that class's figures?
   ruling: >-
-    LANE PROPOSAL (unread-drive-2, FOLLOWUPS 247 (c)) on Steph's
-    2026-09-30-private-roads; not a Steph ruling, for the coordinator to
-    confirm and Steph to overrule. Yes, in every entry but Portland (whose
+    COORDINATOR CONFIRMED 2026-12-17 (not a Steph ruling; Steph may
+    overrule), on Steph's 2026-09-30-private-roads and
+    2026-11-28-private-drive-is-the-street-for-doors rulings; first a lane
+    proposal (unread-drive-2, FOLLOWUPS 247 (c)). Yes, in every entry but Portland (whose
     code reaches only the public right-of-way, and clears such a frontage:
     2026-12-07-private-road-frontage-no-public-cut). The lowest class is the
     only class a street the map does not draw as a public street can take: a
@@ -7020,7 +7023,7 @@
     driveway spacing answer (quadfit.with_driveway_spacing / _sans_row), so
     a frontage that clears on a line one reading drops never clears that
     reading.
-  source: lane proposal 2026-12-13 (unread-drive-2, FOLLOWUPS 247 (c)); not a Steph ruling
+  source: lane proposal 2026-12-13 (unread-drive-2, FOLLOWUPS 247 (c)), coordinator confirmed 2026-12-17; not a Steph ruling
   encoded_in:
     - flats/geom/driveway_spacing.py
     - flats/config/driveway_spacing.yaml
