@@ -198,8 +198,11 @@ async def test_the_built_deal_shows_what_the_sponsors_side_receives(session):
 
     lent = {r["label"]: r for r in table["paid_in"]}
     assert set(lent) == {"Lent as Subordinate bonds (sponsor's affiliate)"}   # the owner put in nothing
-    assert abs(Decimal(lent["Lent as Subordinate bonds (sponsor's affiliate)"]["total"])
-               - Decimal(str(sponsor_piece.source["amount"]))) <= 1
+    # What the waterfall drew on it: its amount less the part of the operating
+    # reserve the cash flow never spends (said in a note).
+    drawn = Decimal(lent["Lent as Subordinate bonds (sponsor's affiliate)"]["total"])
+    assert Decimal("0") < drawn < Decimal(str(sponsor_piece.source["amount"]))
+    assert any("treated as never drawn" in n for n in table["notes"])
     assert Decimal(table["net_total"]) == (
         Decimal(table["received_total"]) - Decimal(table["paid_in_total"]))
 
@@ -209,3 +212,22 @@ async def test_the_built_deal_shows_what_the_sponsors_side_receives(session):
     assert resp.status_code == 200, resp.text
     assert 'data-testid="sponsor-earnings"' in resp.text
     assert "Administrator fee" in resp.text and "Year 5" in resp.text
+
+    # Where each year's cash goes: every column adds up, nothing is left over,
+    # and the juniors appear in the waterfall's order with the fee behind A.
+    yearly = out.yearly_cash
+    assert yearly["years"] == table["years"]
+    for y in range(yearly["years"]):
+        top = sum(Decimal(r["by_year"][y]) for r in yearly["available"])
+        assert abs(top - Decimal(yearly["hand_out_by_year"][y])) <= 3, y
+        paid_y = sum(Decimal(r["by_year"][y]) for r in yearly["paid"])
+        assert abs(paid_y - Decimal(yearly["hand_out_by_year"][y])) <= 6, y
+    assert abs(Decimal(yearly["left_total"])) <= 6
+    order = [r["label"] for r in yearly["paid"]]
+    assert order.index("Mezzanine bonds A") < order.index("Administrator fee") < order.index(
+        "Mezzanine bonds B") < order.index("Subordinate bonds (sponsor's affiliate)") < order.index(
+        "Owner Equity")
+    kinds = {r["kind"]: r for r in yearly["available"]}
+    assert Decimal(kinds["scheduled_loans"]["by_year"][2]) < 0       # a mid-hold year pays the senior
+    assert Decimal(kinds["one_time"]["by_year"][2]) == 0             # and has nothing one-time
+    assert 'data-testid="yearly-cash"' in resp.text and "Cash to hand out" in resp.text

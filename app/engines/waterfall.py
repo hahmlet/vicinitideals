@@ -238,7 +238,9 @@ async def compute_waterfall(
             if _am_fee_pct > ZERO and available_cash > ZERO:
                 _am_fee = _q(available_cash * _am_fee_pct / HUNDRED)
                 available_cash = _q(available_cash - _am_fee)
-                _am_fee_by_period[cash_flow.period] = _am_fee
+                _am_fee_by_period[cash_flow.period] = (
+                    _am_fee_by_period.get(cash_flow.period, ZERO) + _am_fee
+                )
 
         _accrue_current_period_obligations(cash_flow.period, phase_name, module_states)
 
@@ -394,7 +396,7 @@ async def compute_waterfall(
         session=session,
         table=_sponsor_earnings_table(
             deal_model=deal_model,
-            capital_modules=capital_modules,
+            module_states=module_states,
             result_rows=result_rows,
             last_period=max((row.period for row in cash_flows), default=0),
             deferred_at_close=_deferred_at_close,
@@ -402,6 +404,16 @@ async def compute_waterfall(
             am_fees=_am_fee_by_period,
             leftover_fees=_leftover_fees,
             gp_cashflows=gp_cashflows,
+        ),
+        yearly_cash=_yearly_cash_table(
+            cash_flows=cash_flows,
+            capital_modules=capital_modules,
+            waterfall_tiers=waterfall_tiers,
+            result_rows=result_rows,
+            deferred_paydowns=_waterfall_paydowns_by_period,
+            am_fees=_am_fee_by_period,
+            leftover_fees=_leftover_fees,
+            found_money=_found_money_by_period,
         ),
     )
     distribution_report = _build_investor_distribution_report(
@@ -1106,7 +1118,7 @@ async def _persist_deferred_dev_fee_balance(
 def _sponsor_earnings_table(
     *,
     deal_model: Scenario,
-    capital_modules: list[CapitalModule],
+    module_states: list[ModuleState],
     result_rows: list[WaterfallResult],
     last_period: int,
     deferred_at_close: Decimal,
@@ -1130,7 +1142,8 @@ def _sponsor_earnings_table(
     )
     fees_behind: list[tuple[str, dict[int, Decimal]]] = []
     held: dict[UUID, HeldLoan] = {}
-    for module in capital_modules:
+    for state in module_states:
+        module = state.module
         src = module.source or {}
         fee = ((src.get("leftover_cash") or {}).get("fee_after") or {})
         if isinstance(fee, dict) and fee.get("to_sponsor") and leftover_fees.get(module.id):
@@ -1138,8 +1151,9 @@ def _sponsor_earnings_table(
         if _is_debt_module(module) and src.get("held_by_sponsor"):
             held[module.id] = HeldLoan(
                 label=module.label,
-                amount=_to_decimal(src.get("amount") or 0),
+                amount=_to_decimal(state.cumulative_contributed),
                 leftover_cash=bool(src.get("leftover_cash")),
+                stated=_to_decimal(src.get("amount") or 0),
             )
     for row in result_rows:
         loan = held.get(row.capital_module_id)
@@ -1158,11 +1172,67 @@ def _sponsor_earnings_table(
     )
 
 
+def _yearly_cash_table(
+    *,
+    cash_flows: list[CashFlow],
+    capital_modules: list[CapitalModule],
+    waterfall_tiers: list[WaterfallTier],
+    result_rows: list[WaterfallResult],
+    deferred_paydowns: dict[int, Decimal],
+    am_fees: dict[int, Decimal],
+    leftover_fees: dict[UUID, dict[int, Decimal]],
+    found_money: dict[int, Decimal],
+) -> dict | None:
+    """Gather this run's cash by month and who the waterfall paid, in its
+    own order, for ``app.engines.yearly_cash.build_yearly_cash``."""
+    from app.engines.yearly_cash import MonthCash, Recipient, build_yearly_cash
+
+    months = [
+        MonthCash(
+            period=cf.period, noi=_to_decimal(cf.noi), reserve=_to_decimal(cf.capex_reserve),
+            debt_service=_to_decimal(cf.debt_service), net_cash_flow=_to_decimal(cf.net_cash_flow),
+        )
+        for cf in cash_flows
+    ]
+    module_by_id = {m.id: m for m in capital_modules}
+    by_module: dict[UUID, Recipient] = {}
+    rows_by_tier: dict[UUID, list[WaterfallResult]] = {}
+    for row in result_rows:
+        rows_by_tier.setdefault(row.tier_id, []).append(row)
+    recipients: list[Recipient] = []
+    if am_fees:
+        recipients.append(Recipient("Asset management fee", "asset_mgmt_fee", dict(am_fees)))
+    deferred_added = False
+    for tier in waterfall_tiers:
+        if _enum_value(tier.tier_type) == WaterfallTierType.deferred_developer_fee.value:
+            if not deferred_added and deferred_paydowns:
+                recipients.append(Recipient("Deferred developer fee", "deferred_fee", dict(deferred_paydowns)))
+                deferred_added = True
+            continue
+        for row in rows_by_tier.get(tier.id, []):
+            module = module_by_id.get(row.capital_module_id)
+            if module is None:
+                continue
+            rec = by_module.get(module.id)
+            if rec is None:
+                rec = Recipient(module.label, "loan" if _is_debt_module(module) else "owner")
+                by_module[module.id] = rec
+                recipients.append(rec)
+                fees = leftover_fees.get(module.id)
+                if fees:
+                    fee = ((module.source or {}).get("leftover_cash") or {}).get("fee_after") or {}
+                    label = str(fee.get("label") or "Fee") if isinstance(fee, dict) else "Fee"
+                    recipients.append(Recipient(label, "fee", dict(fees)))
+            rec.by_period[row.period] = rec.by_period.get(row.period, ZERO) + _to_decimal(row.cash_distributed)
+    return build_yearly_cash(months=months, recipients=recipients, found_money_by_period=found_money)
+
+
 async def _persist_sponsor_earnings(
     *, deal_uuid: UUID, session: AsyncSession, table: dict | None,
+    yearly_cash: dict | None = None,
 ) -> None:
-    """Store the sponsor earnings table on the scenario's default-project
-    OperationalOutputs row (None clears a stale one)."""
+    """Store the sponsor earnings and yearly cash tables on the scenario's
+    default-project OperationalOutputs row (None clears a stale one)."""
     outputs_row = (
         await session.execute(
             select(OperationalOutputs)
@@ -1175,6 +1245,7 @@ async def _persist_sponsor_earnings(
     if outputs_row is None:
         return
     outputs_row.sponsor_earnings = table
+    outputs_row.yearly_cash = yearly_cash
     await session.flush()
 
 

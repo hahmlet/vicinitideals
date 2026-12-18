@@ -73,3 +73,20 @@ def test_a_deferred_fee_larger_than_the_fee_lines_pays_nothing_at_closing() -> N
                                    deferred_fee_by_period={3: D("100")})
     assert [r["kind"] for r in table["received"]] == ["deferred_fee"]
     assert table["paid_in"] == [] and table["net_total"] == "100"
+
+
+def test_a_held_loan_drawn_for_less_than_its_amount_says_so() -> None:
+    """The waterfall draws a loan only for what the cash flow needs; the
+    table counts what was drawn and says what was not."""
+    table = build_sponsor_earnings(
+        last_period=11,
+        loans_held=[HeldLoan("Series C", D("692403"), {11: D("750000")}, stated=D("795253"))],
+    )
+    assert table["paid_in"][0]["total"] == "692403"
+    assert "needed $692403 of its $795253" in table["notes"][0]
+    # Drawn in full (to the dollar): nothing to say.
+    quiet = build_sponsor_earnings(
+        last_period=11,
+        loans_held=[HeldLoan("Series C", D("795253.40"), {11: D("1")}, stated=D("795253"))],
+    )
+    assert quiet["notes"] == []

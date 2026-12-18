@@ -345,10 +345,30 @@ other closing fees to the sponsor. Known and left alone: the waterfall
 takes the asset management fee (also on the sale period's cash) and the
 levered return series does not.
 
+### Where each year's cash goes (the outline's "surplus cash waterfall" + "10-year illustration") -- built, see status line
+
+FINANCIAL_MODEL 2.25. Second table on the Owner's profit panel: per year,
+NOI, reserve, scheduled loan payments and fees, one-time items, money put
+in, then who was paid in the waterfall's order. Written by the waterfall to
+`operational_outputs.yearly_cash` (migration 0166). Every column adds up
+(tested through the real Build). `tests/engines/test_yearly_cash.py`.
+
+**Found while reading that table -- a question for Steph, not changed:**
+the built deal raises a $121,378 Operating Reserve as a cost, but the cash
+flow only ever spends $18,528 of it (the closing month's loan payment).
+The other $102,850 is raised and never spent or handed back. The waterfall
+copes by treating the last loan (here the sponsor piece) as drawn for
+$102,850 less than its amount, so it earns no interest on that part and is
+not repaid it. This is how every deal with an operating reserve has always
+worked, not something the bond work introduced; the sponsor table now says
+so in a note. Real bonds are issued in full and an unused reserve comes
+back at the end. Fixing it = the parked "escrow that is released back"
+item (a reserve that is drawn in full and returned at sale). Options when
+Steph is asked: (a) leave as is, (b) build the released reserve next.
+
 NEXT, in order:
 1. Remaining outputs from the outline: the coverage table by year for all
-   debt, the 10-year illustration in official-statement form, and an Excel
-   export of the bond tables.
+   debt, and an Excel export of the bond tables.
 2. The tender as a real cash event; forward commitment / enhancer change.
 3. Several properties in one issue (Paddock Club & Fairways is the
    precedent); tax flags; variable rate.

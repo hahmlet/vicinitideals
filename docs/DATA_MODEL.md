@@ -657,6 +657,8 @@ Per-project phase boundaries are not stored on the Milestone table — they are 
 
 `operational_outputs.sponsor_earnings` (JSON, null when nothing to show; migration 0165): what the sponsor's side receives at closing and each year, by source, and what it put in -- written by the waterfall engine, see FINANCIAL_MODEL §2.24.
 
+`operational_outputs.yearly_cash` (JSON; migration 0166): each projection year's cash from NOI down to who was paid -- written by the waterfall engine, see FINANCIAL_MODEL §2.25.
+
 ### 12.5 DrawSource
 
 One row per source per project. Drives the self-referential draw-schedule engine.

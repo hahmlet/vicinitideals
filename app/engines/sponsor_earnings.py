@@ -16,8 +16,9 @@ Counted as received:
   (``source.held_by_sponsor``): leftover-cash payments and the payoff;
 * the owner's (GP) share of leftover cash and sale proceeds.
 
-Counted as paid in: the owner's cash contributions and the amount of each
-loan the sponsor holds. Years are projection years: months 0-11 are year 1
+Counted as paid in: the owner's cash contributions and what the waterfall
+drew on each loan the sponsor holds (a note says so when that is less than
+the loan's amount in Sources). Years are projection years: months 0-11 are year 1
 (the same rule ``leftover_cash_fee_paid`` uses).
 
 Entity relationships: read by ``app/engines/waterfall.py`` at the end of a
@@ -34,12 +35,15 @@ _ONE = Decimal("1")
 
 @dataclass
 class HeldLoan:
-    """A loan the sponsor or its affiliate holds."""
+    """A loan the sponsor or its affiliate holds. ``amount`` is what the
+    waterfall drew on it (what it pays interest on and repays); ``stated``
+    is the loan's amount in Sources, when that differs."""
 
     label: str
     amount: Decimal
     received_by_period: dict[int, Decimal] = field(default_factory=dict)
     leftover_cash: bool = True
+    stated: Decimal | None = None
 
 
 def _whole(value: Decimal) -> str:
@@ -94,6 +98,13 @@ def build_sponsor_earnings(
         add(received, f"Payments on {loan.label}", "loan_held", ZERO,
             _by_year(loan.received_by_period, years))
         add(paid_in, f"Lent as {loan.label}", "loan_held", max(ZERO, loan.amount), [ZERO] * years)
+        if loan.stated is not None and abs(loan.stated - loan.amount) >= _ONE:
+            notes.append(
+                f"{loan.label}: the cash flow needed ${_whole(loan.amount)} of its "
+                f"${_whole(loan.stated)}. The rest covers costs the cash flow never spends "
+                "(such as an unused reserve), so it is treated as never drawn: it earns no "
+                "interest and is not repaid."
+            )
         if not loan.leftover_cash:
             notes.append(
                 f"{loan.label} has scheduled payments: only its payoff is counted here, "
