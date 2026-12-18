@@ -231,6 +231,12 @@ class CapitalCarrySchema(BaseModel):
 
 
 class CapitalExitSchema(BaseModel):
+    # ``extra="allow"`` keeps ``vehicle`` (maturity / sale / the loan that
+    # retires this one) and any other stored key through an export, a saved
+    # template or a snapshot; without it a restored loan fell back to the
+    # engine's default pick of what retires it.
+    model_config = ConfigDict(extra="allow")
+
     exit_type: Literal[
         "full_payoff", "tranche_payoff", "equity_conversion", "profit_share", "forgiven"
     ]

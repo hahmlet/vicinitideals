@@ -28,7 +28,7 @@ _DEAL_ONLY_SOURCE = frozenset({
     "amount", "fixed_amount", "maximum", "construction_retirement",
     "coverage_by_year", "dscr_binding_year", "binding_constraint", "fund_cap_excess",
     "loan_cost", "underwriting_noi", "sizing_summary", "refi_test_result",
-    "leftover_cash_fee_paid",
+    "leftover_cash_fee_paid", "stack_test_result",
 })
 #: Dollar figures of one property inside ``source.underwriting``.
 _DEAL_ONLY_UNDERWRITING = frozenset({
@@ -38,6 +38,19 @@ _DEAL_ONLY_UNDERWRITING = frozenset({
 _DEAL_ONLY_SIZING_TESTS = frozenset({"appraised_value"})
 #: Dollar figures of one property inside ``source.refi_test``.
 _DEAL_ONLY_REFI_TEST = frozenset({"added_tax_annual"})
+#: What the engine writes on a loan at each compute: one deal's results,
+#: never a setting (a saved template drops them too).
+ENGINE_OUTPUT_SOURCE_KEYS = frozenset({
+    "coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
+    "underwriting_noi", "sizing_summary", "refi_test_result", "leftover_cash_fee_paid",
+    "stack_test_result",
+})
+#: One property's dollar figures inside a loan's lender settings, by block.
+PROPERTY_ONLY_SETTINGS = {
+    "underwriting": _DEAL_ONLY_UNDERWRITING,
+    "sizing_tests": _DEAL_ONLY_SIZING_TESTS,
+    "refi_test": _DEAL_ONLY_REFI_TEST,
+}
 #: Engine-written keys inside ``carry.payments``.
 _DEAL_ONLY_PAYMENTS = frozenset({"linked_factor"})
 #: Lender-program keys a Settings edit of the preset must not drop (its form
@@ -46,6 +59,7 @@ PROGRAM_SOURCE_KEYS = (
     "annual_fees", "underwriting", "sizing_tests", "refi_test", "dscr_test", "dscr_test_from_year",
     "dscr_test_to_year",
     "counts_in_coverage", "par_round_to", "issue_price_pct", "fund_caps", "leftover_cash",
+    "stack_tests", "tax_status", "financing_group", "placeholder_note", "amount_pct_of_price", "held_by_sponsor",
 )
 
 
@@ -107,6 +121,8 @@ def program_summary(source_config: dict | None) -> list[str]:
         notes.append("lender's sizing tests")
     if isinstance(src.get("refi_test"), dict) and src["refi_test"]:
         notes.append("refinance check")
+    if isinstance(src.get("stack_tests"), dict) and src["stack_tests"]:
+        notes.append("limits across all the loans")
     if src.get("dscr_test") == "every_year":
         notes.append("coverage tested every year")
     return notes

@@ -305,9 +305,9 @@ def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) 
 
 
 def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str) -> None:
-    """FOLLOWUPS 285 slice 3: say how the lender tests the loan's size, and
-    ask for the refinance check; save, reopen: the settings are still there
-    and both sections open themselves."""
+    """FOLLOWUPS 285 slices 3 + 6: say how the lender tests the loan's size,
+    ask for the refinance check, and set limits across all the loans; save,
+    reopen: the settings are still there and the sections open themselves."""
     suffix = uuid.uuid4().hex[:6]
     model_id = create_e2e_scenario(
         logged_in_page, deal_name=f"E2E SizingTests {suffix}", deal_type="acquisition"
@@ -332,6 +332,13 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     page.fill(f'{_D} [data-testid="rt-at_year"]', "10")
     page.fill(f'{_D} [data-testid="rt-rate_pct"]', "7")
     page.fill(f'{_D} [data-testid="rt-added_tax_annual"]', "18500")
+    stack = f'{_D} [data-testid="stack-tests-row"]'
+    assert page.locator(f"{stack} details").get_attribute("open") is None
+    page.click(f"{stack} summary")
+    page.select_option(f'{_D} [data-testid="sk-tax-status"]', "tax_exempt")
+    page.fill(f'{_D} [data-testid="sk-group"]', "Agency")
+    page.fill(f'{_D} [data-testid="sk-taxable_share_max_pct"]', "25")
+    page.fill(f'{_D} [data-testid="sk-combined_dscr_min"]', "1.1")
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -352,6 +359,13 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert float(page.locator(f'{_D} [data-testid="rt-rate_pct"]').input_value()) == 7
     added_tax = page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()
     assert float(added_tax.replace(",", "")) == 18500
+    assert "(on)" in page.locator(f"{stack} summary").inner_text().lower()
+    assert page.locator(f"{stack} details").get_attribute("open") is not None
+    assert page.locator(f'{_D} [data-testid="sk-tax-status"]').input_value() == "tax_exempt"
+    assert page.locator(f'{_D} [data-testid="sk-group"]').input_value() == "Agency"
+    assert float(page.locator(f'{_D} [data-testid="sk-taxable_share_max_pct"]').input_value()) == 25
+    assert float(page.locator(f'{_D} [data-testid="sk-combined_dscr_min"]').input_value()) == 1.1
+    assert page.locator(f'{_D} [data-testid="sk-combined_ltv_max_pct"]').input_value() == ""
 
 
 def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url: str) -> None:
@@ -380,6 +394,11 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     page.fill(f'{_D} [data-testid="lc-fee-label"]', "Administrator fee")
     page.fill(f'{_D} [data-testid="lc-fee-amount"]', "55000")
     page.fill(f'{_D} [data-testid="lc-fee-growth"]', "3")
+    # The two marks behind the sponsor earnings table.
+    assert not page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
+    assert not page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
+    page.check(f'{_D} [data-testid="lc-fee-to-sponsor"]')
+    page.check(f'{_D} [data-testid="held-by-sponsor"]')
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -398,3 +417,52 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     assert amount.replace(",", "") == "55000"
     assert float(page.locator(f'{_D} [data-testid="lc-fee-growth"]').input_value()) == 3
     assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
+
+
+def test_debt_drawer_amount_mode_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285: say how a loan's amount is set - a percent of the
+    purchase price, then a typed amount; each survives save and reopen, and
+    only the box for the chosen way shows."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E AmountMode {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Mezzanine Piece")
+
+    mode = f'{_D} [data-testid="amount-mode"]'
+    pct = f'{_D} [data-testid="amount-pct"]'
+    fixed = f'{_D} [data-testid="amount-set"]'
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert not page.locator(pct).is_visible() and not page.locator(fixed).is_visible()
+    page.select_option(mode, "pct_price")
+    page.locator(pct).wait_for(state="visible", timeout=3_000)
+    assert not page.locator(fixed).is_visible()
+    page.fill(pct, "16.5")
+    # Leaving a percent box must not round it (the page tidies whole-dollar
+    # boxes only): the issue price is a percent with "price" in its name.
+    issue = f'{_D} input[name="source_issue_price_pct"]'
+    page.fill(issue, "98.225")
+    page.fill(f'{_D} input[name="hold_term_years"]', "10")
+    assert float(page.locator(pct).input_value()) == 16.5
+    assert float(page.locator(issue).input_value()) == 98.225
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert page.locator(mode).input_value() == "pct_price"
+    assert float(page.locator(pct).input_value()) == 16.5
+    assert float(page.locator(issue).input_value()) == 98.225
+    page.select_option(mode, "fixed")
+    page.locator(fixed).wait_for(state="visible", timeout=3_000)
+    assert not page.locator(pct).is_visible()
+    page.fill(fixed, "400000")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert page.locator(mode).input_value() == "fixed"
+    assert float(page.locator(fixed).input_value()) == 400000

@@ -103,6 +103,9 @@ def _parse_leftover_fee(form) -> dict:
         out["growth_years"] = fee.growth_years
     if fee.cumulative:
         out["cumulative"] = True
+    # Counted in the sponsor earnings table (app/engines/sponsor_earnings.py).
+    if form.get("source_leftover_fee_to_sponsor") in ("1", "on", "true"):
+        out["to_sponsor"] = True
     return out
 
 
@@ -209,6 +212,61 @@ def parse_refi_test_form(form) -> dict:
             raw[key] = float(value)
     test = read_refi_test({"refi_test": raw})
     return test.as_dict() if test is not None else {}
+
+
+def parse_amount_mode_form(form) -> dict | None:
+    """How a loan's amount is set, from the drawer (FOLLOWUPS 285).
+
+    Returns the source keys to write, or None when the form did not choose:
+    ``{"auto_size": True}``; ``{"auto_size": False, "amount": <typed>}``;
+    ``{"auto_size": False, "amount_pct_of_price": <pct>}`` (the engine sets
+    the amount). A fixed mode with nothing usable typed is no choice, and so
+    is a form that still holds what the drawer opened with (its ``*_was``
+    fields): a save that leaves the amount alone moves nothing."""
+    def _num(key: str):
+        return _fd(str(form.get(key) or "").replace(",", "").replace("$", "").replace("%", "").strip())
+
+    mode = str(form.get("source_amount_mode") or "").strip()
+    amount, pct = _num("source_set_amount"), _num("source_share_of_purchase_pct")
+    if mode and mode == str(form.get("source_amount_mode_was") or "").strip() and (
+        mode == "auto"
+        or (mode == "fixed" and amount == _num("source_set_amount_was"))
+        or (mode == "pct_price" and pct == _num("source_share_of_purchase_pct_was"))
+    ):
+        return None
+    if mode == "auto":
+        return {"auto_size": True}
+    if mode == "fixed":
+        if amount is not None and amount >= 0:
+            return {"auto_size": False, "amount": float(amount)}
+    if mode == "pct_price":
+        if pct is not None and 0 < pct <= 200:
+            return {"auto_size": False, "amount_pct_of_price": float(pct)}
+    return None
+
+
+def parse_stack_tests_form(form) -> dict:
+    """The whole-stack check settings from the drawer (FOLLOWUPS 285 slice
+    6): ``{"stack_tests", "tax_status", "financing_group"}``, set keys only.
+    Normalised by the engine's own readers."""
+    from app.engines.stack_tests import read_financing_group, read_stack_tests, read_tax_status
+
+    raw = {}
+    for key in ("taxable_share_max_pct", "combined_dscr_min", "combined_ltv_max_pct"):
+        value = _fd(str(form.get(f"source_sk_{key}") or "").replace(",", "").replace("%", "").strip())
+        if value is not None:
+            raw[key] = float(value)
+    out: dict = {}
+    tests = read_stack_tests({"stack_tests": raw})
+    if tests is not None:
+        out["stack_tests"] = tests.as_dict()
+    status = read_tax_status({"tax_status": form.get("source_tax_status")})
+    if status:
+        out["tax_status"] = status
+    group = read_financing_group({"financing_group": form.get("source_financing_group")})
+    if group:
+        out["financing_group"] = group
+    return out
 
 
 def parse_payments_form(form) -> dict:
@@ -373,7 +431,17 @@ async def save_capital_module(
     # "Payments" block, FOLLOWUPS 250 A). Only touched when the block was on
     # the form; other forms keep the stored values (see the edit path below).
     _payments_section_present = form.get("payments_section") == "1"
+    # How the loan's amount is set (FOLLOWUPS 285): "auto" (sized by the
+    # app), "fixed" (a typed amount), "pct_price" (a percent of the purchase
+    # price). None = not on the form or not chosen: left as it is.
+    _amount_mode = parse_amount_mode_form(form) if _payments_section_present else None
+    if _amount_mode is not None:
+        source_d.pop("amount", None)
+        source_d.update(_amount_mode)
     if _payments_section_present:
+        _note = str(form.get("source_placeholder_note") or "").strip()[:300]
+        if _note and form.get("source_placeholder_confirmed") != "1":
+            source_d["placeholder_note"] = _note
         _pay = parse_payments_form(form)
         if _pay:
             carry_d["payments"] = _pay
@@ -399,6 +467,11 @@ async def save_capital_module(
         _rt = parse_refi_test_form(form)
         if _rt:
             source_d["refi_test"] = _rt
+        source_d.update(parse_stack_tests_form(form))
+        # The sponsor or its affiliate holds this loan: its payments count in
+        # the sponsor earnings table. Unticked = not stored.
+        if form.get("source_held_by_sponsor") in ("1", "on", "true"):
+            source_d["held_by_sponsor"] = True
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -560,20 +633,34 @@ async def save_capital_module(
     if item_id:
         row = await session.get(CapitalModule, UUID(item_id))
         if row:
-            # Preserve internal-only source keys (auto_size) not exposed in the UI form
-            if (row.source or {}).get("auto_size"):
-                source_d["auto_size"] = True
+            # Preserve internal-only source keys (auto_size) when the form
+            # did not say how the amount is set.
+            if _amount_mode is None:
+                if (row.source or {}).get("auto_size"):
+                    source_d["auto_size"] = True
+                if (row.source or {}).get("amount_pct_of_price") is not None:
+                    source_d["amount_pct_of_price"] = (row.source or {})["amount_pct_of_price"]
+                # A loan's amount is not a field on this form: keep the one
+                # on record so the drawer still shows how it is set.
+                if (data["vehicle_type"] == "debt" and "amount" not in source_d
+                        and (row.source or {}).get("amount") is not None):
+                    source_d["amount"] = (row.source or {})["amount"]
             if not _payments_section_present:
                 if (row.carry or {}).get("payments"):
                     carry_d["payments"] = (row.carry or {})["payments"]
                 for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees",
-                           "underwriting", "sizing_tests", "refi_test") + _COVERAGE_KEYS:
+                           "underwriting", "sizing_tests", "refi_test", "stack_tests",
+                           "tax_status", "financing_group", "placeholder_note",
+                           "held_by_sponsor") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
+            # Set when the loan came with a saved template, never by the form.
+            if (row.source or {}).get("stands_in_for") is not None:
+                source_d["stands_in_for"] = (row.source or {})["stands_in_for"]
             # Engine-written coverage outputs survive an edit until the next compute.
             for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
                        "underwriting_noi", "sizing_summary", "refi_test_result",
-                       "leftover_cash_fee_paid"):
+                       "leftover_cash_fee_paid", "stack_test_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d
@@ -584,7 +671,9 @@ async def save_capital_module(
             # actually picks up the change. Without this the junction's stale amount
             # overlays source.amount in memory at engine load and the new value is
             # silently dropped.
-            if data["vehicle_type"] in ("grant", "forgivable_loan", "tax_credit", "equity"):
+            if data["vehicle_type"] in ("grant", "forgivable_loan", "tax_credit", "equity") or (
+                data["vehicle_type"] == "debt" and _amount_mode is not None
+            ):
                 from app.models.capital import CapitalModuleProject as _CMP_edit
                 _new_amt = Decimal(str(source_d.get("amount") or 0))
                 _auto_size_for_row = bool((row.source or {}).get("auto_size"))
@@ -607,8 +696,11 @@ async def save_capital_module(
                             active_to=row.active_phase_end,
                             auto_size=_auto_size_for_row,
                         ))
-                    else:
+                    elif _amount_mode is None or "amount" in _amount_mode:
                         _j_row.amount = _new_amt
+                    if _j_row is not None and _amount_mode is not None:
+                        # The engine reads "sized by the app" off this row.
+                        _j_row.auto_size = _auto_size_for_row
             # Mirror perm-debt hold_term_years / dscr_min to wizard staging
             # so re-opening Deal Setup wizard shows the latest value.
             if data["vehicle_type"] == "debt" and (

@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) BUILT 12-17. Next: whole-stack checks (25% taxable, combined coverage / loan-to-value), sponsor earnings. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. Next: the remaining outputs (all-debt coverage by year, 10-year illustration, Excel), then the tender. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -41,12 +41,12 @@ carries property tax at $0 in deal models; Freddie sizes on full assessed tax
 unless the exemption qualifies (Guide 8.19). The lender NOI needs its own
 "tax if not exempt" figure.
 
-## Blocker
+## The Freddie bible
 
-The Freddie bible the outline cites (`freddie-ce-bible/`, repo
-hahmlet/fundingoregon) is not on this PC, and that GitHub repo holds only an
-initial commit (checked 12-17). Every rule is to be checked against it and
-its official statements are the answer key for the precedent rebuild.
+Found 12-17 (see "Answer key found" in the build log): the repo
+hahmlet/fundingoregon now holds `freddie-ce-bible/`, cloned beside this
+repo. Every rule is checked against it; its official statements are the
+answer key.
 
 ## Steph's answers 12-17
 
@@ -216,7 +216,7 @@ only as a closing deposit. Parked until a precedent shows it matters.
   lender is not governmental or nonprofit), soft junior payments at most 75%
   of surplus cash.
 
-### Slice 5 (juniors) + slice 8 (precedent rebuild) BUILT 12-17
+### Slice 5 (juniors) + slice 8 (precedent rebuild) -- LIVE 12-17 (65b741e18; gate, smoke, prod E2E)
 
 Juniors (FINANCIAL_MODEL 2.21): on a leftover-cash loan, a share of the
 month's WHOLE leftover cash shared between the juniors (`share_of: pool`),
@@ -248,12 +248,128 @@ maturity is the payoff at sale (set the paying-down term longer than the
 listed installments so the last one is not spread over the last six months
 as debt service).
 
+### Slice 6 (outline areas 6 + 7): limits across all the loans -- LIVE 12-17 (818bf5007; gate, smoke, prod E2E 8/8)
+
+FINANCIAL_MODEL 2.22. On the senior loan, `source.stack_tests` =
+`{taxable_share_max_pct, combined_dscr_min, combined_ltv_max_pct}`; two
+marks on any loan, `tax_status` and `financing_group` (loans sharing the
+name are one lender's financing). Output `source.stack_test_result`: the
+table of loans (amount, share of all debt, payment counted) and each
+check's verdict. An output only. Engine `app/engines/stack_tests.py` +
+`_write_stack_tests`; drawer "Limits across all the loans together";
+presets keep limits and marks. Tests: `tests/engines/test_stack_tests.py`;
+the Crenshaw rebuild carries Freddie's limits (taxable loan 4.82% of
+Freddie's financing against 25%).
+
+Placeholders until a lender confirms: 25% (Guide 28.1(e)), 1.10x and 100% /
+90% (28.2(e)). They are typed settings, not code.
+
+Also LIVE 12-17 (a86a533b2): a saved Scenario Template no longer carries the
+source deal's loan results or one property's own figures (typed appraisal,
+lender tax figure, added tax) to the next deal; lender settings still travel
+(`app/exporters/template_export.py`, `tests/exporters/test_template_loan_settings.py`).
+Templates still blank a loan's rate and amount: a Freddie template needs its
+rates from lender presets (Source Vehicles) or re-typed.
+
+### The template Steph can pick ("Freddie template", Steph's choice 12-17) -- LIVE 12-17 (1f991d8fd; gate app 3,184 / flats 12,935, smoke)
+
+FINANCIAL_MODEL 2.23. Steph, asked what to build next after the Crenshaw
+match: "Freddie template (Recommended)".
+
+- `scripts/templates/agency_bond_deal.json`: the definition (data, not
+  code). `scripts/seed_scenario_template.py --org <slug> --file <json>
+  [--replace]` installs it (one-shot, idempotent by name).
+- Engine: a loan's amount as a percent of the purchase price
+  (`amount_pct_of_price`); an engine-sized loan paid from leftover cash
+  fills the gap ahead of equity (`_size_gap_juniors`). Production had no
+  engine-sized leftover-cash loan, so no live deal moved.
+- Drawer: "Amount" (sized by the app / a set amount / a percent of the
+  purchase price; untouched = nothing changes) and the placeholder note
+  with its "a lender has confirmed" tick; Sources list tag.
+- Deal Setup skips its automatic loan for a debt type a template loan
+  `stands_in_for`; `exit_terms.vehicle` survives templates.
+- Tests: `tests/api/test_bond_template_build.py` (seed, real Build, real
+  Calculate: senior held by coverage, pieces off the price, sponsor piece
+  fills the gap, owner 0, juniors paid, re-save keeps the shape),
+  `tests/engines/test_gap_junior.py`, drawer tests, E2E
+  `test_debt_drawer_amount_mode_roundtrip`.
+
+The template's placeholder figures (all editable on the built deal):
+senior 4.5%, interest only 7 years then a 30-year paydown, payments every
+6 months, yearly fees 0.67% + 0.08% (inside the test rate, so 5.25%),
+coverage 1.25x on a 30-year paying-down test payment, 90% of the lesser of
+value or price + 4%, closing costs 4.5% of the senior, par in $5,000s;
+lender NOI floors: vacancy 5%, management 3%, reserve $300 a unit;
+refinance check at year 10 at 6.5%; limits 25% taxable / 1.10x / 100%;
+taxable loan 3% of price at 6.5%; mezzanine A 16.5% of price at 7.5%;
+mezzanine B 6% of price at 9%; sponsor piece 8%, fills the gap; 75% of
+leftover cash to the three juniors; administrator fee $55,000 + 3% a year.
+Sources: Crenshaw official statement (shares of price, 75%, fee, B-1/B-2
+inferred rates), the bible's working assumptions (5.25% all-in, refinance
+6.5%), Guide 28.2 / 10.18 / 28.1(e) / 28.2(e).
+
+Installed 12-17 in rockwood-cdc with the one-shot script (template
+567191aa); `--replace` rewrites it after the JSON changes.
+
+Found by the live E2E and fixed (2005ff761): the builder page rounded any
+number box named like money when you clicked away, so a percent of the
+price, an issue price (98.225 -> 98) or a finance cost percent was rounded
+before it was sent. Now whole-dollar boxes only.
+
+Known limits: a template re-saved from a built deal blanks the rates (as
+every saved template does); the hold is the timeline's (5 years by
+default), so the year-10 refinance check uses the last year it has; the
+lender tax figure is not in the template (property tax is carried at $0).
+
+### Sponsor earnings (outline area 9 + the "Sponsor earnings" output) -- LIVE 12-17 (447f1d367; gate app 3,191 / flats 12,935, smoke, prod E2E 9/9)
+
+FINANCIAL_MODEL 2.24. Table on the Owner's profit panel, "What the
+sponsor's side receives": closing + each year, by source (developer fee at
+closing, deferred developer fee, asset management fee, a fee behind a
+junior loan marked the sponsor's, payments on a loan the sponsor holds, the
+owner's share), then what the sponsor's side put in and the difference.
+Written by the waterfall to `operational_outputs.sponsor_earnings`
+(migration 0165). Two ticks on a loan's edit form feed it; the template
+marks its sponsor piece and administrator fee. An output only.
+Tests: `tests/engines/test_sponsor_earnings.py`, the Build test, drawer
+tests, the junior-terms E2E.
+
+Seen on the test build ($6.0M price, thin coverage): the administrator
+fee is only partly paid in the early years (the 75% pool pays mezzanine A
+first) and the sponsor piece gets nothing until the sale. That is the
+structure working, not a fault.
+
+Not counted, by design for now: property management (an operating
+expense), scheduled payments on a sponsor-held loan (noted in the table),
+other closing fees to the sponsor. Known and left alone: the waterfall
+takes the asset management fee (also on the sale period's cash) and the
+levered return series does not.
+
+### Where each year's cash goes (the outline's "surplus cash waterfall" + "10-year illustration") -- built, see status line
+
+FINANCIAL_MODEL 2.25. Second table on the Owner's profit panel: per year,
+NOI, reserve, scheduled loan payments and fees, one-time items, money put
+in, then who was paid in the waterfall's order. Written by the waterfall to
+`operational_outputs.yearly_cash` (migration 0166). Every column adds up
+(tested through the real Build). `tests/engines/test_yearly_cash.py`.
+
+**Found while reading that table -- a question for Steph, not changed:**
+the built deal raises a $121,378 Operating Reserve as a cost, but the cash
+flow only ever spends $18,528 of it (the closing month's loan payment).
+The other $102,850 is raised and never spent or handed back. The waterfall
+copes by treating the last loan (here the sponsor piece) as drawn for
+$102,850 less than its amount, so it earns no interest on that part and is
+not repaid it. This is how every deal with an operating reserve has always
+worked, not something the bond work introduced; the sponsor table now says
+so in a note. Real bonds are issued in full and an unused reserve comes
+back at the end. Fixing it = the parked "escrow that is released back"
+item (a reserve that is drawn in full and returned at sale). Options when
+Steph is asked: (a) leave as is, (b) build the released reserve next.
+
 NEXT, in order:
-1. Checks across the whole stack as outputs: taxable share (25%), combined
-   senior + junior coverage and loan-to-value (28.1(e), 28.2(e)).
-2. Sponsor earnings and bond structure outputs (outline areas 9-10): what
-   the sponsor's affiliate earns from Series C + the administrator fee.
-3. The tender as a real cash event; forward commitment / enhancer change.
-4. Several properties in one issue (Paddock Club & Fairways is the
+1. Remaining outputs from the outline: the coverage table by year for all
+   debt, and an Excel export of the bond tables.
+2. The tender as a real cash event; forward commitment / enhancer change.
+3. Several properties in one issue (Paddock Club & Fairways is the
    precedent); tax flags; variable rate.
-5. Parked: the escrow that is released back.
+4. Parked: the escrow that is released back.

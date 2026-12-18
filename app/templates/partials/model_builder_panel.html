@@ -286,7 +286,7 @@
           data-label="{{ m.label | lower }}" data-ftype="{{ (m.vehicle_type or '') | lower }}" data-amt="{{ _src_amt }}"
           onclick="openEditLine('capital_modules', '{{ m.id }}', '{{ model.id }}')">
         <td class="text-muted text-small">{{ m.stack_position or '?' }}</td>
-        <td style="font-weight:500">{{ m.label }}</td>
+        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}</td>
         <td>
           {%- if _is_fe -%}
             <span style="font-size:10px;color:#3b82f6;font-weight:600;background:#dbeafe;padding:1px 6px;border-radius:8px">Found Money</span>
@@ -1207,7 +1207,7 @@
         <td style="cursor:grab;color:var(--text-muted);font-size:16px;padding-right:4px;user-select:none"
             title="Drag to reorder" onclick="event.stopPropagation()">⠿</td>
         <td class="text-muted text-small">{{ m.stack_position or '?' }}</td>
-        <td style="font-weight:500">{{ m.label }}</td>
+        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}</td>
         <td><span class="text-small text-muted">{{ m.vehicle_type | replace('_', ' ') | title if m.vehicle_type else '—' }}</span></td>
         <td class="col-right">
           {% if _disp_amt is not none and _disp_amt %}{{ _disp_amt | currency }}
@@ -1575,6 +1575,108 @@
   </div>
   {% endif %}
 
+  {# ── What the sponsor's side receives (FOLLOWUPS 285) ── #}
+  {%- set _se = outputs.sponsor_earnings if outputs and outputs.sponsor_earnings else none -%}
+  {% if _se %}
+  <div style="margin-bottom:24px" data-testid="sponsor-earnings">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px">What the sponsor's side receives</div>
+    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums">
+        <thead>
+          <tr style="background:var(--surface-2,#f8fafc)">
+            <th style="text-align:left;padding:6px 10px">Source</th>
+            <th style="text-align:right;padding:6px 10px">At closing</th>
+            {% for y in range(_se.years) %}<th style="text-align:right;padding:6px 10px">Year {{ y + 1 }}</th>{% endfor %}
+            <th style="text-align:right;padding:6px 10px">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in _se.received %}
+          <tr style="border-top:1px solid var(--border)" data-kind="{{ r.kind }}">
+            <td style="padding:5px 10px">{{ r.label }}</td>
+            <td style="text-align:right;padding:5px 10px">{% if r.at_close | float %}{{ r.at_close | float | currency }}{% else %}—{% endif %}</td>
+            {% for v in r.by_year %}<td style="text-align:right;padding:5px 10px">{% if v | float %}{{ v | float | currency }}{% else %}—{% endif %}</td>{% endfor %}
+            <td style="text-align:right;padding:5px 10px;font-weight:600">{{ r.total | float | currency }}</td>
+          </tr>
+          {% endfor %}
+          <tr style="border-top:2px solid var(--border);font-weight:700" data-testid="sponsor-received-total">
+            <td style="padding:6px 10px">Received</td>
+            <td style="text-align:right;padding:6px 10px">{{ _se.received_at_close | float | currency }}</td>
+            {% for v in _se.received_by_year %}<td style="text-align:right;padding:6px 10px">{{ v | float | currency }}</td>{% endfor %}
+            <td style="text-align:right;padding:6px 10px">{{ _se.received_total | float | currency }}</td>
+          </tr>
+          {% for r in _se.paid_in %}
+          <tr style="border-top:1px solid var(--border);color:var(--text-muted)" data-kind="{{ r.kind }}-in">
+            <td style="padding:5px 10px">{{ r.label }}</td>
+            <td style="text-align:right;padding:5px 10px">{% if r.at_close | float %}{{ r.at_close | float | currency }}{% else %}—{% endif %}</td>
+            {% for v in r.by_year %}<td style="text-align:right;padding:5px 10px">{% if v | float %}{{ v | float | currency }}{% else %}—{% endif %}</td>{% endfor %}
+            <td style="text-align:right;padding:5px 10px">{{ r.total | float | currency }}</td>
+          </tr>
+          {% endfor %}
+          {% if _se.paid_in %}
+          <tr style="border-top:2px solid var(--border);font-weight:700" data-testid="sponsor-net-total">
+            <td style="padding:6px 10px" colspan="{{ _se.years + 2 }}">Received less what the sponsor's side put in ({{ _se.paid_in_total | float | currency }})</td>
+            <td style="text-align:right;padding:6px 10px">{{ _se.net_total | float | currency }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    <div class="text-small text-muted" style="margin-top:6px">From the last Calculate. Year 1 is the first twelve months from closing; the last year includes the sale. Counts the developer fee, the asset management fee, fees and loans marked as the sponsor's on a loan's edit form, and the owner's share. Property management is not counted.{% for n in _se.notes %} {{ n }}{% endfor %}</div>
+  </div>
+  {% endif %}
+
+  {# ── Where each year's cash goes (FOLLOWUPS 285) ── #}
+  {%- set _yc = outputs.yearly_cash if outputs and outputs.yearly_cash else none -%}
+  {% if _yc %}
+  {%- macro _yc_cell(v, strong=false) -%}
+    <td style="text-align:right;padding:5px 10px{% if strong %};font-weight:600{% endif %}">{% if v | float %}{% if (v | float) < 0 %}({{ (0 - (v | float)) | currency }}){% else %}{{ v | float | currency }}{% endif %}{% else %}—{% endif %}</td>
+  {%- endmacro -%}
+  <div style="margin-bottom:24px" data-testid="yearly-cash">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px">Where each year's cash goes</div>
+    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums">
+        <thead>
+          <tr style="background:var(--surface-2,#f8fafc)">
+            <th style="text-align:left;padding:6px 10px"></th>
+            {% for y in range(_yc.years) %}<th style="text-align:right;padding:6px 10px">Year {{ y + 1 }}</th>{% endfor %}
+            <th style="text-align:right;padding:6px 10px">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in _yc.available %}
+          <tr style="border-top:1px solid var(--border)" data-kind="{{ r.kind }}">
+            <td style="padding:5px 10px">{{ r.label }}</td>
+            {% for v in r.by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(r.total, true) }}
+          </tr>
+          {% endfor %}
+          <tr style="border-top:2px solid var(--border);font-weight:700" data-testid="yearly-cash-hand-out">
+            <td style="padding:6px 10px">Cash to hand out</td>
+            {% for v in _yc.hand_out_by_year %}{{ _yc_cell(v, true) }}{% endfor %}
+            {{ _yc_cell(_yc.hand_out_total, true) }}
+          </tr>
+          {% for r in _yc.paid %}
+          <tr style="border-top:1px solid var(--border)" data-kind="paid-{{ r.kind }}">
+            <td style="padding:5px 10px 5px 22px">{{ r.label }}</td>
+            {% for v in r.by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(r.total, true) }}
+          </tr>
+          {% endfor %}
+          {% if _yc.left_total | float %}
+          <tr style="border-top:1px solid var(--border);color:var(--text-muted)" data-testid="yearly-cash-left">
+            <td style="padding:5px 10px 5px 22px">Not handed out</td>
+            {% for v in _yc.left_by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(_yc.left_total, true) }}
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    <div class="text-small text-muted" style="margin-top:6px">From the last Calculate. Year 1 is the first twelve months from closing; the last year includes the sale. A loan with scheduled payments is paid in the "Scheduled loan payments" line and appears lower down only with its payoff at sale; a loan paid from leftover cash appears lower down with everything it was paid.</div>
+  </div>
+  {% endif %}
+
   {# ── Profit Waterfall ── #}
   <div style="margin-bottom:24px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -1722,7 +1824,7 @@
         <div class="stat-value">{{ outputs.equity_required | currency if outputs.equity_required else '—' }}</div>
       </div>
     </div>
-    <div style="font-size:11px;color:var(--text-muted)">Computed {{ outputs.computed_at.strftime('%b %-d, %Y %H:%M') if outputs.computed_at else '' }}</div>
+    <div style="font-size:11px;color:var(--text-muted)">Computed {% if outputs.computed_at %}{{ outputs.computed_at.strftime('%b') }} {{ outputs.computed_at.day }}, {{ outputs.computed_at.strftime('%Y %H:%M') }}{% endif %}</div>
     {% else %}
     <div style="padding:16px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;text-align:center">
       <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Fill in Sources, Uses, Revenue, and OpEx then run Compute to see profit metrics.</div>
@@ -1767,7 +1869,7 @@
       {%- set _dw_amt = _j_amt_dw if _j_amt_dw is not none else (m.source.amount if (m.source and m.source.get('amount')) else None) -%}
       <tr style="cursor:pointer" onclick="openEditLine('capital_modules', '{{ m.id }}', '{{ model.id }}')">
         <td class="text-muted text-small">{{ m.stack_position or '?' }}</td>
-        <td style="font-weight:500">{{ m.label }}</td>
+        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}</td>
         <td class="text-small text-muted">{{ m.vehicle_type | replace('_',' ') | title if m.vehicle_type else '—' }}</td>
         <td class="col-right">
           {% if _dw_amt is not none and _dw_amt %}{{ _dw_amt | currency }}

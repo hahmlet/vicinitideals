@@ -252,3 +252,82 @@ def test_refi_test_fields() -> None:
     # A rate without a year (or the other way round) is no check.
     assert parse_refi_test_form(FormData([("source_rt_rate_pct", "7")])) == {}
     assert parse_refi_test_form(FormData([("source_rt_at_year", "10")])) == {}
+
+
+def test_stack_test_fields() -> None:
+    """FOLLOWUPS 285 slice 6: the limits across all the loans, and the two
+    marks on a loan (tax status, financing name). Set keys only."""
+    from app.engines.stack_tests import read_stack_tests
+    from app.services.model_builder_forms.capital_module import parse_stack_tests_form
+
+    form = FormData([
+        ("source_tax_status", "taxable"), ("source_financing_group", "  Agency "),
+        ("source_sk_taxable_share_max_pct", "25%"), ("source_sk_combined_dscr_min", "1.10"),
+        ("source_sk_combined_ltv_max_pct", ""),
+    ])
+    stored = parse_stack_tests_form(form)
+    assert stored == {
+        "stack_tests": {"taxable_share_max_pct": 25.0, "combined_dscr_min": 1.1},
+        "tax_status": "taxable", "financing_group": "Agency",
+    }
+    assert read_stack_tests(stored).as_dict() == stored["stack_tests"]
+    assert parse_stack_tests_form(FormData([])) == {}
+    # A mark without a limit is kept; an unknown status is not.
+    assert parse_stack_tests_form(FormData([
+        ("source_tax_status", "municipal"), ("source_financing_group", "Agency"),
+    ])) == {"financing_group": "Agency"}
+
+
+def test_amount_mode_fields() -> None:
+    """FOLLOWUPS 285: how a loan's amount is set. No choice, or a form that
+    still holds what the drawer opened with, changes nothing."""
+    from app.services.model_builder_forms.capital_module import parse_amount_mode_form
+
+    assert parse_amount_mode_form(FormData([])) is None
+    assert parse_amount_mode_form(FormData([("source_amount_mode", "")])) is None
+    assert parse_amount_mode_form(FormData([("source_amount_mode", "auto")])) == {"auto_size": True}
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "fixed"), ("source_set_amount", "$1,100,000.50"),
+    ])) == {"auto_size": False, "amount": 1100000.5}
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "pct_price"), ("source_share_of_purchase_pct", "16.5%"),
+    ])) == {"auto_size": False, "amount_pct_of_price": 16.5}
+    # Nothing usable typed: no choice.
+    assert parse_amount_mode_form(FormData([("source_amount_mode", "fixed")])) is None
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "pct_price"), ("source_share_of_purchase_pct", "0"),
+    ])) is None
+    # Opened and saved untouched: nothing to write.
+    for fields in (
+        [("source_amount_mode", "auto"), ("source_amount_mode_was", "auto")],
+        [("source_amount_mode", "fixed"), ("source_amount_mode_was", "fixed"),
+         ("source_set_amount", "1100000"), ("source_set_amount_was", "1100000.00")],
+        [("source_amount_mode", "pct_price"), ("source_amount_mode_was", "pct_price"),
+         ("source_share_of_purchase_pct", "6"), ("source_share_of_purchase_pct_was", "6.0")],
+    ):
+        assert parse_amount_mode_form(FormData(fields)) is None, fields
+    # Changed from what it opened with: written.
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "fixed"), ("source_amount_mode_was", "fixed"),
+        ("source_set_amount", "1200000"), ("source_set_amount_was", "1100000"),
+    ])) == {"auto_size": False, "amount": 1200000.0}
+    assert parse_amount_mode_form(FormData([
+        ("source_amount_mode", "auto"), ("source_amount_mode_was", "fixed"),
+    ])) == {"auto_size": True}
+
+
+def test_a_fee_behind_a_loan_can_be_marked_as_the_sponsors() -> None:
+    """FOLLOWUPS 285: the tick that counts the fee in the sponsor earnings
+    table. Unticked stores nothing; the engine's fee reader ignores it."""
+    from app.engines.equity_flows import leftover_fee
+    from app.services.model_builder_forms.capital_module import _parse_leftover_fee
+
+    fields = [("source_leftover_fee_label", "Administrator fee"),
+              ("source_leftover_fee_amount", "55,000"), ("source_leftover_fee_growth_pct", "3")]
+    plain = _parse_leftover_fee(FormData(fields))
+    assert "to_sponsor" not in plain
+    marked = _parse_leftover_fee(FormData(fields + [("source_leftover_fee_to_sponsor", "1")]))
+    assert marked == {**plain, "to_sponsor": True}
+    assert leftover_fee(marked) == leftover_fee(plain)
+    # No fee amount: no fee, whatever is ticked.
+    assert _parse_leftover_fee(FormData([("source_leftover_fee_to_sponsor", "1")])) == {}

@@ -2446,9 +2446,10 @@ document.addEventListener('focus', function(e) {
   if (_isMoney(e.target)) _stripMoneyFormat(e.target);
 }, true);
 
-// Blur: show formatted value
+// Blur: show formatted value. Whole-dollar boxes only (step 1): a percent or
+// a cents box whose name happens to match keeps exactly what was typed.
 document.addEventListener('blur', function(e) {
-  if (e.target.type === 'number' && _MONEY_NAMES.test(e.target.name || '') && e.target.value !== '') {
+  if (_isMoney(e.target) && e.target.value !== '') {
     _applyMoneyFormat(e.target);
   }
 }, true);

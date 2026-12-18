@@ -1,0 +1,254 @@
+{
+  "name": "Agency bond deal (placeholder numbers)",
+  "description": "Credit-enhanced senior bonds sized by the lender's tests, a small taxable loan, two mezzanine pieces and a sponsor piece paid from 75% of leftover cash. Shape and numbers from the 4252 Crenshaw precedent: placeholders until a lender quotes.",
+  "project_type": "acquisition",
+  "template_json": {
+    "schema_version": "deal-json-v3",
+    "export_type": "scenario_template",
+    "project_type": "acquisition",
+    "operational_inputs": {
+      "debt_types": [
+        "permanent_debt"
+      ],
+      "debt_sizing_mode": "dual_constraint"
+    },
+    "income_streams": [],
+    "expense_lines": [],
+    "use_lines": [],
+    "unit_mix": [],
+    "milestones": [],
+    "capital_modules": [
+      {
+        "label": "Senior bonds (credit enhanced)",
+        "vehicle_type": "debt",
+        "stack_position": 1,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": true,
+          "stands_in_for": "permanent_debt",
+          "interest_rate_pct": 4.5,
+          "amort_term_years": 30,
+          "dscr_min": 1.25,
+          "ltv_pct": 90,
+          "finance_cost_pct": 4.5,
+          "par_round_to": 5000,
+          "annual_fees": [
+            {
+              "label": "Credit enhancement and servicing",
+              "rate_pct": 0.67,
+              "basis": "outstanding",
+              "counts_in_coverage": true
+            },
+            {
+              "label": "Issuer and trustee",
+              "rate_pct": 0.08,
+              "basis": "outstanding",
+              "counts_in_coverage": true
+            }
+          ],
+          "underwriting": {
+            "vacancy_floor_pct": 5,
+            "management_fee_floor_pct": 3,
+            "replacement_reserve_per_unit": 300
+          },
+          "sizing_tests": {
+            "payment": "amortizing",
+            "amort_years": 30,
+            "value_cap": "purchase_price",
+            "value_cap_addon_pct": 4
+          },
+          "refi_test": {
+            "at_year": 10,
+            "rate_pct": 6.5
+          },
+          "stack_tests": {
+            "taxable_share_max_pct": 25,
+            "combined_dscr_min": 1.1,
+            "combined_ltv_max_pct": 100
+          },
+          "tax_status": "tax_exempt",
+          "financing_group": "Senior lender",
+          "placeholder_note": "Rate, yearly fees, the lender's NOI rules, the sizing tests and the limits are placeholders from the 4252 Crenshaw precedent and the Freddie Mac Guide. Replace them when a lender quotes."
+        },
+        "carry": {
+          "schedule": [
+            {
+              "label": "Interest only",
+              "carry_type": "io_only",
+              "duration": {
+                "type": "months",
+                "months": 84
+              },
+              "rate_pct": 4.5
+            },
+            {
+              "label": "Paying down",
+              "carry_type": "pi",
+              "duration": {
+                "type": "remainder"
+              },
+              "rate_pct": 4.5,
+              "amort_term_years": 30
+            }
+          ],
+          "payments": {
+            "interest_every_months": 6,
+            "principal_every_months": 6
+          }
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Taxable loan (senior lender)",
+        "vehicle_type": "debt",
+        "stack_position": 2,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": false,
+          "amount_pct_of_price": 3,
+          "interest_rate_pct": 6.5,
+          "amort_term_years": 30,
+          "finance_cost_pct": 0,
+          "par_round_to": 5000,
+          "tax_status": "taxable",
+          "financing_group": "Senior lender",
+          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms."
+        },
+        "carry": {
+          "schedule": [
+            {
+              "label": "Paying down",
+              "carry_type": "pi",
+              "duration": {
+                "type": "remainder"
+              },
+              "rate_pct": 6.5,
+              "amort_term_years": 30
+            }
+          ]
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Mezzanine bonds A",
+        "vehicle_type": "debt",
+        "stack_position": 3,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": false,
+          "amount_pct_of_price": 16.5,
+          "interest_rate_pct": 7.5,
+          "finance_cost_pct": 0,
+          "par_round_to": 5000,
+          "tax_status": "tax_exempt",
+          "leftover_cash": {
+            "share_pct": 75,
+            "share_of": "pool",
+            "pays": "interest",
+            "fee_after": {
+              "label": "Administrator fee",
+              "annual_amount": 55000,
+              "growth_pct": 3,
+              "to_sponsor": true
+            }
+          },
+          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms. The administrator fee ($55,000 a year, growing 3%) is the precedent's too."
+        },
+        "carry": {
+          "carry_type": "io_only"
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Mezzanine bonds B",
+        "vehicle_type": "debt",
+        "stack_position": 4,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": false,
+          "amount_pct_of_price": 6,
+          "interest_rate_pct": 9,
+          "finance_cost_pct": 0,
+          "par_round_to": 5000,
+          "tax_status": "tax_exempt",
+          "leftover_cash": {
+            "share_pct": 75,
+            "share_of": "pool",
+            "pays": "interest"
+          },
+          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms."
+        },
+        "carry": {
+          "carry_type": "io_only"
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Subordinate bonds (sponsor's affiliate)",
+        "vehicle_type": "debt",
+        "stack_position": 5,
+        "source": {
+          "hold_term_years": 10,
+          "auto_size": true,
+          "interest_rate_pct": 8,
+          "finance_cost_pct": 0,
+          "tax_status": "tax_exempt",
+          "leftover_cash": {
+            "share_pct": 75,
+            "share_of": "pool"
+          },
+          "placeholder_note": "The rate is a placeholder. The amount is whatever the costs still need after every other piece.",
+          "held_by_sponsor": true
+        },
+        "carry": {
+          "carry_type": "io_only"
+        },
+        "exit_terms": {
+          "exit_type": "full_payoff",
+          "trigger": "Sale",
+          "vehicle": "sale"
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      },
+      {
+        "label": "Owner Equity",
+        "vehicle_type": "equity",
+        "equity_role": "gp",
+        "stack_position": 90,
+        "source": {
+          "auto_size": true,
+          "is_residual": true
+        },
+        "active_phase_start": "acquisition",
+        "active_phase_end": "exit"
+      }
+    ],
+    "waterfall_tiers": [],
+    "draw_sources": []
+  }
+}

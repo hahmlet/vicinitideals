@@ -1049,8 +1049,58 @@ function ulTimingChanged(val) {
 {%- set _am = pay.get('amortization') or 'level' -%}
 {%- set _freqs = [(1, 'Monthly'), (3, 'Quarterly'), (6, 'Semi-annual'), (12, 'Annual')] -%}
 {%- set _lc = src.get('leftover_cash') if src.get('leftover_cash') is mapping else none -%}
+{# Placeholder mark (FOLLOWUPS 285): numbers a lender has not confirmed. #}
+{%- set _ph = (src.get('placeholder_note') or '') | trim -%}
+{% if _ph %}
+<div data-testid="placeholder-note" style="margin-bottom:12px;padding:8px 10px;border:1px solid #eab308;background:#fef9c3;border-radius:6px;font-size:13px">
+  <strong>Placeholder numbers.</strong> {{ _ph }}
+  <input type="hidden" name="source_placeholder_note" value="{{ _ph }}">
+  <label style="display:block;margin-top:6px;font-size:13px">
+    <input type="checkbox" name="source_placeholder_confirmed" value="1" data-testid="placeholder-confirmed">
+    A lender has confirmed these numbers: remove this mark when I save
+  </label>
+</div>
+{% endif %}
 <div class="form-section" id="payments-section" data-testid="payments-section">
   <input type="hidden" name="payments_section" value="1">
+  {# How the loan's amount is set (FOLLOWUPS 285). "" = leave it as it is. #}
+  {%- set _amt_pct = src.get('amount_pct_of_price') -%}
+  {%- set _amt_mode = 'pct_price' if _amt_pct else ('auto' if src.get('auto_size') else ('fixed' if src.get('amount') else '')) -%}
+  {%- set _amt_num = (src.get('amount') | float) if (_amt_mode == 'fixed') else 0 -%}
+  {%- set _amt_shown = (('%d' % _amt_num) if _amt_num == (_amt_num | int) else ('%.2f' % _amt_num)) if _amt_num else '' -%}
+  {# What the drawer opened with: a save that leaves these alone changes nothing. #}
+  <input type="hidden" name="source_amount_mode_was" value="{{ _amt_mode }}">
+  <input type="hidden" name="source_set_amount_was" value="{{ _amt_shown }}">
+  <input type="hidden" name="source_share_of_purchase_pct_was" value="{{ _amt_pct if _amt_pct else '' }}">
+  <div class="form-section-title">Amount</div>
+  <div class="form-row" data-testid="amount-mode-row">
+    <div class="form-field">
+      <label class="form-label">How the amount is set</label>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <select class="form-select" name="source_amount_mode" data-testid="amount-mode" style="max-width:290px"
+                onchange="(function(s){var d=document.getElementById('line-item-drawer')||document;d.querySelectorAll('.amount-mode-fixed').forEach(function(r){r.style.display=s.value==='fixed'?'':'none';});d.querySelectorAll('.amount-mode-pct').forEach(function(r){r.style.display=s.value==='pct_price'?'':'none';});})(this)">
+          {% if not _amt_mode %}<option value="" selected>— not set —</option>{% endif %}
+          <option value="auto" {% if _amt_mode == 'auto' %}selected{% endif %}>Sized by the app</option>
+          <option value="fixed" {% if _amt_mode == 'fixed' %}selected{% endif %}>A set amount</option>
+          <option value="pct_price" {% if _amt_mode == 'pct_price' %}selected{% endif %}>A percent of the purchase price</option>
+        </select>
+        <span class="amount-mode-fixed" {% if _amt_mode != 'fixed' %}style="display:none"{% endif %}>
+          $ <input class="form-input" type="number" name="source_set_amount" step="any" min="0" style="width:150px;display:inline-block"
+                   data-testid="amount-set" value="{{ _amt_shown }}" placeholder="0">
+        </span>
+        <span class="amount-mode-pct" {% if _amt_mode != 'pct_price' %}style="display:none"{% endif %}>
+          <input class="form-input" type="number" name="source_share_of_purchase_pct" step="0.01" min="0" max="200" style="width:110px;display:inline-block"
+                 data-testid="amount-pct" value="{{ _amt_pct if _amt_pct else '' }}" placeholder="e.g. 15"> %
+        </span>
+      </div>
+      <div class="form-hint">Sized by the app: a loan with scheduled payments is sized by its lender's tests and the funding gap; a loan paid from leftover cash takes whatever the costs still need after every other source. A set amount or a percent of the purchase price is used as it stands.</div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px">
+        <input type="checkbox" name="source_held_by_sponsor" value="1" data-testid="held-by-sponsor"
+               {% if src.get('held_by_sponsor') %}checked{% endif %}>
+        The sponsor or its affiliate holds this loan (count its payments in what the sponsor's side receives)
+      </label>
+    </div>
+  </div>
   <div class="form-section-title">Payments</div>
   {# How the loan is paid (FOLLOWUPS 250 D). Senior / junior = Stack Position. #}
   <div class="form-row">
@@ -1131,6 +1181,11 @@ function ulTimingChanged(val) {
           <input type="checkbox" name="source_leftover_fee_cumulative" value="1" data-testid="lc-fee-cumulative"
                  {% if _lcf.get('cumulative') %}checked{% endif %}>
           A fee not paid in its month is still owed later
+        </label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
+          <input type="checkbox" name="source_leftover_fee_to_sponsor" value="1" data-testid="lc-fee-to-sponsor"
+                 {% if _lcf.get('to_sponsor') %}checked{% endif %}>
+          This fee is paid to the sponsor or its affiliate (count it in what the sponsor's side receives)
         </label>
         <div class="form-hint">For junior bonds under their own indenture. Shared: several junior loans and fees draw on one slice (say 75%) of each month's leftover cash, in Stack Position order, and the rest stays with the owner; give each of them the same share. The fee is paid monthly from that same slice, after this loan and before the next (e.g. a sponsor's administration fee payable after the first junior class).</div>
         {% if _lcp %}
@@ -1399,6 +1454,66 @@ function ulTimingChanged(val) {
           </tr>
         </table>
         <div class="form-hint">From the last compute.{% if _rtr.get('covers_up_to_rate_pct') is not none %} On coverage alone the balance refinances at any rate up to {{ '%.2f' | format(_rtr.get('covers_up_to_rate_pct')) }}%.{% else %} On coverage alone the balance would not refinance at any rate.{% endif %}{% if _rtr.get('noi_from') == 'last_projected_year' %} The projection ends before that year, so its last year of NOI was used.{% endif %}</div>
+        {% endif %}
+      </details>
+    </div>
+  </div>
+  {# Checks across all the loans together (FOLLOWUPS 285 slice 6). An output only. #}
+  {%- set _sk = src.get('stack_tests') if src.get('stack_tests') is mapping else {} -%}
+  {%- set _skr = src.get('stack_test_result') if src.get('stack_test_result') is mapping else none -%}
+  {%- set _sk_on = _sk or src.get('tax_status') or src.get('financing_group') -%}
+  <div class="form-row" data-testid="stack-tests-row">
+    <div class="form-field">
+      <details {% if _sk_on %}open{% endif %}>
+        <summary class="form-label" style="cursor:pointer">Limits across all the loans together{% if _sk %} (on){% endif %}</summary>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          <label style="font-size:13px">This loan's interest is
+            <select class="form-select" name="source_tax_status" data-testid="sk-tax-status">
+              <option value="" {% if not src.get('tax_status') %}selected{% endif %}>— not said —</option>
+              <option value="tax_exempt" {% if src.get('tax_status') == 'tax_exempt' %}selected{% endif %}>Tax-exempt</option>
+              <option value="taxable" {% if src.get('tax_status') == 'taxable' %}selected{% endif %}>Taxable</option>
+            </select>
+          </label>
+          <label style="font-size:13px">Part of the financing named
+            <input class="form-input" type="text" name="source_financing_group" maxlength="60"
+                   data-testid="sk-group" value="{{ src.get('financing_group') or '' }}" placeholder="blank = on its own">
+          </label>
+        </div>
+        {%- macro _sk_in(key, lbl, hint) %}
+        <label style="font-size:13px">{{ lbl }}
+          <input class="form-input" type="number" name="source_sk_{{ key }}" step="0.01" min="0"
+                 data-testid="sk-{{ key }}" value="{{ _sk.get(key) if _sk.get(key) is not none else '' }}" placeholder="{{ hint }}">
+        </label>
+        {% endmacro -%}
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:6px">
+          {{ _sk_in('taxable_share_max_pct', 'Taxable share of that financing, at most (%)', 'e.g. 25') }}
+          {{ _sk_in('combined_dscr_min', 'Coverage counting every scheduled loan, at least', 'e.g. 1.10') }}
+          {{ _sk_in('combined_ltv_max_pct', 'Every scheduled loan over the value, at most (%)', 'e.g. 100') }}
+        </div>
+        <div class="form-hint">Checks, not changes. Give the same financing name to the loans one lender makes together: the taxable share is measured inside that financing. Coverage and loan-to-value then count every loan with a scheduled payment. Loans paid from leftover cash are listed but not tested. Leave the three limits blank for no check.</div>
+        {% if _skr %}
+        {%- set _sk_roles = {'tested': 'this loan', 'group': 'same financing', 'scheduled': 'scheduled payment', 'leftover_cash': 'paid from leftover cash'} -%}
+        <table data-testid="stack-test-result" style="font-size:13px;margin-top:6px;border-collapse:collapse">
+          <tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:1px 16px 1px 0">Loan</th><th style="text-align:left;padding:1px 16px 1px 0">Counted as</th><th style="text-align:right;padding:1px 0 1px 16px">Amount</th><th style="text-align:right;padding:1px 0 1px 16px">Share of all debt</th><th style="text-align:right;padding:1px 0 1px 16px">Yearly payment counted</th></tr>
+          {% for r in _skr.get('rows') or [] %}
+          <tr><td style="padding:1px 16px 1px 0">{{ r.get('label') }}{% if r.get('tax_status') == 'taxable' %} (taxable){% elif r.get('tax_status') == 'tax_exempt' %} (tax-exempt){% endif %}</td><td style="padding:1px 16px 1px 0">{{ _sk_roles.get(r.get('role'), r.get('role')) }}</td><td style="text-align:right">{{ (r.get('amount') or 0) | float | currency }}</td><td style="text-align:right">{% if r.get('share_pct') is not none %}{{ '%.1f' | format(r.get('share_pct')) }}%{% endif %}</td><td style="text-align:right">{% if r.get('annual_payment') is not none %}{{ r.get('annual_payment') | float | currency }}{% else %}—{% endif %}</td></tr>
+          {% endfor %}
+          <tr style="border-top:1px solid var(--border);font-weight:600"><td style="padding:1px 16px 1px 0" colspan="2">All debt</td><td style="text-align:right">{{ (_skr.get('all_debt_amount') or 0) | float | currency }}</td><td></td><td style="text-align:right">{{ (_skr.get('scheduled_payment') or 0) | float | currency }}</td></tr>
+        </table>
+        {%- macro _sk_verdict(ok) %}{% if ok is sameas true %}<span style="color:var(--success, #15803d)">within the limit</span>{% elif ok is sameas false %}<span style="color:var(--danger, #b91c1c);font-weight:600">over the limit</span>{% endif %}{% endmacro -%}
+        <table data-testid="stack-test-checks" style="font-size:13px;margin-top:6px;border-collapse:collapse">
+          {% if _skr.get('taxable_share_pct') is not none %}
+          <tr><td style="padding:1px 16px 1px 0">Taxable share of this financing ({{ (_skr.get('taxable_amount') or 0) | float | currency }} of {{ (_skr.get('group_amount') or 0) | float | currency }})</td><td style="text-align:right;padding-right:16px">{{ '%.2f' | format(_skr.get('taxable_share_pct')) }}%{% if _skr.get('taxable_share_max_pct') is not none %} against {{ '%g' | format(_skr.get('taxable_share_max_pct')) }}%{% endif %}</td><td>{{ _sk_verdict(_skr.get('taxable_ok')) }}</td></tr>
+          {% endif %}
+          {% if _skr.get('combined_dscr') is not none %}
+          <tr><td style="padding:1px 16px 1px 0">Coverage counting every scheduled loan (NOI {{ (_skr.get('noi') or 0) | float | currency }})</td><td style="text-align:right;padding-right:16px">{{ '%.2f' | format(_skr.get('combined_dscr') | float) }}x{% if _skr.get('combined_dscr_min') is not none %} against {{ '%.2f' | format(_skr.get('combined_dscr_min')) }}x{% endif %}</td><td>{% if _skr.get('dscr_ok') is sameas true %}<span style="color:var(--success, #15803d)">above the floor</span>{% elif _skr.get('dscr_ok') is sameas false %}<span style="color:var(--danger, #b91c1c);font-weight:600">below the floor</span>{% endif %}</td></tr>
+          {% endif %}
+          {% if _skr.get('combined_ltv_pct') is not none %}
+          <tr><td style="padding:1px 16px 1px 0">Every scheduled loan over the value ({{ (_skr.get('value') or 0) | float | currency }}{% if _skr.get('value_basis') == 'appraised' %}, the appraisal{% elif _skr.get('value_basis') == 'purchase_price' %}, the purchase price{% elif _skr.get('value_basis') == 'all_costs' %}, all costs{% else %}, NOI at the cap rate{% endif %})</td><td style="text-align:right;padding-right:16px">{{ '%.1f' | format(_skr.get('combined_ltv_pct')) }}%{% if _skr.get('combined_ltv_max_pct') is not none %} against {{ '%g' | format(_skr.get('combined_ltv_max_pct')) }}%{% endif %}</td><td>{{ _sk_verdict(_skr.get('ltv_ok')) }}</td></tr>
+          <tr><td style="padding:1px 16px 1px 0">All debt over the value, loans paid from leftover cash included</td><td style="text-align:right;padding-right:16px">{{ '%.1f' | format(_skr.get('all_debt_ltv_pct') or 0) }}%</td><td></td></tr>
+          {% endif %}
+        </table>
+        <div class="form-hint">From the last compute. A loan the lender tests on a paying-down payment is counted at that payment; any other at its highest yearly payment.</div>
         {% endif %}
       </details>
     </div>

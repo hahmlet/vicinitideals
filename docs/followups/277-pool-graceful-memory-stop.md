@@ -37,7 +37,18 @@ rule 6 of `docs/ops/compute-pool.md` on the branch.
   that way until 2026-12-17 03:53Z, so play earlier records with `--all-working`. From then: CPU use, every second
   (branch 18ac1c420). A copy of the first read's records: 137 `/root/pool_mem_277`.
 
-**Left, in order:**
+**FULL READ, 2026-12-17 (the whole bridge, 16:32Z 12-16 to 22:12Z 12-17; records 137 `/root/pool_mem_full`,
+results `replay_early.json` / `replay_late.json` there):**
+- `worker_deaths` 13: 6 on 137 at 16:58Z from work outside the pool, 7 pool kills, all in the first ~4 h (heavy lots).
+- To 03:53Z (5 s readings, 4/4/4 slots on the helpers): the rule would have acted 2 times on 137, 3 on the laptop,
+  18 on the predator, catching 3 of the 7 kills by 2 to 5 s; the predator's 18 were dips to 0.95-1.7 GB that passed.
+- 03:53Z to the end (1 s readings; 8/8/6 slots from 04:39Z): no dip under 2 GB on any machine (lowest: laptop 3.29,
+  predator 3.56, treehouse 6.89, 137 10.61). But memory fell up to 2.09 GB in ONE second (laptop): a rule that reacts
+  cannot beat Ray when a big lot loads. The cure is knowing a lot's memory before it starts: FOLLOWUPS 287.
+- Idle room after the raise, mean: 137 6.9 more workers (cap 7 of 14), laptop 2.2, predator 2.1, treehouse 0.1.
+- Recommendation to Steph (12-17): park this rule (branch kept), do 287, keep the raised helper slots.
+
+**Left, in order (if Steph wants the rule on anyway):**
 1. **Read the rel20 scan.** Unit `flats-memlog` on all four machines (started 2026-12-16 09:09Z, before the scan)
    writes `/root/pool_mem/<host>.jsonl`. When `/root/rel20_full/bridge.done` exists: copy the helpers'
    files to 137 and run `scripts/pool/replay_memory.py` from the branch, with `--since` the bridge's start and

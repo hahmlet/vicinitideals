@@ -88,6 +88,17 @@ from app.engines.refi_test import (
     read_refi_test as _read_refi_test,
     run_refi_test as _run_refi_test,
 )
+from app.engines.stack_tests import (
+    ROLE_GROUP as _STACK_GROUP,
+    ROLE_LEFTOVER as _STACK_LEFTOVER,
+    ROLE_SCHEDULED as _STACK_SCHEDULED,
+    ROLE_TESTED as _STACK_TESTED,
+    StackLoan as _StackLoan,
+    read_financing_group as _financing_group,
+    read_stack_tests as _read_stack_tests,
+    read_tax_status as _tax_status,
+    run_stack_tests as _run_stack_tests,
+)
 from app.engines.sizing_tests import (
     level_payment_factor as _level_payment_factor,
     property_value as _st_property_value,
@@ -704,6 +715,7 @@ async def _compute_project_cashflow(
     _noi_by_period: list[Decimal] | None = None
     if any(
         _dscr_test_every_year(m) or _refi_test_for(m) is not None
+        or _stack_tests_for(m) is not None
         for m in capital_modules if _is_debt_cm(m)
     ):
         _noi_by_period = _project_noi_by_period(
@@ -711,6 +723,9 @@ async def _compute_project_cashflow(
             streams=streams, expense_lines=expense_lines, income_mode=income_mode,
             affordable=_aff_plan,
         )
+
+    # Fixed loans stated as a percent of the purchase price (FOLLOWUPS 285).
+    _resolve_price_pct_amounts(capital_modules, use_lines)
 
     # Pre-size any auto_size=True debt modules before computing debt service
     await _auto_size_debt_modules(
@@ -737,6 +752,8 @@ async def _compute_project_cashflow(
         _write_coverage_by_year(capital_modules, _noi_by_period, phases, inputs)
     # Can each loan be refinanced when its lender's commitment ends (FOLLOWUPS 285)?
     _write_refi_tests(capital_modules, _noi_by_period, phases, inputs)
+    # Checks across all the loans together (FOLLOWUPS 285 slice 6).
+    _write_stack_tests(capital_modules, _noi_by_period, phases, inputs, use_lines)
 
     # After debt sizing, auto-size any DDF module with auto_size=True.
     # DDF is always last-resort: fills residual gap after all other sources.
@@ -2485,6 +2502,82 @@ def _is_debt_cm(m: object) -> bool:
     vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
     return vt == "debt"
 
+def _is_gap_junior(module) -> bool:
+    """An engine-sized loan paid from leftover cash: it has no payment to
+    test, so it is not sized by the debt sizer. It takes what the costs
+    still need after every other source (``_size_gap_juniors``)."""
+    src = getattr(module, "source", None) or {}
+    return (
+        _is_debt_cm(module) and bool(src.get("auto_size")) and not src.get("is_bridge")
+        and _leftover_cash_terms(src) is not None
+    )
+
+
+def _resolve_price_pct_amounts(capital_modules: list, use_lines: list) -> None:
+    """A fixed loan may state its amount as a percent of the purchase price
+    (``source.amount_pct_of_price``): the amount is set here, before sizing,
+    from the acquisition-category use lines, rounded down to the loan's
+    ``par_round_to``. No setting, an engine-sized loan, or anything that is
+    not debt: untouched."""
+    price = None
+    for m in capital_modules:
+        src = getattr(m, "source", None) or {}
+        pct = _to_decimal(src.get("amount_pct_of_price") or 0)
+        if not _is_debt_cm(m) or src.get("auto_size") or pct <= ZERO:
+            continue
+        if price is None:
+            price = _purchase_price(use_lines)
+        amount = _round_par(_q(price * pct / HUNDRED), src)
+        if _to_decimal(src.get("amount") or 0) != amount:
+            new_src = dict(src)
+            new_src["amount"] = float(amount)
+            m.source = new_src
+
+
+def _size_gap_juniors(capital_modules: list, use_lines: list) -> None:
+    """Size the engine-sized loans paid from leftover cash (FOLLOWUPS 285).
+
+    Runs at the end of ``_auto_size_debt_modules``, when every other debt
+    principal and every engine-written Use is final, just before equity. The first such loan in lien order takes
+    ``max(0, all costs - every other source)``, rounded down to its
+    ``par_round_to``; any further one gets nothing. Other sources = every
+    module with an amount except engine-sized equity and deferred fee (they
+    come after), bridges and loans another loan retires (their takeout is
+    already counted), and float earnings."""
+    juniors = sorted(
+        (m for m in capital_modules if _is_gap_junior(m)),
+        key=lambda m: getattr(m, "stack_position", 0) or 0,
+    )
+    if not juniors:
+        return
+    uses = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if str(getattr(ul.phase, "value", ul.phase) or "") != "exit"),
+        ZERO,
+    )
+    others = ZERO
+    for m in capital_modules:
+        if any(m is j for j in juniors):
+            continue
+        src = getattr(m, "source", None) or {}
+        vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
+        if vt == "float_earnings" or src.get("is_bridge"):
+            continue
+        if src.get("auto_size") and not _is_debt_cm(m):
+            continue  # engine-sized equity / deferred fee fill what is left after debt
+        if _is_debt_cm(m) and _resolve_vehicle(m, capital_modules)[0] == "source":
+            continue
+        others += _to_decimal(src.get("amount") or 0)
+    gap = max(ZERO, uses - others)
+    if gap < ONE:
+        gap = ZERO  # the cents a rounded senior loan leaves are not a loan
+    for i, m in enumerate(juniors):
+        src = dict(m.source or {})
+        src["amount"] = float(_round_par(_q(gap), src)) if i == 0 else 0.0
+        src["binding_constraint"] = "gap_fill"
+        m.source = src
+
+
 def _auto_size_ddf_module(
     capital_modules: list,
     use_lines: list,
@@ -3931,6 +4024,110 @@ def _write_refi_tests(
         m.source = src
 
 
+def _stack_tests_for(module):
+    """The whole-stack checks a scheduled loan's lender sets
+    (``source.stack_tests``, app/engines/stack_tests.py), or None: no
+    settings, not debt, a bridge, or a loan paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if (not src.get("stack_tests") or src.get("is_bridge")
+            or _leftover_cash_terms(src) is not None):
+        return None
+    return _read_stack_tests(src)
+
+
+def _stack_annual_payment(module, phases: list, principal: Decimal) -> Decimal:
+    """The yearly payment a scheduled loan is counted at in a combined
+    coverage check: the lender's paying-down test payment when the loan has
+    one (§2.19, fees inside the rate), otherwise the highest full loan year
+    of what it really pays (counted fees included)."""
+    if principal <= ZERO:
+        return ZERO
+    src = getattr(module, "source", None) or {}
+    rate_pct, amort_years = _op_phase_rate_and_amort(getattr(module, "carry", None) or {}, src)
+    test = _sizing_test_payment(module, _sizing_tests_for(module), _to_decimal(rate_pct), amort_years)
+    if test is not None:
+        return _q(principal * test[0] * Decimal("12"))
+    years = _loan_year_ds_per_dollar(module, phases)
+    return _q(principal * max(years)) if years else ZERO
+
+
+def _write_stack_tests(
+    capital_modules: list, noi_by_period: list[Decimal] | None, phases: list, inputs,
+    use_lines: list,
+) -> None:
+    """Persist the whole-stack checks on each loan that sets them
+    (``source.stack_test_result``). An output only: no cash and no loan size
+    moves.
+
+    NOI is the first twelve stabilized months of the debt-free projection
+    (the last twelve projected months when there are fewer), the lender's
+    NOI when the tested loan has underwriting settings. The value is the
+    tested loan's own (a typed appraisal or a cap at cost, §2.19), else that
+    NOI at the loan's or the deal's cap rate."""
+    debts = [
+        m for m in capital_modules
+        if _is_debt_cm(m) and not (getattr(m, "source", None) or {}).get("is_bridge")
+    ]
+    first_stab = 0
+    for ph in phases:
+        if ph.period_type == PeriodType.stabilized:
+            break
+        first_stab += ph.months
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        src = dict(m.source or {})
+        tests = _stack_tests_for(m)
+        if tests is None or noi_by_period is None or len(noi_by_period) < 12:
+            if "stack_test_result" in src:
+                src.pop("stack_test_result")
+                m.source = src
+            continue
+        _uw_adj = (src.get("underwriting_noi") or {}).get("adjustment_annual")
+        noi_months = _lender_noi_by_period(noi_by_period, _uw_adj, inputs) or noi_by_period
+        first = min(first_stab, len(noi_months) - 12)
+        noi = _q(sum(noi_months[first:first + 12], ZERO))
+
+        group = (_financing_group(src) or "").casefold()
+        loans = []
+        for d in sorted(debts, key=lambda x: (x is not m, getattr(x, "stack_position", 0) or 0)):
+            d_src = getattr(d, "source", None) or {}
+            par = _to_decimal(d_src.get("amount") or 0)
+            if d is m:
+                role = _STACK_TESTED
+            elif _leftover_cash_terms(d_src) is not None:
+                role = _STACK_LEFTOVER
+            elif group and (_financing_group(d_src) or "").casefold() == group:
+                role = _STACK_GROUP
+            else:
+                role = _STACK_SCHEDULED
+            loans.append(_StackLoan(
+                label=str(getattr(d, "label", "") or "Loan"), amount=par, role=role,
+                annual_payment=(ZERO if role == _STACK_LEFTOVER
+                                else _stack_annual_payment(d, phases, par)),
+                rate_pct=_to_decimal(d_src.get("interest_rate_pct")) or None,
+                tax_status=_tax_status(d_src),
+            ))
+
+        cap_rate = _percent(_to_decimal(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
+        all_costs = sum(
+            (_to_decimal(ul.amount) for ul in use_lines
+             if str(getattr(ul.phase, "value", ul.phase)) != "exit"), ZERO,
+        )
+        lender_value = _sizing_value(_sizing_tests_for(m), noi, cap_rate, use_lines, all_costs)
+        if lender_value is not None:
+            value, basis = lender_value
+        else:
+            value = _q(noi / cap_rate) if noi > ZERO and cap_rate > ZERO else None
+            basis = "cap_rate"
+        src["stack_test_result"] = _run_stack_tests(
+            tests, loans=loans, noi=noi, value=value, value_basis=basis,
+        )
+        m.source = src
+
+
 def _project_noi_by_period(
     *, deal_uuid, project_id, phases: list, inputs, streams: list, expense_lines: list,
     income_mode: str, affordable: Any = None,
@@ -4572,6 +4769,10 @@ async def _auto_size_debt_modules(
         for _ccm in capital_modules:
             if not _is_debt_cm(_ccm):
                 continue
+            # A loan that fills the gap from leftover cash is sized after
+            # everything else and carries no finance-cost or discount Use.
+            if _is_gap_junior(_ccm):
+                continue
             # Skip user-entered fixed debt with no auto_size and no pre-sizing.
             _is_auto = id(_ccm) in _auto_mod_ids
             _pre_sized = Decimal(str((_ccm.source or {}).get("amount") or 0)) > ZERO
@@ -4690,6 +4891,8 @@ async def _auto_size_debt_modules(
     _fixed_debt_ds_annual = _sum_fixed_debt_ds_annual(capital_modules)
 
     for module in auto_modules:
+        if _is_gap_junior(module):
+            continue  # no payment to test: sized by _size_gap_juniors, last
         src = dict(module.source or {})
         carry = module.carry or {}
         # Sizer rate MUST match what cashflow pays — see _op_phase_rate_and_amort.
@@ -5804,6 +6007,11 @@ async def _auto_size_debt_modules(
                         UseLine.label != _cc_full_lbl,
                     )
                 )
+
+    # A junior loan paid from leftover cash that the engine sizes takes what
+    # the costs still need after every other source, ahead of equity
+    # (FOLLOWUPS 285). Every Use above is final by now.
+    _size_gap_juniors(capital_modules, use_lines)
 
     # ── Equity auto-size pass ─────────────────────────────────────────────────
     # After all debt is sized, set equity auto-sized modules to fill any remaining

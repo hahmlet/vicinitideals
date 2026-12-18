@@ -665,6 +665,75 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
     assert 'data-testid="refi-test-result"' not in html
 
 
+async def test_debt_edit_form_renders_the_limits_across_all_the_loans(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 6: the whole-stack limits, the loan's two marks
+    and, after a compute, the table of loans with each check's verdict."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    result = {
+        "noi": "1000000", "value": "15000000", "value_basis": "appraised",
+        "group_amount": "10000000", "group_dscr": "1.4706", "taxable_amount": "1000000",
+        "taxable_share_pct": 10.0, "scheduled_amount": "12000000",
+        "scheduled_payment": "800000", "combined_dscr": "1.2500",
+        "leftover_cash_amount": "3000000", "all_debt_amount": "15000000",
+        "rows": [
+            {"label": "Senior", "role": "tested", "amount": "9000000", "share_pct": 60.0,
+             "rate_pct": 4.0, "annual_payment": "600000", "tax_status": "tax_exempt"},
+            {"label": "Taxable piece", "role": "group", "amount": "1000000", "share_pct": 6.67,
+             "rate_pct": 6.5, "annual_payment": "80000", "tax_status": "taxable"},
+            {"label": "Hard second", "role": "scheduled", "amount": "2000000",
+             "share_pct": 13.33, "rate_pct": 5.0, "annual_payment": "120000",
+             "tax_status": None},
+            {"label": "Soft third", "role": "leftover_cash", "amount": "3000000",
+             "share_pct": 20.0, "rate_pct": 3.0, "annual_payment": None, "tax_status": None},
+        ],
+        "group_ltv_pct": 66.67, "combined_ltv_pct": 80.0, "all_debt_ltv_pct": 100.0,
+        "taxable_share_max_pct": 25.0, "taxable_ok": True,
+        "combined_dscr_min": 1.3, "dscr_ok": False,
+        "combined_ltv_max_pct": None, "ltv_ok": None, "passes": False,
+    }
+    tested = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 4.0, "tax_status": "tax_exempt", "financing_group": "Agency",
+        "stack_tests": {"taxable_share_max_pct": 25.0, "combined_dscr_min": 1.3},
+        "stack_test_result": result,
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([tested, plain])
+    await session.commit()
+    ids = {"tested": str(tested.id), "plain": str(plain.id)}
+
+    await _auth(client, user.id)
+
+    async def drawer(key: str) -> str:
+        resp = await client.get(
+            f"/ui/models/{deal_model.id}/line-form",
+            params={"type": "capital_modules", "id": ids[key]},
+        )
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer("tested")
+    assert "Limits across all the loans together (on)" in html
+    assert 'name="source_sk_taxable_share_max_pct"' in html and 'value="25.0"' in html
+    assert 'name="source_financing_group"' in html and 'value="Agency"' in html
+    assert '<option value="tax_exempt" selected>' in html
+    assert 'data-testid="stack-test-result"' in html
+    assert "Taxable piece (taxable)" in html and "same financing" in html
+    assert "paid from leftover cash" in html and "$15,000,000" in html
+    assert "10.00% against 25%" in html and "within the limit" in html
+    assert "1.25x against 1.30x" in html and "below the floor" in html
+    # No loan-to-value limit set: the figure is shown, with no verdict.
+    assert "80.0%" in html and "the appraisal" in html
+    assert ">over the limit</span>" not in html
+    assert "All debt over the value, loans paid from leftover cash included" in html
+
+    html = await drawer("plain")
+    assert 'data-testid="stack-tests-row"' in html
+    assert "Limits across all the loans together</summary>" in html
+    assert 'data-testid="stack-test-result"' not in html
+
+
 async def test_debt_edit_form_renders_junior_bond_terms(
     client: AsyncClient, session: AsyncSession
 ) -> None:
@@ -929,3 +998,130 @@ async def test_vehicle_edit_form_renders_tag_editor(
     assert 'name="eligible_use_tags_section"' in html
     assert 'name="eligible_use_tags"' in html
     assert 'value="hard"' in html
+
+
+async def test_debt_drawer_sets_how_the_amount_is_set_and_keeps_the_placeholder_mark(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285: a loan's amount can be sized by the app, typed, or a
+    percent of the purchase price; a placeholder mark stays until confirmed;
+    a save that leaves the amount alone moves nothing."""
+    from app.models.capital import CapitalModuleProject
+
+    user, deal_model, project, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Mezzanine", source={
+        "interest_rate_pct": 7.5, "amount": "400000.25", "stands_in_for": "permanent_debt",
+        "placeholder_note": "Rate from the precedent.",
+    })
+    session.add(module)
+    session.add(CapitalModuleProject(
+        capital_module_id=module.id, project_id=project.id, amount=400000.25, auto_size=False))
+    await session.commit()
+    module_id, project_id, model_id = module.id, project.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def junction():
+        session.expire_all()
+        return (await session.execute(select(CapitalModuleProject).where(
+            CapitalModuleProject.capital_module_id == module_id,
+            CapitalModuleProject.project_id == project_id))).scalar_one()
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(label="Mezzanine", payments_section="1", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = (await client.get(f"/ui/models/{model_id}/line-form",
+                             params={"type": "capital_modules", "id": str(module_id)})).text
+    assert 'data-testid="placeholder-note"' in html and "Rate from the precedent." in html
+    assert 'data-testid="amount-mode-row"' in html
+    assert '<option value="fixed" selected>' in html and 'value="400000.25"' in html
+    assert 'name="source_amount_mode_was" value="fixed"' in html
+
+    # Saved as it opened: amount, mark and the template link all stay.
+    src = await save(source_amount_mode="fixed", source_amount_mode_was="fixed",
+                     source_set_amount="400000.25", source_set_amount_was="400000.25",
+                     source_placeholder_note="Rate from the precedent.")
+    assert src["amount"] == "400000.25" and src["placeholder_note"] == "Rate from the precedent."
+    assert src["stands_in_for"] == "permanent_debt"
+    assert float((await junction()).amount) == 400000.25
+
+    # A new typed amount reaches the engine's per-project row.
+    src = await save(source_amount_mode="fixed", source_amount_mode_was="fixed",
+                     source_set_amount="450,000", source_set_amount_was="400000.25",
+                     source_placeholder_note="Rate from the precedent.")
+    assert src["amount"] == 450000.0 and src.get("auto_size") is False
+    row = await junction()
+    assert float(row.amount) == 450000.0 and row.auto_size is False
+
+    # A percent of the purchase price: the engine sets the amount.
+    src = await save(source_amount_mode="pct_price", source_share_of_purchase_pct="16.5",
+                     source_placeholder_note="Rate from the precedent.")
+    assert src["amount_pct_of_price"] == 16.5 and "amount" not in src
+    html = (await client.get(f"/ui/models/{model_id}/line-form",
+                             params={"type": "capital_modules", "id": str(module_id)})).text
+    assert '<option value="pct_price" selected>' in html and 'value="16.5"' in html
+
+    # Sized by the app, and the lender has confirmed: the mark goes.
+    src = await save(source_amount_mode="auto", source_placeholder_note="Rate from the precedent.",
+                     source_placeholder_confirmed="1")
+    assert src.get("auto_size") is True and "amount_pct_of_price" not in src
+    assert "placeholder_note" not in src and src["stands_in_for"] == "permanent_debt"
+    assert (await junction()).auto_size is True
+    html = (await client.get(f"/ui/models/{model_id}/line-form",
+                             params={"type": "capital_modules", "id": str(module_id)})).text
+    assert 'data-testid="placeholder-note"' not in html
+    assert '<option value="auto" selected>' in html
+
+
+async def test_debt_drawer_marks_a_loan_and_a_fee_as_the_sponsors(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285: two ticks feed the sponsor earnings table - the loan is
+    held by the sponsor's side, and the fee behind it is the sponsor's."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Series C", source={
+        "interest_rate_pct": 8.0, "leftover_cash": {"share_pct": 75, "share_of": "pool"},
+    })
+    session.add(module)
+    await session.commit()
+    module_id, model_id = module.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        return (await client.get(f"/ui/models/{model_id}/line-form",
+                                 params={"type": "capital_modules", "id": str(module_id)})).text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(
+                label="Series C", payments_section="1", source_payment_type="leftover_cash",
+                source_leftover_share_pct="75", source_leftover_share_of="pool",
+                source_leftover_fee_label="Administrator fee",
+                source_leftover_fee_amount="55000", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = await drawer()
+    assert 'data-testid="held-by-sponsor"' in html and 'data-testid="lc-fee-to-sponsor"' in html
+    assert 'data-testid="held-by-sponsor"\n               checked' not in html
+
+    src = await save(source_held_by_sponsor="1", source_leftover_fee_to_sponsor="1")
+    assert src["held_by_sponsor"] is True
+    assert src["leftover_cash"]["fee_after"]["to_sponsor"] is True
+    assert src["leftover_cash"]["share_of"] == "pool"
+    html = await drawer()
+    assert 'data-testid="held-by-sponsor"\n               checked' in html
+    assert 'data-testid="lc-fee-to-sponsor"\n                 checked' in html
+
+    # Unticked on a later save: both marks go.
+    src = await save()
+    assert "held_by_sponsor" not in src
+    assert "to_sponsor" not in src["leftover_cash"]["fee_after"]

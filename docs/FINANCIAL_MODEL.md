@@ -1285,8 +1285,8 @@ does not apply), `binding`, `noi`, `dscr_min`, `value`, `value_basis`
 test `test_rate_pct` and `test_amort_years`.
 
 **Limits, for now.** Only engine-sized (auto-sized) loans are tested. A
-linked issue (§2.14) is not tested as one combination. No test across senior
-and junior debt together (combined loan-to-value) yet.
+linked issue (§2.14) is not sized as one combination. Checks across senior
+and junior debt together are outputs, not sizing limits (§2.22).
 
 **In the app:** debt drawer → "How the lender tests the loan's size" (five
 settings and, after a compute, what each test allowed with the one that set
@@ -1388,6 +1388,185 @@ statement: sources and uses to the cent, the last junior piece sized by the
 engine to the document's amount, the senior bonds' payments by year, and
 the junior payment order. The statement does not disclose rents, Freddie's
 fee rates or the junior coupons; those are labelled assumptions in the test.
+
+### 2.22 Limits across all the loans together (Dec 2026, FOLLOWUPS 285)
+
+A senior lender often limits what may sit beside and behind its loan. Any
+scheduled debt Source can carry those limits on `source.stack_tests` (engine
+`app/engines/stack_tests.py`; generic, every figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `taxable_share_max_pct` | the most of this lender's own financing that may be taxable |
+| `combined_dscr_min` | NOI over the payments of every scheduled loan, at least |
+| `combined_ltv_max_pct` | every scheduled loan over the value, at most |
+
+and two marks any loan may carry: `source.tax_status` (`"taxable"` /
+`"tax_exempt"`) and `source.financing_group` (a name; loans sharing it,
+whatever the case, are one financing from one lender).
+
+**An output only.** No block, or no limit set, and there is no check. With
+one, nothing else moves: not a loan's size, not a payment, not the cash
+flow. `_write_stack_tests` runs after sizing and writes
+`source.stack_test_result` on the loan that carries the limits.
+
+**Which loans count where.** Bridges are left out. The tested loan and the
+scheduled loans in its financing group are "this lender's financing": the
+taxable share is the taxable ones over that total. Every other scheduled
+loan joins them for combined coverage and loan-to-value. Loans paid from
+leftover cash (§2.13, §2.21) have no payment to cover: they are listed, and
+counted only in an all-debt loan-to-value figure that has no limit.
+
+**The figures.** NOI = the first twelve stabilized months of the debt-free
+projection (§2.8.1), the lender's NOI when the tested loan has underwriting
+settings (§2.18). Each scheduled loan's yearly payment = the lender's
+paying-down test payment when the loan has one (§2.19, fees inside the
+rate), otherwise the highest full loan year of what it pays, counted fees
+included (so an interest-only loan is counted at its paying-down years, and
+a balloon inside the hold counts in full). Value = the tested loan's own
+(typed appraisal or cap at cost, §2.19), else that NOI at
+`refi_cap_rate_pct` or the exit cap rate. At a limit exactly passes.
+
+**Result keys.** `noi`, `value`, `value_basis`, `group_amount`,
+`group_dscr`, `group_ltv_pct`, `taxable_amount`, `taxable_share_pct`,
+`taxable_share_max_pct`, `taxable_ok`, `scheduled_amount`,
+`scheduled_payment`, `combined_dscr`, `combined_dscr_min`, `dscr_ok`,
+`combined_ltv_pct`, `combined_ltv_max_pct`, `ltv_ok`,
+`leftover_cash_amount`, `all_debt_amount`, `all_debt_ltv_pct`, `passes`
+(null when no set check could be measured), and `rows`: one per loan in
+lien order after the tested one (`label`, `role`, `amount`, `share_pct` of
+all debt, `rate_pct`, `annual_payment`, `tax_status`), which is the deal's
+loan structure table.
+
+**Not modelled.** The limits do not size anything: a stack that fails is
+shown failing. Maturity and "interest may not accrue" rules for junior
+loans are not checked.
+
+**In the app:** debt drawer → "Limits across all the loans together" (the
+two marks, three limits and, after a compute, the table of loans with each
+check's verdict). Presets keep the limits and marks.
+
+### 2.23 How a loan's amount is set, and ready-made financing templates (Dec 2026, FOLLOWUPS 285)
+
+Three ways, chosen per loan (debt drawer → "Amount"). None chosen = today:
+the loan is engine-sized only if Deal Setup or a preset made it so.
+
+| Way | Stored on `source` | What the engine does |
+|---|---|---|
+| Sized by the app | `auto_size: true` | A loan with scheduled payments: the sizer (§2.8, §2.19). A loan paid from leftover cash (§2.13): the **gap junior** rule below. |
+| A set amount | `auto_size: false`, `amount` | Used as it stands. |
+| A percent of the purchase price | `auto_size: false`, `amount_pct_of_price` | `amount` = purchase price (the acquisition-category use lines) × percent, rounded down to `par_round_to`. Set before sizing on every compute, so it follows the price. Ignored on an engine-sized loan. |
+
+**Gap junior.** An engine-sized loan paid from leftover cash has no payment
+to test, so the sizer skips it. At the end of debt sizing, when every other
+loan and every engine-written Use is final and before equity is sized, the
+first such loan in lien order takes `max(0, all non-exit costs - every other
+source)`, rounded down to its `par_round_to`; a gap under $1 is nothing; any
+further such loan gets 0. "Every other source" leaves out engine-sized equity
+and deferred fee (they come after), bridges and loans another loan retires,
+and float earnings. It carries no finance-cost or issue-discount Use and no
+capitalized interest. Consequence, cheapest money first: when the senior
+loan's tests do not bind, the senior fills the costs and the gap junior is
+only what par rounding leaves.
+
+**Placeholder mark.** `source.placeholder_note` (free text) marks a loan
+whose numbers no lender has confirmed. The Sources list shows a "placeholder
+numbers" tag and the drawer a note with a "a lender has confirmed these
+numbers" tick that removes it on save. It changes no arithmetic. Presets and
+saved templates keep it.
+
+**A template loan that stands in for Deal Setup's loan.**
+`source.stands_in_for: "<debt type>"` (for example `permanent_debt`) on a
+loan that came with a Scenario Template tells Deal Setup not to create its
+own "(auto)" loan for that debt type. The drawer never writes or clears it.
+A loan's `exit_terms.vehicle` now survives exports, templates and snapshots,
+so a template loan keeps its own way out ("sale") instead of being paired
+with another loan as its takeout.
+
+**Ready-made templates.** A template definition is a JSON file (`name`,
+`description`, `project_type`, `template_json` in the shape "Save as
+template" stores); `scripts/seed_scenario_template.py --org <slug> --file
+<json> [--replace]` puts it into an organization (one-shot, idempotent by
+name). `scripts/templates/agency_bond_deal.json` is the first: senior
+credit-enhanced bonds sized by the lender's tests, a taxable loan and two
+mezzanine pieces as percents of the price, a sponsor piece as the gap
+junior, owner equity as the last resort. Every figure in it is a typed
+setting and marked placeholder; nothing in `app/` names a lender or a deal.
+
+### 2.24 What the sponsor's side receives (Dec 2026, FOLLOWUPS 285)
+
+An output table, written by the waterfall engine at the end of every run to
+`OperationalOutputs.sponsor_earnings` (default project's row; `None` when
+there is nothing to show). It reports what the run paid; it changes no
+arithmetic. Builder: `app/engines/sponsor_earnings.py`.
+
+**Received** (one row per source, a closing column and one column per
+projection year, where months 0-11 are year 1 and the last year holds the sale):
+
+| Row | From |
+|---|---|
+| Developer fee paid at closing | The auto developer-fee and acquisition-fee Use lines, less the deferred developer fee |
+| Deferred developer fee | The waterfall's paydowns of the deferred fee |
+| Asset management fee | The fee the waterfall takes ahead of its tiers (`asset_mgmt_fee_pct` of each period's distributable cash, the sale period included) |
+| A fee behind a junior loan | `leftover_cash.fee_after` payments, only when the fee has `to_sponsor: true` |
+| Payments on a loan the sponsor holds | Waterfall payments (leftover-cash payments and the payoff) on a debt module with `source.held_by_sponsor: true` |
+| Owner's share of leftover cash and sale proceeds | The GP side's positive waterfall cash flows |
+
+**Paid in:** the owner's (GP) cash contributions by year, and what the
+waterfall drew on each loan the sponsor holds (at closing). The waterfall
+draws loans only for the months that run short, last loan last, so a loan
+at the bottom of the stack is drawn for less than its amount in Sources
+when the costs include money the cash flow never spends (an operating
+reserve larger than the shortfalls). The undrawn part earns no interest and
+is not repaid; the table says so in `notes`. `net_total` = received total less
+paid-in total, as shown (whole dollars).
+
+**Keys.** `years`, `received` and `paid_in` (rows of `label`, `kind`,
+`at_close`, `by_year`, `total`), `received_at_close`, `received_by_year`,
+`received_total`, `paid_in_at_close`, `paid_in_by_year`, `paid_in_total`,
+`net_total`, `notes`. Kinds: `fee_at_close`, `deferred_fee`,
+`asset_mgmt_fee`, `fee_behind_loan`, `loan_held`, `owner`.
+
+**Not counted.** Property management (an operating expense; the app does
+not know whether the manager is an affiliate). The scheduled payments of a
+sponsor-held loan that is not paid from leftover cash (only its payoff
+reaches the waterfall; the table says so in `notes`). Closing fees to the
+sponsor other than the developer / acquisition fee lines. LP investors are
+not the sponsor.
+
+**Known inconsistency, not changed here.** The waterfall takes the asset
+management fee before its tiers; the levered return series
+(`equity_flows.equity_series`) does not deduct it.
+
+**In the app:** Owner's profit panel → "What the sponsor's side receives".
+The two marks are ticks on a loan's edit form ("The sponsor or its
+affiliate holds this loan"; on the fee behind a junior loan, "This fee is
+paid to the sponsor or its affiliate"). Presets and templates keep them.
+
+### 2.25 Where each year's cash goes (Dec 2026, FOLLOWUPS 285)
+
+An output table, written by the waterfall engine with §2.24 to
+`OperationalOutputs.yearly_cash`. It reports the run; it changes no
+arithmetic. Builder: `app/engines/yearly_cash.py`. Years as in §2.24.
+
+**Top half, the cash there was** (rows `available`, every month added up):
+`noi` = NOI before the replacement reserve (`noi + capex_reserve`, since
+the cash flow's NOI is already after the reserve); `reserve`;
+`scheduled_loans` = the cash flow's debt service (scheduled payments and
+yearly fees, negative); `one_time` = a month's net cash flow beyond
+`noi - debt_service` (closing costs out, sale proceeds in, net of the
+payoffs the cash flow itself books); `put_in` = the months that ran short
+(negative net cash flow), covered by loans and owner cash; `found_money`.
+Rows that are zero every year are left out (NOI stays). Each year's column
+adds to `hand_out_by_year` = the months with cash left, plus found money.
+
+**Bottom half, who was paid** (rows `paid`, in the waterfall's order):
+`asset_mgmt_fee`, then each module the tiers paid (`loan` or `owner`), a
+`fee` behind a junior loan right after that loan, the `deferred_fee`. A
+scheduled loan appears here only with its payoff at sale. `left_by_year` =
+handed out less paid (zero when the last tier takes the remainder).
+
+**In the app:** Owner's profit panel → "Where each year's cash goes".
 
 ---
 

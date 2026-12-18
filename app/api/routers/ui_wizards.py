@@ -1018,10 +1018,20 @@ async def finish_deal_setup(
         # by id.  Collect per-debt config so Pass 2 can resolve vehicle and
         # derive active_phase_end without rescanning the form.
         _picked = {ft_str for ft_str in debt_types if ft_str in _FT_MAP}
+        # A loan already in the deal (it came with a saved template) may
+        # stand in for a debt type's automatic loan: that type gets none.
+        _auto_ids_gone = {cm.id for cm in existing_auto}
+        _stood_in = {
+            str((cm.source or {}).get("stands_in_for") or "")
+            for cm in (await session.execute(
+                select(CapitalModule).where(CapitalModule.scenario_id == model_id)
+            )).scalars()
+            if cm.id not in _auto_ids_gone
+        }
         _module_plan: list[dict] = []
         _uuid_by_debt_type: dict[str, "_uuid_mod.UUID"] = {}
         for pos, ft_str in enumerate(debt_types, start=1):
-            if ft_str not in _FT_MAP:
+            if ft_str not in _FT_MAP or ft_str in _stood_in:
                 continue
             cfg   = dmc.get(ft_str, {})
             terms = dt.get(ft_str, {})
