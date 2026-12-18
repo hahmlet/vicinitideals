@@ -515,7 +515,10 @@ def test_a_loan_shared_by_two_properties_lists_them_in_its_drawer(
 
     _open_sources_panel(page, base_url, model_id)
     table = f'{_D} [data-testid="issue-by-property"]'
-    _open_edit_drawer(page, loan["label"], table)
+    # The loan's own row: after Calculate its cost lines carry its name too,
+    # and they come first on the page.
+    page.locator(f'tr[data-module-id="{loan["id"]}"]').click()
+    page.wait_for_selector(table, state="visible", timeout=10_000)
     assert page.locator(f'{_D} [data-testid="issue-property-row"]').count() == 2
     shown = page.locator(table).inner_text()
     assert "Second Property" in shown and "All properties" in shown

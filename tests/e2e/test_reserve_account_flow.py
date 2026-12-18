@@ -49,7 +49,7 @@ def test_reserve_plan_roundtrip_and_account_table(logged_in_page: Page, base_url
     kept = page.locator(f'{_BOX} [data-testid="rr-item-row"]').first
     assert kept.locator('input[name="rr_label"]').input_value() == "Roofs"
     assert kept.locator('input[name="rr_year"]').input_value() == "2"
-    assert kept.locator('input[name="rr_amount"]').input_value() == "4000"
+    assert kept.locator('input[name="rr_amount"]').input_value().replace(",", "") == "4000"
     assert page.locator(f'{_BOX} [data-testid="reserve-account-pending"]').is_visible()
 
     click_compute(page, model_id)

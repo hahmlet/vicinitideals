@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. "Where each year's cash goes" table LIVE 12-17 (6bfe70ee8, migration 0166; prod E2E test_loan_payments_flow 9/9, test_deal_lifecycle 9/9). OPEN QUESTION FOR STEPH: the unspent operating reserve (see the build log). Next: Steph's pick. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. "Where each year's cash goes" table LIVE 12-17 (6bfe70ee8, migration 0166; prod E2E test_loan_payments_flow 9/9, test_deal_lifecycle 9/9). RELEASED 12-18 (9dc11beaf, migration 0167; prod E2E test_loan_payments_flow 10/10, test_deal_lifecycle 9/9, test_reserve_account_flow 1/1, OM review 3/3): several properties under one issue, the reserve handed back at payoff or refinance, a reserve fund per loan, the replacement reserve account, the OM reserve reading (item 290, now closed), coverage for all the debt, the bond tables in the workbook, and the loan replaced when the lender's commitment ends. Template re-installed in rockwood-cdc 12-18. Found by the live tests and fixed 12-18: a source with no exit terms was copied onto a new property as an empty set, which stopped that deal's sources listing and lost each Calculate's snapshot (test deals only; no real deal held one). ASKED STEPH 12-18: what comes next (forward commitment, tax flags + variable rate, the tax escrow, or back to the 268 broker email) and whether the template should have the replacement ticked. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -439,7 +439,7 @@ loan's own result tables turned into the issue's, and a "By property"
 table in the loan drawer (`app/engines/issue_summary.py`, FINANCIAL_MODEL
 2.26; tests `tests/engines/test_issue_summary.py`, `test_pooled_issue.py`,
 drawer test in `tests/api/test_ui_eligibility_editors.py`);
-(4) DONE 12-17, not yet released: an OM can be built as another property
+(4) LIVE 12-18 (9dc11beaf): an OM can be built as another property
 of an existing deal ("Build it as" on the review page;
 `om_build.add_to_deal`, `app/services/deal_property.py` shared with the
 "Add project" drawer; test in `tests/api/test_om_build.py` with a real
@@ -462,7 +462,7 @@ re-seed the bond template on production (`--replace`, to carry the reserve
 tick). Known limits stay as listed in FINANCIAL_MODEL 2.26.
 
 AFTER THAT, in order:
-1. DONE 12-17 (not yet released): the remaining outputs from the outline.
+1. LIVE 12-18 (9dc11beaf): the remaining outputs from the outline.
    Coverage each year for all the debt sits under "Where each year's cash
    goes" (scheduled loans alone, then through each junior in turn, the
    lowest full year in bold; `yearly_cash.coverage`, FINANCIAL_MODEL 2.25).
@@ -474,7 +474,7 @@ AFTER THAT, in order:
    On the template deal the all-debt row runs under 1.00x in every year
    (the sponsor piece's interest is not covered by the cash): that is the
    structure, the sponsor piece is paid at the sale.
-2. The tender as a real cash event: BUILT 12-18 (not yet released). A tick
+2. The tender as a real cash event: LIVE 12-18 (9dc11beaf). A tick
    on the refinance check, "Also replace this loan with that new loan in
    the cash flow on that date", plus the new loan's cost as a percent
    (`refi_test.replace`, `refi_test.cost_pct`; default off, nothing moves).

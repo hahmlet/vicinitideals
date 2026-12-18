@@ -227,7 +227,8 @@ async def add_property(
                 stack_position=max_pos,
                 source=source,
                 carry=dict(module.carry or {}),
-                exit_terms=dict(module.exit_terms or {}),
+                # No exit terms stays none: an empty set is not a valid one.
+                exit_terms=dict(module.exit_terms) if module.exit_terms else None,
                 active_phase_start=module.active_phase_start,
                 active_phase_end=module.active_phase_end,
             )
