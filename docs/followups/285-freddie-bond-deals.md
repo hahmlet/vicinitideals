@@ -426,9 +426,10 @@ RESERVE RULING, Steph 12-17 (question tool, second ask): "Return it at
 the end of the Term of the bond. This may be sale, may be a refinance, we
 don't care." Built as a tick on a loan (`reserve_returned_at_payoff`), off
 by default, on for the template's senior bonds; FINANCIAL_MODEL 2.27;
-tests in `test_pooled_issue.py` and the Build test. Gap left: a refinance
-that retires the marked loan before a sale still returns the reserve at
-the sale.
+tests in `test_pooled_issue.py` and the Build test. The gap (a refinance
+that retires the marked loan before a sale still returned the reserve at
+the sale) is closed 12-17: it returns in the refinancing loan's first
+month (`_payoff_row`, test in `tests/engines/test_reserve_fund.py`).
 
 Build order: (1) DONE, above;
 (2) fix what it shows, smallest change first; (3) DONE 12-17, not yet

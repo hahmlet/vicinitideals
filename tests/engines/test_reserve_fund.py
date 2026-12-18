@@ -89,3 +89,34 @@ def test_no_fund_lines_no_release() -> None:
     loan = _loan("Senior", "acquisition", "sale")
     assert _release_reserve_funds(uuid.uuid4(), [loan], [], rows, series, items, []) == D("0")
     assert items == [] and series == [D("100"), D("100")]
+
+
+def test_the_operating_reserve_held_with_a_loan_returns_when_that_loan_is_refinanced() -> None:
+    """Steph 12-17: "Return it at the end of the Term of the bond. This may be
+    sale, may be a refinance, we don't care." A marked loan another loan
+    refinances mid-hold hands the unspent reserve back that month; one the
+    sale retires hands it back at the sale."""
+    from app.engines.cashflow import _hold_reserve_until_payoff
+
+    types = [PeriodType.acquisition] * 2 + [PeriodType.lease_up] * 3 + [PeriodType.stabilized] * 4 + [PeriodType.exit]
+    phases = [SimpleNamespace(period_type=PeriodType.acquisition, months=2),
+              SimpleNamespace(period_type=PeriodType.lease_up, months=3),
+              SimpleNamespace(period_type=PeriodType.stabilized, months=4),
+              SimpleNamespace(period_type=PeriodType.exit, months=1)]
+    lines = [SimpleNamespace(label="Purchase", amount=D("900000"), phase="acquisition"),
+             SimpleNamespace(label="Operating Reserve", amount=D("60000"), phase="acquisition")]
+
+    def run(holder_vehicle: str) -> dict[str, int]:
+        takeout = _loan("Takeout", "stabilized", "sale")
+        bridge = _loan("Bridge", "acquisition", str(takeout.id) if holder_vehicle == "refinance" else "sale")
+        bridge.source = {"reserve_returned_at_payoff": True}
+        rows = _rows(types)
+        rows[0].net_cash_flow = D("-900000")          # the costs go out; the reserve is never spent
+        items: list = []
+        held = _hold_reserve_until_payoff(
+            uuid.uuid4(), [bridge, takeout], lines, rows, [r.net_cash_flow for r in rows], items, phases)
+        assert held == D("60000")
+        return {i.label: i.period for i in items}
+
+    assert run("refinance") == {"Operating Reserve — deposit held": 0, "Operating Reserve — handed back": 5}
+    assert run("sale") == {"Operating Reserve — deposit held": 0, "Operating Reserve — handed back": 9}

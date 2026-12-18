@@ -1722,8 +1722,9 @@ built, `_hold_reserve_until_payoff` works out the unspent part,
 
 and, when it is at least $1, books two capital events: "Operating Reserve
 - deposit held" (outflow) in the first month and "Operating Reserve -
-handed back" (inflow) in the sale month (the last month when there is no
-sale). Net cash flow moves by the same amounts; nothing else does. Every
+handed back" (inflow) in the month the marked loan is paid off
+(`_payoff_row`): the first month of the loan that refinances it, else the
+sale month (the last month when there is no sale). Net cash flow moves by the same amounts; nothing else does. Every
 source is then drawn in full at closing, as bonds issued at closing are,
 and the reserve reaches the waterfall with the sale proceeds. Total project
 cost is taken before the deposit, so it is not counted as spending. Sizing
@@ -1731,8 +1732,7 @@ is untouched. One marked loan is enough; it says where the reserve sits,
 not how much. Each property of a multi-property deal holds and returns its
 own.
 
-**Not modelled.** A refinance that retires the marked loan before the
-sale: the reserve still returns in the sale month. Other reserves (lease-up,
+**Not modelled.** Other reserves (lease-up,
 interest, deficit) are not returned. `cumulative_cash_flow` (the capital
 balance) is left as it was.
 

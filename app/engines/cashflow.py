@@ -1334,7 +1334,7 @@ async def _compute_project_cashflow(
     # counted as spending.
     _hold_reserve_until_payoff(
         deal_uuid, capital_modules, use_lines, cash_flow_rows,
-        net_cash_flow_series, line_item_rows,
+        net_cash_flow_series, line_item_rows, phases,
     )
     # Each loan's own reserve fund comes back when that loan is paid off
     # (FOLLOWUPS 290). The deposit itself is the fund's cost line, above.
@@ -2605,9 +2605,20 @@ def _reserve_holding_loan(capital_modules: list):
     return None
 
 
+def _payoff_row(module, capital_modules: list, cash_flow_rows: list, phases: list | None):
+    """The month a loan is paid off: the first month of the loan that
+    refinances it, else the sale month, else the last month."""
+    sale = next((r for r in cash_flow_rows if r.period_type == PeriodType.exit), cash_flow_rows[-1])
+    vehicle, retirer = _resolve_vehicle(module, capital_modules)
+    if vehicle == "source" and retirer is not None and phases is not None:
+        at = _loan_start_abs_month(retirer, phases)
+        return next((r for r in cash_flow_rows if r.period >= at), sale)
+    return sale
+
+
 def _hold_reserve_until_payoff(
     deal_uuid, capital_modules: list, use_lines: list, cash_flow_rows: list,
-    net_cash_flow_series: list, line_item_rows: list,
+    net_cash_flow_series: list, line_item_rows: list, phases: list | None = None,
 ) -> Decimal:
     """Borrow the operating reserve in full and hand it back at the end.
 
@@ -2618,10 +2629,12 @@ def _hold_reserve_until_payoff(
     With a loan marked ``source.reserve_returned_at_payoff``: the part the
     cash flow never spends - the smaller of the Operating Reserve line and
     (all non-exit costs less every month's shortfall) - goes out in the
-    first month as a deposit and comes back in the sale month (the last
+    first month as a deposit and comes back in the month that loan is paid
+    off: when another loan refinances it, else the sale month (the last
     month when there is no sale). Every source is then drawn in full, as
     bonds issued at closing are. Mutates the rows; returns the amount."""
-    if not cash_flow_rows or _reserve_holding_loan(capital_modules) is None:
+    holder = _reserve_holding_loan(capital_modules)
+    if not cash_flow_rows or holder is None:
         return ZERO
     reserve = sum(
         (_to_decimal(ul.amount) for ul in use_lines
@@ -2641,9 +2654,7 @@ def _hold_reserve_until_payoff(
     if held < ONE:
         return ZERO
     first = cash_flow_rows[0]
-    last = next(
-        (r for r in cash_flow_rows if r.period_type == PeriodType.exit), cash_flow_rows[-1]
-    )
+    last = _payoff_row(holder, capital_modules, cash_flow_rows, phases)
     if last is first:
         return ZERO
     for row, sign, label, direction in (
@@ -2871,18 +2882,13 @@ def _release_reserve_funds(
     total = ZERO
     if not cash_flow_rows:
         return total
-    sale = next((r for r in cash_flow_rows if r.period_type == PeriodType.exit), cash_flow_rows[-1])
     for m in capital_modules:
         mid = getattr(m, "id", None)
         line = next((ul for ul in use_lines if _is_reserve_fund_row(ul, mid)), None)
         held = _q(_to_decimal(line.amount)) if line is not None else ZERO
         if held <= ZERO:
             continue
-        row = sale
-        vehicle, retirer = _resolve_vehicle(m, capital_modules)
-        if vehicle == "source" and retirer is not None:
-            at = _loan_start_abs_month(retirer, phases)
-            row = next((r for r in cash_flow_rows if r.period >= at), sale)
+        row = _payoff_row(m, capital_modules, cash_flow_rows, phases)
         row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + held)
         idx = cash_flow_rows.index(row)
         net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) + held)
