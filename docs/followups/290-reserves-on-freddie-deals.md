@@ -1,8 +1,8 @@
 # 290. Reserves on Freddie Mac deals: what OMs say, and how the deal models them
 
-[Claude] [Steph] -- finance; Steph asked 2026-12-17 for a design, not a build
-yet. Part of the Freddie work (item 285). Waits on Steph's three decisions at
-the end.
+[Claude] -- finance; Steph asked 2026-12-17 for a design, then ruled the same
+day (see "Steph's rulings"). Part of the Freddie work (item 285). Step 1 of
+the build order is built; steps 2 and 3 are open and wait on nothing.
 
 ## Steph's model (their words, 12-17)
 
@@ -88,13 +88,40 @@ Engine
    reserves AND an operating reserve fund).
 7. Fix the doc contradiction.
 
-## Decisions waiting on Steph
+## Steph's rulings (12-17)
 
-a. Replacement reserve money at the sale: assume it is all spent on the
-   building unless capital items are entered (recommended; today's result),
-   or always return the unspent balance.
-b. When an OM states a reserve: use the larger of the OM's figure and the
-   organization's standard (recommended), the OM's figure, or always the
-   standard.
-c. Build order: OM double-count fix first (small), then the per-loan bond
-   reserve fund, then the replacement reserve balance (recommended).
+- "For OMs, the reserves are going to depend on the financing structure.
+  I've yet to see an OM offer a reserve, so I think it's safe to say we're
+  acquiring the building at 0 reserves and it must be built out of debt
+  proceeds. If OM does offer reserves acquired as part of purchase price, we
+  can use those." So: every reserve balance starts at $0 at closing and is
+  funded from the loans; a reserve account that an OM says transfers with
+  the purchase would be the opening balance (none seen yet; not read today).
+- a. Replacement reserve money at the sale: assume it is all spent on the
+  building unless capital items are entered. Agreed.
+- b. When an OM states a yearly reserve: the larger of the OM's figure and
+  the organization's standard. Agreed.
+- c. Build order: Steph does not mind. Claude's order below.
+
+## Build order and status
+
+1. BUILT 12-17 (not yet released): a reserve line is never an operating
+   expense; it raises the deal's per-unit reserve to the larger figure.
+   `app/services/replacement_reserve.py`, used by the import step, the OM
+   build and the OM merge (a deal built earlier gets its old reserve expense
+   line taken out by the next merge). Review page carries a one-line note.
+   Tests in `tests/api/test_om_build.py` and `tests/api/test_om_merge.py`.
+   FINANCIAL_MODEL "CapEx Reserve" and section 3 corrected.
+   Limits: no unit count -> the line stays an expense; cloning a deal resets
+   the per-unit figure to the standard; deals already built keep their
+   double count until a merge or a hand edit (no data migration: Steph said
+   earlier they do not care about historic deals).
+2. OPEN: bond reserve fund per loan (proposal 6): sized on that loan's own
+   payments, funded from that loan's proceeds (Steph: "built out of debt
+   proceeds"), earns interest, released when that loan is paid off. Replaces
+   the one deal-wide "Operating Reserve" tick from 2.27 for bond deals.
+3. OPEN: replacement reserve balance (proposal 4), opening balance $0;
+   capital items drawn from it; nothing returned unless items are entered.
+4. OPEN, small: OM reading captures the three reserve facts (proposal 1)
+   and the NOI-basis flag on the review page (proposal 3). A reserve account
+   that transfers with the purchase would be read here.

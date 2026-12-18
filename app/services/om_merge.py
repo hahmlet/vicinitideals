@@ -29,6 +29,8 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from app.services import replacement_reserve
+
 # ---------------------------------------------------------------------------
 # The same property
 # ---------------------------------------------------------------------------
@@ -500,7 +502,14 @@ async def compare(session: Any, job: Any, opportunity: Any, project: Any,
     """Every number of ``job``'s reading that differs from the deal's."""
     from sqlalchemy import select
 
-    from app.models.deal import IncomeStream, OperatingExpenseLine, Scenario, UseLine, is_percent_of_income
+    from app.models.deal import (
+        IncomeStream,
+        OperatingExpenseLine,
+        OperationalInputs,
+        Scenario,
+        UseLine,
+        is_percent_of_income,
+    )
     from app.models.email_ingest import InboundEmail
 
     reading = await _reading(session, job.id)
@@ -528,7 +537,10 @@ async def compare(session: Any, job: Any, opportunity: Any, project: Any,
     )).scalars().all()
     book = _Book(session, project, occupancy,
                  empty=not streams and all(is_percent_of_income(e) for e in expenses),
-                 management_pct=management_pct)
+                 management_pct=management_pct,
+                 inputs=(await session.execute(
+                     select(OperationalInputs).where(OperationalInputs.project_id == project.id)
+                 )).scalar_one_or_none())
     units = [s for s in streams if _is_unit(s)]
     _compare_units(out, book, [_stream_line(s) for s in units], reading, before)
     _compare_amounts(out, book, "income", [_stream_line(s) for s in streams if not _is_unit(s)], reading, before)
@@ -666,8 +678,11 @@ class _Book:
 
     phases = ("lease_up", "stabilized")
 
-    def __init__(self, session: Any, project: Any, occupancy: Any, *, empty: bool, management_pct: Any = 0):
+    def __init__(self, session: Any, project: Any, occupancy: Any, *, empty: bool, management_pct: Any = 0,
+                 inputs: Any = None):
         self.session, self.project, self.occupancy = session, project, occupancy
+        #: The deal's inputs row: holds the per-unit replacement reserve.
+        self.inputs = inputs
         self.management_pct = Decimal(str(management_pct or 0))
         #: The first OM's lines were never imported: none was "left out".
         self.empty = empty
@@ -708,6 +723,12 @@ class _Book:
         else:
             deal.ref.amount_fixed_monthly = round(om.amount / 12, 2)
             deal.ref.amount_per_unit_monthly = deal.ref.unit_count = None
+
+    def set_reserve(self, figure: Decimal) -> None:
+        from app.services import replacement_reserve
+
+        if replacement_reserve.raise_to(self.inputs, figure):
+            self.session.add(self.inputs)
 
     async def settle_management(self) -> None:
         """An empty deal's first expenses: its own fee, or the standard percent."""
@@ -858,9 +879,14 @@ def _compare_amounts(out: Comparison, book: _Book, kind: str, deal: list[Line],
     section = "expenses" if kind == "expense" else "income"
     new = om_lines(reading, kind)
     past = om_lines(before, kind, found_only=False)
+    # A reserve line is not an expense: it speaks for the deal's per-unit
+    # replacement reserve (FOLLOWUPS 290), so it is never paired with a line.
+    reserve = _reserve_lines(book, new) if kind == "expense" else []
+    if reserve:
+        new = [o for o in new if o not in reserve]
     # A statement with expenses and no other income says there is none; a
     # price flyer with neither says nothing.
-    speaks = bool(new) or (kind == "income" and bool(om_lines(reading, "expense")) and bool(past))
+    speaks = bool(new or reserve) or (kind == "income" and bool(om_lines(reading, "expense")) and bool(past))
     pairs = pair(deal, new, _OTHER_KEYS) if speaks else [(d, None) for d in deal]
     if kind == "expense" and new and not deal:
         _offer_standard_management(out, book, new)
@@ -886,8 +912,11 @@ def _compare_amounts(out: Comparison, book: _Book, kind: str, deal: list[Line],
         elif d and speaks and _percent(d) is None:
             by_hand = _hand_line(d, past, _OTHER_KEYS)
             total["line"] = f"{kind}:{d.ref.id}:gone"
+            gone = "not in it: take it out"
+            if reserve and replacement_reserve.is_reserve(d.kind):
+                gone = "counted in the replacement reserve: take it out"
             out.changes.append(Change(
-                total["line"], section, d.name, _money(d.amount), "not in it: take it out",
+                total["line"], section, d.name, _money(d.amount), gone,
                 ticked=not by_hand, by_hand=by_hand, apply=lambda d=d: book.remove(kind, d),
             ))
         elif o:
@@ -898,6 +927,25 @@ def _compare_amounts(out: Comparison, book: _Book, kind: str, deal: list[Line],
                 apply=lambda o=o: book.add(kind, o),
             ))
         out.totals.append(total)
+    if reserve:
+        figure = replacement_reserve.per_unit(
+            sum((o.amount for o in reserve), Decimal(0)), replacement_reserve.unit_count(book.project, book.inputs))
+        now = replacement_reserve.current(book.inputs)
+        if figure is not None and figure > now:
+            out.changes.append(Change(
+                "reserve:per_unit", section, "Replacement reserve, per unit a year", _money(now), _money(figure),
+                ticked=True, note="from the OM's reserve line; not an operating expense",
+                apply=lambda: book.set_reserve(figure),
+            ))
+        else:
+            out.same += 1
+
+
+def _reserve_lines(book: _Book, new: Sequence[Line]) -> list[Line]:
+    """The OM's reserve lines, when the deal can hold them as a per-unit figure."""
+    if book.inputs is None or replacement_reserve.unit_count(book.project, book.inputs) <= 0:
+        return []
+    return [o for o in new if replacement_reserve.is_reserve(o.kind)]
 
 
 async def apply(comparison: Comparison, ticked: set[str]) -> list[Change]:

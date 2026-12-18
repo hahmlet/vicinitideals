@@ -368,3 +368,47 @@ async def test_an_om_without_a_fee_leaves_the_standard_line_alone(session):
     _text, ticks = await _merge_as_shown(session, user, opp, project, new)
     assert "expense:management" not in ticks
     assert [line[1] for line in await _management(session, pid)] == ["pct_egi"]
+
+
+async def test_a_reserve_line_moves_to_the_per_unit_reserve(session):
+    """FOLLOWUPS 290: a deal built before the fix carries the OM's reserve as
+    an expense. A newer OM takes that line out and raises the per-unit
+    reserve instead (the engine counts 8 units on this deal)."""
+    org, user, opp, _scen, project, first = await _deal(session)
+    said = json.dumps({"label": "Reserves", "amount": 6000.0, "category": "CapEx Reserve"})
+    session.add_all([
+        OperatingExpenseLine(project_id=project.id, label="CapEx Reserve", annual_amount=Decimal(6000),
+                             notes="Reserves", escalation_rate_pct_annual=Decimal(3),
+                             active_in_phases=["lease_up", "stabilized"]),
+        EmailDealSuggestion(inbound_email_id=first.id, field_path="om_expense_9", suggested_value=said,
+                            printed_value=said, source_type="om_reader", source_state="boxed",
+                            source_task_id="t-first", source_page=1),
+    ])
+    await session.commit()
+    pid = project.id
+    new = await _new_om(session, org, expenses=[
+        ("Insurance", 9000.0, "Insurance"), ("RE Taxes", 41000.0, "Property Tax"),
+        ("Reserves", 12000.0, "CapEx Reserve")])
+    old_line = (await session.execute(select(OperatingExpenseLine.id).where(
+        OperatingExpenseLine.project_id == pid, OperatingExpenseLine.label == "CapEx Reserve"))).scalar_one()
+    page, ticks = await _merge_as_shown(session, user, opp, project, new)
+    assert ticks[f"expense:{old_line}:gone"] is True and ticks["reserve:per_unit"] is True
+    assert "counted in the replacement reserve: take it out" in page
+    assert not any(k.startswith("expense:new:reserves") for k in ticks)
+    labels = set((await session.execute(select(OperatingExpenseLine.label).where(
+        OperatingExpenseLine.project_id == pid))).scalars())
+    assert "CapEx Reserve" not in labels
+    per_unit = (await session.execute(select(OperationalInputs.capex_reserve_per_unit_annual).where(
+        OperationalInputs.project_id == pid))).scalar_one()
+    assert per_unit == Decimal(1500)
+
+    # Said again, nothing is left to change about the reserve.
+    for row in (org, user):
+        await session.refresh(row)
+    again = await _om(session, org, at=T0 + timedelta(days=8), acquisition_cost="3950000", year_built="1979",
+                      unit_count="30", units=[("1 Bed 1 Bath", 10, 1250.0), ("2BR/1BA", 20, 1475.0)],
+                      expenses=[("Insurance", 9000.0, "Insurance"), ("RE Taxes", 41000.0, "Property Tax"),
+                                ("Reserves", 12000.0, "CapEx Reserve")])
+    await session.refresh(user)
+    text = (await _call(session, user, "GET", f"/ui/deals/email/{again.id}/merge", {})).text
+    assert not any("reserve" in k for k in _ticks(text))

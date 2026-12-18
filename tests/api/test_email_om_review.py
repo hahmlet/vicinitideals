@@ -374,6 +374,7 @@ async def test_review_page_lists_unit_and_expense_lines(session):
     # Amount not found on its page: shown, but unticked.
     assert 'name="om_expense_2__on" value="1" >' in body
     assert 'id="om-exp-total"' in body
+    assert 'data-testid="om-reserve-note"' in body  # a reserve line is not an expense (FOLLOWUPS 290)
 
 
 @pytest.mark.asyncio

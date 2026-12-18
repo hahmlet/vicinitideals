@@ -400,6 +400,7 @@
         </tr>
         {% endfor %}
         <tr class="om-lines-total"><td></td><td>Total of ticked lines</td><td id="om-exp-total"></td><td></td><td></td></tr>
+        <tr data-testid="om-reserve-note"><td></td><td colspan="4" style="font-size:12px;color:var(--text-muted)">A line in the CapEx Reserve category is not added to the deal as an expense. It sets the deal's replacement reserve per unit: the larger of the OM's figure and your standard.</td></tr>
       </table>
       {% endif %}
       {% if om_income %}

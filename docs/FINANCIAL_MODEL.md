@@ -1779,8 +1779,11 @@ denominator). When the closed form does not converge cleanly the
 solver falls back to `newton_solve.solve_principal_for_dscr` with
 both reserves recomputed per pass.
 
-**Unused at end of model.** OR is held; released as part of the
-exit cash flow at payoff.
+**Unused at end of model.** By default the unspent Operating Reserve is
+neither drawn nor handed back (the last loan in the stack is simply drawn
+for less). It is borrowed in full at closing and handed back at the sale
+only when a loan carries the "reserve returned at payoff" tick (section
+2.27).
 
 **Sizing rule (Dec 2026, FOLLOWUPS 250 B; alembic 0155).**
 `OperationalInputs.operation_reserve_sizing`:
@@ -2771,6 +2774,24 @@ capex_reserve = (
 **Plain English.** Per-unit annual CapEx reserve × unit count / 12, escalated by the expense growth rate, applied in operational phases only. This is a below-the-NOI-line deduction that reduces distributable cash but does not hit the P&L NOI figure.
 
 **Why below-NOI and not an OpEx line?** CapEx reserves are a cash deduction, not an accounting expense. The distinction matters for DSCR (calculated on NOI, which excludes CapEx) vs. cash-on-cash returns (calculated on distributable cash, which includes CapEx).
+
+**What the code does (checked Dec 2026).** The reserve is its own line, not
+an OpEx line, but the engine's NOI is after it:
+`noi = EGI - OpEx - CapEx Reserve` (section 6). Loan sizing and coverage
+therefore already see the reserve.
+
+**A reserve line in an OM or imported pro forma (Dec 2026, FOLLOWUPS 290).**
+A line read into the "CapEx Reserve" category is never written as an
+operating expense, because that took the reserve twice (once as OpEx, once
+here). Its yearly total divided by the unit count becomes
+`capex_reserve_per_unit_annual` when that is larger than the figure the deal
+already has (the organization's standard on a new deal); a smaller OM figure
+changes nothing. The import step, the OM one-click build and the OM merge
+all go through `app/services/replacement_reserve.py`. With no unit count the
+line stays an expense, as before. The reserve money is still not tracked as
+a balance: the building is bought with none, and nothing is returned at the
+sale unless capital items are entered (not built yet). Cloning a deal resets
+the per-unit figure to the organization's standard (`force_type1_on_existing`).
 
 ---
 

@@ -235,3 +235,27 @@ async def test_a_built_deal_is_calculated(session, caplog):
     )).scalars().first()
     assert out is not None and out.noi_stabilized is not None and out.noi_stabilized > 0
     assert out.total_project_cost is not None and out.total_project_cost >= 2_450_000
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("printed", "per_unit"), [("9,600", 400), ("2,400", 250)])
+async def test_an_om_reserve_line_sets_the_per_unit_reserve_and_is_no_expense(session, printed, per_unit):
+    """FOLLOWUPS 290, Steph 12-17: the reserve is taken once, below NOI, at the
+    larger of the OM's figure (here over 24 units) and the standard ($250)."""
+    _org, user, row = await _seed(session)
+    reserve = {"om_expense_2__on": "1", "om_expense_2__label": "Replacement Reserves",
+               "om_expense_2__amount": printed, "om_expense_2__category": "CapEx Reserve"}
+    with patch("app.api.routers.models.compute_model_cashflows", AsyncMock()):
+        resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {},
+                           data=_form(build="1", template_id="", offer_date=OFFER, **reserve))
+    assert resp.status_code == 303, resp.text
+    _row, project = await _built(session, row.id)
+    inputs = (await session.execute(
+        select(OperationalInputs).where(OperationalInputs.project_id == project.id)
+    )).scalar_one()
+    assert float(inputs.capex_reserve_per_unit_annual) == per_unit
+    opex = {e.label: e for e in (await session.execute(
+        select(OperatingExpenseLine).where(OperatingExpenseLine.project_id == project.id)
+    )).scalars()}
+    assert "CapEx Reserve" not in opex
+    assert float(opex["Real Estate Taxes"].annual_amount) == 31200
