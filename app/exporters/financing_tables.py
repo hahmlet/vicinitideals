@@ -165,6 +165,9 @@ def _how_paid(src: dict) -> str:
     share = _num(terms.get("share_pct"))
     of = "of the cash all the junior loans share" if terms.get("share_of") == "pool" else "of the cash that reaches it"
     what = "interest only" if terms.get("pays") == "interest" else "interest, then principal"
+    fund = src.get("reserve_fund")
+    if isinstance(fund, dict) and fund.get("pays_interest"):
+        what += "; its reserve fund pays the interest first, until it is used up"
     return f"From leftover cash: {share:g}% {of}, {what}" if share is not None else f"From leftover cash, {what}"
 
 

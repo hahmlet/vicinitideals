@@ -1199,6 +1199,14 @@ async def test_debt_drawer_sets_a_loans_own_reserve_fund(
     assert src["reserve_fund"] == {"amount": 428625.0}
     assert 'data-testid="rf-amount" value="428625"' in await drawer()
 
+    # The fund can pay the loan's interest instead of being held; off until ticked.
+    assert 'data-testid="rf-pays-interest"' in await drawer()
+    src = await save(payments_section="1", source_rf_months="12", source_rf_pays_interest="1")
+    assert src["reserve_fund"] == {"months": 12.0, "pays_interest": True}
+    html = await drawer()
+    assert html.split('data-testid="rf-pays-interest"')[1].split(">")[0].strip().endswith("checked")
+    assert (await save(payments_section="1", source_rf_months="12"))["reserve_fund"] == {"months": 12.0}
+
     # Both boxes blank: no fund.
     assert "reserve_fund" not in await save(payments_section="1", source_rf_months="", source_rf_amount="")
 

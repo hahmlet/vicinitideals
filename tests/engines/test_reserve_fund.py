@@ -11,7 +11,10 @@ from types import SimpleNamespace
 import pytest
 
 from app.engines.cashflow import _release_reserve_funds
-from app.engines.reserve_fund import LABEL_SUFFIX, RELEASE_SUFFIX, ReserveFund, read_reserve_fund
+from app.engines.equity_flows import Funder, equity_series, interest_base, leftover_cash_terms
+from app.engines.reserve_fund import (
+    LABEL_SUFFIX, RELEASE_SUFFIX, ReserveFund, fund_paying_interest, read_reserve_fund,
+)
 from app.models.cashflow import PeriodType
 
 D = Decimal
@@ -120,3 +123,85 @@ def test_the_operating_reserve_held_with_a_loan_returns_when_that_loan_is_refina
 
     assert run("refinance") == {"Operating Reserve — deposit held": 0, "Operating Reserve — handed back": 5}
     assert run("sale") == {"Operating Reserve — deposit held": 0, "Operating Reserve — handed back": 9}
+
+
+# ---------------------------------------------------------------------------
+# A fund that pays the loan's interest (capitalized interest on a junior bond)
+# ---------------------------------------------------------------------------
+
+JUNIOR = {"amount": 1000, "interest_rate_pct": 12, "leftover_cash": {"pays": "interest"}}
+
+
+def test_a_fund_that_pays_interest_is_read_and_sized() -> None:
+    fund = read_reserve_fund({"reserve_fund": {"months": 12, "pays_interest": True}})
+    assert fund.as_dict() == {"months": 12.0, "pays_interest": True}
+    # The mark alone is no fund; off is the default.
+    assert read_reserve_fund({"reserve_fund": {"pays_interest": True}}) is None
+    assert read_reserve_fund({"reserve_fund": {"months": 12}}).pays_interest is False
+
+    pays = {**JUNIOR, "reserve_fund": {"months": 6, "pays_interest": True}}
+    assert fund_paying_interest(pays, D("1000")) == D("60")          # six months at 12%
+    assert fund_paying_interest(pays, D("250")) == D("15")           # one property's share
+    held = {**JUNIOR, "reserve_fund": {"months": 6}}
+    assert fund_paying_interest(held, D("1000")) == D("0")           # held and handed back, as before
+    set_amount = {**JUNIOR, "reserve_fund": {"amount": 80, "pays_interest": True}}
+    assert fund_paying_interest(set_amount, D("1000")) == D("80")
+    assert fund_paying_interest(set_amount, D("250")) == D("20")
+
+
+def _junior(fund: str = "0", cap: str = "1000", issued_in_full: bool = False) -> Funder:
+    return Funder(kind="capped", cap=D(cap), payoff_fraction=D("1"),
+                  leftover=leftover_cash_terms(JUNIOR), fund_left=D(fund), issued_in_full=issued_in_full)
+
+
+def test_the_fund_pays_the_interest_until_it_is_used_up() -> None:
+    """$10 of interest a month. A $25 fund pays two and a half months of it;
+    the owner keeps that cash, and cash pays the rest as before."""
+    ncf = [D("-1000"), D("100"), D("100"), D("100"), D("2000")]
+    plain = equity_series(list(ncf), [_junior(), Funder(kind="equity")], 4)
+    assert plain == [D("0"), D("80"), D("90"), D("90"), D("990")]
+
+    loan = _junior("25")
+    funded = equity_series(list(ncf), [loan, Funder(kind="equity")], 4)
+    assert funded == [D("0"), D("100"), D("95"), D("90"), D("990")]
+    assert sum(funded) - sum(plain) == D("25") == loan.paid_from_fund and loan.fund_left == D("0")
+
+
+def test_what_is_left_in_the_fund_counts_against_the_payoff() -> None:
+    loan = _junior("100")
+    ncf = [D("-1000"), D("100"), D("100"), D("100"), D("2000")]
+    got = equity_series(ncf, [loan, Funder(kind="equity")], 4)
+    # Five months of interest from the fund; the $50 left pays down the $1,000.
+    assert got == [D("0"), D("100"), D("100"), D("100"), D("1050")]
+    assert loan.paid_from_fund == D("100")
+
+
+def test_bonds_issued_in_full_are_charged_on_the_whole_amount_from_the_start() -> None:
+    """A junior drawn in two steps. Ordinarily interest runs on what is
+    drawn ($4 the first month); issued in full, on all $1,000 ($10)."""
+    ncf = [D("-400"), D("-600"), D("100"), D("2000")]
+    drawn = equity_series(list(ncf), [_junior(), Funder(kind="equity")], 3)
+    issued = equity_series(list(ncf), [_junior(issued_in_full=True), Funder(kind="equity")], 3)
+    assert drawn == [D("0"), D("0"), D("76"), D("990")]
+    assert issued == [D("0"), D("0"), D("70"), D("990")]
+    # Principal repaid from cash comes off the base either way.
+    assert interest_base(True, D("1000"), D("1000"), D("900")) == D("900")
+    assert interest_base(True, D("1000"), D("400"), D("400")) == D("1000")
+    assert interest_base(False, D("1000"), D("400"), D("400")) == D("400")
+
+
+def test_a_fund_that_pays_interest_is_not_handed_back() -> None:
+    types = [PeriodType.acquisition, PeriodType.stabilized, PeriodType.exit]
+    junior = _loan("Junior", "acquisition", "sale")
+    junior.source = {**JUNIOR, "reserve_fund": {"months": 12, "pays_interest": True}}
+    senior = _loan("Senior", "acquisition", "sale")
+    # The mark means nothing on a loan with scheduled payments: still handed back.
+    senior.source = {"amount": 5000, "reserve_fund": {"months": 6, "pays_interest": True}}
+    lines = [
+        SimpleNamespace(source_capital_module_id=junior.id, label=f"Junior{LABEL_SUFFIX}", amount=D("120")),
+        SimpleNamespace(source_capital_module_id=senior.id, label=f"Senior{LABEL_SUFFIX}", amount=D("300")),
+    ]
+    rows, items = _rows(types), []
+    series = [r.net_cash_flow for r in rows]
+    assert _release_reserve_funds(uuid.uuid4(), [junior, senior], lines, rows, series, items, []) == D("300")
+    assert [i.label for i in items] == [f"Senior{RELEASE_SUFFIX}"]

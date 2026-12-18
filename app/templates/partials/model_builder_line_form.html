@@ -1105,7 +1105,7 @@ function ulTimingChanged(val) {
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
         <input type="checkbox" name="source_reserve_returned_at_payoff" value="1" data-testid="reserve-returned"
                {% if src.get('reserve_returned_at_payoff') %}checked{% endif %}>
-        This loan is issued in full at closing (bonds): the operating reserve is held with it and handed back when the loan is paid off (sale or refinance), and interest paid from the budget is set aside in cash at closing
+        This loan is issued in full at closing (bonds): the operating reserve is held with it and handed back when the loan is paid off (sale or refinance), interest paid from the budget is set aside in cash at closing, lease-up rent is not swept to principal, and a loan paid from leftover cash is charged interest on its whole amount from the start
       </label>
       {# This loan's own reserve fund (FOLLOWUPS 290). #}
       {%- set _rf = src.get('reserve_fund') if src.get('reserve_fund') is mapping else {} -%}
@@ -1121,6 +1121,11 @@ function ulTimingChanged(val) {
                    data-testid="rf-amount" value="{{ _rf.get('amount') | int if _rf.get('amount') is not none else '' }}" placeholder="replaces the months">
           </label>
         </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
+          <input type="checkbox" name="source_rf_pays_interest" value="1" data-testid="rf-pays-interest"
+                 {% if _rf.get('pays_interest') %}checked{% endif %}>
+          The fund pays this loan's interest from the start until it is used up (a loan paid from leftover cash only); nothing comes back at payoff
+        </label>
         <div class="form-hint">Money raised with this loan at closing and set aside for it alone, such as a bond's debt service reserve fund. It shows as a cost line named after the loan, so the financing is sized to raise it, and it comes back when the loan is paid off (sale or refinance). Months are counted on the loan's largest year of payments; for a loan paid from leftover cash, on its interest. Leave both blank for none.</div>
       </details>
     </div>

@@ -258,6 +258,8 @@ def parse_reserve_fund_form(form) -> dict:
         value = _fd(str(form.get(f"source_rf_{key}") or "").replace(",", "").replace("$", "").strip())
         if value is not None:
             raw[key] = float(value)
+    if form.get("source_rf_pays_interest"):
+        raw["pays_interest"] = True
     fund = read_reserve_fund({"reserve_fund": raw})
     return fund.as_dict() if fund is not None else {}
 

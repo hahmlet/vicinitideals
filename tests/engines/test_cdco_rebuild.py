@@ -15,8 +15,8 @@ own page. The financing is the sketch's:
   interest and fees from the budget while it is converted, a letter of
   credit fee until it converts at the end of lease-up.
 - Junior bonds at 7% for the rest, shared by all three, paid interest
-  only from 75% of the leftover cash, with a year of interest held in
-  reserve. One loan here: the sketch splits it by who holds it (up to
+  only from 75% of the leftover cash, with a year of interest raised
+  with them and spent on their first year of interest. One loan here: the sketch splits it by who holds it (up to
   $1.5M from other parties, the sellers the rest), on the same terms.
 - The $72,000 Energy Trust grant; $150,000 of operating reserve; closing
   costs at 4.5% of the senior bonds; property tax at $0 (Steph's rule).
@@ -39,21 +39,22 @@ WHAT COMES OUT, against the sketch's "about" figures:
 | Closing costs | $620,000 | $622,481 |
 | Senior interest and fees a year, interest only | $726,000 | $726,227 |
 | Coverage on all the debt, year 2 | 1.32x to 1.43x | 1.38x |
+| Leftover cash to the owner, year 2 | $379K | $378,894 |
 | Leftover cash to the owner, year 3 / 5 / 10 | $421K / $507K / $748K | $424K / $511K / $752K |
 
 KNOWN DIFFERENCES (each one a choice the sketch made, not a fault):
-- Year 1 and year 2 leftover cash is lower here ($73K and $327K against
-  $233K and $379K). The sketch pays the Tower's whole first year of
-  interest from the budget and the junior's first year of interest from
-  its reserve. Here the Tower's interest comes from the budget only
-  until lease-up starts (then from its rent), and the junior's reserve
-  is held and handed back at the end, so the junior is paid from cash
-  from the first year. Ten-year total: $5.07M against $5.2M.
+- Year 1 leftover cash is higher here ($302K against $233K): v6 charges
+  the Alcoves nine months of property tax in year 1, carried at $0 here
+  (about $150,000 more NOI), and the Tower's interest comes from the
+  budget only until lease-up starts, then from its rent (about $80,000
+  less). Ten-year total: $5.35M against $5.2M.
 - Tower interest in the budget: $114,137 of interest plus $44,386 of
   yearly fees (seven months) plus a $32,105 lease-up reserve, against
-  the sketch's "about $250,000" for one year.
-- v6 charges the Alcoves nine months of property tax in year 1; carried
-  at $0 here, so year 1 NOI is about $150,000 higher than v6's.
+  the sketch's "about $250,000" for one year. The last test here pays
+  the Tower's interest from the budget through lease-up, as the sketch
+  words it: $211,968 of interest and $82,432 of fees, the junior grows
+  to $4.15M to raise them, and the Tower's lease-up rent stays with the
+  deal (bonds take no paydown from it).
 - The asset management fee is 0.5% of the cash handed out here; v6
   takes 0.5% of collected income (about $7,000 a year more).
 - On the site's own rules (income at closing, not next year's) the
@@ -154,7 +155,7 @@ def _operations(project_id, name: str) -> list:
     ]
 
 
-async def _seed(session: AsyncSession) -> dict:
+async def _seed(session: AsyncSession, budget_interest_until: str = "operation_lease_up") -> dict:
     org, user = await seed_org(session)
     opp = await seed_opportunity(session, org, user, name="CDC of Oregon rebuild")
     dm, inputs, income, opex = await seed_deal_model_with_financials(session, opp, user)
@@ -206,7 +207,7 @@ async def _seed(session: AsyncSession) -> dict:
         "Senior bonds, the Tower (forward)", 2,
         {"schedule": [
             {"label": "Interest from the budget", "carry_type": "interest_reserve",
-             "duration": {"type": "milestone", "milestone_key": "operation_lease_up"}, "rate_pct": 4.5},
+             "duration": {"type": "milestone", "milestone_key": budget_interest_until}, "rate_pct": 4.5},
             {"label": "Interest only", "carry_type": "io_only", "duration": {"type": "remainder"},
              "rate_pct": 4.5}]},
         **senior, hold_term_years=9, ltv_pct=85,
@@ -217,7 +218,7 @@ async def _seed(session: AsyncSession) -> dict:
         conversion={"at": "operation_stabilized", "dscr_min": 1.25, "pay_down": True})
     junior = loan("Junior bonds", 3, {"carry_type": "io_only"}, auto_size=True, interest_rate_pct=7.0,
                   finance_cost_pct=0, tax_status="tax_exempt", leftover_cash=dict(POOL),
-                  reserve_fund={"months": 12})
+                  reserve_fund={"months": 12, "pays_interest": True}, reserve_returned_at_payoff=True)
     grant = CapitalModule(
         scenario_id=dm.id, label="Energy Trust grant", vehicle_type=VehicleType.grant.value,
         stack_position=4, source={"amount": "72000", "auto_size": False},
@@ -315,7 +316,7 @@ async def test_the_sketchs_sources_and_uses_come_out_of_the_engine(session: Asyn
     assert _near(all_uses, 17_900_000, "0.5")
 
     # The sketch's cost lines: closing costs, the operating reserve, a year
-    # of junior interest held in reserve.
+    # of junior interest raised with the junior bonds.
     closing = sum(v for u in uses.values() for k, v in u.items() if k.endswith("Total Finance Costs"))
     assert _near(closing, 620_000, 1)
     assert sum(u["Operating Reserve"] for u in uses.values()) == 150_000
@@ -338,19 +339,30 @@ async def test_the_sketchs_yearly_cash_comes_out_of_the_engine(session: AsyncSes
         r for r in yearly["available"] if r["kind"] == "scheduled_loans")["by_year"]]
     assert _near(scheduled[3], 726_000, "0.1")
 
-    # The junior is paid its full 7% from the leftover cash, on every dollar of it.
+    # The junior's first year of interest comes out of the year of interest
+    # raised with it (nothing from cash); from year 2 it is paid its full
+    # 7% from the leftover cash, on every dollar of it, and nothing of the
+    # fund comes back at the sale.
     junior = _paid(yearly, JUNIOR)
-    assert abs(junior[3] - amount[JUNIOR] * D("0.07")) < 3
+    a_year = amount[JUNIOR] * D("0.07")
+    assert junior[0] == 0 and abs(junior[1] - a_year) < 3 and abs(junior[3] - a_year) < 3
+    assert not [k for k in b["items"] if k[1].endswith("Reserve Fund released")]
+    assert abs(junior[-1] - amount[JUNIOR] - a_year * 2 / 12) < 3   # the sale: par and its two months
 
-    # Leftover cash to the owner: the sketch's $421K, $507K and $748K in
-    # years 3, 5 and 10. (Years 1 and 2 differ: see the module note.)
+    # Leftover cash to the owner: the sketch's $379K, $421K, $507K and
+    # $748K in years 2, 3, 5 and 10. (Year 1 differs: see the module note.)
     owner = _paid(yearly, "Owner")
+    assert _near(owner[1], 379_000, "0.5")
     assert _near(owner[2], 421_000, 2) and _near(owner[4], 507_000, 2) and _near(owner[9], 748_000, 2)
     assert _near(sum(owner[:10]), 5_200_000, 4)
 
-    # Coverage on all the debt in year 2: between the sketch's 1.32x and 1.43x.
+    # Coverage on all the debt in year 2: between the sketch's 1.32x and
+    # 1.43x. In year 1 the junior's interest is paid by its fund, so only
+    # the senior loans' payments are due from the properties.
+    rows = {r["kind"]: r for r in yearly["coverage"]["rows"]}
     through = next(r for r in yearly["coverage"]["rows"] if r["label"] == f"Through {JUNIOR}")
     assert D("1.32") <= D(through["by_year"][1]) <= D("1.43")
+    assert through["due_by_year"][0] == rows["scheduled"]["due_by_year"][0]
 
     # The Tower converts when lease-up ends and passes the permanent
     # lender's test; the letter of credit fee is charged only until then.
@@ -368,3 +380,32 @@ async def test_the_sketchs_yearly_cash_comes_out_of_the_engine(session: AsyncSes
     # Every loan is repaid in full at the sale.
     for label in (ALCOVES, TOWER):
         assert abs(_paid(yearly, label)[-1] - amount[label]) < 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_towers_lease_up_rent_stays_with_the_deal(session: AsyncSession) -> None:
+    """The sketch's wording: the Tower's whole first year of interest paid
+    from the budget, lease-up included. Bonds take no paydown from lease-up
+    rent, so that rent stays in the cash flow (an ordinary construction
+    loan's is swept to principal)."""
+    b = await _seed(session, budget_interest_until="operation_stabilized")
+    uses, yearly = b["uses"], b["yearly"]
+
+    # About a year of the Tower's interest and fees is in its budget.
+    in_budget = uses["Tower"]["Interest Reserve"] + uses["Tower"][f"{TOWER} \u2014 Fees During Construction"]
+    assert _near(in_budget, 294_000, 1)
+    assert _near(b["amount"][JUNIOR], 4_150_000, 1)
+
+    # No rent is swept away, and the Tower pays nothing on its loan in year 1.
+    assert not [k for k in b["items"] if "Sweep" in k[1]]
+    lease_up = [r for r in b["rows"]["Tower"]
+                if str(getattr(r.period_type, "value", r.period_type)) == "lease_up"]
+    assert lease_up and all(D(str(r.net_cash_flow)) == D(str(r.noi)) for r in lease_up[1:])
+    assert sum(max(D(str(r.noi)), D(0)) for r in lease_up) > 90_000   # what a sweep would have taken
+
+    # Every dollar of the costs is put in; nothing is left undrawn.
+    all_uses = sum(sum(u.values()) for u in uses.values())
+    put_in = D(next(r for r in yearly["available"] if r["kind"] == "put_in")["total"])
+    assert abs(put_in - all_uses) < 3
+

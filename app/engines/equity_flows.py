@@ -45,6 +45,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
+from app.engines.reserve_fund import fund_paying_interest
+
 ZERO = Decimal("0")
 _CENT = Decimal("0.01")
 _TWELVE = Decimal("12")
@@ -184,6 +186,23 @@ def leftover_cash_budget(
     return _cents(cash * terms.share)
 
 
+def interest_base(issued_in_full: bool, amount: Decimal, funded: Decimal, owed: Decimal) -> Decimal:
+    """The principal a leftover-cash loan is charged interest on this month:
+    what it has funded and not been repaid (``owed``); for bonds issued in
+    full at closing (``source.reserve_returned_at_payoff`` on the loan), its
+    whole ``amount`` less what has been repaid, from the first month, drawn
+    or not (the proceeds sit in the project fund; the holders are owed
+    interest on all of them)."""
+    if not issued_in_full:
+        return owed
+    return max(owed, amount - (funded - owed))
+
+
+def fund_pays(fund_left: Decimal, owed: Decimal) -> Decimal:
+    """What a loan's own interest fund pays toward ``owed`` this month."""
+    return max(ZERO, min(fund_left, owed))
+
+
 def leftover_cash_payment(
     principal: Decimal, interest: Decimal, cash: Decimal, terms: LeftoverCashTerms,
     pool_start: Decimal | None = None, taken: Decimal = ZERO,
@@ -225,6 +244,12 @@ class Funder:
     # Running totals paid from leftover cash before the sale.
     paid_from_cash: Decimal = field(default=ZERO)
     fee_paid: Decimal = field(default=ZERO)
+    # The loan's own fund that pays its interest (reserve_fund.pays_interest):
+    # what is left in it, and what it has paid.
+    fund_left: Decimal = field(default=ZERO)
+    paid_from_fund: Decimal = field(default=ZERO)
+    # Bonds issued in full at closing: interest runs on the whole amount.
+    issued_in_full: bool = False
 
 
 def equity_series(
@@ -281,10 +306,16 @@ def equity_series(
         for f in funders:
             if f.leftover is not None:
                 f.interest_owed = leftover_cash_accrue(
-                    f.principal_owed, f.interest_owed, f.leftover)
+                    interest_base(f.issued_in_full, f.cap, f.funded, f.principal_owed),
+                    f.interest_owed, f.leftover)
                 if f.leftover.fee is not None and f.funded > ZERO:
                     f.fee_owed += f.leftover.fee.due_in_month(f.fee_months)
                     f.fee_months += 1
+                # Its own fund pays the interest first, without touching cash.
+                from_fund = fund_pays(f.fund_left, f.interest_owed)
+                f.interest_owed -= from_fund
+                f.fund_left -= from_fund
+                f.paid_from_fund += from_fund
         if not is_exit and eq > ZERO:
             # The month's leftover cash, before any loan is paid from it.
             pool_start, taken = eq, ZERO
@@ -311,7 +342,12 @@ def equity_series(
                 if f.kind == "equity":
                     continue
                 if f.leftover is not None:
-                    eq -= (f.principal_owed + f.interest_owed) * f.payoff_fraction
+                    # What is left in its own fund counts against the payoff.
+                    owed = f.principal_owed + f.interest_owed
+                    credit = fund_pays(f.fund_left, owed)
+                    f.fund_left -= credit
+                    f.paid_from_fund += credit
+                    eq -= (owed - credit) * f.payoff_fraction
                     f.principal_owed = ZERO
                     f.interest_owed = ZERO
                     if f.fee_owed > ZERO and f.leftover.fee is not None:
@@ -388,6 +424,8 @@ def funders_in_stack_order(
             funders.append(Funder(
                 kind="capped", cap=cap, leftover=terms,
                 payoff_fraction=Decimal("1") if exit_type in LEFTOVER_REPAID_EXIT_TYPES else ZERO,
+                fund_left=fund_paying_interest(src, cap),
+                issued_in_full=bool(src.get("reserve_returned_at_payoff")),
             ))
             continue
         funders.append(Funder(

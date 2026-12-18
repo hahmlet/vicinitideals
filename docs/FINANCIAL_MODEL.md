@@ -1775,13 +1775,31 @@ all non-exit costs less the short months, read before either booking, so
 interest the short months already paid for (lease-up interest met from the
 later draws) is not set aside twice. No marked loan: nothing changes.
 
+**Lease-up rent while interest is paid from the budget (Dec 2026).** For
+an ordinary construction loan the reserves spec sweeps lease-up NOI "to
+principal" in the months its interest is pre-funded (`LUR Sweep to
+Principal`, a cash outflow; the Interest Reserve itself never leaves the
+cash flow, so the two roughly offset). Bonds take no paydown from rent,
+and with a loan marked the pre-funded interest has already left in cash at
+closing, so the sweep would take the rent a second time (the CDC of Oregon
+rebuild: $98,253 of the Tower's lease-up rent gone). With a loan marked on
+the property there is no sweep: the rent stays in the cash flow and
+reaches the junior loans and the owner like any other month's.
+
+**A marked loan paid from leftover cash (Dec 2026).** Ordinarily such a
+loan is charged interest on what it has funded so far, and as the last
+loan in the stack it funds as the costs fall due. Bonds issued at closing
+owe interest on every dollar from the first month, drawn or not (the
+proceeds sit in the project fund). With the mark on the junior loan
+itself, `interest_base` charges it on its whole amount less any principal
+repaid, from the first month (the waterfall and the equity series alike).
+At the sale it is still repaid what it funded. Pair it with a reserve
+fund that pays its interest (2.28) to carry it through construction.
+
 **Not modelled.** Other reserves (lease-up, deficit) are not returned.
-`cumulative_cash_flow` (the capital balance) is left as it was. Lease-up
-income in months whose interest is pre-funded is swept "to principal" by
-the reserves spec (`LUR Sweep to Principal`), but a loan on a typed payment
-schedule is repaid from that schedule, which does not know the sweep: keep
-such a loan's pre-funded interest to the months before lease-up (as the
-ready-made new-construction template does) until that is built.
+`cumulative_cash_flow` (the capital balance) is left as it was. The
+proceeds waiting in the project fund earn nothing here (float earnings
+are their own setting).
 
 **CDC of Oregon rebuild.** `tests/engines/test_cdco_rebuild.py` enters the
 working structure of `freddie-ce-bible/11-cdco-v6-financing-sketch.md`
@@ -1790,9 +1808,9 @@ commitment, one junior loan across all three, a grant) with generic
 settings and reads the engine's sizing, closing costs and yearly cash back
 against the sketch. Its module note lists what matches and what differs.
 
-**In the app:** debt drawer → Amount → "The operating reserve is held with
-this loan...". Presets and templates keep it; the bond template marks its
-senior bonds.
+**In the app:** debt drawer → Amount → "This loan is issued in full at
+closing (bonds)...". Presets and templates keep it; the bond templates
+mark their senior bonds only.
 
 ### 2.28 A reserve fund held for one loan (Dec 2026, FOLLOWUPS 290)
 
@@ -1846,12 +1864,34 @@ whole loan: each property's line is `amount x its share of the loan`
 (evenly until the loan has an amount), so the lines add up to the figure
 entered. The split follows the shares, so it settles one pass after they do.
 
+**A fund that pays the loan's interest (Dec 2026).** `"pays_interest":
+true` on a loan paid from leftover cash turns the fund into capitalized
+interest (the CDC of Oregon sketch: "a year of junior interest" raised with
+the junior bonds and spent on their first year). Sized and raised exactly
+as above. Then, each month, right after the loan's interest is charged,
+the fund pays what is owed (`fund_pays`) until it is used up, ahead of and
+outside the leftover cash: the loan takes nothing from the pool in those
+months, so the cash goes on to the loans behind it and the owner. Interest
+the fund pays is not counted as due from the property in the all-debt
+coverage rows (as a senior loan's interest paid from the budget is not).
+Nothing is handed back at payoff (`_release_reserve_funds` skips it); what
+is still in the fund at the sale counts against what the loan is owed.
+Same rule in the waterfall (`ModuleState.fund_left`) and the equity series
+(`Funder.fund_left`), both from `fund_paying_interest`. Off by default; on
+a loan with scheduled payments the mark does nothing (its interest is
+pre-funded on its payment schedule instead). Tests:
+`tests/engines/test_reserve_fund.py`, `tests/engines/test_cdco_rebuild.py`.
+
 **Not modelled.** The fund earns nothing. It never covers an operating
 shortfall or a missed payment (restricted cash). It is not paid down as
-the loan amortizes.
+the loan amortizes. A fund that pays interest and is not used up when its
+loan is forgiven (not repaid) at the sale is not handed back. On a loan
+several properties share, a set-amount fund that pays interest is credited
+in full in each property's own levered return (the deal's is right).
 
 **In the app:** debt drawer → Amount → "A reserve fund held for this
-loan" (months, or a set amount). Presets and templates keep the months and
+loan" (months, or a set amount, and a tick for a fund that pays the loan's
+interest). Presets and templates keep the months and the tick and
 drop the dollar amount (one deal's figure). The bond template gives each
 mezzanine series a year of interest, as a placeholder.
 

@@ -578,15 +578,27 @@ AFTER THAT, in order:
    as issued in full at closing (the tick that already holds the
    operating reserve) now also sets that interest aside in cash at
    closing; no marked loan, nothing changes (FINANCIAL_MODEL 2.27).
-   FOUND, NOT FIXED (open): (a) lease-up income in months whose interest
-   is pre-funded is swept "to principal" and leaves the cash flow, but a
-   loan on a typed payment schedule is repaid from that schedule, which
-   ignores the sweep (on the Tower with a full year pre-funded: $98,253
-   gone). The template and the rebuild keep pre-funded interest to the
-   months before lease-up, which avoids it. (b) A junior's year of
-   interest "reserved" is held and handed back at the end, not spent on
-   its first year's interest as the sketch has it; there is no setting
-   for a junior whose first year is paid from its own reserve. (c) The
+   STEPH 12-18 (fourth question): "Close the two gaps". BUILT 12-18, not
+   yet released: (a) with a loan marked as issued in full at closing,
+   lease-up rent is no longer swept "to principal" while interest is paid
+   from the budget (it took $98,253 of the Tower's rent with a full year
+   pre-funded; bonds take no paydown from rent); (b) a reserve fund can
+   now pay its loan's interest (`reserve_fund.pays_interest`, a tick in
+   the drawer, off by default): spent month by month from the start,
+   nothing handed back; and, found on the way, (b2) a junior marked as
+   issued in full at closing is charged interest on its whole amount from
+   the first month, not as it is drawn (bondholders are owed it on every
+   dollar; about $27,000 short in year 1 here). With all three the
+   rebuild's year 2 leftover cash is $378,894 against the sketch's $379K
+   (was $327K), and year 1 is $302K against $233K (property tax at $0
+   adds about $150,000; the Tower's interest comes from rent once
+   lease-up starts). FINANCIAL_MODEL 2.27, 2.28. NOT CHANGED: both bond
+   templates. Their junior bonds are not marked and carry no fund that
+   pays interest, so a new-construction deal made from the template
+   still charges its junior as it is drawn (a question for Steph:
+   should the templates' junior bonds be issued at closing with their
+   construction-period interest raised up front?).
+   STILL OPEN: (c) The
    site sizes on income at closing; the sketch sized the Alcoves on next
    year's (about 4% more senior): which year the lender uses is a lender
    question. (d) "All costs" for a value limit counts the lease-up
@@ -594,4 +606,4 @@ AFTER THAT, in order:
    closing costs. (e) The asset management fee is a percent of cash
    handed out, not of collected income.
    NEXT, if wanted: `12-cdco-v6-plus-p4.md` (the 68-unit new building
-   added), and fixing (a) and (b).
+   added); the template question above.

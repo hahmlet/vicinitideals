@@ -1033,7 +1033,13 @@ async def _compute_project_cashflow(
     # Pre-compute monthly interest for IR-carry loans that extend through lease-up.
     # Passed to _compute_period so income covers interest in those months rather
     # than sending it to equity while the IR pool draws separately.
-    _ir_lease_up_monthly = _sum_ir_lease_up_interest(capital_modules, phases)
+    # Bonds issued in full at closing (a loan marked reserve_returned_at_payoff)
+    # cannot take a paydown, and their pre-funded interest is set aside in
+    # cash at closing: lease-up income stays in the cash flow, no sweep.
+    _ir_lease_up_monthly = (
+        ZERO if _reserve_holding_loan(capital_modules) is not None
+        else _sum_ir_lease_up_interest(capital_modules, phases)
+    )
 
     # Reserve labels already drawn — prevents re-firing when a use_line's phase
     # maps to multiple period_types (e.g. "operation" → lease_up + stabilized).
@@ -3090,6 +3096,10 @@ def _release_reserve_funds(
         held = _q(_to_decimal(line.amount)) if line is not None else ZERO
         if held <= ZERO:
             continue
+        src = getattr(m, "source", None) or {}
+        fund = _read_reserve_fund(src)
+        if fund is not None and fund.pays_interest and _leftover_cash_terms(src) is not None:
+            continue  # spent on the loan's interest (waterfall, equity series), not handed back
         row = _payoff_row(m, capital_modules, cash_flow_rows, phases)
         row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + held)
         idx = cash_flow_rows.index(row)
