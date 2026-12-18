@@ -10467,3 +10467,79 @@
   source: coordinator call 2026-12-15 (rel19-fix move reader, finding 1)
   encoded_in:
     - flats/ingest/foundation_cap.py
+
+- id: 2026-12-17-judged-at-a-legal-position
+  kind: ruling
+  date: 2026-12-17
+  scope: {}
+  question: >-
+    Where the planted strip beside the driveway, or a home's front steps,
+    does not fit with the building where the screen first puts it, but does
+    fit with the building at another legal position on the same lot, is the
+    lot red, yellow or green? (The rel20 lost-green read's question: 7 lots
+    RED on the strip and 12 greens RED on steps landing on the driveway,
+    with other positions that keep both clear. Steph's 2026-12-07 answer,
+    2026-12-07-no-drive-as-placed-red, covered only a driveway that cannot
+    reach the street.)
+  ruling: >-
+    COORDINATOR CALL 2026-12-17 (not a Steph ruling; Steph may overrule).
+    The screen asks whether the fixed building CAN be placed legally on the
+    lot, so any legal position counts. If a legal position on the lot keeps
+    the planted strip and the front steps clear, the lot is judged at that
+    position, and the drawing shows it.
+  effect: >-
+    Before a RED stands on the planted strip (DRIVE_STRIP) or on steps that
+    land on the drive to the street (foundation_stair_room, a landing of kind
+    "drive"), the fit's other placements are tried: the strip by
+    flats.ingest.quadfit.strip_drive_placed, the steps by the passing-plan
+    search (flats.ingest.passing_plan.drive_landed). A placement is kept only
+    on its own whole screen, and for the strip only where its own drawn
+    court, lane and drive keep the strip; the lot's stored drawing is the
+    placement used, with no extra flag. Where no placement passes, the RED
+    stands. A plan with no lane drawn is not moved for the strip. An L court
+    refused only on its steps asks for the next L the same way. If Steph
+    answers yellow or green-with-a-note, the kept placement takes that
+    colour or note in those two functions.
+  source: coordinator call 2026-12-17 (rel20 lost-green read, F2 and U1; lane lost-green-fix)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/ingest/passing_plan.py
+
+- id: 2026-12-17-tight-fit-covers-planted-strip
+  kind: ruling
+  date: 2026-12-17
+  scope: {}
+  question: >-
+    A building may miss its fit by up to half a foot and still be GREEN with
+    a flag (2026-09-25-tight-fit-green), and a door's steps may miss by up to
+    half a foot (2026-12-14-steps-inch-not-a-failure). Where the code's
+    planted strip is designed into the plan (the 2026-12-05 planted-strip
+    rulings) and the drawn court, lane or drive stands inside it by half a
+    foot or less, is the lot GREEN or YELLOW? (rel20 held 24 such greens
+    YELLOW, 12 of them printed "short by 0.0 ft".)
+  ruling: >-
+    COORDINATOR CALL 2026-12-17 (not a Steph ruling; Steph may overrule).
+    The 6-inch tolerance covers the planted strip: a strip up to 0.5 ft short
+    is GREEN with the note PARKING-STRIP-TIGHT, on Steph's
+    2026-09-25-tight-fit-green and 2026-12-14-steps-inch-not-a-failure.
+  effect: >-
+    flats.ingest.quadfit.strip_drive_checked: paving that prints at the
+    strip's width meets it (under 0.05 ft short, no flag); short by 0.5 ft or
+    less, the lot keeps its colour and carries PARKING-STRIP-TIGHT (severity
+    1, below the yellow line, as FIT-TIGHT). The half foot is shared
+    (2026-12-15-steps-and-fit-share-the-half-foot): where the fit's own miss,
+    or a door's steps already standing on that paving, plus the strip's miss
+    pass 0.5 ft, the lot is YELLOW (PARKING-STRIP-DRIVE) as before. Not
+    measurable stays YELLOW; short by more than 0.5 ft stays RED once
+    2026-12-17-judged-at-a-legal-position has tried the other placements.
+    Applies wherever a zone designs the strip in
+    (parking_lot_line_buffer_binds): today Washington County unincorporated,
+    Hillsboro, Tualatin and Gladstone whole, and named zones of Clackamas
+    County unincorporated, Oregon City, Wood Village and Forest Grove. If
+    Steph answers YELLOW, drop the note's branch in strip_drive_checked.
+  source: coordinator call 2026-12-17 (rel20 lost-green read, F1; lane lost-green-fix)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/config/flags.yaml
+    - flats/config/reason_cites.yaml
+    - app/api/routers/ui_flats.py

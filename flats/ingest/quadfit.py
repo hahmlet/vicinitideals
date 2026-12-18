@@ -12553,8 +12553,10 @@ DRIVE_STRIP_FLAG = "PARKING-STRIP-DRIVE"
 #: flag) and ``2026-12-14-steps-inch-not-a-failure``; the strip is part of
 #: the fit (``2026-12-05-planted-strip-designed-in-*``). That the 6-inch
 #: tolerance, ruled for the building's fit, covers the planted strip is a
-#: coordinator call (2026-12-17), not a ruling of Steph's; Steph can overrule
-#: it. Below the yellow line, as FIT-TIGHT is: the colour does not move.
+#: coordinator call (2026-12-17, rulings.yaml
+#: ``2026-12-17-tight-fit-covers-planted-strip``), not a ruling of Steph's;
+#: Steph can overrule it. Below the yellow line, as FIT-TIGHT is: the colour
+#: does not move.
 DRIVE_STRIP_TIGHT_FLAG = "PARKING-STRIP-TIGHT"
 #: Paving that prints at the strip's width meets it: the figures are printed
 #: to a tenth of a foot, and a plan drawn at 5.0 ft off the line meets a 5 ft
@@ -12660,7 +12662,9 @@ def strip_drive_placed(
     it; the drive-strip-firsttry hand-off left this open, "revisit if the
     move-reader finds such lots").
 
-    A coordinator call, not a ruling of Steph's: the screen asks whether the
+    A coordinator call, not a ruling of Steph's (2026-12-17, rulings.yaml
+    ``2026-12-17-judged-at-a-legal-position``; Steph may overrule): the
+    screen asks whether the
     fixed building CAN be placed legally on the lot, so any legal position
     counts, and moving the building to keep the strip is as legitimate as
     the moves the fire route, the flatter spot and the drive's gap already
@@ -12852,7 +12856,8 @@ def strip_drive_checked(s: Screened, lot: QuadfitLot, policy: SlackPolicy | None
             DRIVE_STRIP_TIGHT,
             source=(
                 f"{got.words()}: short by {got.short_ft:.1f} ft, inside the fit's {tol:g} ft tolerance "
-                f"(Steph, rulings.yaml 2026-09-25-tight-fit-green, 2026-12-14-steps-inch-not-a-failure, {ruled})"
+                "(coordinator call, rulings.yaml 2026-12-17-tight-fit-covers-planted-strip, on Steph's "
+                f"2026-09-25-tight-fit-green and 2026-12-14-steps-inch-not-a-failure; {ruled})"
             ),
         )
 

@@ -155,7 +155,8 @@ def drive_landed(s: Any) -> bool:
     length, where the drive would pass the end wall and miss every door
     (rel20 move read, U1: 12 greens and about 37 yellows RED; a sideways move
     clear of the steps found on 8 of the 12). A coordinator call, not a
-    ruling of Steph's (2026-12-17): any legal position on the lot counts, so
+    ruling of Steph's (2026-12-17, rulings.yaml
+    ``2026-12-17-judged-at-a-legal-position``): any legal position on the lot counts, so
     the fit's other placements are tried before such a plan is RED. Read
     where the plan stands and where it first stood (``first_hits``): the
     room search may have moved it off the drive and onto something else."""
