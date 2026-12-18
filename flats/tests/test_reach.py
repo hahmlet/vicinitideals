@@ -577,3 +577,76 @@ def test_the_store_follows_the_code_and_marks_a_lot_it_can_no_longer_describe(wo
     unit = new_index.by_key["screen.py:narrow"]
     ran = trace.unpack(store.lots.set_index("TLID").loc["N1", "s"])
     assert unit.gid0 in ran
+
+
+def test_a_control_lot_the_base_bridge_never_screened_is_set_aside(world, tmp_path: Path) -> None:
+    """rel20b: 1,497 of 6,022 control lots were ones the assign answers without the bridge
+    (outside the UGB, institutional, ...). They are in no base bridge, so the check sets them
+    aside instead of failing as "not screened"."""
+    repo, base, store, lots, before = world
+    lots = pd.concat([lots, pd.DataFrame([{"TLID": "GHOST", "place": "or/x/city", "zone": "R5", "colour": "red",
+                                           "screened": True}])], ignore_index=True)
+    out = tmp_path / "scope"
+    reach.write_scope(out, lots, Reach(), ["N1", "N2", "GHOST"], base=base, new=base, declared=False)
+    whole = _bridge(tmp_path / "base", before)
+    partial = _bridge(tmp_path / "partial", before)
+    found = reach.check(out, whole, partial)
+    assert found["not_in_base"] == ["GHOST"] and found["control"] == 2 and not found["not_screened"]
+    assert reach.main(["check", "--scope", str(out), "--base", str(whole), "--partial", str(partial)]) == 0
+
+
+def _assign(path: Path, lots: pd.DataFrame, bridge: Path | None) -> Path:
+    path.mkdir(parents=True)
+    frame = lots.rename(columns={"place": "layer_id"}).assign(jurisdiction=lambda f: f["layer_id"])
+    # The assign answers every lot; it measured ("fits") only the ones the bridge screened.
+    frame["fits"] = [True] * len(frame)
+    frame.drop(columns=["screened"]).to_parquet(path / "lots.parquet", index=False)
+    (path / "meta.json").write_text(json.dumps({"bridge_dir": str(bridge) if bridge else None}), encoding="utf-8")
+    return path
+
+
+def test_the_control_is_drawn_only_from_lots_the_base_bridge_screened(world, tmp_path: Path) -> None:
+    repo, base, store, lots, before = world
+    many = pd.DataFrame([{"TLID": f"L{i:03d}", "place": "or/x/city", "zone": "R5", "colour": "yellow",
+                          "screened": True} for i in range(60)])
+    screened = {f"L{i:03d}" for i in range(0, 60, 3)}
+    bridge = _bridge(tmp_path / "bridge", {t: ("yellow", 0) for t in screened})
+    (repo / "Lot Analysis" / "quadfit").mkdir(parents=True)
+    (repo / "Lot Analysis" / "quadfit" / "rules.py").write_text("X = 1\n", encoding="utf-8", newline="\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "rules")
+    head = _git(repo, "rev-parse", "HEAD")
+    (repo / "Lot Analysis" / "quadfit" / "tests").mkdir()
+    (repo / "Lot Analysis" / "quadfit" / "tests" / "test_rules.py").write_text("def test(): pass\n", encoding="utf-8",
+                                                                             newline="\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "a quadfit test")
+    new = _git(repo, "rev-parse", "HEAD")
+    args = ["scope", "--base", head, "--new", new, "--repo", str(repo), "--sample", "12"]
+    # By the assign's meta.json bridge_dir.
+    assert reach.main([*args, "--assign", str(_assign(tmp_path / "a1", many, bridge)), "--out", str(tmp_path / "s1")]) == 0
+    control = (tmp_path / "s1" / "control.txt").read_text(encoding="utf-8").split()
+    assert control and set(control) <= screened
+    # By --bridge-base, when the assign does not say.
+    assert reach.main([*args, "--assign", str(_assign(tmp_path / "a2", many, None)), "--out", str(tmp_path / "s2"),
+                       "--bridge-base", str(bridge)]) == 0
+    assert set((tmp_path / "s2" / "control.txt").read_text(encoding="utf-8").split()) <= screened
+
+
+def test_a_change_to_a_quadfit_test_alone_is_not_a_full_scan(world) -> None:
+    """rel21b went full for ``Lot Analysis/quadfit/tests/test_zone_mirror.py`` alone."""
+    repo, base, store, lots, _ = world
+    (repo / "Lot Analysis" / "quadfit" / "tests").mkdir(parents=True)
+    (repo / "Lot Analysis" / "quadfit" / "tests" / "test_zone_mirror.py").write_text("def test(): pass\n",
+                                                                                   encoding="utf-8", newline="\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "a quadfit test")
+    tested = _git(repo, "rev-parse", "HEAD")
+    got = reach.scope(repo, base, tested, lots, store=store, prober=_probe, log=lambda *_: None)
+    assert not got.everything and got.notes["changed"]["quadfit_files"] == []
+    (repo / "Lot Analysis" / "quadfit" / "rules.py").write_text("X = 1\n", encoding="utf-8", newline="\n")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "quadfit code")
+    coded = _git(repo, "rev-parse", "HEAD")
+    got = reach.scope(repo, tested, coded, lots, store=store, prober=_probe, log=lambda *_: None)
+    assert any("quadfit's own files changed" in why for why in got.everything)

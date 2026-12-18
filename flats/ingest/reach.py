@@ -7,7 +7,7 @@ back to a two-day full scan (FOLLOWUPS 244 part b, 283). This works the list
 out from the two commits and the last run::
 
     python -m flats.ingest.reach scope --base <commit the last run screened with> --new <commit to screen> \\
-        --assign /root/assign_last --store /root/reach_store --out /root/scope_new
+        --assign /root/assign_last --store /root/reach_store --out /root/scope_new [--bridge-base /root/bridge_last]
     FLATS_TRACE=1 python -m flats.ingest.quadfit ... --tlid-file /root/scope_new/scan.txt --out /root/bridge_part
     python -m flats.ingest.reach check --scope /root/scope_new --base /root/bridge_last --partial /root/bridge_part
     python -m flats.ingest.reach collect --bridge /root/bridge_part --store /root/reach_store --commit <new>
@@ -54,7 +54,10 @@ which the control sample is then the only check on.
 then never be left standing by a scope that missed it, which is the costly
 error. And every scoped scan screens a random control sample of the other
 lots outside the scope, drawn by place and colour with half of it from YELLOW
-lots. ``check`` compares their rows with the base run's: any difference is a
+lots, and only from lots the base bridge screened (``--bridge-base``, by
+default the assign's ``bridge_dir``: the assign also answers lots the bridge
+never screens, which a control cannot compare; ``check`` sets any such lot
+aside). ``check`` compares their rows with the base run's: any difference is a
 scope miss, the command fails, and the package is owed a full scan (with a
 hand-declared reach only a changed answer fails it; the rest is reported).
 :func:`full_due` says when a full scan is owed anyway. Nothing here screens a
@@ -1152,6 +1155,32 @@ def read_lots(path: Path) -> Any:
     return frame.drop(columns="_rank").reset_index(drop=True)
 
 
+def bridged(path: Path | None) -> set[str] | None:
+    """The lots a bridge folder's ``lots.parquet`` holds (the lots it screened), or None with no folder.
+
+    The assign answers lots the bridge never screens (outside the UGB,
+    institutional land, a county roll RED, a jurisdiction switched off); a
+    control lot must be one the bridge screens, or the check cannot compare it."""
+    if path is None:
+        return None
+    import pandas as pd
+
+    file = Path(path) / "lots.parquet" if Path(path).is_dir() else Path(path)
+    if not file.is_file():
+        raise SystemExit(f"no bridge lots.parquet at {file}")
+    return set(pd.read_parquet(file, columns=["TLID"])["TLID"].astype(str).str.rstrip())
+
+
+def bridge_base_of(assign: Path) -> Path | None:
+    """The bridge folder an assign folder was built from (its ``meta.json`` ``bridge_dir``), if it says."""
+    meta = Path(assign) / "meta.json"
+    if not meta.is_file():
+        return None
+    doc = json.loads(meta.read_text(encoding="utf-8"))
+    value = doc.get("bridge_dir") or (doc.get("assign") or {}).get("bridge_dir")
+    return Path(value) if value else None
+
+
 def control_sample(lots: Any, scope: set[str], *, size: int = CONTROL_LOTS, seed: int = 0) -> list[str]:
     """A random sample of the lots outside ``scope``, by place and colour.
 
@@ -1308,7 +1337,8 @@ def scope(
     inside = [(s, p[len(PACKAGE) + 1:]) for s, p in paths if p.startswith(PACKAGE + "/")]
     code = [p for _, p in inside if p.endswith(".py") and not p.startswith("tests/") and p not in trace.TOOLING]
     data = [(s, p) for s, p in inside if not p.endswith((".py", ".pyc")) and not p.startswith("tests/")]
-    quadfit = [p for _, p in paths if p.startswith(QUADFIT_PATHS) and not p.endswith(".md")]
+    # quadfit's own tests screen nothing: a change to one alone reaches no lot.
+    quadfit = [p for _, p in paths if p.startswith(QUADFIT_PATHS) and not p.endswith(".md") and "/tests/" not in p]
     reach.notes["changed"] = {"code_files": len(code), "data_files": len(data), "quadfit_files": quadfit}
     log(f"reach: {base[:10]}..{new[:10]}: {len(code)} code files, {len(data)} other package files, "
         f"{len(quadfit)} quadfit files changed")
@@ -1393,6 +1423,10 @@ def check(scope_dir: Path, base: Path, partial: Path) -> dict[str, Any]:
     b = pd.read_parquet(partial / "lots.parquet")
     for frame in (a, b):
         frame["_t"] = frame["TLID"].astype(str).str.rstrip()
+    # A control lot the base bridge never screened (assign answered it without
+    # a measurement) has nothing to compare: it is set aside, not a failure.
+    outside = control - set(a["_t"])
+    control = control - outside
     a, b = a[a["_t"].isin(control)], b[b["_t"].isin(control)]
     shared = [c for c in a.columns if c in b.columns and c != "_t"]
     left = {(r["_t"], r.get("design")): r for r in a.to_dict("records")}
@@ -1415,7 +1449,7 @@ def check(scope_dir: Path, base: Path, partial: Path) -> dict[str, Any]:
                           "before": str(left[key].get("colour")), "after": str(right[key].get("colour")),
                           "answer": bool(set(cols) & set(VERDICT_COLUMNS))})
     unscreened = sorted(control - ran)
-    return {"control": len(control), "moved": moves, "not_screened": unscreened,
+    return {"control": len(control), "not_in_base": sorted(outside), "moved": moves, "not_screened": unscreened,
             "answer_moves": [m for m in moves if m.get("answer", True)]}
 
 
@@ -1443,6 +1477,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     sc.add_argument("--input-lots", type=Path, help="one TLID a line: the lots the changed inputs touch")
     sc.add_argument("--packages-same", action="store_true")
     sc.add_argument("--sample", type=int, help="control sample size (default by rule)")
+    sc.add_argument("--bridge-base", type=Path,
+                    help="the base run's bridge folder: the control is drawn only from lots it screened "
+                         "(default: the assign meta.json's bridge_dir)")
     sc.add_argument("--seed", type=int, default=0)
     fu = sub.add_parser("full", help="a full scan that still leaves out the sleeping and on-hold lots (asleep.txt)")
     fu.add_argument("--assign", type=Path, required=True, help="the last finished assign folder")
@@ -1501,6 +1538,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         summary["control_answer_moves"] = len(got["answer_moves"])
         summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         (args.scope / "control_moves.json").write_text(json.dumps(got, indent=2, default=str), encoding="utf-8")
+        if got["not_in_base"]:
+            print(f"reach: {len(got['not_in_base']):,} control lots are not in the base bridge (never screened); set aside")
         if got["not_screened"]:
             print(f"reach: {len(got['not_screened']):,} control lots were not screened: the scan did not use scan.txt")
             return 2
@@ -1554,12 +1593,21 @@ def main(argv: Sequence[str] | None = None) -> int:
                   packages_same=args.packages_same)
     declared = declared or list(by_hand)
     skipped, slept = asleep.skipped(reach.lots, sweep=args.sweep)
-    known = set(lots.loc[lots["screened"], "TLID"]) - set(skipped)
+    # The control sample is drawn from lots a scan would screen: a lot the base
+    # bridge never screened, or one left out asleep, is not one.
+    base_bridge = args.bridge_base or (bridge_base_of(args.assign) if args.assign.is_dir() else None)
+    if base_bridge is not None and not base_bridge.exists():
+        raise SystemExit(f"the base bridge {base_bridge} is not there: pass --bridge-base")
+    screened = bridged(base_bridge)
+    drawable = lots[~lots["TLID"].isin(set(skipped)) & lots["screened"]]
+    if screened is not None:
+        drawable = drawable[drawable["TLID"].isin(screened)]
+    else:
+        print("reach: no base bridge known (--bridge-base): the control is drawn from the assign's screened lots")
+    known = set(drawable["TLID"])
     in_scope = set(reach.lots) & known
     size = args.sample if args.sample is not None else control_size(len(known - in_scope), declared=bool(declared))
-    # The control sample is drawn from lots a scan would screen: a lot left out asleep is not one.
-    control = [] if reach.everything else control_sample(lots[~lots["TLID"].isin(set(skipped))], in_scope, size=size,
-                                                         seed=args.seed)
+    control = [] if reach.everything else control_sample(drawable, in_scope, size=size, seed=args.seed)
     summary = write_scope(args.out, lots, reach, control, base=args.base, new=args.new, declared=bool(declared),
                           asleep=(skipped, slept))
     print(f"reach: {summary['kind']}: {summary['lots']:,} lots to screen of {summary['of']:,} "
