@@ -69,13 +69,14 @@ def test_the_flag_cites_the_yards_and_the_reason_has_words() -> None:
     from app.api.routers.ui_flats import _REASON_WORDS
     from flats.score.screen import ZONE_FLAGS
 
-    (quote,) = {v[3] for v in ZONE_FLAGS.values()}
+    gresham = {k: v for k, v in ZONE_FLAGS.items() if k[0] == GRESHAM}
+    (quote,) = {v[3] for v in gresham.values()}
     text = " ".join(ProvenanceStore().quote(quote).split())
     assert "LARGE LOT SUBDIVISION OPTION" in text
     assert "8,000 square feet" in text
     for printed in ("Interior side: 7.5 feet", "Street side wall: 15 feet", "Rear (no alley): 25 feet"):
         assert printed in text, printed
-    assert set(ZONE_FLAGS) == {(GRESHAM, "LDR-5"), (GRESHAM, "LDR-7")}
+    assert set(gresham) == {(GRESHAM, "LDR-5"), (GRESHAM, "LDR-7")}
     assert "GRESHAM_LARGE_LOT" in _REASON_WORDS
 
 

@@ -10467,3 +10467,52 @@
   source: coordinator call 2026-12-15 (rel19-fix move reader, finding 1)
   encoded_in:
     - flats/ingest/foundation_cap.py
+
+- id: 2026-12-18-gladstone-multifamily-five-plus
+  kind: ruling
+  date: 2026-12-18
+  scope:
+    county: clackamas
+    city: gladstone
+    zones: [C2, C3, MR]
+  question: >-
+    In Gladstone C-2, C-3 and MR a quadplex goes through design review
+    (17.80.021(1) exempts middle housing only, and 17.06.149 limits middle
+    housing to R-5 and R-7.2), and design review brings in chapter 17.44
+    (or/clackamas/gladstone/17.44.siting-design.txt#L23). 17.44.022
+    "Multi-household design standards" says "New multifamily buildings ...
+    shall be subject to the following design standards" (#L241-L245), among
+    them "(3) Roofs. ... Flat roofs shall not be permitted except in areas
+    where mechanical equipment is mounted" (#L287-L289). Does
+    "multifamily" reach the four-unit pod?
+  ruling: >-
+    COORDINATOR CALL 2026-12-18, not a Steph ruling; Steph may overrule.
+    "Multifamily" is read as multi-household: five or more. The code defines
+    a multi-household dwelling as housing for "five or more households"
+    (17.06.141, or/clackamas/gladstone/17.06.definitions.txt#L299-L304) and
+    defines the quadplex separately as "four attached or detached dwelling
+    units on a single lot" (17.06.145, #L333-L336); "multifamily" reads as
+    the pre-rename word for multi-household, the section's own title. But
+    no held Gladstone chapter defines "multifamily" (a grep of every stored
+    Gladstone text finds it only in 17.44.022 and the C-3 and LI accessory-use
+    lines, beside "single-family, two-family"), and an ordinary
+    reading (more than one household) would reach a quadplex, so this is a
+    judgement on an undefined term: GREEN + a flag (Steph 2026-10-15,
+    2026-10-15-clear-objective-green-flag; and 2026-09-29-definitions-literal,
+    "Four units are not five").
+  effect: >-
+    No colour moves. Every lot in Gladstone C2, C3 and MR carries
+    GLADSTONE-MULTIFAMILY-FLAT-ROOF (severity 2, below the yellow line):
+    "Gladstone 17.44 flat-roof ban: applies if 'multifamily' covers a
+    fourplex (undefined term; read as 5+)" (flats.score.screen ZONE_FLAGS).
+    At rel20 four lots are GREEN there, all C3 on the fourplex form:
+    22E19DA03600, 22E19DD02600, 22E20DB13201, 22E20AD05100. If Steph reads
+    "multifamily" as reaching a fourplex, the flat-roof ban binds the pod
+    (2026-10-21-pod-roof-flat) and those four go RED.
+  source: coordinator call 2026-12-18 (lane fg-leads-1218, design-catalog reach lead)
+  encoded_in:
+    - flats/score/screen.py
+    - flats/config/flags.yaml
+    - flats/config/reason_cites.yaml
+    - flats/config/jurisdictions/or/clackamas/gladstone.yaml
+    - app/api/routers/ui_flats.py

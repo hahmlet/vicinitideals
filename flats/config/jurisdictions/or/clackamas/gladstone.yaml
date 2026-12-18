@@ -1846,9 +1846,13 @@ code:
   # - 17.44.022 "Multi-household design standards" (#L241-L295), with its
   #   "Flat roofs shall not be permitted" (#L289), reaches "New multifamily
   #   buildings"; the code's multi-household dwelling is "five or more
-  #   households" (17.06.definitions.txt#L299-L303) and the quadplex is its own
-  #   defined type (#L333-L335). Four are not five (rulings.yaml
+  #   households" (17.06.definitions.txt#L299-L304) and the quadplex is its own
+  #   defined type (#L333-L336). Four are not five (rulings.yaml
   #   2026-09-29-definitions-literal), so the pod's flat roof is not refused here.
+  #   "Multifamily" itself is undefined, so the reading is a coordinator call
+  #   (rulings.yaml 2026-12-18-gladstone-multifamily-five-plus) and every C2, C3
+  #   and MR lot carries GLADSTONE-MULTIFAMILY-FLAT-ROOF below the yellow line
+  #   (flats.score.screen ZONE_FLAGS).
   # - 17.44.020(3)(a)(ii) a 5 ft setback beside a one-storey house for a building
   #   over 12 ft on a site of 0.5 acre or less (#L75-L83): MR and the C-3
   #   dwelling (MR's table) hold side 5 and rear 15, so it never binds there. C-2
