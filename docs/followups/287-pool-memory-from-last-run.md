@@ -19,4 +19,9 @@ rel20's second half with no dips).
 
 **Must not change:** answers; the memory rules themselves (only what they are fed).
 
-**Status:** offered to Steph 2026-12-17 with the 277 result.
+**Status:** Steph 2026-12-17 chose this over switching the 277 rule on ("teach the scan instead"), and to keep the
+raised slots (helpers lend laptop 14, predator 8, treehouse 6 from 12-17 22:40Z). BUILT a43d955ab on
+`flats/lot-memory-287` (branched from flats/lot-times-286): `LotTimes` keeps `peak_mb`; `LotBook.peak_gb` falls
+back to it x `STANDING_PEAK_MARGIN` 1.15; a lot timed without a peak keeps its old one. Peaks compared first
+(rel19 -> rel20: none grew by half; p99 1.10x over 4 GB, 1.27x under 1 GB). Live `/root/pool/lot_times.parquet`
+carries rel20's peaks. Left: gate and merge after 286; then read rel21's first hours (kills, dips) against rel20's.
