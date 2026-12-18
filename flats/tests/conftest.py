@@ -46,6 +46,13 @@ def _qualified_inputs_signature() -> tuple[int, int, int]:
 
 
 @pytest.fixture(autouse=True)
+def _no_standing_lot_times(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A machine whose shell names the standing lot times (FOLLOWUPS 286) must not
+    # have a test's fake lots folded into the real table.
+    monkeypatch.delenv("FLATS_LOT_TIMES", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _courts_as_drawn(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     if request.module.__name__.endswith("test_turns"):
         return

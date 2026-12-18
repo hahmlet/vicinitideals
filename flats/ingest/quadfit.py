@@ -17476,6 +17476,7 @@ def run(
     log: Any = print,
     pool: str | None = None,
     pool_slots: Mapping[str, int] | None = None,
+    lot_times: Path | None = None,
 ) -> Path:
     """Screen every lot and write ``lots.parquet``, ``meta.json``, ``summary.md``.
 
@@ -17720,6 +17721,10 @@ def run(
         cache=answers,
         step_deg=step_deg,
         log=log,
+        # What each lot cost in any earlier run (FOLLOWUPS 286, 287): the order lots
+        # are dealt in and the memory a chunk is admitted on; every lot timed
+        # here is folded back in at the end.
+        lot_times=lot_times,
         # The run lets go of each row once its lot is answered: on a 160k-lot
         # bound the rows were 10 GB the parent held to the end (FOLLOWUPS
         # 244). Nothing below reads them but their count.
@@ -17869,6 +17874,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--pool-slots", action="append", default=[],
         help="HOST=N: at most N workers on that machine (repeatable)",
     )
+    ap.add_argument(
+        "--lot-times",
+        type=Path,
+        help="the standing table of what each lot cost in any earlier run (FOLLOWUPS 286, 287): where this "
+        "run's book holds nothing, lots are dealt costliest first by its seconds and chunks admitted on its "
+        "peaks, and every lot timed is folded back in as the run ends (default: $FLATS_LOT_TIMES; neither, none)",
+    )
     args = ap.parse_args(argv)
     # A log sent to a file is written a line at a time, not when its buffer
     # fills: the 2026-12-16 run's file showed nothing for two hours.
@@ -17909,6 +17921,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         foundation_classes=args.foundation_classes,
         pool=args.pool,
         pool_slots=dict(_slot_cap(s) for s in args.pool_slots),
+        lot_times=args.lot_times,
     )
     return 0
 

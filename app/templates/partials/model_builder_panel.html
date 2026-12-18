@@ -1626,6 +1626,57 @@
   </div>
   {% endif %}
 
+  {# ── Where each year's cash goes (FOLLOWUPS 285) ── #}
+  {%- set _yc = outputs.yearly_cash if outputs and outputs.yearly_cash else none -%}
+  {% if _yc %}
+  {%- macro _yc_cell(v, strong=false) -%}
+    <td style="text-align:right;padding:5px 10px{% if strong %};font-weight:600{% endif %}">{% if v | float %}{% if (v | float) < 0 %}({{ (0 - (v | float)) | currency }}){% else %}{{ v | float | currency }}{% endif %}{% else %}—{% endif %}</td>
+  {%- endmacro -%}
+  <div style="margin-bottom:24px" data-testid="yearly-cash">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px">Where each year's cash goes</div>
+    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums">
+        <thead>
+          <tr style="background:var(--surface-2,#f8fafc)">
+            <th style="text-align:left;padding:6px 10px"></th>
+            {% for y in range(_yc.years) %}<th style="text-align:right;padding:6px 10px">Year {{ y + 1 }}</th>{% endfor %}
+            <th style="text-align:right;padding:6px 10px">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in _yc.available %}
+          <tr style="border-top:1px solid var(--border)" data-kind="{{ r.kind }}">
+            <td style="padding:5px 10px">{{ r.label }}</td>
+            {% for v in r.by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(r.total, true) }}
+          </tr>
+          {% endfor %}
+          <tr style="border-top:2px solid var(--border);font-weight:700" data-testid="yearly-cash-hand-out">
+            <td style="padding:6px 10px">Cash to hand out</td>
+            {% for v in _yc.hand_out_by_year %}{{ _yc_cell(v, true) }}{% endfor %}
+            {{ _yc_cell(_yc.hand_out_total, true) }}
+          </tr>
+          {% for r in _yc.paid %}
+          <tr style="border-top:1px solid var(--border)" data-kind="paid-{{ r.kind }}">
+            <td style="padding:5px 10px 5px 22px">{{ r.label }}</td>
+            {% for v in r.by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(r.total, true) }}
+          </tr>
+          {% endfor %}
+          {% if _yc.left_total | float %}
+          <tr style="border-top:1px solid var(--border);color:var(--text-muted)" data-testid="yearly-cash-left">
+            <td style="padding:5px 10px 5px 22px">Not handed out</td>
+            {% for v in _yc.left_by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(_yc.left_total, true) }}
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    <div class="text-small text-muted" style="margin-top:6px">From the last Calculate. Year 1 is the first twelve months from closing; the last year includes the sale. A loan with scheduled payments is paid in the "Scheduled loan payments" line and appears lower down only with its payoff at sale; a loan paid from leftover cash appears lower down with everything it was paid.</div>
+  </div>
+  {% endif %}
+
   {# ── Profit Waterfall ── #}
   <div style="margin-bottom:24px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">

@@ -160,6 +160,9 @@ class OperationalOutputs(Base):
     # and what it put in (FOLLOWUPS 285; app/engines/sponsor_earnings.py).
     # Written by the waterfall engine; None when there is nothing to show.
     sponsor_earnings: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # Where each projection year's cash goes, from NOI down to who was paid
+    # (FOLLOWUPS 285; app/engines/yearly_cash.py). Written by the waterfall.
+    yearly_cash: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     computed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )

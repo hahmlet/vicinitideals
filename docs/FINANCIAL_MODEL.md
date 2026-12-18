@@ -1512,8 +1512,13 @@ projection year, where months 0-11 are year 1 and the last year holds the sale):
 | Payments on a loan the sponsor holds | Waterfall payments (leftover-cash payments and the payoff) on a debt module with `source.held_by_sponsor: true` |
 | Owner's share of leftover cash and sale proceeds | The GP side's positive waterfall cash flows |
 
-**Paid in:** the owner's (GP) cash contributions by year, and the amount of
-each loan the sponsor holds (at closing). `net_total` = received total less
+**Paid in:** the owner's (GP) cash contributions by year, and what the
+waterfall drew on each loan the sponsor holds (at closing). The waterfall
+draws loans only for the months that run short, last loan last, so a loan
+at the bottom of the stack is drawn for less than its amount in Sources
+when the costs include money the cash flow never spends (an operating
+reserve larger than the shortfalls). The undrawn part earns no interest and
+is not repaid; the table says so in `notes`. `net_total` = received total less
 paid-in total, as shown (whole dollars).
 
 **Keys.** `years`, `received` and `paid_in` (rows of `label`, `kind`,
@@ -1537,6 +1542,31 @@ management fee before its tiers; the levered return series
 The two marks are ticks on a loan's edit form ("The sponsor or its
 affiliate holds this loan"; on the fee behind a junior loan, "This fee is
 paid to the sponsor or its affiliate"). Presets and templates keep them.
+
+### 2.25 Where each year's cash goes (Dec 2026, FOLLOWUPS 285)
+
+An output table, written by the waterfall engine with §2.24 to
+`OperationalOutputs.yearly_cash`. It reports the run; it changes no
+arithmetic. Builder: `app/engines/yearly_cash.py`. Years as in §2.24.
+
+**Top half, the cash there was** (rows `available`, every month added up):
+`noi` = NOI before the replacement reserve (`noi + capex_reserve`, since
+the cash flow's NOI is already after the reserve); `reserve`;
+`scheduled_loans` = the cash flow's debt service (scheduled payments and
+yearly fees, negative); `one_time` = a month's net cash flow beyond
+`noi - debt_service` (closing costs out, sale proceeds in, net of the
+payoffs the cash flow itself books); `put_in` = the months that ran short
+(negative net cash flow), covered by loans and owner cash; `found_money`.
+Rows that are zero every year are left out (NOI stays). Each year's column
+adds to `hand_out_by_year` = the months with cash left, plus found money.
+
+**Bottom half, who was paid** (rows `paid`, in the waterfall's order):
+`asset_mgmt_fee`, then each module the tiers paid (`loan` or `owner`), a
+`fee` behind a junior loan right after that loan, the `deferred_fee`. A
+scheduled loan appears here only with its payoff at sale. `left_by_year` =
+handed out less paid (zero when the last tier takes the remainder).
+
+**In the app:** Owner's profit panel → "Where each year's cash goes".
 
 ---
 
