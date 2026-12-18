@@ -373,7 +373,8 @@ async def test_an_om_without_a_fee_leaves_the_standard_line_alone(session):
 async def test_a_reserve_line_moves_to_the_per_unit_reserve(session):
     """FOLLOWUPS 290: a deal built before the fix carries the OM's reserve as
     an expense. A newer OM takes that line out and raises the per-unit
-    reserve instead (the engine counts 8 units on this deal)."""
+    reserve instead, over the rent roll's 30 units; the deal's unit count
+    (8 here, never matched to the rent roll) is made to follow it."""
     org, user, opp, _scen, project, first = await _deal(session)
     said = json.dumps({"label": "Reserves", "amount": 6000.0, "category": "CapEx Reserve"})
     session.add_all([
@@ -388,7 +389,7 @@ async def test_a_reserve_line_moves_to_the_per_unit_reserve(session):
     pid = project.id
     new = await _new_om(session, org, expenses=[
         ("Insurance", 9000.0, "Insurance"), ("RE Taxes", 41000.0, "Property Tax"),
-        ("Reserves", 12000.0, "CapEx Reserve")])
+        ("Reserves", 24000.0, "CapEx Reserve")])
     old_line = (await session.execute(select(OperatingExpenseLine.id).where(
         OperatingExpenseLine.project_id == pid, OperatingExpenseLine.label == "CapEx Reserve"))).scalar_one()
     page, ticks = await _merge_as_shown(session, user, opp, project, new)
@@ -400,7 +401,10 @@ async def test_a_reserve_line_moves_to_the_per_unit_reserve(session):
     assert "CapEx Reserve" not in labels
     per_unit = (await session.execute(select(OperationalInputs.capex_reserve_per_unit_annual).where(
         OperationalInputs.project_id == pid))).scalar_one()
-    assert per_unit == Decimal(1500)
+    assert per_unit == Decimal(800)   # 24,000 over 30 units, above the deal's 600
+    units = (await session.execute(select(OperationalInputs.unit_count_new).where(
+        OperationalInputs.project_id == pid))).scalar_one()
+    assert units == 30
 
     # Said again, nothing is left to change about the reserve.
     for row in (org, user):
@@ -408,7 +412,7 @@ async def test_a_reserve_line_moves_to_the_per_unit_reserve(session):
     again = await _om(session, org, at=T0 + timedelta(days=8), acquisition_cost="3950000", year_built="1979",
                       unit_count="30", units=[("1 Bed 1 Bath", 10, 1250.0), ("2BR/1BA", 20, 1475.0)],
                       expenses=[("Insurance", 9000.0, "Insurance"), ("RE Taxes", 41000.0, "Property Tax"),
-                                ("Reserves", 12000.0, "CapEx Reserve")])
+                                ("Reserves", 24000.0, "CapEx Reserve")])
     await session.refresh(user)
     text = (await _call(session, user, "GET", f"/ui/deals/email/{again.id}/merge", {})).text
     assert not any("reserve" in k for k in _ticks(text))

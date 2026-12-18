@@ -33,16 +33,49 @@ def _number(value: Any) -> Decimal:
         return Decimal("0")
 
 
-def unit_count(project: Any, inputs: Any) -> int:
-    """The units the engine multiplies the per-unit reserve by, else the unit mix's."""
-    for attr in ("unit_count_after_conversion", "unit_count_new", "unit_count_existing"):
-        n = int(getattr(inputs, attr, None) or 0) if inputs is not None else 0
-        if n > 0:
-            return n
+def rent_roll_units(project: Any) -> int:
     return sum(
         int(row.get("unit_count") or 0)
         for row in (getattr(project, "unit_mix", None) or []) if isinstance(row, dict)
     )
+
+
+def unit_count(project: Any, inputs: Any) -> int:
+    """The rent roll's units (the deal's unit count follows them), else the
+    count the engine multiplies the per-unit reserve by."""
+    units = rent_roll_units(project)
+    if units > 0:
+        return units
+    for attr in ("unit_count_after_conversion", "unit_count_new", "unit_count_existing"):
+        n = int(getattr(inputs, attr, None) or 0) if inputs is not None else 0
+        if n > 0:
+            return n
+    return 0
+
+
+async def set_unit_count(session: Any, project_id: UUID, units: int) -> None:
+    """The deal's unit count follows its rent roll. The engine multiplies
+    every per-unit figure (this reserve among them) by
+    ``OperationalInputs.unit_count_new``; an import that left it at zero
+    made each of them zero."""
+    from sqlalchemy import select  # noqa: PLC0415
+
+    from app.models.deal import OperationalInputs  # noqa: PLC0415
+
+    if units <= 0:
+        return
+    inputs = (await session.execute(
+        select(OperationalInputs).where(OperationalInputs.project_id == project_id)
+    )).scalar_one_or_none()
+    if follow_rent_roll(inputs, units):
+        session.add(inputs)
+
+
+def follow_rent_roll(inputs: Any, units: int) -> bool:
+    if inputs is None or units <= 0 or int(inputs.unit_count_new or 0) == units:
+        return False
+    inputs.unit_count_new = units
+    return True
 
 
 def per_unit(total: Any, units: int) -> Decimal | None:

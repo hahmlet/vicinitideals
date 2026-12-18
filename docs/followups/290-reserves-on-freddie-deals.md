@@ -112,6 +112,17 @@ Engine
    line taken out by the next merge). Review page carries a one-line note.
    Tests in `tests/api/test_om_build.py` and `tests/api/test_om_merge.py`.
    FINANCIAL_MODEL "CapEx Reserve" and section 3 corrected.
+   FOUND WHILE BUILDING, and it corrects the inventory above: on a deal
+   made by the import step or the OM one-click build the unit count
+   (`unit_count_new`) was never filled in, so units x the per-unit reserve
+   was $0. Such a deal took the reserve once (the OM's line, as an expense)
+   or not at all (no line in the OM), not twice. Fixed going forward: the
+   unit count follows the rent roll on import, build and merge. LIVE DEALS:
+   15 properties in rockwood-cdc have a rent roll and a unit count of 0 (4
+   built 12-17/12-18, 11 from June to October), so they carry no
+   replacement reserve. `app/scripts/backfill_unit_counts.py` fills the
+   count from the rent roll; each deal's numbers move at its next
+   Calculate. WAITS ON STEPH: run it or leave those deals.
    Limits: no unit count -> the line stays an expense; cloning a deal resets
    the per-unit figure to the standard; deals already built keep their
    double count until a merge or a hand edit (no data migration: Steph said

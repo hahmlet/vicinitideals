@@ -449,6 +449,7 @@ class Comparison:
     from_om: bool = True  # an earlier OM is behind this deal
     income_mode: str = "revenue_opex"
     after: list[Callable[[], Any]] = field(default_factory=list)  # once any change is written
+    after_rents: list[Callable[[bool], Any]] = field(default_factory=list)  # told if the rent roll changed
 
     @property
     def fingerprint(self) -> str:
@@ -542,6 +543,7 @@ async def compare(session: Any, job: Any, opportunity: Any, project: Any,
                      select(OperationalInputs).where(OperationalInputs.project_id == project.id)
                  )).scalar_one_or_none())
     units = [s for s in streams if _is_unit(s)]
+    out.after_rents.append(book.follow_unit_count)
     _compare_units(out, book, [_stream_line(s) for s in units], reading, before)
     _compare_amounts(out, book, "income", [_stream_line(s) for s in streams if not _is_unit(s)], reading, before)
     _compare_amounts(out, book, "expense", [_expense_line(project, e) for e in expenses], reading, before)
@@ -724,10 +726,20 @@ class _Book:
             deal.ref.amount_fixed_monthly = round(om.amount / 12, 2)
             deal.ref.amount_per_unit_monthly = deal.ref.unit_count = None
 
-    def set_reserve(self, figure: Decimal) -> None:
-        from app.services import replacement_reserve
+    def follow_unit_count(self, changed: bool = True) -> None:
+        """The deal's unit count follows its rent roll: after a change to
+        the rent roll, or when the count was never filled in."""
+        if self.inputs is None or (not changed and int(self.inputs.unit_count_new or 0) > 0):
+            return
+        if replacement_reserve.follow_rent_roll(self.inputs, replacement_reserve.rent_roll_units(self.project)):
+            self.session.add(self.inputs)
 
-        if replacement_reserve.raise_to(self.inputs, figure):
+    def set_reserve(self, total: Decimal) -> None:
+        """The OM's yearly reserve, as dollars a unit over the rent roll's
+        units (the unit count is made to match, or units x figure is off)."""
+        self.follow_unit_count()
+        figure = replacement_reserve.per_unit(total, replacement_reserve.unit_count(self.project, self.inputs))
+        if figure is not None and replacement_reserve.raise_to(self.inputs, figure):
             self.session.add(self.inputs)
 
     async def settle_management(self) -> None:
@@ -928,14 +940,14 @@ def _compare_amounts(out: Comparison, book: _Book, kind: str, deal: list[Line],
             ))
         out.totals.append(total)
     if reserve:
-        figure = replacement_reserve.per_unit(
-            sum((o.amount for o in reserve), Decimal(0)), replacement_reserve.unit_count(book.project, book.inputs))
+        yearly = sum((o.amount for o in reserve), Decimal(0))
+        figure = replacement_reserve.per_unit(yearly, replacement_reserve.unit_count(book.project, book.inputs))
         now = replacement_reserve.current(book.inputs)
         if figure is not None and figure > now:
             out.changes.append(Change(
                 "reserve:per_unit", section, "Replacement reserve, per unit a year", _money(now), _money(figure),
                 ticked=True, note="from the OM's reserve line; not an operating expense",
-                apply=lambda: book.set_reserve(figure),
+                apply=lambda: book.set_reserve(yearly),
             ))
         else:
             out.same += 1
@@ -960,6 +972,10 @@ async def apply(comparison: Comparison, ticked: set[str]) -> list[Change]:
     if any(c.section == "expenses" for c in taken):
         for step in comparison.after:
             await step()
+    if taken:
+        rents = any(c.section == "rents" for c in taken)
+        for step in comparison.after_rents:
+            step(rents)
     return taken
 
 

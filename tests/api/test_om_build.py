@@ -235,6 +235,14 @@ async def test_a_built_deal_is_calculated(session, caplog):
     )).scalars().first()
     assert out is not None and out.noi_stabilized is not None and out.noi_stabilized > 0
     assert out.total_project_cost is not None and out.total_project_cost >= 2_450_000
+    # The replacement reserve reaches the cash flow: 24 units x the standard
+    # $250 a year (before this the unit count stayed 0 and so did the reserve).
+    from app.models.cashflow import CashFlow
+
+    months = (await session.execute(
+        select(CashFlow.capex_reserve).where(CashFlow.scenario_id == project.scenario_id)
+    )).scalars().all()
+    assert max(months) >= 24 * 250 / 12
 
 
 @pytest.mark.asyncio
@@ -254,6 +262,8 @@ async def test_an_om_reserve_line_sets_the_per_unit_reserve_and_is_no_expense(se
         select(OperationalInputs).where(OperationalInputs.project_id == project.id)
     )).scalar_one()
     assert float(inputs.capex_reserve_per_unit_annual) == per_unit
+    # The unit count follows the rent roll, or units x the reserve is zero.
+    assert inputs.unit_count_new == 24
     opex = {e.label: e for e in (await session.execute(
         select(OperatingExpenseLine).where(OperatingExpenseLine.project_id == project.id)
     )).scalars()}

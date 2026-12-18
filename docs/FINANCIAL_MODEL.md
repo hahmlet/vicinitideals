@@ -2818,7 +2818,16 @@ here). Its yearly total divided by the unit count becomes
 already has (the organization's standard on a new deal); a smaller OM figure
 changes nothing. The import step, the OM one-click build and the OM merge
 all go through `app/services/replacement_reserve.py`. With no unit count the
-line stays an expense, as before. The reserve money is still not tracked as
+line stays an expense, as before.
+
+**The unit count follows the rent roll (Dec 2026).** The reserve is
+`capex_reserve_per_unit_annual` x `OperationalInputs.unit_count_new`. An
+import or OM build that wrote a unit mix never filled that count in, so it
+stayed 0 and the reserve (and every other per-unit figure) was $0 on those
+deals. Now writing a unit mix sets `unit_count_new` to its total, and an OM
+merge that changes the rent roll, takes the reserve, or finds the count at
+0 does the same. Deals built before are corrected only by a new import, a
+merge, or the one-shot `app/scripts/backfill_unit_counts.py`. The reserve money is still not tracked as
 a balance: the building is bought with none, and nothing is returned at the
 sale unless capital items are entered (not built yet). Cloning a deal resets
 the per-unit figure to the organization's standard (`force_type1_on_existing`).
