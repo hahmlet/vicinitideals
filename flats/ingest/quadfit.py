@@ -134,6 +134,7 @@ from flats.geom.corner import (
     THROUGH_MIN_FT,
     WORSE as CORNER_WORSE,
     _split_ends,
+    code_fronts,
     corner_rear_plans,
     entrance_doors,
     front_bearings as corner_fronts,
@@ -328,6 +329,8 @@ from flats.score.paper import (
 from flats.score.screen import (
     AREA_FLAGS,
     AREA_REVIEWS,
+    COURT_FRONT_YARD,
+    COURT_FRONT_YARD_RULING,
     PARKING_FRONT_SHARE,
     BUILDING_SHARE,
     CLOSER_LOOK_COURT_END,
@@ -3947,19 +3950,30 @@ PARKING_STREET_SETBACK_FRONT_ONLY = "parking_street_setback_front_only"
 #: corner's side street (Portland 33.266.120.C.2: "on corner lots, parking
 #: spaces are not allowed within the side street setback").
 SIDE_STREET_SETBACK = "setback_street_side_ft"
+#: Whether the court-setback hold reads (:func:`court_setback_readings`):
+#: None outside a lot's screen and at its top, where :func:`screen_lot`
+#: answers the lot with the hold off first (False) and, only where that
+#: answer's court stands in the setback, again with it on (True) -- so the
+#: hold can only lower a colour (court-setback-2 finding 5).
+_COURT_SETBACK: contextvars.ContextVar[bool | None] = contextvars.ContextVar(
+    "court_setback", default=None
+)
 #: Feet a drawn court may come nearer a street line than the parking setback
 #: and still be read clear of it: the drawing rounds every corner to 0.1 ft
 #: (:func:`flats.fit.draw._coords`).
 COURT_STREET_SETBACK_TOL_FT = 0.1
 
 
-def court_setback_lines(
+def court_setback_readings(
     s: "Screened",
-) -> tuple[tuple[float, float, float, float, float], ...]:
+) -> tuple[tuple[tuple[float, float, float, float, float], ...], ...]:
     """The street lot lines this plan's parking court must stand back from,
     each with the distance, as ``(x1, y1, x2, y2, feet)`` (the court-setback
-    hold, rel20 move-read 1S2E17BD08000). Empty where the place states no
-    ``parking_street_setback_ft``, or exempts it: the hold never fires there.
+    hold, rel20 move-read 1S2E17BD08000), one tuple of them per reading of
+    which street is the front: one reading, except on a corner whose plan
+    named no front and whose code lets the owner choose (below). Empty where
+    the place states no ``parking_street_setback_ft``, or exempts it, or
+    while the hold is off (:data:`_COURT_SETBACK`): the hold never fires.
 
     The number is a parking area's distance from a street lot line
     (:mod:`flats.rules.fields`), so it reaches:
@@ -3985,6 +3999,8 @@ def court_setback_lines(
     The court is measured whole, stalls and aisle: the drawing does not seat
     the stalls inside it, so a court whose aisle alone stands in the setback
     is held too (conservative)."""
+    if _COURT_SETBACK.get() is False:
+        return ()
     rules = s.rules
     exempted = set(rules.exempted)
     if PARKING_STREET_SETBACK in exempted:
@@ -4012,21 +4028,63 @@ def court_setback_lines(
             if isinstance(own, (int, float)) and not isinstance(own, bool):
                 side = float(own)
                 break
-    out: list[tuple[float, float, float, float, float]] = []
-    seen: set[tuple[float, float, float, float]] = set()
     # A corner the plan named a front on (Portland 33.910: the shortest
     # street line) has one front; the other street is its side street.
+    # A corner the plan named none on -- its alley would be renamed under
+    # the code's front (:func:`flats.geom.corner.front_bearings`), or the
+    # front was put back -- is still read against the front its code makes
+    # (:func:`flats.geom.corner.code_fronts`; court-setback-2 finding 1:
+    # 14 Portland corners on an alley held at 10 ft along the side street).
+    # Where the owner may choose between two, the court is held only where
+    # it stands in the setback under each (finding 2): the rest of such a
+    # plan was read with every street a front, stricter than either.
     lot_edges = s.lot.edges
     named = getattr(s, "front_deg", None)
-    if lot_edges is not None and named is not None and is_corner(lot_edges):
-        lot_edges = name_front(lot_edges, float(named))
+    fronts: tuple[float | None, ...] = (None,)
+    if lot_edges is not None and is_corner(lot_edges):
+        if named is not None:
+            fronts = (float(named),)
+        else:
+            design = getattr(s, "design", None)
+            rule = front_lot_line_rule(rules)
+            fronts = code_fronts(
+                lot_edges,
+                rule,
+                min_depth_ft=front_min_depth_ft(rules, design) if rule == "depth" and design else None,
+            ) or (None,)
+    street_edges = getattr(s, "street_edges", None)
+    readings: list[tuple[tuple[float, float, float, float, float], ...]] = []
+    for f in fronts:
+        got = _setback_reading(
+            lot_edges if f is None or lot_edges is None else name_front(lot_edges, f),
+            street_edges, front, side, cut,
+        )
+        if not got:
+            # Clear of every line under this front: nothing is held.
+            return ()
+        if got not in readings:
+            readings.append(got)
+    return tuple(readings)
+
+
+def _setback_reading(
+    lot_edges: LotEdges | None,
+    street_edges: LotEdges | None,
+    front: float,
+    side: float,
+    cut: Any,
+) -> tuple[tuple[float, float, float, float, float], ...]:
+    """One reading of :func:`court_setback_readings`: the street lines of
+    ``lot_edges`` (as named) and ``street_edges``, each with its distance."""
+    out: list[tuple[float, float, float, float, float]] = []
+    seen: set[tuple[float, float, float, float]] = set()
     if lot_edges is not None:
         for e in lot_edges.edges:
             line = (e.x1, e.y1, e.x2, e.y2)
             if e.cls is EdgeClass.front and not e.alley and line not in seen:
                 seen.add(line)
                 out.append((*line, front))
-    for edges in (lot_edges, getattr(s, "street_edges", None)):
+    for edges in (lot_edges, street_edges):
         if edges is None:
             continue
         for e in edges.edges:
@@ -4040,15 +4098,31 @@ def court_setback_lines(
     return tuple(out)
 
 
+def court_setback_lines(s: "Screened") -> tuple[tuple[float, ...], ...]:
+    """:func:`court_setback_readings` as the drawing's rows: each line
+    ``(x1, y1, x2, y2, feet)`` where there is one reading, and with the
+    reading's number as a sixth value where there are several -- a court is
+    held only where it stands too near a line of EVERY reading
+    (:func:`flats.fit.draw._setback_bad`). Empty where nothing is held."""
+    readings = court_setback_readings(s)
+    if len(readings) == 1:
+        return readings[0]
+    return tuple((*line, float(k)) for k, lines in enumerate(readings) for line in lines)
+
+
 def court_in_street_setback(s: "Screened", parked: Any) -> bool:
-    """Whether the court ``parked`` stands nearer one of
-    :func:`court_setback_lines` than its distance, past the drawing's
-    rounding (:data:`COURT_STREET_SETBACK_TOL_FT`)."""
+    """Whether the court ``parked`` stands nearer one of the lines of every
+    reading of :func:`court_setback_readings` than its distance, past the
+    drawing's rounding (:data:`COURT_STREET_SETBACK_TOL_FT`)."""
     from shapely.geometry import LineString
 
-    return any(
-        parked.distance(LineString(((x1, y1), (x2, y2)))) < feet - COURT_STREET_SETBACK_TOL_FT
-        for x1, y1, x2, y2, feet in court_setback_lines(s)
+    readings = court_setback_readings(s)
+    return bool(readings) and all(
+        any(
+            parked.distance(LineString(((x1, y1), (x2, y2)))) < feet - COURT_STREET_SETBACK_TOL_FT
+            for x1, y1, x2, y2, feet in lines
+        )
+        for lines in readings
     )
 
 
@@ -10002,9 +10076,172 @@ def screen_lot(
             roads=roads, terrain=terrain,
         )
 
-    return spared(
-        turned_checked(lot, designs, full(designs), again=lambda some: spared(full(some)), first=plain)
+    def once(some: Sequence[Design]) -> list[Screened]:
+        return spared(
+            turned_checked(lot, some, full(some), again=lambda more: spared(full(more)), first=plain)
+        )
+
+    if _COURT_SETBACK.get() is not None:
+        return once(designs)
+    return court_setback_settled(lot, designs, once)
+
+
+def _with_court_setback(on: bool, run: Callable[[], Any]) -> Any:
+    """``run()`` with the court-setback hold on or off (:data:`_COURT_SETBACK`)."""
+    token = _COURT_SETBACK.set(on)
+    try:
+        return run()
+    finally:
+        _COURT_SETBACK.reset(token)
+
+
+def _shown_both(s: Screened) -> tuple[int, int]:
+    """Both readings' colours, as the map ranks them (green lowest)."""
+    return _COLOUR[s.signed.colour], _COLOUR[s.screening.colour]
+
+
+def setback_held(s: Screened) -> bool:
+    """Whether ``s``'s drawn court stands inside the code's parking setback
+    from a street lot line (:func:`court_in_street_setback`, the hold on),
+    on a plan not RED both ways."""
+    from shapely.geometry import Polygon
+
+    if s.signed.colour is flag_plan.Colour.red and s.screening.colour is flag_plan.Colour.red:
+        return False
+    drawing = s.drawing
+    if not drawing or not drawing.get("fits"):
+        return False
+    court = drawing.get("court")
+    if not (court and len(court) >= 4):
+        return False
+    return bool(_with_court_setback(True, lambda: court_in_street_setback(s, Polygon(court))))
+
+
+def _court_held(s: Screened) -> Screened:
+    """``s`` held out of GREEN on the court setback (COURT_FRONT_YARD,
+    PARKING-COURT-FRONT-YARD), as :func:`court_yard_checked` holds it,
+    without screening again: the answer ``s`` is final, and a screen from
+    its facts would drop what the steps after the hold added. A RED
+    reading is left as it is."""
+    from flats.score.screen import _flagged
+
+    (flag,) = _flagged(
+        s.rules, s.design, [("PARKING-COURT-FRONT-YARD", COURT_FRONT_YARD, {"source": COURT_FRONT_YARD_RULING})]
     )
+
+    def hold(x: Screening) -> Screening:
+        if x.colour is flag_plan.Colour.red:
+            return x
+        reasons = x.reasons if COURT_FRONT_YARD in x.reasons else (*x.reasons, COURT_FRONT_YARD)
+        triage = x.triage if _WORSE[x.triage] >= _WORSE[Triage.unknown] else Triage.unknown
+        flags = x.flags if any(f.code == flag.code for f in x.flags) else (*x.flags, flag)
+        return dataclasses.replace(x, triage=triage, reasons=reasons, flags=flags)
+
+    facts = s.facts if s.facts is None else dataclasses.replace(s.facts, court_front_yard=True)
+    return dataclasses.replace(s, screening=hold(s.screening), signed=hold(s.signed), facts=facts)
+
+
+#: The street a corner's plan is made to front (:func:`court_setback_settled`):
+#: :func:`_screen_lot_once` offers only it where the code offers it. None:
+#: every front the code offers.
+_FRONT_TAKEN: contextvars.ContextVar[float | None] = contextvars.ContextVar(
+    "front_taken", default=None
+)
+
+
+def _settled_once(
+    designs: Sequence[Design], run: Callable[[Sequence[Design]], list[Screened]]
+) -> tuple[list[Screened], list[Screened]]:
+    """:func:`court_setback_settled`'s answer for one choice of front, and
+    the answer with the hold off it was capped by."""
+    off = _with_court_setback(False, lambda: run(designs))
+    if not any(setback_held(p) for p in off):
+        return off, off
+    on = _with_court_setback(True, lambda: run(designs))
+    by_key = {r.design.key: r for r in on}
+    out: list[Screened] = []
+    for p in off:
+        if not setback_held(p):
+            out.append(p)
+            continue
+        r = by_key.get(p.design.key)
+        out.append(r if r is not None and _shown_both(r) == _shown_both(p) else _court_held(p))
+    return out, off
+
+
+def _fronts_on_offer(lot: QuadfitLot, s: Screened) -> tuple[float, ...]:
+    """The other streets ``s``'s owner could have named the front of a corner
+    lot, where the code lets the owner choose and keeps the better answer;
+    empty where the code fixes the front or keeps the worse."""
+    if s.front_deg is None or lot.edges is None or s.rules is None:
+        return ()
+    rule = front_lot_line_rule(s.rules)
+    if rule == CORNER_WORSE or (rule == CORNER_ENTRANCE and s.design.door_face != "width"):
+        return ()
+    fronts = corner_fronts(
+        lot.edges,
+        rule,
+        min_depth_ft=front_min_depth_ft(s.rules, s.design),
+        rear_rule=s.rules.get("rear_lot_line_corner"),
+    )
+    if len(fronts) < 2:
+        return ()
+    return tuple(f for f in fronts if bearing_delta(float(f), float(s.front_deg)) > 1e-6)
+
+
+def court_setback_settled(
+    lot: QuadfitLot,
+    designs: Sequence[Design],
+    run: Callable[[Sequence[Design]], list[Screened]],
+) -> list[Screened]:
+    """``run(designs)`` (a lot's whole screen) with the court-setback hold
+    (:func:`court_setback_readings`) only ever LOWERING a colour
+    (court-setback-2, rel20b move read findings 2 to 5).
+
+    First the screen with the hold off (the answer before it). A plan whose
+    court stands clear of the setback, or that is RED, is that answer. A plan
+    whose court stands in it is screened again with the hold on -- the
+    drawing searches for a window whose court clears it, and every step
+    reads the hold -- and that answer is kept only where it shows the same
+    colours; otherwise the first answer is held YELLOW on the court
+    (:func:`_court_held`). So a redraw that clears the court keeps a GREEN,
+    a redraw that turns a plan RED on another check (findings 3 and 4: the
+    searches with every window excluded) leaves it the YELLOW of the hold,
+    and a redraw that would raise a colour (finding 5: 1S2E07DD-06900,
+    1S2E15DD-02700) is not taken.
+
+    On a corner whose owner may name either street the front (Portland
+    33.910, ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``: "If
+    two or more street lot lines are of equal length, then the applicant or
+    property owner can choose"), a plan still held is screened again under
+    each other front on offer, the whole screen under that one front
+    (:data:`_FRONT_TAKEN`), and that answer kept where it is better -- never
+    better than the first answer under the front first chosen (finding 2)."""
+    got, first = _settled_once(designs, run)
+    out: list[Screened] = []
+    for s in got:
+        others = _fronts_on_offer(lot, s) if setback_held(s) else ()
+        cap = next((p for p in first if p.design.key == s.design.key), None)
+        best = s
+        for f in others if cap is not None else ():
+            token = _FRONT_TAKEN.set(float(f))
+            try:
+                alt = next(
+                    (a for a in _settled_once([s.design], run)[0] if a.design.key == s.design.key),
+                    None,
+                )
+            finally:
+                _FRONT_TAKEN.reset(token)
+            # Better than the plan held, and never better than the first
+            # answer under the front first chosen, on either reading.
+            if (
+                alt is not None
+                and _shown_both(alt) < _shown_both(best)
+                and all(a >= c for a, c in zip(_shown_both(alt), _shown_both(cap)))
+            ):
+                best = alt
+        out.append(best)
+    return out
 
 
 def _screen_lot_full(
@@ -11506,6 +11743,13 @@ def _screen_lot_once(
             min_depth_ft=front_min_depth_ft(got, design),
             rear_rule=got.get("rear_lot_line_corner"),
         ) or (None,)
+        # One front the owner might have named, the whole screen under it
+        # (:func:`court_setback_settled`, court-setback-2 finding 2).
+        taken = _FRONT_TAKEN.get()
+        if taken is not None and fronts != (None,):
+            fronts = tuple(
+                f for f in fronts if f is not None and bearing_delta(float(f), taken) <= 1e-6
+            ) or fronts
         plans: list[tuple[Any, LotEdges | None, float | None]] = []
         worst = False
         guessed = False
