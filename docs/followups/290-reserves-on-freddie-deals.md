@@ -1,8 +1,9 @@
 # 290. Reserves on Freddie Mac deals: what OMs say, and how the deal models them
 
 [Claude] -- finance; Steph asked 2026-12-17 for a design, then ruled the same
-day (see "Steph's rulings"). Part of the Freddie work (item 285). Step 1 of
-the build order is built; steps 2 to 4 are open and wait on nothing.
+day (see "Steph's rulings"). Part of the Freddie work (item 285). Steps 1
+and 2 of the build order are built; steps 3 and 4 are open and wait on
+nothing.
 
 ## Steph's model (their words, 12-17)
 
@@ -128,10 +129,26 @@ Engine
    the per-unit figure to the standard; deals already built keep their
    double count until a merge or a hand edit (no data migration: Steph said
    earlier they do not care about historic deals).
-2. OPEN: bond reserve fund per loan (proposal 6): sized on that loan's own
-   payments, funded from that loan's proceeds (Steph: "built out of debt
-   proceeds"), earns interest, released when that loan is paid off. Replaces
-   the one deal-wide "Operating Reserve" tick from 2.27 for bond deals.
+2. BUILT 12-17 (not yet released): a reserve fund held for one loan
+   (proposal 6). On the loan: months of its own payments, or a set amount.
+   A cost line "<loan> — Reserve Fund" at closing, so the financing is
+   sized to raise it; released when the loan is paid off (refinance or
+   sale). `app/engines/reserve_fund.py` + `cashflow.py`
+   (`_write_reserve_fund_lines`, `_release_reserve_funds`); drawer section
+   "A reserve fund held for this loan"; presets keep the months and drop
+   the dollars. FINANCIAL_MODEL 2.28. Tests: `tests/engines/
+   test_reserve_fund.py`, `test_pooled_issue.py` (three), the drawer test in
+   `tests/api/test_ui_eligibility_editors.py`, `test_lender_program.py`,
+   `test_bond_template_build.py`, and the junior-bond E2E round trip.
+   The precedent's two mezzanine reserves are each exactly a year of
+   interest, so the bond template now gives its two mezzanine series
+   `{"months": 12}` as a placeholder (production copy needs a re-seed with
+   `--replace`). The deal-wide Operating Reserve tick of 2.27 stays as it
+   is (the precedent had both kinds).
+   Limits: the fund earns nothing (the proposal said it would; not built,
+   say if wanted); it never covers a shortfall; not reduced as the loan
+   pays down; "funded from that loan's proceeds" is by sizing, not by
+   routing (the whole stack pays every cost, as everywhere in the engine).
 3. OPEN: replacement reserve balance (proposal 4), opening balance $0;
    capital items drawn from it; nothing returned unless items are entered.
 4. OPEN, small: OM reading captures the three reserve facts (proposal 1)

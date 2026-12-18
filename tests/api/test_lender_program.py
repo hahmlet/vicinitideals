@@ -33,6 +33,7 @@ SOURCE = {
     "refi_test": {"at_year": 10, "rate_pct": 7.0, "added_tax_annual": 185000.0},
     "stack_tests": {"taxable_share_max_pct": 25.0, "combined_ltv_max_pct": 100.0},
     "tax_status": "tax_exempt", "financing_group": "Agency",
+    "reserve_fund": {"months": 6.0, "amount": 428625.0},
     # Engine output from this deal's last compute:
     "loan_cost": {"all_in_tic_pct": 5.6}, "coverage_by_year": [{"year": 1}],
     "underwriting_noi": {"underwritten_noi": 1.0}, "binding_constraint": "dscr",
@@ -64,6 +65,8 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
         # The limits across all the loans and the loan's two marks travel.
         "stack_tests": {"taxable_share_max_pct": 25.0, "combined_ltv_max_pct": 100.0},
         "tax_status": "tax_exempt", "financing_group": "Agency",
+        # The loan's reserve fund rule travels; this deal's dollar figure does not.
+        "reserve_fund": {"months": 6.0},
     }
     assert carry["schedule"] == CARRY["schedule"]
     assert carry["payments"] == {"interest_every_months": 6, "principal_every_months": 12,
@@ -75,7 +78,8 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
         "refinance check", "limits across all the loans", "coverage tested every year"]
     assert program_summary({"interest_rate_pct": 6}) == []
     # A loan whose only sizing setting was the appraisal leaves no block behind.
-    only_value, _c, _e = program_from_loan({"sizing_tests": {"appraised_value": 1.0}}, None, None)
+    only_value, _c, _e = program_from_loan(
+        {"sizing_tests": {"appraised_value": 1.0}, "reserve_fund": {"amount": 428625.0}}, None, None)
     assert only_value == {}
 
 

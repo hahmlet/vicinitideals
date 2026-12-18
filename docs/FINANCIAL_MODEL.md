@@ -1707,6 +1707,67 @@ balance) is left as it was.
 this loan...". Presets and templates keep it; the bond template marks its
 senior bonds.
 
+### 2.28 A reserve fund held for one loan (Dec 2026, FOLLOWUPS 290)
+
+A bond series often carries its own debt service reserve fund: raised with
+the bonds at closing, held for that series alone, released when it is
+redeemed. Steph 12-17: buildings are bought with no reserves, so a reserve
+is "built out of debt proceeds"; the bonds' reserve fund is borrowed money
+"usually released when the bonds are redeemed". This is separate from the
+one deal-wide Operating Reserve of 2.27; a deal can have both (the
+precedent had two debt service reserves and an operating reserve fund).
+
+**Settings** (`app/engines/reserve_fund.py`, pure), on the loan:
+
+```jsonc
+"reserve_fund": {"months": 12}        // months of this loan's own payments (0 < months <= 60)
+"reserve_fund": {"amount": 428625}    // or a set dollar amount; wins when both are given
+```
+
+No block (the default) = no fund and nothing changes.
+
+**Size.** `amount`, else `yearly payment x months / 12`, in whole dollars.
+The yearly payment is the loan's largest year of scheduled payments
+(`_loan_year_ds_per_dollar x amount`); a loan paid from leftover cash has no
+scheduled payment, so it is `amount x stated rate` (the precedent: a year of
+interest, $428,625 on $5,715,000 at 7.5% and $192,150 on $2,135,000 at 9%).
+
+**Raised at closing.** `_write_reserve_fund_lines` keeps one cost line per
+loan and property, "<loan> — Reserve Fund" (tied to the loan by
+`source_capital_module_id`, in the loan's start phase, paid on its first
+day). It is an ordinary cost: a real outflow, counted in total project
+cost, so the sources are sized to raise it. The line is written three
+times in a property's pass: before sizing, on the amounts as they stand;
+once every loan with scheduled payments is sized; and for a loan that
+fills the gap, in a short loop with `_size_gap_juniors` (the loan raises
+its own fund, the fund is measured on the loan) until the loan stops
+moving by more than $1. A loan sized by its lender's tests does not depend
+on the costs, so its fund is exact in one pass. Whenever a line moves
+inside the sizer, the pass returns `needs_recompute` and Calculate runs
+another (loans sized before it saw the old figure).
+
+**Released at payoff.** `_release_reserve_funds` books one inflow,
+"<loan> — Reserve Fund released", for the same dollars: in the first month
+of the loan that refinances it, else the sale month, else the last month.
+Net cash flow rises by it, so it reaches the waterfall with that month's
+cash.
+
+**Several properties, one loan** (2.26). Months of payments need no split:
+each property's line is measured on its own share of the loan, and the
+lines add up to the two financed apart. A set amount is one fund for the
+whole loan: each property's line is `amount x its share of the loan`
+(evenly until the loan has an amount), so the lines add up to the figure
+entered. The split follows the shares, so it settles one pass after they do.
+
+**Not modelled.** The fund earns nothing. It never covers an operating
+shortfall or a missed payment (restricted cash). It is not paid down as
+the loan amortizes.
+
+**In the app:** debt drawer → Amount → "A reserve fund held for this
+loan" (months, or a set amount). Presets and templates keep the months and
+drop the dollar amount (one deal's figure). The bond template gives each
+mezzanine series a year of interest, as a placeholder.
+
 ---
 
 ## 3. Reserves

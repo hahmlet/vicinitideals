@@ -1130,6 +1130,53 @@ async def test_debt_drawer_marks_a_loan_and_a_fee_as_the_sponsors(
     assert "to_sponsor" not in src["leftover_cash"]["fee_after"]
 
 
+async def test_debt_drawer_sets_a_loans_own_reserve_fund(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 290: months of the loan's payments, or a set amount, held
+    for this loan alone. Saved, shown again, kept by a save from a form that
+    does not carry it, and cleared by blanking both boxes."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Series B", source={"interest_rate_pct": 6.0})
+    session.add(module)
+    await session.commit()
+    module_id, model_id = module.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        return (await client.get(f"/ui/models/{model_id}/line-form",
+                                 params={"type": "capital_modules", "id": str(module_id)})).text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(label="Series B", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = await drawer()
+    assert 'data-testid="reserve-fund-row"' in html and "A reserve fund held for this loan (on)" not in html
+
+    src = await save(payments_section="1", source_rf_months="6")
+    assert src["reserve_fund"] == {"months": 6.0}
+    html = await drawer()
+    assert "A reserve fund held for this loan (on)" in html
+    assert 'data-testid="rf-months" value="6.0"' in html
+
+    # A save from a form without the section leaves it alone.
+    assert (await save())["reserve_fund"] == {"months": 6.0}
+
+    # A set amount, typed with a comma; months out of range are dropped.
+    src = await save(payments_section="1", source_rf_months="99", source_rf_amount="428,625")
+    assert src["reserve_fund"] == {"amount": 428625.0}
+    assert 'data-testid="rf-amount" value="428625"' in await drawer()
+
+    # Both boxes blank: no fund.
+    assert "reserve_fund" not in await save(payments_section="1", source_rf_months="", source_rf_amount="")
+
+
 async def test_debt_edit_form_shows_a_shared_loan_by_property(
     client: AsyncClient, session: AsyncSession
 ) -> None:

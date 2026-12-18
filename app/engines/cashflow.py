@@ -89,6 +89,11 @@ from app.engines.refi_test import (
     run_refi_test as _run_refi_test,
 )
 from app.engines import issue_summary as _issue_summary
+from app.engines.reserve_fund import (
+    LABEL_SUFFIX as _RESERVE_FUND_SUFFIX,
+    RELEASE_SUFFIX as _RESERVE_FUND_RELEASE_SUFFIX,
+    read_reserve_fund as _read_reserve_fund,
+)
 from app.engines.stack_tests import (
     ROLE_GROUP as _STACK_GROUP,
     ROLE_LEFTOVER as _STACK_LEFTOVER,
@@ -513,6 +518,7 @@ async def compute_cash_flows(
     # Each property's results on every loan, kept as the loop goes: the next
     # property's pass writes over the same keys (app/engines/issue_summary.py).
     issue_results: dict[UUID, dict[str, dict]] = {}
+    reserve_fund_moved = False
     try:
         for project in projects:
             last_summary = await _compute_project_cashflow(
@@ -523,10 +529,15 @@ async def compute_cash_flows(
                 project_start_override=start_overrides.get(project.id),
                 construction_monthly=construction_monthly,
             )
+            reserve_fund_moved = bool(session.info.pop(_RESERVE_FUND_MOVED_KEY, None)) or reserve_fund_moved
             if len(projects) > 1:
                 await _capture_issue_results(session, deal_uuid, project, issue_results)
     finally:
         _restore_leftover_cash_carry(session)
+    if reserve_fund_moved:
+        # A loan's reserve fund changed once the loan was sized: the loans
+        # sized before it saw the old figure. Calculate runs another pass.
+        last_summary["needs_recompute"] = True
 
     # Phase D: reconcile module.source["amount"] = Σ(junction.amount) across all projects.
     # For single-project scenarios this is a no-op. For shared sources spanning multiple
@@ -740,6 +751,11 @@ async def _compute_project_cashflow(
 
     # Fixed loans stated as a percent of the purchase price (FOLLOWUPS 285).
     _resolve_price_pct_amounts(capital_modules, use_lines)
+    # Each loan's own reserve fund, as a cost the sources must raise
+    # (FOLLOWUPS 290). Written again inside the sizer once the loans are sized.
+    session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
+    await _write_reserve_fund_lines(session, capital_modules, use_lines, project.id, phases)
+    session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
 
     # Pre-size any auto_size=True debt modules before computing debt service
     await _auto_size_debt_modules(
@@ -1311,6 +1327,12 @@ async def _compute_project_cashflow(
     _hold_reserve_until_payoff(
         deal_uuid, capital_modules, use_lines, cash_flow_rows,
         net_cash_flow_series, line_item_rows,
+    )
+    # Each loan's own reserve fund comes back when that loan is paid off
+    # (FOLLOWUPS 290). The deposit itself is the fund's cost line, above.
+    _release_reserve_funds(
+        deal_uuid, capital_modules, use_lines, cash_flow_rows,
+        net_cash_flow_series, line_item_rows, phases,
     )
     # equity_required = the funding gap this project's equity must fill =
     # max(0, Σ UseLine.amount (excluding exit phase) − Σ debt module
@@ -2622,6 +2644,163 @@ def _hold_reserve_until_payoff(
             {"phase": row.period_type.value, "direction": direction, "detail": "reserve_held"},
         ))
     return held
+
+
+def _is_reserve_fund_row(ul, module_id) -> bool:
+    return (
+        getattr(ul, "source_capital_module_id", None) == module_id
+        and (getattr(ul, "label", "") or "").endswith(_RESERVE_FUND_SUFFIX)
+    )
+
+
+def _reserve_fund_amount(module, phases: list, share: Decimal = ONE) -> Decimal:
+    """What the loan's own reserve fund holds (app/engines/reserve_fund.py),
+    on the loan's amount as it stands. Zero with no settings. ``share`` is
+    this property's part of a set amount on a loan several properties share."""
+    src = getattr(module, "source", None) or {}
+    fund = _read_reserve_fund(src) if _is_debt_cm(module) else None
+    if fund is None:
+        return ZERO
+    par = _to_decimal(src.get("amount") or 0)
+    if fund.amount is not None:
+        return _whole_dollar(fund.amount * share)
+    if _leftover_cash_terms(src) is not None:
+        # No scheduled payment to measure: its interest at the stated rate.
+        yearly = par * _percent(_to_decimal(src.get("interest_rate_pct") or 0))
+    else:
+        years = _loan_year_ds_per_dollar(module, phases) if par > ZERO else []
+        yearly = par * max(years) if years else ZERO
+    return _whole_dollar(fund.size(yearly_payment=yearly))
+
+
+async def _set_reserve_fund_shares(session: AsyncSession, capital_modules: list, project_id) -> dict:
+    """This property's part of each *set* reserve fund amount. A loan shared
+    by several properties holds one fund: the set amount is split by each
+    property's share of the loan (evenly until the loan has an amount), so
+    the properties add up to the figure entered. Months of payments need no
+    split - they are measured on each property's own share of the loan."""
+    by_id = {}
+    for m in capital_modules:
+        fund = _read_reserve_fund(getattr(m, "source", None)) if _is_debt_cm(m) else None
+        if fund is not None and fund.amount is not None:
+            by_id[m.id] = m
+    if not by_id:
+        return {}
+    rows = (await session.execute(
+        select(CapitalModuleProject).where(CapitalModuleProject.capital_module_id.in_(list(by_id)))
+    )).scalars().all()
+    shares: dict = {}
+    for mid, m in by_id.items():
+        mine = _to_decimal((m.source or {}).get("amount") or 0)
+        others = [_to_decimal(r.amount or 0) for r in rows
+                  if r.capital_module_id == mid and r.project_id != project_id]
+        if not others:
+            continue
+        total = mine + sum(others, ZERO)
+        shares[mid] = mine / total if total > ZERO else ONE / Decimal(len(others) + 1)
+    return shares
+
+
+async def _write_reserve_fund_lines(
+    session: AsyncSession, capital_modules: list, use_lines: list, project_id, phases: list,
+) -> None:
+    """Create, update or remove each loan's "<loan> — Reserve Fund" cost
+    line. Called before sizing (on the amounts as they stand, so an
+    engine-sized loan is sized to raise it) and again when every scheduled
+    loan is sized, just before the loans that fill the gap. A change of more
+    than a dollar on that second call asks Calculate for another pass."""
+    if not project_id:
+        return
+    # A line whose loan is gone (deleted, or no longer this property's) goes.
+    live = {getattr(m, "id", None) for m in capital_modules if _is_debt_cm(m)}
+    for ul in list(use_lines):
+        if (
+            (getattr(ul, "label", "") or "").endswith(_RESERVE_FUND_SUFFIX)
+            and (getattr(ul, "notes", "") or "").startswith(_RESERVE_FUND_NOTE)
+            and getattr(ul, "source_capital_module_id", None) not in live
+        ):
+            use_lines.remove(ul)
+            await session.delete(ul)
+    shares = await _set_reserve_fund_shares(session, capital_modules, project_id)
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        mid = getattr(m, "id", None)
+        amount = _reserve_fund_amount(m, phases, shares.get(mid, ONE))
+        existing = next((ul for ul in use_lines if _is_reserve_fund_row(ul, mid)), None)
+        if amount <= ZERO:
+            if existing is not None:
+                use_lines.remove(existing)
+                await session.delete(existing)
+            continue
+        label = f"{getattr(m, 'label', '') or 'Loan'}{_RESERVE_FUND_SUFFIX}"
+        phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
+        from_ms = getattr(m, "active_from_milestone_id", None)
+        notes = f"{_RESERVE_FUND_NOTE}, paid in at its start and released when it is paid off. Change it on the loan."
+        if existing is not None:
+            if abs(_to_decimal(existing.amount) - amount) > ONE:
+                session.info[_RESERVE_FUND_MOVED_KEY] = True
+            existing.label, existing.amount, existing.phase = label, amount, phase
+            existing.active_from_milestone_id = from_ms
+            existing.notes = notes
+            session.add(existing)
+            continue
+        session.info[_RESERVE_FUND_MOVED_KEY] = True
+        row = UseLine(
+            project_id=project_id,
+            source_capital_module_id=mid,
+            label=label,
+            phase=phase,
+            active_from_milestone_id=from_ms,
+            amount=amount,
+            timing_type="first_day",
+            cost_category="soft",
+            dev_fee_basis_bucket="operating_reserve",
+            notes=notes,
+        )
+        session.add(row)
+        use_lines.append(row)
+
+
+#: Set on the session when a reserve fund line changed during a pass.
+_RESERVE_FUND_MOVED_KEY = "reserve_fund_moved"
+#: How the engine's own reserve fund lines are told from a typed cost line.
+_RESERVE_FUND_NOTE = "Auto-computed: this loan's own reserve fund"
+
+
+def _release_reserve_funds(
+    deal_uuid, capital_modules: list, use_lines: list, cash_flow_rows: list,
+    net_cash_flow_series: list, line_item_rows: list, phases: list,
+) -> Decimal:
+    """Book each loan's reserve fund coming back in the month the loan is
+    paid off: the first month of the loan that retires it, else the sale
+    month, else the last month. Mutates the rows; returns the total."""
+    total = ZERO
+    if not cash_flow_rows:
+        return total
+    sale = next((r for r in cash_flow_rows if r.period_type == PeriodType.exit), cash_flow_rows[-1])
+    for m in capital_modules:
+        mid = getattr(m, "id", None)
+        line = next((ul for ul in use_lines if _is_reserve_fund_row(ul, mid)), None)
+        held = _q(_to_decimal(line.amount)) if line is not None else ZERO
+        if held <= ZERO:
+            continue
+        row = sale
+        vehicle, retirer = _resolve_vehicle(m, capital_modules)
+        if vehicle == "source" and retirer is not None:
+            at = _loan_start_abs_month(retirer, phases)
+            row = next((r for r in cash_flow_rows if r.period >= at), sale)
+        row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + held)
+        idx = cash_flow_rows.index(row)
+        net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) + held)
+        line_item_rows.append(_expense_line_item(
+            deal_uuid, row.period, LineItemCategory.capital_event,
+            f"{getattr(m, 'label', '') or 'Loan'}{_RESERVE_FUND_RELEASE_SUFFIX}", held,
+            {"phase": row.period_type.value, "direction": "inflow", "detail": "reserve_fund_released",
+             "capital_module_id": str(mid)},
+        ))
+        total += held
+    return total
 
 
 def _is_gap_junior(module) -> bool:
@@ -6130,10 +6309,28 @@ async def _auto_size_debt_modules(
                     )
                 )
 
+    # Each loan's own reserve fund on its freshly sized amount (FOLLOWUPS
+    # 290), so the loans that fill the gap below and equity see it.
+    await _write_reserve_fund_lines(session, capital_modules, use_lines, project_id, phases)
+
     # A junior loan paid from leftover cash that the engine sizes takes what
     # the costs still need after every other source, ahead of equity
     # (FOLLOWUPS 285). Every Use above is final by now.
     _size_gap_juniors(capital_modules, use_lines)
+    # A reserve fund on a gap-filling junior is measured on its own amount,
+    # which in turn has to raise the fund: settle the pair here (each round
+    # closes the difference by the fund's fraction of the loan).
+    if any(_is_gap_junior(m) and _read_reserve_fund(m.source) is not None for m in capital_modules):
+        for _round in range(8):
+            before = [_to_decimal((m.source or {}).get("amount") or 0)
+                      for m in capital_modules if _is_gap_junior(m)]
+            await _write_reserve_fund_lines(session, capital_modules, use_lines, project_id, phases)
+            _size_gap_juniors(capital_modules, use_lines)
+            after = [_to_decimal((m.source or {}).get("amount") or 0)
+                     for m in capital_modules if _is_gap_junior(m)]
+            if all(abs(a - b) <= ONE for a, b in zip(after, before)):
+                break
+        await _write_reserve_fund_lines(session, capital_modules, use_lines, project_id, phases)
 
     # ── Equity auto-size pass ─────────────────────────────────────────────────
     # After all debt is sized, set equity auto-sized modules to fill any remaining

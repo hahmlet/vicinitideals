@@ -270,3 +270,31 @@ async def test_the_operating_reserve_is_borrowed_in_full_and_handed_back_at_the_
         CashFlowLineItem.scenario_id == sid, CashFlowLineItem.category == "capital_event"))).scalars()
         if (li.adjustments or {}).get("direction") == "outflow"), Decimal("0"))
     assert abs(Decimal(str(out.total_project_cost)) - (spent - held)) <= 1
+
+
+@pytest.mark.asyncio
+async def test_the_mezzanine_bonds_hold_a_year_of_interest_in_their_own_reserve_funds(session):
+    """FOLLOWUPS 290: the precedent's two mezzanine series each hold a debt
+    service reserve of exactly a year of interest ($428,625 on $5,715,000 at
+    7.5%; $192,150 on $2,135,000 at 9%). The template carries that as a
+    placeholder: raised at closing, released in the sale month."""
+    from app.models.cashflow import CashFlow, CashFlowLineItem
+
+    _org, _user, project = await _build(session)
+    sid = project.scenario_id
+    lines = {u.label: Decimal(str(u.amount)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project.id))).scalars()}
+    funds = {label: amount for label, amount in lines.items() if label.endswith(" — Reserve Fund")}
+    assert funds == {
+        "Mezzanine bonds A — Reserve Fund": Decimal("74250"),      # $990,000 at 7.5%
+        "Mezzanine bonds B — Reserve Fund": Decimal("32400"),      # $360,000 at 9%
+    }
+    sale = (await session.execute(select(CashFlow).where(
+        CashFlow.scenario_id == sid, CashFlow.period_type == "exit"))).scalars().first()
+    back = {li.label: (li.period, Decimal(str(li.net_amount))) for li in (await session.execute(
+        select(CashFlowLineItem).where(CashFlowLineItem.scenario_id == sid,
+                                       CashFlowLineItem.label.like("%Reserve Fund released")))).scalars()}
+    assert back == {
+        "Mezzanine bonds A — Reserve Fund released": (sale.period, Decimal("74250")),
+        "Mezzanine bonds B — Reserve Fund released": (sale.period, Decimal("32400")),
+    }
