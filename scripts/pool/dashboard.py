@@ -15,6 +15,11 @@ seconds a background thread gathers:
   are in), chunks per machine
   (``parts/pool.jsonl``), the pace over the last hour and the time left at
   that pace, and the stage lines (``== ...``) of its run log;
+- each bridge's work (FOLLOWUPS 286): work-hours done of the scan's total,
+  work-hours per hour and the estimated finish, from ``forecast.py`` beside
+  this file, run every ``FORECAST_EVERY`` seconds with the bridge's own Python
+  (it needs pandas) on the standing lot times: the bridge's ``--lot-times``,
+  else its ``FLATS_LOT_TIMES``, else ``POOL_DASH_LOT_TIMES``;
 - the scans planned next (``planned.json``, kept by whoever schedules scans).
 
 Only what runs on the pool is shown: the steps of a run that 137 does alone are left out.
@@ -36,6 +41,7 @@ import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -48,6 +54,12 @@ RAY = os.environ.get("POOL_DASH_RAY", "/root/code/vicinitideals/.venv/bin/ray")
 BIND = os.environ.get("POOL_DASH_BIND", "0.0.0.0")
 PORT = int(os.environ.get("POOL_DASH_PORT", "8766"))
 REFRESH = 15
+FORECAST = Path(os.environ.get("POOL_DASH_FORECAST", str(Path(__file__).resolve().with_name("forecast.py"))))
+FORECAST_DIR = POOL_DIR / "forecast"
+FORECAST_EVERY = 180.0
+LOT_TIMES = Path(os.environ.get("POOL_DASH_LOT_TIMES", str(POOL_DIR / "lot_times.parquet")))
+#: The page's clock: the team is in Oregon.
+TZ = os.environ.get("POOL_DASH_TZ", "America/Los_Angeles")
 PACE_WINDOW = 3600.0
 
 # A screener is busy when it used at least a quarter of a CPU over two seconds. Its process title is
@@ -161,9 +173,18 @@ def parse_ps(text: str) -> list[dict[str, Any]]:
             out = argv[argv.index("--out") + 1] if "--out" in argv[:-1] else None
             size = argv[argv.index("--chunk-size") + 1] if "--chunk-size" in argv[:-1] else ""
             listed = argv[argv.index("--tlid-file") + 1] if "--tlid-file" in argv[:-1] else None
+
+            def flag(name: str) -> str | None:
+                return argv[argv.index(name) + 1] if name in argv[:-1] else None
+
             bridges.append({"pid": pid, "elapsed_s": secs, "out": out, "pool": "--pool" in argv,
                             "tlid_file": "--tlid-file" in argv, "tlid_path": listed,
-                            "chunk_size": int(size) if size.isdigit() else None})
+                            "chunk_size": int(size) if size.isdigit() else None,
+                            "python": argv[0] if argv else None, "s4": flag("--s4"), "cache": flag("--cache"),
+                            "no_cache": "--no-cache" in argv, "lot_times": flag("--lot-times"),
+                            # A scan cut by place or sample has no list the forecast can read.
+                            "cut": any(a in argv for a in ("--jurisdiction", "--zone", "--tlid", "--sample",
+                                                            "--limit"))})
     return bridges
 
 
@@ -242,6 +263,90 @@ def scope_of(listed: Path) -> dict[str, Any]:
     return out
 
 
+def _in_run(path: str | None, pid: int) -> Path | None:
+    """``path`` as the bridge (``pid``) reads it: a relative one from its working directory."""
+    if not path:
+        return None
+    got = Path(path)
+    if not got.is_absolute():
+        try:
+            got = Path(os.readlink(f"/proc/{pid}/cwd")) / got
+        except OSError:
+            pass
+    return got
+
+
+def _environ(pid: int, name: str) -> str | None:
+    try:
+        with open(f"/proc/{pid}/environ", "rb") as fh:
+            for item in fh.read().split(b"\0"):
+                key, _, value = item.decode("utf-8", errors="replace").partition("=")
+                if key == name and value:
+                    return value
+    except OSError:
+        pass
+    return None
+
+
+def forecast_args(bridge: dict[str, Any], to_screen: int | None) -> list[str] | None:
+    """The ``forecast.py`` command for a bridge, or None when it cannot be forecast."""
+    pid, out = bridge["pid"], _in_run(bridge.get("out"), bridge["pid"])
+    s4 = _in_run(bridge.get("s4"), pid)
+    if out is None or s4 is None or bridge.get("cut") or not bridge.get("python"):
+        return None
+    cache = _in_run(bridge.get("cache"), pid) or out.parent / "bridge_cache"
+    times = _in_run(bridge.get("lot_times"), pid)
+    if times is None:
+        named = _environ(pid, "FLATS_LOT_TIMES")
+        times = Path(named) if named else LOT_TIMES
+    args = [str(bridge["python"]), str(FORECAST), "--out", str(out), "--cache", str(cache), "--s4", str(s4),
+            "--lot-times", str(times),
+            "--state", str(FORECAST_DIR / (re.sub(r"[^A-Za-z0-9]+", "_", str(out)).strip("_") + ".json"))]
+    listed = _in_run(bridge.get("tlid_path"), pid)
+    if listed is not None:
+        args += ["--tlid-file", str(listed)]
+    if to_screen is not None:
+        args += ["--to-screen", str(to_screen)]
+    return args
+
+
+class _Forecasts:
+    """The last forecast of each bridge (by ``--out``), each made in a thread of its own."""
+
+    results: dict[str, dict[str, Any]] = {}
+    started: dict[str, float] = {}
+    running: set[str] = set()
+    lock = threading.Lock()
+
+
+def _forecast_run(key: str, args: list[str]) -> None:
+    try:
+        got = subprocess.run(args, capture_output=True, text=True, timeout=600)
+        result = json.loads(got.stdout) if got.returncode == 0 else {"error": got.stderr.strip()[-300:]}
+    except (subprocess.TimeoutExpired, OSError, ValueError) as exc:
+        result = {"error": repr(exc)}
+    with _Forecasts.lock:
+        if "error" not in result or key not in _Forecasts.results:
+            _Forecasts.results[key] = result
+        else:  # keep the last good one, saying it failed since
+            _Forecasts.results[key] = {**_Forecasts.results[key], "error": result["error"]}
+        _Forecasts.running.discard(key)
+
+
+def forecast_for(bridge: dict[str, Any], to_screen: int | None, now: float) -> dict[str, Any] | None:
+    """The bridge's last forecast; a fresh one is started when it is older than ``FORECAST_EVERY``."""
+    args = forecast_args(bridge, to_screen)
+    if args is None or not FORECAST.exists():
+        return None
+    key = f"{bridge['pid']}:{bridge.get('out')}"
+    with _Forecasts.lock:
+        if key not in _Forecasts.running and now - _Forecasts.started.get(key, 0.0) >= FORECAST_EVERY:
+            _Forecasts.running.add(key)
+            _Forecasts.started[key] = now
+            threading.Thread(target=_forecast_run, args=(key, args), daemon=True).start()
+        return _Forecasts.results.get(key)
+
+
 def scan_status(bridge: dict[str, Any], now: float) -> dict[str, Any]:
     out = Path(bridge["out"]) if bridge.get("out") else None
     log_path = None
@@ -283,7 +388,8 @@ def scan_status(bridge: dict[str, Any], now: float) -> dict[str, Any]:
     if total is not None and prog["per_hour"] > 0:
         left = max(0, total - prog["chunks_done"]) / prog["per_hour"] * 3600.0
     name = out.parent.name if out and out.name in ("new", "out", "tbase", "base") else (out.name if out else "?")
-    return {**bridge, **log, **prog, **scope, "name": name, "log": log_path, "seconds_left": left,
+    work = forecast_for(bridge, None if lots_guessed else log["lots_total"], now)
+    return {**bridge, **log, **prog, **scope, "name": name, "log": log_path, "seconds_left": left, "work": work,
             "total_is_estimate": guessed, "lots_total_is_estimate": lots_guessed,
             "kind": "scoped" if bridge.get("tlid_file") else "full"}
 
@@ -326,6 +432,48 @@ def _dur(seconds: float | None) -> str:
     return f"{d}d {h}h" if d else (f"{h}h {m:02d}m" if h else f"{m}m")
 
 
+def _clock(at: float, day: bool = True) -> str:
+    """``at`` on the team's clock: ``Thu 4:10 PM`` (``4:10 PM`` without ``day``)."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        t = datetime.fromtimestamp(at, ZoneInfo(TZ))
+    except Exception:  # noqa: BLE001 -- no zone data: the machine's clock
+        t = datetime.fromtimestamp(at)
+    when = f"{t.hour % 12 or 12}:{t:%M} {'AM' if t.hour < 12 else 'PM'}"
+    return f"{t:%a} {when}" if day else when
+
+
+def _range(low: float, high: float, mid: float) -> str:
+    """``low`` to ``high``, each named by its day only where that is not ``mid``'s."""
+    def one(at: float) -> str:
+        return _clock(at, day=_clock(at).split()[0] != _clock(mid).split()[0])
+    return f"{one(low)} to {one(high)}"
+
+
+def _work_html(w: dict[str, Any], now: float) -> str:
+    """The headline of a scan with a forecast: work done of the total, the pace and the finish."""
+    total, done = w.get("work_total_h") or 0.0, w.get("work_done_h") or 0.0
+    pct = 100.0 * done / total if total else 0.0
+    html_ = (f'<div class="bar"><div style="width:{min(pct, 100):.1f}%"></div></div>'
+             f"<p class='big'><b>{done:,.0f}</b> of about {total:,.0f} work-hours done ({pct:.0f}%)</p>")
+    rate, left = w.get("rate_h_per_h"), w.get("seconds_left")
+    if rate and left is not None:
+        at = w.get("at") or now
+        low, high = at + (w.get("seconds_left_low") or left), at + (w.get("seconds_left_high") or left)
+        html_ += (f"<p>Pace: <b>{rate:,.1f}</b> work-hours per hour over the last hour &middot; "
+                  f"estimated finish <b>{_clock(at + left)}</b> <small>({_range(low, high, at + left)})</small>, "
+                  f"about {_dur(max(0.0, at + left - now))} from now</p>")
+    else:
+        html_ += "<p>Pace: measuring (the finish shows once the scan has run ten minutes)</p>"
+    ratio, lots = w.get("ratio"), w.get("ratio_lots") or 0
+    how = (f"this run's lots are taking {ratio:.2f}&times; what they took last time (measured on {lots:,} lots)"
+           if lots >= 2000 and ratio else "this run's own speed is measured once 2,000 lots are done")
+    html_ += (f"<p><small>A lot's work-hours: what it took the last time it was screened, scaled by how this run "
+              f"compares; {how}.</small></p>")
+    return html_
+
+
 def _e(v: Any) -> str:
     return html.escape("" if v is None else str(v))
 
@@ -352,13 +500,20 @@ def render(snap: dict[str, Any]) -> str:
     for s in snap.get("scans", []):
         total, done = s.get("chunks_total"), s.get("chunks_done", 0)
         pct = 100.0 * done / total if total else 0.0
-        bar = (f'<div class="bar"><div style="width:{min(pct, 100):.1f}%"></div></div>'
-               f"<p><b>{done:,}</b> of {'about ' if s.get('total_is_estimate') else ''}{total:,} batches ({pct:.1f}%)" if total else
-               f"<p><b>{done:,}</b> batches done (total not announced yet)")
-        bar += (f" &middot; {s.get('per_hour', 0):.0f} batches in the last hour"
-                f" &middot; about <b>{_dur(s.get('seconds_left'))}</b> left at that pace"
-                + (" <small>(the biggest lots go first, so the pace picks up and this shrinks)</small>"
-                   if s.get("costliest_first") else "") + "</p>")
+        work = s.get("work") if isinstance(s.get("work"), dict) and "work_total_h" in s["work"] else None
+        if work:
+            bar = _work_html(work, snap.get("updated", time.time()))
+            bar += (f"<p>Batches: <b>{done:,}</b> of {'about ' if s.get('total_is_estimate') else ''}{total:,}"
+                    f" ({pct:.1f}%) &middot; {s.get('per_hour', 0):.0f} in the last hour</p>" if total else
+                    f"<p>Batches: <b>{done:,}</b> done (total not announced yet)</p>")
+        else:
+            bar = (f'<div class="bar"><div style="width:{min(pct, 100):.1f}%"></div></div>'
+                   f"<p><b>{done:,}</b> of {'about ' if s.get('total_is_estimate') else ''}{total:,} batches ({pct:.1f}%)"
+                   if total else f"<p><b>{done:,}</b> batches done (total not announced yet)")
+            bar += (f" &middot; {s.get('per_hour', 0):.0f} batches in the last hour"
+                    f" &middot; about <b>{_dur(s.get('seconds_left'))}</b> left at that pace"
+                    + (" <small>(the biggest lots go first, so the pace picks up and this shrinks)</small>"
+                       if s.get("costliest_first") else "") + "</p>")
         lots_total, lots_done = s.get("lots_total"), s.get("lots_done") or 0
         what = "every lot" if s.get("kind") == "full" else "a list of lots"
         bar += (f"<p>Lots: <b>{lots_done:,}</b> of {'about ' if s.get('lots_total_is_estimate') else ''}"
@@ -399,7 +554,7 @@ table{{border-collapse:collapse;width:100%;background:#fff}} th,td{{padding:.45r
 th{{font-size:.85rem;color:#555}} small,.muted{{color:#777}} code{{font-size:.8rem}}
 .dot{{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.35rem}} .on{{background:#2e9d4f}} .off{{background:#c83a3a}}
 .card{{background:#fff;border:1px solid #e3e3e3;border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}}
-.bar{{background:#eee;border-radius:4px;height:14px;overflow:hidden}} .bar div{{background:#3a72c8;height:100%}}
+.big{{font-size:1.15rem}} .bar{{background:#eee;border-radius:4px;height:14px;overflow:hidden}} .bar div{{background:#3a72c8;height:100%}}
 @media (prefers-color-scheme:dark){{body{{background:#161616;color:#e8e8e8}} table,.card{{background:#1f1f1f;border-color:#333}}
 th,td{{border-color:#2c2c2c}} th{{color:#aaa}} .bar{{background:#333}}}}
 </style></head><body>

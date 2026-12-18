@@ -122,6 +122,73 @@ def test_the_book_keeps_the_newest_cost_of_each_lot_across_runs(tmp_path) -> Non
     assert not list(tmp_path.glob(".*.tmp"))
 
 
+# --- the standing lot times (FOLLOWUPS 286) ----------------------------------------
+
+
+def _standing(path: Path, *times: tuple[str, float, float], run: str = "earlier") -> batch.LotTimes:
+    table = batch.LotTimes.open(path)
+    table.absorb({t: (a, s) for t, a, s in times}, run=run)
+    return batch.LotTimes.open(path)
+
+
+def test_a_new_runs_lots_are_dealt_by_the_standing_lot_times(tmp_path) -> None:
+    # The run's own book is empty (a new run folder); the standing table says the
+    # small lot took five minutes last time, so it goes before the 30-acre one.
+    standing = _standing(tmp_path / "times.parquet", ("giant", 30.0, 2.0), ("slow", 0.1, 300.0))
+    book = batch.LotBook.open(tmp_path / "run" / "book.parquet", standing=standing)
+    rows = [_row("giant", 30.0), _row("slow", 0.1), _row("new", 5.0)]
+    chunks = batch.plan(rows, processes=1, chunk_size=1, book=book)
+    assert [rows[c[0]]["TLID"] for c in chunks] == ["slow", "new", "giant"]
+    assert not book.holds(rows[1]) and book.standing_holds(rows[1]) and not book.standing_holds(rows[2])
+    # Memory is never read from it: what a machine admits is unchanged.
+    assert batch.need_gb(rows[1], book) == batch.need_gb(rows[1])
+    # The run's own book wins where it holds the lot.
+    book.record([{"TLID": "slow", "acres": 0.1, "seconds": 1.0, "peak_mb": None}])
+    assert book.seconds(rows[1]) == 1.0 and not book.standing_holds(rows[1])
+
+
+def test_a_lot_whose_area_moved_is_not_read_from_the_standing_lot_times(tmp_path) -> None:
+    standing = _standing(tmp_path / "times.parquet", ("a", 1.0, 50.0))
+    assert standing.seconds(_row("a", 1.01)) == 50.0
+    assert standing.seconds(_row("a", 1.2)) is None and standing.seconds(_row("b", 1.0)) is None
+
+
+def test_the_standing_lot_times_keep_what_another_run_folded_in_meanwhile(tmp_path) -> None:
+    path = tmp_path / "times.parquet"
+    mine = _standing(path, ("a", 1.0, 50.0), run="first")
+    _standing(path, ("b", 0.2, 3.0), run="second")  # another run ends while this one runs
+    assert mine.absorb({"a": (1.0, 70.0)}, run="first", at=5.0) == 2
+    table = pd.read_parquet(path).set_index("TLID")
+    assert list(table.columns) == ["acres", "seconds", "run", "at"]
+    assert table.loc["a", "seconds"] == 70.0 and table.loc["a", "at"] == 5.0
+    assert table.loc["b", "run"] == "second"
+    assert not list(tmp_path.glob(".*.tmp"))
+
+
+def test_a_run_folds_the_lots_it_timed_into_the_standing_lot_times(tmp_path, fake_screen) -> None:
+    rows = _rows()
+    plain, _, _ = _screen(rows, tmp_path, "plain")
+    times = tmp_path / "times.parquet"
+    first, _, done = _screen(rows, tmp_path, "first", cache=_cache(tmp_path), lot_times=times)
+    assert done.standing_lots == 0 and done.meta()["lot_times"] == str(times)
+    table = pd.read_parquet(times)
+    assert set(table["TLID"]) == {r["TLID"] for r in rows}
+    assert set(table["run"]) == {str((tmp_path / "first").resolve())}
+    # A new run folder: its own book is empty, every lot is costed from the table,
+    # and the answers are the same as a run with neither.
+    again, _, later = _screen(rows, tmp_path, "again", cache=_cache(tmp_path / "new"), lot_times=times)
+    assert later.booked_lots == 0 and later.standing_lots == len(rows)
+    _same(first, plain)
+    _same(again, plain)
+
+
+def test_the_standing_lot_times_are_named_by_the_run_or_the_environment(tmp_path, monkeypatch) -> None:
+    assert batch.lot_times_path(None) is None
+    monkeypatch.setenv(batch.LOT_TIMES_ENV, str(tmp_path / "env.parquet"))
+    assert batch.lot_times_path(None) == tmp_path / "env.parquet"
+    assert batch.lot_times_path(tmp_path / "given.parquet") == tmp_path / "given.parquet"
+
+
 # --- which chunk starts next -------------------------------------------------------
 
 
@@ -615,12 +682,12 @@ def _rows() -> list[dict]:
     return [_row(f"T{i:02d}", a, zone="R5") for i, a in enumerate(acres)]
 
 
-def _screen(rows, tmp_path: Path, name: str, cache=None, chunk_size=2):
+def _screen(rows, tmp_path: Path, name: str, cache=None, chunk_size=2, lot_times=None):
     parts = tmp_path / name / "parts"
     parts.mkdir(parents=True)
     frame, timings, done = batch.screen_rows(
         rows, parts, processes=1, chunk_size=chunk_size, init=lambda *a: None, initargs=(),
-        cache=cache, log=lambda *a: None,
+        cache=cache, log=lambda *a: None, lot_times=lot_times,
     )
     return frame, timings, done
 
