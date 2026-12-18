@@ -49,7 +49,15 @@ is refused for the run and named in the log and `meta.json` (`batch.pool.refused
 7. **A new machine is proven before it is used**: a scope 137 already screened,
    screened again on that machine alone, must come back SAME (`proof.py`).
    Again after any OS, Python or hardware change.
-8. **Ray is LAN-only with its sign-in token on** (`RAY_AUTH_MODE=token`,
+8. **Memory hogs go to the main server** (FOLLOWUPS 292, Steph 2026-12-18). A chunk
+   that may grow past `pool.HOG_GB` (3.5 GB: a lot that last peaked near 3 GB, with
+   287's margin, or about 33+ acres by area when unbooked) is offered only to the
+   machines named by `--pool-hogs` (default: the driver, 137). The server joins the
+   small lots once its hogs are done; the laptops never get one, so they can be lent
+   more slots. If no named machine has a slot ready, any machine may take a hog. A
+   hog is never tail-copied to a machine that may not take it. `--pool-hogs any` turns
+   the rule off.
+9. **Ray is LAN-only with its sign-in token on** (`RAY_AUTH_MODE=token`,
    `~/.ray/auth_token` copied from the head by `sync.py --base`). No router ports.
 
 ## The laptop under Windows (WSL2)
@@ -133,7 +141,10 @@ stops lending; `node.sh status` shows it.
 
 2. Launch the bridge as always, plus `--pool auto` (and `--pool-slots HOST=N` to
    cap a machine) and `--lot-times /root/pool/lot_times.parquet`. `--processes` is ignored with `--pool`: each machine offers the
-   CPUs it joined with. Keep a small `--chunk-size` (50).
+   CPUs it joined with, and the chunks are cut for the slots the pool offers at launch
+   (until 2026-12-18 they were cut for `--processes`, default 1, so a chunk closed only at
+   `--chunk-size`: rel21b's costliest fifty lots were one 23-hour chunk). Keep a small
+   `--chunk-size` (50).
 
 The fire roads file is built by the run and sent with the work; nothing else is.
 

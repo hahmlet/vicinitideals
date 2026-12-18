@@ -1342,6 +1342,13 @@ def screen_rows(
     def chunk_of(n: int, indices: Sequence[int], solo: bool = False) -> Chunk:
         return make_chunk(n, indices, rows, book, solo)
 
+    # On the pool the chunks are cut for the slots its machines offer, not
+    # this machine's ``processes``: planned for one, a chunk closed only at
+    # ``chunk_size`` and rel21b's costliest fifty lots, 23 hours, were one
+    # chunk on one worker (FOLLOWUPS 292, 2026-12-18).
+    offered = getattr(pool, "slots", None) if pool is not None else None
+    if callable(offered) and todo:
+        processes = max(processes, int(offered() or 0))
     planned = plan([rows[i] for i in todo], processes=processes, chunk_size=chunk_size, book=book)
     chunks = [chunk_of(n, [todo[j] for j in c]) for n, c in enumerate(planned)]
     del planned
