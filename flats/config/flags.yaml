@@ -404,7 +404,7 @@ types:
     approved_on: null
     raised_from: [PARKING_STRIP_DRAWN]
   PARKING-STRIP-DRIVE:
-    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street stands inside the strip by no more than the fit's half-foot tolerance, or could not be measured against it (the lot's lines or the court not held); a closer look, never GREEN on it (drive-strip-firsttry 2026-12-12)"
+    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street could not be measured against the strip (the lot's lines or the court not held), or stands inside it by a miss that, together with what the fit itself already misses by and what a door's steps already stand on that paving by, passes the fit's half-foot tolerance; a closer look, never GREEN on it (drive-strip-firsttry 2026-12-12). A miss inside the half foot alone is the note PARKING-STRIP-TIGHT (lost-green-fix 2026-12-17)"
     kind: categorical
     risk: possible
     severity: 4
@@ -418,6 +418,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [CLOSER_LOOK_DRIVE_STRIP]
+  PARKING-STRIP-TIGHT:
+    description: "Where Steph ruled the planted strip designed in, the kept plan's court, lane or drive to the street stands inside the strip by half a foot or less, with nothing else leaning on that half foot: inside the tolerance the building's own fit has, so not a failure (Steph 2026-09-25, rulings.yaml 2026-09-25-tight-fit-green, within 6 in either way is GREEN with a flag; 2026-12-14-steps-inch-not-a-failure). A note only, as FIT-TIGHT is: the colour does not move; the survey decides it (lost-green-fix 2026-12-17)."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: measurement
+    scope: per_lot
+    key: [lot]
+    path: "Survey the lot lines beside the drive and court before design; the paving or the building shifts a few inches to keep the strip planted"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [DRIVE_STRIP_TIGHT]
   PARKING-SETBACK-DOUBT:
     description: "The court clears the encoded building setback but the code may mean the single-house figure (Steph's ruling 2026-11-05-troutdale-parking-abutting-setback)"
     kind: categorical

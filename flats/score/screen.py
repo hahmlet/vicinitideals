@@ -533,6 +533,12 @@ DRIVE_STRIP_CHECK = "DRIVE_STRIP"
 #: measured (no lot lines or no court drawn to measure): a closer look, never
 #: GREEN on it.
 CLOSER_LOOK_DRIVE_STRIP = "CLOSER_LOOK_DRIVE_STRIP"
+#: The same, short by no more than the fit's tolerance with nothing else
+#: leaning on that half foot: a note on a plan that keeps its colour
+#: (PARKING-STRIP-TIGHT; Steph, rulings.yaml ``2026-09-25-tight-fit-green``:
+#: within half a foot either way is GREEN with a flag; lost-green-fix
+#: 2026-12-17). Never among a lot's reasons: the flag alone carries it.
+DRIVE_STRIP_TIGHT = "DRIVE_STRIP_TIGHT"
 #: Gateway (PCC 33.526.340.C.1), East Corridor (33.521.290.C.1) or Hollywood
 #: (33.536.300.C): a drawn vehicle area stands between the building and the
 #: lot's only street, in front or past the building's side (Steph 2026-12-05,
@@ -7653,6 +7659,7 @@ __all__ = [
     "DRIVE_NO_STREET_CHECK",
     "DRIVE_STRIP_CHECK",
     "CLOSER_LOOK_DRIVE_STRIP",
+    "DRIVE_STRIP_TIGHT",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",

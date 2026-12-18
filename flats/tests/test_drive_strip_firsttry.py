@@ -40,6 +40,7 @@ from flats.geom.edges import Edge, EdgeClass
 from flats.ingest import foundation_cap as fc
 from flats.ingest.quadfit import (
     DRIVE_STRIP_FLAG,
+    DRIVE_STRIP_TIGHT_FLAG,
     STRIP_DESIGNED_IN_RULINGS,
     STRIP_MOVES,
     lot_from_row,
@@ -159,17 +160,20 @@ def test_a_comfortably_wide_gap_stays_green(corpus, policies) -> None:  # noqa: 
     assert strip_drive_checked(s, lot, policies[0]) is s
 
 
-def test_a_miss_inside_the_fits_tolerance_is_held_yellow(corpus, policies) -> None:  # noqa: F811
+def test_a_miss_inside_the_fits_tolerance_keeps_its_colour_with_a_note(corpus, policies) -> None:  # noqa: F811
     """A gap a raster cell short of 17 ft: the strip short by no more than
-    the fit's half foot -- a survey decides; YELLOW with the flag, not RED."""
+    the fit's half foot. It was held YELLOW here until the rel20 move read
+    (24 greens lost, F1); Steph's tight-fit ruling (rulings.yaml
+    ``2026-09-25-tight-fit-green``) makes it GREEN with a note, never RED.
+    ``test_lost_green_fix.py`` holds the rest."""
     lot, s = _washco(corpus, policies, width=100.0, building_x0=16.7)
     got = strip_drawn_reading(s, lot, s.rules, tol_ft=0.5)
     assert 0.0 < got.short_ft <= 0.5 + 1e-6
     out = strip_drive_checked(s, lot, policies[0])
     for x in (out.screening, out.signed):
-        assert x.triage is Triage.yellow
-        assert CLOSER_LOOK_DRIVE_STRIP in x.reasons and DRIVE_STRIP_CHECK not in x.reasons
-        assert [f.code for f in x.flags] == [DRIVE_STRIP_FLAG]
+        assert x.triage is Triage.green
+        assert CLOSER_LOOK_DRIVE_STRIP not in x.reasons and DRIVE_STRIP_CHECK not in x.reasons
+        assert [f.code for f in x.flags] == [DRIVE_STRIP_TIGHT_FLAG]
 
 
 def test_a_place_with_no_strip_designed_in_is_not_asked(corpus, policies) -> None:  # noqa: F811
@@ -184,12 +188,18 @@ def test_a_place_with_no_strip_designed_in_is_not_asked(corpus, policies) -> Non
 
 
 def test_a_yellow_or_red_lot_is_left_as_it_is(corpus, policies) -> None:  # noqa: F811
+    """Held on something of its own (a flag at the yellow line, a bind): not
+    GREEN on its triage or on the map, so not asked."""
+    from flats.score import flags as flag_plan
+
     lot, s = _washco(corpus, policies, width=100.0, building_x0=15.9)
-    for colour in (Triage.yellow, Triage.red):
+    flag = flag_plan.Flag(DRIVE_STRIP_FLAG, flag_plan.LOT, CLOSER_LOOK_DRIVE_STRIP, source="x")
+    bind = flag_plan.Bind("fit_ft", 1.0, 0.5, -0.5, source="x")
+    for colour, more in ((Triage.yellow, {"flags": (flag,)}), (Triage.red, {"binds": (bind,)})):
         held = dataclasses.replace(
             s,
-            screening=dataclasses.replace(s.screening, triage=colour),
-            signed=dataclasses.replace(s.signed, triage=colour),
+            screening=dataclasses.replace(s.screening, triage=colour, **more),
+            signed=dataclasses.replace(s.signed, triage=colour, **more),
         )
         assert strip_drive_checked(held, lot, policies[0]) is held
 
