@@ -1332,12 +1332,13 @@ dollars so the table adds up.
 `covers_up_to_rate_pct` (the highest rate, to 0.01%, at which coverage alone
 still refinances the balance; null when none does), `noi_from`.
 
-**Not modelled.** The tender itself: the cash flow does not replace the loan
-at that date (a real mid-hold refinance is §2.10). The check answers "could
-it", so a deal can be judged before the structure is committed.
+**The check alone moves nothing.** It answers "could it", so a deal can be
+judged before the structure is committed. Replacing the loan in the cash flow
+on that date is a separate tick on the same block: §2.30.
 
 **In the app:** debt drawer → "Can it be refinanced when the lender's
-commitment ends?" (seven settings and, after a compute, the answer).
+commitment ends?" (seven settings and, after a compute, the answer; the tick
+and the cost of the new loan sit under them).
 
 ### 2.21 Junior bonds paid as bond documents pay them (Dec 2026, FOLLOWUPS 285)
 
@@ -1512,8 +1513,13 @@ projection year, where months 0-11 are year 1 and the last year holds the sale):
 | Payments on a loan the sponsor holds | Waterfall payments (leftover-cash payments and the payoff) on a debt module with `source.held_by_sponsor: true` |
 | Owner's share of leftover cash and sale proceeds | The GP side's positive waterfall cash flows |
 
-**Paid in:** the owner's (GP) cash contributions by year, and the amount of
-each loan the sponsor holds (at closing). `net_total` = received total less
+**Paid in:** the owner's (GP) cash contributions by year, and what the
+waterfall drew on each loan the sponsor holds (at closing). The waterfall
+draws loans only for the months that run short, last loan last, so a loan
+at the bottom of the stack is drawn for less than its amount in Sources
+when the costs include money the cash flow never spends (an operating
+reserve larger than the shortfalls). The undrawn part earns no interest and
+is not repaid; the table says so in `notes`. `net_total` = received total less
 paid-in total, as shown (whole dollars).
 
 **Keys.** `years`, `received` and `paid_in` (rows of `label`, `kind`,
@@ -1537,6 +1543,386 @@ management fee before its tiers; the levered return series
 The two marks are ticks on a loan's edit form ("The sponsor or its
 affiliate holds this loan"; on the fee behind a junior loan, "This fee is
 paid to the sponsor or its affiliate"). Presets and templates keep them.
+
+### 2.25 Where each year's cash goes (Dec 2026, FOLLOWUPS 285)
+
+An output table, written by the waterfall engine with §2.24 to
+`OperationalOutputs.yearly_cash`. It reports the run; it changes no
+arithmetic. Builder: `app/engines/yearly_cash.py`. Years as in §2.24.
+
+**Top half, the cash there was** (rows `available`, every month added up):
+`noi` = NOI before the replacement reserve (`noi + capex_reserve`, since
+the cash flow's NOI is already after the reserve); `reserve`;
+`scheduled_loans` = the cash flow's debt service (scheduled payments and
+yearly fees, negative); `one_time` = a month's net cash flow beyond
+`noi - debt_service` (closing costs out, sale proceeds in, net of the
+payoffs the cash flow itself books); `put_in` = the months that ran short
+(negative net cash flow), covered by loans and owner cash; `found_money`.
+Rows that are zero every year are left out (NOI stays). Each year's column
+adds to `hand_out_by_year` = the months with cash left, plus found money.
+
+**Bottom half, who was paid** (rows `paid`, in the waterfall's order):
+`asset_mgmt_fee`, then each module the tiers paid (`loan` or `owner`), a
+`fee` behind a junior loan right after that loan, the `deferred_fee`. A
+scheduled loan appears here only with its payoff at sale. `left_by_year` =
+handed out less paid (zero when the last tier takes the remainder).
+
+**Coverage each year, for all the debt** (key `coverage`; the outline's
+"coverage table by year: senior only and all debt"). For each projection
+year, NOI (after the replacement reserve, every property added up) over
+what the loans are due:
+
+```
+row 1  "Loans with scheduled payments" = NOI / the cash flow's debt service
+                                         (scheduled payments and yearly fees)
+row n  "Through <loan>"                = NOI / (row n-1's due + the interest
+                                         that loan was charged that year)
+```
+
+one row per loan paid from leftover cash, in lien order, so the last row
+is all the debt. The interest a leftover-cash loan is charged is what the
+waterfall added to what it is owed each month (its rate on its balance,
+`ModuleState.interest_by_period`), whether or not there was cash to pay
+it. Such a loan is owed only out of cash that is there, so a figure near
+or under 1.00x says how thin the cash is, not that a payment was missed. A
+fee behind a junior loan is not counted. `lowest_year` marks each row's
+lowest full year (twelve months; a part year at the start or the sale is
+left out unless there is no full year). A year with nothing due or no NOI
+has no figure. The loan drawer's "Coverage by loan year" (§2.8.1) is the
+senior lender's own test, on the lender's NOI and loan years; this table
+is the deal's cash, on projection years.
+
+**In the app:** Owner's profit panel → "Where each year's cash goes", with
+the coverage rows under it. **In the workbook:** the "Financing Tables"
+sheet (`app/exporters/financing_tables.py`), added to the internal,
+investor and lender workbooks of a deal that has a lender program result,
+a loan paid from leftover cash, a reserve fund, sponsor earnings or a
+reserve account. It copies the stored tables as plain numbers: the loans,
+how a tested loan was sized, coverage by loan year, a shared loan by
+property, the limits across the loans, the refinance check, this table,
+§2.24 and §2.29's account. A deal with none of these gets no such sheet.
+
+### 2.26 Several properties under one issue (Dec 2026, FOLLOWUPS 285)
+
+One deal, several properties (Projects), one shared set of loans. The
+sizing side is the "Shared Sources" design at the top of this document:
+each property sizes its own share of every shared loan on its own numbers,
+and the loan is the sum. That holds for all three ways a loan's amount is
+set (§2.23): the senior by each property's own lender tests, a percent of
+each property's own purchase price, the gap junior by each property's own
+costs. Proven by `tests/engines/test_pooled_issue.py`: a deal over two
+properties equals the two financed apart, added up.
+
+**The waterfall, a month at a time (changed Dec 2026).** A deal with N
+properties has N cash flow rows a month. Per month, in this order:
+
+1. The month's money is put in for every row that ran short (capital
+   calls), in row order.
+2. Interest on loans paid from leftover cash, the fee behind such a loan
+   and preferred return on equity build up **once** (before: once per row,
+   so N times a month).
+3. Found money: every property's `found_money_periods` for the month is
+   added up and released once, with the month's first row (before: one
+   arbitrary property's amount, once per row).
+4. Each row's cash goes through the tiers. Loan and equity balances are
+   shared, so what one row leaves unpaid the next row meets: a loan's
+   share of leftover cash over the month's rows equals its share of the
+   month's cash.
+5. What lapses (non-cumulative interest and fees) does so after the
+   month's last row, and not in a month with a sale row.
+
+**Payoff at sale.** A scheduled loan's payoff (`payoff_fraction` of what
+it funded) is worked out the first time a sale row reaches it and paid
+down by each sale row (`ModuleState.exit_due`). Before, the fraction was
+applied again to whatever an earlier sale row left unpaid, which overpaid
+an amortizing shared loan. One sale row (every single-property deal): the
+same number as before.
+
+**What one issue has only one of.** The fee behind a junior loan (§2.21)
+is one fee for the issue, where two separate deals would each pay one.
+
+**The loan's amount is the sum, and now stays the sum (fixed Dec 2026).**
+After the last property's pass `compute_cash_flows` sets a shared loan's
+`source["amount"]` to the sum of the properties' shares. That write was
+never flushed, the session does not flush on its own, and the waterfall
+(which Calculate runs next, in the same transaction) reloads every loan
+from the database: so in a real Calculate the loan kept the LAST property's
+share as its amount. Every live several-property deal showed it (one bond:
+$5.4M stored against $52.7M of shares). `compute_cash_flows` now flushes
+before it returns. The pooled test runs the two engines in Calculate's
+order (no commit between) so this cannot come back unseen.
+
+**A property joins a deal (Dec 2026).** `app/services/deal_property.py`
+is the one body behind the builder's "Add project" drawer and behind
+"Build the deal" on an OM review page with an existing deal picked. A
+shared source gets a junction row for the new property with amount 0 and
+the source's own `auto_size`; the engine sizes the property's share on its
+own numbers. From an OM the property joins every source the deal has
+(sources attached to no property stay out, as the engine already ignores
+them), takes the first property's deal-wide assumptions, lays its own
+timeline from the offer date and brings its own rent roll and expenses.
+A one-property deal that has never been calculated gets its junction rows
+first (the engine writes them only while a deal has one property). A new
+deal built from a saved template now has the template's sources attached
+to its property at once; before, with an automatic loan beside them, they
+were left out and a stand-in owner took their place.
+
+**Each property's results, and the issue's (Dec 2026).** Every
+property's pass writes the same result keys on a shared loan, so only the
+last property's used to survive. Now, on a loan attached to two or more
+computed properties (`app/engines/issue_summary.py`, called from
+`compute_cash_flows` after the loop):
+
+- `source["results_by_project"]`: per project id, that property's name,
+  share of the loan and every result key as its own pass wrote it
+  (`sizing_summary`, `coverage_by_year`, `dscr_binding_year`,
+  `underwriting_noi`, `refi_test_result`, `stack_test_result`, `loan_cost`,
+  `binding_constraint`).
+- `source["issue_summary"]`: one row per property (share, percent of the
+  loan, which test set it, NOI, value), the totals, and the lender's-NOI
+  bridge added up.
+- The loan's own result keys become the issue's. `sizing_summary`: what
+  each test allows, added up over the properties, with `binding` =
+  `by_property` when the properties' own differ (the loan is the sum of
+  each property's smallest, not the smallest of the sums).
+  `coverage_by_year`: NOI and debt service added up by loan year.
+  `stack_test_result`: the whole-stack checks run again on the added-up
+  loans, NOI and value, against the same limits. `refi_test_result`: the
+  added-up balance against the added-up new loan (each property's own
+  allowed loan, summed: the cautious reading). A table that any one
+  property lacks is not shown for the issue; a missing limit on one
+  property is "no limit" for the sum, never zero.
+- Left as the last pass wrote them: `underwriting_noi` (the engine reads
+  it while sizing), `loan_cost` (rates) and `binding_constraint`.
+
+A loan on one property gets neither key, and its results are exactly as
+before. The loan drawer shows a "By property" table and says its result
+tables are for all the properties together.
+
+**Limits.** Properties that sell in different months: the whole shared
+loan is still due at the first sale (no release price per property yet).
+A row's leftover cash is not netted against another property's shortfall
+in the same month. `total_project_cost` in the waterfall reads one
+property's outputs row.
+
+### 2.27 A reserve held with a loan and handed back (Dec 2026, FOLLOWUPS 285)
+
+**Today (no loan marked), unchanged.** The Operating Reserve is a cost the
+sources cover, but it is "balance-only": the cash flow never pays it out
+and never returns it. Only the months that run short draw money, so
+sources raised exceed money spent by the unspent reserve, and the
+waterfall leaves the last loan in the stack drawn for that much less (it
+earns no interest on it and is not repaid it).
+
+**With a loan marked `source.reserve_returned_at_payoff: true`** (Steph
+12-17: "Return it at the end of the Term of the bond. This may be sale, may
+be a refinance, we don't care."): after a property's monthly rows are
+built, `_hold_reserve_until_payoff` works out the unspent part,
+
+`held = min(Operating Reserve line, all non-exit costs - sum of the short months)`
+
+and, when it is at least $1, books two capital events: "Operating Reserve
+- deposit held" (outflow) in the first month and "Operating Reserve -
+handed back" (inflow) in the month the marked loan is paid off
+(`_payoff_row`): the first month of the loan that refinances it, else the
+sale month (the last month when there is no sale). Net cash flow moves by the same amounts; nothing else does. Every
+source is then drawn in full at closing, as bonds issued at closing are,
+and the reserve reaches the waterfall with the sale proceeds. Total project
+cost is taken before the deposit, so it is not counted as spending. Sizing
+is untouched. One marked loan is enough; it says where the reserve sits,
+not how much. Each property of a multi-property deal holds and returns its
+own.
+
+**Not modelled.** Other reserves (lease-up,
+interest, deficit) are not returned. `cumulative_cash_flow` (the capital
+balance) is left as it was.
+
+**In the app:** debt drawer → Amount → "The operating reserve is held with
+this loan...". Presets and templates keep it; the bond template marks its
+senior bonds.
+
+### 2.28 A reserve fund held for one loan (Dec 2026, FOLLOWUPS 290)
+
+A bond series often carries its own debt service reserve fund: raised with
+the bonds at closing, held for that series alone, released when it is
+redeemed. Steph 12-17: buildings are bought with no reserves, so a reserve
+is "built out of debt proceeds"; the bonds' reserve fund is borrowed money
+"usually released when the bonds are redeemed". This is separate from the
+one deal-wide Operating Reserve of 2.27; a deal can have both (the
+precedent had two debt service reserves and an operating reserve fund).
+
+**Settings** (`app/engines/reserve_fund.py`, pure), on the loan:
+
+```jsonc
+"reserve_fund": {"months": 12}        // months of this loan's own payments (0 < months <= 60)
+"reserve_fund": {"amount": 428625}    // or a set dollar amount; wins when both are given
+```
+
+No block (the default) = no fund and nothing changes.
+
+**Size.** `amount`, else `yearly payment x months / 12`, in whole dollars.
+The yearly payment is the loan's largest year of scheduled payments
+(`_loan_year_ds_per_dollar x amount`); a loan paid from leftover cash has no
+scheduled payment, so it is `amount x stated rate` (the precedent: a year of
+interest, $428,625 on $5,715,000 at 7.5% and $192,150 on $2,135,000 at 9%).
+
+**Raised at closing.** `_write_reserve_fund_lines` keeps one cost line per
+loan and property, "<loan> — Reserve Fund" (tied to the loan by
+`source_capital_module_id`, in the loan's start phase, paid on its first
+day). It is an ordinary cost: a real outflow, counted in total project
+cost, so the sources are sized to raise it. The line is written three
+times in a property's pass: before sizing, on the amounts as they stand;
+once every loan with scheduled payments is sized; and for a loan that
+fills the gap, in a short loop with `_size_gap_juniors` (the loan raises
+its own fund, the fund is measured on the loan) until the loan stops
+moving by more than $1. A loan sized by its lender's tests does not depend
+on the costs, so its fund is exact in one pass. Whenever a line moves
+inside the sizer, the pass returns `needs_recompute` and Calculate runs
+another (loans sized before it saw the old figure).
+
+**Released at payoff.** `_release_reserve_funds` books one inflow,
+"<loan> — Reserve Fund released", for the same dollars: in the first month
+of the loan that refinances it, else the sale month, else the last month.
+Net cash flow rises by it, so it reaches the waterfall with that month's
+cash.
+
+**Several properties, one loan** (2.26). Months of payments need no split:
+each property's line is measured on its own share of the loan, and the
+lines add up to the two financed apart. A set amount is one fund for the
+whole loan: each property's line is `amount x its share of the loan`
+(evenly until the loan has an amount), so the lines add up to the figure
+entered. The split follows the shares, so it settles one pass after they do.
+
+**Not modelled.** The fund earns nothing. It never covers an operating
+shortfall or a missed payment (restricted cash). It is not paid down as
+the loan amortizes.
+
+**In the app:** debt drawer → Amount → "A reserve fund held for this
+loan" (months, or a set amount). Presets and templates keep the months and
+drop the dollar amount (one deal's figure). The bond template gives each
+mezzanine series a year of interest, as a placeholder.
+
+### 2.29 The replacement reserve as an account (Dec 2026, FOLLOWUPS 290)
+
+**Without a plan (the default), unchanged.** The replacement reserve is the
+per-unit amount of section 5 ("CapEx Reserve"): set aside every month,
+below NOI, and treated as spent on the building. Steph 12-17: "assume it
+is all spent on the building unless capital items are entered". Nothing is
+tracked and nothing comes back.
+
+**A plan** lives on the property, `OperationalInputs.replacement_reserve_plan`
+(`app/engines/reserve_account.py`, pure):
+
+```jsonc
+{"opening_deposit": 50000, "transferred": 30000,
+ "items": [{"label": "Roofs", "year": 3, "amount": 120000}]}   // up to 12, years 1..50
+```
+
+**A balance that comes with the purchase** (`transferred`; Steph: "If OM
+does offer reserves acquired as part of purchase price, we can use those")
+starts the account's balance and adds no cost: it is in the price already.
+An OM's "reserve balance sold with the property" lands here at Build.
+
+**Opening deposit.** `_write_reserve_opening_line` keeps one cost line,
+"Replacement Reserve — opening deposit", at closing: a real outflow the
+sources are sized to raise (the building is bought with no reserves, so a
+reserve "must be built out of debt proceeds"). On its own it is only that
+cost.
+
+**With at least one capital item the reserve is an account.**
+`_run_replacement_reserve` runs it over the property's months once the
+monthly rows exist (years are projection years: months 0-11 are year 1; an
+item is due in its year's first month):
+
+```
+balance += opening deposit + transferred balance (month 0) + that month's reserve deposit
+for each item due this month:
+    from the reserve = min(balance, item)        -> informational line, no cash moves
+    beyond the reserve = item - from the reserve -> outflow that month
+balance at the end                                -> inflow in the sale month
+```
+
+The monthly deposit is already cash out of operations (section 6), so an
+item paid from the balance costs the deal nothing more; only the part
+beyond the balance is new cash out, and whatever is left returns with the
+sale (the last month when there is no sale). NOI, loan sizing and coverage
+do not move. Items in a year after the last month are listed, not counted.
+The account by year (start, paid in, spent, paid beyond, end, returned) is
+stored on `OperationalOutputs.replacement_reserve_account`.
+
+**Not modelled.** The account earns nothing and never covers an operating
+shortfall. No lender approval lag on draws. The balance is returned at the
+sale even when a refinance comes first. A capital item is in that year's
+dollars (no escalation).
+
+**In the app:** Operating Expenses tab → "Replacement reserve account"
+(opening deposit, a row per planned item); the account table shows there
+after a Calculate. Per property.
+
+---
+
+### 2.30 A loan replaced when its lender's commitment ends (Dec 2026, FOLLOWUPS 285)
+
+The tender as a real cash event. Two more keys on `source.refi_test` (§2.20):
+
+| Key | Meaning |
+|---|---|
+| `replace` | `true`: on the test date the loan the test describes takes this loan's place in the cash flow. Default false: the test stays an output and nothing moves. |
+| `cost_pct` | what the new loan costs to arrange, percent of its amount (read only with `replace`; default none). |
+
+**When it applies.** `_write_refi_tests` adds `replaced` to
+`source.refi_test_result` when `replace` is set, something is owed on the
+date, and the date (loan start + `at_year × 12` months) falls **before** the
+sale month. At or after the sale the sale repays the loan and nothing is
+replaced. Not applied to a bridge, a loan paid from leftover cash, or a
+member of a linked issue (§2.14).
+
+```
+new loan   = min(balance owed on the date, what the test allows)     # whole dollars
+paid down  = balance owed − new loan                                  # 0 when the test passes
+cost       = new loan × cost_pct
+replaced   = {loan_month, new_loan, paid_down, cost, rate_pct, amort_years}
+```
+
+**What the cash flow does with it** (`_replacement_for`, `_with_replacement`,
+`_paid_schedule`, `_book_loan_replacements` in `app/engines/cashflow.py`;
+schedule support in `app/engines/loan_schedule.py`: a resolved phase with
+`pay_down_to` and `plain_payments`):
+
+- **Payments.** The loan is laid out month by month. Before the date it pays
+  exactly as it did. From the date it pays a plain level monthly payment on
+  the new loan at the test's `rate_pct` over `amort_years`, whatever the old
+  loan's payment calendar was.
+- **That month's one-time items** (capital events, booked after total project
+  cost so neither counts as a project cost): `<loan> — replaced by a new loan`
+  (informational, the new loan's amount), `<loan> — paid down when it was
+  replaced` (outflow, only when the new loan is smaller), `<loan> — cost of
+  the new loan` (outflow, only with a cost).
+- **Yearly fees** (§2.17) charged on the old loan end with it.
+- **Reserves.** The loan counts as paid off that month: the operating reserve
+  held with it (§2.27) and its own reserve fund (§2.28) come back then.
+- **At the sale** the payoff is what the new loan still owes
+  (`_loan_payoff_fractions`), and the old loan's prepayment penalty is not
+  charged.
+
+**What does not move.** Sizing, the coverage the loan was sized to, the
+loan cost summary (§2.16, the loan as issued) and the limits across the loans
+(§2.22) all still describe the loan as it closes, and so does the reported
+DSCR.
+
+**Several properties under one loan (§2.26).** Each property's share is
+replaced on its own answer; the issue's `replaced` record is their sum
+(`issue_summary._issue_refi`).
+
+**Limits.** No cash-out: the new loan is never larger than the balance owed.
+The workbook's Loan Summary sheet still lists the loan as issued; the
+Financing Tables sheet states the replacement.
+
+**In the app:** debt drawer → "Can it be refinanced when the lender's
+commitment ends?" → "Also replace this loan with that new loan in the cash
+flow on that date" and "Cost of the new loan (% of it)"; after a compute the
+drawer says what the cash flow did, or that the date fell at or after the
+sale.
 
 ---
 
@@ -1666,8 +2052,11 @@ denominator). When the closed form does not converge cleanly the
 solver falls back to `newton_solve.solve_principal_for_dscr` with
 both reserves recomputed per pass.
 
-**Unused at end of model.** OR is held; released as part of the
-exit cash flow at payoff.
+**Unused at end of model.** By default the unspent Operating Reserve is
+neither drawn nor handed back (the last loan in the stack is simply drawn
+for less). It is borrowed in full at closing and handed back at the sale
+only when a loan carries the "reserve returned at payoff" tick (section
+2.27).
 
 **Sizing rule (Dec 2026, FOLLOWUPS 250 B; alembic 0155).**
 `OperationalInputs.operation_reserve_sizing`:
@@ -2658,6 +3047,49 @@ capex_reserve = (
 **Plain English.** Per-unit annual CapEx reserve × unit count / 12, escalated by the expense growth rate, applied in operational phases only. This is a below-the-NOI-line deduction that reduces distributable cash but does not hit the P&L NOI figure.
 
 **Why below-NOI and not an OpEx line?** CapEx reserves are a cash deduction, not an accounting expense. The distinction matters for DSCR (calculated on NOI, which excludes CapEx) vs. cash-on-cash returns (calculated on distributable cash, which includes CapEx).
+
+**What the code does (checked Dec 2026).** The reserve is its own line, not
+an OpEx line, but the engine's NOI is after it:
+`noi = EGI - OpEx - CapEx Reserve` (section 6). Loan sizing and coverage
+therefore already see the reserve.
+
+**A reserve line in an OM or imported pro forma (Dec 2026, FOLLOWUPS 290).**
+A line read into the "CapEx Reserve" category is never written as an
+operating expense, because that took the reserve twice (once as OpEx, once
+here). Its yearly total divided by the unit count becomes
+`capex_reserve_per_unit_annual` when that is larger than the figure the deal
+already has (the organization's standard on a new deal); a smaller OM figure
+changes nothing. The import step, the OM one-click build and the OM merge
+all go through `app/services/replacement_reserve.py`. With no unit count the
+line stays an expense, as before.
+
+**What the OM reader captures, and the NOI on the same footing (Dec 2026,
+FOLLOWUPS 290 step 4).** Three fields: the replacement reserve per year,
+the reserve per unit, and a reserve balance sold with the property. A
+reserve stated outside the expense lines (below NOI, or only as a per-unit
+figure) joins them at Build as a reserve line, so it sets the per-unit
+reserve by the same larger-of rule. `replacement_reserve.om_basis` works
+out, from the printed figures alone, where the OM puts its reserve (among
+the expenses; below them, when income - expenses - reserve = NOI; stated
+but not taken, when income - expenses = NOI; or nowhere) and so whether
+the OM's NOI is before or after it. The review page then shows the OM's
+NOI counted the deal's way, `NOI before any reserve - units x max(OM per
+unit, standard)`, and flags the note when the two are more than 2% of NOI
+apart. The usual OM shows no reserve, so the deal's NOI is lower than the
+OM's by the whole standard reserve.
+
+**The unit count follows the rent roll (Dec 2026).** The reserve is
+`capex_reserve_per_unit_annual` x `OperationalInputs.unit_count_new`. An
+import or OM build that wrote a unit mix never filled that count in, so it
+stayed 0 and the reserve (and every other per-unit figure) was $0 on those
+deals. Now writing a unit mix sets `unit_count_new` to its total, and an OM
+merge that changes the rent roll, takes the reserve, or finds the count at
+0 does the same. Deals built before are corrected only by a new import, a
+merge, or the one-shot `app/scripts/backfill_unit_counts.py`. The reserve money is not tracked as
+a balance unless the property has a plan with capital items: the building
+is bought with none, and nothing is returned at the sale (section 2.29).
+Cloning a deal resets the per-unit figure to the organization's standard
+(`force_type1_on_existing`).
 
 ---
 

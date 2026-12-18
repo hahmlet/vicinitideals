@@ -2061,135 +2061,17 @@ async def create_deal_project(
             status_code=400,
         )
 
-    new_proj = Project(
-        scenario_id=deal_id,
-        opportunity_id=_opp_id,
-        name=project_name,
+    # The property itself, its acquisition cost line, inputs, management fee
+    # line and its place on the deal's sources: shared with the OM build
+    # (app/services/deal_property.py). Checked sources are shared (one
+    # principal over both properties); the rest are copied for this one.
+    from app.services.deal_property import add_property
+
+    new_proj = await add_property(
+        session, deal=deal, opportunity=opp, user=await _get_user(session, request),
+        name=project_name, project_type=pt, acquisition_cost=_acq_amount,
+        shared_ids={s.strip() for s in form.getlist("share_source_ids") if s and s.strip()},
     )
-    session.add(new_proj)
-    await session.flush()
-
-    # Seed org-default document tasks onto this new project (no-op if none).
-    from app.services.document_task_seeding import seed_default_tasks
-    await seed_default_tasks(session, opp.org_id, new_proj.id)
-
-    await _auto_assign_opportunity_to_project(opp, new_proj, session)
-
-    for milestone in _seed_milestones(new_proj, pt):
-        session.add(milestone)
-    await session.flush()
-
-    # Seed the Acquisition UseLine using the user-confirmed cost. Mirrors the
-    # pattern used at deal creation (project 1) so multi-project deals are
-    # symmetric — every project lands with a populated Acquisition row.
-    session.add(UseLine(
-        project_id=new_proj.id,
-        label=f"{opp.name or 'Property'} - Acquisition",
-        phase=UseLinePhase.acquisition,
-        cost_category="acquisition",
-        dev_fee_basis_bucket="acquisition",
-        amount=_acq_amount,
-        timing_type="first_day",
-    ))
-
-    # ── Seed OperationalInputs with scenario-level sizing config ──────────
-    # If the deal already has Deal Setup completed, the default project's
-    # OperationalInputs holds the scenario-level debt + sizing config the
-    # user filled in. Copy those onto the new project's inputs so the
-    # engine respects the same DSCR cap, sizing mode, reserve months, etc.
-    # Without this the new project silently falls back to gap-fill, leaving
-    # debt over-leveraged and the Sources/Uses panel showing zero gap when
-    # there should be one.
-    _default_inputs = (await session.execute(
-        select(OperationalInputs)
-        .join(Project, Project.id == OperationalInputs.project_id)
-        .where(
-            Project.scenario_id == deal_id,
-            Project.id != new_proj.id,
-        )
-        .order_by(Project.created_at.asc())
-        .limit(1)
-    )).scalar_one_or_none()
-    if _default_inputs is not None:
-        session.add(OperationalInputs(
-            project_id=new_proj.id,
-            debt_types=_default_inputs.debt_types,
-            debt_structure=_default_inputs.debt_structure,
-            debt_milestone_config=_default_inputs.debt_milestone_config,
-            debt_sizing_mode=_default_inputs.debt_sizing_mode,
-            construction_floor_pct=_default_inputs.construction_floor_pct,
-            operation_reserve_months=_default_inputs.operation_reserve_months,
-            deal_setup_complete=_default_inputs.deal_setup_complete,
-        ))
-        await session.flush()
-    from app.services.management_fee import settle, standard_pct
-    _pm_user = await _get_user(session, request)
-    await settle(session, new_proj.id, await standard_pct(
-        session, _pm_user.id if _pm_user else None, opp.org_id))
-
-    # ── Source share / clone decisions ────────────────────────────────────
-    # Default: each project gets its OWN copy of every existing CapitalModule
-    # (cloned with its own junction). User opts in to sharing a Source by
-    # checking the box in the drawer — checked Sources add the new project
-    # to the existing module's junction (one principal underwriting both).
-    from app.models.capital import CapitalModule as _CM_create, CapitalModuleProject as _CMP_create
-    _shared_ids: set[str] = {
-        s.strip() for s in form.getlist("share_source_ids") if s and s.strip()
-    }
-    _existing_modules = list((await session.execute(
-        select(_CM_create).where(_CM_create.scenario_id == deal_id)
-    )).scalars())
-    _max_pos = max((m.stack_position or 0) for m in _existing_modules) if _existing_modules else 0
-    for _m in _existing_modules:
-        if str(_m.id) in _shared_ids:
-            # Share: add new project to existing junction (idempotent).
-            _existing_j = (await session.execute(
-                select(_CMP_create).where(
-                    _CMP_create.capital_module_id == _m.id,
-                    _CMP_create.project_id == new_proj.id,
-                )
-            )).scalar_one_or_none()
-            if _existing_j is None:
-                session.add(_CMP_create(
-                    capital_module_id=_m.id,
-                    project_id=new_proj.id,
-                    amount=Decimal("0"),
-                    active_from=_m.active_phase_start,
-                    active_to=_m.active_phase_end,
-                    auto_size=bool((_m.source or {}).get("auto_size")),
-                ))
-        else:
-            # Clone: new CapitalModule + junction tied to new project only.
-            # Reset auto-sized principal so the engine sizes for the new
-            # project's own Uses; user-set amounts are preserved as a
-            # starting point the user can edit afterwards.
-            _src_copy = dict(_m.source or {})
-            if _src_copy.get("auto_size"):
-                _src_copy["amount"] = 0
-            _max_pos += 1
-            _new_mod = _CM_create(
-                scenario_id=deal_id,
-                label=_m.label,
-                vehicle_type=_m.vehicle_type,
-                equity_role=_m.equity_role,
-                stack_position=_max_pos,
-                source=_src_copy,
-                carry=dict(_m.carry or {}),
-                exit_terms=dict(_m.exit_terms or {}),
-                active_phase_start=_m.active_phase_start,
-                active_phase_end=_m.active_phase_end,
-            )
-            session.add(_new_mod)
-            await session.flush()
-            session.add(_CMP_create(
-                capital_module_id=_new_mod.id,
-                project_id=new_proj.id,
-                amount=Decimal("0"),
-                active_from=_new_mod.active_phase_start,
-                active_to=_new_mod.active_phase_end,
-                auto_size=bool((_new_mod.source or {}).get("auto_size")),
-            ))
-    await session.flush()
 
     # Optional Timeline Anchor — set when the user picks a parent milestone
     # in the Add Project drawer. anchor_project_id is derived from the
@@ -2632,6 +2514,42 @@ async def save_capital_module_as_preset(
         f"{'for your organization' if preset.scope == 'org' else 'for you'}."
         f"{holds} Pick it in Deal Setup, or edit it under Settings.</span>"
     )
+
+
+@router.post("/ui/models/{model_id}/replacement-reserve", response_class=HTMLResponse)
+async def save_replacement_reserve_plan(
+    request: Request,
+    model_id: UUID,
+    session: DBSession,
+) -> HTMLResponse:
+    """Save the active property's replacement reserve plan (an opening
+    deposit and planned capital items by year; FOLLOWUPS 290) and return the
+    Operating Expenses panel. Empty form = no plan."""
+    from app.engines.reserve_account import read_plan
+
+    if not await _model_in_user_org(session, request, model_id):
+        return HTMLResponse("Not found", status_code=404)
+    form = await request.form()
+    labels, years, amounts = (form.getlist(k) for k in ("rr_label", "rr_year", "rr_amount"))
+    plan = read_plan({
+        "opening_deposit": form.get("rr_opening_deposit"),
+        "transferred": form.get("rr_transferred"),
+        "items": [
+            {"label": label, "year": year, "amount": amount}
+            for label, year, amount in zip(labels, years, amounts)
+        ],
+    })
+    _active_proj_id = await _active_project_from_request(request, session, model_id)
+    panel_data = await _load_builder_data(session, model_id, project_id=_active_proj_id)
+    inputs = panel_data.get("inputs")
+    if inputs is not None:
+        inputs.replacement_reserve_plan = plan.as_dict() if plan is not None else None
+        session.add(inputs)
+        await session.flush()
+    model = await session.get(Scenario, model_id)
+    ctx = {"model": model, "active_module": "opex",
+           "active_project_id": str(_active_proj_id) if _active_proj_id else None, **panel_data}
+    return templates.TemplateResponse(request, "partials/model_builder_panel.html", ctx)
 
 
 @router.post("/ui/models/{model_id}/capital-modules/reorder", response_class=HTMLResponse)

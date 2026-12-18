@@ -7,7 +7,7 @@ outline, kept verbatim beside this file:
 generic, extend before adding, every new setting defaults to today's
 behaviour, Freddie's numbers are editable settings with a "placeholder" mark).
 
-**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. Next: the remaining outputs (all-debt coverage by year, 10-year illustration, Excel), then the tender. See Build log at the end.
+**Status:** GO 12-17 (Steph's three answers below). Slices 1 (annual fees on a loan's balance) and 2 (the lender's own NOI + lender presets) LIVE 12-17. Slice 3 (the lender's own sizing tests) and the refinance check LIVE 12-17 (58e585893). Slice 5 (juniors) + slice 8 (4252 Crenshaw rebuilt and matched) LIVE 12-17 (65b741e18); slice 6 (limits across all the loans) + saved templates dropping property-only loan figures LIVE 12-17 (a86a533b2); prod E2E test_loan_payments_flow 8/8. Match shown to Steph 12-17. The bond deal template (percent-of-price loans, gap-filling sponsor piece, placeholder marks) LIVE 12-17 (1f991d8fd) and installed in rockwood-cdc as "Agency bond deal (placeholder numbers)". The sponsor earnings table LIVE 12-17 (447f1d367, migration 0165; prod E2E test_loan_payments_flow 9/9); template re-installed with its two sponsor marks. "Where each year's cash goes" table LIVE 12-17 (6bfe70ee8, migration 0166; prod E2E test_loan_payments_flow 9/9, test_deal_lifecycle 9/9). RELEASED 12-18 (9dc11beaf, migration 0167; prod E2E test_loan_payments_flow 10/10, test_deal_lifecycle 9/9, test_reserve_account_flow 1/1, OM review 3/3): several properties under one issue, the reserve handed back at payoff or refinance, a reserve fund per loan, the replacement reserve account, the OM reserve reading (item 290, now closed), coverage for all the debt, the bond tables in the workbook, and the loan replaced when the lender's commitment ends. Template re-installed in rockwood-cdc 12-18. Found by the live tests and fixed, LIVE 12-18 (f2e89ae38; prod E2E 11/11): a source with no exit terms was copied onto a new property as an empty set, which stopped that deal's sources listing and lost each Calculate's snapshot (test deals only; no real deal held one). ASKED STEPH 12-18: what comes next (forward commitment, tax flags + variable rate, the tax escrow, or back to the 268 broker email) and whether the template should have the replacement ticked. See Build log at the end.
 
 ## Outline checked against the app (12-17)
 
@@ -345,11 +345,154 @@ other closing fees to the sponsor. Known and left alone: the waterfall
 takes the asset management fee (also on the sale period's cash) and the
 levered return series does not.
 
-NEXT, in order:
-1. Remaining outputs from the outline: the coverage table by year for all
-   debt, the 10-year illustration in official-statement form, and an Excel
-   export of the bond tables.
-2. The tender as a real cash event; forward commitment / enhancer change.
+### Where each year's cash goes (the outline's "surplus cash waterfall" + "10-year illustration") -- LIVE 12-17 (6bfe70ee8; gate app 3,195 / flats 12,935, smoke, prod E2E)
+
+FINANCIAL_MODEL 2.25. Second table on the Owner's profit panel: per year,
+NOI, reserve, scheduled loan payments and fees, one-time items, money put
+in, then who was paid in the waterfall's order. Written by the waterfall to
+`operational_outputs.yearly_cash` (migration 0166). Every column adds up
+(tested through the real Build). `tests/engines/test_yearly_cash.py`.
+
+**Found while reading that table -- a question for Steph, not changed:**
+the built deal raises a $121,378 Operating Reserve as a cost, but the cash
+flow only ever spends $18,528 of it (the closing month's loan payment).
+The other $102,850 is raised and never spent or handed back. The waterfall
+copes by treating the last loan (here the sponsor piece) as drawn for
+$102,850 less than its amount, so it earns no interest on that part and is
+not repaid it. This is how every deal with an operating reserve has always
+worked, not something the bond work introduced; the sponsor table now says
+so in a note. Real bonds are issued in full and an unused reserve comes
+back at the end. Fixing it = the parked "escrow that is released back"
+item (a reserve that is drawn in full and returned at sale). Options when
+Steph is asked: (a) leave as is, (b) build the released reserve next.
+
+### Several properties in one issue (outline area 11) -- IN PROGRESS (Steph's pick 12-17)
+
+Steph, asked what comes next: "Several properties, one issue (Recommended)".
+The reserve question is still open: Steph answered with a question ("Do any
+of the freddie mac deals you have describe what happens to the reserves?
+Are they released at X time period?"). Answered 12-17 from the Crenshaw
+statement: reserves are funded from bond proceeds at closing; senior
+indenture 4.11 pays whatever is left in any fund to the borrower after the
+bonds are paid in full (no set date); the tax escrow is released when the
+exemption is granted; the junior reserves sit under the subordinate
+indenture, which is not public. Ask again: (a) return it at sale, as a
+switch, on in the bond template (recommended), (b) leave as is.
+
+How a deal with 2+ properties computes today (mapped 12-17, file:line in
+the session; verify before relying on it):
+- Cash flow: one call per scenario, loop per project; each project loads
+  the shared loans through its junction row (amount + auto_size overlaid),
+  sizes them on its own NOI and costs, and writes its amount back; after
+  the loop the loan's `source.amount` = the sum of the junction amounts.
+  So "senior = sum of each property's own test", percent-of-price pieces
+  and the gap junior per property already fall out of the design. UNTESTED:
+  no test runs a 2+ project deal with a shared loan through the engines.
+- Result keys on a loan (`sizing_summary`, `coverage_by_year`,
+  `underwriting_noi`, `refi_test_result`, `stack_test_result`, `loan_cost`)
+  are last-project-wins. Needs per-property storage and a whole-issue view.
+- Engine-written Use lines (finance costs, reserve, discount) are per
+  project, pro rata to that project's amount.
+- Waterfall: once per scenario, but it walks every CashFlow ROW (N rows a
+  period for N properties). Interest and fees on leftover-cash loans, and
+  preferred return on equity, are accrued once per ROW, so N times a
+  period (read at waterfall.py `_accrue_current_period_obligations`; not
+  yet proven by a run). Each row also gets its own leftover pool. Fix =
+  accrue and lapse once per period. Leftover-cash loans: no live deal has
+  one. Preferred return: check production for a multi-property deal with
+  pref-bearing equity before changing it; if any, tell Steph first.
+- Possibly unsaved: the summed amount may be thrown away when the
+  waterfall reloads the loans (flush before reload?). Prove with a test.
+- Adding a property (`create_deal_project`) shares a loan by adding a
+  junction row with amount 0; check its `auto_size` default (true) does not
+  turn a percent-of-price piece into an engine-sized one.
+
+DONE 12-17 (step 1 + the waterfall fixes; FINANCIAL_MODEL 2.26;
+`tests/engines/test_pooled_issue.py`): sizing was already right (pooled =
+the two properties apart, added up; the summed amount does survive). The
+waterfall was wrong for any deal with 2+ properties and is fixed: interest
+/ fees / preferred return built up once per ROW (N times a month), the
+payoff share at sale was re-applied to what an earlier sale row left
+unpaid, and found money was read from one arbitrary property and added
+once per row. Live effect: no live deal has a leftover-cash loan or
+pref-bearing equity; the one live deal with a shared loan ("Combined
+Pool", 8 properties, Raymond James Bond) repays it in full at sale so its
+payoff is unchanged; but its found money (two properties: $92,891 in month
+13, $271,509 in month 19) will be counted once each from the next
+Calculate, where before it was one property's amount once per row. Told
+Steph.
+
+RESERVE RULING, Steph 12-17 (question tool, second ask): "Return it at
+the end of the Term of the bond. This may be sale, may be a refinance, we
+don't care." Built as a tick on a loan (`reserve_returned_at_payoff`), off
+by default, on for the template's senior bonds; FINANCIAL_MODEL 2.27;
+tests in `test_pooled_issue.py` and the Build test. The gap (a refinance
+that retires the marked loan before a sale still returned the reserve at
+the sale) is closed 12-17: it returns in the refinancing loan's first
+month (`_payoff_row`, test in `tests/engines/test_reserve_fund.py`).
+
+Build order: (1) DONE, above;
+(2) fix what it shows, smallest change first; (3) DONE 12-17, not yet
+released: each property's results kept on a shared loan
+(`results_by_project`), a whole-issue summary (`issue_summary`), the
+loan's own result tables turned into the issue's, and a "By property"
+table in the loan drawer (`app/engines/issue_summary.py`, FINANCIAL_MODEL
+2.26; tests `tests/engines/test_issue_summary.py`, `test_pooled_issue.py`,
+drawer test in `tests/api/test_ui_eligibility_editors.py`);
+(4) LIVE 12-18 (9dc11beaf): an OM can be built as another property
+of an existing deal ("Build it as" on the review page;
+`om_build.add_to_deal`, `app/services/deal_property.py` shared with the
+"Add project" drawer; test in `tests/api/test_om_build.py` with a real
+Calculate over both properties).
+FOUND AND FIXED on the way (all in FINANCIAL_MODEL 2.26):
+- In a real Calculate a shared loan's amount was the LAST property's share,
+  not the sum (the summing write was never saved before the waterfall
+  reloaded the loans). All 4 live several-property deals show it: Combined
+  Pool's bond is stored as $5,367,385 against $52,714,516 of shares; the
+  other three $12.0M / $13.6M / $13.6M against $41.7M / $47.1M / $47.1M.
+  Their financing totals, payoff and returns will change at their next
+  Calculate. TELL STEPH (done in the 12-17 report).
+- A saved template's sources were not attached to the property when an
+  automatic loan sat beside them, so the template's equity was ignored and
+  a stand-in owner used. New builds attach them. Deals already built are
+  unchanged.
+(5) NEXT: release (gate, deploy, live browser tests
+`test_loan_payments_flow`, `test_deal_lifecycle`, `test_email_om_review`),
+re-seed the bond template on production (`--replace`, to carry the reserve
+tick). Known limits stay as listed in FINANCIAL_MODEL 2.26.
+
+AFTER THAT, in order:
+1. LIVE 12-18 (9dc11beaf): the remaining outputs from the outline.
+   Coverage each year for all the debt sits under "Where each year's cash
+   goes" (scheduled loans alone, then through each junior in turn, the
+   lowest full year in bold; `yearly_cash.coverage`, FINANCIAL_MODEL 2.25).
+   The workbook has a "Financing Tables" sheet with every stored bond
+   table as plain numbers (`app/exporters/financing_tables.py`), only on a
+   deal that has one. Tests: `tests/engines/test_yearly_cash.py`,
+   `tests/api/test_bond_template_build.py` (coverage and the workbook),
+   the Owner's profit E2E in `tests/e2e/test_deal_lifecycle.py`.
+   On the template deal the all-debt row runs under 1.00x in every year
+   (the sponsor piece's interest is not covered by the cash): that is the
+   structure, the sponsor piece is paid at the sale.
+2. The tender as a real cash event: LIVE 12-18 (9dc11beaf). A tick
+   on the refinance check, "Also replace this loan with that new loan in
+   the cash flow on that date", plus the new loan's cost as a percent
+   (`refi_test.replace`, `refi_test.cost_pct`; default off, nothing moves).
+   When the date falls before the sale the loan is laid out month by month
+   and replaced: level monthly payments at the check's rate and years, the
+   shortfall paid down in cash when the check fails, the cost out that
+   month, the old loan's yearly fees ended, the reserves held with it handed
+   back that month, the sale repaying the new loan. FINANCIAL_MODEL 2.30.
+   Tests: `tests/engines/test_loan_replaced.py`, the pooled case in
+   `test_pooled_issue.py`, the template deal in
+   `tests/api/test_bond_template_build.py`, form / drawer tests, and the
+   slice 3 E2E ticks it. The template is NOT ticked (its hold is ten years,
+   the same as the commitment, and a build's sale date comes from the
+   timeline): Steph's call whether it should be. Limits: no cash-out; not
+   on a linked issue; the workbook's Loan Summary sheet still lists the
+   loan as issued.
+   STILL OPEN in this item: forward commitment / enhancer change (fees that
+   change at a milestone; check in with Steph first: outline slice 9).
 3. Several properties in one issue (Paddock Club & Fairways is the
    precedent); tax flags; variable rate.
 4. Parked: the escrow that is released back.

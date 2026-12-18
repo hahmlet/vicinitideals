@@ -117,7 +117,8 @@ import sys
 import time
 import traceback
 import uuid
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -152,6 +153,15 @@ PEAK_BASIS_COLUMN = "peak_basis"
 
 #: A booked lot whose area moved by more than this share is a new lot.
 BOOK_AREA_TOLERANCE = 0.02
+
+#: A lot's peak from the standing lot times is taken this much higher: it
+#: was measured under other code (rel19 to rel20: the 99th percentile of the
+#: change was 1.10x on lots over 4 GB, 1.27x under 1 GB; FOLLOWUPS 287).
+STANDING_PEAK_MARGIN = 1.15
+
+#: The environment variable naming the standing lot times (:class:`LotTimes`)
+#: when a run is not given ``lot_times``; unset and not given, there is none.
+LOT_TIMES_ENV = "FLATS_LOT_TIMES"
 
 #: A chunk that may reach this much is heavy: a heavy chunk that cannot
 #: start yet holds back the heavy chunks behind it.
@@ -218,19 +228,159 @@ def _acres(row: Mapping[str, Any]) -> float:
     return _area(row) / SQFT_PER_ACRE
 
 
+def _same_lot(booked_acres: float, acres: float) -> bool:
+    return abs(booked_acres - acres) <= BOOK_AREA_TOLERANCE * max(booked_acres, acres)
+
+
+@contextmanager
+def _locked(path: Path) -> Iterator[None]:
+    """``path``'s lock file held, where the system has one (two runs ending
+    together must not each write the table without the other's lots)."""
+    try:
+        import fcntl
+    except ImportError:  # Windows: tests only; runs are on Linux
+        yield
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path.with_name(f".{path.name}.lock"), "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+@dataclass
+class LotTimes:
+    """What each lot cost the last time any run screened it: one table that
+    outlives run folders (FOLLOWUPS 286 and 287, 2026-12-17).
+
+    A run's own :class:`LotBook` starts empty in a new run folder, so a new
+    run was dealt by area, which says little of what a lot costs (rel19 to
+    rel20, 355,309 lots: a lot's last time explains 93% of the spread of its
+    next on a log scale, its area 4%). This table is read where the run's
+    book holds nothing: a lot's seconds (:meth:`LotBook.seconds`), for the
+    order the lots are dealt in and the pool's estimate of a chunk, and its
+    peak (:meth:`LotBook.peak_gb`, FOLLOWUPS 287), for the memory a chunk is
+    admitted on -- times :data:`STANDING_PEAK_MARGIN`, as it was measured
+    under other code. A lot's peak barely moves between versions (rel19 to
+    rel20, 443,002 lots: none grew by half, the 99th percentile 1.1x to
+    1.27x; of the 273 lots that peaked over 3 GB, the last run's peak was
+    within 80% for 99%, the area estimate for 18%) and the first hours of a
+    scan, its biggest lots, are where every pool kill of rel20 fell. Every run
+    folds the lots it timed back in as it ends (:meth:`absorb`), the newest
+    timing of a lot replacing the last. The finish forecast on
+    compute.ketch.media sums the seconds over a scan's list. Nothing here
+    moves an answer: neither the order lots run in nor when they start does.
+
+    On disk: ``TLID``, ``acres``, ``seconds``, ``peak_mb`` (a worker's own
+    peak in that lot, MB; empty when it was not read), ``run`` (the run
+    folder that timed it) and ``at`` (when that run folded it in, Unix
+    seconds). A table written before peaks were kept reads as holding none.
+    """
+
+    path: Path
+    #: TLID -> (acres, seconds, peak MB or None)
+    entries: dict[str, tuple[float, float, float | None]] = field(default_factory=dict)
+
+    COLUMNS = ("TLID", "acres", "seconds", "peak_mb", "run", "at")
+
+    @classmethod
+    def open(cls, path: Path | str) -> LotTimes:
+        times = cls(Path(path))
+        for tlid, (acres, seconds, peak, _, _) in times._read().items():
+            times.entries[tlid] = (acres, seconds, peak)
+        return times
+
+    def _read(self) -> dict[str, tuple[float, float, float | None, str, float]]:
+        if not self.path.exists():
+            return {}
+        import pandas as pd
+        import pyarrow.parquet as pq
+
+        have = set(pq.read_schema(self.path).names)
+        frame = pd.read_parquet(self.path, columns=[c for c in self.COLUMNS if c in have])
+        peaks = frame["peak_mb"] if "peak_mb" in frame.columns else [None] * len(frame)
+        return {
+            str(t): (float(a), float(s), None if p is None or pd.isna(p) else float(p), str(r), float(at))
+            for t, a, s, p, r, at in zip(frame["TLID"], frame["acres"], frame["seconds"], peaks, frame["run"],
+                                         frame["at"])
+        }
+
+    def _held(self, row: Mapping[str, Any]) -> tuple[float, float, float | None] | None:
+        got = self.entries.get(str(row.get("TLID")))
+        return got if got is not None and _same_lot(got[0], _acres(row)) else None
+
+    def seconds(self, row: Mapping[str, Any]) -> float | None:
+        got = self._held(row)
+        return got[1] if got is not None else None
+
+    def peak_gb(self, row: Mapping[str, Any]) -> float | None:
+        """The lot's last peak in GB, times :data:`STANDING_PEAK_MARGIN`."""
+        got = self._held(row)
+        return got[2] * STANDING_PEAK_MARGIN / 1024 if got is not None and got[2] is not None else None
+
+    def absorb(
+        self, timed: Mapping[str, tuple[float, float, float | None]], run: str, at: float | None = None
+    ) -> int:
+        """Fold ``timed`` (TLID -> (acres, seconds, peak MB or None)) into the
+        table on disk, read again under its lock so a run that ended meanwhile
+        keeps its lots; written atomically. A lot timed without a peak keeps
+        the peak it had, if its area has not moved. Returns how many lots the
+        table holds after."""
+        at = time.time() if at is None else at
+        with _locked(self.path):
+            held = self._read()
+            for tlid, (acres, seconds, peak) in timed.items():
+                if not (math.isfinite(seconds) and seconds >= 0):
+                    continue
+                if peak is None or not math.isfinite(peak):
+                    before = held.get(str(tlid))
+                    peak = before[2] if before is not None and _same_lot(before[0], acres) else None
+                held[str(tlid)] = (float(acres), float(seconds), peak, run, at)
+            import pandas as pd
+
+            frame = pd.DataFrame.from_records(
+                [(tlid, *entry) for tlid, entry in held.items()], columns=list(self.COLUMNS)
+            )
+            frame["peak_mb"] = frame["peak_mb"].astype("float64")
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_name(f".{self.path.name}.{uuid.uuid4().hex[:12]}.tmp")
+            frame.to_parquet(tmp, index=False)
+            os.replace(tmp, self.path)
+        self.entries = {tlid: (e[0], e[1], e[2]) for tlid, e in held.items()}
+        return len(held)
+
+
+def lot_times_path(given: Path | str | None) -> Path | None:
+    """The standing lot times a run reads and feeds: ``given``, else
+    :data:`LOT_TIMES_ENV`, else none."""
+    if given:
+        return Path(given)
+    named = os.environ.get(LOT_TIMES_ENV, "").strip()
+    return Path(named) if named else None
+
+
 @dataclass
 class LotBook:
     """What each lot cost the last time a run screened it, by TLID: its
     seconds, its worker's peak memory, and the acres it had then -- a lot
-    whose area has moved is a new lot."""
+    whose area has moved is a new lot.
+
+    ``standing``, given, is asked a lot's seconds (FOLLOWUPS 286) and its
+    peak (FOLLOWUPS 287) where the book holds none."""
 
     path: Path | None = None
     #: TLID -> (acres, seconds, peak MB or None)
     entries: dict[str, tuple[float, float, float | None]] = field(default_factory=dict)
+    standing: LotTimes | None = None
+    #: TLID -> (acres, seconds, peak MB or None) of the lots timed since the
+    #: book was opened: what this run folds into ``standing`` as it ends.
+    fresh: dict[str, tuple[float, float, float | None]] = field(default_factory=dict)
 
     @classmethod
-    def open(cls, path: Path) -> LotBook:
-        book = cls(Path(path))
+    def open(cls, path: Path, standing: LotTimes | None = None) -> LotBook:
+        book = cls(Path(path), standing=standing)
         if book.path is not None and book.path.exists():
             import pandas as pd
 
@@ -259,11 +409,19 @@ class LotBook:
 
     def seconds(self, row: Mapping[str, Any]) -> float | None:
         got = self._entry(row)
-        return got[1] if got is not None else None
+        if got is not None:
+            return got[1]
+        return self.standing.seconds(row) if self.standing is not None else None
+
+    def standing_holds(self, row: Mapping[str, Any]) -> bool:
+        """Whether the lot's seconds come from the standing lot times (the book holds none)."""
+        return self.standing is not None and not self.holds(row) and self.standing.seconds(row) is not None
 
     def peak_gb(self, row: Mapping[str, Any]) -> float | None:
         got = self._entry(row)
-        return got[2] / 1024 if got is not None and got[2] is not None else None
+        if got is not None and got[2] is not None:
+            return got[2] / 1024
+        return self.standing.peak_gb(row) if self.standing is not None else None
 
     def record(self, timings: Iterable[Mapping[str, Any]]) -> None:
         """Book each timed lot, the newest timing of a lot replacing the last.
@@ -283,6 +441,7 @@ class LotBook:
                 same = before is not None and abs(before[0] - acres) <= BOOK_AREA_TOLERANCE * max(before[0], acres)
                 peak = before[2] if same else None
             self.entries[tlid] = (acres, float(t["seconds"]), peak)
+            self.fresh[tlid] = (acres, float(t["seconds"]), peak)
 
     def save(self) -> None:
         """Write the book, atomically."""
@@ -310,7 +469,8 @@ def cost(row: Mapping[str, Any], book: LotBook | None = None) -> float:
 
 def need_gb(row: Mapping[str, Any], book: LotBook | None = None) -> float:
     """The resident memory a worker may reach screening a lot, in GB: the
-    peak it reached the last time, or an estimate from its area."""
+    peak it reached the last time (the run's book, else the standing lot
+    times with a margin), or an estimate from its area."""
     booked = book.peak_gb(row) if book is not None else None
     if booked is not None:
         return booked
@@ -1074,6 +1234,10 @@ class Batch:
     book: str | None = None
     #: Lots to screen whose cost was read from the book, not estimated.
     booked_lots: int = 0
+    #: The standing lot times read and fed (FOLLOWUPS 286), and the lots to
+    #: screen costed from them because the book held none.
+    lot_times: str | None = None
+    standing_lots: int = 0
     #: The lot each dead worker was screening (empty on a clean run).
     deaths: list[str] = field(default_factory=list)
     #: Idle workers retired to hand their memory back (FOLLOWUPS 244).
@@ -1092,6 +1256,8 @@ class Batch:
             "computed_lots": self.computed_lots,
             "book": self.book,
             "booked_lots": self.booked_lots,
+            "lot_times": self.lot_times,
+            "standing_lots": self.standing_lots,
             "worker_deaths": list(self.deaths),
             "workers_retired": self.retired,
         }
@@ -1111,6 +1277,7 @@ def screen_rows(
     release_rows: bool = False,
     guard: Callable[[], None] | None = None,
     pool: Callable[..., Any] | None = None,
+    lot_times: Path | str | None = None,
 ) -> tuple[Any, Any, Batch]:
     """Screen ``rows``; return their records in row order, the per-lot
     timings, and what was done.
@@ -1136,16 +1303,26 @@ def screen_rows(
     (:func:`flats.ingest.pool.run_pool`, FOLLOWUPS 65): it is called as
     ``pool(chunks, rows, keep, chunk_of, numbers, batch, book)`` in place of this
     machine's workers, and what it returns is kept as ``batch.pool``.
+
+    ``lot_times`` (else :data:`LOT_TIMES_ENV`) names the standing lot times
+    (:class:`LotTimes`): asked a lot's seconds and peak where the book holds none, and
+    given every lot this run timed as it ends, however it ends.
     """
     import pandas as pd
 
     if release_rows and not isinstance(rows, list):
         raise TypeError("release_rows needs the rows as a list the run may empty")
-    book = LotBook.open(Path(cache.root) / "book.parquet") if cache is not None else None
+    standing_path = lot_times_path(lot_times)
+    standing = LotTimes.open(standing_path) if standing_path is not None else None
+    if cache is not None:
+        book: LotBook | None = LotBook.open(Path(cache.root) / "book.parquet", standing=standing)
+    else:
+        book = LotBook(None, standing=standing) if standing is not None else None
     batch = Batch(
         lots=len(rows),
         cache=str(cache.where) if cache is not None else None,
-        book=str(book.path) if book is not None else None,
+        book=str(book.path) if book is not None and book.path is not None else None,
+        lot_times=str(standing_path) if standing_path is not None else None,
     )
     keys = [cache.lot_key(r) for r in rows] if cache is not None else None
     hits = cache.get(keys) if cache is not None else None
@@ -1154,6 +1331,7 @@ def screen_rows(
     batch.cached_lots = len(rows) - len(todo)
     batch.computed_lots = len(todo)
     batch.booked_lots = sum(book.holds(rows[i]) for i in todo) if book is not None else 0
+    batch.standing_lots = sum(book.standing_holds(rows[i]) for i in todo) if standing is not None else 0
     if release_rows and batch.cached_lots:
         wanted = set(todo)
         for i in range(len(rows)):
@@ -1170,7 +1348,8 @@ def screen_rows(
     batch.chunks = len(chunks)
     if cache is not None:
         log(f"bridge: {batch.cached_lots:,} lots from the cache ({cache.where}), "
-            f"{batch.computed_lots:,} to screen; {batch.booked_lots:,} of them costed from the book ({book.path})")
+            f"{batch.computed_lots:,} to screen; {batch.booked_lots:,} of them costed from the book ({book.path})"
+            + (f", {batch.standing_lots:,} from the standing lot times ({standing_path})" if standing else ""))
     log(f"bridge: {batch.computed_lots:,} lots in {len(chunks)} chunks, {processes} processes, "
         f"{step_deg} deg step, costliest first")
 
@@ -1237,6 +1416,14 @@ def screen_rows(
             )
     finally:
         save_book(force=True)
+        if standing is not None and book is not None and book.fresh:
+            # A table that cannot be written costs the next run its order,
+            # never this run its answers.
+            try:
+                held = standing.absorb(book.fresh, run=str(Path(parts_dir).resolve().parent))
+                log(f"bridge: {len(book.fresh):,} lot times folded into {standing_path} ({held:,} lots)")
+            except Exception as exc:  # noqa: BLE001
+                log(f"bridge: the standing lot times ({standing_path}) were not written: {exc!r}")
 
     frames = [pd.read_parquet(p) for p in sorted(parts_dir.glob("*.parquet"))]
     if hits is not None and len(hits):
@@ -1459,6 +1646,8 @@ __all__ = [
     "HoldLog",
     "InFlight",
     "LotBook",
+    "LotTimes",
+    "lot_times_path",
     "need_gb",
     "own_gb",
     "plan",

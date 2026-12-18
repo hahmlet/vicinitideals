@@ -279,6 +279,48 @@ def test_irr_is_positive(
     assert irr > 0, f"IRR {irr:.1f}% is not positive — deal may be structurally wrong"
 
 
+def test_owners_profit_shows_the_yearly_cash_table(
+    logged_in_page, base_url: str, lifecycle_deal: tuple[str, str]
+) -> None:
+    """FOLLOWUPS 285: after a Calculate the Owner's profit panel shows where
+    each year's cash goes, and each year's column adds up to the cash handed
+    out (the top half of the table, as displayed)."""
+    model_id, _ = lifecycle_deal
+    page = logged_in_page
+    _goto_module(page, base_url, model_id, "owners_profit")
+    table = page.locator('[data-testid="yearly-cash"]')
+    table.wait_for(state="visible", timeout=10_000)
+    # The heading is styled in capitals, and inner_text returns it as shown.
+    assert "where each year" in table.inner_text().lower()
+
+    def money(text: str) -> float:
+        text = text.strip()
+        if text in ("", "\u2014"):
+            return 0.0
+        negative = text.startswith("(")
+        value = float(text.strip("()").replace("$", "").replace(",", ""))
+        return -value if negative else value
+
+    def cells(row) -> list[float]:
+        return [money(t) for t in row.locator("td").all_inner_texts()[1:]]
+
+    top = [cells(r) for r in table.locator('tbody tr[data-kind]:not([data-kind^="paid-"])').all()]
+    hand_out = cells(table.locator('[data-testid="yearly-cash-hand-out"]'))
+    assert top and len(hand_out) >= 2
+    for col, shown in enumerate(hand_out):
+        assert abs(sum(r[col] for r in top) - shown) <= len(top), (col, shown)
+    assert table.locator('tbody tr[data-kind^="paid-"]').count() >= 1
+
+    # Coverage each year sits under it: this deal has one loan with scheduled
+    # payments, sized to cover them, and the lowest full year is marked.
+    scheduled = table.locator('[data-testid="yearly-coverage-row"][data-coverage="scheduled"]')
+    assert scheduled.count() == 1
+    ratios = [float(t.strip().rstrip("x")) for t in scheduled.locator("td").all_inner_texts()[1:]
+              if t.strip().endswith("x")]
+    assert ratios and min(ratios) > 0.9
+    assert scheduled.locator('td[data-lowest="1"]').count() == 1
+
+
 # ---------------------------------------------------------------------------
 # 7. Capital balance at first stabilized period = prior balance + that period's NCF
 # ---------------------------------------------------------------------------

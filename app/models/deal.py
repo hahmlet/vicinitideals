@@ -345,6 +345,10 @@ class OperationalInputs(Base):
     property_tax_annual: Mapped[object] = mapped_column(Numeric(18, 6), nullable=False, default=0)
     insurance_annual: Mapped[object] = mapped_column(Numeric(18, 6), nullable=False, default=0)
     capex_reserve_per_unit_annual: Mapped[object] = mapped_column(Numeric(18, 6), nullable=False, default=0)
+    # The replacement reserve as an account (FOLLOWUPS 290;
+    # app/engines/reserve_account.py): {"opening_deposit": $, "items":
+    # [{"label", "year", "amount"}]}. None = treated as spent, never tracked.
+    replacement_reserve_plan: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     going_in_cap_rate_pct: Mapped[object | None] = mapped_column(Numeric(18, 6), nullable=True)
 
     # Exit (deprecated scalar: use UseLine with phase=exit instead)

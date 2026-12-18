@@ -1161,6 +1161,84 @@
     </div>
   </div>
   {% endif %}
+
+  {# The replacement reserve as an account (FOLLOWUPS 290; app/engines/reserve_account.py). #}
+  {%- set _rr = inputs.replacement_reserve_plan if inputs and inputs.replacement_reserve_plan is mapping else {} -%}
+  {%- set _rr_items = _rr.get('items') or [] -%}
+  {%- set _rr_acct = outputs.replacement_reserve_account if outputs and outputs.replacement_reserve_account is mapping else none -%}
+  <details data-testid="reserve-account" style="margin-top:16px;border:1px solid var(--border,#e5e7eb);border-radius:8px;padding:10px 14px" {% if _rr %}open{% endif %}>
+    <summary style="cursor:pointer;font-weight:600">Replacement reserve account{% if _rr_items %} (on){% elif _rr %} (no capital items yet){% endif %}</summary>
+    <div class="text-small text-muted" style="margin:8px 0">
+      Left blank, the yearly reserve is treated as spent on the building and nothing comes back.
+      List planned capital work and the reserve becomes an account: each item is paid from what has built up,
+      any part the account cannot cover comes out of that year's cash, and what is left returns with the sale.
+      An opening deposit is paid in at closing and raised with the financing; a balance the seller hands over
+      with the building is already in the price and costs nothing more.
+    </div>
+    {# Its own table class: the expense table's row sums must not pick these rows up. #}
+    <style>.rr-table{width:100%;border-collapse:collapse;font-size:13px}.rr-table th,.rr-table td{padding:6px 8px;border-bottom:1px solid var(--border,#e5e7eb);text-align:left}.rr-table .col-right{text-align:right}</style>
+    <form hx-post="/ui/models/{{ model.id }}/replacement-reserve" hx-target="#module-panel-content" hx-swap="innerHTML"
+          data-testid="reserve-account-form">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:8px 16px">
+      <label style="font-size:13px;display:block">Opening deposit at closing ($)
+        <input class="form-input" type="number" name="rr_opening_deposit" step="1" min="0" data-testid="rr-opening"
+               value="{{ _rr.get('opening_deposit') | int if _rr.get('opening_deposit') else '' }}" placeholder="0">
+      </label>
+      <label style="font-size:13px;display:block">Balance that comes with the purchase ($)
+        <input class="form-input" type="number" name="rr_transferred" step="1" min="0" data-testid="rr-transferred"
+               value="{{ _rr.get('transferred') | int if _rr.get('transferred') else '' }}" placeholder="0">
+      </label>
+      </div>
+      <table class="rr-table" style="margin-top:10px">
+        <thead><tr><th>Planned capital item</th><th style="width:110px">Year</th><th class="col-right" style="width:170px">Cost ($)</th></tr></thead>
+        <tbody>
+          {%- for i in range([(_rr_items | length) + 2, 4] | max) %}
+          {%- set _it = _rr_items[i] if i < (_rr_items | length) else {} %}
+          <tr data-testid="rr-item-row">
+            <td><input class="form-input" type="text" name="rr_label" maxlength="80" value="{{ _it.get('label', '') }}" placeholder="e.g. Roofs"></td>
+            <td><input class="form-input" type="number" name="rr_year" step="1" min="1" max="50" value="{{ _it.get('year', '') }}" placeholder="3"></td>
+            <td><input class="form-input" type="number" name="rr_amount" step="1" min="0" value="{{ _it.get('amount') | int if _it.get('amount') else '' }}" placeholder="0"></td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+      <div class="form-hint" style="margin:6px 0 10px">Year 1 is the first twelve months after closing; an item is paid in the first month of its year. Clear a row to remove it.</div>
+      <button class="btn btn-sm btn-primary" type="submit" data-testid="rr-save">Save reserve plan</button>
+    </form>
+    {% if _rr_acct and _rr_acct.get('rows') %}
+    <table class="rr-table" style="margin-top:14px" data-testid="reserve-account-table">
+      <thead>
+        <tr><th>Year</th><th class="col-right">Start</th><th class="col-right">Paid in</th>
+            <th class="col-right">Spent on capital items</th><th class="col-right">Paid beyond the reserve</th>
+            <th class="col-right">End</th></tr>
+      </thead>
+      <tbody>
+        {% for r in _rr_acct.rows %}
+        <tr data-testid="reserve-account-year">
+          <td>Year {{ r.year }}</td>
+          <td class="col-right">{{ r.start | float | currency }}</td>
+          <td class="col-right">{{ r.paid_in | float | currency }}</td>
+          <td class="col-right">{{ r.spent | float | currency if (r.spent | float) > 0 else '—' }}</td>
+          <td class="col-right">{{ r.beyond | float | currency if (r.beyond | float) > 0 else '—' }}</td>
+          <td class="col-right">{{ r.end | float | currency }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-small" style="margin-top:8px" data-testid="reserve-account-returned">
+      Returned with the sale: <strong>{{ _rr_acct.returned | float | currency }}</strong>
+      <span class="text-muted">(from the last Calculate)</span>
+    </div>
+    {% if _rr_acct.get('after_sale') %}
+    <div class="text-small text-muted" style="margin-top:4px" data-testid="reserve-account-after-sale">
+      Planned for after the sale, so not counted:
+      {% for a in _rr_acct.after_sale %}{{ a.label }} (year {{ a.year }}){{ ", " if not loop.last }}{% endfor %}.
+    </div>
+    {% endif %}
+    {% elif _rr_items %}
+    <div class="text-small text-muted" style="margin-top:10px" data-testid="reserve-account-pending">Calculate to see the account year by year.</div>
+    {% endif %}
+  </details>
 </div>
 
 {% elif active_module == 'sources' %}
@@ -1623,6 +1701,77 @@
       </table>
     </div>
     <div class="text-small text-muted" style="margin-top:6px">From the last Calculate. Year 1 is the first twelve months from closing; the last year includes the sale. Counts the developer fee, the asset management fee, fees and loans marked as the sponsor's on a loan's edit form, and the owner's share. Property management is not counted.{% for n in _se.notes %} {{ n }}{% endfor %}</div>
+  </div>
+  {% endif %}
+
+  {# ── Where each year's cash goes (FOLLOWUPS 285) ── #}
+  {%- set _yc = outputs.yearly_cash if outputs and outputs.yearly_cash else none -%}
+  {% if _yc %}
+  {%- macro _yc_cell(v, strong=false) -%}
+    <td style="text-align:right;padding:5px 10px{% if strong %};font-weight:600{% endif %}">{% if v | float %}{% if (v | float) < 0 %}({{ (0 - (v | float)) | currency }}){% else %}{{ v | float | currency }}{% endif %}{% else %}—{% endif %}</td>
+  {%- endmacro -%}
+  <div style="margin-bottom:24px" data-testid="yearly-cash">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px">Where each year's cash goes</div>
+    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums">
+        <thead>
+          <tr style="background:var(--surface-2,#f8fafc)">
+            <th style="text-align:left;padding:6px 10px"></th>
+            {% for y in range(_yc.years) %}<th style="text-align:right;padding:6px 10px">Year {{ y + 1 }}</th>{% endfor %}
+            <th style="text-align:right;padding:6px 10px">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in _yc.available %}
+          <tr style="border-top:1px solid var(--border)" data-kind="{{ r.kind }}">
+            <td style="padding:5px 10px">{{ r.label }}</td>
+            {% for v in r.by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(r.total, true) }}
+          </tr>
+          {% endfor %}
+          <tr style="border-top:2px solid var(--border);font-weight:700" data-testid="yearly-cash-hand-out">
+            <td style="padding:6px 10px">Cash to hand out</td>
+            {% for v in _yc.hand_out_by_year %}{{ _yc_cell(v, true) }}{% endfor %}
+            {{ _yc_cell(_yc.hand_out_total, true) }}
+          </tr>
+          {% for r in _yc.paid %}
+          <tr style="border-top:1px solid var(--border)" data-kind="paid-{{ r.kind }}">
+            <td style="padding:5px 10px 5px 22px">{{ r.label }}</td>
+            {% for v in r.by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(r.total, true) }}
+          </tr>
+          {% endfor %}
+          {% if _yc.left_total | float %}
+          <tr style="border-top:1px solid var(--border);color:var(--text-muted)" data-testid="yearly-cash-left">
+            <td style="padding:5px 10px 5px 22px">Not handed out</td>
+            {% for v in _yc.left_by_year %}{{ _yc_cell(v) }}{% endfor %}
+            {{ _yc_cell(_yc.left_total, true) }}
+          </tr>
+          {% endif %}
+          {# Coverage each year: scheduled loans alone, then through each junior (FOLLOWUPS 285). #}
+          {%- set _cov = _yc.get('coverage') -%}
+          {% if _cov and _cov.rows %}
+          <tr style="border-top:2px solid var(--border);background:var(--surface-2,#f8fafc)" data-testid="yearly-coverage-head">
+            <td style="padding:6px 10px;font-weight:700" colspan="{{ _yc.years + 2 }}">Coverage each year: NOI over what the loans are due</td>
+          </tr>
+          {% for r in _cov.rows %}
+          <tr style="border-top:1px solid var(--border)" data-testid="yearly-coverage-row" data-coverage="{{ r.kind }}">
+            <td style="padding:5px 10px 5px 22px">{{ r.label }}</td>
+            {% for v in r.by_year %}
+            <td style="text-align:right;padding:5px 10px{% if r.lowest_year == loop.index %};font-weight:700{% endif %}"
+                {% if r.lowest_year == loop.index %}data-lowest="1" title="The lowest full year"{% endif %}>{% if v %}{{ '%.2f' | format(v | float) }}x{% else %}—{% endif %}</td>
+            {% endfor %}
+            <td></td>
+          </tr>
+          {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if _cov and _cov.rows %}
+    <div class="text-small text-muted" style="margin-top:6px" data-testid="yearly-coverage-note">Coverage: the first row counts the loans with scheduled payments and their yearly fees. Each row after adds the interest one more loan paid from leftover cash is charged, in their order, so the last row is all the debt. Such a loan is paid only from cash that is there, so a figure near 1.00x shows how thin the cash is, not a missed payment. The lowest full year of each row is in bold.</div>
+    {% endif %}
+    <div class="text-small text-muted" style="margin-top:6px">From the last Calculate. Year 1 is the first twelve months from closing; the last year includes the sale. A loan with scheduled payments is paid in the "Scheduled loan payments" line and appears lower down only with its payoff at sale; a loan paid from leftover cash appears lower down with everything it was paid.</div>
   </div>
   {% endif %}
 

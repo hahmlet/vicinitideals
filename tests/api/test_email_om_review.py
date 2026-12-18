@@ -374,6 +374,12 @@ async def test_review_page_lists_unit_and_expense_lines(session):
     # Amount not found on its page: shown, but unticked.
     assert 'name="om_expense_2__on" value="1" >' in body
     assert 'id="om-exp-total"' in body
+    assert 'data-testid="om-reserve-note"' in body  # a reserve line is not an expense (FOLLOWUPS 290)
+    # The OM's reserve beside the deal's: none read here, 24 units at the standard $250.
+    assert 'data-testid="om-reserve-basis"' in body
+    assert "The OM shows no replacement reserve" in body
+    assert "The deal sets aside $250 a unit ($6,000 a year): your standard." in body
+    assert 'name="field_replacement_reserve"' in body and 'name="field_reserve_balance"' in body
 
 
 @pytest.mark.asyncio

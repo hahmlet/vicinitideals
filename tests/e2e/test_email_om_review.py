@@ -200,3 +200,44 @@ def test_review_page_offers_one_click_build(logged_in_page: Page) -> None:
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", offer.input_value())
     expect(page.locator("#om-build")).to_have_text(re.compile("Build the deal"))
     expect(page.get_by_role("button", name="Set up step by step")).to_be_visible()
+
+
+def test_review_page_offers_joining_an_existing_deal(logged_in_page: Page) -> None:
+    """An OM can be built as another property of an existing deal
+    (FOLLOWUPS 285 area 11). Looks only: pressing Build changes a real deal."""
+    email_id = os.environ.get("E2E_OM_MERGE_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_MERGE_ID not set (needs an OM waiting for review)")
+    page = logged_in_page
+    page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
+    template = page.locator("#om-template")
+    expect(template).to_be_visible(timeout=15_000)
+    join = page.locator("#om-join-deal")
+    if join.count() == 0 or join.locator("option").count() < 2:
+        pytest.skip("this organization has no deal to add a property to")
+    expect(join.locator("option").first).to_have_text("A new deal")
+    note = page.locator("#om-join-note")
+    expect(note).to_be_hidden()
+    join.select_option(index=1)
+    expect(template).to_be_disabled()
+    expect(note).to_be_visible()
+    join.select_option(index=0)
+    expect(template).to_be_enabled()
+    expect(note).to_be_hidden()
+
+
+def test_review_page_shows_the_reserve_note(logged_in_page: Page) -> None:
+    """Under the OM's numbers: where the OM puts its replacement reserve and
+    what the deal sets aside (FOLLOWUPS 290 step 4). Looks only."""
+    email_id = os.environ.get("E2E_OM_MERGE_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_MERGE_ID not set (needs an OM waiting for review)")
+    page = logged_in_page
+    page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
+    note = page.locator('[data-testid="om-reserve-basis"]')
+    expect(note).to_be_visible(timeout=15_000)
+    expect(note).to_contain_text("Replacement reserve.")
+    expect(note).to_contain_text("The deal sets aside")
+    # The three reserve facts are rows a person can fill in by hand.
+    for name in ("field_replacement_reserve", "field_replacement_reserve_per_unit", "field_reserve_balance"):
+        expect(page.locator(f'input[name="{name}"]')).to_have_count(1)
