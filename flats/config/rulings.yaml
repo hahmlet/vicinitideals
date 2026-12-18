@@ -10467,3 +10467,57 @@
   source: coordinator call 2026-12-15 (rel19-fix move reader, finding 1)
   encoded_in:
     - flats/ingest/foundation_cap.py
+
+- id: 2026-12-18-molalla-parking-sizes-from-the-zoning-code
+  kind: ruling
+  date: 2026-12-18
+  scope:
+    county: clackamas
+    city: molalla
+  question: >-
+    Molalla's Public Works Design Standards 2.2.31 and Table 2.10 print 9 ft
+    stalls and a 24 ft two-way aisle and say they "shall apply to all
+    parking, loading and maneuvering areas" (pwds.2020.2.streets.txt
+    #L934-L935, L963-L974); the development code's Table 17-3.5.030.F prints
+    8.5 ft stalls and a 23 ft aisle (17-3.5/17-3.5.030.txt#L188-L189,
+    L220-L225). Which governs the pod's on-site parking court?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. The
+    development code's 8.5 ft stalls and 23 ft aisle stay. The Standards say
+    they "Relate only to public facilities constructed in the City and
+    should not be confused with building codes, zoning ordinances, and other
+    regulations" (pwds.2020.1.general.txt#L49-L51), and where they conflict
+    with an ordinance "the laws and ordinances shall prevail" (#L106-L108);
+    on-site private parking is governed by MDC 17-3.5.030 F
+    (17-3.5/17-3.5.030.txt#L188-L189).
+  effect: >-
+    No change to the held parking values (molalla.yaml defaults
+    parking_stall_width_ft 8.5, parking_aisle_*_way_ft 23). If Steph
+    overrules, Molalla's stall width becomes 9 and its 90-degree aisle 24,
+    which quadfit mirrors (a port and bound).
+  source: coordinator call 2026-12-18 (lane molalla-streets hand-off, question 1)
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/molalla.yaml
+
+- id: 2026-12-18-molalla-pwds-archive-edition
+  kind: ruling
+  date: 2026-12-18
+  scope:
+    county: clackamas
+    city: molalla
+  question: >-
+    Molalla's site refuses automated fetching, so its Public Works Design
+    Standards are stored from the Internet Archive's 2021-11-30 capture (the
+    2020 edition as revised 03/12/21). May the street widths and driveway
+    width rest on that copy?
+  ruling: >-
+    COORDINATOR CALL, not a Steph ruling; Steph may overrule. Rely on the
+    2021 archive revision for now. The edition is unconfirmed until Duet
+    checks the city's design-standards page for a newer one.
+  effect: >-
+    pwds.2020.1.general.txt and pwds.2020.2.streets.txt stand as stored. If
+    Duet finds a newer edition, store it and re-read Table 2.1 and 2.2.26
+    against the encoded widths and driveway minimum.
+  source: coordinator call 2026-12-18 (lane molalla-streets hand-off, question 2); Duet asked to check
+  encoded_in:
+    - flats/config/jurisdictions/or/clackamas/molalla.yaml
