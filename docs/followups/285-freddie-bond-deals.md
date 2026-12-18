@@ -578,8 +578,8 @@ AFTER THAT, in order:
    as issued in full at closing (the tick that already holds the
    operating reserve) now also sets that interest aside in cash at
    closing; no marked loan, nothing changes (FINANCIAL_MODEL 2.27).
-   STEPH 12-18 (fourth question): "Close the two gaps". BUILT 12-18, not
-   yet released: (a) with a loan marked as issued in full at closing,
+   STEPH 12-18 (fourth question): "Close the two gaps". LIVE 12-18
+   (4f1837237): (a) with a loan marked as issued in full at closing,
    lease-up rent is no longer swept "to principal" while interest is paid
    from the budget (it took $98,253 of the Tower's rent with a full year
    pre-funded; bonds take no paydown from rent); (b) a reserve fund can
