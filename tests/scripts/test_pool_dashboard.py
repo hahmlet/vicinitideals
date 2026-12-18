@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 
+import pytest
+
 _spec = importlib.util.spec_from_file_location(
     "pool_dashboard", Path(__file__).resolve().parents[2] / "scripts" / "pool" / "dashboard.py"
 )
@@ -209,3 +211,23 @@ def test_the_page_leads_with_work_done_and_the_finish():
 def test_the_finish_reads_on_the_teams_clock():
     assert dash._clock(0.0) in ("Wed 4:00 PM", "Thu 12:00 AM")  # Pacific, or the machine's clock without zone data
     assert dash._range(-3600.0, 3600.0, 0.0) in ("3:00 PM to 5:00 PM", "Wed 11:00 PM to 1:00 AM")
+
+
+def test_the_finish_counts_the_slots_at_work_not_only_the_work_finished():
+    # rel20b's first hour: 18 slots busy on the biggest lots, 2.4 work-hours finished per hour.
+    work = {"work_left_h": 147.0, "rate_h_per_h": 2.4, "rate_short_h_per_h": 4.0, "at": 0.0}
+    got = dash.with_slots(work, 18)
+    assert got["rate_h_per_h"] == 18 and got["slots_busy"] == 18 and got["rate_finished_h_per_h"] == 2.4
+    assert got["seconds_left"] == pytest.approx(147 / 18 * 3600)
+    assert got["seconds_left_low"] == pytest.approx(147 * 0.9 / 18 * 3600)  # the slow finished pace is left out
+    assert work["rate_h_per_h"] == 2.4  # the kept forecast is not changed
+    # Later the work finished agrees, and widens the range.
+    later = dash.with_slots({"work_left_h": 29.0, "rate_h_per_h": 27.0, "rate_short_h_per_h": 31.0}, 29)
+    assert later["seconds_left_high"] == pytest.approx(29 * 1.2 / 27 * 3600 + 900)
+    assert later["seconds_left_low"] == pytest.approx(29 * 0.9 / 31 * 3600)
+    assert dash.with_slots(work, 0) is work and dash.with_slots(None, 5) is None
+    page = dash.render({"updated": 0, "machines": [], "planned": [], "scans": [
+        {"name": "rel20b", "kind": "scoped", "pool": True, "elapsed_s": 3600, "chunks_total": None, "chunks_done": 9,
+         "by_machine": {}, "last_hour_by_machine": {}, "stages": [],
+         "work": {**got, "work_total_h": 148.0, "work_done_h": 1.0}}]})
+    assert "about <b>18</b> work-hours per hour (18 slots working)" in page and "8h 10m from now" in page
