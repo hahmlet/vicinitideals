@@ -1757,9 +1757,38 @@ is untouched. One marked loan is enough; it says where the reserve sits,
 not how much. Each property of a multi-property deal holds and returns its
 own.
 
-**Not modelled.** Other reserves (lease-up,
-interest, deficit) are not returned. `cumulative_cash_flow` (the capital
-balance) is left as it was.
+**Interest paid from the budget (Dec 2026).** The same marked loan also
+settles the other cost the cash flow never spends. A loan pays nothing in
+its pre-funded months, so the "Interest Reserve" line was raised by the
+sources and never left the cash flow: the last loan in the stack stayed
+under-drawn by it, and a junior loan paid from leftover cash earned interest
+on less than its amount (found by the CDC of Oregon rebuild, on the
+new-construction template: about 15% of the junior piece). With a loan
+marked, `_set_aside_prefunded_interest` books
+
+`set aside = min(Interest Reserve line, never spent - held)`
+
+as one capital event, "Interest Reserve - set aside at closing" (outflow,
+detail `interest_set_aside`), in the first month. It is not handed back:
+it is what the pre-funded months' interest was paid from. `never spent` is
+all non-exit costs less the short months, read before either booking, so
+interest the short months already paid for (lease-up interest met from the
+later draws) is not set aside twice. No marked loan: nothing changes.
+
+**Not modelled.** Other reserves (lease-up, deficit) are not returned.
+`cumulative_cash_flow` (the capital balance) is left as it was. Lease-up
+income in months whose interest is pre-funded is swept "to principal" by
+the reserves spec (`LUR Sweep to Principal`), but a loan on a typed payment
+schedule is repaid from that schedule, which does not know the sweep: keep
+such a loan's pre-funded interest to the months before lease-up (as the
+ready-made new-construction template does) until that is built.
+
+**CDC of Oregon rebuild.** `tests/engines/test_cdco_rebuild.py` enters the
+working structure of `freddie-ce-bible/11-cdco-v6-financing-sketch.md`
+(two bought properties sharing one senior loan, a third on a forward
+commitment, one junior loan across all three, a grant) with generic
+settings and reads the engine's sizing, closing costs and yearly cash back
+against the sketch. Its module note lists what matches and what differs.
 
 **In the app:** debt drawer → Amount → "The operating reserve is held with
 this loan...". Presets and templates keep it; the bond template marks its

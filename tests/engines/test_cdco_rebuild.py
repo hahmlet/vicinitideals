@@ -1,0 +1,370 @@
+"""Rebuild of the CDC of Oregon working structure (FOLLOWUPS 285, the
+outline's second proof): three properties under one deal, financed the way
+`freddie-ce-bible/11-cdco-v6-financing-sketch.md` describes, computed by the
+real engine with generic settings only, and read back against the sketch.
+
+The deal: the two Alcoves (bought, leased today) and the Tower (bought,
+converted in six months, leased up in six more). Operating numbers are the
+"CDC of Oregon Bond 1 - Investor Pro Forma v6" workbook's, each property's
+own page. The financing is the sketch's:
+
+- Senior credit-enhanced bonds on the Alcoves, one loan the two share:
+  4.5% plus 0.75% of yearly fees (5.25% all-in), tested at 1.25x on a
+  30-year paying-down payment, no more than 90% of the price.
+- Senior bonds on the Tower on a forward commitment: 85% of its cost,
+  interest and fees from the budget while it is converted, a letter of
+  credit fee until it converts at the end of lease-up.
+- Junior bonds at 7% for the rest, shared by all three, paid interest
+  only from 75% of the leftover cash, with a year of interest held in
+  reserve. One loan here: the sketch splits it by who holds it (up to
+  $1.5M from other parties, the sellers the rest), on the same terms.
+- The $72,000 Energy Trust grant; $150,000 of operating reserve; closing
+  costs at 4.5% of the senior bonds; property tax at $0 (Steph's rule).
+
+ENTERED AS THE SKETCH ASSUMES IT (its own inferences, not the site's
+defaults): the lender's NOI is 93% of v6's Year 2 NOI (a typed lender NOI
+on each senior loan), and the Tower is lent against v6's project cost of
+$5,115,367 (a typed lender value).
+
+WHAT COMES OUT, against the sketch's "about" figures:
+
+| | sketch | here |
+|---|---|---|
+| Senior, the Alcoves (coverage binds) | $9.48M | $9,484,836 |
+| 90% of the Alcoves' price | $9.9M | $9,900,000 |
+| Senior, the Tower | $4.35M | $4,348,062 |
+| What coverage would allow on the Tower | $6.2M | $6,186,387 |
+| Junior | $4.0M | $4,003,848 |
+| All sources | $17.9M | $17,908,746 |
+| Closing costs | $620,000 | $622,481 |
+| Senior interest and fees a year, interest only | $726,000 | $726,227 |
+| Coverage on all the debt, year 2 | 1.32x to 1.43x | 1.38x |
+| Leftover cash to the owner, year 3 / 5 / 10 | $421K / $507K / $748K | $424K / $511K / $752K |
+
+KNOWN DIFFERENCES (each one a choice the sketch made, not a fault):
+- Year 1 and year 2 leftover cash is lower here ($73K and $327K against
+  $233K and $379K). The sketch pays the Tower's whole first year of
+  interest from the budget and the junior's first year of interest from
+  its reserve. Here the Tower's interest comes from the budget only
+  until lease-up starts (then from its rent), and the junior's reserve
+  is held and handed back at the end, so the junior is paid from cash
+  from the first year. Ten-year total: $5.07M against $5.2M.
+- Tower interest in the budget: $114,137 of interest plus $44,386 of
+  yearly fees (seven months) plus a $32,105 lease-up reserve, against
+  the sketch's "about $250,000" for one year.
+- v6 charges the Alcoves nine months of property tax in year 1; carried
+  at $0 here, so year 1 NOI is about $150,000 higher than v6's.
+- The asset management fee is 0.5% of the cash handed out here; v6
+  takes 0.5% of collected income (about $7,000 a year more).
+- On the site's own rules (income at closing, not next year's) the
+  Alcoves' senior comes out about 4% smaller: the sketch sized on Year 2.
+"""
+from __future__ import annotations
+
+import uuid
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.engines.cashflow import compute_cash_flows
+from app.engines.waterfall import compute_waterfall
+from app.models.capital import CapitalModule, CapitalModuleProject, VehicleType
+from app.models.cashflow import CashFlow, CashFlowLineItem, OperationalOutputs
+from app.models.deal import (
+    IncomeStream, IncomeStreamType, OperatingExpenseLine, OperationalInputs, ProjectType, UseLine,
+)
+from app.models.project import Project
+from tests.conftest import (
+    PRODUCTION_ACTIVE_PHASES, seed_deal_model_with_financials, seed_opportunity, seed_org,
+)
+
+D = Decimal
+GROWTH = D("1.03")
+# The app raises rents and costs a little every month, so a year averages
+# this much above its starting level.
+IN_YEAR = sum(GROWTH ** (D(m) / 12) for m in range(1, 13)) / 12
+HAIRCUT = D("0.93")
+
+# "CDC of Oregon Bond 1 - Investor Pro Forma v6", each property's own page,
+# Year 2 (the first year all three are leased): gross revenue, effective
+# gross income, and everything taken off before NOI (operating expenses,
+# less the water/sewer credit, plus the replacement reserve).
+PROPERTIES = {
+    "Alcove Hollywood": {"units": 54, "gross": "684312.5536", "egi": "644928.0566",
+                         "costs": "209166.8992", "noi": "435761.1574"},
+    "Alcove Northwest": {"units": 54, "gross": "678510.2649", "egi": "624216.5426",
+                         "costs": "215209.7716", "noi": "409006.7710"},
+    "Tower": {"units": 65, "gross": "895675.4816", "egi": "836235.4026",
+              "costs": "285244.1325", "noi": "550991.2701"},
+}
+# v6 Sources & Uses.
+USES = {
+    "Alcove Hollywood": [("Acquisition", "5500000", "acquisition", "acquisition"),
+                         ("Developer fee (5% of price)", "275000", "acquisition", "soft")],
+    "Alcove Northwest": [("Acquisition", "5500000", "acquisition", "acquisition"),
+                         ("Developer fee (5% of price)", "275000", "acquisition", "soft")],
+    "Tower": [("Acquisition", "1000000", "acquisition", "acquisition"),
+              ("Developer fee (12% of hard cost + 5% of price)", "425000", "construction", "soft"),
+              ("Approvals, permitting, inspection", "67537.46", "construction", "soft"),
+              ("Architectural and design", "127225", "construction", "soft"),
+              ("Legal, appraisal, inspections", "25000", "construction", "soft"),
+              ("System development charges", "345605", "construction", "soft"),
+              ("All hard costs", "3125000", "construction", "hard")],
+}
+FEES = [
+    {"label": "Credit enhancement and servicing", "rate_pct": 0.67, "basis": "outstanding",
+     "counts_in_coverage": True},
+    {"label": "Issuer and trustee", "rate_pct": 0.08, "basis": "outstanding",
+     "counts_in_coverage": True},
+]
+POOL = {"share_pct": 75, "share_of": "pool", "pays": "interest"}
+
+
+def _plain(inputs: OperationalInputs, reserve: str) -> None:
+    inputs.debt_types = ["permanent_debt"]
+    inputs.debt_sizing_mode = "dual_constraint"
+    inputs.opex_per_unit_annual = D("0")
+    inputs.mgmt_fee_pct = D("0")
+    inputs.property_tax_annual = D("0")
+    inputs.insurance_annual = D("0")
+    inputs.capex_reserve_per_unit_annual = D("0")
+    inputs.asset_mgmt_fee_pct = D("0.5")
+    inputs.exit_cap_rate_pct = D("6.0")
+    inputs.expense_growth_rate_pct_annual = D("3.0")
+    inputs.operation_reserve_sizing = "fixed"
+    inputs.operation_reserve_fixed_amount = D(reserve)
+
+
+def _operations(project_id, name: str) -> list:
+    p = PROPERTIES[name]
+    gross, egi, costs = (D(p[k]) / GROWTH / IN_YEAR for k in ("gross", "egi", "costs"))
+    return [
+        IncomeStream(
+            id=uuid.uuid4(), project_id=project_id, stream_type=IncomeStreamType.residential_rent,
+            label="Studios and other income", unit_count=p["units"],
+            amount_per_unit_monthly=gross / p["units"] / 12,
+            stabilized_occupancy_pct=egi / gross * 100, escalation_rate_pct_annual=D("3.0"),
+            active_in_phases=list(PRODUCTION_ACTIVE_PHASES)),
+        OperatingExpenseLine(
+            id=uuid.uuid4(), project_id=project_id, label="Operating costs and reserve",
+            annual_amount=costs, escalation_rate_pct_annual=D("3.0"),
+            active_in_phases=list(PRODUCTION_ACTIVE_PHASES)),
+    ]
+
+
+async def _seed(session: AsyncSession) -> dict:
+    org, user = await seed_org(session)
+    opp = await seed_opportunity(session, org, user, name="CDC of Oregon rebuild")
+    dm, inputs, income, opex = await seed_deal_model_with_financials(session, opp, user)
+    dm.project_type = ProjectType.acquisition
+    first = (await session.execute(select(Project).where(Project.scenario_id == dm.id))).scalar_one()
+    first.name = "Alcove Hollywood"
+    await session.delete(income)
+    await session.delete(opex)
+    _plain(inputs, "50000")
+    inputs.unit_count_new = 54
+    projects = {"Alcove Hollywood": first}
+    for name in ("Alcove Northwest", "Tower"):
+        project = Project(id=uuid.uuid4(), scenario_id=dm.id, opportunity_id=opp.id, name=name)
+        session.add(project)
+        await session.flush()
+        more = OperationalInputs(id=uuid.uuid4(), project_id=project.id,
+                                 unit_count_new=PROPERTIES[name]["units"])
+        _plain(more, "50000")
+        if name == "Tower":
+            more.renovation_months = 6
+            more.lease_up_months = 6
+        session.add(more)
+        projects[name] = project
+    await session.flush()
+    for name, project in projects.items():
+        session.add_all(_operations(project.id, name))
+        for label, amount, phase, category in USES[name]:
+            session.add(UseLine(project_id=project.id, label=label, amount=D(amount),
+                                phase=phase, cost_category=category))
+
+    def loan(label, pos, carry, **source):
+        return CapitalModule(
+            scenario_id=dm.id, label=label, vehicle_type=VehicleType.debt.value, stack_position=pos,
+            source=source, carry=carry,
+            exit_terms={"exit_type": "full_payoff", "trigger": "sale", "vehicle": "sale"},
+            active_phase_start="acquisition", active_phase_end="exit")
+
+    senior = dict(auto_size=True, interest_rate_pct=4.5, amort_term_years=30, dscr_min=1.25,
+                  finance_cost_pct=4.5, tax_status="tax_exempt", financing_group="Freddie Mac",
+                  reserve_returned_at_payoff=True)
+    alcoves = loan(
+        "Senior bonds, the Alcoves", 1, {"carry_type": "io_only"}, **senior, hold_term_years=10,
+        ltv_pct=90, annual_fees=FEES,
+        underwriting={"noi_override_annual": float(HAIRCUT * (
+            D(PROPERTIES["Alcove Hollywood"]["noi"]) + D(PROPERTIES["Alcove Northwest"]["noi"])) / 2)},
+        stack_tests={"taxable_share_max_pct": 25, "combined_dscr_min": 1.10, "combined_ltv_max_pct": 100},
+        sizing_tests={"payment": "amortizing", "amort_years": 30, "value_cap": "purchase_price"})
+    tower = loan(
+        "Senior bonds, the Tower (forward)", 2,
+        {"schedule": [
+            {"label": "Interest from the budget", "carry_type": "interest_reserve",
+             "duration": {"type": "milestone", "milestone_key": "operation_lease_up"}, "rate_pct": 4.5},
+            {"label": "Interest only", "carry_type": "io_only", "duration": {"type": "remainder"},
+             "rate_pct": 4.5}]},
+        **senior, hold_term_years=9, ltv_pct=85,
+        annual_fees=[{"label": "Construction letter of credit", "rate_pct": 1.0, "basis": "outstanding",
+                      "counts_in_coverage": True, "applies": "until_conversion"}, *FEES],
+        underwriting={"noi_override_annual": float(HAIRCUT * D(PROPERTIES["Tower"]["noi"]))},
+        sizing_tests={"payment": "amortizing", "amort_years": 30, "appraised_value": 5115367.46},
+        conversion={"at": "operation_stabilized", "dscr_min": 1.25, "pay_down": True})
+    junior = loan("Junior bonds", 3, {"carry_type": "io_only"}, auto_size=True, interest_rate_pct=7.0,
+                  finance_cost_pct=0, tax_status="tax_exempt", leftover_cash=dict(POOL),
+                  reserve_fund={"months": 12})
+    grant = CapitalModule(
+        scenario_id=dm.id, label="Energy Trust grant", vehicle_type=VehicleType.grant.value,
+        stack_position=4, source={"amount": "72000", "auto_size": False},
+        active_phase_start="acquisition", active_phase_end="exit")
+    owner = CapitalModule(
+        scenario_id=dm.id, label="Owner", vehicle_type=VehicleType.equity.value, stack_position=90,
+        source={"auto_size": True, "is_residual": True},
+        active_phase_start="acquisition", active_phase_end="exit")
+    session.add_all([alcoves, tower, junior, grant, owner])
+    await session.flush()
+    on = {alcoves.id: ("Alcove Hollywood", "Alcove Northwest"), tower.id: ("Tower",),
+          junior.id: tuple(projects), grant.id: ("Tower",), owner.id: tuple(projects)}
+    for m in (alcoves, tower, junior, grant, owner):
+        for name in on[m.id]:
+            session.add(CapitalModuleProject(
+                capital_module_id=m.id, project_id=projects[name].id,
+                amount=D(str(m.source.get("amount") or 0)),
+                auto_size=bool(m.source.get("auto_size"))))
+    await session.flush()
+    dm_id = dm.id
+    ids = {m.label: m.id for m in (alcoves, tower, junior, grant, owner)}
+    project_ids = {name: p.id for name, p in projects.items()}
+    # As Calculate does it: up to five passes, then the waterfall.
+    for _ in range(4):
+        await compute_cash_flows(dm_id, session)
+        await session.commit()
+    await compute_cash_flows(dm_id, session)
+    await compute_waterfall(session=session, deal_model_id=dm_id)
+    await session.commit()
+    session.expire_all()
+
+    names = {v: k for k, v in project_ids.items()}
+    labels = {v: k for k, v in ids.items()}
+    mods = {label: await session.get(CapitalModule, mid) for label, mid in ids.items()}
+    share = {}
+    for j in (await session.execute(select(CapitalModuleProject).where(
+            CapitalModuleProject.capital_module_id.in_(list(ids.values()))))).scalars():
+        share[(labels[j.capital_module_id], names[j.project_id])] = D(str(j.amount))
+    uses, rows, items = {}, {}, {}
+    for name, pid in project_ids.items():
+        uses[name] = {u.label: D(str(u.amount or 0)) for u in (await session.execute(
+            select(UseLine).where(UseLine.project_id == pid))).scalars()}
+        rows[name] = list((await session.execute(select(CashFlow).where(
+            CashFlow.scenario_id == dm_id, CashFlow.project_id == pid).order_by(CashFlow.period))).scalars())
+        for i in (await session.execute(select(CashFlowLineItem).where(
+                CashFlowLineItem.scenario_id == dm_id, CashFlowLineItem.project_id == pid))).scalars():
+            items.setdefault((name, i.label), []).append((i.period, D(str(i.net_amount))))
+    yearly = next(o.yearly_cash for o in (await session.execute(select(OperationalOutputs).where(
+        OperationalOutputs.scenario_id == dm_id))).scalars() if o.yearly_cash)
+    return {"mods": mods, "share": share, "uses": uses, "rows": rows, "items": items, "yearly": yearly,
+            "amount": {label: D(str(m.source.get("amount") or 0)) for label, m in mods.items()}}
+
+
+ALCOVES, TOWER, JUNIOR = "Senior bonds, the Alcoves", "Senior bonds, the Tower (forward)", "Junior bonds"
+
+
+def _near(value, target, pct) -> bool:
+    return abs(D(str(value)) - D(str(target))) <= D(str(target)) * D(str(pct)) / 100
+
+
+def _paid(yearly: dict, label: str) -> list[Decimal]:
+    return [D(x) for x in next(r for r in yearly["paid"] if r["label"] == label)["by_year"]]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_sketchs_sources_and_uses_come_out_of_the_engine(session: AsyncSession) -> None:
+    b = await _seed(session)
+    amount, uses = b["amount"], b["uses"]
+
+    # Each property earns v6's Year 2 NOI in its own second year, to the dollar.
+    for name, p in PROPERTIES.items():
+        year_two = sum(D(str(r.noi)) for r in b["rows"][name] if 13 <= r.period <= 24)
+        assert abs(year_two - D(p["noi"])) < 3, (name, year_two)
+
+    # The Alcoves' senior bonds: coverage binds at $9.48M; 90% of the price is $9.9M.
+    alcoves = b["mods"][ALCOVES].source["sizing_summary"]
+    assert alcoves["binding"] == "dscr" and alcoves["test_rate_pct"] == 5.25
+    assert _near(amount[ALCOVES], 9_485_000, "0.05") and D(alcoves["ltv"]) == 9_900_000
+    assert b["share"][(ALCOVES, "Alcove Hollywood")] + b["share"][(ALCOVES, "Alcove Northwest")] == amount[ALCOVES]
+
+    # The Tower's: 85% of its $5,115,367 cost; coverage would allow about $6.2M.
+    tower = b["mods"][TOWER].source["sizing_summary"]
+    assert tower["binding"] == "ltv" and abs(amount[TOWER] - D("5115367.46") * D("0.85")) < 1
+    assert _near(tower["dscr"], 6_200_000, 1)
+
+    # The junior fills the rest: about $4.0M, about $1.2M of it on the Tower
+    # and $2.8M on the Alcoves; the owner puts in nothing; sources meet uses.
+    assert _near(amount[JUNIOR], 4_000_000, 1) and amount["Owner"] == 0
+    assert _near(b["share"][(JUNIOR, "Tower")], 1_250_000, 5)
+    alcove_junior = b["share"][(JUNIOR, "Alcove Hollywood")] + b["share"][(JUNIOR, "Alcove Northwest")]
+    assert _near(alcove_junior, 2_750_000, 3)
+    all_uses = sum(sum(u.values()) for u in uses.values())
+    assert abs(sum(amount.values()) - all_uses) < 2
+    assert _near(all_uses, 17_900_000, "0.5")
+
+    # The sketch's cost lines: closing costs, the operating reserve, a year
+    # of junior interest held in reserve.
+    closing = sum(v for u in uses.values() for k, v in u.items() if k.endswith("Total Finance Costs"))
+    assert _near(closing, 620_000, 1)
+    assert sum(u["Operating Reserve"] for u in uses.values()) == 150_000
+    fund = sum(u[f"{JUNIOR} \u2014 Reserve Fund"] for u in uses.values())
+    assert abs(fund - amount[JUNIOR] * D("0.07")) < 3
+
+    # Bonds are issued in full at closing: every dollar of the costs is put in.
+    put_in = D(next(r for r in b["yearly"]["available"] if r["kind"] == "put_in")["total"])
+    assert abs(put_in - all_uses) < 3
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_sketchs_yearly_cash_comes_out_of_the_engine(session: AsyncSession) -> None:
+    b = await _seed(session)
+    amount, yearly = b["amount"], b["yearly"]
+
+    # Senior interest and fees, interest only: about $726,000 a year.
+    scheduled = [-D(x) for x in next(
+        r for r in yearly["available"] if r["kind"] == "scheduled_loans")["by_year"]]
+    assert _near(scheduled[3], 726_000, "0.1")
+
+    # The junior is paid its full 7% from the leftover cash, on every dollar of it.
+    junior = _paid(yearly, JUNIOR)
+    assert abs(junior[3] - amount[JUNIOR] * D("0.07")) < 3
+
+    # Leftover cash to the owner: the sketch's $421K, $507K and $748K in
+    # years 3, 5 and 10. (Years 1 and 2 differ: see the module note.)
+    owner = _paid(yearly, "Owner")
+    assert _near(owner[2], 421_000, 2) and _near(owner[4], 507_000, 2) and _near(owner[9], 748_000, 2)
+    assert _near(sum(owner[:10]), 5_200_000, 4)
+
+    # Coverage on all the debt in year 2: between the sketch's 1.32x and 1.43x.
+    through = next(r for r in yearly["coverage"]["rows"] if r["label"] == f"Through {JUNIOR}")
+    assert D("1.32") <= D(through["by_year"][1]) <= D("1.43")
+
+    # The Tower converts when lease-up ends and passes the permanent
+    # lender's test; the letter of credit fee is charged only until then.
+    stabilized = next(r.period for r in b["rows"]["Tower"]
+                      if str(getattr(r.period_type, "value", r.period_type)) == "stabilized")
+    result = b["mods"][TOWER].source["conversion_result"]
+    assert result["loan_month"] == stabilized == 13 and result["passes"] is True
+    lc = sorted(p for p, _a in b["items"][("Tower", f"{TOWER} \u2014 Construction letter of credit")])
+    assert lc == list(range(7, 13))
+
+    # The lender's limits across the Alcoves' loans hold.
+    stack = b["mods"][ALCOVES].source["stack_test_result"]
+    assert stack["taxable_ok"] and stack["dscr_ok"] and stack["passes"]
+
+    # Every loan is repaid in full at the sale.
+    for label in (ALCOVES, TOWER):
+        assert abs(_paid(yearly, label)[-1] - amount[label]) < 2

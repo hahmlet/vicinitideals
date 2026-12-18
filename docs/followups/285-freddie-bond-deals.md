@@ -554,12 +554,44 @@ AFTER THAT, in order:
    template; the junior piece has no reserve fund of its own.
 4. Still open from the outline: tax flags and variable rate (slice 10).
 5. Parked: the escrow that is released back.
-6. Offered to Steph 12-18 (third question), not started: the outline's second
-   proof, rebuilding the CDC of Oregon working structure as a test deal
-   (`freddie-ce-bible/11-cdco-v6-financing-sketch.md`: senior about $9.5M on
-   the Alcoves, Tower forward about $4.35M, junior about $4.0M, one issue
-   over three properties; then `12-cdco-v6-plus-p4.md`). Every piece it needs
-   is live (several properties under one issue, the forward, juniors,
-   reserves). A test in `tests/`, like the Crenshaw rebuild; nothing on
-   production. Operating numbers come from the v6 pro forma named in the
-   sketch.
+6. The outline's second proof, the CDC of Oregon working structure
+   (Steph's pick 12-18, third question): BUILT 12-18, not yet released.
+   `tests/engines/test_cdco_rebuild.py` enters
+   `freddie-ce-bible/11-cdco-v6-financing-sketch.md` (v6 operating numbers
+   from `Downloads/CDC of Oregon Bond 1 - Investor Pro Forma v6.xlsx`,
+   each property's page) as one deal of three properties and reads the
+   engine back against the sketch. On the sketch's own assumptions (lender
+   NOI = 93% of v6 Year 2, the Tower lent against v6's project cost) it
+   matches: Alcoves senior $9,484,836 with coverage binding (sketch
+   $9.48M), Tower senior $4,348,062 (sketch $4.35M), junior $4,003,848
+   (sketch $4.0M), all sources $17,908,746 (sketch $17.9M), closing costs
+   $622,481, senior cost $726,227 a year, year-2 coverage on all debt
+   1.38x, leftover cash to the owner $424K / $511K / $752K in years 3, 5
+   and 10 (sketch $421K / $507K / $748K). The test file's opening note
+   lists the differences (year 1 and 2 cash, the Tower's budgeted
+   interest, property tax at $0, the asset management fee's base).
+   FOUND AND FIXED WITH IT: interest paid from the budget was raised by
+   the sources but never left the cash flow, so the last loan stayed
+   under-drawn and a junior paid from leftover cash earned interest on
+   less than its amount (about 15% of the junior piece on the
+   new-construction template that went live the same day). A loan marked
+   as issued in full at closing (the tick that already holds the
+   operating reserve) now also sets that interest aside in cash at
+   closing; no marked loan, nothing changes (FINANCIAL_MODEL 2.27).
+   FOUND, NOT FIXED (open): (a) lease-up income in months whose interest
+   is pre-funded is swept "to principal" and leaves the cash flow, but a
+   loan on a typed payment schedule is repaid from that schedule, which
+   ignores the sweep (on the Tower with a full year pre-funded: $98,253
+   gone). The template and the rebuild keep pre-funded interest to the
+   months before lease-up, which avoids it. (b) A junior's year of
+   interest "reserved" is held and handed back at the end, not spent on
+   its first year's interest as the sketch has it; there is no setting
+   for a junior whose first year is paid from its own reserve. (c) The
+   site sizes on income at closing; the sketch sized the Alcoves on next
+   year's (about 4% more senior): which year the lender uses is a lender
+   question. (d) "All costs" for a value limit counts the lease-up
+   reserve and construction-period fees but not the interest reserve or
+   closing costs. (e) The asset management fee is a percent of cash
+   handed out, not of collected income.
+   NEXT, if wanted: `12-cdco-v6-plus-p4.md` (the 68-unit new building
+   added), and fixing (a) and (b).

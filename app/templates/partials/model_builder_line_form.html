@@ -1105,7 +1105,7 @@ function ulTimingChanged(val) {
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
         <input type="checkbox" name="source_reserve_returned_at_payoff" value="1" data-testid="reserve-returned"
                {% if src.get('reserve_returned_at_payoff') %}checked{% endif %}>
-        The operating reserve is held with this loan: borrowed in full at closing and handed back when the loan is paid off (sale or refinance)
+        This loan is issued in full at closing (bonds): the operating reserve is held with it and handed back when the loan is paid off (sale or refinance), and interest paid from the budget is set aside in cash at closing
       </label>
       {# This loan's own reserve fund (FOLLOWUPS 290). #}
       {%- set _rf = src.get('reserve_fund') if src.get('reserve_fund') is mapping else {} -%}

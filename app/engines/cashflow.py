@@ -2671,15 +2671,31 @@ def _hold_reserve_until_payoff(
     first month as a deposit and comes back in the month that loan is paid
     off: when another loan refinances it, else the sale month (the last
     month when there is no sale). Every source is then drawn in full, as
-    bonds issued at closing are. Mutates the rows; returns the amount."""
+    bonds issued at closing are. Mutates the rows; returns the amount.
+
+    Interest paid from the budget is the other cost the cash flow never
+    spends (the loan pays nothing in its pre-funded months). With a loan
+    marked it is set aside in cash in the first month and not handed back:
+    it is what those months' interest was paid from. Without this the last
+    loan stayed under-drawn by it, and a junior loan paid from leftover
+    cash earned interest on less than its amount."""
     holder = _reserve_holding_loan(capital_modules)
     if not cash_flow_rows or holder is None:
         return ZERO
-    reserve = sum(
-        (_to_decimal(ul.amount) for ul in use_lines
-         if getattr(ul, "label", "") == "Operating Reserve"),
-        ZERO,
+    never = _never_spent(use_lines, cash_flow_rows)   # before either booking moves a month
+    held = _hold_operating_reserve(
+        deal_uuid, holder, capital_modules, use_lines, cash_flow_rows,
+        net_cash_flow_series, line_item_rows, phases, never,
     )
+    _set_aside_prefunded_interest(
+        deal_uuid, use_lines, cash_flow_rows, net_cash_flow_series, line_item_rows, never - held,
+    )
+    return held
+
+
+def _never_spent(use_lines: list, cash_flow_rows: list) -> Decimal:
+    """Costs the sources raise that no month of the cash flow pays: all
+    non-exit costs less every month's shortfall."""
     costs = sum(
         (_to_decimal(ul.amount) for ul in use_lines
          if str(getattr(ul.phase, "value", ul.phase) or "") != "exit"),
@@ -2689,7 +2705,52 @@ def _hold_reserve_until_payoff(
         (-_to_decimal(r.net_cash_flow) for r in cash_flow_rows if _to_decimal(r.net_cash_flow) < ZERO),
         ZERO,
     )
-    held = _q(min(reserve, costs - shortfalls))
+    return costs - shortfalls
+
+
+#: The cost line that holds interest paid from the budget.
+_PREFUNDED_INTEREST_LABEL = "Interest Reserve"
+
+
+def _set_aside_prefunded_interest(
+    deal_uuid, use_lines: list, cash_flow_rows: list, net_cash_flow_series: list,
+    line_item_rows: list, room: Decimal,
+) -> Decimal:
+    """Book the pre-funded interest the cash flow never pays as cash set
+    aside in the first month. ``room`` is what is still never spent once
+    the operating reserve's deposit is counted."""
+    prefunded = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if getattr(ul, "label", "") == _PREFUNDED_INTEREST_LABEL),
+        ZERO,
+    )
+    amount = _q(min(prefunded, room))
+    if amount < ONE:
+        return ZERO
+    first = cash_flow_rows[0]
+    first.net_cash_flow = _q(_to_decimal(first.net_cash_flow) - amount)
+    net_cash_flow_series[0] = _q(_to_decimal(net_cash_flow_series[0]) - amount)
+    line_item_rows.append(_expense_line_item(
+        deal_uuid, first.period, LineItemCategory.capital_event,
+        "Interest Reserve — set aside at closing", amount,
+        {"phase": first.period_type.value, "direction": "outflow", "detail": "interest_set_aside"},
+    ))
+    return amount
+
+
+def _hold_operating_reserve(
+    deal_uuid, holder, capital_modules: list, use_lines: list, cash_flow_rows: list,
+    net_cash_flow_series: list, line_item_rows: list, phases: list | None, never: Decimal,
+) -> Decimal:
+    """The operating reserve's deposit and its return (see
+    ``_hold_reserve_until_payoff``). Returns the amount held, zero when
+    nothing is."""
+    reserve = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if getattr(ul, "label", "") == "Operating Reserve"),
+        ZERO,
+    )
+    held = _q(min(reserve, never))
     if held < ONE:
         return ZERO
     first = cash_flow_rows[0]

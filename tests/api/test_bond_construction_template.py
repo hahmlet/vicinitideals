@@ -145,6 +145,16 @@ async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
     assert "paid_down" not in result
     assert not [label for label in paid if "paid down when it converted" in label]
 
+    # Bonds are issued in full at closing: the interest paid from the budget
+    # is cash set aside that day, so every dollar of the costs is put in and
+    # the junior piece is owed (and paid) on its whole amount.
+    aside = [(i.period, D(str(i.net_amount))) for i in b["items"]
+             if i.label == "Interest Reserve \u2014 set aside at closing"]
+    assert len(aside) == 1 and aside[0][0] == 0 and aside[0][1] > 100000
+    held = sum(D(str(i.net_amount)) for i in b["items"] if i.label == "Operating Reserve \u2014 deposit held")
+    cash_out = sum(-D(str(r.net_cash_flow)) for r in rows if D(str(r.net_cash_flow)) < 0)
+    assert abs(cash_out - sum(uses.values())) < 3, (cash_out, sum(uses.values()), aside, held)
+
     # Calculate kept its snapshot (the lease-up reserve line is stored with a
     # phase outside the form's list; reading it back used to fail).
     assert uses.get("Operating Deficit Reserve", D("0")) > 0
