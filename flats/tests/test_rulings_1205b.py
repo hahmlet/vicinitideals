@@ -242,9 +242,9 @@ def _midblock() -> tuple[str, list[float]]:
 
 def test_a_single_arterial_frontage_is_now_barred(monkeypatch) -> None:
     midblock, bearings = _midblock()
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "arterial")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "arterial")
     assert ds.read_lot(midblock, bearings, None, None, _wv())[0] == ds.BLOCKED
-    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules: "local")
+    monkeypatch.setattr(ds, "chain_class", lambda chain, cmap, rules, *_: "local")
     # No street centrelines: the 50 ft from an intersection cannot be read.
     assert ds.read_lot(midblock, bearings, None, None, _wv())[0] == ds.UNREAD
     # A local frontage with no intersection near it clears; one by a corner
