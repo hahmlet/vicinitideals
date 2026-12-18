@@ -275,6 +275,31 @@ loaded, or when the footprint layer has moved (the fetch's `data_last_edit`).
 | O2 | Build | 137 (or a laptop with the lot table) | `python scripts/flats_lot_occupancy.py build --footprints data/flats/footprints/<date> --lots data/flats/normalized/<snapshot date>/lots.parquet --out data/flats/occupancy/<snapshot date>` | ~7 min for the three counties; `summary.json` labels and disagreements per county and city; `disagreements.csv.gz` lists the lots |
 | O3 | Load | 114 api container | copy the build directory to `/root/stacks/vicinitideals/data/flats/occupancy/<snapshot date>`, then `docker compose run --rm api python scripts/flats_lot_occupancy.py load --build /app/data/flats/occupancy/<snapshot date> --snapshot <flats.snapshots id> [--dry-run]` | `written` equals the snapshot's lot count less `file_rows_without_a_lot`; the Lots page's "What stands there" filter answers |
 
+### Church land, sleeping reds and lots on hold (FOLLOWUPS 293) -- never a colour
+
+Church land is a tag read off OpenStreetMap's places of worship
+(`flats/ingest/church.py`): worship outlines on at least the institutional
+layer's `min_share` of the lot, or a place of worship (a point, or an
+outline's own point) standing on it. Churches are not institutional land
+(Steph 2026-10-06) and stay screened. Two kinds of lot are left out of the
+scan lists (`flats/ingest/sleep.py`), each keeping its last answer through the
+splice: a **sleeping red** (every design RED, the fit deciding, missing by
+more than 10 ft, no GREEN anywhere), which wakes when a change reaches its
+place, zone, a declared list or its own row or input; and a lot **on hold**
+(an acre or more, occupancy `larger`, not church land: "On hold: wants a
+multi-building plan"), which only the sweep screens. A lot GREEN anywhere is
+never left out. The sweep (`--sweep`) ignores both and is owed every 91 days.
+With no church reading nothing is put on hold.
+
+| # | Step | Where | Command | Done when |
+|---|---|---|---|---|
+| C1 | Fetch | anywhere with the internet | `python -m flats.ingest.acquire --keys osm_worship --snapshot <date>` into the copy's sources | `osm_worship.geojson` in the manifest |
+| C2 | Read | 137 | `python -m flats.ingest.church --lots data/flats/normalized/<snapshot>/lots.parquet --sources <sources dir> --out data/flats/church/<snapshot>` | `church.json` `by_how` and `by_county` |
+| C3 | Assign | 137 | the assign's usual command plus `--church data/flats/church/<snapshot>` | `meta.json` `assign.church_lots` |
+| C4 | Scan list | 137 | partial: `python -m flats.ingest.reach scope ... [--sweep]`; full: `python -m flats.ingest.reach full --assign <last assign> --out <dir> [--sweep]`, then the bridge with `--asleep <dir>/asleep.txt` | `scope.json` `asleep`: `slept`, `woke`, `on_hold_skipped` |
+| C5 | Splice | 137 | `python -m flats.ingest.splice ...` as usual: a bridge run with `--asleep` carries the sleepers' base rows | lineage `asleep_kept` equals the `asleep.txt` lots in the base |
+| C6 | Load | 114 api container | copy the reading to `/root/stacks/vicinitideals/data/flats/church/<snapshot>`, then `docker compose run --rm api python scripts/flats_lot_church.py load --church /app/data/flats/church/<snapshot> --snapshot <flats.snapshots id> [--dry-run]` | `written` plus `file_rows_without_a_lot` equals the reading's rows; the Lots page's "Only church land" and "Only on hold" filters answer |
+
 ### The soil under the lot (FOLLOWUPS 196) -- a note, never a colour
 
 Each lot's USDA NRCS soil survey (SSURGO) map units, with square feet and share,

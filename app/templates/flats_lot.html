@@ -42,6 +42,22 @@
   </div>
   {% endfor %}
 
+  {# On hold and church land (FOLLOWUPS 293): markers beside the answer, never a colour. #}
+  {% if on_hold %}
+  <div id="lot-on-hold" class="alert alert-warning" style="font-size:13px;margin:0 0 8px">
+    <span class="badge badge-orange">ON HOLD</span>
+    <strong>{{ on_hold.words }}.</strong>
+    <span class="muted">{{ on_hold.why }}</span>
+  </div>
+  {% endif %}
+  {% if church %}
+  <div id="lot-church" class="alert alert-muted" style="font-size:13px;margin:0 0 8px">
+    <span class="badge badge-gray">CHURCH LAND</span>
+    {% if church.name %}<strong>{{ church.name }}</strong>{% if church.religion %} ({{ church.religion }}){% endif %}: {% endif %}{{ church.how_words }}{% if church.share_pct is not none %} ({{ church.share_pct }}% of the lot){% endif %}.
+    <span class="muted">From OpenStreetMap{% if church.source %} ({{ church.source }}){% endif %}. A tag, never a colour: churches are screened like any lot, and church land is never put on hold.</span>
+  </div>
+  {% endif %}
+
   {# The answer, first. Verdict, then the colour beside it -- in that order. #}
   <div id="lot-verdict" class="toolbar" style="gap:24px;flex-wrap:wrap;align-items:baseline">
     <div>

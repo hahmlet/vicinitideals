@@ -525,6 +525,41 @@ class FlatsLotOccupancy(Base):
     source: Mapped[str | None] = mapped_column(String(160), nullable=True)
 
 
+class FlatsLotChurch(Base):
+    """Church land (FOLLOWUPS 293, :mod:`flats.ingest.church`): a place of
+    worship stands on the lot, read off OpenStreetMap.
+
+    A TAG, never a colour: churches are not institutional land (Steph
+    2026-10-06) and stay screened. Steph filters on it (churches divest land),
+    and a church lot is never put on hold from the scans
+    (:mod:`flats.ingest.sleep`). Filled by ``scripts/flats_lot_church.py
+    load``; a snapshot with no rows was not read.
+    """
+
+    __tablename__ = "lot_church"
+    __table_args__ = (
+        Index("ix_flats_lot_church_snapshot", "snapshot_id"),
+        {"schema": SCHEMA},
+    )
+
+    lot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.lots.id", ondelete="CASCADE"), primary_key=True
+    )
+    snapshot_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey(f"{SCHEMA}.snapshots.id", ondelete="CASCADE"), nullable=False
+    )
+    #: ``share`` (worship outlines cover half the lot or more), ``point`` (a
+    #: place of worship mapped as a point stands on it) or ``outline`` (a
+    #: worship outline's own point stands on it).
+    how: Mapped[str] = mapped_column(String(10), nullable=False)
+    #: Share of the lot under worship outlines, 0..1 (``share`` only).
+    share: Mapped[float | None] = mapped_column(Numeric(6, 4), nullable=True)
+    #: The OpenStreetMap element, ``osm:way/123``.
+    source: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    religion: Mapped[str | None] = mapped_column(String(60), nullable=True)
+
+
 class FlatsSoilMapUnit(Base):
     """One USDA NRCS SSURGO map unit, keyed by its ``mukey`` (FOLLOWUPS 196,
     :mod:`flats.ingest.soil`). A NOTE, never a colour: nothing that screens

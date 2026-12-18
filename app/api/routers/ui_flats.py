@@ -50,7 +50,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, Form, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
-from sqlalchemy import and_, case, func, not_, or_, select, text
+from sqlalchemy import and_, case, false, func, not_, or_, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import aliased
 from starlette.concurrency import run_in_threadpool
@@ -62,6 +62,7 @@ from app.models.flats import (
     FlatsCrossrefRuling,
     FlatsLotBest,
     FlatsLot,
+    FlatsLotChurch,
     FlatsLotMark,
     FlatsLotOccupancy,
     FlatsLotSoil,
@@ -117,6 +118,7 @@ from flats.ingest.occupancy import DISAGREEMENT_WORDS as OCCUPANCY_DISAGREEMENT_
 from flats.ingest.occupancy import LABEL_SHORT as OCCUPANCY_SHORT
 from flats.ingest.occupancy import LABEL_WORDS as OCCUPANCY_WORDS
 from flats.ingest.occupancy import LABELS as OCCUPANCY_LABELS
+from flats.ingest import sleep as scan_sleep
 from flats.frost import describe as describe_frost
 from flats.ingest.soil import describe as describe_soil
 from flats.encode.words import orders as word_orders
@@ -3350,6 +3352,88 @@ async def _lot_occupancy(session: DBSession, lot_id: int) -> dict[str, Any] | No
     }
 
 
+#: Church land (FOLLOWUPS 293): how the place of worship was found, in words.
+_CHURCH_HOW_WORDS = {
+    "share": "places of worship cover half the lot or more",
+    "point": "a place of worship is mapped on the lot",
+    "outline": "a place of worship's building stands on the lot",
+}
+
+
+async def _church_read(session: DBSession, snapshot_id: int | None) -> bool:
+    """Whether church land was loaded for the snapshot at all: with no reading
+    a lot is never called church land, and nothing is put on hold."""
+    if snapshot_id is None:
+        return False
+    row = await session.execute(
+        select(FlatsLotChurch.lot_id).where(FlatsLotChurch.snapshot_id == snapshot_id).limit(1)
+    )
+    return row.first() is not None
+
+
+async def _lot_church(session: DBSession, lot_id: int) -> dict[str, Any] | None:
+    """The lot's church-land tag in words, or None. A tag, never a colour:
+    churches are not institutional land (Steph 2026-10-06)."""
+    row = await session.get(FlatsLotChurch, lot_id)
+    if row is None:
+        return None
+    return {
+        "how": row.how,
+        "how_words": _CHURCH_HOW_WORDS.get(row.how, row.how),
+        "share_pct": None if row.share is None else round(float(row.share) * 100, 1),
+        "name": row.name or "",
+        "religion": row.religion or "",
+        "source": row.source or "",
+        "never_a_colour": True,
+    }
+
+
+def _lot_hold(
+    area_sqft: Any, occupancy: Mapping[str, Any] | None, church: Mapping[str, Any] | None, *, church_read: bool
+) -> dict[str, Any] | None:
+    """The on-hold marker (FOLLOWUPS 293): an acre or more with a large current
+    use and no church on it waits for a multi-building plan. A marker, never a
+    colour; with no church reading nothing is on hold."""
+    if not church_read:
+        return None
+    label = (occupancy or {}).get("label")
+    if not scan_sleep.on_hold(area_sqft, label, church is not None):
+        return None
+    return {"words": scan_sleep.HOLD_WORDS, "why": scan_sleep.HOLD_WHY, "never_a_colour": True}
+
+
+def _hold_lots(snapshot_id: int) -> Any:
+    """Lot ids on hold in a snapshot whose church land was read (the same rule
+    as :func:`flats.ingest.sleep.on_hold`)."""
+    return (
+        select(FlatsLot.id)
+        .join(FlatsLotOccupancy, FlatsLotOccupancy.lot_id == FlatsLot.id)
+        .where(
+            FlatsLot.snapshot_id == snapshot_id,
+            FlatsLot.area_sqft >= scan_sleep.HOLD_SQFT,
+            FlatsLotOccupancy.label == scan_sleep.HOLD_LABEL,
+            FlatsLot.id.not_in(select(FlatsLotChurch.lot_id).where(FlatsLotChurch.snapshot_id == snapshot_id)),
+        )
+    )
+
+
+async def _tag_rows(
+    session: DBSession, rows: list[dict[str, Any]], snapshot_id: int, *, church_read: bool
+) -> None:
+    """Mark the Lots page's rows with church land and the on-hold marker."""
+    ids = [row["id"] for row in rows]
+    church_ids: set[int] = set()
+    hold_ids: set[int] = set()
+    if ids and church_read:
+        church_ids = set(
+            (await session.execute(select(FlatsLotChurch.lot_id).where(FlatsLotChurch.lot_id.in_(ids)))).scalars()
+        )
+        hold_ids = set((await session.execute(_hold_lots(snapshot_id).where(FlatsLot.id.in_(ids)))).scalars())
+    for row in rows:
+        row["church"] = row["id"] in church_ids
+        row["on_hold"] = row["id"] in hold_ids
+
+
 async def _lot_soil(session: DBSession, lot_id: int) -> dict[str, Any] | None:
     """What the USDA soil survey says lies under the lot (FOLLOWUPS 196): every
     map unit largest first, the dominant and worst-rated one, or None when the
@@ -4286,6 +4370,8 @@ def _lots_ctx(
     cheapest_first: bool = False,
     form: str = "",
     occupancy: str = "",
+    church: bool = False,
+    hold: bool = False,
 ) -> dict[str, Any]:
     cities = sorted(
         ((layer_id, layer.label) for layer_id, layer in _layers().items()), key=lambda kv: kv[1]
@@ -4307,6 +4393,11 @@ def _lots_ctx(
         # What stands on the lot (FOLLOWUPS 125): a filter, never a colour.
         "occupancy": occupancy if occupancy in _OCCUPANCY_CHOICES else "",
         "occupancy_choices": [(key, OCCUPANCY_SHORT[key]) for key in _OCCUPANCY_CHOICES],
+        # Church land and the on-hold marker (FOLLOWUPS 293): filters, never a colour.
+        "church": church,
+        "hold": hold,
+        "hold_words": scan_sleep.HOLD_WORDS,
+        "hold_why": scan_sleep.HOLD_WHY,
         "page": page,
         "price_on": bool(price and price["on"]),
         "price_ceiling": f"{price['ceiling_value']:.0f}" if price else "30000",
@@ -4564,6 +4655,8 @@ async def flats_lots(
     sort: str = Query(""),
     form: str = Query(""),
     occupancy: str = Query(""),
+    church: str = Query(""),
+    hold: str = Query(""),
     run: int | None = Query(None),
     page: int = Query(1, ge=1, le=100000),
 ) -> HTMLResponse:
@@ -4580,7 +4673,7 @@ async def flats_lots(
         **_lots_ctx(
             runs, chosen, jurisdiction=jurisdiction, zone=zone, colour=colour, design=design, q=q,
             tight=tight_only, page=page, price=price, cheapest_first=cheapest, form=form,
-            occupancy=occupancy,
+            occupancy=occupancy, church=church == "1", hold=hold == "1",
         ),
         "refresh": await _refresh(session),
         "counts": {"verdict": {}, "if_signed": {}, "lots": 0},
@@ -4621,6 +4714,16 @@ async def flats_lots(
         conditions.append(
             lot_id_col.in_(select(FlatsLotOccupancy.lot_id).where(FlatsLotOccupancy.label == occupancy))
         )
+    church_read = await _church_read(session, chosen.snapshot_id)
+    ctx["church_read"] = church_read
+    if church == "1":
+        # A tag filter only (FOLLOWUPS 293): colours and counts are untouched.
+        conditions.append(
+            lot_id_col.in_(select(FlatsLotChurch.lot_id).where(FlatsLotChurch.snapshot_id == chosen.snapshot_id))
+        )
+    if hold == "1":
+        # With no church reading nothing is on hold, so the filter keeps no lot.
+        conditions.append(lot_id_col.in_(_hold_lots(chosen.snapshot_id)) if church_read else false())
     if await _ruled_run(session, chosen.id):
         ctx["colour_words"] = _RULE_COLOUR_WORDS
         ctx["ruled"] = True
@@ -4655,6 +4758,7 @@ async def flats_lots(
                 stored=use_stored_best,
                 conditions_on_best=use_stored_best,
             )
+            await _tag_rows(session, ctx["lots"], chosen.snapshot_id, church_read=church_read)
     except DBAPIError as exc:
         if not _timed_out(exc):
             raise
@@ -5143,6 +5247,9 @@ async def flats_lot(
         return templates.TemplateResponse(request, "flats_lots.html", ctx, status_code=404)
     lot, geojson, lat, lon, card = view
     facts = lot.facts or {}
+    occupancy = await _lot_occupancy(session, lot.id)
+    church = await _lot_church(session, lot.id)
+    church_read = await _church_read(session, lot.snapshot_id)
     tree_marks = (await _tree_mark_rows(session, [lot.id], open_only=False)).get(lot.id, [])
     return templates.TemplateResponse(
         request,
@@ -5167,7 +5274,10 @@ async def flats_lot(
             "run_id": chosen.id if chosen else 0,
             "facts": _fact_rows(facts),
             "net_land": _net_land(lot),
-            "occupancy": await _lot_occupancy(session, lot.id),
+            "occupancy": occupancy,
+            # Church land and the on-hold marker (FOLLOWUPS 293): never a colour.
+            "church": church,
+            "on_hold": _lot_hold(lot.area_sqft, occupancy, church, church_read=church_read),
             "soil": await _lot_soil(session, lot.id),
             "quadfit": _quadfit_words(facts.get("quadfit") or {}),
             "quadfit_jurisdiction": facts.get("quadfit_jurisdiction") or "",

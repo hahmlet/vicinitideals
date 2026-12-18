@@ -53,6 +53,11 @@ for each lot it cannot colour, why:
   (``s3_dropped.csv``: ``sliver_area``, ``too_narrow_20ft``,
   ``zone_not_in_rules``, ...), or ``unknown`` when no step claims it.
 
+**Church land** (``church``, :mod:`flats.ingest.church`, FOLLOWUPS 293) is
+read and named in ``meta.json``, never answered: it changes no row and no
+colour. The scan lists read it from there -- a church lot is never put on
+hold (:mod:`flats.ingest.sleep`) -- and the Lots page filters on it.
+
 A synthetic ``unknown`` row is ``unknown`` both as screened and ``if_signed``:
 signing the rules changes nothing for a lot nobody measured. It carries no
 fit, no stalls, no checks -- the loader stores exactly that, and the page
@@ -568,6 +573,7 @@ def assign(
     use_gate: Callable[[str, str], UseGate | None] | None = None,
     institutional: Path | None = None,
     occupancy: Path | None = None,
+    church: Path | None = None,
 ) -> dict[str, Any]:
     """Join the bridge run to the normalized lot table; returns ``meta.json``'s content.
 
@@ -758,6 +764,14 @@ def assign(
         f"{len(measured_not_in_lots):,} measured lots not in the lot table, kept"
     )
 
+    church_lots = None
+    if church is not None:
+        from flats.ingest.church import keys as church_keys
+
+        tagged = church_keys(church) or set()
+        church_lots = sum(1 for row in lot_rows if (str(row.get("county")), str(row["tlid"]).rstrip()) in tagged)
+        say(f"church land: {church_lots:,} lots tagged (a tag, never a colour) from {church}")
+
     out.mkdir(parents=True, exist_ok=True)
     extra = pd.DataFrame(synthetic, columns=list(ROW_COLUMNS))
     both = pd.concat([frame, extra], ignore_index=True) if len(extra) else frame
@@ -772,6 +786,8 @@ def assign(
         "quadfit_dir": str(quadfit_dir.resolve()) if quadfit_dir else None,
         "institutional": str(institutional) if institutional is not None else None,
         "occupancy": str(occupancy) if occupancy is not None else None,
+        # Church land (FOLLOWUPS 293): a tag the scan lists read, never a colour.
+        "church": str(church) if church is not None else None,
         "new_zones": summary.get("new_zones", {}),
         "ruled_zones": summary.get("ruled_zones", {}),
         "funnel": summary.get("funnel", []),
@@ -787,6 +803,7 @@ def assign(
             "institutional_by_category": dict(sorted((k, v) for k, v in by_category.items() if not k.startswith("roll_"))),
             "roll_by_tier": dict(sorted((k.removeprefix("roll_"), v) for k, v in by_category.items() if k.startswith("roll_"))),
             "institutional_were_scanned": inst_measured,
+            "church_lots": church_lots,
             "ruled_red_were_scanned": ruled_measured,
             "pocket_zone_disagrees": len(disagree),
             "measured_not_in_lots": len(measured_not_in_lots),
@@ -873,6 +890,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="an occupancy build (occupancy.csv.gz or its directory), whose footprints tell whether public land is built",
     )
+    ap.add_argument(
+        "--church",
+        type=Path,
+        default=None,
+        help="flats.ingest.church's reading: church land, a tag the scan lists read (FOLLOWUPS 293), never a colour",
+    )
     args = ap.parse_args(argv)
     meta = assign(
         args.normalized,
@@ -884,6 +907,7 @@ def main(argv: list[str] | None = None) -> int:
         use_gate=load_use_gate(args.bridge),
         institutional=args.institutional,
         occupancy=args.occupancy,
+        church=args.church,
     )
     print()
     for line in describe(meta):

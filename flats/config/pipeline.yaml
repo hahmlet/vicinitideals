@@ -206,6 +206,29 @@ datasets:
       (a 504 after a long queue); the fetch retries, and a cut-short answer
       is refused, never written. 2026-10-06: 9,266 elements.
 
+  osm_worship:
+    kind: overpass
+    label: OpenStreetMap -- places of worship (church land)
+    provides: worship
+    url: https://overpass-api.de/api/interpreter
+    geometry: mixed
+    bbox_4326: [-123.49, 44.88, -121.65, 45.86]
+    serves: [or/multnomah, or/clackamas, or/washington]
+    fields: [name, amenity, building, landuse, religion, denomination, operator]
+    query: |
+      nwr["amenity"="place_of_worship"]({bbox});
+      nwr["building"~"^(religious|church|chapel|cathedral|mosque|synagogue|temple|shrine|monastery|kingdom_hall)$"]({bbox});
+      nwr["landuse"="religious"]({bbox});
+    notes: >-
+      Church land, a TAG and never a colour (FOLLOWUPS 293, Steph 2026-12-18:
+      big built lots go on hold from the scans, church land never does,
+      because churches divest land). Read by flats/ingest/church.py: a lot is
+      church land when worship outlines cover at least the institutional
+      layer's min_share of it, or a place of worship (a point, or an
+      outline's own point) stands on it. Churches are not institutional land
+      (Steph 2026-10-06): this dataset is apart from osm_land_use so that
+      reading is untouched. Same box and server as osm_land_use.
+
   osm_roads:
     kind: rlis_zip
     label: OpenStreetMap roads (Geofabrik Oregon extract)

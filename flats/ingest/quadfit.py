@@ -16985,6 +16985,7 @@ def run(
     pool_slots: Mapping[str, int] | None = None,
     lot_times: Path | None = None,
     rows_only: bool = False,
+    asleep: Path | None = None,
 ) -> Path:
     """Screen every lot and write ``lots.parquet``, ``meta.json``, ``summary.md``.
 
@@ -17128,6 +17129,17 @@ def run(
     skipped = len(rows) - len(kept)
     rows = kept
     log(f"bridge: {skipped:,} institutional lots left out of the scan ({institutional})")
+    # Sleeping reds and big built lots on hold (FOLLOWUPS 293, flats.ingest.sleep):
+    # left out of this scan; the splice keeps their last answers.
+    from flats.ingest.sleep import read_list as asleep_list
+
+    sleepers = asleep_list(asleep)
+    left_asleep = 0
+    if sleepers:
+        kept = [r for r in rows if str(r["TLID"]).rstrip() not in sleepers]
+        left_asleep = len(rows) - len(kept)
+        rows = kept
+        log(f"bridge: {left_asleep:,} sleeping or on-hold lots left out of the scan ({asleep})")
     classed = with_local_street(rows, sources, log)
     if classed:
         log(f"bridge: street class read on {classed:,} lots")
@@ -17293,6 +17305,7 @@ def run(
         "foundation_classes": str(foundation_classes) if foundation_classes is not None else None,
         "institutional": str(institutional),
         "institutional_skipped": skipped,
+        **({"asleep": str(asleep), "asleep_left_out": left_asleep} if asleep is not None else {}),
         "law_on": on.isoformat(),
         "law_in_force": law,
         "batch": done.meta(),
@@ -17409,6 +17422,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "peaks, and every lot timed is folded back in as the run ends (default: $FLATS_LOT_TIMES; neither, none)",
     )
     ap.add_argument(
+        "--asleep", type=Path,
+        help="a reach asleep.txt (FOLLOWUPS 293): the sleeping and on-hold lots this scan leaves out; splice the "
+        "run onto the last one, which keeps their answers",
+    )
+    ap.add_argument(
         "--rows-only", action="store_true",
         help="load the rows, write rows.parquet (what flats.ingest.reach compares) and screen nothing",
     )
@@ -17454,6 +17472,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         pool_slots=dict(_slot_cap(s) for s in args.pool_slots),
         lot_times=args.lot_times,
         rows_only=args.rows_only,
+        asleep=args.asleep,
     )
     return 0
 

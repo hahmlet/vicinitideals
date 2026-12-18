@@ -59,6 +59,18 @@ scope miss, the command fails, and the package is owed a full scan (with a
 hand-declared reach only a changed answer fails it; the rest is reported).
 :func:`full_due` says when a full scan is owed anyway. Nothing here screens a
 lot or changes an answer.
+
+**Sleeping and on-hold lots** (FOLLOWUPS 293, :mod:`flats.ingest.sleep`).
+Every scan list leaves out the RED lots the fit misses by more than 10 ft
+and the big built lots on hold, unless the change reaches a sleeping lot's
+place or zone (or its own row, or a hand-declared reach), or the scan is the
+quarterly sweep (``--sweep``). ``asleep.txt`` beside ``scope.txt`` lists
+them; ``scope.json`` counts them under ``asleep``. A full scan that still
+honours sleep is ``reach full`` and the bridge's ``--asleep``::
+
+    python -m flats.ingest.reach full --assign /root/assign_last --out /root/full_new
+    python -m flats.ingest.quadfit ... --asleep /root/full_new/asleep.txt --out /root/bridge_awake
+    python -m flats.ingest.splice splice --base /root/bridge_last --partial /root/bridge_awake ...
 """
 
 from __future__ import annotations
@@ -1179,8 +1191,12 @@ def full_due(log: Sequence[Mapping[str, Any]], *, now: datetime | None = None) -
     """Why a full re-screen is owed, from the scoped scans since the last full one; empty when it is not.
 
     ``log`` is the store's ``meta.json`` ``scopes``: one entry per ``scope``
-    run, with ``kind`` and, once ``check`` has run, ``control_moves``.
+    run, with ``kind`` and, once ``check`` has run, ``control_moves``. An
+    entry with ``sweep`` screened every lot, asleep or on hold; the sweep is
+    owed :data:`flats.ingest.sleep.SWEEP_DAYS` days after the last one.
     """
+    from flats.ingest.sleep import SWEEP_DAYS
+
     why: list[str] = []
     since: list[Mapping[str, Any]] = []
     for entry in log:
@@ -1196,6 +1212,13 @@ def full_due(log: Sequence[Mapping[str, Any]], *, now: datetime | None = None) -
         age = ((now or datetime.now(timezone.utc)) - datetime.fromisoformat(first)).days
         if age >= FULL_AFTER_DAYS:
             why.append(f"the first scoped scan since the last full one is {age} days old (limit {FULL_AFTER_DAYS})")
+    swept = [e for e in log if e.get("sweep") and e.get("at")]
+    first_ever = next((e.get("at") for e in log if e.get("at")), None)
+    last_sweep = swept[-1]["at"] if swept else first_ever
+    if last_sweep:
+        age = ((now or datetime.now(timezone.utc)) - datetime.fromisoformat(last_sweep)).days
+        if age >= SWEEP_DAYS:
+            why.append(f"no sweep of every lot (sleeping and on-hold lots included) for {age} days (limit {SWEEP_DAYS})")
     return why
 
 
@@ -1205,14 +1228,21 @@ def _reason_kind(reason: str) -> str:
 
 
 def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, base: str, new: str,
-                declared: bool) -> dict[str, Any]:
+                declared: bool, asleep: tuple[Mapping[str, str], Mapping[str, Any]] | None = None) -> dict[str, Any]:
+    """Write the scope files; ``asleep`` is :meth:`flats.ingest.sleep.Asleep.skipped`'s
+    answer, the lots every list leaves out (``asleep.txt``) and their counts."""
     import csv
 
+    from flats.ingest import sleep
+
     out.mkdir(parents=True, exist_ok=True)
-    known = set(lots.loc[lots["screened"], "TLID"])
+    skipped, slept = asleep if asleep is not None else ({}, None)
+    every = set(lots.loc[lots["screened"], "TLID"])
+    known = every - set(skipped)
     full = bool(reach.everything)
     scope = sorted(known) if full else sorted(t for t in reach.lots if t in known)
-    control = [] if full else list(control)
+    control = [] if full else [t for t in control if t not in skipped]
+    sleep.write(out, {t: w for t, w in skipped.items()})
     (out / "scope.txt").write_text("".join(f"{t}\n" for t in scope), encoding="utf-8")
     (out / "control.txt").write_text("".join(f"{t}\n" for t in control), encoding="utf-8")
     (out / "scan.txt").write_text("".join(f"{t}\n" for t in sorted(set(scope) | set(control))), encoding="utf-8")
@@ -1239,12 +1269,13 @@ def write_scope(out: Path, lots: Any, reach: Reach, control: Sequence[str], *, b
         "reasons": dict(reasons.most_common()),
         "scope": len(scope),
         "control_sample": len(control),
-        "of": len(known),
+        "of": len(every),
         "base": base,
         "new": new,
         "declared": declared,
         "why_full": reach.everything,
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        **({"asleep": dict(slept), "sweep": bool(slept.get("sweep"))} if slept is not None else {}),
     }
     (out / "scope.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     detail = Counter(r for t in scope for r in reach.lots.get(t, ()))
@@ -1413,6 +1444,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     sc.add_argument("--packages-same", action="store_true")
     sc.add_argument("--sample", type=int, help="control sample size (default by rule)")
     sc.add_argument("--seed", type=int, default=0)
+    fu = sub.add_parser("full", help="a full scan that still leaves out the sleeping and on-hold lots (asleep.txt)")
+    fu.add_argument("--assign", type=Path, required=True, help="the last finished assign folder")
+    fu.add_argument("--out", type=Path, required=True)
+    fu.add_argument("--store", type=Path, help="the trace store, whose log records the full scan (and the sweep)")
+    for p in (sc, fu):
+        p.add_argument("--sweep", action="store_true",
+                       help="the quarterly sweep: screen every lot, sleeping and on hold included (FOLLOWUPS 293)")
+        p.add_argument("--occupancy", type=Path, help="the occupancy build (default: the one the assign's meta.json names)")
+        p.add_argument("--church", type=Path, help="the church reading (default: the assign's)")
+        p.add_argument("--normalized", type=Path, help="the lot table (default: the assign's)")
     ck = sub.add_parser("check", help="after the scan: did any control lot move?")
     ck.add_argument("--scope", type=Path, required=True)
     ck.add_argument("--base", type=Path, required=True, help="the base run's bridge folder")
@@ -1472,6 +1513,24 @@ def main(argv: Sequence[str] | None = None) -> int:
               + (f" its answer ({len(got['moved']):,} changed in their working only)" if got["moved"] else ""))
         return 0
 
+    from flats.ingest import sleep
+
+    asleep = sleep.read(args.assign, occupancy=args.occupancy, church=args.church, normalized=args.normalized)
+    if args.cmd == "full":
+        lots = read_lots(args.assign)
+        reach = Reach(everything=["a full scan (reach full)"])
+        skipped, slept = asleep.skipped(sweep=args.sweep)
+        summary = write_scope(args.out, lots, reach, [], base="", new="", declared=False, asleep=(skipped, slept))
+        print(f"reach: full{' sweep' if args.sweep else ''}: {summary['lots']:,} lots to screen of {summary['of']:,}; "
+              f"{slept['slept']:,} sleeping and {slept['on_hold_skipped']:,} on hold left out -> "
+              f"{args.out / sleep.ASLEEP_FILE} (the bridge's --asleep)")
+        if args.store is not None and (args.store / "meta.json").is_file():
+            store = Store(args.store)
+            store.meta.setdefault("scopes", []).append(
+                {k: summary[k] for k in ("kind", "lots", "base", "new", "declared", "at")} | {"sweep": bool(args.sweep)})
+            (store.root / "meta.json").write_text(json.dumps(store.meta, indent=2), encoding="utf-8")
+        return 0
+
     lots = read_lots(args.assign)
     store = Store(args.store) if args.store else None
     declared: list[Mapping[str, Any]] = []
@@ -1494,19 +1553,26 @@ def main(argv: Sequence[str] | None = None) -> int:
                   declared_lots=by_hand, rows=rows, inputs=args.input, input_lots=listed,
                   packages_same=args.packages_same)
     declared = declared or list(by_hand)
-    known = set(lots.loc[lots["screened"], "TLID"])
+    skipped, slept = asleep.skipped(reach.lots, sweep=args.sweep)
+    known = set(lots.loc[lots["screened"], "TLID"]) - set(skipped)
     in_scope = set(reach.lots) & known
     size = args.sample if args.sample is not None else control_size(len(known - in_scope), declared=bool(declared))
-    control = [] if reach.everything else control_sample(lots, in_scope, size=size, seed=args.seed)
-    summary = write_scope(args.out, lots, reach, control, base=args.base, new=args.new, declared=bool(declared))
+    # The control sample is drawn from lots a scan would screen: a lot left out asleep is not one.
+    control = [] if reach.everything else control_sample(lots[~lots["TLID"].isin(set(skipped))], in_scope, size=size,
+                                                         seed=args.seed)
+    summary = write_scope(args.out, lots, reach, control, base=args.base, new=args.new, declared=bool(declared),
+                          asleep=(skipped, slept))
     print(f"reach: {summary['kind']}: {summary['lots']:,} lots to screen of {summary['of']:,} "
           f"({summary['scope']:,} reached, {summary['control_sample']:,} control) -> {args.out / 'scan.txt'}")
     for reason, n in summary["reasons"].items():
         print(f"  {reason:<12}{n:>9,}")
     for why in summary["why_full"]:
         print(f"  FULL: {why}")
+    print(f"  asleep: {slept['slept']:,} sleeping reds left out ({slept['woke']:,} woken by the change), "
+          f"{slept['on_hold_skipped']:,} on hold left out" + (" -- the sweep: none left out" if args.sweep else ""))
     if store is not None:
-        store.meta.setdefault("scopes", []).append({k: summary[k] for k in ("kind", "lots", "base", "new", "declared", "at")})
+        store.meta.setdefault("scopes", []).append(
+            {k: summary[k] for k in ("kind", "lots", "base", "new", "declared", "at")} | {"sweep": bool(args.sweep)})
         if (store.root / "meta.json").is_file():
             (store.root / "meta.json").write_text(json.dumps(store.meta, indent=2), encoding="utf-8")
         for why in full_due(store.meta["scopes"]):
