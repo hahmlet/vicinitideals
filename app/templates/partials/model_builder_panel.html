@@ -1748,9 +1748,29 @@
             {{ _yc_cell(_yc.left_total, true) }}
           </tr>
           {% endif %}
+          {# Coverage each year: scheduled loans alone, then through each junior (FOLLOWUPS 285). #}
+          {%- set _cov = _yc.get('coverage') -%}
+          {% if _cov and _cov.rows %}
+          <tr style="border-top:2px solid var(--border);background:var(--surface-2,#f8fafc)" data-testid="yearly-coverage-head">
+            <td style="padding:6px 10px;font-weight:700" colspan="{{ _yc.years + 2 }}">Coverage each year: NOI over what the loans are due</td>
+          </tr>
+          {% for r in _cov.rows %}
+          <tr style="border-top:1px solid var(--border)" data-testid="yearly-coverage-row" data-coverage="{{ r.kind }}">
+            <td style="padding:5px 10px 5px 22px">{{ r.label }}</td>
+            {% for v in r.by_year %}
+            <td style="text-align:right;padding:5px 10px{% if r.lowest_year == loop.index %};font-weight:700{% endif %}"
+                {% if r.lowest_year == loop.index %}data-lowest="1" title="The lowest full year"{% endif %}>{% if v %}{{ '%.2f' | format(v | float) }}x{% else %}—{% endif %}</td>
+            {% endfor %}
+            <td></td>
+          </tr>
+          {% endfor %}
+          {% endif %}
         </tbody>
       </table>
     </div>
+    {% if _cov and _cov.rows %}
+    <div class="text-small text-muted" style="margin-top:6px" data-testid="yearly-coverage-note">Coverage: the first row counts the loans with scheduled payments and their yearly fees. Each row after adds the interest one more loan paid from leftover cash is charged, in their order, so the last row is all the debt. Such a loan is paid only from cash that is there, so a figure near 1.00x shows how thin the cash is, not a missed payment. The lowest full year of each row is in bold.</div>
+    {% endif %}
     <div class="text-small text-muted" style="margin-top:6px">From the last Calculate. Year 1 is the first twelve months from closing; the last year includes the sale. A loan with scheduled payments is paid in the "Scheduled loan payments" line and appears lower down only with its payoff at sale; a loan paid from leftover cash appears lower down with everything it was paid.</div>
   </div>
   {% endif %}

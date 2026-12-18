@@ -461,8 +461,18 @@ re-seed the bond template on production (`--replace`, to carry the reserve
 tick). Known limits stay as listed in FINANCIAL_MODEL 2.26.
 
 AFTER THAT, in order:
-1. Remaining outputs from the outline: the coverage table by year for all
-   debt, and an Excel export of the bond tables.
+1. DONE 12-17 (not yet released): the remaining outputs from the outline.
+   Coverage each year for all the debt sits under "Where each year's cash
+   goes" (scheduled loans alone, then through each junior in turn, the
+   lowest full year in bold; `yearly_cash.coverage`, FINANCIAL_MODEL 2.25).
+   The workbook has a "Financing Tables" sheet with every stored bond
+   table as plain numbers (`app/exporters/financing_tables.py`), only on a
+   deal that has one. Tests: `tests/engines/test_yearly_cash.py`,
+   `tests/api/test_bond_template_build.py` (coverage and the workbook),
+   the Owner's profit E2E in `tests/e2e/test_deal_lifecycle.py`.
+   On the template deal the all-debt row runs under 1.00x in every year
+   (the sponsor piece's interest is not covered by the cash): that is the
+   structure, the sponsor piece is paid at the sale.
 2. The tender as a real cash event; forward commitment / enhancer change.
 3. Several properties in one issue (Paddock Club & Fairways is the
    precedent); tax flags; variable rate.

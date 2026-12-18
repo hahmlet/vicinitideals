@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
@@ -89,6 +89,9 @@ class ModuleState:
     # unpaid amount, and months since the loan funded.
     fee_due: Decimal = ZERO
     fee_months: int = 0
+    # The interest a leftover-cash loan was charged each month, for the
+    # all-debt coverage rows (app/engines/yearly_cash.py).
+    interest_by_period: dict[int, Decimal] = field(default_factory=dict)
     # What a scheduled loan still owes at the sale, fixed the first time a
     # sale row reaches it (a deal with several properties has several sale
     # rows; the payoff share must not be re-applied to what an earlier row
@@ -460,6 +463,7 @@ async def compute_waterfall(
             am_fees=_am_fee_by_period,
             leftover_fees=_leftover_fees,
             found_money=_found_money_by_period,
+            module_states=module_states,
         ),
     )
     distribution_report = _build_investor_distribution_report(
@@ -1228,6 +1232,7 @@ def _yearly_cash_table(
     am_fees: dict[int, Decimal],
     leftover_fees: dict[UUID, dict[int, Decimal]],
     found_money: dict[int, Decimal],
+    module_states: list[ModuleState] | None = None,
 ) -> dict | None:
     """Gather this run's cash by month and who the waterfall paid, in its
     own order, for ``app.engines.yearly_cash.build_yearly_cash``."""
@@ -1270,7 +1275,15 @@ def _yearly_cash_table(
                     label = str(fee.get("label") or "Fee") if isinstance(fee, dict) else "Fee"
                     recipients.append(Recipient(label, "fee", dict(fees)))
             rec.by_period[row.period] = rec.by_period.get(row.period, ZERO) + _to_decimal(row.cash_distributed)
-    return build_yearly_cash(months=months, recipients=recipients, found_money_by_period=found_money)
+    # The interest each leftover-cash loan was charged, in lien order.
+    juniors = sorted(
+        (s for s in module_states or [] if s.leftover is not None and s.interest_by_period),
+        key=lambda s: (getattr(s.module, "stack_position", 0) or 0, s.module.label or ""),
+    )
+    return build_yearly_cash(
+        months=months, recipients=recipients, found_money_by_period=found_money,
+        junior_interest=[(s.module.label, dict(s.interest_by_period)) for s in juniors],
+    )
 
 
 async def _persist_sponsor_earnings(
@@ -1440,9 +1453,14 @@ def _accrue_current_period_obligations(
         if state.leftover is not None:
             # Builds up whether or not the loan is "active" this phase:
             # the debt is owed until it is paid.
+            before = state.accrued_interest_due
             state.accrued_interest_due = leftover_cash_accrue(
                 state.outstanding_principal, state.accrued_interest_due, state.leftover
             )
+            if state.accrued_interest_due > before:
+                state.interest_by_period[period] = (
+                    state.interest_by_period.get(period, ZERO) + state.accrued_interest_due - before
+                )
             fee = state.leftover.fee
             if fee is not None and state.cumulative_contributed > ZERO:
                 # A twelfth of the year's fee, from the month the loan funds.

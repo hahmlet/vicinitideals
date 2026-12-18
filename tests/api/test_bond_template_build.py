@@ -233,6 +233,23 @@ async def test_the_built_deal_shows_what_the_sponsors_side_receives(session):
     assert Decimal(kinds["one_time"]["by_year"][2]) == 0             # and has nothing one-time
     assert 'data-testid="yearly-cash"' in resp.text and "Cash to hand out" in resp.text
 
+    # Coverage each year: the scheduled loans alone, then through each junior
+    # in the order they are paid. Every loan further down thins it.
+    cov = yearly["coverage"]
+    assert [r["label"] for r in cov["rows"]] == [
+        "Loans with scheduled payments", "Through Mezzanine bonds A", "Through Mezzanine bonds B",
+        "Through Subordinate bonds (sponsor's affiliate)"]
+    mid = 2                                                           # a full mid-hold year
+    ratios = [Decimal(r["by_year"][mid]) for r in cov["rows"]]
+    assert ratios == sorted(ratios, reverse=True) and ratios[0] > ratios[-1]
+    assert ratios[0] >= Decimal("1.10")                               # the senior lender's own test holds
+    # Mezzanine A is charged 7.5% on its $990,000 in a full year.
+    due = [Decimal(r["due_by_year"][mid]) for r in cov["rows"]]
+    assert abs((due[1] - due[0]) - Decimal("74250")) <= 2
+    assert all(r["lowest_year"] for r in cov["rows"])
+    assert resp.text.count('data-testid="yearly-coverage-row"') == 4
+    assert 'data-lowest="1"' in resp.text
+
 
 @pytest.mark.asyncio
 async def test_the_operating_reserve_is_borrowed_in_full_and_handed_back_at_the_sale(session):
@@ -298,3 +315,63 @@ async def test_the_mezzanine_bonds_hold_a_year_of_interest_in_their_own_reserve_
         "Mezzanine bonds A — Reserve Fund released": (sale.period, Decimal("74250")),
         "Mezzanine bonds B — Reserve Fund released": (sale.period, Decimal("32400")),
     }
+
+
+@pytest.mark.asyncio
+async def test_the_workbook_carries_the_financing_tables(session):
+    """FOLLOWUPS 285, "Excel export of the bond tables": one sheet with the
+    stored tables as plain numbers. A deal with none of them gets no sheet."""
+    from io import BytesIO
+
+    from openpyxl import load_workbook
+
+    from app.exporters import financing_tables
+    from app.exporters.investor_export import export_investor_workbook
+
+    _org, _user, project = await _build(session)
+    sid = project.scenario_id
+    mods = {m.label: m for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == sid))).scalars()}
+    out = (await session.execute(
+        select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
+
+    wb = load_workbook(BytesIO(await export_investor_workbook(sid, session)))
+    assert financing_tables.SHEET_NAME in wb.sheetnames
+    ws = wb[financing_tables.SHEET_NAME]
+    # Keyed by the label as written: rows inside a table are indented, so a
+    # loan's row in "The loans" is not confused with its row among who was paid.
+    rows = {str(r[0].value): [c.value for c in r[1:]] for r in ws.iter_rows() if r[0].value}
+
+    # The loans, with each one's amount, how it is paid and its reserve fund.
+    senior = mods["Senior bonds (credit enhanced)"]
+    assert rows["Senior bonds (credit enhanced)"][0] == float(senior.source["amount"])
+    assert rows["Senior bonds (credit enhanced)"][3] == "Scheduled payments"
+    assert rows["Mezzanine bonds A"][0] == 990000
+    assert rows["Mezzanine bonds A"][3].startswith("From leftover cash: 75% of the cash all the junior loans share")
+    assert rows["Mezzanine bonds A"][5] == 74250                       # its reserve fund
+    assert abs(rows["All debt"][0] - sum(float(m.source.get("amount") or 0) for m in mods.values()
+                                         if m.vehicle_type == "debt")) < 1
+
+    # How the senior loan was sized, the limits across the loans, the refinance check.
+    assert "How Senior bonds (credit enhanced) was sized" in rows
+    assert rows["What set the loan"][0] == "Coverage"
+    assert rows["Allowed by coverage"][0] == float(senior.source["sizing_summary"]["dscr"])
+    assert rows["Taxable share of this lender's financing"][2] == "Meets it"
+    assert any(label.startswith("Senior bonds (credit enhanced): could it be refinanced in year") for label in rows)
+
+    # Where each year's cash goes, with coverage for all the debt; sponsor earnings.
+    yearly = out.yearly_cash
+    assert rows["Cash to hand out"][yearly["years"]] == float(yearly["hand_out_total"])
+    assert rows["   Through Mezzanine bonds A"][2] == float(yearly["coverage"]["rows"][1]["by_year"][2])
+    assert rows["   Mezzanine bonds A"][yearly["years"]] > 0            # paid from the cash, by year
+    assert "What the sponsor's side receives" in rows
+    assert rows["Received less put in"][0] == float(out.sponsor_earnings["net_total"])
+
+    # A plain deal has no such sheet.
+    for m in mods.values():
+        if m.vehicle_type == "debt":
+            m.source = {"amount": m.source.get("amount"), "interest_rate_pct": 6.0}
+    out.sponsor_earnings = None
+    await session.flush()
+    plain = load_workbook(BytesIO(await export_investor_workbook(sid, session)))
+    assert financing_tables.SHEET_NAME not in plain.sheetnames

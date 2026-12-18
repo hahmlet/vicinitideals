@@ -311,6 +311,15 @@ def test_owners_profit_shows_the_yearly_cash_table(
         assert abs(sum(r[col] for r in top) - shown) <= len(top), (col, shown)
     assert table.locator('tbody tr[data-kind^="paid-"]').count() >= 1
 
+    # Coverage each year sits under it: this deal has one loan with scheduled
+    # payments, sized to cover them, and the lowest full year is marked.
+    scheduled = table.locator('[data-testid="yearly-coverage-row"][data-coverage="scheduled"]')
+    assert scheduled.count() == 1
+    ratios = [float(t.strip().rstrip("x")) for t in scheduled.locator("td").all_inner_texts()[1:]
+              if t.strip().endswith("x")]
+    assert ratios and min(ratios) > 0.9
+    assert scheduled.locator('td[data-lowest="1"]').count() == 1
+
 
 # ---------------------------------------------------------------------------
 # 7. Capital balance at first stabilized period = prior balance + that period's NCF

@@ -1566,7 +1566,40 @@ adds to `hand_out_by_year` = the months with cash left, plus found money.
 scheduled loan appears here only with its payoff at sale. `left_by_year` =
 handed out less paid (zero when the last tier takes the remainder).
 
-**In the app:** Owner's profit panel → "Where each year's cash goes".
+**Coverage each year, for all the debt** (key `coverage`; the outline's
+"coverage table by year: senior only and all debt"). For each projection
+year, NOI (after the replacement reserve, every property added up) over
+what the loans are due:
+
+```
+row 1  "Loans with scheduled payments" = NOI / the cash flow's debt service
+                                         (scheduled payments and yearly fees)
+row n  "Through <loan>"                = NOI / (row n-1's due + the interest
+                                         that loan was charged that year)
+```
+
+one row per loan paid from leftover cash, in lien order, so the last row
+is all the debt. The interest a leftover-cash loan is charged is what the
+waterfall added to what it is owed each month (its rate on its balance,
+`ModuleState.interest_by_period`), whether or not there was cash to pay
+it. Such a loan is owed only out of cash that is there, so a figure near
+or under 1.00x says how thin the cash is, not that a payment was missed. A
+fee behind a junior loan is not counted. `lowest_year` marks each row's
+lowest full year (twelve months; a part year at the start or the sale is
+left out unless there is no full year). A year with nothing due or no NOI
+has no figure. The loan drawer's "Coverage by loan year" (§2.8.1) is the
+senior lender's own test, on the lender's NOI and loan years; this table
+is the deal's cash, on projection years.
+
+**In the app:** Owner's profit panel → "Where each year's cash goes", with
+the coverage rows under it. **In the workbook:** the "Financing Tables"
+sheet (`app/exporters/financing_tables.py`), added to the internal,
+investor and lender workbooks of a deal that has a lender program result,
+a loan paid from leftover cash, a reserve fund, sponsor earnings or a
+reserve account. It copies the stored tables as plain numbers: the loans,
+how a tested loan was sized, coverage by loan year, a shared loan by
+property, the limits across the loans, the refinance check, this table,
+§2.24 and §2.29's account. A deal with none of these gets no such sheet.
 
 ### 2.26 Several properties under one issue (Dec 2026, FOLLOWUPS 285)
 
