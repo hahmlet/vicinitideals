@@ -2,7 +2,7 @@
 
 [Claude] -- finance; Steph asked 2026-12-17 for a design, then ruled the same
 day (see "Steph's rulings"). Part of the Freddie work (item 285). Step 1 of
-the build order is built; steps 2 and 3 are open and wait on nothing.
+the build order is built; steps 2 to 4 are open and wait on nothing.
 
 ## Steph's model (their words, 12-17)
 
@@ -122,7 +122,8 @@ Engine
    built 12-17/12-18, 11 from June to October), so they carry no
    replacement reserve. `app/scripts/backfill_unit_counts.py` fills the
    count from the rent roll; each deal's numbers move at its next
-   Calculate. WAITS ON STEPH: run it or leave those deals.
+   Calculate. STEPH 12-17: "I'm not worried about the historic
+   properties". Left as they are; do not run the script, do not re-ask.
    Limits: no unit count -> the line stays an expense; cloning a deal resets
    the per-unit figure to the standard; deals already built keep their
    double count until a merge or a hand edit (no data migration: Steph said
