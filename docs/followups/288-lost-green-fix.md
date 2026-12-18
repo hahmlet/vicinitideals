@@ -1,4 +1,4 @@
-# 287. rel20 lost greens: planted strip, L court, steps not slid (2026-12-17)
+# 288. rel20 lost greens: planted strip, L court, steps not slid (2026-12-17)
 
 **Status:** lane lost-green-fix BUILDING (Fable agent), branch `flats/lost-green-fix` off rel21 151672f2e; hand-off
 `../vicinitideals-worktrees/lost-green-fix.handoff.md`.
