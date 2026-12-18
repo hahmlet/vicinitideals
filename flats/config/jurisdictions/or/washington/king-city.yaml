@@ -1191,27 +1191,23 @@ defaults:
   # not drawn). A planted strip that alone sinks a fit makes the lot YELLOW
   # PARKING-STRIP-UNCONFIRMED (ruling 2026-10-04-planted-strips-yellow),
   # never GREEN; a neighbour a list cannot place leaves its fact unread.
+  #
+  # A FOURPLEX IS NOT MULTI-FAMILY (Steph 2026-12-13, rulings.yaml
+  # 2026-12-13-king-city-fourplex-not-multi-family: "same as Cornelius; 4
+  # homes are not multi-family, no strip"). C.2 and C.3 owe a buffer only
+  # "on a multi-family property" (16.124/16.124.080.txt#L30-L35), so the pod
+  # -- four homes on one lot, or four townhouses on four unit lots -- owes
+  # neither, and the zone reading above is set aside. B's bar on buildings,
+  # accessways and parking reaches only "a buffer area" (L9-L14), so no
+  # buffer owed keeps nothing out. The two neighbour facts are kept but read
+  # by no field here; C.1 (a commercial property) is not the ruling's and
+  # stays in KTTC and KTBB.
   parking_lot_line_buffer_ft:
     exempt: true
-    cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
+    cite: King City KCMC 16.124.110 C.2 and C.3 buffer only a multi-family property; a fourplex is not multi-family (Steph 2026-12-13, rulings.yaml 2026-12-13-king-city-fourplex-not-multi-family)
     url: https://api.municode.com/PublicationPdfDownload/3913
     retrieved: '2026-09-29'
-    quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
-    variants:
-      - value: 5
-        when: [abuts_lower_density_zone]
-        cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
-      - value: 10
-        when: [abuts_commercial_zone]
-        cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
-      # Both: one strip off every line, the larger (one variant naming both,
-      # so the two rows are not an equal tie).
-      - value: 10
-        when: [abuts_lower_density_zone, abuts_commercial_zone]
-        cite: King City KCMC 16.124.110 C.2 and C.3, five feet beside a single-family zone and ten beside a commercial zone; the ten held off every non-street line
-        quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
+    quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24,L30-L35"
   parking_side_yard_allowed:
     value: lane_and_court
     cite: King City KCMC 16.24, a setback runs from the wall or foundation of a building; no chapter bars parking from an interior side yard
@@ -1265,6 +1261,35 @@ defaults:
     url: https://api.municode.com/PublicationPdfDownload/3913
     retrieved: '2026-09-29'
     quote: "or/washington/king-city/16.114/16.114.130.txt#L82-L93,L102"
+  # THE PARALLEL ROW (Steph 2026-12-13, "Yes, build it": the four cars parked
+  # along the back wall like street parking; rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall, flats/score/parallel_court.py).
+  # Table 16.114-14's 0-degree Standard row, "0° Standard 8.0 ft. 22.5 ft.
+  # 12 ft. 20 ft. 8.0 ft." (#L94): stall width 8, curb length 22.5, two-way
+  # aisle 20, stall depth 8. Backing into the street (C.4.e) is met: each car
+  # turns on the lot and leaves nose first. The residential zones read
+  # 16.132.050 instead (their own blocks below).
+  parking_parallel_stall_length_ft:
+    value: 22.5
+    cite: King City KCMC 16.114.130 C.9.a and Table 16.114-14, 0 degrees, Standard, Curb Length (C)
+    url: https://api.municode.com/PublicationPdfDownload/3913
+    retrieved: '2026-12-13'
+    quote: "or/washington/king-city/16.114/16.114.130.txt#L82-L94"
+    via: "or/washington/king-city/16.114/16.114.130.txt#L72-L75"
+  parking_parallel_stall_width_ft:
+    value: 8
+    cite: King City KCMC 16.114.130 C.9.a and Table 16.114-14, 0 degrees, Standard, Stall Width (B)
+    url: https://api.municode.com/PublicationPdfDownload/3913
+    retrieved: '2026-12-13'
+    quote: "or/washington/king-city/16.114/16.114.130.txt#L82-L94"
+    via: "or/washington/king-city/16.114/16.114.130.txt#L72-L75"
+  parking_parallel_aisle_two_way_ft:
+    value: 20
+    cite: King City KCMC 16.114.130 C.9.a and Table 16.114-14, 0 degrees, Standard, 2-Way Aisle Width
+    url: https://api.municode.com/PublicationPdfDownload/3913
+    retrieved: '2026-12-13'
+    quote: "or/washington/king-city/16.114/16.114.130.txt#L82-L94"
+    via: "or/washington/king-city/16.114/16.114.130.txt#L72-L75"
   # NOT ENCODED: Table 16.114-12, Minimum Vehicle Access Standards
   # (16.114.120.txt#L338-L343). It prints a row for
   # "Dwelling, single detached or attached" (one driveway, 10 feet) and one
@@ -1547,6 +1572,33 @@ zones:
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
       cite: King City KCMC 16.136.030 A, attached single-family dwellings on individual lots, 3-6 units, minimum property or easement width 30 ft (pavement 24 ft within it)
@@ -1729,6 +1781,33 @@ zones:
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
       cite: King City KCMC 16.136.030 A, attached single-family dwellings on individual lots, 3-6 units, minimum property or easement width 30 ft (pavement 24 ft within it)
@@ -1896,6 +1975,33 @@ zones:
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
       cite: King City KCMC 16.136.030 A, attached single-family dwellings on individual lots, 3-6 units, minimum property or easement width 30 ft (pavement 24 ft within it)
@@ -2058,6 +2164,33 @@ zones:
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
       cite: King City KCMC 16.136.030 A, attached single-family dwellings on individual lots, 3-6 units, minimum property or easement width 30 ft (pavement 24 ft within it)
@@ -2106,10 +2239,31 @@ zones:
       value: false
       cite: King City KCMC 16.84.010 housing types (no triplex or fourplex row; Multi-dwelling N in SF) and 16.88.020 permitted uses (residential home only)
       quote: "or/washington/king-city/16.84/16.84.010.txt#L1-L15"
+      variants:
+        # State law over the city's table (Steph 2026-09-30, rulings.yaml
+        # 2026-09-30-state-middle-housing-path; lane steps-allowance-271,
+        # FOLLOWUPS 271, 2026-12-13, the shape of Happy Valley FU10).
+        # ORS 197A.420(2) has a city over 1,000 inside Metro allow every
+        # middle housing type "on each lot or parcel zoned for residential
+        # use", and SF is that by (1)(j): King City is an incorporated city
+        # inside Metro and its UGB, SF is a residential base zone, and the
+        # housing-type table allows a single dwelling detached in it
+        # (16.84.010 L4-L6). Read against OAR 660-046-0010(3), no exception
+        # reaches the whole zone on what is stored; overlays still screen as
+        # overlays. The city's own code still says no, so it is relief,
+        # never GREEN. Chapter 16.88 states no dimensional standard to read
+        # (16.88.040 prints one sentence of density), so the zone holds no
+        # setback, height or coverage row and its lots stay off GREEN on the
+        # unread standards as well.
+        - value: true
+          when: [state_middle_housing]
+          cite: ORS 197A.420(1)(j) and (2) as amended by HB 2138 (2025) section 1
+          quote: "or/hb.2138.2025.txt#L62-L71"
+          via: "or/washington/king-city/16.84/16.84.010.txt#L4-L6"
     notes: >-
       DRAFT. Refuses: the housing-type table has no triplex or fourplex
-      row, and 16.88.020 permits a residential home only. A question for
-      the owner.
+      row, and 16.88.020 permits a residential home only. The state
+      middle-housing path opens it as relief (2026-12-13), YELLOW at most.
   AT:
     cite_default:
       cite: King City KCMC Chapter 16.92 (AT Apartments and Townhouses), 16.84.010, 16.84.040, 16.84.050 and 16.92.020
@@ -2235,6 +2389,33 @@ zones:
       url: https://api.municode.com/PublicationPdfDownload/3913
       retrieved: '2026-09-29'
       quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L6,L16"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    # THE PARALLEL ROW here: 16.132.050 A.1's "Parallel 0°" row (#L7-L8),
+    # extracted as "9 0 9 0 12 0 23 0" and read column by column as the 90-degree
+    # row above is (A stall width 9'0", B channel width 9'0", C aisle 12'0", D
+    # curb length per stall 23'0"); B.1, "Aisles accommodating two direction
+    # traffic ... shall be twenty-four feet in width" (#L21-L22), sets the two-way
+    # aisle over the row's 12.
+    parking_parallel_stall_length_ft:
+      value: 23
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), D Curb Length per Stall 23'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_stall_width_ft:
+      value: 9
+      cite: King City KCMC 16.132.050 A.1, Parallel (0 degrees), A Stall Width 9'0"
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8"
+      via: "or/washington/king-city/16.132/16.132.020.txt#L2"
+    parking_parallel_aisle_two_way_ft:
+      value: 24
+      cite: King City KCMC 16.132.050 B.1, aisles accommodating two direction traffic twenty-four feet (the Parallel row's C Aisle Width prints 12'0")
+      url: https://api.municode.com/PublicationPdfDownload/3913
+      retrieved: '2026-12-13'
+      quote: "or/washington/king-city/16.132/16.132.050.txt#L3,L5-L8,L21-L22"
       via: "or/washington/king-city/16.132/16.132.020.txt#L2"
     driveway_min_width_two_way_ft:
       value: 30
@@ -2483,45 +2664,22 @@ zones:
     # 16.124.110 C.1 (see the defaults): ten feet "on a commercial property
     # abutting a residential zone". KTTC admits retail sales and offices
     # (Table 16.114-2, 16.114/16.114.040.txt#L39-L41), so it is read as a
-    # commercial zone as well as a multi-family one, the stricter way; the
-    # pod is a residential use here, and whether C.1 reaches it is the
-    # kc-buffer hand-off's question.
+    # commercial zone, the stricter way; the pod is a residential use here,
+    # and whether C.1 reaches it is the kc-buffer hand-off's question (the
+    # 2026-12-13 ruling struck only C.2 and C.3, the multi-family rows).
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
       quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
       variants:
-        - value: 5
-          when: [abuts_lower_density_zone]
-          cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
-        - value: 10
-          when: [abuts_commercial_zone]
-          cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
+        # C.2 and C.3 (a multi-family property) are struck for the pod:
+        # Steph 2026-12-13, 2026-12-13-king-city-fourplex-not-multi-family.
+        # C.1 alone stays: a single-family neighbour is residential too
+        # (abuts_residential_zone true), so it takes the ten.
         - value: 10
           when: [abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, a ten-foot buffer on a commercial property abutting a residential zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
           quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28"
-        # Two or three facts true: one variant naming each set, so no two
-        # rows are an equal tie (Value.under refuses ties as ambiguous). A
-        # single-family neighbour is residential too, so C.1's ten governs.
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_commercial_zone]
-          cite: King City KCMC 16.124.110 C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1 and C.2, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32"
-        - value: 10
-          when: [abuts_commercial_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1 and C.3, ten feet either way, held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35"
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35"
     driveway_walkway_ft:
       # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
       # all "Development within Kingston Terrace", not only the multi-dwelling
@@ -2653,45 +2811,22 @@ zones:
     # 16.124.110 C.1 (see the defaults): ten feet "on a commercial property
     # abutting a residential zone". KTBB admits retail sales and offices
     # (Table 16.114-2, 16.114/16.114.040.txt#L39-L41), so it is read as a
-    # commercial zone as well as a multi-family one, the stricter way; the
-    # pod is a residential use here, and whether C.1 reaches it is the
-    # kc-buffer hand-off's question.
+    # commercial zone, the stricter way; the pod is a residential use here,
+    # and whether C.1 reaches it is the kc-buffer hand-off's question (the
+    # 2026-12-13 ruling struck only C.2 and C.3, the multi-family rows).
     parking_lot_line_buffer_ft:
       exempt: true
       cite: King City KCMC 16.124.110 C, a buffer is owed only on the portions of a lot abutting a lesser zone
       quote: "or/washington/king-city/16.124/16.124.080.txt#L19-L24"
       variants:
-        - value: 5
-          when: [abuts_lower_density_zone]
-          cite: King City KCMC 16.124.110 C.2, a five-foot buffer on a multi-family property abutting a single-family zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32"
-        - value: 10
-          when: [abuts_commercial_zone]
-          cite: King City KCMC 16.124.110 C.3, a ten-foot buffer on a multi-family property abutting a commercial zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35"
+        # C.2 and C.3 (a multi-family property) are struck for the pod:
+        # Steph 2026-12-13, 2026-12-13-king-city-fourplex-not-multi-family.
+        # C.1 alone stays: a single-family neighbour is residential too
+        # (abuts_residential_zone true), so it takes the ten.
         - value: 10
           when: [abuts_residential_zone]
           cite: King City KCMC 16.124.110 C.1, a ten-foot buffer on a commercial property abutting a residential zone, held off every non-street line; 16.124.110 A-B, no building, accessways or parking areas in a buffer
           quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28"
-        # Two or three facts true: one variant naming each set, so no two
-        # rows are an equal tie (Value.under refuses ties as ambiguous). A
-        # single-family neighbour is residential too, so C.1's ten governs.
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_commercial_zone]
-          cite: King City KCMC 16.124.110 C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35"
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1 and C.2, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32"
-        - value: 10
-          when: [abuts_commercial_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1 and C.3, ten feet either way, held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35"
-        - value: 10
-          when: [abuts_lower_density_zone, abuts_commercial_zone, abuts_residential_zone]
-          cite: King City KCMC 16.124.110 C.1, C.2 and C.3, the ten held off every non-street line
-          quote: "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35"
     driveway_walkway_ft:
       # cards-wash (FOLLOWUPS 240 follow-on, 2026-11-30). 16.114.120 H reaches
       # all "Development within Kingston Terrace", not only the multi-dwelling
@@ -3191,8 +3326,11 @@ neighbours:
     quote: "or/washington/king-city/16.80/16.80.020.txt#L1-L28"
     cite: King City KCMC 16.80.020 zoning classification districts, read with 16.84.010 and Table 16.114-2 for 16.124.110 C.2
     note: >-
-      Read only by `parking_lot_line_buffer_ft` (16.124.110 C.2, five feet on
-      a multi-family property abutting a single-family zone). Single-family:
+      Read by no field since 2026-12-13: it sorted 16.124.110 C.2 (five feet
+      on a multi-family property abutting a single-family zone), which a
+      fourplex does not owe (rulings.yaml
+      2026-12-13-king-city-fourplex-not-multi-family). Kept for C.2 should
+      another design be screened. Single-family:
       SF ("Single-family Residential") and R-9, the one other older district
       that admits no multi-dwelling (16.84.010, Multi-dwelling N in R-9 and SF,
       16.84/16.84.010.txt#L4,L14). False: every district that admits
@@ -3208,8 +3346,10 @@ neighbours:
     quote: "or/washington/king-city/16.80/16.80.020.txt#L1-L28"
     cite: King City KCMC 16.80.020 zoning classification districts, read with Table 16.114-2 for 16.124.110 C.3
     note: >-
-      Read only by `parking_lot_line_buffer_ft` (16.124.110 C.3, ten feet on
-      a multi-family property abutting a commercial zone). Commercial: LC
+      Read by no field since 2026-12-13: it sorted 16.124.110 C.3 (ten feet
+      on a multi-family property abutting a commercial zone), which a
+      fourplex does not owe (rulings.yaml
+      2026-12-13-king-city-fourplex-not-multi-family). Commercial: LC
       ("Limited Commercial") and NMU ("Neighborhood Mixed-Use"), as before.
       False: the residential districts, older and Kingston Terrace, that admit
       no retail or office (16.84.010; Table 16.114-2, 16.114/16.114.040.txt#L37-L41).

@@ -1,5 +1,5 @@
 {
-  "digest": "d90901473641dc2a956fecb85435e683df4b91c20903e1f1e61407759caed5c1",
+  "digest": "7ff17ec5dd4d09d8b8826f7688dc67c73cd186222f34a32c28c01459b5fce8ad",
   "layers": {
     "or": {
       "section_unread": 0,
@@ -969,6 +969,14 @@
           "kind": "heading_other_file"
         },
         {
+          "zone": "LR5",
+          "field": "min_lot_sqft [inside_urban_service_district]",
+          "claimed": "39.4830",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L22-L26",
+          "kind": "heading_other_file"
+        },
+        {
           "zone": "LR7",
           "field": "lot_of_record_condition",
           "claimed": "39.4848 39.4856 39.4862",
@@ -993,6 +1001,14 @@
           "kind": "heading_other_file"
         },
         {
+          "zone": "LR7",
+          "field": "min_lot_sqft [inside_urban_service_district]",
+          "claimed": "39.4862",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L22-L26",
+          "kind": "heading_other_file"
+        },
+        {
           "zone": "MR4",
           "field": "lot_of_record_condition",
           "claimed": "39.4970 39.4975 39.4990",
@@ -1014,6 +1030,14 @@
           "claimed": "39.4970 39.4975 39.4990",
           "found": "39.3140",
           "quote": "or/multnomah/_unincorporated/39/39.3140.txt#L10-L11",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "MR4",
+          "field": "min_lot_sqft [inside_urban_service_district]",
+          "claimed": "39.4990",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L22-L26",
           "kind": "heading_other_file"
         },
         {
@@ -1952,7 +1976,40 @@
     },
     "or/multnomah/wood-village": {
       "section_unread": 0,
-      "misattributed": [],
+      "misattributed": [
+        {
+          "zone": "LR 12",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "350.065 350.050 350.055 350.055 210.310",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L8,L44,L79-L80",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "LR 7.5",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "350.065 350.050 350.055 350.055 210.310",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L8,L44,L79-L80",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "MR 2",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "350.065 350.050 350.055 350.055 220.310",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L8,L44,L79-L80",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "MR 4",
+          "field": "parking_lot_line_buffer_ft",
+          "claimed": "350.065 350.050 350.055 350.055 220.310",
+          "found": "660-046-0220",
+          "quote": "or/660/660-046-0220.txt#L8,L44,L79-L80",
+          "kind": "heading_other_file"
+        }
+      ],
       "label": "Wood Village",
       "counts": {},
       "gaps": []
@@ -2310,7 +2367,7 @@
       "gaps": []
     },
     "or/washington/beaverton": {
-      "section_unread": 36,
+      "section_unread": 38,
       "misattributed": [
         {
           "zone": "CC",
@@ -2634,10 +2691,34 @@
         },
         {
           "zone": "TCT",
+          "field": "building_frontage_min_pct",
+          "claimed": "17.12.210",
+          "found": "17.8.140",
+          "quote": "or/washington/forest-grove/17.8/17.8.140.txt#L74,L77,L79",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "TCT",
+          "field": "min_density_du_per_acre [lot_sqft:21780+]",
+          "claimed": "16.22",
+          "found": "17.3.430",
+          "quote": "or/washington/forest-grove/17.3/17.3.430.txt#L14,L21-L22,L34,L47",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "TCT",
           "field": "quadplex_allowed",
           "claimed": "17.12.210 17.12.210",
           "found": "17.3.420",
           "quote": "or/washington/forest-grove/17.3/17.3.420.txt#L36-L42",
+          "kind": "heading_other_file"
+        },
+        {
+          "zone": "TCT",
+          "field": "quadplex_allowed [unit_lots]",
+          "claimed": "17.12.210",
+          "found": "17.3.420",
+          "quote": "or/washington/forest-grove/17.3/17.3.420.txt#L27,L30,L37,L100",
           "kind": "heading_other_file"
         }
       ],
@@ -2829,7 +2910,7 @@
           "field": "parking_lot_line_buffer_ft",
           "claimed": "16.124.110",
           "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L24",
+          "quote": "or/washington/king-city/16.124/16.124.080.txt#L19-L24,L30-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2842,58 +2923,10 @@
         },
         {
           "zone": "KTBB",
-          "field": "parking_lot_line_buffer_ft [abuts_lower_density_zone]",
-          "claimed": "16.124.110 16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTBB",
-          "field": "parking_lot_line_buffer_ft [abuts_commercial_zone]",
-          "claimed": "16.124.110 16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTBB",
           "field": "parking_lot_line_buffer_ft [abuts_residential_zone]",
           "claimed": "16.124.110 16.124.110",
           "found": "16.124.080",
           "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTBB",
-          "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_lower_density_zone]",
-          "claimed": "16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTBB",
-          "field": "parking_lot_line_buffer_ft [abuts_lower_density_zone+abuts_residential_zone]",
-          "claimed": "16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTBB",
-          "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_residential_zone]",
-          "claimed": "16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTBB",
-          "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_lower_density_zone+abuts_residential_zone]",
-          "claimed": "16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35",
           "kind": "heading_same_file"
         },
         {
@@ -2906,58 +2939,10 @@
         },
         {
           "zone": "KTTC",
-          "field": "parking_lot_line_buffer_ft [abuts_lower_density_zone]",
-          "claimed": "16.124.110 16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L32",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTTC",
-          "field": "parking_lot_line_buffer_ft [abuts_commercial_zone]",
-          "claimed": "16.124.110 16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L33-L35",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTTC",
           "field": "parking_lot_line_buffer_ft [abuts_residential_zone]",
           "claimed": "16.124.110 16.124.110",
           "found": "16.124.080",
           "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTTC",
-          "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_lower_density_zone]",
-          "claimed": "16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L24,L30-L35",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTTC",
-          "field": "parking_lot_line_buffer_ft [abuts_lower_density_zone+abuts_residential_zone]",
-          "claimed": "16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L32",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTTC",
-          "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_residential_zone]",
-          "claimed": "16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L28,L33-L35",
-          "kind": "heading_same_file"
-        },
-        {
-          "zone": "KTTC",
-          "field": "parking_lot_line_buffer_ft [abuts_commercial_zone+abuts_lower_density_zone+abuts_residential_zone]",
-          "claimed": "16.124.110",
-          "found": "16.124.080",
-          "quote": "or/washington/king-city/16.124/16.124.080.txt#L6-L14,L19-L35",
           "kind": "heading_same_file"
         },
         {
@@ -3378,6 +3363,30 @@
         },
         {
           "zone": "MU-CBD",
+          "field": "parking_parallel_aisle_two_way_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MU-CBD",
+          "field": "parking_parallel_stall_length_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MU-CBD",
+          "field": "parking_parallel_stall_width_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MU-CBD",
           "field": "parking_stall_depth_ft",
           "claimed": "18.410.2",
           "found": "18.410.030",
@@ -3450,6 +3459,30 @@
         },
         {
           "zone": "MUC",
+          "field": "parking_parallel_aisle_two_way_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MUC",
+          "field": "parking_parallel_stall_length_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MUC",
+          "field": "parking_parallel_stall_width_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MUC",
           "field": "parking_stall_depth_ft",
           "claimed": "18.410.2",
           "found": "18.410.030",
@@ -3482,6 +3515,30 @@
         },
         {
           "zone": "MUR",
+          "field": "parking_parallel_aisle_two_way_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MUR",
+          "field": "parking_parallel_stall_length_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MUR",
+          "field": "parking_parallel_stall_width_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "MUR",
           "field": "parking_stall_depth_ft",
           "claimed": "18.410.2",
           "found": "18.410.030",
@@ -3506,6 +3563,30 @@
         },
         {
           "zone": "RES-A",
+          "field": "parking_parallel_aisle_two_way_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-A",
+          "field": "parking_parallel_stall_length_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-A",
+          "field": "parking_parallel_stall_width_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-A",
           "field": "parking_stall_depth_ft",
           "claimed": "18.410.2",
           "found": "18.410.030",
@@ -3526,6 +3607,30 @@
           "claimed": "18.410.2",
           "found": "18.410.030",
           "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-B",
+          "field": "parking_parallel_aisle_two_way_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-B",
+          "field": "parking_parallel_stall_length_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-B",
+          "field": "parking_parallel_stall_width_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
           "kind": "header_or_xref"
         },
         {
@@ -3550,6 +3655,30 @@
           "claimed": "18.410.2",
           "found": "18.410.030",
           "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-C",
+          "field": "parking_parallel_aisle_two_way_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-C",
+          "field": "parking_parallel_stall_length_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-C",
+          "field": "parking_parallel_stall_width_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
           "kind": "header_or_xref"
         },
         {
@@ -3574,6 +3703,30 @@
           "claimed": "18.410.2",
           "found": "18.410.030",
           "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-D",
+          "field": "parking_parallel_aisle_two_way_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-D",
+          "field": "parking_parallel_stall_length_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-D",
+          "field": "parking_parallel_stall_width_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
           "kind": "header_or_xref"
         },
         {
@@ -3598,6 +3751,30 @@
           "claimed": "18.410.2",
           "found": "18.410.030",
           "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L166,L171",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-E",
+          "field": "parking_parallel_aisle_two_way_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-E",
+          "field": "parking_parallel_stall_length_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
+          "kind": "header_or_xref"
+        },
+        {
+          "zone": "RES-E",
+          "field": "parking_parallel_stall_width_ft",
+          "claimed": "18.410.2",
+          "found": "18.410.030",
+          "quote": "or/washington/tigard/18.410/18.410.030.txt#L160-L161,L165-L167",
           "kind": "header_or_xref"
         },
         {

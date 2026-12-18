@@ -3,11 +3,11 @@
 city standards PWDS 5.0070 held since 2026-11-18) and Hillsboro (Design and Construction Standards 230.6
 and Figure 230.6, by CDC 12.50.715 C.2).
 
-Gladstone has no street-class map of its own in the corpus: it reads the
-county map its county entry reads, for this check only. Canby and Hillsboro
-did too until FOLLOWUPS 247(c) (2026-12-05) gave each its own TSP figure
-(flats/tests/test_street_class_maps_247c.py). A cross street's half
-right-of-way is 30 ft in every case below.
+Each reads its own TSP figure now: Canby and Hillsboro since FOLLOWUPS
+247(c) (2026-12-05, flats/tests/test_street_class_maps_247c.py), Gladstone
+since FOLLOWUPS 263 D9 (2026-12-13, flats/tests/test_street_class_figs.py);
+until then each borrowed its county's map for this check only. A cross
+street's half right-of-way is 30 ft in every case below.
 """
 
 from __future__ import annotations
@@ -38,16 +38,11 @@ def _at(cross: str | None) -> list[tuple[float, float, str | None]]:
 # --- the config ----------------------------------------------------------
 
 
-def test_gladstone_borrows_its_county_map_for_this_check_only() -> None:
-    from flats.ingest.sources import load_pipeline
-
-    datasets = load_pipeline().datasets
+def test_gladstone_reads_its_own_figure() -> None:
     rules = _rules(GLADSTONE)
-    assert rules.map == "street_class_clackamas"
-    # Not registered to serve the city: no other reader takes the map up.
-    assert GLADSTONE not in datasets[rules.map].serves
-    assert rules.map_ruling
-    # A street the map does not draw reads local only where Metro and
+    assert rules.map == "street_class_gladstone" and rules.map_ruling is None
+    assert ds.spec_of(rules.map).serves == (GLADSTONE,)
+    # A street the figure does not draw reads local only where Metro and
     # OpenStreetMap agree (ruling 2026-10-09-quiet-street-both-agree).
     assert rules.unlisted == "local"
     # Read for every lot, not only one with every frontage busy.
@@ -77,9 +72,9 @@ def test_the_class_words_off_each_map() -> None:
     # Canby Figure 18: uncoloured (Metro + OSM local), Neighborhood Route
     # (the code's Neighborhood/Local row), Collector, Arterial.
     assert words(CANBY) == ["local", "local", "collector", "arterial"]
-    # Clackamas: LOCAL, CONNECTOR (no such city class: unread), COLLECTOR,
-    # MINOR ARTERIAL, MAJOR ARTERIAL.
-    assert words(GLADSTONE) == ["local", None, "collector", "arterial", "arterial"]
+    # Gladstone Figure 9: Local (and a street it leaves out, Metro + OSM
+    # local), Collector, Arterial; the two highways rank nothing.
+    assert words(GLADSTONE) == ["local", "collector", "arterial"]
     # Hillsboro Figure 5-1: Local, Neighborhood Route, Collector, Arterial.
     assert words(HILLSBORO) == ["local", "neighborhood_route", "collector", "arterial"]
 

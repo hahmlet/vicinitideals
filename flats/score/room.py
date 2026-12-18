@@ -106,6 +106,7 @@ def _plan(
     corner: bool,
     frontage_ft: float | None,
     street_deg: tuple[float, ...],
+    lot_width_ft: float | None = None,
 ) -> _Plan | None:
     """``fit``'s plan, charged as :func:`flats.score.screen.fit_for` and the
     fit check charge it."""
@@ -119,15 +120,23 @@ def _plan(
             - side_yard_court_overlap_ft(rules, court.band_ft, corner=corner)
             + design.flank_reserve_ft,
             floor_ft=0.0,
-            run=lambda t: deep + t + _beside_beyond(court, deep + t, rules, carved_rear_ft),
-            over=lambda t: _beside_over(court, deep + t, rules, carved_rear_ft),
+            run=lambda t: deep + t + _beside_beyond(
+                court, deep + t, rules, carved_rear_ft, lot_width_ft=lot_width_ft
+            ),
+            over=lambda t: _beside_over(
+                court, deep + t, rules, carved_rear_ft, lot_width_ft=lot_width_ft
+            ),
             fixed=False,
             angles=street_deg,
         )
     if fit.column:
         lane = court_across(design, rules, alley, corner=corner).lane_ft
-        beyond = _court_beyond_rear(design, rules, carved_rear_ft, alley, column=True)
-        over = _court_over(design, rules, carved_rear_ft, alley, column=True)
+        beyond = _court_beyond_rear(
+            design, rules, carved_rear_ft, alley, column=True, lot_width_ft=lot_width_ft
+        )
+        over = _court_over(
+            design, rules, carved_rear_ft, alley, column=True, lot_width_ft=lot_width_ft
+        )
         return _Plan(
             base_ft=side
             + lane
@@ -141,8 +150,12 @@ def _plan(
         )
     fix = _fix(fit)
     court = court_across(design, rules, alley, corner=corner, fix=fix)
-    beyond = _court_beyond_rear(design, rules, carved_rear_ft, alley, corner=corner, fix=fix)
-    over = _court_over(design, rules, carved_rear_ft, alley, corner=corner, fix=fix)
+    beyond = _court_beyond_rear(
+        design, rules, carved_rear_ft, alley, corner=corner, fix=fix, lot_width_ft=lot_width_ft
+    )
+    over = _court_over(
+        design, rules, carved_rear_ft, alley, corner=corner, fix=fix, lot_width_ft=lot_width_ft
+    )
     return _Plan(
         base_ft=side
         + court.lane_ft
@@ -188,6 +201,7 @@ def room_for(
     corner: bool = False,
     frontage_ft: float | None = None,
     street_deg: tuple[float, ...] = (),
+    lot_width_ft: float | None = None,
 ) -> Room | None:
     """How much bigger the pod ``fit`` placed could be, each way.
 
@@ -209,7 +223,7 @@ def room_for(
     plan = _plan(
         design, rules, fit, side, deep,
         carved_rear_ft=carved_rear_ft, alley=alley, corner=corner,
-        frontage_ft=frontage_ft, street_deg=street_deg,
+        frontage_ft=frontage_ft, street_deg=street_deg, lot_width_ft=lot_width_ft,
     )
     if plan is None or abs(plan.across(0.0) - fit.across_ft) > 1e-6:
         # Not the search this fit came from: its room would be some other

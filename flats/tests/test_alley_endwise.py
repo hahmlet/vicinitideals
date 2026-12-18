@@ -335,3 +335,127 @@ def test_a_row_may_back_into_the_side_alley_of_a_lot_with_two(corpus, design, si
     assert s.signed.colour is Colour.yellow and not s.signed.binds  # doors to the side: a person looks
     building, court = _box(s.drawing["building"]), _box(s.drawing["court"])
     assert building[3] - building[1] == 80.0 and court[0] == building[2]  # the row on the alley's side
+
+
+# --- the steps at its doors, on real ground readings (rel20) --------------------------
+
+
+def _on_ground(corpus, design, tmp_path, width, pct):
+    """The 100 ft deep lot on ground rising ``pct`` percent eastward, toward
+    the side street, through the whole screen and the foundation."""
+    pytest.importorskip("rasterio")
+    from flats.fit.slope import Terrain
+    from flats.tests.dem import plane, write_dem
+
+    lot = _lot(corpus, width, 100)
+    dem = write_dem(tmp_path / "dem" / "tile.tif", lot.lot_geom.bounds, plane(pct))
+    terrain = Terrain(dem.parent, None)
+    (s,) = q.screen_lot(
+        q.with_steep(lot, terrain), [design], rules=corpus, policy=slack.load_policy(),
+        relief=relief.load_policy(), step_deg=30.0, terrain=terrain,
+    )
+    assert q._alley_kind(s) == q.ALLEY_ENDWISE and s.foundation["state"] == "fits"
+    return s, s.foundation["stair_room"]
+
+
+def test_each_home_s_front_steps_may_stand_in_the_side_street_yard(corpus, design, tmp_path) -> None:
+    """Portland, Steph 2026-12-14 (2026-12-14-pdx-stairs-each-entrance): the
+    endwise building's doors face the side street, so each one's 4-riser unit
+    takes that street's 10 ft yard."""
+    s, room = _on_ground(corpus, design, tmp_path, 80, -7.0)
+    assert s.signed.colour is not Colour.red and room["hits"] == []
+    units = room[q.foundation_cap.STREET_ENTRANCE]
+    assert [h["door"] for h in units] == [f"front door {n}" for n in (1, 2, 3, 4)]
+    assert {h["risers"] for h in units} == {4}
+
+
+@pytest.mark.parametrize("width, shared", [(74, False), (73.7, True)])
+def test_the_row_and_the_steps_share_one_half_foot(corpus, design, tmp_path, width, shared) -> None:
+    """Coordinator 2026-12-15 (steps-and-fit-share-the-half-foot): back steps
+    0.21 ft onto the stalls pass alone as tight; where the row already stands
+    0.3 ft past the lot line and is let fit, the two together are held
+    YELLOW, never GREEN and never RED."""
+    s, room = _on_ground(corpus, design, tmp_path, width, 4.0)
+    cap = q.foundation_cap
+    codes = {f.code for f in s.signed.flags}
+    landed = room["hits"] if shared else room["tight"]
+    assert [h["hits"] for h in landed] == [cap.COURT] and landed[0]["by_ft"] <= cap.STAIR_TIGHT_FT
+    assert s.signed.colour is Colour.yellow and not s.signed.binds
+    assert ("shared_ft" in room) is shared
+    assert (cap.STAIR_SHARED_FLAG in codes) is shared and (cap.STAIR_TIGHT_FLAG in codes) is not shared
+
+
+# --- the rear yard's vehicle share is charged the same everywhere ----------------
+
+
+def _eastern(corpus, width, depth, *, alley, alley_ft=14.0):
+    """A midblock RM2 lot in Portland's Eastern Pattern Area: a rear yard a
+    quarter of the depth, half of it open to vehicles (PCC 33.120.220.B.2.a)."""
+    x, y = X0 + width, Y0 + depth
+    edges = [[X0, Y0, x, Y0, "F"], [x, Y0, x, y, "S"], [x, y, X0, y, "A" if alley else "R"], [X0, y, X0, Y0, "S"]]
+    over = dict(frontage_ft=float(width), lot_width_ft=float(width), lot_depth_ft=float(depth))
+    over |= dict(edges_json=json.dumps(edges))
+    if not alley:
+        over |= dict(alley_width_ft=None, alley_cover_json=None)
+    lot = _lot(corpus, width, depth, zone="RM2", **({"alley_ft": alley_ft} | over))
+    return dataclasses.replace(lot, observed={**lot.observed, q.EASTERN_PATTERN_AREA: True})
+
+
+def _charges(monkeypatch, name):
+    """Every building and court past the envelope :mod:`flats.ingest.quadfit`
+    hands ``name`` for a plan: what the fit check asks, the court let out."""
+    asked, real = [], getattr(q, name)
+
+    def spy(*a, **k):
+        if "court_beyond_ft" in k:
+            asked.append(round(k["depth_ft"] + k["court_beyond_ft"], 3))
+        return real(*a, **k)
+
+    monkeypatch.setattr(q, name, spy)
+    return asked
+
+
+def _fit_charge(s):
+    return round(next(c.threshold for c in s.screening.checks if c.check == "fit_ft"), 3)
+
+
+def test_the_drawing_charges_the_court_by_the_lot_s_width_as_the_fit_does(corpus, design, monkeypatch) -> None:
+    """1S1E29BB12300 (red-leftovers 2026-12-16): a court narrower than the lot
+    takes its half of the yard's AREA in fewer feet of depth. The fit charged
+    that; the drawing, the alley test and the room did not."""
+    drawn = _charges(monkeypatch, "draw")
+    s = _screen(corpus, design, _eastern(corpus, 95, 112, alley=False))
+    assert "parking_rear_yard_max_pct" in s.rules.values
+    assert s.drawing["fits"] and _fit_charge(s) in drawn
+    assert s.room.depth_ft == pytest.approx(s.screening.fit_slack_ft, abs=0.5)
+
+
+def test_the_alley_test_charges_the_court_by_the_lot_s_width_too(corpus, design, monkeypatch) -> None:
+    asked = _charges(monkeypatch, "stretch_window")
+    s = _screen(corpus, design, _eastern(corpus, 95, 112, alley=True))
+    assert s.signed.colour is not Colour.red and q._alley_kind(s) == q.ALLEY_ROW
+    assert _fit_charge(s) in asked
+
+
+@pytest.mark.parametrize("alley_ft, backs_out", [(14.0, True), (10.0, False)])
+def test_cars_backing_out_stay_within_the_rear_yard_s_vehicle_share(corpus, design, alley_ft, backs_out) -> None:
+    """PCC 33.120.220.B.2.a gives cars half the rear yard: 875 sq ft on a 50 x
+    140 ft lot. Four stalls and their way out to a 14 ft alley take 864; to a
+    10 ft one, 1,008, so the row may not back into it, and the court with an
+    aisle of its own has not the depth."""
+    s = _screen(corpus, design, _eastern(corpus, 50, 140, alley=True, alley_ft=alley_ft))
+    assert (s.signed.colour is not Colour.red) is backs_out
+    if backs_out:
+        assert q._alley_kind(s) == q.ALLEY_ROW and not q._over_yard_share(s)
+
+
+def test_a_court_s_drive_from_the_rear_alley_is_in_the_vehicle_share() -> None:
+    """A court with its own aisle, fed from the rear alley, stands deep into
+    the yard only as far as the court AND its drive across the rest leave
+    half of it clear."""
+    from flats.score.paper import rear_kept_clear_ft
+
+    rules = SimpleNamespace(get=lambda k: 50 if k == "parking_rear_yard_max_pct" else None)
+    kept = rear_kept_clear_ft(32.5, rules, court_width_ft=36, lot_width_ft=60, crossing_ft=12)
+    assert 36 * (32.5 - kept) + 12 * kept == pytest.approx(0.5 * 32.5 * 60)
+    assert kept > rear_kept_clear_ft(32.5, rules, court_width_ft=36, lot_width_ft=60)

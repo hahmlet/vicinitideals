@@ -317,6 +317,15 @@ class StairRoom(BaseModel):
     yard_risers: int = Field(default=0, ge=0)
     #: Placements tried with room kept, the first included.
     passes: int = Field(default=0, ge=0)
+    #: Feet of the steps' own allowance this room leaves out of every strip it
+    #: keeps (:data:`flats.ingest.foundation_cap.STAIR_TIGHT_FT`): the last
+    #: placement tried before a lot is RED for want of room
+    #: (:func:`flats.ingest.foundation_cap.near_room`). 0 keeps the whole run.
+    short_ft: float = Field(default=0.0, ge=0)
+    #: The building's ring (EPSG:2913 ft) at a spot whose steps were read
+    #: door by door and have room (:mod:`flats.ingest.stair_slide`): the plan
+    #: is to stand there, in place of ``lot_ft``'s strips. Empty keeps them.
+    spot: tuple[tuple[float, float], ...] = ()
     #: Court turn fixes (:class:`flats.score.turns.Fix` as aisle, stall,
     #: dead end) this placement does not offer: ones an earlier stair-room
     #: pass took and still left the steps no room (FOLLOWUPS 225). The court

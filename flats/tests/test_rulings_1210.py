@@ -39,6 +39,9 @@ LISTED = {
     "or/clackamas/_unincorporated": "25**",
     "or/clackamas/canby": "10 feet",
     "or/clackamas/estacada": "10 ft",
+    # TSP Table 10's local private-drive figure, read for 17-3.3.030 F's
+    # spacing between approaches too (lane street-class-figs, 2026-12-13).
+    "or/clackamas/molalla": "50",
     "or/clackamas/sandy": "20 feet",
     "or/clackamas/west-linn": "50",
     "or/clackamas/wilsonville": "100 ft. min",

@@ -32,7 +32,7 @@ from __future__ import annotations
 import contextlib
 import contextvars
 import math
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 import dataclasses
 from dataclasses import dataclass, field as _dc_field
 from typing import TYPE_CHECKING
@@ -815,6 +815,7 @@ def rear_kept_clear_ft(
     *,
     court_width_ft: float | None = None,
     lot_width_ft: float | None = None,
+    crossing_ft: float = 0.0,
 ) -> float:
     """The part of the required rear yard parking may not use, where the code
     caps the vehicle share of it (``parking_rear_yard_max_pct``, PCC
@@ -825,6 +826,12 @@ def rear_kept_clear_ft(
     the lesser of its full depth and the area cap expressed as depth:
     ``share * lot_width / court_width * rear_ft``. Without both widths, use
     the whole-lot-width case, the conservative bound.
+
+    ``crossing_ft`` is the width of the drive a court fed from the REAR
+    alley runs across what is left of the strip to reach it
+    (:func:`alley_drive_ft`): vehicle area too ("All the area on a site where
+    vehicles may circulate or park", PCC 33.910.030), so it comes out of the
+    same share.
     """
     share = _number(rules, "parking_rear_yard_max_pct")
     if share is None or rear_ft <= 0:
@@ -835,9 +842,66 @@ def rear_kept_clear_ft(
         return 0.0
     overlap_depth = min(
         rear_ft,
-        rear_ft * (float(share) / 100.0) * lot_width_ft / court_width_ft,
+        _open_share_ft(rear_ft, float(share), lot_width_ft, court_width_ft, crossing_ft),
     )
     return max(0.0, rear_ft - overlap_depth)
+
+
+def _open_share_ft(
+    rear_ft: float, share: float, lot_width_ft: float, court_width_ft: float, crossing_ft: float
+) -> float:
+    """How deep into the rear yard a court may stand before it and the
+    drive crossing the rest of the yard take the vehicle share of it."""
+    allowed = share / 100.0 * lot_width_ft - crossing_ft
+    if court_width_ft <= crossing_ft:
+        # As wide as its own way out: all of the yard or none of it.
+        return rear_ft if allowed >= 0 else 0.0
+    return max(0.0, rear_ft * allowed / (court_width_ft - crossing_ft))
+
+
+def alley_drive_ft(
+    design: Design, rules: "ZoneResolution", alley: Alley | None, court_from_code: Sequence[str]
+) -> float:
+    """The drive between a rear court with an aisle of its own and the rear
+    alley that feeds it. 0 where the cars do not come in that way: a lane
+    from the street, a side alley (the aisle runs out into it at its end),
+    or a row backing straight out (:func:`backs_out_within_share`)."""
+    if alley is None or not alley.at_rear or alley.at_side or not alley_fed(rules, alley):
+        return 0.0
+    if "parking_alley_backout_ft" in court_from_code:
+        return 0.0
+    return drive_width(rules, design.parking.lane_ft)
+
+
+def backs_out_within_share(
+    design: Design,
+    rules: "ZoneResolution",
+    alley: Alley | None,
+    rear_ft: float,
+    lot_width_ft: float | None,
+) -> bool:
+    """Whether a row of stalls may back out into the rear alley without the
+    cars' ground taking more of the rear yard than the code gives vehicles
+    (``parking_rear_yard_max_pct``, PCC 33.120.220.B.2.a). True where no
+    share is stated.
+
+    The row stands closest to the alley in the best case, so what it must
+    take of the yard is its width by one stall and the back-out room the
+    alley leaves short, or by the whole yard where that is shallower.
+    Wherever else it stands the cars back across the rest. A narrow lot on a
+    narrow alley can be over the share with depth to spare (red-leftovers
+    2026-12-16: 36 ft of stalls, 28 ft deep beside a 10 ft alley, is 1,008 sq
+    ft of a 50 x 35 yard that gives 875)."""
+    share = _number(rules, "parking_rear_yard_max_pct")
+    shortfall = _backout_shortfall(rules, alley)
+    if share is None or shortfall is None or rear_ft <= 0:
+        return True
+    stall = design.parking.stall_depth_ft
+    if (stated := _number(rules, "parking_stall_depth_ft")) is not None:
+        stall = max(stall, stated)
+    width = _row_ft(design, rules, alley, None)
+    wide = width if lot_width_ft is None else lot_width_ft
+    return width * min(stall + shortfall, rear_ft) <= float(share) / 100.0 * rear_ft * wide + 1e-6
 
 
 def behind_wall_ft(
@@ -848,6 +912,7 @@ def behind_wall_ft(
     lot_line_buffer_override_ft: float | None = None,
     court_width_ft: float | None = None,
     lot_width_ft: float | None = None,
+    crossing_ft: float = 0.0,
 ) -> float:
     """The ground a lot must give behind the building's rear wall.
 
@@ -886,6 +951,7 @@ def behind_wall_ft(
             rules,
             court_width_ft=court_width_ft,
             lot_width_ft=lot_width_ft,
+            crossing_ft=crossing_ft,
         )
     )
     keep = max(keep, lot_line_buffer_ft(rules), lot_line_buffer_override_ft or 0.0)

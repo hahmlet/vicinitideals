@@ -265,7 +265,11 @@ def _green_plan(corpus, court):
     lot = lot_from_row(row(), corpus.layers)
     design = pod()
     fit = Fit(fits=True, width_ft=56, depth_ft=36, best_depth_ft=120, slack_ft=84, across_ft=100, stalls=6)
-    facts = LotFacts(lot_sqft=20_000, frontage_ft=100, lot_width_ft=100, lot_depth_ft=200)
+    # 2026-12-14 (rel20 pack): the stub rules are Troutdale's, which drive-spacing-3
+    # gave a driveway-spacing rule; the lot is read clear of it.
+    facts = LotFacts(
+        driveway_spacing="clear", lot_sqft=20_000, frontage_ft=100, lot_width_ft=100, lot_depth_ft=200
+    )
     policy = SlackPolicy(tolerance={"fit_ft": 0.5})
     first = screen(rules, facts, design, fit, policy=policy)
     ring = [list(p) for p in shapely.box(X0 + 5, Y0 + 15, X0 + 41, Y0 + 50).exterior.coords]

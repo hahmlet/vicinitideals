@@ -184,9 +184,11 @@ def test_with_sewer_writes_the_reading_onto_rows(snap: Path, monkeypatch: pytest
         {"TLID": "C"},
     ]
     counts = sewer.with_sewer(rows, snap, lambda r: r["j"])
-    assert counts == {sewer.SERVED: 1, sewer.OUTSIDE: 1, sewer.STREET_MAIN: 0, sewer.UNMEASURED: 0}
+    assert counts == {sewer.SERVED: 1, sewer.OUTSIDE: 1, sewer.STREET_MAIN: 0, sewer.UNMEASURED: 1}
     assert sewer.reading_of(rows[1]).state == sewer.OUTSIDE
-    assert sewer.reading_of(rows[2]) is None
+    # A row with no shape was never measured: unmeasured (flagged), never
+    # silently served (fg6 leftovers, 2026-12-12).
+    assert sewer.reading_of(rows[2]) == sewer.Reading(sewer.UNMEASURED, None, sewer.UNSHAPED_WHY)
 
 
 # --- on the screen -------------------------------------------------------------

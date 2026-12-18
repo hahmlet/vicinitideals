@@ -262,7 +262,7 @@ def _elsewhere(
 
     return stood_elsewhere(
         s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
-        step_deg=step_deg, roads=roads, court_anywhere=True,
+        step_deg=step_deg, roads=roads, court_anywhere=True, side_fed=True,
     )
 
 
@@ -279,16 +279,21 @@ def stood_elsewhere(
     step_deg: float,
     roads: Any,
     court_anywhere: bool = False,
+    keep_max: int | None = None,
+    side_fed: bool = False,
 ) -> Any | None:
     """The plan stood at another placement the fit lists, one ``keep`` takes
     (``keep(at, drawn)``: ``s`` at the listed angle, and the drawing there),
     through the whole chain again and no worse than ``s`` in anything; None
     where no such placement is found. Nearest the street first, every angle
     the flatter-spot search lists (:func:`flats.ingest.flatter._angles`),
-    each way round the window stands (the lane on either flank). Only a
-    court reached down a lane beside the building is moved: a court fed
-    across a side yard, off an alley or a side street has a drive the
-    drawing does not place (as :mod:`flats.ingest.flatter`). Shared by the
+    each way round the window stands (the lane on either flank). A court
+    reached down a lane beside the building is moved; a court fed
+    across a side yard or off an alley is not, for its drive is one the
+    drawing does not place (as :mod:`flats.ingest.flatter`). A court off a
+    corner's side street is moved where the caller asks (``side_fed``, a
+    plan RED where it stands), and only to a spot a drive is proven from to
+    the street the code names (:mod:`flats.ingest.side_drive`). Shared by the
     glass check here and the drive's gap to a lot line
     (:func:`flats.ingest.quadfit.driveway_lot_line_placed`).
 
@@ -299,12 +304,18 @@ def stood_elsewhere(
     street at every cell across the lot (``across_sweep``: the lattice can
     step over the band a few feet off a side line), and then with the
     placements whose court stands in a yard too. The court finally drawn is
-    read by :func:`flats.ingest.quadfit.court_yard_checked` either way."""
+    read by :func:`flats.ingest.quadfit.court_yard_checked` either way.
+
+    ``keep`` is asked nearest the street first, only as far down the listing
+    as the verifying needs; ``keep_max`` bounds how many placements it is
+    asked of in a listing, for a ``keep`` that reads the ground
+    (:mod:`flats.ingest.passing_plan`). None asks every one."""
     passes = ((False, False), (False, True), (True, True)) if court_anywhere else ((False, False),)
     for anywhere, sweep in passes:
         got = _stood_listed(
             s, lot, fitter, terrain, keep, rules=rules, policy=policy, relief=relief,
             step_deg=step_deg, roads=roads, court_anywhere=anywhere, across_sweep=sweep,
+            keep_max=keep_max, side_fed=side_fed,
         )
         if got is not None:
             return got
@@ -325,6 +336,8 @@ def _stood_listed(
     roads: Any,
     court_anywhere: bool,
     across_sweep: bool,
+    keep_max: int | None = None,
+    side_fed: bool = False,
 ) -> Any | None:
     """:func:`stood_elsewhere` over one listing: the clear courts only, or
     (``court_anywhere``) every court; the lattice, or (``across_sweep``) it
@@ -332,13 +345,13 @@ def _stood_listed(
     listing reads the maximum front setback with the same
     :data:`flats.ingest.flatter.FRONT_TOL_FT` the drawn building is held to
     below: the listing measures to street points two feet apart."""
-    from flats.ingest import flatter
+    from flats.ingest import flatter, side_drive
     from flats.ingest import quadfit as q
 
     drawing = s.drawing or {}
-    if not (drawing.get("fits") and not drawing.get("tight") and drawing.get("lane")):
+    if not (drawing.get("fits") and not drawing.get("tight")):
         return None
-    if not flatter._lane_in_from_street(s):
+    if not (drawing.get("lane") or side_fed) or not side_drive.moves(s):
         return None
     street = q._street_lines(lot)
     if not street:
@@ -364,7 +377,7 @@ def _stood_listed(
             if not drawn or not drawn.get("fits") or drawn.get("tight"):
                 continue
             ring = drawn.get("building")
-            if not ring or not keep(at, drawn):
+            if not ring:
                 continue
             front = Polygon(ring).distance(lines)
             if cap is not None and front > cap + flatter.FRONT_TOL_FT:
@@ -372,11 +385,28 @@ def _stood_listed(
             found.append((front, angle, at, drawn))
     found.sort(key=lambda r: (r[0], r[1]))
 
-    for _, _, at, drawn in found[:VERIFY_MAX]:
-        if not flatter._drive_clear(drawn, at, street):
+    # ``keep`` asked in the listing's order, only until VERIFY_MAX are kept:
+    # the same placements, in the same order, as asking it of every one.
+    asked = kept = 0
+    for _, _, at, drawn in found:
+        if kept >= VERIFY_MAX or (keep_max is not None and asked >= keep_max):
+            break
+        # A side street's drive is proven first: quick next to ``keep``, which
+        # then reads the plan with its drive.
+        if not drawn.get("lane"):
+            proven = side_drive.with_way_in(drawn, at, street)
+            if proven is None:
+                continue
+            drawn = proven
+        asked += 1
+        if not keep(at, drawn):
+            continue
+        kept += 1
+        if drawn.get("lane") and side_drive.with_way_in(drawn, at, street) is None:
             continue
         facts = dataclasses.replace(
             s.facts,
+            side_court_moved=s.facts.side_court_moved or side_drive.KEY in drawn,
             fire_route_ft=None,
             fire_route_tried=False,
             fire_route_curb_ft=None,

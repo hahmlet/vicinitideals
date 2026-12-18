@@ -103,6 +103,10 @@ def beside(kind: str = "freeway", **over: object) -> dict[str, object]:
         front_bearings_json="[0.0, 90.0]",
         street_kind_json=json.dumps(["street", kind, None, None]),
         sans_drive_json=_sans(),
+        # The reading without the line carries its own driveway spacing
+        # (with_driveway_spacing; 2026-12-13 unread-drive-2: never the first
+        # reading's copied clear), read clear here as the first one is.
+        driveway_spacing_sans={LIMITED_KEY: ("clear", "")},
         lot_wkb=shapely.to_wkb(shapely.box(X0, Y0, X0 + 50, Y0 + 100)),
     )
     return row(**{**base, **over})

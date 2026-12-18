@@ -1,0 +1,39 @@
+# How many homes a private street may serve (fg6 leftovers, 2026-12-12;
+# false-GREEN round 6, lot 21E24DD00207). Read by flats/geom/private_street.py.
+#
+# West Linn CDC 48.030(D): "Access to five or more single-family homes shall be
+# by a street built to City of West Linn standards ... All streets shall be
+# public. This full street provision may only be waived by variance."
+# (or/clackamas/west-linn/48/48.030.txt#L48-L50). West Linn's single-family
+# attached units are "Two or more dwelling units attached side by side ... on
+# separate lots or parcels" (02/02.030.txt#L1347-L1349), the pod's townhouse
+# form, and Steph read the pod as single-family in West Linn
+# (rulings.yaml 2026-11-09-west-linn-pod-single-family, the clear-vision
+# question).
+#
+# Does it reach a lot on an EXISTING private street? The chapter binds a
+# building permit (48.020(C), 48/48.020.txt#L7: "No building or other permit
+# shall be issued until scaled plans ... show how the access, egress, and
+# circulation requirements are to be fulfilled") and a change of use that
+# raises its requirements (48.020(D), #L10). The pod's four homes plus any one
+# home already on the private street make five. But 48.020(A) (#L3) sets the
+# chapter aside "where the provisions of the ... land division chapter are
+# applicable and set forth differing standards", and 48.020(B) (#L5) admits
+# "a platted private street approved under the land division chapter": that
+# chapter (CDC 85) is not stored, so whether it sets a differing standard for
+# a private street already platted is UNREAD. How many homes the street
+# already serves is also not measured.
+#
+# So: a lot whose every street line runs on a private road or on a private
+# parcel (the street lies in a tract, not in the right-of-way) is held YELLOW,
+# never GREEN and never RED on this alone (unread = the conservative answer;
+# a confirmed miss would need a variance, RED under 2026-10-02-no-variances,
+# but neither the count nor CDC 85 is read). A Steph question is open (the
+# fg6-leftovers hand-off).
+places:
+  or/clackamas/west-linn:
+    section: "CDC 48.030(D)"
+    max_homes_on_private: 4
+    quote: "or/clackamas/west-linn/48/48.030.txt#L48-L50"
+    reaches: "or/clackamas/west-linn/48/48.020.txt#L3,L5,L7,L10"
+    single_family: "or/clackamas/west-linn/02/02.030.txt#L1347-L1349"

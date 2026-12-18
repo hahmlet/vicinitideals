@@ -169,6 +169,113 @@ def test_a_lot_that_kills_twice_stops_the_run(tmp_path):
         run(fake, rows_of(12), tmp_path)
 
 
+class CrowdedPool(FakePool):
+    """A lot in ``crowded`` dies whenever another chunk is on its machine (the
+    machine ran out of memory); with a machine to itself it finishes, unless it
+    is in ``never``."""
+
+    def __init__(self, machines: dict, *, crowded: set[int], never: set[int] = frozenset()):
+        super().__init__(machines)
+        self.crowded, self.never = crowded, never
+        self.died_on: list[str] = []
+        self.beside: list[int] = []
+
+    def events(self, timeout: float) -> list[Event]:
+        dead = []
+        for key, (finish, chunk) in list(self.work.items()):
+            node = self.slots[key].node
+            beside = sum(1 for k in self.work if k != key and self.slots[k].node == node)
+            lots = {i for i, _ in chunk.items}
+            if lots & self.never or (lots & self.crowded and beside):
+                dead.append(key)
+                if len(lots) == 1:
+                    self.died_on.append(node)
+                    self.beside.append(beside)
+        out = []
+        for key in dead:
+            del self.work[key]
+            out.append(Event("died", self.slots.pop(key), text="killed: its machine was nearly out of memory"))
+        return out + super().events(timeout)
+
+
+def test_a_lot_lost_to_a_crowded_machine_does_not_stop_the_run(tmp_path):
+    # Light chunks run beside a lot that "runs alone"; a machine full of them is
+    # not that lot's fault. It ends with the roomiest machine to itself.
+    fake = CrowdedPool({"137": {"slots": 4, "speed": 1.5, "free": 20.0}, "laptop": {"slots": 3, "speed": 1.0, "free": 9.0}},
+                       crowded={3})
+    report, order, timings, b = run(fake, rows_of(60), tmp_path)
+    assert sorted(order) == list(range(60))
+    assert b.deaths.count("T3") >= 2  # the old rule stopped here
+    assert all(fake.beside)
+    assert set(fake.died_on[1:]) == {"137"}  # after a death, only where there is most room
+    assert next(t["machine"] for t in timings if t["TLID"] == "T3") == "137"
+
+
+def test_a_lot_that_dies_with_a_machine_to_itself_stops_the_run(tmp_path):
+    fake = CrowdedPool({"137": {"slots": 4, "speed": 1.5, "free": 20.0}, "laptop": {"slots": 3, "speed": 1.0, "free": 9.0}},
+                       crowded=set(), never={3})
+    with pytest.raises(RuntimeError, match="T3 .*killed its worker again"):
+        run(fake, rows_of(60), tmp_path)
+    assert fake.beside[-1] == 0 and len(fake.died_on) <= 3
+
+
+def _ray_backend(monkeypatch):
+    """A RayBackend over a Ray that is only its exceptions, with one busy slot."""
+    import sys
+    import types
+
+    class Ray(types.SimpleNamespace):
+        pass
+
+    class RayError(Exception): ...
+    class RayTaskError(RayError): ...
+    class RayActorError(RayError): ...
+    class ObjectLostError(RayError): ...
+    class OutOfMemoryError(RayError): ...
+
+    values: dict = {}
+
+    def get(ref):
+        if isinstance(values[ref], Exception):
+            raise values[ref]
+        return values[ref]
+
+    ray = Ray(init=lambda **kw: None, remote=lambda **kw: (lambda cls: cls), put=lambda obj: obj, get=get,
+              wait=lambda refs, num_returns, timeout: ([r for r in refs if r in values], []),
+              nodes=lambda: [{"NodeID": "n1", "Alive": True}], kill=lambda handle, no_restart: None,
+              exceptions=types.SimpleNamespace(RayTaskError=RayTaskError, RayActorError=RayActorError,
+                                               ObjectLostError=ObjectLostError, OutOfMemoryError=OutOfMemoryError))
+    monkeypatch.setitem(sys.modules, "ray", ray)
+    monkeypatch.setattr(pool.time, "sleep", lambda _: None)
+    backend = pool.RayBackend("auto", "x:init", (), {"dem": None})
+    slot = Slot("laptop#1", machine="laptop", node="n1")
+    backend._slots[slot.key], backend._handles[slot.key] = slot, object()
+    return backend, slot, values, ray
+
+
+@pytest.mark.parametrize("calls", [("screen",), ("meter",), ("hello",), ("screen", "meter"), ("meter", "screen")])
+def test_a_worker_ray_kills_for_memory_died_on_a_live_machine_once(monkeypatch, calls):
+    backend, slot, values, ray = _ray_backend(monkeypatch)
+    for what in calls:
+        backend._pending[what] = (slot.key, what)
+        # Ray's own words, which name the node beside "killed" and "failed"
+        values[what] = ray.exceptions.OutOfMemoryError(
+            "Memory on the node (IP: 1.2.3.4, ID: n1) was 12.97GB / 13.65GB (0.95); the task failed, its worker is dead")
+    events = backend.events(0.0)
+    assert [(e.kind, e.slot) for e in events] == [("died", slot)]
+    assert "memory" in events[0].text
+    assert not backend._pending and not backend._slots
+    assert backend.events(0.0) == []
+
+
+def test_a_worker_killed_for_memory_on_a_machine_that_left_is_lost(monkeypatch):
+    backend, slot, values, ray = _ray_backend(monkeypatch)
+    ray.nodes = lambda: []
+    backend._pending["screen"] = (slot.key, "screen")
+    values["screen"] = ray.exceptions.OutOfMemoryError("full")
+    assert [e.kind for e in backend.events(0.0)] == ["lost"]
+
+
 def test_a_machine_with_other_code_gets_no_work(tmp_path):
     fake = FakePool({"137": {"slots": 2, "speed": 1.0}, "stale": {"slots": 4, "speed": 0.1}},
                     wrong={"stale": {"code": "old"}})
@@ -362,7 +469,9 @@ def fake_init(shipped_path, *paths) -> None:
 
 def fake_screen(index: int, row: dict) -> tuple[list[dict], dict]:
     import os
+    import time
 
+    time.sleep(float(row.get("sleep", 0.0)))
     return ([{"TLID": row["TLID"], "shipped": os.environ.get("FLATS_POOL_TEST_SHIPPED"), "_row": index}],
             {"TLID": row["TLID"], "acres": 0.1, "seconds": 0.01, "peak_mb": None})
 
@@ -486,3 +595,136 @@ def test_screen_rows_with_released_rows_on_the_pool(tmp_path, monkeypatch):
     assert all(r is None for r in rows)
     assert b.deaths == ["T7"]
     assert sorted(booked) == sorted(f"T{i}" for i in range(24))
+
+
+class MeteredPool(FakePool):
+    """One machine whose free memory falls by what its busy slots hold, each
+    holding its chunk's whole need from the start; ``metered`` slots say so.
+    ``most_at_once`` counts chunks in flight once the first has finished: the
+    first burst starts on the empty machine's word alone."""
+
+    def __init__(self, machines: dict, *, metered: bool):
+        super().__init__(machines)
+        self.held: dict[str, float] = {}
+        self.asked: list[Slot] = []
+        self.most_at_once = 0
+        self.settled = False
+        if not metered:
+            self.meter = None  # a backend that cannot be asked
+
+    def free(self, node: str) -> float:
+        return self.machines[node]["total"] - sum(self.held.values())
+
+    def submit(self, slot: Slot, chunk) -> None:
+        super().submit(slot, chunk)
+        finish, _ = self.work[slot.key]
+        self.work[slot.key] = (finish + 7.0 * len(self.held), chunk)  # staggered, so they finish one by one
+        self.held[slot.key] = chunk.need
+        if self.settled:
+            self.most_at_once = max(self.most_at_once, len(self.held))
+
+    def meter(self, slot: Slot) -> None:
+        self.asked.append(slot)
+
+    def events(self, timeout: float) -> list[Event]:
+        out = []
+        for ev in super().events(timeout):
+            if ev.kind == "done":
+                self.held.pop(ev.slot.key, None)
+                self.settled = True
+            if ev.kind in ("ready", "done"):
+                ev.free_gb = self.free(ev.slot.node)
+            out.append(ev)
+        for slot in self.asked:
+            work = self.work.get(slot.key)
+            out.append(Event("memory", slot, free_gb=self.free(slot.node), rss=self.held.get(slot.key, 0.0),
+                             chunk_n=work[1].n if work else None, finished=0))
+        self.asked = []
+        return out
+
+
+def _heavy_run(fake: MeteredPool, tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    rows = rows_of(30)
+    chunks = [replace(batch.make_chunk(n, c, rows, None), need=3.0, needs=[])
+              for n, c in enumerate(batch.plan(rows, processes=4, chunk_size=5))]
+    kept: list = []
+    pool.run_pool(chunks, rows, fake, STAMP, lambda n, need, done: kept.extend(done),
+                  lambda n, idx, solo=False: batch.make_chunk(n, idx, rows, None, solo),
+                  iter(range(100, 10**6)), batch.Batch(lots=30), where=tmp_path, clock=fake.clock, poll=1.0,
+                  grow_every=5.0, meter_every=1.0, log=lambda *_: None)
+    assert sorted(i for i, _, _ in kept) == list(range(30))
+
+
+def test_running_memory_is_counted_once(tmp_path):
+    """FOLLOWUPS 265: a 14 GB machine, 3 GB chunks, a 3 GB reserve and the machine's
+    own 2 GB -- three fit. Counting what the running chunks already hold a second
+    time let only two run."""
+    fake = MeteredPool({"laptop": {"slots": 6, "speed": 20.0, "total": 14.0}}, metered=True)
+    _heavy_run(fake, tmp_path)
+    assert fake.most_at_once == 3
+
+
+def test_a_slot_that_cannot_say_what_it_holds_is_weighed_as_holding_nothing(tmp_path):
+    fake = MeteredPool({"laptop": {"slots": 6, "speed": 20.0, "total": 14.0}}, metered=False)
+    _heavy_run(fake, tmp_path)
+    assert fake.most_at_once == 2
+
+
+def test_each_machine_keeps_memory_free_below_rays_kill_line(tmp_path):
+    """rel20, 2026-12-15: a 13.65 GB laptop was filled to 12.97 GB, where Ray kills."""
+    fake = MeteredPool({"laptop": {"slots": 6, "speed": 20.0, "total": 13.65}}, metered=True)
+    _heavy_run(fake, tmp_path)
+    assert 13.65 - 3.0 * fake.most_at_once >= 0.05 * 13.65 + pool.MACHINE_RESERVE_GB
+
+
+def test_a_screener_says_how_far_its_chunk_has_got(monkeypatch):
+    import sys
+    import types
+
+    monkeypatch.setitem(sys.modules, "ray", types.SimpleNamespace())
+    monkeypatch.setattr(pool, "_import", lambda name: (lambda *a: None) if "init" in name else
+                        (lambda i, row: (answer(i, row), {"TLID": row["TLID"]})))
+    screener = pool._Screener("x:init", (), {}, {"dem": None})
+    assert screener.meter()[2:] == (None, 0)
+    rows = rows_of(3)
+    done, _, held = screener.screen(7, list(enumerate(rows)))
+    assert len(done) == 3 and held >= 0.0
+    assert screener.meter()[2:] == (7, 3)
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not os.environ.get("FLATS_POOL_RAY_TEST"),
+                    reason="starts a real Ray cluster (~1 min); set FLATS_POOL_RAY_TEST=1 to run it")
+def test_a_busy_screener_says_what_it_holds_before_its_chunk_ends(tmp_path):
+    """FOLLOWUPS 265 on real Ray: `meter` runs in its own concurrency group, so it
+    answers while `screen` is still working, with that chunk's number."""
+    pytest.importorskip("ray")
+    shipped = tmp_path / "fire_roads.parquet"
+    shipped.write_text("roads-v1", encoding="utf-8")
+    backend = pool.RayBackend(
+        "local", "flats.tests.test_pool:fake_init", (shipped, tmp_path), {"dem": None}, shipped=(0,), max_slots=1,
+        screen="flats.tests.test_pool:fake_screen",
+        ray_init={"num_cpus": 1, "include_dashboard": False,
+                  "runtime_env": {"env_vars": {"PYTHONPATH": str(Path(__file__).resolve().parents[2])}}},
+    )
+    try:
+        [slot] = backend.grow(set())
+        assert any(ev.kind == "ready" for ev in backend.events(120.0))
+        rows = [{"TLID": f"T{i}", "Shape_Area": 4000.0, "sleep": 3.0} for i in range(3)]
+        chunk = batch.make_chunk(42, [0, 1, 2], rows, None)
+        backend.submit(slot, chunk)
+        import time
+
+        time.sleep(1.0)
+        backend.meter(slot)
+        seen = []  # polled as run_pool polls: each call returns what is ready by then
+        deadline = time.monotonic() + 60.0
+        while not any(ev.kind == "done" for ev in seen) and time.monotonic() < deadline:
+            seen += backend.events(0.5)
+        assert [ev.kind for ev in seen] == ["memory", "done"]
+        assert seen[0].chunk_n == 42 and seen[0].finished < 3 and seen[0].rss is not None
+        assert len(seen[1].done) == 3
+    finally:
+        backend.close()

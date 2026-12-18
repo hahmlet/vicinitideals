@@ -878,11 +878,18 @@ def screen_one(
     what the worker holds after it are taken less it, as what the worker
     holds of its own. ``shared_drop_mb`` is how far that shared part has
     fallen since the worker was ready (:data:`SHARED_DROP_MB`)."""
+    from flats.ingest import trace
     from flats.ingest.quadfit import _work_chunk
 
+    # With FLATS_TRACE=1, what the lot ran rides in its timing (flats.ingest.trace,
+    # FOLLOWUPS 244 part b). The records are the same with it on or off.
+    recorder = trace.recorder()
     reset = _reset_peak()
     started = time.time()
+    if recorder is not None:
+        recorder.begin()
     records = _work_chunk([dict(row)])
+    traced = recorder.end() if recorder is not None else None
     ended = time.time()
     peak = _peak_mb() if reset else None
     if peak is not None:
@@ -907,6 +914,8 @@ def screen_one(
         "started": started,
         "ended": ended,
     }
+    if traced is not None:
+        timing.update(traced)
     return records, timing
 
 
@@ -987,6 +996,33 @@ def _canon(value: Any) -> Any:
     if callable(isoformat):
         return {"time": isoformat()}
     return {"repr": f"{type(value).__qualname__}:{value!r}"}
+
+
+def row_marks(row: Mapping[str, Any]) -> dict[str, int]:
+    """Each value of a row as a 32-bit mark, so two runs' rows can be compared field by field."""
+    import zlib
+
+    return {
+        str(k): zlib.crc32(json.dumps(_canon(v), sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii"))
+        for k, v in row.items()
+    }
+
+
+#: The mark of a field that holds nothing: a field one run lacks is the same as one that holds None.
+NO_VALUE_MARK = 0x25CBFC4F  # zlib.crc32(b"null")
+
+
+def write_row_marks(rows: Sequence[Mapping[str, Any]], path: Path) -> None:
+    """``rows.parquet``: per lot, the mark of every field of its row as the worker receives it
+    (:func:`row_marks`). :mod:`flats.ingest.reach` reads two of them to say which lots' inputs moved;
+    no answer is read from it."""
+    import pandas as pd
+
+    marks = [row_marks(r) for r in rows]
+    keys = sorted({k for m in marks for k in m} - {"TLID"})
+    frame = pd.DataFrame({"TLID": [str(r.get("TLID")) for r in rows]})
+    extra = {k: pd.array([m.get(k, NO_VALUE_MARK) for m in marks], dtype="uint32") for k in keys}
+    pd.concat([frame, pd.DataFrame(extra)], axis=1).to_parquet(path, index=False)
 
 
 def row_digest(row: Mapping[str, Any]) -> str:
@@ -1369,8 +1405,24 @@ def screen_rows(
             book.save()
             unsaved, last_save = 0, time.time()
 
+    from flats.ingest import trace
+
+    # What each lot ran (FLATS_TRACE=1) is written beside the parts as it
+    # arrives and taken out of the timings, so the parent does not hold it.
+    trace_dir = parts_dir / "trace"
+    if trace_dir.is_dir():
+        for old in trace_dir.glob("*.parquet"):
+            old.unlink()
+
     def keep(n: int, need: float, done: Sequence[tuple[int, list[dict[str, Any]], dict[str, Any]]]) -> None:
         nonlocal finished, parts, unsaved, last_trim
+        traced = [
+            {"TLID": t.get("TLID"), trace.COLUMN: t.pop(trace.COLUMN), trace.SHARED_COLUMN: t.pop(trace.SHARED_COLUMN, None)}
+            for _, _, t in done if trace.COLUMN in t
+        ]
+        if traced:
+            trace_dir.mkdir(exist_ok=True)
+            pd.DataFrame.from_records(traced).to_parquet(trace_dir / f"{n:05d}.parquet", index=False)
         records = [r for _, got, _ in done for r in got]
         if records:
             pd.DataFrame.from_records(records).to_parquet(parts_dir / f"{n:05d}.parquet", index=False)

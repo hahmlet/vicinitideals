@@ -189,9 +189,18 @@ def test_an_r24_lot_passes_as_townhouses_with_the_land_division_flag(corpus, pol
     assert land_division(got)
 
 
-def test_an_sf_lot_stays_red_on_the_use_table(corpus, policies) -> None:  # noqa: F811
+def test_an_sf_lot_takes_the_state_path_and_is_never_green(corpus, policies) -> None:  # noqa: F811
+    """2026-12-13 (lane steps-allowance-271, FOLLOWUPS 271): the state
+    middle-housing path opens SF as relief (test_state_middle_housing.py). The
+    colour policy takes no approval path yet (colour.yaml accept_approvals;
+    the state switch is 2027-01-01, FOLLOWUPS 249), so the lot stays RED on the
+    use table with the state way in named on the bind -- and with the relief
+    tier and no dimensional standard read in chapter 16.88 it is never GREEN."""
     _, got = both(corpus, policies, row("king_city", "SF", width=150.0, depth=200.0), design=wide())
     assert got.signed.colour is Colour.red
+    [use] = [b for b in got.signed.binds if b.check == "use"]
+    assert use.relief == "state_middle_housing"
+    assert use.relief_tier == "discretionary"
 
 
 def test_r9_holds_every_home_lot_to_the_24_ft_average(corpus, policies) -> None:  # noqa: F811

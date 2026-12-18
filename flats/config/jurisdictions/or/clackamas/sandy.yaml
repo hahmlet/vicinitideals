@@ -40,6 +40,23 @@ notes: >-
   read as binding the pod. Density rounding (17.30.20 D) and the
   flood-and-slope density transfer (17.30.20 B) are not applied.
 
+  RE-READ 2026-12-13 (FOLLOWUPS 53(f)). Two of the notes above are out of
+  date. The review is no longer a YELLOW: inside the urban growth boundary
+  ORS 197A.400 makes the city apply clear and objective standards, so the
+  Type II and Type III review read GREEN with the CLEAR-OBJECTIVE flag
+  (Steph 2026-10-15). The 20 feet is no longer charged on every street: the
+  local_street condition is now answered from the traced TSP Figure 13
+  (flats/config/areas/or/clackamas/sandy/transit-streets*.geojson, the map
+  17.80.20 and 17.82 name the streets by) beside the quiet-street rule
+  (rulings.yaml 2026-10-09-quiet-street-both-agree): a lot is on local
+  streets only when every street it touches reads clear of Figure 13's
+  classified and bus-route lines AND Metro and OpenStreetMap both rank it
+  local; a street Figure 13 classifies answers "not local"; anything else
+  stays unanswered and keeps the 20 (flats/ingest/quadfit.py
+  traced_local_street). The aisle is the one-row 22 (THE AISLE below). The
+  overlays named in the doubts are held: FSH (YELLOW, flood area RED),
+  Bornstedt Village, landslide and vision clearance.
+
   17.30.20 B.3 IS NOT ONLY A TRANSFER (FOLLOWUPS 232, recorded 2026-11-29).
   The maximum is "the lesser of" NSA times the zone maximum and USA times the
   zone maximum times 1.5 (sdc.17.30.txt#L77-L85), so on a site whose
@@ -2717,21 +2734,66 @@ defaults:
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.98/17.98.60.txt#L15"
   # THE AISLE. 17.98.60 C, the 90 degree row: 20 feet single sided one-way,
-  # 22 single sided two-way, 25 double sided either way (L302-L303). The
-  # court the pod draws may have stalls on both sides, so the double-sided 25
-  # is held for both directions.
+  # 22 single sided two-way, 25 double sided either way (17.98.60.txt#L43-L44,
+  # sdc.17.98.txt#L302-L303). Until 2026-12-13 the double-sided 25 was held
+  # for both directions. The screen draws ONE row of stalls on one side of the
+  # aisle, behind or beside the building, never two rows facing across it
+  # (flats/score/screen.py#L4488 "Still one row, behind or beside"), so the
+  # single-sided column is the court's own: 22 two-way. The court is entered
+  # and left forward, so the two-way figure governs and the one-way 20 is not
+  # read (flats/score/paper.py#L2065); it is stored as printed.
+  # THE TURNS (sandy-aisle, 2026-12-13): the car was asked the 22 ft courts
+  # (python -m flats.score.turns, flats/config/court_turns.json). The 8-stall
+  # court reached by the 20 ft lane, 8|9|18|22|20|5, is used as drawn, and its
+  # deeper standoffs (5.33 to 9 ft) carry; the court fed at its end,
+  # 8|9|18|22|0|0, needs the aisle 4 ft deeper, each stall 1 ft wider, a 7 ft
+  # dead end, or the aisle 3 ft deeper (the old 25 ft court) with the 25 ft
+  # court's own dead end (that last so a lot the 25 ft court fit with its
+  # short dead end still fits). Every Sandy court is searched at 22.
   parking_aisle_two_way_ft:
-    value: 25
-    cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (25 ft double sided two-way; 22 single sided)
+    value: 22
+    cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (22 ft single sided two-way; the pod draws one row)
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.98/17.98.60.txt#L43-L44"
   parking_aisle_one_way_ft:
-    value: 25
-    cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (25 ft double sided one-way; 20 single sided; the larger is held)
+    value: 20
+    cite: Sandy SDC 17.98.60 (C), aisle width at 90 degrees (20 ft single sided one-way; the pod draws one row)
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
     retrieved: '2026-10-07'
     quote: "or/clackamas/sandy/17.98/17.98.60.txt#L43-L44"
+  # THE PARALLEL ROW (Steph 2026-12-13, rulings.yaml
+  # 2026-12-13-parallel-stalls-along-back-wall; read 2026-12-13, FOLLOWUPS
+  # 92). 17.98.60 B.4: "Parallel parking spaces shall be a length of 22
+  # feet" (L29); B.4 states no width, so the standard space's nine feet of
+  # B.1 (L15) is held, the space B.4 lengthens. C's "Parallel" row (L47):
+  # 12 feet single sided one-way or two-way, 16 feet double sided. The
+  # court draws one row along the back wall, so the single-sided 12 is the
+  # court's own figure (as flats/sandy-aisle reads the 90 degree row for the
+  # one-row court); the car decides how much deeper it is drawn
+  # (flats/config/court_turns_parallel.json). Maneuvering
+  # (17.98.70 B, L11-L12): more than three spaces must let every vehicle
+  # enter the right-of-way forward and none may back within a street or
+  # across a sidewalk -- met by the court, which turns each car on the lot
+  # and sends it out nose first (rulings.yaml 2026-10-02-three-point-turn).
+  parking_parallel_stall_length_ft:
+    value: 22
+    cite: Sandy SDC 17.98.60 (B)(4), parallel parking spaces shall be a length of 22 feet
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/sandy/17.98/17.98.60.txt#L11,L29"
+  parking_parallel_stall_width_ft:
+    value: 9
+    cite: Sandy SDC 17.98.60 (B)(1), a standard parking space nine feet wide (B.4 lengthens a parallel space and states no width)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/sandy/17.98/17.98.60.txt#L11,L15,L29"
+  parking_parallel_aisle_two_way_ft:
+    value: 12
+    cite: Sandy SDC 17.98.60 (C), parallel aisle width (12 ft single sided two-way; the court draws one row)
+    url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.98PALOACRE
+    retrieved: '2026-12-13'
+    quote: "or/clackamas/sandy/17.98/17.98.60.txt#L41,L43,L47"
   # DRIVEWAY. 17.98.100 A: "a minimum width of 20 feet for a two-way drive or
   # 12 feet for a one-way drive" (L440).
   driveway_min_width_two_way_ft:
@@ -2776,7 +2838,8 @@ defaults:
   # The through lot's front is NOT ENCODED: 17.10's "Lot, through" names
   # front and rear lines without saying which street is the front
   # (17.10/17.10.30.txt#L599). A through lot whose drawn drive takes the
-  # busier end, or an end the county inventory leaves unread, is held.
+  # busier end, or an end the TSP's Figure 13 (traced, street_through_sandy,
+  # FOLLOWUPS 263 D9; until then the county inventory) leaves unread, is held.
   # WHICH STREET THE DRIVEWAY USES. Nothing in the zone chapters says; Steph's
   # rule of 2026-10-02 (more than one street: the side street) is carried by
   # the lowest-class rule.
@@ -2943,10 +3006,12 @@ defaults:
   # standards identified in this chapter" (17.84/17.84.90.txt#L34-L35). Table 4
   # prints a Standard and a Minimum per class; the Minimum is note B's 17.66
   # route, so the screen takes the Standard. US 26 (a Principal Arterial, to
-  # ODOT's manual, tsp.2023.cross-sections.txt#L19-L21) has no row. No city
-  # class map is held (TSP Figure 13 is a picture): only a street Metro and
-  # OpenStreetMap both call local reads the Local row; every other line takes
-  # the widest and holds the lot (flats/geom/dedication.py WIDTHS_UNREAD).
+  # ODOT's manual, tsp.2023.cross-sections.txt#L19-L21) has no row. The class
+  # is read off TSP Figure 13, traced since FOLLOWUPS 263 D9 (street_row_sandy):
+  # a Collector or Minor Arterial line takes its row, a street the figure
+  # leaves out reads Local only where Metro and OpenStreetMap both call it
+  # local, and every other line takes the widest and holds the lot
+  # (flats/geom/dedication.py WIDTHS_UNREAD).
   # Sandy's zones are all review_discretion: conditions, so no lot here is
   # GREEN to lose; the strip can only turn a YELLOW RED.
   row_to_centerline_every_street_width_ft:
@@ -2971,7 +3036,7 @@ defaults:
     via: "or/clackamas/sandy/17.84/17.84.50.txt#L366-L367"
   row_to_centerline_class_by:
     value: sandy
-    cite: "SDC 17.84.50 F.7.f, right-of-way widths as specified by the 2023 TSP's figures and Table 4, by street class. The TSP's class map (Figure 13) is not held as data: a street the county inventory does not draw that Metro and OpenStreetMap both call local reads LOCAL (2026-10-09-quiet-street-both-agree); every other line is unread (street_row_clackamas_city)"
+    cite: "SDC 17.84.50 F.7.f, right-of-way widths as specified by the 2023 TSP's figures and Table 4, by street class. The TSP's class map (Figure 13) is traced (street_row_sandy, flats/config/areas/or/clackamas/sandy/street-class.geojson): a Collector or Minor Arterial line takes that row; a street it leaves out that Metro and OpenStreetMap both call local reads LOCAL (2026-10-09-quiet-street-both-agree); every other line is unread"
     url: https://api.municode.com/CodesContent?jobId=480528&productId=15896&nodeId=TIT17DECO_CH17.84IMREDE
     retrieved: '2026-11-30'
     quote: "or/clackamas/sandy/17.84/17.84.50.txt#L232-L234,L366-L367"
@@ -3094,9 +3159,11 @@ zones:
       cite: Sandy SDC 17.36.30, the R-1 standards print no impervious surface limit
       quote: "or/clackamas/sandy/17.36/17.36.30.txt#L22"
     # YARDS. The zone prints 10 ft front and 10 ft on a corner lot's street
-    # side; 17.80.20 puts 20 ft on every collector and arterial street. No
-    # Sandy street-class map exists, so the 20 is the base and the 10 the
-    # relief when a street is known to be local.
+    # side; 17.80.20 puts 20 ft on every collector and arterial street. The
+    # 20 is the base and the 10 the relief when a street is known to be
+    # local; since 2026-12-13 the traced TSP Figure 13 with the quiet-street
+    # rule answers that (flats/ingest/quadfit.py traced_local_street,
+    # FOLLOWUPS 53(f)).
     setback_front_ft:
       value: 20
       cite: Sandy SDC 17.80.20, a minimum setback of 20 ft from the property line on a collector or arterial street (the zone prints 10 ft front yard)

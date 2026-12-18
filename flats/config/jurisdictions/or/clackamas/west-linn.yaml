@@ -4114,6 +4114,25 @@ zones:
         assumed_none:
           - "landslide areas on NHMP Maps 16 and 17"
           - "mineral and aggregate deposits protected under Goal 5"
+    # THE PORCH, 59.070(B)(1), held 2026-12-12 (catalog-findings, FOLLOWUPS
+    # 20 finding 3): "the design standards described below apply to all
+    # uses. ... Each building shall include a single-story porch on the
+    # front, and on the side where it abuts a street. The porch shall have a
+    # minimum area of 25 square feet, with a minimum depth of five feet."
+    # Only public facilities are excused ((B)(6), L88). The pod has no porch
+    # (rulings.yaml 2026-11-08-no-porch-end-door). RED: coordinator call
+    # 2026-12-12-west-linn-mu-porch-red, by analogy with Steph's porch rulings
+    # for Oregon City, Tigard, Milwaukie and Sandy; Steph may overrule. MU
+    # is not held "zoned for residential use" (residential_use false above),
+    # so no state middle housing relief reaches it. Stored as printed.
+    front_porch_min_sqft:
+      value: 25
+      cite: "West Linn CDC 59.070(B)(1), each building shall include a single-story porch on the front, and on the side where it abuts a street, of at least 25 square feet (coordinator call 2026-12-12, RED)"
+      quote: "or/clackamas/west-linn/59/59.070.txt#L72,L75,L77-L78"
+    front_porch_min_depth_ft:
+      value: 5
+      cite: "West Linn CDC 59.070(B)(1), the porch shall have a minimum depth of five feet (coordinator call 2026-12-12, RED)"
+      quote: "or/clackamas/west-linn/59/59.070.txt#L72,L75,L77-L78"
     parking_front_prohibited:
       # 59.070(B)(3): "Off-street parking shall not be located between the
       # building and a public or private street, except alleys; parking areas
@@ -4127,8 +4146,9 @@ zones:
       (L230-L233; same treatment as the Oregon City C zone); a maximum
       building size of 6,000 sf above grade, which the pod's ~4,032 sf clears
       (L221-L224); a 5,000 sf ground-floor cap, which the pod's 2,016 sf
-      clears (L229). 59.070(B) design standards (25 sf porch, garage not
-      forward of the facade, Chapter 55) are articulation rules, not
+      clears (L229). 59.070(B)(1)'s porch (25 sf, 5 ft deep) is held since
+      2026-12-12 (RED, coordinator call 2026-12-12-west-linn-mu-porch-red);
+      the garage rule and Chapter 55 are articulation rules, not
       distances. Rear yard against an abutting R-40 zone is 30 ft, not 20
       (see setback_rear_ft). Zone is not in the Willamette Historic District
       overlay list; no MU lot is 90 percent inside the district.

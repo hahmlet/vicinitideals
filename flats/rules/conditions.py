@@ -889,6 +889,27 @@ _C: tuple[ConditionDef, ...] = (
         assume=None,
     ),
     ConditionDef(
+        "inside_urban_service_district",
+        "site_fact",
+        "The parcel is unincorporated county land inside an urban service "
+        "district boundary. OAR 660-046-0020(8) makes such land part of a "
+        "Large City (\"Sufficient urban services means areas that are within "
+        "an urban service district boundary\"), so OAR 660-046-0220(2)(a)(B) "
+        "caps a quadplex's minimum lot size there: no more than 7,000 sq ft "
+        "where the detached house's minimum is 7,000 or less. Multnomah "
+        "County's LR-5, LR-7 and MR-4 ask 4,500, 5,000 and 4,000 sq ft a "
+        "unit (MCC 39.4830(C), 39.4862(C), 39.4990(C)). Outside the boundary "
+        "the county's own figure stands. A relief: unknown or outside keeps "
+        "the county's minimum.",
+        evidence=(
+            "Gresham's Urban Services Boundary, Comprehensive Plan Vol. 2 "
+            "Appendix B Map AB-1 (rev. 04/2025), traced to its inside edge, "
+            "plus the Table 1 tax lots -- held as Multnomah County's "
+            "drawn_areas (FOLLOWUPS 257)"
+        ),
+        assume=None,
+    ),
+    ConditionDef(
         "inside_mapped_use_area",
         "site_fact",
         "The parcel lies inside a boundary the code draws INSIDE a zone to "
@@ -1287,7 +1308,9 @@ _C: tuple[ConditionDef, ...] = (
         "Oregon City's Willamette River Greenway Overlay District, the WRG "
         "(OCMC 17.48): \"A Willamette River Greenway permit shall be required "
         "for all developments\" (17.48.050), none of whose exceptions is a new "
-        "dwelling, decided on the considerations of 17.48.080. "
+        "dwelling, decided on the considerations of 17.48.080; since Steph "
+        "2026-12-12 Oregon City closes no use on it and the lot is a closer "
+        "look (RESOURCE-PERMIT oregon_city_greenway). "
         "Statewide Goal 15 is what the zone implements, so the state's middle "
         "housing law leaves it standing (ORS 197A.420(5)(b)).",
         evidence=(
@@ -2940,6 +2963,7 @@ DRAWN_CONDITIONS: tuple[str, ...] = (
     "hillsboro_center_core",
     "hillsboro_downtown_plan_district",
     "inside_mapped_use_area",
+    "inside_urban_service_district",
     "king_city_regulating_plan_reserved",
     "north_bethany_kaiser_main_street",
     "north_bethany_park_blocks",

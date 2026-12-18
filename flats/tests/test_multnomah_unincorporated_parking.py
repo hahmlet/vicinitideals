@@ -166,9 +166,9 @@ def test_the_aisle_ties_troutdale_for_the_widest_in_the_corpus(
         for layer_id, layer in load_rules().items()
         if "parking_aisle_two_way_ft" in layer.defaults
     }
-    # Sandy (FOLLOWUPS 53, 2026-10-07) ties at 25 as well.
+    # Sandy (FOLLOWUPS 53, 2026-10-07) tied at 25 until 2026-12-13
+    # (sandy-aisle): its one-row court takes the single-sided 22.
     assert sorted(k for k, v in widest.items() if v == max(widest.values())) == [
-        "or/clackamas/sandy",
         COUNTY,
         "or/multnomah/troutdale",
     ]
@@ -414,7 +414,10 @@ def test_the_chapter_refused_nearly_twice_what_it_kept() -> None:
     # 9 -> 10 on 2026-09-29: front_lot_line_through (FOLLOWUPS 6(i)).
     # 10 -> 11 on 2026-10-02: parking_lot_line_buffer_ft.
     # 13 -> 14 on 2026-11-08: entrance_faces_street (FOLLOWUPS 153).
-    assert len(load_rules()[COUNTY].defaults) == 14
+    # 14 -> 17 on 2026-12-13 (parallel-read-92): the parallel row of 39.6565
+    # (A)(3) and (B)(3), parking_parallel_stall_length_ft, _width_ft and
+    # parking_parallel_aisle_two_way_ft.
+    assert len(load_rules()[COUNTY].defaults) == 17
 
 
 # --- the street-widening yard (FOLLOWUPS 232, 2026-11-29) ---------------------

@@ -987,6 +987,16 @@ def test_every_document_either_claims_a_chapter_or_is_a_whole_code() -> None:
         # Washington County's Goal 5 Historic/Cultural layer description (holds-hist,
         # 2026-12-05), kept for what the layer holds: a GIS description, no sections.
         "or/washington/_unincorporated/goal5-cultural-resources.layer-description.txt",
+        # DLCD's "Where Parking Reforms Apply" (parking-cap-270, FOLLOWUPS 270,
+        # 2026-12-13), kept for which cities the climate-friendly parking rules
+        # reach: an agency's list of places, no section numbers.
+        "or/dlcd.cfec.where-parking-reforms-apply.txt",
+        # Troutdale's 2014 TSP as amended 2022 and Gresham's Comprehensive Plan
+        # Volume 2 appendices A-I (duet leads, stored whole 2026-12-13; set in the
+        # rel20 pack 2026-12-14): plans numbered by chapter, figure and appendix,
+        # not codified chapters.
+        "or/multnomah/troutdale/tsp.2014-amended-2022.txt",
+        "or/multnomah/gresham/cp.vol2.appendices-a-i.txt",
     }
     assert _doc_ids(["or/clackamas/_unincorporated/roadway.320.txt"]) == {"320"}
 

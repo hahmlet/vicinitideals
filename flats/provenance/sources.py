@@ -91,6 +91,9 @@ OFFICIAL: frozenset[str] = frozenset(
         # sends access spacing to (FOLLOWUPS 169).
         "corneliusor.gov",
         "ci.gladstone.or.us",
+        # Molalla's own site: its 2018 TSP (Ord. 2018-14), whose Figure 8 classes the
+        # streets (duet-leads-fetch).
+        "cityofmolalla.com",
         # Estacada's own site: its 2024 TSP (Ord. 2023-007), whose Figure 12
         # classes the streets EMC 16.116.030 spaces driveways by.
         "cityofestacada.org",
@@ -127,6 +130,12 @@ OFFICIAL: frozenset[str] = frozenset(
         # many districts, so only this host is named). Its Conditions of
         # Construction states the district's dead-end length (FOLLOWUPS 168).
         "cfpd.specialdistrict.org",
+        # Clean Water Services, the Washington County sewer and stormwater
+        # district. Its Board adopts the Design and Construction Standards by
+        # Resolution and Order (R&O 26-25, effective 2026-11-01); Chapters 1 and
+        # 3 are its own statement of the stream and wetland corridor (FOLLOWUPS
+        # 237; until then the Internet Archive's copy of R&O 19-22).
+        "cleanwaterservices.org",
         # State
         "oregonlegislature.gov",
         "sos.state.or.us",

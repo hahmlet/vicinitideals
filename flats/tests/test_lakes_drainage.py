@@ -89,9 +89,9 @@ def _s0(key: str) -> dict:
     (f"{TRD}#L260", "Natural lakes."),
     (f"{WV}/430.130.txt#L74", "natural lakes and springs"),
     (f"{FV}#L1048", "A protected riparian buffer of 50 feet from the top of Fairview Lake's bank"),
-    (f"{CH1}#L678", "Natural lakes, ponds, and in-stream impoundments."),
-    (f"{CH1}#L686-L687", "An off-stream recreational lake, wastewater treatment lagoon, fire pond or reservoir"),
-    (f"{CH3}#L265-L266", "Natural lakes, ponds, and in-stream"),
+    (f"{CH1}#L674", "Natural lakes, ponds, and in- stream impoundments."),
+    (f"{CH1}#L682-L683", "An off-stream recreational lake, wastewater treatment lagoon, fire pond or reservoir"),
+    (f"{CH3}#L250-L251", "Natural lakes, ponds, and in-stream"),
 ])
 def test_each_code_protects_its_lakes(ref, said) -> None:
     assert said in _quote(ref)
@@ -168,8 +168,8 @@ def test_milwaukie_and_troutdale_protect_no_intermittent_stream_under_50_acres(r
     # West Linn protects ephemeral streams.
     (f"{WL}/32.water-resource-areas.txt#L370", "Ephemeral Stream"),
     # CWS: every stream is a Sensitive Area, perennial unless shown otherwise.
-    (f"{CH1}#L674-L676", "Rivers, streams, and springs, whether flow is perennial or intermittent"),
-    (f"{CH1}#L575", "considered perennial unless determined to be intermittent"),
+    (f"{CH1}#L672-L673", "Rivers, streams, and springs, whether flow is perennial or intermittent"),
+    (f"{CH1}#L561", "considered perennial unless determined to be intermittent"),
     # Wood Village's table sends the reader to definitions not held.
     (f"{WV}/430.130.txt#L67", "Protected Water Feature Type (see definitions)"),
 ])

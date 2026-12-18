@@ -24,7 +24,7 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
-from flats.geom.corridor import STREET_CLASS, STREETS_KEY, Lines, _dataset_path, _fronted
+from flats.geom.corridor import STREET_CLASS, STREETS_KEY, Lines, _dataset_path, fronts_of
 from flats.geom.street_class import _samples, _street_label, street_key
 
 #: RLIS's TYPE and FTYPE for an alley (quadfit s1): an alley is not a street,
@@ -72,8 +72,7 @@ def line_name(edge: Sequence[Any], streets: Lines) -> str | None:
         return None
     points, own = got
     read: collections.Counter[str] = collections.Counter()
-    for p in points:
-        s = _fronted(p, own, streets)
+    for s in fronts_of(edge, points, own, streets):
         name = street_key(streets.names[s]) if s is not None else ""
         if name:
             read[name] += 1

@@ -220,15 +220,18 @@ def _lines_in(streets: Path, listed: Sequence[tuple[str, str]] = STREETS) -> lis
     )
 
 
+def _band(lines: Sequence[Any]) -> Any | None:
+    """The ground within :data:`REACH_FT` of any listed line; None for none."""
+    import shapely
+
+    return shapely.union_all(list(lines)).buffer(REACH_FT) if lines else None
+
+
 def beyond_reach(lot: Any, lines: Sequence[Any]) -> Any:
     """The part of ``lot`` more than :data:`REACH_FT` from every listed line;
     the whole lot where there is no line to measure to (conservative)."""
-    import shapely
-
-    if not lines:
-        return lot
-    band = shapely.union_all(list(lines)).buffer(REACH_FT)
-    return lot.difference(band)
+    band = _band(lines)
+    return lot if band is None else lot.difference(band)
 
 
 def named_street_column(frame: Any, streets: Path) -> list[float | None]:
@@ -294,10 +297,15 @@ def beyond_reach_column(frame: Any, streets: Path) -> list[bytes | None]:
     lines = named or []
     collectors = collector_lines() if named is not None else []
     lots = _lot_geoms(frame)
+    places = frame["jurisdiction"].tolist()
+    bands: dict[str, Any] = {}  # one per place: drawing it again for each lot was the whole cost
     for i in hit:
         if lots[i] is not None:
-            origins = _origins(frame["jurisdiction"].iloc[i], lines, collectors)
-            out[i] = shapely.to_wkb(beyond_reach(lots[i], origins))
+            place = str(places[i])
+            if place not in bands:
+                bands[place] = _band(_origins(place, lines, collectors))
+            band = bands[place]
+            out[i] = shapely.to_wkb(lots[i] if band is None else lots[i].difference(band))
     return out
 
 

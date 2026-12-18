@@ -97,6 +97,15 @@ def roads():
     return shapely.STRtree(lines), np.array(lines, dtype=object)
 
 
+@pytest.fixture(autouse=True)
+def _one_way_round(monkeypatch):
+    """These lots are about the hose to the plan as it stands; the building
+    turned the other way round (FOLLOWUPS 279) is another plan."""
+    from flats.ingest import turned
+
+    monkeypatch.setattr(turned, "TURNED", False)
+
+
 def _flags(result) -> dict[str, object]:
     return {f.code: f for f in result.flags}
 

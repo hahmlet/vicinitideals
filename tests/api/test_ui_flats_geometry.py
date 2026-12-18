@@ -232,6 +232,15 @@ def _canon(value: dict[str, object]) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"))
 
 
+def test_the_plan_draws_a_proven_side_street_drive_only_where_there_is_one() -> None:
+    geojson, drawing = _cases()["polygon"]
+    assert "drive" not in ui._plan(geojson, drawing)
+    ring = [[90, 30], [120, 30], [120, 42], [90, 42], [90, 30]]
+    plan = ui._plan(geojson, {**drawing, "lane": None, "drive": ring})
+    assert plan["lane"] == [] and len(plan["drive"]) == 1
+    assert len(plan["drive"][0].split()) == 5
+
+
 def test_outline_and_plan_geometry_golden_outputs_are_stable() -> None:
     for name, (geojson, drawing) in _cases().items():
         outline = ui._outline(geojson)

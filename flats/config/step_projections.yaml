@@ -45,6 +45,11 @@
 #             on. The row holds only where every `when` fact is measured True
 #             and every `unless` fact measured False; a fact not measured on
 #             the lot holds the row back, and its yards stay whole.
+#   leads_to: street_facing_entrance -- the row holds only for a unit that
+#             leads to one entrance on a street-facing facade, and names only
+#             the street yards (flats/rules/step_projections.py). Each door
+#             has its own unit; whether its wall faces a street is read on the
+#             drawing (flats/ingest/foundation_cap.py stair_room_of).
 #   cite:     the stored text, path under flats/provenance/docs#Lnn.
 #   quote:    the deciding words, verbatim (whitespace aside).
 #
@@ -79,6 +84,23 @@ jurisdictions:
         - "may extend into a required building setback up to 20 percent of the depth of the setback. However, the feature must be at least three feet from a lot line:"
         - "Decks, stairways, wheelchair ramps and uncovered balconies that do not meet the standards of Paragraph C.3"
         - "no more than 2-1/2 feet above the ground"
+    # Each home's own steps (Steph 2026-12-14, rulings.yaml
+    # 2026-12-14-pdx-stairs-each-entrance): "stairways ... that lead to one
+    # entrance on the street-facing facade" is one stair per entrance, so the
+    # unit at each door on a street-facing facade (33.910: a wall at 45
+    # degrees or less from a street lot line) may stand in the street setback
+    # at any height. A unit at a door on any other wall, or in a side or rear
+    # yard, keeps the rows above.
+    - id: pdx-33.110-street-entrance
+      zones: [RF, R20, R10, R7, R5, R2.5]
+      leads_to: street_facing_entrance
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+      cite: "or/multnomah/portland/33.110.txt#L628-L629,L636-L638"
+      quote:
+        - "The following minor features of a building may extend into the entire required building setbacks:"
+        - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing façade of a building are allowed to extend into the required setback from a street lot line regardless of height above ground"
     - id: pdx-33.120-low
       zones: [RM1, RM2, RM3, RM4, RX, RMP]
       up_to: "2-1/2 feet"
@@ -102,6 +124,23 @@ jurisdictions:
         - "may extend into a required building setback up to 20 percent of the depth of the setback, except as indicated. However, the feature must be at least 3 feet from a lot line"
         - "Decks, stairways, and uncovered balconies that do not meet the standard for Paragraph D.4, but only along a street lot line"
         - "no more than 2-1/2 feet above the ground"
+    # Each home's own steps (Steph 2026-12-14, rulings.yaml
+    # 2026-12-14-pdx-stairs-each-entrance): "stairways ... that lead to one
+    # entrance on the street-facing facade" is one stair per entrance, so the
+    # unit at each door on a street-facing facade (33.910: a wall at 45
+    # degrees or less from a street lot line) may stand in the street setback
+    # at any height. A unit at a door on any other wall, or in a side or rear
+    # yard, keeps the rows above (33.120.220.D.4.e).
+    - id: pdx-33.120-street-entrance
+      zones: [RM1, RM2, RM3, RM4, RX, RMP]
+      leads_to: street_facing_entrance
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+      cite: "or/multnomah/portland/33.120.txt#L1215,L1228-L1230"
+      quote:
+        - "The following minor features may extend into entire required building setbacks:"
+        - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing facade of a building are allowed to extend into the required street setbacks regardless of height above ground"
     # 33.130.215.B.3 (re-read 2026-11-30, rel15-stepfix): the 5 ft is owed
     # only "to a lot line abutting an RF - RM4 or RMP zoned lot". A street lot
     # line abuts no lot, so the front and street side take none. On the side
@@ -169,8 +208,11 @@ jurisdictions:
   # zoned lot: 5 ft at the pod's wall height (16 or more), kept here on every
   # side and rear line (no line's neighbour is read). Where the side or rear
   # setback is 0 (a line abutting OS, C, E or I) the floor takes nothing.
-  # B.4.b(2), stairs "to one entrance on the street-facing facade", is not
-  # used: each face has several doors.
+  # B.4.b(2), stairs "to one entrance on the street-facing facade": each
+  # home's own unit (Steph 2026-12-14, rulings.yaml
+  # 2026-12-14-pdx-stairs-each-entrance; was left out 2026-11-29 as one stair
+  # per building), row pdx-33.140-street-entrance. A street setback abuts no
+  # R lot, so the buffer takes nothing there. The precast unit is uncovered.
     - id: pdx-33.140-low
       zones: [EX]
       up_to: "2-1/2 feet"
@@ -198,6 +240,16 @@ jurisdictions:
         - "The following features of a building may extend into a required building setback up to 20 percent of the depth of the setback. However, except for building eaves, they may not project into the landscape buffer required by Paragraph B.2."
         - "Decks, stairways, wheelchair ramps, and uncovered balconies not meeting the standard of subparagraph B.4.b.; and"
         - "no more than 2-1/2 feet above the ground"
+    - id: pdx-33.140-street-entrance
+      zones: [EX]
+      leads_to: street_facing_entrance
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+      cite: "or/multnomah/portland/33.140.txt#L685-L687,L690-L691"
+      quote:
+        - "The following minor features of a building are allowed to extend into required building setbacks but may not project into the landscaped buffer required by Paragraph B.2:"
+        - "Uncovered stairways and wheelchair ramps that lead to one entrance on the street-facing facade of a building may fully extend into a street setback;"
 
   # The Portland pockets: PCC 33.110 as Multnomah County applies it.
   or/multnomah/_unincorporated:
@@ -226,6 +278,22 @@ jurisdictions:
         - "may extend into a required building setback up to 20 percent of the depth of the setback. However, the feature must be at least three feet from a lot line:"
         - "Decks, stairways, wheelchair ramps and uncovered balconies that do not meet the standards of Paragraph C.3"
         - "no more than 2-1/2 feet above the ground"
+    # The same sentence Portland's pdx-33.110-street-entrance reads, applied in
+    # the pockets by the coordinator's call 2026-12-14 (rulings.yaml
+    # 2026-12-14-multco-pockets-stairs-each-entrance, by analogy to Steph's
+    # 2026-12-14-pdx-stairs-each-entrance): each door's own unit. "Street-facing
+    # facade" is Title 33's own term (33.910, adopted with Title 33 for the
+    # pockets; MCC 39.2000 does not define it).
+    - id: mult-33.110-street-entrance
+      zones: [RF, R20, R10, R7, R5]
+      leads_to: street_facing_entrance
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+      cite: "or/multnomah/_unincorporated/33.110.txt#L628-L629,L636-L638"
+      quote:
+        - "The following minor features of a building may extend into the entire required building setbacks:"
+        - "However, stairways and wheelchair ramps that lead to one entrance on the street-facing façade of a building are allowed to extend into the required setback from a street lot line regardless of height above ground"
 
   # CDC 418-1.2 names stairways over 30 in only; a unit at or under 30 in
   # takes nothing here (a question for Steph, in the hand-off). Zones: those
@@ -614,9 +682,27 @@ jurisdictions:
         - "A vertical transition shall be an uncovered flight of stairs that leads to the front door or front porch of the dwelling. The stairs shall rise at least eighteen inches, and not more than eight feet,"
         - "from grade. The flight of stairs may encroach into the required front yard, and the bottom step shall be at least four feet from the front lot line."
   or/washington/sherwood:
-    # 16.60.030.A lets "open stairways" into a yard "when so placed as not to
-    # obstruct light and ventilation": a condition nothing measures, left
-    # out (cautious). The deck sentence is encoded.
+    # 16.60.030.A lets "open stairways" into every part of a required yard
+    # (no distance printed: entire) "when so placed as not to obstruct light
+    # and ventilation": a judgement left to the city, which nothing measures.
+    # Coordinator call 2026-12-13 (rulings.yaml
+    # 2026-12-13-steps-judgement-clear-objective, by analogy to Steph's
+    # 2026-10-15-clear-objective-green-flag; FOLLOWUPS 271): read only where
+    # ORS 197A.400 reaches the lot, and a unit with room only by it carries
+    # CLEAR-OBJECTIVE (GREEN with the flag). Was left out (step-setbacks,
+    # 2026-11-27); the wrong-RED sample found 2S132AB00801 red on it alone.
+    - id: sher-16.60.030.A
+      zones: all
+      judgement: "when so placed as not to obstruct light and ventilation"
+      yards:
+        front: {into: entire}
+        street_side: {into: entire}
+        side: {into: entire}
+        rear: {into: entire}
+      cite: "or/washington/sherwood/sdc.16.60.yards.txt#L22-L27"
+      quote:
+        - "Except for landscaping, every part of a required yard (also referred to as minimum setback) shall be open and unobstructed from its lowest point to the sky, except that architectural features such as awnings, fire escapes, open stairways, chimneys, or accessory structures permitted in accordance with Chapter 16.50 (Accessory Structures) may be permitted when so placed as not to obstruct light and ventilation."
+    # The deck sentence (16.50.060.A), no judgement: read everywhere.
     - id: sher-16.50.060.A
       kind: porch
       zones: all
@@ -627,6 +713,24 @@ jurisdictions:
       quote:
         - "Uncovered decks which are no more than 30 inches above grade may project into the required rear yard, but shall not be closer than five feet from the property line."
         - "Decks shall not be allowed in the required front or side yard setbacks."
+  # FDC 17.7.050.C, General Exceptions (every zone). Forest Grove was encoded
+  # 2026-12-09, after the step sweep, and had no row: its steps kept every
+  # setback whole (FOLLOWUPS 271 sweep, read 2026-12-13). C.2 names the
+  # stairs, front and rear, no distance: entire. C.1 (terraces and decks
+  # under three feet, side or rear) is the general feature and is not
+  # encoded (the specific governs, as Troutdale 5.020.B.2 over B.1). C.5's
+  # utility easement is the screen's assumed street-yard easement, applied
+  # after.
+  or/washington/forest-grove:
+    - id: fg-17.7.050.C.2
+      zones: all
+      yards:
+        front: {into: entire}
+        rear: {into: entire}
+      cite: "or/washington/forest-grove/17.7/17.7.050.txt#L11-L12,L14"
+      quote:
+        - "The following structures may project into required yards :"
+        - "Unroofed landings and stairs may project into required front or rear yards ;"
   or/clackamas/_unincorporated:
     # 903.01 leaves out HDR, RCHDR, SHD, BP, LI and GI. Every road lot line is
     # a front lot line (zdo.202 definitions#L285), so the street side reads
@@ -821,3 +925,23 @@ jurisdictions:
         - "The following architectural features may project into a required front or rear yard setback area not"
         - "more than three feet, and into a required side yard not more than two feet: cornices, eaves, canopies,"
         - "decks, sun-shades, gutters, chimneys, flues, belt courses, leaders, sills, pilasters, lintels, ornamen-"
+  # MDC 17-2.2.050.A.2, Setback Yards Exceptions (Chapter 17-2.2, every
+  # zone's lot and development standards, 17-2.2.010). Molalla was encoded
+  # 2026-12-09, after the step sweep, and had no row (FOLLOWUPS 271 sweep,
+  # read 2026-12-13). The steps are named; the condition is measured: a unit
+  # up to 30 inches (a railed unit reads as taller, file header) anywhere in
+  # any setback that leaves 36 inches to the line. "All applicable building
+  # codes are met" is the vendor unit's own (foundation.yaml doors), as
+  # Gresham 9.0901.A.1's building-code proviso is read.
+  or/clackamas/molalla:
+    - id: mol-17-2.2.050.A.2
+      zones: all
+      up_to: "30 inches"
+      yards:
+        front: {into: entire, from_line: "36 inches"}
+        street_side: {into: entire, from_line: "36 inches"}
+        side: {into: entire, from_line: "36 inches"}
+        rear: {into: entire, from_line: "36 inches"}
+      cite: "or/clackamas/molalla/17-2.2/17-2.2.050.txt#L13"
+      quote:
+        - "Porches, decks, patios, steps and similar features not exceeding 30 inches in height may encroach into setbacks, provided a minimum setback of not less than 36 inches is maintained and all applicable building codes are met."

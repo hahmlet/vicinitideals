@@ -80,7 +80,17 @@ def _t_lot(layer: str, zone: str | None, *, release: bool, stem_north: bool = Fa
         [layer], lines, [""] * len(lines), names, lines, names, [1500] * len(lines),
         [spec.rank[local]] * len(lines), key=rules.map or "",
     )
-    return ds.read_lot(_edges(100.0), [0.0], network, cmap, rules)
+    county = None
+    if rules.county_roads is not None:
+        # A city reading county roads too (Gladstone since FOLLOWUPS 263 D9):
+        # the county's map, drawing no road near the lot.
+        county_rules = ds.rules_for(rules.county_roads.rules_of)
+        far = LineString(((X0 + 5000, Y0), (X0 + 5100, Y0)))
+        county = build(
+            [rules.county_roads.rules_of], [far], [""], ["FAR RD"], lines, names, [1500] * len(lines), [0],
+            key=county_rules.map or "", access=False,
+        )
+    return ds.read_lot(_edges(100.0), [0.0], network, cmap, rules, county_map=county)
 
 
 def _text(quote: str) -> str:

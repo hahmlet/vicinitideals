@@ -50,7 +50,10 @@ def test_exempt_against_a_number_stays_ambiguous() -> None:
 
 
 @pytest.mark.parametrize("zone", ["R-6", "R-2", "MUC-1"])
-def test_oregon_city_historic_and_greenway_both_close_the_quadplex(corpus, zone) -> None:
+def test_oregon_city_historic_closes_the_quadplex_in_the_greenway(corpus, zone) -> None:
+    # The greenway closed it too until Steph 2026-12-12 made it a closer look
+    # (rulings.yaml 2026-12-12-greenway-permit-yellow-oregon-city); the
+    # historic overlay still does, alone.
     got = corpus.resolve(
         "or/clackamas/oregon-city", zone, conditions=("oregon_city_historic_overlay", "willamette_greenway_zone")
     )

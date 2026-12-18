@@ -564,7 +564,14 @@ pytestmark = pytest.mark.unit
 # 2026-12-11 (rel19 pack, FOLLOWUPS 260): Wilsonville's "split plat is the open question ...
 # Not encoded either way" comment is gone -- the 4.113 25 percent is now encoded with the
 # state override on top: 323 -> 322.
-EXPECTED ={"notes": 162, "comments": 322, "tests": 21}
+# 322 -> 323 comments on 2026-12-13 (parallel-read-92): Oregon City's 17.52.030.D.1 parallel
+# row "READ, NOT ENCODED" -- the stored OCR runs the aisle's digits apart, so the row is left
+# on the PARKING-PARALLEL-UNREAD flag until a clean copy is stored.
+# 2026-12-13 (parking-strips-36 + parking-chapters-36b, FOLLOWUPS 36): Troutdale's stale
+# "NOT ENCODED: 9.095(A)" comment is gone (-1, already encoded) and Sherwood's "READ AND NOT
+# ENCODED" comment over 16.92 Landscaping is new (+1): 322 -> 321 -> 322.
+# 2026-12-13 (rel20 pack): parallel-read-92 (+1) with parking-strips-36/-36b (-1 +1): 323.
+EXPECTED ={"notes": 162, "comments": 323, "tests": 21}
 # 312 -> 314 comments on 2026-11-29 (rel14 pack): rel14-a's +2 and rel14-c's +2 summed.
 # 311 -> 312 comments on 2026-11-29 (rel14-a): Fairview RM/TOZ's comment records Table
 # 19.30.030.A row 2's overlay maximum lot size (4,500 sq ft) as not encoded -- no field holds it.

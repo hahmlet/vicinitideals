@@ -1253,10 +1253,10 @@ defaults:
 #   net acre, on the four-townhouse-lot path, which is a subdivision (four or
 #   more lots, 16.08). In C-2, R-3 and NCR the floor is half of the density
 #   the 2,500 sq ft a dwelling allows, 8.712 du per net acre, a figure the
-#   code prints nowhere and the quote check (which wants the printed
-#   operand) cannot hold; it is left out and queued as FOLLOWUPS 53(e). A
-#   miss is a soft one anyway (16.60.070 (B): show how the site can reach the
-#   minimum later). The one-lot fourplex is neither a subdivision nor multi-family
+#   code prints nowhere: ENCODED 2026-12-13 (FOLLOWUPS 53(e)) as the printed
+#   2,500 times 0.5 on the unit-lots path, in each zone. A miss is a soft
+#   one anyway (16.60.070 (B): show how the site can reach the minimum
+#   later), held as the DENSITY-MIN flag below the yellow line. The one-lot fourplex is neither a subdivision nor multi-family
 #   (five or more units), so no minimum applies there. Net area is the lot's
 #   own area with the code's deductions held as assumed none: a LARGER area
 #   only makes the minimum harder to meet, so that is the safe side.
@@ -1375,6 +1375,43 @@ zones:
     lot_of_record_condition:
       value: per_dwelling_area
       quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
+    min_density_du_per_acre:
+      # EMC 16.60.070 (A): "Residential subdivisions and new multi-family
+      # development in the R-3, NCR, and C-2 zones must achieve a minimum
+      # density that is at least 50 percent of the maximum density permitted
+      # for the zoning district" (16.60/16.60.070.txt#L3). The fourplex on ONE
+      # lot is neither (16.08: multi-family is five or more units), so no
+      # minimum there; the four-townhouse-lot path is a subdivision and owes
+      # it. (C)(1), density regulated by minimum lot area per dwelling: net
+      # acreage times 0.50, times 43,560, divided by "the minimum land area
+      # required per dwelling for the applicable zone and housing type"
+      # (L10-L16) -- here C-2's commonwall row, 2,500 sq ft a lot.
+      # Half of one home per 2,500 sq ft is 8.712 an acre, a figure the code
+      # prints nowhere, so the row holds the printed 2,500 and the 50 percent
+      # (FOLLOWUPS 53(e), 2026-12-13). (C)(4) rounds the count half up; the
+      # screen compares densities, which flags lots from 20,000 sq ft where
+      # the rounded count first asks a fifth home at 22,500: a flag below the
+      # yellow line either way (2026-10-02-minimum-density-a-flag).
+      exempt: true
+      cite: Estacada EMC 16.60.070 (A), the minimum density binds residential subdivisions and new multi-family development only; a four-unit building on one lot is neither
+      quote: "or/clackamas/estacada/16.60/16.60.070.txt#L3"
+      variants:
+        - sqft_per_unit: 2500
+          times: 0.5
+          when: [unit_lots]
+          cite: Estacada EMC 16.60.070 (A) and (C)(1), at least 50 percent of the maximum density, the net acreage times 0.50 divided by the minimum land area per dwelling; C-2 commonwall dwellings 2,500 square feet per lot (EMC 16.32.040)
+          quote: "or/clackamas/estacada/16.32/16.32.040.txt#L9"
+          via: "or/clackamas/estacada/16.60/16.60.070.txt#L3,L10-L16"
+      measured_on:
+        fact: net_developable_area
+        cite: Estacada EMC 16.08 "Acreage, Net", the subtraction list (street dedications and private streets, environmentally constrained land, school/park/open-space tracts, steep slope in a landslide hazard area)
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L19-L33"
+        less: []
+        assumed_none:
+          - "street dedications and private streets"
+          - "environmentally constrained lands"
+          - "tracts for schools, parks or open space"
+          - "steep slope within a landslide hazard area"
     min_lot_width_ft:
       exempt: true
       cite: Estacada EMC 16.32.040, the C-2 standards print no minimum lot width
@@ -1571,6 +1608,43 @@ zones:
     lot_of_record_condition:
       value: per_dwelling_area
       quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
+    min_density_du_per_acre:
+      # EMC 16.60.070 (A): "Residential subdivisions and new multi-family
+      # development in the R-3, NCR, and C-2 zones must achieve a minimum
+      # density that is at least 50 percent of the maximum density permitted
+      # for the zoning district" (16.60/16.60.070.txt#L3). The fourplex on ONE
+      # lot is neither (16.08: multi-family is five or more units), so no
+      # minimum there; the four-townhouse-lot path is a subdivision and owes
+      # it. (C)(1), density regulated by minimum lot area per dwelling: net
+      # acreage times 0.50, times 43,560, divided by "the minimum land area
+      # required per dwelling for the applicable zone and housing type"
+      # (L10-L16) -- here R-3's commonwall row, 2,500 sq ft a lot.
+      # Half of one home per 2,500 sq ft is 8.712 an acre, a figure the code
+      # prints nowhere, so the row holds the printed 2,500 and the 50 percent
+      # (FOLLOWUPS 53(e), 2026-12-13). (C)(4) rounds the count half up; the
+      # screen compares densities, which flags lots from 20,000 sq ft where
+      # the rounded count first asks a fifth home at 22,500: a flag below the
+      # yellow line either way (2026-10-02-minimum-density-a-flag).
+      exempt: true
+      cite: Estacada EMC 16.60.070 (A), the minimum density binds residential subdivisions and new multi-family development only; a four-unit building on one lot is neither
+      quote: "or/clackamas/estacada/16.60/16.60.070.txt#L3"
+      variants:
+        - sqft_per_unit: 2500
+          times: 0.5
+          when: [unit_lots]
+          cite: Estacada EMC 16.60.070 (A) and (C)(1), at least 50 percent of the maximum density, the net acreage times 0.50 divided by the minimum land area per dwelling; R-3 commonwall dwellings 2,500 square feet per lot (EMC 16.24.040)
+          quote: "or/clackamas/estacada/16.24/16.24.040.txt#L10"
+          via: "or/clackamas/estacada/16.60/16.60.070.txt#L3,L10-L16"
+      measured_on:
+        fact: net_developable_area
+        cite: Estacada EMC 16.08 "Acreage, Net", the subtraction list (street dedications and private streets, environmentally constrained land, school/park/open-space tracts, steep slope in a landslide hazard area)
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L19-L33"
+        less: []
+        assumed_none:
+          - "street dedications and private streets"
+          - "environmentally constrained lands"
+          - "tracts for schools, parks or open space"
+          - "steep slope within a landslide hazard area"
     min_lot_width_ft:
       exempt: true
       cite: Estacada EMC 16.24.040, the R-3 standards print no minimum lot width
@@ -1794,6 +1868,43 @@ zones:
     lot_of_record_condition:
       value: per_dwelling_area
       quote: "or/clackamas/estacada/16.84/16.84.040.txt#L3-L4,L6"
+    min_density_du_per_acre:
+      # EMC 16.60.070 (A): "Residential subdivisions and new multi-family
+      # development in the R-3, NCR, and C-2 zones must achieve a minimum
+      # density that is at least 50 percent of the maximum density permitted
+      # for the zoning district" (16.60/16.60.070.txt#L3). The fourplex on ONE
+      # lot is neither (16.08: multi-family is five or more units), so no
+      # minimum there; the four-townhouse-lot path is a subdivision and owes
+      # it. (C)(1), density regulated by minimum lot area per dwelling: net
+      # acreage times 0.50, times 43,560, divided by "the minimum land area
+      # required per dwelling for the applicable zone and housing type"
+      # (L10-L16) -- here NCR's commonwall row, 2,500 sq ft a lot for the first five.
+      # Half of one home per 2,500 sq ft is 8.712 an acre, a figure the code
+      # prints nowhere, so the row holds the printed 2,500 and the 50 percent
+      # (FOLLOWUPS 53(e), 2026-12-13). (C)(4) rounds the count half up; the
+      # screen compares densities, which flags lots from 20,000 sq ft where
+      # the rounded count first asks a fifth home at 22,500: a flag below the
+      # yellow line either way (2026-10-02-minimum-density-a-flag).
+      exempt: true
+      cite: Estacada EMC 16.60.070 (A), the minimum density binds residential subdivisions and new multi-family development only; a four-unit building on one lot is neither
+      quote: "or/clackamas/estacada/16.60/16.60.070.txt#L3"
+      variants:
+        - sqft_per_unit: 2500
+          times: 0.5
+          when: [unit_lots]
+          cite: Estacada EMC 16.60.070 (A) and (C)(1), at least 50 percent of the maximum density, the net acreage times 0.50 divided by the minimum land area per dwelling; NCR commonwall dwellings 2,500 square feet per lot (EMC 16.25.050)
+          quote: "or/clackamas/estacada/16.25/16.25.050.txt#L9"
+          via: "or/clackamas/estacada/16.60/16.60.070.txt#L3,L10-L16"
+      measured_on:
+        fact: net_developable_area
+        cite: Estacada EMC 16.08 "Acreage, Net", the subtraction list (street dedications and private streets, environmentally constrained land, school/park/open-space tracts, steep slope in a landslide hazard area)
+        quote: "or/clackamas/estacada/16.08/16.08.010.txt#L19-L33"
+        less: []
+        assumed_none:
+          - "street dedications and private streets"
+          - "environmentally constrained lands"
+          - "tracts for schools, parks or open space"
+          - "steep slope within a landslide hazard area"
     min_lot_width_ft:
       exempt: true
       cite: Estacada EMC 16.25.050, the NCR standards print no minimum lot width

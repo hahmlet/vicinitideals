@@ -25,6 +25,10 @@ OPENED = {
     (MULT, "LR5"),
     (MULT, "LR10"),
     ("or/clackamas/happy-valley", "FU10"),
+    # 2026-12-13 (lane steps-allowance-271, FOLLOWUPS 271): King City is a
+    # city inside Metro; SF allows a detached house (16.84.010) and refuses
+    # the fourplex.
+    ("or/washington/king-city", "SF"),
 }
 
 #: Ruled out: a future-urbanization holding zone on county land

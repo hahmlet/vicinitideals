@@ -34,6 +34,17 @@ RULE = "or/660/660-046-0010.txt#L38-L39"
 MULT = ["portland", "gresham", "fairview", "wood_village", "multnomah_unincorporated"]
 CLACK = ["oregon_city", "wilsonville", "tualatin"]
 BOX = (-122.845, 45.42, -122.36, 45.655)
+#: Every place the state setback reaches but whose lakes and reservoirs no flag
+#: held at 100 ft or more (nhd-streams-207): the ten stream-row places but
+#: Tualatin (cws_offmap_nhd_lake, 200 ft, reservoirs too) and West Linn, plus the
+#: Metro places whose own lake flag is LakePond only.
+LAKE = [
+    "portland", "gresham", "fairview", "wood_village", "troutdale", "multnomah_unincorporated",
+    "oregon_city", "wilsonville", "west_linn", "gladstone", "happy_valley", "milwaukie",
+    "clackamas_unincorporated", "canby", "sandy", "molalla",
+]
+LAKE_BOX = (-122.845, 45.13, -122.22, 45.655)
+WATER_AREA = "or/660/660-023-0090.txt#L29"
 
 #: key -> (source it reads, buffer, places)
 ROWS = {
@@ -45,6 +56,7 @@ ROWS = {
     "state_riparian_sandy": ("nhd_flowline_sandy", 125, ["sandy"]),
     "state_riparian_molalla": ("nhd_flowline_molalla", 125, ["molalla"]),
     "state_riparian_medium_area": ("nhd_river_area", 100, ["canby", "sandy"]),
+    "state_riparian_nhd_lake": (None, 100, LAKE),
 }
 
 #: Held text that cites 0090 or its safe harbour: these places are not held.
@@ -100,3 +112,31 @@ def test_a_lot_near_a_stream_is_a_closer_look(key) -> None:
     assert inside.resource_permits == (key,)
     got = run(lot=replace(LOT, resource_permits=(key,)))
     assert got.triage is Triage.yellow and CLOSER_LOOK_RESOURCE in got.reasons
+
+
+def test_a_lake_or_pond_is_a_riparian_corridors_water_area() -> None:
+    said = " ".join(ProvenanceStore().quote(WATER_AREA).split())
+    assert "the area between the banks of a lake, pond, river" in said
+    assert "excluding man-made farm ponds" in said
+
+
+def test_the_lake_layer_is_every_lake_pond_and_reservoir_over_every_place() -> None:
+    ds = load_pipeline().datasets["overlay_state_riparian_nhd_lake"]
+    assert ds.url.endswith("/nhd/MapServer/12") and ds.geometry.value == "polygon"
+    assert ds.where == "FTYPE IN (390, 436)"  # only a farm pond is left out; NHD names none
+    assert tuple(ds.bbox_4326) == LAKE_BOX
+    sys.path.insert(0, str(ROOT / "Lot Analysis" / "quadfit"))
+    try:
+        import s0_acquire
+    finally:
+        sys.path.pop(0)
+    held = s0_acquire.PHASE2_LAYERS["overlay_state_riparian_nhd_lake"]
+    assert tuple(held["bbox"]) == LAKE_BOX and held["where"] == ds.where
+
+
+def test_every_place_the_stream_rows_reach_holds_its_lakes_at_100_ft(specs) -> None:
+    streams = {j for k, (_, _, places) in ROWS.items() if k != "state_riparian_nhd_lake" for j in places}
+    # Tualatin's lakes and reservoirs are cws_offmap_nhd_lake's, at 200 ft.
+    cws = specs["cws_offmap_nhd_lake"]
+    assert "tualatin" in cws["jurisdictions"] and cws["buffer_ft"] >= 100
+    assert streams - {"tualatin"} <= set(specs["state_riparian_nhd_lake"]["jurisdictions"])

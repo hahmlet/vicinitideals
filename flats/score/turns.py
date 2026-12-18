@@ -264,7 +264,15 @@ def fixes(shape: Shape) -> tuple[Fix, ...] | Unsearched:
     first (see the module docstring): ``(AS_DRAWN,)`` where the court needs
     none, empty where none works, :data:`UNSEARCHED` where the ledger does
     not hold the shape. A lever the ledger was not asked about is not
-    offered: a fix too few, never one too many."""
+    offered: a fix too few, never one too many.
+
+    A row of PARALLEL stalls (longer along the aisle than deep; Steph
+    2026-12-13, rulings.yaml 2026-12-13-parallel-stalls-along-back-wall) is
+    answered by its own ledger, :func:`flats.score.parallel_court.fixes`."""
+    if shape.stall_w_ft > shape.stall_d_ft:
+        from flats.score import parallel_court
+
+        return parallel_court.fixes(shape)
     held = _LEDGER.get(shape.key)
     if held is None:
         return UNSEARCHED

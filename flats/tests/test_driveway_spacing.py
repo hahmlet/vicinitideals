@@ -34,11 +34,16 @@ _TENS = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: 
 
 
 def _spelled(figure: float) -> str | None:
-    """A whole figure under 100 as a code spells it out (Forest Grove
-    17.8.130 C.4, "Twenty feet on a local street")."""
+    """A whole figure under 1,000 as a code spells it out (Forest Grove
+    17.8.130 C.4, "Twenty feet on a local street"; D.7, "Two hundred
+    seventy-five feet")."""
     n = int(figure)
-    if n != figure or not 0 <= n < 100:
+    if n != figure or not 0 <= n < 1000:
         return None
+    if n >= 100:
+        rest = n % 100
+        head = f"{_ONES[n // 100]} hundred"
+        return head if not rest else f"{head} {_spelled(rest)}"
     if n < 20:
         return _ONES[n]
     tens, ones = _TENS[n - n % 10], n % 10
@@ -564,6 +569,24 @@ def test_the_bridge_reads_beaverton_by_the_lots_zone(tmp_path, monkeypatch) -> N
     assert with_driveway_spacing(rows, None, tmp_path / "none.parquet") == 2
     # RMA takes S12's one rule; GC keeps the EDM's two.
     assert seen == {"0": 1, "1": 2}
+
+
+def test_the_bridge_hands_on_each_frontages_own_answer(tmp_path, monkeypatch) -> None:
+    """``driveway_spacing_at`` (flats.ingest.side_drive) comes back through the
+    loader with the lot's answer, and with each second reading's."""
+    at = (((0.0, 0.0, 50.0, 0.0),), ds.CLEAR, ((60.0, 25.0),))
+
+    def fake(edges, bearings, network, cmap, rules, *a, **k):
+        a[-1].append(at)
+        return ds.CLEAR, "stub"
+
+    monkeypatch.setattr(ds, "read_lot", fake)
+    sans = json.dumps({"k": {"tier": "clean", "edges": [], "front_bearings": []}})
+    rows = [_row(100.0, 200.0, TLID="A", jurisdiction="beaverton", zone="RMA", sans_drive_json=sans)]
+    assert with_driveway_spacing(rows, None, tmp_path / "none.parquet") == 1
+    assert (rows[0]["driveway_spacing"], rows[0]["driveway_spacing_at"]) == (ds.CLEAR, (at,))
+    state, why, own = rows[0]["driveway_spacing_sans"]["k"]
+    assert (state, own) == (ds.CLEAR, (at,)) and why.endswith("stub")
 
 
 def test_beaverton_s12_does_not_reach_other_zones() -> None:

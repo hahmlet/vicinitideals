@@ -32,10 +32,15 @@ Rules the pool keeps (Steph 2026-11-29, FOLLOWUPS 65):
   slot, the first copy back is kept and the second compared (a free
   cross-check: a difference fails the run).
 - **A worker that dies on a live machine costs its chunk**, which is split
-  in halves and run again; a single lot that kills its worker twice stops
-  the run naming the lot, as on one machine. Memory is admitted per machine
-  with the same rule as on 137 (:func:`flats.ingest.batch.choose`), from
-  the free memory each machine last reported.
+  in halves and run again. Ray killing a worker because its machine is
+  nearly out of memory is such a death, and the worker it picks need not be
+  the one that filled the machine. So a single lot that dies runs again on
+  the machine with the most room with no other heavy chunk beside it, and if
+  it dies there beside anything at all, once more with that machine to
+  itself; a lot that kills its worker a second time with a machine to itself
+  stops the run naming the lot. Memory is admitted per machine with the same
+  rule as on 137 (:func:`flats.ingest.batch.choose`), from the free memory
+  each machine last reported, less :data:`MACHINE_RESERVE_GB`.
 
 The scheduling here knows nothing of Ray: it talks to a backend
 (:class:`RayBackend` for the real pool, a fake in the tests) through five
@@ -54,7 +59,7 @@ import tempfile
 import time
 import traceback
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -77,6 +82,18 @@ TAIL_MIN_SECONDS = 120.0
 #: once and is written at most this often, in seconds, and when the run ends
 #: however it ends: a run that dies keeps what it learned (FOLLOWUPS 244).
 BOOK_SAVE_SECONDS = 60.0
+
+#: How often each slot is asked what it holds, what its machine has free and
+#: how far its chunk has got, in seconds (FOLLOWUPS 265): what a running
+#: chunk already holds is then not counted again as still to come.
+METER_SECONDS = 5.0
+
+#: Memory left free on each machine beside the reserve :func:`batch.reserve_for`
+#: keeps for its chunks, in GB. Ray kills a worker when its machine is 95% full
+#: (0.7 GB short of the end on a 13.65 GB laptop), so part of that reserve was
+#: never there to spend; since running memory is counted once (FOLLOWUPS 265)
+#: the laptops filled to that line (rel20, 2026-12-15: 12.97 of 13.65 GB).
+MACHINE_RESERVE_GB = 2.0
 
 #: The keys of a stamp that must equal the driver's.
 STAMP_KEYS = ("code", "packages", "python", "inputs", "format")
@@ -131,6 +148,14 @@ class Slot:
     started: float = 0.0
     #: A tail copy of a chunk another slot is running.
     copy: bool = False
+    #: What its worker holds of its own, in GB, when it last said (0 until it has).
+    rss: float = 0.0
+    #: The lots of its chunk it had finished when it last said.
+    finished: int = 0
+    #: Asked what it holds; the answer has not come back yet.
+    metering: bool = False
+    #: Another chunk ran on its machine during any part of its chunk.
+    shared: bool = False
 
 
 @dataclass
@@ -142,10 +167,14 @@ class Event:
     - ``ready``: set up; ``stamp`` and ``free_gb`` filled in.
     - ``done``: finished its chunk; ``done`` holds ``(index, records,
       timing)`` per lot and ``free_gb`` its machine's free memory after.
-    - ``died``: its worker died on a machine that is still there.
+    - ``died``: its worker died on a machine that is still there (``text``
+      says why where it is known: killed for memory).
     - ``lost``: its machine left the pool (switched off, asleep, cable out).
     - ``failed``: setting it up raised; ``text`` says why.
     - ``error``: screening a lot raised; ``text`` says why.
+    - ``memory``: the answer to :meth:`Backend.meter`; ``free_gb``, ``rss``
+      (what the worker holds of its own), ``chunk_n`` and ``finished`` (how
+      many lots of that chunk it has done) filled in where it could read them.
     """
 
     kind: str
@@ -154,6 +183,9 @@ class Event:
     done: list[tuple[int, list[dict[str, Any]], dict[str, Any]]] = field(default_factory=list)
     free_gb: float | None = None
     text: str = ""
+    rss: float | None = None
+    chunk_n: int | None = None
+    finished: int = 0
 
 
 class Backend(Protocol):
@@ -162,6 +194,11 @@ class Backend(Protocol):
         (none on a ``refused`` node); they report ``ready`` or ``failed``."""
 
     def submit(self, slot: Slot, chunk: Chunk) -> None: ...
+
+    def meter(self, slot: Slot) -> None:
+        """Ask a ready slot what it holds now; it answers with a ``memory``
+        event, busy or idle. A backend without this method is never asked, and
+        a running chunk is then weighed as holding nothing (the cautious side)."""
 
     def events(self, timeout: float) -> list[Event]: ...
 
@@ -221,6 +258,7 @@ def run_pool(
     tail_min: float = TAIL_MIN_SECONDS,
     idle_limit: float | None = 3600.0,
     book_every: float = BOOK_SAVE_SECONDS,
+    meter_every: float = METER_SECONDS,
 ) -> PoolReport:
     """Screen ``chunks`` on the pool ``backend`` offers, keeping each chunk
     with ``keep`` as :func:`batch.screen_rows` does on one machine.
@@ -234,8 +272,13 @@ def run_pool(
     waiting: list[Chunk] = list(chunks)
     slots: dict[str, Slot] = {}
     free: dict[str, float | None] = {}
+    #: The most memory each machine of the pool has reported free.
+    most_free: dict[str, float] = {}
     refused_nodes: set[str] = set()
     deaths: dict[int, int] = {}
+    #: Lots whose worker died twice, the second time beside other chunks: each
+    #: runs again with a machine to itself.
+    to_itself: set[int] = set()
     #: chunk number -> slots running it (two at the tail).
     running: dict[int, list[Slot]] = {}
     #: chunk number -> digest of the copy that was kept, for the late copy.
@@ -268,7 +311,7 @@ def run_pool(
 
     def release(slot: Slot) -> Chunk | None:
         chunk = slot.chunk
-        slot.chunk, slot.copy = None, False
+        slot.chunk, slot.copy, slot.finished = None, False, 0
         if chunk is not None:
             holders = running.get(chunk.n, [])
             if slot in holders:
@@ -290,6 +333,14 @@ def run_pool(
             return  # killed already (a refused machine, a late copy)
         if ev.free_gb is not None:
             free[slot.node] = ev.free_gb
+            most_free[slot.node] = max(most_free.get(slot.node, 0.0), ev.free_gb)
+        if ev.kind == "memory":
+            slot.metering = False
+            if ev.rss is not None:
+                slot.rss = ev.rss
+            if slot.chunk is not None and ev.chunk_n == slot.chunk.n:
+                slot.finished = max(slot.finished, ev.finished)
+            return
         if ev.kind == "ready":
             theirs = ev.stamp or {}
             slot.machine = str(theirs.get("machine", slot.machine))
@@ -297,6 +348,7 @@ def run_pool(
             if differs:
                 report.refused.setdefault(slot.machine, sorted(set(report.refused.get(slot.machine, [])) | set(differs)))
                 refused_nodes.add(slot.node)
+                most_free.pop(slot.node, None)
                 log(f"pool: REFUSED {slot.machine}: its {', '.join(differs)} differ from this run's "
                     "(sync its code and inputs; no chunk was sent to it)")
                 del slots[slot.key]
@@ -313,6 +365,7 @@ def run_pool(
         if ev.kind == "failed":
             log(f"pool: a slot on {slot.machine} could not be set up; its machine is left out:\n{ev.text}")
             refused_nodes.add(slot.node)
+            most_free.pop(slot.node, None)
             report.refused.setdefault(slot.machine, ["setup failed"])
             del slots[slot.key]
             return
@@ -321,6 +374,8 @@ def run_pool(
             raise RuntimeError(f"pool: a lot failed on {slot.machine} (chunk {chunk.n if chunk else '?'}):\n{ev.text}")
         if ev.kind == "done":
             copy = slot.copy
+            if ev.rss is not None:
+                slot.rss = ev.rss
             chunk = release(slot)
             if chunk is None:
                 return
@@ -345,39 +400,62 @@ def run_pool(
                 log(f"pool: the tail copy of chunk {chunk.n} on {slot.machine} finished first")
             return
         if ev.kind in ("died", "lost"):
+            shared = slot.shared
             chunk = release(slot)
             del slots[slot.key]
             if ev.kind == "lost":
                 report.lost += 1
+                most_free.pop(slot.node, None)
                 log(f"pool: {slot.machine} left the pool"
                     + (f"; its chunk {chunk.n} goes back in the queue" if chunk is not None else ""))
                 if chunk is not None and chunk.n not in kept and not others_running(chunk.n):
                     requeue(chunk)
                 return
             report.died += 1
+            why = f" ({ev.text})" if ev.text else ""
             if chunk is None or chunk.n in kept or others_running(chunk.n):
-                log(f"pool: a worker on {slot.machine} died between chunks")
+                log(f"pool: a worker on {slot.machine} died between chunks{why}")
                 return
             indices = [i for i, _ in chunk.items]
             if len(indices) == 1:
                 lot = indices[0]
                 deaths[lot] = deaths.get(lot, 0) + 1
                 batch.deaths.append(str(rows[lot].get("TLID")))
-                if deaths[lot] > 1:
+                if deaths[lot] > 1 and not shared:
                     raise RuntimeError(
                         f"pool: lot {lot_name(lot)} killed its worker again, running alone (killed for memory?). "
                         f"The finished chunks are in {where}; re-launch the same command to resume from them."
                     )
-                log(f"pool: a worker on {slot.machine} died screening {lot_name(lot)}; it runs again alone")
+                if deaths[lot] > 1:
+                    to_itself.add(lot)
+                log(f"pool: a worker on {slot.machine} died screening {lot_name(lot)}{why}; it runs again "
+                    + ("with a machine to itself" if lot in to_itself else "alone"))
                 requeue(chunk_of(next(numbers), indices, solo=True))
                 return
             half = len(indices) // 2
-            log(f"pool: a worker on {slot.machine} died in a chunk of {len(indices)} lots; "
+            log(f"pool: a worker on {slot.machine} died in a chunk of {len(indices)} lots{why}; "
                 "it runs again in two halves")
             requeue(chunk_of(next(numbers), indices[half:]))
             requeue(chunk_of(next(numbers), indices[:half]))
             return
         raise ValueError(f"pool: unknown event {ev.kind!r}")
+
+    def lone(chunk: Chunk) -> bool:
+        """The chunk is one lot that must have a machine to itself."""
+        return len(chunk.items) == 1 and chunk.items[0][0] in to_itself
+
+    def offered(node: str, busy: Sequence[Chunk]) -> list[int]:
+        """The waiting chunks a slot on ``node`` may start, as positions in
+        ``waiting``. A lot that died goes to the machine with the most room,
+        and one that needs a machine to itself empties that machine first."""
+        roomiest = max(most_free, key=lambda m: (most_free[m], m)) if most_free else node
+        if node == roomiest:
+            first = next((k for k, c in enumerate(waiting) if lone(c)), None)
+            if first is not None:
+                return [] if busy else [first]
+        if any(lone(c) for c in busy):
+            return []
+        return [k for k, c in enumerate(waiting) if node == roomiest or not (c.solo or lone(c))]
 
     def dispatch() -> None:
         while waiting:
@@ -385,14 +463,26 @@ def run_pool(
             if not idle:
                 return
             started = False
-            for s in idle:
-                busy = [InFlight(x.chunk.need, 0.0, x.chunk.heavy, x.chunk.solo)
-                        for x in slots.values() if x.node == s.node and x.chunk is not None]
-                k = choose(waiting, busy, free_gb=free.get(s.node))
+            for s in sorted(idle, key=lambda x: x.rss):
+                # A running chunk is weighed by what its unfinished lots may still
+                # reach less what its worker already holds: the machine's free
+                # memory has that taken off already (FOLLOWUPS 265). The idle
+                # slot's own holding counts toward the chunk it takes.
+                here = [x for x in slots.values() if x.node == s.node and x.chunk is not None]
+                busy = [replace(x.chunk.left(x.finished), rss=x.rss) for x in here]
+                # A slot still setting up has yet to take its own baseline.
+                setting_up = sum(1 for x in slots.values() if x.node == s.node and not x.ready)
+                reserve = batch_mod.reserve_for(busy) + MACHINE_RESERVE_GB + setting_up * batch_mod.NEED_BASE_GB
+                offer = offered(s.node, [x.chunk for x in here])
+                k = choose([waiting[i] for i in offer], busy, free_gb=free.get(s.node), idle_gb=s.rss,
+                           reserve_gb=reserve)
                 if k is None:
                     continue
-                chunk = waiting.pop(k)
-                s.chunk, s.started, s.copy = chunk, clock(), False
+                chunk = waiting.pop(offer[k])
+                s.chunk, s.started, s.copy, s.finished = chunk, clock(), False, 0
+                s.shared = bool(here)
+                for x in here:
+                    x.shared = True
                 running.setdefault(chunk.n, []).append(s)
                 backend.submit(s, chunk)
                 started = True
@@ -416,7 +506,8 @@ def run_pool(
             if ran >= max(tail_min, tail_factor * _expected_seconds(s.chunk, book)):
                 late.append((ran, s))
         for _, s in sorted(late, key=lambda t: -t[0]):
-            others = [x for x in idle if x.node != s.node and x.chunk is None]
+            alone = {x.node for x in slots.values() if x.chunk is not None and lone(x.chunk)}
+            others = [x for x in idle if x.node != s.node and x.chunk is None and x.node not in alone]
             if not others:
                 continue
             target = others[0]
@@ -424,6 +515,10 @@ def run_pool(
             chunk = s.chunk
             copied.add(chunk.n)
             target.chunk, target.started, target.copy = chunk, now, True
+            here = [x for x in slots.values() if x.node == target.node and x.chunk is not None and x is not target]
+            target.shared = bool(here)
+            for x in here:
+                x.shared = True
             running[chunk.n].append(target)
             report.tail_copies += 1
             log(f"pool: chunk {chunk.n} has run {now - s.started:,.0f}s on {s.machine}; "
@@ -435,7 +530,15 @@ def run_pool(
         grow()
         last_grow = clock()
         last_ready = clock()
+        last_meter = clock()
+        meter = getattr(backend, "meter", None)
         while waiting or running:
+            if meter is not None and clock() - last_meter >= meter_every:
+                for s in list(slots.values()):
+                    if s.ready and not s.metering:
+                        s.metering = True
+                        meter(s)
+                last_meter = clock()
             dispatch()
             tail()
             for ev in backend.events(poll):
@@ -476,6 +579,16 @@ def _import(path: str) -> Callable[..., Any]:
     return getattr(importlib.import_module(module), name)
 
 
+def held_gb(pid: int | str = "self") -> float:
+    """What a process holds of its own, in GB: its resident set less the pages
+    it shares (libraries, Ray's object store). 0 where it cannot be read, which
+    weighs its chunk as still to come, the cautious side."""
+    rss = batch_mod._rss_mb(pid)
+    if rss is None:
+        return 0.0
+    return max(0.0, (rss - batch_mod._shared_mb(pid)) / 1024)
+
+
 class _Screener:
     """A slot's worker, as a Ray actor (decorated in :class:`RayBackend`)."""
 
@@ -501,14 +614,27 @@ class _Screener:
         except BaseException:
             self._setup_error = traceback.format_exc()
 
+    _chunk: int | None = None
+    _finished: int = 0
+
     def hello(self) -> tuple[str | None, dict[str, Any], float | None, str]:
         import ray
 
         return self._setup_error, self._stamp, batch_mod.available_gb(), ray.get_runtime_context().get_node_id()
 
-    def screen(self, n: int, items: list[tuple[int, Mapping[str, Any]]]) -> tuple[list[Any], float | None]:
-        done = [(i, *self._screen_one(i, row)) for i, row in items]
-        return done, batch_mod.available_gb()
+    def screen(self, n: int, items: list[tuple[int, Mapping[str, Any]]]) -> tuple[list[Any], float | None, float]:
+        self._chunk, self._finished = n, 0
+        done = []
+        for i, row in items:
+            done.append((i, *self._screen_one(i, row)))
+            self._finished += 1
+        return done, batch_mod.available_gb(), held_gb()
+
+    def meter(self) -> tuple[float | None, float, int | None, int]:
+        """What this worker holds, what its machine has free, and how far its
+        chunk has got -- answered beside a running ``screen`` (its own
+        concurrency group), so the driver need not wait for the chunk."""
+        return batch_mod.available_gb(), held_gb(), self._chunk, self._finished
 
 
 class RayBackend:
@@ -531,7 +657,9 @@ class RayBackend:
         self._ray = ray
         ray.init(address=address, logging_level="WARNING", log_to_driver=False, **dict(ray_init or {}))
         self._screen = screen
-        self._actor = ray.remote(num_cpus=1, max_restarts=0, max_concurrency=1)(_Screener)
+        # One chunk at a time; `meter` answers beside it in a group of its own.
+        self._actor = ray.remote(num_cpus=1, max_restarts=0, max_concurrency=1,
+                                 concurrency_groups={"meter": 1})(_Screener)
         self._init = init
         # Sent as they are: the worker's init reads paths as Paths (``sources /
         # "manifest.json"``), and Ray pickles a Path whole (2026-12-04: str here
@@ -587,8 +715,17 @@ class RayBackend:
         handle = self._handles[slot.key]
         self._pending[handle.screen.remote(chunk.n, chunk.items)] = (slot.key, "screen")
 
+    def meter(self, slot: Slot) -> None:
+        handle = self._handles.get(slot.key)
+        if handle is not None:
+            self._pending[handle.meter.options(concurrency_group="meter").remote()] = (slot.key, "meter")
+
     def _gone(self, slot: Slot, exc: BaseException) -> str:
         text = str(exc).lower()
+        # Killed for memory, the text names the node it was on, whose state it
+        # does not tell: only asking does.
+        if isinstance(exc, self._ray.exceptions.OutOfMemoryError):
+            text = ""
         if "node" in text and ("died" in text or "dead" in text or "failed" in text):
             return "lost"
         time.sleep(0.5)
@@ -602,14 +739,26 @@ class RayBackend:
         ready, _ = ray.wait(list(self._pending), num_returns=len(self._pending), timeout=timeout)
         out: list[Event] = []
         for ref in ready:
-            key, what = self._pending.pop(ref)
+            # A dead worker's `screen` and `meter` come back together: the first
+            # of them forgets the slot and every other call it had out.
+            key, what = self._pending.pop(ref, ("", ""))
             slot = self._slots.get(key)
             if slot is None:
                 continue
             try:
                 value = ray.get(ref)
             except ray.exceptions.RayTaskError as exc:
+                if what == "meter":  # a reading that failed costs only the reading
+                    out.append(Event("memory", slot))
+                    continue
                 out.append(Event("error" if what == "screen" else "failed", slot, text=str(exc)))
+                continue
+            except ray.exceptions.OutOfMemoryError as exc:
+                # Ray killed the worker to save its machine: a worker that died on
+                # a live machine, whatever it was asked (rel20, 2026-12-15: let
+                # through, it stopped the whole run).
+                out.append(Event(self._gone(slot, exc), slot, text="killed: its machine was nearly out of memory"))
+                self.kill(slot)
                 continue
             except (ray.exceptions.RayActorError, ray.exceptions.ObjectLostError) as exc:
                 if what == "hello":
@@ -626,9 +775,12 @@ class RayBackend:
                     self.kill(slot)
                 else:
                     out.append(Event("ready", slot, stamp=theirs, free_gb=free_gb))
+            elif what == "meter":
+                free_gb, rss, chunk_n, finished = value
+                out.append(Event("memory", slot, free_gb=free_gb, rss=rss, chunk_n=chunk_n, finished=finished))
             else:
-                done, free_gb = value
-                out.append(Event("done", slot, done=done, free_gb=free_gb))
+                done, free_gb, rss = value
+                out.append(Event("done", slot, done=done, free_gb=free_gb, rss=rss))
         return out
 
     def _forget(self, key: str) -> None:

@@ -64,6 +64,18 @@ street beside a lot is still a corner there (rulings.yaml
 ``2026-12-05-private-drive-is-a-corner``). Elsewhere such a frontage stays
 unread, as any the map does not class.
 
+**Private roads read as streets** (an entry's ``private_class``; FOLLOWUPS
+247(c), lane unread-drive-2, rulings.yaml
+``2026-12-13-private-road-frontage-read-local``). Elsewhere a private road is
+a street for where the parking goes (Steph 2026-09-30, ``2026-09-30-
+private-roads``), and the driveway spacing is a rule about where the
+driveway goes. A frontage on one (:func:`chain_private`) is read as the
+entry's lowest class, the only class a street its TSP map does not draw as a
+public street can take (Tigard's map already reads PRIVATE as local), and
+spaced from every junction in reach as any frontage of that class: nothing
+is cleared that the code's local figures would not clear. Never with
+``private_roads``.
+
 A private road or drive MEETING the frontage street is a corner
 (``2026-12-05-private-drive-is-a-corner``); where neither the row nor the
 taxlot fabric measures its width, it is taken as 20 ft wide
@@ -184,6 +196,7 @@ from flats.geom.street_class import (
     CLASS_MAPS,
     ClassMap,
     ClassSpec,
+    as_drawn,
     edge_rank,
     street_key,
 )
@@ -201,6 +214,9 @@ PASS_APRON_FT = 20.0
 #: Kept off each end of a frontage on the pass bound (Tualatin 75.020(4)(c)'s
 #: 5 ft from the property line; elsewhere conservative).
 PASS_INSET_FT = 5.0
+#: A drive crosses the frontage whose line it lies this near, feet: the lot's
+#: lines are what it was drawn to, so only drafting parts them.
+SPOT_LINE_FT = 2.0
 #: A cross street's class is read on a line laid from this far along it from
 #: the intersection ...
 CROSS_FROM_FT = 20.0
@@ -305,6 +321,31 @@ END_WALK_FT = 1000.0
 
 BASES =frozenset({"centreline", "right_of_way_line", "curb_return"})
 
+#: Feet in a metre's reciprocal: a code that prints its figures in metres
+#: (Multnomah County's Design and Construction Manual, Table 1.2.5) is held
+#: as printed (``figure_m``) and read in feet (FOLLOWUPS 263).
+FT_PER_M = 1 / 0.3048
+
+
+def _figure(v: Mapping[str, Any], key: str) -> tuple[float | None, bool]:
+    """``key`` (``figure`` / ``fail_figure``) of one rule in feet, and
+    whether the code printed it in metres (``<key>_m``) rather than feet
+    (``<key>_ft``); (None, False) where neither is given."""
+    ft, m = v.get(f"{key}_ft"), v.get(f"{key}_m")
+    if ft is not None and m is not None:
+        raise ValueError(f"{key}_ft and {key}_m both given")
+    if m is not None:
+        return float(m) * FT_PER_M, True
+    return (None if ft is None else float(ft)), False
+
+
+def printed(feet: float | None, metres: bool) -> float | None:
+    """A figure as the code prints it: feet, or metres where it prints
+    metres (rounded to the millimetre the conversion strays by)."""
+    if feet is None or not metres:
+        return feet
+    return round(feet / FT_PER_M, 3)
+
 
 @dataclass(frozen=True)
 class FrontageRule:
@@ -315,6 +356,9 @@ class FrontageRule:
     cite: str
     quote: str
     quote_also: str = ""
+    #: The code prints the figure in metres (``figure_m``); ``figure_ft``
+    #: holds it converted.
+    metres: bool = False
 
 
 @dataclass(frozen=True)
@@ -339,6 +383,9 @@ class IntersectionRule:
     #: pass; this the smaller, for a miss. None: ``figure_ft`` both ways.
     fail_figure_ft: float | None = None
     fail_quote: str = ""
+    #: The code prints its figures in metres (``figure_m``,
+    #: ``fail_figure_m``); the ``_ft`` fields hold them converted.
+    metres: bool = False
 
     @property
     def fail_ft(self) -> float:
@@ -567,6 +614,17 @@ class PrivateRoads:
 
 
 @dataclass(frozen=True)
+class PrivateClass:
+    """The class a frontage on a private road or drive is read as, where the
+    entry's code does not say its rules reach only the public right-of-way
+    (``private_class``): ``word`` is the entry's lowest class, ``ruling``
+    the register entry the reading rests on."""
+
+    word: str
+    ruling: str
+
+
+@dataclass(frozen=True)
 class AcrossT:
     """Where the entry's corner rule does not reach a street meeting the
     frontage street from across it only (``across_t``; Portland TRN-10.40
@@ -664,6 +722,10 @@ class SpacingRules:
     #: frontage on a private road or drive is clear of it (Portland). None:
     #: such a frontage is unread, as any the map does not class.
     private_roads: PrivateRoads | None = None
+    #: A frontage on a private road or drive read as this class and spaced
+    #: as any (every entry but Portland); None: such a frontage is unread.
+    #: Never with ``private_roads``.
+    private_class: PrivateClass | None = None
     #: A street meeting the frontage street from across it only is no
     #: corner of the lot's (Portland, Steph 2026-12-09; Hillsboro and Oregon
     #: City, coordinator 2026-12-11; Gresham, West Linn, Gladstone, Fairview
@@ -690,21 +752,34 @@ class SpacingRules:
             out = replace(out, frontage={**out.frontage, **bar.frontage}, zone_bar=None)
         return out
 
+    @property
+    def county_roads_only(self) -> bool:
+        """An entry read on its county roads alone (Wood Village, FOLLOWUPS
+        263): the place prints no spacing of its own, so a frontage it reads
+        at a street's dead end has no rule of its own to fail, and is read
+        there without a ``street_end`` (unread only where the dead-end street
+        may be a county road, :func:`stem_on_county_road`)."""
+        return self.county_roads is not None and not (
+            self.frontage or self.intersections or self.unread or self.applies
+            or self.industrial or self.corner_hold or self.lowest_only
+            or self.t_intersection or self.signals or self.zone_relief or self.zone_bar
+        )
+
     def quotes(self) -> list[tuple[str, float | None, str]]:
         """Every ``(quote, printed figure or None, cite)`` the entry holds."""
         out: list[tuple[str, float | None, str]] = []
         for f in self.frontage.values():
-            out.append((f.quote, f.figure_ft, f.cite))
+            out.append((f.quote, printed(f.figure_ft, f.metres), f.cite))
             if f.quote_also:
                 out.append((f.quote_also, None, f.cite))
         for r in self.intersections:
-            out.append((r.quote, r.figure_ft, r.cite))
+            out.append((r.quote, printed(r.figure_ft, r.metres), r.cite))
             if r.quote_also:
                 out.append((r.quote_also, None, r.cite))
             if r.unread_cross:
                 out.append((r.unread_quote, None, r.unread_cite))
             if r.fail_figure_ft is not None:
-                out.append((r.fail_quote, r.fail_figure_ft, r.cite))
+                out.append((r.fail_quote, printed(r.fail_figure_ft, r.metres), r.cite))
         for u in self.unread.values():
             out.append((u.quote, None, u.cite))
             if u.quote_also:
@@ -780,16 +855,18 @@ class SpacingRules:
 
 
 def _frontage_rules(raw: Mapping[str, Any] | None) -> dict[str, FrontageRule]:
-    return {
-        cls: FrontageRule(
+    out: dict[str, FrontageRule] = {}
+    for cls, v in (raw or {}).items():
+        feet, metres = _figure(v, "figure")
+        out[cls] = FrontageRule(
             cls,
-            None if v.get("figure_ft") is None else float(v["figure_ft"]),
+            feet,
             str(v["cite"]),
             str(v["quote"]),
             str(v.get("quote_also") or ""),
+            metres,
         )
-        for cls, v in (raw or {}).items()
-    }
+    return out
 
 
 def _intersection_rules(layer: str, raw: Sequence[Mapping[str, Any]] | None) -> list[IntersectionRule]:
@@ -798,11 +875,17 @@ def _intersection_rules(layer: str, raw: Sequence[Mapping[str, Any]] | None) -> 
         basis = str(v["basis"])
         if basis not in BASES:
             raise ValueError(f"{layer}: unknown basis {basis!r}")
+        feet, metres = _figure(v, "figure")
+        fail_feet, fail_metres = _figure(v, "fail_figure")
+        if feet is None:
+            raise ValueError(f"{layer}: an intersection rule without a figure")
+        if fail_feet is not None and fail_metres != metres:
+            raise ValueError(f"{layer}: figure and fail_figure in different units")
         out.append(
             IntersectionRule(
                 frozenset(v["driveway_on"]),
                 frozenset(v["cross"]),
-                float(v["figure_ft"]),
+                feet,
                 basis,
                 str(v["cite"]),
                 str(v["quote"]),
@@ -810,8 +893,9 @@ def _intersection_rules(layer: str, raw: Sequence[Mapping[str, Any]] | None) -> 
                 frozenset(v.get("unread_cross") or ()),
                 str(v.get("unread_cite") or ""),
                 str(v.get("unread_quote") or ""),
-                None if v.get("fail_figure_ft") is None else float(v["fail_figure_ft"]),
+                fail_feet,
                 str(v.get("fail_quote") or ""),
+                metres,
             )
         )
         if out[-1].unread_cross and not out[-1].unread_quote:
@@ -934,8 +1018,6 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if bool(end.quote_also) != bool(end.words_also):
             raise ValueError(f"{layer}: street_end quote_also and words_also go together")
-        if county is not None:
-            raise ValueError(f"{layer}: street_end and county_roads both")
     private = None
     if raw.get("private_roads"):
         pr = raw["private_roads"]
@@ -945,6 +1027,15 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         )
         if bool(private.quote_also) != bool(private.words_also):
             raise ValueError(f"{layer}: private_roads quote_also and words_also go together")
+    private_class = None
+    if raw.get("private_class"):
+        pc = raw["private_class"]
+        private_class = PrivateClass(str(pc["class"]), str(pc["ruling"]))
+        if private is not None:
+            raise ValueError(f"{layer}: private_class and private_roads both")
+        words = set((raw.get("classes") or {}).values()) | {raw.get("unlisted")}
+        if private_class.word not in words:
+            raise ValueError(f"{layer}: private_class {private_class.word!r} is not one of the entry's classes")
     across = _across_t(raw.get("across_t"))
     return SpacingRules(
         layer=layer,
@@ -968,6 +1059,7 @@ def _parse(layer: str, raw: Mapping[str, Any]) -> SpacingRules:
         street_end=end,
         zone_bar=bar,
         private_roads=private,
+        private_class=private_class,
         across_t=across,
     )
 
@@ -1078,6 +1170,105 @@ SPACING_MAPS: dict[str, ClassSpec] = {
         traced="or/washington/hillsboro/street-class.geojson",
         serves=("or/washington/hillsboro",),
     ),
+    # Troutdale's street centreline layer ("Street Labels", City GIS layer
+    # 43: "Record of street centerlines within the City of Troutdale ...
+    # maintained and used regularly by the City", read 2026-12-12; 775
+    # lines), whose CLASS carries the TSP's functional classes (Major
+    # Arterial, Arterial, Collector, Neighborhood Collector, Local), checked
+    # line by line against the 2022-amended TSP's Figure 4-6 and corrected
+    # to it where the figure's colour differs (FOLLOWUPS 263 D9; the file's
+    # ``source`` and each line's ``layer_class`` / ``fig_2022`` say how; a
+    # line the figure colours two ways is "Undrawn", ranking nothing). Held
+    # in the repository (``traced``), so the bound needs no fetch. Every
+    # line is classed: a street it has no line for reads local only where
+    # Metro and OpenStreetMap agree (the entry's ``unlisted_quiet``), else
+    # unread (FOLLOWUPS 263).
+    "street_class_troutdale": ClassSpec(
+        field="class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Neighborhood Collector": 1, "Collector": 2, "Arterial": 3, "Major Arterial": 4},
+        access=False,
+        traced="or/multnomah/troutdale/street-class.geojson",
+        serves=("or/multnomah/troutdale",),
+    ),
+    # Molalla's 2018 TSP Figure 8, Functional Classification Plan (Ord.
+    # 2018-14; tsp.2018.txt#L2569-L2580: "Figure 8 illustrates functional
+    # classification plan for all existing streets", Table 13 "All remaining
+    # streets" Local), a vector map traced onto Metro's centrelines (the
+    # file's ``source`` says how; FOLLOWUPS 263 D9). It draws local streets
+    # too: a line it leaves out entirely reads local only where Metro and
+    # OpenStreetMap both say so (``unlisted``, Table 13's catch-all and the
+    # 2026-10-09 quiet-street ruling). "Undrawn" (a line the figure strokes
+    # two ways, or grey on a busier Metro type) and "Private" rank nothing:
+    # unread, never local.
+    "street_class_molalla": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Neighborhood Street": 1, "Minor Collector": 2, "Major Collector": 3, "Arterial": 4},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/molalla/street-class.geojson",
+        serves=("or/clackamas/molalla",),
+    ),
+    # Gladstone's 2017 TSP Figure 9, Functional Classification (a vector
+    # map), traced onto Metro's centrelines (FOLLOWUPS 263 D9). Its classes
+    # are Freeway (I-205, "Interstate Hwy"), Arterial, Collector and Local;
+    # McLoughlin Blvd (99E) is drawn as a "District Hwy". Neither highway
+    # ranks (the state's road: unread), nor do "Undrawn" (stroked two ways,
+    # or grey on a busier Metro type) and "Private". The figure draws local
+    # streets; a line it leaves out entirely reads local only where Metro
+    # and OpenStreetMap both say so (``unlisted``, the 2026-10-09 quiet-
+    # street ruling), as the county map it replaces was read.
+    "street_class_gladstone": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Collector": 2, "Arterial": 3},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/gladstone/street-class.geojson",
+        serves=("or/clackamas/gladstone",),
+    ),
+    # Sandy's 2023 TSP Figure 13, Functional Classification (the stored
+    # tsp.2023 text; the classes are Principal Arterial, Minor Arterial,
+    # Collector and Local), as the transit-street trace of the same figure
+    # holds its coloured lines (or/clackamas/sandy/transit-streets.geojson,
+    # lane clack-gaps; the file's ``source`` says how). It colours the
+    # busier classes only; a street it leaves out reads local only where
+    # Metro and OpenStreetMap both say so (``unlisted``). "Undrawn" (a line
+    # partly coloured, or beside a coloured stroke) ranks nothing.
+    "street_class_sandy": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Collector": 2, "Minor Arterial": 3, "Principal Arterial": 4},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/sandy/street-class.geojson",
+        serves=("or/clackamas/sandy",),
+    ),
+    # Forest Grove's TSP Figure 8-1 (Ord. 2014-03 as Ord. 2022-05 amended
+    # it), the same trace the dedication reads unranked
+    # (``street_row_forest_grove``), ranked here for the driveway spacing
+    # alone, as Canby's traced figure is (fg-holds-2, 2026-12-14). Only a
+    # busier class than local ranks, so a ranked line can only bar a frontage
+    # (17.8.130 D) or be the cross street C measures from; it never reads a
+    # street local. Partly drawn lines, Table 3-6 names and the county map's
+    # own lines (County ...) rank nothing: unread. A street the trace leaves
+    # out reads local only where Metro and OpenStreetMap both say so
+    # (``unlisted``; 2026-10-09-quiet-street-both-agree), as before.
+    "street_class_forest_grove": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Neighborhood Route": 1, "Collector": 2, "Arterial": 3, "Principal Arterial": 4},
+        unlisted=0,
+        access=False,
+        traced="or/washington/forest-grove/street-class.geojson",
+        serves=("or/washington/forest-grove",),
+    ),
 }
 
 
@@ -1115,7 +1306,7 @@ def map_for(rules: SpacingRules, cmap: ClassMap | None, zone: str | None) -> Cla
     q = rules.quiet_unlisted
     if cmap is None or q is None or str(zone or "") not in q.held_zones:
         return cmap
-    return replace(cmap, unlisted=None)
+    return as_drawn(cmap)
 
 
 def wanted_maps(rules: Mapping[str, SpacingRules] | None = None) -> tuple[str, ...]:
@@ -1336,7 +1527,7 @@ def chain_private(chain: Sequence[Edge], cmap: ClassMap | None) -> bool:
     if cmap is None or cmap.by_name or not cmap.types:
         return False
     from flats.geom.dedication import PRIVATE_TYPES
-    from flats.geom.street_class import _beside, _samples
+    from flats.geom.street_class import _beside_each, _samples
 
     corner = corner_pieces(chain)
     read = False
@@ -1347,8 +1538,7 @@ def chain_private(chain: Sequence[Edge], cmap: ClassMap | None) -> bool:
         if got is None:
             return False
         points, own = got
-        for p in points:
-            s, lines = _beside(p, own, cmap)
+        for s, lines in _beside_each(points, own, cmap):
             if s is None or lines or cmap.types[s] not in PRIVATE_TYPES:
                 return False
         read = True
@@ -1658,6 +1848,69 @@ def _allowance(basis: str, half_width: float) -> float:
     return half_width + CURB_RETURN_ALLOWANCE_FT
 
 
+#: One frontage as the code's spacing reads it (:func:`read_lot`'s
+#: ``each``): its street lines in order, its answer, and the intersections a
+#: driveway there keeps off -- ``(station along those lines, feet from it the
+#: driveway's near side stands at least)`` -- or None where they were not
+#: read, so no spot on it is known to clear.
+FrontageAt = tuple[
+    tuple[tuple[float, float, float, float], ...], str, "tuple[tuple[float, float], ...] | None"
+]
+
+
+def chain_needs(
+    junctions: Sequence[tuple[Any, ...]], on: str, rules: SpacingRules
+) -> tuple[tuple[int, float, float], ...]:
+    """``(junction, station, feet)`` for each distance a driveway on a
+    frontage of class ``on`` must keep to pass: the figure with its basis'
+    allowance (:func:`_allowance`), and :data:`UNREAD_CROSS_REACH_FT` beside
+    a cross street whose added rule nothing measures (never cleared within
+    reach, never failed on). The distances :func:`chain_answer` clears a
+    frontage on."""
+    out: list[tuple[int, float, float]] = []
+    for k, junction in enumerate(junctions):
+        station, half_width, cross = junction[0], junction[1], junction[2]
+        signalized = junction[3] if len(junction) > 3 else None
+        for r in rules.intersections:
+            if on not in r.on:
+                continue
+            pass_ft = r.figure_ft
+            if r.fail_figure_ft is not None and signalized is False:
+                pass_ft = r.fail_figure_ft
+            if cross is None or cross in r.cross:
+                out.append((k, station, pass_ft + _allowance(r.basis, half_width)))
+            if r.unread_cross and (cross is None or cross in r.unread_cross):
+                out.append((k, station, UNREAD_CROSS_REACH_FT + _allowance(r.basis, half_width)))
+    return tuple(out)
+
+
+def spot_clear(each: Sequence[FrontageAt], at: tuple[float, float], width_ft: float) -> bool:
+    """Whether a drive ``width_ft`` wide, centred where it crosses the lot
+    line at ``at``, keeps every distance its own frontage's spacing asks:
+    the frontage ``at`` lies on answers :data:`CLEAR` (the street the code
+    lets the drive use among them, :func:`read_lot`), and the drive stands
+    off each of its intersections. False where that frontage was not read.
+    The relief at the top of a "T" is not taken: stricter, never laxer."""
+    from shapely.geometry import LineString, Point
+
+    best: tuple[float, FrontageAt, Any] | None = None
+    for got in each:
+        lines = got[0]
+        if not lines:
+            continue
+        path = LineString([(lines[0][0], lines[0][1]), *((x2, y2) for _, _, x2, y2 in lines)])
+        off = path.distance(Point(at))
+        if best is None or off < best[0]:
+            best = (off, got, path)
+    if best is None or best[0] > SPOT_LINE_FT:
+        return False
+    _, (_, answer, needs), path = best
+    if answer != CLEAR or needs is None:
+        return False
+    here = path.project(Point(at))
+    return all(abs(here - station) - width_ft / 2.0 >= feet - 1e-6 for station, feet in needs)
+
+
 def chain_answer(
     length: float,
     junctions: Sequence[tuple[Any, ...]],
@@ -1682,23 +1935,17 @@ def chain_answer(
     inset = PASS_INSET_FT if length >= PASS_APRON_FT + 2 * PASS_INSET_FT else 0.0
     if width <= 0:
         return UNREAD
-    passing: list[tuple[int, float, float]] = []
+    passing = chain_needs(junctions, on, rules)
     failing: list[tuple[float, float]] = []
-    for k, junction in enumerate(junctions):
-        station, half_width, cross = junction[0], junction[1], junction[2]
+    for junction in junctions:
+        station, cross = junction[0], junction[2]
         signalized = junction[3] if len(junction) > 3 else None
         for r in applying:
-            pass_ft, fail_ft = r.figure_ft, r.fail_ft
+            fail_ft = r.fail_ft
             if r.fail_figure_ft is not None and signalized is not None:
-                pass_ft = fail_ft = r.figure_ft if signalized else r.fail_figure_ft
-            if cross is None or cross in r.cross:
-                passing.append((k, station, pass_ft + _allowance(r.basis, half_width)))
+                fail_ft = r.figure_ft if signalized else r.fail_figure_ft
             if cross is not None and cross in r.cross:
                 failing.append((station, fail_ft))
-            # A rule the code adds beside a busier cross street and nothing
-            # measures: never cleared within reach, never failed on.
-            if r.unread_cross and (cross is None or cross in r.unread_cross):
-                passing.append((k, station, UNREAD_CROSS_REACH_FT + _allowance(r.basis, half_width)))
     if not passing:
         return CLEAR
     events = [(st, al) for _, st, al in passing]
@@ -1738,6 +1985,7 @@ def read_lot(
     county_map: ClassMap | None = None,
     fabric: Fabric | None = None,
     ends: StreetEnds | None = None,
+    each: list[FrontageAt] | None = None,
 ) -> tuple[str, str]:
     """``(answer, why)`` for one lot: :data:`CLEAR`, :data:`BLOCKED` or
     :data:`UNREAD`, and a short account per frontage. ``industrial`` says
@@ -1754,13 +2002,28 @@ def read_lot(
     class no line beside it reads, facing a public street's dead end, takes
     the dead-end street's class and is spaced from the intersections in
     reach (:func:`end_reading`, :func:`end_answer`); only on an entry whose
-    ``street_end`` quotes what its code measures from (never Canby's, whose
-    ``county_roads`` would ask whether the dead-end street is a county
-    road)."""
+    ``street_end`` quotes what its code measures from, or that holds no
+    rule of its own beside its county roads (:attr:`SpacingRules.county_roads_only`). On an entry with
+    ``county_roads`` such a frontage is unread wherever the dead-end street
+    may be a county road (:func:`stem_on_county_road`): the county's rules
+    at a street end are not read. ``each``, where given, takes every
+    frontage on its own (:data:`FrontageAt`), in the lot's order, for a
+    drive whose spot is known (:func:`spot_clear`); left empty where the lot
+    answers before its frontages are read one by one."""
     chains = frontage_chains(edges_json, bearings)
     if not chains:
         return UNREAD, "no street frontage read"
     classes = [chain_class(c, cmap, rules) for c in chains]
+    # A frontage on a private road or drive, read as the entry's lowest
+    # class and spaced as any (``private_class``; 2026-09-30-private-roads:
+    # a private road is a street for where the parking goes). Read before
+    # the industrial test, which then holds it where it may be industrial.
+    private_read: set[int] = set()
+    if rules.private_class is not None and None in classes:
+        for i, (chain, cls) in enumerate(zip(chains, classes)):
+            if cls is None and chain_private(chain, cmap):
+                classes[i] = rules.private_class.word
+                private_read.add(i)
     maybe_industrial: set[int] = set()
     if rules.industrial is not None:
         reach = industrial or NO_INDUSTRIAL_READ
@@ -1781,7 +2044,7 @@ def read_lot(
     at_end: dict[int, EndReading] = {}
     if (
         ends is not None and fabric is not None and network is not None and cmap is not None
-        and rules.street_end is not None and None in classes
+        and (rules.street_end is not None or rules.county_roads_only) and None in classes
     ):
         lot = _lot_ring(edges_json)
         for i, (chain, cls) in enumerate(zip(chains, classes)):
@@ -1795,29 +2058,78 @@ def read_lot(
         if len(chains) < 2:
             return CLEAR, "one street frontage: the code's spacing does not reach the pod"
         if any(c is not None and c not in rules.applies.busy for c in classes):
+            if each is not None:
+                each.extend(
+                    (
+                        tuple((e.x1, e.y1, e.x2, e.y2) for e in chain),
+                        UNREAD if c is None else BLOCKED if c in rules.applies.busy else CLEAR,
+                        (),
+                    )
+                    for chain, c in zip(chains, classes)
+                )
+            if not any(
+                c is not None and c not in rules.applies.busy
+                for i, c in enumerate(classes) if i not in private_read
+            ):
+                return CLEAR, (
+                    "a frontage is on a private road, not a collector or arterial "
+                    f"({rules.private_class.ruling})"  # type: ignore[union-attr]
+                )
             return CLEAR, "a frontage is not a collector or arterial"
         if None in classes:
             return UNREAD, "a frontage's street class is not read"
         return BLOCKED, "every frontage is a collector or arterial: " + ", ".join(sorted(set(classes)))  # type: ignore[arg-type]
     answers: list[str] = []
     why: list[str] = []
+    needs_of: list[list[tuple[float, float]] | None] = []
     county_rules = rules_for(rules.county_roads.rules_of) if rules.county_roads is not None else None
     for i, (chain, cls) in enumerate(zip(chains, classes)):
+        needs: list[tuple[float, float]] | None = []
         if i in private:
             got, said = CLEAR, "private road or drive: no driveway cut into a public street"
         elif cls is None:
             got, said = UNREAD, ("may be an industrial street" if i in maybe_industrial else "street class not read")
         elif i in at_end:
+            needs = None
             got, said = end_answer(chain, at_end[i], network, ends, cmap, rules, half_widths, industrial)  # type: ignore[arg-type]
         else:
             got, said = _chain_reading(
-                chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends
+                chain, cls, network, cmap, rules, half_widths, industrial, signals, widths, fabric, ends,
+                needs=needs,
             )
+            if i in private_read:
+                said = f"private road or drive read as {cls} ({rules.private_class.ruling}): {said}"  # type: ignore[union-attr]
         if rules.county_roads is not None:
-            got, said = _with_county_road(chain, got, said, network, county_map, county_rules, half_widths, fabric)
+            got, said = _with_county_road(
+                chain, got, said, network, county_map, county_rules, half_widths, fabric, needs=needs
+            )
+            # A frontage read at a dead end whose street may be the county's:
+            # the county's rules at a street end are not read (FOLLOWUPS 263).
+            if i in at_end and got != BLOCKED and (
+                county_map is None or stem_on_county_road(at_end[i], network, county_map)
+            ):
+                got, said = UNREAD, said + "; the dead-end street may be a county road"
         answers.append(got)
         why.append(said)
+        needs_of.append(needs)
     text = "; ".join(why)
+
+    def told(kept: Sequence[int], *, held: bool = False) -> None:
+        """Each frontage into ``each``: one the code gives no drive reads
+        blocked, and every one unread where the whole lot is held."""
+        if each is None:
+            return
+        for i, chain in enumerate(chains):
+            answer = UNREAD if held else finals[i] if i in kept else BLOCKED
+            found = needs_of[i]
+            each.append((
+                tuple((e.x1, e.y1, e.x2, e.y2) for e in chain),
+                answer,
+                None if found is None else tuple(found),
+            ))
+
+    finals = list(answers)
+    kept: Sequence[int] = range(len(chains))
     public = [i for i in range(len(chains)) if i not in private]
     if rules.lowest_only is not None and len(public) >= 2:
         # The lowest-classified street is chosen among the public frontages
@@ -1825,9 +2137,11 @@ def read_lot(
         # no driveway permit and stays open beside them.
         allowed = lowest_frontages([classes[i] for i in public], rules.lowest_only)
         if allowed is None and not private:
+            told((), held=True)
             return UNREAD, text + "; lowest-classified frontage not read"
         keep = sorted(private) if allowed is None else sorted({public[k] for k in allowed} | private)
         answers = [answers[i] for i in keep]
+        kept = keep
         text += (
             "; lowest-classified public frontage not read"
             if allowed is None
@@ -1836,7 +2150,9 @@ def read_lot(
     if CLEAR in answers and rules.corner_hold is not None and len(bearings) >= 2:
         # Two street directions: a corner (or a bend that may be one). The
         # code's controlled-intersection rule is not measured; held by ruling.
+        told((), held=True)
         return UNREAD, text + f"; corner lot: {rules.corner_hold.cite} (ruling {rules.corner_hold.ruling})"
+    told(kept)
     if CLEAR in answers:
         return CLEAR, text
     if all(a == BLOCKED for a in answers):
@@ -1872,8 +2188,10 @@ def _chain_reading(
     widths: Any | None,
     fabric: Fabric | None = None,
     ends: StreetEnds | None = None,
+    needs: list[tuple[float, float]] | None = None,
 ) -> tuple[str, str]:
-    """``(answer, why)`` for one frontage chain whose street reads ``cls``.
+    """``(answer, why)`` for one frontage chain whose street reads ``cls``;
+    ``needs`` takes the distances a drive on it keeps (:func:`chain_needs`).
 
     Each cross street's half right-of-way is the row's measured one where it
     holds the street's name, else the taxlot fabric's reading
@@ -1930,6 +2248,8 @@ def _chain_reading(
             half = lot_half_width(chain, j.station, half)
         junctions.append((j.station, half, cross, signalized, t_half))
     got = chain_answer(length, junctions, cls, rules)
+    if needs is not None:
+        needs.extend((station, feet) for _, station, feet in chain_needs(junctions, cls, rules))
     said = f"{cls}: {got} ({len(junctions)} intersection(s) in reach)"
     if across:
         said += f"; {across} street(s) meeting from across, no corner of the lot's (ruling {rules.across_t.ruling})"  # type: ignore[union-attr]
@@ -1944,7 +2264,7 @@ def on_county_road(chain: Sequence[Edge], county_map: ClassMap) -> bool:
     """True where a line of ``chain`` (off its rounded corners) has a line of
     the county's inventory map abreast at any sample point: its street is a
     county road (the map draws county roads only)."""
-    from flats.geom.street_class import _beside, _samples
+    from flats.geom.street_class import _beside_each, _samples
 
     corner = corner_pieces(chain)
     for k, e in enumerate(chain):
@@ -1954,8 +2274,28 @@ def on_county_road(chain: Sequence[Edge], county_map: ClassMap) -> bool:
         if got is None:
             continue
         points, own = got
-        if any(_beside(p, own, county_map)[1] for p in points):
+        if any(lines for _, lines in _beside_each(points, own, county_map)):
             return True
+    return False
+
+
+def stem_on_county_road(reading: EndReading, network: StreetNetwork | None, county_map: ClassMap) -> bool:
+    """Whether the street a dead-end frontage is read by (``reading.stem``,
+    back to its first intersection) may be a county road: a line of the
+    county's map within :data:`~flats.geom.corridor.COINCIDE_FT` of it at any
+    tenth along it (the lines meeting at its far end are caught too, on a
+    short stem: a county road there reads True, the cautious side). True
+    where the network is missing."""
+    from flats.geom.corridor import COINCIDE_FT
+
+    if network is None:
+        return True
+    for i in reading.stem:
+        geom = network.geoms[i]
+        for k in range(1, 10):
+            point = geom.interpolate(k / 10, normalized=True)
+            if any(county_map.lines.lines[j].distance(point) <= COINCIDE_FT for j in county_map.lines.near(point, COINCIDE_FT)):
+                return True
     return False
 
 
@@ -1968,6 +2308,7 @@ def _with_county_road(
     county_rules: SpacingRules | None,
     half_widths: Mapping[str, float] | None,
     fabric: Fabric | None = None,
+    needs: list[tuple[float, float]] | None = None,
 ) -> tuple[str, str]:
     """One frontage's city answer ``got`` made the stricter of it and the
     county's, where its street is a county road (:class:`CountyRoads`)."""
@@ -1976,10 +2317,10 @@ def _with_county_road(
     if not on_county_road(chain, county_map):
         return got, said
     # The county class of the road itself, never the undrawn-street reading.
-    cls = chain_class(chain, replace(county_map, unlisted=None), county_rules)
+    cls = chain_class(chain, as_drawn(county_map), county_rules)
     if cls is None:
         return UNREAD, said + "; county road: class not read"
-    c_got, c_said = _chain_reading(chain, cls, network, county_map, county_rules, half_widths, None, None, None, fabric)
+    c_got, c_said = _chain_reading(chain, cls, network, county_map, county_rules, half_widths, None, None, None, fabric, needs=needs)
     worse = c_got if _STRICTNESS[c_got] > _STRICTNESS[got] else got
     return worse, f"{said}; county road ({county_rules.layer}) {c_said}"
 
@@ -2226,12 +2567,15 @@ def _end_opens_onto(
     """Whether the straight run from ``end`` to the nearest point of each of
     ``lines`` crosses no lot (the subject's own included) for more than
     :data:`END_OPEN_CROSS_FT`: the end opens onto those lines over open
-    ground (the street's own land)."""
+    ground (the street's own land). An end drawn inside the lot no deeper
+    than that (a centreline run a foot or two past the lot line it ends
+    on) is read as on the line; any deeper, the street is not plainly
+    ending against the lot."""
     from shapely.geometry import LineString, Point
     from shapely.ops import nearest_points
 
     at = Point(end)
-    if lot.contains(at):
+    if lot.contains(at) and lot.exterior.distance(at) > END_OPEN_CROSS_FT:
         return False
     for line in lines:
         foot = nearest_points(line, at)[0]
@@ -2337,12 +2681,38 @@ def _stem_rank(stem: Any, cmap: ClassMap) -> int | None:
     """The dead-end street's class rank, read as a cross street's is
     (:func:`cross_class`): on lines laid :data:`CROSS_OFFSET_FT` off it, both
     sides, from :data:`CROSS_FROM_FT` to :data:`CROSS_TO_FT` back from the
-    end; the busier reading, None where either reads nothing."""
+    end; the busier reading, None where either reads nothing.
+
+    Where that first stretch reads nothing (a map drawn short of a
+    cul-de-sac's bulb, or bending into it), the same reading is taken on the
+    next stretches back, each as long, while one ends at least
+    :data:`CROSS_FROM_FT` short of the stem's far end (its first
+    intersection, whose cross street must not be read in its place). Every
+    stretch read counts and the busiest is kept; None where none reads."""
+    first = _stretch_rank(stem, CROSS_FROM_FT, CROSS_TO_FT, cmap)
+    if first is not None:
+        return first
     length = float(stem.length)
-    if length < CROSS_FROM_FT + MIN_READ_EDGE_FT:
+    step = CROSS_TO_FT - CROSS_FROM_FT
+    got: list[int] = []
+    start = CROSS_TO_FT
+    while start + step <= length - CROSS_FROM_FT:
+        rank = _stretch_rank(stem, start, start + step, cmap)
+        if rank is not None:
+            got.append(rank)
+        start += step
+    return max(got) if got else None
+
+
+def _stretch_rank(stem: Any, start: float, stop: float, cmap: ClassMap) -> int | None:
+    """One stretch of the dead-end street, ``start`` to ``stop`` back from
+    its end, read on lines laid :data:`CROSS_OFFSET_FT` off it both sides:
+    the busier reading, None where either reads nothing."""
+    length = float(stem.length)
+    if length < start + MIN_READ_EDGE_FT:
         return None
-    pa = stem.interpolate(CROSS_FROM_FT)
-    pb = stem.interpolate(min(CROSS_TO_FT, length))
+    pa = stem.interpolate(start)
+    pb = stem.interpolate(min(stop, length))
     dx, dy = pb.x - pa.x, pb.y - pa.y
     run = math.hypot(dx, dy)
     if run < MIN_READ_EDGE_FT:
@@ -2511,18 +2881,98 @@ def end_answer(
                 if p.geom_type == "Point":
                     points.append(((float(p.x), float(p.y)), (other,)))
     nearest: float | None = None
+    short: str | None = None
+    held: list[tuple[Any, float]] = []
     for point, lines in points:
         others = [i for i in lines if i not in reading.stem]
         cross = cross_class(network, others, point, cmap, rules, industrial) if others else None
         d = float(Point(point).distance(front))
-        if d < need(cross):
-            return UNREAD, (
+        held.append((Point(point), need(cross)))
+        if d < need(cross) and short is None:
+            short = (
                 f"{cls} at a street end: an intersection {d:.0f} ft from the frontage, inside "
                 f"{need(cross):.0f} ft"
             )
         nearest = d if nearest is None else min(nearest, d)
+    if short is not None:
+        at_end = [
+            e.length_ft < MIN_READ_EDGE_FT
+            or (cmap is not None and line_rank((e.x1, e.y1, e.x2, e.y2), cmap) is None)
+            for e in chain
+        ]
+        at = end_apron(chain, held, at_end) if cmap is not None else None
+        if at is None:
+            return UNREAD, short
+        return CLEAR, (
+            f"{cls} at a street end: clear for an apron {at:.0f} ft along the frontage "
+            f"(nearest intersection {nearest:.0f} ft from the frontage; {reach:.0f} ft needed at most)"
+        )
     far = "no intersection" if nearest is None else f"nearest intersection {nearest:.0f} ft"
     return CLEAR, f"{cls} at a street end: clear ({far}; {reach:.0f} ft needed at most)"
+
+
+#: Contiguous lines of a frontage meet within this (rounding in the edge
+#: list); a gap wider and no apron is placed on it. Not a code figure.
+APRON_JOIN_FT = 0.5
+#: Apron placements are tried this far apart along a frontage at a street
+#: end. Not a code figure.
+APRON_STEP_FT = 1.0
+
+
+def end_apron(
+    chain: Sequence[Edge], held: Sequence[tuple[Any, float]], at_end: Sequence[bool] | None = None
+) -> float | None:
+    """Where on a frontage at a street end an apron clears every
+    intersection (:func:`end_answer`): the station of its near edge, None
+    where none does. ``at_end`` marks the frontage's lines an apron may sit
+    on (those that read no class of their own, so face the street's end, and
+    those too short to read); None, every line. A line beside a street the
+    map classes is that street's frontage, and its driveway is that
+    street's question (Portland's lowest-classified street among them), so
+    no apron is placed on it here.
+
+    The apron is placed as :func:`chain_answer` places one (:data:`PASS_APRON_FT`
+    wide, cut to the frontage less :data:`PASS_INSET_FT` at each end where
+    shorter, kept that far in from each end where it fits), at every
+    :data:`APRON_STEP_FT` along the frontage, and every intersection must lie
+    at least its figure (``held``: the point and the distance it needs) from
+    every point of the apron, in a straight line, which is never longer than
+    the distance along the street the codes measure. None also where the
+    frontage's lines do not join end to end."""
+    from shapely.geometry import LineString
+    from shapely.ops import substring
+
+    if not chain:
+        return None
+    for a, b in zip(chain, chain[1:]):
+        if math.hypot(a.x2 - b.x1, a.y2 - b.y1) > APRON_JOIN_FT:
+            return None
+    line = LineString([(chain[0].x1, chain[0].y1), *((e.x2, e.y2) for e in chain)])
+    length = float(line.length)
+    width = min(PASS_APRON_FT, max(length - 2 * PASS_INSET_FT, 0.0))
+    inset = PASS_INSET_FT if length >= PASS_APRON_FT + 2 * PASS_INSET_FT else 0.0
+    if width <= 0:
+        return None
+    spans: list[list[float]] = []
+    run = 0.0
+    for k, e in enumerate(chain):
+        nxt = run + math.hypot(e.x2 - e.x1, e.y2 - e.y1)
+        if at_end is None or at_end[k]:
+            if spans and abs(spans[-1][1] - run) < 1e-6:
+                spans[-1][1] = nxt
+            else:
+                spans.append([run, nxt])
+        run = nxt
+    start = inset
+    while start + width <= length - inset + 1e-6:
+        if not any(a - 1e-6 <= start and start + width <= b + 1e-6 for a, b in spans):
+            start += APRON_STEP_FT
+            continue
+        apron = substring(line, start, start + width)
+        if all(float(apron.distance(p)) >= need for p, need in held):
+            return start
+        start += APRON_STEP_FT
+    return None
 
 
 def load_signals(sources: Path, spec: Signals | str) -> SignalPoints | None:
