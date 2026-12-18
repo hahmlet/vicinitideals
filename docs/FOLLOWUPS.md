@@ -105,6 +105,7 @@ the full one.)
 (rel10 through rel20b are on main; rel19 is LIVE as run 146 and rel20b as run 148 (main 0491f03ff). rel21 is packed on flats/rel21, rel21b scanning (item 246). Unmerged lane: flats/set-access .. set-access-3 (item 145), not in any release.)
 
 ### 1c. The rest, most urgent first (dated items first)
+294. [Claude] [Steph: two confirms] [scan: maybe] **Open tails carried from items closed at rel20b (257, 194, 260)** -- Gresham boundary confirm, ~40 street-class lost greens never read, Wilsonville C1 confirm. [file](followups/294-tails-from-closed-items.md)
 
 86. [Claude] [Steph: (B) unattributed rulings] [scan: NO] **Agents could not recall a property ruling** -- A, B, C1, C2 merged and live (CI1 live in run 124); Hillsboro SCR now in the register (2026-11-09-hillsboro-scr-side-max-both); (B) leftovers (Tigard MUR, Portland total-turn, Milwaukie aisle) wait on Steph; RICAP MP5/MP4/TA9 ruled out (drive-street-ricap 68b1523f8, rel18); DLCD watch weekly. [file](followups/86-ruling-recall.md)
 2. [Claude] [scan: YES] **Neighbour zoning per lot line -- (a) LIVE (run 124); (c) RE-COUNTED 11-18: 3,666 lots lean on an unknown neighbour fact, 53 green and all 53 pass under both answers -- closed; (d) guard done, CI2 on hold; (e) parked. [file](followups/2-neighbour-zoning.md)
