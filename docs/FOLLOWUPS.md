@@ -164,7 +164,7 @@ the full one.)
 
 ## 2. Waiting on Steph
 
-293. [Claude] [scan: NO -- scan cost only; map shows on-hold] **Stop scanning lots that cannot move: sleeping reds, grey big lots, church tag** -- Steph 12-18 DECIDED: sleep fit misses over 10 ft (3-month sweep); grey = 1+ acre with a larger building, except churches (tag churches first); BUILDING lane sleep-grey-293. [file](followups/293-scan-only-what-can-move.md)
+293. [Claude] [scan: NO -- scan cost only; map shows on-hold] **Stop scanning lots that cannot move: sleeping reds, grey big lots, church tag** -- Steph 12-18 DECIDED: sleep fit misses over 10 ft (3-month sweep); grey = 1+ acre with a larger building, except churches (tag churches first); BUILDING lane sleep-grey-293. Check sweep (true full scan) ~2027-01-18, Steph 12-18. [file](followups/293-scan-only-what-can-move.md)
 291. [Claude] [Steph: yes/no] [scan: NO] **Move reads on the API batch tier, paid from the monthly credit** -- offered 12-18: per-lot packets built on 137, Opus batch ~$0.10/lot (~$35 a rel20-sized read); frees subscription usage, adds up to 24 h wait. [file](followups/291-move-read-on-api-batch.md)
 
 259. [Claude] [scan: NO] **Claude Duet project, ends 2027-01-07 (credits expire; Steph re-evaluates)** -- the "Claude Duet credits" session is the Duet Support Agent: hands Duet work, tracks it (../vicinitideals-worktrees/duet-tracker.md), takes Duet-shaped tasks from the PDA; send Duet everything it can do. Live: price seed, question batches (triage done), document hunts (public web, contact no one). [file](followups/259-claude-duet-credits.md)
