@@ -433,6 +433,21 @@ types:
     approved_by: null
     approved_on: null
     raised_from: [DRIVE_STRIP_TIGHT]
+  CORNER-FRONT-PLANNER:
+    description: "Canby: on an equal corner the City Planner may designate the front (16.04.320); the screen took the front that fits. A corner lot whose two street sides are of equal length (within 1 ft), where Canby's code lets the City Planner name the front; the planner's pick is a judgement, so the lot keeps its colour with this note (coordinator call 2026-12-18, rulings.yaml 2026-12-18-canby-equal-corner-planner-flag, on Steph's 2026-10-15-clear-objective-green-flag; Steph may overrule)."
+    kind: categorical
+    risk: possible
+    severity: 1
+    absorbs: null
+    resolution: document_review
+    scope: per_lot
+    key: [lot]
+    path: "At the pre-application, confirm with the city which street is the lot's front; the plan was drawn for the front that fits"
+    priority: later
+    status: pending
+    approved_by: null
+    approved_on: null
+    raised_from: [CORNER_TIE_PLANNER]
   PARKING-SETBACK-DOUBT:
     description: "The court clears the encoded building setback but the code may mean the single-house figure (Steph's ruling 2026-11-05-troutdale-parking-abutting-setback)"
     kind: categorical

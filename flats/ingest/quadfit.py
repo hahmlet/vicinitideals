@@ -329,6 +329,7 @@ from flats.score.paper import (
 from flats.score.screen import (
     AREA_FLAGS,
     AREA_REVIEWS,
+    CORNER_TIE_PLANNER,
     COURT_FRONT_YARD,
     COURT_FRONT_YARD_RULING,
     PARKING_FRONT_SHARE,
@@ -10083,7 +10084,7 @@ def screen_lot(
 
     if _COURT_SETBACK.get() is not None:
         return once(designs)
-    return court_setback_settled(lot, designs, once)
+    return [planner_tie_noted(lot, s) for s in court_setback_settled(lot, designs, once)]
 
 
 def _with_court_setback(on: bool, run: Callable[[], Any]) -> Any:
@@ -10139,6 +10140,49 @@ def _court_held(s: Screened) -> Screened:
 
     facts = s.facts if s.facts is None else dataclasses.replace(s.facts, court_front_yard=True)
     return dataclasses.replace(s, screening=hold(s.screening), signed=hold(s.signed), facts=facts)
+
+
+#: Places whose code lets an official, not the owner, name the front of a
+#: corner lot whose street sides are of equal length, though the screen tries
+#: each as an owner's choice: Canby 16.04.320, "If the sides are of
+#: approximately equal length, the City Planner may designate the lot front"
+#: (``or/clackamas/canby/16.04/16.04.320.txt#L5``). Multnomah 39.2000 says
+#: nothing of ties and is left as it is (coordinator 2026-12-18).
+PLANNER_TIE_PLACES = frozenset({"or/clackamas/canby"})
+#: The ruling the note rests on (:func:`planner_tie_noted`).
+PLANNER_TIE_RULING = (
+    "coordinator call, rulings.yaml 2026-12-18-canby-equal-corner-planner-flag, on Steph's "
+    "2026-10-15-clear-objective-green-flag; or/clackamas/canby/16.04/16.04.320.txt#L5"
+)
+
+
+def planner_tie_noted(lot: QuadfitLot, s: Screened) -> Screened:
+    """``s`` with the note CORNER-FRONT-PLANNER where the screen took the
+    owner's choice between two equal street sides of a corner lot in a place
+    whose code gives that choice to the City Planner
+    (:data:`PLANNER_TIE_PLACES`): "Canby: on an equal corner the City Planner
+    may designate the front (16.04.320); the screen took the front that
+    fits". The planner's pick is a judgement, so the colour does not move
+    (coordinator call 2026-12-18, on Steph's 2026-10-15 judgement-only rule).
+    A RED reading is left as it is; the rest of the corner's screen and the
+    court-setback hold (:func:`court_setback_readings`) both try each front."""
+    rules = s.rules
+    if rules is None or getattr(rules, "jurisdiction", None) not in PLANNER_TIE_PLACES:
+        return s
+    if front_lot_line_rule(rules) != "shortest" or len(code_fronts(lot.edges, "shortest")) < 2:
+        return s
+    from flats.score.screen import _flagged
+
+    (note,) = _flagged(
+        rules, s.design, [("CORNER-FRONT-PLANNER", CORNER_TIE_PLANNER, {"source": PLANNER_TIE_RULING})]
+    )
+
+    def noted(x: Screening) -> Screening:
+        if x.colour is flag_plan.Colour.red or any(f.code == note.code for f in x.flags):
+            return x
+        return dataclasses.replace(x, flags=(*x.flags, note))
+
+    return dataclasses.replace(s, screening=noted(s.screening), signed=noted(s.signed))
 
 
 #: The street a corner's plan is made to front (:func:`court_setback_settled`):
