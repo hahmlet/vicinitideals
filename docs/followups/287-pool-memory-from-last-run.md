@@ -19,7 +19,7 @@ rel20's second half with no dips).
 
 **Must not change:** answers; the memory rules themselves (only what they are fed).
 
-**Status:** Steph 2026-12-17 chose this over switching the 277 rule on ("teach the scan instead"), and to keep the
+**Status:** LIVE on main f8b4c0fcb (2026-12-18; built a43d955ab; 286 landed first as bf30a0ca2). Next: read rel21b's first hours -- worker kills and free-memory dips per machine against rel20 (13 deaths, 7 pool kills) -- then `systemctl stop flats-memlog` on all four machines.
 raised slots (helpers lend laptop 14, predator 8, treehouse 6 from 12-17 22:40Z). BUILT a43d955ab on
 `flats/lot-memory-287` (branched from flats/lot-times-286): `LotTimes` keeps `peak_mb`; `LotBook.peak_gb` falls
 back to it x `STANDING_PEAK_MARGIN` 1.15; a lot timed without a peak keeps its old one. Peaks compared first
