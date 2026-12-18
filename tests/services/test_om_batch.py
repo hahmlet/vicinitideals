@@ -40,6 +40,22 @@ def test_a_file_left_out_or_doubled_still_lands_in_one_group():
     assert groups[-1].label == ""
 
 
+def test_older_versions_are_set_apart():
+    def read(text, n):
+        return [(g.members, g.older) for g in om_batch.parse_groups(text, range(1, n + 1))]
+
+    assert read("property | 928 Fir St S | Salem | 1, 2, 3 | older: 2", 3) == [([1, 3], [2])]
+    assert read("property | A | 1, 3 | older: 2", 3) == [([1, 3], [2])]  # listed only as older
+    assert read("property | A | 1, 2 | older: none", 2) == [([1, 2], [])]
+    assert read("property | A | 1 | older: 1", 1) == [([1], [])]  # never nothing left to read
+
+
+def test_about_pdf_gives_pages():
+    assert om_batch.about_pdf(make_pdf(SAMPLE_OM)).endswith(" pages") or \
+        "file dated" in om_batch.about_pdf(make_pdf(SAMPLE_OM))
+    assert om_batch.about_pdf(b"not a pdf") == ""
+
+
 def test_nothing_readable_means_every_file_on_its_own():
     groups = om_batch.parse_groups("I could not tell.", [1, 2])
     assert [g.members for g in groups] == [[1], [2]]

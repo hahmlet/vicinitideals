@@ -33,7 +33,7 @@ Legend
 | `noi_escalation_rate_pct` | 3.0 | `operational_inputs.noi_escalation_rate_pct` | ✅ | Engine reads it |
 | `lease_up_curve` | linear | `operational_inputs.lease_up_curve` | ✅ | Engine reads it |
 | `asset_mgmt_fee_pct` | 0.5 | `operational_inputs.asset_mgmt_fee_pct` | ✅ | Engine reads it |
-| `management_fee_pct` | 5.0 | `operational_inputs.mgmt_fee_pct` | ✅ | Column name mismatch handled by registry (`column="mgmt_fee_pct"`) |
+| `management_fee_pct` | 5.0 | a "Property Management" expense line | ✅ | Since 2026-12-16 (`app/services/management_fee.py`); no longer written to `mgmt_fee_pct` |
 | `construction_floor_pct` | 40.0 | `operational_inputs.construction_floor_pct` | ✅ | Engine reads it |
 | `selling_costs_pct` | 2.0 | `operational_inputs.selling_costs_pct` | ✅ | Engine reads it |
 

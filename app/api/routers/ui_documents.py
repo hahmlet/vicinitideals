@@ -26,11 +26,11 @@ from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import HTMLResponse, StreamingResponse
 from sqlalchemy import func, select
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, require_own_deal
 from app.api.routers.ui_helpers import (
     _base_ctx,
     _get_counts,
@@ -58,7 +58,7 @@ from app.storage.documents import (
     save_document,
 )
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
 # Extensions the browser can render inline without conversion.
 _INLINE_MEDIA: dict[str, str] = {

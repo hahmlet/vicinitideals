@@ -1,0 +1,137 @@
+{# A newer OM beside the deal it belongs to: tick which numbers the deal takes
+   (FOLLOWUPS 275, app/services/om_merge.py). #}
+{% extends "base.html" %}
+{% block title %}Merge an OM — Viciniti Deals{% endblock %}
+
+{% block head %}
+<style>
+.mg { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 18px; }
+.mg th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.mg td { padding: 8px 10px; border-bottom: 1px solid var(--border-light); font-size: 13px; vertical-align: top; }
+.mg .pick { width: 52px; }
+.mg .side { width: 24%; }
+.mg .num { overflow-wrap: anywhere; }
+.mg tr.take .old { color: var(--text-muted); text-decoration: line-through; }
+.mg tr:not(.take) .new { color: var(--text-muted); text-decoration: line-through; }
+.mg tr.take .new, .mg tr:not(.take) .old { font-weight: 600; }
+.mg-hand { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; background: #fef3c7; color: #b45309; }
+.mg-sub { font-size: 11px; color: var(--text-muted); }
+.mg-title { font-weight: 600; font-size: 14px; margin: 14px 0 4px; }
+.mg-banner { border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 12px; }
+.mg-versions a { margin-right: 10px; font-size: 13px; }
+.mg-versions a.current { font-weight: 700; text-decoration: none; color: var(--text); }
+#mg-totals td:last-child { font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div class="topbar-title">Merge into {{ opportunity.name or opportunity.address_raw or "the deal" }}</div>
+</div>
+
+<div class="content">
+  <div class="card">
+    <p style="font-size:13px;margin:0 0 10px">
+      The deal beside the OM sent {{ sent }}. Ticked = the deal takes the new OM's number.
+      Anything you changed by hand starts unticked, so your number stays.
+      <a href="/ui/deals/email/{{ email.id }}/review" target="_blank">Look at the new OM</a>
+    </p>
+    {% if moved %}<div class="mg-banner" id="mg-moved">The deal changed after you opened this page. Nothing was merged; here it is again, up to date.</div>{% endif %}
+    {% if not cmp.from_om %}<div class="mg-banner">This deal was not made from an OM, so every number in it counts as yours.</div>{% endif %}
+    {% if cmp.income_mode == "noi" %}<div class="mg-banner">This deal runs on a typed-in NOI. Rents and expenses taken here are saved, but do not move its results until you switch it to income and expense lines.</div>{% endif %}
+    {% if versions | length > 1 %}
+    <div class="mg-versions">Version of the deal:
+      {% for v in versions %}<a href="?opp={{ opportunity.id }}&project={{ v.project_id }}"{% if v.current %} class="current"{% endif %}>{{ v.name }}</a>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/ui/deals/email/{{ email.id }}/merge" id="mg-form">
+      <input type="hidden" name="opp" value="{{ opportunity.id }}">
+      <input type="hidden" name="project" value="{{ project.id }}">
+      <input type="hidden" name="seen" value="{{ cmp.fingerprint }}">
+
+      {% for key, title, changes in sections if changes %}
+      <div class="mg-title">{{ title }}</div>
+      <table class="mg" id="mg-{{ key }}">
+        <tr><th class="pick">Take</th><th></th><th class="side">In the deal</th><th class="side">New OM</th></tr>
+        {% for c in changes %}
+        <tr data-key="{{ c.key }}"{% if c.ticked %} class="take"{% endif %}>
+          <td class="pick"><input type="checkbox" name="take" value="{{ c.key }}" aria-label="Take the new OM's {{ c.label }}"{% if c.ticked %} checked{% endif %}></td>
+          <td>{{ c.label }}
+            {% if c.by_hand %}<span class="mg-hand">{{ "yours" if c.deal else "left out" }}</span>{% endif %}
+            {% if c.note %}<div class="mg-sub">{{ c.note }}</div>{% endif %}</td>
+          <td class="num old">{{ c.deal or "—" }}</td>
+          <td class="num new">{{ c.om }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% endfor %}
+      {% if not cmp.changes %}<p id="mg-none" style="font-size:13px">Nothing differs: the deal already has this OM's numbers.</p>{% endif %}
+      {% if cmp.same %}<p class="mg-sub">{{ cmp.same }} other number{{ "s" if cmp.same != 1 }} already match.</p>{% endif %}
+
+      {% if cmp.totals %}
+      <div class="mg-title">How it adds up</div>
+      <table class="mg" id="mg-totals" style="max-width:560px">
+        <tr><th></th><th>In the deal</th><th>New OM</th><th>After the merge</th></tr>
+        {% for id, label in (("units", "Units"), ("rents", "Rent a year, full"), ("income", "Other income a year"), ("expenses", "Expenses a year")) %}
+        <tr id="mg-t-{{ id }}"><td>{{ label }}</td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+
+      {% if notes %}
+      <div class="mg-title">Notes from the new OM <span class="mg-sub">tick any to keep on the deal</span></div>
+      {% for n in notes %}
+      <label style="display:block;font-size:13px;margin:4px 0"><input type="checkbox" name="note_{{ n.i }}" value="1"> {{ n.text }}</label>
+      {% endfor %}
+      {% endif %}
+
+      <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button type="submit" class="btn btn-primary" id="mg-go">Merge and recalculate →</button>
+        <a href="/ui/email-inbox" class="btn btn-secondary">Cancel</a>
+        <span class="mg-sub">The deal as it is now is saved in its History first, so its model can be put back.</span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  const LINES = {{ cmp.totals | tojson }};
+  const form = document.getElementById("mg-form");
+  const on = key => {
+    const box = [...form.querySelectorAll('input[name="take"]')].find(b => b.value === key);
+    return !!(box && box.checked);
+  };
+  // [count, amount] of a line once merged; null = not in the deal.
+  function after(l) {
+    if (l.line) return on(l.line) ? l.om : l.deal;
+    if (!l.deal || !l.om) return l.deal;
+    return [l.count && on(l.count) ? l.om[0] : l.deal[0], l.rent && on(l.rent) ? l.om[1] : l.deal[1]];
+  }
+  function total(id, pick) {
+    let sum = 0;
+    LINES.forEach(l => {
+      if (l.section !== (id === "units" ? "rents" : id)) return;
+      const v = pick(l);
+      if (v) sum += id === "units" ? v[0] : v[0] * v[1] * (id === "rents" ? 12 : 1);
+    });
+    const n = Math.round(sum).toLocaleString("en-US");
+    return id === "units" ? n : "$" + n;
+  }
+  function draw() {
+    form.querySelectorAll("tr[data-key]").forEach(tr => {
+      tr.classList.toggle("take", tr.querySelector('input[name="take"]').checked);
+    });
+    ["units", "rents", "income", "expenses"].forEach(id => {
+      const row = document.getElementById("mg-t-" + id);
+      if (!row) return;
+      [l => l.deal, l => l.om, after].forEach((pick, i) => { row.cells[i + 1].textContent = total(id, pick); });
+    });
+  }
+  form.addEventListener("change", draw);
+  form.addEventListener("submit", () => { document.getElementById("mg-go").disabled = true; });
+  draw();
+})();
+</script>
+{% endblock %}

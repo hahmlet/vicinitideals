@@ -30,7 +30,6 @@ from __future__ import annotations
 import asyncio
 import base64
 import email as email_lib
-import hashlib
 import logging
 from decimal import Decimal
 from typing import Any
@@ -40,6 +39,7 @@ from celery.utils.log import get_task_logger
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.services.om_duplicates import file_sha, live_files, own_files
 from app.tasks.celery_app import celery_app
 
 logger = get_task_logger(__name__)
@@ -391,7 +391,7 @@ _STATE_CONFIDENCE = {"boxed": 1.0, "email": 0.9, "quoted": 0.3, "unsourced": 0.0
 def _staged_pdfs(attachments_meta: list[dict], r: Any) -> list[tuple[str, str, bytes]]:
     """(task_id, filename, bytes) for each staged PDF, biggest first, under the cap."""
     found: list[tuple[str, str, bytes]] = []
-    for meta in attachments_meta:
+    for meta in own_files(attachments_meta):  # not the older versions set aside
         tid = meta.get("proforma_task_id")
         name = str(meta.get("filename") or "")
         if not tid or not name.lower().endswith(".pdf"):
@@ -760,15 +760,22 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
             _r = _redis.from_url(settings.redis_url, decode_responses=False)
 
             attachments_meta: list[dict] = []
+            seen: set[str] = set()
             for att in attachments:
                 meta: dict = {k: v for k, v in att.items() if k != "payload_b64"}
                 if att.get("payload_b64"):
+                    data = base64.b64decode(att["payload_b64"])
+                    sha = file_sha(data)
+                    if sha in seen:  # attached twice: one copy is enough
+                        debug_log.append(f"Attached twice, one kept: {att.get('filename')!r}")
+                        continue
+                    seen.add(sha)
                     staged = stage_file(
-                        _r, email_row.org_id, att.get("filename") or "",
-                        base64.b64decode(att["payload_b64"]), debug_log,
+                        _r, email_row.org_id, att.get("filename") or "", data, debug_log,
                     )
                     if staged:
                         meta["proforma_task_id"] = staged
+                        meta["sha256"] = sha
                 attachments_meta.append(meta)
 
             email_row.attachments_meta = attachments_meta
@@ -777,7 +784,14 @@ async def _process_async(inbound_email_id: str, resend_email_id: str) -> None:
             # --- Several properties in one email: one job each (FOLLOWUPS 272)
             children = await _split(session, email_row, attachments_meta, _r, debug_log)
             if children is not None:
-                _enqueue_jobs(children)
+                await _start_jobs(email_row, children)
+                return
+            attachments_meta = list(email_row.attachments_meta or [])
+
+            # --- The same files were sent before: not read again (FOLLOWUPS 275)
+            earlier = await _already_sent(session, email_row, attachments_meta, _r, debug_log)
+            if earlier is not None:
+                await _notify_duplicate(session, email_row, earlier)
                 return
 
             # --- Resolve org ---
@@ -833,7 +847,7 @@ def stage_file(r: Any, org_id: Any, filename: str, data: bytes, debug_log: list[
         return None
     task_id = str(uuid.uuid4())
     file_kind = "xlsx" if ext in {"xlsx", "xlsm", "xlsb"} else "doc"
-    file_hash = hashlib.sha256(data).hexdigest()
+    file_hash = file_sha(data)
     r.set(f"proforma:{task_id}:file", data, ex=_PROFORMA_TTL)
     r.set(f"proforma:{task_id}:filename", filename.encode(), ex=_PROFORMA_TTL)
     r.set(f"proforma:{task_id}:kind", file_kind.encode(), ex=_PROFORMA_TTL)
@@ -875,11 +889,7 @@ async def _read_job(
     # and file configs in the review page config table, then submits
     # to create deals. proforma_task_ids lets the review route know
     # which Redis keys hold the staged files.
-    all_task_ids = [
-        m["proforma_task_id"]
-        for m in attachments_meta
-        if m.get("proforma_task_id")
-    ]
+    all_task_ids = [m["proforma_task_id"] for m in own_files(attachments_meta)]
 
     # --- Email-level suggestions (context for the review page) ---
     # opportunity_id is nullable — suggestions are email-scoped here;
@@ -895,6 +905,10 @@ async def _read_job(
 
     email_row.proforma_task_ids = all_task_ids
     await session.flush()
+    if om_reading is not None:
+        from app.services.om_derived import add_derived  # noqa: PLC0415
+
+        await add_derived(session, email_row.id)  # occupancy, other income (Steph 12-16)
 
     email_row.status = InboundEmailStatus.pending_review.value
     debug_log.append(
@@ -933,6 +947,7 @@ async def _split(
 
     from app.models.email_ingest import InboundEmail, InboundEmailStatus
     from app.services import om_batch
+    from app.services.om_duplicates import find_earlier, refresh_files
 
     staged = [m for m in attachments_meta if m.get("proforma_task_id")]
     pdfs = [m for m in staged if str(m.get("filename") or "").lower().endswith(".pdf")]
@@ -946,11 +961,14 @@ async def _split(
     files = []
     for i, m in enumerate(staged, 1):
         name = str(m.get("filename") or f"file {i}")
-        head = None
+        head, about = None, ""
         if name.lower().endswith(".pdf"):
             data = r.get(f"proforma:{m['proforma_task_id']}:file")
-            head = om_batch.first_pages(data) if data else None
-        files.append(om_batch.BatchFile(n=i, filename=name, task_id=m["proforma_task_id"], head=head))
+            if data:
+                head, about = om_batch.first_pages(data), om_batch.about_pdf(data)
+        files.append(om_batch.BatchFile(
+            n=i, filename=name, task_id=m["proforma_task_id"], head=head, about=about,
+        ))
     try:
         groups, reply = await asyncio.to_thread(
             om_batch.group_files, files,
@@ -962,14 +980,32 @@ async def _split(
         debug_log.append(
             f"Batch grouping failed ({type(exc).__name__}: {exc}); one job per PDF"
         )
+    # Older versions are set aside: kept on the job by name, never read. New
+    # dicts, so the JSON column sees the change.
+    older = {files[n - 1].task_id for g in groups for n in g.older}
+    if older:
+        debug_log.append(
+            f"Older versions, not read: {[f.filename for f in files if f.task_id in older]}"
+        )
+
+    def _marked(m: dict) -> dict:
+        return {**m, "superseded": True} if m.get("proforma_task_id") in older else m
+
     if len(groups) <= 1:
         debug_log.append("Batch: one property; read together")
+        if older:
+            email_row.attachments_meta = [_marked(m) for m in attachments_meta]
+            await session.commit()
         return None
 
-    by_n = {f.n: m for f, m in zip(files, staged)}
+    by_n = {f.n: _marked(m) for f, m in zip(files, staged)}
     children = []
     for g in groups:
-        metas = [by_n[n] for n in g.members]
+        metas = [by_n[n] for n in [*g.members, *g.older]]
+        earlier = await find_earlier(session, email_row, metas)
+        if earlier is not None:
+            refresh_files(r, earlier, metas)
+            debug_log.append(f"Already sent as {earlier.id}; not read again: {g.label!r}")
         child = InboundEmail(
             id=uuid.uuid4(),
             org_id=email_row.org_id,
@@ -980,9 +1016,14 @@ async def _split(
             subject=g.label or str(metas[0].get("filename") or "") or email_row.subject,
             to_address=email_row.to_address,
             preset=email_row.preset,
-            status=InboundEmailStatus.pending.value,
+            status=(
+                InboundEmailStatus.pending if earlier is None else InboundEmailStatus.duplicate
+            ).value,
+            duplicate_of_id=earlier.id if earlier is not None else None,
+            # The batch's own time: which of two copies came first goes by it.
+            received_at=email_row.received_at,
             attachments_meta=metas,
-            proforma_task_ids=[m["proforma_task_id"] for m in metas],
+            proforma_task_ids=[m["proforma_task_id"] for m in live_files(metas)],
             reader_notes=[],
         )
         session.add(child)
@@ -994,6 +1035,34 @@ async def _split(
     email_row.debug_log = "\n".join(debug_log)[-50000:]
     await session.commit()
     return children
+
+
+async def _already_sent(
+    session: Any, row: Any, attachments_meta: list[dict], r: Any, debug_log: list[str],
+) -> Any | None:
+    """Park the row as a duplicate when an earlier job had all its files."""
+    from app.models.email_ingest import InboundEmailStatus
+    from app.services.om_duplicates import find_earlier, refresh_files
+
+    earlier = await find_earlier(session, row, attachments_meta)
+    if earlier is None:
+        return None
+    refresh_files(r, earlier, attachments_meta)
+    debug_log.append(f"Already sent as {earlier.id}; not read again")
+    row.status = InboundEmailStatus.duplicate.value
+    row.duplicate_of_id = earlier.id
+    row.proforma_task_ids = [m["proforma_task_id"] for m in live_files(attachments_meta)]
+    row.debug_log = "\n".join(debug_log)[-50000:]
+    await session.commit()
+    return earlier
+
+
+async def _start_jobs(parent: Any, children: list[Any]) -> None:
+    """Queue the jobs to read; when every one was sent before, close the batch."""
+    todo = [c for c in children if c.status == "pending"]
+    _enqueue_jobs(todo)
+    if not todo:
+        await _finish_batch(parent.id)
 
 
 def _enqueue_jobs(children: list[Any]) -> None:
@@ -1017,6 +1086,8 @@ async def _read_job_async(job_id: str) -> None:
         if row is None:
             logger.error("OM job %s not found", job_id)
             return
+        if row.status == InboundEmailStatus.deleted.value:
+            return  # taken off the inbox while it waited
         parent_id = row.parent_id
         debug_log = [f"inbound_email_id={job_id}", f"batch parent={parent_id}"]
         try:
@@ -1067,7 +1138,8 @@ async def _finish_batch(parent_id: Any) -> None:
 
     async with AsyncSessionLocal() as session:
         res = await session.execute(
-            select(InboundEmail).where(InboundEmail.parent_id == parent_id)
+            select(InboundEmail)
+            .where(InboundEmail.parent_id == parent_id, InboundEmail.status != "deleted")
             .order_by(InboundEmail.subject)
         )
         jobs = list(res.scalars().all())
@@ -1085,8 +1157,19 @@ async def _finish_batch(parent_id: Any) -> None:
         parent = await session.get(InboundEmail, parent_id)
         if parent is None or (parent.source or "email") != "email":
             return
-        infos = await _job_info(session, [j.id for j in jobs])
-        subject, body = batch_reply(parent, [(j, infos[j.id]) for j in jobs], settings.app_base_url)
+        # A repeat is named by what the first one read.
+        repeats = {j.id: j.duplicate_of_id for j in jobs if j.status == "duplicate"}
+        firsts = {e.id: e for e in (await session.execute(
+            select(InboundEmail).where(InboundEmail.id.in_([i for i in repeats.values() if i]))
+        )).scalars().all()}
+        earlier = {j: firsts[first] for j, first in repeats.items() if first in firsts}
+        infos = await _job_info(session, [*(j.id for j in jobs), *firsts])
+        subject, body = batch_reply(
+            parent,
+            [(j, infos[earlier[j.id].id if j.id in earlier else j.id]) for j in jobs],
+            settings.app_base_url,
+            earlier,
+        )
     await _send_om_email(parent, subject, body)
 
 
@@ -1110,7 +1193,10 @@ async def _upload_async(parent_id: str) -> None:
             meta = list(row.attachments_meta or [])
             children = await _split(session, row, meta, r, debug_log)
             if children is not None:
-                _enqueue_jobs(children)
+                await _start_jobs(row, children)
+                return
+            meta = list(row.attachments_meta or [])
+            if await _already_sent(session, row, meta, r, debug_log) is not None:
                 return
             await _read_job(session, row, None, meta, r, debug_log)
         except Exception as exc:
@@ -1170,8 +1256,33 @@ def ready_email(email_row: Any, info: "ExtractedDealInfo") -> tuple[str, str]:
             lines += ["", "Not in the OM: " + ", ".join(view["missing"]) + "."]
         if not view["run"]:
             lines.append("Nothing could be checked against a total.")
+    from app.services.om_batch import older_note  # noqa: PLC0415
+
+    older = older_note(email_row)
+    if older:
+        lines += ["", older]
     lines += ["", f"{settings.app_base_url}/ui/deals/email/{email_row.id}/review"]
     return subject, "\n".join(lines)
+
+
+async def _notify_duplicate(session: Any, email_row: Any, earlier: Any) -> None:
+    """Say the OM was already sent, with the first one's link."""
+    from app.services.om_batch import sent_on  # noqa: PLC0415
+
+    if (email_row.source or "email") != "email":
+        return
+    info = (await _job_info(session, [earlier.id]))[earlier.id]
+    subject = (email_row.subject or "").strip() or f"Deal from {email_row.sender_email}"
+    if not subject.lower().startswith("re:"):
+        subject = f"Re: {subject}"
+    where = info.address or earlier.subject or "this OM"
+    await _send_om_email(email_row, subject, "\n".join([
+        f"Already sent {sent_on(earlier)}: {where}. The file is the same, so it was not read again.",
+        "If the email itself says something new (a price change), press Read anyway on the OM Inbox.",
+        "",
+        f"First one: {settings.app_base_url}/ui/deals/email/{earlier.id}/review",
+        f"OM Inbox: {settings.app_base_url}/ui/email-inbox",
+    ]))
 
 
 async def _notify_org(

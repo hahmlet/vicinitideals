@@ -5,15 +5,15 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
-from app.api.deps import CurrentUserId, DBSession
+from app.api.deps import CurrentUserId, DBSession, require_own_deal
 from app.exporters import DEAL_JSON_SCHEMA, import_deal_from_json
 from app.exporters.deal_export import export_deal_json, import_deal_json
 from app.models.org import Organization, User
 
-router = APIRouter(tags=["deals"])
+router = APIRouter(tags=["deals"], dependencies=[Depends(require_own_deal)])
 
 
 async def _resolve_import_context(session: DBSession, current_user_id) -> tuple[Any, Any | None]:

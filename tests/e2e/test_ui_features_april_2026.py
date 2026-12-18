@@ -14,6 +14,7 @@ Run:
 from __future__ import annotations
 
 import pytest
+from playwright.sync_api import expect
 
 from tests.e2e.helpers import wait_for_htmx
 from tests.e2e.seed import create_e2e_scenario, submit_timeline_wizard, _extract_project_id
@@ -425,6 +426,21 @@ def test_setup_complete_seeds_default_opex_lines(
         return lbl in content or lbl.replace("&", "&amp;") in content
     missing = [lbl for lbl in expected_labels if not _present(lbl)]
     assert not missing, f"Missing seeded OpEx labels: {missing}"
+
+    # Property management starts as the standard percent, in plain sight, and a
+    # real fee typed in takes its place (FOLLOWUPS 280).
+    rows = page.locator(".line-table tbody tr", has_text="Property Management")
+    expect(rows).to_have_count(1)
+    expect(rows).to_contain_text("% of income collected")
+    rows.click()
+    expect(page.locator("#opex-per-type")).to_have_value("pct_egi")
+    from tests.e2e.seed import add_expense_line
+    add_expense_line(page, model_id, "Property Management", "28800")
+    page.goto(f"{base_url}/models/{model_id}/builder?module=opex")
+    wait_for_htmx(page)
+    expect(rows).to_have_count(1)
+    expect(rows).to_contain_text("$28,800")
+    expect(rows).not_to_contain_text("% of income collected")
 
 
 # ---------------------------------------------------------------------------

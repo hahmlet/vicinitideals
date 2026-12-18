@@ -7,13 +7,13 @@ from decimal import Decimal
 from typing import Any, get_args
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import Response
 from pydantic import BaseModel, create_model, model_validator
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import DBSession, VerifiedUserId
+from app.api.deps import DBSession, OrgLimit, VerifiedUserId, require_own_deal
 from app.engines.cashflow import compute_cash_flows
 from app.schemas.gap_adjustment import SliderRequest, SliderResponse
 from app.schemas.gap_adjustment_names import (
@@ -33,7 +33,7 @@ from app.exporters import (
 )
 from app.exporters.investor_export import export_investor_workbook, make_investor_filename
 from app.models.cashflow import CashFlow, CashFlowLineItem, OperationalOutputs
-from app.models.deal import Deal, IncomeStream, OperatingExpenseLine, OperationalInputs, Scenario, UseLine, resolve_opex_annual_amount
+from app.models.deal import Deal, IncomeStream, OperatingExpenseLine, OperationalInputs, Scenario, UseLine, is_percent_of_income, resolve_opex_annual_amount
 from app.models.manifest import WorkflowRunManifest
 from app.models.project import Opportunity, Project
 from app.observability import (
@@ -63,7 +63,7 @@ from app.schemas.deal import (
     WorkflowRunManifestRead,
 )
 
-router = APIRouter(tags=["models"])
+router = APIRouter(tags=["models"], dependencies=[Depends(require_own_deal)])
 logger = logging.getLogger(__name__)
 
 
@@ -169,19 +169,24 @@ async def _get_use_line_or_404(
 # ---------------------------------------------------------------------------
 
 @router.get("/opportunities/{opportunity_id}/models", response_model=list[ScenarioRead])
-async def list_opportunity_models(opportunity_id: UUID, session: DBSession) -> list[Scenario]:
+async def list_opportunity_models(
+    opportunity_id: UUID, session: DBSession, org_limit: OrgLimit = None
+) -> list[Scenario]:
     opp = await session.get(Opportunity, opportunity_id)
     if opp is None:
         raise HTTPException(status_code=404, detail="Opportunity not found")
 
     # Scenarios link to Opportunity via Project.  Get all scenarios that have a project
     # referencing this opportunity.
-    result = await session.execute(
+    stmt = (
         select(Scenario)
         .join(Project, Project.scenario_id == Scenario.id)
         .where(Project.opportunity_id == opportunity_id)
         .order_by(Scenario.created_at.desc())
     )
+    if org_limit is not None:
+        stmt = stmt.join(Deal, Deal.id == Scenario.deal_id).where(Deal.org_id == org_limit)
+    result = await session.execute(stmt)
     return list(result.scalars().unique())
 
 
@@ -231,9 +236,13 @@ async def create_opportunity_model(
 
 # Legacy route — kept for backward compat (UI still uses /projects/{id}/models)
 @router.get("/projects/{project_id}/models", response_model=list[ScenarioRead])
-async def list_project_models(project_id: UUID, session: DBSession) -> list[Scenario]:
+async def list_project_models(
+    project_id: UUID, session: DBSession, org_limit: OrgLimit = None
+) -> list[Scenario]:
     """Backward-compat: project_id here is an Opportunity ID."""
-    return await list_opportunity_models(opportunity_id=project_id, session=session)
+    return await list_opportunity_models(
+        opportunity_id=project_id, session=session, org_limit=org_limit
+    )
 
 
 @router.post(
@@ -480,6 +489,18 @@ async def list_expense_lines(model_id: UUID, session: DBSession) -> list[Operati
     return list(result.scalars())
 
 
+async def _settle_percent_lines(session: DBSession, line: OperatingExpenseLine) -> None:
+    """Work out a percent-of-income line; let a real management fee replace the standard one."""
+    from app.services.management_fee import is_management, refresh_estimates, use_own_fee
+
+    if is_percent_of_income(line):
+        line.per_value = min(max(Decimal(str(line.per_value or 0)), Decimal(0)), Decimal(100))
+        await session.flush()
+        await refresh_estimates(session, line.project_id)
+    elif is_management(line.label):
+        await use_own_fee(session, line.project_id)
+
+
 @router.post(
     "/models/{model_id}/expense-lines",
     response_model=OperatingExpenseLineRead,
@@ -505,6 +526,7 @@ async def create_expense_line(
     )
     expense_line = OperatingExpenseLine(project_id=project.id, **data)
     session.add(expense_line)
+    await _settle_percent_lines(session, expense_line)
     await session.flush()
     await session.refresh(expense_line)
     return expense_line
@@ -533,6 +555,7 @@ async def update_expense_line(
         expense_line.per_value,
         expense_line.annual_amount,
     )
+    await _settle_percent_lines(session, expense_line)
 
     await session.flush()
     await session.refresh(expense_line)

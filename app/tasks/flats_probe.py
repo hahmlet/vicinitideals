@@ -20,6 +20,7 @@ from celery.utils.log import get_task_logger
 from app.db import AsyncSessionLocal
 from app.services.flats_refresh import run_probe
 from app.tasks.celery_app import celery_app
+from app.tasks.fresh_pool import with_fresh_pool
 
 logger = get_task_logger(__name__)
 
@@ -28,7 +29,7 @@ logger = get_task_logger(__name__)
 def flats_probe_task(self) -> dict[str, Any]:
     """Monthly: probe every county source against the copy in use; write one row."""
     del self
-    return asyncio.run(_probe())
+    return asyncio.run(with_fresh_pool(_probe()))
 
 
 async def _probe() -> dict[str, Any]:

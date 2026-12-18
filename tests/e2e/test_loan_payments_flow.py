@@ -202,3 +202,267 @@ def test_debt_drawer_fund_cap_roundtrip(logged_in_page: Page, base_url: str) -> 
     wait_for_htmx(page)
     _open_edit_drawer(page, "Tax-Exempt Bond", ready)
     assert page.locator(ready).input_value() == ""
+
+
+def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285: yearly fees charged on the loan — type a credit
+    enhancement fee that counts in coverage and a servicing fee that does not,
+    save, reopen; blanking a rate removes that fee."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E LoanFees {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Enhanced Bond")
+
+    row = f'{_D} [data-testid="annual-fees-row"]'
+    rate0 = f'{_D} input[name="source_fee_rate_0"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Enhanced Bond", ready)
+    # No fees yet: the block is folded shut.
+    assert page.locator(f"{row} details").get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.fill(f'{_D} input[name="source_fee_label_0"]', "Credit enhancement fee")
+    page.fill(rate0, "0.45")
+    page.fill(f'{_D} input[name="source_fee_label_1"]', "Servicing fee")
+    page.fill(f'{_D} input[name="source_fee_rate_1"]', "0.22")
+    page.select_option(f'{_D} select[name="source_fee_basis_1"]', "original")
+    page.uncheck(f'{_D} input[name="source_fee_counts_1"]')
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Enhanced Bond", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is not None
+    assert "(2)" in page.locator(f"{row} summary").inner_text()
+    assert float(page.locator(rate0).input_value()) == 0.45
+    assert page.locator(f'{_D} input[name="source_fee_label_1"]').input_value() == "Servicing fee"
+    assert page.locator(f'{_D} select[name="source_fee_basis_1"]').input_value() == "original"
+    assert page.locator(f'{_D} input[name="source_fee_counts_0"]').is_checked()
+    assert not page.locator(f'{_D} input[name="source_fee_counts_1"]').is_checked()
+
+    page.fill(f'{_D} input[name="source_fee_rate_1"]', "")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Enhanced Bond", ready)
+    assert "(1)" in page.locator(f"{row} summary").inner_text()
+    assert page.locator(f'{_D} input[name="source_fee_rate_1"]').input_value() == ""
+
+
+def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 slice 2: type the lender's NOI floors on a loan, save,
+    reopen; then save the loan as a lender preset from the drawer."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E LenderNOI {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Agency Loan")
+
+    row = f'{_D} [data-testid="underwriting-row"]'
+    vac = f'{_D} input[name="source_uw_vacancy_floor_pct"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Agency Loan", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.fill(vac, "5")
+    page.fill(f'{_D} input[name="source_uw_replacement_reserve_per_unit"]', "300")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Agency Loan", ready)
+    # The label is styled in capitals, and inner_text returns it as shown.
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
+    assert float(page.locator(vac).input_value()) == 5
+    assert float(page.locator(
+        f'{_D} input[name="source_uw_replacement_reserve_per_unit"]').input_value()) == 300
+    assert page.locator(f'{_D} input[name="source_uw_noi_override_annual"]').input_value() == ""
+
+    # Save it as a preset (a per-run name: presets outlive the deal).
+    name = f"E2E preset {suffix}"
+    try:
+        page.fill(f'{_D} [data-testid="save-preset-name"]', name)
+        page.click(f'{_D} [data-testid="save-preset-btn"]')
+        # The drawer stays open and says what was saved.
+        done = page.locator(f'{_D} [data-testid="save-preset-done"]')
+        done.wait_for(timeout=10_000)
+        assert name in done.inner_text() and "lender's own NOI rules" in done.inner_text()
+        assert page.locator(f'{_D} [data-testid="save-preset-name"]').is_visible()
+    finally:
+        # Presets outlive the deal: remove this run's, and any an earlier
+        # failed run left behind, whether or not the checks above passed.
+        listed = page.request.get(f"{base_url}/api/settings/source-vehicles")
+        assert listed.ok, listed.status
+        for preset in listed.json():
+            if str(preset.get("name") or "").startswith("E2E preset "):
+                gone = page.request.delete(
+                    f"{base_url}/api/settings/source-vehicles/{preset['owner']}/{preset['id']}"
+                )
+                assert gone.status in (200, 204), gone.status
+
+
+def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 slices 3 + 6: say how the lender tests the loan's size,
+    ask for the refinance check, and set limits across all the loans; save,
+    reopen: the settings are still there and the sections open themselves."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E SizingTests {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Agency Loan")
+
+    row = f'{_D} [data-testid="sizing-tests-row"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Agency Loan", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is None
+    page.click(f"{row} summary")
+    page.select_option(f'{_D} [data-testid="st-payment"]', "amortizing")
+    page.fill(f'{_D} [data-testid="st-amort_years"]', "35")
+    page.fill(f'{_D} [data-testid="st-rate_addon_pct"]', "0.25")
+    page.fill(f'{_D} [data-testid="st-appraised_value"]', "1250000")
+    page.select_option(f'{_D} [data-testid="st-value_cap"]', "purchase_price")
+    refi = f'{_D} [data-testid="refi-test-row"]'
+    assert page.locator(f"{refi} details").get_attribute("open") is None
+    page.click(f"{refi} summary")
+    page.fill(f'{_D} [data-testid="rt-at_year"]', "10")
+    page.fill(f'{_D} [data-testid="rt-rate_pct"]', "7")
+    page.fill(f'{_D} [data-testid="rt-added_tax_annual"]', "18500")
+    stack = f'{_D} [data-testid="stack-tests-row"]'
+    assert page.locator(f"{stack} details").get_attribute("open") is None
+    page.click(f"{stack} summary")
+    page.select_option(f'{_D} [data-testid="sk-tax-status"]', "tax_exempt")
+    page.fill(f'{_D} [data-testid="sk-group"]', "Agency")
+    page.fill(f'{_D} [data-testid="sk-taxable_share_max_pct"]', "25")
+    page.fill(f'{_D} [data-testid="sk-combined_dscr_min"]', "1.1")
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Agency Loan", ready)
+    # The label is styled in capitals, and inner_text returns it as shown.
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
+    assert page.locator(f"{row} details").get_attribute("open") is not None
+    assert page.locator(f'{_D} [data-testid="st-payment"]').input_value() == "amortizing"
+    assert page.locator(f'{_D} [data-testid="st-amort_years"]').input_value() == "35"
+    assert float(page.locator(f'{_D} [data-testid="st-rate_addon_pct"]').input_value()) == 0.25
+    # Dollar boxes are shown with thousands separators.
+    appraised = page.locator(f'{_D} [data-testid="st-appraised_value"]').input_value()
+    assert appraised.replace(",", "") == "1250000"
+    assert page.locator(f'{_D} [data-testid="st-value_cap"]').input_value() == "purchase_price"
+    assert page.locator(f"{refi} details").get_attribute("open") is not None
+    assert page.locator(f'{_D} [data-testid="rt-at_year"]').input_value() == "10"
+    assert float(page.locator(f'{_D} [data-testid="rt-rate_pct"]').input_value()) == 7
+    added_tax = page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()
+    assert float(added_tax.replace(",", "")) == 18500
+    assert "(on)" in page.locator(f"{stack} summary").inner_text().lower()
+    assert page.locator(f"{stack} details").get_attribute("open") is not None
+    assert page.locator(f'{_D} [data-testid="sk-tax-status"]').input_value() == "tax_exempt"
+    assert page.locator(f'{_D} [data-testid="sk-group"]').input_value() == "Agency"
+    assert float(page.locator(f'{_D} [data-testid="sk-taxable_share_max_pct"]').input_value()) == 25
+    assert float(page.locator(f'{_D} [data-testid="sk-combined_dscr_min"]').input_value()) == 1.1
+    assert page.locator(f'{_D} [data-testid="sk-combined_ltv_max_pct"]').input_value() == ""
+
+
+def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 slice 5: a junior bond paid from a shared 75% of
+    leftover cash, interest only, with an administration fee behind it.
+    The terms show only for a leftover-cash loan; save, reopen: still there."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E Junior {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Junior Class A")
+
+    ready = f'{_D} select[name="source_payment_type"]'
+    terms = f'{_D} [data-testid="junior-terms-row"]'
+    _open_edit_drawer(page, "Junior Class A", ready)
+    assert not page.locator(terms).is_visible()
+    page.select_option(ready, "leftover_cash")
+    page.locator(terms).wait_for(state="visible", timeout=3_000)
+    assert page.locator(f"{terms} details").get_attribute("open") is None
+    page.fill(f'{_D} input[name="source_leftover_share_pct"]', "75")
+    page.click(f"{terms} summary")
+    page.select_option(f'{_D} [data-testid="lc-share-of"]', "pool")
+    page.check(f'{_D} [data-testid="lc-interest-only"]')
+    page.fill(f'{_D} [data-testid="lc-fee-label"]', "Administrator fee")
+    page.fill(f'{_D} [data-testid="lc-fee-amount"]', "55000")
+    page.fill(f'{_D} [data-testid="lc-fee-growth"]', "3")
+    # The two marks behind the sponsor earnings table.
+    assert not page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
+    assert not page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
+    page.check(f'{_D} [data-testid="lc-fee-to-sponsor"]')
+    page.check(f'{_D} [data-testid="held-by-sponsor"]')
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Junior Class A", ready)
+    assert page.locator(ready).input_value() == "leftover_cash"
+    assert page.locator(f"{terms} details").get_attribute("open") is not None
+    # The label is styled in capitals, and inner_text returns it as shown.
+    assert "(on)" in page.locator(f"{terms} summary").inner_text().lower()
+    assert page.locator(f'{_D} [data-testid="lc-share-of"]').input_value() == "pool"
+    assert page.locator(f'{_D} [data-testid="lc-interest-only"]').is_checked()
+    assert not page.locator(f'{_D} [data-testid="lc-lapses"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="lc-fee-label"]').input_value() == "Administrator fee"
+    # Dollar boxes are shown with thousands separators.
+    amount = page.locator(f'{_D} [data-testid="lc-fee-amount"]').input_value()
+    assert amount.replace(",", "") == "55000"
+    assert float(page.locator(f'{_D} [data-testid="lc-fee-growth"]').input_value()) == 3
+    assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
+
+
+def test_debt_drawer_amount_mode_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285: say how a loan's amount is set - a percent of the
+    purchase price, then a typed amount; each survives save and reopen, and
+    only the box for the chosen way shows."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E AmountMode {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Mezzanine Piece")
+
+    mode = f'{_D} [data-testid="amount-mode"]'
+    pct = f'{_D} [data-testid="amount-pct"]'
+    fixed = f'{_D} [data-testid="amount-set"]'
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert not page.locator(pct).is_visible() and not page.locator(fixed).is_visible()
+    page.select_option(mode, "pct_price")
+    page.locator(pct).wait_for(state="visible", timeout=3_000)
+    assert not page.locator(fixed).is_visible()
+    page.fill(pct, "16.5")
+    # Leaving a percent box must not round it (the page tidies whole-dollar
+    # boxes only): the issue price is a percent with "price" in its name.
+    issue = f'{_D} input[name="source_issue_price_pct"]'
+    page.fill(issue, "98.225")
+    page.fill(f'{_D} input[name="hold_term_years"]', "10")
+    assert float(page.locator(pct).input_value()) == 16.5
+    assert float(page.locator(issue).input_value()) == 98.225
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert page.locator(mode).input_value() == "pct_price"
+    assert float(page.locator(pct).input_value()) == 16.5
+    assert float(page.locator(issue).input_value()) == 98.225
+    page.select_option(mode, "fixed")
+    page.locator(fixed).wait_for(state="visible", timeout=3_000)
+    assert not page.locator(pct).is_visible()
+    page.fill(fixed, "400000")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Mezzanine Piece", mode)
+    assert page.locator(mode).input_value() == "fixed"
+    assert float(page.locator(fixed).input_value()) == 400000

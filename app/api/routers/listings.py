@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
-from app.api.deps import CurrentUser, DBSession
+from app.api.deps import CurrentUser, DBSession, OrgLimit, require_own_deal
 from app.models.opportunity import Opportunity
 from app.models.org import User
 from app.schemas.project import ProjectRead, ScrapedListingRead
 
 ScrapedListing = Opportunity
 
-router = APIRouter(tags=["listings"])
+router = APIRouter(tags=["listings"], dependencies=[Depends(require_own_deal)])
 
 
 class ListingConvertRequest(BaseModel):
@@ -26,10 +26,13 @@ class ListingConvertRequest(BaseModel):
 @router.get("/listings", response_model=list[ScrapedListingRead])
 async def list_scraped_listings(
     session: DBSession,
+    org_limit: OrgLimit,
     is_new: bool | None = Query(default=None),
     matches_criteria: bool | None = Query(default=None),
 ) -> list[Opportunity]:
     stmt = select(Opportunity).order_by(Opportunity.last_seen_at.desc())
+    if org_limit is not None:
+        stmt = stmt.where(or_(Opportunity.org_id == org_limit, Opportunity.org_id.is_(None)))
     if is_new is not None:
         stmt = stmt.where(Opportunity.is_new == is_new)
     if matches_criteria is not None:
@@ -49,6 +52,7 @@ async def convert_listing_to_project(
     payload: ListingConvertRequest,
     session: DBSession,
     current_user: CurrentUser,
+    org_limit: OrgLimit,
 ) -> Opportunity:
     listing = await session.get(Opportunity, listing_id)
     if listing is None:
@@ -58,7 +62,7 @@ async def convert_listing_to_project(
     if listing.org_id is not None:
         return listing
 
-    org_id = payload.org_id or current_user.org_id
+    org_id = org_limit or payload.org_id or current_user.org_id
 
     listing.org_id = org_id
     listing.name = payload.name or listing.address_normalized or listing.address_raw or f"{listing.source.title()} listing"

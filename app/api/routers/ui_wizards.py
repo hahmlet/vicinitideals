@@ -12,15 +12,16 @@ import io
 import json
 import uuid as _uuid_mod
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import and_, delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, require_own_deal
 from app.config import settings
 from app.models.capital import CapitalModule, DrawSource, WaterfallTier
 from app.models.deal import (
@@ -54,7 +55,7 @@ from app.services.milestones import (
     create_milestone_chain,
 )
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
 @router.post("/ui/projects/{project_id}/timeline-wizard", response_class=HTMLResponse)
 async def timeline_wizard_submit(
@@ -804,31 +805,46 @@ async def deal_setup_wizard_step(
     })
 
 
-@router.post("/ui/models/{model_id}/setup/complete")
-async def deal_setup_wizard_complete(
-    request: Request,
-    model_id: UUID,
-    session: DBSession,
-) -> Response:
-    """Finalize setup: mark complete and auto-create the primary debt CapitalModule(s)."""
+def health_thresholds(form: Any) -> dict[str, float]:
+    """The Deal Health thresholds posted by the wizard's review step."""
+    out: dict[str, float] = {}
+    for key in ("ht_occ_green", "ht_oer_green", "ht_dscr_green", "ht_margin_green"):
+        raw = form.get(key)
+        if raw is not None:
+            try:
+                out[key.removeprefix("ht_")] = float(raw)
+            except (ValueError, TypeError):
+                pass
+    return out
+
+
+async def finish_deal_setup(
+    session: AsyncSession,
+    model: Scenario,
+    user: User | None,
+    thresholds: dict[str, float],
+) -> str | None:
+    """Finish Deal Setup without committing: rebuild the auto debt, mark
+    setup complete, seed revenue and standard OpEx, save the health
+    thresholds, resolve milestone FKs. Returns an error text, or None.
+
+    Shared by the wizard's last step and the OM one-click build (FOLLOWUPS 268).
+    """
     from app.models.capital import CapitalModule, CapitalModuleProject
 
-    model = await session.get(Scenario, model_id)
-    if model is None or not await _model_in_user_org(session, request, model_id):
-        return HTMLResponse("Not found", status_code=404)
+    model_id = model.id
     default_project = (await session.execute(
         select(Project).where(Project.scenario_id == model_id).order_by(Project.created_at).limit(1)
     )).scalar_one_or_none()
     if default_project is None:
-        return HTMLResponse("No project", status_code=400)
+        return "No project"
 
     inputs = (await session.execute(
         select(OperationalInputs).where(OperationalInputs.project_id == default_project.id)
     )).scalar_one_or_none()
     if inputs is None:
-        return HTMLResponse("No inputs", status_code=400)
+        return "No inputs"
 
-    form = await request.form()
     dt = inputs.debt_terms or {}
     debt_types = inputs.debt_types  # None for pre-migration deals
     debt_structure = inputs.debt_structure or "perm_only"
@@ -1002,10 +1018,20 @@ async def deal_setup_wizard_complete(
         # by id.  Collect per-debt config so Pass 2 can resolve vehicle and
         # derive active_phase_end without rescanning the form.
         _picked = {ft_str for ft_str in debt_types if ft_str in _FT_MAP}
+        # A loan already in the deal (it came with a saved template) may
+        # stand in for a debt type's automatic loan: that type gets none.
+        _auto_ids_gone = {cm.id for cm in existing_auto}
+        _stood_in = {
+            str((cm.source or {}).get("stands_in_for") or "")
+            for cm in (await session.execute(
+                select(CapitalModule).where(CapitalModule.scenario_id == model_id)
+            )).scalars()
+            if cm.id not in _auto_ids_gone
+        }
         _module_plan: list[dict] = []
         _uuid_by_debt_type: dict[str, "_uuid_mod.UUID"] = {}
         for pos, ft_str in enumerate(debt_types, start=1):
-            if ft_str not in _FT_MAP:
+            if ft_str not in _FT_MAP or ft_str in _stood_in:
                 continue
             cfg   = dmc.get(ft_str, {})
             terms = dt.get(ft_str, {})
@@ -1400,7 +1426,7 @@ async def deal_setup_wizard_complete(
     # estimate's.
     from app.settings.resolver import stabilized_occupancy as _org_occupancy
 
-    _market_occupancy = await _org_occupancy(await _get_user(session, request), session)
+    _market_occupancy = await _org_occupancy(user, session)
     if _opp_for_units:
         _subj_units = building_unit_count or int(_opp_for_units.units or 0)
         _subj_year = _opp_for_units.year_built
@@ -1524,19 +1550,9 @@ async def deal_setup_wizard_complete(
             ))
 
     # Save Deal Health thresholds from wizard step 7 form.
-    _ht: dict[str, float] = {}
-    for _key, _default in (
-        ("ht_occ_green", None), ("ht_oer_green", None),
-        ("ht_dscr_green", None), ("ht_margin_green", None),
-    ):
-        _raw = form.get(_key)
-        if _raw is not None:
-            try:
-                _ht[_key.removeprefix("ht_")] = float(_raw)
-            except (ValueError, TypeError):
-                pass
-    if _ht:
-        model.health_thresholds = {**(model.health_thresholds or {}), **_ht}
+    if thresholds:
+        model.health_thresholds = {**(model.health_thresholds or {}), **thresholds}
+
 
     # Resolve CapitalModule.active_from_milestone_id / active_to_milestone_id
     # FKs from the active_phase_start / active_phase_end strings. Milestones
@@ -1548,6 +1564,25 @@ async def deal_setup_wizard_complete(
         sync_milestone_fks_for_scenario,
     )
     await sync_milestone_fks_for_scenario(session, model_id)
+    return None
+
+
+@router.post("/ui/models/{model_id}/setup/complete")
+async def deal_setup_wizard_complete(
+    request: Request,
+    model_id: UUID,
+    session: DBSession,
+) -> Response:
+    """Finalize setup: mark complete and auto-create the primary debt CapitalModule(s)."""
+    model = await session.get(Scenario, model_id)
+    if model is None or not await _model_in_user_org(session, request, model_id):
+        return HTMLResponse("Not found", status_code=404)
+    form = await request.form()
+    err = await finish_deal_setup(
+        session, model, await _get_user(session, request), health_thresholds(form),
+    )
+    if err:
+        return HTMLResponse(err, status_code=400)
 
     await session.commit()
 

@@ -25,6 +25,50 @@ def _unit(name, count, rent, market=""):
     return OmLine(kind="unit", parts=[name, str(count), "931", rent, market])
 
 
+def _drake():
+    """The Drake (12-16): rents printed as ranges, with a monthly total a line."""
+    return [OmLine(kind="unit", parts=p.split(" ; ")) for p in (
+        "Studio ; 3 ; 400 ; $995 - $1,195 ; $1,195 ; $3,285",
+        "1/1 ; 4 ; 762 ; $1,350 - $1,595 ; $1,595 ; $5,940",
+        "2/1 ; 3 ; 975 ; $1,495 - $1,795 ; $1,795 ; $4,985",
+        "3/1 ; 2 ; 1,225 ; $1,895 - $1,895 ; $1,895 ; $3,790")]
+
+
+def test_a_rent_range_takes_the_average_its_monthly_total_gives():
+    units, fields = _drake(), [_f("gross_rent", "$216,000"), _f("unit_count", "12")]
+    check = {c.key: c for c in om_checks.run_checks(fields, units)}["rent_roll"]
+    assert check.outcome == "ties"
+    notes = settle_rents(fields, units)
+    rents = [u.values()["rent"] for u in units]
+    assert rents == [1095.0, 1485.0, 1661.67, 1895.0]
+    assert abs(sum(r * u.values()["count"] for r, u in zip(rents, units)) * 12 - 216000) < 1
+    assert "printed $995 to $1,195: its line's monthly total" in units[0].values()["basis"]
+    assert "basis" not in units[3].values()  # no range there
+    assert any("rough split of the statement's rent" in n for n in notes)
+
+
+def test_ranges_without_totals_are_fitted_to_the_statements_rent():
+    """Steph 12-16: the statement is the truth; the unit types add up to it."""
+    def units():
+        return [OmLine(kind="unit", parts=["Studio", "3", "400", "$995 - $1,195", "", total])
+                for total in ("", "$39,420")] + [  # none printed; a year's total, not a month's
+            OmLine(kind="unit", parts=["2/1", "2", "900", "$1,600", ""])]
+
+    lines, fields = units(), [_f("gross_rent", "$120,000")]
+    assert {c.key: c for c in om_checks.run_checks(fields, lines)}["rent_roll"].outcome == "ties"
+    settle_rents(fields, lines)
+    got = [u.values() for u in lines]
+    assert abs(sum(v["rent"] * v["count"] for v in got) * 12 - 120000) < 1
+    assert got[0]["rent"] == got[1]["rent"] > 1095  # both studios scaled up alike
+    assert got[2]["rent"] == 1600.0  # a plain rent is left as printed
+    assert "add up to the statement's rent" in got[0]["basis"]
+
+    lines = units()  # no statement rent: the middle of the range
+    settle_rents([], lines)
+    assert lines[0].values()["rent"] == 1095.0
+    assert "the middle of the range" in lines[0].values()["basis"]
+
+
 def _income(label, amount):
     return OmLine(kind="income", parts=[label, amount])
 
@@ -55,7 +99,7 @@ def test_a_blank_unit_gets_its_market_rent_when_the_statement_leaves_nothing():
     notes = settle_rents(fields, lines)
     blank = units[2].values()
     assert blank["rent"] == 1499.0
-    assert blank["basis"] == "no current rent printed: its market rent"
+    assert blank["basis"] == "no current rent on the rent roll: its market rent"
     assert units[2].prefill  # counted: Steph reads it as leased
     assert any("1 unit with no current rent on the rent roll (2/1.5)" in n
                and "leaves nothing for them" in n for n in notes)
@@ -67,6 +111,26 @@ def test_a_blank_unit_gets_the_remainder_when_the_statement_counts_it():
     settle_rents(fields, units)
     assert units[1].values()["rent"] == 1100.0  # 10,100 - 9,000 a month
     assert "statement's rent less the listed units" in units[1].values()["basis"]
+
+
+def test_a_unit_printed_at_zero_is_a_unit_with_no_current_rent():
+    """Fran-Mar: a vacant unit and the manager's print $0 (Steph 12-16)."""
+    units = [_unit("2BR / 1BA", 20, "$1,506"), _unit("2BR / 1BA", 1, "$0", "$1,550"),
+             _unit("2BR / 1BA", 1, "$0.00", "$1,515")]
+    fields = [_f("gross_rent", "$361,440"), _f("unit_count", "22")]
+    checks = {c.key: c for c in om_checks.run_checks(fields, units)}
+    assert checks["units"].outcome == checks["rent_roll"].outcome == "ties"
+    notes = settle_rents(fields, units)
+    assert [u.values()["rent"] for u in units] == [1506.0, 1550.0, 1515.0]
+    assert all(u.prefill for u in units)
+    assert any("no current rent on the rent roll" in n and "$1,550" in n for n in notes)
+    assert units[1].amount_printed == "$0"  # still what the page must show
+
+
+def test_a_unit_printed_at_zero_shares_the_statements_remainder():
+    units = [_unit("1BR", 8, "$1,000"), _unit("1BR", 1, "$0", "$1,550"), _unit("1BR", 1, "")]
+    settle_rents([_f("gross_rent", "$120,000")], units)
+    assert units[1].values()["rent"] == units[2].values()["rent"] == 1000.0
 
 
 def test_an_unbelievable_remainder_falls_back():
@@ -87,7 +151,7 @@ def test_no_statement_and_no_market_rent_means_its_types_average():
     units = [_unit("1BR", 2, "$1,000"), _unit("2BR", 1, "$2,000"), _unit("2BR", 1, "")]
     settle_rents([], units)
     assert units[2].values()["rent"] == 2000.0
-    assert units[2].values()["basis"] == "no current rent printed: the average of its unit type"
+    assert units[2].values()["basis"] == "no current rent on the rent roll: the average of its unit type"
 
 
 def test_a_rent_roll_that_matches_gross_rent_is_left_alone():

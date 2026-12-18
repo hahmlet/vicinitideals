@@ -65,10 +65,14 @@ def loan_cost_summary(
     issue_discount: Decimal = ZERO,
     underwriter_discount: Decimal = ZERO,
     other_costs: Decimal = ZERO,
+    annual_fees: list[tuple[float, Decimal]] | None = None,
 ) -> dict | None:
     """The cost measures above, as plain numbers (percent / years / dollars).
 
     ``payments`` must repay ``par``; None when there is nothing to measure.
+    ``annual_fees`` are ``(years from start, amount)`` charges on the loan's
+    balance (app/engines/loan_fees.py); with any, the summary adds the
+    all-in rate that counts them and their total.
     """
     par_f = float(par)
     if par_f <= 0:
@@ -96,7 +100,19 @@ def loan_cost_summary(
     def _pct(v: float | None) -> float | None:
         return round(v * 100, 6) if v is not None else None
 
+    fee_keys: dict = {}
+    fee_flows = [(t, float(a)) for t, a in (annual_fees or []) if a]
+    if fee_flows:
+        # The all-in cost a borrower pays: every payment and every fee,
+        # against the cash actually received.
+        with_fees = _yield(sorted(flows + fee_flows), par_f - disc - uw - other)
+        fee_keys = {
+            "all_in_with_fees_pct": _pct(with_fees),
+            "total_annual_fees": round(sum(a for _, a in fee_flows), 2),
+        }
+
     return {
+        **fee_keys,
         "arbitrage_yield_pct": _pct(arb),
         "tic_pct": _pct(tic),
         "all_in_tic_pct": _pct(all_in),

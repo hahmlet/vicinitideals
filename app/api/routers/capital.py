@@ -7,11 +7,11 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import Response
 from sqlalchemy import select
 
-from app.api.deps import CurrentUserId, DBSession
+from app.api.deps import CurrentUserId, DBSession, require_own_deal
 from app.engines.waterfall import compute_waterfall, get_waterfall_distribution_report
 from app.models.capital import (
     CapitalModule,
@@ -41,7 +41,7 @@ from app.schemas.capital import (
 )
 from app.schemas.deal import UseLineSourceFeeBasisSchema
 
-router = APIRouter(tags=["capital"])
+router = APIRouter(tags=["capital"], dependencies=[Depends(require_own_deal)])
 logger = logging.getLogger(__name__)
 
 

@@ -36,9 +36,11 @@ from app.models.deal import (
     IncomeStream,
     IncomeStreamType,
     OperatingExpenseLine,
+    OperationalInputs,
     ScenarioSnapshot,
 )
 from app.models.project import Project
+from app.models.settings import OrgSetting
 from app.models.source_vehicle import SourceVehicle
 
 from tests.conftest import (
@@ -233,6 +235,28 @@ async def test_proforma_confirm_overwrites_streams_opex_and_unit_mix(
     assert row["avg_sqft"] == 650
     assert row["in_place_rent_per_unit"] == 1250
     assert row["market_rent_per_unit"] == 1400
+
+
+async def test_proforma_confirm_without_a_management_fee_adds_the_standard_one(
+    client: AsyncClient, session: AsyncSession, redis_store
+) -> None:
+    """Steph 12-16: no real property management fee -> the org percent, as a line."""
+    org_id, user_id, model_id, project_id = await _seed_model(session)
+    session.add(OrgSetting(org_id=org_id, field_key="management_fee_pct", value="4.0"))
+    await session.commit()
+    set_client_auth(client, user_id)
+    resp = await client.post(f"/ui/models/{model_id}/proforma-confirm", headers=_HX, data=_confirm_form(**{
+        "expense_include[]": ["0"], "expense_orig_label[]": ["Water/Sewer"],
+        "expense_label[]": ["Utilities"], "expense_amount[]": ["12,000"]}))
+    assert resp.status_code == 200, resp.text[:500]
+    lines = {line.label: line for line in await _opex(session, project_id)}
+    assert set(lines) == {"Utilities", "Property Management"}
+    fee = lines["Property Management"]
+    # (6 x $1,250 x 95% + $2,500) x 12 x 4%
+    assert (fee.per_type, fee.per_value, fee.annual_amount) == ("pct_egi", Decimal(4), Decimal(4620))
+    inputs = (await session.execute(select(OperationalInputs).where(
+        OperationalInputs.project_id == project_id))).scalar_one()
+    assert inputs.mgmt_fee_pct == 0
 
 
 async def test_proforma_confirm_market_rent_type_and_unchecked_unit_row(
@@ -683,7 +707,7 @@ async def test_history_export_json_other_org_forbidden(
     set_client_auth(client, other_user.id)
 
     resp = await client.get(f"/ui/models/{model_id}/history/export.json")
-    assert resp.status_code == 403
+    assert resp.status_code == 404
     assert "entries" not in resp.text and "132000" not in resp.text
 
 
@@ -716,5 +740,5 @@ async def test_history_drawer_lists_snapshots_and_guards_org(
 
     set_client_auth(client, other_user_id)
     resp = await client.get(f"/ui/models/{model_id}/history", headers=_HX)
-    assert resp.status_code == 403
+    assert resp.status_code == 404
     assert "Higher cap" not in resp.text

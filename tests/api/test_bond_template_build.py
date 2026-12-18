@@ -1,0 +1,211 @@
+"""The ready-made agency bond template, taken through the real "Build the deal".
+
+FOLLOWUPS 285: Steph picked "Freddie template" - a financing setup to pick on
+an OM's Build button, copying the 4252 Crenshaw shape with placeholder numbers.
+The definition is data (``scripts/templates/agency_bond_deal.json``); nothing
+in ``app/`` names the lender or the precedent.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import select
+
+from app.models.capital import CapitalModule, WaterfallResult
+from app.models.cashflow import OperationalOutputs
+from app.models.deal import UseLine
+from app.models.scenario_template import ScenarioTemplate
+from scripts.seed_scenario_template import REPO, load_definition, upsert_template
+from tests.api.test_email_om_review import _call, _seed
+from tests.api.test_om_build import OFFER, _built, _form
+
+DEFINITION = REPO / "scripts" / "templates" / "agency_bond_deal.json"
+PRICE = Decimal("6000000")
+
+
+async def _build(session, price: str = "6,000,000"):
+    org, user, row = await _seed(session)
+    template, outcome = await upsert_template(session, org.id, load_definition(DEFINITION))
+    assert outcome == "created"
+    await session.commit()
+    row_id = row.id
+    resp = await _call(session, user, "POST", f"/ui/deals/email/{row_id}/create-deals", {},
+                       data=_form(build="1", template_id=str(template.id), offer_date=OFFER,
+                                  field_acquisition_cost=price))
+    assert resp.status_code == 303, resp.text
+    _row, project = await _built(session, row_id)
+    return org, user, project
+
+
+@pytest.mark.asyncio
+async def test_seeding_twice_keeps_one_template_and_replace_rewrites_it(session):
+    org, _user, _row = await _seed(session)
+    definition = load_definition(DEFINITION)
+    first, _ = await upsert_template(session, org.id, definition)
+    again, outcome = await upsert_template(session, org.id, definition)
+    assert outcome == "kept" and again.id == first.id
+    changed = {**definition, "description": "new words"}
+    third, outcome = await upsert_template(session, org.id, changed, replace=True)
+    assert outcome == "replaced" and third.id == first.id and third.description == "new words"
+    count = len((await session.execute(
+        select(ScenarioTemplate).where(ScenarioTemplate.org_id == org.id))).scalars().all())
+    assert count == 1
+
+
+@pytest.mark.asyncio
+async def test_build_with_the_bond_template_makes_a_balanced_bond_deal(session):
+    _org, _user, project = await _build(session)
+    sid = project.scenario_id
+    mods = {m.label: m for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == sid))).scalars()}
+
+    # The template's loans, and no automatic loan beside the senior bonds.
+    assert not [lbl for lbl in mods if "(auto)" in lbl], sorted(mods)
+    assert {"Senior bonds (credit enhanced)", "Taxable loan (senior lender)",
+            "Mezzanine bonds A", "Mezzanine bonds B",
+            "Subordinate bonds (sponsor's affiliate)", "Owner Equity"} == set(mods)
+    assert "GP Equity" not in mods
+
+    def amt(label):
+        return Decimal(str(mods[label].source.get("amount") or 0))
+
+    # Pieces set as a percent of the OM's purchase price, rounded down to $5,000s.
+    assert amt("Taxable loan (senior lender)") == Decimal("180000")      # 3%
+    assert amt("Mezzanine bonds A") == Decimal("990000")                 # 16.5%
+    assert amt("Mezzanine bonds B") == Decimal("360000")                 # 6%
+
+    # Senior bonds: held by the lender's coverage test (the rent does not carry
+    # more), well under the value limit of 90% of price + 4%; par in $5,000s.
+    senior_src = mods["Senior bonds (credit enhanced)"].source
+    senior = amt("Senior bonds (credit enhanced)")
+    summary = senior_src["sizing_summary"]
+    assert summary["binding"] == "dscr", summary
+    assert summary["value_basis"] == "purchase_price"
+    assert Decimal(summary["value"]) == PRICE * Decimal("1.04")
+    assert summary["test_payment"] == "amortizing" and summary["test_rate_pct"] == 5.25
+    assert Decimal("0") < senior < Decimal(summary["ltv"])
+    assert senior % 5000 == 0
+    stack = senior_src["stack_test_result"]
+    assert stack["taxable_ok"] is True and stack["dscr_ok"] is True
+    assert senior_src.get("refi_test_result")
+
+    # The sponsor piece takes what is left; the owner puts in nothing.
+    sponsor = amt("Subordinate bonds (sponsor's affiliate)")
+    assert sponsor > 100000
+    assert amt("Owner Equity") == 0
+    uses = sum((Decimal(str(u.amount or 0)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project.id))).scalars()), Decimal("0"))
+    sources = sum((amt(lbl) for lbl in mods), Decimal("0"))
+    assert abs(sources - uses) < 1, (sources, uses)
+
+    # Every loan still says its numbers are placeholders.
+    for label, module in mods.items():
+        if module.vehicle_type == "debt":
+            assert module.source.get("placeholder_note"), label
+
+    out = (await session.execute(
+        select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
+    assert out is not None and out.noi_stabilized and out.noi_stabilized > 0
+
+
+@pytest.mark.asyncio
+async def test_a_property_that_carries_more_gets_more_senior_and_less_sponsor_piece(session):
+    """Cheapest money first: when the rent supports it the senior bonds fill the
+    costs the fixed pieces leave, and the sponsor piece is only the rounding."""
+    _org, _user, project = await _build(session, price="2,450,000")
+    mods = {m.label: m for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == project.scenario_id))).scalars()}
+    senior = mods["Senior bonds (credit enhanced)"].source
+    assert senior["sizing_summary"]["binding"] == "gap_fill"
+    sponsor = Decimal(str(mods["Subordinate bonds (sponsor's affiliate)"].source["amount"]))
+    assert 0 <= sponsor < 5000
+    assert Decimal(str(mods["Owner Equity"].source.get("amount") or 0)) == 0
+
+
+@pytest.mark.asyncio
+async def test_the_juniors_are_paid_from_leftover_cash_after_the_build(session):
+    _org, _user, project = await _build(session)
+    sid = project.scenario_id
+    mods = {m.id: m.label for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == sid))).scalars()}
+    paid: dict[str, Decimal] = {}
+    for r in (await session.execute(
+            select(WaterfallResult).where(WaterfallResult.scenario_id == sid))).scalars():
+        label = mods.get(r.capital_module_id)
+        if label:
+            paid[label] = paid.get(label, Decimal("0")) + Decimal(str(r.cash_distributed or 0))
+    assert paid.get("Mezzanine bonds A", 0) > 0, paid
+    assert paid.get("Mezzanine bonds B", 0) > 0, paid
+    assert paid.get("Subordinate bonds (sponsor's affiliate)", 0) > 0, paid
+
+
+@pytest.mark.asyncio
+async def test_a_template_saved_from_the_built_deal_still_builds_the_same_shape(session):
+    """"Save as template" on a bond deal keeps what makes it one: which loan
+    stands in for the permanent loan, the percent-of-price pieces, the
+    placeholder marks and each loan's own way out."""
+    from app.exporters.template_export import extract_template_json
+
+    _org, _user, project = await _build(session)
+    saved = await extract_template_json(session, project.scenario_id)
+    loans = {m["label"]: m for m in saved["capital_modules"]}
+    senior = loans["Senior bonds (credit enhanced)"]
+    assert senior["source"]["stands_in_for"] == "permanent_debt"
+    assert senior["source"]["auto_size"] is True
+    assert senior["source"]["placeholder_note"]
+    assert "sizing_summary" not in senior["source"]
+    assert senior["exit_terms"]["vehicle"] == "sale"
+    assert loans["Mezzanine bonds A"]["source"]["amount_pct_of_price"] == 16.5
+    assert loans["Mezzanine bonds A"]["source"]["amount"] is None
+    assert loans["Subordinate bonds (sponsor's affiliate)"]["source"]["auto_size"] is True
+    assert not [lbl for lbl in loans if "(auto)" in lbl]
+
+
+@pytest.mark.asyncio
+async def test_the_built_deal_shows_what_the_sponsors_side_receives(session):
+    """The sponsor earnings table after the build: the administrator fee and
+    the sponsor piece (both marked in the template), and the owner's share,
+    agreeing with what the waterfall paid."""
+    _org, user, project = await _build(session)
+    sid = project.scenario_id
+    mods = {m.label: m for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == sid))).scalars()}
+    sponsor_piece = mods["Subordinate bonds (sponsor's affiliate)"]
+    out = (await session.execute(
+        select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
+    table = out.sponsor_earnings
+    assert table and table["years"] >= 5
+    rows = {r["label"]: r for r in table["received"]}
+    # The asset management fee is the deal's own setting, not the template's.
+    assert set(rows) - {"Asset management fee"} == {
+        "Administrator fee", "Payments on Subordinate bonds (sponsor's affiliate)",
+        "Owner's share of leftover cash and sale proceeds"}
+
+    paid: dict = {}
+    for r in (await session.execute(
+            select(WaterfallResult).where(WaterfallResult.scenario_id == sid))).scalars():
+        paid[r.capital_module_id] = paid.get(r.capital_module_id, Decimal("0")) + Decimal(
+            str(r.cash_distributed or 0))
+    piece = rows["Payments on Subordinate bonds (sponsor's affiliate)"]
+    assert abs(Decimal(piece["total"]) - paid[sponsor_piece.id]) <= 1
+    assert abs(Decimal(rows["Owner's share of leftover cash and sale proceeds"]["total"])
+               - paid[mods["Owner Equity"].id]) <= 1
+    fee = rows["Administrator fee"]
+    assert fee["total"] == mods["Mezzanine bonds A"].source["leftover_cash_fee_paid"]["total"]
+    assert 0 < Decimal(fee["by_year"][1]) <= 56650            # $55,000 growing 3%
+
+    lent = {r["label"]: r for r in table["paid_in"]}
+    assert set(lent) == {"Lent as Subordinate bonds (sponsor's affiliate)"}   # the owner put in nothing
+    assert abs(Decimal(lent["Lent as Subordinate bonds (sponsor's affiliate)"]["total"])
+               - Decimal(str(sponsor_piece.source["amount"]))) <= 1
+    assert Decimal(table["net_total"]) == (
+        Decimal(table["received_total"]) - Decimal(table["paid_in_total"]))
+
+    await session.refresh(user)   # the real Calculate committed: reload before reuse
+    resp = await _call(session, user, "GET",
+                       f"/ui/panel/{sid}?module=owners_profit", {})
+    assert resp.status_code == 200, resp.text
+    assert 'data-testid="sponsor-earnings"' in resp.text
+    assert "Administrator fee" in resp.text and "Year 5" in resp.text

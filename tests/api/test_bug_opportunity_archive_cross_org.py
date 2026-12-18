@@ -2,7 +2,7 @@
 
 Any signed-in user could archive any org's opportunity by id (it also
 rewrote ``opp_status`` to ``archived``). Another org's opportunity must be
-treated as missing: redirect, nothing written.
+treated as missing: 404, nothing written.
 """
 
 from __future__ import annotations
@@ -25,8 +25,7 @@ async def test_other_org_cannot_archive_opportunity(client: AsyncClient, session
     set_client_auth(client, user_b.id)
 
     resp = await client.post(f"/ui/opportunities/{opp.id}/archive")
-    assert resp.status_code == 303
-    assert resp.headers["location"] == "/opportunities"
+    assert resp.status_code == 404
     await session.refresh(opp)
     assert opp.archived is False
     assert opp.opp_status == "active"

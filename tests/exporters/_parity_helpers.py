@@ -520,3 +520,55 @@ def parse_sum_range(formula: object) -> tuple[str, int, int] | None:
     if m is None or m.group(1) != m.group(3):
         return None
     return m.group(1), int(m.group(2)), int(m.group(4))
+
+
+# ── A small evaluator for the plain-arithmetic sheets ─────────────────────────
+#
+# The recalc backends above need Office or LibreOffice, and their tests skip
+# without one. The Pro Forma uses only sums, products, IF, IFERROR and ABS over
+# named cells, which this covers; anything else raises NameError.
+
+_TOKEN = _re.compile(
+    r'"[^"]*"|[A-Z]{1,3}\d+:[A-Z]{1,3}\d+|[A-Za-z_][\w.]*(?=\()|[A-Z]{1,3}\d+\b|[A-Za-z_][\w.]*'
+    r"|<>|>=|<=|=|\^|."
+)
+_FUNCS = {"SUM": "_sum", "IF": "_if", "IFERROR": "_first", "ABS": "abs", "MAX": "max", "MIN": "min"}
+
+
+def evaluate_cell(wb, sheet: str, ref: str, *, fresh: bool = False):
+    """The value Excel would show for one cell of an exported workbook."""
+    memo = {} if fresh else wb.__dict__.setdefault("_evaluated", {})
+
+    def cell(s: str, r: str):
+        if (s, r) not in memo:
+            v = wb[s][r].value
+            memo[s, r] = run(s, v[1:]) if isinstance(v, str) and v.startswith("=") else v
+        return memo[s, r]
+
+    def name(n: str):
+        s, r = next(iter(wb.defined_names[n].destinations))
+        return cell(s, r.replace("$", "")) or 0
+
+    def run(s: str, formula: str):
+        out = []
+        for tok in _TOKEN.findall(formula):
+            if tok in _FUNCS:
+                out.append(_FUNCS[tok])
+            elif ":" in tok and not tok.startswith('"'):
+                out.append(f"_range({tok!r})")
+            elif _re.fullmatch(r"[A-Z]{1,3}\d+", tok):
+                out.append(f"(_cell({tok!r}) or 0)")
+            elif tok in wb.defined_names:
+                out.append(f"_name({tok!r})")
+            else:
+                out.append({"=": "==", "<>": "!=", "^": "**"}.get(tok, tok))
+        return eval("".join(out), {  # noqa: S307 — our own export's formulas
+            "__builtins__": {}, "abs": abs, "max": max, "min": min, "_name": name,
+            "_cell": lambda r: cell(s, r),
+            "_range": lambda rng: [cell(s, c.coordinate) for row in wb[s][rng] for c in row],
+            "_sum": lambda *a: sum(x for i in a for x in (i if isinstance(i, list) else [i])
+                                   if isinstance(x, (int, float))),
+            "_if": lambda c, a, b=0: a if c else b, "_first": lambda a, b=0: a,
+        })
+
+    return cell(sheet, ref)

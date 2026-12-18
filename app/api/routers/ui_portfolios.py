@@ -10,12 +10,12 @@ import json
 from datetime import UTC, datetime
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.api.deps import DBSession
+from app.api.deps import DBSession, require_own_deal
 from app.config import settings
 from app.models.deal import Deal, Scenario, DealStatus
 from app.models.portfolio import Portfolio, PortfolioProject
@@ -32,7 +32,7 @@ from app.api.routers.ui_helpers import (
     templates,
 )
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False, dependencies=[Depends(require_own_deal)])
 
 # ---------------------------------------------------------------------------
 # Portfolios
@@ -199,7 +199,7 @@ async def portfolio_detail(
             select(Deal)
             .join(Scenario, Scenario.deal_id == Deal.id)
             .join(Project, Project.scenario_id == Scenario.id)
-            .where(Project.opportunity_id.in_(opp_ids))
+            .where(Project.opportunity_id.in_(opp_ids), Deal.org_id == portfolio.org_id)
             .options(
                 selectinload(Deal.scenarios).selectinload(Scenario.projects).selectinload(Project.milestones),
                 selectinload(Deal.scenarios).selectinload(Scenario.projects).selectinload(Project.opportunity),

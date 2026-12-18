@@ -39,6 +39,7 @@ from app.services.deal_restore import (
     restore_use_lines,
     restore_waterfall_tiers,
 )
+from app.services.management_fee import is_management
 
 logger = logging.getLogger(__name__)
 
@@ -79,6 +80,8 @@ async def apply_template_to_project(
 
     for e in template_json.get("expense_lines") or []:
         label = e.get("label") or "Expense"
+        if is_management(label):
+            continue  # a new deal already has its line (FOLLOWUPS 280)
         try:
             esc = Decimal(str(e.get("escalation_rate_pct_annual") or 3))
         except Exception:
@@ -98,11 +101,18 @@ async def apply_template_to_project(
     tmpl_oi = template_json.get("operational_inputs") or {}
     tmpl_debt_types = tmpl_oi.get("debt_types") or []
     tmpl_debt_terms = tmpl_oi.get("debt_terms") or {}
-    if tmpl_debt_types or tmpl_debt_terms:
+    # How the permanent loan is sized is part of the financing model too
+    # (FOLLOWUPS 268): it used to be dropped here.
+    tmpl_sizing = tmpl_oi.get("debt_sizing_mode")
+    if tmpl_sizing not in ("gap_fill", "dscr_capped", "dual_constraint"):
+        tmpl_sizing = None
+    if tmpl_debt_types or tmpl_debt_terms or tmpl_sizing:
         oi = (await session.execute(
             select(OperationalInputs).where(OperationalInputs.project_id == project_id)
         )).scalar_one_or_none()
         if oi is not None:
+            if tmpl_sizing:
+                oi.debt_sizing_mode = tmpl_sizing
             if tmpl_debt_types:
                 oi.debt_types = tmpl_debt_types
             if tmpl_debt_terms:

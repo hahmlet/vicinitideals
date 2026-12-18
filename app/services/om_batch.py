@@ -10,6 +10,9 @@ read, checked and reviewed on its own.
 The grouping is one small call. If it fails, every PDF is its own job: a T12
 split from its OM shows as a half-empty row Steph can see, where five OMs
 read as one property would mix their numbers silently.
+
+Two versions of one OM in a batch would mix the same way, so the call also
+names the older ones; they are set aside, not read (FOLLOWUPS 275).
 """
 
 from __future__ import annotations
@@ -40,6 +43,7 @@ class BatchFile:
     filename: str
     task_id: str
     head: bytes | None = None  # the first pages, for a PDF
+    about: str = ""  # its page count and file date, to tell versions apart
 
 
 @dataclass
@@ -48,6 +52,7 @@ class Group:
 
     label: str
     members: list[int] = field(default_factory=list)
+    older: list[int] = field(default_factory=list)  # older versions, not read
 
 
 def first_pages(pdf: bytes, pages: int = HEAD_PAGES) -> bytes | None:
@@ -68,9 +73,22 @@ def first_pages(pdf: bytes, pages: int = HEAD_PAGES) -> bytes | None:
         return None
 
 
+def about_pdf(pdf: bytes) -> str:
+    """"24 pages, file dated 2026-03-04": what the PDF says of itself."""
+    try:
+        import pypdfium2 as pdfium
+
+        doc = pdfium.PdfDocument(pdf)
+        meta = doc.get_metadata_dict()
+        m = re.match(r"D:(\d{4})(\d{2})(\d{2})", meta.get("ModDate") or meta.get("CreationDate") or "")
+        return f"{len(doc)} pages" + (f", file dated {m[1]}-{m[2]}-{m[3]}" if m else "")
+    except Exception:
+        return ""
+
+
 def group_prompt(files: Sequence[BatchFile]) -> str:
     listed = "\n".join(
-        f"File {f.n}: {f.filename}" + ("" if f.head else "  (not shown: only its name)")
+        f"File {f.n}: {f.filename}" + (f" ({f.about})" if f.about else "") + ("" if f.head else "  (not shown: only its name)")
         for f in files
     )
     return (
@@ -82,7 +100,15 @@ def group_prompt(files: Sequence[BatchFile]) -> str:
         "property. Write one line per property and nothing else:\n"
         "property | <address, or the property's name> | <file numbers, comma separated>\n\n"
         "Every file goes on exactly one line. Put a file that names no property with "
-        "the property its name or contents best match; if none, on a line of its own."
+        "the property its name or contents best match; if none, on a line of its own.\n\n"
+        "If one property's files hold two versions of the SAME document (an offering "
+        "memorandum reissued with a new price or date), end its line with the older "
+        "version's number, so only the newest is read:\n"
+        "property | <address, or the property's name> | <file numbers> | older: <file numbers>\n"
+        "Tell which is newer by the date or price change printed in it, then its name, "
+        "then its file date. Different documents are not versions of each other: an "
+        "offering memorandum, a flyer, a T12, a rent roll, and statements for different "
+        "years are all kept. When unsure they are versions, leave \"older\" off."
     )
 
 
@@ -100,7 +126,14 @@ def group_content(files: Sequence[BatchFile]) -> list[dict[str, Any]]:
     return content
 
 
-_LINE = re.compile(r"^\s*property\s*\|\s*(.*?)\s*\|\s*([\d,\s]+)\s*$", re.IGNORECASE)
+_LINE = re.compile(
+    r"^\s*property\s*\|\s*(.*?)\s*\|\s*([\d,\s]+?)\s*(?:\|\s*older\s*:?\s*([\d,\s]*|none)\s*)?$",
+    re.IGNORECASE,
+)
+
+
+def _numbers(text: str | None) -> list[int]:
+    return [int(t) for t in re.findall(r"\d+", text or "")]
 
 
 def parse_groups(text: str, numbers: Sequence[int]) -> list[Group]:
@@ -108,6 +141,8 @@ def parse_groups(text: str, numbers: Sequence[int]) -> list[Group]:
 
     A file on two lines stays on the first; a file on none, or a number that
     is not a file, becomes or is dropped, so every file is in exactly one group.
+    An older version goes to ``older``, never to ``members``; a group is never
+    left with older versions alone.
     """
     known = set(numbers)
     placed: set[int] = set()
@@ -116,14 +151,18 @@ def parse_groups(text: str, numbers: Sequence[int]) -> list[Group]:
         m = _LINE.match(line)
         if not m:
             continue
-        members = []
-        for tok in m.group(2).split(","):
-            tok = tok.strip()
-            if tok.isdigit() and int(tok) in known and int(tok) not in placed:
-                members.append(int(tok))
-                placed.add(int(tok))
+        said_older = _numbers(m.group(3))
+        here: list[int] = []
+        for n in _numbers(m.group(2)) + said_older:
+            if n in known and n not in placed:
+                here.append(n)
+                placed.add(n)
+        members = [n for n in here if n not in said_older]
+        older = [n for n in here if n in said_older]
+        if not members:
+            members, older = older, []
         if members:
-            groups.append(Group(label=m.group(1).strip()[:200], members=members))
+            groups.append(Group(label=m.group(1).strip()[:200], members=members, older=older))
     for n in numbers:
         if n not in placed:
             groups.append(Group(label="", members=[n]))
@@ -180,6 +219,8 @@ _STATUS = {
     "failed": ("Could not read", "bad"),
     "opportunity_created": ("Deal created", "done"),
     "spam": ("Spam", "muted"),
+    "duplicate": ("Already sent", "muted"),
+    "merged": ("Merged", "muted"),
 }
 
 
@@ -201,24 +242,51 @@ def busy(statuses: Sequence[str]) -> bool:
     return any(s in ("pending", "processing") for s in statuses)
 
 
-def batch_reply(parent: Any, jobs: Sequence[tuple[Any, Any]], base_url: str) -> tuple[str, str]:
+def sent_on(row: Any) -> str:
+    """"Dec 12": the day a job came in."""
+    at = getattr(row, "received_at", None)
+    return f"{at:%b} {at.day}" if at else "earlier"
+
+
+def older_note(row: Any) -> str:
+    """One sentence naming the older versions set aside; empty when none."""
+    from app.services.om_duplicates import older_files  # noqa: PLC0415
+
+    names = older_files(getattr(row, "attachments_meta", None))
+    return f"An older version came with it and was not read: {', '.join(names)}." if names else ""
+
+
+def batch_reply(
+    parent: Any,
+    jobs: Sequence[tuple[Any, Any]],
+    base_url: str,
+    earlier: dict[Any, Any] | None = None,
+) -> tuple[str, str]:
     """Subject and body of the one reply to an email that carried several OMs.
 
     ``jobs`` is (child row, ExtractedDealInfo-like with address/asking_price)
     per property. Brief, as the single reply is: one line each, its link.
+    ``earlier`` maps a repeat's id to the job that was sent before.
     """
     from app.services.om_checks import summarize  # noqa: PLC0415
 
     subject = (parent.subject or "").strip() or f"Deals from {parent.sender_email}"
     if not subject.lower().startswith("re:"):
         subject = f"Re: {subject}"
-    lines = [f"Read {len(jobs)} properties from this email:", ""]
+    earlier = earlier or {}
+    repeats = sum(1 for row, _ in jobs if row.status == "duplicate")
+    n = len(jobs) - repeats
+    opening = f"Read {n} {'property' if n == 1 else 'properties'} from this email"
+    lines = [opening + (f"; {repeats} already sent before:" if repeats else ":"), ""]
     for i, (row, info) in enumerate(jobs, 1):
         where = getattr(info, "address", None) or (row.subject or "(address not found)")
         price = getattr(info, "asking_price", None)
         head = f"{i}. {where}" + (", asking ${:,.0f}".format(price) if price else "")
         view = summarize(row.om_checks)
-        if row.status == "failed":
+        first = earlier.get(row.id)
+        if row.status == "duplicate":
+            state = f"already sent {sent_on(first)}, not read again."
+        elif row.status == "failed":
             state = f"could not be read ({row.error_message or 'unknown error'})."
         elif view is None:
             state = "read, but not checked."
@@ -228,7 +296,8 @@ def batch_reply(parent: Any, jobs: Sequence[tuple[Any, Any]], base_url: str) -> 
             state = f"needs a look ({view['tied']} of {view['run']} checks tie)."
             if view["missing"]:
                 state += " Not in the OM: " + ", ".join(view["missing"]) + "."
-        lines.append(f"{head}: {state}")
-        lines.append(f"   {base_url}/ui/deals/email/{row.id}/review")
+        older = older_note(row)
+        lines.append(f"{head}: {state}" + (f" {older}" if older else ""))
+        lines.append(f"   {base_url}/ui/deals/email/{(first or row).id}/review")
     lines += ["", f"All of them: {base_url}/ui/email-inbox"]
     return subject, "\n".join(lines)

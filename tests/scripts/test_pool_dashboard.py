@@ -32,13 +32,16 @@ def test_ps_finds_the_bridges_only():
     ps = "\n".join([
         " 2029856 31000 /root/code/vicinitideals/.venv/bin/python -m flats.ingest.quadfit --s4 a.parquet "
         "--out /root/rel19_full/new --pool auto --chunk-size 50",
+        " 1810831 900 python -m flats.ingest.quadfit --out /root/x/new --chunk-size",
         " 1810830 900 python -m flats.ingest.quadfit --out /root/rel17_bound/tbase --tlid-file /x.txt --no-cache",
         " 77 50 bash /root/pool/proof2.sh",
         " 78 50 python3 /root/pool/dashboard.py",
         " 79 50 ray::_Screener.screen",
     ])
     bridges = dash.parse_ps(ps)
-    assert [b["out"] for b in bridges] == ["/root/rel19_full/new", "/root/rel17_bound/tbase"]
+    assert [b["out"] for b in bridges] == ["/root/rel19_full/new", "/root/x/new", "/root/rel17_bound/tbase"]
+    assert [b["chunk_size"] for b in bridges] == [50, None, None]
+    del bridges[1]
     assert bridges[0]["pool"] and not bridges[0]["tlid_file"]
     assert bridges[1]["tlid_file"] and not bridges[1]["pool"]
 
@@ -53,6 +56,58 @@ def test_the_log_gives_the_last_announced_total_and_stages():
     assert dash.parse_log("bridge: 10 lots in 1 chunks, 1 processes\n")["costliest_first"] is False
 
 
+def test_a_smokes_total_is_not_the_full_scans():
+    smoke = "== smoke start x\nbridge: 26 lots in 8 chunks, 1 processes, costliest first\n== smoke end x\n"
+    assert dash.parse_log(smoke)["chunks_total"] == 8
+    got = dash.parse_log(smoke + "== bridge start x\n== bridge attempt 1 (slots a=7) x\n")
+    assert got["chunks_total"] is None and got["lots_total"] is None and got["costliest_first"] is True
+
+
+def test_an_unannounced_total_is_estimated_from_the_batch_numbers(tmp_path: Path, monkeypatch):
+    parts = tmp_path / "rel" / "new" / "parts"
+    parts.mkdir(parents=True)
+    for n in (3, 8887):
+        (parts / f"{n:05d}.parquet").write_bytes(b"x")
+    log = tmp_path / "run.log"
+    log.write_text("bridge: 26 lots in 8 chunks, 1 processes, costliest first\n== bridge start x\n")
+    monkeypatch.setattr(dash.os, "readlink", lambda _p: str(log))
+    got = dash.scan_status({"pid": 1, "out": str(parts.parent), "pool": True}, (parts / "00003.parquet").stat().st_mtime)
+    assert got["chunks_total"] == 8888 and got["total_is_estimate"] and got["seconds_left"] > 0
+    assert got["lots_total"] is None and got["lots_done"] == 0  # no chunk size given
+    got = dash.scan_status({"pid": 1, "out": str(parts.parent), "pool": True, "chunk_size": 50},
+                           (parts / "00003.parquet").stat().st_mtime)
+    assert got["lots_total"] == 444_400 and got["lots_total_is_estimate"] and got["lots_done"] == 100
+    page = dash.render({"updated": 0, "machines": [], "scans": [got], "planned": []})
+    assert "of about 8,888 batches" in page and "<b>100</b> of about 444,400 screened (every lot)" in page
+
+
+def test_a_scoped_scan_shows_its_list_and_why(tmp_path: Path, monkeypatch):
+    scope = tmp_path / "scope"
+    scope.mkdir()
+    (scope / "scan.txt").write_text("A\nB\n\nC\n", encoding="utf-8")
+    (scope / "scope.json").write_text(json.dumps({"lots": 2, "kind": "scoped", "scope": 1, "new": "x",
+                                                  "reasons": {"zone rules": 1, "control": 1, "odd": "n/a"}}))
+    out = tmp_path / "new"
+    (out / "parts").mkdir(parents=True)
+    log = tmp_path / "run.log"
+    log.write_text("== bridge start x\n")
+    monkeypatch.setattr(dash.os, "readlink", lambda p: str(scope) if p.endswith("/cwd") else str(log))
+    got = dash.scan_status({"pid": 1, "out": str(out), "pool": True, "tlid_file": True, "tlid_path": "scan.txt",
+                            "chunk_size": 50}, 0.0)
+    assert got["kind"] == "scoped" and got["listed"] == 3 and got["lots_total"] == 3
+    assert got["scope"]["reasons"] == {"zone rules": 1, "control": 1}
+    page = dash.render({"updated": 0, "machines": [], "scans": [got], "planned": []})
+    assert "of about 3 screened (a list of lots)" in page and "Why these lots: zone rules 1, control 1" in page
+    log.write_text("== bridge start x\nbridge: 2 lots in 1 chunks, 1 processes\n")
+    assert dash.scan_status({"pid": 1, "out": str(out), "tlid_file": True, "tlid_path": str(scope / "scan.txt")},
+                            0.0)["lots_total"] == 2
+    assert dash.scope_of(tmp_path / "missing.txt") == {"listed": None, "scope": None}
+
+
+def test_busy_is_read_from_cpu_use_not_the_process_title():
+    assert "_Screener\\.screen" not in dash.PROBE and "/proc/$p/stat" in dash.PROBE
+
+
 def test_parts_count_by_machine_and_pace(tmp_path: Path):
     parts = tmp_path / "parts"
     parts.mkdir()
@@ -63,10 +118,10 @@ def test_parts_count_by_machine_and_pace(tmp_path: Path):
         os.utime(f, (now - age, now - age))
     (parts / "timings.parquet").write_bytes(b"x")  # not a part
     (parts / "pool.jsonl").write_text("\n".join(json.dumps(r) for r in [
-        {"part": 1, "machine": "pool-laptop2"}, {"part": 2, "machine": "lot-analysis"},
+        {"part": 1, "machine": "pool-laptop2", "lots": 25}, {"part": 2, "machine": "lot-analysis"},
         {"part": 3, "machine": "lot-analysis"}, "not json"]) + "\n")
-    got = dash.parts_progress(parts, now, window=3600)
-    assert got["chunks_done"] == 3
+    got = dash.parts_progress(parts, now, window=3600, chunk_size=50)
+    assert got["chunks_done"] == 3 and got["lots_done"] == 125
     assert got["by_machine"] == {"lot-analysis": 2, "pool-laptop2": 1}
     assert got["last_hour_by_machine"] == {"lot-analysis": 1, "pool-laptop2": 1}
     assert got["per_hour"] == 2.0
@@ -82,6 +137,7 @@ def test_the_page_shows_machines_progress_and_escapes_text():
             {"name": "pool-pc", "specs": "<b>x</b>", "online": False, "error": "timeout"},
         ],
         "scans": [{"name": "rel19_full", "kind": "full", "pool": True, "elapsed_s": 3600, "chunks_total": 200,
+                   "lots_total": 10_000, "lots_done": 2_500,
                    "chunks_done": 50, "per_hour": 25.0, "seconds_left": 6 * 3600,
                    "by_machine": {"pool-laptop2": 50}, "last_hour_by_machine": {}, "stages": ["== bridge start"]}],
         "planned": [{"name": "rel20", "when": "after rel19"}],
@@ -89,6 +145,7 @@ def test_the_page_shows_machines_progress_and_escapes_text():
     page = dash.render(snap)
     assert "pool-laptop2" in page and "offline" in page and "5 / 6" in page
     assert "50</b> of 200 batches (25.0%)" in page and "6h 00m" in page
+    assert "<b>2,500</b> of 10,000 screened (every lot)" in page
     assert "pace picks up" not in page
     assert "rel20" in page and "&lt;b&gt;x&lt;/b&gt;" in page and "<b>x</b>" not in page
 

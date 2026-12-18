@@ -405,7 +405,7 @@ class OperatingExpenseLineBase(BaseModel):
     label: str
     annual_amount: Decimal = Decimal("0")
     per_value: Decimal | None = None
-    per_type: str | None = None  # flat | per_unit | per_sqft_residential | per_sqft_commercial
+    per_type: str | None = None  # flat | per_unit | per_sqft_residential | per_sqft_commercial | pct_egi
     scale_with_lease_up: bool = False
     lease_up_floor_pct: Decimal | None = None
     escalation_rate_pct_annual: Decimal = Decimal("3")

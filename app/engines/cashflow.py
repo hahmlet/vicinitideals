@@ -39,7 +39,15 @@ from app.models.cashflow import (
 )
 from app.models.capital import CapitalModule, CapitalModuleProject
 from app.models.capital_draw_event import CapitalDrawEvent, DrawAllocationReason
-from app.models.deal import IncomeStream, OperatingExpenseLine, OperationalInputs, Scenario, UseLine
+from app.models.deal import (
+    IncomeStream,
+    OperatingExpenseLine,
+    OperationalInputs,
+    Scenario,
+    UseLine,
+    is_percent_of_income,
+    normalize_opex_label,
+)
 from app.models.milestone import Milestone, MilestoneType
 from app.models.project import Project
 from app.models.manifest import WorkflowRunManifest
@@ -71,6 +79,37 @@ from app.engines.loan_schedule import (
     linked_principal_plans as _linked_principal_plans,
 )
 from app.engines.loan_cost import Payment as _LCPayment, loan_cost_summary as _loan_cost_summary
+from app.engines.underwriting_noi import (
+    DealFigures as _UWDealFigures,
+    terms_from_source as _uw_terms_from_source,
+    underwrite as _uw_underwrite,
+)
+from app.engines.refi_test import (
+    read_refi_test as _read_refi_test,
+    run_refi_test as _run_refi_test,
+)
+from app.engines.stack_tests import (
+    ROLE_GROUP as _STACK_GROUP,
+    ROLE_LEFTOVER as _STACK_LEFTOVER,
+    ROLE_SCHEDULED as _STACK_SCHEDULED,
+    ROLE_TESTED as _STACK_TESTED,
+    StackLoan as _StackLoan,
+    read_financing_group as _financing_group,
+    read_stack_tests as _read_stack_tests,
+    read_tax_status as _tax_status,
+    run_stack_tests as _run_stack_tests,
+)
+from app.engines.sizing_tests import (
+    level_payment_factor as _level_payment_factor,
+    property_value as _st_property_value,
+    sizing_rate_pct as _st_sizing_rate_pct,
+    read_sizing_tests as _st_from_source,
+)
+from app.engines.loan_fees import (
+    fees_by_loan_month as _fees_by_loan_month,
+    fees_from_source as _fees_from_source,
+    monthly_rate_per_dollar as _fee_rate_per_dollar,
+)
 from types import SimpleNamespace as _SN
 from app.engines.source_routing import route_use_to_sources as _route_use_to_sources
 from app.engines.affordable import (
@@ -518,6 +557,7 @@ async def _compute_project_cashflow(
     inputs = project.operational_inputs
     streams = sorted(project.income_streams, key=lambda stream: stream.label.lower())
     expense_lines = sorted(project.expense_lines, key=lambda line: line.label.lower())
+    refresh_percent_lines(streams, expense_lines)
     use_lines = list(project.use_lines)
 
     capital_modules = await _per_project_capital_modules(
@@ -673,12 +713,19 @@ async def _compute_project_cashflow(
     # depend on debt, so a debt-free pass of the same period function gives
     # the exact NOI the cash flow will show.
     _noi_by_period: list[Decimal] | None = None
-    if any(_dscr_test_every_year(m) for m in capital_modules if _is_debt_cm(m)):
+    if any(
+        _dscr_test_every_year(m) or _refi_test_for(m) is not None
+        or _stack_tests_for(m) is not None
+        for m in capital_modules if _is_debt_cm(m)
+    ):
         _noi_by_period = _project_noi_by_period(
             deal_uuid=deal_uuid, project_id=project.id, phases=phases, inputs=inputs,
             streams=streams, expense_lines=expense_lines, income_mode=income_mode,
             affordable=_aff_plan,
         )
+
+    # Fixed loans stated as a percent of the purchase price (FOLLOWUPS 285).
+    _resolve_price_pct_amounts(capital_modules, use_lines)
 
     # Pre-size any auto_size=True debt modules before computing debt service
     await _auto_size_debt_modules(
@@ -702,7 +749,11 @@ async def _compute_project_cashflow(
             noi_by_period=_noi_by_period,
         )
     if _noi_by_period is not None:
-        _write_coverage_by_year(capital_modules, _noi_by_period, phases)
+        _write_coverage_by_year(capital_modules, _noi_by_period, phases, inputs)
+    # Can each loan be refinanced when its lender's commitment ends (FOLLOWUPS 285)?
+    _write_refi_tests(capital_modules, _noi_by_period, phases, inputs)
+    # Checks across all the loans together (FOLLOWUPS 285 slice 6).
+    _write_stack_tests(capital_modules, _noi_by_period, phases, inputs, use_lines)
 
     # After debt sizing, auto-size any DDF module with auto_size=True.
     # DDF is always last-resort: fills residual gap after all other sources.
@@ -773,6 +824,11 @@ async def _compute_project_cashflow(
             )
             if _ds:
                 _schedule_period_ds[_abs_m] = _schedule_period_ds.get(_abs_m, ZERO) + _ds
+
+    # Annual fees charged on loan balances (FOLLOWUPS 285): paid with debt
+    # service in the months each loan makes payments. Empty for a deal whose
+    # loans carry no fees.
+    _loan_fee_items = _loan_fee_items_by_month(capital_modules, phases, _milestone_month_map)
 
     # ── Refi net proceeds computation ────────────────────────────────────────
     # When a perm module takes out a bridge (construction_retirement tagged),
@@ -941,6 +997,7 @@ async def _compute_project_cashflow(
                 construction_debt_monthly=construction_debt_monthly,
                 operation_debt_monthly=operation_debt_monthly,
                 schedule_debt_monthly=_schedule_period_ds.get(period, ZERO),
+                loan_fees=_loan_fee_items.get(period, ()),
                 income_mode=income_mode,
                 first_stab_period=_first_stab_period,
                 use_line_phase_overrides=_ul_phase_overrides,
@@ -1309,7 +1366,7 @@ async def _compute_project_cashflow(
     # dual-constraint sizing loop has no cap signal.
     _dscr_op_debt_monthly = operation_debt_monthly + _scheduled_operation_ds(
         capital_modules, _schedule_module_ids
-    )
+    ) + _counted_fees_operation_monthly(capital_modules)
     annual_operation_debt_service = _dscr_op_debt_monthly * Decimal("12")
     dscr = (
         _q(noi_stabilized / annual_operation_debt_service)
@@ -1945,19 +2002,38 @@ def _write_loan_costs(capital_modules: list, use_lines: list, phases: list) -> N
         starts = {m.id: _loan_start_abs_month(m, phases) for m in members}
         first = min(starts.values())
         flows: dict[int, list[Decimal]] = {}
+        fee_flows: dict[int, Decimal] = {}
         par = fc = oid = ZERO
         for m in members:
-            par += _to_decimal((m.source or {}).get("amount"))
+            m_par = _to_decimal((m.source or {}).get("amount"))
+            par += m_par
             f, o = _costs(m)
             fc += f
             oid += o
-            for month, i, p in _full_term_payments(m, phases, mm):
+            payments = _full_term_payments(m, phases, mm)
+            for month, i, p in payments:
                 slot = flows.setdefault(starts[m.id] - first + month, [ZERO, ZERO])
                 slot[0] += i
                 slot[1] += p
+            fees = _loan_fees(m)
+            if fees and payments:
+                # Fees over the same full term, on the balance left after
+                # each principal payment (FOLLOWUPS 285).
+                repaid = {month: p for month, _i, p in payments}
+                balance = m_par
+                for month in range(payments[-1][0] + 1):
+                    charge = sum(
+                        ((m_par if fee.basis == "original" else balance) * fee.monthly_rate
+                         for fee in fees), ZERO,
+                    )
+                    if charge > ZERO:
+                        key = starts[m.id] - first + month
+                        fee_flows[key] = fee_flows.get(key, ZERO) + charge
+                    balance = max(ZERO, balance - repaid.get(month, ZERO))
         summary = _loan_cost_summary(
             [_LCPayment((mo + 1) / 12, i, p) for mo, (i, p) in sorted(flows.items())],
             par=par, issue_discount=oid, other_costs=fc,
+            annual_fees=[((mo + 1) / 12, a) for mo, a in sorted(fee_flows.items())],
         )
         issue = _payment_terms_from_carry(members[0].carry or {}).linked_issue
         for m in members:
@@ -2425,6 +2501,82 @@ def _is_debt_cm(m: object) -> bool:
     """Return True if the capital module is a debt instrument (vehicle_type == "debt")."""
     vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
     return vt == "debt"
+
+def _is_gap_junior(module) -> bool:
+    """An engine-sized loan paid from leftover cash: it has no payment to
+    test, so it is not sized by the debt sizer. It takes what the costs
+    still need after every other source (``_size_gap_juniors``)."""
+    src = getattr(module, "source", None) or {}
+    return (
+        _is_debt_cm(module) and bool(src.get("auto_size")) and not src.get("is_bridge")
+        and _leftover_cash_terms(src) is not None
+    )
+
+
+def _resolve_price_pct_amounts(capital_modules: list, use_lines: list) -> None:
+    """A fixed loan may state its amount as a percent of the purchase price
+    (``source.amount_pct_of_price``): the amount is set here, before sizing,
+    from the acquisition-category use lines, rounded down to the loan's
+    ``par_round_to``. No setting, an engine-sized loan, or anything that is
+    not debt: untouched."""
+    price = None
+    for m in capital_modules:
+        src = getattr(m, "source", None) or {}
+        pct = _to_decimal(src.get("amount_pct_of_price") or 0)
+        if not _is_debt_cm(m) or src.get("auto_size") or pct <= ZERO:
+            continue
+        if price is None:
+            price = _purchase_price(use_lines)
+        amount = _round_par(_q(price * pct / HUNDRED), src)
+        if _to_decimal(src.get("amount") or 0) != amount:
+            new_src = dict(src)
+            new_src["amount"] = float(amount)
+            m.source = new_src
+
+
+def _size_gap_juniors(capital_modules: list, use_lines: list) -> None:
+    """Size the engine-sized loans paid from leftover cash (FOLLOWUPS 285).
+
+    Runs at the end of ``_auto_size_debt_modules``, when every other debt
+    principal and every engine-written Use is final, just before equity. The first such loan in lien order takes
+    ``max(0, all costs - every other source)``, rounded down to its
+    ``par_round_to``; any further one gets nothing. Other sources = every
+    module with an amount except engine-sized equity and deferred fee (they
+    come after), bridges and loans another loan retires (their takeout is
+    already counted), and float earnings."""
+    juniors = sorted(
+        (m for m in capital_modules if _is_gap_junior(m)),
+        key=lambda m: getattr(m, "stack_position", 0) or 0,
+    )
+    if not juniors:
+        return
+    uses = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if str(getattr(ul.phase, "value", ul.phase) or "") != "exit"),
+        ZERO,
+    )
+    others = ZERO
+    for m in capital_modules:
+        if any(m is j for j in juniors):
+            continue
+        src = getattr(m, "source", None) or {}
+        vt = str(getattr(m, "vehicle_type", None) or "").replace("VehicleType.", "")
+        if vt == "float_earnings" or src.get("is_bridge"):
+            continue
+        if src.get("auto_size") and not _is_debt_cm(m):
+            continue  # engine-sized equity / deferred fee fill what is left after debt
+        if _is_debt_cm(m) and _resolve_vehicle(m, capital_modules)[0] == "source":
+            continue
+        others += _to_decimal(src.get("amount") or 0)
+    gap = max(ZERO, uses - others)
+    if gap < ONE:
+        gap = ZERO  # the cents a rounded senior loan leaves are not a loan
+    for i, m in enumerate(juniors):
+        src = dict(m.source or {})
+        src["amount"] = float(_round_par(_q(gap), src)) if i == 0 else 0.0
+        src["binding_constraint"] = "gap_fill"
+        m.source = src
+
 
 def _auto_size_ddf_module(
     capital_modules: list,
@@ -3180,14 +3332,9 @@ def _pv_from_pmt(monthly_pmt: Decimal, rate_pct: float | None, amort_years: int)
     return _q(monthly_pmt * pv_factor)
 
 
-def _estimate_stabilized_noi_monthly(
-    streams: list,
-    expense_lines: list,
-    inputs: "OperationalInputs",
-) -> Decimal:
-    """Estimate stabilized monthly NOI from line items — used for debt sizing pre-pass."""
+def _stabilized_income_monthly(streams: list) -> Decimal:
+    """Income collected in a stabilized month, before growth."""
     stabilized = PeriodType.stabilized
-
     gross_revenue = ZERO
     for stream in streams:
         if not _is_stream_active(stream, stabilized):
@@ -3197,6 +3344,33 @@ def _estimate_stabilized_noi_monthly(
         bad_debt_pct = _percent(getattr(stream, "bad_debt_pct", None))
         concessions_pct = _percent(getattr(stream, "concessions_pct", None))
         gross_revenue += _q(base * occupancy * (ONE - bad_debt_pct - concessions_pct))
+    return gross_revenue
+
+
+def refresh_percent_lines(streams: list, expense_lines: list) -> None:
+    """Set each percent-of-income line's ``annual_amount`` from today's income.
+
+    The monthly run charges the percent on each month's own income; this yearly
+    figure is what the builder shows and what loan and reserve sizing read.
+    """
+    percent_lines = [line for line in expense_lines if is_percent_of_income(line)]
+    if not percent_lines:
+        return
+    income = _stabilized_income_monthly(streams) * Decimal("12")
+    for line in percent_lines:
+        amount = _q(max(income, ZERO) * _percent(line.per_value))
+        if _to_decimal(line.annual_amount) != amount:
+            line.annual_amount = amount
+
+
+def _estimate_stabilized_noi_monthly(
+    streams: list,
+    expense_lines: list,
+    inputs: "OperationalInputs",
+) -> Decimal:
+    """Estimate stabilized monthly NOI from line items — used for debt sizing pre-pass."""
+    stabilized = PeriodType.stabilized
+    gross_revenue = _stabilized_income_monthly(streams)
 
     operating_expenses = ZERO
     for line in expense_lines:
@@ -3256,8 +3430,12 @@ def _odr_pool(
         stream_inputs.append((base, occ_target, net_factor))
 
     expense_inputs: list[tuple[Decimal, bool, Decimal]] = []
+    income_share = ZERO
     for line in expense_lines:
         if not _is_expense_line_active(line, PeriodType.lease_up):
+            continue
+        if is_percent_of_income(line):
+            income_share += _percent(line.per_value)
             continue
         monthly = _q(_to_decimal(line.annual_amount) / Decimal("12"))
         scale_with_ramp = bool(getattr(line, "scale_with_lease_up", False))
@@ -3290,7 +3468,7 @@ def _odr_pool(
             )
             income_k += _q(base * stream_occ * net_factor)
 
-        opex_k = ZERO
+        opex_k = _q(income_k * income_share)
         for monthly, scale_with_ramp, floor_pct in expense_inputs:
             scale = ONE
             if scale_with_ramp:
@@ -3378,6 +3556,259 @@ def _sum_ir_lease_up_interest(modules: list, phases: list) -> Decimal:
     return total
 
 
+_RENT_STREAM_TYPES = ("residential_rent", "commercial_rent")
+
+
+def _underwriting_figures(
+    streams: list, expense_lines: list, inputs, *, full_noi: bool,
+) -> "_UWDealFigures":
+    """The deal's own stabilized-year figures a lender's underwriting is
+    measured against (annual, today's dollars; app/engines/underwriting_noi.py).
+
+    ``full_noi`` says which NOI the adjustments will be applied to: the
+    previous compute's (True: it already has the replacement reserve and the
+    legacy scalar property tax taken out) or the line-item estimate (False:
+    it has neither)."""
+    stabilized = PeriodType.stabilized
+    potential = collected = other = ZERO
+    for stream in streams:
+        if not _is_stream_active(stream, stabilized):
+            continue
+        base = _stream_base_amount(stream)
+        got = base * _percent(stream.stabilized_occupancy_pct, default=Decimal("95")) * (
+            ONE - _percent(getattr(stream, "bad_debt_pct", None))
+            - _percent(getattr(stream, "concessions_pct", None))
+        )
+        kind = getattr(stream, "stream_type", None)
+        if str(getattr(kind, "value", kind)) in _RENT_STREAM_TYPES:
+            potential += base
+            collected += got
+        else:
+            other += got
+    management = tax = ZERO
+    for line in expense_lines:
+        if not _is_expense_line_active(line, stabilized):
+            continue
+        amount = _to_decimal(line.annual_amount)
+        if normalize_opex_label((getattr(line, "label", "") or "").strip()) == "Property Management":
+            management += amount
+        elif is_property_tax_label(line.label):
+            tax += amount
+    units = _operating_unit_count(inputs, stabilized)
+    reserve = ZERO
+    if full_noi:
+        tax += _to_decimal(getattr(inputs, "property_tax_annual", None) or 0)
+        reserve = _to_decimal(getattr(inputs, "capex_reserve_per_unit_annual", None) or 0) * units
+    twelve = Decimal("12")
+    return _UWDealFigures(
+        rent_potential=potential * twelve, rent_collected=collected * twelve,
+        other_income=other * twelve, management=management, reserve_in_noi=reserve,
+        property_tax=tax, units=units,
+    )
+
+
+def _underwrite_loan(
+    module, noi_annual: Decimal, streams: list, expense_lines: list, inputs,
+    *, full_noi: bool,
+) -> dict | None:
+    """The bridge from the deal's NOI to this loan's lender NOI
+    (``source.underwriting``), or None when the loan has no such settings."""
+    terms = _uw_terms_from_source(getattr(module, "source", None))
+    if terms is None:
+        return None
+    return _uw_underwrite(
+        noi_annual, terms,
+        _underwriting_figures(streams, expense_lines, inputs, full_noi=full_noi),
+    )
+
+
+def _lender_noi_by_period(
+    noi_by_period: list[Decimal] | None, adjustment_annual: object, inputs,
+) -> list[Decimal] | None:
+    """The projected NOI a lender tests: each month moved by its share of
+    the yearly underwriting adjustment, grown like expenses."""
+    adj = _to_decimal(adjustment_annual or 0)
+    if noi_by_period is None or adj == ZERO:
+        return noi_by_period
+    monthly = adj / Decimal("12")
+    rate = getattr(inputs, "expense_growth_rate_pct_annual", None)
+    return [n + monthly * _growth_factor(rate, p) for p, n in enumerate(noi_by_period)]
+
+
+def _loan_fees(module) -> tuple:
+    """The annual fees charged on a scheduled loan's balance
+    (``source.annual_fees``, app/engines/loan_fees.py). () for anything that
+    is not a scheduled loan: not debt, or paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return ()
+    src = getattr(module, "source", None) or {}
+    if not src.get("annual_fees") or _leftover_cash_terms(src) is not None:
+        return ()
+    return _fees_from_source(src)
+
+
+def _fee_factor(module, *, counted_only: bool = True) -> Decimal:
+    """Monthly fee per $1 of the loan before any principal is repaid: the
+    add-on to the monthly payment factor wherever coverage is tested
+    (``counted_only``) . ZERO for a loan with no fees."""
+    fees = _loan_fees(module)
+    return _fee_rate_per_dollar(fees, counted_only=counted_only) if fees else ZERO
+
+
+def _loan_fee_charges(
+    module, phases: list, mm: dict, *, principal: Decimal | None = None,
+    counted_only: bool = False, apply_rounding: bool = True,
+) -> tuple[int, dict[int, list]]:
+    """``(loan start month, {loan month: [(fee, amount), ...]})`` for a loan's
+    annual fees over the projection, on the same balance path the cash flow
+    pays (its payment terms, or the default monthly P&I)."""
+    start_abs = _loan_start_abs_month(module, phases)
+    fees = tuple(f for f in _loan_fees(module) if f.counts_in_coverage or not counted_only)
+    if not fees:
+        return start_abs, {}
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    if principal is None:
+        principal = _to_decimal(src.get("amount") or 0)
+    if principal <= ZERO:
+        return start_abs, {}
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    resolved = _resolve_carry_schedule(schedule, mm, start_abs)
+    sched = _build_loan_schedule(
+        principal=principal, phases=resolved,
+        n_months=max(0, mm.get("_total", 0) - start_abs),
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms(),
+        apply_rounding=apply_rounding,
+    )
+
+    def _carry_type(loan_month: int) -> str:
+        return str(_carry_for_loan_month(resolved, loan_month).get("carry_type") or "none")
+
+    return start_abs, _fees_by_loan_month(sched, _carry_type, principal, fees)
+
+
+def _loan_fee_items_by_month(capital_modules: list, phases: list, mm: dict) -> dict[int, list[tuple[str, Decimal]]]:
+    """``{absolute month: [(line label, amount), ...]}``: every loan's fee
+    charges, the cash the property pays alongside debt service."""
+    out: dict[int, list[tuple[str, Decimal]]] = {}
+    for m in capital_modules:
+        if not _loan_fees(m):
+            continue
+        start_abs, charges = _loan_fee_charges(m, phases, mm)
+        loan = getattr(m, "label", None) or "Loan"
+        for loan_month, items in charges.items():
+            for fee, amount in items:
+                amount = _q(amount)
+                if amount > ZERO:
+                    out.setdefault(start_abs + loan_month, []).append((f"{loan} — {fee.label}", amount))
+    return out
+
+
+def _counted_fees_operation_monthly(capital_modules: list) -> Decimal:
+    """Monthly fees that count in coverage, on each loan's full balance, for
+    loans that make payments in operation. Added to the operating debt
+    service the DSCR output divides by, so reported coverage is the coverage
+    the loan was sized to."""
+    total = ZERO
+    for m in capital_modules:
+        factor = _fee_factor(m)
+        if factor <= ZERO:
+            continue
+        src = m.source or {}
+        principal = _to_decimal(src.get("amount") or 0)
+        schedule = _effective_carry_schedule(m) or _schedule_from_legacy_carry(m.carry or {}, src)
+        last = str((schedule[-1] if schedule else {}).get("carry_type") or "none")
+        if principal > ZERO and last in ("io_only", "pi"):
+            total += _q(principal * factor)
+    return total
+
+
+def _sizing_tests_for(module):
+    """The lender's own sizing tests on a scheduled loan
+    (``source.sizing_tests``, app/engines/sizing_tests.py), or None: no
+    settings, not debt, or a loan paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if not src.get("sizing_tests") or _leftover_cash_terms(src) is not None:
+        return None
+    return _st_from_source(src)
+
+
+def _sizing_test_payment(module, tests, rate_pct, amort_years) -> tuple[Decimal, Decimal, int] | None:
+    """``(monthly test payment per $1, test rate %, paydown years)`` when the
+    lender tests coverage on a level paying-down payment, else None (the
+    test uses the payment the loan really makes).
+
+    The fees the lender counts are inside the test rate, so the caller must
+    not add them to the payment again."""
+    if tests is None or not tests.amortizing:
+        return None
+    fee_rate = sum((f.rate_pct for f in _loan_fees(module) if f.counts_in_coverage), ZERO)
+    rate = _st_sizing_rate_pct(tests, rate_pct, fee_rate)
+    years = int(tests.amort_years or amort_years or 30)
+    return _level_payment_factor(rate, years), rate, years
+
+
+def _purchase_price(use_lines: list) -> Decimal:
+    """What was paid for the property: the acquisition-category use lines."""
+    return sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if str(getattr(ul, "cost_category", "") or "") == "acquisition"
+         and str(getattr(ul.phase, "value", ul.phase)) != "exit"),
+        ZERO,
+    )
+
+
+def _sizing_value(tests, noi: Decimal, cap_rate: Decimal, use_lines: list, all_costs: Decimal):
+    """``(value, basis)`` for a loan-to-value test whose value the lender
+    sets (a typed appraisal, or a cap at cost), or None: the caller keeps the
+    lender's NOI at the cap rate, exactly as before."""
+    if tests is None or not tests.sets_value:
+        return None
+    by_cap_rate = _q(noi / cap_rate) if noi > ZERO and cap_rate > ZERO else None
+    return _st_property_value(
+        tests, cap_rate_value=by_cap_rate, purchase_price=_purchase_price(use_lines),
+        all_costs=all_costs,
+    )
+
+
+def _sizing_summary(
+    *, gap_fill: Decimal, dscr: Decimal | None, ltv: Decimal | None, principal: Decimal,
+    noi: Decimal, value: Decimal | None, value_basis: str, ltv_pct: object,
+    dscr_min: Decimal, test_payment, value_addon_pct: Decimal | None = None,
+) -> dict:
+    """What each sizing test allowed and which one set the loan
+    (``source.sizing_summary``), written for a loan with sizing tests."""
+    def money(v: Decimal | None) -> str | None:
+        return None if v is None or v >= _NO_CAP else str(_whole_dollar(v))
+
+    binding = "gap_fill"
+    if ltv is not None and principal == ltv and ltv < gap_fill:
+        binding = "ltv"
+    elif dscr is not None and principal == dscr and dscr < gap_fill:
+        binding = "dscr"
+    out = {
+        "gap_fill": money(gap_fill), "dscr": money(dscr), "ltv": money(ltv),
+        "binding": binding, "noi": str(_whole_dollar(noi)), "dscr_min": float(dscr_min),
+        "value": money(value), "value_basis": value_basis,
+        "ltv_pct": float(ltv_pct) if ltv_pct is not None else None,
+        "test_payment": "amortizing" if test_payment is not None else "as_paid",
+    }
+    if value_addon_pct is not None and value_basis == "purchase_price":
+        out["value_addon_pct"] = float(value_addon_pct)
+    if test_payment is not None:
+        out["test_rate_pct"] = float(test_payment[1].quantize(Decimal("0.0001")))
+        out["test_amort_years"] = test_payment[2]
+    return out
+
+
+#: "No limit from this test" inside the sizer.
+_NO_CAP = Decimal("999999999999")
+
+
 def _round_par(principal: Decimal, src: dict) -> Decimal:
     """Round a sized loan DOWN to ``source.par_round_to`` (e.g. $5,000 bond
     denominations). Down, so a DSCR / LTV cap is never exceeded; the few
@@ -3414,6 +3845,14 @@ def _loan_year_ds_per_dollar(module, phases: list) -> list[Decimal]:
         apply_rounding=False,
     )
     by_month = sched.set_aside_by_month()
+    counted = tuple(f for f in _loan_fees(module) if f.counts_in_coverage)
+    if counted:
+        # Fees the lender counts are debt service for the test (FOLLOWUPS 285).
+        charges = _fees_by_loan_month(
+            sched, lambda lm: _carry_for_loan_month(resolved, lm).get("carry_type"), unit, counted,
+        )
+        for lm, items in charges.items():
+            by_month[lm] = by_month.get(lm, ZERO) + sum((a for _f, a in items), ZERO)
     years = []
     for y in range(n_months // 12):
         years.append(sum((by_month.get(m, ZERO) for m in range(y * 12, y * 12 + 12)), ZERO) / unit)
@@ -3440,7 +3879,7 @@ def _tested_years(module, n_years: int) -> range:
 
 def _principal_for_every_year_dscr(
     module, noi_by_period: list[Decimal], phases: list, dscr_min: Decimal,
-    fixed_ds_annual: Decimal,
+    fixed_ds_annual: Decimal, test_factor: Decimal | None = None,
 ) -> tuple[Decimal | None, int | None]:
     """Largest principal whose debt service clears ``dscr_min`` in every
     tested loan year (FOLLOWUPS 250 C).
@@ -3451,6 +3890,10 @@ def _principal_for_every_year_dscr(
     with no debt service (pre-funded interest) do not constrain. None when no
     full tested year falls inside the projection — the caller keeps the
     stabilized-year cap.
+
+    ``test_factor`` (the lender's monthly test payment per $1, FOLLOWUPS 285
+    slice 3) replaces each paying year's own debt service with twelve of
+    those payments, so an interest-only year is tested as if it paid down.
     """
     per_dollar = _loan_year_ds_per_dollar(module, phases)
     noi_years = _loan_year_noi(module, noi_by_period, phases)
@@ -3461,6 +3904,8 @@ def _principal_for_every_year_dscr(
         d = per_dollar[y - 1]
         if d <= ZERO:
             continue
+        if test_factor is not None:
+            d = test_factor * Decimal("12")
         room = noi_years[y - 1] / dscr_min - fixed_ds_annual
         cap = max(ZERO, room) / d
         if best is None or cap < best:
@@ -3468,7 +3913,9 @@ def _principal_for_every_year_dscr(
     return best, best_year
 
 
-def _write_coverage_by_year(capital_modules: list, noi_by_period: list[Decimal], phases: list) -> None:
+def _write_coverage_by_year(
+    capital_modules: list, noi_by_period: list[Decimal], phases: list, inputs=None,
+) -> None:
     """Persist the year-by-year coverage table on each every-year-tested loan
     (``source.coverage_by_year``): loan year, NOI, the loan's debt service,
     coverage, and whether the year was tested."""
@@ -3478,7 +3925,11 @@ def _write_coverage_by_year(capital_modules: list, noi_by_period: list[Decimal],
         src = dict(m.source or {})
         par = _to_decimal(src.get("amount") or 0)
         per_dollar = _loan_year_ds_per_dollar(m, phases)
-        noi_years = _loan_year_noi(m, noi_by_period, phases)
+        # A loan with underwriting settings is tested on the lender's NOI.
+        _uw_adj = (src.get("underwriting_noi") or {}).get("adjustment_annual")
+        noi_years = _loan_year_noi(
+            m, _lender_noi_by_period(noi_by_period, _uw_adj, inputs) or noi_by_period, phases,
+        )
         n = min(len(per_dollar), len(noi_years))
         tested = set(_tested_years(m, n))
         rows = []
@@ -3491,6 +3942,189 @@ def _write_coverage_by_year(capital_modules: list, noi_by_period: list[Decimal],
                 "tested": y in tested,
             })
         src["coverage_by_year"] = rows
+        m.source = src
+
+
+def _refi_test_for(module):
+    """The refinance test on a scheduled loan (``source.refi_test``,
+    app/engines/refi_test.py), or None: no settings, not debt, or a loan
+    paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if not src.get("refi_test") or _leftover_cash_terms(src) is not None:
+        return None
+    return _read_refi_test(src)
+
+
+def _balance_after_loan_months(module, phases: list, months: int, principal: Decimal) -> Decimal:
+    """What is still owed after ``months`` loan months, on the loan's own
+    payment terms (custom terms, or its default monthly P&I)."""
+    from app.engines.loan_schedule import PaymentTerms as _PT, build_loan_schedule as _bls
+
+    if months <= 0 or principal <= ZERO:
+        return max(ZERO, principal)
+    carry = getattr(module, "carry", None) or {}
+    src = getattr(module, "source", None) or {}
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    mm = _build_milestone_month_map(phases)
+    resolved = _resolve_carry_schedule(schedule, mm, _loan_start_abs_month(module, phases))
+    sched = _bls(
+        principal=principal, phases=resolved, n_months=months,
+        base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
+        base_amort_years=src.get("amort_term_years"),
+        terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PT(),
+    )
+    return sched.balance_after(months - 1, principal)
+
+
+def _write_refi_tests(
+    capital_modules: list, noi_by_period: list[Decimal] | None, phases: list, inputs,
+) -> None:
+    """Persist each loan's refinance test (``source.refi_test_result``): the
+    balance owed on the test date against the loan a new lender would make on
+    that year's NOI. An output only: no cash and no loan size moves.
+
+    NOI is the twelve months after the test date (the last twelve projected
+    months when the projection ends first), the lender's NOI when the loan
+    has underwriting settings. The added tax grows like expenses to that
+    year."""
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        src = dict(m.source or {})
+        test = _refi_test_for(m)
+        par = _to_decimal(src.get("amount") or 0)
+        if test is None or noi_by_period is None or par <= ZERO or len(noi_by_period) < 12:
+            if "refi_test_result" in src:
+                src.pop("refi_test_result")
+                m.source = src
+            continue
+        months = test.at_year * 12
+        start_abs = _loan_start_abs_month(m, phases)
+        _uw_adj = (src.get("underwriting_noi") or {}).get("adjustment_annual")
+        noi_months = _lender_noi_by_period(noi_by_period, _uw_adj, inputs) or noi_by_period
+        first = start_abs + months
+        beyond = first + 12 > len(noi_months)
+        if beyond:
+            first = len(noi_months) - 12
+        noi = sum(noi_months[first:first + 12], ZERO)
+        added_tax = (test.added_tax_annual or ZERO) * _growth_factor(
+            getattr(inputs, "expense_growth_rate_pct_annual", None), first,
+        )
+        cap_default = _to_decimal(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0)
+        result = _run_refi_test(
+            test, balance=_balance_after_loan_months(m, phases, months, par),
+            noi=_q(noi), added_tax=_q(added_tax),
+            dscr_default=_to_decimal(src.get("dscr_min") or PLACEHOLDER_DSCR),
+            cap_rate_default=cap_default if cap_default > ZERO else None,
+        )
+        result["noi_from"] = "last_projected_year" if beyond else "year_after"
+        src["refi_test_result"] = result
+        m.source = src
+
+
+def _stack_tests_for(module):
+    """The whole-stack checks a scheduled loan's lender sets
+    (``source.stack_tests``, app/engines/stack_tests.py), or None: no
+    settings, not debt, a bridge, or a loan paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if (not src.get("stack_tests") or src.get("is_bridge")
+            or _leftover_cash_terms(src) is not None):
+        return None
+    return _read_stack_tests(src)
+
+
+def _stack_annual_payment(module, phases: list, principal: Decimal) -> Decimal:
+    """The yearly payment a scheduled loan is counted at in a combined
+    coverage check: the lender's paying-down test payment when the loan has
+    one (§2.19, fees inside the rate), otherwise the highest full loan year
+    of what it really pays (counted fees included)."""
+    if principal <= ZERO:
+        return ZERO
+    src = getattr(module, "source", None) or {}
+    rate_pct, amort_years = _op_phase_rate_and_amort(getattr(module, "carry", None) or {}, src)
+    test = _sizing_test_payment(module, _sizing_tests_for(module), _to_decimal(rate_pct), amort_years)
+    if test is not None:
+        return _q(principal * test[0] * Decimal("12"))
+    years = _loan_year_ds_per_dollar(module, phases)
+    return _q(principal * max(years)) if years else ZERO
+
+
+def _write_stack_tests(
+    capital_modules: list, noi_by_period: list[Decimal] | None, phases: list, inputs,
+    use_lines: list,
+) -> None:
+    """Persist the whole-stack checks on each loan that sets them
+    (``source.stack_test_result``). An output only: no cash and no loan size
+    moves.
+
+    NOI is the first twelve stabilized months of the debt-free projection
+    (the last twelve projected months when there are fewer), the lender's
+    NOI when the tested loan has underwriting settings. The value is the
+    tested loan's own (a typed appraisal or a cap at cost, §2.19), else that
+    NOI at the loan's or the deal's cap rate."""
+    debts = [
+        m for m in capital_modules
+        if _is_debt_cm(m) and not (getattr(m, "source", None) or {}).get("is_bridge")
+    ]
+    first_stab = 0
+    for ph in phases:
+        if ph.period_type == PeriodType.stabilized:
+            break
+        first_stab += ph.months
+    for m in capital_modules:
+        if not _is_debt_cm(m):
+            continue
+        src = dict(m.source or {})
+        tests = _stack_tests_for(m)
+        if tests is None or noi_by_period is None or len(noi_by_period) < 12:
+            if "stack_test_result" in src:
+                src.pop("stack_test_result")
+                m.source = src
+            continue
+        _uw_adj = (src.get("underwriting_noi") or {}).get("adjustment_annual")
+        noi_months = _lender_noi_by_period(noi_by_period, _uw_adj, inputs) or noi_by_period
+        first = min(first_stab, len(noi_months) - 12)
+        noi = _q(sum(noi_months[first:first + 12], ZERO))
+
+        group = (_financing_group(src) or "").casefold()
+        loans = []
+        for d in sorted(debts, key=lambda x: (x is not m, getattr(x, "stack_position", 0) or 0)):
+            d_src = getattr(d, "source", None) or {}
+            par = _to_decimal(d_src.get("amount") or 0)
+            if d is m:
+                role = _STACK_TESTED
+            elif _leftover_cash_terms(d_src) is not None:
+                role = _STACK_LEFTOVER
+            elif group and (_financing_group(d_src) or "").casefold() == group:
+                role = _STACK_GROUP
+            else:
+                role = _STACK_SCHEDULED
+            loans.append(_StackLoan(
+                label=str(getattr(d, "label", "") or "Loan"), amount=par, role=role,
+                annual_payment=(ZERO if role == _STACK_LEFTOVER
+                                else _stack_annual_payment(d, phases, par)),
+                rate_pct=_to_decimal(d_src.get("interest_rate_pct")) or None,
+                tax_status=_tax_status(d_src),
+            ))
+
+        cap_rate = _percent(_to_decimal(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
+        all_costs = sum(
+            (_to_decimal(ul.amount) for ul in use_lines
+             if str(getattr(ul.phase, "value", ul.phase)) != "exit"), ZERO,
+        )
+        lender_value = _sizing_value(_sizing_tests_for(m), noi, cap_rate, use_lines, all_costs)
+        if lender_value is not None:
+            value, basis = lender_value
+        else:
+            value = _q(noi / cap_rate) if noi > ZERO and cap_rate > ZERO else None
+            basis = "cap_rate"
+        src["stack_test_result"] = _run_stack_tests(
+            tests, loans=loans, noi=noi, value=value, value_basis=basis,
+        )
         m.source = src
 
 
@@ -3860,6 +4494,11 @@ async def _auto_size_debt_modules(
     else:
         noi_monthly = _estimate_stabilized_noi_monthly(streams, expense_lines, inputs)
         noi_annual = noi_monthly * Decimal("12")
+    # Only the previous compute's NOI has the replacement reserve (and any
+    # legacy scalar expenses) taken out; the estimate is line items only.
+    _noi_is_full = (
+        income_mode != "noi" and prev_noi_stabilized is not None and prev_noi_stabilized > ZERO
+    )
 
     # Pre-compute opex_monthly — independent of principal, needed for reserve sizing
     opex_monthly_pre = ZERO
@@ -4130,6 +4769,10 @@ async def _auto_size_debt_modules(
         for _ccm in capital_modules:
             if not _is_debt_cm(_ccm):
                 continue
+            # A loan that fills the gap from leftover cash is sized after
+            # everything else and carries no finance-cost or discount Use.
+            if _is_gap_junior(_ccm):
+                continue
             # Skip user-entered fixed debt with no auto_size and no pre-sizing.
             _is_auto = id(_ccm) in _auto_mod_ids
             _pre_sized = Decimal(str((_ccm.source or {}).get("amount") or 0)) > ZERO
@@ -4248,6 +4891,8 @@ async def _auto_size_debt_modules(
     _fixed_debt_ds_annual = _sum_fixed_debt_ds_annual(capital_modules)
 
     for module in auto_modules:
+        if _is_gap_junior(module):
+            continue  # no payment to test: sized by _size_gap_juniors, last
         src = dict(module.source or {})
         carry = module.carry or {}
         # Sizer rate MUST match what cashflow pays — see _op_phase_rate_and_amort.
@@ -4397,6 +5042,12 @@ async def _auto_size_debt_modules(
         # Custom payment terms (carry.payments): one factor shared with
         # cashflow so sized DS == paid DS. None → default monthly P&I.
         _cust_factor = _custom_ds_factor(module)
+        # The lender's own sizing tests (FOLLOWUPS 285 slice 3). None = the
+        # tests below run as they always have. They change the TESTS only:
+        # the cash needs above and the payments the loan makes do not move.
+        _size_tests = _sizing_tests_for(module)
+        _test_pay = _sizing_test_payment(module, _size_tests, rate_pct, amort_years) if rate_pct else None
+        _size_factor = _test_pay[0] if _test_pay is not None else None
         if rate_pct:
             monthly_rate = Decimal(str(rate_pct)) / HUNDRED / Decimal("12")
             n = amort_years * 12
@@ -4407,6 +5058,11 @@ async def _auto_size_debt_modules(
                 pmt_factor = monthly_rate * factor / (factor - ONE)
             else:
                 pmt_factor = ONE / Decimal(n) if n > 0 else ZERO
+            # Annual fees the lender counts in coverage (FOLLOWUPS 285):
+            # debt service for the coverage tests below is
+            # P x (_ds_factor_base + _fee_cov). ZERO = no fees = today.
+            _ds_factor_base = pmt_factor
+            _fee_cov = _fee_factor(module)
 
             # OR basis routing (spec §3.3 / critique #1):
             #   - "ds"          → OR = DS × R; balance-dependent → folded into divisor.
@@ -4489,6 +5145,22 @@ async def _auto_size_debt_modules(
             reserve = _q(opex_monthly_pre * Decimal(reserve_months))
             principal = _q((total_uses - fixed + reserve) / divisor) if divisor > ZERO else total_uses - fixed + reserve
 
+        # The lender's own NOI (FOLLOWUPS 285 slice 2): with underwriting
+        # settings on the loan, the coverage and loan-to-value tests below
+        # run on the lender's NOI, not the deal's. No settings = the deal's
+        # NOI, exactly as before. Cash needs above keep the deal's NOI.
+        noi_sizing = noi_annual
+        _noi_years = noi_by_period
+        _uw = _underwrite_loan(
+            module, noi_annual, streams, expense_lines, inputs, full_noi=_noi_is_full,
+        )
+        if _uw is not None:
+            noi_sizing = _to_decimal(_uw["underwritten_noi"])
+            _noi_years = _lender_noi_by_period(noi_by_period, _uw["adjustment_annual"], inputs)
+            src["underwriting_noi"] = _uw
+        else:
+            src.pop("underwriting_noi", None)
+
         if debt_sizing_mode == "dscr_capped":
             # ── DSCR-capped sizing with closing-cost parity ─────────────────
             # Invariant: whether the cap binds or not, P always satisfies two
@@ -4510,26 +5182,39 @@ async def _auto_size_debt_modules(
             # + reserve) − P_capped − fixed is a real funding gap the user
             # must resolve via equity/scope.
             p_gapfill_dc = principal
+            _p_dscr_dc: Decimal | None = None
+            _p_ltv_dc: Decimal | None = None
             if rate_pct and principal > ZERO and dscr_min > ZERO:
-                gf_ds_monthly = (
-                    _q(principal * _cust_factor) if _cust_factor is not None
-                    else _monthly_pmt(principal, rate_pct, amort_years)
-                )
+                if _size_factor is not None:
+                    # The lender's test payment; counted fees are in its rate.
+                    gf_ds_monthly = _q(principal * _size_factor)
+                else:
+                    gf_ds_monthly = (
+                        _q(principal * _cust_factor) if _cust_factor is not None
+                        else _monthly_pmt(principal, rate_pct, amort_years)
+                    )
+                    if _fee_cov > ZERO:
+                        gf_ds_monthly += _q(principal * _fee_cov)
                 # Combined-stack DSCR: NOI / (fixed_DS + auto_DS) ≥ dscr_min
                 _combined_ds_annual = _fixed_debt_ds_annual + gf_ds_monthly * Decimal("12")
                 gf_dscr = (
-                    noi_annual / _combined_ds_annual
+                    noi_sizing / _combined_ds_annual
                     if _combined_ds_annual > ZERO
                     else Decimal("999")
                 )
                 if gf_dscr < dscr_min:
                     # Hard cap binds: compute P at exactly combined DSCR_min
-                    _noi_for_auto = noi_annual - dscr_min * _fixed_debt_ds_annual
+                    _noi_for_auto = noi_sizing - dscr_min * _fixed_debt_ds_annual
                     if _noi_for_auto <= ZERO:
                         principal = ZERO
                     else:
                         principal = (
-                            _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
+                            _q(_noi_for_auto / dscr_min / Decimal("12") / _size_factor)
+                            if _size_factor is not None
+                            # Fees count: DS is linear in P, closed form.
+                            else _q(_noi_for_auto / dscr_min / Decimal("12") / (_ds_factor_base + _fee_cov))
+                            if _fee_cov > ZERO
+                            else _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
                             if _cust_factor
                             else solve_principal_for_dscr(
                                 noi_annual=_noi_for_auto,
@@ -4541,16 +5226,19 @@ async def _auto_size_debt_modules(
                     # Note: no closing-cost re-inflation here. The lender's cap
                     # is on DS(P), not on P·(1−perm_pct).  Any closing cost
                     # shortfall surfaces as a real Sources gap downstream.
+                    _p_dscr_dc = principal
 
             # Every-loan-year coverage test (250 C) replaces the
             # stabilized-year cap: the gap-fill amount, capped by the worst
             # tested year.
-            if _dscr_test_every_year(module) and noi_by_period is not None and dscr_min > ZERO:
+            if _dscr_test_every_year(module) and _noi_years is not None and dscr_min > ZERO:
                 _p_years, _bind_year = _principal_for_every_year_dscr(
-                    module, noi_by_period, phases, dscr_min, _fixed_debt_ds_annual,
+                    module, _noi_years, phases, dscr_min, _fixed_debt_ds_annual,
+                    test_factor=_size_factor,
                 )
                 if _p_years is not None:
                     src["dscr_binding_year"] = _bind_year
+                    _p_dscr_dc = _p_years
                     if _p_years < p_gapfill_dc:
                         principal = _p_years
                         src["binding_constraint"] = "dscr"
@@ -4558,19 +5246,41 @@ async def _auto_size_debt_modules(
                         principal = p_gapfill_dc
 
             _ltv_raw = src.get("ltv_pct")
+            _value_dc: tuple[Decimal | None, str] | None = None
             if _ltv_raw is not None:
                 _ltv = _percent(Decimal(str(_ltv_raw)))
                 _cap_rate = _percent(
                     Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
                 )
-                if noi_annual > ZERO and _cap_rate > ZERO and _ltv > ZERO:
-                    _p_ltv = _q((noi_annual / _cap_rate) * _ltv)
-                    if principal > _p_ltv:
-                        principal = _p_ltv
-                        src["binding_constraint"] = "ltv"
+                _value_dc = _sizing_value(_size_tests, noi_sizing, _cap_rate, use_lines, total_uses)
+                if _value_dc is not None:
+                    # The lender's value: a typed appraisal, or capped at cost.
+                    if _value_dc[0] is not None and _ltv > ZERO:
+                        _p_ltv_dc = _q(_value_dc[0] * _ltv)
+                elif noi_sizing > ZERO and _cap_rate > ZERO and _ltv > ZERO:
+                    _p_ltv_dc = _q((noi_sizing / _cap_rate) * _ltv)
+                    _value_dc = (_q(noi_sizing / _cap_rate), "cap_rate")
+                if _p_ltv_dc is not None and principal > _p_ltv_dc:
+                    principal = _p_ltv_dc
+                    src["binding_constraint"] = "ltv"
 
             if principal < ZERO:
                 principal = ZERO
+            src.pop("sizing_summary", None)
+            if _size_tests is not None:
+                if _p_dscr_dc is None and _size_factor is not None and dscr_min > ZERO:
+                    # Coverage did not bind: still report what it would allow.
+                    _p_dscr_dc = _q(
+                        max(ZERO, noi_sizing - dscr_min * _fixed_debt_ds_annual)
+                        / dscr_min / Decimal("12") / _size_factor
+                    )
+                src["sizing_summary"] = _sizing_summary(
+                    gap_fill=p_gapfill_dc, dscr=_p_dscr_dc, ltv=_p_ltv_dc, principal=principal,
+                    noi=noi_sizing, value=(_value_dc or (None, ""))[0],
+                    value_basis=(_value_dc or (None, ""))[1], ltv_pct=_ltv_raw,
+                    dscr_min=dscr_min, test_payment=_test_pay,
+                    value_addon_pct=_size_tests.value_cap_addon_pct,
+                )
             src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
                 _constr_ds_reserve += _q(principal * constr_io_factor)
@@ -4602,19 +5312,31 @@ async def _auto_size_debt_modules(
                 Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
             )
             p_ltv = Decimal("999999999999")
-            if noi_annual > ZERO and cap_for_ltv > ZERO and ltv > ZERO:
-                property_value = _q(noi_annual / cap_for_ltv)
+            _value_dual = _sizing_value(_size_tests, noi_sizing, cap_for_ltv, use_lines, total_uses)
+            if _value_dual is not None:
+                # The lender's value: a typed appraisal, or capped at cost.
+                if _value_dual[0] is not None and ltv > ZERO:
+                    p_ltv = _q(_value_dual[0] * ltv)
+            elif noi_sizing > ZERO and cap_for_ltv > ZERO and ltv > ZERO:
+                property_value = _q(noi_sizing / cap_for_ltv)
                 p_ltv = _q(property_value * ltv)
+                _value_dual = (property_value, "cap_rate")
 
             p_dscr = Decimal("999999999999")
             if rate_pct and dscr_min > ZERO:
                 # Combined-stack DSCR: solve so NOI/(fixed_DS+auto_DS)=dscr_min.
-                _noi_for_auto = noi_annual - dscr_min * _fixed_debt_ds_annual
+                _noi_for_auto = noi_sizing - dscr_min * _fixed_debt_ds_annual
                 if _noi_for_auto <= ZERO:
                     p_dscr = ZERO
                 else:
                     p_dscr = (
-                        _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
+                        # The lender's test payment; counted fees are in its rate.
+                        _q(_noi_for_auto / dscr_min / Decimal("12") / _size_factor)
+                        if _size_factor is not None
+                        # Fees count: DS is linear in P, closed form.
+                        else _q(_noi_for_auto / dscr_min / Decimal("12") / (_ds_factor_base + _fee_cov))
+                        if _fee_cov > ZERO
+                        else _q(_noi_for_auto / dscr_min / Decimal("12") / _cust_factor)
                         if _cust_factor
                         else solve_principal_for_dscr(
                             noi_annual=_noi_for_auto,
@@ -4624,9 +5346,10 @@ async def _auto_size_debt_modules(
                         )
                     )
 
-            if _dscr_test_every_year(module) and noi_by_period is not None and dscr_min > ZERO:
+            if _dscr_test_every_year(module) and _noi_years is not None and dscr_min > ZERO:
                 _p_years, _bind_year = _principal_for_every_year_dscr(
-                    module, noi_by_period, phases, dscr_min, _fixed_debt_ds_annual,
+                    module, _noi_years, phases, dscr_min, _fixed_debt_ds_annual,
+                    test_factor=_size_factor,
                 )
                 if _p_years is not None:
                     p_dscr = _p_years
@@ -4642,6 +5365,15 @@ async def _auto_size_debt_modules(
                 src["binding_constraint"] = "dscr"
             else:
                 src["binding_constraint"] = "gap_fill"
+            src.pop("sizing_summary", None)
+            if _size_tests is not None:
+                src["sizing_summary"] = _sizing_summary(
+                    gap_fill=p_gapfill, dscr=p_dscr, ltv=p_ltv, principal=principal,
+                    noi=noi_sizing, value=(_value_dual or (None, ""))[0],
+                    value_basis=(_value_dual or (None, ""))[1], ltv_pct=ltv_pct_used,
+                    dscr_min=dscr_min, test_payment=_test_pay,
+                    value_addon_pct=_size_tests.value_cap_addon_pct,
+                )
             src["amount"] = str(_whole_dollar(_round_par(principal, src)))
             if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
                 _constr_ds_reserve += _q(principal * constr_io_factor)
@@ -4653,18 +5385,36 @@ async def _auto_size_debt_modules(
         # gap_fill — principal already computed by _solve_principal_with_reserve above.
         # Apply LTV cap against stabilized value if source.ltv_pct is set.
         _ltv_raw = src.get("ltv_pct")
+        _p_gapfill_gf = principal
+        _p_ltv_gf: Decimal | None = None
+        _value_gf: tuple[Decimal | None, str] | None = None
         if _ltv_raw is not None:
             _ltv = _percent(Decimal(str(_ltv_raw)))
             _cap_rate = _percent(
                 Decimal(str(src.get("refi_cap_rate_pct") or inputs.exit_cap_rate_pct or 0))
             )
-            if noi_annual > ZERO and _cap_rate > ZERO and _ltv > ZERO:
-                _p_ltv = _q((noi_annual / _cap_rate) * _ltv)
-                if principal > _p_ltv:
-                    principal = _p_ltv
-                    src["binding_constraint"] = "ltv"
+            _value_gf = _sizing_value(_size_tests, noi_sizing, _cap_rate, use_lines, total_uses)
+            if _value_gf is not None:
+                # The lender's value: a typed appraisal, or capped at cost.
+                if _value_gf[0] is not None and _ltv > ZERO:
+                    _p_ltv_gf = _q(_value_gf[0] * _ltv)
+            elif noi_sizing > ZERO and _cap_rate > ZERO and _ltv > ZERO:
+                _p_ltv_gf = _q((noi_sizing / _cap_rate) * _ltv)
+                _value_gf = (_q(noi_sizing / _cap_rate), "cap_rate")
+            if _p_ltv_gf is not None and principal > _p_ltv_gf:
+                principal = _p_ltv_gf
+                src["binding_constraint"] = "ltv"
         if principal < ZERO:
             principal = ZERO
+        src.pop("sizing_summary", None)
+        if _size_tests is not None:
+            src["sizing_summary"] = _sizing_summary(
+                gap_fill=_p_gapfill_gf, dscr=None, ltv=_p_ltv_gf, principal=principal,
+                noi=noi_sizing, value=(_value_gf or (None, ""))[0],
+                value_basis=(_value_gf or (None, ""))[1], ltv_pct=_ltv_raw,
+                dscr_min=dscr_min, test_payment=None,
+                value_addon_pct=_size_tests.value_cap_addon_pct,
+            )
         src["amount"] = str(_whole_dollar(_round_par(principal, src)))
         if constr_io_factor > ZERO and _constr_ct in ("io_only", "pi"):
             _constr_ds_reserve += _q(principal * constr_io_factor)
@@ -4803,6 +5553,12 @@ async def _auto_size_debt_modules(
             if not amt3:
                 continue
             p3 = Decimal(str(amt3))
+            # A loan paid from leftover cash has no pre-funded interest: what
+            # it is owed before there is cash builds up and is paid later
+            # (equity_flows / waterfall). Booking a month of capitalized
+            # interest here too would count it twice and leave it unfunded.
+            if _leftover_cash_terms(src3) is not None:
+                continue
             cr3 = _constr_phase_rate_pct(carry3, src3)
             if not cr3:
                 continue
@@ -5252,6 +6008,11 @@ async def _auto_size_debt_modules(
                     )
                 )
 
+    # A junior loan paid from leftover cash that the engine sizes takes what
+    # the costs still need after every other source, ahead of equity
+    # (FOLLOWUPS 285). Every Use above is final by now.
+    _size_gap_juniors(capital_modules, use_lines)
+
     # ── Equity auto-size pass ─────────────────────────────────────────────────
     # After all debt is sized, set equity auto-sized modules to fill any remaining
     # gap. In stack_position order: first equity gets the remainder, rest get $0.
@@ -5327,6 +6088,7 @@ def _sum_fixed_debt_ds_annual(capital_modules: list) -> Decimal:
         rate, amort = _op_phase_rate_and_amort(m.carry or {}, src)
         if not rate:
             continue
+        total += _q(amt * _fee_factor(m)) * Decimal("12")  # fees that count
         _cf = _custom_ds_factor(m)
         if _cf is not None:
             total += _q(amt * _cf) * Decimal("12")
@@ -5439,6 +6201,7 @@ def _compute_period(
     construction_debt_monthly: Decimal = ZERO,
     operation_debt_monthly: Decimal = ZERO,
     schedule_debt_monthly: Decimal = ZERO,
+    loan_fees: Any = (),
     income_mode: str = "revenue_opex",
     first_stab_period: int = 0,
     project_id: UUID | None = None,
@@ -5662,7 +6425,13 @@ def _compute_period(
         for expense_line in expense_lines:
             line_growth = _growth_factor(expense_line.escalation_rate_pct_annual, period)
             line_active = _is_expense_line_active(expense_line, phase.period_type)
-            if line_active:
+            if line_active and is_percent_of_income(expense_line):
+                # A share of this month's income: it already carries the
+                # rent's own growth and lease-up.
+                line_growth = lease_up_scale = ONE
+                line_base = line_amount = _q(
+                    max(effective_gross_income, ZERO) * _percent(expense_line.per_value))
+            elif line_active:
                 line_base = _monthly_expense(expense_line.annual_amount, line_growth)
                 # During lease-up, scale occupancy-sensitive lines by the same ramp used for revenue
                 lease_up_scale = ONE
@@ -5713,6 +6482,8 @@ def _compute_period(
                         "escalation_factor": line_growth,
                         "lease_up_scale": float(lease_up_scale) if phase.period_type == PeriodType.lease_up else None,
                         "expense_line_id": str(expense_line.id),
+                        **({"pct_of_income": expense_line.per_value}
+                           if is_percent_of_income(expense_line) else {}),
                         **({"taxable_share": float(_line_tax_share),
                             "tax_exempt_amount": float(_line_tax_saved)}
                            if _line_tax_share is not None else {}),
@@ -5869,6 +6640,20 @@ def _compute_period(
             {"phase": phase.period_type.value, "placeholder": True},
         )
     )
+    # Annual fees on loan balances (FOLLOWUPS 285): cash paid with debt
+    # service, each fee its own line. The row's debt service includes them.
+    for _fee_label, _fee_amount in loan_fees:
+        line_items.append(
+            _expense_line_item(
+                deal_model_id,
+                period,
+                LineItemCategory.debt_service,
+                _fee_label,
+                _fee_amount,
+                {"phase": phase.period_type.value, "loan_fee": True},
+            )
+        )
+        debt_service += _fee_amount
 
     noi = _q(effective_gross_income - operating_expenses - capex_reserve)
 

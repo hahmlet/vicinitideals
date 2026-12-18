@@ -99,3 +99,61 @@ import step now use (they used a market estimate / a fixed 95%).
   prints a tax lot. Churchill -> 1700 Bailey Hill Rd, Eugene 97402. NEXT:
   add counties as OMs from them arrive (Multnomah, Washington, Deschutes,
   Linn, Polk, Yamhill... each has its own service).
+
+## Steph's batch of 23 OMs (12-16, parent 1879e117) -- the ledger is in
+
+- 18 read, 5 already sent; all done in under 6 minutes, 15-60 s each, about
+  $0.31 an OM. Ledger over 24 OMs (with the 6 before): 16 complete; 9 took a
+  second look, which fixed 4.
+- 8 not complete: 3 false alarms (Trymax, Vista Hills, Walnut Manor: utility and
+  fee income printed BELOW the "effective gross income" line); 1 real misread
+  (The Drake: rents printed as ranges, the low end taken, $16,080 a year short);
+  3 with no financials in the PDF at all (Huber Terrace, North Willamette,
+  Duplexes on 119th); 1 with no asking price and only a pro forma (Eastwood).
+- Fixed 12-16, on feature/om-intake: income below the line counts; a range with
+  its monthly total takes the average (new sixth part of a `unit` line); a unit
+  count in words ("six") is read. After deploy, re-read those five with
+  `scripts/om_reread_email.py`: 900b0934 (Trymax), b1216af3
+  (Vista), 8b887b8b (Walnut Manor), 1c09265a (Drake), 64468a71 (119th).
+- Steph 12-16 on ranges: "We use the income statement as the truth and just map
+  a rough idea of how it breaks down by unit": one line per unit type, its count,
+  an average rent; the types add up to the statement's rent (its line totals when
+  printed, else the middles of the ranges scaled to fit). Built.
+- Steph 12-16 (Walnut Apartments 48452bdc): the statement's 5% vacancy and its
+  two other-income lines left Occupancy and Other income blank. Now worked out
+  when blank (`app/services/om_derived.py`, marked "The OM prints no figure:
+  ..."): other income = the sum of its lines; occupancy = 100% less the
+  vacancy, on rent or on rent and other income, whichever gives a round
+  percent. New check: rent + other income - vacancy = EGI. Existing OMs:
+  `scripts/om_fill_derived.py --apply` after deploy (dry run 12-16: 30 fields
+  on 17 OMs).
+- LIVE 12-16 (b2c7a984d, merged 077121a98, deployed, smoke PASS, prod E2E 5/5):
+  the five re-read -- Trymax, Vista, Walnut Manor, The Drake all 6/6 tie (Drake
+  rents 1,095 / 1,485 / 1,661.67 / 1,895 = $216,000); 119th still has no
+  financials. `om_fill_derived.py --apply` filled 29 fields (Walnut: other
+  income $32,840, occupancy 95). Ledger now 20 of 24 complete.
+- Steph 12-17 ANSWER: slice 4, one-click create -- "the important part is I
+  need to be able to apply a financing model (pre-saved config) before
+  creation". Pre-saved config = Scenario Templates (Settings; model
+  `scenario_templates`, applied by `app/exporters/template_apply.py`). Live has
+  ONE template, "RJ Rollup" (06-16, acquisition), carrying repeated pieces (2
+  grants, 4 deferred developer fees, 2 float earnings). BUILDING on
+  feature/om-intake.
+- Steph 12-17 on the timeline: "have user input an offer date and then have
+  the default settings apply the future steps and their timing".
+- BUILT 12-17 (feature/om-intake): review page has Financing template (user
+  default, else org default, preselected), Offer date (today) and "Build the
+  deal" next to "Set up step by step" (the old wizard path). Build =
+  template applied before the GP/LP preload; timeline from
+  resolve_timeline_defaults anchored on the offer; OM lines written by
+  `app/services/proforma_lines.py` (shared with the import step); Deal Setup
+  finished by `finish_deal_setup` (moved out of the wizard's last step);
+  Calculate; lands on the builder. Templates now carry debt sizing mode.
+  Code: `app/services/om_build.py`; tests `tests/api/test_om_build.py`.
+  LIVE 12-17 (0fe8fede8, merged 65da8d135; gate + smoke pass; prod E2E
+  test_email_om_review 6/6 and test_deal_lifecycle 8/8). The Build button
+  itself was NOT pressed on production (it makes a real deal from Steph's
+  OM); the first real press is Steph's. NEXT in this item: slice 5, the
+  broker email -- after item 285 (Steph 12-17: Freddie first).
+- (was) ASKED Steph 12-16: which slice next. Recommended: slice 4, one-click create
+  with the financing template (most OMs are now complete), then 5 (broker note).

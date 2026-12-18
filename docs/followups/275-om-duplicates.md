@@ -1,36 +1,61 @@
-# 275. Duplicate OMs: catch the same file, and the same property, before it is read again
+# 275. Duplicate OMs: skip the same file; merge a newer OM into its row or deal
 
-[Claude] [Steph: go/no-go on the proposal] [scan: NO] -- asked 2026-12-15 ("how are we handling duplicate files?").
+[Claude] [scan: NO] -- asked 2026-12-15 ("how are we handling duplicate files?").
 
-## Today: no handling (read from the code and production 12-15)
+## Steph's answers
 
-- Same PDF sent twice (two emails, or email then upload): two rows, two paid
-  reads, and either can become a deal. Happened: "Fw: 3 options" 12-12
-  (4d26df96 and 72007e6c) carry the same Fran Mar PDF (same SHA-256); one is a
-  deal, the other still sits in review.
-- Same PDF twice in ONE batch, or an old and a new version of one OM: the
-  sorting call should put them with one property, and `_read_job` hands every
-  PDF in the group to one read, so two versions' numbers can mix.
-- A repeat webhook for the same email makes a second row (the Resend email id
-  is not stored).
-- `email_create_deals` has no status guard: submitting a review page again
-  after its deal exists makes a second deal.
-- `stage_file` already computes a SHA-256, but keeps it in Redis only (7 days).
-- The 23 corpus PDFs hold no identical files.
+1. (12-15) Same file again: do not read it. Agreed.
+2. (12-15) Same property, different file: a "merge" -- update the row when no
+   deal exists, put the new numbers into the deal when one does. 12-16: "build
+   the merge. If a number has been changed by hand, default to that one, but
+   yes, the new deal might change it".
+3. (12-15) Two versions in one batch: read the newest, say the other was there;
+   "if identical, pick one and I don't care to know".
+4. (12-15) Second deal from the same OM: covered by the merge.
 
-## Proposed
+## Built: same file, and versions in a batch (migration 0162)
 
-1. Identical file (same SHA-256, same org): do not read it. The row says
-   "Already sent <date>" and links to the first row or its deal, with a "Read
-   anyway" button. A failed or spam first read does not count. Store the hash
-   per file in `attachments_meta` (or an indexed column) for new rows. Inside
-   one batch, drop the second copy. The batch reply names what was skipped.
-2. Same property, different file (cleaned address or tax lot matches an earlier
-   job or deal): read it, mark the row "Seen before", link the earlier one, show
-   old vs new price. Never merge or block: it may be a price cut.
-3. Two versions of one OM in one batch: read the newest, note the other.
-4. Guards: store the Resend email id (unique); a review page whose deal exists
-   asks before making another.
+- `app/services/om_duplicates.py`: matched by SHA-256 in `attachments_meta[].sha256`.
+  A job is status `duplicate` only when ONE earlier job had all its files; an OM
+  resent with a new T12 is read. Failed, unread and deleted-deal jobs do not
+  count. Row: "Already sent", link to the first (or its deal), "Read anyway".
+- The email text is NOT read on a repeat; the reply says so (a price change
+  written in the email needs "Read anyway").
+- Versions: the sorting call names the older one (`superseded`); tried on
+  Claude with made-up PDFs 12-15, right twice (kept two years' T12s and a flyer).
+- Rows from before: `scripts/om_backfill_file_hashes.py --apply`.
 
-Tests: tests/tasks/test_email_ingest_batch.py, tests/api/test_om_batch_board.py,
-and the OM inbox E2E for the badge.
+## Built 12-16: the merge (migration 0163, `app/services/om_merge.py`)
+
+- Same property = same street address or a shared tax lot. The row says "Seen
+  before", old price and new. Nothing merges without a click.
+- No deal: the newer row keeps its numbers, takes the older one's where it is
+  blank (a whole rent roll or expense list only when it has none), and the older
+  row folds under it. Undo puts both back.
+- Deal: `/ui/deals/email/{id}/merge` lists every number that differs; ticked =
+  the deal takes the OM's. By hand = a deal number no earlier OM of that deal
+  said: starts unticked. Saves the deal to History first, writes, recalculates.
+- History puts back the model (price, rents, expenses), NOT the property facts
+  (asking price, year built, NOI...); those are listed old -> new in the deal's
+  notes.
+- A deal made from an OM is not made twice by accident (create-deals opens the
+  existing one unless "Create a second deal").
+
+## Left out, take up if Steph asks
+
+- A new broker named in the newer OM is not added to the deal.
+- Loans with a typed-in amount do not change when the price does.
+- Dates on the OM Inbox are UTC (an evening email shows the next day).
+
+## Live 12-16 (5f8d2bf72)
+
+- Smoke and the live E2E passed (`E2E_OM_MERGE_ID=4d26df96-3dd0-4f04-a263-1033eddfd5c5`,
+  Fran-Mar; looks, never merges). That deal holds no rents or expenses, so the
+  merge would add all 22 units and 6 expense lines.
+- **Units printed at $0** (Fran-Mar: one vacant, asking $1,550; the manager's,
+  $1,515): Steph 12-16, already answered by the 12-14 rule for units with no
+  current rent. A printed $0 now counts as no current rent (`OmLine.printed_rent`);
+  an OM read before this needs "Read again" to pick it up. Don't re-ask. Live
+  (f79189886); Fran-Mar re-read 12-16: $1,550 and $1,515, 22 units, 5/5 checks.
+- Review-page parser limit (e7648c8ba): a typed "1e999999" can no longer slow the
+  merge page; a typed non-number no longer replaces the OM's figure.

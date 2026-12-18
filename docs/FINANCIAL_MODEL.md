@@ -1003,6 +1003,11 @@ management fee (the waterfall takes that first). A loan switched to
 leftover cash on a deal with a custom waterfall gets a debt tier right after
 the last debt tier. Tests: `tests/engines/test_leftover_cash_loans.py`.
 
+An engine-sized (gap-fill) leftover-cash loan books no capitalized interest
+Use for the months before operations: that interest builds up on the loan
+and is paid later, like the rest. Junior bond terms (a shared share of the
+cash, interest only, lapsing interest, a fee behind the loan) are §2.21.
+
 ### 2.14 Linked loans — several loans paid as one issue (Dec 2026, FOLLOWUPS 250 E)
 
 Loans whose `carry.payments.linked_issue` names match (case ignored) are
@@ -1098,6 +1103,440 @@ average life, duration (`app/engines/loan_cost.py`).
   all-in TIC; the issue discount is the loan's OID Use.
 - Not built: an earnings-yield cap on reserve earnings (arbitrage
   restriction feeding §3 reserve earnings).
+- With annual fees (§2.17) the summary adds `all_in_with_fees_pct` (every
+  payment and every fee against the cash received) and `total_annual_fees`.
+
+### 2.17 Annual fees charged on a loan's balance (Dec 2026, FOLLOWUPS 285)
+
+Any scheduled debt Source can carry ongoing fees that are a percent of the
+loan itself: a credit enhancement (guaranty) fee, servicing, a trustee or
+issuer annual fee, a letter-of-credit fee. Generic — nothing is tied to one
+lender, and the rates are settings. Engine `app/engines/loan_fees.py`.
+
+`source.annual_fees` is a list (at most 12) of:
+
+| Key | Values | Default |
+|---|---|---|
+| `label` | text | "Annual fee" |
+| `rate_pct` | percent a year, > 0 (capped at 25) | — (no rate = no fee) |
+| `basis` | `outstanding` (balance at the start of the month), `original` (face amount) | `outstanding` |
+| `counts_in_coverage` | true / false | true |
+
+**Defaults change nothing.** No list, or an empty one, charges nothing and
+never enters the fee math; the DBC rebuild and every engine test pass
+untouched.
+
+**Math.** A fee accrues monthly at `rate / 12` on its basis, in the months
+the loan makes payments (carry `io_only` or `pi`), on the same balance path
+the cash flow pays (`_loan_fee_charges` lays any loan on
+`build_loan_schedule`). Months whose interest is pre-funded (interest
+reserve, capitalized interest) carry no fee. Loans paid from leftover cash
+(§2.13) carry none.
+
+**Cash.** Every fee, counted or not, is paid with debt service: the
+period's `debt_service` includes it, and each fee is its own line item
+(category `debt_service`, label `{loan} — {fee}`, `adjustments.loan_fee`).
+The "Debt Service" placeholder line item holds the rest, so the category
+still sums to the row.
+
+**Coverage (`counts_in_coverage`).** A lender that counts its fees sizes on
+a payment of `P × (payment factor + Σ rate / 12)`:
+
+- stabilized-year cap (`dscr_capped`, `dual_constraint`): closed form
+  `P = NOI / DSCR / 12 / (factor + fee factor)` — debt service is linear in
+  `P`. With no counted fee the existing solve runs, unchanged.
+- every-loan-year test (§2.8.1): each year's fee on that year's balance
+  joins `_loan_year_ds_per_dollar`, so the cap, the binding year and the
+  coverage table all include it.
+- a fixed loan's counted fees join `_sum_fixed_debt_ds_annual` (the debt an
+  auto-sized loan must also cover).
+- the reported DSCR divides by operating debt service plus counted fees on
+  the full balance (`_counted_fees_operation_monthly`), so it reads the
+  coverage the loan was sized to.
+
+An uncounted fee changes none of those; it is only cash paid.
+
+**Not included (deliberately, for now).** Fees do not enter reserve sizing
+(a debt service reserve covers principal and interest), the gap-fill
+lease-up carry, the interest reserve, or the bond cost measures other than
+the two keys above. A fee with its own start or end (a letter-of-credit fee
+that stops when the enhancer changes) waits for the forward-commitment
+slice.
+
+**In the app:** debt drawer → "Yearly fees charged on the loan" (five rows:
+fee, % a year, charged on, counts in coverage).
+
+### 2.18 The lender's own NOI for sizing a loan (Dec 2026, FOLLOWUPS 285)
+
+A lender sizes on its underwriting of the property, not the sponsor's pro
+forma. Any debt Source can carry the lender's adjustments on
+`source.underwriting` (engine `app/engines/underwriting_noi.py`; generic,
+every figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `vacancy_floor_pct` | vacancy of at least this % of potential rent |
+| `management_fee_floor_pct` | management fee of at least this % of underwritten income |
+| `replacement_reserve_per_unit` | at least this many dollars a unit a year taken out |
+| `property_tax_annual` | the lender's tax figure; replaces the deal's (up or down) |
+| `other_deduction_annual` | any other haircut (positive lowers NOI) |
+| `noi_override_annual` | the lender's NOI itself; replaces all of the above |
+
+**Defaults change nothing.** No block, or nothing set, and the loan is sized
+on the deal's NOI exactly as before.
+
+**One NOI for the deal, another for the loan.** The underwritten NOI is used
+only inside `_auto_size_debt_modules` for that loan's tests: the coverage
+cap (`dscr_capped`, `dual_constraint`, stabilized year or every loan year)
+and the loan-to-value value (`NOI / cap rate`). The cash flow, the returns,
+the reported NOI and DSCR, and the sizer's own cash needs (lease-up offset,
+reserves) keep the pro forma NOI.
+
+**The bridge.** Each floor lowers NOI only by what the deal is short of it,
+measured on the deal's stabilized-year figures in today's dollars
+(`_underwriting_figures`): rental streams (residential and commercial rent)
+for vacancy; the Property Management lines for the fee; the property tax
+lines for tax. Which NOI the adjustments apply to decides two of them: the
+previous compute's NOI (the normal case — the app computes more than once)
+already has the deal's replacement reserve and any legacy scalar property
+tax taken out, so only the shortfall is deducted; the first-pass line-item
+estimate has neither. The result is written to `source.underwriting_noi`:
+`pro_forma_noi`, `rows` (label, signed amount), `underwritten_noi`,
+`adjustment_annual`.
+
+**Every-loan-year test.** Each month's projected NOI moves by 1/12 of
+`adjustment_annual`, grown at the expense growth rate
+(`_lender_noi_by_period`); the coverage table shows the NOI tested.
+
+**Limits, for now.** Only engine-sized (auto-sized) loans are underwritten;
+a fixed-amount loan with settings shows no bridge. In NOI income mode there
+are no streams or lines to measure floors against: the reserve, the tax
+figure, the other deduction and the override still apply. Value for the
+loan-to-value test is the lender's `NOI / cap rate` unless the loan sets its
+own (§2.19).
+
+**Lender presets.** A loan's settings — rate, coverage, yearly fees (§2.17),
+these floors, the sizing tests (§2.19), payment terms — can be saved from the debt drawer as a Source
+Vehicle preset (`app/services/lender_program.py`; the organization's for an
+org admin, the user's own otherwise). The amount, engine output and one
+property's dollar figures (the tax figure, the other deduction, a typed NOI,
+an appraised value) are left out. Deal Setup copies a picked preset whole into the loan it
+creates, so the next deal's loan is sized the same way; editing the preset
+in Settings keeps the extras.
+
+**In the app:** debt drawer → "Lender's own NOI for sizing this loan" (six
+boxes and, after a compute, the bridge) and "Save this loan's settings as a
+lender preset".
+
+### 2.19 The lender's own sizing tests (Dec 2026, FOLLOWUPS 285)
+
+The sizer takes the lesser of the funding gap, a coverage test and a
+loan-to-value test (§2.7, §2.8). By default coverage is tested on the payment
+the loan really makes and the value is the lender's NOI at the cap rate. A
+lender may test differently; any debt Source can say how on
+`source.sizing_tests` (engine `app/engines/sizing_tests.py`; generic, every
+figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `payment` | `"amortizing"`: test coverage on a level paying-down payment, even while the loan pays interest only or on a custom calendar. Absent: the payment the loan makes |
+| `amort_years` | paydown term of that test payment (absent: the loan's own, else 30) |
+| `rate_addon_pct` | added to the rate for that test only |
+| `appraised_value` | a typed value; replaces `NOI / cap rate` |
+| `value_cap` | `"purchase_price"` or `"all_costs"`: the value is no higher than that cost |
+| `value_cap_addon_pct` | with `"purchase_price"` only, 0-25: the cap is the price plus this percent of it (closing and acquisition costs a lender counts, e.g. Freddie Guide 10.18: up to 3% + 1%). Dropped otherwise |
+
+**Defaults change nothing.** No block, or nothing set, and every test runs
+exactly as before. `amort_years` and `rate_addon_pct` mean nothing without
+`payment: "amortizing"` and are dropped.
+
+**The tests move; the payments do not.** These settings are read only inside
+`_auto_size_debt_modules`. The loan's schedule, its cash debt service, its
+yearly fees, the reserves the sizer funds and the reported DSCR are untouched,
+so a loan sized on a paying-down test while it pays interest only reports
+coverage above its floor in those years.
+
+**The test payment** (`_sizing_test_payment`). Test rate = the loan's
+operating rate + the yearly fees that count in coverage (§2.17,
+`counts_in_coverage`) + `rate_addon_pct`. Test payment = the level monthly
+payment at that rate over the paydown term. The fees are INSIDE the rate (the
+agency "sizing rate" method), so they are not added to the payment again as
+they are for an as-paid test. The coverage cap is then closed-form,
+`P = (NOI / DSCR − fixed debt service) / (12 × test payment per $)`, in
+`dscr_capped` and `dual_constraint`. With the every-loan-year test (§2.8.1)
+each paying year's own debt service is replaced by twelve test payments, so
+the binding year is the tested year with the lowest NOI. NOI is the lender's
+(§2.18) when the loan has underwriting settings.
+
+**The value** (`_sizing_value`). The typed appraisal when there is one,
+otherwise the lender's `NOI / cap rate`; with `value_cap`, the lesser of that
+and the cost named. Purchase price = the use lines in the Acquisition cost
+category, times `1 + value_cap_addon_pct / 100` when that is set. All costs =
+the sizer's own total of uses. Used wherever the sizer
+tests loan-to-value: always in `dual_constraint`; in `dscr_capped` and
+`gap_fill` when `source.ltv_pct` is set.
+
+**What each test allowed.** A loan with sizing tests gets
+`source.sizing_summary` from every compute: `gap_fill`, `dscr`, `ltv` (the
+loan each test allows, whole dollars, before par rounding; null when a test
+does not apply), `binding`, `noi`, `dscr_min`, `value`, `value_basis`
+(`appraised` / `cap_rate` / `purchase_price` / `all_costs`), `value_addon_pct`
+(when the add-on applies), `ltv_pct`, `test_payment`, and for the paying-down
+test `test_rate_pct` and `test_amort_years`.
+
+**Limits, for now.** Only engine-sized (auto-sized) loans are tested. A
+linked issue (§2.14) is not sized as one combination. Checks across senior
+and junior debt together are outputs, not sizing limits (§2.22).
+
+**In the app:** debt drawer → "How the lender tests the loan's size" (five
+settings and, after a compute, what each test allowed with the one that set
+the loan in bold).
+
+### 2.20 Refinance check at the end of a lender's commitment (Dec 2026, FOLLOWUPS 285)
+
+Agency bond deals pair long bonds with a shorter lender commitment; when it
+ends the bonds are tendered and the balance must be refinanced. Any debt
+Source can ask the question on `source.refi_test` (engine
+`app/engines/refi_test.py`; generic, every figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `at_year` | loan year the commitment ends (required) |
+| `rate_pct` | the rate a new loan would carry: use a cautious one (required) |
+| `amort_years` | the new loan's paydown term (default 30) |
+| `dscr_min` | its coverage floor (default: this loan's `dscr_min`, else 1.25) |
+| `ltv_pct` | optional: its loan-to-value limit |
+| `cap_rate_pct` | cap rate for that value (default: `refi_cap_rate_pct`, else the exit cap rate) |
+| `added_tax_annual` | property tax added to costs for the test, today's dollars |
+
+**An output only.** No block, or no year and rate, and there is no test.
+With one, nothing else moves: not the loan's size, not a payment, not the
+cash flow. `_write_refi_tests` runs after sizing and writes
+`source.refi_test_result`.
+
+**The test.** Balance = what is still owed after `at_year × 12` loan months
+on the loan's own payment terms (`_balance_after_loan_months`). NOI = the
+twelve months after that date from the debt-free projection (§2.8.1), the
+lender's NOI when the loan has underwriting settings (§2.18); when the
+projection ends first, its last twelve months (`noi_from:
+"last_projected_year"`). The added tax grows at the expense growth rate to
+that year and comes off NOI. New loan by coverage = `NOI tested / DSCR / 12 /
+level payment per $` at the test rate and term; by loan-to-value (when
+`ltv_pct` and a cap rate exist) = `NOI tested / cap rate × LTV`. The balance
+refinances when the lesser is at least the balance. All figures are whole
+dollars so the table adds up.
+
+**Result keys.** `year`, `balance`, `noi`, `added_tax`, `noi_tested`,
+`rate_pct`, `amort_years`, `dscr_min`, `allowed_dscr`, `allowed_ltv`, `value`,
+`ltv_pct`, `cap_rate_pct`, `allowed`, `shortfall`, `passes`, `binding`,
+`covers_up_to_rate_pct` (the highest rate, to 0.01%, at which coverage alone
+still refinances the balance; null when none does), `noi_from`.
+
+**Not modelled.** The tender itself: the cash flow does not replace the loan
+at that date (a real mid-hold refinance is §2.10). The check answers "could
+it", so a deal can be judged before the structure is committed.
+
+**In the app:** debt drawer → "Can it be refinanced when the lender's
+commitment ends?" (seven settings and, after a compute, the answer).
+
+### 2.21 Junior bonds paid as bond documents pay them (Dec 2026, FOLLOWUPS 285)
+
+Bond deals stack junior pieces behind the senior loan and pay them from a
+fixed share of what is left each month, in a set order, with a fee slotted
+between them. Four more settings on a leftover-cash loan (§2.13) cover it.
+All default to today's behaviour: a loan without them is paid exactly as
+§2.13 says.
+
+| `source.leftover_cash` key | Meaning |
+|---|---|
+| `share_of: "pool"` | `share_pct` is a share of the month's WHOLE leftover cash, shared with the other pool loans: this loan may take up to `pool × share − what was already paid ahead of it this month`. Default: a share of the cash reaching the loan |
+| `pays: "interest"` | only interest is paid from cash; principal is repaid at sale. Default: interest, then principal |
+| `cumulative: false` | interest not paid in its month lapses. Default true: it builds up and is caught up |
+| `fee_after` | `{label, annual_amount, growth_pct, growth_years, cumulative}`: a yearly fee paid right behind this loan and ahead of the next one. A twelfth of the year's amount is due each month from the month the loan funds; it grows `growth_pct` a year (for `growth_years` years; blank = every year). An unpaid month lapses unless `cumulative` |
+
+**The pool.** The month's leftover cash (after scheduled debt service and,
+in the waterfall, found money) is fixed before any junior is paid. Each pool
+loan in stack order, then its fee, takes what it is owed up to the pool
+share less everything taken before it. Three juniors at 75% therefore share
+75% of the cash between them and the owner keeps 25%; without `pool` each
+would take 75% of what the one before left.
+
+**Order within a month.** Loan (interest, then principal unless
+`pays: "interest"`), then its fee, then the next loan. At sale each loan is
+repaid what it is still owed, and a fee still owed (cumulative, or that
+month's) is paid behind its loan. Lapsing happens after each month that is
+not the sale.
+
+**Outputs.** A loan with a fee gets `source.leftover_cash_fee_paid =
+{label, total, by_year}` from every waterfall run (deal-only: presets and
+edits never carry it). The fee comes out of the cash before the tiers
+below, so it lowers the owner's distributions; it is not a line in NOI.
+
+Same rules in both places (`equity_series` and the waterfall's
+`_pay_leftover_cash_loan` / `_pay_leftover_fee` /
+`_lapse_leftover_obligations`, sharing `leftover_cash_budget` and
+`LeftoverPool`). Tests: `tests/engines/test_junior_bonds.py` (the Freddie
+reference ten-year table to the dollar at 75%, and 85%).
+
+**In the app:** debt drawer, payment type "from leftover cash" → "Junior
+bond terms".
+
+**Validation rebuild.** `tests/engines/test_crenshaw_rebuild.py` enters a
+real Freddie Mac-enhanced 501(c)(3) closing (4252 Crenshaw, Los Angeles,
+12/2025) with these settings and reads it back against the official
+statement: sources and uses to the cent, the last junior piece sized by the
+engine to the document's amount, the senior bonds' payments by year, and
+the junior payment order. The statement does not disclose rents, Freddie's
+fee rates or the junior coupons; those are labelled assumptions in the test.
+
+### 2.22 Limits across all the loans together (Dec 2026, FOLLOWUPS 285)
+
+A senior lender often limits what may sit beside and behind its loan. Any
+scheduled debt Source can carry those limits on `source.stack_tests` (engine
+`app/engines/stack_tests.py`; generic, every figure a setting):
+
+| Key | Meaning |
+|---|---|
+| `taxable_share_max_pct` | the most of this lender's own financing that may be taxable |
+| `combined_dscr_min` | NOI over the payments of every scheduled loan, at least |
+| `combined_ltv_max_pct` | every scheduled loan over the value, at most |
+
+and two marks any loan may carry: `source.tax_status` (`"taxable"` /
+`"tax_exempt"`) and `source.financing_group` (a name; loans sharing it,
+whatever the case, are one financing from one lender).
+
+**An output only.** No block, or no limit set, and there is no check. With
+one, nothing else moves: not a loan's size, not a payment, not the cash
+flow. `_write_stack_tests` runs after sizing and writes
+`source.stack_test_result` on the loan that carries the limits.
+
+**Which loans count where.** Bridges are left out. The tested loan and the
+scheduled loans in its financing group are "this lender's financing": the
+taxable share is the taxable ones over that total. Every other scheduled
+loan joins them for combined coverage and loan-to-value. Loans paid from
+leftover cash (§2.13, §2.21) have no payment to cover: they are listed, and
+counted only in an all-debt loan-to-value figure that has no limit.
+
+**The figures.** NOI = the first twelve stabilized months of the debt-free
+projection (§2.8.1), the lender's NOI when the tested loan has underwriting
+settings (§2.18). Each scheduled loan's yearly payment = the lender's
+paying-down test payment when the loan has one (§2.19, fees inside the
+rate), otherwise the highest full loan year of what it pays, counted fees
+included (so an interest-only loan is counted at its paying-down years, and
+a balloon inside the hold counts in full). Value = the tested loan's own
+(typed appraisal or cap at cost, §2.19), else that NOI at
+`refi_cap_rate_pct` or the exit cap rate. At a limit exactly passes.
+
+**Result keys.** `noi`, `value`, `value_basis`, `group_amount`,
+`group_dscr`, `group_ltv_pct`, `taxable_amount`, `taxable_share_pct`,
+`taxable_share_max_pct`, `taxable_ok`, `scheduled_amount`,
+`scheduled_payment`, `combined_dscr`, `combined_dscr_min`, `dscr_ok`,
+`combined_ltv_pct`, `combined_ltv_max_pct`, `ltv_ok`,
+`leftover_cash_amount`, `all_debt_amount`, `all_debt_ltv_pct`, `passes`
+(null when no set check could be measured), and `rows`: one per loan in
+lien order after the tested one (`label`, `role`, `amount`, `share_pct` of
+all debt, `rate_pct`, `annual_payment`, `tax_status`), which is the deal's
+loan structure table.
+
+**Not modelled.** The limits do not size anything: a stack that fails is
+shown failing. Maturity and "interest may not accrue" rules for junior
+loans are not checked.
+
+**In the app:** debt drawer → "Limits across all the loans together" (the
+two marks, three limits and, after a compute, the table of loans with each
+check's verdict). Presets keep the limits and marks.
+
+### 2.23 How a loan's amount is set, and ready-made financing templates (Dec 2026, FOLLOWUPS 285)
+
+Three ways, chosen per loan (debt drawer → "Amount"). None chosen = today:
+the loan is engine-sized only if Deal Setup or a preset made it so.
+
+| Way | Stored on `source` | What the engine does |
+|---|---|---|
+| Sized by the app | `auto_size: true` | A loan with scheduled payments: the sizer (§2.8, §2.19). A loan paid from leftover cash (§2.13): the **gap junior** rule below. |
+| A set amount | `auto_size: false`, `amount` | Used as it stands. |
+| A percent of the purchase price | `auto_size: false`, `amount_pct_of_price` | `amount` = purchase price (the acquisition-category use lines) × percent, rounded down to `par_round_to`. Set before sizing on every compute, so it follows the price. Ignored on an engine-sized loan. |
+
+**Gap junior.** An engine-sized loan paid from leftover cash has no payment
+to test, so the sizer skips it. At the end of debt sizing, when every other
+loan and every engine-written Use is final and before equity is sized, the
+first such loan in lien order takes `max(0, all non-exit costs - every other
+source)`, rounded down to its `par_round_to`; a gap under $1 is nothing; any
+further such loan gets 0. "Every other source" leaves out engine-sized equity
+and deferred fee (they come after), bridges and loans another loan retires,
+and float earnings. It carries no finance-cost or issue-discount Use and no
+capitalized interest. Consequence, cheapest money first: when the senior
+loan's tests do not bind, the senior fills the costs and the gap junior is
+only what par rounding leaves.
+
+**Placeholder mark.** `source.placeholder_note` (free text) marks a loan
+whose numbers no lender has confirmed. The Sources list shows a "placeholder
+numbers" tag and the drawer a note with a "a lender has confirmed these
+numbers" tick that removes it on save. It changes no arithmetic. Presets and
+saved templates keep it.
+
+**A template loan that stands in for Deal Setup's loan.**
+`source.stands_in_for: "<debt type>"` (for example `permanent_debt`) on a
+loan that came with a Scenario Template tells Deal Setup not to create its
+own "(auto)" loan for that debt type. The drawer never writes or clears it.
+A loan's `exit_terms.vehicle` now survives exports, templates and snapshots,
+so a template loan keeps its own way out ("sale") instead of being paired
+with another loan as its takeout.
+
+**Ready-made templates.** A template definition is a JSON file (`name`,
+`description`, `project_type`, `template_json` in the shape "Save as
+template" stores); `scripts/seed_scenario_template.py --org <slug> --file
+<json> [--replace]` puts it into an organization (one-shot, idempotent by
+name). `scripts/templates/agency_bond_deal.json` is the first: senior
+credit-enhanced bonds sized by the lender's tests, a taxable loan and two
+mezzanine pieces as percents of the price, a sponsor piece as the gap
+junior, owner equity as the last resort. Every figure in it is a typed
+setting and marked placeholder; nothing in `app/` names a lender or a deal.
+
+### 2.24 What the sponsor's side receives (Dec 2026, FOLLOWUPS 285)
+
+An output table, written by the waterfall engine at the end of every run to
+`OperationalOutputs.sponsor_earnings` (default project's row; `None` when
+there is nothing to show). It reports what the run paid; it changes no
+arithmetic. Builder: `app/engines/sponsor_earnings.py`.
+
+**Received** (one row per source, a closing column and one column per
+projection year, where months 0-11 are year 1 and the last year holds the sale):
+
+| Row | From |
+|---|---|
+| Developer fee paid at closing | The auto developer-fee and acquisition-fee Use lines, less the deferred developer fee |
+| Deferred developer fee | The waterfall's paydowns of the deferred fee |
+| Asset management fee | The fee the waterfall takes ahead of its tiers (`asset_mgmt_fee_pct` of each period's distributable cash, the sale period included) |
+| A fee behind a junior loan | `leftover_cash.fee_after` payments, only when the fee has `to_sponsor: true` |
+| Payments on a loan the sponsor holds | Waterfall payments (leftover-cash payments and the payoff) on a debt module with `source.held_by_sponsor: true` |
+| Owner's share of leftover cash and sale proceeds | The GP side's positive waterfall cash flows |
+
+**Paid in:** the owner's (GP) cash contributions by year, and the amount of
+each loan the sponsor holds (at closing). `net_total` = received total less
+paid-in total, as shown (whole dollars).
+
+**Keys.** `years`, `received` and `paid_in` (rows of `label`, `kind`,
+`at_close`, `by_year`, `total`), `received_at_close`, `received_by_year`,
+`received_total`, `paid_in_at_close`, `paid_in_by_year`, `paid_in_total`,
+`net_total`, `notes`. Kinds: `fee_at_close`, `deferred_fee`,
+`asset_mgmt_fee`, `fee_behind_loan`, `loan_held`, `owner`.
+
+**Not counted.** Property management (an operating expense; the app does
+not know whether the manager is an affiliate). The scheduled payments of a
+sponsor-held loan that is not paid from leftover cash (only its payoff
+reaches the waterfall; the table says so in `notes`). Closing fees to the
+sponsor other than the developer / acquisition fee lines. LP investors are
+not the sponsor.
+
+**Known inconsistency, not changed here.** The waterfall takes the asset
+management fee before its tiers; the levered return series
+(`equity_flows.equity_series`) does not deduct it.
+
+**In the app:** Owner's profit panel → "What the sponsor's side receives".
+The two marks are ticks on a loan's edit form ("The sponsor or its
+affiliate holds this loan"; on the fee behind a junior loan, "This fee is
+paid to the sponsor or its affiliate"). Presets and templates keep them.
 
 ---
 
@@ -2186,6 +2625,19 @@ opex_period = property_tax + insurance + opex_per_unit
 **Engine source.** `CashFlow.operating_expenses` (per project, per month).
 Itemized rows live in `OperatingExpenseLine` and are summed in the engine's
 per-period loop.
+
+**Property management** (Steph 2026-12-16, FOLLOWUPS 280). A deal uses the fee it
+has (an OM's, a pro forma's, or one typed in). Without one it carries a
+"Property Management" line at the organization's `management_fee_pct`, charged on
+income collected: `per_type = "pct_egi"`, `per_value` = the percent. Each month it
+is that percent of the month's EGI, with no escalation or lease-up scaling of its
+own; `annual_amount` holds what it comes to at stabilized income
+(`refresh_percent_lines`), which the builder shows and sizing reads.
+`app/services/management_fee.py` decides when a deal's expenses are first written:
+creation, the import step, a project added to a deal, the first OM merged into an
+empty deal. `management_fee` in the formula above is the old hidden
+`OperationalInputs.mgmt_fee_pct`: 0 on new deals, and still charged, on top of any
+line, by deals made before that date.
 
 **Notes / edge cases.** OpEx differs from CapEx Reserve: OpEx hits the P&L
 NOI line (DSCR uses NOI ÷ DS), CapEx is a below-NOI cash deduction (cash-on-
@@ -3595,6 +4047,17 @@ Each row documents one data point: definition, named range, app-side calc, app-s
 | **Excel Formula** | Y1 = `=s_opex_<slug>_annual`; Y2+ = `={col-1}{row}*(1+s_opex_<slug>_escalation_pct)` |
 | **Excel Notes** | Labels start with the ``   •`` indent marker so the LP visually parses them as a sub-list of the Operating Expenses total. Hint font (italic, muted color) reinforces "transparency, not a primary KPI". |
 | **Refs** | [OpEx Y1 Sum (Block G chain seed)](#opex-y1-sum-block-g-chain-seed), [OpEx Annual](#opex-annual) |
+
+##### Percent-of-Income Expense Rows and the NOI Check (Pro Forma, FOLLOWUPS 280)
+
+| Field | Value |
+|---|---|
+| **Definition** | An expense line charged on income (`per_type = "pct_egi"`) is the percent times that year's EGI, Y1 on; with several projects, each takes its share of EGI by its revenue rows. Deals still carrying the hidden `mgmt_fee_pct` show it as "Property Management (% of income, deal setting)". Negative lines (an OpEx Gap Adjustment) are included; in typed-NOI mode no expense line is, as in the engine. Below OER, "NOI in the app" gives the engine's NOI and "Check: sheet matches the app" reads OK or CHECK. |
+| **Named Range** | `s_opex_<slug>_pct`, `s_opex_deal_mgmt_p<n>_pct` (Assumptions Block G) |
+| **App Calc/Use** | `_share_of_income`, `_hidden_management_rows`, `_write_noi_check`. |
+| **App Notes** | The check runs only in years every project is stabilized all twelve months, within 3%: the sheet grows yearly and the engine monthly, about 1.6% apart at 3% growth. |
+| **Excel Formula** | `=s_opex_<slug>_pct*{EGI}`; `=IF(ABS({NOI}-{app})<=0.03*ABS({app}),"OK","CHECK")` |
+| **Refs** | [OpEx Annual](#opex-annual), `s_opex_<slug>_pct` (its own Assumptions input) |
 
 ##### Affordable Units Adjustment Rows (Pro Forma, FOLLOWUPS 273)
 

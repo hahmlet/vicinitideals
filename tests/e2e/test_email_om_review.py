@@ -138,3 +138,65 @@ def test_review_page_zooms_the_om_only(logged_in_page: Page) -> None:
     assert abs(page.locator("#om-form").bounding_box()["width"] - form_width) < 2  # the rest stays put
     page.locator(".om-zoom button[title='Fit the page to the pane']").click()
     expect(page.locator("#om-zoom-pct")).to_have_text("100%")
+
+
+def test_merge_page_totals_follow_the_ticks(logged_in_page: Page) -> None:
+    """The OM beside its deal (FOLLOWUPS 275). Looks and ticks; never merges."""
+    email_id = os.environ.get("E2E_OM_MERGE_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_MERGE_ID not set (needs a read OM whose property has a deal)")
+    page = logged_in_page
+    page.goto("/ui/email-inbox", wait_until="domcontentloaded")
+    link = page.locator(f'a[href^="/ui/deals/email/{email_id}/merge?opp="]')
+    expect(link).to_have_text("Merge into its deal")
+    link.click()
+    expect(page.locator(".topbar-title")).to_contain_text("Merge into")
+    expect(page.locator("#mg-go")).to_be_visible()
+    rows = page.locator("#mg-rents tr[data-key], #mg-expenses tr[data-key], #mg-income tr[data-key]")
+    if not rows.count():
+        return
+    expect(page.locator("#mg-t-expenses td").nth(3)).to_contain_text("$")
+    before = page.locator("#mg-totals").inner_text()
+    rows.first.locator('input[name="take"]').click()
+    assert page.locator("#mg-totals").inner_text() != before
+
+
+def test_an_om_can_be_deleted_and_put_back(logged_in_page: Page) -> None:
+    """Delete, then Undo (FOLLOWUPS 283); the row ends as it was."""
+    email_id = os.environ.get("E2E_OM_MERGE_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_MERGE_ID not set (needs an OM on the inbox)")
+    page = logged_in_page
+    page.goto("/ui/email-inbox", wait_until="domcontentloaded")
+    title = page.locator(f'a.job-title[href="/ui/deals/email/{email_id}/review"]')
+    expect(title).to_be_visible()
+    undo = page.locator("#om-undo button")
+    page.locator(f'button.om-delete[hx-post="/ui/deals/email/{email_id}/delete"]').click()
+    try:
+        expect(undo).to_be_visible()
+        expect(title).to_have_count(0)
+        expect(page).to_have_url(re.compile(r"/ui/email-inbox$"))  # the row's own link did not fire
+    finally:
+        undo.click()
+    expect(title).to_be_visible()
+    expect(page.locator("#om-undo")).to_be_empty()
+
+
+def test_review_page_offers_one_click_build(logged_in_page: Page) -> None:
+    """Financing template, offer date and Build the deal (FOLLOWUPS 268, Steph 12-17).
+
+    Looks only: pressing Build makes a real deal from Steph's OM.
+    """
+    email_id = os.environ.get("E2E_OM_MERGE_ID")
+    if not email_id:
+        pytest.skip("E2E_OM_MERGE_ID not set (needs an OM waiting for review)")
+    page = logged_in_page
+    page.goto(f"/ui/deals/email/{email_id}/review", wait_until="domcontentloaded")
+    template = page.locator("#om-template")
+    expect(template).to_be_visible(timeout=15_000)
+    expect(template.locator("option").first).to_have_text(re.compile("none"))
+    offer = page.locator("#om-offer-date")
+    expect(offer).to_be_visible()
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", offer.input_value())
+    expect(page.locator("#om-build")).to_have_text(re.compile("Build the deal"))
+    expect(page.get_by_role("button", name="Set up step by step")).to_be_visible()

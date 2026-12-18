@@ -58,6 +58,10 @@ async def main(email_id: str) -> int:
             EmailDealSuggestion.source_type == SuggestionSourceType.om_reader.value,
         ))
         n = _persist_om_fields(session, row, reading) + _persist_om_lines(session, row, reading)
+        await session.flush()
+        from app.services.om_derived import add_derived
+
+        n += await add_derived(session, row.id)
         log.append(f"Suggestions replaced: {n}")
         row.debug_log = ((row.debug_log or "") + "\n" + "\n".join(log)).strip()
         await session.commit()

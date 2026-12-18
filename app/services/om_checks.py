@@ -22,7 +22,7 @@ from decimal import Decimal
 from typing import Any
 
 #: Bump when a check is added or its tolerance changes (the ledger groups by it).
-CHECKS_VERSION = 3  # 3: vacant units filled from gross rent tie; 2: rent roll carrying RUBS / other income ties; blank units count
+CHECKS_VERSION = 4  # 4: income printed below "effective gross income" counts, rent + other - vacancy = EGI; 3: vacant units filled from gross rent tie; 2: rent roll carrying RUBS / other income ties; blank units count
 
 #: Fields the checks read; the second look re-copies the ones a failed check names.
 CHECK_FIELDS: tuple[str, ...] = (
@@ -92,7 +92,7 @@ def money(d: Decimal | float | None) -> str:
 
 def field_values(fields: Sequence[Any]) -> dict[str, Decimal]:
     """The numbers the checks use, from what was printed (cents kept)."""
-    from app.services.om_reader import _money, _number  # noqa: PLC0415
+    from app.services.om_reader import _count_of, _money, _number  # noqa: PLC0415
 
     out: dict[str, Decimal] = {}
     for f in fields:
@@ -104,7 +104,8 @@ def field_values(fields: Sequence[Any]) -> dict[str, Decimal]:
             if pct is not None:
                 out["vacancy_pct"] = abs(pct)
             continue
-        n = _number(text) if f.key in ("cap_rate", "unit_count") else _money(text)
+        n = (_number(text) if f.key == "cap_rate" else _count_of(text) if f.key == "unit_count"
+             else _money(text))
         if n is not None:
             out[f.key] = n
     return out
@@ -160,15 +161,22 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
     # 2. Income less expenses equals NOI.
     label = "Income less expenses equals NOI"
     noi, opex = v.get("noi"), v.get("operating_expenses")
+    from app.services.om_rent import other_income_total  # noqa: PLC0415
+
+    other = other_income_total(fields, lines) or Decimal(0)
     income = v.get("effective_gross_income")
+    below = ""
+    if income is not None and noi is not None and opex is not None and other:
+        # Some brokers print utility and fee income under the line they call
+        # effective gross income, and take NOI from the sum (batch of 12-16).
+        if abs(income - opex - noi) > 3 and abs(income + other - opex - noi) <= 3:
+            below = f" ({money(income)} plus other income {money(other)})"
+            income += other
     if income is None and v.get("gross_rent") is not None:
         gross = v["gross_rent"]
         vac = v.get("vacancy_loss")
         if vac is None and "vacancy_pct" in v:
             vac = gross * v["vacancy_pct"] / 100
-        from app.services.om_rent import other_income_total  # noqa: PLC0415
-
-        other = other_income_total(fields, lines) or Decimal(0)
         income = gross + other - abs(vac or Decimal(0))
     noi_fields = ("noi", "operating_expenses", "effective_gross_income", "gross_rent",
                   "other_income", "vacancy_loss")
@@ -176,13 +184,33 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
         got = income - opex
         gap = abs(got - noi)
         ok = gap <= 3
-        detail = (f"Income {money(income)} less expenses {money(opex)} is {money(got)}; "
+        detail = (f"Income {money(income)}{below} less expenses {money(opex)} is {money(got)}; "
                   f"NOI is {money(noi)}" + ("." if ok else f" ({money(gap)} apart)."))
         out.append(Check("noi", label, "ties" if ok else "off", "ask", detail, fields=noi_fields))
     else:
         out.append(Check("noi", label, "cannot", "ask",
                          "The OM does not print income, expenses and NOI together.",
                          fields=noi_fields))
+
+    # 2b. Rent plus other income less vacancy is the EGI (Steph 12-16). A
+    # statement that prints its other income below the EGI line ties without it.
+    label = "Rent and other income less vacancy equals EGI"
+    egi, gross, vac = v.get("effective_gross_income"), v.get("gross_rent"), v.get("vacancy_loss")
+    if vac is None and gross is not None and "vacancy_pct" in v:
+        vac = gross * v["vacancy_pct"] / 100
+    egi_fields = ("effective_gross_income", "gross_rent", "other_income", "vacancy_loss")
+    if egi is not None and gross is not None:
+        got = gross + other - abs(vac or Decimal(0))
+        ok = abs(got - egi) <= 3 or (other and abs(got - other - egi) <= 3)
+        detail = (f"Rent {money(gross)}" + (f" plus other income {money(other)}" if other else "")
+                  + (f" less vacancy {money(abs(vac))}" if vac else "") + f" is {money(got)}; EGI is {money(egi)}"
+                  + ("." if abs(got - egi) <= 3 else " without the other income, printed below it." if ok
+                     else f" ({money(abs(got - egi))} apart)."))
+        out.append(Check("egi", label, "ties" if ok else "off", "ask", detail,
+                         fields=egi_fields, kinds=("income",)))
+    else:
+        out.append(Check("egi", label, "cannot", "ask",
+                         "The OM does not print rent and EGI together.", fields=egi_fields))
 
     # 3. NOI over the price is the cap rate.
     label = "NOI ÷ price matches the cap rate"
@@ -222,11 +250,10 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
     gross = v.get("gross_rent")
     rented = [u for u in units if _printed(u) is not None]
     if counted and len(counted) == len(units) and rented and gross:
-        from app.services.om_rent import other_income_total  # noqa: PLC0415
+        from app.services.om_rent import range_factor  # noqa: PLC0415
 
         year = sum((Decimal(str(_printed(u))) * u["count"] for u in rented), Decimal(0)) * 12
         tol = gross * Decimal("0.005")
-        other = other_income_total(fields, lines) or Decimal(0)
         blank = len(units) - len(rented)
         left = f" ({blank} unit type{'s' if blank > 1 else ''} with no current rent left out)" if blank else ""
         if abs(year - gross) <= tol:
@@ -239,6 +266,12 @@ def run_checks(fields: Sequence[Any], lines: Sequence[Any]) -> list[Check]:
                              f"{money(gross)} plus other income {money(other)}, so its rents "
                              "include RUBS and other income. The deal's unit rents are lowered "
                              "to the statement's rent.", fields=("gross_rent",), kinds=("unit",)))
+        elif not blank and range_factor(fields, lines) is not None:
+            out.append(Check("rent_roll", label, "ties", "note",
+                             f"The rent roll prints rents as ranges; their middles come to "
+                             f"{money(year)} a year. The deal splits gross rent {money(gross)} "
+                             "over the unit types so they add up to it.",
+                             fields=("gross_rent",), kinds=("unit",)))
         elif blank and _vacant_fill(units, rented, gross, year):
             each = _vacant_fill(units, rented, gross, year)
             n_blank = sum(u["count"] for u in units if _printed(u) is None)
