@@ -1575,6 +1575,57 @@
   </div>
   {% endif %}
 
+  {# ── What the sponsor's side receives (FOLLOWUPS 285) ── #}
+  {%- set _se = outputs.sponsor_earnings if outputs and outputs.sponsor_earnings else none -%}
+  {% if _se %}
+  <div style="margin-bottom:24px" data-testid="sponsor-earnings">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px">What the sponsor's side receives</div>
+    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums">
+        <thead>
+          <tr style="background:var(--surface-2,#f8fafc)">
+            <th style="text-align:left;padding:6px 10px">Source</th>
+            <th style="text-align:right;padding:6px 10px">At closing</th>
+            {% for y in range(_se.years) %}<th style="text-align:right;padding:6px 10px">Year {{ y + 1 }}</th>{% endfor %}
+            <th style="text-align:right;padding:6px 10px">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in _se.received %}
+          <tr style="border-top:1px solid var(--border)" data-kind="{{ r.kind }}">
+            <td style="padding:5px 10px">{{ r.label }}</td>
+            <td style="text-align:right;padding:5px 10px">{% if r.at_close | float %}{{ r.at_close | float | currency }}{% else %}—{% endif %}</td>
+            {% for v in r.by_year %}<td style="text-align:right;padding:5px 10px">{% if v | float %}{{ v | float | currency }}{% else %}—{% endif %}</td>{% endfor %}
+            <td style="text-align:right;padding:5px 10px;font-weight:600">{{ r.total | float | currency }}</td>
+          </tr>
+          {% endfor %}
+          <tr style="border-top:2px solid var(--border);font-weight:700" data-testid="sponsor-received-total">
+            <td style="padding:6px 10px">Received</td>
+            <td style="text-align:right;padding:6px 10px">{{ _se.received_at_close | float | currency }}</td>
+            {% for v in _se.received_by_year %}<td style="text-align:right;padding:6px 10px">{{ v | float | currency }}</td>{% endfor %}
+            <td style="text-align:right;padding:6px 10px">{{ _se.received_total | float | currency }}</td>
+          </tr>
+          {% for r in _se.paid_in %}
+          <tr style="border-top:1px solid var(--border);color:var(--text-muted)" data-kind="{{ r.kind }}-in">
+            <td style="padding:5px 10px">{{ r.label }}</td>
+            <td style="text-align:right;padding:5px 10px">{% if r.at_close | float %}{{ r.at_close | float | currency }}{% else %}—{% endif %}</td>
+            {% for v in r.by_year %}<td style="text-align:right;padding:5px 10px">{% if v | float %}{{ v | float | currency }}{% else %}—{% endif %}</td>{% endfor %}
+            <td style="text-align:right;padding:5px 10px">{{ r.total | float | currency }}</td>
+          </tr>
+          {% endfor %}
+          {% if _se.paid_in %}
+          <tr style="border-top:2px solid var(--border);font-weight:700" data-testid="sponsor-net-total">
+            <td style="padding:6px 10px" colspan="{{ _se.years + 2 }}">Received less what the sponsor's side put in ({{ _se.paid_in_total | float | currency }})</td>
+            <td style="text-align:right;padding:6px 10px">{{ _se.net_total | float | currency }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    <div class="text-small text-muted" style="margin-top:6px">From the last Calculate. Year 1 is the first twelve months from closing; the last year includes the sale. Counts the developer fee, the asset management fee, fees and loans marked as the sponsor's on a loan's edit form, and the owner's share. Property management is not counted.{% for n in _se.notes %} {{ n }}{% endfor %}</div>
+  </div>
+  {% endif %}
+
   {# ── Profit Waterfall ── #}
   <div style="margin-bottom:24px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
@@ -1722,7 +1773,7 @@
         <div class="stat-value">{{ outputs.equity_required | currency if outputs.equity_required else '—' }}</div>
       </div>
     </div>
-    <div style="font-size:11px;color:var(--text-muted)">Computed {{ outputs.computed_at.strftime('%b %-d, %Y %H:%M') if outputs.computed_at else '' }}</div>
+    <div style="font-size:11px;color:var(--text-muted)">Computed {% if outputs.computed_at %}{{ outputs.computed_at.strftime('%b') }} {{ outputs.computed_at.day }}, {{ outputs.computed_at.strftime('%Y %H:%M') }}{% endif %}</div>
     {% else %}
     <div style="padding:16px;background:var(--surface-alt,#f9fafb);border:1px solid var(--border);border-radius:8px;text-align:center">
       <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Fill in Sources, Uses, Revenue, and OpEx then run Compute to see profit metrics.</div>

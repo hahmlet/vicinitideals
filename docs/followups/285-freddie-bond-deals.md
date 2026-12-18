@@ -321,9 +321,34 @@ every saved template does); the hold is the timeline's (5 years by
 default), so the year-10 refinance check uses the last year it has; the
 lender tax figure is not in the template (property tax is carried at $0).
 
+### Sponsor earnings (outline area 9 + the "Sponsor earnings" output) -- built, see status line
+
+FINANCIAL_MODEL 2.24. Table on the Owner's profit panel, "What the
+sponsor's side receives": closing + each year, by source (developer fee at
+closing, deferred developer fee, asset management fee, a fee behind a
+junior loan marked the sponsor's, payments on a loan the sponsor holds, the
+owner's share), then what the sponsor's side put in and the difference.
+Written by the waterfall to `operational_outputs.sponsor_earnings`
+(migration 0165). Two ticks on a loan's edit form feed it; the template
+marks its sponsor piece and administrator fee. An output only.
+Tests: `tests/engines/test_sponsor_earnings.py`, the Build test, drawer
+tests, the junior-terms E2E.
+
+Seen on the test build ($6.0M price, thin coverage): the administrator
+fee is only partly paid in the early years (the 75% pool pays mezzanine A
+first) and the sponsor piece gets nothing until the sale. That is the
+structure working, not a fault.
+
+Not counted, by design for now: property management (an operating
+expense), scheduled payments on a sponsor-held loan (noted in the table),
+other closing fees to the sponsor. Known and left alone: the waterfall
+takes the asset management fee (also on the sale period's cash) and the
+levered return series does not.
+
 NEXT, in order:
-1. Sponsor earnings and bond structure outputs (outline areas 9-10): what
-   the sponsor's affiliate earns from Series C + the administrator fee.
+1. Remaining outputs from the outline: the coverage table by year for all
+   debt, the 10-year illustration in official-statement form, and an Excel
+   export of the bond tables.
 2. The tender as a real cash event; forward commitment / enhancer change.
 3. Several properties in one issue (Paddock Club & Fairways is the
    precedent); tax flags; variable rate.

@@ -160,7 +160,8 @@
             "fee_after": {
               "label": "Administrator fee",
               "annual_amount": 55000,
-              "growth_pct": 3
+              "growth_pct": 3,
+              "to_sponsor": true
             }
           },
           "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms. The administrator fee ($55,000 a year, growing 3%) is the precedent's too."
@@ -220,7 +221,8 @@
             "share_pct": 75,
             "share_of": "pool"
           },
-          "placeholder_note": "The rate is a placeholder. The amount is whatever the costs still need after every other piece."
+          "placeholder_note": "The rate is a placeholder. The amount is whatever the costs still need after every other piece.",
+          "held_by_sponsor": true
         },
         "carry": {
           "carry_type": "io_only"

@@ -314,3 +314,20 @@ def test_amount_mode_fields() -> None:
     assert parse_amount_mode_form(FormData([
         ("source_amount_mode", "auto"), ("source_amount_mode_was", "fixed"),
     ])) == {"auto_size": True}
+
+
+def test_a_fee_behind_a_loan_can_be_marked_as_the_sponsors() -> None:
+    """FOLLOWUPS 285: the tick that counts the fee in the sponsor earnings
+    table. Unticked stores nothing; the engine's fee reader ignores it."""
+    from app.engines.equity_flows import leftover_fee
+    from app.services.model_builder_forms.capital_module import _parse_leftover_fee
+
+    fields = [("source_leftover_fee_label", "Administrator fee"),
+              ("source_leftover_fee_amount", "55,000"), ("source_leftover_fee_growth_pct", "3")]
+    plain = _parse_leftover_fee(FormData(fields))
+    assert "to_sponsor" not in plain
+    marked = _parse_leftover_fee(FormData(fields + [("source_leftover_fee_to_sponsor", "1")]))
+    assert marked == {**plain, "to_sponsor": True}
+    assert leftover_fee(marked) == leftover_fee(plain)
+    # No fee amount: no fee, whatever is ticked.
+    assert _parse_leftover_fee(FormData([("source_leftover_fee_to_sponsor", "1")])) == {}

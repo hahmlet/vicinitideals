@@ -1076,3 +1076,52 @@ async def test_debt_drawer_sets_how_the_amount_is_set_and_keeps_the_placeholder_
                              params={"type": "capital_modules", "id": str(module_id)})).text
     assert 'data-testid="placeholder-note"' not in html
     assert '<option value="auto" selected>' in html
+
+
+async def test_debt_drawer_marks_a_loan_and_a_fee_as_the_sponsors(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285: two ticks feed the sponsor earnings table - the loan is
+    held by the sponsor's side, and the fee behind it is the sponsor's."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Series C", source={
+        "interest_rate_pct": 8.0, "leftover_cash": {"share_pct": 75, "share_of": "pool"},
+    })
+    session.add(module)
+    await session.commit()
+    module_id, model_id = module.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        return (await client.get(f"/ui/models/{model_id}/line-form",
+                                 params={"type": "capital_modules", "id": str(module_id)})).text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(
+                label="Series C", payments_section="1", source_payment_type="leftover_cash",
+                source_leftover_share_pct="75", source_leftover_share_of="pool",
+                source_leftover_fee_label="Administrator fee",
+                source_leftover_fee_amount="55000", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = await drawer()
+    assert 'data-testid="held-by-sponsor"' in html and 'data-testid="lc-fee-to-sponsor"' in html
+    assert 'data-testid="held-by-sponsor"\n               checked' not in html
+
+    src = await save(source_held_by_sponsor="1", source_leftover_fee_to_sponsor="1")
+    assert src["held_by_sponsor"] is True
+    assert src["leftover_cash"]["fee_after"]["to_sponsor"] is True
+    assert src["leftover_cash"]["share_of"] == "pool"
+    html = await drawer()
+    assert 'data-testid="held-by-sponsor"\n               checked' in html
+    assert 'data-testid="lc-fee-to-sponsor"\n                 checked' in html
+
+    # Unticked on a later save: both marks go.
+    src = await save()
+    assert "held_by_sponsor" not in src
+    assert "to_sponsor" not in src["leftover_cash"]["fee_after"]

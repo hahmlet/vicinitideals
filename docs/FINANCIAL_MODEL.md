@@ -1493,6 +1493,51 @@ mezzanine pieces as percents of the price, a sponsor piece as the gap
 junior, owner equity as the last resort. Every figure in it is a typed
 setting and marked placeholder; nothing in `app/` names a lender or a deal.
 
+### 2.24 What the sponsor's side receives (Dec 2026, FOLLOWUPS 285)
+
+An output table, written by the waterfall engine at the end of every run to
+`OperationalOutputs.sponsor_earnings` (default project's row; `None` when
+there is nothing to show). It reports what the run paid; it changes no
+arithmetic. Builder: `app/engines/sponsor_earnings.py`.
+
+**Received** (one row per source, a closing column and one column per
+projection year, where months 0-11 are year 1 and the last year holds the sale):
+
+| Row | From |
+|---|---|
+| Developer fee paid at closing | The auto developer-fee and acquisition-fee Use lines, less the deferred developer fee |
+| Deferred developer fee | The waterfall's paydowns of the deferred fee |
+| Asset management fee | The fee the waterfall takes ahead of its tiers (`asset_mgmt_fee_pct` of each period's distributable cash, the sale period included) |
+| A fee behind a junior loan | `leftover_cash.fee_after` payments, only when the fee has `to_sponsor: true` |
+| Payments on a loan the sponsor holds | Waterfall payments (leftover-cash payments and the payoff) on a debt module with `source.held_by_sponsor: true` |
+| Owner's share of leftover cash and sale proceeds | The GP side's positive waterfall cash flows |
+
+**Paid in:** the owner's (GP) cash contributions by year, and the amount of
+each loan the sponsor holds (at closing). `net_total` = received total less
+paid-in total, as shown (whole dollars).
+
+**Keys.** `years`, `received` and `paid_in` (rows of `label`, `kind`,
+`at_close`, `by_year`, `total`), `received_at_close`, `received_by_year`,
+`received_total`, `paid_in_at_close`, `paid_in_by_year`, `paid_in_total`,
+`net_total`, `notes`. Kinds: `fee_at_close`, `deferred_fee`,
+`asset_mgmt_fee`, `fee_behind_loan`, `loan_held`, `owner`.
+
+**Not counted.** Property management (an operating expense; the app does
+not know whether the manager is an affiliate). The scheduled payments of a
+sponsor-held loan that is not paid from leftover cash (only its payoff
+reaches the waterfall; the table says so in `notes`). Closing fees to the
+sponsor other than the developer / acquisition fee lines. LP investors are
+not the sponsor.
+
+**Known inconsistency, not changed here.** The waterfall takes the asset
+management fee before its tiers; the levered return series
+(`equity_flows.equity_series`) does not deduct it.
+
+**In the app:** Owner's profit panel → "What the sponsor's side receives".
+The two marks are ticks on a loan's edit form ("The sponsor or its
+affiliate holds this loan"; on the fee behind a junior loan, "This fee is
+paid to the sponsor or its affiliate"). Presets and templates keep them.
+
 ---
 
 ## 3. Reserves

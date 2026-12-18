@@ -103,6 +103,9 @@ def _parse_leftover_fee(form) -> dict:
         out["growth_years"] = fee.growth_years
     if fee.cumulative:
         out["cumulative"] = True
+    # Counted in the sponsor earnings table (app/engines/sponsor_earnings.py).
+    if form.get("source_leftover_fee_to_sponsor") in ("1", "on", "true"):
+        out["to_sponsor"] = True
     return out
 
 
@@ -465,6 +468,10 @@ async def save_capital_module(
         if _rt:
             source_d["refi_test"] = _rt
         source_d.update(parse_stack_tests_form(form))
+        # The sponsor or its affiliate holds this loan: its payments count in
+        # the sponsor earnings table. Unticked = not stored.
+        if form.get("source_held_by_sponsor") in ("1", "on", "true"):
+            source_d["held_by_sponsor"] = True
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -643,7 +650,8 @@ async def save_capital_module(
                     carry_d["payments"] = (row.carry or {})["payments"]
                 for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees",
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
-                           "tax_status", "financing_group", "placeholder_note") + _COVERAGE_KEYS:
+                           "tax_status", "financing_group", "placeholder_note",
+                           "held_by_sponsor") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Set when the loan came with a saved template, never by the form.

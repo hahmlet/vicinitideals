@@ -394,6 +394,11 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     page.fill(f'{_D} [data-testid="lc-fee-label"]', "Administrator fee")
     page.fill(f'{_D} [data-testid="lc-fee-amount"]', "55000")
     page.fill(f'{_D} [data-testid="lc-fee-growth"]', "3")
+    # The two marks behind the sponsor earnings table.
+    assert not page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
+    assert not page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
+    page.check(f'{_D} [data-testid="lc-fee-to-sponsor"]')
+    page.check(f'{_D} [data-testid="held-by-sponsor"]')
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -412,6 +417,8 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     assert amount.replace(",", "") == "55000"
     assert float(page.locator(f'{_D} [data-testid="lc-fee-growth"]').input_value()) == 3
     assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
 
 
 def test_debt_drawer_amount_mode_roundtrip(logged_in_page: Page, base_url: str) -> None:

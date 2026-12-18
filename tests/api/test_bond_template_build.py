@@ -161,3 +161,51 @@ async def test_a_template_saved_from_the_built_deal_still_builds_the_same_shape(
     assert loans["Mezzanine bonds A"]["source"]["amount"] is None
     assert loans["Subordinate bonds (sponsor's affiliate)"]["source"]["auto_size"] is True
     assert not [lbl for lbl in loans if "(auto)" in lbl]
+
+
+@pytest.mark.asyncio
+async def test_the_built_deal_shows_what_the_sponsors_side_receives(session):
+    """The sponsor earnings table after the build: the administrator fee and
+    the sponsor piece (both marked in the template), and the owner's share,
+    agreeing with what the waterfall paid."""
+    _org, user, project = await _build(session)
+    sid = project.scenario_id
+    mods = {m.label: m for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == sid))).scalars()}
+    sponsor_piece = mods["Subordinate bonds (sponsor's affiliate)"]
+    out = (await session.execute(
+        select(OperationalOutputs).where(OperationalOutputs.scenario_id == sid))).scalars().first()
+    table = out.sponsor_earnings
+    assert table and table["years"] >= 5
+    rows = {r["label"]: r for r in table["received"]}
+    # The asset management fee is the deal's own setting, not the template's.
+    assert set(rows) - {"Asset management fee"} == {
+        "Administrator fee", "Payments on Subordinate bonds (sponsor's affiliate)",
+        "Owner's share of leftover cash and sale proceeds"}
+
+    paid: dict = {}
+    for r in (await session.execute(
+            select(WaterfallResult).where(WaterfallResult.scenario_id == sid))).scalars():
+        paid[r.capital_module_id] = paid.get(r.capital_module_id, Decimal("0")) + Decimal(
+            str(r.cash_distributed or 0))
+    piece = rows["Payments on Subordinate bonds (sponsor's affiliate)"]
+    assert abs(Decimal(piece["total"]) - paid[sponsor_piece.id]) <= 1
+    assert abs(Decimal(rows["Owner's share of leftover cash and sale proceeds"]["total"])
+               - paid[mods["Owner Equity"].id]) <= 1
+    fee = rows["Administrator fee"]
+    assert fee["total"] == mods["Mezzanine bonds A"].source["leftover_cash_fee_paid"]["total"]
+    assert 0 < Decimal(fee["by_year"][1]) <= 56650            # $55,000 growing 3%
+
+    lent = {r["label"]: r for r in table["paid_in"]}
+    assert set(lent) == {"Lent as Subordinate bonds (sponsor's affiliate)"}   # the owner put in nothing
+    assert abs(Decimal(lent["Lent as Subordinate bonds (sponsor's affiliate)"]["total"])
+               - Decimal(str(sponsor_piece.source["amount"]))) <= 1
+    assert Decimal(table["net_total"]) == (
+        Decimal(table["received_total"]) - Decimal(table["paid_in_total"]))
+
+    await session.refresh(user)   # the real Calculate committed: reload before reuse
+    resp = await _call(session, user, "GET",
+                       f"/ui/panel/{sid}?module=owners_profit", {})
+    assert resp.status_code == 200, resp.text
+    assert 'data-testid="sponsor-earnings"' in resp.text
+    assert "Administrator fee" in resp.text and "Year 5" in resp.text

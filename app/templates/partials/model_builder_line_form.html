@@ -1094,6 +1094,11 @@ function ulTimingChanged(val) {
         </span>
       </div>
       <div class="form-hint">Sized by the app: a loan with scheduled payments is sized by its lender's tests and the funding gap; a loan paid from leftover cash takes whatever the costs still need after every other source. A set amount or a percent of the purchase price is used as it stands.</div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px">
+        <input type="checkbox" name="source_held_by_sponsor" value="1" data-testid="held-by-sponsor"
+               {% if src.get('held_by_sponsor') %}checked{% endif %}>
+        The sponsor or its affiliate holds this loan (count its payments in what the sponsor's side receives)
+      </label>
     </div>
   </div>
   <div class="form-section-title">Payments</div>
@@ -1176,6 +1181,11 @@ function ulTimingChanged(val) {
           <input type="checkbox" name="source_leftover_fee_cumulative" value="1" data-testid="lc-fee-cumulative"
                  {% if _lcf.get('cumulative') %}checked{% endif %}>
           A fee not paid in its month is still owed later
+        </label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
+          <input type="checkbox" name="source_leftover_fee_to_sponsor" value="1" data-testid="lc-fee-to-sponsor"
+                 {% if _lcf.get('to_sponsor') %}checked{% endif %}>
+          This fee is paid to the sponsor or its affiliate (count it in what the sponsor's side receives)
         </label>
         <div class="form-hint">For junior bonds under their own indenture. Shared: several junior loans and fees draw on one slice (say 75%) of each month's leftover cash, in Stack Position order, and the rest stays with the owner; give each of them the same share. The fee is paid monthly from that same slice, after this loan and before the next (e.g. a sponsor's administration fee payable after the first junior class).</div>
         {% if _lcp %}
