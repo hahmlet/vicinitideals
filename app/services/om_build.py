@@ -214,6 +214,7 @@ async def add_to_deal(
     else:
         # No rent roll in the OM: the unit count it states, so per-unit figures are not zero.
         await replacement_reserve.set_unit_count(session, project.id, int(getattr(opportunity, "units", 0) or 0))
+    await replacement_reserve.take_balance(session, project.id, (om_result or {}).get("reserve_balance"))
     await ensure_operating_reserve_line(session, project.id)
     await seed_standard_opex(session, project.id)
     await session.flush()
@@ -241,6 +242,10 @@ async def build_rest(
         await write_proforma_lines(
             session, project.id, user, unit_rows=units, rent_type="in_place", expense_rows=expenses,
         )
+    # A reserve balance sold with the property starts its reserve account.
+    from app.services import replacement_reserve  # noqa: PLC0415
+
+    await replacement_reserve.take_balance(session, project.id, (om_result or {}).get("reserve_balance"))
     await session.flush()
     error = await finish_deal_setup(session, scenario, user, {})
     if error is None:

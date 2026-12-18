@@ -271,6 +271,35 @@ async def test_an_om_reserve_line_sets_the_per_unit_reserve_and_is_no_expense(se
     assert float(opex["Real Estate Taxes"].annual_amount) == 31200
 
 
+@pytest.mark.asyncio
+async def test_a_reserve_stated_apart_and_a_balance_sold_with_the_property_reach_the_deal(session):
+    """FOLLOWUPS 290 step 4. A reserve the OM states outside its expense
+    lines ($400 a unit here) still sets the per-unit reserve; a reserve
+    balance sold with the property starts the reserve account and adds
+    nothing to the costs (it is in the price)."""
+    _org, user, row = await _seed(session)
+    with patch("app.api.routers.models.compute_model_cashflows", AsyncMock()):
+        resp = await _call(session, user, "POST", f"/ui/deals/email/{row.id}/create-deals", {},
+                           data=_form(build="1", template_id="", offer_date=OFFER, field_unit_count="24",
+                                      field_replacement_reserve_per_unit="$400",
+                                      field_reserve_balance="$36,000"))
+    assert resp.status_code == 303, resp.text
+    _row, project = await _built(session, row.id)
+    inputs = (await session.execute(
+        select(OperationalInputs).where(OperationalInputs.project_id == project.id)
+    )).scalar_one()
+    assert float(inputs.capex_reserve_per_unit_annual) == 400
+    assert inputs.replacement_reserve_plan == {"transferred": 36000.0}
+    labels = {e.label for e in (await session.execute(
+        select(OperatingExpenseLine).where(OperatingExpenseLine.project_id == project.id))).scalars()}
+    assert "CapEx Reserve" not in labels
+    from app.models.deal import UseLine
+
+    uses = {u.label for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project.id))).scalars()}
+    assert not any("Replacement Reserve" in label for label in uses)
+
+
 # --- an OM joins an existing deal as another property (FOLLOWUPS 285 area 11) ---
 
 async def _another_om(session, org_id):

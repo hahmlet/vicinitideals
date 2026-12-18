@@ -1,8 +1,9 @@
 # 290. Reserves on Freddie Mac deals: what OMs say, and how the deal models them
 
 [Claude] -- finance; Steph asked 2026-12-17 for a design, then ruled the same
-day (see "Steph's rulings"). Part of the Freddie work (item 285). Steps 1
-to 3 of the build order are built; step 4 is open and waits on nothing.
+day (see "Steph's rulings"). Part of the Freddie work (item 285). All
+four steps of the build order are built; what is left is the release and
+the limits listed under each step.
 
 ## Steph's model (their words, 12-17)
 
@@ -166,6 +167,20 @@ Engine
    first; no approval lag; items are not escalated; a reserve account an OM
    says transfers with the purchase is typed in as the opening deposit by
    hand until step 4 reads it.
-4. OPEN, small: OM reading captures the three reserve facts (proposal 1)
-   and the NOI-basis flag on the review page (proposal 3). A reserve account
-   that transfers with the purchase would be read here.
+4. BUILT 12-17 (not yet released): the OM reader has three more fields
+   (replacement reserve per year, per unit, and a reserve balance sold with
+   the property). Where the reserve sits and whether the OM's NOI is before
+   or after it are worked out in code from the printed figures, not asked
+   of the reader (`replacement_reserve.om_basis`). The review page shows a
+   "Replacement reserve" note under the numbers: where the OM puts it, what
+   the deal sets aside, and the OM's NOI counted the deal's way, flagged
+   amber when the two NOIs are more than 2% apart. At Build a reserve
+   stated outside the expense lines sets the per-unit reserve (larger-of
+   rule) and a balance sold with the property becomes the reserve
+   account's starting balance at no cost (`transferred`, editable on the
+   Operating Expenses tab). Tests: `tests/services/test_om_reserve_basis.py`,
+   `tests/api/test_om_build.py`, `tests/api/test_email_om_review.py`.
+   Limits: the note is worked out when the page opens and does not follow
+   edits typed on the page; the OM merge does not carry the stated reserve
+   or the balance into a deal built earlier (hand edit); OMs read before
+   this have no value in the three new fields until read again.

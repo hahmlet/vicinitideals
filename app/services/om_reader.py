@@ -68,6 +68,14 @@ FIELDS: tuple[FieldSpec, ...] = (
     FieldSpec("operating_expenses", "Operating expenses", "money", "current annual total operating expenses"),
     FieldSpec("assessor_tax", "Property tax (assessor)", "money",
               "the annual property tax from the assessor's or tax statement's page, if the OM prints one"),
+    FieldSpec("replacement_reserve", "Replacement reserve (per year)", "money",
+              "the yearly replacement / capital reserve the current operating statement shows, as a dollar "
+              "total for the property, whether it sits among the expenses or below NOI (when it is an "
+              "expense line, copy that line too)"),
+    FieldSpec("replacement_reserve_per_unit", "Replacement reserve per unit", "money",
+              "the yearly replacement reserve as a per-unit figure, when the OM prints one (e.g. $250 per unit)"),
+    FieldSpec("reserve_balance", "Reserve balance sold with the property", "money",
+              "the balance of a replacement reserve or escrow account the OM says passes to the buyer with the sale"),
     FieldSpec("zoning", "Zoning", "text", "zoning designation"),
     FieldSpec("apn", "APN / tax lot", "text", "assessor parcel number(s) / tax lot ID"),
     FieldSpec("broker_name", "Broker", "text", "the first listing broker's name"),

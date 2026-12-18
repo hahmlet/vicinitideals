@@ -1167,21 +1167,28 @@
   {%- set _rr_items = _rr.get('items') or [] -%}
   {%- set _rr_acct = outputs.replacement_reserve_account if outputs and outputs.replacement_reserve_account is mapping else none -%}
   <details data-testid="reserve-account" style="margin-top:16px;border:1px solid var(--border,#e5e7eb);border-radius:8px;padding:10px 14px" {% if _rr %}open{% endif %}>
-    <summary style="cursor:pointer;font-weight:600">Replacement reserve account{% if _rr_items %} (on){% elif _rr %} (opening deposit only){% endif %}</summary>
+    <summary style="cursor:pointer;font-weight:600">Replacement reserve account{% if _rr_items %} (on){% elif _rr %} (no capital items yet){% endif %}</summary>
     <div class="text-small text-muted" style="margin:8px 0">
       Left blank, the yearly reserve is treated as spent on the building and nothing comes back.
       List planned capital work and the reserve becomes an account: each item is paid from what has built up,
       any part the account cannot cover comes out of that year's cash, and what is left returns with the sale.
-      An opening deposit is paid in at closing and raised with the financing.
+      An opening deposit is paid in at closing and raised with the financing; a balance the seller hands over
+      with the building is already in the price and costs nothing more.
     </div>
     {# Its own table class: the expense table's row sums must not pick these rows up. #}
     <style>.rr-table{width:100%;border-collapse:collapse;font-size:13px}.rr-table th,.rr-table td{padding:6px 8px;border-bottom:1px solid var(--border,#e5e7eb);text-align:left}.rr-table .col-right{text-align:right}</style>
     <form hx-post="/ui/models/{{ model.id }}/replacement-reserve" hx-target="#module-panel-content" hx-swap="innerHTML"
           data-testid="reserve-account-form">
-      <label style="font-size:13px;display:block;max-width:260px">Opening deposit at closing ($)
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:8px 16px">
+      <label style="font-size:13px;display:block">Opening deposit at closing ($)
         <input class="form-input" type="number" name="rr_opening_deposit" step="1" min="0" data-testid="rr-opening"
                value="{{ _rr.get('opening_deposit') | int if _rr.get('opening_deposit') else '' }}" placeholder="0">
       </label>
+      <label style="font-size:13px;display:block">Balance that comes with the purchase ($)
+        <input class="form-input" type="number" name="rr_transferred" step="1" min="0" data-testid="rr-transferred"
+               value="{{ _rr.get('transferred') | int if _rr.get('transferred') else '' }}" placeholder="0">
+      </label>
+      </div>
       <table class="rr-table" style="margin-top:10px">
         <thead><tr><th>Planned capital item</th><th style="width:110px">Year</th><th class="col-right" style="width:170px">Cost ($)</th></tr></thead>
         <tbody>

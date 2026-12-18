@@ -69,11 +69,12 @@ async def test_the_reserve_plan_is_saved_shown_and_cleared(client: AsyncClient, 
     assert 'data-testid="reserve-account-returned"' in html
     assert 'data-testid="reserve-account-pending"' not in html
 
-    # An opening deposit on its own is not an account.
+    # Money in with no capital items is not an account.
     resp = await client.post(f"/ui/models/{model_id}/replacement-reserve",
-                             data={"rr_opening_deposit": "5000"})
-    assert await stored() == {"opening_deposit": 5000.0}
-    assert "Replacement reserve account (opening deposit only)" in resp.text
+                             data={"rr_opening_deposit": "5000", "rr_transferred": "30,000"})
+    assert await stored() == {"opening_deposit": 5000.0, "transferred": 30000.0}
+    assert "Replacement reserve account (no capital items yet)" in resp.text
+    assert 'data-testid="rr-transferred"\n               value="30000"' in resp.text
 
     # Everything blank: no plan at all.
     resp = await client.post(f"/ui/models/{model_id}/replacement-reserve",

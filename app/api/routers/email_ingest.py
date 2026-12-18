@@ -911,6 +911,7 @@ async def email_deal_review(
         "om_checks": summarize_checks(email_row.om_checks),
         "om_units": om_lines["unit"],
         "om_expenses": om_lines["expense"],
+        "om_reserve_basis": await _om_reserve_basis(session, user, om_fields, om_lines),
         "om_income": om_lines["income"],
         "om_income_types": _OM_INCOME_TYPES,
         "opex_categories": _opex_categories(),
@@ -1097,6 +1098,30 @@ def _om_review_lines(suggestions: list[Any]) -> dict[str, list[dict]]:
     return out
 
 
+async def _om_reserve_basis(session: Any, user: Any, om_fields: list[dict], om_lines: dict) -> Any:
+    """The OM's replacement reserve beside the deal's, for the review page
+    (FOLLOWUPS 290): where the OM puts it, whether its NOI is before or
+    after it, and the OM's NOI counted the deal's way. None without a reading."""
+    from app.services import replacement_reserve  # noqa: PLC0415
+
+    if not om_fields:
+        return None
+    value = {f["path"]: _form_decimal(f["value"]) for f in om_fields}
+    in_expenses = sum((
+        _form_decimal(str(ln["values"].get("amount") or "")) or 0
+        for ln in om_lines.get("expense") or []
+        if ln["found"] and replacement_reserve.is_reserve(ln["values"].get("category"))
+    ), 0)
+    units = value.get("unit_count")
+    return replacement_reserve.om_basis(
+        noi=value.get("noi"), income=value.get("effective_gross_income"),
+        expenses=value.get("operating_expenses"), reserve_in_expenses=in_expenses or None,
+        stated=value.get("replacement_reserve"), stated_per_unit=value.get("replacement_reserve_per_unit"),
+        units=int(units) if units else 0,
+        standard_per_unit=await replacement_reserve.standard_per_unit(session, user),
+    )
+
+
 #: The reader's line rows on the review page (FOLLOWUPS 264 / 268).
 _OM_LINE_PREFIXES = ("om_unit_", "om_expense_", "om_income_")
 
@@ -1164,7 +1189,23 @@ def _om_line_result(form: Any) -> dict | None:
             })
     if not units and not expenses:
         return None
-    return {"unit_types": units, "expense_lines": expenses, "warnings": [], "from_om_review": True}
+    # A reserve the OM states apart from its expense lines (below NOI, or in
+    # the text) joins them as a reserve line: the import step turns it into
+    # the deal's per-unit reserve, never an expense (FOLLOWUPS 290).
+    from app.services import replacement_reserve  # noqa: PLC0415
+
+    stated = num("field_replacement_reserve") or (
+        num("field_replacement_reserve_per_unit") * num("field_unit_count"))
+    if stated > 0 and not any(replacement_reserve.is_reserve(e["mapped_category"]) for e in expenses):
+        expenses.append({
+            "original_label": "Replacement reserve (as the OM states it)", "annual_amount": stated,
+            "mapped_category": replacement_reserve.RESERVE_CATEGORY, "confidence": 1.0,
+            "is_operating_expense": True,
+        })
+    result = {"unit_types": units, "expense_lines": expenses, "warnings": [], "from_om_review": True}
+    if num("field_reserve_balance") > 0:
+        result["reserve_balance"] = num("field_reserve_balance")
+    return result
 
 
 def _om_broker_slots(all_fields: list[dict]) -> list[dict]:

@@ -8,16 +8,20 @@ items are entered"). Nothing is tracked and nothing comes back.
 
 A plan lives on the property, ``OperationalInputs.replacement_reserve_plan``:
 
-    {"opening_deposit": 50000,
+    {"opening_deposit": 50000, "transferred": 30000,
      "items": [{"label": "Roofs", "year": 3, "amount": 120000}, ...]}
 
 * ``opening_deposit``: paid in at closing, a cost the financing raises
   (buildings are bought with no reserves: "it must be built out of debt
   proceeds"). On its own it is just that cost.
+* ``transferred``: a reserve balance the seller hands over with the
+  building ("If OM does offer reserves acquired as part of purchase price,
+  we can use those"). It is in the price already, so it costs nothing
+  more; it only starts the account's balance.
 * ``items``: planned capital work, each in a projection year (months 0-11
   are year 1) and due in that year's first month. With at least one item
-  the reserve becomes an account: the opening deposit and every month's
-  deposit go in, each item is paid from the balance, the part of an item
+  the reserve becomes an account: the opening deposit, a transferred
+  balance and every month's deposit go in, each item is paid from the balance, the part of an item
   the balance cannot cover is paid from that month's cash, and what is
   left at the end is returned with the sale.
 
@@ -63,12 +67,15 @@ class CapitalItem:
 class ReservePlan:
     opening_deposit: Decimal = ZERO
     items: tuple[CapitalItem, ...] = ()
+    transferred: Decimal = ZERO
 
     def as_dict(self) -> dict:
         """What the property stores: plain numbers, set keys only."""
         out: dict = {}
         if self.opening_deposit > ZERO:
             out["opening_deposit"] = float(self.opening_deposit)
+        if self.transferred > ZERO:
+            out["transferred"] = float(self.transferred)
         if self.items:
             out["items"] = [
                 {"label": i.label, "year": i.year, "amount": float(i.amount)} for i in self.items
@@ -82,7 +89,7 @@ def read_plan(raw: object) -> ReservePlan | None:
     kept, in year order."""
     if not isinstance(raw, dict):
         return None
-    opening = _dec(raw.get("opening_deposit"))
+    opening, transferred = _dec(raw.get("opening_deposit")), _dec(raw.get("transferred"))
     items: list[CapitalItem] = []
     for entry in raw.get("items") or []:
         if not isinstance(entry, dict):
@@ -98,6 +105,7 @@ def read_plan(raw: object) -> ReservePlan | None:
     plan = ReservePlan(
         opening_deposit=opening if opening is not None and opening > ZERO else ZERO,
         items=tuple(items[:MAX_ITEMS]),
+        transferred=transferred if transferred is not None and transferred > ZERO else ZERO,
     )
     return plan if plan.as_dict() else None
 
@@ -133,7 +141,7 @@ def run_account(plan: ReservePlan, deposits: list[Decimal]) -> AccountRun:
     for month, deposit in enumerate(deposits):
         if month % 12 == 0:
             year = {"start": balance, "paid_in": ZERO, "spent": ZERO, "beyond": ZERO}
-        paid_in = deposit + (plan.opening_deposit if month == 0 else ZERO)
+        paid_in = deposit + (plan.opening_deposit + plan.transferred if month == 0 else ZERO)
         balance += paid_in
         year["paid_in"] += paid_in
         for item in due.get(month, []):
@@ -155,6 +163,7 @@ def run_account(plan: ReservePlan, deposits: list[Decimal]) -> AccountRun:
     run.table = {
         "years": len(rows),
         "opening_deposit": _whole(plan.opening_deposit),
+        "transferred": _whole(plan.transferred),
         "rows": rows,
         "items": items_out,
         "after_sale": [{"label": i.label, "year": i.year, "amount": _whole(i.amount)} for i in after_sale],

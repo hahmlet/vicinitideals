@@ -2533,6 +2533,7 @@ async def save_replacement_reserve_plan(
     labels, years, amounts = (form.getlist(k) for k in ("rr_label", "rr_year", "rr_amount"))
     plan = read_plan({
         "opening_deposit": form.get("rr_opening_deposit"),
+        "transferred": form.get("rr_transferred"),
         "items": [
             {"label": label, "year": year, "amount": amount}
             for label, year, amount in zip(labels, years, amounts)

@@ -40,6 +40,9 @@ def test_a_plan_is_read_in_year_order_and_stored_as_plain_numbers() -> None:
         {"label": "Paving", "year": 3, "amount": 20000.0},
         {"label": "Boilers", "year": 7, "amount": 80000.0}]}
     assert read_plan(plan.as_dict()) == plan
+    # A balance that comes with the purchase is a plan of its own.
+    came = read_plan({"transferred": "30,000"})
+    assert came == ReservePlan(transferred=D("30000")) and came.as_dict() == {"transferred": 30000.0}
     many = read_plan({"items": [{"label": str(n), "year": n, "amount": 1} for n in range(1, 20)]})
     assert len(many.items) == 12
 
@@ -72,6 +75,17 @@ def test_the_account_pays_items_from_the_balance_and_returns_what_is_left() -> N
     # Every dollar paid in is spent on an item or returned.
     paid_in = D("10000") + D("48000")
     assert paid_in == sum(a for _m, _l, a in run.from_reserve) + run.returned
+
+
+def test_a_balance_that_comes_with_the_purchase_starts_the_account() -> None:
+    plan = read_plan({"opening_deposit": 1000, "transferred": 4000,
+                      "items": [{"label": "Roofs", "year": 1, "amount": 4500}]})
+    run = run_account(plan, [D("100")] * 12)
+    assert run.from_reserve == [(0, "Roofs", D("4500"))] and run.beyond == []
+    assert run.table["transferred"] == "4000"
+    assert run.table["rows"] == [
+        {"year": 1, "start": "0", "paid_in": "6200", "spent": "4500", "beyond": "0", "end": "1700"}]
+    assert run.returned == D("1700")
 
 
 def test_a_part_year_at_the_end_is_its_own_row() -> None:

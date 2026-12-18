@@ -1780,9 +1780,14 @@ tracked and nothing comes back.
 (`app/engines/reserve_account.py`, pure):
 
 ```jsonc
-{"opening_deposit": 50000,
+{"opening_deposit": 50000, "transferred": 30000,
  "items": [{"label": "Roofs", "year": 3, "amount": 120000}]}   // up to 12, years 1..50
 ```
+
+**A balance that comes with the purchase** (`transferred`; Steph: "If OM
+does offer reserves acquired as part of purchase price, we can use those")
+starts the account's balance and adds no cost: it is in the price already.
+An OM's "reserve balance sold with the property" lands here at Build.
 
 **Opening deposit.** `_write_reserve_opening_line` keeps one cost line,
 "Replacement Reserve — opening deposit", at closing: a real outflow the
@@ -1796,7 +1801,7 @@ monthly rows exist (years are projection years: months 0-11 are year 1; an
 item is due in its year's first month):
 
 ```
-balance += opening deposit (month 0) + that month's reserve deposit
+balance += opening deposit + transferred balance (month 0) + that month's reserve deposit
 for each item due this month:
     from the reserve = min(balance, item)        -> informational line, no cash moves
     beyond the reserve = item - from the reserve -> outflow that month
@@ -2958,6 +2963,21 @@ already has (the organization's standard on a new deal); a smaller OM figure
 changes nothing. The import step, the OM one-click build and the OM merge
 all go through `app/services/replacement_reserve.py`. With no unit count the
 line stays an expense, as before.
+
+**What the OM reader captures, and the NOI on the same footing (Dec 2026,
+FOLLOWUPS 290 step 4).** Three fields: the replacement reserve per year,
+the reserve per unit, and a reserve balance sold with the property. A
+reserve stated outside the expense lines (below NOI, or only as a per-unit
+figure) joins them at Build as a reserve line, so it sets the per-unit
+reserve by the same larger-of rule. `replacement_reserve.om_basis` works
+out, from the printed figures alone, where the OM puts its reserve (among
+the expenses; below them, when income - expenses - reserve = NOI; stated
+but not taken, when income - expenses = NOI; or nowhere) and so whether
+the OM's NOI is before or after it. The review page then shows the OM's
+NOI counted the deal's way, `NOI before any reserve - units x max(OM per
+unit, standard)`, and flags the note when the two are more than 2% of NOI
+apart. The usual OM shows no reserve, so the deal's NOI is lower than the
+OM's by the whole standard reserve.
 
 **The unit count follows the rent roll (Dec 2026).** The reserve is
 `capex_reserve_per_unit_annual` x `OperationalInputs.unit_count_new`. An
