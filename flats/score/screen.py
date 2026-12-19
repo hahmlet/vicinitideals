@@ -634,18 +634,40 @@ AREA_FLAGS: dict[str, tuple[str, str]] = {
 #: yellow line (GRESHAM-LARGE-LOT-SUBDIVISION; rulings.yaml
 #: 2026-12-09-gresham-large-lot-subdivision-green-flag).
 GRESHAM_LARGE_LOT = "GRESHAM_LARGE_LOT"
+#: Gladstone C-2, C-3 and MR send a quadplex through design review
+#: (17.80.021(1) exempts middle housing only, which 17.06.149 limits to R-5
+#: and R-7.2), and design review brings in 17.44 (17.44.010). 17.44.022's
+#: standards, flat-roof ban included (17.44.siting-design.txt#L287-L289),
+#: reach "New multifamily buildings" (#L245); "multifamily" is undefined and
+#: is read as multi-household, five or more (17.06.definitions.txt#L299-L304;
+#: the quadplex is its own type, #L333-L336). A judgement on an undefined
+#: term, so GREEN + a flag (Steph 2026-10-15; rulings.yaml
+#: 2026-12-18-gladstone-multifamily-five-plus, a coordinator call).
+GLADSTONE_MULTIFAMILY_ROOF = "GLADSTONE_MULTIFAMILY_ROOF"
 #: Zones whose lots may sit inside a recorded subdivision of a kind no map
 #: shows, flagged below the yellow line on every lot of at least the
 #: subdivision's smallest size: (jurisdiction, zone) -> (flag code, reason,
 #: smallest lot sq ft, citation). Moves no colour.
 ZONE_FLAGS: dict[tuple[str, str], tuple[str, str, float, str]] = {
-    ("or/multnomah/gresham", zone): (
-        "GRESHAM-LARGE-LOT-SUBDIVISION",
-        GRESHAM_LARGE_LOT,
-        8000.0,
-        "or/multnomah/gresham/4/4.0137.txt#L1,L10,L12-L24",
-    )
-    for zone in ("LDR-5", "LDR-7")
+    **{
+        ("or/multnomah/gresham", zone): (
+            "GRESHAM-LARGE-LOT-SUBDIVISION",
+            GRESHAM_LARGE_LOT,
+            8000.0,
+            "or/multnomah/gresham/4/4.0137.txt#L1,L10,L12-L24",
+        )
+        for zone in ("LDR-5", "LDR-7")
+    },
+    # Every lot: the doubt is the word, not the lot's size.
+    **{
+        ("or/clackamas/gladstone", zone): (
+            "GLADSTONE-MULTIFAMILY-FLAT-ROOF",
+            GLADSTONE_MULTIFAMILY_ROOF,
+            0.0,
+            "or/clackamas/gladstone/17.44.siting-design.txt#L241-L245,L287-L289",
+        )
+        for zone in ("C2", "C3", "MR")
+    },
 }
 #: Site facts a traced illustrative boundary answers, flagged on every lot
 #: whose zone's standards turn on them -- answered either way or cut -- as a
