@@ -599,10 +599,13 @@ AFTER THAT, in order:
      it from year 2, never above the cap; the loan's size, the lender's
      tests and money set aside at closing stay on the first year's rate; the
      principal payments do not move. The loan is laid out month by month,
-     on the layout a replaced loan already used. Found while testing, NOT
-     fixed (not asked, rare): a deal held longer than its loan takes to pay
-     down (30+ years) keeps charging the level payment after the balance is
-     zero in the plain two-phase path; the month-by-month layout stops.
+     on the layout a replaced loan already used. Found while testing: a
+     deal held longer than its loan takes to pay down kept charging the
+     level payment after the balance was zero (plain loans).
+   - That long-hold fault (Steph's ninth pick 12-19): FIXED, release
+     pending. A loan repaid before the deal ends is laid out month by month
+     (`_paid_off_before_the_end`), so payments and fees stop when it is
+     repaid; a loan still owed at the sale is untouched.
    - STEPH 12-18 (eighth question) picked (d). Offered after slice 10: (a) a
      ready-made variable-rate bond template with Freddie's placeholder
      numbers; (b) the contractor variant of the four-building deal; (c) the

@@ -791,6 +791,16 @@ Where `pmt = _monthly_pmt(principal, rate, amort_years)` and `r = rate / 12`.
 
 Used by: refi proceeds calculation (§2.10), prepay penalty at exit (§6.4).
 
+**A loan repaid before the deal ends (Dec 2026).** The operating payment is
+a level constant applied to every operating month; it knows nothing of loan
+months. A loan whose paydown ends before the deal's last month (a 15-year
+loan in a 20-year hold: last paying-down phase start + amortization × 12 <
+the loan's months in the deal, `cashflow._paid_off_before_the_end`) used to
+go on being charged that payment after its balance was zero. Such a loan is
+now laid out month by month (`_paid_schedule`, the layout §2.12 uses), where
+payments and yearly fees stop when it is repaid. A loan still owed at the
+sale is untouched. Tests: `tests/engines/test_loan_repaid_before_the_deal_ends.py`.
+
 ### 2.10 Cash-out refinance (bridge → perm takeout)
 
 **Exit Vehicle is the only input that defines when a loan ends.**
