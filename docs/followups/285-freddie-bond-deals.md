@@ -552,14 +552,139 @@ AFTER THAT, in order:
    and its own financing costs chase each other; Calculate stops at five
    passes); no construction-fund interest earned (Found Money) in the
    template; the junior piece has no reserve fund of its own.
-4. Still open from the outline: tax flags and variable rate (slice 10).
+4. Tax flags and variable rate (slice 10, outline area 12): STEPH 12-18
+   (seventh question) picked it. In two releases: the tax warnings first,
+   then variable-rate bonds with a rate cap.
+   - Tax warnings: LIVE 12-18 (4773d989a; gate 3,333 app + 13,371 flats, prod E2E 12/12) (FINANCIAL_MODEL §2.30).
+     `app/engines/tax_checks.py` + `cashflow._write_tax_checks`: costs of
+     issuance against 2%, private use against 5%, each property against
+     the residential rental rule (new / substantially rehabilitated / set
+     aside 20-at-50 or 40-at-60), earnings on bond money against the
+     bonds' yield. Warnings only: stored on the first tax-exempt loan,
+     shown in its drawer (the "Limits across all the loans" section, an
+     extension of slice 6), as a red pill on the Sources table and in the
+     workbook. Two typed facts (private-use dollars, the set-aside).
+     Found on the CDC of Oregon rebuild (four buildings): every bond is
+     tax exempt and financing costs are over 2% of them with $322,000 of
+     other money, so the costs-of-issuance check warns; both Alcoves are
+     bought as they stand with no homes shown set aside. Not tested: Rev.
+     Proc. 96-32's safe harbor; no rebate is computed.
+   - Variable-rate bonds with a rate cap: LIVE 12-18 (2a234afce, merged
+     c54607d47; gate 3,349 app + 13,371 flats; prod E2E 14/14 after the fix
+     below) (FINANCIAL_MODEL §2.31). `app/engines/variable_rate.py`: a loan's
+     `source.variable_rate` (index, what is added to it, cap strike, cap
+     term, cap cost as a percent of the loan, share of the next cap's cost
+     to set aside). Each part rides an existing piece: the paying rate is
+     written over the loan's own rate fields at each compute and on save;
+     the lender's test rate is the existing sizing-test add-on; the cap's
+     cost is an automatic cost line (the pre-funded fee line writer,
+     generalised); the escrow is a yearly fee the fee reader adds, outside
+     coverage. Output: the capped rate, a year's extra interest at it, and
+     whether the lender's test rate covers it. Drawer section, workbook
+     section, presets and templates carry it. Off unless an index is
+     typed. Not in a ready-made template (the precedents are fixed rate).
+     Limits: one flat index; the whole loan floats; the escrow is treated
+     as spent, nothing handed back at payoff.
+   - Found by the live Calculate check and fixed, LIVE 12-18 (1725d854e):
+     Calculate returned an error when the investors' return was too large a
+     number to round (a loan covering all but a few dollars of the costs).
+     Not caused by variable rate; any such deal could hit it. The return is
+     now left blank there.
+   - STEPH 12-18 (eighth question) picked (d), IN PROGRESS. Offered after slice 10: (a) a
+     ready-made variable-rate bond template with Freddie's placeholder
+     numbers; (b) the contractor variant of the four-building deal; (c) the
+     OM broker email (item 268); (d) variable-rate refinements (the escrow
+     handed back at payoff, an index that moves year to year).
 5. Parked: the escrow that is released back.
-6. Offered to Steph 12-18 (third question), not started: the outline's second
-   proof, rebuilding the CDC of Oregon working structure as a test deal
-   (`freddie-ce-bible/11-cdco-v6-financing-sketch.md`: senior about $9.5M on
-   the Alcoves, Tower forward about $4.35M, junior about $4.0M, one issue
-   over three properties; then `12-cdco-v6-plus-p4.md`). Every piece it needs
-   is live (several properties under one issue, the forward, juniors,
-   reserves). A test in `tests/`, like the Crenshaw rebuild; nothing on
-   production. Operating numbers come from the v6 pro forma named in the
-   sketch.
+6. The outline's second proof, the CDC of Oregon working structure
+   (Steph's pick 12-18, third question): LIVE 12-18 (96ba12c12, merged 989e6a7f0).
+   `tests/engines/test_cdco_rebuild.py` enters
+   `freddie-ce-bible/11-cdco-v6-financing-sketch.md` (v6 operating numbers
+   from `Downloads/CDC of Oregon Bond 1 - Investor Pro Forma v6.xlsx`,
+   each property's page) as one deal of three properties and reads the
+   engine back against the sketch. On the sketch's own assumptions (lender
+   NOI = 93% of v6 Year 2, the Tower lent against v6's project cost) it
+   matches: Alcoves senior $9,484,836 with coverage binding (sketch
+   $9.48M), Tower senior $4,348,062 (sketch $4.35M), junior $4,003,848
+   (sketch $4.0M), all sources $17,908,746 (sketch $17.9M), closing costs
+   $622,481, senior cost $726,227 a year, year-2 coverage on all debt
+   1.38x, leftover cash to the owner $424K / $511K / $752K in years 3, 5
+   and 10 (sketch $421K / $507K / $748K). The test file's opening note
+   lists the differences (year 1 and 2 cash, the Tower's budgeted
+   interest, property tax at $0, the asset management fee's base).
+   FOUND AND FIXED WITH IT: interest paid from the budget was raised by
+   the sources but never left the cash flow, so the last loan stayed
+   under-drawn and a junior paid from leftover cash earned interest on
+   less than its amount (about 15% of the junior piece on the
+   new-construction template that went live the same day). A loan marked
+   as issued in full at closing (the tick that already holds the
+   operating reserve) now also sets that interest aside in cash at
+   closing; no marked loan, nothing changes (FINANCIAL_MODEL 2.27).
+   STEPH 12-18 (fourth question): "Close the two gaps". LIVE 12-18
+   (4f1837237): (a) with a loan marked as issued in full at closing,
+   lease-up rent is no longer swept "to principal" while interest is paid
+   from the budget (it took $98,253 of the Tower's rent with a full year
+   pre-funded; bonds take no paydown from rent); (b) a reserve fund can
+   now pay its loan's interest (`reserve_fund.pays_interest`, a tick in
+   the drawer, off by default): spent month by month from the start,
+   nothing handed back; and, found on the way, (b2) a junior marked as
+   issued in full at closing is charged interest on its whole amount from
+   the first month, not as it is drawn (bondholders are owed it on every
+   dollar; about $27,000 short in year 1 here). With all three the
+   rebuild's year 2 leftover cash is $378,894 against the sketch's $379K
+   (was $327K), and year 1 is $302K against $233K (property tax at $0
+   adds about $150,000; the Tower's interest comes from rent once
+   lease-up starts). FINANCIAL_MODEL 2.27, 2.28. STEPH 12-18 (fifth
+   question): "Yes, new-construction only" - the new-construction
+   template's junior bonds are now issued at closing and raise 24 months
+   of their own interest (a placeholder); the existing-building template
+   is left as it is (it matches the Crenshaw closing). LIVE 12-18
+   (6e1ad6da9; template re-seeded on the server with --replace). And "Add the fourth building": LIVE
+   12-18 (5493b7a9f) - `12-cdco-v6-plus-p4.md` as the fourth test
+   of `tests/engines/test_cdco_rebuild.py` (P4 from the rev24 workbook's
+   own page, on a second forward). It matches the sketch: P4 senior
+   $9,874,821 with 80% of value binding (sketch $9.9M; coverage would
+   allow $10,047,769 against $10.05M), junior $8,102,525 ($8.05M), all
+   sources $32,132,244 ($32.1M), closing costs $1,066,848 ($1,070,000),
+   a year of junior interest $567,177 ($565,000), year 3 leftover cash
+   $509,556 ($506K), year 3 coverage on all debt 1.28x (1.28x), ten
+   years $6.71M ($6.5M). No engine change was needed.
+   FOUND (f), then FIXED (below): year 2 leftover cash is $263,504 against the
+   sketch's $133K. In the months a property in lease-up cannot cover its
+   senior payment (P4 $161,317 in year 2; the Tower $101,596 in
+   year 1) the engine met the shortfall from bond money not yet drawn:
+   `_set_aside_prefunded_interest` holds back that much of the interest
+   raised (its `room`), so sources still equal uses, but no cost line is
+   sized for those months (the Operating Deficit Reserve is operating
+   costs less rent, not the loan payment), and the deal is quietly short
+   by the shortfall. A lender would want it reserved. The fix on offer:
+   with a loan marked as issued at closing, size the lease-up reserve to
+   include the loan payments rent cannot cover, and set the whole
+   pre-funded interest aside. It applies to the live new-construction
+   template too (one property: the shortfall has no other cash to come
+   from). Offered to Steph 12-18. STEPH 12-18 (sixth question, typed):
+   "We should already have lease up reserve math. I want to make sure,
+   you're looking for what pre-exists and you're enhancing it rather than
+   starting over, right?" - yes: LIVE 12-18 (cdb2b820d, merged
+   3b52d368e), as an
+   extension of the existing Operating Deficit Reserve (`_odr_pool` gets
+   the month's loan payments; same cost line, same curve math), only
+   with a loan marked as issued at closing. Unused part held and handed
+   back. (The older `_lease_up_carry` heuristic, a third of stabilized
+   NOI against the gap-fill loan's payments, is untouched: it is skipped
+   for a loan whose interest is pre-funded and was slated for removal by
+   the reserves spec.) Rebuild after it: junior $4,078,500 / $8,337,032
+   (sketch $4.0M / $8.05M), all sources $17,983,398 / $32,366,751, the
+   Tower's first-year carry $260,055 (sketch $250,000), three-building
+   years 2 / 3 / 5 / 10 leftover cash $374K / $419K / $506K / $747K
+   (sketch $379K / $421K / $507K / $748K). FINANCIAL_MODEL 2.27 and
+   "Operating Deficit Reserve".
+   STILL OPEN: (c) The
+   site sizes on income at closing; the sketch sized the Alcoves on next
+   year's (about 4% more senior): which year the lender uses is a lender
+   question. (d) "All costs" for a value limit counts the lease-up
+   reserve and construction-period fees but not the interest reserve or
+   closing costs. (e) The asset management fee is a percent of cash
+   handed out, not of collected income.
+   NEXT, if wanted: `12-cdco-v6-plus-p4.md` (the 68-unit new building
+   added); the template question above.

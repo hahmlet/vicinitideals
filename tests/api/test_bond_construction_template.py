@@ -18,7 +18,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.capital import CapitalModule, CapitalModuleProject
+from app.models.capital import CapitalModule, CapitalModuleProject, WaterfallResult
 from app.models.cashflow import CashFlow, CashFlowLineItem
 from app.models.deal import IncomeStream, OperatingExpenseLine, ScenarioSnapshot, UseLine
 from app.models.project import Project
@@ -145,12 +145,65 @@ async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
     assert "paid_down" not in result
     assert not [label for label in paid if "paid down when it converted" in label]
 
+    # Bonds are issued in full at closing: the interest paid from the budget
+    # is cash set aside that day, so every dollar of the costs is put in and
+    # the junior piece is owed (and paid) on its whole amount.
+    aside = [(i.period, D(str(i.net_amount))) for i in b["items"]
+             if i.label == "Interest Reserve \u2014 set aside at closing"]
+    assert len(aside) == 1 and aside[0][0] == 0 and aside[0][1] > 100000
+    held = sum(D(str(i.net_amount)) for i in b["items"] if i.label == "Operating Reserve \u2014 deposit held")
+    cash_out = sum(-D(str(r.net_cash_flow)) for r in rows if D(str(r.net_cash_flow)) < 0)
+    assert abs(cash_out - sum(uses.values())) < 3, (cash_out, sum(uses.values()), aside, held)
+
+    # All of that interest is set aside: the months of lease-up the rent
+    # cannot cover the loan payment are in the lease-up reserve (with the
+    # operating costs it always held), which those months draw on. What
+    # they do not use is held and handed back.
+    assert abs(aside[0][1] - uses["Interest Reserve"]) < 3
+    short = sum(-D(str(r.net_cash_flow)) for r in rows[first["lease_up"]:first["stabilized"]]
+                if D(str(r.net_cash_flow)) < 0)
+    unused = sum(D(str(i.net_amount)) for i in b["items"]
+                 if i.label == "Operating Deficit Reserve \u2014 unused part held")
+    assert short > 100000 and abs(uses["Operating Deficit Reserve"] - unused - short) < 3
+    assert unused < uses["Operating Deficit Reserve"] * D("0.03")
+
+    # The junior bonds are issued at closing too and raise two years of their
+    # own interest, which pays it while the building goes up and leases:
+    # they take no cash for interest in those months, and nothing comes back
+    # at the sale.
+    assert junior["reserve_fund"] == {"months": 24, "pays_interest": True}
+    assert junior["reserve_returned_at_payoff"] is True
+    assert abs(uses[f"{JUNIOR} \u2014 Reserve Fund"] - amt(JUNIOR) * D("0.075") * 2) < 3
+    assert not [label for label in paid if label.endswith("Reserve Fund released")]
+    to_junior: dict[int, Decimal] = {}
+    for w in (await session.execute(select(WaterfallResult).where(
+            WaterfallResult.scenario_id == b["model_id"],
+            WaterfallResult.capital_module_id == mods[JUNIOR].id))).scalars():
+        to_junior[w.period] = to_junior.get(w.period, D("0")) + D(str(w.cash_distributed))
+    # (Two years of interest left unpaid would be 15% of the bonds; all the
+    # cash they see in that time is a little lease-up cash toward principal.)
+    early = sum(v for p, v in to_junior.items() if p < 24)
+    assert to_junior and early < amt(JUNIOR) * D("0.075") / 12, early
+    assert sum(v for p, v in to_junior.items() if 24 <= p < first["exit"]) > early
+
     # Calculate kept its snapshot (the lease-up reserve line is stored with a
     # phase outside the form's list; reading it back used to fail).
     assert uses.get("Operating Deficit Reserve", D("0")) > 0
     snaps = (await session.execute(select(ScenarioSnapshot).where(
         ScenarioSnapshot.scenario_id == b["model_id"]))).scalars().all()
     assert snaps
+
+    # Slice 10: every bond here is tax exempt and the owner puts in nothing,
+    # so the costs of issuance over 2% have no other money to pay them: one
+    # warning, on the first tax-exempt loan. A new building is first used
+    # under the bonds, so the residential rental rule is met.
+    tax = senior["tax_check_result"]
+    assert "tax_check_result" not in junior
+    by_key = {c["key"]: c for c in tax["checks"]}
+    assert by_key["issuance_costs"]["ok"] is False and by_key["issuance_costs"]["pct"] > 2
+    assert D(tax["other_money"]) == 0 and tax["warnings"] == 1 and tax["passes"] is False
+    assert by_key["residential_rental"]["ok"] is True
+    assert [p["basis"] for p in tax["properties"]] == ["first_use"]
 
 
 @pytest.mark.asyncio
@@ -187,6 +240,71 @@ async def test_a_second_calculate_settles_and_a_stricter_lender_is_paid_down(
         CashFlowLineItem.scenario_id == model_id,
         CashFlowLineItem.label == f"{SENIOR} \u2014 paid down when it converted"))).scalars()]
     assert events == [(result["loan_month"], D(result["paid_down"]))]
+
+
+@pytest.mark.asyncio
+async def test_the_senior_bonds_can_float_under_a_rate_cap(
+    client: AsyncClient, session: AsyncSession,
+) -> None:
+    """Slice 10: the template's senior bonds as variable-rate bonds with a
+    rate cap, tested by the lender 2 points over the rate they pay. The deal
+    still balances, the cap is a cost at closing and the next one is saved for."""
+    b = await _build(client, session)
+    model_id, project_id = b["model_id"], b["project_id"]
+    fixed = D(str(b["mods"][SENIOR].source["amount"]))
+
+    async def senior() -> CapitalModule:
+        session.expire_all()
+        return (await session.execute(select(CapitalModule).where(
+            CapitalModule.scenario_id == model_id, CapitalModule.label == SENIOR))).scalar_one()
+
+    loan = await senior()
+    loan.source = {
+        **loan.source,
+        "variable_rate": {"index_pct": 3.25, "index_label": "SIFMA", "spread_pct": 0.1,
+                          "cap_strike_pct": 4.5, "cap_term_years": 5, "cap_cost_pct": 1.5,
+                          "cap_escrow_pct": 125},
+        "sizing_tests": {**loan.source["sizing_tests"], "rate_addon_pct": 2.0},
+    }
+    await session.commit()
+    for _ in range(3):
+        assert (await client.post(f"/api/models/{model_id}/compute")).status_code == 200
+    loan = await senior()
+    src = loan.source
+    amount = D(str(src["amount"]))
+
+    # It pays the index plus what is added to it, in every phase of the loan.
+    assert src["interest_rate_pct"] == 3.35
+    assert [p["rate_pct"] for p in loan.carry["schedule"]] == [3.35, 3.35, 3.35]
+    # Tested at 3.35% + the 0.75% of fees it keeps after converting + 2 points;
+    # the most it can pay under the cap, with those fees, is 5.35%.
+    result = src["variable_rate_result"]
+    assert src["sizing_summary"]["test_rate_pct"] == 6.1
+    assert result["test_rate_pct"] == 6.1 and result["max_rate_with_fees_pct"] == 5.35
+    assert result["test_covers_cap"] is True and result["max_rate_pct"] == 4.6
+    # The harder test allows a smaller loan than the fixed 4.5% one (tested at 5.25%).
+    assert D("0") < amount < fixed and amount % 5000 == 0
+
+    session.expire_all()
+    mods = {m.label: D(str(m.source.get("amount") or 0)) for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == model_id))).scalars()}
+    uses = {u.label: D(str(u.amount or 0)) for u in (await session.execute(
+        select(UseLine).where(UseLine.project_id == project_id))).scalars()}
+    cap = uses[f"{SENIOR} \u2014 Interest Rate Cap"]
+    assert abs(cap - amount * D("0.015")) <= 1 and abs(D(result["cap_cost"]) - cap) <= 1
+    assert abs(sum(mods.values()) - sum(uses.values())) < 1
+
+    # 1.5% x 125% over 5 years = 0.375% of the bonds a year for the next cap:
+    # paid with the loan's payments once they start, and inside the fees
+    # raised at closing for the months before that.
+    escrow = [(i.period, D(str(i.net_amount))) for i in (await session.execute(select(CashFlowLineItem).where(
+        CashFlowLineItem.scenario_id == model_id,
+        CashFlowLineItem.label == f"{SENIOR} \u2014 Rate cap replacement escrow"))).scalars()]
+    assert escrow and all(abs(v - amount * D("0.375") / 1200) < D("0.01") for _p, v in escrow)
+    assert abs(D(result["escrow_annual"]) - amount * D("0.00375")) <= 1
+    assert uses[f"{SENIOR} \u2014 Fees During Construction"] > b["uses"][f"{SENIOR} \u2014 Fees During Construction"] * D("0.9")
+    # The tax warnings are still worked out beside it.
+    assert src["tax_check_result"]["warnings"] >= 1
 
 
 @pytest.mark.asyncio

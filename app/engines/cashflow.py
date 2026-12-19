@@ -109,6 +109,13 @@ from app.engines.reserve_fund import (
     RELEASE_SUFFIX as _RESERVE_FUND_RELEASE_SUFFIX,
     read_reserve_fund as _read_reserve_fund,
 )
+from app.data.affordable_rules import BUILTIN_RULE_SETS as _BUILTIN_AFFORDABLE_RULES
+from app.engines.tax_checks import (
+    RESULT_KEY as _TAX_RESULT_KEY,
+    PropertyFacts as _TaxPropertyFacts,
+    read_tax_facts as _read_tax_facts,
+    run_tax_checks as _run_tax_checks,
+)
 from app.engines.stack_tests import (
     ROLE_GROUP as _STACK_GROUP,
     ROLE_LEFTOVER as _STACK_LEFTOVER,
@@ -125,6 +132,13 @@ from app.engines.sizing_tests import (
     property_value as _st_property_value,
     sizing_rate_pct as _st_sizing_rate_pct,
     read_sizing_tests as _st_from_source,
+)
+from app.engines.variable_rate import (
+    CAP_LINE_SUFFIX as _RATE_CAP_SUFFIX,
+    RESULT_KEY as _VR_RESULT_KEY,
+    apply_rate as _vr_apply_rate,
+    build_result as _vr_build_result,
+    read_variable_rate as _read_variable_rate,
 )
 from app.engines.loan_fees import (
     fees_by_loan_month as _fees_by_loan_month,
@@ -500,6 +514,9 @@ async def compute_cash_flows(
     # collection and misses any use_lines / expense_lines written earlier in
     # the same request cycle.
     session.expire_all()
+    # A variable-rate loan pays its index (no higher than its cap) plus its
+    # spread: written over the loan's own rate fields before anything reads them.
+    await _apply_variable_rates(session, deal_uuid)
     deal_model = await _load_deal_model(session, deal_uuid)
     if deal_model is None:
         raise ValueError(f"Deal {deal_uuid} was not found")
@@ -569,6 +586,12 @@ async def compute_cash_flows(
     # were thrown away there, and a shared loan kept the last property's
     # share as its amount instead of the sum (true of every live
     # several-property deal until Dec 2026).
+    await session.flush()
+    # Warnings for the tax rules on tax-exempt bonds, on the whole deal
+    # (FOLLOWUPS 285 slice 10). An output only.
+    await _write_tax_checks(session, deal_uuid, deal_model, projects)
+    # What a variable-rate loan's cap protects against. An output only.
+    await _write_variable_rate_results(session, deal_uuid)
     await session.flush()
 
     return last_summary
@@ -775,6 +798,9 @@ async def _compute_project_cashflow(
     # A converting loan's fees for its pre-funded months, a cost at closing
     # (FOLLOWUPS 285 area 10). Written again once the loans are sized.
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project.id, phases)
+    # The rate cap a variable-rate loan buys at closing (slice 10). Written
+    # again once the loans are sized.
+    await _write_rate_cap_lines(session, capital_modules, use_lines, project.id)
     session.info.pop(_RESERVE_FUND_MOVED_KEY, None)
     # The replacement reserve's opening deposit, a cost at closing.
     await _write_reserve_opening_line(session, inputs, use_lines, project.id)
@@ -835,12 +861,7 @@ async def _compute_project_cashflow(
 
     # Identify modules with a carry schedule so they can be excluded from the
     # two-phase DS constants and handled per-period instead.
-    _schedule_module_ids: set = set()
-    for _scm in capital_modules:
-        if _is_debt_cm(_scm) and (
-            _effective_carry_schedule(_scm) or _changes_part_way(_scm)
-        ):
-            _schedule_module_ids.add(_scm.id)
+    _schedule_module_ids = _schedule_loan_ids(capital_modules)
 
     construction_debt_monthly = _sum_debt_service(
         capital_modules, is_construction=True, exclude_ids=_schedule_module_ids
@@ -850,38 +871,9 @@ async def _compute_project_cashflow(
     )
 
     # Pre-compute per-absolute-month DS for schedule-based modules.
-    _total_months = sum(p.months for p in phases)
-    _schedule_period_ds: dict[int, Decimal] = {}
-    for _scm in capital_modules:
-        if _scm.id not in _schedule_module_ids:
-            continue
-        if _has_custom_payments(_scm.carry or {}) or _changes_part_way(_scm):
-            # Custom payment calendar / amortization shape, a loan replaced
-            # when its lender's commitment ends, or one paid down when it
-            # converts: lay the loan out month by month (lumpy payments,
-            # rounded principal, the pay-down, the new loan, payoff).
-            for _abs_m, _ds in _custom_payment_schedule_ds(
-                _scm, phases, _milestone_month_map, _total_months
-            ).items():
-                _schedule_period_ds[_abs_m] = _schedule_period_ds.get(_abs_m, ZERO) + _ds
-            continue
-        _scm_carry = _scm.carry or {}
-        _scm_schedule = _scm_carry.get("schedule", [])
-        _scm_principal = Decimal(str((_scm.source or {}).get("amount") or 0))
-        _scm_base_rate = (_scm.source or {}).get("interest_rate_pct")
-        _scm_base_amort = (_scm.source or {}).get("amort_term_years")
-        _scm_start_abs = _loan_start_abs_month(_scm, phases)
-        _scm_resolved = _resolve_carry_schedule(_scm_schedule, _milestone_month_map, _scm_start_abs)
-        for _abs_m in range(_total_months):
-            _loan_m = _abs_m - _scm_start_abs
-            if _loan_m < 0:
-                continue
-            _active_phase = _carry_for_loan_month(_scm_resolved, _loan_m)
-            _ds = _period_ds_from_schedule_phase(
-                _active_phase, _scm_principal, _scm_base_rate, _scm_base_amort
-            )
-            if _ds:
-                _schedule_period_ds[_abs_m] = _schedule_period_ds.get(_abs_m, ZERO) + _ds
+    _schedule_period_ds = _schedule_ds_by_month(
+        capital_modules, _schedule_module_ids, phases, _milestone_month_map
+    )
 
     # Annual fees charged on loan balances (FOLLOWUPS 285): paid with debt
     # service in the months each loan makes payments. Empty for a deal whose
@@ -1033,7 +1025,13 @@ async def _compute_project_cashflow(
     # Pre-compute monthly interest for IR-carry loans that extend through lease-up.
     # Passed to _compute_period so income covers interest in those months rather
     # than sending it to equity while the IR pool draws separately.
-    _ir_lease_up_monthly = _sum_ir_lease_up_interest(capital_modules, phases)
+    # Bonds issued in full at closing (a loan marked reserve_returned_at_payoff)
+    # cannot take a paydown, and their pre-funded interest is set aside in
+    # cash at closing: lease-up income stays in the cash flow, no sweep.
+    _ir_lease_up_monthly = (
+        ZERO if _reserve_holding_loan(capital_modules) is not None
+        else _sum_ir_lease_up_interest(capital_modules, phases)
+    )
 
     # Reserve labels already drawn — prevents re-firing when a use_line's phase
     # maps to multiple period_types (e.g. "operation" → lease_up + stabilized).
@@ -1901,6 +1899,161 @@ async def _reconcile_module_amounts_from_junctions(
         module.source = src
 
 
+def _vt(module) -> str:
+    return str(getattr(module, "vehicle_type", None) or "").replace("VehicleType.", "")
+
+
+async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projects: list) -> None:
+    """``source.tax_check_result`` on the deal's first tax-exempt loan
+    (app/engines/tax_checks.py): costs of issuance against 2%, private use
+    against 5%, each property against the residential rental rule, earnings
+    on bond money against the bonds' yield. Removed everywhere when the deal
+    has no tax-exempt loan. Changes nothing else."""
+    modules = list((await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == deal_uuid)
+    )).scalars())
+    exempt = sorted(
+        (m for m in modules if _is_debt_cm(m) and _tax_status(m.source) == "tax_exempt"),
+        key=lambda m: (getattr(m, "stack_position", 0) or 0, str(getattr(m, "label", "") or "").lower()),
+    )
+    holder = exempt[0] if exempt else None
+    for m in modules:
+        if m is not holder and _TAX_RESULT_KEY in (m.source or {}):
+            src = dict(m.source or {})
+            src.pop(_TAX_RESULT_KEY, None)
+            m.source = src
+    if holder is None:
+        return
+
+    project_ids = [p.id for p in projects]
+    lines = list((await session.execute(
+        select(UseLine).where(UseLine.project_id.in_(project_ids))
+    )).scalars())
+    analyses = {
+        o.project_id: o.affordable_analysis
+        for o in (await session.execute(
+            select(OperationalOutputs).where(OperationalOutputs.scenario_id == deal_uuid)
+        )).scalars()
+        if isinstance(o.affordable_analysis, dict)
+    }
+
+    par = costs = discount = ZERO
+    yield_weighted = yield_par = ZERO
+    for m in exempt:
+        amount = _to_decimal((m.source or {}).get("amount") or 0)
+        par += amount
+        for ul in lines:
+            if getattr(ul, "source_capital_module_id", None) != m.id:
+                continue
+            if _is_oid_row(ul, m.id):
+                discount += _to_decimal(ul.amount)
+            elif getattr(ul, "is_auto_finance_cost", False) or (
+                getattr(ul, "label", "") or ""
+            ).endswith(" — Total Finance Costs"):
+                costs += _to_decimal(ul.amount)
+        bond_yield = ((m.source or {}).get("loan_cost") or {}).get("arbitrage_yield_pct")
+        if bond_yield is not None and amount > ZERO:
+            yield_weighted += _to_decimal(bond_yield) * amount
+            yield_par += amount
+    other = sum(
+        (_to_decimal((m.source or {}).get("amount") or 0) for m in modules
+         if m not in exempt and _vt(m) != "float_earnings"),
+        ZERO,
+    )
+
+    new_build = str(getattr(deal_model.project_type, "value", deal_model.project_type) or "") == "new_construction"
+    properties: list = []
+    earning: list[tuple[str, Decimal]] = []
+    for p in projects:
+        own = [ul for ul in lines if ul.project_id == p.id]
+        analysis = analyses.get(p.id) or {}
+        rule = _BUILTIN_AFFORDABLE_RULES.get(str(analysis.get("rule_set") or "")) or {}
+        inputs = p.operational_inputs
+        name = p.name or "Property"
+        properties.append(_TaxPropertyFacts(
+            name=name,
+            new_construction=new_build,
+            acquisition=sum((_to_decimal(ul.amount) for ul in own if ul.cost_category == "acquisition"), ZERO),
+            construction=sum((_to_decimal(ul.amount) for ul in own if ul.cost_category == "hard"), ZERO),
+            units=int(analysis.get("total_units") or getattr(inputs, "unit_count_new", None) or 0),
+            restricted_units=int(analysis.get("exempt_units") or 0),
+            restricted_ami_pct=_to_decimal(rule["ami_pct"]) if rule.get("ami_pct") is not None else None,
+        ))
+        rate = _to_decimal(getattr(inputs, "operation_reserve_earnings_rate_pct", None) or 0)
+        if rate > ZERO:
+            earning.append((f"the operating reserve of {name}", rate))
+    for m in modules:
+        if _vt(m) == "float_earnings":
+            rate = _to_decimal((m.source or {}).get("yield_pct") or 0)
+            if rate > ZERO:
+                earning.append((str(m.label or "Bond money held"), rate))
+
+    facts = next(
+        (f for f in (_read_tax_facts(m.source) for m in exempt) if f.as_dict()),
+        _read_tax_facts(None),
+    )
+    result = _run_tax_checks(
+        facts=facts, tax_exempt_proceeds=par - discount, issuance_costs=costs, other_money=other,
+        properties=properties, earning_rates=earning,
+        bond_yield_pct=(yield_weighted / yield_par) if yield_par > ZERO else None,
+    )
+    src = dict(holder.source or {})
+    if result is None:
+        src.pop(_TAX_RESULT_KEY, None)
+    else:
+        src[_TAX_RESULT_KEY] = result
+    holder.source = src
+
+
+async def _apply_variable_rates(session: AsyncSession, deal_uuid) -> None:
+    """Write each variable-rate loan's paying rate (its index, no higher than
+    its cap, plus its spread: app/engines/variable_rate.py) over the loan's
+    own rate fields, so every path that reads a loan's rate sees it. Stored,
+    not held in memory: the drawer then shows the rate the model used. A loan
+    with no ``source.variable_rate`` is not touched."""
+    changed = False
+    for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == deal_uuid)
+    )).scalars():
+        if not _is_debt_cm(m):
+            continue
+        new = _vr_apply_rate(m.source, m.carry)
+        if new is None:
+            continue
+        m.source, m.carry = new
+        session.add(m)
+        changed = True
+    if changed:
+        await session.flush()
+
+
+async def _write_variable_rate_results(session: AsyncSession, deal_uuid) -> None:
+    """``source.variable_rate_result`` on each variable-rate loan: the rate
+    it pays, the most it can pay under its cap, a year's extra interest at
+    that rate, the cap's cost and yearly escrow on the loan as sized, and
+    whether the rate the lender tested (``sizing_summary.test_rate_pct``,
+    fees inside it) is at least the capped rate with the counted fees.
+    Removed from a loan that is no longer variable. Changes nothing else."""
+    for m in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == deal_uuid)
+    )).scalars():
+        src = dict(m.source or {})
+        terms = _read_variable_rate(src) if _is_debt_cm(m) else None
+        if terms is None:
+            if _VR_RESULT_KEY in src:
+                src.pop(_VR_RESULT_KEY, None)
+                m.source = src
+            continue
+        test_rate = (src.get("sizing_summary") or {}).get("test_rate_pct")
+        counted = sum((f.rate_pct for f in _loan_fees(m, permanent=True) if f.counts_in_coverage), ZERO)
+        src[_VR_RESULT_KEY] = _vr_build_result(
+            terms, amount=_to_decimal(src.get("amount") or 0),
+            test_rate_pct=_to_decimal(test_rate) if test_rate is not None else None,
+            counted_fee_rate_pct=counted,
+        )
+        m.source = src
+
+
 async def _capture_issue_results(
     session: AsyncSession, scenario_id: UUID, project: Project, results: dict[UUID, dict[str, dict]],
 ) -> None:
@@ -2671,15 +2824,44 @@ def _hold_reserve_until_payoff(
     first month as a deposit and comes back in the month that loan is paid
     off: when another loan refinances it, else the sale month (the last
     month when there is no sale). Every source is then drawn in full, as
-    bonds issued at closing are. Mutates the rows; returns the amount."""
+    bonds issued at closing are. Mutates the rows; returns the amount.
+
+    Interest paid from the budget is the other cost the cash flow never
+    spends (the loan pays nothing in its pre-funded months). With a loan
+    marked it is set aside in cash in the first month and not handed back:
+    it is what those months' interest was paid from. Without this the last
+    loan stayed under-drawn by it, and a junior loan paid from leftover
+    cash earned interest on less than its amount."""
     holder = _reserve_holding_loan(capital_modules)
     if not cash_flow_rows or holder is None:
         return ZERO
-    reserve = sum(
+    never = _never_spent(use_lines, cash_flow_rows)   # before either booking moves a month
+    held = _hold_operating_reserve(
+        deal_uuid, holder, capital_modules, use_lines, cash_flow_rows,
+        net_cash_flow_series, line_item_rows, phases, never,
+    )
+    aside = _set_aside_prefunded_interest(
+        deal_uuid, use_lines, cash_flow_rows, net_cash_flow_series, line_item_rows, never - held,
+    )
+    # The lease-up reserve is sized from the lease-up curve at today's rents;
+    # the months themselves carry growth, so a little of it can go undrawn.
+    # That part is held and handed back like the operating reserve.
+    lease_up = sum(
         (_to_decimal(ul.amount) for ul in use_lines
-         if getattr(ul, "label", "") == "Operating Reserve"),
+         if getattr(ul, "label", "") == "Operating Deficit Reserve"),
         ZERO,
     )
+    _book_held(
+        deal_uuid, holder, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows,
+        phases, _q(min(lease_up, never - held - aside)),
+        "Operating Deficit Reserve — unused part held", "Operating Deficit Reserve — unused part handed back",
+    )
+    return held
+
+
+def _never_spent(use_lines: list, cash_flow_rows: list) -> Decimal:
+    """Costs the sources raise that no month of the cash flow pays: all
+    non-exit costs less every month's shortfall."""
     costs = sum(
         (_to_decimal(ul.amount) for ul in use_lines
          if str(getattr(ul.phase, "value", ul.phase) or "") != "exit"),
@@ -2689,7 +2871,65 @@ def _hold_reserve_until_payoff(
         (-_to_decimal(r.net_cash_flow) for r in cash_flow_rows if _to_decimal(r.net_cash_flow) < ZERO),
         ZERO,
     )
-    held = _q(min(reserve, costs - shortfalls))
+    return costs - shortfalls
+
+
+#: The cost line that holds interest paid from the budget.
+_PREFUNDED_INTEREST_LABEL = "Interest Reserve"
+
+
+def _set_aside_prefunded_interest(
+    deal_uuid, use_lines: list, cash_flow_rows: list, net_cash_flow_series: list,
+    line_item_rows: list, room: Decimal,
+) -> Decimal:
+    """Book the pre-funded interest the cash flow never pays as cash set
+    aside in the first month. ``room`` is what is still never spent once
+    the operating reserve's deposit is counted."""
+    prefunded = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if getattr(ul, "label", "") == _PREFUNDED_INTEREST_LABEL),
+        ZERO,
+    )
+    amount = _q(min(prefunded, room))
+    if amount < ONE:
+        return ZERO
+    first = cash_flow_rows[0]
+    first.net_cash_flow = _q(_to_decimal(first.net_cash_flow) - amount)
+    net_cash_flow_series[0] = _q(_to_decimal(net_cash_flow_series[0]) - amount)
+    line_item_rows.append(_expense_line_item(
+        deal_uuid, first.period, LineItemCategory.capital_event,
+        "Interest Reserve — set aside at closing", amount,
+        {"phase": first.period_type.value, "direction": "outflow", "detail": "interest_set_aside"},
+    ))
+    return amount
+
+
+def _hold_operating_reserve(
+    deal_uuid, holder, capital_modules: list, use_lines: list, cash_flow_rows: list,
+    net_cash_flow_series: list, line_item_rows: list, phases: list | None, never: Decimal,
+) -> Decimal:
+    """The operating reserve's deposit and its return (see
+    ``_hold_reserve_until_payoff``). Returns the amount held, zero when
+    nothing is."""
+    reserve = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if getattr(ul, "label", "") == "Operating Reserve"),
+        ZERO,
+    )
+    return _book_held(
+        deal_uuid, holder, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows,
+        phases, _q(min(reserve, never)),
+        "Operating Reserve — deposit held", "Operating Reserve — handed back",
+    )
+
+
+def _book_held(
+    deal_uuid, holder, capital_modules: list, cash_flow_rows: list, net_cash_flow_series: list,
+    line_item_rows: list, phases: list | None, held: Decimal, deposit_label: str, return_label: str,
+) -> Decimal:
+    """Book ``held`` going out in the first month and coming back in the
+    month ``holder`` is paid off. Returns the amount, zero when under $1
+    or when the two months are the same."""
     if held < ONE:
         return ZERO
     first = cash_flow_rows[0]
@@ -2697,8 +2937,8 @@ def _hold_reserve_until_payoff(
     if last is first:
         return ZERO
     for row, sign, label, direction in (
-        (first, -1, "Operating Reserve — deposit held", "outflow"),
-        (last, 1, "Operating Reserve — handed back", "inflow"),
+        (first, -1, deposit_label, "outflow"),
+        (last, 1, return_label, "inflow"),
     ):
         row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + sign * held)
         idx = cash_flow_rows.index(row)
@@ -2943,22 +3183,22 @@ def _prefunded_fee_amount(module, phases: list) -> Decimal:
     ))
 
 
-async def _write_prefunded_fee_lines(
-    session: AsyncSession, capital_modules: list, use_lines: list, project_id, phases: list,
+async def _write_loan_cost_lines(
+    session: AsyncSession, capital_modules: list, use_lines: list, project_id, *,
+    suffix: str, note: str, tail: str, bucket: str, amount_of,
 ) -> None:
-    """Create, update or remove each converting loan's "<loan> — Fees
-    During Construction" cost line: the yearly fees it owes in the months
-    its interest is pre-funded, paid at closing so the sources raise them.
-    Called before sizing (on the amounts as they stand) and again when every
-    scheduled loan is sized. A change of more than a dollar on that second
-    call asks Calculate for another pass (the reserve fund's own flag)."""
+    """Create, update or remove one automatic cost line per loan, "<loan>
+    <suffix>", paid at the loan's start so the sources raise it. It is told
+    from a typed line by its note. ``amount_of(module)`` gives the amount
+    (zero or less = no line). A change of more than a dollar asks Calculate
+    for another pass (the reserve fund's own flag)."""
     if not project_id:
         return
 
     def is_mine(ul, module_id=None) -> bool:
         return (
-            (getattr(ul, "label", "") or "").endswith(_PREFUNDED_FEES_SUFFIX)
-            and (getattr(ul, "notes", "") or "").startswith(_PREFUNDED_FEES_NOTE)
+            (getattr(ul, "label", "") or "").endswith(suffix)
+            and (getattr(ul, "notes", "") or "").startswith(note)
             and (module_id is None or getattr(ul, "source_capital_module_id", None) == module_id)
         )
 
@@ -2971,17 +3211,17 @@ async def _write_prefunded_fee_lines(
         if not _is_debt_cm(m):
             continue
         mid = getattr(m, "id", None)
-        amount = _prefunded_fee_amount(m, phases)
+        amount = amount_of(m)
         existing = next((ul for ul in use_lines if is_mine(ul, mid)), None)
         if amount <= ZERO:
             if existing is not None:
                 use_lines.remove(existing)
                 await session.delete(existing)
             continue
-        label = f"{getattr(m, 'label', '') or 'Loan'}{_PREFUNDED_FEES_SUFFIX}"
+        label = f"{getattr(m, 'label', '') or 'Loan'}{suffix}"
         phase = _APS_TO_USE_PHASE.get(str(getattr(m, "active_phase_start", None) or ""), "acquisition")
         from_ms = getattr(m, "active_from_milestone_id", None)
-        notes = f"{_PREFUNDED_FEES_NOTE}, paid at its start. Change the fees on the loan."
+        notes = f"{note}{tail}"
         if existing is not None:
             if abs(_to_decimal(existing.amount) - amount) > ONE:
                 session.info[_RESERVE_FUND_MOVED_KEY] = True
@@ -3000,11 +3240,54 @@ async def _write_prefunded_fee_lines(
             amount=amount,
             timing_type="first_day",
             cost_category="soft",
-            dev_fee_basis_bucket="interest_reserve",
+            dev_fee_basis_bucket=bucket,
             notes=notes,
         )
         session.add(row)
         use_lines.append(row)
+
+
+async def _write_prefunded_fee_lines(
+    session: AsyncSession, capital_modules: list, use_lines: list, project_id, phases: list,
+) -> None:
+    """Each converting loan's "<loan> — Fees During Construction" cost
+    line: the yearly fees it owes in the months its interest is pre-funded,
+    paid at closing so the sources raise them. Called before sizing (on the
+    amounts as they stand) and again when every scheduled loan is sized."""
+    await _write_loan_cost_lines(
+        session, capital_modules, use_lines, project_id,
+        suffix=_PREFUNDED_FEES_SUFFIX, note=_PREFUNDED_FEES_NOTE,
+        tail=", paid at its start. Change the fees on the loan.", bucket="interest_reserve",
+        amount_of=lambda m: _prefunded_fee_amount(m, phases),
+    )
+
+
+#: How the engine's own rate cap lines are told from a typed cost line.
+_RATE_CAP_NOTE = "Auto-computed: the interest rate cap this variable-rate loan buys"
+
+
+def _rate_cap_amount(module) -> Decimal:
+    """What a variable-rate loan's rate cap costs at closing, on the loan's
+    amount as it stands (``source.variable_rate.cap_cost_pct``). Zero for a
+    fixed-rate loan or a cap with no cost set."""
+    src = getattr(module, "source", None) or {}
+    terms = _read_variable_rate(src)
+    if terms is None:
+        return ZERO
+    return _whole_dollar(terms.cap_cost(_to_decimal(src.get("amount") or 0)))
+
+
+async def _write_rate_cap_lines(
+    session: AsyncSession, capital_modules: list, use_lines: list, project_id,
+) -> None:
+    """Each variable-rate loan's "<loan> — Interest Rate Cap" cost line
+    (FOLLOWUPS 285 slice 10). Same calls as the pre-funded fee lines."""
+    await _write_loan_cost_lines(
+        session, capital_modules, use_lines, project_id,
+        suffix=_RATE_CAP_SUFFIX, note=_RATE_CAP_NOTE,
+        tail=", paid at its start. Change it on the loan.", bucket="total_finance_costs",
+        amount_of=_rate_cap_amount,
+    )
 
 
 #: Set on the session when a reserve fund line changed during a pass.
@@ -3029,6 +3312,10 @@ def _release_reserve_funds(
         held = _q(_to_decimal(line.amount)) if line is not None else ZERO
         if held <= ZERO:
             continue
+        src = getattr(m, "source", None) or {}
+        fund = _read_reserve_fund(src)
+        if fund is not None and fund.pays_interest and _leftover_cash_terms(src) is not None:
+            continue  # spent on the loan's interest (waterfall, equity series), not handed back
         row = _payoff_row(m, capital_modules, cash_flow_rows, phases)
         row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + held)
         idx = cash_flow_rows.index(row)
@@ -4090,13 +4377,110 @@ def _estimate_stabilized_noi_monthly(
     return _q(gross_revenue - operating_expenses)
 
 
+def _schedule_loan_ids(capital_modules: list) -> set:
+    """Loans laid out month by month (a typed payment schedule, or one that
+    changes part-way), not by the two-phase payment constants."""
+    return {
+        m.id for m in capital_modules
+        if _is_debt_cm(m) and (_effective_carry_schedule(m) or _changes_part_way(m))
+    }
+
+
+def _schedule_ds_by_month(
+    capital_modules: list, schedule_ids: set, phases: list, milestone_month_map: dict,
+) -> dict[int, Decimal]:
+    """``{absolute month: debt service}`` for the schedule-based loans, on
+    their amounts as they stand."""
+    total_months = sum(p.months for p in phases)
+    out: dict[int, Decimal] = {}
+    for m in capital_modules:
+        if m.id not in schedule_ids:
+            continue
+        if _has_custom_payments(m.carry or {}) or _changes_part_way(m):
+            # Custom payment calendar / amortization shape, a loan replaced
+            # when its lender's commitment ends, or one paid down when it
+            # converts: lay the loan out month by month (lumpy payments,
+            # rounded principal, the pay-down, the new loan, payoff).
+            for abs_m, ds in _custom_payment_schedule_ds(
+                m, phases, milestone_month_map, total_months
+            ).items():
+                out[abs_m] = out.get(abs_m, ZERO) + ds
+            continue
+        src = m.source or {}
+        principal = Decimal(str(src.get("amount") or 0))
+        start_abs = _loan_start_abs_month(m, phases)
+        resolved = _resolve_carry_schedule(
+            (m.carry or {}).get("schedule", []), milestone_month_map, start_abs)
+        for abs_m in range(total_months):
+            loan_m = abs_m - start_abs
+            if loan_m < 0:
+                continue
+            ds = _period_ds_from_schedule_phase(
+                _carry_for_loan_month(resolved, loan_m), principal,
+                src.get("interest_rate_pct"), src.get("amort_term_years"),
+            )
+            if ds:
+                out[abs_m] = out.get(abs_m, ZERO) + ds
+    return out
+
+
+def _lease_up_loan_payments(capital_modules: list, phases: list, milestone_month_map: dict) -> list[Decimal]:
+    """What the schedule-based loans are paid in each lease-up month
+    (payments and yearly fees), on their amounts as they stand: the months
+    their interest is not paid from the budget. One entry per lease-up month."""
+    start = sum(
+        p.months for p in phases
+        if _PERIOD_TYPE_RANK.get(p.period_type, 99) < _PERIOD_TYPE_RANK.get(PeriodType.lease_up, 99)
+    )
+    months = sum(p.months for p in phases if p.period_type == PeriodType.lease_up)
+    ds = _schedule_ds_by_month(
+        capital_modules, _schedule_loan_ids(capital_modules), phases, milestone_month_map)
+    fees = _loan_fee_items_by_month(capital_modules, phases, milestone_month_map)
+    return [
+        _q(ds.get(start + k, ZERO) + sum((a for _l, a in fees.get(start + k, ())), ZERO))
+        for k in range(months)
+    ]
+
+
+async def _write_odr_line(
+    session: AsyncSession, use_lines: list, project_id, amount: Decimal, notes: str,
+) -> None:
+    """Keep the one "Operating Deficit Reserve" cost line at ``amount``
+    (created when there is something to hold and no line yet)."""
+    for ul in use_lines:
+        if getattr(ul, "label", "") == "Operating Deficit Reserve":
+            ul.amount = amount
+            ul.notes = notes
+            ul.cost_category = "soft"
+            session.add(ul)
+            return
+    if project_id and amount > ZERO:
+        new_odr = UseLine(
+            project_id=project_id,
+            label="Operating Deficit Reserve",
+            phase="lease_up",
+            amount=amount,
+            timing_type="first_day",
+            cost_category="soft",
+            dev_fee_basis_bucket="operating_deficit_reserve",
+            notes=notes,
+        )
+        session.add(new_odr)
+        use_lines.append(new_odr)
+
+
 def _odr_pool(
     streams: list,
     expense_lines: list,
     inputs: "OperationalInputs",
     lease_up_months: int,
+    loan_payments: list[Decimal] | None = None,
 ) -> Decimal:
     """Operating Deficit Reserve — Σ max(OpEx_k − LUR_k, 0) across lease-up.
+
+    ``loan_payments`` (one per lease-up month; bond deals only, see
+    ``_lease_up_loan_payments``) adds the loan payment due that month to the
+    month's costs: Σ max(OpEx_k + payment_k − LUR_k, 0).
 
     Spec §3.2: ODR funds the gap between operating cost and effective rent
     while the property absorbs from initial → stabilized occupancy. Sizes
@@ -4184,6 +4568,8 @@ def _odr_pool(
             opex_k += _q(monthly * scale)
 
         deficit = opex_k - income_k
+        if loan_payments is not None and k < len(loan_payments):
+            deficit += loan_payments[k]
         if deficit > ZERO:
             pool += deficit
 
@@ -4352,7 +4738,7 @@ def _loan_fees(module, *, permanent: bool = False) -> tuple:
     if not _is_debt_cm(module):
         return ()
     src = getattr(module, "source", None) or {}
-    if not src.get("annual_fees") or _leftover_cash_terms(src) is not None:
+    if not (src.get("annual_fees") or src.get("variable_rate")) or _leftover_cash_terms(src) is not None:
         return ()
     fees = _fees_from_source(src)
     if permanent and _conversion_for(module) is not None:
@@ -6521,28 +6907,7 @@ async def _auto_size_debt_modules(
         if lease_up_months > 0
         else "Auto-cleared: no lease-up phase in timeline"
     )
-    odr_found = False
-    for ul in use_lines:
-        if getattr(ul, "label", "") == "Operating Deficit Reserve":
-            ul.amount = _odr_amount
-            ul.notes = _odr_notes
-            ul.cost_category = "soft"
-            session.add(ul)
-            odr_found = True
-            break
-    if not odr_found and project_id and _odr_amount > ZERO:
-        new_odr = UseLine(
-            project_id=project_id,
-            label="Operating Deficit Reserve",
-            phase="lease_up",
-            amount=_odr_amount,
-            timing_type="first_day",
-            cost_category="soft",
-            dev_fee_basis_bucket="operating_deficit_reserve",
-            notes=_odr_notes,
-        )
-        session.add(new_odr)
-        use_lines.append(new_odr)
+    await _write_odr_line(session, use_lines, project_id, _odr_amount, _odr_notes)
 
     # Merge Lease-Up Reserve into Interest Reserve: perm DS shortfall during lease-up
     # is pre-stabilization carry, same as construction IR.  Add to total_constr_io so
@@ -6857,6 +7222,24 @@ async def _auto_size_debt_modules(
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project_id, phases)
     # And a converting loan's fees for its pre-funded months (area 10).
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project_id, phases)
+    # And the rate cap a variable-rate loan buys (slice 10).
+    await _write_rate_cap_lines(session, capital_modules, use_lines, project_id)
+
+    # Bonds issued in full at closing (a loan marked reserve_returned_at_payoff):
+    # the lease-up reserve also holds the loan payments rent cannot cover in
+    # the months interest is no longer paid from the budget. The loans with
+    # payments are sized by now; the loans that fill the gap come next.
+    if lease_up_months > 0 and _reserve_holding_loan(capital_modules) is not None:
+        _odr_with_loans = _odr_pool(
+            streams, expense_lines, inputs, lease_up_months,
+            _lease_up_loan_payments(capital_modules, phases, _milestone_month_map),
+        )
+        if _odr_with_loans > _odr_amount:
+            await _write_odr_line(
+                session, use_lines, project_id, _odr_with_loans,
+                f"Auto-computed: Σ max(OpEx + loan payments − LUR, 0) over {lease_up_months} "
+                "lease-up months (bonds issued at closing)",
+            )
 
     # A junior loan paid from leftover cash that the engine sizes takes what
     # the costs still need after every other source, ahead of equity

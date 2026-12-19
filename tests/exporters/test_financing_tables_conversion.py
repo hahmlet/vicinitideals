@@ -52,3 +52,65 @@ def test_a_loan_with_only_the_setting_still_gets_the_sheet() -> None:
     assert financing_tables.has_tables(ctx)
     assert not financing_tables.has_tables({"capital_modules": [_loan({"interest_rate_pct": 6})],
                                             "outputs": {}})
+
+
+@pytest.mark.unit
+def test_the_sheet_states_the_tax_warnings() -> None:
+    """FOLLOWUPS 285 slice 10: each tax check, its figure against its limit,
+    and each property under the residential rental rule."""
+    result = {
+        "tax_exempt_proceeds": "10000000", "other_money": "50000", "warnings": 2, "passes": False,
+        "checks": [
+            {"key": "issuance_costs", "label": "Costs of issuance paid from tax-exempt bonds",
+             "pct": 4.5, "max_pct": 2.0, "ok": False, "note": "$250,000 is over."},
+            {"key": "good_use", "label": "Tax-exempt bond money not used for the charity's own purpose",
+             "pct": 4.5, "max_pct": 5.0, "ok": True, "note": "Within the 5% allowed."},
+            {"key": "residential_rental",
+             "label": "Existing rental housing is set aside for low-income residents",
+             "ok": False, "note": "Not shown for: The Alcoves."},
+            {"key": "earnings", "label": "Earnings on bond money held", "pct": 3.0, "max_pct": None,
+             "ok": None, "note": "Cannot be checked."},
+        ],
+        "properties": [{"property": "The Alcoves", "ok": False, "note": "the deal shows none."},
+                       {"property": "The Tower", "ok": True, "note": "Substantially rehabilitated."}],
+    }
+    rows = _rows({"tax_status": "tax_exempt", "tax_check_result": result})
+    assert "Tax rules for the tax-exempt bonds (warnings; bond counsel decides)" in rows
+    assert rows["Tax-exempt bond proceeds"][0] == 10000000
+    assert rows["Other money in the deal (taxable loans, equity, grants)"][0] == 50000
+    costs = rows["Costs of issuance paid from tax-exempt bonds"]
+    assert costs[2] == "Warning" and costs[3] == "$250,000 is over."
+    assert rows["Tax-exempt bond money not used for the charity's own purpose"][2] == "Meets it"
+    assert rows["Earnings on bond money held"][2] in ("", None)
+    assert rows["   The Alcoves"][2] == "Warning" and rows["   The Tower"][2] == "Meets it"
+    # No result: no section.
+    assert not any("Tax rules" in label for label in _rows({"conversion": {"at": "operation_stabilized"}}))
+
+
+@pytest.mark.unit
+def test_the_sheet_states_a_variable_rate() -> None:
+    """FOLLOWUPS 285 slice 10: the rate the loan pays, the most it can pay
+    under its cap, what the cap costs and whether the lender's test covers it."""
+    result = {
+        "index_pct": 3.25, "spread_pct": 0.1, "pay_rate_pct": 3.35, "at_the_cap": False,
+        "cap_strike_pct": 4.5, "cap_term_years": 5, "max_rate_pct": 4.6,
+        "extra_interest_at_cap": "125000", "cap_cost": "150000", "escrow_annual": "37500",
+        "test_rate_pct": 5.95, "max_rate_with_fees_pct": 5.2, "test_covers_cap": True,
+    }
+    rows = _rows({"variable_rate": {"index_pct": 3.25}, "variable_rate_result": result})
+    assert "Tower bonds: a variable rate" in rows
+    assert rows["Index assumed"][0] == 3.25 and rows["The loan pays"][0] == 3.35
+    assert rows["The most the loan can pay under the cap"][0] == 4.6
+    assert rows["A year's extra interest at that rate"][0] == 125000
+    assert rows["The cap costs, at closing"][0] == 150000
+    assert rows["Set aside each year for the next cap"][0] == 37500
+    assert rows["Result"][0] == "The lender's test covers the cap"
+
+    bare = _rows({"variable_rate": {"index_pct": 3.25}, "variable_rate_result": {
+        **result, "cap_strike_pct": None, "max_rate_pct": None, "test_covers_cap": None}})
+    assert bare["Rate cap"][0] == "None: nothing limits the rate"
+    assert "The cap costs, at closing" not in bare
+    # The setting alone gets the loan onto the sheet; nothing variable, no section.
+    assert financing_tables.has_tables({"capital_modules": [_loan({"variable_rate": {"index_pct": 3}})],
+                                        "outputs": {}})
+    assert not any("a variable rate" in label for label in _rows({"conversion": {"at": "operation_stabilized"}}))

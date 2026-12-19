@@ -90,3 +90,13 @@ def test_project_irr_normal_series_unchanged() -> None:
     series = [Decimal("-1000000")] + [Decimal("0")] * 11 + [Decimal("1200000")]
     pct = _compute_xirr(series)
     assert Decimal("19") < pct < Decimal("21")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("payout", ["1000", "100000", "5000000"])
+def test_an_irr_too_large_to_round_is_dropped_not_raised(payout: str) -> None:
+    """A dollar of equity repaid a month later many times over is an IRR of
+    1e35 and up: past what a Decimal can be rounded to, so the size check has
+    to come first. Calculate returned an error on such a deal (Dec 2026: a
+    loan that covered all but a few dollars of the costs)."""
+    assert _compute_xirr_pct({0: Decimal("-1"), 1: Decimal(payout)}) is None

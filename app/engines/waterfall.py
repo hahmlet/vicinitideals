@@ -21,11 +21,14 @@ from app.models.capital import (
 from app.engines.equity_flows import (
     LEFTOVER_REPAID_EXIT_TYPES,
     LeftoverCashTerms,
+    fund_pays,
+    interest_base,
     leftover_cash_accrue,
     leftover_cash_budget,
     leftover_cash_payment,
     leftover_cash_terms,
 )
+from app.engines.reserve_fund import fund_paying_interest
 from app.engines.dev_fee_balance import (
     compute_deferred_balance_schedule,
     serialize_balance_result,
@@ -89,6 +92,9 @@ class ModuleState:
     # unpaid amount, and months since the loan funded.
     fee_due: Decimal = ZERO
     fee_months: int = 0
+    # The loan's own fund that pays its interest (reserve_fund.pays_interest):
+    # what is left in it. It pays ahead of leftover cash, outside the cash.
+    fund_left: Decimal = ZERO
     # The interest a leftover-cash loan was charged each month, for the
     # all-debt coverage rows (app/engines/yearly_cash.py).
     interest_by_period: dict[int, Decimal] = field(default_factory=dict)
@@ -1356,6 +1362,7 @@ def _build_module_states(
             module.exit_terms or {"exit_type": "full_payoff", "trigger": "sale"}
         )
         commitment = _resolve_commitment(source, total_project_cost)
+        leftover = leftover_cash_terms(module.source) if _is_debt_module(module) else None
         states.append(
             ModuleState(
                 module=module,
@@ -1363,8 +1370,9 @@ def _build_module_states(
                 carry=carry,
                 exit_terms=exit_terms,
                 commitment=commitment,
-                leftover=(
-                    leftover_cash_terms(module.source) if _is_debt_module(module) else None
+                leftover=leftover,
+                fund_left=(
+                    fund_paying_interest(module.source, commitment) if leftover is not None else ZERO
                 ),
             )
         )
@@ -1478,11 +1486,23 @@ def _accrue_current_period_obligations(
             # the debt is owed until it is paid.
             before = state.accrued_interest_due
             state.accrued_interest_due = leftover_cash_accrue(
-                state.outstanding_principal, state.accrued_interest_due, state.leftover
+                interest_base(
+                    bool((state.module.source or {}).get("reserve_returned_at_payoff")),
+                    state.commitment, state.cumulative_contributed, state.outstanding_principal,
+                ),
+                state.accrued_interest_due, state.leftover,
             )
-            if state.accrued_interest_due > before:
+            charged = state.accrued_interest_due - before
+            # Its own fund pays the interest first, without touching cash;
+            # what it pays is not due from the property (as a senior loan's
+            # interest paid from the budget is not).
+            from_fund = fund_pays(state.fund_left, state.accrued_interest_due)
+            if from_fund > ZERO:
+                state.accrued_interest_due = _q(state.accrued_interest_due - from_fund)
+                state.fund_left = _q(state.fund_left - from_fund)
+            if charged - from_fund > ZERO:
                 state.interest_by_period[period] = (
-                    state.interest_by_period.get(period, ZERO) + state.accrued_interest_due - before
+                    state.interest_by_period.get(period, ZERO) + charged - from_fund
                 )
             fee = state.leftover.fee
             if fee is not None and state.cumulative_contributed > ZERO:
@@ -1803,6 +1823,13 @@ def _pay_leftover_cash_loan(
     if phase_name == PeriodType.exit.value:
         if state.exit_terms.exit_type not in LEFTOVER_REPAID_EXIT_TYPES:
             return ZERO
+        # What is left in its own fund counts against the payoff.
+        credit = fund_pays(state.fund_left, state.accrued_interest_due + state.outstanding_principal)
+        if credit > ZERO:
+            to_interest = min(credit, state.accrued_interest_due)
+            state.accrued_interest_due = _q(state.accrued_interest_due - to_interest)
+            state.outstanding_principal = _q(state.outstanding_principal - (credit - to_interest))
+            state.fund_left = _q(state.fund_left - credit)
         owed = state.accrued_interest_due + state.outstanding_principal
         amount = _q(min(cash, owed))
         paid_i = min(amount, state.accrued_interest_due)
@@ -2107,6 +2134,11 @@ def _compute_xirr_pct(period_cashflows: dict[int, Decimal]) -> Decimal | None:
     # Guard non-finite results before quantizing: a degenerate series can make
     # pyxirr return inf/nan, and _q() raises InvalidOperation on those.
     if not irr_fraction.is_finite():
+        return None
+    # The size check comes before rounding: a figure past the decimal
+    # context's 28 digits (1e35 seen in Dec 2026, a few dollars of equity
+    # against a full sale) cannot be quantized at all.
+    if abs(irr_fraction) * HUNDRED >= _IRR_PCT_LIMIT:
         return None
     pct = _q(irr_fraction * HUNDRED)
     if abs(pct) >= _IRR_PCT_LIMIT:
