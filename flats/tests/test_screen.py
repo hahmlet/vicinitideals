@@ -1659,6 +1659,24 @@ def test_a_deduction_on_a_reading_not_yet_ruled_holds_only_the_lots_it_decides()
     assert FACT_UNOBSERVED not in cannot.reasons
 
 
+def test_the_road_strip_a_lot_gives_up_can_push_a_ceiling_over() -> None:
+    """Molalla 17-2.2.060 D (lane molalla-streets, 2026-12-17): four homes
+    on 14,700 sq ft is 11.9 an acre, under 12; on the 14,200 left once a
+    500 sq ft road strip is handed over it is 12.3, over. No overlay row is
+    needed: the strip is measured off the lot's own street lines."""
+    held = _net("max_density_du_per_acre", 12, NetArea(less=("road_strip",)))
+    bare = LotFacts(driveway_spacing="clear", lot_sqft=14_700, frontage_ft=150, lot_width_ft=150)
+
+    over = run(held, lot=replace(bare, dedicated_sqft=500.0))
+    under = run(held, lot=bare)
+
+    assert over.head == "density_du_per_acre"
+    assert over.triage is not Triage.green
+    ceiling = next(c for c in under.checks if c.check == "density_du_per_acre")
+    assert ceiling.verdict is Verdict.passes
+    assert FACT_UNOBSERVED not in under.reasons
+
+
 def test_a_lot_nobody_measured_keeps_the_gross_bound() -> None:
     result = run(
         _net("max_density_du_per_acre", 25, NetArea(less=(FLOODPLAIN,))),

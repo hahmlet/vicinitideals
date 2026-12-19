@@ -23,6 +23,7 @@ from flats.rules.net_area import (
     DRIVE_AISLE,
     FLOODPLAIN,
     MEASURED,
+    ROAD_STRIP,
     SHOWN,
     SLOPES,
     NetArea,
@@ -102,6 +103,24 @@ def test_the_pods_own_drive_counts_only_where_the_plan_drew_it() -> None:
     assert net_span(net, 8_000, {}, drive_aisle_sqft=2_500) == (5_500, 8_000)
 
 
+def test_the_road_strip_comes_off_where_the_lot_gives_it_up() -> None:
+    """Molalla 17-2.2.060 D leaves street rights-of-way out of the net
+    acre (lane molalla-streets, 2026-12-17): the strip the lot hands over to
+    the street's planned width comes off, measured off the lot's own street
+    lines, so it needs no overlay row."""
+    net = NetArea(less=(ROAD_STRIP,))
+
+    assert net_span(net, 15_000, {}, strip_sqft=500.0) == (14_500, 14_500)
+    assert net_span(net, 15_000, None, strip_sqft=500.0) == (14_500, 14_500)
+    assert net_span(net, 15_000, None, strip_sqft=0.0) == (15_000, 15_000)
+    assert net_span(net, 15_000, {}) is None
+    # Beside another deduction, a missing overlay row still settles nothing.
+    both = NetArea(less=(ROAD_STRIP, FLOODPLAIN))
+    assert net_span(both, 15_000, None, strip_sqft=500.0) is None
+    # A list that does not name it is untouched by a strip.
+    assert net_span(NetArea(), 8_000, None, strip_sqft=500.0) is None
+
+
 def test_an_overlay_reported_larger_than_the_lot_takes_the_lot_and_no_more() -> None:
     """s5o sums each polygon's intersection, so overlapping polygons in one
     layer can report more than the lot holds."""
@@ -163,8 +182,8 @@ def test_a_list_names_only_maps_laid_over_its_own_city(layers: dict[str, Layer])
     wrong = []
     for lid, zone, name, value in _rates(layers):
         for key in (*value.net_area.less, *value.net_area.may_less):
-            if key == DRIVE_AISLE or key in SLOPES:
-                continue  # the plan's own drive; lidar, laid over every lot
+            if key in (DRIVE_AISLE, ROAD_STRIP) or key in SLOPES:
+                continue  # the plan's own drive; the lot's own road strip; lidar, laid over every lot
             overlay = "fema_sfha" if key == FLOODPLAIN else key
             reach = covers[overlay]
             if reach is not None and lid not in reach:
@@ -258,7 +277,7 @@ zones:
 
 
 def test_the_vocabulary_is_the_measured_maps_the_slopes_and_the_drive() -> None:
-    assert DEDUCTIONS == {*MEASURED, *SLOPES, DRIVE_AISLE}
+    assert DEDUCTIONS == {*MEASURED, *SLOPES, DRIVE_AISLE, ROAD_STRIP}
 
 
 def test_each_citys_slope_takes_the_grade_its_sentence_names(layers: dict[str, Layer]) -> None:

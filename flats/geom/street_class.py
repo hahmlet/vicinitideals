@@ -684,6 +684,30 @@ CLASS_MAPS: dict[str, ClassSpec] = {
         traced="or/clackamas/sandy/street-class.geojson",
         serves=("or/clackamas/sandy",),
     ),
+    # Molalla MDC Table 17-2.2.040.D keeps the yard behind the width 17-3.6.020
+    # sends to the Public Works Design Standards and the TSP (lane
+    # molalla-streets, 2026-12-17): PWDS 2.1.3 a and c class a street by the
+    # TSP and size it by the TSP "and using Table 2.1" (pwds.2020.2.streets.txt
+    # #L30-L38), and TSP Table 14 prints one right-of-way per class. Figure 8
+    # as traced (the file street_class_molalla reads for the spacing): Local,
+    # Neighborhood Street (TSP's "Minor Collector/Neighborhood Route" row,
+    # tsp.2018.txt#L4257), Minor and Major Collector rank. "Arterial" does
+    # not: it is OR 211, OR 213 and Molalla Avenue, whose widths Table 2.1
+    # prints by stretch (60 or 68) and the state's roadway authority sets on
+    # its own roads (17-3.6.020.txt#L465-L466), so the line is unread, takes
+    # the widest and is held, as are "Undrawn" and "Private". A street the
+    # figure leaves out ranks local only where Metro and OpenStreetMap both
+    # call it local (``unlisted``). For the dedication only.
+    "street_row_molalla": ClassSpec(
+        field="tsp_class",
+        local=frozenset(),
+        other=frozenset(),
+        rank={"Local": 0, "Neighborhood Street": 1, "Minor Collector": 2, "Major Collector": 3},
+        unlisted=0,
+        access=False,
+        traced="or/clackamas/molalla/street-class.geojson",
+        serves=("or/clackamas/molalla",),
+    ),
     # Forest Grove FGDC 17.8.610 A.2 and I dedicate a street to Table 8-7's
     # right-of-way for "the type, design and location of the road as set
     # forth in the Transportation System Plan" (E.1.a; flats/geom/

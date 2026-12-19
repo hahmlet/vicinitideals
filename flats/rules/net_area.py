@@ -44,6 +44,15 @@ from pydantic import BaseModel, ConfigDict
 #: pod's drive is one (Steph, 2026-10-02).
 DRIVE_AISLE = "drive_aisle"
 
+#: The road strip the lot hands over where its code keeps the building behind
+#: a street's planned width (:func:`flats.geom.dedication.strip_sqft`, the
+#: screen's ``LotFacts.dedicated_sqft``). A city whose net acre leaves out
+#: street rights-of-way names it where the strip is measured to widths it
+#: prints: Molalla 17-2.2.060 D (lane molalla-streets, 2026-12-17), whose
+#: maximum density had been held on the whole lot only while every street
+#: line was unread.
+ROAD_STRIP = "road_strip"
+
 #: FEMA's 100-year floodplain, floodway and fringe together. quadfit splits
 #: the layer in two (``fema_floodway`` carved, ``fema_sfha`` -- the fringe,
 #: floodway excluded -- flagged), and the two are disjoint by construction
@@ -104,12 +113,13 @@ SLOPES: dict[str, float] = {
 }
 
 #: Every name ``less`` and ``may_less`` accept.
-DEDUCTIONS: frozenset[str] = frozenset({*MEASURED, *SLOPES, DRIVE_AISLE})
+DEDUCTIONS: frozenset[str] = frozenset({*MEASURED, *SLOPES, DRIVE_AISLE, ROAD_STRIP})
 
 #: Each deduction as the lot page names it. A regional map standing in for the
 #: one the code names says so, because that is why it sits on ``may_less``.
 SHOWN: dict[str, str] = {
     DRIVE_AISLE: "the project's own driveway and parking aisle",
+    ROAD_STRIP: "the street right-of-way the lot gives up to the planned width",
     FLOODPLAIN: "FEMA 100-year floodplain",
     FLOODWAY: "FEMA floodway",
     "gresham_hcra": "Gresham natural resource areas",
@@ -189,6 +199,7 @@ def net_span(
     drive_aisle_sqft: float | None = None,
     *,
     floor: bool = False,
+    strip_sqft: float | None = None,
 ) -> tuple[float, float] | None:
     """The least and the most this lot's net area can be, in square feet.
 
@@ -204,10 +215,17 @@ def net_span(
     if floor and not net.less and not net.may_less:
         return max(gross_sqft, _NO_LAND_SQFT), max(gross_sqft, _NO_LAND_SQFT)
     if measured is None:
-        return None
+        # The road strip is measured off the lot's own street lines, not
+        # the overlay row: a list naming it and nothing else needs no row.
+        names = {*net.less, *net.may_less}
+        if names != {ROAD_STRIP}:
+            return None
+        measured = {}
     have = dict(measured)
     if drive_aisle_sqft is not None:
         have[DRIVE_AISLE] = drive_aisle_sqft
+    if strip_sqft is not None:
+        have[ROAD_STRIP] = strip_sqft
     if any(key not in have for key in (*net.less, *net.may_less)):
         return None
     # A layer's polygons can overlap one another, and s5o sums each
@@ -222,6 +240,7 @@ def net_span(
 __all__ = [
     "DEDUCTIONS",
     "DRIVE_AISLE",
+    "ROAD_STRIP",
     "FLOODPLAIN",
     "FLOODWAY",
     "MEASURED",
