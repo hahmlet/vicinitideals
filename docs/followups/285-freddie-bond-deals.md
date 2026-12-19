@@ -602,8 +602,11 @@ AFTER THAT, in order:
      on the layout a replaced loan already used. Found while testing: a
      deal held longer than its loan takes to pay down kept charging the
      level payment after the balance was zero (plain loans).
-   - That long-hold fault (Steph's ninth pick 12-19): FIXED, release
-     pending. A loan repaid before the deal ends is laid out month by month
+   - That long-hold fault (Steph's ninth pick 12-19): LIVE 12-19
+     (949e9ebdb; gate 3,363 app + 13,371 flats; prod E2E 14/14). One live
+     deal is touched, 4853 Verda Lane (Base Case): its bond pays down over
+     30 years in a 35-year hold, so its last five years lose the bond
+     payment at its next Calculate (not pressed; Steph told 12-19). A loan repaid before the deal ends is laid out month by month
      (`_paid_off_before_the_end`), so payments and fees stop when it is
      repaid; a loan still owed at the sale is untouched.
    - STEPH 12-18 (eighth question) picked (d). Offered after slice 10: (a) a
