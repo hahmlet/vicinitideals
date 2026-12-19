@@ -862,7 +862,7 @@ async def _compute_project_cashflow(
 
     # Identify modules with a carry schedule so they can be excluded from the
     # two-phase DS constants and handled per-period instead.
-    _schedule_module_ids = _schedule_loan_ids(capital_modules)
+    _schedule_module_ids = _schedule_loan_ids(capital_modules, phases)
 
     construction_debt_monthly = _sum_debt_service(
         capital_modules, is_construction=True, exclude_ids=_schedule_module_ids
@@ -4454,12 +4454,45 @@ def _estimate_stabilized_noi_monthly(
     return _q(gross_revenue - operating_expenses)
 
 
-def _schedule_loan_ids(capital_modules: list) -> set:
-    """Loans laid out month by month (a typed payment schedule, or one that
-    changes part-way), not by the two-phase payment constants."""
+def _paid_off_before_the_end(module, phases: list) -> bool:
+    """Does the loan finish paying down before the deal's last month (a
+    15-year loan in a 20-year hold)? The level-payment constants know nothing
+    of loan months and would go on charging the payment after the balance is
+    zero (true until Dec 2026), so such a loan is laid out month by month,
+    where the payments stop when it is repaid. False for a loan that never
+    pays down, one paid from leftover cash, and anything that is not debt."""
+    if not _is_debt_cm(module):
+        return False
+    src = getattr(module, "source", None) or {}
+    carry = getattr(module, "carry", None) or {}
+    if _leftover_cash_terms(src) is not None:
+        return False
+    schedule = _effective_carry_schedule(module) or _schedule_from_legacy_carry(carry, src)
+    if not schedule:
+        return False
+    mm = _build_milestone_month_map(phases)
+    start_abs = _loan_start_abs_month(module, phases)
+    resolved = _resolve_carry_schedule(schedule, mm, start_abs)
+    last = resolved[-1] if resolved else None
+    if last is None or last.get("carry_type") != "pi":
+        return False
+    if not (last.get("rate_pct") or src.get("interest_rate_pct") or carry.get("io_rate_pct")):
+        return False
+    amort = int(last.get("amort_term_years") or src.get("amort_term_years") or 30)
+    loan_months = mm.get("_total", 0) - start_abs
+    return int(last.get("start_loan_month") or 0) + amort * 12 < loan_months
+
+
+def _schedule_loan_ids(capital_modules: list, phases: list | None = None) -> set:
+    """Loans laid out month by month (a typed payment schedule, one that
+    changes part-way, or, given the deal's ``phases``, one repaid before the
+    deal ends), not by the two-phase payment constants."""
     return {
         m.id for m in capital_modules
-        if _is_debt_cm(m) and (_effective_carry_schedule(m) or _changes_part_way(m))
+        if _is_debt_cm(m) and (
+            _effective_carry_schedule(m) or _changes_part_way(m)
+            or (phases is not None and _paid_off_before_the_end(m, phases))
+        )
     }
 
 
@@ -4473,11 +4506,13 @@ def _schedule_ds_by_month(
     for m in capital_modules:
         if m.id not in schedule_ids:
             continue
-        if _has_custom_payments(m.carry or {}) or _changes_part_way(m):
+        if (_has_custom_payments(m.carry or {}) or _changes_part_way(m)
+                or _paid_off_before_the_end(m, phases)):
             # Custom payment calendar / amortization shape, a loan replaced
-            # when its lender's commitment ends, or one paid down when it
-            # converts: lay the loan out month by month (lumpy payments,
-            # rounded principal, the pay-down, the new loan, payoff).
+            # when its lender's commitment ends, one paid down when it
+            # converts, or one repaid before the deal ends: lay the loan out
+            # month by month (lumpy payments, rounded principal, the
+            # pay-down, the new loan, payoff, no payment once it is repaid).
             for abs_m, ds in _custom_payment_schedule_ds(
                 m, phases, milestone_month_map, total_months
             ).items():
@@ -4511,7 +4546,7 @@ def _lease_up_loan_payments(capital_modules: list, phases: list, milestone_month
     )
     months = sum(p.months for p in phases if p.period_type == PeriodType.lease_up)
     ds = _schedule_ds_by_month(
-        capital_modules, _schedule_loan_ids(capital_modules), phases, milestone_month_map)
+        capital_modules, _schedule_loan_ids(capital_modules, phases), phases, milestone_month_map)
     fees = _loan_fee_items_by_month(capital_modules, phases, milestone_month_map)
     return [
         _q(ds.get(start + k, ZERO) + sum((a for _l, a in fees.get(start + k, ())), ZERO))
