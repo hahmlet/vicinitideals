@@ -752,6 +752,14 @@ AFTER THAT, in order:
    13,372 flats; smoke; prod E2E 15/15 after a test-only fix: the seeded
    E2E deal's loans fill their own gaps with no lender test, so nothing
    needs to move there; movement is proven by the engine tests).
+   STEPH 12-19 (twelfth question) picked "Variable-rate bond template":
+   BUILT 12-19 (82a178322), release in progress. Data only:
+   `scripts/templates/agency_bond_deal_variable.json` = the fixed agency
+   bond template with the senior floating (SIFMA 3.00% + 0.10%, 5-year cap
+   at 5.00% costing 1%, 125% escrow, 0.20% liquidity fee, tested at rate +
+   fees + 2% = 6.05%, monthly interest). On a $6M OM the floating senior is
+   $3.56M, smaller than the fixed one, and the sponsor piece fills the
+   difference. Seeded on the server with the seed script once live.
    FINANCIAL_MODEL 2.32. A set-amount loan marked
    `source.pass_extra = {"from": <property>}` keeps on its home property
    only what that property still needs (its app-sized loans counted at
