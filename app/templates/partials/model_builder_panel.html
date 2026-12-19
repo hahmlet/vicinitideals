@@ -286,7 +286,7 @@
           data-label="{{ m.label | lower }}" data-ftype="{{ (m.vehicle_type or '') | lower }}" data-amt="{{ _src_amt }}"
           onclick="openEditLine('capital_modules', '{{ m.id }}', '{{ model.id }}')">
         <td class="text-muted text-small">{{ m.stack_position or '?' }}</td>
-        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}</td>
+        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}{% if m.source and m.source.get('tax_check_result') is mapping and m.source.get('tax_check_result').get('warnings') %} <span data-testid="tax-warning-tag" title="Open this loan: Limits across all the loans together" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #f87171;background:#fee2e2;color:#991b1b">{{ m.source.get('tax_check_result').get('warnings') }} tax warning{{ 's' if m.source.get('tax_check_result').get('warnings') != 1 else '' }}</span>{% endif %}</td>
         <td>
           {%- if _is_fe -%}
             <span style="font-size:10px;color:#3b82f6;font-weight:600;background:#dbeafe;padding:1px 6px;border-radius:8px">Found Money</span>
@@ -1285,7 +1285,7 @@
         <td style="cursor:grab;color:var(--text-muted);font-size:16px;padding-right:4px;user-select:none"
             title="Drag to reorder" onclick="event.stopPropagation()">⠿</td>
         <td class="text-muted text-small">{{ m.stack_position or '?' }}</td>
-        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}</td>
+        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}{% if m.source and m.source.get('tax_check_result') is mapping and m.source.get('tax_check_result').get('warnings') %} <span data-testid="tax-warning-tag" title="Open this loan: Limits across all the loans together" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #f87171;background:#fee2e2;color:#991b1b">{{ m.source.get('tax_check_result').get('warnings') }} tax warning{{ 's' if m.source.get('tax_check_result').get('warnings') != 1 else '' }}</span>{% endif %}</td>
         <td><span class="text-small text-muted">{{ m.vehicle_type | replace('_', ' ') | title if m.vehicle_type else '—' }}</span></td>
         <td class="col-right">
           {% if _disp_amt is not none and _disp_amt %}{{ _disp_amt | currency }}
@@ -1967,7 +1967,7 @@
       {%- set _dw_amt = _j_amt_dw if _j_amt_dw is not none else (m.source.amount if (m.source and m.source.get('amount')) else None) -%}
       <tr style="cursor:pointer" onclick="openEditLine('capital_modules', '{{ m.id }}', '{{ model.id }}')">
         <td class="text-muted text-small">{{ m.stack_position or '?' }}</td>
-        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}</td>
+        <td style="font-weight:500">{{ m.label }}{% if m.source and m.source.get('placeholder_note') %} <span data-testid="placeholder-tag" title="{{ m.source.get('placeholder_note') }}" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #eab308;background:#fef9c3;color:#854d0e">placeholder numbers</span>{% endif %}{% if m.source and m.source.get('tax_check_result') is mapping and m.source.get('tax_check_result').get('warnings') %} <span data-testid="tax-warning-tag" title="Open this loan: Limits across all the loans together" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;border:1px solid #f87171;background:#fee2e2;color:#991b1b">{{ m.source.get('tax_check_result').get('warnings') }} tax warning{{ 's' if m.source.get('tax_check_result').get('warnings') != 1 else '' }}</span>{% endif %}</td>
         <td class="text-small text-muted">{{ m.vehicle_type | replace('_',' ') | title if m.vehicle_type else '—' }}</td>
         <td class="col-right">
           {% if _dw_amt is not none and _dw_amt %}{{ _dw_amt | currency }}

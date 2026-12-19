@@ -316,6 +316,16 @@ def parse_stack_tests_form(form) -> dict:
     group = read_financing_group({"financing_group": form.get("source_financing_group")})
     if group:
         out["financing_group"] = group
+    # Typed facts for the tax-exempt bond warnings (app/engines/tax_checks.py).
+    from app.engines.tax_checks import read_tax_facts
+
+    facts = read_tax_facts({"tax_checks": {
+        "private_use_amount": _fd(
+            str(form.get("source_tx_private_use_amount") or "").replace(",", "").replace("$", "").strip()),
+        "set_aside": form.get("source_tx_set_aside"),
+    }}).as_dict()
+    if facts:
+        out["tax_checks"] = facts
     return out
 
 
@@ -713,7 +723,7 @@ async def save_capital_module(
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
                            "tax_status", "financing_group", "placeholder_note",
                            "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund",
-                           "conversion") + _COVERAGE_KEYS:
+                           "conversion", "tax_checks") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Set when the loan came with a saved template, never by the form.
@@ -723,7 +733,8 @@ async def save_capital_module(
             for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
                        "underwriting_noi", "sizing_summary", "refi_test_result",
                        "leftover_cash_fee_paid", "stack_test_result",
-                       "results_by_project", "issue_summary", "conversion_result"):
+                       "results_by_project", "issue_summary", "conversion_result",
+                       "tax_check_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d

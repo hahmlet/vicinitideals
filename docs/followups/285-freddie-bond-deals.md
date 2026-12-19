@@ -554,8 +554,22 @@ AFTER THAT, in order:
    template; the junior piece has no reserve fund of its own.
 4. Tax flags and variable rate (slice 10, outline area 12): STEPH 12-18
    (seventh question) picked it. In two releases: the tax warnings first,
-   then variable-rate bonds with a rate cap. IN PROGRESS 12-18 (mapping
-   what exists; nothing built yet).
+   then variable-rate bonds with a rate cap.
+   - Tax warnings: BUILT 12-18, release pending (FINANCIAL_MODEL §2.30).
+     `app/engines/tax_checks.py` + `cashflow._write_tax_checks`: costs of
+     issuance against 2%, private use against 5%, each property against
+     the residential rental rule (new / substantially rehabilitated / set
+     aside 20-at-50 or 40-at-60), earnings on bond money against the
+     bonds' yield. Warnings only: stored on the first tax-exempt loan,
+     shown in its drawer (the "Limits across all the loans" section, an
+     extension of slice 6), as a red pill on the Sources table and in the
+     workbook. Two typed facts (private-use dollars, the set-aside).
+     Found on the CDC of Oregon rebuild (four buildings): every bond is
+     tax exempt and financing costs are over 2% of them with $322,000 of
+     other money, so the costs-of-issuance check warns; both Alcoves are
+     bought as they stand with no homes shown set aside. Not tested: Rev.
+     Proc. 96-32's safe harbor; no rebate is computed.
+   - Variable-rate bonds with a rate cap: NEXT.
 5. Parked: the escrow that is released back.
 6. The outline's second proof, the CDC of Oregon working structure
    (Steph's pick 12-18, third question): LIVE 12-18 (96ba12c12, merged 989e6a7f0).

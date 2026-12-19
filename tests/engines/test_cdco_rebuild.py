@@ -578,3 +578,34 @@ async def test_without_the_bond_mark_the_lease_up_reserve_is_as_it_always_was(se
     tower = b["uses"]["Tower"]
     assert _near(tower["Operating Deficit Reserve"], 32_105, "0.1")
     assert not [k for k in b["items"] if "set aside" in k[1] or "held" in k[1] or "handed back" in k[1]]
+
+
+@pytest.mark.asyncio
+@pytest.mark.integration
+async def test_the_tax_warnings_on_the_four_building_deal(session: AsyncSession) -> None:
+    """The tax rules bond counsel will test, as warnings on the deal's first
+    tax-exempt loan (app/engines/tax_checks.py). The sketch makes every bond
+    tax exempt, with 4.5% of the senior bonds in closing costs: more than the
+    2% tax-exempt bonds may pay, with only the two grants to pay the rest."""
+    b = await _seed(session, with_p4=True)
+    amount, uses = b["amount"], b["uses"]
+    result = b["mods"][ALCOVES].source["tax_check_result"]
+    assert all("tax_check_result" not in b["mods"][label].source for label in (TOWER, P4_SENIOR, JUNIOR))
+
+    bonds = amount[ALCOVES] + amount[TOWER] + amount[P4_SENIOR] + amount[JUNIOR]
+    closing = sum(v for u in uses.values() for k, v in u.items() if k.endswith("Total Finance Costs"))
+    assert D(result["tax_exempt_proceeds"]) == bonds and D(result["other_money"]) == 322_000
+    checks = {c["key"]: c for c in result["checks"]}
+
+    costs = checks["issuance_costs"]
+    assert abs(D(costs["amount"]) - closing) < 2 and costs["ok"] is False
+    assert abs(D(costs["over"]) - (closing - bonds * D("0.02"))) < 2 and D(costs["over"]) > 322_000
+    assert checks["good_use"]["ok"] is True                      # 3.3% of the bonds, inside 5%
+
+    # The Tower and P4 are rebuilt or new; the two Alcoves are bought as
+    # they stand, and the deal does not show homes set aside in them.
+    by = {p["property"]: p for p in result["properties"]}
+    assert by["Tower"]["basis"] == "substantial_rehabilitation" and by[P4]["ok"] is True
+    assert by["Alcove Hollywood"]["ok"] is False and by["Alcove Northwest"]["ok"] is False
+    assert checks["residential_rental"]["ok"] is False
+    assert "earnings" not in checks and result["warnings"] == 2 and result["passes"] is False

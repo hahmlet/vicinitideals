@@ -95,9 +95,24 @@ def test_new_deal_from_the_construction_bond_template(logged_in_page: Page, base
     assert uses_total and sources_total and sources_total > 7_000_000
     assert abs(sources_total - uses_total) <= 1.0, (sources_total, uses_total)
 
+    # Every bond is tax exempt and nothing else pays the costs of issuance
+    # over 2%: the senior bonds carry a tax warning on the Sources table.
+    senior_row = page.locator("tr[data-module-id]", has_text=SENIOR).first
+    assert "1 tax warning" in senior_row.locator('[data-testid="tax-warning-tag"]').inner_text()
+    junior_row = page.locator("tr[data-module-id]", has_text=JUNIOR).first
+    assert junior_row.locator('[data-testid="tax-warning-tag"]').count() == 0
+
     # The senior bonds' drawer shows when the loan converts and how it fared.
-    page.locator("tr[data-module-id]", has_text=SENIOR).first.click()
+    senior_row.click()
     page.wait_for_selector('#line-item-drawer [data-testid="conversion-row"]', timeout=10_000)
     drawer = page.locator("#line-item-drawer")
     assert drawer.locator('[data-testid="cv-when"]').input_value() == "operation_stabilized"
     assert drawer.locator('[data-testid="conversion-result"]').count() == 1
+
+    # ... and lists the tax checks: costs of issuance warn, a new building
+    # meets the residential rental rule.
+    checks = drawer.locator('[data-testid="tax-check-result"]')
+    assert checks.count() == 1
+    assert "warning" in drawer.locator('[data-testid="tax-check-issuance_costs"]').inner_text()
+    assert "meets it" in drawer.locator('[data-testid="tax-check-residential_rental"]').inner_text()
+    assert drawer.locator('[data-testid="tx-private-use"]').count() == 1

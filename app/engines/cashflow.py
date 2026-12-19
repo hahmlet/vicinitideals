@@ -109,6 +109,13 @@ from app.engines.reserve_fund import (
     RELEASE_SUFFIX as _RESERVE_FUND_RELEASE_SUFFIX,
     read_reserve_fund as _read_reserve_fund,
 )
+from app.data.affordable_rules import BUILTIN_RULE_SETS as _BUILTIN_AFFORDABLE_RULES
+from app.engines.tax_checks import (
+    RESULT_KEY as _TAX_RESULT_KEY,
+    PropertyFacts as _TaxPropertyFacts,
+    read_tax_facts as _read_tax_facts,
+    run_tax_checks as _run_tax_checks,
+)
 from app.engines.stack_tests import (
     ROLE_GROUP as _STACK_GROUP,
     ROLE_LEFTOVER as _STACK_LEFTOVER,
@@ -569,6 +576,10 @@ async def compute_cash_flows(
     # were thrown away there, and a shared loan kept the last property's
     # share as its amount instead of the sum (true of every live
     # several-property deal until Dec 2026).
+    await session.flush()
+    # Warnings for the tax rules on tax-exempt bonds, on the whole deal
+    # (FOLLOWUPS 285 slice 10). An output only.
+    await _write_tax_checks(session, deal_uuid, deal_model, projects)
     await session.flush()
 
     return last_summary
@@ -1871,6 +1882,112 @@ async def _reconcile_module_amounts_from_junctions(
             continue
         src["amount"] = str(total_dec)
         module.source = src
+
+
+def _vt(module) -> str:
+    return str(getattr(module, "vehicle_type", None) or "").replace("VehicleType.", "")
+
+
+async def _write_tax_checks(session: AsyncSession, deal_uuid, deal_model, projects: list) -> None:
+    """``source.tax_check_result`` on the deal's first tax-exempt loan
+    (app/engines/tax_checks.py): costs of issuance against 2%, private use
+    against 5%, each property against the residential rental rule, earnings
+    on bond money against the bonds' yield. Removed everywhere when the deal
+    has no tax-exempt loan. Changes nothing else."""
+    modules = list((await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == deal_uuid)
+    )).scalars())
+    exempt = sorted(
+        (m for m in modules if _is_debt_cm(m) and _tax_status(m.source) == "tax_exempt"),
+        key=lambda m: (getattr(m, "stack_position", 0) or 0, str(getattr(m, "label", "") or "").lower()),
+    )
+    holder = exempt[0] if exempt else None
+    for m in modules:
+        if m is not holder and _TAX_RESULT_KEY in (m.source or {}):
+            src = dict(m.source or {})
+            src.pop(_TAX_RESULT_KEY, None)
+            m.source = src
+    if holder is None:
+        return
+
+    project_ids = [p.id for p in projects]
+    lines = list((await session.execute(
+        select(UseLine).where(UseLine.project_id.in_(project_ids))
+    )).scalars())
+    analyses = {
+        o.project_id: o.affordable_analysis
+        for o in (await session.execute(
+            select(OperationalOutputs).where(OperationalOutputs.scenario_id == deal_uuid)
+        )).scalars()
+        if isinstance(o.affordable_analysis, dict)
+    }
+
+    par = costs = discount = ZERO
+    yield_weighted = yield_par = ZERO
+    for m in exempt:
+        amount = _to_decimal((m.source or {}).get("amount") or 0)
+        par += amount
+        for ul in lines:
+            if getattr(ul, "source_capital_module_id", None) != m.id:
+                continue
+            if _is_oid_row(ul, m.id):
+                discount += _to_decimal(ul.amount)
+            elif getattr(ul, "is_auto_finance_cost", False) or (
+                getattr(ul, "label", "") or ""
+            ).endswith(" — Total Finance Costs"):
+                costs += _to_decimal(ul.amount)
+        bond_yield = ((m.source or {}).get("loan_cost") or {}).get("arbitrage_yield_pct")
+        if bond_yield is not None and amount > ZERO:
+            yield_weighted += _to_decimal(bond_yield) * amount
+            yield_par += amount
+    other = sum(
+        (_to_decimal((m.source or {}).get("amount") or 0) for m in modules
+         if m not in exempt and _vt(m) != "float_earnings"),
+        ZERO,
+    )
+
+    new_build = str(getattr(deal_model.project_type, "value", deal_model.project_type) or "") == "new_construction"
+    properties: list = []
+    earning: list[tuple[str, Decimal]] = []
+    for p in projects:
+        own = [ul for ul in lines if ul.project_id == p.id]
+        analysis = analyses.get(p.id) or {}
+        rule = _BUILTIN_AFFORDABLE_RULES.get(str(analysis.get("rule_set") or "")) or {}
+        inputs = p.operational_inputs
+        name = p.name or "Property"
+        properties.append(_TaxPropertyFacts(
+            name=name,
+            new_construction=new_build,
+            acquisition=sum((_to_decimal(ul.amount) for ul in own if ul.cost_category == "acquisition"), ZERO),
+            construction=sum((_to_decimal(ul.amount) for ul in own if ul.cost_category == "hard"), ZERO),
+            units=int(analysis.get("total_units") or getattr(inputs, "unit_count_new", None) or 0),
+            restricted_units=int(analysis.get("exempt_units") or 0),
+            restricted_ami_pct=_to_decimal(rule["ami_pct"]) if rule.get("ami_pct") is not None else None,
+        ))
+        rate = _to_decimal(getattr(inputs, "operation_reserve_earnings_rate_pct", None) or 0)
+        if rate > ZERO:
+            earning.append((f"the operating reserve of {name}", rate))
+    for m in modules:
+        if _vt(m) == "float_earnings":
+            rate = _to_decimal((m.source or {}).get("yield_pct") or 0)
+            if rate > ZERO:
+                earning.append((str(m.label or "Bond money held"), rate))
+
+    facts = next(
+        (f for f in (_read_tax_facts(m.source) for m in exempt) if f.as_dict()),
+        _read_tax_facts(None),
+    )
+    result = _run_tax_checks(
+        facts=facts, tax_exempt_proceeds=par - discount, issuance_costs=costs, other_money=other,
+        properties=properties, earning_rates=earning,
+        bond_yield_pct=(yield_weighted / yield_par) if yield_par > ZERO else None,
+    )
+    src = dict(holder.source or {})
+    if result is None:
+        src.pop(_TAX_RESULT_KEY, None)
+    else:
+        src[_TAX_RESULT_KEY] = result
+    holder.source = src
 
 
 async def _capture_issue_results(

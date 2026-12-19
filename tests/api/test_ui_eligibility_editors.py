@@ -760,6 +760,99 @@ async def test_debt_edit_form_renders_the_limits_across_all_the_loans(
     assert 'data-testid="stack-test-result"' not in html
 
 
+async def test_the_tax_warnings_show_in_the_drawer_and_on_the_sources_table(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 slice 10: the two typed facts save and re-open; after a
+    compute the drawer lists each tax check and the Sources table flags the
+    loan that carries a warning."""
+    from app.models.capital import CapitalModuleProject
+
+    user, deal_model, project, _ = await _seed_scenario(session)
+    result = {
+        "tax_exempt_proceeds": "10000000", "other_money": "50000", "warnings": 2, "passes": False,
+        "checks": [
+            {"key": "issuance_costs", "label": "Costs of issuance paid from tax-exempt bonds",
+             "amount": "450000", "pct": 4.5, "max_pct": 2.0, "allowed": "200000", "over": "250000",
+             "ok": False, "note": "$250,000 is over the 2% the tax-exempt bonds may pay."},
+            {"key": "good_use", "label": "Tax-exempt bond money not used for the charity's own purpose",
+             "amount": "450000", "pct": 4.5, "max_pct": 5.0, "ok": True,
+             "note": "Costs of issuance: within the 5% allowed."},
+            {"key": "residential_rental",
+             "label": "Existing rental housing is set aside for low-income residents",
+             "ok": False, "note": "Not shown for: The Alcoves."},
+            {"key": "earnings", "label": "Earnings on bond money held", "pct": 3.0, "max_pct": None,
+             "ok": None, "note": "The bonds' yield is not worked out for this deal."},
+        ],
+        "properties": [
+            {"property": "The Alcoves", "ok": False, "basis": None, "note": "the deal shows none."},
+            {"property": "The Tower", "ok": True, "basis": "substantial_rehabilitation",
+             "note": "The work on it costs more than the property did."},
+        ],
+    }
+    flagged = _debt_module(deal_model.id, label="Senior bonds", source={
+        "interest_rate_pct": 4.0, "tax_status": "tax_exempt", "tax_check_result": result})
+    clean = _debt_module(deal_model.id, label="Second bonds", stack_position=2, source={
+        "interest_rate_pct": 4.0, "tax_status": "tax_exempt",
+        "tax_check_result": {**result, "warnings": 0, "passes": True}})
+    session.add_all([flagged, clean])
+    session.add_all([CapitalModuleProject(capital_module_id=m.id, project_id=project.id,
+                                          amount=5000000, auto_size=False) for m in (flagged, clean)])
+    await session.commit()
+    flagged_id, model_id = flagged.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        resp = await client.get(f"/ui/models/{model_id}/line-form",
+                                params={"type": "capital_modules", "id": str(flagged_id)})
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer()
+    assert 'data-testid="tax-facts"' in html and 'name="source_tx_private_use_amount"' in html
+    assert 'data-testid="tax-check-result"' in html
+    assert "Tax rules for the tax-exempt bonds (2 warnings)" in html
+    for key in ("issuance_costs", "good_use", "residential_rental", "earnings"):
+        assert f'data-testid="tax-check-{key}"' in html
+    assert "4.50% against 2%" in html and "4.50% against 5%" in html
+    assert ">warning</span>" in html and ">meets it</span>" in html and ">cannot be checked</span>" in html
+    assert "The Alcoves" in html and "The Tower" in html
+    assert "$10,000,000 of tax-exempt bonds and $50,000 of other money" in html
+
+    # The Sources table: a pill on the loan with warnings, none on the clean one.
+    panel = (await client.get(f"/ui/panel/{model_id}?module=sources_uses")).text
+    assert panel.count('data-testid="tax-warning-tag"') >= 1
+    assert "2 tax warnings</span>" in panel and "0 tax warning" not in panel
+
+    # The typed facts save, re-open, and survive a save from a drawer without the section.
+    resp = await client.put(
+        f"/ui/forms/{model_id}/capital-modules/{flagged_id}",
+        data=_debt_put_payload(label="Senior bonds", payments_section="1", source_tax_status="tax_exempt",
+                               source_tx_private_use_amount="250000", source_tx_set_aside="40_60"),
+    )
+    assert resp.status_code in (200, 204), resp.text
+    session.expire_all()
+    src = dict((await session.get(CapitalModule, flagged_id)).source)
+    assert src["tax_checks"] == {"private_use_amount": 250000.0, "set_aside": "40_60"}
+    assert src["tax_check_result"]["warnings"] == 2          # kept until the next compute
+    html = await drawer()
+    assert 'value="250000"' in html and '<option value="40_60" selected>' in html
+    resp = await client.put(f"/ui/forms/{model_id}/capital-modules/{flagged_id}",
+                            data=_debt_put_payload(label="Senior bonds"))
+    assert resp.status_code in (200, 204), resp.text
+    session.expire_all()
+    assert (await session.get(CapitalModule, flagged_id)).source["tax_checks"] == {
+        "private_use_amount": 250000.0, "set_aside": "40_60"}
+    # Blanked in the section: gone.
+    resp = await client.put(
+        f"/ui/forms/{model_id}/capital-modules/{flagged_id}",
+        data=_debt_put_payload(label="Senior bonds", payments_section="1", source_tax_status="tax_exempt"),
+    )
+    assert resp.status_code in (200, 204), resp.text
+    session.expire_all()
+    assert "tax_checks" not in (await session.get(CapitalModule, flagged_id)).source
+
+
 async def test_debt_edit_form_renders_junior_bond_terms(
     client: AsyncClient, session: AsyncSession
 ) -> None:

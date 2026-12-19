@@ -1102,7 +1102,8 @@ average life, duration (`app/engines/loan_cost.py`).
   issuance, so TIC = arbitrage yield there and all finance costs go to the
   all-in TIC; the issue discount is the loan's OID Use.
 - Not built: an earnings-yield cap on reserve earnings (arbitrage
-  restriction feeding §3 reserve earnings).
+  restriction feeding §3 reserve earnings). §2.30 warns when something
+  held earns more than the bonds' yield; it caps nothing.
 - With annual fees (§2.17) the summary adds `all_in_with_fees_pct` (every
   payment and every fee against the cash received) and `total_annual_fees`.
 
@@ -2143,6 +2144,63 @@ enter the loan cost summary.
 backing to permanent)?" (when, the test's three settings, the pay-down
 tick, and after a compute the answer), and "Charged when" on each yearly
 fee. The workbook's Financing Tables sheet states the test.
+
+### 2.30 Tax warnings on tax-exempt bonds (Dec 2026, FOLLOWUPS 285)
+
+**What it is:** warnings, never changes. On a deal with at least one loan
+marked tax exempt (§2.22's mark), each compute measures the deal against
+four federal tax rules for 501(c)(3) housing bonds and stores the answer on
+the first tax-exempt loan in the stack, `source.tax_check_result`. Nothing
+here sizes a loan or moves a dollar: bond counsel decides whether bonds are
+tax exempt, and these checks keep a model from showing a structure counsel
+would reject without saying so. `app/engines/tax_checks.py` (settings and
+arithmetic), `cashflow._write_tax_checks` (reads the deal, runs after the
+by-property results are pooled). No tax-exempt loan: no result, on any loan.
+
+| Check | Rule | What is measured | Warns when |
+|---|---|---|---|
+| Costs of issuance | IRC 147(g): tax-exempt bonds may pay costs of issuance up to **2%** of their proceeds | The tax-exempt loans' "Total Finance Costs" lines over their amounts less any issue discount | What is over 2% is more than the deal's other money |
+| Good use | IRC 145(a): at least 95% of the proceeds go to the charity's own purpose (**5%** may not) | Costs of issuance plus any costs typed as private use, over the same proceeds | What is over 5% is more than the deal's other money |
+| Residential rental | IRC 145(d): bonds may not buy existing rental housing unless it is first used under the issue, substantially rehabilitated, or set aside under IRC 142(d) | Each property, see below | Any property meets none of the three |
+| Earnings on bond money | IRC 148 (arbitrage) | The highest rate anything held earns (an operating reserve's earnings rate, a Found Money source's yield) against the tax-exempt loans' yield (§2.16 arbitrage yield, weighted by amount) | Something earns more than the bonds' yield. Left out when nothing earns; no verdict when the yield is not worked out |
+
+**Other money** = every source that is not a tax-exempt loan (taxable
+loans, equity, grants), Found Money left out. Costs over a limit are
+allowed when other money can pay them; the checks do not trace which dollar
+pays which cost.
+
+**Each property under the residential rental rule**, first that applies:
+
+1. The deal is new construction: first used under these bonds.
+2. Its construction costs (hard-cost lines) are more than what was paid for
+   it (acquisition lines): substantially rehabilitated, the way IRC
+   145(d)(4) borrows the test of 47(c)(1)(B). The two-year window for the
+   work is stated in the note, not tested.
+3. Nothing is paid for an existing building and there are construction
+   costs: first use.
+4. Its affordable plan (§4, the property tax exemption overlay) restricts
+   enough homes: **20% at 50%** of area median income or **40% at 60%**.
+5. A set-aside is typed on a tax-exempt loan (`source.tax_checks.set_aside`,
+   `"20_50"` or `"40_60"`): taken as stated, for every property.
+6. Otherwise a warning that names the property.
+
+**Typed facts** (`source.tax_checks` on a tax-exempt loan; the first loan
+that has any is read): `private_use_amount` (costs that are not the
+charity's own use, such as space let to a business) and `set_aside`. A
+lender preset and a saved template keep the set-aside and drop the dollar
+figure; neither keeps the result.
+
+**Limits:** a loan has one financing-cost figure (§2.16), so all of it is
+counted as costs of issuance; a taxable loan's own costs are not netted out
+of other money; Rev. Proc. 96-32's safe harbor (75% of homes at 80% of area
+median income) is not tested; the earnings check compares rates and does
+not compute a rebate.
+
+**In the app:** debt drawer → "Limits across all the loans together": the
+two typed facts on any loan, and on the loan that holds the result a table
+of the checks with each property under the residential rental rule. The
+Sources table shows a red "N tax warnings" pill on that loan. The
+workbook's Financing Tables sheet states the same table.
 
 ---
 

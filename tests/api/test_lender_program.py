@@ -33,6 +33,8 @@ SOURCE = {
     "refi_test": {"at_year": 10, "rate_pct": 7.0, "added_tax_annual": 185000.0},
     "stack_tests": {"taxable_share_max_pct": 25.0, "combined_ltv_max_pct": 100.0},
     "tax_status": "tax_exempt", "financing_group": "Agency",
+    "tax_checks": {"private_use_amount": 250000.0, "set_aside": "40_60"},
+    "tax_check_result": {"warnings": 1},
     "reserve_fund": {"months": 6.0, "amount": 428625.0},
     "conversion": {"at": "operation_stabilized", "dscr_min": 1.25, "pay_down": True},
     # Engine output from this deal's last compute:
@@ -67,6 +69,8 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
         # The limits across all the loans and the loan's two marks travel.
         "stack_tests": {"taxable_share_max_pct": 25.0, "combined_ltv_max_pct": 100.0},
         "tax_status": "tax_exempt", "financing_group": "Agency",
+        # The set-aside the program commits to travels; this deal's dollars and warnings do not.
+        "tax_checks": {"set_aside": "40_60"},
         # The loan's reserve fund rule travels; this deal's dollar figure does not.
         "reserve_fund": {"months": 6.0},
         # When the loan converts and how it is tested then travel; the answer does not.
@@ -84,7 +88,8 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
     assert program_summary({"interest_rate_pct": 6}) == []
     # A loan whose only sizing setting was the appraisal leaves no block behind.
     only_value, _c, _e = program_from_loan(
-        {"sizing_tests": {"appraised_value": 1.0}, "reserve_fund": {"amount": 428625.0}}, None, None)
+        {"sizing_tests": {"appraised_value": 1.0}, "reserve_fund": {"amount": 428625.0},
+         "tax_checks": {"private_use_amount": 5.0}}, None, None)
     assert only_value == {}
 
 

@@ -193,6 +193,18 @@ async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
         ScenarioSnapshot.scenario_id == b["model_id"]))).scalars().all()
     assert snaps
 
+    # Slice 10: every bond here is tax exempt and the owner puts in nothing,
+    # so the costs of issuance over 2% have no other money to pay them: one
+    # warning, on the first tax-exempt loan. A new building is first used
+    # under the bonds, so the residential rental rule is met.
+    tax = senior["tax_check_result"]
+    assert "tax_check_result" not in junior
+    by_key = {c["key"]: c for c in tax["checks"]}
+    assert by_key["issuance_costs"]["ok"] is False and by_key["issuance_costs"]["pct"] > 2
+    assert D(tax["other_money"]) == 0 and tax["warnings"] == 1 and tax["passes"] is False
+    assert by_key["residential_rental"]["ok"] is True
+    assert [p["basis"] for p in tax["properties"]] == ["first_use"]
+
 
 @pytest.mark.asyncio
 async def test_a_second_calculate_settles_and_a_stricter_lender_is_paid_down(

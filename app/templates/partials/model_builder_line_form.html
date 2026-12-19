@@ -1607,7 +1607,9 @@ function ulTimingChanged(val) {
   {# Checks across all the loans together (FOLLOWUPS 285 slice 6). An output only. #}
   {%- set _sk = src.get('stack_tests') if src.get('stack_tests') is mapping else {} -%}
   {%- set _skr = src.get('stack_test_result') if src.get('stack_test_result') is mapping else none -%}
-  {%- set _sk_on = _sk or src.get('tax_status') or src.get('financing_group') -%}
+  {%- set _sk_on = _sk or src.get('tax_status') or src.get('financing_group') or src.get('tax_checks') -%}
+  {%- set _tx = src.get('tax_checks') if src.get('tax_checks') is mapping else {} -%}
+  {%- set _txr = src.get('tax_check_result') if src.get('tax_check_result') is mapping else none -%}
   <div class="form-row" data-testid="stack-tests-row">
     <div class="form-field">
       <details {% if _sk_on %}open{% endif %}>
@@ -1636,6 +1638,19 @@ function ulTimingChanged(val) {
           {{ _sk_in('combined_dscr_min', 'Coverage counting every scheduled loan, at least', 'e.g. 1.10') }}
           {{ _sk_in('combined_ltv_max_pct', 'Every scheduled loan over the value, at most (%)', 'e.g. 100') }}
         </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:6px" data-testid="tax-facts">
+          <label style="font-size:13px">Costs that are not the charity's own use ($)
+            <input class="form-input" type="number" name="source_tx_private_use_amount" step="1" min="0"
+                   data-testid="tx-private-use" value="{{ _tx.get('private_use_amount') | int if _tx.get('private_use_amount') is not none else '' }}" placeholder="e.g. space let to a business">
+          </label>
+          <label style="font-size:13px">Homes set aside for low-income residents
+            <select class="form-select" name="source_tx_set_aside" data-testid="tx-set-aside">
+              <option value="" {% if not _tx.get('set_aside') %}selected{% endif %}>— not stated —</option>
+              <option value="20_50" {% if _tx.get('set_aside') == '20_50' %}selected{% endif %}>20% of the homes at 50% of area income</option>
+              <option value="40_60" {% if _tx.get('set_aside') == '40_60' %}selected{% endif %}>40% of the homes at 60% of area income</option>
+            </select>
+          </label>
+        </div>
         <div class="form-hint">Checks, not changes. Give the same financing name to the loans one lender makes together: the taxable share is measured inside that financing. Coverage and loan-to-value then count every loan with a scheduled payment. Loans paid from leftover cash are listed but not tested. Leave the three limits blank for no check.</div>
         {% if _skr %}
         {%- set _sk_roles = {'tested': 'this loan', 'group': 'same financing', 'scheduled': 'scheduled payment', 'leftover_cash': 'paid from leftover cash'} -%}
@@ -1660,6 +1675,23 @@ function ulTimingChanged(val) {
           {% endif %}
         </table>
         <div class="form-hint">From the last compute. A loan the lender tests on a paying-down payment is counted at that payment; any other at its highest yearly payment.</div>
+        {% endif %}
+        {% if _txr %}
+        {%- macro _tx_verdict(ok) %}{% if ok is sameas true %}<span style="color:var(--success, #15803d)">meets it</span>{% elif ok is sameas false %}<span style="color:var(--danger, #b91c1c);font-weight:600">warning</span>{% else %}<span style="color:var(--text-muted)">cannot be checked</span>{% endif %}{% endmacro -%}
+        <div class="form-label" style="margin-top:10px">Tax rules for the tax-exempt bonds{% if _txr.get('warnings') %} ({{ _txr.get('warnings') }} warning{{ 's' if _txr.get('warnings') != 1 else '' }}){% endif %}</div>
+        <table data-testid="tax-check-result" style="font-size:13px;margin-top:4px;border-collapse:collapse">
+          {% for c in _txr.get('checks') or [] %}
+          <tr data-testid="tax-check-{{ c.get('key') }}"><td style="padding:1px 16px 1px 0">{{ c.get('label') }}</td><td style="text-align:right;padding-right:16px;white-space:nowrap">{% if c.get('pct') is not none %}{{ '%.2f' | format(c.get('pct')) }}%{% if c.get('max_pct') is not none %} against {{ '%g' | format(c.get('max_pct')) }}%{% endif %}{% endif %}</td><td style="white-space:nowrap">{{ _tx_verdict(c.get('ok')) }}</td></tr>
+          <tr><td colspan="3" class="form-hint" style="padding:0 0 4px 0">{{ c.get('note') }}</td></tr>
+          {% if c.get('key') == 'residential_rental' %}
+          {% for pr in _txr.get('properties') or [] %}
+          <tr><td style="padding:1px 16px 1px 12px">{{ pr.get('property') }}</td><td></td><td style="white-space:nowrap">{{ _tx_verdict(pr.get('ok')) }}</td></tr>
+          <tr><td colspan="3" class="form-hint" style="padding:0 0 4px 12px">{{ pr.get('note') }}</td></tr>
+          {% endfor %}
+          {% endif %}
+          {% endfor %}
+        </table>
+        <div class="form-hint">From the last compute, for the whole deal: {{ (_txr.get('tax_exempt_proceeds') or 0) | float | currency }} of tax-exempt bonds and {{ (_txr.get('other_money') or 0) | float | currency }} of other money. Warnings only: nothing here changes a number, and bond counsel decides. A loan has one financing-cost figure here, so all of it is counted as costs of issuance.</div>
         {% endif %}
       </details>
     </div>

@@ -282,6 +282,13 @@ def test_stack_test_fields() -> None:
     assert parse_stack_tests_form(FormData([
         ("source_tax_status", "municipal"), ("source_financing_group", "Agency"),
     ])) == {"financing_group": "Agency"}
+    # Slice 10: the two typed facts for the tax warnings. Blank or unknown = not stored.
+    assert parse_stack_tests_form(FormData([
+        ("source_tx_private_use_amount", "$250,000"), ("source_tx_set_aside", "40_60"),
+    ])) == {"tax_checks": {"private_use_amount": 250000.0, "set_aside": "40_60"}}
+    assert parse_stack_tests_form(FormData([
+        ("source_tx_private_use_amount", "0"), ("source_tx_set_aside", "30_70"),
+    ])) == {}
 
 
 def test_amount_mode_fields() -> None:

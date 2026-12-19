@@ -54,7 +54,7 @@ _BOLD = Font(name="Calibri", size=10, bold=True)
 #: Result keys on a loan that only a lender program or a bond structure writes.
 _LOAN_RESULT_KEYS = (
     "sizing_summary", "coverage_by_year", "stack_test_result", "refi_test_result", "issue_summary",
-    "conversion_result",
+    "conversion_result", "tax_check_result",
 )
 _LOAN_SETTING_KEYS = (
     "leftover_cash", "reserve_fund", "annual_fees", "stack_tests", "refi_test", "conversion",
@@ -251,6 +251,25 @@ def _verdict(ok: Any) -> str:
     return "" if ok is None else ("Meets it" if ok else "Does not meet it")
 
 
+def _tax_rules(w: _Writer, loan: Any) -> None:
+    t = (loan.source or {}).get("tax_check_result")
+    if not isinstance(t, dict):
+        return
+    w.section("Tax rules for the tax-exempt bonds (warnings; bond counsel decides)", 4)
+    w.line("Tax-exempt bond proceeds", [_num(t.get("tax_exempt_proceeds"))])
+    w.line("Other money in the deal (taxable loans, equity, grants)", [_num(t.get("other_money"))])
+    w.header(["Check", "The deal", "The limit", "", "What it means"])
+    for c in t.get("checks") or []:
+        w.line(c.get("label") or "", [
+            _num(c.get("pct")), _num(c.get("max_pct")),
+            "" if c.get("ok") is None else ("Meets it" if c.get("ok") else "Warning"), c.get("note") or "",
+        ], fmts=[_PCT, _PCT, None, None])
+    for p in t.get("properties") or []:
+        w.line(f"   {p.get('property')}", [
+            None, None, "" if p.get("ok") is None else ("Meets it" if p.get("ok") else "Warning"), p.get("note") or "",
+        ])
+
+
 def _limits(w: _Writer, loan: Any) -> None:
     t = (loan.source or {}).get("stack_test_result")
     if not isinstance(t, dict):
@@ -398,6 +417,7 @@ def build_financing_tables(ws: Worksheet, ctx: dict) -> None:
         _coverage_by_loan_year(w, loan)
         _by_property(w, loan)
         _limits(w, loan)
+        _tax_rules(w, loan)
         _refinance(w, loan)
         _conversion(w, loan)
     if yearly:
