@@ -590,7 +590,7 @@ AFTER THAT, in order:
      number to round (a loan covering all but a few dollars of the costs).
      Not caused by variable rate; any such deal could hit it. The return is
      now left blank there.
-   - Offered to Steph 12-18 after slice 10, none chosen yet: (a) a
+   - STEPH 12-18 (eighth question) picked (d), IN PROGRESS. Offered after slice 10: (a) a
      ready-made variable-rate bond template with Freddie's placeholder
      numbers; (b) the contractor variant of the four-building deal; (c) the
      OM broker email (item 268); (d) variable-rate refinements (the escrow
