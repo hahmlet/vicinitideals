@@ -748,7 +748,10 @@ AFTER THAT, in order:
    ready-made variable-rate bond template; (c) letting one building's
    extra money pass to the others in a pooled deal.
    STEPH 12-19 (eleventh question) picked (c), "Pass extra money between
-   buildings": BUILT 12-19 (ff580b0bf), release in progress.
+   buildings": LIVE 12-19 (ff580b0bf, pushed c914a1d76; gate 3,374 app +
+   13,372 flats; smoke; prod E2E 15/15 after a test-only fix: the seeded
+   E2E deal's loans fill their own gaps with no lender test, so nothing
+   needs to move there; movement is proven by the engine tests).
    FINANCIAL_MODEL 2.32. A set-amount loan marked
    `source.pass_extra = {"from": <property>}` keeps on its home property
    only what that property still needs (its app-sized loans counted at
