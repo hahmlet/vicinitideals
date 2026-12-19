@@ -155,6 +155,18 @@ async def test_new_deal_with_the_template_builds_a_forward_bond_deal(
     cash_out = sum(-D(str(r.net_cash_flow)) for r in rows if D(str(r.net_cash_flow)) < 0)
     assert abs(cash_out - sum(uses.values())) < 3, (cash_out, sum(uses.values()), aside, held)
 
+    # All of that interest is set aside: the months of lease-up the rent
+    # cannot cover the loan payment are in the lease-up reserve (with the
+    # operating costs it always held), which those months draw on. What
+    # they do not use is held and handed back.
+    assert abs(aside[0][1] - uses["Interest Reserve"]) < 3
+    short = sum(-D(str(r.net_cash_flow)) for r in rows[first["lease_up"]:first["stabilized"]]
+                if D(str(r.net_cash_flow)) < 0)
+    unused = sum(D(str(i.net_amount)) for i in b["items"]
+                 if i.label == "Operating Deficit Reserve \u2014 unused part held")
+    assert short > 100000 and abs(uses["Operating Deficit Reserve"] - unused - short) < 3
+    assert unused < uses["Operating Deficit Reserve"] * D("0.03")
+
     # The junior bonds are issued at closing too and raise two years of their
     # own interest, which pays it while the building goes up and leases:
     # they take no cash for interest in those months, and nothing comes back

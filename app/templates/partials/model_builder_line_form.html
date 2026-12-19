@@ -1105,8 +1105,9 @@ function ulTimingChanged(val) {
       <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">
         <input type="checkbox" name="source_reserve_returned_at_payoff" value="1" data-testid="reserve-returned"
                {% if src.get('reserve_returned_at_payoff') %}checked{% endif %}>
-        This loan is issued in full at closing (bonds): the operating reserve is held with it and handed back when the loan is paid off (sale or refinance), interest paid from the budget is set aside in cash at closing, lease-up rent is not swept to principal, and a loan paid from leftover cash is charged interest on its whole amount from the start
+        This loan is issued in full at closing (bonds)
       </label>
+      <div class="form-hint">With this ticked on any loan of a property: the operating reserve is held and handed back when this loan is paid off (sale or refinance); interest paid from the budget is set aside in cash at closing; lease-up rent is not swept to principal; and the lease-up reserve also covers the loan payments rent cannot (what it does not use is handed back). On a loan paid from leftover cash, interest is charged on the whole amount from the start.</div>
       {# This loan's own reserve fund (FOLLOWUPS 290). #}
       {%- set _rf = src.get('reserve_fund') if src.get('reserve_fund') is mapping else {} -%}
       <details data-testid="reserve-fund-row" style="margin-top:8px" {% if _rf %}open{% endif %}>

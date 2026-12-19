@@ -835,12 +835,7 @@ async def _compute_project_cashflow(
 
     # Identify modules with a carry schedule so they can be excluded from the
     # two-phase DS constants and handled per-period instead.
-    _schedule_module_ids: set = set()
-    for _scm in capital_modules:
-        if _is_debt_cm(_scm) and (
-            _effective_carry_schedule(_scm) or _changes_part_way(_scm)
-        ):
-            _schedule_module_ids.add(_scm.id)
+    _schedule_module_ids = _schedule_loan_ids(capital_modules)
 
     construction_debt_monthly = _sum_debt_service(
         capital_modules, is_construction=True, exclude_ids=_schedule_module_ids
@@ -850,38 +845,9 @@ async def _compute_project_cashflow(
     )
 
     # Pre-compute per-absolute-month DS for schedule-based modules.
-    _total_months = sum(p.months for p in phases)
-    _schedule_period_ds: dict[int, Decimal] = {}
-    for _scm in capital_modules:
-        if _scm.id not in _schedule_module_ids:
-            continue
-        if _has_custom_payments(_scm.carry or {}) or _changes_part_way(_scm):
-            # Custom payment calendar / amortization shape, a loan replaced
-            # when its lender's commitment ends, or one paid down when it
-            # converts: lay the loan out month by month (lumpy payments,
-            # rounded principal, the pay-down, the new loan, payoff).
-            for _abs_m, _ds in _custom_payment_schedule_ds(
-                _scm, phases, _milestone_month_map, _total_months
-            ).items():
-                _schedule_period_ds[_abs_m] = _schedule_period_ds.get(_abs_m, ZERO) + _ds
-            continue
-        _scm_carry = _scm.carry or {}
-        _scm_schedule = _scm_carry.get("schedule", [])
-        _scm_principal = Decimal(str((_scm.source or {}).get("amount") or 0))
-        _scm_base_rate = (_scm.source or {}).get("interest_rate_pct")
-        _scm_base_amort = (_scm.source or {}).get("amort_term_years")
-        _scm_start_abs = _loan_start_abs_month(_scm, phases)
-        _scm_resolved = _resolve_carry_schedule(_scm_schedule, _milestone_month_map, _scm_start_abs)
-        for _abs_m in range(_total_months):
-            _loan_m = _abs_m - _scm_start_abs
-            if _loan_m < 0:
-                continue
-            _active_phase = _carry_for_loan_month(_scm_resolved, _loan_m)
-            _ds = _period_ds_from_schedule_phase(
-                _active_phase, _scm_principal, _scm_base_rate, _scm_base_amort
-            )
-            if _ds:
-                _schedule_period_ds[_abs_m] = _schedule_period_ds.get(_abs_m, ZERO) + _ds
+    _schedule_period_ds = _schedule_ds_by_month(
+        capital_modules, _schedule_module_ids, phases, _milestone_month_map
+    )
 
     # Annual fees charged on loan balances (FOLLOWUPS 285): paid with debt
     # service in the months each loan makes payments. Empty for a deal whose
@@ -2693,8 +2659,21 @@ def _hold_reserve_until_payoff(
         deal_uuid, holder, capital_modules, use_lines, cash_flow_rows,
         net_cash_flow_series, line_item_rows, phases, never,
     )
-    _set_aside_prefunded_interest(
+    aside = _set_aside_prefunded_interest(
         deal_uuid, use_lines, cash_flow_rows, net_cash_flow_series, line_item_rows, never - held,
+    )
+    # The lease-up reserve is sized from the lease-up curve at today's rents;
+    # the months themselves carry growth, so a little of it can go undrawn.
+    # That part is held and handed back like the operating reserve.
+    lease_up = sum(
+        (_to_decimal(ul.amount) for ul in use_lines
+         if getattr(ul, "label", "") == "Operating Deficit Reserve"),
+        ZERO,
+    )
+    _book_held(
+        deal_uuid, holder, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows,
+        phases, _q(min(lease_up, never - held - aside)),
+        "Operating Deficit Reserve — unused part held", "Operating Deficit Reserve — unused part handed back",
     )
     return held
 
@@ -2756,7 +2735,20 @@ def _hold_operating_reserve(
          if getattr(ul, "label", "") == "Operating Reserve"),
         ZERO,
     )
-    held = _q(min(reserve, never))
+    return _book_held(
+        deal_uuid, holder, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows,
+        phases, _q(min(reserve, never)),
+        "Operating Reserve — deposit held", "Operating Reserve — handed back",
+    )
+
+
+def _book_held(
+    deal_uuid, holder, capital_modules: list, cash_flow_rows: list, net_cash_flow_series: list,
+    line_item_rows: list, phases: list | None, held: Decimal, deposit_label: str, return_label: str,
+) -> Decimal:
+    """Book ``held`` going out in the first month and coming back in the
+    month ``holder`` is paid off. Returns the amount, zero when under $1
+    or when the two months are the same."""
     if held < ONE:
         return ZERO
     first = cash_flow_rows[0]
@@ -2764,8 +2756,8 @@ def _hold_operating_reserve(
     if last is first:
         return ZERO
     for row, sign, label, direction in (
-        (first, -1, "Operating Reserve — deposit held", "outflow"),
-        (last, 1, "Operating Reserve — handed back", "inflow"),
+        (first, -1, deposit_label, "outflow"),
+        (last, 1, return_label, "inflow"),
     ):
         row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + sign * held)
         idx = cash_flow_rows.index(row)
@@ -4161,13 +4153,110 @@ def _estimate_stabilized_noi_monthly(
     return _q(gross_revenue - operating_expenses)
 
 
+def _schedule_loan_ids(capital_modules: list) -> set:
+    """Loans laid out month by month (a typed payment schedule, or one that
+    changes part-way), not by the two-phase payment constants."""
+    return {
+        m.id for m in capital_modules
+        if _is_debt_cm(m) and (_effective_carry_schedule(m) or _changes_part_way(m))
+    }
+
+
+def _schedule_ds_by_month(
+    capital_modules: list, schedule_ids: set, phases: list, milestone_month_map: dict,
+) -> dict[int, Decimal]:
+    """``{absolute month: debt service}`` for the schedule-based loans, on
+    their amounts as they stand."""
+    total_months = sum(p.months for p in phases)
+    out: dict[int, Decimal] = {}
+    for m in capital_modules:
+        if m.id not in schedule_ids:
+            continue
+        if _has_custom_payments(m.carry or {}) or _changes_part_way(m):
+            # Custom payment calendar / amortization shape, a loan replaced
+            # when its lender's commitment ends, or one paid down when it
+            # converts: lay the loan out month by month (lumpy payments,
+            # rounded principal, the pay-down, the new loan, payoff).
+            for abs_m, ds in _custom_payment_schedule_ds(
+                m, phases, milestone_month_map, total_months
+            ).items():
+                out[abs_m] = out.get(abs_m, ZERO) + ds
+            continue
+        src = m.source or {}
+        principal = Decimal(str(src.get("amount") or 0))
+        start_abs = _loan_start_abs_month(m, phases)
+        resolved = _resolve_carry_schedule(
+            (m.carry or {}).get("schedule", []), milestone_month_map, start_abs)
+        for abs_m in range(total_months):
+            loan_m = abs_m - start_abs
+            if loan_m < 0:
+                continue
+            ds = _period_ds_from_schedule_phase(
+                _carry_for_loan_month(resolved, loan_m), principal,
+                src.get("interest_rate_pct"), src.get("amort_term_years"),
+            )
+            if ds:
+                out[abs_m] = out.get(abs_m, ZERO) + ds
+    return out
+
+
+def _lease_up_loan_payments(capital_modules: list, phases: list, milestone_month_map: dict) -> list[Decimal]:
+    """What the schedule-based loans are paid in each lease-up month
+    (payments and yearly fees), on their amounts as they stand: the months
+    their interest is not paid from the budget. One entry per lease-up month."""
+    start = sum(
+        p.months for p in phases
+        if _PERIOD_TYPE_RANK.get(p.period_type, 99) < _PERIOD_TYPE_RANK.get(PeriodType.lease_up, 99)
+    )
+    months = sum(p.months for p in phases if p.period_type == PeriodType.lease_up)
+    ds = _schedule_ds_by_month(
+        capital_modules, _schedule_loan_ids(capital_modules), phases, milestone_month_map)
+    fees = _loan_fee_items_by_month(capital_modules, phases, milestone_month_map)
+    return [
+        _q(ds.get(start + k, ZERO) + sum((a for _l, a in fees.get(start + k, ())), ZERO))
+        for k in range(months)
+    ]
+
+
+async def _write_odr_line(
+    session: AsyncSession, use_lines: list, project_id, amount: Decimal, notes: str,
+) -> None:
+    """Keep the one "Operating Deficit Reserve" cost line at ``amount``
+    (created when there is something to hold and no line yet)."""
+    for ul in use_lines:
+        if getattr(ul, "label", "") == "Operating Deficit Reserve":
+            ul.amount = amount
+            ul.notes = notes
+            ul.cost_category = "soft"
+            session.add(ul)
+            return
+    if project_id and amount > ZERO:
+        new_odr = UseLine(
+            project_id=project_id,
+            label="Operating Deficit Reserve",
+            phase="lease_up",
+            amount=amount,
+            timing_type="first_day",
+            cost_category="soft",
+            dev_fee_basis_bucket="operating_deficit_reserve",
+            notes=notes,
+        )
+        session.add(new_odr)
+        use_lines.append(new_odr)
+
+
 def _odr_pool(
     streams: list,
     expense_lines: list,
     inputs: "OperationalInputs",
     lease_up_months: int,
+    loan_payments: list[Decimal] | None = None,
 ) -> Decimal:
     """Operating Deficit Reserve — Σ max(OpEx_k − LUR_k, 0) across lease-up.
+
+    ``loan_payments`` (one per lease-up month; bond deals only, see
+    ``_lease_up_loan_payments``) adds the loan payment due that month to the
+    month's costs: Σ max(OpEx_k + payment_k − LUR_k, 0).
 
     Spec §3.2: ODR funds the gap between operating cost and effective rent
     while the property absorbs from initial → stabilized occupancy. Sizes
@@ -4255,6 +4344,8 @@ def _odr_pool(
             opex_k += _q(monthly * scale)
 
         deficit = opex_k - income_k
+        if loan_payments is not None and k < len(loan_payments):
+            deficit += loan_payments[k]
         if deficit > ZERO:
             pool += deficit
 
@@ -6592,28 +6683,7 @@ async def _auto_size_debt_modules(
         if lease_up_months > 0
         else "Auto-cleared: no lease-up phase in timeline"
     )
-    odr_found = False
-    for ul in use_lines:
-        if getattr(ul, "label", "") == "Operating Deficit Reserve":
-            ul.amount = _odr_amount
-            ul.notes = _odr_notes
-            ul.cost_category = "soft"
-            session.add(ul)
-            odr_found = True
-            break
-    if not odr_found and project_id and _odr_amount > ZERO:
-        new_odr = UseLine(
-            project_id=project_id,
-            label="Operating Deficit Reserve",
-            phase="lease_up",
-            amount=_odr_amount,
-            timing_type="first_day",
-            cost_category="soft",
-            dev_fee_basis_bucket="operating_deficit_reserve",
-            notes=_odr_notes,
-        )
-        session.add(new_odr)
-        use_lines.append(new_odr)
+    await _write_odr_line(session, use_lines, project_id, _odr_amount, _odr_notes)
 
     # Merge Lease-Up Reserve into Interest Reserve: perm DS shortfall during lease-up
     # is pre-stabilization carry, same as construction IR.  Add to total_constr_io so
@@ -6928,6 +6998,22 @@ async def _auto_size_debt_modules(
     await _write_reserve_fund_lines(session, capital_modules, use_lines, project_id, phases)
     # And a converting loan's fees for its pre-funded months (area 10).
     await _write_prefunded_fee_lines(session, capital_modules, use_lines, project_id, phases)
+
+    # Bonds issued in full at closing (a loan marked reserve_returned_at_payoff):
+    # the lease-up reserve also holds the loan payments rent cannot cover in
+    # the months interest is no longer paid from the budget. The loans with
+    # payments are sized by now; the loans that fill the gap come next.
+    if lease_up_months > 0 and _reserve_holding_loan(capital_modules) is not None:
+        _odr_with_loans = _odr_pool(
+            streams, expense_lines, inputs, lease_up_months,
+            _lease_up_loan_payments(capital_modules, phases, _milestone_month_map),
+        )
+        if _odr_with_loans > _odr_amount:
+            await _write_odr_line(
+                session, use_lines, project_id, _odr_with_loans,
+                f"Auto-computed: Σ max(OpEx + loan payments − LUR, 0) over {lease_up_months} "
+                "lease-up months (bonds issued at closing)",
+            )
 
     # A junior loan paid from leftover cash that the engine sizes takes what
     # the costs still need after every other source, ahead of equity

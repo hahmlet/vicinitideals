@@ -1815,16 +1815,21 @@ against the sketch. Its module note lists what matches and what differs.
 Its last test adds the fourth building of `12-cdco-v6-plus-p4.md` (68 new
 units on a second forward commitment) and matches that sketch too.
 
-**Known gap: lease-up months a loan payment is not covered.** When a loan's
+**Lease-up months a loan payment is not covered (Dec 2026).** When a loan's
 interest is paid from the budget only until lease-up starts, the first
-lease-up months can earn less than the payment. The cash flow shows the
-shortfall and the waterfall draws it from sources not yet drawn in full;
-`_set_aside_prefunded_interest` leaves that much of the pre-funded interest
-un-set-aside (its `room`) so the sources still equal the uses. No cost line
-is sized for those months (the Operating Deficit Reserve is operating costs
-less rent, without the loan payment), so the deal is short by the shortfall
-without saying so: about $142,000 on the Tower and $161,000 on P4 in the
-rebuild. Not fixed yet (FOLLOWUPS 285).
+lease-up months can earn less than the payment. With no loan marked,
+unchanged: the cash flow shows the shortfall, the waterfall draws it from
+sources not yet drawn in full, and no cost line is sized for those months
+(the Operating Deficit Reserve is operating costs less rent). With a loan
+marked on the property, the same reserve also holds the loan payments rent
+cannot cover (see "Operating Deficit Reserve", bond deals), the loans that
+fill the gap raise it, the short months draw on it, and all of the
+pre-funded interest is set aside. The rebuild: $101,532 on the Tower
+against $101,596 of short months, $163,082 on P4 against $161,317; the
+$1,764 P4 does not use is held and handed back ("Operating Deficit Reserve
+- unused part held / handed back", in the first month and the month the
+marked loan is paid off). Steph 12-18: enhance the lease-up reserve math
+that exists, do not start over.
 
 **In the app:** debt drawer → Amount → "This loan is issued in full at
 closing (bonds)...". Presets and templates keep it; the bond templates
@@ -2221,6 +2226,27 @@ both a **larger** ODR amount AND a **later** ODR end month. ODR is
 not a fixed `R × month` rectangle; it is a curve-driven integral.
 A scenario without a Lease-Up phase skips ODR entirely (acquisition
 deals, turnkey rentals).
+
+**Bond deals: loan payments too (Dec 2026, FOLLOWUPS 285).** With a loan
+on the property marked as issued in full at closing
+(`source.reserve_returned_at_payoff`, 2.27), the reserve is
+
+```
+ODR = Σ_m in lease_up_window  max(OpEx(m) + loan payments(m) − LUR(m), 0)
+```
+
+`loan payments(m)` = what the schedule-based loans are paid that month,
+payments and yearly fees (`_lease_up_loan_payments`, from the same
+`_schedule_ds_by_month` and `_loan_fee_items_by_month` the cash flow
+uses): zero in a month whose interest is paid from the budget. It is
+measured after the loans with payments are sized and before the loans
+that fill the gap, so those raise it in the same pass. The first sizing of
+the pass still uses the operating-costs-only figure, so a loan sized to
+fill the gap (not by its lender's tests) does not grow for it. No loan
+marked, or no payments in lease-up: the formula above, unchanged. The
+reserve is priced at today's rents and costs while the months carry
+growth, so it can differ from what the months draw by a percent or two;
+what is not drawn is held and handed back (2.27).
 
 **Excess at window end.** Any unused ODR balance at Stabilization
 sweeps to principal — same plumbing as the LUR sweep (§6.5).

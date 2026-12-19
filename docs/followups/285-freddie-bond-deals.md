@@ -607,10 +607,10 @@ AFTER THAT, in order:
    a year of junior interest $567,177 ($565,000), year 3 leftover cash
    $509,556 ($506K), year 3 coverage on all debt 1.28x (1.28x), ten
    years $6.71M ($6.5M). No engine change was needed.
-   FOUND, NOT FIXED (f): year 2 leftover cash is $263,504 against the
+   FOUND (f), then FIXED (below): year 2 leftover cash is $263,504 against the
    sketch's $133K. In the months a property in lease-up cannot cover its
-   senior payment (P4 $161,317 in year 2; the Tower about $142,000 in
-   year 1) the engine meets the shortfall from bond money not yet drawn:
+   senior payment (P4 $161,317 in year 2; the Tower $101,596 in
+   year 1) the engine met the shortfall from bond money not yet drawn:
    `_set_aside_prefunded_interest` holds back that much of the interest
    raised (its `room`), so sources still equal uses, but no cost line is
    sized for those months (the Operating Deficit Reserve is operating
@@ -620,7 +620,22 @@ AFTER THAT, in order:
    include the loan payments rent cannot cover, and set the whole
    pre-funded interest aside. It applies to the live new-construction
    template too (one property: the shortfall has no other cash to come
-   from). Offered to Steph 12-18.
+   from). Offered to Steph 12-18. STEPH 12-18 (sixth question, typed):
+   "We should already have lease up reserve math. I want to make sure,
+   you're looking for what pre-exists and you're enhancing it rather than
+   starting over, right?" - yes: BUILT 12-18, not yet released, as an
+   extension of the existing Operating Deficit Reserve (`_odr_pool` gets
+   the month's loan payments; same cost line, same curve math), only
+   with a loan marked as issued at closing. Unused part held and handed
+   back. (The older `_lease_up_carry` heuristic, a third of stabilized
+   NOI against the gap-fill loan's payments, is untouched: it is skipped
+   for a loan whose interest is pre-funded and was slated for removal by
+   the reserves spec.) Rebuild after it: junior $4,078,500 / $8,337,032
+   (sketch $4.0M / $8.05M), all sources $17,983,398 / $32,366,751, the
+   Tower's first-year carry $260,055 (sketch $250,000), three-building
+   years 2 / 3 / 5 / 10 leftover cash $374K / $419K / $506K / $747K
+   (sketch $379K / $421K / $507K / $748K). FINANCIAL_MODEL 2.27 and
+   "Operating Deficit Reserve".
    STILL OPEN: (c) The
    site sizes on income at closing; the sketch sized the Alcoves on next
    year's (about 4% more senior): which year the lender uses is a lender

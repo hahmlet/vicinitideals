@@ -236,6 +236,26 @@ def test_odr_income_at_or_above_opex_returns_zero():
 
 
 @pytest.mark.unit
+def test_odr_with_loan_payments_holds_what_rent_cannot_cover():
+    """Bond deals: the month's loan payment joins its operating costs, and
+    the reserve holds what rent does not cover of the two together."""
+    no_rent = dict(streams=[], expense_lines=[_odr_opex(120000)],          # $10k / mo
+                   inputs=_odr_inputs(initial_occupancy_pct=0.0), lease_up_months=12)
+    assert _odr_pool(**no_rent, loan_payments=[Decimal("5000")] * 12) == Decimal("180000.000000")
+    # None (the default) and an all-zero list are the reserve as it always was.
+    assert _odr_pool(**no_rent, loan_payments=None) == Decimal("120000.000000")
+    assert _odr_pool(**no_rent, loan_payments=[ZERO] * 12) == Decimal("120000.000000")
+    # Fewer payments than months: the months beyond them have none.
+    assert _odr_pool(**no_rent, loan_payments=[Decimal("5000")] * 3) == Decimal("135000.000000")
+
+    # Rent of $19k covers the $10k of costs, but not a $12k payment on top.
+    leased = dict(streams=[_odr_stream(2000, 10)], expense_lines=[_odr_opex(120000)],
+                  inputs=_odr_inputs(initial_occupancy_pct=95.0), lease_up_months=12)
+    assert _odr_pool(**leased) == ZERO
+    assert _odr_pool(**leased, loan_payments=[Decimal("12000")] * 12) == Decimal("36000.000000")
+
+
+@pytest.mark.unit
 def test_odr_slower_absorption_produces_larger_pool():
     """Spec §3.2 endogenous window — slower ramp = bigger ODR.
 
