@@ -569,8 +569,9 @@ AFTER THAT, in order:
      other money, so the costs-of-issuance check warns; both Alcoves are
      bought as they stand with no homes shown set aside. Not tested: Rev.
      Proc. 96-32's safe harbor; no rebate is computed.
-   - Variable-rate bonds with a rate cap: BUILT 12-18, release pending
-     (FINANCIAL_MODEL §2.31). `app/engines/variable_rate.py`: a loan's
+   - Variable-rate bonds with a rate cap: LIVE 12-18 (2a234afce, merged
+     c54607d47; gate 3,349 app + 13,371 flats; prod E2E 14/14 after the fix
+     below) (FINANCIAL_MODEL §2.31). `app/engines/variable_rate.py`: a loan's
      `source.variable_rate` (index, what is added to it, cap strike, cap
      term, cap cost as a percent of the loan, share of the next cap's cost
      to set aside). Each part rides an existing piece: the paying rate is
@@ -584,6 +585,16 @@ AFTER THAT, in order:
      typed. Not in a ready-made template (the precedents are fixed rate).
      Limits: one flat index; the whole loan floats; the escrow is treated
      as spent, nothing handed back at payoff.
+   - Found by the live Calculate check and fixed, LIVE 12-18 (1725d854e):
+     Calculate returned an error when the investors' return was too large a
+     number to round (a loan covering all but a few dollars of the costs).
+     Not caused by variable rate; any such deal could hit it. The return is
+     now left blank there.
+   - Offered to Steph 12-18 after slice 10, none chosen yet: (a) a
+     ready-made variable-rate bond template with Freddie's placeholder
+     numbers; (b) the contractor variant of the four-building deal; (c) the
+     OM broker email (item 268); (d) variable-rate refinements (the escrow
+     handed back at payoff, an index that moves year to year).
 5. Parked: the escrow that is released back.
 6. The outline's second proof, the CDC of Oregon working structure
    (Steph's pick 12-18, third question): LIVE 12-18 (96ba12c12, merged 989e6a7f0).
