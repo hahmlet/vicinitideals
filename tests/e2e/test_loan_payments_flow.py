@@ -455,6 +455,7 @@ def test_debt_drawer_variable_rate_roundtrip(logged_in_page: Page, base_url: str
     page.fill(f'{_D} [data-testid="vr-cap_term_years"]', "5")
     page.fill(f'{_D} [data-testid="vr-cap_cost_pct"]', "1.5")
     page.fill(f'{_D} [data-testid="vr-cap_escrow_pct"]', "125")
+    page.fill(f'{_D} [data-testid="vr-index_later_years"]', "4.5, 5")
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -469,6 +470,7 @@ def test_debt_drawer_variable_rate_roundtrip(logged_in_page: Page, base_url: str
     assert float(page.locator(f'{_D} [data-testid="vr-cap_term_years"]').input_value()) == 5
     assert float(page.locator(f'{_D} [data-testid="vr-cap_cost_pct"]').input_value()) == 1.5
     assert float(page.locator(f'{_D} [data-testid="vr-cap_escrow_pct"]').input_value()) == 125
+    assert page.locator(f'{_D} [data-testid="vr-index_later_years"]').input_value() == "4.5, 5.0"
     # The loan's own rate is now the index plus what is added to it.
     assert float(page.locator(f'{_D} input[name="source_interest_rate"]').input_value()) == 4.5
 
@@ -655,6 +657,7 @@ def test_a_variable_rate_loan_shows_its_cap_after_calculate(
     page.fill(f'{_D} [data-testid="vr-cap_term_years"]', "5")
     page.fill(f'{_D} [data-testid="vr-cap_cost_pct"]', "1.5")
     page.fill(f'{_D} [data-testid="vr-cap_escrow_pct"]', "125")
+    page.fill(f'{_D} [data-testid="vr-index_later_years"]', "4.5, 9")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
     click_compute(page, model_id)
@@ -667,4 +670,7 @@ def test_a_variable_rate_loan_shows_its_cap_after_calculate(
     shown = page.locator(result).inner_text()
     assert "4.50%" in shown and "5.50%" in shown          # pays 4% + 0.5%; capped at 5% + 0.5%
     assert "The cap costs, at closing" in shown and "Set aside each year for the next cap" in shown
+    # Year 2 on an index of 4.5%, year 3 held at the cap: 4.50%, 5.00%, 5.50%.
+    by_year = page.locator(f'{_D} [data-testid="vr-rates-by-year"]').inner_text()
+    assert "4.50%, 5.00%, 5.50%" in by_year and "year 3" in by_year
     assert float(page.locator(f'{_D} input[name="source_interest_rate"]').input_value()) == 4.5

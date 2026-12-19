@@ -280,6 +280,9 @@ def _variable_rate(w: _Writer, loan: Any) -> None:
         w.line("Added to the index", [_num(t.get("spread_pct"))], fmt=_PCT)
     w.line("The loan pays" + (" (held at the cap)" if t.get("at_the_cap") else ""),
            [_num(t.get("pay_rate_pct"))], fmt=_PCT, bold=True)
+    if t.get("rates_by_year"):
+        w.line("The rate by loan year, from year 1 (the last carries on)",
+               [_num(r) for r in t.get("rates_by_year")], fmt=_PCT)
     if t.get("max_rate_pct") is None:
         w.line("Rate cap", ["None: nothing limits the rate"])
         return

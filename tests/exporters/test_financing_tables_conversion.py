@@ -105,6 +105,10 @@ def test_the_sheet_states_a_variable_rate() -> None:
     assert rows["The cap costs, at closing"][0] == 150000
     assert rows["Set aside each year for the next cap"][0] == 37500
     assert rows["Result"][0] == "The lender's test covers the cap"
+    assert "The rate by loan year, from year 1 (the last carries on)" not in rows
+    moving = _rows({"variable_rate": {"index_pct": 3.25}, "variable_rate_result": {
+        **result, "rates_by_year": [3.35, 3.6, 4.6], "highest_rate_pct": 4.6, "highest_year": 3}})
+    assert moving["The rate by loan year, from year 1 (the last carries on)"][:3] == [3.35, 3.6, 4.6]
 
     bare = _rows({"variable_rate": {"index_pct": 3.25}, "variable_rate_result": {
         **result, "cap_strike_pct": None, "max_rate_pct": None, "test_covers_cap": None}})

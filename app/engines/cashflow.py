@@ -135,6 +135,7 @@ from app.engines.sizing_tests import (
 )
 from app.engines.variable_rate import (
     CAP_LINE_SUFFIX as _RATE_CAP_SUFFIX,
+    ESCROW_FEE_LABEL as _VR_ESCROW_LABEL,
     RESULT_KEY as _VR_RESULT_KEY,
     apply_rate as _vr_apply_rate,
     build_result as _vr_build_result,
@@ -1363,6 +1364,11 @@ async def _compute_project_cashflow(
         deal_uuid, capital_modules, use_lines, cash_flow_rows,
         net_cash_flow_series, line_item_rows, phases,
     )
+    # What a variable-rate loan's rate cap escrow still holds comes back
+    # when the loan is paid off (FOLLOWUPS 285 slice 10).
+    _release_cap_escrows(
+        deal_uuid, capital_modules, cash_flow_rows, net_cash_flow_series, line_item_rows, phases,
+    )
     # A loan replaced when its lender's commitment ends (FOLLOWUPS 285): what
     # is paid down and what the new loan costs go out in that month.
     _book_loan_replacements(
@@ -2236,6 +2242,7 @@ def _full_term_payments(module, phases: list, mm: dict) -> list[tuple[int, Decim
         principal=principal, phases=resolved, n_months=months,
         base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
         base_amort_years=src.get("amort_term_years"), terms=terms,
+        rate_shift=_rate_shift_for(module),
     )
     out = [(r.loan_month, r.interest_paid, r.principal_paid) for r in sched.rows
            if r.interest_paid or r.principal_paid]
@@ -3150,12 +3157,14 @@ _PREFUNDED_FEES_SUFFIX = " — Fees During Construction"
 _PREFUNDED_FEES_NOTE = "Auto-computed: this loan's yearly fees for the months its interest is pre-funded"
 
 
-def _prefunded_fee_amount(module, phases: list) -> Decimal:
+def _prefunded_fee_amount(module, phases: list, only_label: str | None = None) -> Decimal:
     """What a converting loan owes in yearly fees over the months its
     interest is pre-funded, on its amount as it stands (FOLLOWUPS 285 area
     10). Zero for a loan that does not convert, has no fees, or has no
-    pre-funded months."""
+    pre-funded months. ``only_label`` counts one fee alone."""
     fees = _loan_fees(module)
+    if only_label is not None:
+        fees = tuple(f for f in fees if f.label == only_label)
     if not fees:
         return ZERO
     mm = _build_milestone_month_map(phases)
@@ -3327,6 +3336,56 @@ def _release_reserve_funds(
              "capital_module_id": str(mid)},
         ))
         total += held
+    return total
+
+
+#: What a rate cap escrow still holds, coming back when its loan is paid off.
+_CAP_ESCROW_RELEASE_SUFFIX = " — Rate cap escrow handed back"
+
+
+def _release_cap_escrows(
+    deal_uuid, capital_modules: list, cash_flow_rows: list, net_cash_flow_series: list,
+    line_item_rows: list, phases: list,
+) -> Decimal:
+    """Hand back what each variable-rate loan's rate cap escrow still holds
+    in the month the loan is paid off (``_payoff_row``): what was paid in
+    (the escrow's yearly fee up to that month, and its share of the fees
+    raised at closing on a converting loan) less the caps it bought, one each
+    time a cap ran out before then (app/engines/variable_rate.py). Nothing
+    when the escrow was spent. Mutates the rows; returns the total."""
+    total = ZERO
+    if not cash_flow_rows:
+        return total
+    for m in capital_modules:
+        src = getattr(m, "source", None) or {}
+        terms = _read_variable_rate(src) if _is_debt_cm(m) and src.get("variable_rate") else None
+        if terms is None or terms.escrow_fee_rate_pct <= ZERO or not _loan_fees(m):
+            continue
+        principal = _to_decimal(src.get("amount") or 0)
+        if principal <= ZERO:
+            continue
+        loan = getattr(m, "label", None) or "Loan"
+        row = _payoff_row(m, capital_modules, cash_flow_rows, phases)
+        label = f"{loan} — {_VR_ESCROW_LABEL}"
+        paid_in = sum(
+            (_to_decimal(li.net_amount) for li in line_item_rows
+             if li.label == label and li.period <= row.period), ZERO,
+        ) + _prefunded_fee_amount(m, phases, only_label=_VR_ESCROW_LABEL)
+        renewals = terms.renewals_before(row.period - _loan_start_abs_month(m, phases))
+        left = _q(paid_in - Decimal(renewals) * terms.cap_cost(principal))
+        if left < ONE:
+            continue
+        row.net_cash_flow = _q(_to_decimal(row.net_cash_flow) + left)
+        idx = cash_flow_rows.index(row)
+        net_cash_flow_series[idx] = _q(_to_decimal(net_cash_flow_series[idx]) + left)
+        line_item_rows.append(_expense_line_item(
+            deal_uuid, row.period, LineItemCategory.capital_event,
+            f"{loan}{_CAP_ESCROW_RELEASE_SUFFIX}", left,
+            {"phase": row.period_type.value, "direction": "inflow", "detail": "cap_escrow_released",
+             "capital_module_id": str(getattr(m, "id", "")), "paid_in": str(_q(paid_in)),
+             "caps_bought": renewals},
+        ))
+        total += left
     return total
 
 
@@ -4023,10 +4082,27 @@ def _pay_down_for(module):
     return _read_pay_down(getattr(module, "source", None))
 
 
+def _rate_shift_for(module):
+    """``rate_shift(loan month)`` for a scheduled variable-rate loan whose
+    index moves after its first year (``source.variable_rate
+    .index_later_years``, app/engines/variable_rate.py), else None: a fixed
+    rate, a flat index, not debt, or a loan paid from leftover cash."""
+    if not _is_debt_cm(module):
+        return None
+    src = getattr(module, "source", None) or {}
+    if not src.get("variable_rate") or _leftover_cash_terms(src) is not None:
+        return None
+    terms = _read_variable_rate(src)
+    return terms.rate_shift if terms is not None and terms.moves else None
+
+
 def _changes_part_way(module) -> bool:
-    """Is the loan replaced or paid down part-way through? Such a loan is
-    laid out month by month."""
-    return _replacement_for(module) is not None or _pay_down_for(module) is not None
+    """Is the loan replaced or paid down part-way through, or does its rate
+    move from year to year? Such a loan is laid out month by month."""
+    return (
+        _replacement_for(module) is not None or _pay_down_for(module) is not None
+        or _rate_shift_for(module) is not None
+    )
 
 
 def _with_pay_down(resolved: list[dict], module) -> list[dict]:
@@ -4106,6 +4182,7 @@ def _paid_schedule(module, phases: list, mm: dict, n_months: int, principal: Dec
         base_rate_pct=src.get("interest_rate_pct") or carry.get("io_rate_pct"),
         base_amort_years=src.get("amort_term_years"),
         terms=_payment_terms_from_carry(carry) if _has_custom_payments(carry) else _PaymentTerms(),
+        rate_shift=_rate_shift_for(module),
     )
 
 

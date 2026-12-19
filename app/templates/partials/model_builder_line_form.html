@@ -1438,15 +1438,22 @@ function ulTimingChanged(val) {
                    data-testid="vr-index_label" value="{{ _vr.get('index_label') or '' }}" placeholder="e.g. SIFMA">
           </label>
           {{ _vr_in('spread_pct', 'Added to the index (%)', 'e.g. 0.10') }}
+          <label style="font-size:13px;grid-column:1 / -1">Index in loan years 2, 3 and on (%), separated by commas
+            <input class="form-input" type="text" name="source_vr_index_later_years" maxlength="300"
+                   data-testid="vr-index_later_years" value="{{ (_vr.get('index_later_years') or []) | join(', ') }}" placeholder="blank = the same every year; e.g. 3.5, 4, 4.5 (the last carries on)">
+          </label>
           {{ _vr_in('cap_strike_pct', 'Rate cap: the index counts no higher than (%)', 'blank = no cap') }}
           {{ _vr_in('cap_term_years', 'One cap lasts (years)', 'e.g. 5', '1', '40') }}
           {{ _vr_in('cap_cost_pct', 'A cap costs (% of the loan)', 'e.g. 1.5', '0.01', '20') }}
           {{ _vr_in('cap_escrow_pct', 'Set aside for the next cap (% of its cost)', 'e.g. 125', '1', '300') }}
         </div>
-        <div class="form-hint">With an index typed here the loan pays the index (no higher than the cap) plus what is added to it: saving and Calculate write that over the loan's rate. The cap's cost becomes a cost line at closing. The money set aside for the next cap is paid each year over one cap's life, like a yearly fee on the original amount that the lender does not count in coverage. To test the loan at a higher rate than it pays, use "Rate added for that test" under "How the lender tests the loan's size". Leave the index blank for a fixed rate.</div>
+        <div class="form-hint">With an index typed here the loan pays the index (no higher than the cap) plus what is added to it: saving and Calculate write that over the loan's rate. The cap's cost becomes a cost line at closing. The money set aside for the next cap is paid each year over one cap's life, like a yearly fee on the original amount that the lender does not count in coverage. To test the loan at a higher rate than it pays, use "Rate added for that test" under "How the lender tests the loan's size". An index typed for later years changes the interest paid from year 2 on, never above the cap; the loan's size, the lender's tests and the interest set aside at closing stay on the first year's rate. What the money set aside for the next cap still holds when the loan is paid off comes back that month. Leave the index blank for a fixed rate.</div>
         {% if _vrr %}
         <table data-testid="variable-rate-result" style="font-size:13px;margin-top:6px;border-collapse:collapse">
           <tr><td style="padding:1px 16px 1px 0">The loan pays</td><td style="text-align:right">{{ '%.2f' | format(_vrr.get('pay_rate_pct') or 0) }}%</td><td style="padding-left:12px" class="text-muted">index {{ '%.2f' | format(_vrr.get('index_pct') or 0) }}%{% if _vrr.get('spread_pct') %} + {{ '%.2f' | format(_vrr.get('spread_pct')) }}%{% endif %}{% if _vrr.get('at_the_cap') %}, held at the cap{% endif %}</td></tr>
+          {% if _vrr.get('rates_by_year') %}
+          <tr data-testid="vr-rates-by-year"><td style="padding:1px 16px 1px 0">By loan year</td><td colspan="2">{% for r in _vrr.get('rates_by_year') %}{{ '%.2f' | format(r) }}%{% if not loop.last %}, {% endif %}{% endfor %} <span class="text-muted">(the last carries on; highest {{ '%.2f' | format(_vrr.get('highest_rate_pct') or 0) }}% in year {{ _vrr.get('highest_year') }})</span></td></tr>
+          {% endif %}
           {% if _vrr.get('max_rate_pct') is not none %}
           <tr><td style="padding:1px 16px 1px 0">The most it can pay under the cap</td><td style="text-align:right">{{ '%.2f' | format(_vrr.get('max_rate_pct')) }}%</td><td></td></tr>
           <tr><td style="padding:1px 16px 1px 0">A year's extra interest at that rate</td><td style="text-align:right">{{ (_vrr.get('extra_interest_at_cap') or 0) | float | currency }}</td><td></td></tr>

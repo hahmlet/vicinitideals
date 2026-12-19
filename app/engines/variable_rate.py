@@ -9,6 +9,7 @@ buy the next one. The settings live on the loan,
 
     {
       "index_pct": 3.25,        # the index the model assumes, % a year
+      "index_later_years": [3.5, 4.0],  # loan years 2, 3, ...; the last carries on
       "index_label": "SIFMA",   # words only
       "spread_pct": 0.10,       # added to the index (remarketing and the like)
       "cap_strike_pct": 4.5,    # the cap: the index never counts above this
@@ -23,8 +24,15 @@ Only ``index_pct`` is needed; no block is today's behaviour (a fixed rate).
 What the block does, each through a piece the engine already had:
 
 * **The rate the loan pays** is the index (no higher than the cap) plus the
-  spread. Each compute writes it over the loan's own rate fields
+  spread. Each compute writes the first year's over the loan's own rate fields
   (``apply_rate``), so every path that reads a loan's rate sees it.
+* **An index that moves** (``index_later_years``) changes the interest the
+  loan pays from its second year on, and nothing else: the cash flow lays the
+  loan out month by month and adds ``rate_shift`` (that year's rate less the
+  first year's) to the rate interest accrues at. The principal payments stay
+  as planned on the first year's rate, as a bond's are fixed when it is
+  issued. The lender's tests, the loan's size and the interest set aside at
+  closing stay on the first year's rate.
 * **The rate the lender tests** is the loan's sizing tests
   (app/engines/sizing_tests.py): a paying-down test payment with a rate
   add-on. Agency lenders test a capped variable-rate loan at the index plus
@@ -34,8 +42,10 @@ What the block does, each through a piece the engine already had:
 * **The money set aside for the next cap** is a yearly fee on the loan's
   original amount (app/engines/loan_fees.py reads it from this block):
   ``cap_cost_pct x cap_escrow_pct / cap_term_years``. It is not counted in
-  the lender's coverage test. All of it is treated as spent; what such an
-  escrow still holds when the loan is paid off is not handed back here.
+  the lender's coverage test. Each time a cap runs out before the loan is
+  paid off the escrow buys the next one (``renewals_before``); what it still
+  holds when the loan is paid off comes back to the owner that month (the
+  cash flow engine books it).
 * **What the cap protects against** is an output, ``source
   ["variable_rate_result"]``: the highest rate the loan can pay, the extra
   interest a year at that rate, and whether the rate the lender tested
@@ -60,6 +70,7 @@ MAX_RATE_PCT = Decimal("25")
 MAX_CAP_COST_PCT = Decimal("20")
 MAX_ESCROW_PCT = Decimal("300")
 MAX_CAP_TERM_YEARS = 40
+MAX_INDEX_YEARS = 40
 
 
 def _dec(value: object) -> Decimal | None:
@@ -89,6 +100,8 @@ class VariableRate:
     cap_term_years: int | None = None
     cap_cost_pct: Decimal | None = None
     cap_escrow_pct: Decimal | None = None
+    #: The index in loan years 2, 3, ...; the last carries on. () = flat.
+    index_later_years: tuple[Decimal, ...] = ()
 
     @property
     def capped(self) -> bool:
@@ -97,9 +110,43 @@ class VariableRate:
 
     @property
     def pay_rate_pct(self) -> Decimal:
-        """What the loan pays: the index, no higher than the cap, plus the spread."""
-        index = self.cap_strike_pct if self.capped else self.index_pct
+        """What the loan pays in its first year: the index, no higher than
+        the cap, plus the spread."""
+        return self.pay_rate_for_year(1)
+
+    def index_for_year(self, loan_year: int) -> Decimal:
+        """The index assumed in a loan year (1 = the loan's first 12 months)."""
+        if loan_year <= 1 or not self.index_later_years:
+            return self.index_pct
+        return self.index_later_years[min(loan_year - 2, len(self.index_later_years) - 1)]
+
+    def pay_rate_for_year(self, loan_year: int) -> Decimal:
+        """What the loan pays in a loan year: that year's index, no higher
+        than the cap, plus the spread."""
+        index = self.index_for_year(loan_year)
+        if self.cap_strike_pct is not None and index > self.cap_strike_pct:
+            index = self.cap_strike_pct
         return index + self.spread_pct
+
+    @property
+    def moves(self) -> bool:
+        """Does the rate the loan pays change after its first year?"""
+        return any(
+            self.pay_rate_for_year(y) != self.pay_rate_pct
+            for y in range(2, len(self.index_later_years) + 2)
+        )
+
+    def rate_shift(self, loan_month: int) -> Decimal:
+        """Points to add to the first year's rate in a loan month (0-based)."""
+        return self.pay_rate_for_year(loan_month // 12 + 1) - self.pay_rate_pct
+
+    def renewals_before(self, loan_months: int) -> int:
+        """How many times a cap runs out, and the next is bought, before the
+        loan is paid off after ``loan_months`` months. A cap that runs out
+        the month the loan is paid off is not replaced."""
+        if not self.cap_term_years or loan_months <= 0:
+            return 0
+        return (loan_months - 1) // (self.cap_term_years * 12)
 
     @property
     def max_rate_pct(self) -> Decimal | None:
@@ -126,6 +173,8 @@ class VariableRate:
     def as_dict(self) -> dict:
         """The set keys only, as plain values (what the loan stores)."""
         out: dict = {"index_pct": float(self.index_pct)}
+        if self.index_later_years:
+            out["index_later_years"] = [float(v) for v in self.index_later_years]
         if self.index_label:
             out["index_label"] = self.index_label
         if self.spread_pct > ZERO:
@@ -139,6 +188,18 @@ class VariableRate:
             if self.cap_escrow_pct is not None:
                 out["cap_escrow_pct"] = float(self.cap_escrow_pct)
         return out
+
+
+def _later_years(raw: object) -> tuple[Decimal, ...]:
+    """The typed index for loan years 2 on: a list, or figures separated by
+    commas. One unusable figure drops the whole list (a silent gap would
+    move every later year)."""
+    if isinstance(raw, str):
+        raw = [part for part in raw.replace("%", "").replace(";", ",").split(",") if part.strip()]
+    if not isinstance(raw, (list, tuple)) or not raw:
+        return ()
+    values = [_between(_dec(str(v).strip()), ZERO, MAX_RATE_PCT, open_low=False) for v in raw[:MAX_INDEX_YEARS]]
+    return () if any(v is None for v in values) else tuple(values)
 
 
 def read_variable_rate(source: dict | None) -> VariableRate | None:
@@ -169,6 +230,7 @@ def read_variable_rate(source: dict | None) -> VariableRate | None:
         cap_term_years=term_years,
         cap_cost_pct=cost,
         cap_escrow_pct=escrow if cost is not None and term_years else None,
+        index_later_years=_later_years(raw.get("index_later_years")),
     )
 
 
@@ -245,6 +307,11 @@ def build_result(
         "max_rate_with_fees_pct": None,
         "test_covers_cap": None,
     }
+    if terms.moves:
+        rates = [terms.pay_rate_for_year(y) for y in range(1, len(terms.index_later_years) + 2)]
+        out["rates_by_year"] = [_rate(r) for r in rates]
+        out["highest_rate_pct"] = _rate(max(rates))
+        out["highest_year"] = rates.index(max(rates)) + 1
     max_rate = terms.max_rate_pct
     if max_rate is not None:
         out["max_rate_pct"] = _rate(max_rate)
