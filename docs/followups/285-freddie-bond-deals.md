@@ -709,7 +709,8 @@ AFTER THAT, in order:
    added); the template question above.
 
 7. The contractor variant of the four-building rebuild (Steph's tenth
-   pick 12-19): BUILT 12-19 (7d0e90985), release in progress.
+   pick 12-19): LIVE 12-19 (7d0e90985, merged 0ece04264; gate 3,365 app
+   + 13,372 flats; smoke; prod E2E 14/14).
    `test_the_contractor_variant` in `tests/engines/test_cdco_rebuild.py`
    enters `12-cdco-v6-plus-p4.md`, "Variant Stephen described
    (2026-12-16)", from settings the site already had: a second junior of
