@@ -748,4 +748,20 @@ AFTER THAT, in order:
    ready-made variable-rate bond template; (c) letting one building's
    extra money pass to the others in a pooled deal.
    STEPH 12-19 (eleventh question) picked (c), "Pass extra money between
-   buildings": in progress.
+   buildings": BUILT 12-19 (ff580b0bf), release in progress.
+   FINANCIAL_MODEL 2.32. A set-amount loan marked
+   `source.pass_extra = {"from": <property>}` keeps on its home property
+   only what that property still needs (its app-sized loans counted at
+   what their lenders allow) and passes the rest to the other properties
+   in order, up to what each needs; the rest stays home. Off by default.
+   Drawer: "If one property does not need all of this loan" under a set
+   amount, on deals of two or more properties. Four-building check: with
+   the whole deferred fee on P4, P4's senior is back at $9,874,821, P4
+   keeps $3,049,715 of the contractor's bonds, $350,285 goes to Alcove
+   Hollywood, junior still to be found $3,728,215 (was $4,078,500): the
+   same as spreading the fee. Limits: where the senior's sizing against
+   the gap is approximate (construction-period costs) a property given
+   exactly what it needs can leave a small remainder to the gap-filling
+   loan (about $30,000 of $7.1M in the $8M test); settles over
+   Calculate's passes; only loans move money (grants, deferred fees,
+   typed equity stay put).
