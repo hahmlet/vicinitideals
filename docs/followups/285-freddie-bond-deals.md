@@ -555,7 +555,7 @@ AFTER THAT, in order:
 4. Tax flags and variable rate (slice 10, outline area 12): STEPH 12-18
    (seventh question) picked it. In two releases: the tax warnings first,
    then variable-rate bonds with a rate cap.
-   - Tax warnings: BUILT 12-18, release pending (FINANCIAL_MODEL §2.30).
+   - Tax warnings: LIVE 12-18 (4773d989a; gate 3,333 app + 13,371 flats, prod E2E 12/12) (FINANCIAL_MODEL §2.30).
      `app/engines/tax_checks.py` + `cashflow._write_tax_checks`: costs of
      issuance against 2%, private use against 5%, each property against
      the residential rental rule (new / substantially rehabilitated / set
