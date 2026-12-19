@@ -187,3 +187,57 @@ def test_short_of_the_apron_even_followed_stays_unread() -> None:
     # read, followed to 39 ft -- 29 ft, under the 30.
     answer, why = _read(HILLSBORO, _street(39.0), 1700)
     assert answer == ds.UNREAD, why
+
+
+# Washington County's gate (CDC 501-8.5 reaches a lot only when every
+# frontage is a collector or arterial): a frontage read on its stretch counts
+# as that stretch's class, and the answer names the stretch reading
+# (1S201DA04400's shape: an arterial frontage and a partly-read local one).
+
+WASHINGTON = "or/washington/_unincorporated"
+
+
+def _corner() -> str:
+    return json.dumps(
+        [
+            [X0, Y0, X0 + 100, Y0, "F"],
+            [X0 + 100, Y0, X0 + 100, Y0 + 100, "S"],
+            [X0 + 100, Y0 + 100, X0, Y0 + 100, "R"],
+            [X0, Y0 + 100, X0, Y0, "F"],
+        ]
+    )
+
+
+def _gate(monkeypatch, part_cls: str | None) -> tuple[str, str]:
+    county = ds.rules_for(WASHINGTON)
+    assert county is not None and county.applies is not None
+
+    def chain_class(chain, cmap, rules, *_):
+        # The south frontage (y == Y0) is the arterial; the west one unread.
+        return "arterial" if all(abs(e.y1 - Y0) < 1e-6 and abs(e.y2 - Y0) < 1e-6 for e in chain) else None
+
+    def partial(chain, cmap, rules):
+        if part_cls is None:
+            return None
+        return ds._cut(chain, 0.0, 60.0), part_cls, False
+
+    monkeypatch.setattr(ds, "chain_class", chain_class)
+    monkeypatch.setattr(ds, "partial_reading", partial)
+    return ds.read_lot(_corner(), [0.0, 90.0], None, None, county)
+
+
+def test_washington_gate_clears_on_a_local_stretch_and_names_it(monkeypatch) -> None:
+    answer, why = _gate(monkeypatch, "local")
+    assert answer == ds.CLEAR, why
+    assert RULING in why and "60 ft of a 100 ft frontage" in why
+
+
+def test_washington_gate_unread_without_the_stretch(monkeypatch) -> None:
+    answer, why = _gate(monkeypatch, None)
+    assert answer == ds.UNREAD, why
+
+
+def test_washington_gate_blocks_when_the_stretch_is_busy_too(monkeypatch) -> None:
+    answer, why = _gate(monkeypatch, "collector")
+    assert answer == ds.BLOCKED, why
+    assert RULING in why

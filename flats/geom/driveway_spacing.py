@@ -2546,6 +2546,11 @@ def read_lot(
     if rules.applies is not None and rules.applies.when == "every_frontage_busy":
         if len(chains) < 2:
             return CLEAR, "one street frontage: the code's spacing does not reach the pod"
+        part_note = "".join(
+            f"; read on the {sum(e.length_ft for e in chains[i]):.0f} ft of a {partial[i]:.0f} ft frontage "
+            f"a street runs beside ({PARTIAL_RULING})"
+            for i in sorted(partial)
+        )
         if any(c is not None and c not in rules.applies.busy for c in classes):
             if each is not None:
                 each.extend(
@@ -2563,11 +2568,15 @@ def read_lot(
                 return CLEAR, (
                     "a frontage is on a private road, not a collector or arterial "
                     f"({rules.private_class.ruling})"  # type: ignore[union-attr]
+                    + part_note
                 )
-            return CLEAR, "a frontage is not a collector or arterial"
+            return CLEAR, "a frontage is not a collector or arterial" + part_note
         if None in classes:
             return UNREAD, "a frontage's street class is not read"
-        return BLOCKED, "every frontage is a collector or arterial: " + ", ".join(sorted(set(classes)))  # type: ignore[arg-type]
+        return BLOCKED, (
+            "every frontage is a collector or arterial: " + ", ".join(sorted(set(classes)))  # type: ignore[arg-type]
+            + part_note
+        )
     answers: list[str] = []
     why: list[str] = []
     needs_of: list[list[tuple[float, float]] | None] = []
