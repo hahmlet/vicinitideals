@@ -10471,6 +10471,39 @@
   encoded_in:
     - flats/ingest/foundation_cap.py
 
+- id: 2026-12-18-steps-on-the-drive-share-the-fits-half-foot
+  kind: ruling
+  date: 2026-12-18
+  scope: {}
+  question: >-
+    2026-12-15-steps-and-fit-share-the-half-foot makes a landing on the
+    parking court share the fit's half foot. Does a landing on the drive lane
+    or the drive to the street share it too? (rel21b move read, finding 1:
+    Beaverton RMC 1S112BC01600, the fit 0.5 ft short across the lot -- the
+    25 ft building and its 12 ft lane against 36.83 ft -- and both front
+    doors' steps 0.4 ft on the drive lane, 0.9 ft on the same strip; read
+    GREEN.)
+  ruling: >-
+    COORDINATOR CALL 2026-12-18, not a Steph ruling; extends
+    2026-12-15-steps-and-fit-share-the-half-foot and is pending Steph's
+    confirmation with it. Yes: a landing on the lane or the drive shares the
+    half foot with the fit's miss the same way a court landing does. It is
+    the cautious reading, and the one the planted strip already takes
+    (2026-12-17-tight-fit-covers-planted-strip shares the strip's miss with
+    steps on the court, the lane or the drive).
+  effect: >-
+    flats.ingest.foundation_cap.stair_room_of: a landing on the court, lane
+    or drive passes on its half foot only where it plus the fit's miss (and
+    the strip's) is 0.5 ft or less; past that the plan is stood again keeping
+    the steps' room, and where nothing does better the lot is held YELLOW
+    (FOUNDATION-STAIR-SHARED), never RED. Can only lower a colour (GREEN to
+    YELLOW). Landings past the lot line or in a yard are unchanged. If Steph
+    answers GREEN to the 2026-12-15 question, drop the fit's miss for all
+    three kinds.
+  source: coordinator call 2026-12-18 (rel21b move read, finding 1; lane rel21b-read-fixes)
+  encoded_in:
+    - flats/ingest/foundation_cap.py
+
 - id: 2026-12-17-judged-at-a-legal-position
   kind: ruling
   date: 2026-12-17

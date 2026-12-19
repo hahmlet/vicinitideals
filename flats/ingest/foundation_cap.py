@@ -113,13 +113,14 @@ STAIR_TIGHT_FLAG = "FOUNDATION-STAIR-TIGHT"
 #: the new colour with this flag naming why.
 STAIR_MOVED = "FOUNDATION_STAIR_MOVED"
 STAIR_MOVED_FLAG = "FOUNDATION-STAIR-MOVED"
-#: The steps land on the parking court within their own half foot, and the
-#: fit already misses by some of the same half foot (:func:`shared_only`):
+#: The steps land on the parking court, its lane or the drive within their own
+#: half foot, and the fit already misses by some of the same half foot (:func:`shared_only`):
 #: held YELLOW, never RED, where no other placement does better (coordinator
 #: 2026-12-15 and 2026-12-16; :data:`SHARED_RULING`).
 STAIR_SHARED = "FOUNDATION_STAIR_SHARED"
 STAIR_SHARED_FLAG = "FOUNDATION-STAIR-SHARED"
-SHARED_RULING = "coordinator 2026-12-15, rulings.yaml 2026-12-15-steps-and-fit-share-the-half-foot"
+SHARED_RULING = ("coordinator 2026-12-15, rulings.yaml 2026-12-15-steps-and-fit-share-the-half-foot"
+                 " and 2026-12-18-steps-on-the-drive-share-the-fits-half-foot")
 #: The main entrance more than 4 ft from grade (PCC 33.110.230.D,
 #: 33.120.231.D; :mod:`flats.ingest.entrance_grade`, fg5 F3): RED past the
 #: ground model's error with every exemption ruled out, else held YELLOW.
@@ -347,10 +348,11 @@ def stair_room_of(
     past the line, not through a setback the code keeps whole.
 
     ``fit_miss_ft`` is what the fit already misses by inside its own half
-    foot (:func:`fit_miss_of`). A landing on the court uses the same ground
-    up a second time, so it passes only where the two together are within
-    :data:`STAIR_TIGHT_FT` (coordinator 2026-12-15, rulings.yaml
-    2026-12-15-steps-and-fit-share-the-half-foot).
+    foot (:func:`fit_miss_of`). A landing on the court, the lane or the
+    drive uses the same ground up a second time, so it passes only where the
+    two together are within :data:`STAIR_TIGHT_FT` (coordinator 2026-12-15,
+    rulings.yaml 2026-12-15-steps-and-fit-share-the-half-foot; the lane and
+    the drive by 2026-12-18-steps-on-the-drive-share-the-fits-half-foot).
 
     ``paved_miss_ft`` is what the plan's paving already misses its planted
     strip by inside that half foot (:func:`paved_miss_of`). A landing on the
@@ -453,7 +455,10 @@ def stair_room_of(
         out[YARD_RISERS] = yard_risers
     room: dict[str, Any] = {"hits": hits, "need": out, "standoff_ft": standoff_ft}
     def leaned(h: Mapping[str, Any]) -> float:
-        return (fit_miss_ft if h["hits"] == COURT else 0.0) + (paved_miss_ft if h["hits"] in PAVED else 0.0)
+        # The fit's miss is shared by a landing on any paving -- court, lane
+        # or drive -- as the strip's is (coordinator 2026-12-18, rel21b read
+        # finding 1: 1S112BC01600, fit 0.5 ft short, steps 0.4 ft on the lane).
+        return (fit_miss_ft + paved_miss_ft) if h["hits"] in PAVED else 0.0
 
     tight = [h for h in hits if h["by_ft"] + leaned(h) <= STAIR_TIGHT_FT + 1e-9]
     if tight and len(tight) == len(hits):

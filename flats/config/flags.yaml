@@ -2261,7 +2261,7 @@ types:
     approved_on: null
     raised_from: [FOUNDATION_STAIR_MOVED]
   FOUNDATION-STAIR-SHARED:
-    description: "The building fits only on its half-foot allowance, and the precast steps land on the parking court only on theirs, so one plan would use both allowances on the same strip of ground: more than half a foot together. No other placement does better. Whether a plan may use both at once is not answered yet (coordinator 2026-12-15, rulings.yaml 2026-12-15-steps-and-fit-share-the-half-foot), so the lot is held yellow, neither green nor red."
+    description: "The building fits only on its half-foot allowance, and the precast steps land on the parking court, its lane or the drive only on theirs, so one plan would use both allowances on the same strip of ground: more than half a foot together. No other placement does better. Whether a plan may use both at once is not answered yet (coordinator 2026-12-15, rulings.yaml 2026-12-15-steps-and-fit-share-the-half-foot; the lane and the drive by 2026-12-18-steps-on-the-drive-share-the-fits-half-foot), so the lot is held yellow, neither green nor red."
     kind: categorical
     risk: possible
     severity: 3
