@@ -724,15 +724,17 @@ COURT_SETBACK_TOL_FT = 0.1
 
 
 def _setback_local(
-    setback: Iterable[tuple[float, float, float, float, float]], grid: Grid
+    setback: Iterable[tuple[float, ...]], grid: Grid
 ) -> np.ndarray:
     """``setback``'s lines into the grid's unrotated frame, each row
-    ``(x1, y1, x2, y2, feet)``: the frame is turned, not scaled, so the
-    feet carry over."""
-    got = np.asarray(list(setback), dtype=float).reshape(-1, 5)
+    ``(x1, y1, x2, y2, feet, reading)``: the frame is turned, not scaled, so
+    the feet carry over. A row given without its reading (the one reading
+    there is) is reading 0."""
+    rows = [tuple(r) if len(r) == 6 else (*r, 0.0) for r in setback]
+    got = np.asarray(rows, dtype=float).reshape(-1, 6)
     if not len(got):
         return got
-    return np.column_stack((_lines_local(got[:, :4], grid), got[:, 4]))
+    return np.column_stack((_lines_local(got[:, :4], grid), got[:, 4:]))
 
 
 def _box_segment_distance(
@@ -773,13 +775,22 @@ def _setback_bad(
     court: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray], setback: np.ndarray
 ) -> np.ndarray:
     """Which court boxes stand nearer one of ``setback``'s street lines
-    (rows ``(x1, y1, x2, y2, feet)``, :func:`_setback_local`) than its feet,
-    past :data:`COURT_SETBACK_TOL_FT` (:func:`flats.ingest.quadfit.
-    court_setback_lines`; Portland 33.266.120.C.2)."""
+    (rows ``(x1, y1, x2, y2, feet[, reading])``, :func:`_setback_local`)
+    than its feet, past :data:`COURT_SETBACK_TOL_FT`, under EVERY reading
+    the rows name (:func:`flats.ingest.quadfit.court_setback_lines`;
+    Portland 33.266.120.C.2: on a corner whose owner may name either street
+    the front, a court clear under one front is clear)."""
     cx0, cy0, cx1, cy1 = court
-    out = np.zeros(len(cx0), dtype=bool)
-    for px, py, qx, qy, feet in setback:
-        out |= _box_segment_distance(cx0, cy0, cx1, cy1, px, py, qx, qy) < feet - COURT_SETBACK_TOL_FT
+    setback = np.asarray(setback, dtype=float)
+    if not len(setback):
+        return np.zeros(len(cx0), dtype=bool)
+    readings = setback[:, 5] if setback.shape[1] > 5 else np.zeros(len(setback))
+    out = np.ones(len(cx0), dtype=bool)
+    for k in np.unique(readings):
+        near = np.zeros(len(cx0), dtype=bool)
+        for px, py, qx, qy, feet in setback[readings == k, :5]:
+            near |= _box_segment_distance(cx0, cy0, cx1, cy1, px, py, qx, qy) < feet - COURT_SETBACK_TOL_FT
+        out &= near
     return out
 
 
@@ -804,7 +815,7 @@ def _yard_bad(
     if behind is None:
         behind = np.empty((0, 4))
     if setback is None:
-        setback = np.empty((0, 5))
+        setback = np.empty((0, 6))
     if court is None or not (len(yard) or len(behind) or len(setback)):
         return np.zeros(len(wx0), dtype=bool)
     got = _court_boxes(
@@ -1285,7 +1296,7 @@ def _place(
     groups: Sequence[np.ndarray] = (),
     stairs: StairLot | None = None,
     behind: Iterable[tuple[float, float, float, float]] = (),
-    setback: Iterable[tuple[float, float, float, float, float]] = (),
+    setback: Iterable[tuple[float, ...]] = (),
     l_cells: tuple[int, int] | None = None,
     l_len_ft: float = 0.0,
 ) -> _Placed | None:
@@ -1365,7 +1376,7 @@ def _place(
         gpts = [_local(g, grid) for g in groups]
         yard_local = _lines_local(yard, grid) if court is not None else np.empty((0, 4))
         behind_local = _lines_local(behind, grid) if court is not None else np.empty((0, 4))
-        setback_local = _setback_local(setback, grid) if court is not None else np.empty((0, 5))
+        setback_local = _setback_local(setback, grid) if court is not None else np.empty((0, 6))
         segs = _lines_local(stretch.lines, grid) if stretch is not None else np.empty((0, 4))
         stair_lot = _lot_local(stairs, grid)
         res = grid.res
@@ -1478,7 +1489,7 @@ def _options(
     groups: Sequence[np.ndarray] = (),
     stairs: StairLot | None = None,
     behind: Iterable[tuple[float, float, float, float]] = (),
-    setback: Iterable[tuple[float, float, float, float, float]] = (),
+    setback: Iterable[tuple[float, ...]] = (),
     l_cells: tuple[int, int] | None = None,
     l_len_ft: float = 0.0,
     across_sweep: bool = False,
@@ -1524,7 +1535,7 @@ def _options(
         ways = _ways(grid, d_cells, w_cells, fitter, over_ft, l_cells)
         yard_local = _lines_local(yard, grid) if spec is not None else np.empty((0, 4))
         behind_local = _lines_local(behind, grid) if spec is not None else np.empty((0, 4))
-        setback_local = _setback_local(setback, grid) if spec is not None else np.empty((0, 5))
+        setback_local = _setback_local(setback, grid) if spec is not None else np.empty((0, 6))
         segs = _lines_local(stretch.lines, grid) if stretch is not None else np.empty((0, 4))
         stair_lot = _lot_local(stairs, grid)
         stair_ft = stairs.depth_ft if stairs is not None else 0.0
@@ -1744,7 +1755,7 @@ def draw(
     stretch: AlleyStretch | None = None,
     column_across_ft: float = 0.0,
     behind: Iterable[tuple[float, float, float, float]] = (),
-    setback: Iterable[tuple[float, float, float, float, float]] = (),
+    setback: Iterable[tuple[float, ...]] = (),
     alley_lines: Iterable[tuple[float, float, float, float]] = (),
     flank_gap_ft: float = 0.0,
     stair_lot: StairLot | None = None,

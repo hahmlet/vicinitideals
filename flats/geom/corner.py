@@ -718,21 +718,58 @@ def front_bearings(
     alleys = [e for e in edges.edges if e.alley]
     if alleys and (rule == WORSE or rear_rule == REAR_DIRECTOR):
         return ()
+    named = _named(edges, rule, min_depth_ft)
+    return tuple(b for b in named if all(_alley_behind(e, b) for e in alleys))
+
+
+def _named(edges: LotEdges, rule: object, min_depth_ft: float | None) -> tuple[float, ...]:
+    """The street bearings ``rule`` names or offers on corner ``edges``,
+    before the alley is considered (:func:`front_bearings`)."""
     streets = tuple(float(b) for b in edges.front_bearings[:2])
     if rule in CHOICE or rule == WORSE:
-        named = streets
-    elif rule == DEPTH:
+        return streets
+    if rule == DEPTH:
         deep = (
             tuple(b for b in streets if depth_from(edges, b) >= float(min_depth_ft))
             if min_depth_ft
             else ()
         )
-        named = deep or streets
-    else:
-        lengths = [line_length(edges, b) for b in streets]
-        shortest = min(lengths)
-        named = tuple(b for b, n in zip(streets, lengths) if n <= shortest + EQUAL_LINE_FT)
-    return tuple(b for b in named if all(_alley_behind(e, b) for e in alleys))
+        return deep or streets
+    lengths = [line_length(edges, b) for b in streets]
+    shortest = min(lengths)
+    return tuple(b for b, n in zip(streets, lengths) if n <= shortest + EQUAL_LINE_FT)
+
+
+#: ``front_lot_line_corner`` values whose front a corner's lot lines fix,
+#: whatever lies behind the lot: the shortest street line (Portland 33.910,
+#: ``or/multnomah/portland/33.910/33.910.030.txt#L543-L544``; unincorporated
+#: Multnomah 39.2000, ``or/multnomah/_unincorporated/39.2000.definitions.txt#L847-L849``;
+#: Canby 16.04.320, ``or/clackamas/canby/16.04/16.04.320.txt#L4-L5``), the
+#: owner's choice, or the street that makes the depth (Gresham 3.0100).
+CODE_FRONT_RULES = frozenset({"shortest", "owner", DEPTH})
+
+
+def code_fronts(
+    edges: LotEdges | None, rule: object, *, min_depth_ft: float | None = None
+) -> tuple[float, ...]:
+    """The street bearings the code makes a corner lot's front, or lets the
+    owner choose between, read off the lot lines alone -- the alley aside.
+
+    :func:`front_bearings` names no front on a corner whose alley would
+    change its name under it (see the module's note on the alley): the
+    envelope was resolved with the alley as the rear, so the lot is screened
+    with every street line a front. The code's own front does not move with
+    the alley, though -- 33.910 makes it "the shortest of the lot lines that
+    abut a street" -- and a standard stated of the front lot line alone (the
+    parking setback of Portland 33.266.120.C.2, court-setback-2 finding 1)
+    is read against that line. Empty where the code names no front this
+    way: not a corner, ``both``, unread, ``worse`` (each street may be the
+    front) and ``entrance`` (the doors decide, and the plan read with every
+    street a front placed none)."""
+    if not is_corner(edges) or rule not in CODE_FRONT_RULES:
+        return ()
+    assert edges is not None
+    return _named(edges, rule, min_depth_ft)
 
 
 def _alley_behind(edge: Edge, front: float) -> bool:

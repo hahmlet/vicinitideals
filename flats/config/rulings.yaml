@@ -10546,3 +10546,38 @@
     - flats/config/flags.yaml
     - flats/config/reason_cites.yaml
     - app/api/routers/ui_flats.py
+- id: 2026-12-18-canby-equal-corner-planner-flag
+  kind: ruling
+  date: 2026-12-18
+  scope:
+    county: clackamas
+    city: canby
+  question: >-
+    Canby 16.04.320 makes a corner lot's front the shorter street side, but
+    "If the sides are of approximately equal length, the City Planner may
+    designate the lot front" (16.04/16.04.320.txt#L5). The screen reads an
+    equal corner (street sides within 1 ft) as the owner's choice, tries each
+    street as the front and keeps the one that fits. Is that GREEN, or is
+    the lot held because the planner might name the other street?
+  ruling: >-
+    COORDINATOR CALL 2026-12-18, not a Steph ruling; Steph may overrule.
+    The planner's designation is a judgement, so under Steph's
+    2026-10-15-clear-objective-green-flag (a judgement-only matter is GREEN
+    with a flag, below the yellow line) the owner's-choice reading stays and
+    the lot keeps its colour, with the note "Canby: on an equal corner the
+    City Planner may designate the front (16.04.320); the screen took the
+    front that fits". Multnomah County 39.2000 is silent on ties and is left
+    as it is.
+  effect: >-
+    flats.ingest.quadfit.planner_tie_noted: on a Canby corner lot whose two
+    street lot lines are equal within 1 ft (flats.geom.corner.code_fronts
+    under `shortest`), every reading that is not RED carries
+    CORNER-FRONT-PLANNER (severity 1, a note; the colour does not move). No
+    lot changes colour; Canby equal corners gain the note. If Steph rules
+    the planner's pick holds the lot, the note becomes a YELLOW hold.
+  source: coordinator call 2026-12-18 (lane court-setback-2, Canby ties)
+  encoded_in:
+    - flats/ingest/quadfit.py
+    - flats/config/flags.yaml
+    - flats/config/reason_cites.yaml
+    - app/api/routers/ui_flats.py

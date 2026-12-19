@@ -539,6 +539,15 @@ CLOSER_LOOK_DRIVE_STRIP = "CLOSER_LOOK_DRIVE_STRIP"
 #: within half a foot either way is GREEN with a flag; lost-green-fix
 #: 2026-12-17). Never among a lot's reasons: the flag alone carries it.
 DRIVE_STRIP_TIGHT = "DRIVE_STRIP_TIGHT"
+#: Canby: a corner lot whose two street sides are of equal length (within
+#: :data:`flats.geom.corner.EQUAL_LINE_FT`), where "the City Planner may
+#: designate the lot front" (16.04.320, ``or/clackamas/canby/16.04/16.04.320.txt#L5``)
+#: and the screen took the front that fits, as an owner's choice. The
+#: planner's pick is a judgement, so the lot keeps its colour with a note
+#: (CORNER-FRONT-PLANNER; coordinator call, rulings.yaml
+#: ``2026-12-18-canby-equal-corner-planner-flag``, on Steph's
+#: ``2026-10-15-clear-objective-green-flag``). Never among a lot's reasons.
+CORNER_TIE_PLANNER = "CORNER_TIE_PLANNER"
 #: Gateway (PCC 33.526.340.C.1), East Corridor (33.521.290.C.1) or Hollywood
 #: (33.536.300.C): a drawn vehicle area stands between the building and the
 #: lot's only street, in front or past the building's side (Steph 2026-12-05,
@@ -7660,6 +7669,7 @@ __all__ = [
     "DRIVE_STRIP_CHECK",
     "CLOSER_LOOK_DRIVE_STRIP",
     "DRIVE_STRIP_TIGHT",
+    "CORNER_TIE_PLANNER",
     "FRONT_PORCH",
     "FRONT_PORCH_DRAWN",
     "FRONT_PORCH_AREA",
