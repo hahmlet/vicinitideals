@@ -17377,12 +17377,16 @@ def _init_worker(
 
 def _pool_runner(
     address: str, slots: Mapping[str, int], parts_dir: Path, log: Any, *,
-    initargs: tuple[Any, ...], inputs: Mapping[str, Path | None],
+    initargs: tuple[Any, ...], inputs: Mapping[str, Path | None], hogs: Sequence[str] | None = None,
 ) -> Callable[..., Any]:
     """The ``pool`` hook :func:`batch.screen_rows` calls: the run's chunks
     screened on the Ray cluster at ``address`` (:mod:`flats.ingest.pool`).
     The fire roads (``initargs[6]``) are built for the run, so they are sent
-    with the work; every other input is mirrored ahead of it."""
+    with the work; every other input is mirrored ahead of it.
+
+    The hook's ``slots()`` is what the pool's machines offer, for cutting the
+    chunks. ``hogs`` names the machines the memory hogs go to (FOLLOWUPS
+    292); None is the driver's own machine, and empty lets any take one."""
     import os
 
     import flats
@@ -17391,26 +17395,34 @@ def _pool_runner(
 
     code_root = Path(flats.__file__).resolve().parents[1]
     ours = pool_mod.stamp(inputs)
+    takers = (ours["machine"],) if hogs is None else tuple(hogs)
+    joined: list[Any] = []
+
+    def backend() -> Any:
+        if not joined:
+            joined.append(pool_mod.RayBackend(
+                address, "flats.ingest.quadfit:_init_worker", initargs, inputs,
+                shipped=(6,) if initargs[6] is not None else (), slots_per_node=slots,
+                # Every slot imports the flats package this driver runs, mirrored
+                # to the same path on each machine (scripts/pool/sync.py --code);
+                # the stamp refuses a machine whose copy differs.
+                # FLATS_TRACE travels with it, so the other machines record what their lots ran too.
+                ray_init={"runtime_env": {"env_vars": {
+                    "PYTHONPATH": str(code_root),
+                    **({trace_env: os.environ[trace_env]} if os.environ.get(trace_env) else {}),
+                }}},
+            ))
+        return joined[0]
 
     def run_on_pool(chunks: Any, rows: Any, keep: Any, chunk_of: Any, numbers: Any, done: Any, book: Any) -> Any:
-        backend = pool_mod.RayBackend(
-            address, "flats.ingest.quadfit:_init_worker", initargs, inputs,
-            shipped=(6,) if initargs[6] is not None else (), slots_per_node=slots,
-            # Every slot imports the flats package this driver runs, mirrored
-            # to the same path on each machine (scripts/pool/sync.py --code);
-            # the stamp refuses a machine whose copy differs.
-            # FLATS_TRACE travels with it, so the other machines record what their lots ran too.
-            ray_init={"runtime_env": {"env_vars": {
-                "PYTHONPATH": str(code_root),
-                **({trace_env: os.environ[trace_env]} if os.environ.get(trace_env) else {}),
-            }}},
-        )
-        log(f"bridge: screening {len(chunks)} chunks on the pool at {address} (driver {ours['machine']})")
-        report = pool_mod.run_pool(chunks, rows, backend, ours, keep, chunk_of, numbers, done,
-                                   where=parts_dir, book=book, log=log)
+        log(f"bridge: screening {len(chunks)} chunks on the pool at {address} (driver {ours['machine']}; "
+            f"memory hogs on {', '.join(takers) or 'any machine'})")
+        report = pool_mod.run_pool(chunks, rows, backend(), ours, keep, chunk_of, numbers, done,
+                                   where=parts_dir, book=book, log=log, hogs=takers)
         log(f"bridge: pool lots by machine: {report.machines}")
         return report
 
+    run_on_pool.slots = lambda: backend().offered()  # type: ignore[attr-defined]
     return run_on_pool
 
 
@@ -17779,6 +17791,7 @@ def run(
     lot_times: Path | None = None,
     rows_only: bool = False,
     asleep: Path | None = None,
+    pool_hogs: Sequence[str] | None = None,
 ) -> Path:
     """Screen every lot and write ``lots.parquet``, ``meta.json``, ``summary.md``.
 
@@ -18041,6 +18054,7 @@ def run(
             pool, pool_slots or {}, parts_dir, log,
             initargs=(step_deg, sources, roads, dem, curbs, on.isoformat(), fire_roads),
             inputs={"sources": sources, "roads": roads, "dem": dem, "curbs": curbs},
+            hogs=pool_hogs,
         )
     t0 = time.time()
     frame, timings, done = batch.screen_rows(
@@ -18208,6 +18222,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="HOST=N: at most N workers on that machine (repeatable)",
     )
     ap.add_argument(
+        "--pool-hogs", action="append", default=None, metavar="HOST",
+        help="a machine the memory hogs go to: chunks that may grow past ~3.5 GB, lots that last peaked "
+        "near 3 GB (repeatable; FOLLOWUPS 292). Default: this machine, the driver. 'any' lets every "
+        "machine take them",
+    )
+    ap.add_argument(
         "--lot-times",
         type=Path,
         help="the standing table of what each lot cost in any earlier run (FOLLOWUPS 286, 287): where this "
@@ -18266,6 +18286,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         lot_times=args.lot_times,
         rows_only=args.rows_only,
         asleep=args.asleep,
+        pool_hogs=None if args.pool_hogs is None else [h for h in args.pool_hogs if h != "any"],
     )
     return 0
 

@@ -138,7 +138,7 @@
             <option value="{{ tmpl.id }}">{{ tmpl.name }}{% if tmpl.project_type %} · {{ tmpl.project_type }}{% endif %}</option>
             {% endfor %}
           </select>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Copies line item structure (OpEx, income streams) from the template. Dollar values not carried over.</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Copies the template's line items and its financing setup (loans, equity, how they are sized). The property's own dollar amounts are not carried over.</div>
         </div>
         {% endif %}
 

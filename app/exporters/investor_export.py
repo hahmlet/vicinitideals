@@ -201,6 +201,15 @@ async def export_investor_workbook(
         debt_schedule = wb.create_sheet("Debt Schedule")
         _build_debt_schedule(debt_schedule, registry, ctx)
 
+    # The stored financing tables (lender sizing, coverage, who is paid each
+    # year, sponsor earnings, reserve accounts), for a deal that has any.
+    if _profile in {"internal", "lp", "lender"}:
+        from app.exporters import financing_tables  # noqa: PLC0415
+
+        if financing_tables.has_tables(ctx):
+            financing_tables.build_financing_tables(
+                wb.create_sheet(financing_tables.SHEET_NAME), ctx)
+
     # Draw Schedule empty-state convention: unlike the Waterfall sheet
     # (which renders placeholder rows when tiers are missing), this sheet
     # is skipped entirely when the scenario has no DrawSource rows — a

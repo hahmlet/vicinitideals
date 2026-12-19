@@ -33,11 +33,14 @@ SOURCE = {
     "refi_test": {"at_year": 10, "rate_pct": 7.0, "added_tax_annual": 185000.0},
     "stack_tests": {"taxable_share_max_pct": 25.0, "combined_ltv_max_pct": 100.0},
     "tax_status": "tax_exempt", "financing_group": "Agency",
+    "reserve_fund": {"months": 6.0, "amount": 428625.0},
+    "conversion": {"at": "operation_stabilized", "dscr_min": 1.25, "pay_down": True},
     # Engine output from this deal's last compute:
     "loan_cost": {"all_in_tic_pct": 5.6}, "coverage_by_year": [{"year": 1}],
     "underwriting_noi": {"underwritten_noi": 1.0}, "binding_constraint": "dscr",
     "dscr_binding_year": 3, "sizing_summary": {"binding": "dscr"},
     "refi_test_result": {"passes": True}, "stack_test_result": {"passes": True},
+    "conversion_result": {"passes": False, "paid_down": "571429"},
 }
 CARRY = {"schedule": [{"label": "IO", "carry_type": "io_only",
                        "duration": {"type": "months", "months": 84}, "rate_pct": 5.4},
@@ -64,6 +67,10 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
         # The limits across all the loans and the loan's two marks travel.
         "stack_tests": {"taxable_share_max_pct": 25.0, "combined_ltv_max_pct": 100.0},
         "tax_status": "tax_exempt", "financing_group": "Agency",
+        # The loan's reserve fund rule travels; this deal's dollar figure does not.
+        "reserve_fund": {"months": 6.0},
+        # When the loan converts and how it is tested then travel; the answer does not.
+        "conversion": {"at": "operation_stabilized", "dscr_min": 1.25, "pay_down": True},
     }
     assert carry["schedule"] == CARRY["schedule"]
     assert carry["payments"] == {"interest_every_months": 6, "principal_every_months": 12,
@@ -72,10 +79,12 @@ def test_a_program_keeps_the_lenders_terms_and_drops_the_deals() -> None:
     assert SOURCE["amount"] == "9500000" and "linked_factor" in CARRY["payments"]  # inputs untouched
     assert program_summary(src) == [
         "2 yearly fees (0.67% a year)", "lender's own NOI rules", "lender's sizing tests",
-        "refinance check", "limits across all the loans", "coverage tested every year"]
+        "refinance check", "converts part-way", "limits across all the loans",
+        "coverage tested every year"]
     assert program_summary({"interest_rate_pct": 6}) == []
     # A loan whose only sizing setting was the appraisal leaves no block behind.
-    only_value, _c, _e = program_from_loan({"sizing_tests": {"appraised_value": 1.0}}, None, None)
+    only_value, _c, _e = program_from_loan(
+        {"sizing_tests": {"appraised_value": 1.0}, "reserve_fund": {"amount": 428625.0}}, None, None)
     assert only_value == {}
 
 

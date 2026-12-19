@@ -310,6 +310,75 @@ async def test_new_project_creates_project_and_acquisition_use_line(
     assert len(milestones) > 0
 
 
+
+async def test_new_project_copies_a_source_with_no_exit_terms_as_none(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """A source with no exit terms is copied with none, not an empty set:
+    an empty set cannot be read back, so the deal's sources stopped listing
+    and each Calculate lost its snapshot."""
+    from app.models.capital import CapitalModule, CapitalModuleProject
+
+    _org, user, opp, deal_model, project = await _seed(session)
+    scenario_id, opp_id = deal_model.id, opp.id
+    loan = CapitalModule(
+        scenario_id=scenario_id, label="Shared Loan", vehicle_type="debt", stack_position=1,
+        source={"amount": 500000, "interest_rate_pct": 6, "hold_term_years": 10},
+        carry={"carry_type": "pi", "amort_term_years": 30},
+        exit_terms={"exit_type": "full_payoff", "trigger": "sale"},
+    )
+    equity = CapitalModule(
+        scenario_id=scenario_id, label="Plain Equity", vehicle_type="equity", stack_position=2,
+        source={"amount": 100000}, carry={}, exit_terms=None,
+    )
+    session.add_all([loan, equity])
+    await session.flush()
+    for module in (loan, equity):
+        session.add(CapitalModuleProject(
+            capital_module_id=module.id, project_id=project.id, amount=Decimal("0")))
+    await session.commit()
+    set_client_auth(client, user.id)
+
+    resp = await client.post(
+        f"/ui/deals/{scenario_id}/new-project",
+        data={"name": "Second Property", "deal_type": "acquisition", "opportunity_id": str(opp_id),
+              "acquisition_cost": "600000", "share_source_ids": str(loan.id)},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303, resp.text
+
+    session.expire_all()
+    copies = (await session.execute(
+        select(CapitalModule).where(
+            CapitalModule.scenario_id == scenario_id, CapitalModule.label == "Plain Equity")
+    )).scalars().all()
+    assert len(copies) == 2
+    assert all(c.exit_terms is None for c in copies)
+
+    listed = await client.get(f"/api/models/{scenario_id}/capital-modules")
+    assert listed.status_code == 200, listed.text
+    assert len(listed.json()) == 3
+
+
+async def test_a_source_stored_with_empty_exit_terms_still_lists(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """Rows written before the fix hold ``{}``; they read as no exit terms."""
+    from app.models.capital import CapitalModule
+
+    _org, user, _opp, deal_model, _project = await _seed(session)
+    session.add(CapitalModule(
+        scenario_id=deal_model.id, label="Old Copy", vehicle_type="equity", stack_position=1,
+        source={"amount": 100000}, carry={}, exit_terms={},
+    ))
+    await session.commit()
+    set_client_auth(client, user.id)
+
+    listed = await client.get(f"/api/models/{deal_model.id}/capital-modules")
+    assert listed.status_code == 200, listed.text
+    assert listed.json()[0]["exit_terms"] is None
+
+
 async def test_new_project_requires_opportunity_and_positive_cost(
     client: AsyncClient, session: AsyncSession
 ) -> None:

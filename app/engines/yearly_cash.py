@@ -22,6 +22,15 @@ loan appears here only with its payoff), a fee behind a junior loan right
 after that loan, the deferred developer fee. "Not handed out" is whatever
 the tiers left (zero when the last tier takes the remainder).
 
+Below it, coverage each year (the outline's "coverage table by year:
+senior only and all debt"): NOI over what the loans with scheduled
+payments are due (their payments and yearly fees), then NOI over that plus
+the interest each loan paid from leftover cash is charged, one loan
+further down the order at a time. The last row is all the debt. A loan paid
+from leftover cash is owed its interest only out of cash that is there, so
+these rows show how thin the cash is, not a test anyone failed. The lowest
+full year of each row is marked.
+
 Years are projection years: months 0-11 are year 1.
 
 Entity relationships: built by ``app/engines/waterfall.py`` at the end of a
@@ -60,11 +69,59 @@ def _whole(value: Decimal) -> str:
     return str(Decimal(value).quantize(_ONE))
 
 
+def _coverage(
+    months: list[MonthCash], years: int, junior_interest: list[tuple[str, dict[int, Decimal]]],
+) -> dict | None:
+    """Coverage each year: scheduled loans alone, then through each loan
+    paid from leftover cash in turn. None when no loan is due anything."""
+    noi, due = [ZERO] * years, [ZERO] * years
+    periods: list[set[int]] = [set() for _ in range(years)]
+    for m in months:
+        y = m.period // 12
+        noi[y] += m.noi
+        due[y] += m.debt_service
+        periods[y].add(m.period)
+
+    def row(label: str, kind: str, owed: list[Decimal]) -> dict:
+        ratios = [
+            (noi[y] / owed[y]).quantize(Decimal("0.01")) if owed[y] > ZERO and noi[y] > ZERO else None
+            for y in range(years)
+        ]
+        # A part year (the closing year of a late start, the sale year) can
+        # look thin or fat for no reason: the lowest is taken over full years.
+        full = [y for y in range(years) if ratios[y] is not None and len(periods[y]) == 12]
+        pool = full or [y for y in range(years) if ratios[y] is not None]
+        lowest = min(pool, key=lambda y: ratios[y]) if pool else None
+        return {
+            "label": label, "kind": kind, "due_by_year": [_whole(v) for v in owed],
+            "by_year": [str(r) if r is not None else None for r in ratios],
+            "lowest_year": lowest + 1 if lowest is not None else None,
+        }
+
+    rows: list[dict] = []
+    if any(v > ZERO for v in due):
+        rows.append(row("Loans with scheduled payments", "scheduled", due))
+    owed = list(due)
+    for label, by_period in junior_interest:
+        added = [ZERO] * years
+        for period, amount in by_period.items():
+            if 0 <= period // 12 < years:
+                added[period // 12] += amount
+        if not any(v > ZERO for v in added):
+            continue
+        owed = [owed[y] + added[y] for y in range(years)]
+        rows.append(row(f"Through {label}", "through", owed))
+    if not rows:
+        return None
+    return {"noi_by_year": [_whole(v) for v in noi], "rows": rows}
+
+
 def build_yearly_cash(
     *,
     months: list[MonthCash],
     recipients: list[Recipient],
     found_money_by_period: dict[int, Decimal] | None = None,
+    junior_interest: list[tuple[str, dict[int, Decimal]]] | None = None,
 ) -> dict | None:
     """The yearly cash table, or None when there are no months."""
     if not months:
@@ -128,4 +185,5 @@ def build_yearly_cash(
         "paid": paid,
         "left_by_year": [_whole(v) for v in left],
         "left_total": _whole(sum(left, ZERO)),
+        "coverage": _coverage(months, years, junior_interest or []),
     }

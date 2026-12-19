@@ -117,7 +117,7 @@ def test_flats_tables_are_in_their_own_schema() -> None:
         # What stands on each lot (0150, FOLLOWUPS 125): a label and a
         # filter from the footprint map and the roll, never a colour.
         "lot_occupancy",
-        # Church land (0167, FOLLOWUPS 293): a tag from OpenStreetMap's places
+        # Church land (0168, FOLLOWUPS 293): a tag from OpenStreetMap's places
         # of worship that Steph filters on and the on-hold rule reads, never a colour.
         "lot_church",
         # The USDA soil survey under each lot (0151, FOLLOWUPS 196): every map

@@ -630,9 +630,20 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
                              "covers_up_to_rate_pct": 8.1, "noi_from": "year_after"},
     })
     plain = _debt_module(deal_model.id, label="Plain Loan")
-    session.add_all([short, fine, plain])
+    ticked = {"at_year": 10, "rate_pct": 7.0, "replace": True, "cost_pct": 1.0}
+    replaced = _debt_module(deal_model.id, label="Replaced Loan", source={
+        "interest_rate_pct": 6.0, "refi_test": ticked,
+        "refi_test_result": {**result, "replaced": {
+            "loan_month": 120, "new_loan": "8166800", "paid_down": "833200", "cost": "81668",
+            "rate_pct": 7.0, "amort_years": 30}},
+    })
+    late = _debt_module(deal_model.id, label="Late Loan", source={
+        "interest_rate_pct": 6.0, "refi_test": ticked, "refi_test_result": result,
+    })
+    session.add_all([short, fine, plain, replaced, late])
     await session.commit()
-    ids = {"short": str(short.id), "fine": str(fine.id), "plain": str(plain.id)}
+    ids = {"short": str(short.id), "fine": str(fine.id), "plain": str(plain.id),
+           "replaced": str(replaced.id), "late": str(late.id)}
 
     await _auth(client, user.id)
 
@@ -656,6 +667,10 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
     assert "any rate up to 5.91%" in html
     assert "its last year of NOI was used" in html
 
+    assert 'name="source_rt_replace"' in html and 'name="source_rt_cost_pct"' in html
+    assert 'data-testid="rt-replace" checked' not in html
+    assert 'data-testid="refi-replaced"' not in html and 'data-testid="refi-not-replaced"' not in html
+
     html = await drawer("fine")
     assert "It refinances, with this much to spare" in html and "$1,020,000" in html
     assert "Less property tax added" not in html and "last year of NOI" not in html
@@ -663,6 +678,17 @@ async def test_debt_edit_form_renders_the_refinance_check_and_its_answer(
     html = await drawer("plain")
     assert 'data-testid="refi-test-row"' in html
     assert 'data-testid="refi-test-result"' not in html
+
+    # Ticked to replace the loan on that date: the drawer says what the cash
+    # flow did, or that the date fell at or after the sale.
+    html = await drawer("replaced")
+    assert 'data-testid="rt-replace" checked' in html
+    assert 'data-testid="refi-replaced"' in html
+    assert "replaced after loan year 10 by a new loan of $8,166,800 at 7% over 30 years" in html
+    assert "$833,200 paid down in cash that month" in html
+    assert "$81,668 for the cost of the new loan" in html
+    html = await drawer("late")
+    assert 'data-testid="refi-not-replaced"' in html and 'data-testid="refi-replaced"' not in html
 
 
 async def test_debt_edit_form_renders_the_limits_across_all_the_loans(
@@ -1113,8 +1139,11 @@ async def test_debt_drawer_marks_a_loan_and_a_fee_as_the_sponsors(
     assert 'data-testid="held-by-sponsor"' in html and 'data-testid="lc-fee-to-sponsor"' in html
     assert 'data-testid="held-by-sponsor"\n               checked' not in html
 
-    src = await save(source_held_by_sponsor="1", source_leftover_fee_to_sponsor="1")
+    assert 'data-testid="reserve-returned"' in html
+    src = await save(source_held_by_sponsor="1", source_leftover_fee_to_sponsor="1",
+                     source_reserve_returned_at_payoff="1")
     assert src["held_by_sponsor"] is True
+    assert src["reserve_returned_at_payoff"] is True
     assert src["leftover_cash"]["fee_after"]["to_sponsor"] is True
     assert src["leftover_cash"]["share_of"] == "pool"
     html = await drawer()
@@ -1123,5 +1152,194 @@ async def test_debt_drawer_marks_a_loan_and_a_fee_as_the_sponsors(
 
     # Unticked on a later save: both marks go.
     src = await save()
-    assert "held_by_sponsor" not in src
+    assert "held_by_sponsor" not in src and "reserve_returned_at_payoff" not in src
     assert "to_sponsor" not in src["leftover_cash"]["fee_after"]
+
+
+async def test_debt_drawer_sets_a_loans_own_reserve_fund(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 290: months of the loan's payments, or a set amount, held
+    for this loan alone. Saved, shown again, kept by a save from a form that
+    does not carry it, and cleared by blanking both boxes."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    module = _debt_module(deal_model.id, label="Series B", source={"interest_rate_pct": 6.0})
+    session.add(module)
+    await session.commit()
+    module_id, model_id = module.id, deal_model.id
+    await _auth(client, user.id)
+
+    async def drawer() -> str:
+        return (await client.get(f"/ui/models/{model_id}/line-form",
+                                 params={"type": "capital_modules", "id": str(module_id)})).text
+
+    async def save(**fields) -> dict:
+        resp = await client.put(
+            f"/ui/forms/{model_id}/capital-modules/{module_id}",
+            data=_debt_put_payload(label="Series B", **fields),
+        )
+        assert resp.status_code in (200, 204), resp.text
+        session.expire_all()
+        return dict((await session.get(CapitalModule, module_id)).source)
+
+    html = await drawer()
+    assert 'data-testid="reserve-fund-row"' in html and "A reserve fund held for this loan (on)" not in html
+
+    src = await save(payments_section="1", source_rf_months="6")
+    assert src["reserve_fund"] == {"months": 6.0}
+    html = await drawer()
+    assert "A reserve fund held for this loan (on)" in html
+    assert 'data-testid="rf-months" value="6.0"' in html
+
+    # A save from a form without the section leaves it alone.
+    assert (await save())["reserve_fund"] == {"months": 6.0}
+
+    # A set amount, typed with a comma; months out of range are dropped.
+    src = await save(payments_section="1", source_rf_months="99", source_rf_amount="428,625")
+    assert src["reserve_fund"] == {"amount": 428625.0}
+    assert 'data-testid="rf-amount" value="428625"' in await drawer()
+
+    # The fund can pay the loan's interest instead of being held; off until ticked.
+    assert 'data-testid="rf-pays-interest"' in await drawer()
+    src = await save(payments_section="1", source_rf_months="12", source_rf_pays_interest="1")
+    assert src["reserve_fund"] == {"months": 12.0, "pays_interest": True}
+    html = await drawer()
+    assert html.split('data-testid="rf-pays-interest"')[1].split(">")[0].strip().endswith("checked")
+    assert (await save(payments_section="1", source_rf_months="12"))["reserve_fund"] == {"months": 12.0}
+
+    # Both boxes blank: no fund.
+    assert "reserve_fund" not in await save(payments_section="1", source_rf_months="", source_rf_amount="")
+
+
+async def test_debt_edit_form_shows_a_shared_loan_by_property(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 area 11: one loan over several properties lists each
+    property's share and says the result tables are for all of them."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    sizing = {"gap_fill": "9000000", "dscr": "4143000", "ltv": "4800000", "binding": "by_property",
+              "noi": "380000", "dscr_min": 1.25, "value": "7400000", "value_basis": "cap_rate",
+              "ltv_pct": 65.0, "test_payment": "as_paid"}
+    module = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 6.0, "amount": "4143000", "sizing_tests": {"value_cap": "all_costs"},
+        "sizing_summary": sizing,
+        "underwriting": {"vacancy_floor_pct": 7.0},
+        "underwriting_noi": {"pro_forma_noi": 250000.0, "underwritten_noi": 240000.0,
+                             "adjustment_annual": -10000.0, "rows": []},
+        "issue_summary": {
+            "properties": [
+                {"project_id": "a", "name": "Alder Court", "amount": "1381000", "share_pct": 33.33,
+                 "binding": "dscr", "noi": "127000", "value": "2460000", "value_basis": "cap_rate"},
+                {"project_id": "b", "name": "Birch Place", "amount": "2762000", "share_pct": 66.67,
+                 "binding": "ltv", "noi": "253000", "value": "4940000", "value_basis": "cap_rate"},
+            ],
+            "amount": "4143000", "noi": "380000", "value": "7400000",
+            "underwriting_noi": {"pro_forma_noi": 395000.0, "underwritten_noi": 380000.0,
+                                 "rows": [{"label": "Vacancy raised to 7% of rent", "amount": -15000.0}]},
+        },
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan", source={
+        "interest_rate_pct": 6.0, "sizing_tests": {"value_cap": "all_costs"},
+        "sizing_summary": {**sizing, "binding": "dscr"},
+    })
+    session.add_all([module, plain])
+    await session.commit()
+
+    await _auth(client, user.id)
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(module.id)},
+    )
+    assert resp.status_code == 200
+    html = resp.text
+    table = html[html.index('data-testid="issue-by-property"'):]
+    table = table[:table.index("</table>")]
+    assert table.count('data-testid="issue-property-row"') == 2
+    assert "Alder Court" in table and "$1,381,000" in table and "33.3" in table and "Coverage" in table
+    assert "Birch Place" in table and "$2,762,000" in table and "Loan-to-value" in table
+    assert "All properties" in table and "$4,143,000" in table and "$7,400,000" in table
+    assert "One loan over 2 properties" in html
+    # No single test "sets the loan" for the issue; the lender's NOI is the issue's.
+    assert "sets the loan" not in html
+    assert "added up over the properties" in html
+    assert "$380,000" in html and "Vacancy raised to 7% of rent" in html
+    assert "all properties together" in html
+
+    resp = await client.get(
+        f"/ui/models/{deal_model.id}/line-form",
+        params={"type": "capital_modules", "id": str(plain.id)},
+    )
+    assert resp.status_code == 200
+    assert 'data-testid="issue-by-property"' not in resp.text
+    assert "sets the loan" in resp.text
+
+
+async def test_debt_edit_form_renders_the_conversion_and_its_answer(
+    client: AsyncClient, session: AsyncSession
+) -> None:
+    """FOLLOWUPS 285 area 10: when the loan converts, the permanent lender's
+    test, and each yearly fee's own start or end."""
+    user, deal_model, _, _ = await _seed_scenario(session)
+    result = {
+        "loan_month": 24, "balance": "4000000", "noi": "300000", "payment_annual": "280000",
+        "coverage": 1.07, "dscr_min": 1.25, "allowed_dscr": "3428571", "allowed_ltv": None,
+        "value": None, "ltv_pct": None, "cap_rate_pct": None, "allowed": "3428571",
+        "shortfall": "571429", "passes": False, "binding": "dscr", "noi_from": "year_after",
+    }
+    settings = {"at": "operation_stabilized", "dscr_min": 1.25, "pay_down": True}
+    fees = [{"label": "Letter of credit", "rate_pct": 1.5, "applies": "until_conversion"}]
+    paid = _debt_module(deal_model.id, source={
+        "interest_rate_pct": 6.0, "annual_fees": fees, "conversion": settings,
+        "conversion_result": {**result, "paid_down": "571429"},
+    })
+    late = _debt_module(deal_model.id, label="Late Loan", source={
+        "interest_rate_pct": 6.0, "conversion": {"after_months": 200, "pay_down": True},
+        "conversion_result": result,
+    })
+    fine = _debt_module(deal_model.id, label="Fine Loan", source={
+        "interest_rate_pct": 6.0, "conversion": {"at": "operation_lease_up"},
+        "conversion_result": {**result, "allowed_dscr": "4571429", "allowed": "4571429",
+                              "shortfall": "0", "passes": True, "noi_from": "last_projected_year"},
+    })
+    plain = _debt_module(deal_model.id, label="Plain Loan")
+    session.add_all([paid, late, fine, plain])
+    await session.commit()
+    ids = {"paid": str(paid.id), "late": str(late.id), "fine": str(fine.id), "plain": str(plain.id)}
+
+    await _auth(client, user.id)
+
+    async def drawer(key: str) -> str:
+        resp = await client.get(
+            f"/ui/models/{deal_model.id}/line-form",
+            params={"type": "capital_modules", "id": ids[key]},
+        )
+        assert resp.status_code == 200
+        return resp.text
+
+    html = await drawer("paid")
+    assert "Does this loan convert part-way (construction backing to permanent)? (on)" in html
+    assert '<option value="operation_stabilized" selected>' in html
+    assert 'data-testid="cv-pay_down" checked' in html
+    assert '<option value="until_conversion" selected>Until it converts</option>' in html
+    assert 'data-testid="conversion-result"' in html
+    assert "Owed when it converts (loan month 25)" in html and "$4,000,000" in html
+    assert "(coverage 1.07x)" in html and "Loan that coverage allows (at 1.25x)" in html
+    assert "It is too large to convert in full: short by" in html and "$571,429" in html
+    assert 'data-testid="conversion-paid-down"' in html
+    assert "the loan runs on at $3,428,571" in html
+
+    html = await drawer("late")
+    assert '<option value="months" selected>' in html and 'data-testid="cv-after_months" value="200"' in html
+    assert 'data-testid="conversion-not-paid-down"' in html
+    assert 'data-testid="conversion-paid-down"' not in html
+
+    html = await drawer("fine")
+    assert '<option value="operation_lease_up" selected>' in html
+    assert "It converts in full, with this much to spare" in html and "$571,429" in html
+    assert "its last year of NOI was used" in html
+    assert 'data-testid="cv-pay_down" checked' not in html
+
+    html = await drawer("plain")
+    assert 'data-testid="conversion-row"' in html and 'name="source_fee_applies_0"' in html
+    assert 'data-testid="conversion-result"' not in html
+    assert "Does this loan convert part-way (construction backing to permanent)?</summary>" in html

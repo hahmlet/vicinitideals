@@ -34,7 +34,7 @@ from app.models.capital import CapitalModule, DrawSource, WaterfallTier
 from app.models.deal import UseLine
 from app.models.milestone import Milestone
 from app.schemas.capital import CapitalModuleBase, DrawSourceBase, WaterfallTierBase
-from app.schemas.deal import UseLineBase
+from app.schemas.deal import UseLineStored
 
 logger = logging.getLogger(__name__)
 
@@ -233,7 +233,7 @@ async def restore_use_lines(
     """
     for use_data in use_line_payloads or []:
         try:
-            parsed = UseLineBase.model_validate(use_data)
+            parsed = UseLineStored.model_validate(use_data)
             payload = parsed.model_dump(exclude_unset=True)
             for fk in ("active_from_milestone_id", "spread_to_milestone_id"):
                 if fk in payload:

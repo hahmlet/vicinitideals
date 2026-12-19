@@ -61,3 +61,45 @@ def test_rows_that_are_nothing_every_year_are_left_out() -> None:
     table = build_yearly_cash(months=[_month(1, "100", "0", "100")], recipients=[])
     assert [r["kind"] for r in table["available"]] == ["noi"]
     assert table["paid"] == [] and table["left_total"] == "100"
+
+
+def test_coverage_each_year_for_the_scheduled_loans_and_through_each_junior() -> None:
+    """The outline's "coverage table by year: senior only and all debt".
+    Two full years and a part year: NOI over what the scheduled loans are
+    due, then over that plus each leftover-cash loan's interest in turn."""
+    months = (
+        [_month(p, "10000", "8000", "2000") for p in range(12)]            # year 1: 120,000 / 96,000
+        + [_month(p, "9000", "8000", "1000") for p in range(12, 24)]       # year 2: 108,000 / 96,000
+        + [_month(24, "9000", "8000", "501000")]                           # the sale month alone
+    )
+    table = build_yearly_cash(
+        months=months, recipients=[],
+        junior_interest=[
+            ("Mezzanine bonds", {p: D("1000") for p in range(25)}),         # 12,000 a year
+            ("Sponsor piece", {p: D("500") for p in range(12)}),            # year 1 only
+            ("Never charged", {}),
+        ],
+    )
+    cov = table["coverage"]
+    assert cov["noi_by_year"] == ["120000", "108000", "9000"]
+    assert [r["label"] for r in cov["rows"]] == [
+        "Loans with scheduled payments", "Through Mezzanine bonds", "Through Sponsor piece"]
+    scheduled, mezz, sponsor = cov["rows"]
+    assert scheduled["due_by_year"] == ["96000", "96000", "8000"]
+    assert scheduled["by_year"] == ["1.25", "1.12", "1.12"]
+    assert mezz["due_by_year"] == ["108000", "108000", "9000"]
+    assert mezz["by_year"] == ["1.11", "1.00", "1.00"]
+    assert sponsor["due_by_year"] == ["114000", "108000", "9000"]
+    assert sponsor["by_year"] == ["1.05", "1.00", "1.00"]
+    # The lowest year is taken over full years: the sale month alone does not count.
+    assert [r["lowest_year"] for r in cov["rows"]] == [2, 2, 2]
+
+
+def test_no_loan_due_anything_is_no_coverage_block() -> None:
+    assert build_yearly_cash(months=[_month(1, "100", "0", "100")], recipients=[])["coverage"] is None
+    # A year with nothing due, or no NOI, shows no ratio.
+    table = build_yearly_cash(
+        months=[_month(0, "0", "500", "-500"), _month(12, "1000", "0", "1000"), _month(24, "1000", "800", "200")],
+        recipients=[])
+    assert table["coverage"]["rows"][0]["by_year"] == [None, None, "1.25"]
+    assert table["coverage"]["rows"][0]["lowest_year"] == 3     # no full year: the lowest there is

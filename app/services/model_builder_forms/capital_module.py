@@ -143,10 +143,13 @@ def parse_annual_fees_form(form) -> list[dict]:
             "rate_pct": float(rate),
             "basis": (form.get(f"source_fee_basis_{i}") or "outstanding").strip(),
             "counts_in_coverage": form.get(f"source_fee_counts_{i}") in ("1", "on", "true"),
+            "applies": (form.get(f"source_fee_applies_{i}") or "always").strip(),
         })
     return [
         {"label": f.label, "rate_pct": float(f.rate_pct), "basis": f.basis,
-         "counts_in_coverage": f.counts_in_coverage}
+         "counts_in_coverage": f.counts_in_coverage,
+         # Stored only when the fee has its own start or end (a loan that converts).
+         **({"applies": f.applies} if f.applies != "always" else {})}
         for f in fees_from_source({"annual_fees": rows})
     ]
 
@@ -195,7 +198,7 @@ def parse_sizing_tests_form(form) -> dict:
 
 _REFI_TEST_FIELDS = (
     "at_year", "rate_pct", "amort_years", "dscr_min", "ltv_pct", "cap_rate_pct",
-    "added_tax_annual",
+    "added_tax_annual", "cost_pct",
 )
 
 
@@ -210,8 +213,55 @@ def parse_refi_test_form(form) -> dict:
         value = _fd(str(form.get(f"source_rt_{key}") or "").replace(",", "").replace("$", "").strip())
         if value is not None:
             raw[key] = float(value)
+    if str(form.get("source_rt_replace") or "").strip().lower() in ("1", "true", "on", "yes"):
+        raw["replace"] = True
     test = read_refi_test({"refi_test": raw})
     return test.as_dict() if test is not None else {}
+
+
+def parse_conversion_form(form) -> dict:
+    """``source.conversion`` from the drawer (FOLLOWUPS 285 area 10): the
+    loan converts part-way (at a milestone, or so many months after it
+    starts), with its permanent lender's test. {} = it does not convert.
+    Normalised by the engine's own reader."""
+    from app.engines.conversion import read_conversion
+
+    def number(key: str):
+        return _fd(str(form.get(f"source_cv_{key}") or "").replace(",", "").replace("%", "").strip())
+
+    when = str(form.get("source_cv_when") or "").strip()
+    raw: dict = {}
+    if when == "months":
+        months = number("after_months")
+        if months is not None:
+            raw["after_months"] = float(months)
+    elif when:
+        raw["at"] = when
+    for key in ("dscr_min", "ltv_pct", "cap_rate_pct"):
+        value = number(key)
+        if value is not None:
+            raw[key] = float(value)
+    if str(form.get("source_cv_pay_down") or "").strip().lower() in ("1", "true", "on", "yes"):
+        raw["pay_down"] = True
+    conversion = read_conversion({"conversion": raw})
+    return conversion.as_dict() if conversion is not None else {}
+
+
+def parse_reserve_fund_form(form) -> dict:
+    """``source.reserve_fund`` from the drawer (FOLLOWUPS 290): the loan's
+    own reserve fund, as months of its payments or a set amount. {} = none.
+    Normalised by the engine's own reader."""
+    from app.engines.reserve_fund import read_reserve_fund
+
+    raw = {}
+    for key in ("months", "amount"):
+        value = _fd(str(form.get(f"source_rf_{key}") or "").replace(",", "").replace("$", "").strip())
+        if value is not None:
+            raw[key] = float(value)
+    if form.get("source_rf_pays_interest"):
+        raw["pays_interest"] = True
+    fund = read_reserve_fund({"reserve_fund": raw})
+    return fund.as_dict() if fund is not None else {}
 
 
 def parse_amount_mode_form(form) -> dict | None:
@@ -467,11 +517,22 @@ async def save_capital_module(
         _rt = parse_refi_test_form(form)
         if _rt:
             source_d["refi_test"] = _rt
+        _cv = parse_conversion_form(form)
+        if _cv:
+            source_d["conversion"] = _cv
         source_d.update(parse_stack_tests_form(form))
         # The sponsor or its affiliate holds this loan: its payments count in
         # the sponsor earnings table. Unticked = not stored.
         if form.get("source_held_by_sponsor") in ("1", "on", "true"):
             source_d["held_by_sponsor"] = True
+        # The operating reserve is borrowed in full and handed back when this
+        # loan is paid off (app/engines/cashflow._hold_reserve_until_payoff).
+        if form.get("source_reserve_returned_at_payoff") in ("1", "on", "true"):
+            source_d["reserve_returned_at_payoff"] = True
+        # This loan's own reserve fund (app/engines/reserve_fund.py).
+        _rf = parse_reserve_fund_form(form)
+        if _rf:
+            source_d["reserve_fund"] = _rf
     # Exit Vehicle: "maturity" | "sale" | "<module_uuid>" (retiring source).
     # Validate: must be one of the literals OR a UUID of another module on
     # the same scenario. Fall back to "maturity" if invalid.
@@ -651,7 +712,8 @@ async def save_capital_module(
                 for _k in ("issue_price_pct", "leftover_cash", "fund_caps", "annual_fees",
                            "underwriting", "sizing_tests", "refi_test", "stack_tests",
                            "tax_status", "financing_group", "placeholder_note",
-                           "held_by_sponsor") + _COVERAGE_KEYS:
+                           "held_by_sponsor", "reserve_returned_at_payoff", "reserve_fund",
+                           "conversion") + _COVERAGE_KEYS:
                     if (row.source or {}).get(_k) is not None:
                         source_d[_k] = (row.source or {})[_k]
             # Set when the loan came with a saved template, never by the form.
@@ -660,7 +722,8 @@ async def save_capital_module(
             # Engine-written coverage outputs survive an edit until the next compute.
             for _k in ("coverage_by_year", "dscr_binding_year", "fund_cap_excess", "loan_cost",
                        "underwriting_noi", "sizing_summary", "refi_test_result",
-                       "leftover_cash_fee_paid", "stack_test_result"):
+                       "leftover_cash_fee_paid", "stack_test_result",
+                       "results_by_project", "issue_summary", "conversion_result"):
                 if (row.source or {}).get(_k) is not None and _k not in source_d:
                     source_d[_k] = (row.source or {})[_k]
             data["source"] = source_d

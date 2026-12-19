@@ -12,7 +12,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.schemas.vocab import CarryTypeLiteral, DayCountLiteral
 
@@ -297,6 +297,13 @@ class CapitalModuleBase(BaseModel):
     source_vehicle_id: uuid.UUID | None = None
     # Source-Use eligibility routing (Phase C). Empty list = permissive.
     eligible_use_tags: list[str] = Field(default_factory=list)
+
+    @field_validator("exit_terms", mode="before")
+    @classmethod
+    def _empty_exit_terms_are_none(cls, value: object) -> object:
+        """A stored ``{}`` means no exit terms, the same as none at all."""
+        return None if value == {} else value
+
 
 class CapitalModuleCreate(CapitalModuleBase):
     scenario_id: uuid.UUID

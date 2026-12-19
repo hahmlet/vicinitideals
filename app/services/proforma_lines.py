@@ -7,7 +7,9 @@ checked OM lines. Nothing is committed here.
 
 Overwrite semantics, as the import step always had: unit rows replace the
 project's unit mix and every income stream; expense rows (even an empty list)
-replace every OpEx line, then the property management line is settled.
+replace every OpEx line, then the property management line is settled. A
+reserve line is not an expense: it sets the deal's per-unit replacement
+reserve (``app/services/replacement_reserve.py``).
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from app.models.deal import IncomeStream, IncomeStreamType, OperatingExpenseLine
 from app.models.project import Project
+from app.services import replacement_reserve
 
 
 def _text(value: Any) -> str:
@@ -97,6 +100,10 @@ async def write_proforma_lines(
         project.unit_mix = unit_mix_rows
         flag_modified(project, "unit_mix")
         session.add(project)
+        # The unit count follows the rent roll: every per-unit figure in the
+        # engine (the replacement reserve among them) is multiplied by it.
+        await replacement_reserve.set_unit_count(
+            session, project_id, sum(int(row.get("unit_count") or 0) for row in unit_mix_rows))
 
     if unit_mix_rows or flat_income_rows:
         await session.execute(delete(IncomeStream).where(IncomeStream.project_id == project_id))
@@ -146,6 +153,10 @@ async def write_proforma_lines(
     # the source label is kept in notes.
     await session.execute(
         delete(OperatingExpenseLine).where(OperatingExpenseLine.project_id == project_id)
+    )
+    expense_rows = await replacement_reserve.take_from_rows(
+        session, project_id, expense_rows,
+        units=sum(int(row.get("unit_count") or 0) for row in unit_mix_rows),
     )
     for e in expense_rows:
         label = _text(e.get("label")).strip()

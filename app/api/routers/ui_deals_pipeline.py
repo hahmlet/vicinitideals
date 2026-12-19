@@ -729,8 +729,33 @@ async def create_deal(
         timing_type="first_day",
     ))
 
+    # A picked template goes in before the equity preload, so the template's
+    # own equity stands in for the default GP/LP pair (as on the OM build).
+    # A template that cannot be applied does not block the deal.
+    _template_applied = False
+    if template_id_raw:
+        try:
+            _tmpl_id = UUID(template_id_raw)
+            from app.models.scenario_template import ScenarioTemplate as _STCreate
+            _tmpl = await session.get(_STCreate, _tmpl_id)
+            if _tmpl and _tmpl.org_id == org_id:
+                from app.exporters.template_apply import apply_template_to_project
+                await session.flush()
+                async with session.begin_nested():
+                    await apply_template_to_project(session, _tmpl.template_json, dev_project.id)
+                _template_applied = True
+        except Exception:
+            pass
+
     from app.services.vehicle_preload import preload_equity_modules
     await preload_equity_modules(session, scenario.id, org_id, project_id=dev_project.id)
+
+    if _template_applied:
+        # A template's sources come without a junction row, and the engine
+        # only attaches them itself when the property has none at all.
+        from app.services.deal_property import attach_unattached
+        await session.flush()
+        await attach_unattached(session, scenario.id, dev_project.id)
 
     # Auto Developer Fee — engine recomputes $ each pass; user overrides %
     # in the Use drawer. Set pct=0 to effectively disable for this deal.
@@ -761,20 +786,6 @@ async def create_deal(
             ))
 
     await session.commit()
-
-    # Apply scenario template if one was selected
-    if template_id_raw:
-        try:
-            _tmpl_id = UUID(template_id_raw)
-            from app.models.scenario_template import ScenarioTemplate as _STCreate
-            _tmpl = await session.get(_STCreate, _tmpl_id)
-            if _tmpl and _tmpl.org_id == org_id:
-                from app.exporters.template_apply import apply_template_to_project
-                async with session.begin_nested():
-                    await apply_template_to_project(session, _tmpl.template_json, dev_project.id)
-                await session.commit()
-        except Exception:
-            pass  # template application failure should not block deal creation
 
     # Single-flow wizard: land directly inside the wizard chrome at the timeline
     # step. The user never sees the full builder UI until they finish the

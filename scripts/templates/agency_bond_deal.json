@@ -68,7 +68,8 @@
           },
           "tax_status": "tax_exempt",
           "financing_group": "Senior lender",
-          "placeholder_note": "Rate, yearly fees, the lender's NOI rules, the sizing tests and the limits are placeholders from the 4252 Crenshaw precedent and the Freddie Mac Guide. Replace them when a lender quotes."
+          "placeholder_note": "Rate, yearly fees, the lender's NOI rules, the sizing tests and the limits are placeholders from the 4252 Crenshaw precedent and the Freddie Mac Guide. Replace them when a lender quotes.",
+          "reserve_returned_at_payoff": true
         },
         "carry": {
           "schedule": [
@@ -164,7 +165,10 @@
               "to_sponsor": true
             }
           },
-          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms. The administrator fee ($55,000 a year, growing 3%) is the precedent's too."
+          "reserve_fund": {
+            "months": 12
+          },
+          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms. The administrator fee ($55,000 a year, growing 3%) and the reserve fund (a year of interest, raised at closing and released at payoff) are the precedent's too."
         },
         "carry": {
           "carry_type": "io_only"
@@ -194,7 +198,10 @@
             "share_of": "pool",
             "pays": "interest"
           },
-          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms."
+          "reserve_fund": {
+            "months": 12
+          },
+          "placeholder_note": "The share of the purchase price and the rate are placeholders from the 4252 Crenshaw precedent. Replace them with the real terms. The reserve fund (a year of interest, raised at closing and released at payoff) is the precedent's too."
         },
         "carry": {
           "carry_type": "io_only"

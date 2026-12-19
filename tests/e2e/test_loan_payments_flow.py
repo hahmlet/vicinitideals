@@ -250,6 +250,63 @@ def test_debt_drawer_annual_fees_roundtrip(logged_in_page: Page, base_url: str) 
     assert page.locator(f'{_D} input[name="source_fee_rate_1"]').input_value() == ""
 
 
+def test_debt_drawer_conversion_roundtrip(logged_in_page: Page, base_url: str) -> None:
+    """FOLLOWUPS 285 area 10: a loan that converts part-way. Say when it
+    converts, give a letter of credit fee that stops then, tick the
+    pay-down, save, reopen; choosing "It does not convert" turns it off."""
+    suffix = uuid.uuid4().hex[:6]
+    model_id = create_e2e_scenario(
+        logged_in_page, deal_name=f"E2E Converts {suffix}", deal_type="acquisition"
+    )
+    page = logged_in_page
+    _open_sources_panel(page, base_url, model_id)
+    _add_debt(page, "Construction Bond")
+
+    row = f'{_D} [data-testid="conversion-row"]'
+    when = f'{_D} [data-testid="cv-when"]'
+    ready = f'{_D} input[name="source_fund_cap_pct"]'
+    _open_edit_drawer(page, "Construction Bond", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is None     # off by default
+    assert page.locator(when).input_value() == ""
+    page.click(f'{_D} [data-testid="annual-fees-row"] summary')
+    page.fill(f'{_D} input[name="source_fee_label_0"]', "Letter of credit fee")
+    page.fill(f'{_D} input[name="source_fee_rate_0"]', "1.5")
+    page.select_option(f'{_D} [data-testid="fee-applies-0"]', "until_conversion")
+    page.click(f"{row} summary")
+    page.select_option(when, "operation_stabilized")
+    page.fill(f'{_D} [data-testid="cv-dscr_min"]', "1.25")
+    page.fill(f'{_D} [data-testid="cv-ltv_pct"]', "80")
+    page.check(f'{_D} [data-testid="cv-pay_down"]')
+    page.fill(f'{_D} input[name="hold_term_years"]', "35")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+
+    _open_edit_drawer(page, "Construction Bond", ready)
+    assert page.locator(f"{row} details").get_attribute("open") is not None
+    assert "(on)" in page.locator(f"{row} summary").inner_text().lower()
+    assert page.locator(when).input_value() == "operation_stabilized"
+    assert float(page.locator(f'{_D} [data-testid="cv-dscr_min"]').input_value()) == 1.25
+    assert float(page.locator(f'{_D} [data-testid="cv-ltv_pct"]').input_value()) == 80
+    assert page.locator(f'{_D} [data-testid="cv-pay_down"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="fee-applies-0"]').input_value() == "until_conversion"
+
+    # A set number of months instead of a milestone.
+    page.select_option(when, "months")
+    page.fill(f'{_D} [data-testid="cv-after_months"]', "30")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Construction Bond", ready)
+    assert page.locator(when).input_value() == "months"
+    assert float(page.locator(f'{_D} [data-testid="cv-after_months"]').input_value()) == 30
+
+    page.select_option(when, "")
+    page.click(f'{_D} button[type="submit"]')
+    wait_for_htmx(page)
+    _open_edit_drawer(page, "Construction Bond", ready)
+    assert "(on)" not in page.locator(f"{row} summary").inner_text().lower()
+    assert page.locator(when).input_value() == ""
+
+
 def test_debt_drawer_lender_noi_and_preset(logged_in_page: Page, base_url: str) -> None:
     """FOLLOWUPS 285 slice 2: type the lender's NOI floors on a loan, save,
     reopen; then save the loan as a lender preset from the drawer."""
@@ -332,6 +389,10 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     page.fill(f'{_D} [data-testid="rt-at_year"]', "10")
     page.fill(f'{_D} [data-testid="rt-rate_pct"]', "7")
     page.fill(f'{_D} [data-testid="rt-added_tax_annual"]', "18500")
+    # ... and to replace the loan in the cash flow on that date, at a cost.
+    assert not page.locator(f'{_D} [data-testid="rt-replace"]').is_checked()
+    page.check(f'{_D} [data-testid="rt-replace"]')
+    page.fill(f'{_D} [data-testid="rt-cost_pct"]', "1.5")
     stack = f'{_D} [data-testid="stack-tests-row"]'
     assert page.locator(f"{stack} details").get_attribute("open") is None
     page.click(f"{stack} summary")
@@ -359,6 +420,8 @@ def test_debt_drawer_sizing_tests_roundtrip(logged_in_page: Page, base_url: str)
     assert float(page.locator(f'{_D} [data-testid="rt-rate_pct"]').input_value()) == 7
     added_tax = page.locator(f'{_D} [data-testid="rt-added_tax_annual"]').input_value()
     assert float(added_tax.replace(",", "")) == 18500
+    assert page.locator(f'{_D} [data-testid="rt-replace"]').is_checked()
+    assert float(page.locator(f'{_D} [data-testid="rt-cost_pct"]').input_value()) == 1.5
     assert "(on)" in page.locator(f"{stack} summary").inner_text().lower()
     assert page.locator(f"{stack} details").get_attribute("open") is not None
     assert page.locator(f'{_D} [data-testid="sk-tax-status"]').input_value() == "tax_exempt"
@@ -399,6 +462,15 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     assert not page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
     page.check(f'{_D} [data-testid="lc-fee-to-sponsor"]')
     page.check(f'{_D} [data-testid="held-by-sponsor"]')
+    assert not page.locator(f'{_D} [data-testid="reserve-returned"]').is_checked()
+    page.check(f'{_D} [data-testid="reserve-returned"]')
+    # This loan's own reserve fund: closed until it is set.
+    fund = f'{_D} [data-testid="reserve-fund-row"]'
+    assert page.locator(fund).get_attribute("open") is None
+    page.click(f"{fund} summary")
+    page.fill(f'{_D} [data-testid="rf-months"]', "6")
+    assert not page.locator(f'{_D} [data-testid="rf-pays-interest"]').is_checked()
+    page.check(f'{_D} [data-testid="rf-pays-interest"]')
     page.fill(f'{_D} input[name="hold_term_years"]', "35")
     page.click(f'{_D} button[type="submit"]')
     wait_for_htmx(page)
@@ -419,6 +491,11 @@ def test_debt_drawer_junior_bond_terms_roundtrip(logged_in_page: Page, base_url:
     assert not page.locator(f'{_D} [data-testid="lc-fee-cumulative"]').is_checked()
     assert page.locator(f'{_D} [data-testid="lc-fee-to-sponsor"]').is_checked()
     assert page.locator(f'{_D} [data-testid="held-by-sponsor"]').is_checked()
+    assert page.locator(f'{_D} [data-testid="reserve-returned"]').is_checked()
+    assert page.locator(fund).get_attribute("open") is not None
+    assert float(page.locator(f'{_D} [data-testid="rf-months"]').input_value()) == 6
+    assert page.locator(f'{_D} [data-testid="rf-amount"]').input_value() == ""
+    assert page.locator(f'{_D} [data-testid="rf-pays-interest"]').is_checked()
 
 
 def test_debt_drawer_amount_mode_roundtrip(logged_in_page: Page, base_url: str) -> None:
@@ -466,3 +543,43 @@ def test_debt_drawer_amount_mode_roundtrip(logged_in_page: Page, base_url: str) 
     _open_edit_drawer(page, "Mezzanine Piece", mode)
     assert page.locator(mode).input_value() == "fixed"
     assert float(page.locator(fixed).input_value()) == 400000
+
+
+def test_a_loan_shared_by_two_properties_lists_them_in_its_drawer(
+    logged_in_page: Page, base_url: str
+) -> None:
+    """FOLLOWUPS 285 area 11: a second property joins a deal's loan; after
+    Calculate the loan's drawer lists each property's share and says its
+    result tables are for all the properties together."""
+    from tests.e2e.seed import click_compute, create_seeded_deal
+
+    page = logged_in_page
+    suffix = uuid.uuid4().hex[:6]
+    model_id, _first = create_seeded_deal(
+        page, deal_name=f"E2E Shared Loan {suffix}", deal_type="acquisition"
+    )
+    # The second property joins the loan. The add-project form is posted
+    # directly, as test_underwriting_flow's fixture does: its opportunity box
+    # is a search-as-you-type picker.
+    opps = page.request.get(f"{base_url}/api/models/{model_id}/project-opportunities").json()
+    opp_id = next(r["opportunity_id"] for r in opps if r["opportunity_id"])
+    modules = page.request.get(f"{base_url}/api/models/{model_id}/capital-modules").json()
+    loan = next(m for m in modules if m["vehicle_type"] == "debt")
+    added = page.request.post(
+        f"{base_url}/ui/deals/{model_id}/new-project",
+        form={"name": "Second Property", "deal_type": "acquisition", "opportunity_id": opp_id,
+              "acquisition_cost": "600000", "share_source_ids": loan["id"]},
+    )
+    assert added.ok, added.status
+    click_compute(page, model_id)
+
+    _open_sources_panel(page, base_url, model_id)
+    table = f'{_D} [data-testid="issue-by-property"]'
+    # The loan's own row: after Calculate its cost lines carry its name too,
+    # and they come first on the page.
+    page.locator(f'tr[data-module-id="{loan["id"]}"]').click()
+    page.wait_for_selector(table, state="visible", timeout=10_000)
+    assert page.locator(f'{_D} [data-testid="issue-property-row"]').count() == 2
+    shown = page.locator(table).inner_text()
+    assert "Second Property" in shown and "All properties" in shown
+    assert "One loan over 2 properties" in shown

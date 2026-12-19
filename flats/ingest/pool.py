@@ -58,7 +58,7 @@ import sys
 import tempfile
 import time
 import traceback
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
@@ -94,6 +94,14 @@ METER_SECONDS = 5.0
 #: never there to spend; since running memory is counted once (FOLLOWUPS 265)
 #: the laptops filled to that line (rel20, 2026-12-15: 12.97 of 13.65 GB).
 MACHINE_RESERVE_GB = 2.0
+
+#: A chunk a worker may grow to this much memory, in GB, is a memory hog
+#: (FOLLOWUPS 292): a lot that last peaked at about 3 GB, with the margin
+#: :func:`batch.need_gb` adds. Hogs go only to the machines named for them
+#: (the main server), which take the small lots too once the hogs are done.
+#: rel20: 273 such lots of 443,786 and 6% of the work, and all 7 of its
+#: pool kills on the 14 GB laptops in the stretch they were dealt.
+HOG_GB = 3.5
 
 #: The keys of a stamp that must equal the driver's.
 STAMP_KEYS = ("code", "packages", "python", "inputs", "format")
@@ -259,6 +267,7 @@ def run_pool(
     idle_limit: float | None = 3600.0,
     book_every: float = BOOK_SAVE_SECONDS,
     meter_every: float = METER_SECONDS,
+    hogs: Collection[str] = (),
 ) -> PoolReport:
     """Screen ``chunks`` on the pool ``backend`` offers, keeping each chunk
     with ``keep`` as :func:`batch.screen_rows` does on one machine.
@@ -266,6 +275,10 @@ def run_pool(
     ``ours`` is the driver's :func:`stamp`. ``idle_limit`` stops the run with
     an error when chunks wait and no slot has been ready for that long (the
     pool emptied out); the finished chunks are kept either way.
+
+    ``hogs`` names the machines (hostnames) that take the memory hogs, the
+    chunks that may grow to :data:`HOG_GB`: while one of them has a slot
+    ready no other machine is offered a hog. Empty, any machine may take one.
     """
     numbers = iter(numbers)
     report = PoolReport()
@@ -444,10 +457,27 @@ def run_pool(
         """The chunk is one lot that must have a machine to itself."""
         return len(chunk.items) == 1 and chunk.items[0][0] in to_itself
 
+    def hog(chunk: Chunk) -> bool:
+        # A lot that needs a machine to itself goes to the roomiest (offered).
+        return chunk.need >= HOG_GB and not lone(chunk)
+
+    def hog_nodes() -> set[str]:
+        """The machines taking the hogs now: those named that have a slot
+        ready. None ready (left, or never joined), and every machine may."""
+        return {s.node for s in slots.values() if s.ready and s.machine in hogs} if hogs else set()
+
+    def may_take(node: str, chunk: Chunk, takers: set[str]) -> bool:
+        return not takers or node in takers or not hog(chunk)
+
     def offered(node: str, busy: Sequence[Chunk]) -> list[int]:
         """The waiting chunks a slot on ``node`` may start, as positions in
         ``waiting``. A lot that died goes to the machine with the most room,
-        and one that needs a machine to itself empties that machine first."""
+        and one that needs a machine to itself empties that machine first.
+        A memory hog waits for a machine named in ``hogs``."""
+        takers = hog_nodes()
+        return [k for k in _offered(node, busy) if may_take(node, waiting[k], takers)]
+
+    def _offered(node: str, busy: Sequence[Chunk]) -> list[int]:
         roomiest = max(most_free, key=lambda m: (most_free[m], m)) if most_free else node
         if node == roomiest:
             first = next((k for k, c in enumerate(waiting) if lone(c)), None)
@@ -507,7 +537,9 @@ def run_pool(
                 late.append((ran, s))
         for _, s in sorted(late, key=lambda t: -t[0]):
             alone = {x.node for x in slots.values() if x.chunk is not None and lone(x.chunk)}
-            others = [x for x in idle if x.node != s.node and x.chunk is None and x.node not in alone]
+            takers = hog_nodes()
+            others = [x for x in idle if x.node != s.node and x.chunk is None and x.node not in alone
+                      and may_take(x.node, s.chunk, takers)]
             if not others:
                 continue
             target = others[0]
@@ -681,6 +713,16 @@ class RayBackend:
 
     def _alive_nodes(self) -> dict[str, Mapping[str, Any]]:
         return {n["NodeID"]: n for n in self._ray.nodes() if n.get("Alive")}
+
+    def offered(self) -> int:
+        """The slots the machines of the pool offer now: each its CPUs, or
+        its cap where one is set, at most ``max_slots`` in all."""
+        total = 0
+        for info in self._alive_nodes().values():
+            host = str(info.get("NodeManagerHostname") or "")
+            cpus = int(info.get("Resources", {}).get("CPU", 0))
+            total += max(0, min(cpus, self._caps.get(host, cpus)))
+        return min(total, self._max) if self._max is not None else total
 
     def grow(self, refused: set[str]) -> list[Slot]:
         from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy

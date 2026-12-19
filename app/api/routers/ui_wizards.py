@@ -246,6 +246,21 @@ async def _wizard_active_from_options(
     return out
 
 
+async def _wizard_stood_in(session: "AsyncSession", model_id: Any) -> dict[str, str]:
+    """``{debt type: loan name}`` for the loans already in the deal that take
+    an automatic loan's place (``source.stands_in_for``, set by a saved
+    template). Deal Setup creates no automatic loan for those types; Step 2
+    says so on the card."""
+    out: dict[str, str] = {}
+    for cm in (await session.execute(
+        select(CapitalModule).where(CapitalModule.scenario_id == model_id)
+    )).scalars():
+        kind = str((cm.source or {}).get("stands_in_for") or "")
+        if kind and "(auto)" not in (cm.label or ""):
+            out.setdefault(kind, cm.label or "a loan from the template")
+    return out
+
+
 async def _wizard_phases_present(
     session: "AsyncSession",
     default_project: "Project | None",
@@ -409,6 +424,7 @@ async def deal_setup_wizard_get(
         "review_back_step": _review_back_step,
         "phases_present": _wiz_phases_present,
         "proforma_task_id": _email_task_id,
+        "stood_in": await _wizard_stood_in(session, model_id),
     })
 
 
@@ -704,6 +720,7 @@ async def deal_setup_wizard_step(
             "wizard_errors": wizard_errors, "source_vehicles_debt": _post_svd,
             "wizard_active_from_opts": _post_active_from_opts,
             "phases_present": _post_phases_present,
+            "stood_in": await _wizard_stood_in(session, model_id),
         })
 
     session.add(inputs)
@@ -802,6 +819,7 @@ async def deal_setup_wizard_step(
         "wizard_active_from_opts": _next_active_from_opts,
         "review_back_step": review_back_step,
         "phases_present": _next_phases_present,
+        "stood_in": await _wizard_stood_in(session, model_id),
     })
 
 
@@ -816,6 +834,70 @@ def health_thresholds(form: Any) -> dict[str, float]:
             except (ValueError, TypeError):
                 pass
     return out
+
+
+#: The standard expense lines every property starts with, at $0:
+#: (label, per_type, scale_with_lease_up, lease_up_floor_pct, active_phases).
+_OPEX_SEEDS: list[tuple] = [
+    ("Real Estate Taxes",          "flat", False, None, ["lease_up", "stabilized"]),
+    ("Insurance",                  "flat", False, None, ["lease_up", "stabilized"]),
+    ("Property Management",        "flat", True,  None, ["lease_up", "stabilized"]),
+    ("Utilities — Water/Sewer",    "flat", True,  None, ["lease_up", "stabilized"]),
+    ("Utilities — Electric",       "flat", True,  None, ["lease_up", "stabilized"]),
+    ("Utilities — Gas",            "flat", True,  None, ["lease_up", "stabilized"]),
+    ("Utilities — Trash",          "flat", True,  None, ["lease_up", "stabilized"]),
+    ("Repairs & Maintenance",      "flat", True,  None, ["stabilized"]),
+    ("Marketing & Leasing",        "flat", True,  None, ["lease_up", "stabilized"]),
+    ("Administrative",             "flat", False, None, ["lease_up", "stabilized"]),
+    ("Payroll",                    "flat", False, None, ["lease_up", "stabilized"]),
+    ("Landscaping & Snow Removal", "flat", False, None, ["lease_up", "stabilized"]),
+    ("Pest Control",               "flat", False, None, ["lease_up", "stabilized"]),
+    ("Cleaning & Janitorial",      "flat", False, None, ["lease_up", "stabilized"]),
+    ("Security",                   "flat", False, None, ["lease_up", "stabilized"]),
+    ("Resident Services",          "flat", True,  None, ["stabilized"]),
+    ("Jurisdiction Fees",          "flat", False, None, ["lease_up", "stabilized"]),
+    ("Legal",                      "flat", False, None, ["lease_up", "stabilized"]),
+    ("Bank/Software Fees",         "flat", False, None, ["lease_up", "stabilized"]),
+    ("Unit Turnover",              "flat", False, None, ["stabilized"]),
+]
+
+
+async def seed_standard_opex(session: AsyncSession, project_id: Any) -> None:
+    """Add the standard $0 expense lines a property does not have yet."""
+    existing = set((await session.execute(
+        select(OperatingExpenseLine.label).where(OperatingExpenseLine.project_id == project_id)
+    )).scalars())
+    for label, per_type, scale, floor_pct, phases in _OPEX_SEEDS:
+        if label in existing:
+            continue
+        session.add(OperatingExpenseLine(
+            project_id=project_id,
+            label=label,
+            annual_amount=Decimal("0"),
+            per_type=per_type,
+            scale_with_lease_up=scale,
+            lease_up_floor_pct=Decimal(str(floor_pct)) if floor_pct is not None else None,
+            escalation_rate_pct_annual=Decimal("3"),
+            active_in_phases=phases,
+        ))
+
+
+async def ensure_operating_reserve_line(session: AsyncSession, project_id: Any) -> None:
+    """The $0 Operating Reserve cost line each property needs (sized at compute time)."""
+    existing = (await session.execute(
+        select(UseLine).where(UseLine.project_id == project_id, UseLine.label == "Operating Reserve")
+    )).scalar_one_or_none()
+    if existing is None:
+        session.add(UseLine(
+            project_id=project_id,
+            label="Operating Reserve",
+            phase="operation",
+            amount=Decimal("0"),
+            timing_type="first_day",
+            cost_category="soft",
+            dev_fee_basis_bucket="operating_reserve",
+            notes="Sized at compute time: max(OpEx, Debt Service) × reserve months",
+        ))
 
 
 async def finish_deal_setup(
@@ -1323,23 +1405,7 @@ async def finish_deal_setup(
     # Create $0 Operating Reserve placeholder in Uses for every project
     # (populated at compute time). Multi-project deals each need their own.
     for _proj in all_scenario_projects:
-        _existing_reserve = (await session.execute(
-            select(UseLine).where(
-                UseLine.project_id == _proj.id,
-                UseLine.label == "Operating Reserve",
-            )
-        )).scalar_one_or_none()
-        if _existing_reserve is None:
-            session.add(UseLine(
-                project_id=_proj.id,
-                label="Operating Reserve",
-                phase="operation",
-                amount=Decimal("0"),
-                timing_type="first_day",
-                cost_category="soft",
-                dev_fee_basis_bucket="operating_reserve",
-                notes="Sized at compute time: max(OpEx, Debt Service) × reserve months",
-            ))
+        await ensure_operating_reserve_line(session, _proj.id)
 
     # Attach every newly-created CapitalModule to the DEFAULT project only.
     # Other projects start without coverage on these auto modules; when the
@@ -1506,48 +1572,8 @@ async def finish_deal_setup(
     # Skip individual labels that already exist (idempotent re-run).
     # Seeded in all income modes — user may switch from NOI to revenue/opex.
     # (label, per_type, scale_with_lease_up, lease_up_floor_pct, active_phases)
-    _OPEX_SEEDS = [
-        ("Real Estate Taxes",          "flat", False, None, ["lease_up", "stabilized"]),
-        ("Insurance",                  "flat", False, None, ["lease_up", "stabilized"]),
-        ("Property Management",        "flat", True,  None, ["lease_up", "stabilized"]),
-        ("Utilities — Water/Sewer",    "flat", True,  None, ["lease_up", "stabilized"]),
-        ("Utilities — Electric",       "flat", True,  None, ["lease_up", "stabilized"]),
-        ("Utilities — Gas",            "flat", True,  None, ["lease_up", "stabilized"]),
-        ("Utilities — Trash",          "flat", True,  None, ["lease_up", "stabilized"]),
-        ("Repairs & Maintenance",      "flat", True,  None, ["stabilized"]),
-        ("Marketing & Leasing",        "flat", True,  None, ["lease_up", "stabilized"]),
-        ("Administrative",             "flat", False, None, ["lease_up", "stabilized"]),
-        ("Payroll",                    "flat", False, None, ["lease_up", "stabilized"]),
-        ("Landscaping & Snow Removal", "flat", False, None, ["lease_up", "stabilized"]),
-        ("Pest Control",               "flat", False, None, ["lease_up", "stabilized"]),
-        ("Cleaning & Janitorial",      "flat", False, None, ["lease_up", "stabilized"]),
-        ("Security",                   "flat", False, None, ["lease_up", "stabilized"]),
-        ("Resident Services",          "flat", True,  None, ["stabilized"]),
-        ("Jurisdiction Fees",          "flat", False, None, ["lease_up", "stabilized"]),
-        ("Legal",                      "flat", False, None, ["lease_up", "stabilized"]),
-        ("Bank/Software Fees",         "flat", False, None, ["lease_up", "stabilized"]),
-        ("Unit Turnover",              "flat", False, None, ["stabilized"]),
-    ]
-
     for _opex_proj in all_scenario_projects:
-        _existing_opex_labels = set((await session.execute(
-            select(OperatingExpenseLine.label).where(
-                OperatingExpenseLine.project_id == _opex_proj.id
-            )
-        )).scalars())
-        for label, per_type, scale, floor_pct, phases in _OPEX_SEEDS:
-            if label in _existing_opex_labels:
-                continue
-            session.add(OperatingExpenseLine(
-                project_id=_opex_proj.id,
-                label=label,
-                annual_amount=Decimal("0"),
-                per_type=per_type,
-                scale_with_lease_up=scale,
-                lease_up_floor_pct=Decimal(str(floor_pct)) if floor_pct is not None else None,
-                escalation_rate_pct_annual=Decimal("3"),
-                active_in_phases=phases,
-            ))
+        await seed_standard_opex(session, _opex_proj.id)
 
     # Save Deal Health thresholds from wizard step 7 form.
     if thresholds:

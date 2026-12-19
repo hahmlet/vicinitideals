@@ -2,8 +2,16 @@
 
 **Tags:** [Claude] [scan: NO -- speed and robustness only; answers unchanged] (offered 2026-12-18, Steph's idea)
 
-**Status:** offered; not started. Wait for rel21b's first hours under 287 (FOLLOWUPS 287) first -- if
-287 alone ends the laptop kills, the case for this is only the extra laptop slots.
+**Status:** LIVE on main b49879860 (merged 323ddc2a6, deployed 2026-12-18): `pool.HOG_GB` 3.5, `--pool-hogs` (default the driver), and the pool's chunks cut for its offered slots (rel21b's 23-h first chunk; relaunched with --processes 29 at 13:56Z). Next: at the next pool launch Primary raises the laptops' slots (137 stays 7); read that run's busy slots and memory lows per machine, then close. Baseline (rel21b relaunch, first 2h19m, before 292): busy server 6.9/7, laptop 4.6/8, predator 2.45/8 (low 1.2 GB free, 7.3 GB-peak lots), treehouse 4.6/6. Was: APPROVED (Steph 2026-12-18: go if Primary agrees; Primary agreed 12-18). Build after rel21b's
+first hours under 287. Version: memory-heavy lots (last peak > ~3 GB, or area estimate when unbooked) ONLY on
+the main server (137, lends 7 -- Steph's standing number, unchanged); 137 joins the small lots when they
+are done; then raise the laptops' slots.
+
+**After Steph's 12-18 scan scope (Primary, measured on rel20's table; lane sleep-grey-293):** a full scan
+drops to ~166,500 lots / 326 work-h. Over 3 GB: 65 lots / 6 h (1.8%); over 2 GB: 364 / 18 h; over 4 GB:
+20 / 2 h. The 16-h lot (2N1E33D-00101) sleeps; the longest left is ~1.6 h. So the speed gain is small;
+the value is reliability (rel20: 13 worker deaths) and more laptop slots. The 3-monthly sweep and big
+wake-up scans still carry every hog -- 137 can lend more for those runs.
 
 **Steph's question (2026-12-18):** big lots are memory-bound and small lots CPU-bound -- should the big
 lots go to the main server and the small machines keep a balance that suits them?

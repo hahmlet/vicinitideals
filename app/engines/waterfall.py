@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
@@ -21,11 +21,14 @@ from app.models.capital import (
 from app.engines.equity_flows import (
     LEFTOVER_REPAID_EXIT_TYPES,
     LeftoverCashTerms,
+    fund_pays,
+    interest_base,
     leftover_cash_accrue,
     leftover_cash_budget,
     leftover_cash_payment,
     leftover_cash_terms,
 )
+from app.engines.reserve_fund import fund_paying_interest
 from app.engines.dev_fee_balance import (
     compute_deferred_balance_schedule,
     serialize_balance_result,
@@ -89,6 +92,17 @@ class ModuleState:
     # unpaid amount, and months since the loan funded.
     fee_due: Decimal = ZERO
     fee_months: int = 0
+    # The loan's own fund that pays its interest (reserve_fund.pays_interest):
+    # what is left in it. It pays ahead of leftover cash, outside the cash.
+    fund_left: Decimal = ZERO
+    # The interest a leftover-cash loan was charged each month, for the
+    # all-debt coverage rows (app/engines/yearly_cash.py).
+    interest_by_period: dict[int, Decimal] = field(default_factory=dict)
+    # What a scheduled loan still owes at the sale, fixed the first time a
+    # sale row reaches it (a deal with several properties has several sale
+    # rows; the payoff share must not be re-applied to what an earlier row
+    # left unpaid).
+    exit_due: Decimal | None = None
 
 
 @dataclass
@@ -205,9 +219,19 @@ async def compute_waterfall(
     # topups are applied first at their target period (priority rule
     # mirrors `compute_deferred_balance_schedule`).
     _deferred_at_close = _read_deferred_dev_fee_at_close(deal_model)
-    _found_money_by_period = _read_found_money_periods(
-        deal_model.operational_outputs
-    )
+    # Every property's outputs row can carry found money: add them up (the
+    # scenario's single `operational_outputs` handle sees only one row).
+    _found_money_by_period: dict[int, Decimal] = {}
+    for _oo_row in (
+        await session.execute(
+            select(OperationalOutputs).where(OperationalOutputs.scenario_id == deal_uuid)
+        )
+    ).scalars():
+        for _fm_period, _fm_value in _read_found_money_periods(_oo_row).items():
+            _found_money_by_period[_fm_period] = (
+                _found_money_by_period.get(_fm_period, ZERO) + _fm_value
+            )
+    _found_money_added: set[int] = set()
     _deferred_balance = _deferred_at_close
     _waterfall_paydowns_by_period: dict[int, Decimal] = {}
     # Fees paid behind leftover-cash loans, {module id: {period: amount}}.
@@ -215,22 +239,46 @@ async def compute_waterfall(
     # Asset management fee taken each period (for the sponsor earnings table).
     _am_fee_by_period: dict[int, Decimal] = {}
 
+    # A deal with several properties has one cash flow row per property per
+    # month. The month's money is put in for every property first; then
+    # interest, preferred return and fees build up once (not once a row);
+    # then each row's cash is paid out; what lapses does so after the
+    # month's last row. With one property this is the order it always was.
+    _rows_left_in_period: dict[int, int] = {}
+    _rows_by_period: dict[int, list[CashFlow]] = {}
+    _exit_in_period: set[int] = set()
+    for _cf in cash_flows:
+        _rows_left_in_period[_cf.period] = _rows_left_in_period.get(_cf.period, 0) + 1
+        _rows_by_period.setdefault(_cf.period, []).append(_cf)
+        if _enum_value(_cf.period_type) == PeriodType.exit.value:
+            _exit_in_period.add(_cf.period)
+    _accrued_periods: set[int] = set()
+
     for cash_flow in cash_flows:
         phase_name = _enum_value(cash_flow.period_type)
         net_cash = _to_decimal(cash_flow.net_cash_flow)
 
-        if net_cash < ZERO:
-            capital_calls = _allocate_equity_first(
-                -net_cash, phase_name, module_states, equity_states, _equity_quota
-            )
-            for module_id, amount in capital_calls.items():
-                if amount <= ZERO:
+        if cash_flow.period not in _accrued_periods:
+            _accrued_periods.add(cash_flow.period)
+            for _row in _rows_by_period[cash_flow.period]:
+                _row_cash = _to_decimal(_row.net_cash_flow)
+                if _row_cash >= ZERO:
                     continue
-                state = state_by_id[module_id]
-                if _is_gp_equity_module(state.module):
-                    _append_period_cashflow(gp_cashflows, cash_flow.period, -amount)
-                elif _is_equity_module(state.module):
-                    _append_period_cashflow(lp_cashflows, cash_flow.period, -amount)
+                capital_calls = _allocate_equity_first(
+                    -_row_cash, _enum_value(_row.period_type), module_states,
+                    equity_states, _equity_quota,
+                )
+                for module_id, amount in capital_calls.items():
+                    if amount <= ZERO:
+                        continue
+                    state = state_by_id[module_id]
+                    if _is_gp_equity_module(state.module):
+                        _append_period_cashflow(gp_cashflows, cash_flow.period, -amount)
+                    elif _is_equity_module(state.module):
+                        _append_period_cashflow(lp_cashflows, cash_flow.period, -amount)
+            _accrue_current_period_obligations(cash_flow.period, phase_name, module_states)
+
+        if net_cash < ZERO:
             available_cash = ZERO
         else:
             available_cash = net_cash
@@ -242,12 +290,15 @@ async def compute_waterfall(
                     _am_fee_by_period.get(cash_flow.period, ZERO) + _am_fee
                 )
 
-        _accrue_current_period_obligations(cash_flow.period, phase_name, module_states)
-
         # Found money landing in this period is added to available_cash
         # and flows through the normal waterfall tier order (debt service
         # → DDF → residual equity split).
-        _fm_amt = _found_money_by_period.get(cash_flow.period, ZERO)
+        # Once a month, on the month's first row (not once per property).
+        _fm_amt = (
+            ZERO if cash_flow.period in _found_money_added
+            else _found_money_by_period.get(cash_flow.period, ZERO)
+        )
+        _found_money_added.add(cash_flow.period)
         if _fm_amt > ZERO:
             available_cash = _q(available_cash + _fm_amt)
 
@@ -314,7 +365,11 @@ async def compute_waterfall(
                     )
                 )
 
-        if phase_name != PeriodType.exit.value:
+        _rows_left_in_period[cash_flow.period] -= 1
+        if (
+            _rows_left_in_period[cash_flow.period] == 0
+            and cash_flow.period not in _exit_in_period
+        ):
             _lapse_leftover_obligations(module_states)
 
     _write_leftover_fee_results(module_states, _leftover_fees)
@@ -414,6 +469,7 @@ async def compute_waterfall(
             am_fees=_am_fee_by_period,
             leftover_fees=_leftover_fees,
             found_money=_found_money_by_period,
+            module_states=module_states,
         ),
     )
     distribution_report = _build_investor_distribution_report(
@@ -982,26 +1038,49 @@ async def _apply_levered_metrics(
 
 async def _load_payoff_fractions(session: AsyncSession, deal_model_id: UUID) -> dict[UUID, Decimal]:
     """Module id → payoff balance at sale ÷ principal, from the cash flow
-    engine's informational exit items."""
+    engine's informational exit items.
+
+    A loan several properties share has one item per property. Their shares
+    can owe different fractions (one share paid down when the loan converted
+    or was replaced, another not), so the loan's fraction is what all the
+    shares owe over what all of them borrowed."""
     from app.models.cashflow import CashFlowLineItem
 
     rows = (
         await session.execute(
-            select(CashFlowLineItem.adjustments).where(
+            select(CashFlowLineItem.adjustments, CashFlowLineItem.net_amount).where(
                 CashFlowLineItem.scenario_id == deal_model_id,
                 CashFlowLineItem.label.like("Loan Payoff Balance — %"),
             )
         )
-    ).scalars().all()
+    ).all()
     out: dict[UUID, Decimal] = {}
-    for adj in rows:
+    owed: dict[UUID, Decimal] = {}
+    borrowed: dict[UUID, Decimal] = {}
+    shares: dict[UUID, int] = {}
+    unknown: set[UUID] = set()      # a share with no principal on record
+    for adj, net_amount in rows:
         adj = adj or {}
         if adj.get("detail") != "loan_payoff_balance":
             continue
         try:
-            out[UUID(str(adj["capital_module_id"]))] = Decimal(str(adj["payoff_fraction"]))
+            module_id = UUID(str(adj["capital_module_id"]))
+            out[module_id] = Decimal(str(adj["payoff_fraction"]))
         except (KeyError, ValueError, ArithmeticError):
             continue
+        shares[module_id] = shares.get(module_id, 0) + 1
+        try:
+            principal = Decimal(str(adj["principal"]))
+        except (KeyError, ValueError, ArithmeticError):
+            principal = ZERO
+        if principal <= ZERO:
+            unknown.add(module_id)
+            continue
+        owed[module_id] = owed.get(module_id, ZERO) + Decimal(str(net_amount or 0))
+        borrowed[module_id] = borrowed.get(module_id, ZERO) + principal
+    for module_id, count in shares.items():
+        if count > 1 and module_id not in unknown:
+            out[module_id] = owed[module_id] / borrowed[module_id]
     return out
 
 
@@ -1182,6 +1261,7 @@ def _yearly_cash_table(
     am_fees: dict[int, Decimal],
     leftover_fees: dict[UUID, dict[int, Decimal]],
     found_money: dict[int, Decimal],
+    module_states: list[ModuleState] | None = None,
 ) -> dict | None:
     """Gather this run's cash by month and who the waterfall paid, in its
     own order, for ``app.engines.yearly_cash.build_yearly_cash``."""
@@ -1224,7 +1304,15 @@ def _yearly_cash_table(
                     label = str(fee.get("label") or "Fee") if isinstance(fee, dict) else "Fee"
                     recipients.append(Recipient(label, "fee", dict(fees)))
             rec.by_period[row.period] = rec.by_period.get(row.period, ZERO) + _to_decimal(row.cash_distributed)
-    return build_yearly_cash(months=months, recipients=recipients, found_money_by_period=found_money)
+    # The interest each leftover-cash loan was charged, in lien order.
+    juniors = sorted(
+        (s for s in module_states or [] if s.leftover is not None and s.interest_by_period),
+        key=lambda s: (getattr(s.module, "stack_position", 0) or 0, s.module.label or ""),
+    )
+    return build_yearly_cash(
+        months=months, recipients=recipients, found_money_by_period=found_money,
+        junior_interest=[(s.module.label, dict(s.interest_by_period)) for s in juniors],
+    )
 
 
 async def _persist_sponsor_earnings(
@@ -1274,6 +1362,7 @@ def _build_module_states(
             module.exit_terms or {"exit_type": "full_payoff", "trigger": "sale"}
         )
         commitment = _resolve_commitment(source, total_project_cost)
+        leftover = leftover_cash_terms(module.source) if _is_debt_module(module) else None
         states.append(
             ModuleState(
                 module=module,
@@ -1281,8 +1370,9 @@ def _build_module_states(
                 carry=carry,
                 exit_terms=exit_terms,
                 commitment=commitment,
-                leftover=(
-                    leftover_cash_terms(module.source) if _is_debt_module(module) else None
+                leftover=leftover,
+                fund_left=(
+                    fund_paying_interest(module.source, commitment) if leftover is not None else ZERO
                 ),
             )
         )
@@ -1394,9 +1484,26 @@ def _accrue_current_period_obligations(
         if state.leftover is not None:
             # Builds up whether or not the loan is "active" this phase:
             # the debt is owed until it is paid.
+            before = state.accrued_interest_due
             state.accrued_interest_due = leftover_cash_accrue(
-                state.outstanding_principal, state.accrued_interest_due, state.leftover
+                interest_base(
+                    bool((state.module.source or {}).get("reserve_returned_at_payoff")),
+                    state.commitment, state.cumulative_contributed, state.outstanding_principal,
+                ),
+                state.accrued_interest_due, state.leftover,
             )
+            charged = state.accrued_interest_due - before
+            # Its own fund pays the interest first, without touching cash;
+            # what it pays is not due from the property (as a senior loan's
+            # interest paid from the budget is not).
+            from_fund = fund_pays(state.fund_left, state.accrued_interest_due)
+            if from_fund > ZERO:
+                state.accrued_interest_due = _q(state.accrued_interest_due - from_fund)
+                state.fund_left = _q(state.fund_left - from_fund)
+            if charged - from_fund > ZERO:
+                state.interest_by_period[period] = (
+                    state.interest_by_period.get(period, ZERO) + charged - from_fund
+                )
             fee = state.leftover.fee
             if fee is not None and state.cumulative_contributed > ZERO:
                 # A twelfth of the year's fee, from the month the loan funds.
@@ -1541,13 +1648,16 @@ def _apply_tier_distribution(
                 "full_payoff",
                 "tranche_payoff",
             }:
-                # Repay the amortized balance on what this loan funded.
-                frac = state.payoff_fraction
-                due += (
-                    state.outstanding_principal
-                    if frac is None
-                    else _q(state.outstanding_principal * frac)
-                )
+                # Repay the amortized balance on what this loan funded:
+                # worked out once, then paid down by each sale row.
+                if state.exit_due is None:
+                    frac = state.payoff_fraction
+                    state.exit_due = (
+                        state.outstanding_principal
+                        if frac is None
+                        else _q(state.outstanding_principal * frac)
+                    )
+                due += state.exit_due
 
             amount = _q(min(remaining, due))
             if amount <= ZERO:
@@ -1555,6 +1665,8 @@ def _apply_tier_distribution(
 
             interest_paid = _q(min(amount, state.accrued_interest_due))
             principal_paid = _q(amount - interest_paid)
+            if state.exit_due is not None:
+                state.exit_due = _q(max(state.exit_due - principal_paid, ZERO))
             state.accrued_interest_due = _q(state.accrued_interest_due - interest_paid)
             state.outstanding_principal = _q(max(state.outstanding_principal - principal_paid, ZERO))
             state.cumulative_distributed = _q(state.cumulative_distributed + amount)
@@ -1711,6 +1823,13 @@ def _pay_leftover_cash_loan(
     if phase_name == PeriodType.exit.value:
         if state.exit_terms.exit_type not in LEFTOVER_REPAID_EXIT_TYPES:
             return ZERO
+        # What is left in its own fund counts against the payoff.
+        credit = fund_pays(state.fund_left, state.accrued_interest_due + state.outstanding_principal)
+        if credit > ZERO:
+            to_interest = min(credit, state.accrued_interest_due)
+            state.accrued_interest_due = _q(state.accrued_interest_due - to_interest)
+            state.outstanding_principal = _q(state.outstanding_principal - (credit - to_interest))
+            state.fund_left = _q(state.fund_left - credit)
         owed = state.accrued_interest_due + state.outstanding_principal
         amount = _q(min(cash, owed))
         paid_i = min(amount, state.accrued_interest_due)

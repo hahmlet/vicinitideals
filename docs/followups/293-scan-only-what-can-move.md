@@ -46,3 +46,9 @@ Status: OFFERED; Steph deciding the thresholds.
    - Add a "church land" tag Steph can filter on.
    - Tagged church lots are never grey. Order: build the tag, then turn on grey.
 Status: BUILDING (lane sleep-grey-293).
+
+**Steph 2026-12-18: a check sweep in one month, about 2027-01-18.**
+- Run a true full scan of every original lot, sleeping and grey lots included (`--sweep`).
+- Then measure how many sleeping and grey lots changed colour since they went to sleep, by miss band and by group, and how many became GREEN.
+- If the rate is as low as measured (under 1% past 20 ft, about 3.5% at 10-20 ft), keep the 3-month sweep. If it is higher, bring the threshold or the cadence back to Steph.
+- This also lands after the 2027-01-01 state cut-over (item 249), so the sweep covers that switch too.

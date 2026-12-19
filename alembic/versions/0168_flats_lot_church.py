@@ -5,8 +5,8 @@ never does (churches divest land), and she filters on it. A TAG, never a
 colour: churches are not institutional land (2026-10-06). Filled by
 ``scripts/flats_lot_church.py load`` from ``flats.ingest.church``'s reading.
 
-Revision ID: 0167
-Revises: 0166
+Revision ID: 0168
+Revises: 0167
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0167"
-down_revision = "0166"
+revision = "0168"
+down_revision = "0167"
 branch_labels = None
 depends_on = None
 
