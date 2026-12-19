@@ -88,6 +88,14 @@
       <input type="checkbox" name="tight" value="1" {% if tight %}checked{% endif %}> Only tight fits
     </label>
     <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted"
+           title="A place of worship stands on the lot, from OpenStreetMap. A tag only: it never changes a lot's colour.">
+      <input type="checkbox" name="church" id="church-filter" value="1" {% if church %}checked{% endif %}> Only church land
+    </label>
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted"
+           title="{{ hold_words }}. {{ hold_why }}">
+      <input type="checkbox" name="hold" id="hold-filter" value="1" {% if hold %}checked{% endif %}> Only on hold
+    </label>
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px" class="muted"
            title="Price per home = the county's value of the lot / the homes it could hold. A label only: it never changes a lot's colour. Lots with no county value stay in the list.">
       <input type="checkbox" name="ppu" id="ppu-on" value="1" {% if price_on %}checked{% endif %}> Price per home at or under $
       <input type="text" name="ppu_max" id="ppu-max" value="{{ price_ceiling }}" inputmode="numeric" style="width:84px">
@@ -105,13 +113,16 @@
     </label>
     <input type="hidden" name="colour" value="{{ colour }}">
     <button class="btn btn-sm btn-primary" type="submit">Show</button>
-    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or price_on or cheapest_first %}
+    {% if jurisdiction or zone or q or colour or design or tight or form or occupancy or church or hold or price_on or cheapest_first %}
       <a class="btn btn-sm btn-secondary" href="/flats/lots?run={{ run.id }}">Clear</a>
     {% endif %}
   </form>
 
-  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ "&pod=" ~ price_pod ~ "&road=" ~ price_road ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") %}
+  {% set base_query = "run=" ~ run.id ~ "&jurisdiction=" ~ (jurisdiction|urlencode) ~ "&zone=" ~ (zone|urlencode) ~ "&design=" ~ (design|urlencode) ~ "&q=" ~ (q|urlencode) ~ ("&ppu=1" if price_on else "") ~ "&ppu_max=" ~ price_ceiling ~ "&pod=" ~ price_pod ~ "&road=" ~ price_road ~ ("&sort=ppu" if cheapest_first else "") ~ ("&tight=1" if tight else "") ~ ("&form=" ~ form if form else "") ~ ("&occupancy=" ~ occupancy if occupancy else "") ~ ("&church=1" if church else "") ~ ("&hold=1" if hold else "") %}
 
+  {% if (church or hold) and not church_read %}
+  <div class="alert alert-muted" id="church-not-read">Church land has not been read for this copy of the county, so no lot is tagged and none is on hold.</div>
+  {% endif %}
   {% if too_slow %}
   <div class="alert alert-warning" id="lots-too-slow">This view took too long to work out. Narrow it with a city, a zone or a colour and try again.</div>
   {% endif %}
@@ -159,7 +170,10 @@
       <tbody>
         {% for lot in lots %}
         <tr onclick="window.location='{{ lot.href }}?run={{ run.id }}'">
-          <td><a href="{{ lot.href }}?run={{ run.id }}">{{ lot.address or "(no address)" }}</a></td>
+          <td><a href="{{ lot.href }}?run={{ run.id }}">{{ lot.address or "(no address)" }}</a>
+            {% if lot.on_hold %}<span class="badge badge-orange lot-on-hold" title="{{ hold_words }}. {{ hold_why }}">ON HOLD</span>{% endif %}
+            {% if lot.church %}<span class="badge badge-gray lot-church" title="A place of worship stands on the lot (OpenStreetMap). A tag, never a colour.">church land</span>{% endif %}
+          </td>
           <td class="col-mono">{{ lot.tlid }}</td>
           <td>{{ lot.city }}</td>
           <td>{{ lot.zone or "—" }}{% if lot.zone_raw and lot.zone_raw != lot.zone %} <span class="muted" style="font-size:11px">({{ lot.zone_raw }})</span>{% endif %}</td>

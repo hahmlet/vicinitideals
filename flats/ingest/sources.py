@@ -73,6 +73,9 @@ class Provides(str, enum.Enum):
     #: to take institutional land out of the screen
     #: (:mod:`flats.geom.institutional`).
     land_use = "land_use"
+    #: Places of worship, read to tag church land (:mod:`flats.ingest.church`):
+    #: a tag Steph filters on and the on-hold rule reads, never a colour.
+    worship = "worship"
 
 
 class Geometry(str, enum.Enum):

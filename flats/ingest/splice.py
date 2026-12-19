@@ -24,6 +24,14 @@ spliced run it replaces:
   attributed to the batch of splices since the last full run as a whole --
   not rejected, and not blamed on one change nobody can name.
 
+A run that left the sleeping and on-hold lots out (``quadfit --asleep``,
+FOLLOWUPS 293, :mod:`flats.ingest.sleep`) is spliced the same way. With no
+other scope it is an **awake full** scan: every lot it did not leave out is
+the run's, a lot of the base it neither screened nor left out is gone (as a
+full run would drop it), and the lots it left out keep the base's rows. An
+awake full scan counts as the two-weekly full re-screen; the sweep of every
+lot is a true full run, owed every :data:`flats.ingest.sleep.SWEEP_DAYS` days.
+
 Nothing here screens or measures; the rows pass through as the bridge wrote
 them.
 
@@ -60,7 +68,17 @@ def _meta(bridge: Path) -> dict[str, Any]:
 
 
 def _is_partial(meta: dict[str, Any]) -> bool:
-    return bool(meta.get("jurisdictions") or meta.get("zones") or meta.get("tlids"))
+    return bool(meta.get("jurisdictions") or meta.get("zones") or meta.get("tlids") or _is_awake(meta))
+
+
+def _is_awake(meta: dict[str, Any]) -> bool:
+    """The run left sleeping or on-hold lots out (``quadfit --asleep``)."""
+    return bool(meta.get("asleep"))
+
+
+def _awake_full(meta: dict[str, Any]) -> bool:
+    """Every lot but the ones left asleep: no other scope."""
+    return _is_awake(meta) and not (meta.get("jurisdictions") or meta.get("zones") or meta.get("tlids"))
 
 
 def _full_of(bridge: Path, meta: dict[str, Any]) -> dict[str, Any]:
@@ -215,12 +233,18 @@ def splice(
     if _is_partial(bm):
         raise SystemExit("base run is itself partial; splice onto a full or spliced run")
     if not _is_partial(pm):
-        raise SystemExit("partial run declares no scope (--jurisdiction/--zone/--tlid); that is a full run")
+        raise SystemExit("partial run declares no scope (--jurisdiction/--zone/--tlid/--asleep); that is a full run")
     old = pd.read_parquet(base / "lots.parquet")
     new = pd.read_parquet(partial / "lots.parquet")
     if set(new["design"]) - set(old["design"]):
         raise SystemExit(f"partial run screened designs the base lacks: {sorted(set(new['design']) - set(old['design']))}")
     touched = set(new["TLID"])
+    awake = _awake_full(pm)
+    asleep: set[str] = set()
+    if _is_awake(pm):
+        from flats.ingest.sleep import read_list
+
+        asleep = read_list(Path(pm["asleep"]))
     # Institutional land is left out of the bridge's scan and answered RED by
     # assign from the reading meta.json names (Steph 2026-10-06). An added lot
     # the partial's reading names is therefore accounted for, not missing: a
@@ -249,7 +273,13 @@ def splice(
             if why:
                 raise SystemExit(f"{key} differs: base {bm[key]} vs partial {pm[key]} ({why})")
             grown[key] = pm[key]
-    kept = old[~old["TLID"].isin(touched)]
+    if awake:
+        # An awake full scan: the base keeps only the lots it left asleep.
+        kept = old[old["TLID"].isin(asleep - touched)]
+        touched_all = set(old["TLID"]) - set(kept["TLID"])
+    else:
+        kept = old[~old["TLID"].isin(touched)]
+        touched_all = touched
     both = pd.concat([kept, new.reindex(columns=old.columns.union(new.columns, sort=False))], ignore_index=True)
     both = both[list(old.columns) + [c for c in new.columns if c not in old.columns]]
 
@@ -265,6 +295,9 @@ def splice(
         "tlids": pm.get("tlids") or [],
         "lots": len(touched),
         "new_lots": len(touched - set(old["TLID"])),
+        **({"awake_full": True, "dropped": len(touched_all - touched)} if awake else {}),
+        **({"asleep": str(pm["asleep"]), "asleep_kept": len(set(kept["TLID"]) & asleep)}
+           if _is_awake(pm) else {}),
         **({"institutional_added": len(left_out - set(old["TLID"]) - touched)} if left_out else {}),
         "finished_at": pm.get("finished_at"),
         **({"measured": grown} if grown else {}),
@@ -286,21 +319,39 @@ def splice(
 
 
 def due(meta: dict[str, Any], *, now: datetime | None = None) -> list[str]:
-    """Why a full re-screen is owed for this run, in plain English; empty when it is not."""
+    """Why a full re-screen is owed for this run, in plain English; empty when it is not.
+
+    An awake full scan (every lot but the sleeping and on-hold ones, FOLLOWUPS
+    293) counts as the full re-screen for the count and the two weeks; the
+    sweep of every lot is owed :data:`flats.ingest.sleep.SWEEP_DAYS` days after
+    the true full run the lineage descends from."""
+    from flats.ingest.sleep import SWEEP_DAYS
+
     lineage = meta.get("lineage")
     if not lineage:
         return []
     why = []
-    n = len(lineage["splices"])
-    if any(s.get("remeasured_red") for s in lineage["splices"]):
+    splices = lineage["splices"]
+    last_awake = max((i for i, s in enumerate(splices) if s.get("awake_full")), default=None)
+    since = splices if last_awake is None else splices[last_awake + 1:]
+    n = len(since)
+    if any(s.get("remeasured_red") for s in splices):
         why.append("a splice kept RED answers on lots whose measurements changed (--remeasure-red)")
     if n >= MAX_SPLICES:
         why.append(f"{n} partial re-screens since the last full one (limit {MAX_SPLICES})")
     finished = lineage["full"].get("finished_at")
-    if finished:
-        age = ((now or datetime.now(timezone.utc)) - datetime.fromisoformat(finished)).days
+    newest = splices[last_awake].get("finished_at") if last_awake is not None else None
+    clock = newest or finished
+    today = now or datetime.now(timezone.utc)
+    if clock:
+        age = (today - datetime.fromisoformat(clock)).days
         if age >= MAX_AGE_DAYS:
             why.append(f"the last full re-screen finished {age} days ago (limit {MAX_AGE_DAYS})")
+    if finished and last_awake is not None:
+        age = (today - datetime.fromisoformat(finished)).days
+        if age >= SWEEP_DAYS:
+            why.append(f"the last sweep of every lot (sleeping and on-hold lots included) finished {age} days ago "
+                       f"(limit {SWEEP_DAYS})")
     return why
 
 

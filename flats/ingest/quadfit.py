@@ -17329,6 +17329,11 @@ def _init_worker(
     from flats.designs.model import load_catalog
     from flats.encode.load import load_trusted
     from flats.fit.fire import TruckRoads, load_truck_roads, state_roads
+    from flats.ingest import trace
+
+    # With FLATS_TRACE=1: what runs from here to the first lot is what every lot leans on.
+    if (recorder := trace.recorder()) is not None:
+        recorder.init_begins()
     from flats.geom.curbs import load as load_street_edges
     from flats.rules.loader import law_on as today_law
     from flats.score import relief as relief_mod, slack as slack_mod
@@ -17378,8 +17383,11 @@ def _pool_runner(
     screened on the Ray cluster at ``address`` (:mod:`flats.ingest.pool`).
     The fire roads (``initargs[6]``) are built for the run, so they are sent
     with the work; every other input is mirrored ahead of it."""
+    import os
+
     import flats
     from flats.ingest import pool as pool_mod
+    from flats.ingest.trace import ENV as trace_env
 
     code_root = Path(flats.__file__).resolve().parents[1]
     ours = pool_mod.stamp(inputs)
@@ -17391,7 +17399,11 @@ def _pool_runner(
             # Every slot imports the flats package this driver runs, mirrored
             # to the same path on each machine (scripts/pool/sync.py --code);
             # the stamp refuses a machine whose copy differs.
-            ray_init={"runtime_env": {"env_vars": {"PYTHONPATH": str(code_root)}}},
+            # FLATS_TRACE travels with it, so the other machines record what their lots ran too.
+            ray_init={"runtime_env": {"env_vars": {
+                "PYTHONPATH": str(code_root),
+                **({trace_env: os.environ[trace_env]} if os.environ.get(trace_env) else {}),
+            }}},
         )
         log(f"bridge: screening {len(chunks)} chunks on the pool at {address} (driver {ours['machine']})")
         report = pool_mod.run_pool(chunks, rows, backend, ours, keep, chunk_of, numbers, done,
@@ -17765,8 +17777,16 @@ def run(
     pool: str | None = None,
     pool_slots: Mapping[str, int] | None = None,
     lot_times: Path | None = None,
+    rows_only: bool = False,
+    asleep: Path | None = None,
 ) -> Path:
     """Screen every lot and write ``lots.parquet``, ``meta.json``, ``summary.md``.
+
+    ``rows.parquet`` is written before any lot is screened: a mark of every
+    field of every row as the workers will receive it
+    (:func:`flats.ingest.batch.write_row_marks`), which
+    :mod:`flats.ingest.reach` compares between two runs to say which lots'
+    inputs moved. With ``rows_only`` the run stops there, screening nothing.
 
     ``foundation_classes`` is each lot's ground classes for the six-step cap
     (:func:`flats.ingest.foundation_cap.with_classes`; the foundation measure
@@ -17874,6 +17894,13 @@ def run(
     parts_dir.mkdir(exist_ok=True)
     for old in parts_dir.glob("*.parquet"):
         old.unlink()
+    from flats.ingest import trace
+
+    # With FLATS_TRACE=1: what runs while the rows are built is noted too (flats.ingest.reach
+    # then knows which code reaches a lot only through its row).
+    recorder = trace.recorder()
+    if recorder is not None:
+        recorder.rows_begin()
 
     zones, tlids = sorted(zones), sorted(tlids)
     rows = list(
@@ -17895,6 +17922,17 @@ def run(
     skipped = len(rows) - len(kept)
     rows = kept
     log(f"bridge: {skipped:,} institutional lots left out of the scan ({institutional})")
+    # Sleeping reds and big built lots on hold (FOLLOWUPS 293, flats.ingest.sleep):
+    # left out of this scan; the splice keeps their last answers.
+    from flats.ingest.sleep import read_list as asleep_list
+
+    sleepers = asleep_list(asleep)
+    left_asleep = 0
+    if sleepers:
+        kept = [r for r in rows if str(r["TLID"]).rstrip() not in sleepers]
+        left_asleep = len(rows) - len(kept)
+        rows = kept
+        log(f"bridge: {left_asleep:,} sleeping or on-hold lots left out of the scan ({asleep})")
     classed = with_local_street(rows, sources, log)
     if classed:
         log(f"bridge: street class read on {classed:,} lots")
@@ -17964,6 +18002,12 @@ def run(
         log(f"bridge: the other districts of {split:,} split-zoned lots read off the zoning maps")
     # The street maps are read for the last time above.
     forget_maps()
+    batch.write_row_marks(rows, out / "rows.parquet")
+    if recorder is not None:
+        (out / trace.ROWS_FILE).write_text(json.dumps(recorder.rows_end()), encoding="utf-8")
+    if rows_only:
+        log(f"bridge: wrote the marks of {len(rows):,} rows to {out / 'rows.parquet'}; nothing screened (--rows-only)")
+        return out / "rows.parquet"
     # Which streets a fire truck can stand on, read once for the run
     # (FOLLOWUPS 168): too narrow between its lots, or a dead end past 150 ft
     # with no room to turn, and the hose walks from where it can.
@@ -18054,6 +18098,7 @@ def run(
         "foundation_classes": str(foundation_classes) if foundation_classes is not None else None,
         "institutional": str(institutional),
         "institutional_skipped": skipped,
+        **({"asleep": str(asleep), "asleep_left_out": left_asleep} if asleep is not None else {}),
         "law_on": on.isoformat(),
         "law_in_force": law,
         "batch": done.meta(),
@@ -18169,6 +18214,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         "run's book holds nothing, lots are dealt costliest first by its seconds and chunks admitted on its "
         "peaks, and every lot timed is folded back in as the run ends (default: $FLATS_LOT_TIMES; neither, none)",
     )
+    ap.add_argument(
+        "--asleep", type=Path,
+        help="a reach asleep.txt (FOLLOWUPS 293): the sleeping and on-hold lots this scan leaves out; splice the "
+        "run onto the last one, which keeps their answers",
+    )
+    ap.add_argument(
+        "--rows-only", action="store_true",
+        help="load the rows, write rows.parquet (what flats.ingest.reach compares) and screen nothing",
+    )
     args = ap.parse_args(argv)
     # A log sent to a file is written a line at a time, not when its buffer
     # fills: the 2026-12-16 run's file showed nothing for two hours.
@@ -18210,6 +18264,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         pool=args.pool,
         pool_slots=dict(_slot_cap(s) for s in args.pool_slots),
         lot_times=args.lot_times,
+        rows_only=args.rows_only,
+        asleep=args.asleep,
     )
     return 0
 

@@ -4,7 +4,9 @@ FOLLOWUPS 125. A LABEL, never a colour: the standing ruling
 ``2026-10-14-existing-buildings-stay-green`` (flats/config/rulings.yaml) keeps
 the map answering "does the pod fit", not "is it buyable". Nothing in the
 screen, the fit or the score reads this module; the Lots page filters on it and
-the lot page says it. One reading beside: the assign stage reads the build's
+the lot page says it. The scan list reads the label too (:func:`read_labels`):
+a big ``larger`` lot is put on hold from the scans (:mod:`flats.ingest.sleep`,
+Steph 2026-12-18), which decides when a lot is screened, never its colour. One reading beside: the assign stage reads the build's
 footprint areas (:func:`read_footprints`) to tell whether PUBLIC land is bare
 (flats/geom/roll.py ``improved``, FOLLOWUPS 64 round 5), never whether a
 private lot's house counts.
@@ -305,4 +307,24 @@ def read_footprints(path: Any) -> dict[tuple[str, str], float]:
             n = _number(row.get("footprint_sqft"))
             if n is not None:
                 found[(str(row["county"]), str(row["tlid"]).rstrip())] = n
+    return found
+
+
+def read_labels(path: Any) -> dict[tuple[str, str], str]:
+    """``(county, tlid) -> label`` off an occupancy build (``occupancy.csv.gz``,
+    or the directory that holds it). Read by the on-hold rule
+    (:mod:`flats.ingest.sleep`), which says when a lot is screened, never its
+    colour."""
+    import csv
+    import gzip
+    from pathlib import Path
+
+    p = Path(path)
+    if p.is_dir():
+        p = p / OCCUPANCY_FILE
+    found: dict[tuple[str, str], str] = {}
+    with gzip.open(p, "rt", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("label"):
+                found[(str(row["county"]), str(row["tlid"]).rstrip())] = str(row["label"])
     return found

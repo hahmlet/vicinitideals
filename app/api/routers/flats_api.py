@@ -174,6 +174,9 @@ async def flats_lot_report(session: DBSession, county: str, tlid: str) -> dict[s
     entries = rulings.match(lot.county, _slug(lot.jurisdiction), lot.zone, lot.tlid)
     today = datetime.now(timezone.utc).date()
     results = card["results"]
+    occupancy = await lots._lot_occupancy(session, lot.id)
+    church = await lots._lot_church(session, lot.id)
+    church_read = await lots._church_read(session, lot.snapshot_id)
     report = {
         "county": lot.county,
         "tlid": lot.tlid,
@@ -199,7 +202,12 @@ async def flats_lot_report(session: DBSession, county: str, tlid: str) -> dict[s
         "alley_coverage": facts.get("alley_coverage") or [],
         "net_land": lots._net_land(lot),
         # What stands on the lot today (FOLLOWUPS 125): a label, never a colour.
-        "occupancy": await lots._lot_occupancy(session, lot.id),
+        "occupancy": occupancy,
+        # Church land (FOLLOWUPS 293): a tag, never a colour; null when none or not read.
+        "church": church,
+        # On hold for a multi-building plan (FOLLOWUPS 293): skipped by every scan
+        # but the quarterly sweep, colour kept. A marker, never a colour.
+        "on_hold": lots._lot_hold(lot.area_sqft, occupancy, church, church_read=church_read),
         # The USDA soil survey under the lot (FOLLOWUPS 196): a note, never a colour.
         "soil": await lots._lot_soil(session, lot.id),
         "rulings": [e.as_dict() for e in entries],
