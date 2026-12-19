@@ -1,0 +1,52 @@
+# Molalla -- footnote dispositions.
+#
+# rel22 merge (2026-12-18): molalla-streets quoted TSP (2018) Table 11
+# (tsp.2018.txt#L2389-L2394) for the 24 ft multifamily driveway, and the
+# census reads the numbered Step column of Table 12, "Example of Crossover
+# Easement/Indenture/Consolidation" (tsp.2018.txt#L2481-L2511), as notes 1-6
+# under it. They are the six steps of a worked example of consolidating
+# highway access points as Lots A-D redevelop; none of them states a driveway
+# width or qualifies Table 11.
+notes:
+  - quote: "or/clackamas/molalla/tsp.2018.txt#L2485"
+    digest: "5bee65ecc84c"
+    state: dismissed
+    reason: >-
+      a step of TSP Table 12's worked example of crossover easements and
+      consolidated highway access (Lots A-D, tsp.2018.txt#L2481-L2511), not a
+      note to Table 11; it states no driveway width
+  - quote: "or/clackamas/molalla/tsp.2018.txt#L2491"
+    digest: "117ebf8d34f4"
+    state: dismissed
+    reason: >-
+      a step of TSP Table 12's worked example of crossover easements and
+      consolidated highway access (Lots A-D, tsp.2018.txt#L2481-L2511), not a
+      note to Table 11; it states no driveway width
+  - quote: "or/clackamas/molalla/tsp.2018.txt#L2498"
+    digest: "28b91277499d"
+    state: dismissed
+    reason: >-
+      a step of TSP Table 12's worked example of crossover easements and
+      consolidated highway access (Lots A-D, tsp.2018.txt#L2481-L2511), not a
+      note to Table 11; it states no driveway width
+  - quote: "or/clackamas/molalla/tsp.2018.txt#L2502"
+    digest: "99a293f7fef5"
+    state: dismissed
+    reason: >-
+      a step of TSP Table 12's worked example of crossover easements and
+      consolidated highway access (Lots A-D, tsp.2018.txt#L2481-L2511), not a
+      note to Table 11; it states no driveway width
+  - quote: "or/clackamas/molalla/tsp.2018.txt#L2506"
+    digest: "2b363e9f0fe2"
+    state: dismissed
+    reason: >-
+      a step of TSP Table 12's worked example of crossover easements and
+      consolidated highway access (Lots A-D, tsp.2018.txt#L2481-L2511), not a
+      note to Table 11; it states no driveway width
+  - quote: "or/clackamas/molalla/tsp.2018.txt#L2510"
+    digest: "20b553d66175"
+    state: dismissed
+    reason: >-
+      a step of TSP Table 12's worked example of crossover easements and
+      consolidated highway access (Lots A-D, tsp.2018.txt#L2481-L2511), not a
+      note to Table 11; it states no driveway width
