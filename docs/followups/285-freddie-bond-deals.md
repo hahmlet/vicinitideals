@@ -707,3 +707,42 @@ AFTER THAT, in order:
    handed out, not of collected income.
    NEXT, if wanted: `12-cdco-v6-plus-p4.md` (the 68-unit new building
    added); the template question above.
+
+7. The contractor variant of the four-building rebuild (Steph's tenth
+   pick 12-19): BUILT 12-19 (7d0e90985), release in progress.
+   `test_the_contractor_variant` in `tests/engines/test_cdco_rebuild.py`
+   enters `12-cdco-v6-plus-p4.md`, "Variant Stephen described
+   (2026-12-16)", from settings the site already had: a second junior of
+   a typed $3.4M on P4 (the seller's price taken as junior bonds, same
+   terms as the other junior) and a deferred fee source on each property
+   ($1,124,200 in all, each property's fee's share), leaving $1.0M of
+   fees in cash. Against the sketch: senior $23,707,719 unchanged
+   ($23.7M); junior $7,128,214 ($6.85M), $3,728,214 of it still to be
+   found ($3.45M); a year of junior interest $498,975 ($479,000), the
+   contractor's $238,000 ($238,000); year 3 leftover cash $577,758
+   ($591K); ten years $7.32M ($7.2M); year 3 coverage on all debt 1.33x
+   (1.34x). The gaps are the four-building ones carried over (the
+   lease-up reserve the sketch does not budget). Against the same deal
+   with every fee paid: junior $1,208,818 smaller and $84,617 a year
+   less interest (the sketch's $1.2M and $85,000). The deferred fee is
+   back inside three years ($301,659, $331,706, $490,835), ahead of the
+   owner.
+   FOUND AND FIXED WITH IT (both generic): (a) with a deferred fee on
+   more than one property the waterfall repaid only the first it found
+   (`_read_deferred_dev_fee_at_close` now adds them up); live check
+   12-19: two scenarios of "Unified Underwriting -- 8 Projects" hold two
+   deferred fee sources ($275,000 and a stray $0.29), both read $275,000
+   today, so they move by 29 cents; (b) the tax warnings counted a
+   deferred fee as other money that could pay closing costs over the 2%
+   limit (it is a cost left unpaid, not cash); with it left out the
+   variant is $128,000 short of other money, not covered.
+   FOUND, NOT CHANGED (a choice for Steph): when one property has more
+   typed money than it needs (the whole $1,124,200 deferred on P4 with
+   the contractor's $3.4M), the site trims that property's own senior
+   bonds (P4 to $9.50M) and leaves the other buildings' junior alone.
+   The sketch passes the excess to the rest of the deal and cuts the
+   junior still to be found. Each property stands on its own on the
+   site; passing money between properties would be a new capability.
+   Offered 12-19 after it: (a) the OM broker email (item 268); (b) a
+   ready-made variable-rate bond template; (c) letting one building's
+   extra money pass to the others in a pooled deal.
